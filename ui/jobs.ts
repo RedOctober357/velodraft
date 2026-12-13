@@ -1,0 +1,161 @@
+import {Doc,Shop,Print,activeIds,shopName,profile} from './types'
+import type {Batch,Layout} from './print/book'
+import {packDefault,makePacket} from './print/packet'
+import {PacketRecord,packetLayout,packetProof} from './print/changes'
+import {actionAt,clockPair,End,labelAt,Pass,passes,tagAt} from './passPlan'
+import {slayerReadout} from './slayer'
+import {endNames} from './stock'
+import {angleValue,angleLabel,blankAlert,dieInfo,markDescription,materialToAxis,receiverOffset,sawSize,sawNote,stripeWord,doubleWord} from './shop'
+import {partKey} from './cost'
+import {fileKey,stamp,today,uid} from './bench'
+import {fmt} from './math'
+
+// Only an explicit entry can represent work in the shop. The cumulative
+// fingerprints below describe dependencies within ONE physical tube.
+export type Method={orders:Record<string,End>,paired:boolean}
+export const standardMethod:Method={orders:{},paired:false}
+export type Operation={id:string,tube:string,title:string,details:string[],hold:string,hash:string}
+export type Edition=Method&{
+ key:string,at:string,signature:string,shop:Shop,print:Print,record:PacketRecord,ops:Operation[],
+ hardware:{slot:string,ref:string,identity:string}[],estimate?:import('./cost').Estimate
+}
+export type State='active'|'done'|'hold'|'rework'
+export type Entry={key:string,at:string,edition:string,op:string,state:State,reading:string,note:string}
+export type WorkOrder={key:string,ref:string,project:string,date:string,editions:Edition[],entries:Entry[]}
+export type BenchState=State|'todo'|'review'|'blocked'
+export const stateName:Record<BenchState,string>={active:'Started',done:'Done',hold:'Hold',rework:'Rework',todo:'To do',review:'Review',blocked:'Blocked'}
+export const tag=(job:WorkOrder,id:string)=>job.ref+'-'+(({cs:'CS-R',ss:'SS-R',csL:'CS-L',ssL:'SS-L'} as Record<string,string>)[id]||id.toUpperCase())
+export const lastSetup=(job:WorkOrder)=>job.editions[job.editions.length-1]
+export const newJob=(doc:Doc,path:string,ref:string,setup:Edition):WorkOrder=>({
+ key:uid(),ref:ref.trim(),project:fileKey(doc,path),date:today(),editions:[setup],entries:[]
+})
+export const changeJob=(job:WorkOrder,setup:Edition):WorkOrder=>({...job,editions:[...job.editions,setup]})
+export function recordWork(job:WorkOrder,op:string,state:State,reading:string,note:string){
+ const edition=lastSetup(job)
+ const line=statuses(job).find(r=>r.op.id===op)
+ if(!line)throw Error('Select a current operation.')
+ if(line.block&&(state==='done'||state==='active'))throw Error(line.block)
+ if((state==='hold'||state==='rework')&&!note.trim())throw Error('Record the reason for this hold or rework.')
+ const entry:Entry={key:uid(),at:new Date().toISOString(),edition:edition.key,op,state,reading:reading.trim(),note:note.trim()}
+ return {...job,entries:[...job.entries,entry]}
+}
+export type Position={op:Operation,state:BenchState,entry?:Entry,block:string,changed:boolean}
+export function statuses(job:WorkOrder,current:Edition=lastSetup(job)):Position[]{
+ const history=job.editions.slice(0,job.editions.indexOf(current)<0?undefined:job.editions.indexOf(current)+1)
+ if(history.at(-1)!==current)history.push(current)
+ const index=new Map(history.map((s,i)=>[s.key,i]))
+ const last=new Map<string,number>(),stopped=new Map<string,number>()
+ job.entries.forEach((e,i)=>{
+   if(!index.has(e.edition))return
+   last.set(e.op,i)
+   if(e.state==='hold'||e.state==='rework')stopped.set(e.op,i)
+ })
+ // A later reversal of a setup change cannot restore a completion.
+ const hashes=history.map(s=>new Map(s.ops.map(o=>[o.id,o.hash])))
+ const held=new Map<string,string>(),recheck=new Map<string,number>()
+ return current.ops.map(op=>{
+    const i=last.get(op.id)??-1,entry=job.entries[i],tube=op.tube
+    const since=entry?index.get(entry.edition)!:history.length-1
+    const changed=!!entry&&(hashes.slice(since).some(m=>m.get(op.id)!==op.hash)||(recheck.get(tube)??-1)>i)
+    const block=op.hold||held.get(tube)||''
+    const state:BenchState=entry?.state==='hold'||entry?.state==='rework'?entry.state:block?'blocked':changed?'review':entry?.state||'todo'
+    if(!held.has(tube)&&(op.hold||state==='hold'||state==='rework'||state==='review'))held.set(tube,'Resolve '+op.title+' on this part first.')
+    recheck.set(tube,Math.max(stopped.get(op.id)??-1,recheck.get(tube)??-1))
+    return {op,state,entry,block,changed}
+ })
+}
+export function setupDiff(previous:Edition,next:Edition){
+ const old=new Map(previous.ops.map(o=>[o.id,o])),now=new Map(next.ops.map(o=>[o.id,o]))
+ return {added:next.ops.filter(o=>!old.has(o.id)),removed:previous.ops.filter(o=>!now.has(o.id)),
+   changed:next.ops.filter(o=>old.has(o.id)&&old.get(o.id)!.hash!==o.hash)}
+}
+export function jobSteps(ctx:Batch,method:Method){
+ const {doc,s,shop}=ctx,off=shop.angle==='off'
+ const ops:Operation[]=[],diagrams=new Map<string,{row:Pass,prior?:Pass}>()
+ for(const id of activeIds(doc.design,s)){
+   const t=profile(doc.design,id),m=s.tubes[id],run=ctx.runs[id],ends=endNames(ctx,id)
+   const order=method.orders[id]||'A',pat=ctx.pats.filter(p=>p.id===id)
+   const plan=passes(m,pat,!!m.bends.length,order),isStay=/^(cs|ss)L?$/.test(id)
+   const pair=method.paired&&isStay?ctx.slayer?.find(s=>id.startsWith(s.pair)):undefined
+   let hash=stamp(['shop operations 1',id])
+   const add=(code:string,title:string,input:unknown,details:string[],hold='')=>{
+     hash=stamp([hash,code,input,hold])
+     const op={id:id+'.'+code,tube:id,title,hash,details:details.filter(Boolean),hold}
+     ops.push(op)
+     return op
+   }
+   const alert=run?blankAlert(run):'No stock schedule for this tube.'
+   const {bends,mode,reverse,...raw}=t
+   const stripe='Single on '+stripeWord(id)+' face · double toward '+doubleWord(id)
+   const axis='A · '+ends[0]+'   /   B · '+ends[1]
+   add('identify','Identify stock',raw,[t.spec||t.label||shopName(id),t.material+' · A '+fmt(t.h,2)+' × '+fmt(t.w,2)+' mm · B '+fmt(t.h2,2)+' × '+fmt(t.w2,2)+' mm',axis])
+   const attachments=[...s.mounts,...s.routes,...s.reliefs].filter(a=>a.spec.enabled&&a.spec.tube===id)
+   const marks=attachments.flatMap(a=>a.holds)
+   const markHold=alert||marks.join(' · ')
+   add('layout','Mark blank',[ends,run?.from,run?.fromTips,run?.lead,run?.extra,run?.total,run?.placement,run?.tipAFromEdge,run?.tipBFromEdge,
+    run?.rows.map(r=>[r.mark,r.finish,r.blankClock]),attachments.map(a=>a.spec)],markHold?[]:[
+     axis,stripe,fmt(run.total,2)+' mm blank · '+markDescription(run),attachments.length?attachments.length+' fittings or reliefs · check marks on the setup sheets':''
+   ],markHold)
+   if(!m.form_ok||bends.length&&!run?.rows.length)add('form','Form tube',bends,[],'Resolve the tube bends first.')
+   else for(const r of run?.rows??[]){
+     const b=dieInfo(shop,t,r,m,run)
+     const hold=b.warn||b.review
+     add('bend'+r.i,'Form bend '+r.i,[r.index,r.radius,r.turn,r.mark,r.blankClock,r.roll,r.plane,shop.dieClock,b.die],hold?[]:[
+       (b.die?.name||'Nominal tool · confirm die')+' · '+fmt(r.radius,2)+' mm CLR · '+markDescription(run),
+       'Mark '+fmt(r.mark,2)+' mm · pointer '+fmt(b.pointer,2)+' mm · '+b.rotation,
+       'Target '+fmt(r.turn,2)+'° · load '+fmt(b.adjusted,2)+'° · stripe '+fmt(b.stripeClock,2)+'°'
+     ],hold)
+   }
+   for(const end of (order==='A'?['A','B']:['B','A']) as End[]){
+     const name=end+' · '+ends[end==='A'?0:1],pattern=pat.find(p=>p.end===end)
+     const tips=end==='A'
+     if(pair&&(!tips||pair.sides.some(o=>o.tip))){
+       const r=slayerReadout(shop,pair,tips)
+       const hold=r.holds.join(' · ')||(r.held?'Check both stays.':pair.preview?'Confirm fixture measurements in Stay Slayer.':'')||(pattern?.issue||'')
+       add(end,'Pair '+name,[pair,r.o,shop.angle],hold?[]:[
+          'Stay Slayer · '+r.ref+' · '+(r.o.pinned?'pinned':'unpinned')+' · '+r.drive,
+          r.first+' · '+r.align+' · '+r.angle+' · saw '+r.saw,
+          'Scale '+r.scale+' · '+r.fromZero+(r.offset?' · '+r.offset:''),
+          'Pair operation. Record each side separately after checking the paired sheet.'
+       ],hold)
+       continue
+     }
+     if(!pattern){
+       const target=tips?m.target_a:m.target_b
+       add(end,'Prepare '+name,[end,target,m.length],['Check the physical datum and fit by hand. No modeled cutter pass.',axis],target?'Receiver has no verified setup.':'')
+       continue
+     }
+     const hold=[...plan.holds,...plan.alerts].join(' · ')
+     if(hold){add(end,'Prepare '+name,[pattern.issue,order],[],hold);continue}
+     for(const r of plan.rows.filter(r=>r.p.end===end)){
+       const {p,s:setup}=r
+       const info=r.manual?['Profile by hand · verify the complete contour.']:[
+         'Vertical spindle · stock right · '+labelAt(r)+' · '+angleValue(setup,off)+' '+angleLabel(off),
+         'Looking into '+end+' · single / double '+clockPair(r)+' · '+stripe,
+         'Saw '+sawSize(p,setup)+' · '+receiverOffset(setup)+' · '+materialToAxis(p,setup),
+         (r.flip?'Reverse tilt · ':'')+tagAt(r)+' · '+actionAt(r),sawNote(p,setup,true),p.approximation?'Check the local section against the part.':''
+       ]
+       const op=add(r.code,(r.manual?'Profile ':'Mill ')+r.code+' · '+r.receiver,
+         [p.points,setup,p.trial,p.approximation,r.move,r.roll,r.flip,shop.angle],info)
+       diagrams.set(op.id,{row:r,prior:plan.rows[r.step-2]})
+     }
+   }
+   const jig=shop.jig
+   add('fit','Dry fit',[m.a,m.b,m.bends,ends,jig,isStay?doc.design.g.hubWidth:null],['Confirm fixture settings, gaps and alignment against the jig page.'])
+   add('tack','Tack',null,['Check fit and centerline before tacking.'])
+   add('join','Join',null,['Recheck alignment against the frame datums.'])
+   add('inspect','Final inspection',null,['Record the measured result and any follow-up.'])
+ }
+ return {ops,diagrams}
+}
+export async function prepareJob(ctx:Batch,method:Method){
+ const pack={...packDefault,byTube:true,passes:true,weights:true,slayer:method.paired}
+ const {ops,diagrams}=jobSteps(ctx,method)
+ const sheets=makePacket({...ctx,orders:method.orders,pairedJob:method.paired},{kind:'Pack',pack} as Layout)
+ const proof=await packetProof(sheets,ctx.doc,'All tubes',packetLayout(pack,ctx.print))
+ const hardware=ctx.s.weights.items.filter(i=>!i.key.startsWith('tube.')).map(i=>({slot:i.key,...partKey(ctx.doc,i.key)}))
+ const signature=stamp([ops.map(o=>o.hash),hardware,proof.record.id,method])
+ const setup:Edition={...method,key:uid(),at:new Date().toISOString(),signature,shop:ctx.shop,print:ctx.print,ops,record:proof.record,hardware}
+ return {setup,diagrams,proof}
+}
+export type Preparation=Awaited<ReturnType<typeof prepareJob>>

@@ -37,7 +37,7 @@ export type ScaleLog={
 }
 export type Book={
  version:1,bends:BendLog[],scale:ScaleLog[],calibrations:Calibration[],
- drafts?:import('./cost').Estimate[],quotes?:import('./cost').Quote[]
+ jobs?:import('./jobs').WorkOrder[],drafts?:import('./cost').Estimate[],quotes?:import('./cost').Quote[]
 }
 export const emptyBook:Book={version:1,bends:[],scale:[],calibrations:[]}
 export const journal=(p:Prefs)=>p.book??emptyBook

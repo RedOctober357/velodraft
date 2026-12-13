@@ -164,7 +164,7 @@ export function swapInstruction(pats:Pattern[],bent=false){
  if(bent)return 'Bent tube. Mark both ends as installed. Align the straight section next to the cut with the vise.'
  if(pats.length!==2)return 'View from the cut end toward the free stock. Match both marks to the clock before clamping.'
  const [a,b]=pats,r=reversal(a,b)
- return (a.setups.length>1?'Finish both cuts at A. ':'')+'Turn end for end about a vertical axis. '+(Math.abs(r)<.05?(Math.abs(delta(a.setups.at(-1)!.stripe))<.05?'Keep the single stripe up. No extra roll.':'No extra roll.'):'At B, roll '+turnWords(r)+' looking into B.')+' Verify both marks at B.'
+ return (a.setups.length>1?'Finish both cuts at '+a.end+'. ':'')+'Turn end for end about a vertical axis. '+(Math.abs(r)<.05?(Math.abs(delta(a.setups.at(-1)!.stripe))<.05?'Keep the single stripe up. No extra roll.':'No extra roll.'):'At '+b.end+', roll '+turnWords(r)+' looking into '+b.end+'.')+' Verify both marks at '+b.end+'.'
 }
 export function passName(p:Pattern,n:number){
  return (p.setups.length>1?String(n+1)+'  ·  ':'')+receive(p.setups[n].receiver)+(n?' relief':'')

@@ -28,7 +28,7 @@ function summary({shop:s,print:p,packets,rack,printers,book}:Snapshot){
   ['Printer profiles',printers?printers.items.length+' profiles · '+(selectedPrinter(printers)?.name||'None selected'):'Keep local profiles'],
   ['Drawing',p.paper+' · '+p.margin+' mm margin'],
   ['Packet presets',packets?packets.presets.length+' named · '+(packets.selected?'custom default':'standard default'):'Keep local presets'],
-  ['Private records',book?book.bends.length+' offcuts · '+book.calibrations.length+' calibrations · '+book.scale.length+' weigh-ins · '+(book.drafts?.length||0)+' estimates · '+(book.quotes?.length||0)+' quotes':'Keep local records'],
+  ['Private records',book?book.bends.length+' offcuts · '+book.calibrations.length+' calibrations · '+book.scale.length+' weigh-ins · '+(book.drafts?.length||0)+' estimates · '+(book.quotes?.length||0)+' quotes · '+(book.jobs?.length||0)+' jobs':'Keep local records'],
   ['Title block',p.stamp||'Empty']
  ]
 }

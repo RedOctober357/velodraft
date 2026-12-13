@@ -296,8 +296,10 @@ fn costing(v:&Value)->Check{
     }
     Ok(())
 }
+mod jobs;
 fn book(v:&Value)->Check{
-    fields(v,"workshop records","version bends scale calibrations drafts quotes")?;
+    fields(v,"workshop records","version bends scale calibrations drafts quotes jobs")?;
+    if let Some(jobs)=v.get("jobs"){jobs::validate(jobs)?;}
     costing(v)?;
     if v["version"]!=1{return Err("Unsupported workshop record version.".into())}
     let mut ids=HashSet::new();

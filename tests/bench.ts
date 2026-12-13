@@ -57,3 +57,67 @@ function costs(){
  console.log('PASS Integer costing · offcuts, allocated bars, frozen records, price math, replacement rates and privacy')
 }
 costs()
+import {newJob,prepareJob,lastSetup,standardMethod,recordWork,statuses,setupDiff,tag,changeJob,jobSteps} from '../ui/jobs'
+import {revisionPlan} from '../ui/print/changes'
+import {traveler} from '../ui/print/traveler'
+async function jobs(){
+ const d:Doc=call('new',{bike:'trail'})
+ const ctx=scene(d)
+ const {setup:original}=await prepareJob(ctx,standardMethod)
+ let job=newJob(d,'bike.velo','Demo',original)
+ assert.equal(job.entries.length,0)
+ assert.equal(tag(job,'dt'),'Demo-DT');assert.equal(tag(job,'ssL'),'Demo-SS-L')
+ assert.ok(statuses(job).every(o=>!o.block&&o.state==='todo'),JSON.stringify(statuses(job).filter(o=>o.block)))
+ const row=(id:string)=>statuses(job).find(r=>r.op.id===id)!
+ const log=(id:string)=>{job=recordWork(job,id,'done','20.9 mm','verified')}
+ for(const op of original.ops)log(op.id)
+ const n=original.ops.length
+ assert.equal(statuses(job).filter(l=>l.state==='done').length,n)
+ const restored=JSON.parse(JSON.stringify(job))
+ assert.deepEqual(statuses(restored),statuses(job))
+ assert.equal(setupDiff(original,(await prepareJob(scene({...d,name:'Title only'}),standardMethod)).setup).changed.length,0)
+ const method={orders:{dt:'B' as const},paired:false}
+ const next=await prepareJob(ctx,method)
+ assert.deepEqual(next.setup.ops.filter(o=>o.tube==='dt'&&o.title.startsWith('Mill')).map(o=>o.id),['dt.B','dt.A1','dt.A2'])
+ const plan=await revisionPlan(ctx,original.record,next.proof)
+ assert.ok(plan.reprint>=2&&plan.kept>10)
+ assert.deepEqual(next.proof.pages.filter((q,i)=>q.tube==='dt'&&plan.actions[i]!=='Keep').map(q=>q.operation),['passes','mill'])
+ job=changeJob(job,next.setup)
+ assert.equal(row('dt.B').state,'review')
+ assert.equal(row('dt.layout').state,'done')
+ assert.equal(row('tt.join').state,'done')
+ assert.equal(row('dt.join').state,'blocked')
+ assert.throws(()=>log('dt.join'))
+ job=changeJob(job,(await prepareJob(ctx,standardMethod)).setup)
+ assert.equal(row('dt.A1').state,'review')
+ assert.throws(()=>recordWork(job,'cs.bend1','hold','',''))
+ job=recordWork(job,'cs.bend1','rework','','Wrong bender')
+ assert.equal(row('cs.bend1').state,'rework')
+ assert.equal(row('cs.fit').state,'blocked');assert.equal(row('csL.fit').state,'done')
+ log('cs.bend1')
+ assert.equal(row('cs.bend2').state,'review')
+ assert.ok(statuses(job,original).every(r=>r.state==='done'))
+ assert.equal(lastSetup(job).ops.length,n)
+ const fixture=structuredClone(ctx)
+ fixture.shop.jig={...fixture.shop.jig,name:'Test jig'}
+ const changed=setupDiff(original,{...original,...jobSteps(fixture,standardMethod)})
+ assert.ok(changed.changed.length>0)
+ assert.ok(changed.changed.every(r=>/\.(fit|tack|join|inspect)$/.test(r.id)))
+ const b=call('update',{doc:d,patch:{g:{asymmetric:true}}})
+ b.design.tubes.cs.bends[0].angle+=1
+ const after=jobSteps(scene(b),standardMethod)
+ const impact=setupDiff(original,{...original,ops:after.ops})
+ assert.ok(impact.changed.some(o=>o.id==='cs.bend1')&&impact.changed.some(o=>o.id==='cs.inspect'))
+ assert.ok(!impact.changed.some(o=>o.tube==='csL'))
+ assert.ok(traveler(ctx,job,'dt').length)
+ const slayer=call('shop_miters',{design:d.design})
+ const pair=await prepareJob({...ctx,...slayer},{orders:{},paired:true})
+ assert.ok(pair.setup.ops.some(o=>o.id==='cs.B'&&o.hold&&!o.details.length))
+ assert.ok(!pair.proof.pages.some(q=>q.tube==='cs'&&q.operation==='mill'))
+ const backup={format:'velodraft.workshop',version:1,print:ctx.print,shop:ctx.shop,book:{version:1,jobs:[job],bends:[],scale:[],calibrations:[]}}
+ call('check_workshop',backup)
+ const bad=structuredClone(backup);bad.book.jobs[0].entries[0].op='bogus'
+ assert.throws(()=>call('check_workshop',bad))
+ console.log('PASS Travelers · independent parts, held work, setup history, reversed relief order, jig and bend changes, paired fixture and backup')
+}
+await jobs()

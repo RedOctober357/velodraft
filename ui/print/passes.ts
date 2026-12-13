@@ -44,7 +44,7 @@ export function passStrip(q:Sheet,box:Box,t:Pass){
  q.text(x3,mid+6.26,'Saw '+sawSize(p,s)+(sawRange(s)?' · taper':'')+'   /   Tip '+clock(tipAngle(p,s)),2.94,C.muted,'plain','start',r-x3)
  if(sawRange(s))q.text(x3,mid+11.18,sawRange(s),2.83,C.orange,'plain','start',r-x3)
 }
-export function passDrawing(t:Pass,w=174,h=66){
+export function passDrawing(t:Pass,w=174,h=66,off=true){
  const q=new Sheet(w,h,'Pass '+passTitle(t)+' · '+labelAt(t)),{s,p}=t
  const split=w*.66,r=Math.min(h*.30,w*.097)
  if(t.manual){note(q,{x:2,y:3,w:w-4,h:19},passTitle(t),[t.check],true);return q}
@@ -54,7 +54,7 @@ export function passDrawing(t:Pass,w=174,h=66){
  millSide(q,1,9,split-6,h-21,p,s)
  const ink=t.flip?C.orange:C.navy
  q.text(2,h-3.1,labelAt(t).toUpperCase(),4.15,ink,'bold','start',split*.55)
- q.text(split-3,h-3.1,angleValue(s,true)+' off square',3.28,C.muted,'plain','end',split*.42)
+ q.text(split-3,h-3.1,angleValue(s,off)+(off?' off square':' included'),3.28,C.muted,'plain','end',split*.42)
  endClock(q,(w+split)/2,h*.50,r,p,s)
  q.text((w+split)/2,h-3.1,'Single / double   '+clockPair(t),3.05,C.navy,'bold','middle',w-split-4)
  return q

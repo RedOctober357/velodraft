@@ -102,9 +102,9 @@ function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:n
  if(extra)q.text(left,first+7*row,extra+(p.trial?.diameter?'  ·  Mid '+fmt(p.trial.midpoint,2):''),2.9,C.blue,'bold','start',right-left)
  if(message)q.text(x+3,y+h-2.8,message,2.8,caution?C.orange:C.blue,'bold','start',w-6)
 }
-export function millCard(ctx:PrintCtx,all:Pattern[],id:string){
+export function millCard(ctx:PrintCtx,all:Pattern[],id:string,from:'A'|'B'='A'){
  const q=newSheet(ctx,'Mill · '+shopName(id)),m=pageMargin(ctx),w=q.w-2*m
- const pats=all.filter(p=>p.id===id).sort((a,b)=>a.end.localeCompare(b.end))
+ const pats=all.filter(p=>p.id===id).sort((a,b)=>a.end===b.end?0:a.end===from?-1:1)
  const tube=ctx.s.tubes[id],t=profile(ctx.doc.design,id)
  const passes=pats.flatMap(p=>p.issue?[{p,i:0}]:p.setups.map((s,i)=>({p,i})))
  if(!passes.length)throw Error('This tube does not have a notched end.')
@@ -117,7 +117,7 @@ export function millCard(ctx:PrintCtx,all:Pattern[],id:string){
  for(const [n,p] of passes.entries())operation(q,ctx,p.p,p.i,m,start+n*(h+3),w,h)
  const adv=ctx.shop.angle==='off'?'0° off square = square':'90° included = square'
  const tip=ok?swapInstruction(pats,!!tube.bends.length):'HOLD. An end is unverified. Resolve the indicated joint before cutting.'
- const endTip=ok&&pats.length===2&&!tube.bends.length&&pats.every(p=>p.setups.every(s=>hasCutter(p,s)))?`Selected axes, A first pass to B   /   ${fmt(tube.length-pats[0].setups[0].along-pats[1].setups[0].along,2)} mm`:'Check both end marks before each operation. Test on an offcut first.'
+ const endTip=ok&&pats.length===2&&!tube.bends.length&&pats.every(p=>p.setups.every(s=>hasCutter(p,s)))?`Selected axes, ${pats[0].end} first pass to ${pats[1].end}   /   ${fmt(tube.length-pats[0].setups[0].along-pats[1].setups[0].along,2)} mm`:'Check both end marks before each operation. Test on an offcut first.'
  note(q,{x:m,y:Math.min(after+3,start+count*(h+3)+1),w,h:22},ok?adv+'   /   Reference the straight section in the vise':'Inspection only   /   Resolve the held end before setting the vise',[
   tip,ok?'The clock reads clockwise from 12 as seen looking into the cut end. The small triangle marks a longest tip.':'Held ends show a rim check with the single stripe at 12. Do not use this clock to set the vise.',endTip],!ok)
  foot(q,ctx,'Velodraft    /    Mill setup    /    '+shortName(id)+'    /    Check both stripes')

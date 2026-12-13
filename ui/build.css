@@ -71,3 +71,24 @@
 .costing .benchHead .selectfield .selectwrap{min-width:128px}
 .costing .deskMain>.benchHead>.segments{flex:none}
 .costing .benchCard p{overflow-wrap:anywhere}
+.fabrication .jobLines{display:grid;gap:4px}
+.jobProgress{height:6px;background:var(--soft);border-radius:6px;overflow:hidden}
+.jobProgress>div{height:100%;background:var(--success)}
+.jobLines button{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.4px;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid transparent}
+.jobLines button:hover{background:var(--hover)}
+.jobLines button[aria-pressed=true],.chosenPart{background:var(--tint);border-color:var(--stroke)}
+.jobLines b,.jobState{color:var(--muted);font-size:11.8px;font-weight:580;white-space:nowrap}
+.jobLines [data-state=done] b{color:var(--success)}
+.jobLines :is([data-state=review],[data-state=rework],[data-state=hold],[data-state=blocked]) b{color:var(--warning)}
+.fabrication .deskRail .selectwrap{max-width:100%}
+.fabrication .jobFields{display:grid;gap:9px;grid-template-columns:minmax(120px,1fr) minmax(140px,2fr) auto;align-items:end}
+.fabrication .passStage{padding:0}
+.passDiagram.sheetArt{height:auto}
+.fabrication .passHeadline h3{display:none}
+.fabrication .passHeadline:has(>.grow:only-child){display:none}
+.fabrication .passHeadline:not(:has(.passBadge)){display:none}
+.fabrication .passDiagram svg{height:clamp(155px,22vh,210px)}
+.stepInstructions p{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);margin:4px 0}
+.fabrication .benchCard p,.fabrication .benchHead h3{overflow-wrap:anywhere}
+.fabrication .deskRail>.segments button{font-size:12px;padding:6px}
+@media(max-width:1060px){.fabrication .markGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fabrication .passNumbers{flex-wrap:wrap}.fabrication .jobFields{grid-template-columns:1fr 1fr}}

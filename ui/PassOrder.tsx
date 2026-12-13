@@ -36,17 +36,18 @@ function ReadMarks({row:t}:{row:Pass}){
   <div className={'markReport '+(ok?'match':waiting?'prompt':'review')} role="status"><Icon size={18}/><div><b>{result.title}</b><p>{result.note}</p></div></div>
  </div>
 }
-function PassStep({row:t,prior}:{row:Pass,prior?:Pass}){
- const {s,p}=t,v=useV(),off=v.prefs.shop.angle==='off'
+export function PassStep({row:t,prior,local=false}:{row:Pass,prior?:Pass,local?:boolean}){
+ const {s,p}=t,v=useV(),[display,displayAs]=useState(v.prefs.shop.angle==='off')
+ const off=local?display:v.prefs.shop.angle==='off'
  const why=sawNote(p,s)
  const change=tiltChange(t)
  return <div className="passStage">
    <div className="passHeadline"><h3>{passTitle(t)}</h3><span className="grow"/>{!t.manual&&change&&<span className={'passBadge'+(t.flip?' flip':'')}>{change} · {t.oldTilt} to {t.tilt.toLowerCase()}</span>}</div>
    <div className="passMove"><b>{tagAt(t)}</b><span>{actionAt(t)}</span></div>
    {t.manual?<ProfileOnly p={p} s={s}/>:<>
-    <SheetPreview className="passDiagram" sheet={passDrawing(t)}/>
+    <SheetPreview className="passDiagram" sheet={passDrawing(t,174,66,off)}/>
     <div className="passNumbers">
-     <button type="button" title="Switch angle reference" onClick={()=>v.setShop({angle:off?'included':'off'})}><span>{p.trial?.diameter?'Effective · ':''}{angleLabel(off)}</span><b>{angleValue(s,off)}</b><small>{angleValue(s,!off)} {angleLabel(!off)}</small></button>
+     <button type="button" title="Switch angle reference" onClick={()=>local?displayAs(!off):v.setShop({angle:off?'included':'off'})}><span>{p.trial?.diameter?'Effective · ':''}{angleLabel(off)}</span><b>{angleValue(s,off)}</b><small>{angleValue(s,!off)} {angleLabel(!off)}</small></button>
      <div><span>Hole saw</span><b>{sawSize(p,s)}</b><small>{sawRange(s)||receiverOffset(s)}</small></div>
      <div><span>Stripe angles · single / double</span><b>{ang(s.stripe,2)}° / {ang(s.drive,2)}°</b><small>Longest tip at {clock(tipAngle(p,s))}</small></div>
     </div>
