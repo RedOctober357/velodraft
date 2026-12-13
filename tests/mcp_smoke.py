@@ -135,6 +135,10 @@ async def run(exe):
                 await call("fit_limits",width=-5,fail=True)
                 curve=await call("travel_curve",rearDia=714,steps=5)
                 assert len(curve["rows"])==6 and curve["bottom"]["headAngle"]>curve["extended"]["headAngle"]
+                assembly=await call("compare_build",choices={"post":"v3-31.6-150","fork":"lyrik150","rear":"mx25"})
+                assert assembly["fixed"] and assembly["audit"]["maxDrift"]<.001
+                assert assembly["parts"]["post"]=="v3-31.6-150" and assembly["after"]["metrics"]["complete"]>0
+                await call("compare_build",choices={"hub":"boost"},fail=True)
                 swap=await call("frame_swap",choices={"fork":"lyrik150","rear":"mx25"})
                 assert swap['checks']['maxDrift']<.001 and swap['patch']['g']['frontMode']=='stack'
                 assert abs(swap['changes']['headLength']['delta'])<.001

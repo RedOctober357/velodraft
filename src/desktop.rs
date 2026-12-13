@@ -119,7 +119,8 @@ impl Desktop{
     fn save(&mut self,args:&Value,window:&Window)->Result<Value,String>{
         let doc=normalize(args["doc"].clone())?;
         solve_doc(&doc)?;
-        let chosen=args["path"].as_str().map(PathBuf::from).filter(|p|self.known.contains_key(p)&&extension(p)=="velo");
+        let variant=args["variant"]==true;
+        let chosen=args["path"].as_str().filter(|_|!variant).map(PathBuf::from).filter(|p|self.known.contains_key(p)&&extension(p)=="velo");
         let safe_test=data_dir().join("Test exports");
         let chosen=chosen.filter(|p|!self.test||p.parent()==Some(safe_test.as_path()));
         let path=if let Some(path)=chosen{
@@ -135,13 +136,14 @@ impl Desktop{
                 .set_file_name(format!("{name}.velo")).add_filter("Velodraft project",&["velo"]).save_file()else{return Ok(Value::Null)};
             set_extension(file,"velo")?
         };
+        if variant&&path.exists(){return Err("Save the variant under a new filename. The existing drawing is unchanged.".into())}
         if path.exists(){
             let stem=safe_stem(path.file_stem().and_then(|k|k.to_str()).unwrap_or("bike"));
             velodraft::history::preserve(&data_dir().join("Previous"),&path,&stem)?;
             // History can also contain explicitly saved files. Never purge
             // a builder's project merely because a revision is older.
         }
-        save_json(&path,&doc,true)?;
+        save_json(&path,&doc,!variant)?;
         self.known.insert(path.clone(),stamp_file(&path)?);
         self.remember(&path);
         Ok(json!(path))

@@ -7,12 +7,14 @@ use serde_json::{Value,json};
 const KEYS:[(&str,&str);9]=[("ac","forkLength"),("rake","rake"),("travel","travel"),("sag","sag"),("crownDepth","crownDepth"),
     ("frontDia","frontDia"),("rearDia","rearDia"),("frontTire","frontTire"),("rearTire","rearTire")];
 
-fn drift(d:&Design,s:&Solved,next:&Solved,pitch:f64,axle:V)->Result<Value,String>{
+pub(crate) fn drift(d:&Design,s:&Solved,next:&Solved,pitch:f64,axle:V,contacts:bool)->Result<Value,String>{
     let rot=|p:V|rotate(p,Z,pitch.to_radians());
     let residual=|a:V,b:V|b.distance(rot(a));
     let mut worst=residual(axle,next.p["front"]);
     for id in ["rear","htTop","htBottom","crown","stTop","ttA","ttB","dtA","dtB","saddle","post","clamp","bar","hands"]{
-        worst=worst.max(residual(s.p[id],next.p[id]));
+        if contacts||!matches!(id,"saddle"|"post"|"clamp"|"bar"|"hands"){
+            worst=worst.max(residual(s.p[id],next.p[id]));
+        }
     }
     let mut bends=0;
     let mut stations=0;
@@ -156,7 +158,7 @@ pub fn preview(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
     let doc=project::new_doc("Swap trial",d);
     let next_doc=project::update(&doc,&patch)?;
     let next=project::solve_doc(&next_doc)?;
-    let audit=drift(d,s,&next,pitch,axle)?;
+    let audit=drift(d,s,&next,pitch,axle,true)?;
     let mut changes=json!({});
     for key in ["headAngle","seatAngle","reach","stack","wheelbase","frontCenter","chainstay","headLength","seatCT","bbHeight","drop","trail",
         "pedalGround","frontGap","wheelGap","chainstayGap","seatstayGap","postInsertion","saddleX","saddleY","barX","barY"]{

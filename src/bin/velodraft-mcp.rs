@@ -50,6 +50,13 @@ fn tools()->Value{
     add("fit_limits","Check signed distances on both stays. Returns the current closest points, a tire-width scan at one outside diameter and outer-ring sizes on the existing frame. Inputs in mm. Treat as a trial only. Check held stays and assumptions.",json!({"width":{"type":"number"},"diameter":{"type":"number"},"target":{"type":"number"},"chainLine":{"type":"number"}}),&[],true);
     let mut replace_parts=json!({"keepFront":{"type":"boolean","description":"Keep rim and spokes, only if bead size matches. Defaults true for matching sizes."},"keepRear":{"type":"boolean","description":"Keep rim and spokes, only if bead size matches. Defaults true for matching sizes."},"choices":{"type":"object","description":"Only front and rear wheel IDs and fork ID.","additionalProperties":false,"properties":{"front":s,"rear":s,"fork":s}}});
     for key in ["ac","rake","travel","sag","crownDepth","frontDia","rearDia","frontTire","rearTire"]{replace_parts[key]=json!({"type":"number"});}
+    let mut spec=json!({"mode":{"type":"string","enum":["fixed","redesign"]},"sag":{"type":"string","enum":["same","stated"]},
+        "choices":{"type":"object","additionalProperties":false,"properties":{}},
+        "tuning":{"type":"object","additionalProperties":false,"properties":{}},
+        "mass":{"type":"object","additionalProperties":{"type":"string","enum":["keep","clear"]}}});
+    for key in ["fork","front","rear","post","crank","gearing","brake","stem","bar"]{spec["choices"]["properties"][key]=s.clone();}
+    for key in ["crank","ring","chainLine","frontTire","frontDia","rearTire","rearDia","postShim"]{spec["tuning"]["properties"][key]=json!({"type":"number"});}
+    add("compare_build","Preview a complete build. Fixed frame audits welds and mounts in frame coordinates. Same sag uses the source percentage of fork travel. Tuning uses mm or ring teeth. Resolve old measured overrides with keep or clear and review missing checks. Only propose an applicable patch.",spec,&[],true);
     add("frame_swap","Keep the welded frame fixed while trying fork and wheel replacements at sag. Full axle-to-crown, axial travel and sag, tire diameters and widths are in mm. Returns an audited patch for review. Verify component compatibility.",replace_parts,&[],true);
     add("travel_curve","Preview geometry through fork travel while holding the existing frame fixed. Optional fork and tire dimensions in mm. Uses direct axle-to-crown and axial travel and sag. Outputs sampled clearances and pitch on level ground. Read only.",json!({"ac":{"type":"number"},"rake":{"type":"number"},"travel":{"type":"number"},"sag":{"type":"number"},"crownDepth":{"type":"number"},"frontDia":{"type":"number"},"rearDia":{"type":"number"},"steps":{"type":"integer","minimum":1,"maximum":200}}),&[],true);
     let mut rail=json!({"useLimits":{"type":"boolean"},"holdContact":{"type":"boolean","description":"Match the current saddle reference or the target XY by solving the slide. Keeps the seat axis."}});
@@ -228,6 +235,7 @@ impl State{
                      "note":"clockA and clockB are at the installed section. blankA and blankB follow each end stripe through bends. Blank distances use the joint datum. Check the holds and confirm actual hardware before marking."}))
             },
             "boss_layout"=>velodraft::request("boss_layout",&json!({"design":doc["design"],"row":a["row"],"target":a["target"]})),
+            "compare_build"=>velodraft::build_trial::preview(doc,a),
             "frame_swap"=>{let mut v=a.clone();v["design"]=doc["design"].clone();velodraft::request("frame_swap",&v)},
             "saddle_trial"=>{let mut v=a.clone();v["design"]=doc["design"].clone();velodraft::request("saddle_trial",&v)},
             "slider_range"=>{let mut v=a.clone();v["design"]=doc["design"].clone();velodraft::request("slider_range",&v)},
