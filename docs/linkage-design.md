@@ -69,6 +69,14 @@ For the center-of-mass scale used here, see the construction diagrams in [US 201
 
 ## Numerical evidence
 
+### Recheck the desktop starter
+
+Run `python tests/check_horst_export.py "path/to/Horst-curves.csv"` with the **Horst practice** export or pass the portable ZIP. The [standalone calculation](../tests/check_horst_export.py) intersects the extended lower arm and rocker to find the carrier’s instant center. It projects the brake reaction through that point. For pedaling, it constructs the upper chain tangent from the two tooth counts and pitch. The calculation uses printed coordinates and setup values and shares no Rust solver code.
+
+This checks 401 stroke positions and 12 gears, including 401 brake values and 4,812 gearing values. Each absolute numerical difference must be at most 0.00001 in the quantity’s units, with percentages compared in percentage points. These are internal consistency checks on a digital export. They cannot establish agreement with X3 or account for flex, movement at the bearings or tire deflection.
+
+### Compare the separate public example
+
 The desktop [Horst reference exercise](suspension.md#compare-linkage-x3-or-independent-readings) also passes through the coordinate table and CSV parser. It compares eight channels at each position, with 1,608 readings within the stated comparison limits.
 
 The [published result table](https://github.com/Ogaralo/bike-suspension-kinematics/blob/967dca58abbb998df09705401ba2f22a8100e2b4/results/results.csv) contains 201 positions. The study solves at the table's recorded compression, including its rounded values. The observed maximum absolute differences against the printed columns in fixed-frame mode are below the following bounds.

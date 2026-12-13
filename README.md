@@ -260,9 +260,10 @@ cargo build --no-default-features --bin velodraft-mcp
 python tests/mcp_smoke.py target/debug/velodraft-mcp.exe
 python packaging/reference.py target/debug/velodraft-mcp.exe
 python packaging/windows.py --out dist/Velodraft-Windows-x64.zip
+python tests/check_horst_export.py dist/Velodraft-Windows-x64.zip
 ```
 
-The packager uses locked release dependencies, remaps local compiler paths, produces synthetic designs, composes the guide from captured UI states and generates drawings through the shipping exporters. It creates third-party notices, tests a clean extraction in an isolated data directory, and emits a SHA-256 checksum. Pass `--mcp-python` with a Python interpreter containing the SDK to also test the extracted MCP server. The package builder expects a new output file.
+The packager uses locked release dependencies, remaps local compiler paths, produces synthetic designs, composes the guide from captured UI states and generates drawings through the shipping exporters. It creates third-party notices, tests a clean extraction in an isolated data directory, and emits a SHA-256 checksum. Pass `--mcp-python` with a Python interpreter containing the SDK to also test the extracted MCP server. The package builder expects a new output file. The [Horst export check](tests/check_horst_export.py) accepts this Windows ZIP or its `Samples/Horst-curves.csv` file. It uses only the Python standard library.
 
 ### Maintaining the changelog
 
