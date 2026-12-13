@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Velodraft • Horst four-bar study</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header class="mast"><div class="brand"><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><rect x="0" y="0" width="30" height="30" rx="8" fill="#ed5627"/><path d="M6 8h4.2l4.5 12.6L19 8h4.4l-6.1 16H12z" fill="#fff"/><circle cx="23" cy="21.5" r="2" fill="white"/></svg> Velodraft <span class="sep"></span><span class="sub">Suspension study</span></div>
+<nav aria-label="Sections"><button data-tab="design" aria-pressed="true">Design</button><button data-tab="checks" aria-pressed="false">Check readings</button><button data-tab="plan" aria-pressed="false">Build plan</button></nav>
+<div class="tools"><button id="open" title="Open a saved study">Open</button><input type="file" id="file" accept=".json" hidden><button id="save" class="solid">Save study</button></div></header>
+<div class="wrap">
+<section id="design">
+<div class="intro"><div><div class="tag"><span class="dot"></span> Independent experiment &nbsp;/&nbsp; Rear suspension</div><h1>Horst four-bar</h1></div>
+<div class="tools"><button id="undo" disabled>Undo</button><button id="reset">Reset example</button><button id="export">Export curve CSV</button></div></div>
+<div id="alert" role="alert" hidden></div>
+<div class="workspace">
+<aside>
+<section class="card pads"><div class="row"><h2>Top-out coordinates</h2><span class="units">mm</span></div>
+<p class="tiny">Origin at the BB. X forward, Y up.</p><div id="points"></div>
+<div class="fieldblock"><label for="stroke">Shock stroke</label><input id="stroke" type="number" step="any"></div><div class="eyeshow"><span>Eye to eye</span><strong id="eyes"></strong></div>
+<div class="asideactions"><button id="fit" title="Set the drawing to zero compression">Edit at top-out</button><button id="snap" title="Adjust frame eye E radially from F to set top-out distance">Set eye length</button></div>
+</section>
+<section class="card pads"><div class="row"><h2>Bike &amp; rider</h2><span class="units">mm</span></div>
+<div id="setup"></div>
+<label class="stack">Percentage reference<select id="reference"><option value="level">Level ground</option><option value="fixed">Fixed frame</option></select></label>
+<p class="tiny" id="referenceHint"></p></section></aside>
+<div class="canvas">
+<div class="card stats" id="summary"></div>
+<section class="card diagram">
+<div class="bar"><h2 id="viewTitle">Rear linkage</h2><div class="tabs"><button data-view="rear" aria-pressed="true">Linkage</button><button data-view="force" aria-pressed="false">Force lines</button></div></div>
+<div id="drawing" class="plot"></div>
+<div id="legend" class="legend"></div>
+<div class="transport"><button id="play" aria-label="Play travel" title="Play travel">▶</button><label class="sr" for="position">Travel percentage</label><input type="range" id="position" min="0" max="100" step="0.1" value="30"><output id="progress" for="position">30%</output><label class="sr" for="basis">Progress based on</label><select id="basis"><option value="s">of shock stroke</option><option value="travel">of wheel travel</option></select><button id="sag">30%</button></div>
+<p id="tip" class="tiny"></p>
+</section>
+<section class="card curves">
+<div class="bar"><h2>Travel curves</h2><div class="tools"><button id="pin">Pin current</button><button id="unpin" hidden>Unpin</button></div></div>
+<div id="choices"></div><div id="chart"></div><div id="pinDetail" hidden></div><div class="footnote" id="chartNote"></div></section>
+</div>
+</div>
+</section>
+<section id="checks" hidden>
+<div class="intro"><div><div class="tag">Reference worksheet &nbsp;/&nbsp; Measurements in mm</div><h1>Check against Linkage X3</h1></div><button class="solid" id="print">Print sheet</button></div>
+<p id="lockNotice" class="note" hidden>Fix the drawing inputs on Design before recording readings.</p>
+<section class="card pads" id="checkIntro"><div class="guidegrid">
+<div><h3>1 &nbsp; Match the bike</h3><p>Use a four-bar with the axle and rear brake on the seatstay. Enter the top-out points with the BB at zero. Keep fork compression at zero. Check the computed eye length.</p></div>
+<div><h3>2 &nbsp; Match the axes</h3><p>Use fixed-frame vertical wheel travel and the same chainring, cog and mass height. Confirm the percentage reference. Use the chain-driven curve for anti-squat.</p></div>
+<div><h3>3 &nbsp; Read a point</h3><p>Read values at the same wheel travel or shock compression. Type only the channels you can identify. The difference is study minus reading. A blank stays unknown.</p></div>
+</div><div id="match"></div></section>
+<div class="refgrid">
+<section class="card pads"><h2>Top-out points · BB origin</h2><div id="pointlist"></div></section>
+<section class="card pads"><h2>Predictions for comparison</h2><p class="tiny">Rows are spaced by shock stroke. Empty cells on the printed sheet are for your readings.</p><div id="targets"></div><p class="tiny">ΔX is positive forward. The brake reference uses the axle carrier. Do not substitute another unlabeled anti-squat curve for anti-rise.</p></section>
+</div>
+<section class="card pads" id="readCard"><div class="row"><h2>My readings <span id="groupLabel"></span></h2><div class="tools"><button id="returnSetup" hidden>Restore matched setup</button><button id="newGroup" hidden>Start new readings</button></div></div>
+<p class="tiny" id="originRead">Keep the gear, wheel sizes and reference fixed for one set. Save a study to retain the readings.</p>
+<form id="readingForm" autocomplete="off"><label class="stack">Read at<select id="readingBasis"><option value="travel">Wheel travel</option><option value="s">Compression</option></select></label><label class="stack">Position, mm<input id="readingPosition" type="number" step="any" required></label><div id="readingFields"></div><button class="solid">Add reading</button></form>
+<p id="readingError" role="alert"></p><div id="readingRows"></div></section>
+<p class="tiny">Readings are entered locally. No connection to X3 and no .LTX project access. Use only results permitted by your edition. The included numerical benchmark comes from an independent public example.</p>
+</section>
+<section id="plan" hidden><!--PLAN--></section>
+<details class="card notes" id="help"><summary>Calculation notes, limits &amp; sources</summary><!--NOTES--></details>
+<footer><span>Velodraft &nbsp; / &nbsp; Research study</span><span>Offline · Save as JSON to keep your changes · No fabrication outputs</span></footer>
+</div>
+<dialog id="eyeDialog"><form id="changeLength"><h2>Set top-out eye length</h2><p>Move E along the current line from F. All other points stay in place.</p><label class="stack">Eye to eye, mm<input id="newLength" type="number" min="1" max="1000" step="any" required></label><div class="tools"><button type="button" id="cancelEye">Cancel</button><button class="solid">Move E</button></div></form></dialog>
+<div role="status" id="toast" hidden></div>
+<script>/*SCRIPT*/</script>
+</body></html>

@@ -8,6 +8,8 @@ Design a bicycle, check how the parts fit and take the same measurements to the 
 
 **Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 36 tools, tested examples and design inputs.
 
+**Suspension research** · [Try the standalone Horst study](research/horst/README.md) · [Read the build plan and X3 comparison procedure](docs/linkage-design.md). The experiment is separate from RC11.
+
 ![Pine Ridge 29 practice design with editable geometry and setup dimensions](docs/images/home.png)
 
 ## Open the Windows app

@@ -1,0 +1,142 @@
+import {chromium} from 'playwright-core'
+import {existsSync} from 'node:fs'
+import {readFile} from 'node:fs/promises'
+import {resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {PDFDocument} from 'pdf-lib'
+import assert from 'node:assert/strict'
+
+const path=process.argv[2]||'dist/Velodraft-Horst-study.html'
+const locations=[process.env.BROWSER_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe',
+ 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium','/usr/bin/google-chrome']
+const browser=await chromium.launch({headless:true,executablePath:locations.find(f=>f&&existsSync(f))})
+const page=await browser.newPage({viewport:{width:1440,height:930},acceptDownloads:true})
+page.setDefaultTimeout(4000)
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.on('request',r=>{if(!r.url().startsWith('file:'))errors.push(r.resourceType())})
+page.on('console',r=>{if(r.type()==='error')errors.push(r.text())})
+const click=s=>page.locator(s).click()
+const field=async(s,n)=>{await page.fill(s,String(n));await page.press(s,'Enter')}
+const text=s=>page.locator(s).innerText()
+const select=(s,v)=>page.selectOption(s,v)
+const tab=k=>click('[data-tab="'+k+'"]')
+const download=async s=>{
+ const done=page.waitForEvent('download')
+ await click(s)
+ return readFile(await (await done).path(),'utf8')
+}
+const open=async data=>page.setInputFiles('#file',{name:'case.json',mimeType:'application/json',buffer:Buffer.from(data)})
+const clean=async()=>{
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0)
+ assert.ok(!/NaN|Infinity|undefined/.test(await page.locator('body').innerText()))
+ assert.deepEqual(errors,[])
+}
+try{
+ await page.goto(pathToFileURL(resolve(path)).href)
+ await page.evaluate(()=>document.fonts.ready)
+ await clean()
+ assert.equal(await text('#out-squat'),'103.69%')
+ assert.equal(await text('#out-rise'),'62.40%')
+ await select('#basis','travel')
+ assert.equal(await text('#out-squat'),'105.73%')
+ await select('#basis','s')
+ await click('#pin')
+ await field('#cog',52)
+ assert.equal(await text('#out-rise'),'62.40%')
+ assert.notEqual(await text('#out-squat'),'103.69%')
+ assert.match(await text('#pinDetail'),/pinned 32 × 21 T/)
+ await click('[data-metric="squat"]')
+ assert.match(await text('#pinDetail'),/percentage points/)
+ await click('#undo')
+ await click('#unpin')
+ await select('#reference','fixed')
+ assert.equal(await text('#out-squat'),'103.33%')
+ await click('#undo')
+ await click('[data-view="force"]')
+ assert.match(await text('#drawing'),/100%/)
+ await click('#fit')
+ const b=await page.locator('[data-pin="B"]').boundingBox()
+ await page.mouse.move(b.x+b.width/2,b.y+b.height/2)
+ await page.mouse.down()
+ await page.mouse.move(b.x+b.width/2+12,b.y+b.height/2-5,{steps:5})
+ await page.mouse.up()
+ await page.waitForFunction(()=>Number(document.querySelector('#B0').value)>-410)
+ await click('#undo')
+ assert.equal(await page.inputValue('#B0'),'-410')
+ await click('#snap');await page.fill('#newLength','210');await click('#changeLength .solid')
+ assert.match(await text('#eyes'),/^210\.000/)
+ await click('#undo')
+ await field('#stroke',165)
+ assert.equal(await page.isVisible('#alert'),true)
+ assert.equal(await page.isDisabled('#save'),true)
+ await click('#undo')
+ assert.equal(await page.isVisible('#alert'),false)
+ await click('#sag')
+ await click('#play')
+ await page.waitForFunction(()=>Number(document.querySelector('#position').value)>32)
+ await click('#play')
+ await click('#sag')
+ await click('[data-metric="squat"]')
+ await tab('checks')
+ await select('#readingBasis','s')
+ await page.fill('#readingPosition','56')
+ await page.fill('#read-squat','101')
+ await click('#readingForm button')
+ assert.match(await text('#readingError'),/outside/)
+ await page.fill('#readingPosition','16.5')
+ await click('#readingForm button')
+ assert.match(await text('#readingRows'),/Δ \+2\.690/)
+ const saved=await download('#save')
+ assert.equal(JSON.parse(saved).readings.length,1)
+ await tab('design')
+ assert.match(await text('#chartNote'),/circles/)
+ await field('#cog',52)
+ assert.match(await text('#chartNote'),/hidden/)
+ const second=await download('#save')
+ assert.equal(JSON.parse(second).source.settings.cog,21)
+ await tab('checks')
+ await click('#returnSetup')
+ assert.match(await text('#readingRows'),/Δ \+2\.690/)
+ await click('#newGroup')
+ assert.equal(await text('#readingRows'),'')
+ await tab('design')
+ await click('#undo')
+ await tab('checks')
+ assert.match(await text('#readingRows'),/Δ \+2\.690/)
+ await click('[data-remove]')
+ await tab('design')
+ await open(second)
+ await page.waitForFunction(()=>document.querySelector('#cog').value==='52')
+ await open(saved)
+ await page.waitForFunction(()=>document.querySelector('#cog').value==='21')
+ await open('{"format":"other"}')
+ await page.waitForFunction(()=>document.querySelector('#toast').innerText.includes('Could not open'))
+ assert.equal(await page.inputValue('#cog'),'21')
+ const csv=await download('#export')
+ assert.equal(csv.trim().split('\n').length,402)
+ await click('#reset')
+ await tab('checks')
+ await select('#readingBasis','travel')
+ await page.fill('#readingPosition','139.29')
+ await page.fill('#read-lr','2.33')
+ await click('#readingForm button')
+ assert.match(await text('#readingRows'),/2\.330/)
+ await click('[data-remove]')
+ console.log('Pass: edit, drag, undo, pin, trial, restore, save, CSV, curve check and boundary readings')
+ for(const s of ['checks','plan']){
+  await tab(s)
+  for(const format of ['Letter','A4']){
+   const pdf=await PDFDocument.load(await page.pdf({format,landscape:true,printBackground:true}))
+   assert.equal(pdf.getPageCount(),1,s+' '+format)
+  }
+ }
+ for(const width of [1920,1366,1230,1229,1100,890,780,500,390,350]){
+  await page.setViewportSize({width,height:800})
+  for(const s of ['design','checks','plan']){
+   await tab(s)
+   await clean()
+  }
+ }
+ console.log('Pass: single-sheet A4 and Letter, ten widths, no remote requests')
+}finally{await browser.close()}

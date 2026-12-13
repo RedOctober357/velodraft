@@ -28,4 +28,5 @@
 - [Preset values](https://raw.githubusercontent.com/RedOctober357/velodraft/main/src/catalog.json) and [component references](https://raw.githubusercontent.com/RedOctober357/velodraft/main/src/sources.json) document the shipped data.
 - [Workshop lessons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/framebuilders-guide.md) covers the 50 lessons in the illustrated guide.
 - [Changelog](https://raw.githubusercontent.com/RedOctober357/velodraft/main/CHANGELOG.md) records shipped features and reprint warnings.
-- [Proposed roadmap](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/roadmap.md) is for planning only. Do not treat proposed capabilities as tools or current behavior.
+- [Suspension research](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/linkage-design.md) covers the separate offline Horst study, coordinate conventions, benchmark and X3 comparison. RC11 cannot open study files or run these calculations through MCP.
+- [Planned build order](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/roadmap.md) is for planning only. Do not treat proposed capabilities as tools or current behavior.

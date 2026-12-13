@@ -10,7 +10,8 @@
 | Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
-| See what might come next | [Proposed roadmap](roadmap.md) · [What shipped when](../CHANGELOG.md) |
+| See what comes next | [Build order after RC11](roadmap.md) · [What shipped when](../CHANGELOG.md) |
+| Explore a separate research study | [Horst four-bar demo](../research/horst/README.md) · [Design and validation plan](linkage-design.md) |
 | Build or test the source | [Development guide](../README.md#development) |
 
 ## First five minutes

@@ -3,4 +3,5 @@
 *.ico binary
 *.woff2 binary
 *.ps1 text eol=crlf
+docs/downloads/Velodraft-Horst-study.html linguist-generated=true
 
