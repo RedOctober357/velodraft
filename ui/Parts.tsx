@@ -37,20 +37,24 @@ export function SaddleControls(){
  </>
 }
 function Saddle(){
- const {g,m,geo}=useV()
+ const {g,m,geo,setModal}=useV()
  return <>
   <Section name="Riding position">
    <SaddleControls/>
-   <Num k="saddleShift" label="Rail adjustment" help="Positive moves the saddle forward with fixed seat angle. In X + Y mode the seat angle adjusts."/>
+   <Button icon={SlidersHorizontal} kind="subtle" onClick={()=>setModal('rails')}>Saddle rail layout</Button>
+   <Stat label="Fit reference" n={g.saddleRails?'Measured rails':'Seat axis'} u=""/>
+   <Stat label="Effective seat angle" n={m.effectiveSeatAngle} d={2} u="°"/>
+   {g.saddleRails&&g.saddleLimits&&<Stat label="Rail margin" n={m.railRemaining} d={2} warn={m.railRemaining<0}/>}
+   <Num k="saddleShift" label="Rail adjustment" help={g.saddleRails?'Positive slides the saddle forward along the inclined rail. X + Y mode adjusts the seat angle.':'Positive moves the saddle forward with fixed seat angle. In X + Y mode the seat angle adjusts.'}/>
    <Num k="saddleTilt" label="Nose up" unit="°" min={-89} max={89}/>
-   <Num k="postSetback" label="Clamp setback"/>
+   <Num k="postSetback" label="Clamp setback" help={g.saddleRails?'Measured perpendicular to the seatpost axis. Positive is behind the post.':'Horizontal shift of the clamp behind the post.'}/>
    <Stat label="Saddle to bar" n={m.compartment}/>
    <Stat label="Drop to bar" n={m.saddleDrop}/>
    <Jump part="Fit">Check the rider</Jump>
   </Section>
   <Section name="Saddle body">
    <Num k="saddleLength" label="Length" min={1}/>
-   <Num k="saddleDepth" label="Top to rail" min={1} help="Vertical distance from the saddle reference to rail center."/>
+   <Num k="saddleDepth" label="Top to rail" min={1} help={g.saddleRails?'Distance from the level deck to the rail at zero slide.':'Vertical distance from the saddle reference to rail center.'}/>
    <Stat label="Clamp to rails" n={m.rideRailHeight}/>
    <Jump part="Seatpost">Post & insertion</Jump>
   </Section>
@@ -63,6 +67,7 @@ function Seatpost(){
  return <>
   <Section name="Post & travel">
    <FamilySelect category="post"/>
+   {doc.hardware.sourcePost&&!doc.hardware.choices?.post&&!doc.hardware.installed?.SEATPOST&&<Hint>Source label · {doc.hardware.sourcePost}. Check the stored dimensions and insertion minimums.</Hint>}
    <Button icon={ChevronsDownUp} kind="primary" onClick={()=>setModal('post')}>Compare OneUp V3 sizes</Button>
    <Segment value={g.postType} label="Post type" onChange={postType=>geo(postType==='rigid'?{postType,postTravel:0,postShim:0}:{postType,postTravel:g.postTravel||150})} options={[['rigid','Fixed'],['dropper','Dropper']]}/>
    <Num k="postDia" label="Post OD" min={1} max={100}/>
@@ -82,6 +87,7 @@ function Seatpost(){
    <Num k="saddleDepth" label="Saddle depth" min={1}/>
    <NumberBox label="Clamp lip" convert={prefs.unit} v={g.seatCollarLip} min={0} max={Math.min(50,obstruction(g)>0?obstruction(g)-.01:50)} help="Height of the frame clamp above the bare seat tube. Keeps your measured stop fixed." set={seatCollarLip=>geo({seatCollarLip,postClearDepth:g.postClearDepth?obstruction(g)-seatCollarLip:0})}/>
    {drop&&<Stat label="Collar room" n={m.dropperExtension} warn={m.dropperExtension<-.01}/>}
+   <Button icon={SlidersHorizontal} onClick={()=>setModal('rails')}>Saddle rail layout</Button>
    <Jump part="Saddle">Saddle position</Jump>
   </Section>
   <Section name="Insertion limits">

@@ -1,0 +1,16 @@
+.railLab{width:min(966px,96vw)}
+.railLab .modalBody{overflow:hidden}
+.railCols{height:min(664px,calc(93vh - 145px));display:grid;grid-template-columns:312px minmax(0,1fr);min-height:0}
+.railInputs,.railResult{padding:17px 20px;min-width:0}
+.railInputs{border-right:1px solid var(--stroke);background:var(--base)}
+.railInputs h3{font-size:13px;letter-spacing:-.2px;padding:14px 0 6px;margin:9px 0 4px;border-top:1px solid var(--stroke)}
+.railInputs>.seg,.railInputs .switch,.railInputs>.textlink{margin:8px 0}
+.railInputs .seg button{font-size:12px}
+.railInputs small,.railResult small{display:block;color:var(--muted);line-height:1.45;font-size:11.7px;margin:4px 0}
+.railSketch{width:100%;height:auto;display:block;max-height:300px;background:#f7faff;border:1px solid #dce5ef;border-radius:9px}
+.railResult .table{margin:12px 0}
+.railStatus{background:var(--tint);color:var(--blue);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 15px;margin:12px 0;font-size:12.5px;border-radius:7px}
+.railStatus strong{font-weight:670;font-size:14px}
+.railStatus.outside{background:#fff0e9;color:#af3f0b}
+.railStatus.inside{background:#edf9f4;color:#06755b}
+@media(max-width:1050px),(max-height:790px){.railCols{grid-template-columns:290px minmax(0,1fr)}.railInputs,.railResult{padding:14px}.railSketch{max-height:224px}.railStatus{margin:9px 0}}

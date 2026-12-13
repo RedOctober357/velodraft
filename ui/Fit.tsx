@@ -76,6 +76,8 @@ function Contacts(){
  return <>
   <Section name="Saddle">
    <SaddleControls/>
+   <Button onClick={()=>v.setModal('rails')}>Saddle rail layout</Button>
+   <Stat label="Effective seat angle" n={m.effectiveSeatAngle} d={2} u="°"/>
    <Num k="saddleShift" label="Rail adjustment"/>
    <Num k="saddleDepth" label="Top to rails" min={0}/>
    <RailTarget/>

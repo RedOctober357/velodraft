@@ -8,7 +8,7 @@ import {compact,fmt,clamp,signed,mm,fmtU,dist,sub,pt,len,dot} from './math'
 import {Doc,Scene,profile,G} from './types'
 
 export type PostRow={id:string,od:number,travel:number,shim:number,drop:number,length:number,stack:number,insertion:number,belowClamp:number,minimum:number,collar:number,reserve:number,minRoom:number,reasons:string[]}
-export type PostReport={rows:PostRow[],best:string,bestShim:number,travel:number,clampToRails:number,tubeDepth:number,bore:number,measuredBore:boolean,routing:number}
+export type PostReport={saddleDeltaX:number,saddleDeltaY:number,seatDelta:number,reachDelta:number,rows:PostRow[],best:string,bestShim:number,travel:number,clampToRails:number,tubeDepth:number,bore:number,measuredBore:boolean,routing:number}
 const diameters=['27.2','30.9','31.6','34.9']
 export const comparePosts=(design:Doc['design'],diameter:number)=>rpc<PostReport>('compare_posts',{design,diameter})
 export function obstruction(g:G){return g.postClearDepth>0?g.postClearDepth+g.seatCollarLip:0}
@@ -19,6 +19,11 @@ export function PostStop(){
 export function RailTarget(){
  const v=useV(),{g,m,p}=v
  return <NumberBox label="Clamp to rails" convert={v.prefs.unit} min={0} v={m.rideRailHeight} help="Changes the pedaling height. Converts a saddle X and Y layout to a fixed seat axis." set={value=>{
+   if(g.saddleRails){
+     const turn=m.seatAngle*Math.PI/180,d=value-m.rideRailHeight
+     v.geo({saddleMode:'polar',seatAngle:m.seatAngle,saddleHeight:Math.hypot(p.saddle.x-d*Math.cos(turn),p.saddle.y+d*Math.sin(turn))})
+     return
+   }
    const h=g.saddleDepth/Math.sin(m.seatAngle*Math.PI/180)
    const target=dist(p.stTop,p.seatOrigin)+g.seatCollarLip+value+h
    v.geo({saddleMode:'polar',seatAngle:m.seatAngle,saddleHeight:Math.hypot(m.effectiveOffset,target)})
@@ -93,11 +98,12 @@ export function DropperDialog(){
     <Select label="Travel shims" value={filter} set={setFilter} options={[['best','Least reduction that fits'],['all','Show all combinations'],['0','Full travel'],['10','10 mm reduction'],['20','20 mm reduction']]}/>
    </div>
    <div className="postmetrics">
-    <Metric name="Clamp to rails" value={s.m.rideRailHeight}/>
+    <Metric name="Clamp to rails" value={state?.clampToRails??s.m.rideRailHeight}/>
     <Metric name="Clamp to stop" value={s.m.clampClearance}/>
     <Metric name="Routing" value={g.postAllowance}/>
     <Metric name="Longest fit" value={state?.best?state.travel:'—'} unit={state?.best?'mm':''} highlight/>
    </div>
+   {state&&g.saddleRails&&Math.abs(g.postSetback)>.005&&<Hint warning>Zero setback trial · saddle X {signed(state.saddleDeltaX)} mm, Y {signed(state.saddleDeltaY)} mm. Seat angle {signed(state.seatDelta,2)}°, reach {signed(state.reachDelta)} mm. Confirm before applying.</Hint>}
    {error?<Hint warning>{error}</Hint>:<div className="postscroll">
     <table className="table posttable">
      <thead><tr><th>Travel</th><th>Shim</th><th>Drop</th><th>In tube</th><th title="Greater of frame and post minimum">Min.</th><th>Collar</th><th>Depth left</th><th>Check</th></tr></thead>

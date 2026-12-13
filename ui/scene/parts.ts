@@ -257,10 +257,11 @@ export function controls(shell:Shell,scene:Scene,angle:number){
    shell.cylinder(p.dropCollar,add(p.dropCollar,mul(s,11)),g.postDia*.63,k.accent)
  }
  shell.cylinder(off(p.clamp,0,0,-22),off(p.clamp,0,0,22),10,color.steel)
- const profile=(u:number,y:number)=>add(p.saddle,rot(pt(g.saddleLength*u,y),g.saddleTilt))
+ const profile=(u:number,y:number)=>add(p.saddleBase,rot(pt(g.saddleLength*u,y),g.saddleTilt))
  for(const d of [-20,20]){
     const rail=(v:V)=>off(v,0,0,d)
-    pipe(shell,[[rail(profile(-.27,-9)),3.5],[rail(off(p.clamp,-25,0)),3.5],[rail(off(p.clamp,25,0)),3.5],[rail(profile(.28,-11)),3.5]],k.silver,10)
+    const onRail=(x:number)=>add(p.clamp,rot(pt(x,0),g.saddleRails?g.saddleTilt+g.saddleRailAngle:0))
+    pipe(shell,[[rail(profile(-.27,-9)),3.5],[rail(onRail(-25)),3.5],[rail(onRail(25)),3.5],[rail(profile(.28,-11)),3.5]],k.silver,10)
  }
  const shapes=[[-.47,6,20],[-.38,1,62],[-.2,0,71],[0,0,49],[.16,0,23],[.48,-2,18],[.53,-4,8]]
  let previous:V[]|undefined

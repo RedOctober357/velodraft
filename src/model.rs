@@ -250,6 +250,14 @@ pub struct Geometry {
     pub saddle_x: f64,
     pub saddle_y: f64,
     pub saddle_shift: f64,
+    pub saddle_rails: bool,
+    pub saddle_limits: bool,
+    pub saddle_min_slide: f64,
+    pub saddle_max_slide: f64,
+    pub saddle_rail_x: f64,
+    pub saddle_rail_angle: f64,
+    pub saddle_ref_x: f64,
+    pub saddle_ref_y: f64,
     pub saddle_length: f64,
     pub saddle_tilt: f64,
     pub saddle_depth: f64,
@@ -390,6 +398,8 @@ impl Design{
         ]{
             if !allowed.contains(&v){return Err(format!("Unknown {k} measurement mode."))}
         }
+        if g.saddle_limits&&g.saddle_min_slide>g.saddle_max_slide{return Err("Check the marked rail limits.".into())}
+        if g.saddle_rails&&(g.saddle_depth<0.||g.saddle_rail_angle.abs()>90.||g.saddle_shift.abs()>500.||g.saddle_length<=0.){return Err("Check the saddle length, depth, slide and rail angle.".into())}
         if g.front_spokes<1.||g.rear_spokes<1.||g.front_spokes>144.||g.rear_spokes>144.||g.pedal_holes<1.||g.pedal_holes>20.
             ||g.front_hub<30.||g.rear_axle<1.||g.front_axle<1.||g.crank_bolts<0.||g.crank_bolts>24.||g.crank>600.||g.ring>220.||g.sprocket>200.||g.gear_count>24.{
             return Err("Check axle, hub, spoke or crank inputs.".into())

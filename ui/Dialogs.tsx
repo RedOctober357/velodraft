@@ -233,6 +233,7 @@ import {Projects} from './Projects'
 import {JigProfiles} from './JigProfiles'
 import {Dies} from './DieLab'
 import {Finder} from './Finder'
+import {RailFit} from './RailFit'
 export function Dialogs(){
  const v=useV()
  switch(v.modal){
@@ -261,6 +262,7 @@ export function Dialogs(){
   case 'workshop':return <Workshop/>
   case 'settings':return <Preferences/>
   case 'recovery':return <Recovery/>
+  case 'rails':return <RailFit/>
   case 'finder':return <Finder/>
   case 'help':return <Help/>
   case 'share':return <AI/>

@@ -45,7 +45,7 @@ Try these prompts with the practice copies.
 | --- | --- |
 | Select a working copy | `list_open_bikes`, `read_open_bike`, `list_projects`, `load_project`, `new_bike` |
 | Inspect standards and inputs | `list_standards`, `find_components`, `describe_inputs`, `get_design`, `measurements` |
-| Evaluate fit | `compare_posts`, `fit_limits`, `travel_curve`, `slider_range`, `boss_layout` |
+| Evaluate fit | `compare_posts`, `saddle_trial`, `fit_limits`, `travel_curve`, `slider_range`, `boss_layout` |
 | Plan fabrication | `preview_stay_tail`, `bend_schedule`, `preview_flange`, `miter_setups`, `export_guide` |
 | Read shop settings | `list_tooling`, `fixture_setup`, `preview_die_setup` |
 | Review and edit | `preview_changes`, `patch_design`, `apply_component`, `compare_design`, `undo_change` |

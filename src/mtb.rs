@@ -66,6 +66,11 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     if g.headset!="Custom"&&(ht.h<g.lower_bore+1.||ht.h2<g.upper_bore+1.){
         out.warn("ht","Head tube OD does not leave room for the selected bearing bores. Check the end profiles.")
     }
+    if g.saddle_rails&&g.saddle_limits{
+        let room=(g.saddle_shift-g.saddle_min_slide).min(g.saddle_max_slide-g.saddle_shift);
+        out.set("railRemaining",room);
+        if room< -1e-7{out.error("fit",format!("Saddle rail position is {} outside the marked range.",reported(-room)));}
+    }
     let shown=out.m["postShown"];
     let shim=if g.post_type=="dropper"{g.post_shim}else{0.};
     let depth=out.m["postInsertion"]-shim;
@@ -134,6 +139,13 @@ pub fn evaluate(d:&Design,out:&mut Solved){
 /// reported independently for a tape measurement at the assembled collar.
 pub fn compare_posts(d:&Design,s:&Solved,diameter:f64)->Result<serde_json::Value,String>{
     use serde_json::json;
+    // Every V3 option in the catalog uses a zero-offset clamp. Solve that
+    // configuration once so the trial uses the same datum as applying it.
+    let previous=s;
+    let mut trial=d.clone();
+    trial.g.post_setback=0.;
+    let measured=if d.g.saddle_rails&&d.g.post_setback!=0.{Some(crate::solve::solve(&trial)?)}else{None};
+    let s=measured.as_ref().unwrap_or(previous);
     let g=&d.g;
     let shown=s.m["postShown"];
     let available=s.m["postAvailable"];
@@ -171,7 +183,8 @@ pub fn compare_posts(d:&Design,s:&Solved,diameter:f64)->Result<serde_json::Value
     }
     if rows.is_empty(){return Err("Pick a listed V3 post diameter.".into())}
     Ok(json!({"rows":rows,"best":best.2,"bestShim":best.1,"travel":best.0,"clampToRails":shown-g.seat_collar_lip,
-        "tubeDepth":available,"bore":bore,"measuredBore":g.seat_bore>0.,"routing":g.post_allowance,
+        "saddleDeltaX":s.m["saddleX"]-previous.m["saddleX"],"saddleDeltaY":s.m["saddleY"]-previous.m["saddleY"],
+        "seatDelta":s.m["seatAngle"]-previous.m["seatAngle"],"reachDelta":s.m["reach"]-previous.m["reach"],"tubeDepth":available,"bore":bore,"measuredBore":g.seat_bore>0.,"routing":g.post_allowance,
         "note":"All dimensions in mm. Compare against the actual bore, post, routing, minimums and insertion limit before ordering. A blank best ID means none matched."}))
 }
 

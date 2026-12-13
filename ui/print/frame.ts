@@ -97,11 +97,11 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
       for(const d of [normal,mul(normal,-1)])strokes([add(p.crown,d),add(mid(p.crown,base,.77),d),p.front],.18,C.muted,[6,2])
    }
    q.layer='CONTACT'
-   const saddleL=polar(p.saddle,180+g.saddleTilt,g.saddleLength*.5),saddleR=polar(p.saddle,g.saddleTilt,g.saddleLength*.5)
+   const saddleL=polar(p.saddleBase,180+g.saddleTilt,g.saddleLength*.5),saddleR=polar(p.saddleBase,g.saddleTilt,g.saddleLength*.5)
    item(p.stTop,p.post,full?.4:Math.max(.48,15*k),edge)
    item(p.post,p.clamp,.33)
    item(saddleL,saddleR,full?.45:Math.max(.57,15*k),edge)
-   strokes([mid(saddleL,p.saddle,.4),p.clamp,mid(p.saddle,saddleR,.7)],.26,thin)
+   strokes([mid(saddleL,p.saddleBase,.4),p.clamp,mid(p.saddleBase,saddleR,.7)],.26,thin)
    item(p.stemBase,p.bar,full?.38:Math.max(.52,21*k),edge)
    if(g.barStyle==='drop')strokes([p.bar,polar(p.bar,g.barAngle,g.barReach),p.hands,polar(p.bar,g.barAngle-74,g.barDrop)],.55,edge)
    else strokes([p.bar,p.hands,p.barEnd],.61,edge)

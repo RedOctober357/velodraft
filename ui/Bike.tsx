@@ -119,15 +119,21 @@ export function Saddle({scene}:{scene:Scene}){
    <Bolt p={pt(-g.seatClamp/2,g.postDia/2+4)} r={5.5}/>
   </At>
   <Line a={polar(p.post,angle,-13)} b={p.clamp} w={20} c={k.post}/>
-  <At p={p.saddle} a={g.saddleTilt}>
+  {g.saddleRails&&(()=>{
+    const at=(x:number)=>polar(p.clamp,g.saddleTilt+g.saddleRailAngle,x)
+    const from=add(p.saddleBase,rot(pt(-.37*g.saddleLength,-.3*g.saddleDepth),g.saddleTilt))
+    const to=add(p.saddleBase,rot(pt(.34*g.saddleLength,-.32*g.saddleDepth),g.saddleTilt))
+    return <path d={`M${from.x} ${from.y} Q${at(-54).x} ${at(-54).y} ${at(-36).x} ${at(-36).y} L${at(36).x} ${at(36).y} Q${at(54).x} ${at(54).y} ${to.x} ${to.y}`} stroke="#78899c" strokeWidth="5.5" fill="none"/>
+  })()}
+  <At p={p.saddleBase} a={g.saddleTilt}>
    <g transform={`scale(${g.saddleLength/250} ${g.saddleDepth/46})`}>
-    <path d="M-91 -14 C-67 -20 -64 -45 -34 -46 H41 Q63 -46 82 -19" stroke="#7b8793" fill="none" strokeWidth="5.5" strokeLinecap="round"/>
+    {!g.saddleRails&&<path d="M-91 -14 C-67 -20 -64 -45 -34 -46 H41 Q63 -46 82 -19" stroke="#7b8793" fill="none" strokeWidth="5.5" strokeLinecap="round"/>}
     <path d="M-123 4 Q-109 17 -68 10 Q-21 -4 19 0 Q87 5 122 -6 Q136 -12 127 -22 Q95 -24 68 -20 Q39 -16 30 -20 L-91 -22 Q-122 -15 -123 4Z" fill={k.saddle} stroke={shade(k.saddle,-.62)} strokeWidth="2"/>
     <path d="M-115 2 Q-98 11 -64 4 Q-19 -7 20 -4 Q79 1 113 -9" stroke={shade(k.saddle,.28)} strokeWidth="2.7" fill="none"/>
     <path d="M-100 -13 Q-65 -15 -38 -13 L-72 -8Z" fill="#c3cdd6"/>
    </g>
   </At>
-  <At p={p.clamp} a={g.saddleTilt}><rect x="-22" y="-8" width="44" height="16" rx="5" fill={k.post}/><Bolt r={5}/></At>
+  <At p={p.clamp} a={g.saddleTilt+(g.saddleRails?g.saddleRailAngle:0)}><rect x="-22" y="-8" width="44" height="16" rx="5" fill={k.post}/><Bolt r={5}/></At>
  </g>
 }
 

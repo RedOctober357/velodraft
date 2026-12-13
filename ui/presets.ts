@@ -8,7 +8,7 @@ export const customGroups={
   'Crankset':'crankMount chainlineMid ringDia innerRingDia thirdRingDia crankCheckStart crankCheckEnd chainLine qFactor crankBolts crankBcd spindle ring ring2 ring3 pedalHoles holeStep ringOffset crank crankThick ringThick ringSpacing',
   'Drivetrain':'cassette gearCount smallCog bigCog sprocket drive chainPitch freehub derailleur',
   'Seatpost':'postDia postSetback postLength postType postTravel postStack postShim postMinimum',
-  'Saddle':'saddleLength saddleDepth saddleTilt saddleShift',
+  'Saddle':'saddleLength saddleDepth saddleTilt saddleShift saddleRails saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLimits saddleMinSlide saddleMaxSlide',
   'Shell':'bbStandard bbWidth',
   'Front hub':'frontHub frontAxle frontFd frontFn frontPd frontPn frontRotorMount frontRotorBolts',
   'Rear hub':'hubWidth rearAxle rearFd rearFn rearPd rearPn rearRotorMount rearRotorBolts freehub',

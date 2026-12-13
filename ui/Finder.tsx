@@ -53,6 +53,7 @@ const actions=(v:Studio)=>{
  }
  const add=(key:string,title:string,alias:string,label:string,desc:string,run:()=>void,button='Open tool')=>all.push({key,title,category:'More tools',label,alias,desc,run,button})
  add('geo','Change the measurement method','reach stack front center top tube seat angle trail bb height drop horizontal geometry steering','Design  /  Geometry','Choose which measurements drive the drawing. Use the converted values to preserve the frame when switching pairs.',()=>panel('Geometry'))
+ add('rails','Saddle rail layout','rail slide seatpost setback saddle contact fit point clamp tilt','Design  /  Parts  /  Saddle','Match the old fit point with a new saddle or seatpost. Enter the signed rail limits on the actual saddle before relying on the result.',()=>dialog('rails'),'Set up rails')
  add('fit','Set the rider position','rider fit body leg inseam proportions hands saddle fit','Fit','Compare body dimensions, saddle and grip position on the current bike.',()=>page('Fit'))
  add('wheels','Lay out wheels and tires','erd spoke wheelset hub boost rims 32 tire bead seat','Design  /  Wheels','Set the bead seat diameter, actual tire size, axle and hub dimensions. Check both wheels separately.',()=>panel('Wheels'))
  add('library-parts','Browse the component library','parts standards preload saved favorites presets','Design  /  Library','Review dimensions before applying a component preset or saved part to the current bike.',()=>panel('Library'))

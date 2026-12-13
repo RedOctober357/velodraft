@@ -74,23 +74,49 @@ pub fn solve(data:&Design)->Result<Solved,String>{
         _=>leg(g.chainstay,drop)
     };
     if (g.rear_mode=="length"||g.rear_mode=="axle")&&g.chainstay<=drop.abs(){return Err("Chainstay length must exceed the absolute BB drop.".into());}
-    for _ in 0..8{
-        if g.rear_mode=="axle"{seat_offset=g.axle_to_seat+st.h/2.-cx*sin(seat)+drop*cos(seat)-shift;}
-        if g.saddle_mode=="xy"{
-            let saddle=xy(g.saddle_x-g.saddle_shift,g.saddle_y);
-            if saddle.len()<1. || saddle.y<0.{return Err("The saddle must lie above the BB.".into())}
-            seat=180.-saddle.angle()-((seat_offset+shift)/saddle.len()).clamp(-1.,1.).asin().to_degrees();
+    // A measured rail layout resolves the clamp in a local saddle frame.
+    // The seatpost setback is perpendicular to its axis. The signed slide
+    // runs along the rails before the saddle is pitched. A legacy drawing
+    // can instead keep its simple horizontal adjustment and axis height.
+    let (body_ref,to_sit,setback)=if g.saddle_rails{
+        let body=xy(g.saddle_ref_x,g.saddle_ref_y);
+        let offset=body+xy(g.saddle_rail_x,g.saddle_depth)+unit(g.saddle_rail_angle)*g.saddle_shift;
+        let a=g.saddle_tilt.to_radians();
+        (rotate(body,Z,a),rotate(offset,Z,a),g.post_setback)
+    }else{(O,xy(g.saddle_shift,0.),0.)};
+    let projected=xy(g.saddle_x,g.saddle_y)-to_sit;
+    if g.saddle_mode=="xy"{
+        let (pivot,distance)=if g.rear_mode=="axle"{
+            (xy(-cx,drop),g.axle_to_seat+st.h/2.-setback)
+        }else{(O,seat_offset+shift-setback)};
+        let target=projected-pivot;
+        if projected.y<0.||target.len()<1.||distance.abs()>target.len()+1e-6{
+            return Err("The saddle coordinates cannot reach the selected seat axis.".into())
         }
+        seat=180.-target.angle()-(distance/target.len()).clamp(-1.,1.).asin().to_degrees();
     }
     if !(25.0..115.0).contains(&seat){return Err("The saddle coordinates require a seat angle outside the drawing range.".into());}
     let us=up(seat);let fs=forward(seat);
+    if g.rear_mode=="axle"{seat_offset=g.axle_to_seat+st.h/2.-cx*sin(seat)+drop*cos(seat)-shift;}
     let st_base=fs*seat_offset;
     let origin=fs*(seat_offset+shift);
-    let ref_height=if g.saddle_mode=="xy"{(xy(g.saddle_x-g.saddle_shift,g.saddle_y)-origin).dot(us)}
-                   else{leg(g.saddle_height,seat_offset+shift)};
-    let saddle=origin+us*ref_height+xy(g.saddle_shift,0.);
-    let saddle_post=origin+us*(ref_height-g.saddle_depth/us.y);
-    let saddle_clamp=saddle_post-xy(g.post_setback,0.);
+    let (saddle,saddle_post,saddle_clamp,measured_height)=if g.saddle_rails{
+        let at_zero=origin-fs*setback+to_sit;
+        let lateral=at_zero.dot(fs);
+        let axial=if g.saddle_mode=="xy"{projected.dot(us)}else{
+            if g.saddle_height<lateral.abs(){return Err("The saddle height cannot reach this rail position.".into())}
+            leg(g.saddle_height,lateral)-to_sit.dot(us)
+        };
+        let post=origin+us*axial;
+        let clamp=post-fs*setback;
+        let fit=clamp+to_sit;
+        (fit,post,clamp,fit.len())
+    }else{
+        let axial=if g.saddle_mode=="xy"{(projected-origin).dot(us)}else{leg(g.saddle_height,seat_offset+shift)};
+        let fit=origin+us*axial;
+        let post=origin+us*(axial-g.saddle_depth/us.y);
+        (fit+to_sit,post,post-xy(g.post_setback,0.),fit.len())
+    };
     let mut top=match g.front_mode.as_str(){
         "stack"=>xy(g.reach,g.stack),
         "front"|"horizontal"=>{
@@ -182,7 +208,7 @@ pub fn solve(data:&Design)->Result<Solved,String>{
         ("bb",O),("stBase",st_base),("seatOrigin",origin),("rear",rear),("front",front),("stTop",st_top),
         ("htTop",top),("htBottom",bottom),("crown",crown),("ttA",tt_a),("ttB",tt_b),("dtA",dt_a),("dtB",dt_b),
         ("steerTop",top+uh*(g.spacers+g.upper_stack+g.collar)),("bar",bar),("stemBase",stem_base),("hands",hands),
-        ("saddle",saddle),("post",saddle_post),("clamp",saddle_clamp),("contact",xy(front.x,-height)),("trail",xy(front.x+trail,-height)),
+        ("saddle",saddle),("saddleBase",saddle-body_ref),("post",saddle_post),("clamp",saddle_clamp),("contact",xy(front.x,-height)),("trail",xy(front.x+trail,-height)),
         ("pedal",unit(g.crank_angle)*g.crank),("pedalL",unit(g.crank_angle)*-g.crank)
     ]{out.pt(key,point);}
     let cup=head_ext-edge_offset(h+alpha,tt.h2/2.,ht.h2/2.,1.);
@@ -196,7 +222,7 @@ pub fn solve(data:&Design)->Result<Solved,String>{
         ("seatLip",seat_lip),("upperLip",cup),("lowerLip",low),("topLength",ett),("topAngle",alpha),("actualTop",tt_length),
         ("chainstay",cs),("chainX",cx),("seatOffset",seat_offset),("effectiveOffset",seat_offset+shift),("downAngle",beta),
         ("downLength",dt_a.distance(dt_b)),("forkAxial",axial),("forkAC",ac),("forkSagged",leg(ac,g.rake)-sh),
-        ("saddleHeight",(saddle-xy(g.saddle_shift,0.)).len()),("saddleX",saddle.x),("saddleY",saddle.y),
+        ("saddleHeight",measured_height),("railClampX",saddle_clamp.x),("railClampY",saddle_clamp.y),("effectiveSeatAngle",180.-saddle.angle()),("saddleX",saddle.x),("saddleY",saddle.y),
         ("barX",bar.x),("barY",bar.y),("barDistance",bar.len()),("compartment",bar.distance(saddle)),
         ("saddleDrop",saddle.y-bar.y),("saddleToBar",bar.x-saddle.x),("handDistance",hands.len()),("handAngle",hands.angle()),
         ("postShown",(saddle_post-st_top).dot(us)),("postInsertion",g.post_length-(saddle_post-st_top).dot(us)),

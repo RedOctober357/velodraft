@@ -287,7 +287,41 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         crank_thick=>"Crank thickness",ring_thick=>"CHNG_THICK",ring_spacing=>"CHNG_SPACING",crank_angle=>"Crank angle",
         front_rotor_bolts=>"FRONTROTORBOLTS",rear_rotor_bolts=>"REARROTORBOLTS",bottle_boss=>"Waterbottle boss spacing",
         bottle_dt_pos=>"bottle DOWNTUBE0 X",bottle_st_pos=>"bottle SEATTUBE0 X",pedal_width=>"PEDAL_LENGTH");
-    if p.contains_key("Seatpost diameter"){g.post_type="rigid".into();g.post_travel=0.;g.post_shim=0.;}
+    if p.contains_key("Saddle P")&&p.contains_key("Saddle thickness"){
+        g.saddle_rails=true;g.saddle_limits=false;g.saddle_min_slide=0.;g.saddle_max_slide=0.;
+        g.saddle_rail_x=n("Saddle P",0.);
+        g.saddle_rail_angle=n("Saddle ANGLE_SYMB",0.);
+        g.saddle_ref_x=n("SADDLE_REF_POINTX",0.);
+        g.saddle_ref_y=n("SADDLE_REF_POINTY",0.);
+        g.saddle_shift=n("SEATRAILSHIFT",0.);
+        if n("Saddle P2",0.)!=0.||n("Saddle Q2",0.)!=0.{
+            warnings.push("Check the alternate saddle rail reference against the original.".into());
+        }
+    }
+    if p.contains_key("Seatpost diameter"){
+        // The dropper flag is independent of the post style and name.
+        // The lower section ends at the top of the stationary body.
+        g.post_shim=0.;
+        if src.yes("DROPPER"){
+            g.post_type="dropper".into();
+            g.post_travel=n("Seatpost TRAVEL",0.);
+            let lower=n("Seatpost LEN2",0.);
+            let stack=g.post_length-lower-g.post_travel;
+            if lower>0.&&stack>=0.{g.post_stack=stack}
+            else{warnings.push("Dropper body and travel do not give a usable stack. Measure rail to collar and verify the travel.".into())}
+            let label=src.get("Seatpost type");
+            let mut mismatch=false;
+            if let Some((pre,_))=label.rsplit_once("mm"){
+                if let Some(v)=pre.split_whitespace().last().and_then(|last|last.parse::<f64>().ok()){
+                    if (v-g.post_travel).abs()>0.01{mismatch=true}
+                }
+            }
+            if mismatch||label.to_lowercase().contains("generic post"){
+                warnings.push(format!("Dropper · Saved label “{}” differs from its setup. Kept {} mm travel and {} mm length. Verify against the post.",label.chars().take(100).collect::<String>(),g.post_travel,g.post_length));
+            }
+            if n("DROPPERSHIFT",0.)!=0.{warnings.push("Dropper imported at full extension. Check the original lowered position.".into())}
+        }else{g.post_type="rigid".into();g.post_travel=0.;}
+    }
     if p.contains_key("Pedal thickness"){g.pedal_stack=n("Pedal thickness",28.)/2.;}
     if p.contains_key("Front dropout spacing"){g.front_hub=n("Front dropout spacing",100.);}
     if p.contains_key("Dropout spacing"){
@@ -357,7 +391,7 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
             }
         }else{warnings.push("Resolve the primary dimensions before checking imported bends.".into())}
     }
-    let hardware=json!({"dropout":src.get("StaticDropout"),"yoke":src.get("Yoke type"),"count":p.len()});
+    let hardware=json!({"sourcePost":src.get("Seatpost type"),"dropout":src.get("StaticDropout"),"yoke":src.get("Yoke type"),"count":p.len()});
     if full{
         // Hidden placements remain available to the builder. They must
         // not impose a post stop or put holes on the job sheet.

@@ -18,6 +18,7 @@ pub mod collection;
 pub mod workshop;
 pub mod shop_tools;
 pub mod slider;
+pub mod saddle;
 pub mod hood;
 use model::Design;
 use serde_json::{Value,json};
@@ -45,6 +46,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "slider_range"=>{let d=design()?;let s=solve::solve(&d)?;slider::preview(&d,&s,args)},
         "fit_limits"=>{let d=design()?;let s=solve::solve(&d)?;clearance::limits(&d,&s,args)},
         "travel_curve"=>{let d=design()?;let s=solve::solve(&d)?;mtb::travel_curve(&d,&s,args)},
+        "saddle_trial"=>saddle::trial(&design()?,args),
         "compare_posts"=>{let d=design()?;let s=solve::solve(&d)?;mtb::compare_posts(&d,&s,args["diameter"].as_f64().unwrap_or(d.g.post_dia))},
         "fit_tail"=>Ok(json!(form::fit_tail(&design()?,args["id"].as_str().ok_or("Pick a stay.")?,args["tail"].as_f64().ok_or("Choose the straight after the last bend.")?)?)),
         "convert"=>Ok(json!(form::convert(&design()?,args["id"].as_str().ok_or("Pick a tube.")?,args["mode"]=="feed")?)),
