@@ -86,3 +86,28 @@ assert.match(toolCheck({...die,diameter:200},cs,row,model,schedule),/OD/)
 assert.match(toolCheck({...die,wall:12},cs,row,model,schedule),/wall/)
 console.log('PASS die sizes, centerline radius, scale fit and stock limits')
 
+
+
+import {firstPrefs} from '../ui/types'
+import {fixture} from '../ui/jig'
+const current={doc,s:call('solve',{design:doc.design})}
+const rig={...firstPrefs.shop,jig:{...firstPrefs.shop.jig,raw:73.5,adapter:74,shim:.25,right:7,bare:true}}
+const shop=fixture(current,rig),mirror=fixture(current,{...rig,jig:{...rig.jig,mirror:true}})
+assert.deepEqual(shop.rows,mirror.rows)
+assert.equal(shop.center,0)
+assert.equal(shop.span,148)
+assert.equal(shop.opening,155)
+assert.equal(shop.nds,74);assert.equal(shop.ds,74)
+assert.equal(shop.allowance,.25)
+assert.equal(shop.spacer,.25)
+assert.equal(shop.shim,.25)
+assert.equal(shop.count,1)
+assert.equal(shop.balance,0)
+assert.deepEqual(shop.warnings,[])
+const out=fixture(current,{...rig,jig:{...rig.jig,adapter:73,measured:159,range:{htx:{hi:100}}}})
+assert.equal(out.warnings.length,3)
+assert.equal(out.span,152)
+assert.equal(out.center,2)
+assert.equal(out.rows[0].warning,'Above scale')
+console.log('PASS Creator-style dummy axle, spacers, scale limits and mirrored readings')
+

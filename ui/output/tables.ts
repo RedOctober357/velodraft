@@ -122,8 +122,8 @@ export function tableData(b:Batch,name:TableName):DataTable{
  }
  if(name==='fixture'){
   const f=fixture(b,shop)
-  return table(['Head reference','Head datum','Step','Setting','Nominal','Nominal direction','Correction','Positive correction toward','Reading','Direction','Unit'],
-   f.rows.map(a=>[f.jigWord,shop.jig.face,a.code,a.title,Math.abs(a.ref),a.rawDir,a.adjust,a.positive,Math.abs(a.read),a.dir,a.unit]))
+  return table(['Head reference','Head datum','Step','Setting','Nominal','Nominal direction','Correction','Positive correction toward','Reading','Direction','Unit','Orientation','Profile','Scale minimum signed','Scale maximum signed','Check'],
+   f.rows.map(a=>[f.jigWord,shop.jig.face,a.code,a.title,Math.abs(a.ref),a.rawDir,a.adjust,a.positive,Math.abs(a.read),a.dir,a.unit,f.orientation,f.j.name,f.j.range?.[a.key]?.lo,f.j.range?.[a.key]?.hi,a.warning]))
  }
  return table(['Status','Area','Description'],[
    ...s.issues.map(a=>[a.level,a.area,a.text]),

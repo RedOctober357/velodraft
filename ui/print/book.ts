@@ -1,6 +1,7 @@
 import {Doc,Scene,Pattern,Schedule,Print,Shop,tubeLabel,activeIds,Prefs} from '../types'
 import {PrintCtx,Sheet} from './draft'
 import {stockCard,cutList} from './stock'
+import {stackSheet} from './tooling'
 import {fixtureSheet} from './fixture'
 import {wrapPages} from './wraps'
 import {millCard} from './mill'
@@ -33,12 +34,13 @@ export const jobs={
  Notching:'Mill setup sheets',
  Wrap:'Paper miter wraps',
  Fixture:'Fixture setup',
+ Tooling:'Fixture tooling',
  Cut:'Tube cut list',
  Stock:'Individual stock reports',
  Scale:'Printer scale check'
 }
 export type Job=keyof typeof jobs
-export type Layout={kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
+export type Layout={tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
 export type Batch=PrintCtx&{pats:Pattern[],runs:Record<string,Schedule>,prefs:Prefs}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
@@ -77,7 +79,8 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
     if(!ids.length)throw Error('Enable at least one bridge in Stays → Bridge.')
     return ids.map(i=>bridgeSheet(ctx,i))
  }
- if(kind==='Fixture')return [fixtureSheet(ctx)]
+ if(kind==='Tooling')return [stackSheet(ctx)]
+ if(kind==='Fixture')return [fixtureSheet(ctx),...opt.tooling?[stackSheet(ctx)]:[]]
  if(!ids.length)throw Error('No matching tubes are available in this design.')
  if(kind==='Stays')return ids.flatMap(k=>{
    const pages:Sheet[]=[]

@@ -9,6 +9,8 @@ import {bridgeSheet} from './bridges'
 import {gapsReport} from './gaps'
 import {buildSheet,wheelReport} from './spec'
 import {cutList,stockCard} from './stock'
+import {stackSheet} from './tooling'
+import {fixture} from '../jig'
 import {fixtureSheet} from './fixture'
 import {wrapPages} from './wraps'
 import {millCard} from './mill'
@@ -62,6 +64,9 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
     else if(p.approximation)issues.push(['Estimate',shortName(id)+' · '+p.end,'Shaped section. Verify the modeled joint against an offcut.'])
   }
  }
+ const rig=fixture(ctx,ctx.shop)
+ for(const label of rig.warnings)issues.push(['Review','Fixture',label])
+ if(rig.adapter||rig.j.raw||rig.j.left||rig.j.right||rig.j.bare)group('Fixture tooling',[stackSheet(ctx)])
  group('Installed stay pairs',[...rearSheets(ctx,'cs'),...rearSheets(ctx,'ss')])
  group('Bottle and cargo bosses',bossSheets(ctx))
  series('Bridge placement',ids.filter(id=>id==='cbr'||id==='sbr'),i=>[bridgeSheet(ctx,i)])

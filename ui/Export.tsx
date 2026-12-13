@@ -154,6 +154,7 @@ export function Export(){
         <Switch label="All four stays · 1:1" value={pack.layouts} set={layouts=>updatePack({layouts})}/>
      </>}
      {kind==='Clearance'&&<Select label="Highlight" value={s.gaps.some(c=>gapKey(c)===opt.gap)?opt.gap!:'min'} set={gap=>set({gap})} options={[['min','Lowest clearance'],...s.gaps.map(c=>[gapKey(c),names(c.id)+' · '+hardware(ctx,c)] as [string,string])]}/>}
+     {kind==='Fixture'&&<Switch label="Include tooling sheet" value={!!opt.tooling} set={tooling=>set({tooling})}/>}
      {kind==='Fixture'&&<Hint>Fixture scale readings include the corrections saved on this PC. Verify zero before setting the jig.</Hint>}
      {(kind==='Rear'||kind==='RearFull')&&<>
         <Segment label="Installed pair" options={[['cs','Chainstays'],['ss','Seatstays']]} value={pair} onChange={p=>set({pair:p,station:v.probe[p]})}/>

@@ -224,6 +224,7 @@ import {Limits} from './Limits'
 import {FitStay} from './FitStay'
 import {Export} from './Export'
 import {BendDialog} from './BendView'
+import {JigProfiles} from './JigProfiles'
 import {Dies} from './DieLab'
 export function Dialogs(){
  const v=useV()
@@ -240,6 +241,7 @@ export function Dialogs(){
   case 'fitStay':return <FitStay/>
   case 'export':return <Export/>
   case 'rehearse':return <BendDialog/>
+  case 'jigs':return <JigProfiles/>
   case 'dies':return <Dies/>
   case 'new':return <NewBike/>
   case 'compare':case 'proposal':return <Compare proposal={v.modal==='proposal'}/>
