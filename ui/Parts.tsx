@@ -336,6 +336,8 @@ function Drivetrain(){
  return <>
   <Section name="Cranks & ring">
    <FamilySelect category="crank"/>
+   {g.referenceCrank&&<><Hint warning>Hidden crank in source. The gaps use its saved dimensions. Choose a crankset or confirm the numbers below.</Hint>
+    <Button onClick={()=>geo({referenceCrank:false})}>I checked these dimensions</Button></>}
    <Num k="crank" label="Crank length" min={1} max={600} step={2.5}/>
    <Quick k="crank" values={[145,150,155,160,165,170,172.5,175]}/>
    <Num k="ring" label="Main ring" unit="T" min={5} max={220} digits={0}/>

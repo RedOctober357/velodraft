@@ -402,11 +402,12 @@ fn clearance(data:&Design,out:&mut Solved){
         ("bb","Rear tire to BB shell",shell,"clearance",g.bb_present),
         ("dt","Front tire to down tube at full compression",compressed,"fork",g.down_present),
         ("fork","Tire to crown at full compression",tire_to_crown,"fork",true),
-        ("cs","Chainring to right chainstay",ring_gap,"clearance",g.bb_present),
-        ("cs","Cranks to stays",crank_gap,"clearance",g.bb_present)
+        ("cs","Chainring to right chainstay",ring_gap,"ringGap",g.bb_present),
+        ("cs","Cranks to stays",crank_gap,"armGap",g.bb_present)
     ]{
         if active&&value!=999.&&value<g.min_gap{
-            out.flag(if value<0.{"error"}else{"warning"},area,target,format!("{label} · {value:.1} mm estimated clearance."))
+            let cite=if g.reference_crank&&matches!(target,"ringGap"|"armGap"){" Saved crank was hidden. Check the installed setup."}else{""};
+            out.flag(if value<0.{"error"}else{"warning"},area,target,format!("{label} · {value:.2} mm estimated clearance.{cite}"))
         }
     }
 }

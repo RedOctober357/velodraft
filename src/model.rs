@@ -20,6 +20,7 @@ pub struct Geometry {
     pub slider_lift: f64,
     pub chainline_mid: bool,
     #[serde(default)] pub legacy_ring_profile: bool,
+    #[serde(default)] pub reference_crank: bool,
     pub ring_dia: f64,
     pub inner_ring_dia: f64,
     pub third_ring_dia: f64,

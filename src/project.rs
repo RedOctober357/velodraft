@@ -54,6 +54,7 @@ pub fn standard_patch(choices:&Value)->Result<Value,String>{
                 if key=="crank"{
                     for key in ["ringDia","innerRingDia","thirdRingDia"]{patch["g"][key]=json!(0.);}
                     patch["g"]["legacyRingProfile"]=json!(false);
+                    patch["g"]["referenceCrank"]=json!(false);
                 }
                 merge(&mut patch["g"],&item["g"]);
                 if !item["tubes"].is_null(){merge(&mut patch["tubes"],&item["tubes"]);}

@@ -5,7 +5,7 @@ export const customGroups={
   'Headset':'headset headProfile headWaist headFlat headTransition upperStack lowerStack lowerBore upperBore steerer crownRace',
   'Handlebar':'barStyle barMethod barStock barWidth barMinWidth barSweep barUpsweep barClamp barRise barReach barDrop barAngle barStraight barClampMax handPosition gripWidth gripX gripY flare',
   'Stem':'stem stemAngle collar collarDia stemOffset stemClamp stemFace',
-  'Crankset':'crankMount chainlineMid legacyRingProfile ringDia innerRingDia thirdRingDia crankCheckStart crankCheckEnd chainLine qFactor crankBolts crankBcd spindle ring ring2 ring3 pedalHoles holeStep ringOffset crank crankThick ringThick ringSpacing',
+  'Crankset':'crankMount chainlineMid legacyRingProfile referenceCrank ringDia innerRingDia thirdRingDia crankCheckStart crankCheckEnd chainLine qFactor crankBolts crankBcd spindle ring ring2 ring3 pedalHoles holeStep ringOffset crank crankThick ringThick ringSpacing',
   'Drivetrain':'cassette gearCount smallCog bigCog sprocket drive chainPitch driveWidth freehub derailleur',
   'Seatpost':'postDia postSetback postLength postType postTravel postStack postShim postMinimum',
   'Saddle':'saddleLength saddleDepth saddleTilt saddleShift saddleRails saddleAxisPitch saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLimits saddleMinSlide saddleMaxSlide',

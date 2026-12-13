@@ -345,6 +345,9 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         g.chainline_mid=steps>0.;
         g.chain_line=outer-steps*g.ring_spacing*0.5;
         g.legacy_ring_profile=true;
+        // A hidden part still has dimensions. Keep it as a reference in
+        // the clearance checks until a builder confirms or replaces it.
+        g.reference_crank=full&&src.get("Display CRANKS")=="false"&&g.bb_present;
         g.ring_dia=0.;g.inner_ring_dia=0.;g.third_ring_dia=0.;
     }
     if p.contains_key("RIM_STYLE front"){

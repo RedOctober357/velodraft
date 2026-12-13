@@ -53,7 +53,7 @@ fn held_bends_exclude_preview_chords_from_readings_and_reports(){
     assert!(s.gaps.iter().filter(|c|c.id.starts_with("cs")).all(|c|!c.valid));
     for id in ["ringGap","crankGap","csGap","csLGap","chainstayGap"]{assert_eq!(s.m[id],999.);}
     assert!(s.issues.iter().any(|i|i.area=="cs"&&i.target.as_deref()==Some("bend")));
-    assert!(!s.issues.iter().any(|i|i.area=="cs"&&i.target.as_deref()==Some("clearance")));
+    assert!(!s.issues.iter().any(|i|i.area=="cs"&&matches!(i.target.as_deref(),Some("clearance"|"ringGap"|"armGap"))));
     let q=velodraft::collection::card(&doc).unwrap();
     let a=&q["review"];
     assert_eq!(a["heldStays"].as_array().unwrap().len(),2);

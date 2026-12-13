@@ -73,7 +73,7 @@ export function reviewSheets(scene:PrintCtx,list:Result[],selected:string,name:s
    }
    banner()
    const gap=(k:'tire'|'ring'|'arm')=>stats?.[k]?fmt(stats[k]!.gap,2)+' '+shortName(stats[k]!.tube):'—'
-   const metrics=stats?['Tire '+gap('tire'),'Ring '+gap('ring'),'Arm '+gap('arm'),stats.postInsertion>0?'Post margin '+fmt(stats.postMargin,2):'Post short '+fmt(-stats.postInsertion,2),stats.heldStays.length?'Partial paths':'Target '+compact(stats.gapTarget)]:['Check file access or format.']
+   const metrics=stats?['Tire '+gap('tire'),'Ring '+gap('ring'),'Arm '+gap('arm'),stats.postInsertion>0?'Post margin '+fmt(stats.postMargin,2):'Post short '+fmt(-stats.postInsertion,2),stats.heldStays.length?'Partial paths':'Target '+compact(stats.gapTarget),...stats.referenceCrank?['Check crank']:[]]:['Check file access or format.']
    q.fill(m,y,w,7.5,C.sheet)
    q.text(m+2.5,y+5.1,metrics.join('     /     '),2.94,C.navy,'mono','start',w-5)
    y+=9.5

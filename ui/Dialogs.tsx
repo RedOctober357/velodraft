@@ -117,7 +117,14 @@ function Checks(){
    if(target==='post'){v.pick('post');return}
    if(target==='saddle'){v.setModal('rails');return}
    if(target==='fork'){v.pick('fork');return}
-   if(target==='clearance'){v.go('Clearance');return}
+   if(target==='clearance'||target==='ringGap'||target==='armGap'){
+     const kind=target==='ringGap'?'ring':target==='armGap'?'arm':'tire'
+     const list=s.gaps.filter(q=>q.valid&&q.kind===kind&&(kind!=='tire'||q.id.startsWith(area))).sort((a,b)=>a.gap-b.gap)
+     const c=list[0];if(c)v.selectGap(c.kind+'-'+c.id+'-'+c.index)
+     if(!c&&area==='st'){v.pick('st');return}
+     if(!c&&area==='bb'){v.pick('bb');return}
+     v.go('Clearance');return
+   }
    if(target==='mounts'){v.setModal('mounts');return}
    if(target==='bend'&&/^(ss|cs)/.test(area))v.setSub('find-stay/bends')
    if(area==='cs'||area==='ss'||area==='csL'||area==='ssL'){v.setStay(area);v.go('Stays');return}

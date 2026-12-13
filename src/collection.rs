@@ -47,7 +47,7 @@ pub fn card(doc:&Value)->Result<Value,String>{
         "postMargin":offered("postMargin"),"postMinimum":offered("postMinimumMargin"),"collar":offered("dropperExtension"),
         "bossStop":offered("bossStop"),"fittingStop":offered("fittingStop"),
         "fittings":s.routes.iter().filter(|r|r.spec.enabled).count(),"off":s.routes.iter().filter(|r|!r.spec.enabled).count(),
-        "gapTarget":g.min_gap,"tire":lowest("tire"),"ring":lowest("ring"),"arm":lowest("arm"),
+        "gapTarget":g.min_gap,"referenceCrank":g.reference_crank,"tire":lowest("tire"),"ring":lowest("ring"),"arm":lowest("arm"),
         "heldStays":s.tubes.iter().filter(|(id,m)|matches!(id.as_str(),"cs"|"ss"|"csL"|"ssL")&&!m.form_ok).map(|(id,_)|id).collect::<Vec<_>>()
     });
     let checks=s.issues.len()+doc["sourceWarnings"].as_array().map_or(0,Vec::len);

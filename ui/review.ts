@@ -7,7 +7,7 @@ type Limit={tube:string,gap:number,station:number,measured:boolean}
 export type Audit={
  issues:Issue[],imports:string[],post:string,travel:number,postInsertion:number,postAvailable:number,allowance:number,
  postMargin:number,postMinimum:number,collar:number,bossStop:number|null,fittingStop:number|null,
- fittings:number,off:number,gapTarget:number,tire:Limit|null,ring:Limit|null,arm:Limit|null,heldStays:string[]
+ fittings:number,off:number,gapTarget:number,referenceCrank?:boolean,tire:Limit|null,ring:Limit|null,arm:Limit|null,heldStays:string[]
 }
 export type ReviewItem=Omit<Issue,'level'>&{level:'error'|'warning'|'note'}
 export type Result={c:Card,items:ReviewItem[],count:number,info:number}
@@ -17,7 +17,7 @@ export function topic(i:ReviewItem){
  if(target.startsWith('cut/'))return 'cut'
  if(target.startsWith('fitting/')||target==='mounts')return 'parts'
  if(target==='post'||target==='saddle')return 'post'
- if(target==='clearance'||target==='fork'||target==='bridgeGap')return 'gap'
+ if(target==='clearance'||target==='ringGap'||target==='armGap'||target==='fork'||target==='bridgeGap')return 'gap'
  if(target==='bend'||area==='cbr'||area==='sbr')return 'bend'
  if(target==='import')return 'import'
  return 'other'
@@ -31,6 +31,8 @@ export function action(i:ReviewItem){
  if(key==='saddle')return 'Saddle'
  if(key==='fork'||i.area==='fork')return 'Fork'
  if(i.area==='cbr'||i.area==='sbr')return 'Stay bridge'
+ if(key==='ringGap')return 'Chainring'
+ if(key==='armGap')return 'Crank arms'
  if(key==='clearance')return 'Clearance'
  if(key==='bend')return /^(cs|ss)/.test(i.area)?'Stays · '+shortName(i.area):'Tubes · '+shortName(i.area)
  if(key==='stock')return 'Tube stock'
@@ -41,7 +43,7 @@ export function action(i:ReviewItem){
 }
 export function rank(i:ReviewItem){
  const k=i.target||''
- return (i.level==='note'?40:i.level==='warning'?20:0)+(k.startsWith('fitting/')?0:k==='post'?1:k==='bend'?2:k.startsWith('cut/')?3:k==='clearance'?4:5)
+ return (i.level==='note'?40:i.level==='warning'?20:0)+(k.startsWith('fitting/')?0:k==='post'?1:k==='bend'?2:k.startsWith('cut/')?3:topic(i)==='gap'?4:5)
 }
 export function result(c:Card):Result{
  const r=c.review
@@ -60,12 +62,12 @@ export const files=(list:Card[])=>list.map(result).sort((a,b)=>(a.c.error?-1:a.c
   (a.items.length&&b.items.length?rank(a.items[0])-rank(b.items[0]):0)||b.count-a.count||b.c.modified-a.c.modified)
 export function reviewCSV(list:Result[]){
  return csv({title:'Workshop review',columns:['File','Design','Result','Level','Tool','Tube or area','Finding','Stays needing bend correction','Gap target mm',
-   'Tire to valid stays mm','At stay','Station from A mm','Ring mm','Arm mm','Insertion mm (negative = short)','Stop mm','Routing mm','Post margin mm','Fitting stop mm','Active fittings','Fittings off'],
+   'Tire to valid stays mm','At stay','Station from A mm','Ring mm','Arm mm','Insertion mm (negative = short)','Stop mm','Routing mm','Post margin mm','Fitting stop mm','Active fittings','Fittings off','Hidden crank reference'],
    rows:list.flatMap(row=>{
      const {c,items}=row
      const r=c.review
      return (items.length?items:[undefined]).map(v=>[c.relative,c.name,status(row),
          v?.level,v?action(v):'',v?.area,v?.text,r?.heldStays.map(shortName).join(', '),r?.gapTarget,
-         r?.tire?.gap,r?.tire?.tube,r?.tire?.station,r?.ring?.gap,r?.arm?.gap,r?.postInsertion,r?.postAvailable,r?.allowance,r&&r.postInsertion>0?r.postMargin:null,r?.fittingStop,r?.fittings,r?.off])
+         r?.tire?.gap,r?.tire?.tube,r?.tire?.station,r?.ring?.gap,r?.arm?.gap,r?.postInsertion,r?.postAvailable,r?.allowance,r&&r.postInsertion>0?r.postMargin:null,r?.fittingStop,r?.fittings,r?.off,r?.referenceCrank?'Check':''])
    })})
 }

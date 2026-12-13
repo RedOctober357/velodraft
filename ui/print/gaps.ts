@@ -158,7 +158,7 @@ export function gapsReport(ctx:PrintCtx,key=''){
  note(q,{x:m,y:end+10,w,h:33},'Check the actual build',[
    'Measure along the tube from the dropout datum A. Positive Z points toward the drive side. Face Z is the inboard face.',
    'The tire is round in section. Rings use the outer 14 mm band. Check the spider, bolts, chain and actual arm profile.',
-   'The section shows a radial projection. Negative gaps flag interference. This sheet is for reference only.',
+   g.referenceCrank?'Crankset was hidden in the source. Verify the installed chainline, sprockets and crank before relying on estimates.':'The section shows a radial projection. Negative gaps flag interference. This sheet is for reference only.',
    g.yoke?'The yoke shape is not included. Verify the yoke with the actual ring, crank and tire.':'Allow for knobs, rim setup, mud, flex and fabrication tolerances. Verify each side before committing stock.'
  ],g.yoke||s.gaps.some(a=>!a.valid||a.gap<g.minGap))
  foot(q,ctx,'Stay clearance    /    Static geometry    /    Measure the mounted components')

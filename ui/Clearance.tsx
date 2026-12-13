@@ -21,6 +21,11 @@ function EnvelopeControls({active:q}:{active:Contact}){
      <Segment value={key} options={names} onChange={input} label="Clearance inputs"/>
    </div>
    <div className="scroll" key={key}>
+    {key!=='tire'&&g.referenceCrank&&<Section name="Reference crank">
+       <Hint warning>The source drawing hid the crankset. Confirm the actual chainline, tooth count, arm shape and Q factor before relying on these gaps.</Hint>
+       <Button onClick={()=>v.pick('drive')}>Choose installed crank</Button>
+       <Button onClick={()=>geo({referenceCrank:false})}>I checked these dimensions</Button>
+     </Section>}
     {key==='tire'?<>
      <Section name="Mounted rear tire">
       <Num k="rearTire" label="Actual width" min={1}/>

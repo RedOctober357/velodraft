@@ -9,9 +9,11 @@ def call(cmd='solve',**args):
     reply=json.loads(subprocess.check_output([exe],input=(json.dumps(dict(cmd=cmd,args=args))+'\n').encode(),cwd=root))
     if 'error' in reply: raise ValueError(reply['error'])
     return reply['value']
+verified=[]
 def save(doc):
     result=call(design=doc['design'])
     assert not result['issues'],(doc['name'],result['issues'])
+    verified.append(doc['name'])
     path=folder/(doc['name']+'.velo')
     body=json.dumps(doc,ensure_ascii=False,indent=2)
     copy=call('read',text=body,name=path.name)
@@ -63,4 +65,4 @@ for row in call('hood_trial',design=d)['results']:
 doc['notes']='Synthetic exercise with a custom 20 mm slot and four round test pads. These are invented training dimensions. Verify your own part separately. Open Stays, then Joints to try axle positions, surface checks and guides.'
 doc['style']['frame']='#247064'
 save(doc)
-print(len(templates)+1,'synthetic examples reopened and verified')
+print(len(verified),'synthetic examples reopened and verified')

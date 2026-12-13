@@ -76,6 +76,7 @@ export function Review({list,name,back,chosen,pick}:{list:Card[],name:string,bac
         <div className="reviewGaps">{([['tire','Tire to stay'],['ring','Chainring'],['arm','Crank arm']] as const).map(([k,label])=>
           <div key={k} className={r[k]&&r[k]!.gap<r.gapTarget?'low':''}><span>{label}</span><b>{gapText(r[k])}</b></div>)}</div>
         <p>{r.heldStays.length?'Partial check. Excludes '+r.heldStays.map(shortName).join(', ')+'. ':'Lowest modeled gaps in mm. '}Target {compact(r.gapTarget)} mm.</p>
+        {r.referenceCrank&&<p>Saved crankset was hidden. Confirm its dimensions before relying on ring or arm gaps.</p>}
         <div className="reviewPost"><strong>{r.post==='dropper'?compact(r.travel)+' mm dropper':'Seatpost'}</strong>
          {r.postInsertion<=0?<><span>Outside tube</span><span className="low">{fmt(-r.postInsertion,2)} mm short</span></>:<>
           <span>{fmt(r.postInsertion,2)} mm inserted</span><span className={r.postMargin<0?'low':''}>{fmt(Math.abs(r.postMargin),2)} mm {r.postMargin<0?'over':'left'}</span></>}</div>
