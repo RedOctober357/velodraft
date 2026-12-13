@@ -2,7 +2,7 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases)**  ·  [Coverage and limitations](docs/coverage.md)  ·  [Optional Codex connection](docs/mcp.md)
+**[Download for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases)**  ·  [Changelog and reprint notes](CHANGELOG.md)  ·  [Coverage and limitations](docs/coverage.md)  ·  [Optional Codex connection](docs/mcp.md)
 
 ![Pine Ridge 29 practice design with editable geometry and setup dimensions](docs/images/home.png)
 

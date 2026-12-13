@@ -1,0 +1,89 @@
+# Velodraft changelog
+
+Dates use UTC. Each version links to the Windows download and its release notes. The source comparison shows every file changed since the preceding version.
+
+> [!WARNING]
+> RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
+
+## v1.0.0-rc.7 · Stock planner and printer profiles
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.7) · [Source changes from v1.0.0-rc.6](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.6...v1.0.0-rc.7)
+
+- Check stock length, crop position and retained butt at both ends. Balance butts maximizes the smaller reserve while keeping linked stays on a common layout.
+- Lay out straight-gauge cuts on available bars with a measured saw kerf. Butted and tapered tubes each require a separate blank. Export the plan as a PDF or CSV, or include it in a workshop packet.
+- Save printer checks by paper and orientation, compare axis drift and back up the profiles with the shop settings. The drawings stay at 1:1.
+
+**At the bench**
+
+Use a fresh stock plan when you change the bar, saw kerf or allowance. Check both test axes on the actual printer and paper before printing full-size patterns.
+
+## v1.0.0-rc.6 · Print only the changed sheets
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.6) · [Source changes from v1.0.0-rc.5](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.5...v1.0.0-rc.6)
+
+- Full workshop PDFs carry a packet reference and individual sheet codes. Compare a previous PDF or choose one of the last 24 saved references on this PC.
+- Restore the old paper and section choices while keeping the current frame and shop settings. A replacement PDF lists which pages to keep, replace, insert or remove.
+
+**At the bench**
+
+Make one complete coded packet if the old cover has no reference. Keep pages only when their codes match. Check handwritten notes separately.
+
+## v1.0.0-rc.5 · Corrected blank lengths and paired tracing kits
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.5) · [Source changes from v1.0.0-rc.4](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.4...v1.0.0-rc.5)
+
+- Corrected the joint-datum schedule. Each end now includes any miter tip extending beyond its allowance. The first mark moves if that extra material is at the feed end.
+- Cut lists separate finished length from the blank to mark. Stock CSV and AI results carry the corrected blank measurements.
+- Bundle setup sheets and matching STL sleeves in one ZIP. Guides can follow tapers, split for removal, stop before bends and carry a raised end ID. Marking strips locate the flat backs.
+
+**At the bench**
+
+Replace blank lists, bend records and marking strips from RC1–RC4, including copies inside old packets. Check workholding and finishing stock separately. Use printed sleeves only to trace.
+
+## v1.0.0-rc.4 · Workshop presets and modern mountain bike components
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.4) · [Source changes from v1.0.0-rc.3](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.3...v1.0.0-rc.4)
+
+- Group a workshop packet by tube or operation. Filter by tube, follow the bench checklist, select full-size tiles and save named presets.
+- Compare 63 FOX fork configurations, Factory finishes, cranksets and mechanical, wired or wireless derailleurs. Check both crank arms and protective boots.
+- Repeat or mirror bottle bosses, ports and cable guides across tubes. Omit shift guides for wireless setups while retaining brake and dropper lines.
+
+**At the bench**
+
+Recheck fitting positions, tire and crank clearance after component changes. Replace this build’s blank and bend paperwork with RC5 or later.
+
+## v1.0.0-rc.3 · Paired stay notching and combined workshop PDF
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.3) · [Source changes from v1.0.0-rc.2](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.2...v1.0.0-rc.3)
+
+- Use the Cobra Stay Slayer with actual dropouts on a dummy axle or a measured end reference. Review pointer and vise corrections, spacer position and orientation.
+- See the receiving diameter, compare a midpoint cutter on a taper and check the remaining hand work. Review stay reliefs on the flat blank.
+- Use Ctrl+Shift+P to collect geometry, jig, cut list, bend, mill and template sheets in one indexed PDF.
+
+**At the bench**
+
+Confirm fixture dimensions and saw fit on the actual parts. Replace this build’s blank and bend paperwork with RC5 or later.
+
+## v1.0.0-rc.2 · Full-length wraps and design folder review
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.2) · [Source changes from v1.0.0-rc.1](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.1...v1.0.0-rc.2)
+
+- Print both miters, common stripes and fitting centers on one continuous wrap for a straight, constant-section tube. Export the same surface to CAD.
+- Review a folder of designs, filter by finding and open a specific setup. Plan fittings, inspect seatpost and saddle limits, and compare wheel or fork changes.
+- Expanded import coverage for belt drives, crank planes and tooth profiles.
+
+**At the bench**
+
+Compare a fresh import if an older copy has drivetrain assumptions. Verify chainline and regenerate affected layouts. Replace this build’s blank and bend paperwork with RC5 or later.
+
+## v1.0.0-rc.1 · First Windows preview
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.1)
+
+- Create a frame from standards or open a supported BikeCAD drawing as a working copy. Edit geometry, compare parts and use custom tooling profiles.
+- Rehearse bend starts and rotations, print tiled stays and inspect A/B notch clocks. Export paper wraps and tracing sleeves.
+- Find a workflow or practice design with Ctrl+K. The optional local MCP server can propose changes for review.
+
+**At the bench**
+
+Check imported seatpost type and travel manually. Replace this build’s blank and bend paperwork with RC5 or later.
