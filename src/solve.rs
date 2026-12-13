@@ -249,11 +249,11 @@ pub fn solve(data:&Design)->Result<Solved,String>{
     stays(data,&mut out);
     clearance(data,&mut out);
     drivetrain(data,&mut out);
-    fit(data,&mut out);
     wheel_build(g,&mut out);
     miter::lengths(data,&mut out);
     crate::stock::evaluate(data,&mut out);
     crate::mtb::evaluate(data,&mut out);
+    fit(data,&mut out);
     let mass=out.tubes.values().filter(|t|!(t.id=="bb"&&!g.bb_present||t.id=="tt"&&!g.top_present||t.id=="dt"&&!g.down_present)).map(|t|t.mass).sum::<f64>();
     out.set("frameMass",mass);
     if out.p.values().any(|v|!v.finite())||out.m.values().any(|n|!n.is_finite()){
@@ -429,13 +429,25 @@ fn drivetrain(data:&Design,out:&mut Solved){
 
 fn fit(data:&Design,out:&mut Solved){
     let g=&data.g;
-    let hip=out.p["saddle"]+xy(-22.,76.);
+    let hip=out.p["saddle"]+xy(-g.hip_setback,g.hip_rise);
     let shoulder=hip+unit(g.torso_angle)*g.torso;
     let head=shoulder+unit(g.torso_angle+12.)*102.+xy(34.,48.);
-    let wrist=out.p["hands"]+xy(-26.,24.);
-    let (elbow_joint,armok)=elbow(shoulder,wrist,(g.arm-g.forearm).max(1.),g.forearm,-1.);
+    let wrist=out.p["hands"]+xy(-g.wrist_back,g.wrist_rise);
+    // In the shoulder plane the arm forms a triangle. The measured width
+    // difference contributes half its value to the shoulder-to-wrist chord.
+    let span=if g.fit_width{(out.m["gripSpan"]-g.shoulders)/2.}else{0.};
+    let arm_vec=wrist-shoulder+Z*span;
+    let chord=arm_vec.len().max(1e-8);
+    let upper=(g.arm-g.forearm).max(1.);
+    let along=(upper*upper+chord*chord-g.forearm*g.forearm)/(2.*chord);
+    let elbow3=shoulder+arm_vec.norm()*along.clamp(-upper,upper)-arm_vec.side().norm().perp()*leg(upper,along);
+    let elbow_joint=elbow3.side();
+    let elbow_angle=(shoulder-elbow3).angle_to(wrist+Z*span-elbow3);
+    let armok=chord<=g.arm&&chord>=(upper-g.forearm).abs()&&g.arm>g.forearm&&g.forearm>0.;
+    out.set("armLateral",span);
+    out.set("armReserve",g.arm-chord);out.set("elbowOut",elbow3.z);
     let heel=unit(-g.ankle_angle);
-    let ankle_from_pedal= -heel*(g.foot-g.cleat-51.)+heel.perp()*(g.pedal_stack+59.);
+    let ankle_from_pedal= -heel*(g.foot-g.cleat-g.ankle_from_heel)+heel.perp()*(g.pedal_stack+g.ankle_above);
     let leg=|angle| {
         let ankle=unit(angle)*g.crank+ankle_from_pedal;
         let (knee,ok)=elbow(hip,ankle,g.femur,g.tibia,1.);
@@ -443,20 +455,23 @@ fn fit(data:&Design,out:&mut Solved){
     };
     let (ankle,knee,angle,legok)=leg(g.crank_angle);
     let (ankle2,knee2,_,secondok)=leg(g.crank_angle+180.);
-    let mut kmin:f64=180.;let mut kmax:f64=0.;let mut reach=true;
-    for a in 0..180{
-        let (_,_,k,ok)=leg(a as f64*2.);
-        kmin=kmin.min(k);kmax=kmax.max(k);
-        reach&=ok;
-    }
-    let body=hip*0.37+shoulder*0.27+head*0.08+elbow_joint*0.07+(knee+knee2)*0.075+(ankle+ankle2)*0.03;
+    let nearest=(hip-ankle_from_pedal).angle();
+    let (_,_,kmin,ok_min)=leg(nearest);
+    let (_,_,kmax,ok_max)=leg(nearest+180.);
+    let reach=ok_min&&ok_max&&g.femur>0.&&g.tibia>0.;
+    let reserve=g.femur+g.tibia-hip.distance(ankle_from_pedal)-g.crank;
+    out.set("legReserve",reserve);
+    out.set("peakKneeAngleAt",(nearest+180.).rem_euclid(360.));
+    out.set("kneeToAxle",leg(0.).1.x-g.crank);
+    out.pt("ankleOffset",ankle_from_pedal);
+    let body=(hip*0.37+shoulder*0.27+head*0.08+elbow_joint*0.07+(knee+knee2)*0.075+(ankle+ankle2)*0.03)/1.03;
     let rear=out.p["rear"];
     let bike=xy(rear.x+out.m["wheelbase"]*g.front_mass/100.,95.);
     let cg=(body*g.rider_mass+bike*g.bike_mass)/(g.rider_mass+g.bike_mass).max(0.1);
     for (k,p) in [("hip",hip),("knee",knee),("ankle",ankle),("kneeL",knee2),("ankleL",ankle2),
         ("shoulder",shoulder),("elbow",elbow_joint),("wrist",wrist),("head",head),("cg",cg)]{out.pt(k,p)}
-    for (k,v) in [("kneeAngle",angle),("minKnee",kmin),("maxKnee",kmax),("elbowAngle",(shoulder-elbow_joint).angle_to(wrist-elbow_joint)),
-        ("hipAngle",(knee-hip).angle_to(shoulder-hip)),("armReach",shoulder.distance(wrist)),("frontLoad",(cg.x-rear.x)/out.m["wheelbase"]*100.),
+    for (k,v) in [("kneeAngle",angle),("minKnee",kmin),("maxKnee",kmax),("elbowAngle",elbow_angle),
+        ("hipAngle",(knee-hip).angle_to(shoulder-hip)),("armReach",chord),("frontLoad",(cg.x-rear.x)/out.m["wheelbase"]*100.),
         ("fitArms",if armok{1.}else{0.}),("fitLegs",if legok&&secondok&&reach{1.}else{0.})]{out.set(k,v)}
 }
 

@@ -9,7 +9,9 @@ pub const FORMAT:&str="velodraft";
 pub fn style()->Value{
     json!({"frame":"#e46532","accent":"#253441","fork":"#e46532","tire":"#232832","sidewall":"#be9061",
         "rim":"#252e39","ink":"#fff7e8","wordmark":"STRATO","finish":"solid","decalSize":22,"decalOffset":50,
-        "bar":"#232832","saddle":"#232832","post":"#333a45","tape":"#252e39","silver":"#b2bfcb","spoke":"#77828d"})
+        "surface":"satin","stripeColor":"#f7f3df","stripeAt":71,"stripeWidth":8,"stripeType":"double",
+        "decalAngle":0,"decalWidth":100,"decalStyle":"italic","topLabel":"","topSize":12,"topAt":65,"fadeAt":50,
+        "paintTubes":{},"bar":"#232832","saddle":"#232832","post":"#333a45","tape":"#252e39","silver":"#b2bfcb","spoke":"#77828d"})
 }
 pub fn new_doc(name:&str,design:&Design)->Value{
     json!({"name":name,"version":1,"format":FORMAT,"revision":"A","design":design,"style":style(),"notes":"",
@@ -105,9 +107,14 @@ pub fn normalize(raw:Value)->Result<Value,String>{
             if !(color.len()==7&&color.starts_with('#')&&color[1..].bytes().all(|b|b.is_ascii_hexdigit())){doc["style"][k]=sample.clone();}
         }
     }
+    if let Some(colors)=doc["style"]["paintTubes"].as_object_mut(){
+        colors.retain(|key,val| ["ht","st","dt","tt","cs","ss","brace","bb"].contains(&key.as_str()) &&
+            val.as_str().is_some_and(|s|s.len()==7&&s.starts_with('#')&&s[1..].bytes().all(|b|b.is_ascii_hexdigit())));
+    }else{doc["style"]["paintTubes"]=json!({});}
     if !doc["sourceWarnings"].is_array() || !doc["drawing"]["marks"].is_array() || !doc["hardware"].is_object(){
         return Err("Check project annotations and component information.".into())
     }
+    check_drawing(&doc["drawing"])?;
     Ok(doc)
 }
 /// A mode change captures the old measurements at solver precision. Patch
@@ -165,6 +172,11 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
         base=standard_patch(choices)?;
         if doc["hardware"]["choices"].is_null(){doc["hardware"]["choices"]=json!({});}
         merge(&mut doc["hardware"]["choices"],choices);
+        if let Some(items)=doc["hardware"]["installed"].as_object_mut(){
+            for (preset,installed) in [("fork","FORK"),("front","WHEELS"),("rear","WHEELS"),("post","SEATPOST"),("headset","HEADSET"),("headset","HEADTUBE"),("stem","STEM"),("crank","CRANKS"),("bar","HANDLEBAR"),("brake","REARBRAKE"),("brake","FRONTBRAKE"),("brake","FRONTDISCBRAKE"),("brake","REARDISCBRAKE"),("gearing","SPROCKETS")]{
+                if choices.get(preset).is_some(){items.remove(installed);}
+            }
+        }
     }
     let copy_known=|dst:&mut Value,src:&Value,schema:&Value|->Result<(),String>{
         for (k,v) in src.as_object().ok_or("Supply a map of field names and values.")?{
@@ -232,3 +244,37 @@ pub fn brief(doc:&Value)->Result<Value,String>{
     Ok(json!({"name":doc["name"],"revision":doc["revision"],"frontMode":g["frontMode"],"rearMode":g["rearMode"],"bbMode":g["bbMode"],"measurements":rows,"issues":s.issues,"importNotes":doc["sourceWarnings"]}))
 }
 
+
+
+fn check_drawing(drawing:&Value)->Result<(),String>{
+    let marks=drawing["marks"].as_array().ok_or("Check drawing markups.")?;
+    if marks.len()>5000{return Err("This drawing contains more than 5000 markups.".into())}
+    let mut keys=std::collections::HashSet::new();
+    for mark in marks{
+        let id=mark["id"].as_str().ok_or("Missing markup ID.")?;
+        let kind=mark["kind"].as_str().unwrap_or_default();
+        let c=mark["color"].as_str().unwrap_or_default();
+        if !keys.insert(id)||id.is_empty()||!matches!(kind,"length"|"h"|"v"|"angle"|"note"|"line"|"circle")
+           || c.len()!=7|| !c.starts_with('#')|| !c[1..].bytes().all(|b|b.is_ascii_hexdigit())
+           ||mark["text"].as_str().is_none_or(|n|n.len()>1024)||mark["offset"].as_f64().is_none_or(|v|v.abs()>100000.){
+            return Err("Check markup ID, type, color, offset and label.".into());
+        }
+        for point in if kind=="angle"{&["a","b","c"][..]}else{&["a","b"][..]}{
+            for axis in ["x","y"]{
+                if mark[*point][axis].as_f64().is_none_or(|n|n.abs()>1e6){return Err("Invalid coordinate in a drawing markup.".into())}
+            }
+        }
+    }
+    let pic=&drawing["overlay"];
+    if !pic.is_null(){
+        let data=pic["src"].as_str().unwrap_or("");
+        let (prefix,body)=data.split_once(',').ok_or("Invalid photo data.")?;
+        if !matches!(prefix,"data:image/png;base64"|"data:image/jpeg;base64"|"data:image/webp;base64")
+            ||body.is_empty()||body.len()>16*1024*1024||!body.bytes().all(|n|n.is_ascii_alphanumeric()||matches!(n,b'/'|b'+'|b'='))
+            ||pic["visible"].as_bool().is_none()||!["x","y","width","height","angle","opacity"].iter().all(|k|pic[*k].as_f64().is_some_and(|n|n.abs()<=1e6))
+            ||pic["width"].as_f64().unwrap_or_default()<=0.||pic["height"].as_f64().unwrap_or_default()<=0.{
+            return Err("Use an embedded PNG, JPEG or WebP image with valid dimensions.".into());
+        }
+    }
+    Ok(())
+}

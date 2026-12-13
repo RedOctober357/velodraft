@@ -1,5 +1,12 @@
 {
   "g": {
+    "hipSetback": 22,
+    "hipRise": 76,
+    "wristBack": 26,
+    "wristRise": 24,
+    "ankleFromHeel": 51,
+    "ankleAbove": 59,
+    "fitWidth": true,
     "frontRimOffset": 0,
     "rearRimOffset": 0,
     "frontCrossNd": -1,

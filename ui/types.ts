@@ -8,8 +8,8 @@ export type G=typeof defaults.g
 export type Key=keyof G
 export type NumberKey={[K in Key]:G[K] extends number?K:never}[Key]
 export type Design={g:G,tubes:Record<string,Tube>}
-export type Style={frame:string,accent:string,fork:string,ink:string,wordmark:string,rim:string,sidewall:string,tire:string,spoke:string,silver:string,post:string,saddle:string,bar:string,tape:string,finish:string,decalOffset:number,decalSize:number}
-export type Mark={id:string,kind:'length'|'h'|'v'|'angle'|'note'|'line'|'circle',a:V,b:V,c?:V,pa?:string,pb?:string,offset:number,text:string,color:string}
+export type Style={frame:string,accent:string,fork:string,ink:string,wordmark:string,rim:string,sidewall:string,tire:string,spoke:string,silver:string,post:string,saddle:string,bar:string,tape:string,finish:string,decalOffset:number,decalSize:number,paintTubes:Record<string,string>,surface:string,stripeColor:string,stripeAt:number,stripeWidth:number,stripeType:string,decalAngle:number,decalWidth:number,decalStyle:string,topLabel:string,topSize:number,topAt:number,fadeAt:number}
+export type Mark={id:string,kind:'length'|'h'|'v'|'angle'|'note'|'line'|'circle',a:V,b:V,c?:V,pa?:string,pb?:string,pc?:string,offset:number,text:string,color:string}
 export type Overlay={src:string,x:number,y:number,width:number,height:number,opacity:number,angle:number,visible:boolean}
 export type Drawing={marks:Mark[],overlay:Overlay|null}
 export type Doc={format:'velodraft',version:1,name:string,revision:string,design:Design,notes:string,style:Style,drawing:Drawing,hardware:{bike?:string,bikecad?:string,dropout?:string,choices?:Record<string,string>,installed?:Record<string,string>},sourceWarnings:string[]}
@@ -44,7 +44,8 @@ export type Die={id:string,name:string,radius:number,diameter:number,material:st
 export type Jig={face:'bottom'|'middle'|'top',htx:number,hty:number,dax:number,day:number,seat:number,diff:number,raw:number,bare:boolean,left:number,right:number}
 export type Shop={dieClock:number,dies:Die[],chosen:Record<string,string>,jig:Jig,angle:'included'|'off',guide:GuideOptions,schedule:ScheduleOpt}
 export type Print={paper:'Letter'|'A4'|'A3'|'Tabloid'|'Roll',margin:number,overlap:number,scale:number,precision:number,stamp:string}
-export type Prefs={shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
+export type RiderPreset={name:string,fields:Partial<G>}
+export type Prefs={snap:boolean,gridSnap:number,markColor:string,riders:RiderPreset[],shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
 export const library=catalog
 export const references=sources
 export const series=(key:string):Preset[]=>(catalog as unknown as Record<string,Preset[]>)[key]||[]
@@ -54,10 +55,11 @@ export function activeIds(d:Design,s:Solution){
  return ['tt','dt','st','ht','bb','cs','csL','ss','ssL','brace'].filter(id=>s.tubes[id]&&!(id==='tt'&&!g.topPresent||id==='dt'&&!g.downPresent||id==='bb'&&!g.bbPresent))
 }
 export function profile(d:Design,id:string){return d.tubes[id.endsWith('L')&&!d.g.asymmetric?id.slice(0,-1):id]??d.tubes[id.slice(0,2)]}
+export const shopName=(id:string)=>/^(cs|ss)/.test(id)?tubeLabel[id.slice(0,2)]+(id.endsWith('L')?' · Non-drive':' · Drive'):tubeLabel[id]
 export const shortName=(id:string)=>({cs:'CS · R',ss:'SS · R',csL:'CS · L',ssL:'SS · L',brace:'Brace'} as Record<string,string>)[id]??id.toUpperCase()
 export const makerDie=(name:string,radius:number,diameter=0,id=name):Die=>({id,name,radius,diameter,material:'Any',comp:0,percent:0,adjust:0})
 export const firstPrefs:Prefs={
- digits:1,unit:'mm',theme:'light',parts:[],templates:[],
+ digits:1,snap:true,gridSnap:0,markColor:'#9a491d',unit:'mm',theme:'light',parts:[],templates:[],riders:[],
  layers:{grid:true,dims:true,frame:true,fork:true,wheels:true,cockpit:true,drive:true,brakes:true,extras:true,center:false,clear:false,annotations:true,rider:true,handles:false,ground:true},
  dims:['reach','stack','wheelbase','headAngle','seatAngle','chainstay'],
  shop:{dieClock:0,dies:[makerDie('Cobra 4.5″',114.3),makerDie('Cobra 6.75″',171.45),makerDie('Cobra 9″',228.6),makerDie('R115 · nominal',115),makerDie('R170 · nominal',170),makerDie('R230 · nominal',230),makerDie('R100',100),makerDie('R110',110),makerDie('R220',220)],

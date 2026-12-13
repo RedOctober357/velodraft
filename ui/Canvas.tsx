@@ -3,6 +3,8 @@ import {ChevronDown,Move,MousePointer2,Ruler,Scan,Minus,Plus,Maximize,Layers,Und
 import {Scene,V,Prefs,ViewMode,DimKey,NumberKey,Key,Mark,Layers as LayerValues} from './types'
 import {pt,off,mid,mul,sub,add,angle,len,unit,perp,dist,clamp,compact,fmt,fmtU,rot,linePath,polar,O,xy} from './math'
 import {Bike} from './Bike'
+import {Rider} from './Rider'
+import {anchors,markData,markLabel,pointNames,toolNames} from './marks'
 import {Dimensions,Dimension,Caption,Arrow} from './Dimensions'
 import {At,Line,Disc} from './RunningGear'
 import {useV} from './studio'
@@ -15,8 +17,8 @@ export function bounds(scene:Scene,mode:ViewMode,layer:LayerValues,rider=false,d
  return {left:p.rear.x-(wheels?g.rearDia/2:72),right:p.front.x+(wheels?g.frontDia/2:110),
   top:Math.max(wheels?Math.max(g.frontDia,g.rearDia)-m.bbHeight:0,
     fit?Math.max(p.saddle.y+42,p.hands.y+65,p.barEnd.y+40,p.steerTop.y+32):Math.max(p.htTop.y+25,p.stTop.y+20),
-    rider?p.head.y+145:0)+(layer.dims?(dims.includes('barX')?184:dims.includes('reach')?109:28):0),
-  bottom:Math.min(wheels?-m.bbHeight:-54,mode==='bike'&&g.bbPresent?-g.crank-19:0)-(layer.dims?108:23)}
+    rider?p.head.y+190:0)+(layer.dims&&!rider?(dims.includes('barX')?184:dims.includes('reach')?109:28):0),
+  bottom:Math.min(wheels?-m.bbHeight:-54,mode==='bike'&&g.bbPresent?-g.crank-19:0)-(layer.dims&&!rider?108:23)}
 }
 export function useSize<T extends HTMLElement>(){
  const ref=useRef<T>(null)
@@ -48,17 +50,22 @@ function Tags(){
  })}
  </g>
 }
-function DrawMarks({scene,prefs,u}:{scene:Scene,prefs:Prefs,u:number}){
+export function DrawMarks({scene,prefs,u,pick}:{scene:Scene,prefs:Prefs,u:number,pick?:(id:string)=>void}){
  const marks=scene.doc.drawing.marks
  return <g>
  {marks.map(q=>{
-   const a=q.pa?scene.s.p[q.pa]||q.a:q.a,b=q.pb?scene.s.p[q.pb]||q.b:q.b
-   const x=xy(a),y=xy(b),r=dist(x,y)
-   if(q.kind==='line')return <Line key={q.id} a={a} b={b} c={q.color} w={2*u}/>
-   if(q.kind==='circle')return <Disc key={q.id} p={a} r={r} stroke={q.color} w={1.5*u}/>
-   if(q.kind==='note')return <g key={q.id}><Arrow a={b} b={a} c={q.color} u={u} both={false}/><Caption p={b} text={q.text} c={q.color} u={u} tone="plain"/></g>
-   const val=q.kind==='h'?Math.abs(x.x-y.x):q.kind==='v'?Math.abs(x.y-y.y):r
-   return <Dimension key={q.id} a={x} b={y} da={q.offset+(q.kind==='h'?a.y:q.kind==='v'?a.x:0)} dir={q.kind==='h'?'x':q.kind==='v'?'y':undefined} u={u} text={q.text||fmtU(val,prefs.unit,prefs.digits)} c={q.color}/>
+   const {a,b,c,arc,measure,angleAt,length,r}=markData(scene,q)
+   const text=markLabel(q,measure,prefs),color=q.color
+   return <g key={q.id} data-mark={q.id} style={pick?{cursor:'pointer'}:undefined} onClick={pick?e=>{e.stopPropagation();pick(q.id)}:undefined}>
+    {q.kind==='line'?<Line a={a} b={b} c={color} w={2*u}/>:
+     q.kind==='circle'?<><Disc p={a} r={length} stroke={color} w={1.5*u}/><Line a={a} b={b} c={color} w={u}/><Caption p={b} text={text} c={color} u={u} tone="plain"/></>:
+     q.kind==='note'?<><Arrow a={b} b={a} c={color} u={u} both={false}/><Caption p={b} text={q.text} c={color} u={u} tone="plain"/></>:
+     q.kind==='angle'?<>
+       <path d={linePath([a,b,c])} stroke={color} strokeDasharray={`${4*u} ${3*u}`} strokeWidth={u} fill="none"/>
+       <path d={linePath(arc)} stroke={color} strokeWidth={1.5*u} fill="none"/>
+       <Caption p={angleAt(.5,r+16*u)} text={text} c={color} u={u} tone="plain"/>
+     </>:<Dimension a={a} b={b} da={q.offset+(q.kind==='h'?a.y:q.kind==='v'?a.x:0)} dir={q.kind==='h'?'x':q.kind==='v'?'y':undefined} u={u} text={text} c={color}/>}
+   </g>
  })}
  </g>
 }
@@ -68,6 +75,7 @@ export function Canvas(){
  const [ref,{w,h}]=useSize<HTMLDivElement>()
  const [pan,move]=useState(pt(0,0)),[z,setZoom]=useState(1)
  const [menu,setMenu]=useState(''),[hover,pointAt]=useState<V>(),[start,markStart]=useState<{p:V,key?:string}>()
+ const [vertex,corner]=useState<{p:V,key?:string}>()
  const [edit,setEdit]=useState<DimKey>()
  const drag=useRef<{x:number,y:number,initial:V,handle?:string,moved?:boolean}|undefined>(undefined)
  const stop=useRef(false)
@@ -80,7 +88,7 @@ export function Canvas(){
  const toPoint=(x:number,y:number)=>rot(pt((x-cx)/scale,(cy-y)/scale),-pitch)
  const screen=(q:V)=>{let n=rot(q,pitch);return pt(cx+n.x*scale,cy-n.y*scale)}
  useEffect(()=>{move(O);setZoom(1);setMenu('');setEdit(undefined);markStart(undefined)},[zoomReset,page])
- useEffect(()=>{markStart(undefined)},[tool])
+ useEffect(()=>{markStart(undefined);corner(undefined)},[tool,doc])
  const zoom=(k:number,x=w/2,y=h/2)=>{
     let next=clamp(z*k,.28,16),f=next/z
     move(pt(pan.x*f+(x-w/2)*(1-f),pan.y*f+(y-h/2-3)*(1-f)));setZoom(next)
@@ -89,15 +97,17 @@ export function Canvas(){
  const ruler=[.5,1,2,5].map(n=>n*mmStep).find(n=>n*scale>=68)||mmStep
  const step=25*scale*(scale<.42?2:scale>1.4?.25:1)
  const front=p[sim+'Axle']??p.front
- const keyNames=['bb','htTop','htBottom','ttA','ttB','dtA','dtB','rear','front','saddle','bar','stTop','crown','hands','csA','csB','ssA','ssB','post','pedal','stand']
+ const keyNames=anchors(data)
  const nearest=(q:V)=>{
     const k=keyNames.filter(k=>p[k]).sort((a,b)=>dist(xy(p[a]),q)-dist(xy(p[b]),q))[0]
-    return dist(xy(p[k]),q)<13*u?{p:xy(p[k]),key:k}:{p:q}
+    if(prefs.snap&&k&&dist(xy(p[k]),q)<13*u)return {p:xy(p[k]),key:k}
+    const grid=prefs.gridSnap
+    return {p:grid>0?pt(Math.round(q.x/grid)*grid,Math.round(q.y/grid)*grid):q,key:undefined}
  }
  const local=(e:React.PointerEvent|React.WheelEvent)=>{
    const rect=ref.current!.getBoundingClientRect();return pt(e.clientX-rect.left,e.clientY-rect.top)
  }
- const isMark=['length','h','v','note','line','circle'].includes(tool)
+ const isMark=Object.hasOwn(toolNames,tool)
  const down=(e:React.PointerEvent<SVGSVGElement>)=>{
    if(e.button===2)return
    setMenu('');setEdit(undefined)
@@ -105,11 +115,12 @@ export function Canvas(){
    if(isMark&&e.button===0){
     let at=e.altKey?{p:world,key:undefined}:nearest(world)
     if(!start){markStart(at);return}
-    if(dist(start.p,at.p)<.01)return
-    const mark:Mark={id:Date.now().toString(36),kind:tool as Mark['kind'],a:start.p,b:at.p,pa:start.key,pb:at.key,text:tool==='note'?'Note':'',offset:42,color:'#985021'}
-    v.commit({...data,doc:{...doc,drawing:{...doc.drawing,marks:[...doc.drawing.marks,mark]}}})
-    markStart(undefined)
-    if(tool==='note'){inspect('Drawing');v.setSub(mark.id)}
+    if(dist(vertex?.p||start.p,at.p)<.01)return
+    if(tool==='angle'&&!vertex){corner(at);return}
+    const mark:Mark={id:Date.now().toString(36),kind:tool as Mark['kind'],a:start.p,b:vertex?.p||at.p,pa:start.key,pb:vertex?.key??(vertex?undefined:at.key),c:vertex?at.p:undefined,pc:vertex?at.key:undefined,text:tool==='note'?'Note':'',offset:vertex?100:42,color:prefs.markColor}
+    v.draw({marks:[...doc.drawing.marks,mark]})
+    markStart(undefined);corner(undefined);v.setSub(mark.id)
+    if(tool==='note'){inspect('Drawing')}
     return
    }
    let handle=(e.target as Element).closest('[data-handle]')?.getAttribute('data-handle')||undefined
@@ -118,7 +129,7 @@ export function Canvas(){
    if(e.button===1||tool==='pan'||handle)e.currentTarget.setPointerCapture(e.pointerId)
  }
  const motion=(e:React.PointerEvent<SVGSVGElement>)=>{
-   const q=local(e),world=toPoint(q.x,q.y);pointAt(isMark?nearest(world).p:world)
+   const q=local(e),world=toPoint(q.x,q.y);pointAt(isMark&&!e.altKey?nearest(world).p:world)
    if(!drag.current||!e.buttons)return
    let a=drag.current
    const dx=e.clientX-a.x,dy=e.clientY-a.y
@@ -164,11 +175,13 @@ export function Canvas(){
    <g transform={`rotate(${pitch})`}>
     {before&&before.visible&&<image href={before.src} width={before.width} height={before.height} opacity={before.opacity} transform={`translate(${before.x} ${before.y}) rotate(${before.angle}) scale(1 -1)`} x={-before.width/2} y={-before.height/2}/>}
     {v.ghost&&v.snapshot&&<g opacity=".38"><Bike scene={v.snapshot} layers={{...layer,wheels:true}} mode="print" uid="ghost"/></g>}
+    {rider&&<Rider scene={data} crank={crank??v.g.crankAngle} u={u} options={v.riding} back/>}
     <Bike scene={data} layers={layer} mode={model} pick={choose} selected={panel==='Tubes'?v.id:''} front={front} crank={crank}/>
+    {rider&&<Rider scene={data} crank={crank??v.g.crankAngle} u={u} options={v.riding}/>}
     {layer.clear&&<Tags/>}
     {layer.dims&&sim==='sagged'&&!rider&&<Dimensions scene={data} prefs={prefs} scale={scale} pick={k=>{if(!isMark&&tool==='select')setEdit(k)}}/>}
-    {layer.annotations&&<DrawMarks scene={data} prefs={prefs} u={u}/>}
-    {start&&hover&&<Dimension a={start.p} b={hover} da={0} u={u} c="#b9501e" text={fmt(dist(start.p,hover))}/>}
+    {layer.annotations&&<DrawMarks scene={data} prefs={prefs} u={u} pick={tool==='select'?id=>{if(!stop.current){inspect('Drawing');v.setSub(id)}}:undefined}/>}
+    {start&&hover&&isMark&&<g opacity=".84" pointerEvents="none"><DrawMarks scene={{...data,doc:{...doc,drawing:{...doc.drawing,marks:[{id:'preview',kind:vertex?'angle':tool==='angle'?'line':tool as Mark['kind'],a:start.p,b:vertex?.p||hover,c:vertex?hover:undefined,offset:vertex?100:0,text:tool==='note'?'Note':'',color:prefs.markColor}]}}}} prefs={prefs} u={u}/></g>}
     {isMark&&hover&&<Disc p={hover} r={6*u} stroke="#cc661e" w={1.8*u}/>}
     {layer.handles&&tool==='select'&&sim==='sagged'&&['htTop','bar','rear','saddle'].map(k=><g key={k} data-handle={k} style={{cursor:'move'}}><Disc p={p[k]} r={9*u} fill="#1860dc" stroke="white" w={2*u}/><Disc p={p[k]} r={3*u} fill="white"/></g>)}
    </g>
@@ -178,7 +191,7 @@ export function Canvas(){
    {collapsed&&<IconButton icon={PanelLeftOpen} title="Open inspector" onClick={()=>setCollapsed(false)}/>}
    <IconButton icon={MousePointer2} title="Select a component" active={tool==='select'} onClick={()=>setTool('select')}/>
    <IconButton icon={Move} title="Pan drawing" active={tool==='pan'} onClick={()=>setTool('pan')}/>
-   <IconButton icon={Ruler} title="Measure point to point (M)" active={isMark} onClick={()=>setTool(isMark?'select':'length')}/>
+   <IconButton icon={Ruler} title="Measure point to point (M)" active={isMark} onClick={()=>{setSim('sagged');layers({annotations:true});setTool(isMark?'select':'length')}}/>
    <div className="rule"/>
    <button className="drop" onClick={()=>setMenu(menu==='model'?'':'model')}>{model==='bike'?'Complete bike':model==='frame'?'Frame layout':'Line drawing'}<ChevronDown size={13}/></button>
   </div>
@@ -203,7 +216,7 @@ export function Canvas(){
    <IconButton icon={Plus} title="Zoom in" onClick={()=>zoom(1.25)}/>
    <div className="rule"/><IconButton icon={Scan} title="Fit drawing (F)" onClick={v.fit}/>
   </div>
-  {isMark?<div className="canvasnote">{start?'Pick the next point':'Pick a start point'} · Esc to finish</div>:sim!=='sagged'?<div className="canvasnote">{sim==='unloaded'?'Topped out':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmt(m[sim+'BbHeight'])} mm</div>:null}
+  {isMark?<div className="canvasnote">{toolNames[tool]} · {vertex?'Pick the last point':start?tool==='angle'?'Pick the vertex':'Pick the next point':'Pick a start point'} · Esc to finish</div>:sim!=='sagged'?<div className="canvasnote">{sim==='unloaded'?'Topped out':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmt(m[sim+'BbHeight'])} mm</div>:null}
  </div>
 }
 

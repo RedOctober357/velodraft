@@ -13,8 +13,13 @@ import {Print,tubeLabel,Shop,Schedule,shortName,Pattern,Doc} from './types'
 import {fmt,compact,clamp,times} from './math'
 import {Sheet} from './print/draft'
 import {zipSync,strToU8} from 'fflate'
+import {FrameOptions,frameDefault,FrameView} from './print/frame'
+import {packDefault,PackOptions} from './print/packet'
+import {TileMap,mapOf,MapSelection} from './TileMap'
 import {StayMode} from './print/stays'
-export const names=(key:string)=>tubeLabel[key]+(['cs','ss'].includes(key)?' · drive':'')
+export {shopName as names} from './types'
+import {shopName as names} from './types'
+const initialFrame=(k:Job):FrameOptions=>k==='Full'?{...frameDefault,view:'frame',centers:true,dimensions:false,markup:false}:frameDefault
 function PageNav({pages,index,move}:{pages:Sheet[],index:number,move:(n:number)=>void}){
  const current=pages[index],tile=current?.tile
  if(!current)return null
@@ -33,10 +38,13 @@ function PageNav({pages,index,move}:{pages:Sheet[],index:number,move:(n:number)=
   </div>
  </div>
 }
-export function BookPreview({pages,error,index,move}:{pages:Sheet[],error:string,index:number,move:(n:number)=>void}){
+export function BookPreview({pages,error,index,move,skip,setSkip,map,toggle}:{pages:Sheet[],error:string,index:number,move:(n:number)=>void,map:boolean,toggle:(state:boolean)=>void}&MapSelection){
  const [scale,zoom]=useState(1)
  const box=useRef<HTMLDivElement>(null),[size,resize]=useState({w:610,h:440})
  const q=pages[index]
+ const tiles=useMemo(()=>mapOf(q,index),[q,index])
+ const active=!!(tiles&&map)
+ const inspect=(n:number)=>{move(n);toggle(false)}
  useEffect(()=>{
    if(!box.current)return
    const obs=new ResizeObserver(([r])=>resize({w:r.contentRect.width,h:r.contentRect.height}))
@@ -46,68 +54,94 @@ export function BookPreview({pages,error,index,move}:{pages:Sheet[],error:string
  const k=q?Math.max(.01,Math.min((size.w-42)/q.w,(size.h-32)/q.h))*scale:1
  return <div className="bookview">
    <div className="bookcap">
-    <b>{q?.name||'Drawing preview'}</b><div className="grow"/>
-    {q&&<span>{compact(q.w)} × {compact(q.h)} mm</span>}
-    <IconButton title="Zoom out" icon={ZoomOut} onClick={()=>zoom(clamp(scale-.3,1,5))} disabled={!q||scale<=1}/>
+    <b>{active?tiles?.raw.name:q?.name||'Drawing preview'}</b><div className="grow"/>
+    {tiles&&<Button icon={active?FileText:LayoutTemplate} onClick={()=>toggle(!map)}>{active?'View sheet':'Tile map'}</Button>}
+    {!active&&q&&<span>{compact(q.w)} × {compact(q.h)} mm</span>}
+    {!active&&<><IconButton title="Zoom out" icon={ZoomOut} onClick={()=>zoom(clamp(scale-.3,1,5))} disabled={!q||scale<=1}/>
     <IconButton title="Fit sheet" icon={Maximize2} onClick={()=>zoom(1)}/>
-    <IconButton title="Zoom in" icon={ZoomIn} onClick={()=>zoom(clamp(scale+.3,1,5))} disabled={!q||scale>=5}/>
+    <IconButton title="Zoom in" icon={ZoomIn} onClick={()=>zoom(clamp(scale+.3,1,5))} disabled={!q||scale>=5}/></>}
    </div>
    <div ref={box} className="sheetscroll">
-    {error?<div className="guideError"><AlertCircle size={22}/><h3>Check the drawing</h3><p>{error}</p></div>:q?<div className="booktrack"><div className="bookleaf" style={{width:q.w*k,height:q.h*k}}><SheetPreview sheet={q}/></div></div>:<div className="pending">Preparing preview…</div>}
+    {error?<div className="guideError"><AlertCircle size={22}/><h3>Check the drawing</h3><p>{error}</p></div>:active&&tiles?<TileMap view={tiles} skip={skip} setSkip={setSkip} move={inspect} width={size.w} height={size.h}/>:q?<div className="booktrack"><div className="bookleaf" style={{width:q.w*k,height:q.h*k}}><SheetPreview sheet={q}/></div></div>:<div className="pending">Preparing preview…</div>}
    </div>
-   <PageNav pages={pages} index={index} move={move}/>
+   <PageNav pages={pages} index={index} move={inspect}/>
  </div>
 }
 export function Export(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,print=prefs.print
  const pats=usePatterns(),runs=useSchedule()
- const first=(Object.keys(jobs).includes(v.sub)?v.sub:'Cut') as Job
+ const first=(Object.keys(jobs).includes(v.sub)?v.sub:'Design') as Job
  const pick=(kind:Job)=>kind==='Stays'?v.stay:kind==='Bends'||kind==='Stock'?v.id:v.notch
- const [opt,change]=useState<Layout>({kind:first,id:pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
+ const [opt,change]=useState<Layout>({kind:first,frame:initialFrame(first),pack:packDefault,id:pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  const ctx=useMemo<Batch>(()=>({...v.data,prefs,shop,print,pats:pats??[],runs}),[v.data,prefs,pats,runs])
- const {kind,id,mode}=opt
- const set=(p:Partial<Layout>)=>{change(old=>({...old,...p}));show(0)}
+ const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
+ const [one,choose]=useState(false),[map,toggle]=useState(first==='Full')
+ const [missing,omit]=useState<{pages:Sheet[],indexes:Set<number>}>()
+ const usesTubes=['Bends','Stays','Notching','Stock','Wrap'].includes(kind)
+ const updateFrame=(partial:Partial<FrameOptions>)=>set({frame:{...frame,...partial}})
+ const updatePack=(partial:Partial<PackOptions>)=>set({pack:{...pack,...partial}})
+ const set=(p:Partial<Layout>)=>{change(old=>({...old,...p}));show(0);choose(false);if(p.kind)toggle(p.kind==='Full')}
  const paper=(p:Partial<Print>)=>v.pref({print:{...print,...p}})
  const options=eligible(ctx,kind)
  const multi:[string,string][]=[...(kind==='Stays'?[['stays','Both drive-side stays']]:[['main','Front triangle']]) as [string,string][],['all',kind==='Stays'?'All four stays':'All tubes']]
  const targets=[...options.map(k=>[k,names(k)] as [string,string]),...multi]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
-   if(!pats||!Object.keys(runs).length)return {pages:[],error:''}
-   try{return {pages:produce(ctx,opt),error:''}}catch(e){return {pages:[],error:errorText(e)}}
+   if((['Pack','Wrap','Notching'].includes(kind)&&!pats)||(['Pack','Stays','Bends'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
+   try{const pages=produce(ctx,opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt])
  const index=Math.min(sheet,Math.max(0,pages.length-1))
+ const skip=missing?.pages===pages?missing.indexes:new Set<number>()
+ const setSkip=(indexes:Set<number>)=>{choose(false);omit({pages,indexes})}
+ const selected=one&&pages.length>1?[pages[index]]:pages.filter((q,i)=>!skip.has(i))
  const save=async(preview=false)=>{
-   if(busy||!pages.length)return
+   if(busy||!selected.length)return
    work(preview?'Opening…':'Saving…')
    try{
-    const name=doc.name+' '+jobs[kind]+(!['Fixture','Cut'].includes(kind)&&tubeLabel[current]?' '+shortName(current):'')
+    const name=doc.name+' '+jobs[kind]+(usesTubes&&tubeLabel[current]?' '+shortName(current):'')+(one&&pages.length>1?' sheet '+(index+1):skip.size?' selection':'')
     let path:string|null
-    if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(pages,doc,jobs[kind]),preview)
-    else if(pages.length===1)path=await saveOutput(name,'svg',sheetSvg(pages[0]))
+    if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(selected,doc,jobs[kind]),preview)
+    else if(selected.length===1)path=await saveOutput(name,'svg',sheetSvg(selected[0]))
     else{
       const zip:Record<string,Uint8Array>={}
-      pages.forEach((page,i)=>zip['sheet-'+String(i+1).padStart(2,'0')+'.svg']=strToU8(sheetSvg(page)))
+      selected.forEach((page,i)=>zip['sheet-'+String(pages.indexOf(page)+1).padStart(2,'0')+'.svg']=strToU8(sheetSvg(page)))
       path=await saveOutput(name,'zip',zipSync(zip,{level:5}))
     }
     if(path)v.say(preview?'Opened in your PDF viewer. Select Actual size to print.':'Saved '+path.split(/[\\/]/).at(-1),'ok')
    }catch(e){v.problem(e)}finally{work('')}
  }
  const jobOptions=Object.entries(jobs) as [string,string][]
- const tiled=pages.some(q=>!!q.tile)
+ const tiled=pages.some(q=>!!q.tile)||kind==='Scale'
  const endOptions=pats?.filter(p=>p.id===current)||[]
  return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
-  <span className="minor">{pages.length?pages.length+(pages.length===1?' sheet':' sheets'):''}{tiled?'  ·  Print at actual size':''}</span><div className="grow"/>
+  <span className="minor">{one&&pages.length>1?'Sheet '+(index+1)+' only':skip.size?selected.length+' of '+pages.length+' sheets':pages.length?pages.length+(pages.length===1?' sheet':' sheets'):''}{tiled?'  ·  Print at actual size':''}</span><div className="grow"/>
   <Button onClick={v.dismiss} disabled={!!busy}>Close</Button>
-  <Button icon={Printer} onClick={()=>save(true)} disabled={!pages.length||!!busy}>Open to print</Button>
-  <Button icon={busy?LoaderCircle:Download} kind="primary" disabled={!pages.length||!!busy} onClick={()=>save()}>{busy||('Save '+(format==='pdf'?'PDF':pages.length>1?'SVGs (.zip)':'SVG'))}</Button>
+  <Button icon={Printer} onClick={()=>save(true)} disabled={!selected.length||!!busy}>Open to print</Button>
+  <Button icon={busy?LoaderCircle:Download} kind="primary" disabled={!selected.length||!!busy} onClick={()=>save()}>{busy||('Save '+(format==='pdf'?'PDF':selected.length>1?'SVGs (.zip)':'SVG'))}</Button>
  </>}>
   <div className="exportpane">
    <div className="scroll">
     <Section name="Drawing">
-     <Select value={kind} set={k=>set({kind:k as Job,id:pick(k as Job)})} options={jobOptions} aria="Drawing type"/>
-     {!['Fixture','Cut'].includes(kind)&&<Select value={current||''} set={id=>set({id})} options={targets} aria="Tubes to print"/>}
+     <Select value={kind} set={k=>set({kind:k as Job,id:pick(k as Job),frame:initialFrame(k as Job)})} options={jobOptions} aria="Drawing type"/>
+     {usesTubes&&<Select value={current||''} set={id=>set({id})} options={targets} aria="Tubes to print"/>}
+     {(kind==='Design'||kind==='Full')&&<>
+       <Select label="View" inline value={frame.view} set={view=>updateFrame({view:view as FrameView})} options={[['bike','Bicycle'],['frame','Frame only'],['triangle','Main triangle'],['rider','With rider']]}/>
+       <Switch label="Centerlines" value={frame.centers} set={centers=>updateFrame({centers})}/>
+       <Switch label="Dimensions" value={frame.dimensions} set={dimensions=>updateFrame({dimensions})}/>
+       <Switch label="100 mm grid" value={frame.grid} set={grid=>updateFrame({grid})}/>
+       {doc.drawing.marks.length>0&&<Switch label="My drawing notes" value={frame.markup} set={markup=>updateFrame({markup})}/>}
+       {kind==='Design'&&<Switch label="Frame color" value={frame.paint} set={paint=>updateFrame({paint})}/>}
+      </>}
+     {kind==='Pack'&&<>
+       <Hint>Includes design, components, wheels, fixture and cut list. Review any holds on the check sheets.</Hint>
+       <Switch label="Rider fit" value={pack.fit} set={fit=>updatePack({fit})}/>
+       <Switch label="Individual stock reports" value={pack.stock} set={stock=>updatePack({stock})}/>
+       <Switch label="Bender records" value={pack.records} set={records=>updatePack({records})}/>
+       <Switch label="Mill setups" value={pack.mills} set={mills=>updatePack({mills})}/>
+       <Switch label="Paper wraps · 1:1" value={pack.wraps} set={wraps=>updatePack({wraps})}/>
+       <Switch label="All four stays · 1:1" value={pack.layouts} set={layouts=>updatePack({layouts})}/>
+     </>}
      {kind==='Fixture'&&<Hint>Fixture scale readings include the corrections saved on this PC. Verify zero before setting the jig.</Hint>}
      {kind==='Stays'&&<>
       <Select label="Views" inline value={mode} set={mode=>set({mode:mode as StayMode})} options={[['both','Side + auxiliary'],['bare','Clean outlines'],['side','Side only'],['plan','Auxiliary only'],['pair','Pair on centerline']]}/>
@@ -121,15 +155,18 @@ export function Export(){
      {kind==='Wrap'&&pats?.some(p=>p.issue&&(id==='all'||p.id===current))&&<Hint warning>A joint needs review. Only verified ends can be printed.</Hint>}
     </Section>
     <Section name="Output">
+     {!!skip.size&&<Button icon={Layers3} onClick={()=>setSkip(new Set())}>Restore {skip.size} skipped</Button>}
+     {pages.length>1&&<Switch label={'Only sheet '+(index+1)+' of '+pages.length} value={one} set={yes=>{choose(yes);if(yes){toggle(false);omit(undefined)}}}/>}
+     {(!map||!mapOf(pages[index],index))&&skip.has(index)&&<Hint warning>This sheet is currently excluded.</Hint>}
      <Segment label="File type" value={format} onChange={type} options={[['pdf','PDF'],['svg','SVG']]}/>
      <Select label="Paper" inline value={print.paper} set={paperKey=>paper({paper:paperKey as Print['paper']})} options={['Letter','A4','A3','Tabloid',['Roll','Custom roll']]}/>
      <NumberBox label="Margin" v={print.margin} set={margin=>paper({margin})} min={5} max={22}/>
-     {tiled&&print.paper!=='Roll'&&<NumberBox label="Page overlap" min={6} max={30} v={print.overlap} set={overlap=>paper({overlap})}/>}
+     {tiled&&kind!=='Scale'&&print.paper!=='Roll'&&<NumberBox label="Page overlap" min={6} max={30} v={print.overlap} set={overlap=>paper({overlap})}/>}
      {tiled&&<Hint>Full-size geometry. Select 100% or Actual size. Check the 100 mm line with a ruler before marking material.</Hint>}
      <label className="fieldLabel">Title block<input className="field" maxLength={48} value={print.stamp} onChange={e=>paper({stamp:e.target.value})}/></label>
     </Section>
    </div>
-   <BookPreview pages={pages} error={error} index={index} move={show}/>
+   <BookPreview pages={pages} error={error} index={index} move={show} map={map&&!one} toggle={show=>{toggle(show);choose(false)}} skip={skip} setSkip={setSkip}/>
   </div>
  </ModalBox>
 }

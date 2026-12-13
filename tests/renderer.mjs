@@ -32,6 +32,7 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
    if(cmd==='poll')return memory.proposal||null
    if(cmd==='resolve'){memory.proposal=null;return true}
    if(cmd==='save'){memory.saved=structuredClone(args.doc);return path.join(dir,'drawing.velo')}
+   if(cmd==='photo')return memory.photo||null
    if(cmd==='open')return memory.open||null
    if(cmd==='ready'){memory.ready=true;return true}
    if(['shareOff','openFolder','openReference','quit','report'].includes(cmd))return true

@@ -6,17 +6,27 @@ import {wrapPages} from './wraps'
 import {millCard} from './mill'
 import {runCard,stayTemplates,StayMode} from './stays'
 
+import {FrameOptions,designReport,fullFrame,frameDefault,riderReport} from './frame'
+import {buildSheet,wheelReport} from './spec'
+import {makePacket,scaleTest,PackOptions} from './packet'
 export const jobs={
+ Design:'Design drawing',
+ Full:'Full-size frame · 1:1',
+ Pack:'Workshop packet',
+ Spec:'Build specification',
+ Fit:'Rider position',
+ Wheels:'Wheels & gearing',
  Stays:'Stay drawings',
  Bends:'Bender record',
  Notching:'Mill setup sheets',
  Wrap:'Paper miter wraps',
  Fixture:'Fixture setup',
  Cut:'Tube cut list',
- Stock:'Individual stock reports'
+ Stock:'Individual stock reports',
+ Scale:'Printer scale check'
 }
 export type Job=keyof typeof jobs
-export type Layout={kind:Job,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean}
+export type Layout={kind:Job,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions}
 export type Batch=PrintCtx&{pats:Pattern[],runs:Record<string,Schedule>,prefs:Prefs}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
@@ -34,6 +44,13 @@ export function gather(ctx:Batch,kind:Job,id:string){
 }
 export function produce(ctx:Batch,opt:Layout):Sheet[]{
  const {kind,id,mode}=opt,ids=gather(ctx,kind,id)
+ if(kind==='Design')return [designReport(ctx,opt.frame??frameDefault)]
+ if(kind==='Full')return fullFrame(ctx,opt.frame??frameDefault)
+ if(kind==='Spec')return [buildSheet(ctx)]
+ if(kind==='Fit')return [riderReport(ctx)]
+ if(kind==='Wheels')return [wheelReport(ctx)]
+ if(kind==='Scale')return [scaleTest(ctx)]
+ if(kind==='Pack')return makePacket(ctx,opt)
  if(kind==='Stock')return ids.map(key=>stockCard(ctx,key))
  if(kind==='Cut')return [cutList(ctx)]
  if(kind==='Fixture')return [fixtureSheet(ctx)]

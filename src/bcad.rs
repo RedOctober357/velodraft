@@ -34,7 +34,9 @@ impl Reader<'_>{
     fn idx(&self,k:&str)->i32{self.num(k,0.) as i32}
     fn yes(&self,k:&str)->bool{self.get(k).eq_ignore_ascii_case("true")}
     fn color(&self,k:&str)->Option<String>{
-        self.get(&format!("{k} color sRGB")).parse::<i64>().ok().map(|n|format!("#{:06x}",n&0xffffff))
+        if let Ok(n)=self.get(&format!("{k} color sRGB")).parse::<i64>(){return Some(format!("#{:06x}",n&0xffffff))}
+        let channel=|name:&str|self.get(&format!("{k} color {name}")).parse::<u8>().ok();
+        Some(format!("#{:02x}{:02x}{:02x}",channel("RED")?,channel("GREEN")?,channel("BLUE")?))
     }
     fn bends(&self,prof:&mut Profile,prefix:&str,id:&str,chord:f64,warnings:&mut Vec<String>){
         prof.bends.clear();
@@ -299,7 +301,7 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         g.front_spokes=count("SPOKES front");g.rear_spokes=count("SPOKES rear");
     }
     if full&&p.contains_key("FRONTROTOR_INCLUDE"){g.brakes=if src.yes("FRONTROTOR_INCLUDE"){"disc"}else{"rim"}.into();}
-    for (k,key) in [("FIRST","frame"),("SECOND","accent"),("FORK","fork"),("TIRES","tire"),("SIDEWALLS","sidewall"),("RIMS","rim"),("TEXTDOWNTUBE1","ink")]{
+    for (k,key) in [("FIRST","frame"),("SECOND","accent"),("FORK","fork"),("TIRES","tire"),("SIDEWALLS","sidewall"),("RIMS","rim"),("TEXTDOWNTUBE1","ink"),("SADDLE","saddle"),("SPOKES","spoke"),("SEATPOST","post"),("HANDLEBAR","bar"),("HANDLEBAR_TAPE","tape")]{
         if let Some(hex)=src.color(k){style.insert(key.into(),Value::String(hex));}
     }
     if p.contains_key("DECAL_DOWNTUBE1"){

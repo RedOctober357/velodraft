@@ -1,4 +1,4 @@
-import {PDFDocument,PDFPage,PDFFont,PDFName,PDFString,rgb,degrees,pushGraphicsState,popGraphicsState,clip,rectangle,endPath,setLineJoin,LineJoinStyle,LineCapStyle} from 'pdf-lib'
+import {PDFDocument,PDFPage,PDFFont,PDFName,PDFHexString,PDFString,rgb,degrees,pushGraphicsState,popGraphicsState,clip,rectangle,endPath,setLineJoin,LineJoinStyle,LineCapStyle} from 'pdf-lib'
 import {sfnt} from './fonts'
 import fontkit from '@pdf-lib/fontkit'
 import plain from '@fontsource/inter/files/inter-latin-400-normal.woff'
@@ -65,6 +65,18 @@ export async function pdfFile(sheets:Sheet[],doc:Doc,title:string){
    const page=pdf.addPage([sheet.w*mm,sheet.h*mm])
    page.pushOperators(setLineJoin(LineJoinStyle.Round))
    draw(sheet,page,asset)
+ }
+ if(sheets.length>1){
+   const c=pdf.context,root=c.nextRef(),refs=sheets.map(()=>c.nextRef())
+   const pages=pdf.getPages()
+   sheets.forEach((sheet,i)=>{
+     const ref=c.obj({Title:PDFHexString.fromText((i+1)+' · '+sheet.name),Parent:root,Dest:[pages[i].ref,'Fit']})
+     if(i>0)ref.set(PDFName.of('Prev'),refs[i-1])
+     if(i+1<refs.length)ref.set(PDFName.of('Next'),refs[i+1])
+     c.assign(refs[i],ref)
+   })
+   c.assign(root,c.obj({Type:'Outlines',First:refs[0],Last:refs.at(-1)!,Count:sheets.length}))
+   pdf.catalog.set(PDFName.of('Outlines'),root)
  }
  return await pdf.save({useObjectStreams:true})
 }

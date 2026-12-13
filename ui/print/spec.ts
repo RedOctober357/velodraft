@@ -1,0 +1,98 @@
+import {Doc,G,V,Prefs,Scene,Pattern,Schedule,Tube,activeIds,tubeLabel,shortName,profile} from '../types'
+import {fmt,compact,pt,clamp,mid,signed,cos,sin,angle,off,rot,dist,mul,sub,add,xy} from '../math'
+import {PrintCtx,Sheet,C,head,foot,gauge,note,table,pageMargin,newSheet,Box} from './draft'
+import {block,cardRow} from './frame'
+import {selectedPart,Family,titles,cogList,gearData,rings} from '../partData'
+import {checks} from '../fitMath'
+export type SpecEntry={part:string,name:string,detail:string}
+export function buildSpec(ctx:Scene){
+ const {doc,s}=ctx,{g,tubes}=doc.design,m=s.m,legacy=doc.hardware.installed||{}
+ const label=(k:Family,match='',fallback='Custom')=>legacy[match]|| (selectedPart(doc,k).part?selectedPart(doc,k).label:fallback)
+ const c=(n:number)=>compact(n)
+ const wheel=(end:'front'|'rear')=>`${c(g[`${end}Tire`])}–${c(g[`${end}Bsd`])} · OD ${c(g[`${end}Dia`])} · inner ${c(g[`${end}RimWidth`])}`
+ const rows:SpecEntry[]=[]
+ const push=(part:string,name:string,detail:string)=>rows.push({part,name,detail})
+ push('Front wheel',label('front','WHEELS'),wheel('front'))
+ push('Rear wheel',label('rear','WHEELS'),wheel('rear'))
+ push('Hubs',label('hub'),`F ${c(g.frontAxle)} × ${c(g.frontHub)}   /   R ${c(g.rearAxle)} × ${c(g.hubWidth)}`)
+ push('Dropouts',label('hanger','REARDROPOUTS',g.hanger),`${g.dropoutType} · ${g.hanger} · thread pitch ${c(g.axleThread)}`)
+ push('Fork',label('fork','FORK'),`A–C ${fmt(m.forkAC)} · offset ${c(g.rake)} · ${g.forkType==='suspension'?c(g.travel)+' travel / '+c(g.sag)+' sag':'rigid'}`)
+ push('Headset',label('headset','HEADSET',g.headset),`Stacks ${c(g.upperStack)} / ${c(g.lowerStack)} · crown seat Ø${c(g.crownRace)}`)
+ push('Stem',label('stem','STEM'),`${c(g.stem)} × ${c(g.stemAngle)}° · clamp Ø${c(g.stemClamp)} · ${c(g.spacers)} spacers`)
+ push('Handlebar',label('bar','HANDLEBAR',g.barStyle),g.barStyle==='drop'?`Width ${c(g.barWidth)} · reach ${c(g.barReach)} · drop ${c(g.barDrop)}`:`Width ${c(g.barWidth)} · rise ${c(g.barRise)} · ${c(g.barSweep)}° back / ${c(g.barUpsweep)}° up`)
+ push('Seatpost',label('post','SEATPOST',g.postType),`Ø${c(g.postDia)} × ${c(g.postLength)} · ${g.postType==='dropper'?c(g.postTravel)+' travel / '+c(g.postShim)+' shim':c(g.postSetback)+' setback'}`)
+ push('Saddle',legacy.SADDLE||'Custom',`Length ${c(g.saddleLength)} · depth ${c(g.saddleDepth)} · tilt ${c(g.saddleTilt)}°`)
+ if(g.bbPresent){
+   push('BB shell',label('shell','',g.bbStandard),`Width ${c(g.bbWidth)} · OD ${c(tubes.bb.h)} · wall ${c(tubes.bb.wall)}`)
+   push('Cranks',label('crank','CRANKS',g.crankMount),`${c(g.crank)} · Q ${c(g.qFactor)} · spindle Ø${c(g.spindle)} · ${c(g.crankBolts)} bolt`)
+   push('Rings',g.crankMount,`${rings(g).map(n=>c(n)+'T').join(' / ')} · line ${c(g.chainLine)} · offset ${c(g.ringOffset)}`)
+   push('Gearing',label('gearing','SPROCKETS',g.drive),`${g.cassette.split(',').join('–')}`)
+   push('Driver',g.freehub,`${g.derailleur} · pitch ${c(g.chainPitch)}`)
+   push('Pedals',legacy.PEDALS||'Custom',`Width ${c(g.pedalWidth)} · stack ${c(g.pedalStack)} · ${c(g.pedalHoles)} crank hole${g.pedalHoles===1?'':'s'}`)
+ }
+ push('Brakes',label('brake','',g.brakes),g.brakes==='disc'?`F ${c(g.frontRotor)} ${g.frontBrakeMount} · R ${c(g.rearRotor)} ${g.rearBrakeMount}`:g.brakes)
+ if(g.brakes==='disc')push('Rotor mounts',`F ${g.frontRotorMount} · R ${g.rearRotorMount}`,`Thickness ${c(g.rotorThick)} · lateral offset ${c(g.rotorOffset)}`)
+ if(g.bottleSt||g.bottleDt)push('Bottle bosses',`Pitch ${c(g.bottleBoss)}`,`${g.bottleDt?'DT '+c(g.bottleDtPos)+'  ':''}${g.bottleSt?'ST '+c(g.bottleStPos):''} from BB end`)
+ if(g.frontRack||g.rearRack)push('Racks','Platform lengths',`${g.frontRack?'Front '+c(g.frontRackLength)+'  ':''}${g.rearRack?'Rear '+c(g.rearRackLength):''}`)
+ if(g.fenders)push('Fenders','Gap to tire',`Front ${c(g.frontFenderGap)} · rear ${c(g.rearFenderGap)}`)
+ return rows
+}
+export function buildSheet(ctx:PrintCtx){
+ const q=newSheet(ctx,'Build specification'),rows=buildSpec(ctx)
+ const {doc,s}=ctx,{g}=doc.design,m=s.m,k=doc.style,l=pageMargin(ctx),r=q.w-l,w=r-l
+ const y=head(q,ctx,'Build specification','Layout and build notes in mm   /   Edited presets use the installed values shown. Confirm components and availability.','Components')
+ const h=Math.min(8.7,(q.h-l-55-y)/(rows.length+1))
+ const at=table(q,l,y,w,[['Item',-30],['Selection',-66],['Layout dimensions',-84]],rows.map(n=>[n.part,n.name,n.detail]),{h,size:Math.min(3.1,h*.49)})
+ const colors=[['Frame',k.frame],['Accent',k.accent],['Fork',k.fork],['Lettering',k.ink],['Sidewalls',k.sidewall],['Rim',k.rim]],cw=w/colors.length
+ colors.forEach(([label,color],i)=>{
+   const x=l+cw*i
+   q.box(x+.3,at+4,cw-1.4,6,.15,C.line,color)
+   q.text(x+.5,at+14.7,label,2.9,C.muted,'plain','start',cw-1.5)
+   q.num(x+.5,at+19.6,color.toUpperCase(),3.1,C.ink,'start',cw-1.5)
+ })
+ const udh=g.hanger==='udh'||g.hanger==='full'
+ const dims=udh?`Rear OLD ${compact(g.hubWidth)}. Frame only ${compact(m.bareFrameMin)}–${compact(m.bareFrameMax)}. D ${compact(g.nonDriveFace)}. Axle L1 ${compact(m.udhAxleL1)} nominal, L2 ${compact(m.udhAxleL2Min)} minimum.`:`Rear OLD ${compact(g.hubWidth)}. Front OLD ${compact(g.frontHub)}. Verify installed dropout geometry and axle fit.`
+ note(q,{x:l,y:at+24,w,h:18.6},udh?'UDH frame reference · confirm manufacturer interfaces':'Assembly checks',[dims,'Verify shell, headset, tire clearance, rotor mounts, chainline and vendor limits against the parts on hand.'])
+ foot(q,ctx,'Build specification   /   Layout values   /   Confirm edits and installed clearances before fabrication.')
+ return q
+}
+export function wheelReport(ctx:PrintCtx){
+ const {s,doc}=ctx,{m}=s,g=doc.design.g
+ const q=newSheet(ctx,'Wheels and drive'),l=pageMargin(ctx),r=q.w-l,w=r-l
+ const y=head(q,ctx,'Wheels & drive','Hub flange dimensions are measured from center. NDS is non-drive. Positive rim offset moves the spoke bed toward drive.','Wheel build   /   mm')
+ const h=q.h-l-y-13
+ const hh=Math.min(72,h*.33),cw=(w-4)/2
+ ;(['front','rear'] as const).forEach((k,i)=>{
+   const n=(field:string)=>g[k+field as keyof G] as number
+   const c=(field:string)=>compact(n(field))
+   const pattern=g[`${k}Pattern`]
+   block(q,{x:l+(cw+4)*i,y,w:cw,h:hh},(i?'Rear':'Front')+'  /  '+c('Tire')+'–'+c('Bsd'),[
+    ['Tire OD / width',c('Dia')+' / '+c('Tire')],['Inner width / depth',c('RimWidth')+' / '+c('Rim')],
+    ['Axle × OLD',c('Axle')+' × '+compact(i?g.hubWidth:g.frontHub)],['ERD / bed offset',c('Erd')+' / '+c('RimOffset')],
+    ['DS / NDS center',c('Fd')+' / '+c('Fn')],['DS / NDS PCD',c('Pd')+' / '+c('Pn')],
+    ['Construction',pattern==='spokes'?c('Spokes')+' spokes':pattern],
+    ['NDS / DS tension',pattern==='spokes'?fmt(m[k+'TensionRatio'])+'%':'—']
+   ])
+ })
+ const lines:string[][]=[]
+ for(const key of ['front','rear'] as const){
+    if(g[`${key}Pattern`]!=='spokes')continue
+    for(const side of ['DS','ND']){
+       const other=g[`${key}CrossNd`],cross=side==='DS'||other<0?g[`${key}Cross`]:other
+       lines.push([(key==='front'?'Front':'Rear')+' '+(side==='DS'?'DS':'NDS'),compact(g[`${key}Spokes`]/2),compact(cross)+'×',
+         fmt(m[key+'Brace'+side],2)+'°',fmt(m[key+'Spoke'+side],2),signed(g[`${key}SpokeAdjust`],2),fmt(m[key+'AdjustedSpoke'+side],2)])
+    }
+ }
+ const bottom=table(q,l,y+hh+4,w,[['Spokes',-35],['Qty',16],['Cross',22],['Brace',25],['Centerline',29],['Adjust',24],['Length',27]],lines,{h:Math.min(7,h*.031),accent:[6]})
+ const wheelWarnings=s.issues.filter(n=>n.area==='wheels')
+ q.text(l,bottom+5.3,wheelWarnings[0]?.text||'Equal counts per flange. Confirm drilling, spoke heads, nipples, offsets, actual ERD and tension with the selected wheel system.',2.92,wheelWarnings.length?C.orange:C.muted,'plain','start',w)
+ const gearY=bottom+14,cogs=cogList(g)
+ q.text(l,gearY,'Main ring   /   '+compact(g.ring)+'T · '+compact(g.crank)+' mm cranks',3.6,C.navy,'bold','start',w*.7)
+ q.text(r,gearY,compact(g.chainLine)+' mm chainline',3.05,C.muted,'plain','end',w*.28)
+ const step=Math.min(7.6,(q.h-l-18-gearY-3.5)/(cogs.length+1))
+ table(q,l,gearY+3.5,w,[['Cog',-17],['Step',23],['Ratio',24],['Gear in',25],['m / rev',25],['Gain',20],['60 rpm',24],['90 rpm',24]],
+   cogs.map((a,i)=>{const d=gearData(g,g.ring,a);return [a+'T',i?fmt((a/cogs[i-1]-1)*100)+'%':'—',fmt(d.ratio,2),fmt(d.gear),fmt(d.rollout/1000,2),fmt(d.gain,2),fmt(d.speed*2/3),fmt(d.speed)]}),{h:step,size:Math.min(3,step*.61),accent:[7],grey:[1]})
+ q.text(l,q.h-l-11,'Speeds in km/h. Rollout assumes the entered tire OD. Gear steps compare adjacent cog tooth counts.',2.96,C.muted,'plain','start',w)
+ foot(q,ctx,'Wheel build   /   Nominal dimensions. Spoke allowance is set by the builder.')
+ return q
+}

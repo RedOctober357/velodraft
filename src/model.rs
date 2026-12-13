@@ -10,6 +10,13 @@ pub struct Design {
 #[derive(Debug,Clone,Deserialize,Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct Geometry {
+    pub hip_setback: f64,
+    pub hip_rise: f64,
+    pub wrist_back: f64,
+    pub wrist_rise: f64,
+    pub ankle_from_heel: f64,
+    pub ankle_above: f64,
+    pub fit_width: bool,
     pub front_rim_offset: f64,
     pub rear_rim_offset: f64,
     pub front_cross_nd: f64,

@@ -3,28 +3,52 @@ import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
 import {At,Line,Disc,Wheel,Drivetrain,RearGears,Bolt} from './RunningGear'
 
-function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id:string,mark?:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
+export function tubePaint(k:Style,key:string){
+ const id=key.slice(0,2)==='cs'?'cs':key.slice(0,2)==='ss'?'ss':key
+ return k.paintTubes?.[id]||((k.finish==='contrast'&&id==='ht'||k.finish==='rear'&&['cs','ss'].includes(id)||k.finish==='split'&&['tt','ht','ss'].includes(id))?k.accent:k.frame)
+}
+function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id:string,mark:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
  const a=xy(t.a),b=xy(t.b),d=angle(sub(b,a)),v=unit(perp(sub(b,a))),av=mid(a,b)
  const height=Math.max(1,(t.stations[0].h+t.stations.at(-1)!.h)/2)
  const l=add(av,mul(v,-height*.5)),r=add(av,mul(v,height*.5))
  const outline=linePath(t.outlines,true)
- const ink=mode==='print', metallic=t.bends.length===0&&!ink
- const decal=mark?mid(a,b,mark.decalOffset/100):a
+ const ink=mode==='print', fade=mark.finish==='fade'&&!mark.paintTubes?.[t.id]&&!ink
+ const metallic=t.bends.length===0&&!ink&&mark.surface!=='flat'
+ const shades=mark.surface==='gloss'?[-.43,-.2,.05,.5,.02,-.23]:mark.surface==='matte'?[-.16,-.05,.01,.09,.01,-.09]:[-.32,-.1,.015,.2,.025,-.13]
+ const top=t.id==='tt',emblem=top?mark.topLabel:t.id==='dt'?mark.wordmark:'',fs=top?mark.topSize:mark.decalSize
+ const z=t.length*(top?mark.topAt:mark.decalOffset)/100, decal=xy(along(t,z))
+ const tilt=angle(sub(xy(along(t,z+1)),xy(along(t,z-1))))+(top?0:mark.decalAngle)
+ const stripe=t.length*mark.stripeAt/100,sw=mark.stripeWidth
+ const painted=fade?`url(#${id}-fade)`:metallic?`url(#${id})`:c
  return <g onClick={onPick?ev=>{ev.stopPropagation();onPick(t.id)}:undefined} className={onPick?'tubeSelectable':undefined} data-part={t.id} >
   {metallic&&<defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1={l.x} y1={l.y} x2={r.x} y2={r.y}>
-   {[-.32,-.1,.015,.2,.025,-.13].map((f,i)=><stop key={i} offset={[0,.19,.55,.77,.89,1][i]} stopColor={shade(c,f)}/>)}
+   {shades.map((f,i)=><stop key={i} offset={[0,.19,.55,.77,.89,1][i]} stopColor={shade(c,f)}/>)}
   </linearGradient></defs>}
+  {fade&&<defs>
+   <linearGradient id={id+'-fade'} gradientUnits="userSpaceOnUse" x1={a.x} y1={a.y} x2={b.x} y2={b.y}>
+    <stop offset={Math.max(0,mark.fadeAt/100-.23)} stopColor={c}/>
+    <stop offset={Math.min(1,mark.fadeAt/100+.23)} stopColor={mark.accent}/>
+   </linearGradient>
+   <linearGradient id={id+'-sheen'} gradientUnits="userSpaceOnUse" x1={l.x} y1={l.y} x2={r.x} y2={r.y}>
+    {shades.map((f,i)=><stop key={i} offset={[0,.19,.55,.77,.89,1][i]} stopColor={f<0?'black':'white'} stopOpacity={Math.abs(f)}/>)}
+   </linearGradient></defs>}
   {selected&&<path d={outline} stroke="#3582fb" strokeOpacity=".27" strokeWidth="18" fill="none"/>}
-  <path d={outline} strokeLinejoin="round" fill={ink?'white':metallic?`url(#${id})`:c} stroke={selected?'#1764e4':ink?'#38475a':shade(c,-.32)} strokeWidth={selected?3.5:1.5}/>
+  <path d={outline} strokeLinejoin="round" fill={ink?'white':painted} stroke={selected?'#1764e4':ink?'#38475a':shade(c,-.32)} strokeWidth={selected?3.5:1.5}/>
+  {fade&&metallic&&<path d={outline} fill={`url(#${id}-sheen)`}/>}
   {!ink&&!metallic&&<path d={linePath(t.outlines.slice(0,t.stations.length))} stroke={shade(c,.28)} strokeWidth={1.6} fill="none"/>}
-  {!ink&&mark&&mark.wordmark&&<At p={decal} a={d}>
-   <g transform="scale(1 -1) skewX(-11)">
-    <text textAnchor="middle" y={mark.decalSize*.36} fill={mark.ink} fontSize={mark.decalSize} fontWeight={890} letterSpacing={mark.decalSize*.13}>{mark.wordmark}</text>
-   </g>
-  </At>}
-  {t.id==='st'&&!ink&&<At p={mid(a,b,.71)} a={d}>
-    <rect x="-8" y={-height/2} width="9" height={height} fill="#f9f9eb" opacity=".84"/><rect x="5" y={-height/2} width="3" height={height} fill="#faf9ed"/>
-  </At>}
+  {!ink&&mode==='bike'&&(!!emblem||t.id==='st')&&<>
+   <defs><clipPath id={id+'-clip'}><path d={outline}/></clipPath></defs>
+   <g clipPath={`url(#${id}-clip)`}>
+    {emblem&&<At p={decal} a={tilt}>
+     <g transform={`scale(${top?1:mark.decalWidth/100} -1) skewX(${mark.decalStyle==='italic'?-11:0})`}>
+      <text textAnchor="middle" y={fs*.36} fill={mark.ink} fontSize={fs} fontWeight={mark.decalStyle==='light'?480:850} letterSpacing={fs*(mark.decalStyle==='spaced'?.38:.13)}>{emblem}</text>
+     </g>
+    </At>}
+    {t.id==='st'&&mark.stripeType!=='none'&&<At p={xy(along(t,stripe))} a={angle(sub(xy(along(t,stripe+1)),xy(along(t,stripe-1))))}>
+     <rect x={-sw/2} y={-height*2} width={sw} height={height*4} fill={mark.stripeColor}/>
+     {mark.stripeType==='double'&&<rect x={sw} y={-height*2} width={sw*.4} height={height*4} fill={mark.stripeColor}/>}
+    </At>}
+   </g></>}
   {onPick&&<path d={linePath(t.stations.map(v=>v.p))} stroke="transparent" strokeWidth={Math.max(36,height)} fill="none"/>}
  </g>
 }
@@ -188,7 +212,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
  const line='#607695'
  const crankSolution=crank==null?s:{...s,p:{...p,pedal:vec(crank,g.crank),pedalL:vec(crank+180,g.crank)}}
  const part=(key:string)=>pick?{onClick:(e:React.MouseEvent)=>{e.stopPropagation();pick(key)},className:'tubeSelectable','data-part':key}:{}
- const tube=(id:string)=>ids.includes(id)?<TubeSurface key={id} t={s.tubes[id]} c={id==='ht'&&k.finish==='contrast'?k.accent:k.frame} id={uid+'-t-'+id} mark={id==='dt'&&full?k:undefined} selected={selected===id} onPick={pick} mode={mode}/>:null
+ const tube=(id:string)=>ids.includes(id)?<TubeSurface key={id} t={s.tubes[id]} c={tubePaint(k,id)} id={uid+'-t-'+id} mark={k} selected={selected===id} onPick={pick} mode={mode}/>:null
  return <g fill="none" strokeLinejoin="round">
   {drive&&<Drivetrain g={g} s={crankSolution} back/>}
   {layers.wheels&&(['rear','front'] as const).map(name=>{
@@ -211,7 +235,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    {g.enableSSBridge&&<Disc p={p.bridgeSS} r={g.bridgeDia/2} fill={k.accent}/>}
    {tube('brace')}{tube('tt')}{tube('dt')}{tube('st')}{tube('ht')}
    {g.bbPresent&&<g {...part('bb')}>
-    <Disc r={doc.design.tubes.bb.h/2} fill={ink?'#fff':k.frame} stroke={ink?line:shade(k.frame,-.34)} w={2.2}/>
+    <Disc r={doc.design.tubes.bb.h/2} fill={ink?'#fff':tubePaint(k,'bb')} stroke={ink?line:shade(k.frame,-.34)} w={2.2}/>
     <Disc r={doc.design.tubes.bb.h/2-doc.design.tubes.bb.wall} stroke={ink?line:k.accent} w={2.4}/>
    </g>}
    <At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k}/></At>

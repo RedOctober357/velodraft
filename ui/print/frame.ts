@@ -1,0 +1,373 @@
+import {Doc,Scene,G,V,Mark,Prefs,activeIds,tubeLabel,profile} from '../types'
+import {mid,add,sub,off,mul,xy,dist,rot,cos,sin,pt,vec,angle,unit,perp,polar,fmt,compact,fmtU,clamp,times,along,linePath} from '../math'
+import {markData,markLabel} from '../marks'
+import {Sheet,Box,C,newSheet,PrintCtx,pageMargin,head,foot,gauge,table,note,keyRow} from './draft'
+import {tile} from './tile'
+import {checks} from '../fitMath'
+export type FrameView='bike'|'frame'|'triangle'|'rider'
+export type FrameOptions={view:FrameView,centers:boolean,dimensions:boolean,markup:boolean,grid:boolean,paint:boolean}
+export const frameDefault:FrameOptions={view:'bike',centers:false,dimensions:true,markup:true,grid:false,paint:false}
+export const frameNames:Record<FrameView,string>={frame:'Frame layout',triangle:'Main triangle',bike:'Bicycle geometry',rider:'Rider position'}
+export const placeXY=(x:number,y:number,k:number)=>(p:V)=>pt(x+p.x*k,y-p.y*k)
+export const visibleTubes=(ctx:Scene,view:FrameView)=>activeIds(ctx.doc.design,ctx.s).filter(id=>view!=='triangle'||!['ss','ssL','cs','csL'].includes(id))
+export function extent(ctx:Scene,opt:FrameOptions){
+ const {doc,s}=ctx,{p,m}=s,g=doc.design.g,all=visibleTubes(ctx,opt.view)
+ const points=all.flatMap(id=>s.tubes[id].outlines.map(xy))
+ points.push(p.bb,p.stTop,p.htTop,p.htBottom)
+ if(opt.view!=='triangle')points.push(off(p.rear,-25,-25),off(p.rear,30,25))
+ if(opt.view==='bike'||opt.view==='rider'){
+    for(const key of ['front','rear'] as const){
+      const r=g[`${key}Dia`]/2
+      points.push(off(p[key],-r,-r),off(p[key],r,r))
+    }
+    points.push(p.trail,p.steerTop,p.barEnd,off(p.hands,55,20),off(p.saddle,g.saddleLength*.55,26),off(p.saddle,-g.saddleLength*.55,26))
+    points.push(pt(0,-g.crank-20))
+ }
+ if(opt.view==='rider')points.push(off(p.head,130,145),off(p.hip,-75,50))
+ if(opt.markup)for(const mark of doc.drawing.marks){
+   const {a,b,c,d,e,arc,length,r,angleAt}=markData(ctx,mark)
+   if(mark.kind==='angle')points.push(a,b,c,...arc,angleAt(.5,r+4))
+   else if(mark.kind==='circle')points.push(off(a,-length,-length),off(a,length,length))
+   else if(mark.kind==='line'||mark.kind==='note')points.push(a,b)
+   else points.push(a,b,d,e)
+ }
+ let left=Infinity,right=-Infinity,top=-Infinity,bottom=Infinity
+ for(const point of points){
+   left=Math.min(left,point.x);top=Math.max(top,point.y)
+   right=Math.max(right,point.x);bottom=Math.min(bottom,point.y)
+ }
+ return {left,right,top,bottom,width:right-left,height:top-bottom}
+}
+export type ArtBounds=ReturnType<typeof extent>
+export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,box:Box,full=false){
+ const {doc,s}=ctx,{p,m}=s,g=doc.design.g,tubes=doc.design.tubes
+ const project=placeXY(origin.x,origin.y,k)
+ const ids=visibleTubes(ctx,opt.view),bike=['bike','rider'].includes(opt.view),rider=opt.view==='rider'
+ const edge=C.ink,thin=C.muted,soft=C.line,highlight=C.blue,text=full?4.1:2.9
+ const strokes=(p:V[],w=.24,c=edge,d:number[]=[],close=false,fill='')=>q.lines(p.map(project),w,c,d,close,fill)
+ const item=(a:V,b:V,w=.35,c=edge,d:number[]=[])=>strokes([a,b],w,c,d)
+ const ring=(at:V,r:number,w=.22,col=edge,fill='',d:number[]=[])=>{
+   const u=project(at);if(r>0)q.circle(u.x,u.y,r*k,w,col,fill,d)
+ }
+ const axis=(v:V,r=full?6:1.45)=>{const a=project(v);q.cross(a.x,a.y,r,thin)}
+ const pad=full?16:4.3
+ if(opt.grid){
+   q.layer='GRID'
+   const step=100*k,l=box.x+pad,r=box.x+box.w-pad,b=box.y+box.h-pad,t=box.y+pad
+   if(step>1){
+    for(let x=origin.x+Math.ceil((l-origin.x)/step)*step;x<=r;x+=step)q.line(x,t,x,b,.11,C.soft)
+    for(let y=origin.y+Math.ceil((t-origin.y)/step)*step;y<=b;y+=step)q.line(l,y,r,y,.11,C.soft)
+   }
+ }
+ if(bike){
+   q.layer='WHEELS'
+   const rr=g.rearDia/2,fr=g.frontDia/2
+   item(off(p.rear,-rr,-rr),off(p.front,fr,-fr),.24,soft)
+   for(const end of ['front','rear'] as const){
+    const center=p[end],radius=end==='front'?fr:rr,bsd=g[`${end}Bsd`],rim=g[`${end}Rim`]
+    ring(center,radius,full?.31:.36,C.dark)
+    ring(center,bsd/2,.21,thin);ring(center,bsd/2-rim,.20,thin)
+    if(!full&&g[`${end}Pattern`]==='spokes'&&opt.paint){
+      const n=clamp(Math.round(g[`${end}Spokes`]),4,64)
+      for(let j=0;j<n;j++){
+       const theta=j*360/n
+       item(polar(center,theta,bsd/2-rim),polar(center,theta+(j%2?1:-1)*g[`${end}Cross`]*720/n,g[`${end}Pd`]/2),.09,C.grid)
+      }
+    }
+    if(g.brakes==='disc')ring(center,g[`${end}Rotor`]/2,.15,C.line,'',[1.3,.9])
+    ring(center,24,.26,edge)
+    ring(center,g[`${end}Axle`]/2,.24,thin)
+   }
+   q.layer='FORK'
+   const tangent=vec(180-g.headAngle),base=off(p.front,-g.rake*sin(g.headAngle),-g.rake*cos(g.headAngle))
+   const fork=[p.steerTop,p.crown,mid(p.crown,base,.77),p.front]
+   if(!full)strokes(fork,Math.max(.54,22*k),C.dark)
+   strokes(fork,full?.3:.22,edge)
+   if(opt.centers||opt.dimensions)item(off(p.steerTop,tangent.x*25,tangent.y*25),p.trail,.16,soft,[3,1.5])
+   if(full){
+      const normal=vec(90-g.headAngle,g.stanchion/2)
+      for(const d of [normal,mul(normal,-1)])strokes([add(p.crown,d),add(mid(p.crown,base,.77),d),p.front],.18,C.muted,[6,2])
+   }
+   q.layer='CONTACT'
+   const saddleL=polar(p.saddle,180+g.saddleTilt,g.saddleLength*.5),saddleR=polar(p.saddle,g.saddleTilt,g.saddleLength*.5)
+   item(p.stTop,p.post,full?.4:Math.max(.48,15*k),edge)
+   item(p.post,p.clamp,.33)
+   item(saddleL,saddleR,full?.45:Math.max(.57,15*k),edge)
+   strokes([mid(saddleL,p.saddle,.4),p.clamp,mid(p.saddle,saddleR,.7)],.26,thin)
+   item(p.stemBase,p.bar,full?.38:Math.max(.52,21*k),edge)
+   if(g.barStyle==='drop')strokes([p.bar,polar(p.bar,g.barAngle,g.barReach),p.hands,polar(p.bar,g.barAngle-74,g.barDrop)],.55,edge)
+   else strokes([p.bar,p.hands,p.barEnd],.61,edge)
+   ring(p.bar,g.barClamp/2,.27,edge,C.paper)
+   ring(p.hands,13,.25,edge)
+   if(g.bbPresent){
+    q.layer='DRIVE'
+    ring(p.bb,m.ringRadius,.22,soft)
+    ring(p.rear,m.cogRadius,.18,soft)
+    item(p.pedalL,p.pedal,full?.32:.55,C.dark)
+    for(const key of ['pedal','pedalL'])item(off(p[key],-38,0),off(p[key],38,0),full?.32:.51,thin)
+    ;[1,-1].forEach(z=>item(off(p.rear,0,z*m.cogRadius),off(p.bb,0,z*m.ringRadius),.14,soft))
+   }
+ }
+ q.layer='TUBES'
+ for(const id of ['ssL','csL','cs','ss','brace','tt','dt','st','ht']){
+   if(!ids.includes(id))continue
+   const t=s.tubes[id],other=id.endsWith('L')
+   if(other&&!g.asymmetric)continue
+   const color=doc.style.paintTubes?.[id]||((doc.style.finish==='contrast'&&id==='ht'||doc.style.finish==='rear'&&['cs','ss'].includes(id)||doc.style.finish==='split'&&['ht','tt','ss'].includes(id))?doc.style.accent:doc.style.frame)
+   strokes(t.outlines,full?.36:other?.22:.29,other?soft:edge,other?[3,2]:[],true,full||other?'':opt.paint?color:'#ebf2fa')
+ }
+ if(ids.includes('bb')&&g.bbPresent){
+    ring(p.bb,tubes.bb.h/2,.35,edge,full?'':C.paper)
+    ring(p.bb,tubes.bb.h/2-tubes.bb.wall,.17,thin)
+ }
+ if(opt.view!=='triangle'){
+    if(g.enableCSBridge)ring(p.bridgeCS,g.bridgeDia/2,.22,thin)
+    if(g.enableSSBridge)ring(p.bridgeSS,g.bridgeDia/2,.22,thin)
+    if(g.yoke)item(p.bb,p.csB,full?.38:.85,C.muted)
+    ring(p.rear,g.rearAxle/2,.32,edge,full?'':C.paper)
+ }
+ if(opt.centers){
+    q.layer='CENTERS'
+    for(const id of ids.filter(k=>k!=='bb'&&(g.asymmetric||!k.endsWith('L')))){
+     strokes(s.tubes[id].stations.map(q=>q.p),.15,highlight,full?[10,2,2,2]:[2,.9])
+    }
+    for(const v of [p.bb,p.stTop,p.htTop,p.htBottom,p.ttA,p.ttB,p.dtB])axis(v)
+    if(opt.view!=='triangle')axis(p.rear)
+    if(bike){axis(p.front);axis(p.saddle);axis(p.bar)}
+ }
+ if(rider){
+   q.layer='RIDER'
+   const limb=(a:V[],width=1.5,color=C.blue)=>strokes(a,width,color)
+   limb([p.hip,p.kneeL,p.ankleL,p.pedalL],1.2,'#92a5bf')
+   limb([p.hip,p.knee,p.ankle,p.pedal])
+   limb([p.hip,p.shoulder],2.4)
+   limb([p.shoulder,p.elbow,p.wrist,p.hands],1.5)
+   limb([p.shoulder,p.head],1.1)
+   ring(p.head,85,.42,C.blue,C.pale)
+   for(const v of [p.hip,p.shoulder,p.elbow,p.wrist,p.ankle,p.knee,p.pedal]){
+     const a=project(v);q.circle(a.x,a.y,1.37,.44,C.blue,C.paper)
+   }
+   for(const [v,d,val] of [[p.hip,-1,m.hipAngle],[p.elbow,1,m.elbowAngle],[p.knee,1,m.kneeAngle]] as const){
+     const a=project(v);q.line(a.x,a.y,a.x+d*8,a.y-4,.24,highlight)
+     q.text(a.x+d*9,a.y-3,fmt(val)+'°',3.15,highlight,'bold',d<0?'end':'start')
+   }
+ }
+
+
+
+ const dim=(a:V,b:V,d:V,e:V,value:string,color=highlight)=>{
+   const l=dist(d,e)
+   if(l<.001)return
+   const angleDeg=angle(sub(e,d)),bearing=angleDeg>90?angleDeg-180:angleDeg< -90?angleDeg+180:angleDeg
+   for(const [x,y] of [[a,d],[b,e]]){
+     if(dist(x,y)>.6)q.lines([x,add(y,mul(unit(sub(y,x)),1.4))],.16,color,[full?5:1.6,full?2:1])
+   }
+   q.arrow(d,e,color,.2,full?3.5:1.85,true)
+   const wide=value.length*text*.61
+   const shift=mid(d,e)
+   const label=polar(shift,bearing-90,1.3)
+   if(l>wide*.85||full){
+     if(!full){
+       const at=polar(label,bearing-90,text*.34)
+       q.lines([[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>add(at,rot(pt(x*(wide*.5+.55),y*text*.61),bearing))),0,'',[],true,C.paper)
+     }
+     q.text(label.x,label.y,value,text,color,'mono','middle',full?Math.max(16,l):Math.max(9,l+4),bearing)
+   }
+ }
+ if(opt.dimensions&&!rider){
+   q.layer='DIMENSIONS'
+   const b=project(p.bb),f=project(p.front),r=project(p.rear),h=project(p.htTop)
+   const x=full?box.x+box.w-11:box.x+box.w-3,y=full?box.y+12:box.y+6
+   const low=full?box.y+box.h-10:box.y+box.h-3
+   const control=(value:number)=>fmt(value,full?2:1)
+   dim(b,h,pt(b.x,y),pt(h.x,y),control(m.reach))
+   const stackx=x
+   dim(b,h,pt(stackx,b.y),pt(stackx,h.y),control(m.stack))
+   if(opt.view!=='triangle'){
+     if(bike)dim(r,f,pt(r.x,low),pt(f.x,low),control(m.wheelbase))
+     const delta=full?31:7
+     const n=mul(perp(unit(sub(b,r))),delta)
+     dim(r,b,add(r,n),add(b,n),control(m.chainstay))
+   }
+   if(!bike){
+     const ta=project(p.ttA),tb=project(p.ttB),hb=project(p.htBottom)
+     const v=mul(perp(unit(sub(tb,ta))),full?-27:-6)
+     if(g.topPresent)dim(ta,tb,add(ta,v),add(tb,v),control(m.actualTop),C.navy)
+     const w=mul(perp(unit(sub(h,hb))),full?Math.max(tubes.ht.h,tubes.ht.h2)/2+18:Math.max(tubes.ht.h,tubes.ht.h2)*k/2+5)
+     dim(hb,h,add(hb,w),add(h,w),control(m.headLength),C.navy)
+   }
+   const drawAngle=(pivot:V,a:number,r:number)=>{
+     if(!Number.isFinite(a))return
+     const start=180,center=project(pivot),theta=start+a
+     q.lines([off(center,-r*1.2,0),center,polar(center,theta,r*1.15)],.16,highlight)
+     q.lines(times(28).map(i=>polar(center,start+a*i/27,r)),.2,highlight)
+     const at=polar(center,start+a/2,r+(full?9:2.9))
+     const w=text*4.5
+     q.fill(at.x-w/2,at.y-.7*text,w,text*1.36,C.paper)
+     q.text(at.x,at.y+text*.36,control(a)+'°',text,highlight,'mono','middle',w)
+   }
+   drawAngle(p.bb,m.seatAngle,full?70:9)
+   const shift=full?112:Math.min(212,19/k)
+   const center=polar(p.htBottom,-g.headAngle,shift)
+   if(!bike)item(p.htBottom,center,.15,soft,[1.65,1])
+   drawAngle(center,g.headAngle,full?48:6.4)
+ }
+ if(opt.markup){
+   q.layer='MARKUPS'
+   for(const mark of doc.drawing.marks){
+    const {a,b,c,d,e,arc,length,measure,angleAt,r}=markData(ctx,mark)
+    const A=project(a),B=project(b),tone=mark.color
+    const msg=markLabel(mark,measure,{unit:'mm',digits:full?2:1})
+    if(mark.kind==='line')item(a,b,.32,tone)
+    else if(mark.kind==='note'){
+      q.arrow(B,A,tone,.25,2.2)
+      q.text(B.x,B.y-1.05,msg,text,tone,'bold','middle',Math.max(10,2*Math.min(B.x-box.x,box.x+box.w-B.x)))
+    }else if(mark.kind==='angle'){
+      strokes([a,b,c],.19,tone,[2,1])
+      strokes(arc,.25,tone)
+      const t=project(angleAt(.5,r+3/k))
+      q.text(t.x,t.y+text*.34,msg,text,tone,'mono','middle',Math.max(10,2*Math.min(t.x-box.x,box.x+box.w-t.x)))
+    }else if(mark.kind==='circle'){
+       ring(a,length,.28,tone)
+       q.arrow(A,B,tone,.19,1.9)
+       q.text(B.x,B.y-1.6,msg,text,tone,'mono','middle',Math.max(10,2*Math.min(B.x-box.x,box.x+box.w-B.x)))
+    }else dim(A,B,project(d),project(e),msg,tone)
+   }
+ }
+}
+export function plotFrame(q:Sheet,ctx:Scene,opt:FrameOptions,box:Box){
+ const b=extent(ctx,opt)
+ const pad=opt.dimensions?16:4,dy=opt.dimensions?16:6
+ const k=Math.max(.0001,Math.min((box.w-2*pad-4)/b.width,(box.h-dy*2)/b.height))
+ const x=box.x+box.w/2-(b.left+b.right)*k/2,y=box.y+box.h/2+(b.top+b.bottom)*k/2
+ frameArt(q,ctx,opt,pt(x,y),k,box)
+ return k
+}
+export function fullArt(ctx:Scene,opt:FrameOptions){
+ const b=extent(ctx,opt)
+ const pad=opt.dimensions?54:opt.markup&&ctx.doc.drawing.marks.length?26:10
+ const w=b.width+2*pad,h=b.height+2*pad
+ if(!Number.isFinite(w+h)||w<1||h<1||w>4800||h>4800)throw Error('Check the frame and markup extents before printing. Maximum uninterrupted span is 4.8 m.')
+ const raw=new Sheet(w,h,frameNames[opt.view]),origin=pt(pad-b.left,pad+b.top)
+ frameArt(raw,ctx,opt,origin,1,{x:0,y:0,w,h},true)
+ raw.scaleLabel='1:1'
+ return {raw,origin}
+}
+export function fullFrame(ctx:PrintCtx,opt:FrameOptions){
+ const {raw}=fullArt(ctx,opt)
+ const extra=opt.grid?'  /  100 mm grid':''
+ return tile(raw,ctx,raw.name,`Drive side  /  +X forward  /  +Y up  /  BB origin${extra}  /  Verify both axes and joint locations before use.`)
+}
+export function designReport(ctx:PrintCtx,opt:FrameOptions){
+ const {s,doc}=ctx,{g}=doc.design,{p,m}=s
+ const q=newSheet(ctx,'Frame dimensions',true),l=pageMargin(ctx),r=q.w-l,w=r-l
+ const y=head(q,ctx,frameNames[opt.view],'Drive side   /   Bottom bracket origin   /   Dimensions in mm and degrees   /   Verify scale from the full-size sheets.','Design reference')
+ const panel=w*.245,drawW=w-panel-6,start=r-panel
+ const low=q.h-l-39,art={x:l,y,w:drawW,h:low-y-3}
+ q.box(art.x,art.y,art.w,art.h,.2,C.soft)
+ plotFrame(q,ctx,opt,art)
+ const groups=[
+  ['Frame',[
+    ['Reach',m.reach],['Stack',m.stack],['Head tube',m.headLength],['Head angle',m.headAngle,'°'],['Seat tube C–T',m.seatCT],['Seat angle',m.seatAngle,'°'],['Effective top',m.topLength],['Standover',m.standover]
+  ]],
+  ['Axles & steering',[
+    ['Wheelbase',m.wheelbase],['Front-center',m.frontCenter],['Chainstay',m.chainstay],['BB drop',m.drop],['BB height',m.bbHeight],['Trail',m.trail],['Fork A–C',m.forkAC],['Fork offset',g.rake]
+  ]]
+ ] as const
+ const step=art.h/18
+ let y0=y
+ for(const [title,list] of groups){
+  q.fill(start,y0,panel,step-.25,C.dark);q.text(start+2,y0+step*.5+1,title,3.1,C.paper,'bold')
+  y0+=step
+  list.forEach(([label,value,unit],i)=>{
+   if(i%2===0)q.fill(start,y0,panel,step,C.sheet)
+   q.text(start+2,y0+step*.5+1,label,Math.min(3,step*.59),C.muted,'plain','start',panel*.59)
+   q.num(r-2,y0+step*.5+1,fmt(value,unit?2:1)+(unit||''),Math.min(3.15,step*.59),C.ink,'end',panel*.36)
+   y0+=step
+  })
+ }
+ const cols=[
+  ['Front tire',`${compact(g.frontTire)}–${compact(g.frontBsd)}`,`OD ${compact(g.frontDia)}`],
+  ['Rear tire',`${compact(g.rearTire)}–${compact(g.rearBsd)}`,`OD ${compact(g.rearDia)}`],
+  ['Hubs · F / R',`${compact(g.frontHub)} / ${compact(g.hubWidth)}`,`Axles ${compact(g.frontAxle)} / ${compact(g.rearAxle)}`],
+  ['BB shell',`${g.bbStandard} ${compact(g.bbWidth)}`,`OD ${compact(doc.design.tubes.bb.h)}`],
+  ['Travel / sag',g.forkType==='suspension'?`${compact(g.travel)} / ${compact(g.sag)}`:'Rigid',`Stack ${compact(g.lowerStack)} + ${compact(g.upperStack)}`],
+  ['Chainline',fmt(g.chainLine),`Q ${compact(g.qFactor)}`]
+ ]
+ cols.forEach(([title,value,desc],i)=>{
+  const dx=w/cols.length,x=l+i*dx
+  if(i)q.line(x,low+2,x,low+19,.2,C.soft)
+  q.text(x+2,low+5,title,2.93,C.muted,'plain','start',dx-4)
+  q.text(x+2,low+11.4,value,4.1,C.navy,'bold','start',dx-4)
+  q.text(x+2,low+17,desc,2.85,C.muted,'plain','start',dx-4)
+ })
+ q.line(l,low+21,r,low+21,.18,C.line)
+ const checks=s.issues.length+doc.sourceWarnings.length
+ q.text(l,low+27,`${checks?checks+' checks to review in Velodraft':'Check tire dimensions, miter setups and clearances on the build.'}`,3.02,checks?C.orange:C.muted,'plain','start',w*.69)
+ q.text(r,low+27,`Tube mass estimate   ${fmt(m.frameMass/1000,2)} kg`,3.05,C.dark,'mono','end',w*.3)
+ foot(q,ctx,'Frame drawing   /   Axle-to-crown is unloaded. Other geometry uses design sag.   /   Do not scale from this sheet.')
+ return q
+}
+
+
+type CardRow=[string,string,boolean?]
+export function block(q:Sheet,box:Box,name:string,rows:CardRow[]){
+ const {x,y,w,h}=box,gap=h/(rows.length+1)
+ q.fill(x,y,w,gap-.2,C.dark)
+ q.text(x+2.5,y+gap*.5+1,name,3.12,C.paper,'bold','start',w-4)
+ rows.forEach(([label,val,warn],i)=>{
+   const top=y+(i+1)*gap
+   if(warn||i%2===0)q.fill(x,top,w,gap,warn?'#fff1df':C.sheet)
+   const ty=top+gap*.5+1
+   q.text(x+2.5,ty,label,Math.min(3.1,gap*.53),warn?C.orange:C.muted,'plain','start',w*.57)
+   q.num(x+w-2.4,ty,val,Math.min(3.05,gap*.53),warn?C.orange:C.ink,'end',w*.37)
+ })
+}
+export function cardRow(label:string,n:number,unit='',warn=false,places=1):CardRow{
+ return [label,n===999?'—':fmt(n,places)+unit,warn]
+}
+export function riderReport(ctx:PrintCtx){
+ const {doc,s}=ctx,{g}=doc.design,{m,p}=s
+ const q=newSheet(ctx,'Rider position'),l=pageMargin(ctx),w=q.w-2*l
+ const y=head(q,ctx,'Rider position',`Seated position   /   Saved crank angle ${fmt(g.crankAngle)}°   /   Joint angles are included angles.   /   mm unless noted`,'Fit reference')
+ const h=q.h-l-35-y
+ const box={x:l,y,w:w*.6,h:h*.55},rw=w-box.w-4
+ q.box(l,y,box.w,box.h,.2,C.soft)
+ plotFrame(q,ctx,{...frameDefault,view:'rider',dimensions:false,markup:false},box)
+ block(q,{x:l+w-rw,y,w:rw,h:box.h},'Position & reach',[
+  cardRow('Knee now',m.kneeAngle,'°',!m.fitLegs),
+  ['Knee range',`${fmt(m.minKnee)}–${fmt(m.maxKnee)}°`,!m.fitLegs],
+  cardRow('Hip angle',m.hipAngle,'°'),
+  cardRow('Elbow angle',m.elbowAngle,'°',!m.fitArms),
+  cardRow('Knee at 3 o’clock',m.kneeToAxle),cardRow('Leg reach left',m.legReserve,'',!m.fitLegs),
+  cardRow('Arm reach left',m.armReserve,'',!m.fitArms),
+  cardRow('Standover gap',m.standGap,'',m.standGap<0),cardRow('Static front load',m.frontLoad,'%'),
+  cardRow('Cockpit length',m.compartment),cardRow('Drop to hands',m.saddleY-m.gripY)
+ ])
+ const lower=y+box.h+4,bw=(w-7)/3,hh=h-box.h-4
+ block(q,{x:l,y:lower,w:bw,h:hh},'Rider dimensions',[
+  cardRow('Height',g.height),cardRow('Inseam',g.inseam),cardRow('Femur',g.femur),cardRow('Lower leg',g.tibia),
+  cardRow('Torso',g.torso),cardRow('Torso angle',g.torsoAngle,'°'),cardRow('Arm',g.arm),cardRow('Forearm',g.forearm),
+  cardRow('Shoulders',g.shoulders),cardRow('Foot angle',g.ankleAngle,'°'),cardRow('Toe to spindle',g.cleat)
+ ])
+ block(q,{x:l+bw+3.5,y:lower,w:bw,h:hh},'Bike contacts from BB',[
+  cardRow('Saddle height',m.saddleHeight),cardRow('Saddle X',m.saddleX),cardRow('Saddle Y',m.saddleY),
+  cardRow('Bar center X',m.barX),cardRow('Bar center Y',m.barY),cardRow('Grip X',m.gripX),cardRow('Grip Y',m.gripY),
+  cardRow('Grip span',m.gripSpan),cardRow('Crank',g.crank),cardRow('Pedal stack',g.pedalStack),cardRow('Stem',g.stem)
+ ])
+ block(q,{x:l+2*bw+7,y:lower,w:bw,h:hh},'Seatpost limits',[
+   cardRow('Post OD',g.postDia),cardRow('Clamp to rails',m.rideRailHeight),
+   cardRow('Clamp to stop',m.clampClearance),cardRow('Below clamp',m.postBelowClamp),cardRow('Inside tube',m.postInsertion),
+   cardRow('Min. inside',Math.max(g.frameMinimum,g.postMinimum)),cardRow('Routing',g.postAllowance),
+   cardRow('Depth left',m.postMargin,'',m.postMargin<0),cardRow('Past minimum',m.postMinimumMargin,'',m.postMinimumMargin<0),
+   ['Drop',g.postType==='dropper'?fmt(g.postTravel-g.postShim):'Fixed'],
+   ['Collar room',g.postType==='dropper'?fmt(m.dropperExtension):'—',g.postType==='dropper'&&m.dropperExtension<0]
+ ])
+ const problems=checks(ctx)
+ note(q,{x:l,y:q.h-l-31.6,w,h:20.1},problems.length?'Review rider measurements':'Fit assumptions',[
+  problems[0]||`Fixed hip and foot pitch. ${g.fitWidth?'Arm reach includes half the grip and shoulder span difference.':'Planar arm reach ignores hand spacing.'}`,
+  'Positive knee at 3 o’clock means forward of the spindle. Check the actual post, collar, actuator and joint positions.'
+ ],problems.length>0)
+ foot(q,ctx,'Fit model   /   Verify rider coordinates and range of motion in person. Static load is an estimate.')
+ return q
+}

@@ -1,0 +1,55 @@
+import {G,Doc,Patch,Choices,Standard,series,Part,Prefs,Tube} from './types'
+import {titles,Family} from './partData'
+export const customGroups={
+  'Fork':'forkLength forkMode rake forkType travel sag crownDepth stanchion forkMaxDiameter forkMaxWidth forkMinBrake forkMaxBrake forkHub forkAxle frontBrakeMount frontNativeRotor',
+  'Headset':'headset headProfile headWaist headFlat headTransition upperStack lowerStack lowerBore upperBore steerer crownRace',
+  'Handlebar':'barStyle barMethod barStock barWidth barMinWidth barSweep barUpsweep barClamp barRise barReach barDrop barAngle barStraight barClampMax handPosition gripWidth gripX gripY flare',
+  'Stem':'stem stemAngle collar collarDia stemOffset stemClamp stemFace',
+  'Crankset':'crankMount chainLine qFactor crankBolts crankBcd spindle ring ring2 ring3 pedalHoles holeStep ringOffset crank crankThick ringThick ringSpacing',
+  'Drivetrain':'cassette gearCount smallCog bigCog sprocket drive chainPitch freehub derailleur',
+  'Seatpost':'postDia postSetback postLength postType postTravel postStack postShim postMinimum',
+  'Saddle':'saddleLength saddleDepth saddleTilt saddleShift',
+  'Shell':'bbStandard bbWidth',
+  'Front hub':'frontHub frontAxle frontFd frontFn frontPd frontPn frontRotorMount frontRotorBolts',
+  'Rear hub':'hubWidth rearAxle rearFd rearFn rearPd rearPn rearRotorMount rearRotorBolts freehub',
+  'Front wheel':'frontBsd frontDia frontTire frontRim frontRimWidth frontSpokes frontErd frontRimOffset frontCross frontCrossNd frontSpokeAdjust frontPattern',
+  'Rear wheel':'rearBsd rearDia rearTire rearRim rearRimWidth rearSpokes rearErd rearRimOffset rearCross rearCrossNd rearSpokeAdjust rearPattern',
+  'Dropout pair':'hanger dropoutType axleThread nonDriveFace csEndX csEndY ssEndX ssEndY csInset ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset plateThick',
+  'Brakes':'brakes frontRotor rearRotor frontNativeRotor rearNativeRotor frontBrakeMount rearBrakeMount rotorThick rotorOffset frontRotorMount rearRotorMount frontRotorBolts rearRotorBolts',
+  'Bottle layout':'bottleDt bottleSt bottleHeight bottleDia bottleDtPos bottleStPos bottleBoss',
+  'Racks & fenders':'frontRack rearRack frontRackGap rearRackGap frontRackLength rearRackLength fenders frontFenderGap rearFenderGap frontFenderDepth rearFenderDepth',
+  'Color scheme':'',
+  'Main tubes':'headProfile headWaist headFlat headTransition',
+  'Stay set':'asymmetric csDatum csRoot ssRoot csShift ssDrop ssMount csInset ssInset csEndX csEndY ssEndX ssEndY leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset yoke yokeDs yokeLength yokeWidth yokeRise',
+  'Fit coordinates':'',
+} as const
+export type CustomGroup=keyof typeof customGroups
+export const partGroups=Object.keys(customGroups) as CustomGroup[]
+export function collectPart(doc:Doc,group:CustomGroup,m:Record<string,number>):Patch{
+   const {g,tubes}=doc.design
+   if(group==='Color scheme')return {style:{...doc.style}}
+   if(group==='Fit coordinates')return {g:{saddleMode:'xy',saddleX:m.saddleX,saddleY:m.saddleY,frontMode:'bar',barX:m.barX,barY:m.barY}}
+   const values=Object.fromEntries(customGroups[group].split(' ').map(k=>[k,g[k as keyof G]]))
+   const keys=({'Main tubes':['tt','dt','ht','st'],'Stay set':['cs','ss',...(g.asymmetric?['csL','ssL']:[])],Shell:['bb'],Headset:['ht']} as Record<string,string[]>)[group]||[]
+   return {g:values,...(keys.length?{tubes:Object.fromEntries(keys.filter(k=>tubes[k]).map(k=>[k,tubes[k]]))}:{})}
+}
+export type LibraryRow={type:'installed'|'custom'|'catalog'|'template',label:string,key:string,category:string,target?:Family,patch?:Patch,part?:Part,doc?:Doc,source?:string,starter?:string,index?:number}
+export const builtIn:LibraryRow[]=[
+ ...Object.entries(titles).flatMap(([name,title])=>series(name==='front'||name==='rear'?'wheel':name).map(item=>({
+    type:'catalog' as const,category:title,label:item.title,key:'preset/'+name+'/'+item.id,target:name as Family,patch:{choices:{[name]:item.id}},source:item.source
+ }))),
+ ...series('bikes').map(b=>({type:'catalog' as const,category:'Starting bikes',label:b.title,key:'starter/'+b.id,starter:b.id}))
+]
+export function libraryRows(parts:Part[],prefs:Prefs):LibraryRow[]{
+ return [
+  ...prefs.parts.map((p,i)=>({type:'custom' as const,label:p.name,key:'user/'+p.category+'/'+p.name,category:p.category,patch:p.patch,index:i})),
+  ...prefs.templates.map((doc,i)=>({type:'template' as const,label:doc.name,key:'template/'+i,category:'Saved bikes',doc,index:i})),
+  ...builtIn,
+  ...parts.map(p=>({type:'installed' as const,label:p.name,key:'installed/'+p.category+'/'+p.file,category:p.title,part:p})),
+ ]
+}
+export const plain=(q:string)=>q.toLowerCase().normalize('NFKC').replace(/[×*]/g,'x').replace(/[^a-z0-9\u0080-\uffff]/g,'')
+export const matchLibrary=(row:LibraryRow,tokens:string[])=>{
+ const hay=plain(row.category+row.label+(row.part?.category||''))
+ return tokens.every(n=>hay.includes(n))
+}

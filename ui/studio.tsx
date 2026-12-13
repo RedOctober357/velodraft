@@ -1,6 +1,7 @@
 import {createContext,useContext,useState,useEffect,useCallback,useMemo,useRef} from 'react'
 import {rpc,errorText,FileResult} from './bridge'
-import {firstPrefs,Doc,Prefs,G,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
+import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
+import {startingFit,FitOptions} from './fitMath'
 import {compact} from './math'
 export type Modal='new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'sag'|'wheel'
 type Message={text:string,kind:'ok'|'error'|'info'}
@@ -18,6 +19,8 @@ export function useStudio(state:Boot,first:Bundle){
  const [busy,setBusy]=useState(''),[snapshot,setSnapshot]=useState<Scene>(),[ghost,setGhost]=useState(false)
  const [parts,setParts]=useState<Part[]>([]),[recent,setRecent]=useState<string[]>(state.recent??[])
  const [collapsed,setCollapsed]=useState(false),[zoomReset,reset]=useState(0)
+ const [riding,setRiding]=useState<FitOptions>(startingFit)
+ const fitPrefs=(partial:Partial<FitOptions>)=>setRiding(q=>({...q,...partial}))
  const [playing,play]=useState(false),[tool,setTool]=useState('select'),[angle,setAngle]=useState<number>()
  const [sharing,share]=useState(false),[proposal,setProposal]=useState<Proposal>(),[shareKey,setShareKey]=useState('')
  const [sub,setSub]=useState<string>('Frame'),[hover,setHover]=useState(''),[version,tick]=useState(0)
@@ -37,6 +40,10 @@ export function useStudio(state:Boot,first:Bundle){
  const commit=(next:Scene,record=true)=>{
     if(record){before.current=[...before.current.slice(-79),{doc:ref.current.doc,s:ref.current.s}];after.current=[]}
     set({...ref.current,...next})
+ }
+ const draw=(changes:Partial<Drawing>,record=true)=>{
+    const {doc,s}=ref.current
+    commit({doc:{...doc,drawing:{...doc.drawing,...changes}},s},record)
  }
  const evaluate=async(doc:Doc,record=true)=>{
     const s=await rpc<Solution>('solve',{design:doc.design})
@@ -65,10 +72,10 @@ export function useStudio(state:Boot,first:Bundle){
  const redo=()=>{const next=after.current.pop();if(!next)return;before.current.push(ref.current);set({...ref.current,doc:next.doc,s:next.s})}
  const go=(where:Page)=>{
     setPage(where);setModal(undefined);setTool('select');play(false);setAngle(undefined);fit()
-    if(where==='Fit')setPanel('Fit')
+    if(where==='Fit'){setPanel('Fit');setSim('sagged');setModel('bike');setView('side');setCollapsed(false)}
     else if(where==='Design'&&panel==='Fit')setPanel('Geometry')
  }
- const inspect=(which:Panel)=>{if(page!=='Design')go('Design');setPanel(which);setCollapsed(false);setTool('select')}
+ const inspect=(which:Panel)=>{if(page!=='Design')go('Design');if(which==='Drawing'){setSim('sagged');setView('side')}setPanel(which);setCollapsed(false);setTool('select')}
  const pick=(part:string)=>{
     if(part==='rear'||part==='front'){inspect('Wheels');setTopic(part==='front'?'Front':'Rear')}
     else if(['drive','bar','post','dropout','fork'].includes(part)){
@@ -148,7 +155,7 @@ export function useStudio(state:Boot,first:Bundle){
       if(e.key==='f')fit()
       if(e.key==='d')layers({dims:!layer.dims})
       if(e.key==='g')layers({grid:!layer.grid})
-      if(e.key==='m'){setTool('length')}
+      if(e.key==='m'){setSim('sagged');layers({annotations:true});setTool('length')}
       if(e.key==='?')setModal('help')
       if('12345'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit'] as Page[])[Number(e.key)-1])
     }
@@ -159,8 +166,8 @@ export function useStudio(state:Boot,first:Bundle){
  })
  return {state,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
  model,setModel,view,setView,focus,setFocus,modal,setModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
- snapshot,setSnapshot,ghost,setGhost,playing,play,tool,setTool,angle,setAngle,sharing,share,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,refPoint,setRefPoint,
- undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit,evaluate,pick,load,launch,open,save,dismiss,proceed,close,pin,confirm}
+ snapshot,setSnapshot,ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,refPoint,setRefPoint,
+ draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit,evaluate,pick,load,launch,open,save,dismiss,proceed,close,pin,confirm}
 }
 export type Studio=ReturnType<typeof useStudio>
 export const Ctx=createContext<Studio|null>(null)

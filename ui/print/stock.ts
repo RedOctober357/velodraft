@@ -1,4 +1,5 @@
 import {Scene,V,Tube,TubeModel,profile,tubeLabel,shortName,activeIds} from '../types'
+import {shopName} from '../types'
 import {fmt,compact,pt,clamp,mid,times} from '../math'
 import {endNames,gauge,checkProfile,formatOD,diameters,gageText} from '../stock'
 import {PrintCtx,Sheet,C,head,foot,newSheet,pageMargin,note,keyRow,table} from './draft'
@@ -6,7 +7,7 @@ import {summary,tubeElevation} from './stays'
 import {stayTitle} from './stays'
 export function stockArt(scene:Scene,id:string){
  const m=scene.s.tubes[id],t=profile(scene.doc.design,id),plan=m.stock_plan
- const q=new Sheet(268,60,'Wall section · '+tubeLabel[id])
+ const q=new Sheet(268,60,'Wall section · '+shopName(id))
  const [a,b]=endNames(scene,id)
  const heights=m.stations.map(s=>s.h),maxH=Math.max(...heights)
  const crop=t.rawButts&&plan.usable>0&&plan.crop_b>=0
@@ -93,7 +94,7 @@ export function cutList(ctx:PrintCtx){
  return q
 }
 export function stockCard(ctx:PrintCtx,id:string){
- const q=newSheet(ctx,'Tube stock · '+tubeLabel[id]),m=pageMargin(ctx),w=q.w-2*m
+ const q=newSheet(ctx,'Tube stock · '+shopName(id)),m=pageMargin(ctx),w=q.w-2*m
  const t=profile(ctx.doc.design,id),tube=ctx.s.tubes[id],p=tube.stock_plan
  const [a,b]=endNames(ctx,id),ok=tube.pattern_ok&&tube.form_ok
  const f=(n:number)=>fmt(n,2),n=(v:number)=>ok?f(v):'Hold'

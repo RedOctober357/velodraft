@@ -119,7 +119,7 @@ export function Drivetrain({g,s,back=false}:{g:G,s:Solution,back?:boolean}){
   <path d={chain} fill="none" stroke="#252d38" strokeWidth="8" strokeLinejoin="round"/>
   <path d={chain} fill="none" stroke={g.drive==='belt'?'#52616f':'#9cabb7'} strokeWidth="5.6" strokeDasharray="8 4.7" strokeLinecap="round"/>
   <path d={chain} fill="none" stroke="#252d38" strokeWidth="2" strokeDasharray="1 11.7" strokeDashoffset="-4" strokeLinecap="round"/>
-  {ringPts(g.crankBcd?g.crankBcd/2:21,Math.max(0,g.crankBolts),g.crankAngle+22.5).map((q,i)=><Bolt key={i} p={q} r={g.crankBcd?4.6:3.5}/>)}
+  {ringPts(g.crankBcd?g.crankBcd/2:21,Math.max(0,g.crankBolts),angle(s.p.pedal)+22.5).map((q,i)=><Bolt key={i} p={q} r={g.crankBcd?4.6:3.5}/>)}
  </>}
  <At p={O} a={angle(pedal)}>
   <path d={`M0 24 Q${g.crank*.46} 13 ${g.crank} 15 A15 15 0 1 0 ${g.crank} -15 Q${g.crank*.42} -14 0 -24 A24 24 0 0 0 0 24Z`} fill={arm} stroke="#171f28" strokeWidth="2"/>
@@ -127,7 +127,7 @@ export function Drivetrain({g,s,back=false}:{g:G,s:Solution,back?:boolean}){
   {times(g.pedalHoles).slice(1).map(i=><Bolt key={i} p={pt(g.crank-i*g.holeStep,0)} r={3}/>)}
   <Bolt r={12} c="#657380"/>
  </At>
- <At p={pedal} a={back?-4:5}>
+ <At p={pedal} a={-g.ankleAngle}>
   <rect x={-46} y={-9} width={92} height={18} rx={5} fill={arm} stroke="#131d27" strokeWidth={2}/>
   <path d="M-42 -9v-3m11 3v-4m61 4v-4m10 4v-4m-82 22v4m11 -4v4m60 -4v4m10 -4v4" stroke="#1d2734" strokeWidth="3"/>
   <Bolt r={6}/>

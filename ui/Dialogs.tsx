@@ -212,6 +212,8 @@ function Recovery(){
   </div>
  </ModalBox>
 }
+import {PhotoDialog} from './Photo'
+import {LibraryDialog} from './Library'
 import {WheelDialog} from './Wheels'
 import {GearDialog} from './Gearing'
 import {TravelDialog} from './Suspension'
@@ -223,6 +225,8 @@ import {Dies} from './Bends'
 export function Dialogs(){
  const v=useV()
  switch(v.modal){
+  case 'photo':return <PhotoDialog/>
+  case 'library':return <LibraryDialog/>
   case 'wheel':return <WheelDialog/>
   case 'gears':return <GearDialog/>
   case 'sag':return <TravelDialog/>

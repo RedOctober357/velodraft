@@ -1,0 +1,107 @@
+import {activeIds,tubeLabel,shortName,profile} from '../types'
+import {checkProfile} from '../stock'
+const errorText=(error:unknown)=>error instanceof Error?error.message:String(error)
+import {PrintCtx,Sheet,C,head,foot,table,newSheet,pageMargin,note} from './draft'
+import {designReport,frameDefault,plotFrame,riderReport} from './frame'
+import {buildSheet,wheelReport} from './spec'
+import {cutList,stockCard} from './stock'
+import {fixtureSheet} from './fixture'
+import {wrapPages} from './wraps'
+import {millCard} from './mill'
+import {runCard,stayTemplates} from './stays'
+import type {Batch,Layout} from './book'
+
+export function scaleTest(ctx:PrintCtx){
+ const q=newSheet(ctx,'Scale check'),m=pageMargin(ctx),w=q.w-m*2
+ const y=head(q,ctx,q.name,'Select Actual size or 100% in the print dialog. Disable all resizing and borderless enlargement.','1:1   /   mm')
+ const x=q.w/2-50,top=(y+q.h-m-37-100)/2
+ q.box(x,top,100,100,.2,C.black)
+ for(let i=0;i<=100;i++){
+   const a=i%10===0?4:i%5===0?2:1
+   q.line(x+i,top,x+i,top+a,.16,C.black);q.line(x,top+i,x+a,top+i,.16,C.black)
+   q.line(x+i,top+100-a,x+i,top+100,.16,C.black);q.line(x+100-a,top+i,x+100,top+i,.16,C.black)
+   if(i%10===0){
+    q.text(x+i,top-2,i,2.9,C.ink,'mono','middle')
+    q.text(x-2,top+i+1,i,2.9,C.ink,'mono','end')
+   }
+ }
+ q.circle(x+50,top+50,25,.2,C.blue);q.cross(x+50,top+50,4,C.blue)
+ q.text(x+50,top+18,'100 × 100 mm',4,C.ink,'bold','middle')
+ q.text(x+50,top+85,'Circle diameter 50 mm',3.4,C.navy,'bold','middle')
+ note(q,{x:m,y:q.h-m-37,w,h:22},'Measure both directions',[
+  'Measure between line centers with a known rule. The two diagonals should each read 141.42 mm.',
+  'If either axis is off, correct the viewer or printer settings. Check the gauge on each tiled sheet again.'
+ ])
+ foot(q,ctx,'Verify the page size and scale before cutting.',true)
+ return q
+}
+export type PackOptions={wraps:boolean,records:boolean,layouts:boolean,stock:boolean,mills:boolean,fit:boolean}
+export const packDefault:PackOptions={wraps:false,records:true,layouts:false,stock:false,mills:true,fit:true}
+type Check=[string,string,string]
+export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
+ const pack=opt.pack??packDefault,{doc,s}=ctx
+ const ids=activeIds(doc.design,s),groups:{title:string,pages:Sheet[]}[]=[]
+ const issues:Check[]=s.issues.map(a=>[a.level==='error'?'HOLD':'Review',a.area,a.text])
+ for(const warning of new Set(doc.sourceWarnings||[]))issues.push(['Import','Source',warning])
+ const group=(title:string,list:Sheet[])=>{if(list.length)groups.push({title,pages:list})}
+ const series=(title:string,list:string[],make:(i:string)=>Sheet[])=>group(title,list.flatMap(i=>{
+  try{return make(i)}catch(error){issues.push(['Omitted',shortName(i),title+' · '+errorText(error)]);return []}
+ }))
+ group('Design and build specification',[designReport(ctx,{...frameDefault,paint:true}),buildSheet(ctx),wheelReport(ctx),...pack.fit?[riderReport(ctx)]:[]])
+ group('Fixture and cut list',[fixtureSheet(ctx),cutList(ctx)])
+ for(const id of ids){
+  const t=s.tubes[id],reason=checkProfile(profile(doc.design,id),t)
+  if(reason)issues.push([t.form_ok&&t.pattern_ok?'Review':'HOLD',shortName(id),reason+' · Check the tube stock and contour before cutting.'])
+  for(const p of ctx.pats.filter(p=>p.id===id)){
+    if(p.issue)issues.push(['HOLD',shortName(id)+' · '+p.end,p.issue])
+    else if(p.approximation)issues.push(['Estimate',shortName(id)+' · '+p.end,'Shaped section. Verify the modeled joint against an offcut.'])
+  }
+ }
+ if(pack.stock)series('Stock profiles',ids,i=>[stockCard(ctx,i)])
+ if(pack.records)series('Bender records',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>[runCard(ctx,ctx.runs[i])])
+ const jointIds=ids.filter(i=>ctx.pats.some(p=>p.id===i))
+ if(pack.mills)series('Mill setups',jointIds,i=>[millCard(ctx,ctx.pats,i)])
+ if(pack.wraps||pack.layouts)group('Printer check',[scaleTest(ctx)])
+ if(pack.wraps)series('Paper wraps · 1:1',jointIds,i=>wrapPages(ctx,ctx.pats,[i]))
+ if(pack.layouts)series('Stay drawings · 1:1',ids.filter(i=>/^(cs|ss)/.test(i)),i=>stayTemplates(ctx,i,'both'))
+ const q=newSheet(ctx,'Workshop packet'),m=pageMargin(ctx),w=q.w-m*2
+ const list:Sheet[]=[q]
+ const checks=issues.filter((a,i)=>issues.findIndex(b=>a.join('|')===b.join('|'))===i)
+ if(checks.length){
+  const limit=Math.floor((q.h-2*m-78)/7.8)
+  for(let i=0;i<checks.length;i+=limit){
+   const page=newSheet(ctx,'Checks · '+(list.length))
+   const y=head(page,ctx,'Workshop checks','HOLD means stop work on this joint. Omitted sheets need a geometry correction. Review all estimates.','Design review')
+   const items=checks.slice(i,i+limit)
+   table(page,m,y,w,[['Status',-22],['Area',-28],['What to check',-140]],items,
+     {h:7.8,size:3.02,warn:items.flatMap(([status],k)=>['HOLD','Omitted'].includes(status)?[k]:[])})
+   note(page,{x:m,y:q.h-m-35,w,h:21},'Before using these drawings',[
+    'Match this revision to the current design. Check actual stock, joint order and tool datums on an offcut.',
+    'These are geometry checks. They do not assess structural strength, welds, clearances under flex or fatigue.'
+   ])
+   foot(page,ctx,'Checks    /    '+(i+1)+'–'+(i+items.length)+' of '+checks.length)
+   list.push(page)
+  }
+ }
+ const range=(start:number,end:number)=>start===end?String(start):start+' – '+end
+ const rows:string[][]=list.length>1?[['Review before use',String(list.length-1),range(2,list.length)]]:[]
+ for(const part of groups){
+  rows.push([part.title,String(part.pages.length),range(list.length+1,list.length+part.pages.length)])
+  list.push(...part.pages)
+ }
+ const y=head(q,ctx,q.name,'Reference drawings and bench records   /   Only sheets marked 1:1 are actual size.',list.length+' sheets')
+ const height=q.h-m-37-y-rows.length*8.1-13
+ plotFrame(q,ctx,{...frameDefault,paint:true,dimensions:false,markup:false},{x:m,y,w,h:height})
+ table(q,m,y+height+3,w,[['Contents',-127],['Sheets',29],['Pages',36]],rows,{h:8.1,accent:[2],warn:checks.length?[0]:[]})
+ note(q,{x:m,y:q.h-m-35,w,h:22},checks.length?checks.length+' checks to review before cutting':'Verify the setup before cutting',[
+   'Use the revision shown on each sheet. Confirm the marked A and B ends, drive side, die and bender zero.',
+   'Print at actual size and measure both axes. Test on an offcut before committing the finished tubing.'
+ ],!!checks.length)
+ foot(q,ctx,'Workshop record   /   '+doc.name+'   /   Rev '+doc.revision)
+ list.forEach((page,i)=>{
+  const badge=page.items.find(a=>a.type==='text'&&a.value===page.scaleLabel)
+  if(badge?.type==='text')badge.value='p. '+(i+1)+'   /   '+badge.value
+ })
+ return list
+}
+

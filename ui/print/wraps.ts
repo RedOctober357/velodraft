@@ -3,6 +3,7 @@
 // side. Both ends therefore have the same circumference coordinate and the
 // same quarter stripe. Only the axial depth is reversed at B.
 import {Pattern,Scene,TubeModel,profile,tubeLabel,shortName} from '../types'
+import {shopName} from '../types'
 import {Sheet,C,PrintCtx,table,head,foot,note} from './draft'
 import {tile,tilePlan} from './tile'
 import {pt,fmt,compact,linePath,times,cos,sin,off,clamp} from '../math'
@@ -50,7 +51,7 @@ export function wrapPanel(p:Pattern,land=37,identity=''){
  if(p.width>54)q.text(center,nondrive+4,'NON-DRIVE',2.55,C.muted,'bold','middle',labelW)
  q.fill(near+.5,base-Math.min(10,p.width*.18),far-near-1,Math.min(20,p.width*.36),C.sheet)
  if(p.width>56){
-  q.text(center,base-5.2,identity||tubeLabel[p.id],2.6,C.muted,'plain','middle',labelW)
+  q.text(center,base-5.2,identity||shopName(p.id),2.6,C.muted,'plain','middle',labelW)
   q.text(center,base+1,`${p.end}  ·  KEEP`,3.8,C.ink,'bold','middle',labelW)
   q.num(center,base+6.7,`${fmt(p.hi+land,2)} mm${p.hi+land<0?' *':''}`,2.9,C.ink,'middle',labelW)
  }else{
@@ -64,7 +65,7 @@ export function wrapDrawing(pats:Pattern[],m:TubeModel,land=37,name=''){
  const good=pats.filter(p=>!p.issue)
  if(!good.length)throw Error(pats[0]?.issue||'No valid wrap exists for this tube.')
  const list=good.slice().sort((a,b)=>a.end.localeCompare(b.end))
- const panels=list.map(p=>wrapPanel(p,land,name||tubeLabel[p.id]))
+ const panels=list.map(p=>wrapPanel(p,land,name||shopName(p.id)))
  const joint=finishedLength(m,good)
  const both=panels.length===2
  const gap=both?25:0,margin=4
@@ -74,7 +75,7 @@ export function wrapDrawing(pats:Pattern[],m:TubeModel,land=37,name=''){
  const y=7,tall=Math.max(...panels.map(p=>p.h))
  const notes=tall+y+6
  const isApprox=pats.some(p=>p.approximation)
- const q=new Sheet(width,notes+28+(isApprox?6:0),tubeLabel[m.id]+' · Wrap')
+ const q=new Sheet(width,notes+28+(isApprox?6:0),shopName(m.id)+' · Wrap')
  let a=start
  for(let i=0;i<panels.length;i++){
   const panel=panels[i],pat=list[i]
@@ -115,7 +116,7 @@ export function wrapPages(ctx:PrintCtx,all:Pattern[],ids:string[],both=true,end=
   const matching=subset.find(p=>p.end===end)??subset[0]
   const pair=both?subset:[matching]
   const full=wrapDrawing(pair,model,37,ctx.doc.name+' · '+shortName(id))
-  const caption=`${tubeLabel[id]}  /  ${pair.filter(p=>!p.issue).map(p=>p.end+' to '+receive(p.into)).join('  ·  ')}`
+  const caption=`${shopName(id)}  /  ${pair.filter(p=>!p.issue).map(p=>p.end+' to '+receive(p.into)).join('  ·  ')}`
   const header=pair.some(p=>p.issue)?'Only one verified end. Review the other joint in Notching.':'Keep A on the left and B on the right. The printed side faces out.'
   return tile(full,ctx,caption,header)
  })

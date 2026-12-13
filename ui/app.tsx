@@ -10,6 +10,10 @@ import brand from './brand.svg'
 import {Doc,Solution,Panel,Page,Scene} from './types'
 import {Canvas} from './Canvas'
 import {Dialogs} from './Dialogs'
+import {Drawing} from './Drawing'
+import {Finish} from './Finish'
+import {Library} from './Library'
+import {Fit,FitTray} from './Fit'
 import {Wheels,WheelTray} from './Wheels'
 import {Parts} from './Parts'
 import {Tubes,TubeTray} from './Tubes'
@@ -59,7 +63,7 @@ function Inspector(){
  const {panel,collapsed,setCollapsed,prefs,pref}=useV()
  return !collapsed?<aside className="inspector">
    <div className="inspecttitle"><h2>{panel==='Fit'?'Rider fit':panel}</h2><button className="unitchip" title="Switch display units" onClick={()=>pref({unit:prefs.unit==='mm'?'in':'mm'})}>{prefs.unit}</button><IconButton icon={PanelLeftClose} size={16} title="Collapse inspector" onClick={()=>setCollapsed(true)}/></div>
-   <div className="scroll" key={panel}>{panel==='Tubes'?<Tubes/>:panel==='Parts'?<Parts/>:panel==='Wheels'?<Wheels/>:<Geometry/>}</div>
+   <div className="scroll" key={panel}>{panel==='Tubes'?<Tubes/>:panel==='Parts'?<Parts/>:panel==='Wheels'?<Wheels/>:panel==='Fit'?<Fit/>:panel==='Library'?<Library/>:panel==='Finish'?<Finish/>:panel==='Drawing'?<Drawing/>:<Geometry/>}</div>
  </aside>:null
 }
 function Overview(){
@@ -85,7 +89,7 @@ function StudioUI({state,first}:{state:Boot,first:Bundle}){
  return <Ctx.Provider value={v}><main className="app" data-theme={v.prefs.theme}>
   <Header/>
   <div className="desk"><Rail/>{v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:<><Inspector/>
-   <div className="work"><Canvas/>{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:<Overview/>}</div></>}
+   <div className="work"><Canvas/>{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>
   <Dialogs/>

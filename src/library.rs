@@ -57,7 +57,9 @@ pub fn apply(doc:&Value,category:&str,file:&str)->Result<Value,String>{
     let base=serde_json::from_value(doc["design"].clone()).map_err(|e|format!("Invalid frame. {e}"))?;
     let mut current=doc.clone();
     let imported=bcad::read(&text,Some(base))?;
-    current["design"]=json!(imported.design);
+    // Some stock fork and paint files carry a complete old frame.
+    // A part operation must never replace unrelated frame or rider settings.
+    merge_component(&mut current,&json!(imported.design),category)?;
     let g=&mut current["design"]["g"];
     match category{
         "PAINT"=>project::merge(&mut current["style"],&imported.style),
@@ -86,3 +88,55 @@ pub fn apply(doc:&Value,category:&str,file:&str)->Result<Value,String>{
     project::normalize(current)
 }
 
+
+
+pub fn merge_component(doc:&mut Value,source:&Value,category:&str)->Result<(),String>{
+    let (fields,groups)=match category{
+        "FORK"=>("forkLength forkMode rake forkType travel sag crownDepth forkMaxDiameter forkMaxWidth forkMinBrake forkMaxBrake forkHub forkAxle stanchion","fork"),
+        "HEADSET"=>("lowerStack upperStack","headset"),
+        "HEADTUBE"=>("headProfile headFlat headTransition headWaist headset","headset"),
+        "HANDLEBAR"=>("barReach barDrop barWidth barStock barAngle barStyle barMethod barMinWidth barClampMax barRise barSweep handPosition","bar"),
+        "STEM"=>("stem stemAngle collar collarDia","stem"),
+        "WHEELS"=>("frontBsd frontDia frontTire frontRim frontSpokes frontCross frontFd frontFn frontPd frontPn frontErd frontPattern rearBsd rearDia rearTire rearRim rearSpokes rearCross rearFd rearFn rearPd rearPn rearErd rearPattern","front rear"),
+        "CRANKS"=>("crank qFactor ring ring2 ring3 crankBcd crankBolts crankMount crankThick ringSpacing ringThick chainLine","crank"),
+        "SPROCKETS"=>("cassette gearCount bigCog smallCog sprocket drive derailleur freehub","gearing"),
+        "PEDALS"=>("pedalStack pedalWidth",""),
+        "SADDLE"=>("saddleDepth saddleLength saddleTilt",""),
+        "SEATPOST"=>("postDia postLength postSetback postType postTravel postShim","post"),
+        "REARDROPOUTS"=>("csEndX csEndY csInset ssEndX ssEndY ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset dropoutType",""),
+        "FRONTDISCBRAKE"=>("frontRotor frontRotorBolts","brake"),
+        "REARDISCBRAKE"=>("rearRotor rearRotorBolts","brake"),
+        "FRONTBRAKE"|"REARBRAKE"=>("","brake"),
+        "PAINT"|"RACK"|"FRONTRACK"=>("",""),
+        _=>return Err("Unknown component category.".into())
+    };
+    for field in fields.split_ascii_whitespace(){
+        if let Some(n)=source["g"].get(field){doc["design"]["g"][field]=n.clone();}
+    }
+    if category=="HEADTUBE"{
+        doc["design"]["tubes"]["ht"]=source["tubes"]["ht"].clone();
+    }
+    if let Some(ids)=doc["hardware"]["choices"].as_object_mut(){
+        for id in groups.split_ascii_whitespace(){ids.remove(id);}
+    }
+    Ok(())
+}
+#[cfg(test)]
+mod tests{
+ use super::*;
+ #[test]
+ fn embedded_frame_in_library_part_is_never_applied(){
+   let d=project::new_bike(&json!({"bike":"trail"})).unwrap();
+   let donor=project::new_bike(&json!({"bike":"road"})).unwrap();
+   for (category,_) in CATEGORIES.iter().copied().filter(|(c,_)|*c!="BIKE"){
+      let mut local=d.clone();
+      merge_component(&mut local,&donor["design"],category).unwrap();
+      for key in ["reach","stack","headAngle","seatAngle","seatLength","chainstay","bbWidth","drop","hubWidth","riderMass","forearm","height","postClearDepth"]{
+         assert_eq!(local["design"]["g"][key],d["design"]["g"][key],"{category}: {key}");
+      }
+      if category!="HEADTUBE"{assert_eq!(local["design"]["tubes"],d["design"]["tubes"])}
+      if category=="FORK"{assert_eq!(local["design"]["g"]["forkLength"],donor["design"]["g"]["forkLength"])}
+      if category=="PAINT"{assert_eq!(local["design"],d["design"])}
+   }
+ }
+}
