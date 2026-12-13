@@ -5,13 +5,25 @@ pub mod form;
 pub mod miter;
 pub mod bcad;
 pub mod guide;
+pub mod project;
+pub mod storage;
+pub mod shop;
+pub mod mtb;
+pub mod library;
 use model::Design;
 use serde_json::{Value,json};
 
 pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
     let design=||serde_json::from_value::<Design>(args["design"].clone()).map_err(|e|format!("Invalid project. {e}"));
     match cmd {
+        "library"=>Ok(library::list()),
+        "component"=>library::apply(&args["doc"],args["category"].as_str().ok_or("Pick a category.")?,args["file"].as_str().ok_or("Pick a part.")?),
+        "catalog"=>Ok(project::CATALOG.clone()),
+        "new"=>project::new_bike(args),
+        "update"=>project::update(&args["doc"],&args["patch"]),
+        "read"=>project::parse_doc(args["text"].as_str().ok_or("Choose a project.")?,args["name"].as_str().unwrap_or("Imported")),
         "solve"=>Ok(json!(solve::solve(&design()?)?)),
+        "schedules"=>{let data=design()?;let s=solve::solve(&data)?; Ok(shop::schedules(&data,&s,&args["options"]))},
         "patterns"=>{let data=design()?;let s=solve::solve(&data)?;Ok(json!(miter::all(&data,&s)))},
         "guide"=>{
             let data=design()?;let s=solve::solve(&data)?;

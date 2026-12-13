@@ -2,10 +2,16 @@
 use crate::{form::*,math::*,model::*,miter};
 use std::f64::consts::PI;
 
+pub fn bar_end(g:&Geometry,inset:f64)->V{
+    let half=g.bar_width/2.-inset;
+    let back=(half-g.bar_straight).max(0.)*g.bar_sweep.to_radians().tan();
+    let rise=g.bar_rise-(g.bar_stock/2.-half)*g.bar_upsweep.to_radians().tan();
+    xy(-back,rise)
+}
 fn grip(g:&Geometry)->V{
     let v=match g.bar_style.as_str(){
-        "flat"=>xy(-g.bar_reach,g.bar_rise),
-        "bmx"=>xy(-g.bar_reach,g.bar_rise),
+        "flat"|"bmx" if g.bar_method=="sweep"=>bar_end(g,g.grip_width/2.),
+        "flat"|"bmx"=>xy(-g.bar_reach,g.bar_rise),
         _=>match g.hand_position.as_str(){
             "tops"=>xy(0.,12.),
             "drops"=>xy(g.bar_reach-37.,-g.bar_drop+8.),
@@ -197,7 +203,7 @@ pub fn solve(data:&Design)->Result<Solved,String>{
         ("ttSeatAngle",seat+alpha),("ttHeadAngle",180.-h-alpha),("dtHeadAngle",180.-h-beta),
         ("axleToSeat",origin.dot(fs)-rear.dot(fs)-st.h/2.)
     ]{out.set(key,n);}
-    if g.top_present&&low_ext+head_ext>=ht_len{out.error("frame","Top and down tube centerlines cross within the head tube.")}
+    if g.top_present&&g.down_present&&low_ext+head_ext>=ht_len{out.error("frame","Top and down tube centerlines cross within the head tube.")}
     if low<0. || g.top_present&&(cup<0. ||seat_lip<0.) {out.warn("frame","A tube edge reaches past its receiver. Check extensions and end profiles.")}
     if g.fork_type=="suspension"&& (g.sag>g.travel ||g.sag<0.) {out.error("fork","Fork sag must lie between zero and full travel.")}
     if edge&&[st,dt,tt].iter().any(|t|!t.bends.is_empty()){
@@ -244,6 +250,8 @@ pub fn solve(data:&Design)->Result<Solved,String>{
     clearance(data,&mut out);
     drivetrain(data,&mut out);
     fit(data,&mut out);
+    wheel_build(g,&mut out);
+    crate::mtb::evaluate(data,&mut out);
     miter::lengths(data,&mut out);
     let mass=out.tubes.values().filter(|t|!(t.id=="bb"&&!g.bb_present||t.id=="tt"&&!g.top_present||t.id=="dt"&&!g.down_present)).map(|t|t.mass).sum::<f64>();
     out.set("frameMass",mass);
@@ -360,10 +368,10 @@ fn clearance(data:&Design,out:&mut Solved){
                     tire=refp+(p-refp).norm()*section;
                 }
                 if key=="cs" && p.side().len()<gear_radius && p.side().len()>gear_radius-14.{
-                    ring_gap=ring_gap.min(g.chain_line-2.-p.z)
+                    ring_gap=ring_gap.min(g.chain_line-g.ring_thick/2.-p.z)
                 }
                 if key.starts_with("cs")&&p.side().len()<=g.crank+15.&&p.side().len()>g.crank*0.65{
-                    crank_gap=crank_gap.min(q-16.-p.z.abs())
+                    crank_gap=crank_gap.min(q-g.crank_thick-p.z.abs())
                 }
             }
         }
@@ -413,7 +421,7 @@ fn drivetrain(data:&Design,out:&mut Solved){
         ("links",if g.drive=="belt"{links.round()}else{(links/2.).ceil()*2.}),
         ("gearInches",g.rear_dia/25.4*g.ring/g.sprocket),("gearRatio",g.ring/g.sprocket),
         ("rollout",rollout),("speed90",rollout*90.*60./1e6),
-        ("gearRange",100.*g.big_cog/g.small_cog.max(1.)*if g.ring2>0.{g.ring/g.ring2}else{1.}),
+        ("gearRange",100.*g.big_cog/g.small_cog.max(1.)*if g.ring3>0.{g.ring/g.ring3}else if g.ring2>0.{g.ring/g.ring2}else{1.}),
         ("ringRadius",pitch/(2.*(PI/g.ring).sin())),("cogRadius",pitch/(2.*(PI/g.sprocket).sin()))
     ]{out.set(k,v)}
 }
@@ -449,5 +457,31 @@ fn fit(data:&Design,out:&mut Solved){
     for (k,v) in [("kneeAngle",angle),("minKnee",kmin),("maxKnee",kmax),("elbowAngle",(shoulder-elbow_joint).angle_to(wrist-elbow_joint)),
         ("hipAngle",(knee-hip).angle_to(shoulder-hip)),("armReach",shoulder.distance(wrist)),("frontLoad",(cg.x-rear.x)/out.m["wheelbase"]*100.),
         ("fitArms",if armok{1.}else{0.}),("fitLegs",if legok&&secondok&&reach{1.}else{0.})]{out.set(k,v)}
+}
+
+
+
+fn wheel_build(g:&Geometry,out:&mut Solved){
+    // Straight-line, centre-to-centre spoke lengths. No nipple, J-bend
+    // or rim offset correction is presumed.
+    for (id,erd,count,cross,ds,nd,pd,pn,hub) in [
+        ("rear",g.rear_erd,g.rear_spokes,g.rear_cross,g.rear_fd,g.rear_fn,g.rear_pd,g.rear_pn,g.hub_width),
+        ("front",g.front_erd,g.front_spokes,g.front_cross,g.front_fd,g.front_fn,g.front_pd,g.front_pn,g.front_hub)
+    ]{
+        let angle=4.*PI*cross/count.max(1.);
+        let mut ratio=1.;
+        for (side,d,p) in [("DS",ds,pd),("ND",nd,pn)]{
+            let length=((erd*erd+p*p-2.*erd*p*angle.cos())/4.+d*d).max(0.).sqrt();
+            out.set(&format!("{id}Spoke{side}"),length);
+            let slope=d/length.max(0.01);
+            out.set(&format!("{id}Brace{side}"),slope.clamp(-1.,1.).asin().to_degrees());
+            if side=="DS"{ratio=slope}else{ratio/=slope.max(0.001)}
+        }
+        out.set(&format!("{id}TensionRatio"),ratio*100.);
+        if ds>=hub/2.||nd>=hub/2.||ds<=0.||nd<=0.{out.warn("wheels",format!("Check {id} hub flange distances against hub width."))}
+        if cross*4.>count/2.||count%2.!=0.{
+            out.warn("wheels",format!("Check {id} spoke count and crossings. The lacing may pass another spoke hole."))
+        }
+    }
 }
 

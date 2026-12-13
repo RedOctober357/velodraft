@@ -206,13 +206,14 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         }
     }
     if p.contains_key("Head tube diameter"){
+        g.headset="Custom".into();
         let ht=t.get_mut("ht").unwrap();let style=src.idx("Head tube type");
         ht.h=n("Head tube diameter",45.);ht.h2=if style==2{n("Head tube D",ht.h)}else{ht.h};
         ht.w=ht.h;ht.w2=ht.h2;
         g.head_profile=if style==2{"butted"}else{"taper"}.into();
         g.head_waist=n("Head tube d",42.);g.head_flat=n("Head tube A",5.);g.head_transition=n("Head tube B",20.);
     }
-    if p.contains_key("Dropout spacing"){
+    if p.contains_key("Dropout spacing")||p.contains_key("Dropout joint 0"){
         g.hub_width=n("Dropout spacing",g.hub_width);
         let swing=n("Dropout joint 20",0.);
         let slider=matches!(src.get("StaticDropout"),"STRATO_DSO-22"|"DS0001")&&src.idx("DropoutParamOrStatic")==1;
@@ -226,11 +227,14 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         (g.ss_end_x,g.ss_end_y,g.ss_inset)=mount(3);
         (g.left_cs_x,g.left_cs_y,g.left_cs_inset)=mount(if p.contains_key("Dropout joint 21"){21}else{0});
         (g.left_ss_x,g.left_ss_y,g.left_ss_inset)=mount(if p.contains_key("Dropout joint 24"){24}else{3});
-        g.dropout_type=if slider{"slider"}else if g.hub_width>=142.{"thru"}else{"qr"}.into();
+        g.dropout_type=if slider{"slider"}else if !full{
+            match src.get("DROPOUT STYLE"){"SOCKET_STYLE_DROPOUT"=>"socket","HOODED_DROPOUT"=>"hooded",_=>if n("Dropout joint 9",0.)==180.{"track"}else{"plate"}}
+        }else if g.hub_width>=142.{"thru"}else{"qr"}.into();
     }
     if p.contains_key("Fork type"){
         let f=src.idx("Fork type");
         let sus=f==1&&src.get("SUSPENSION")!="false";
+        g.fork_max_diameter=0.;g.fork_max_width=0.;g.fork_hub=0.;g.fork_min_brake=0.;g.fork_max_brake=0.;
         g.fork_type=if sus{"suspension"}else{"rigid"}.into();
         g.fork_mode=if n(&format!("ForkLengthMeasurement{f}"),1.)==1.{"axial"}else{"direct"}.into();
         g.fork_length=n(&format!("FORK{f}L"),g.fork_length);
@@ -248,14 +252,44 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         post_dia=>"Seatpost diameter",post_setback=>"Seatpost setback",post_length=>"Seatpost LENGTH",
         saddle_length=>"Saddle length",saddle_tilt=>"Saddle angle",saddle_depth=>"Saddle thickness",crank=>"Crank length",q_factor=>"Crank Q factor",
         ring=>"Teeth on chainring 0",small_cog=>"Teeth on cog 0");
-    if p.contains_key("Handlebar style"){
-        g.bar_style=match src.idx("Handlebar style"){0=>"drop",2=>"bmx",_=>"flat"}.into();
-        if g.bar_style!="drop"{g.bar_rise=n("Mountain bar rise",10.);g.bar_reach=38.;g.bar_angle=0.;g.hand_position="tops".into();}
+    read_num!(front_erd=>"ERD front",rear_erd=>"ERD rear",front_cross=>"CROSS_PATTERN front",rear_cross=>"CROSS_PATTERN rear",
+        front_fd=>"FLANGEDIST_DS front",front_fn=>"FLANGEDIST_ND front",rear_fd=>"FLANGEDIST_DS rear",rear_fn=>"FLANGEDIST_ND rear",
+        front_pd=>"SPOKE_CIRC_DIA front",front_pn=>"SPOKE_CIRC_DIA2 front",rear_pd=>"SPOKE_CIRC_DIA rear",rear_pn=>"SPOKE_CIRC_DIA2 rear",
+        crank_thick=>"Crank thickness",ring_thick=>"CHNG_THICK",ring_spacing=>"CHNG_SPACING",crank_angle=>"Crank angle",
+        front_rotor_bolts=>"FRONTROTORBOLTS",rear_rotor_bolts=>"REARROTORBOLTS",bottle_boss=>"Waterbottle boss spacing",
+        bottle_dt_pos=>"bottle DOWNTUBE0 X",bottle_st_pos=>"bottle SEATTUBE0 X",pedal_width=>"PEDAL_LENGTH");
+    if p.contains_key("Seatpost diameter"){g.post_type="rigid".into();g.post_travel=0.;g.post_shim=0.;}
+    if p.contains_key("Pedal thickness"){g.pedal_stack=n("Pedal thickness",28.)/2.;}
+    if p.contains_key("Front dropout spacing"){g.front_hub=n("Front dropout spacing",100.);}
+    if p.contains_key("Dropout spacing"){
+        g.rear_axle=if g.hub_width>=142.{12.}else{10.};
+        if full&&g.hub_width>=148.{g.front_hub=110.;g.front_axle=15.;}
     }
-    if p.contains_key("Number of chainrings"){g.ring2=if src.idx("Number of chainrings")>0{n("Teeth on chainring 1",0.)}else{0.};}
+    if full{
+        g.bb_standard="Check shell".into();
+        g.rear_rack=src.yes("Rack include");g.front_rack=src.yes("FRONTRack include");
+    }
+    if p.contains_key("CRANK_SPIDER"){
+        g.crank_bolts=n("CRANK_SPIDER",4.);
+        g.crank_bcd=n("SPIDER_DIAMETER",0.);
+        g.crank_mount=if g.crank_bolts==0.{"Direct mount".into()}else{format!("{}-arm spider",g.crank_bolts)};
+        g.chain_line=g.q_factor/2.-g.crank_thick-n("CHNG_CRNK_CLEAR",5.)-g.ring_thick/2.;
+    }
+    if p.contains_key("RIM_STYLE front"){
+        let pattern=|v:&str|match src.get(v){"TRISPOKE"=>"composite","DISC"=>"disc",_=>"spokes"}.to_owned();
+        g.front_pattern=pattern("RIM_STYLE front");g.rear_pattern=pattern("RIM_STYLE rear");
+    }
+    if p.contains_key("Handlebar style"){
+        g.bar_method="direct".into();g.bar_stock=g.bar_width;g.bar_min_width=0.;g.bar_clamp_max=0.;
+        g.bar_style=match src.idx("Handlebar style"){0=>"drop",2=>"bmx",_=>"flat"}.into();
+        if g.bar_style!="drop"{g.bar_rise=n("Mountain bar rise",10.);g.bar_sweep=n("Mountain bar sweep",-9.).abs();g.bar_reach=0.5*g.bar_width*sin(g.bar_sweep);g.bar_angle=0.;g.hand_position="tops".into();}
+    }
+    if p.contains_key("Number of chainrings"){g.ring3=if src.idx("Number of chainrings")>1{n("Teeth on chainring 2",0.)}else{0.};g.ring2=if src.idx("Number of chainrings")>0{n("Teeth on chainring 1",0.)}else{0.};}
     if p.contains_key("Number of cogs"){
+        g.derailleur="Conventional".into();g.freehub="Check driver".into();
         let gears=src.idx("Number of cogs").clamp(0,15);
         g.gear_count=(gears+1) as f64;
+        g.cassette=(0..=gears).map(|i|n(&format!("Teeth on cog {i}"),g.small_cog).to_string()).collect::<Vec<_>>().join(",");
         g.big_cog=n(&format!("Teeth on cog {gears}"),g.small_cog).max(g.small_cog);
         g.sprocket=n(&format!("Teeth on cog {}",gears/2),g.small_cog).max(5.);
         g.drive=if gears>0{"derailleur"}else{"single"}.into();

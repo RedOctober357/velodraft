@@ -200,7 +200,7 @@ pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Mem
     let plane=(b-a).side().norm();
     let outlines=outline(&stations,|s|(s.p.side(),s.h));
     let plan=outline(&stations,|s|(xy((s.p-a).dot(plane),s.p.z),s.w));
-    Member{id:id.into(),a,b,chord,length,angle:(b-a).angle(),mass,stations,outlines,plan,bends,overrun,pattern_ok:ok&&overrun<=1e-5,blank:length,..Default::default()}
+    Member{id:id.into(),a,b,chord,length,angle:(b-a).angle(),mass,stations,outlines,plan,bends,overrun,form_ok:ok&&overrun<=1e-5,pattern_ok:ok&&overrun<=1e-5,blank:length,..Default::default()}
 }
 fn outline(stations:&[Section],project:impl Fn(&Section)->(V,f64))->Vec<V>{
     let mut upper=vec![];let mut lower=vec![];

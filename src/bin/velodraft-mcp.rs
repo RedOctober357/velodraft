@@ -1,0 +1,256 @@
+//! Local stdio MCP adapter for a private in-memory design. It intentionally
+//! exposes neither arbitrary path access nor a direct write to the live file.
+use std::io::{self, BufRead, Write};
+use serde_json::{json, Value};
+use velodraft::{project::*, storage::*, library, model::Design, miter, shop, guide};
+use base64::{Engine,engine::general_purpose::STANDARD};
+
+const INSTRUCTIONS:&str="Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.";
+fn tools()->Value{
+    let s=json!({"type":"string"});
+    let tube=json!({"type":"string","enum":["tt","dt","st","ht","bb","cs","csL","ss","ssL","brace"]});
+    let choices=json!({"type":"object","description":"Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.","additionalProperties":{"type":"string"}});
+    let patch=json!({"type":"object","additionalProperties":false,
+        "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
+        "properties":{"g":{"type":"object"},"tubes":{"type":"object"},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
+    let mut out=vec![];
+    let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
+        out.push(json!({"name":name,"description":desc,
+            "inputSchema":{"type":"object","additionalProperties":false,"properties":props,"required":required},
+            "annotations":{"readOnlyHint":read,"destructiveHint":false,"openWorldHint":false}}))
+    };
+    add("list_standards","List built-in starter bikes and component presets. Request a category for full technical values.",json!({"category":{"type":"string","enum":["bikes","wheel","hub","shell","crank","fork","gearing","post","brake","headset","hanger","bar","stem"]}}),&[],true);
+    add("new_bike","Start a private bike using a template ID, optional component choices, then a patch. Replaces the server's working copy only.",json!({"bike":s,"name":s,"choices":choices,"patch":patch}),&[],false);
+    add("list_open_bikes","List Velodraft desktop windows currently sharing a bike with Codex.",json!({}),&[],true);
+    add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
+    add("list_projects","List .velo and .bcad files inside the dedicated local AI projects folder.",json!({}),&[],true);
+    add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
+    add("get_design","Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","style","notes","hardware","all"]},"tube":tube}),&[],true);
+    add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
+    add("measurements","Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",json!({"keys":{"type":"array","items":s}}),&[],true);
+    add("preview_changes","Solve a proposed partial patch and report changes in measured geometry without changing the working copy.",json!({"patch":patch}),&["patch"],true);
+    add("patch_design","Apply a validated partial patch to the private copy. Arrays such as bends are replaced in full. Set mode fields first or in the same patch.",json!({"patch":patch}),&["patch"],false);
+    add("compare_design","Compare the current copy to the starting bike, or to a named file from AI projects.",json!({"file":s}),&[],true);
+    add("undo_change","Undo the last successful modification to the private working copy.",json!({}),&[],false);
+    add("find_components","Search locally installed BikeCAD component presets by category or substring.",json!({"query":s,"category":s}),&[],true);
+    add("apply_component","Apply one installed part returned by find_components to the private copy. Full-bike replacements are excluded.",json!({"category":s,"file":s}),&["category","file"],false);
+    add("bend_schedule","Get bend starts on flat stock, straight feeds, clocking and rotation. Stock roll is viewed from the starting end toward the far end. Allowances are in mm.",json!({"tube":tube,"reverse":{"type":"boolean"},"lead":{"type":"number"},"extra":{"type":"number"},"fromTips":{"type":"boolean"}}),&["tube"],true);
+    add("miter_setups","Paired Bridgeport setup data with positive included and off-square angles, free-stock direction, cutter passes and clock positions.",json!({"tube":tube}),&["tube"],true);
+    add("export_guide","Generate new STL tracing collar or test ring files under AI projects. Clearance is radial in mm. Never overwrites a file.",json!({"tube":tube,"end":{"type":"string","enum":["A","B"]},"clearance":{"type":"number"},"body":{"type":"number"},"wall":{"type":"number"},"ring":{"type":"boolean"},"split":{"type":"boolean"}}),&["tube","end"],false);
+    add("save_copy","Save the working copy as a new .velo in AI projects. Existing files cannot be overwritten.",json!({"file":s}),&["file"],false);
+    add("propose_changes","Send changes to the original sharing window for manual review and approval. Does not apply or save. Stale proposals are rejected.",json!({"summary":s}),&["summary"],false);
+    json!(out)
+}
+fn describe()->Value{
+    json!({"units":"mm, degrees, grams for frameMass. Coordinates from BB, X forward, Y up, Z right/drive.",
+    "g":{"frontMode":{"stack":["reach","stack"],"front":["frontCenter","headLength"],"horizontal":["frontX","headLength"],"wheelbase":["frontCenter (used as wheelbase)","headLength"],"top":["topLength (effective)","topAngle"],"actual":["topLength (actual)","topAngle"],"bar":["barX","barY"],"hands":["handDistance","handAngle"],"triangle":["compartment","barDistance"]},
+    "bbMode":{"drop":"drop","height":"bbHeight","pedal":"pedalHeight"},
+    "rearMode":{"length":"chainstay","gap":"wheelGap","horizontal":"chainX","axle":"chainstay + axleToSeat"},
+    "seatMode":"cc or ct controls interpretation of seatLength","extMode":"center or edge","saddleMode":"polar or xy","forkMode":"direct or axial",
+    "hubWidth":"rear dropout spacing. hub preset boost sets rear 148 and front 110."},
+    "tubes":"tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length.",
+    "bends":"Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions."})
+}
+fn compare(a:&Value,b:&Value)->Result<Value,String>{
+    let base=solve_doc(a)?;let s=solve_doc(b)?;
+    let mut diff=json!({});
+    for (k,n) in &s.m{
+        if let Some(old)=base.m.get(k){if (old-n).abs()>0.0001{
+            let r=|v:f64|(v*1000.).round()/1000.;
+            diff[k]=json!({"before":r(*old),"after":r(*n),"delta":r(n-old)});
+        }}
+    }
+    Ok(json!({"changed":diff,"result":brief(b)?}))
+}
+
+#[derive(Default)]
+struct State{
+    doc:Option<Value>,base:Option<Value>,history:Vec<Value>,live:Option<(String,String)>
+}
+impl State{
+    fn start(&mut self,doc:Value,live:Option<(String,String)>)->Result<Value,String>{
+        let v=brief(&doc)?;
+        self.history.clear();self.live=live;self.base=Some(doc.clone());self.doc=Some(doc);Ok(v)
+    }
+    fn put(&mut self,doc:Value)->Result<Value,String>{
+        let result=brief(&doc)?;
+        if self.history.len()>=40{self.history.remove(0);}
+        if let Some(old)=self.doc.replace(doc){self.history.push(old)}
+        Ok(result)
+    }
+    fn call(&mut self,name:&str,a:&Value)->Result<Value,String>{
+        let arg=|k:&str|a[k].as_str().ok_or_else(||format!("Specify {k}."));
+        match name{
+            "list_standards"=>{
+                if let Some(key)=a["category"].as_str(){
+                    let options=CATALOG.get(key).ok_or("Unknown category.")?;
+                    return Ok(json!({"options":options}))
+                }
+                let mut o=json!({});
+                for (k,rows) in CATALOG.as_object().unwrap(){
+                    o[k]=json!(rows.as_array().unwrap().iter().map(|r|json!({"id":r["id"],"title":r["title"]})).collect::<Vec<_>>());
+                }return Ok(o)
+            }
+            "describe_inputs"=>return Ok(describe()),
+            "new_bike"=>return self.start(new_bike(a)?,None),
+            "list_projects"=>return project_list(),
+            "list_open_bikes"=>return Ok(json!({"windows":sessions()})),
+            "load_project"=>return self.start(read_doc(&workspace_doc(arg("file")?)?)?,None),
+            "read_open_bike"=>{
+                let all=sessions();
+                let window=a["window"].as_str().or_else(||if all.len()==1{all[0]["window"].as_str()}else{None})
+                    .ok_or("Turn on Share with Codex in Velodraft. If several designs are shared, specify a window from list_open_bikes.")?;
+                let current=session(window)?;
+                return self.start(normalize(current["doc"].clone())?,Some((window.to_string(),current["token"].as_str().ok_or("Missing token.")?.to_owned())))
+            }
+            "find_components"=>{
+                let query=a["query"].as_str().unwrap_or_default().to_lowercase();
+                let all=library::list();
+                let hits=all.as_array().unwrap().iter().filter(|r|r["category"]!="BIKE"&&a["category"].as_str().is_none_or(|q|r["category"]==q)
+                    &&r["name"].as_str().unwrap_or("").to_lowercase().contains(&query)).collect::<Vec<_>>();
+                return Ok(json!({"count":hits.len(),"parts":hits.iter().take(120).collect::<Vec<_>>()}))
+            }
+            _=>{}
+        }
+        let doc=self.doc.as_ref().ok_or("Start with new_bike, read_open_bike or load_project.")?;
+
+
+
+        match name{
+            "get_design"=>match a["group"].as_str().unwrap_or("all"){
+                "g"=>Ok(json!({"g":doc["design"]["g"]})),
+                "tubes"=>if let Some(key)=a["tube"].as_str(){
+                    Ok(json!({"tube":key,"profile":doc["design"]["tubes"].get(key).ok_or("Select an available tube.")?}))
+                }else{Ok(json!({"tubes":doc["design"]["tubes"]}))},
+                "style"=>Ok(json!({"style":doc["style"]})),
+                "hardware"=>Ok(json!({"hardware":doc["hardware"]})),
+                "notes"=>Ok(json!({"notes":doc["notes"]})),
+                "all"=>Ok(json!({"name":doc["name"],"revision":doc["revision"],"design":doc["design"],"notes":doc["notes"],"hardware":doc["hardware"],"style":doc["style"]})),
+                _=>Err("Unknown group.".into())
+            },
+            "measurements"=>{
+                let s=solve_doc(doc)?;
+                if let Some(keys)=a["keys"].as_array(){
+                    let mut m=json!({});
+                    for v in keys{let k=v.as_str().unwrap_or_default();
+                        if let Some(n)=s.m.get(k){m[k]=json!(n)}
+                        else if let Some(n)=s.p.get(k){m[k]=json!(n)}
+                        else{return Err(format!("Unknown measurement or coordinate '{k}'."))}
+                    }
+                    return Ok(json!({"values":m,"issues":s.issues}))
+                }
+                let mut members=json!({});
+                let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                for (id,t) in &s.tubes{
+                    if !available(&s,&data.g,id){continue}
+                    members[id]=json!({"a":t.a,"b":t.b,"chord":t.chord,"developed":t.length,"blank":if t.pattern_ok{Some(t.blank)}else{None},"mass":t.mass});
+                }
+                Ok(json!({"measurements":s.m,"points":s.p,"tubes":members,"issues":s.issues}))
+            },
+            "patch_design"=>self.put(update(doc,&a["patch"])?),
+            "preview_changes"=>compare(doc,&update(doc,&a["patch"])?),
+            "compare_design"=>if let Some(file)=a["file"].as_str(){compare(&read_doc(&workspace_doc(file)?)?,doc)}else{compare(self.base.as_ref().unwrap(),doc)},
+            "undo_change"=>{
+                let next=self.history.pop().ok_or("No previous edit in this working copy.")?;
+                let v=brief(&next)?;self.doc=Some(next);Ok(v)
+            }
+            "apply_component"=>{
+                if a["category"]=="BIKE"{return Err("Use new_bike for a complete bike.".into())}
+                self.put(library::apply(doc,arg("category")?,arg("file")?)?)
+            }
+            "save_copy"=>Ok(json!({"saved":save_copy(doc,arg("file")?)?})),
+            "propose_changes"=>{
+                let (window,token)=self.live.as_ref().ok_or("Use read_open_bike before editing to identify the destination window.")?;
+                propose(window,token,doc,arg("summary")?)
+            }
+            "bend_schedule"|"miter_setups"|"export_guide"=>{
+                let id=arg("tube")?;
+                let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                let s=solve_doc(doc)?;
+                if !available(&s,&data.g,id){return Err("This tube is absent.".into())}
+                if name=="bend_schedule"{
+                    let mut table=shop::schedules(&data,&s,a)[id].clone();
+                    if let Some(e)=table["error"].as_str(){return Err(e.into())}
+                    table["conventions"]=json!("mm, degrees. Looking from the first end toward the far end. Set the first bend face toward the die, then rotate stock by roll (CW positive) against a fixed die. No springback correction. Confirm setup on scrap.");
+                    return Ok(table)
+                }
+                if name=="miter_setups"{
+                    let mut rows=vec![];
+                    for end in [false,true]{
+                        if let Some(p)=miter::pattern(&data,&s,id,end,720){
+                            rows.push(json!({"end":p.end,"issue":p.issue,"approximation":p.approximation,"setups":p.setups,
+                                "instructions":p.setups.iter().map(|v|format!("Stock right, {} {:.2} degrees off square, {:.2} included. Single stripe {:.1} degrees CW from 12, double {:.1}.",if v.tilt.abs()<0.005{"level"}else if v.rise{"raise free end"}else{"lower free end"},v.tilt,v.angle,v.stripe,v.drive)).collect::<Vec<_>>()
+                            }));
+                        }
+                    }
+                    return Ok(json!({"tube":id,"ends":rows,"clock":"View from selected end into free stock. Spindle vertical. Positive offset toward operator. Verify shaped receivers separately."}))
+                }
+                let end=arg("end")?;
+                if !matches!(end,"A"|"B"){return Err("Specify A or B.".into())}
+                let p=miter::pattern(&data,&s,id,end=="B",720).ok_or("No notch on that end.")?;
+                let o=guide::Options{wall:a["wall"].as_f64().unwrap_or(2.4),clearance:a["clearance"].as_f64().unwrap_or(0.25),
+                    body:a["body"].as_f64().unwrap_or(30.),split:a["split"].as_bool().unwrap_or(false),ring:a["ring"].as_bool().unwrap_or(false)};
+                let files=guide::files(&p,&o)?;
+                let key=unique();let mut written=vec![];
+                for file in files.as_array().ok_or("No guide geometry.")?{
+                    let title=file["name"].as_str().ok_or("No guide name.")?;
+                    let path=documents().join(format!("{title}-{key}.stl"));
+                    atomic(&path,&STANDARD.decode(file["base64"].as_str().unwrap_or("")).map_err(|e|e.to_string())?,false)?;
+                    written.push(path)
+                }
+                Ok(json!({"files":written,"approximation":p.approximation,"units":"mm","note":"Test bore and orientation on scrap. Single rib datum, double drive. Trace only."}))
+            }
+            _=>Err("Unknown tool.".into())
+        }
+    }
+}
+fn error(id:&Value,code:i32,message:&str)->Value{json!({"jsonrpc":"2.0","id":id,"error":{"code":code,"message":message}})}
+fn process(s:&mut State,req:&Value)->Option<Value>{
+    let id=&req["id"];
+    if req["jsonrpc"]!="2.0"||!req["method"].is_string(){return Some(error(id,-32600,"Invalid request"))}
+    if req.get("id").is_none(){return None}
+    let a=&req["params"];
+    let body=match req["method"].as_str()?{
+        "initialize"=>{
+            let requested=a["protocolVersion"].as_str().unwrap_or("");
+            let protocol=match requested{"2024-11-05"|"2025-03-26"|"2025-06-18"|"2025-11-25"=>requested,_=>"2025-11-25"};
+            json!({"protocolVersion":protocol,"capabilities":{"tools":{"listChanged":false}},
+                "serverInfo":{"name":"velodraft","title":"Velodraft","version":env!("CARGO_PKG_VERSION")},"instructions":INSTRUCTIONS})
+        },
+        "ping"=>json!({}),
+        "tools/list"=>json!({"tools":tools()}),
+        "tools/call"=>{
+            let name=a["name"].as_str().unwrap_or("");
+            let Some(spec)=tools().as_array().unwrap().iter().find(|t|t["name"]==name).cloned()else{return Some(error(id,-32602,"Unknown tool"))};
+            let empty=json!({});
+            let args=a.get("arguments").unwrap_or(&empty);
+            let schema=&spec["inputSchema"];
+            if args.as_object().is_none_or(|obj|obj.keys().any(|k|schema["properties"].get(k).is_none()))
+               || schema["required"].as_array().unwrap().iter().any(|k|args.get(k.as_str().unwrap()).is_none()){
+                return Some(error(id,-32602,"Check required arguments and property names."))
+            }
+            match s.call(name,args){
+                Ok(v)=>json!({"content":[{"type":"text","text":v.to_string()}],"structuredContent":v,"isError":false}),
+                Err(e)=>json!({"content":[{"type":"text","text":e}],"isError":true})
+            }
+        }
+        _=>return Some(error(id,-32601,"Method not found"))
+    };
+    Some(json!({"jsonrpc":"2.0","id":id,"result":body}))
+}
+fn main(){
+    let mut s=State::default();
+    let mut out=io::stdout().lock();
+    for message in io::stdin().lock().lines().map_while(Result::ok){
+        if message.trim().is_empty(){continue}
+        let result=match serde_json::from_str::<Value>(&message){
+            Ok(v)=>std::panic::catch_unwind(std::panic::AssertUnwindSafe(||process(&mut s,&v)))
+                .unwrap_or_else(|_|Some(error(&v["id"],-32603,"Unable to process request"))),
+            Err(_)=>Some(error(&Value::Null,-32700,"Parse error"))
+        };
+        if let Some(reply)=result{
+            if writeln!(out,"{reply}").is_err()||out.flush().is_err(){break}
+        }
+    }
+}
+

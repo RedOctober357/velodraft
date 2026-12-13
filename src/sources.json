@@ -1,0 +1,137 @@
+{
+  "fork27": {
+    "title": "RockShox · MY27 technical specifications",
+    "url": "https://www.sram.com/globalassets/document-hierarchy/service-manuals/rockshox/front-suspension/2027-front-suspension-specifications.pdf",
+    "note": "Pages 16, 17, 23 and 24. Axle to crown, offset, travel, hardware, maximum tire envelope and rotor limits. Sag and crown thickness are editable starting assumptions."
+  },
+  "fork26": {
+    "title": "RockShox · MY26 technical specifications",
+    "url": "https://www.sram.com/globalassets/document-hierarchy/service-manuals/rockshox/front-suspension/2026-front-suspension-specifications.pdf",
+    "note": "Page 17. Lyrik D2 and D1 generation geometry."
+  },
+  "axs": {
+    "title": "SRAM · Eagle and DH Transmission",
+    "url": "https://www.sram.com/globalassets/document-hierarchy/frame-fit-specifications/mtb/eagle-transmission-and-dh-transmission-frame-fit-specifications.pdf",
+    "note": "Pages 12 and 21. Check frame clearance and use the chain length and setup guide for the actual derailleur."
+  },
+  "udh": {
+    "title": "SRAM · UDH and Full Mount",
+    "url": "https://www.universalderailleurhanger.com/",
+    "note": "Frame specification Rev H, sheets 2–5. The bare opening and axle references do not validate a proprietary dropout shape. Check the manufacturer's current 3D keep-out model."
+  },
+  "xtr": {
+    "title": "Shimano · XTR XC FC-M9200",
+    "url": "https://bike.shimano.com/products/components/pdp.P-FC-M9200.html",
+    "note": "55 mm chainline and 170 mm Q-factor. Choose an actual crank length and SM-CR96 chainring."
+  },
+  "xtrend": {
+    "title": "Shimano · XTR Enduro FC-M9220",
+    "url": "https://bike.shimano.com/en-UK/products/components/pdp.P-FC-M9220.html",
+    "note": "55 mm chainline and 176 mm Q-factor. Select the fitted ring and arm length."
+  },
+  "xt": {
+    "title": "Shimano · Deore XT FC-M8200",
+    "url": "https://bike.shimano.com/en-NA/products/components/pdp.P-FC-M8200.html",
+    "note": "55 mm chainline and 176 mm Q-factor. Verify the selected combination."
+  },
+  "shimanoc": {
+    "title": "Shimano · 2026–27 gearing",
+    "url": "https://productinfo.shimano.com/pdfs/product/thisyear/2026-2027_Specifications_v029_en.pdf#page=56",
+    "note": "M9200 and M8200 cassette combinations. Confirm the chainring, rear derailleur variant and freehub."
+  },
+  "tType": {
+    "title": "SRAM · XS-1275",
+    "url": "https://www.sram.com/en/service/models/cs-xs-1275-a1",
+    "note": "GX T-Type 12-speed cassette with XD driver."
+  },
+  "oneup": {
+    "title": "OneUp · V3 dropper",
+    "url": "https://www.oneupcomponents.com/products/dropper-post-v3",
+    "note": "Compressed stack is 30 mm for 27.2, 30.9 and 31.6, and 25 mm for 34.9. Use the measured rail height and allow for cable routing."
+  },
+  "oneupl": {
+    "title": "OneUp · V3 insertion chart",
+    "url": "https://cdn.shopify.com/s/files/1/0284/9430/files/OneUp-Components_V3Dropper_Dimensions_7ba44ccb-ae39-4166-a64f-b97b9f7125a9.jpg?v=1710864415",
+    "note": "A is total rail-to-end length. C is minimum insertion. The 27.2 version adds 10 mm. For 34.9, check actual A against the post. Use the current product page for compressed stack."
+  },
+  "hub": {
+    "title": "SRAM · MTB and road hubs",
+    "url": "https://www.sram.com/globalassets/document-hierarchy/frame-fit-specifications/mtb/gen.0000000005566-2018-rev-a-mtb-road-hubs-build-specifications.pdf#page=22",
+    "note": "Hub OLD is measured across the end caps. Flange distances in a new project are example values."
+  },
+  "head": {
+    "title": "Cane Creek · SHIS",
+    "url": "https://support.canecreek.com/support/solutions/articles/62000202657-full-article-everything-you-need-to-know-about-headsets-",
+    "note": "Choose cups by bore and steerer. Enter the actual stack and end dimensions from your selected components."
+  },
+  "brake": {
+    "title": "SRAM · Disc brake fit",
+    "url": "https://www.sram.com/globalassets/document-hierarchy/frame-fit-specifications/aftermarket/disc-brake-caliper-mounting-specifications-for-road-and-mtb.pdf",
+    "note": "Rotor diameter changes are shown as radial differences. Verify the mount standard and listed adapters."
+  },
+  "tire32": {
+    "title": "Maxxis · Aspen 32",
+    "url": "https://www.maxxis.com/us/tire/aspen/",
+    "note": "61-686. Actual outside diameter and section depend on the rim, pressure and casing. Enter measured values."
+  },
+  "tire": {
+    "title": "Maxxis · 2026 tire sizes",
+    "url": "https://www.maxxis.com/us/wp-content/uploads/sites/13/2026/04/2026-Maxxis-Bicycle-Catalog-web.pdf",
+    "note": "Nominal section and bead diameter are a starting point. Default outside diameter is bead seat diameter plus twice the section."
+  },
+  "cobra": {
+    "title": "Cobra · TOOB Bender",
+    "url": "https://cobraframebuilding.com/product/toob-bender/",
+    "note": "Available form sizes use nominal labels. Check the actual centerline radius, tooling and material on scrap."
+  },
+  "creator": {
+    "title": "Cobra · Creator fixture",
+    "url": "https://cobraframebuilding.com/creator/resources/",
+    "note": "Measure your own fixture offsets. Dimensions use the BB as origin with the head axis vertical."
+  },
+  "sram8": {
+    "title": "SRAM · direct-mount interfaces",
+    "url": "https://support.sram.com/hc/en-us/articles/13822435051931-Can-I-use-the-SRAM-8-bolt-road-direct-mount-chainrings-with-the-8-bolt-Eagle-AXS-Transmission-cranksets",
+    "note": "Road and Transmission chainrings with eight bolts do not automatically interchange. Verify the spindle, offset and chainline."
+  },
+  "wren": {
+    "title": "Wren · 32-inch inverted fork",
+    "url": "https://wrensports.com/pages/32-wheels-suspension",
+    "note": "The 32-inch layout assumes the manufacturer-specified reduced-travel configuration. Do not substitute a standard 29-inch setup."
+  },
+  "wrendim": {
+    "title": "Wren · inverted fork dimensions",
+    "url": "https://wrensports.com/products/inverted-mtb-suspension-fork",
+    "note": "A–C heights, offset and front hardware. Check the actual serial and tire envelope."
+  },
+  "gx": {
+    "title": "SRAM · GX Eagle D1",
+    "url": "https://www.sram.com/en/sram/models/fc-gx-d1",
+    "note": "DUB MTB Wide, 8-bolt and 55 mm. Offered with short arms. Check actual tooth count."
+  },
+  "deore": {
+    "title": "Shimano · FC-M6200",
+    "url": "https://bike.shimano.com/products/components/pdp.P-FC-M6200.html",
+    "note": "Model the exact tooth count and crank length. Check dimensions for the fitted variant."
+  },
+  "onebar": {
+    "title": "OneUp · V2 Carbon handlebar",
+    "url": "https://int.oneupcomponents.com/products/v2-carbon-handlebar",
+    "note": "760 trims to 720 mm and 800 to 740 mm. 50 mm rise applies to 800 only. Check stem compatibility."
+  },
+  "onebaralu": {
+    "title": "OneUp · Aluminum handlebar",
+    "url": "https://uk.oneupcomponents.com/products/aluminum-handlebar",
+    "note": "Minimum cut width 750 mm. Verify controls and clamp zone."
+  },
+  "onebars": {
+    "title": "OneUp · Carbon E-Bar",
+    "url": "https://int.oneupcomponents.com/products/e-carbon-handlebar",
+    "note": "Use the printed trim markings and check cable routing."
+  },
+  "onestem": {
+    "title": "OneUp · Stem",
+    "url": "https://www.oneupcomponents.com/products/stem",
+    "note": "35 mm clamp, 39 mm steerer stack and 55 mm bar clamp width."
+  }
+}

@@ -151,7 +151,7 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     let shaped=(m.stations[0].h-m.stations.last()?.h).abs()>0.01 ||
         (m.stations[0].w-m.stations.last()?.w).abs()>0.01;
     let approximation=shaped||!target.bends.is_empty()||(!nonuniform&&(target.stations[0].h-target.stations.last()?.h).abs()>0.01);
-    if !m.pattern_ok{issue=Some("Fix this tube's geometry before making a wrap.".into())}
+    if !m.form_ok || !target.form_ok {issue=Some("Fix this tube's bends before making a wrap.".into())}
     if let Some((key,other_surf))=second{
         if source.contains(&1){
             let receiver=&sol.tubes[key];

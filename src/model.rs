@@ -10,6 +10,90 @@ pub struct Design {
 #[derive(Debug,Clone,Deserialize,Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct Geometry {
+    pub bar_method: String,
+    pub bar_stock: f64,
+    pub bar_min_width: f64,
+    pub bar_straight: f64,
+    pub bar_clamp_max: f64,
+    pub stem_clamp: f64,
+    pub stem_face: f64,
+    pub hanger: String,
+    pub non_drive_face: f64,
+    pub axle_thread: f64,
+    pub freehub: String,
+    pub derailleur: String,
+    pub ring_offset: f64,
+    pub front_rotor_mount: String,
+    pub rear_rotor_mount: String,
+    pub rotor_thick: f64,
+    pub front_native_rotor: f64,
+    pub rear_native_rotor: f64,
+    pub post_type: String,
+    pub post_travel: f64,
+    pub post_stack: f64,
+    pub post_minimum: f64,
+    pub post_clear_depth: f64,
+    pub post_allowance: f64,
+    pub post_shim: f64,
+    pub seat_collar_lip: f64,
+    pub headset: String,
+    pub upper_bore: f64,
+    pub lower_bore: f64,
+    pub crown_race: f64,
+    pub fork_max_diameter: f64,
+    pub fork_max_width: f64,
+    pub fork_min_brake: f64,
+    pub fork_max_brake: f64,
+    pub fork_hub: f64,
+    pub fork_axle: f64,
+    pub stanchion: f64,
+    pub bar_clamp: f64,
+    pub flare: f64,
+    pub grip_width: f64,
+    pub bar_upsweep: f64,
+    pub front_hub: f64,
+    pub front_axle: f64,
+    pub rear_axle: f64,
+    pub bb_standard: String,
+    pub crank_mount: String,
+    pub crank_bolts: f64,
+    pub crank_bcd: f64,
+    pub crank_thick: f64,
+    pub ring_thick: f64,
+    pub ring_spacing: f64,
+    pub ring3: f64,
+    pub spindle: f64,
+    pub pedal_holes: f64,
+    pub hole_step: f64,
+    pub front_erd: f64,
+    pub rear_erd: f64,
+    pub front_fd: f64,
+    pub front_fn: f64,
+    pub rear_fd: f64,
+    pub rear_fn: f64,
+    pub front_pd: f64,
+    pub front_pn: f64,
+    pub rear_pd: f64,
+    pub rear_pn: f64,
+    pub front_cross: f64,
+    pub rear_cross: f64,
+    pub front_pattern: String,
+    pub rear_pattern: String,
+    pub front_rim_width: f64,
+    pub rear_rim_width: f64,
+    pub front_brake_mount: String,
+    pub rear_brake_mount: String,
+    pub rear_rotor_bolts: f64,
+    pub front_rotor_bolts: f64,
+    pub bar_sweep: f64,
+    pub cassette: String,
+    pub rear_rack_length: f64,
+    pub front_rack_length: f64,
+    pub rear_rack_gap: f64,
+    pub front_rack_gap: f64,
+    pub seat_clamp: f64,
+    pub front_fender_depth: f64,
+    pub rear_fender_depth: f64,
     pub brace: bool,
     pub brace_a: f64,
     pub brace_b: f64,
@@ -237,6 +321,18 @@ impl Design{
                 return Err(format!("Check {key}. The value is outside the drawing range."))
             }
         }
+        for (k,v,allowed) in [
+            ("front",g.front_mode.as_str(),&["front","horizontal","triangle","hands","top","actual","wheelbase","bar","stack"][..]),
+            ("rear",&g.rear_mode,&["length","gap","horizontal","axle"]),("BB",&g.bb_mode,&["height","drop","pedal"]),
+            ("seat",&g.seat_mode,&["ct","cc"]),("extension",&g.ext_mode,&["edge","center"]),
+            ("fork",&g.fork_mode,&["direct","axial"]),("saddle",&g.saddle_mode,&["xy","polar"])
+        ]{
+            if !allowed.contains(&v){return Err(format!("Unknown {k} measurement mode."))}
+        }
+        if g.front_spokes<1.||g.rear_spokes<1.||g.front_spokes>144.||g.rear_spokes>144.||g.pedal_holes<1.||g.pedal_holes>20.
+            ||g.front_hub<30.||g.rear_axle<1.||g.front_axle<1.||g.crank_bolts<0.||g.crank_bolts>24.||g.crank>600.||g.ring>220.||g.sprocket>200.||g.gear_count>24.{
+            return Err("Check axle, hub, spoke or crank inputs.".into())
+        }
         if !(30.0..=115.0).contains(&g.head_angle)||!(30.0..=115.0).contains(&g.seat_angle){
             return Err("Head and seat angles must be between 30° and 115°.".into())
         }
@@ -258,6 +354,7 @@ impl Design{
                 ||t.la<0.||t.lb<0.||t.loss<0.||t.stock<0.{
                 return Err(format!("{} needs positive diameters and a wall thinner than the radius.",t.label))
             }
+            if !matches!(t.mode.as_str(),""|"points"|"feed"|"seatOffset"){return Err("Choose a bend measurement method.".into());}
             if t.bends.len()>3|| t.bends.iter().any(|b|(t.mode!="feed"&&(b.at<=0.||b.at>=100.))||b.straight<0.||b.straight>2500.||b.angle.abs()>165.||b.rise.abs()>600.||b.side.abs()>600.||b.radius<0.||b.radius>20000.){
                 return Err(format!("Check bend positions and radii for {}.",t.label))
             }
@@ -280,7 +377,7 @@ pub struct Member{
     pub id:String,pub a:V,pub b:V,pub chord:f64,pub length:f64,pub mass:f64,pub angle:f64,
     pub bends:Vec<FormedBend>,pub stations:Vec<Section>,pub outlines:Vec<V>,pub plan:Vec<V>,
     pub overrun:f64,pub trim_a:f64,pub trim_b:f64,pub blank:f64,pub a_angle:f64,pub b_angle:f64,
-    pub target_a:String,pub target_b:String,pub pattern_ok:bool,
+    pub target_a:String,pub target_b:String,pub form_ok:bool,pub pattern_ok:bool,
 }
 impl Member{
     pub fn start_dir(&self)->V{(self.stations[1].p-self.a).norm()}
