@@ -60,7 +60,7 @@ export function BendEditor({id,active=0,choose=()=>{},bars=false}:{id:string,act
     <NumberBox label={seat?'Rearward offset':'Rise'} v={b.rise} min={-600} max={600} set={rise=>update({rise})} convert={prefs.unit}/>
     {!seat&&<NumberBox label={stay?'Outward offset':'Drive offset'} v={b.side} min={-600} max={600} set={side=>update({side})} convert={prefs.unit}/>}
    </>}
-   <Select label="Die" inline value={valid?b.die!:''} set={pick} options={[['','Custom radius'],...shop.dies.map(d=>[d.id,d.name] as const)]}/>
+   <Select label="Die" inline value={valid?b.die!:''} set={pick} options={[['','Custom radius'],...shop.dies.filter(d=>!d.window?.retired||d.id===b.die).map(d=>[d.id,d.name+(d.window?.retired?' · retired':'')] as const)]}/>
    <NumberBox label="Bend radius" v={b.radius} digits={3} min={1} set={radius=>update({radius,die:''})} convert={prefs.unit} help="Radius to the tube centerline"/>
    {b.die&&!valid&&<Hint warning>Die not found at this radius. The design radius is unchanged.</Hint>}
    {seat&&custom&&feed&&<Hint warning>Compound seat bends can move the post axis. Check the final tangent.</Hint>}

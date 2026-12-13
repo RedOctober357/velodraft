@@ -83,6 +83,7 @@ function Rail(){
    {panels.map(([label,Icon])=>nav(label,Icon,label===v.panel&&v.page==='Design',()=>v.inspect(label)))}
    <div className="railLabel">Workshop</div>
    {pages.map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
+   {nav('Build tools',Workflow,false,()=>v.setModal('measure'))}
    {nav('Print packet',Printer,false,()=>{v.setSub('Pack');v.setModal('export')})}
   </nav>
   <div className="railfoot"><IconButton title="Share with Codex" icon={Bot} size={20} active={v.sharing} onClick={()=>v.setModal('share')}/>

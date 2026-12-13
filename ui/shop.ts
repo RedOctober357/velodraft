@@ -19,7 +19,7 @@ export function bendOrder(t:Tube){
 export function dieInfo(shop:Shop,t:Tube,row:Row,m?:TubeModel,run?:Schedule){
  const bend=bendOrder(t)[row.index]
  const die=bend?.die&&shop.dies.find(d=>d.id===bend.die)
- const warn=bend?.die&&!die?'Die unavailable here':!die?'':toolCheck(die,t,row,m,run)
+ const warn=bend?.die&&!die?'Die unavailable here':!die?'':toolCheck(die,t,row,m,run,shop.dieClock)
  const use=die&&!warn?die:undefined
  const adjusted=use?row.turn*(1+use.percent/100)+use.comp:row.turn
  const pointer=use?row.mark+use.adjust:row.mark

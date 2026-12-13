@@ -1,0 +1,58 @@
+.modal.wide.buildDesk{width:min(1230px,96vw);height:min(870px,95vh)}
+.buildDesk .modalBody{display:flex;flex-direction:column;overflow:hidden}
+.buildDesk .modalHead{padding:12px 20px}
+.buildDesk .modalHead>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 15px;flex-direction:row-reverse}
+.buildDesk .modalHead .overline{margin:0}
+.buildDesk .modalFoot{gap:10px;padding:11px 18px;flex-wrap:wrap}
+.buildDesk small,.buildDesk p,.benchTable small,.deskIntro{color:var(--muted);line-height:1.48;font-size:12px}
+.buildTabs{display:flex;overflow:auto;gap:16px;min-height:43px;border-bottom:1px solid var(--stroke);padding:0 18px;flex:none}
+.buildTabs button{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--muted);font-size:13px;padding:10px 6px;border-bottom:2.5px solid transparent;font-weight:560}
+.buildTabs button:hover{color:var(--ink)}
+.buildTabs button[aria-pressed=true]{border-color:var(--brand);color:var(--ink)}
+.buildTabs button[aria-pressed=true] svg{color:var(--brand)}
+.buildBody,.deskSplit{flex:1;min-height:0;min-width:0;display:flex}
+.buildBody{background:var(--paper);overflow:hidden}
+.deskSplit{display:grid;grid-template-columns:330px minmax(0,1fr)}
+.deskRail,.deskMain,.benchCard,.benchStack{display:flex;flex-direction:column;gap:13px;min-width:0;min-height:0}
+.deskRail,.deskMain{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:17px 19px}
+.deskRail{border-right:1px solid var(--stroke);background:var(--base);gap:10px}
+.deskRail>*,.deskMain>*,.benchCard>*{flex-shrink:0}
+.deskMain{flex:1}
+.deskRail .well{max-width:108px}
+.buildDesk .numeric{min-height:32px}
+.buildDesk .numeric label{font-size:12.5px}
+.deskRail .segments{width:100%}
+.deskRail .segments button{flex:1}
+.benchField{display:grid;gap:5px;font-size:12px;font-weight:550;min-width:0}
+.benchField input,.benchInput{width:100%;font-weight:450;min-width:0;font-size:13px;color:var(--ink);background:var(--base);border:1px solid var(--stroke);border-radius:8px;padding:8px 10px}
+.benchInput[type=number]{font-variant-numeric:tabular-nums}
+.benchField input:focus,.benchInput:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 2px var(--tint)}
+.benchCard{background:var(--base);border:1px solid var(--stroke);border-radius:13px;box-shadow:var(--shadow);padding:16px}
+.benchHead,.benchBtns{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.benchHead{justify-content:space-between}
+.benchHead h3,.benchCard h3,.deskRail h3{font-size:14px;font-weight:650;letter-spacing:-.22px;margin:0}
+.deskRail hr,.benchCard hr{height:1px;background:var(--stroke);border:0;margin:2px 0}
+.benchTiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+.benchTiles>div{padding:10px 12px;border:1px solid var(--soft);background:var(--paper);border-radius:10px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.benchTiles b{font-size:17px;letter-spacing:-.45px;line-height:1.3;font-weight:620;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.benchTiles small{font-size:11.6px}
+.benchRows{max-width:100%;overflow:auto;scrollbar-width:thin}
+.benchTable{width:100%;border-spacing:0;font-size:12.5px;font-variant-numeric:tabular-nums;line-height:1.38}
+.benchTable td,.benchTable th{text-align:right;border-bottom:1px solid var(--soft);padding:9px 10px;vertical-align:middle}
+.benchTable td:first-child,.benchTable th:first-child,.benchTable .start{text-align:left}
+.benchTable th{white-space:nowrap;font-size:11.5px;color:var(--muted);background:var(--paper);font-weight:570}
+.benchTable small{display:block;font-size:11.5px;max-width:350px;overflow-wrap:anywhere}
+.benchTable tbody tr:hover{background:var(--hover)}
+.benchTable tr[data-retired=true]{color:var(--muted);background:var(--paper)}
+.benchTable .linkBtn,.benchCard .linkBtn{font-size:12px}
+.benchBad,.benchTable .benchBad small,.buildDesk .benchBad{color:var(--error)}
+.benchGood,.buildDesk .benchGood{color:var(--success)}
+.buildDesk .benchAmber{color:var(--warning)}
+.benchCheck{display:flex;font-size:12.4px;align-items:flex-start;gap:7px;line-height:1.5;cursor:pointer}
+.benchCheck input{accent-color:var(--brand);margin-top:2.5px;flex:none}
+.benchOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.benchCard details>summary{cursor:pointer;font-size:12.5px;font-weight:600}
+.benchCard details[open]>summary{margin-bottom:10px}
+.benchCard .hint{margin:0}
+@media(max-width:1020px){.deskSplit{grid-template-columns:293px minmax(0,1fr)}.deskRail,.deskMain{padding:12px}.benchCard{padding:12px}.buildTabs{gap:10px;padding:0 12px}.benchTable :is(td,th){padding:7px}.buildDesk .modalFoot>small{display:none}}
+@media(max-width:760px){.deskSplit{display:flex;flex-direction:column;overflow:auto}.deskRail,.deskMain{overflow:visible;flex:none;border-right:0}.buildDesk .modalHead .overline{display:none}.buildDesk .modalFoot{padding:9px;gap:7px}.buildDesk .modalFoot .btn{font-size:12px;padding:6px 9px}.benchCard{gap:10px}}

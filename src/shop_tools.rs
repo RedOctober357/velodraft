@@ -59,9 +59,25 @@ fn adjusted(d:&Value,t:&Profile,m:&Member,run:&Value,row:&Value)->Value{
     let pointer=n(row,"mark")+n(d,"adjust");
     if (n(d,"radius")-b.radius).abs()>0.001{warnings.push("Die radius changed")}
     if d["material"]!="Any"&&d["material"]!=t.material{warnings.push("Different material")}
+    let window=&d["window"];
+    if window.is_object(){
+        let fold=|n:f64|(n+180.).rem_euclid(360.)-180.;
+        if window["retired"]==true{warnings.push("Retired test profile")}
+        if (n(run,"dieClock")-n(window,"clock")).abs()>1e-5||run["from"]!=window["from"]||
+            fold(n(row,"blankClock")-n(window,"plane")).abs()>0.01{warnings.push("Different bend orientation")}
+        if target<n(window,"low")-1e-5||target>n(window,"high")+1e-5{warnings.push("Outside tested angles")}
+        let a=m.stock_plan.zone_a;
+        let z=m.length-m.stock_plan.zone_b;
+        let gauges=[start,end,a,a+t.ta,z,z-t.tb];
+        if gauges.iter().filter(|&&x|x>=start&&x<=end).any(|x|
+            (t.gauge_at(*x,m.length,a,m.stock_plan.zone_b)-wall).abs()>0.01){
+            warnings.push("Check measured wall")
+        }
+    }
+    let width=if window.is_object(){n(window,"width")}else{diameter};
     if diameter>0.&&[start,end].iter().any(|at|{
         let u=t.progress(*at,m.length);
-        (t.height(u)-diameter).abs()>0.02||(t.width(u)-diameter).abs()>0.02
+        (t.height(u)-diameter).abs()>0.02||(t.width(u)-width).abs()>0.02
     }){warnings.push("Check OD at bend")}
     let a=m.stock_plan.zone_a;
     let z=m.length-m.stock_plan.zone_b;
@@ -74,7 +90,7 @@ fn adjusted(d:&Value,t:&Profile,m:&Member,run:&Value,row:&Value)->Value{
     if n(d,"limit")>0.&&scale>n(d,"limit"){warnings.push("Past scale limit")}
     let lo=n(&d["test"]["first"],"measured");
     let hi=n(&d["test"]["second"],"measured");
-    let extrapolated=hi>0.&&(target<lo.min(hi)-1e-5||target>lo.max(hi)+1e-5);
+    let extrapolated=warnings.contains(&"Outside tested angles")||hi>0.&&(target<lo.min(hi)-1e-5||target>lo.max(hi)+1e-5);
     let ok=warnings.is_empty();
     json!({"die":d["id"],"name":d["name"],"warnings":warnings,"outsideTestAngles":extrapolated,
         "scale":ok.then_some(scale),"pointer":ok.then_some(pointer)})

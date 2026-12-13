@@ -76,6 +76,7 @@ export function Weights(){
  return <ModalBox title="Estimated weight" tag={doc.name} extra="weightDialog" wide foot={<>
    <span className="minor">{entered.length?entered.length+' saved '+(entered.length===1?'entry':'entries')+' · ':''}Changes stay with this bike</span>
    <div className="grow"/>
+   <Button onClick={()=>v.setModal('weigh')}>Scale log</Button>
    <Button icon={FileSpreadsheet} onClick={()=>report('data|weights')}>CSV</Button>
    <Button icon={Printer} onClick={()=>report('Weights')}>Print / PDF</Button>
    <Button kind="primary" onClick={v.dismiss}>Done</Button>

@@ -11,6 +11,7 @@ import {SlayerDialog} from './StaySlayer'
 import {ReliefDialog} from './Reliefs'
 import {FittingDialog} from './Routes'
 import {useV} from './studio'
+import {BuildDesk} from './BuildDesk'
 import {FlangeDialog} from './Flange'
 import {SliderDialog} from './Slider'
 import {nextRevision} from './revisions'
@@ -294,6 +295,7 @@ import {Weights} from './Weights'
 export function Dialogs(){
  const v=useV()
  switch(v.modal){
+  case 'measure':case 'weigh':return <BuildDesk/>
   case 'photo':return <PhotoDialog/>
   case 'library':return <LibraryDialog/>
   case 'wheel':return <WheelDialog/>

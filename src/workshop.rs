@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::sync::LazyLock;
 
 pub static BASE:LazyLock<Value>=LazyLock::new(||serde_json::from_str(include_str!("workshop.json")).unwrap());
-const LIMIT:usize=2*1024*1024;
+const LIMIT:usize=32*1024*1024;
 type Check=Result<(),String>;
 fn fields(v:&Value,path:&str,keys:&str)->Check {
     let obj=v.as_object().ok_or_else(||format!("Missing or invalid {path}."))?;
@@ -90,7 +90,8 @@ fn proof(d:&Value,t:&Value)->Check{
     Ok(())
 }
 fn die(v:&Value)->Check{
-    fields(v,"die","id name test note before after limit wall radius diameter material comp percent adjust")?;
+    fields(v,"die","id name test note before after limit wall radius diameter material comp percent adjust window")?;
+    if v.get("window").is_some(){calibrated(v)?;}
     text(v,"name",160,true)?;
     text(v,"note",250,false)?;
     text(v,"material",80,true)?;
@@ -203,13 +204,90 @@ fn packets(v:&Value)->Check{
     }
     Ok(())
 }
+// Private measurements are optional. A settings-only backup must neither
+// expose nor replace them. Linked corrections carry their matching limits
+// with the die, so the same checks work offline and over the shop bridge.
+fn calibrated(v:&Value)->Check{
+    let w=&v["window"];
+    fields(w,"tested stock","low high clock from plane width retired")?;
+    ranges(w,"low high",0.001,179.9999)?;
+    flags(w,"?retired")?;
+    if w["low"].as_f64()>w["high"].as_f64(){return Err("Invalid test range.".into())}
+    options(w,"from","A B")?;
+    range(w,"plane",0.,360.)?;
+    range(w,"width",0.01,300.)?;
+    if !matches!(w["clock"].as_u64(),Some(0|90|180|270))||v["material"]=="Any"||
+        range(v,"diameter",0.01,300.)?.min(w["width"].as_f64().unwrap())<=2.*range(v,"wall",0.001,30.)?{
+        return Err("Check calibrated stock and orientation.".into())
+    }
+    Ok(())
+}
+fn book(v:&Value)->Check{
+    fields(v,"workshop records","version bends scale calibrations")?;
+    if v["version"]!=1{return Err("Unsupported workshop record version.".into())}
+    let mut ids=HashSet::new();
+    let mut samples=HashSet::new();
+    for k in ["bends","scale","calibrations"]{
+        for row in v[k].as_array().ok_or("Missing workshop records.")?{
+            let id=text(row,"key",160,true)?;
+            if !ids.insert(id){return Err("Duplicate workshop record.".into())}
+            text(row,"date",30,true)?;
+            text(row,"retired",30,false)?;
+            match k{
+                "bends"=>{
+                    samples.insert(id);
+                    fields(row,"test bend","key date recorded machine die groove nominal material height width wall clock from plane loaded released radius pointer lead method note check retired")?;
+                    for n in ["recorded","machine","die","groove","material","method"]{text(row,n,200,true)?;}
+                    text(row,"note",500,false)?;
+                    options(row,"from","A B")?;
+                    flags(row,"check")?;
+                    ranges(row,"height width",0.01,300.)?;
+                    ranges(row,"nominal radius",1.,20000.)?;
+                    ranges(row,"loaded released",0.001,179.9999)?;
+                    ranges(row,"pointer lead",0.,10000.)?;
+                    range(row,"plane",0.,360.)?;
+                    let wall=range(row,"wall",0.001,30.)?;
+                    if !matches!(row["clock"].as_u64(),Some(0|90|180|270))||
+                        ["height","width"].iter().any(|n|row[n].as_f64().unwrap()<=2.*wall)||
+                        (row["pointer"].as_f64().unwrap()-row["lead"].as_f64().unwrap()).abs()>300.{
+                        return Err("Check offcut dimensions and orientation.".into())
+                    }
+                },
+                "scale"=>{
+                    fields(row,"scale reading","key date serial bike frame revision stage grams items note retired estimate")?;
+                    for n in ["serial","bike","frame","revision"]{text(row,n,256,n!="revision")?;}
+                    text(row,"note",500,false)?;
+                    options(row,"stage","metal finished complete")?;
+                    range(row,"grams",0.1,100000.)?;
+                    range(row,"estimate",0.,1e8)?;
+                    let items=row["items"].as_array().ok_or("Missing hardware checklist.")?;
+                    if items.len()>60||items.iter().any(|v|v.as_str().is_none_or(|n|n.len()>100)){
+                        return Err("Check the included hardware.".into())
+                    }
+                },
+                _=>{
+                    fields(row,"calibration record","key date prior profile samples at")?;
+                    die(&row["prior"])?;
+                    die(&row["profile"])?;
+                    text(row,"at",32,true)?;
+                    let list=row["samples"].as_array().ok_or("No calibration readings.")?;
+                    if list.len()<3||list.iter().any(|s|s.as_str().is_none_or(|a|!samples.contains(a))){
+                        return Err("Missing calibration readings.".into())
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
 pub fn check(v:&Value)->Check{
-    fields(v,"workshop backup","format version shop print saved packets rack printers")?;
+    fields(v,"workshop backup","format version shop print saved packets rack printers book")?;
+    if let Some(p)=v.get("book"){book(p)?;}
     if let Some(p)=v.get("printers"){printers(p)?;}
     if let Some(p)=v.get("rack"){rack(p)?;}
     if let Some(p)=v.get("packets"){packets(p)?;}
     if v["format"]!="velodraft.workshop"||v["version"]!=1{return Err("Select a Velodraft workshop backup (version 1).".into())}
-    if v.to_string().len()>LIMIT{return Err("A workshop backup may contain up to 2 MB.".into())}
+    if v.to_string().len()>LIMIT{return Err("A workshop backup may contain up to 32 MB.".into())}
     text(v,"saved",50,false)?;
     let p=&v["print"];
     fields(p,"drawing settings","paper margin overlap scale precision stamp")?;
@@ -269,7 +347,7 @@ pub fn check(v:&Value)->Check{
 pub fn load(path:&Path)->Result<Value,String>{
     if path.extension().and_then(|x|x.to_str()).is_none_or(|x|!x.eq_ignore_ascii_case("json"))||
         path.metadata().map(|m|m.len()).unwrap_or(u64::MAX)>LIMIT as u64 {
-        return Err("Choose a workshop JSON file smaller than 2 MB.".into())
+        return Err("Choose a workshop JSON file smaller than 32 MB.".into())
     }
     let v=read_json(path)?;
     check(&v)?;
@@ -280,6 +358,7 @@ pub fn snapshot(prefs:&Value)->Value{
     if prefs.get("packet").is_some()||prefs.get("packetPresets").is_some(){
         record["packets"]=json!({"selected":prefs["packet"],"presets":prefs.get("packetPresets").cloned().unwrap_or(json!([]))});
     }
+    if let Some(value)=prefs.get("book"){record["book"]=value.clone();}
     if let Some(value)=prefs.get("stockRack"){record["rack"]=value.clone();}
     if let Some(value)=prefs.get("printers"){record["printers"]=value.clone();}
     record
@@ -298,11 +377,15 @@ pub fn restore(data:&Path,prefs:&Value,target:&Value)->Result<PathBuf,String>{
     if target.get("printers").is_some()&&original.get("printers").is_none(){
         original["printers"]=json!({"items":[],"active":""});
     }
+    if target.get("book").is_some()&&original.get("book").is_none(){
+        original["book"]=json!({"version":1,"bends":[],"calibrations":[],"scale":[]});
+    }
     check(&original)?;
     let previous=data.join("Workshop backups").join(format!("Before restore-{}.json",unique()));
     save_json(&previous,&original,false)?;
     let mut updated=prefs.clone();
     for k in ["shop","print"]{updated[k]=target[k].clone()}
+    if let Some(b)=target.get("book"){updated["book"]=b.clone();}
     if let Some(value)=target.get("rack"){
         if value["items"].as_array().is_some_and(Vec::is_empty)&&value["kerf"].as_f64()==Some(0.){
             updated.as_object_mut().ok_or("Settings must be an object.")?.remove("stockRack");

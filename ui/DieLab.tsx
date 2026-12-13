@@ -148,7 +148,7 @@ function FromFrame({add,existing}:{add:(items:Die[])=>void,existing:Die[]}){
 }
 function Assignments({shop,assign,toggle}:{shop:Shop,assign:(key:string,v:string)=>void,toggle:(set:boolean)=>void}){
  const {chosen,dies}=shop
- const choices=dies.map(d=>[d.id,d.name] as const)
+ const choices=dies.filter(d=>!d.window?.retired).map(d=>[d.id,d.name] as const)
  return <div className="formstack">
    <h3>Dies for new bends</h3>
    <p>Numbered from A on each tube, even when feeding from B. A second or third bend follows the first unless you choose a different die.</p>
@@ -178,6 +178,7 @@ export function Dies(){
  const shop={...saved,dies:list,chosen,applyShop}
  const choose=(id:string)=>{select(id);ask(false);view('Details')}
  const update:Update=patch=>{
+   if(d.window){v.say('Saved test profiles are read-only. Use Build tools to create a new version.');return}
    const changed=(['radius','diameter','wall','material'] as const).some(k=>patch[k]!=null&&patch[k]!==d[k])
    if(changed&&(d.test||d.comp||d.adjust||d.percent)){
      patch={...patch,comp:0,adjust:0,percent:0,test:undefined}
@@ -205,6 +206,7 @@ export function Dies(){
    <Button icon={Plus} onClick={()=>add([makerDie('My die',115,0,unique())])}>Custom die</Button>
    <Button icon={LibraryBig} onClick={()=>view('Cobra')}>Add from Cobra</Button>
    <Button onClick={()=>view('Bike')}>From open bike</Button>
+   <Button disabled={saved.dies!==list||chosen!==saved.chosen||applyShop!==saved.applyShop} onClick={()=>v.setModal('measure')}>Test log</Button>
    <span className="grow"/><Button onClick={v.dismiss}>Cancel</Button>
    <Button kind="primary" icon={Check} onClick={save}>Save dies</Button>
  </>}>
@@ -221,14 +223,19 @@ export function Dies(){
     <div className="diePage">
      <Segment label="Die settings" value={tab} onChange={view} options={[['Details','Die details'],['Calibrate','Test bends'],['Measure','Find radius'],['Defaults','Defaults'],['Cobra','Cobra'],['Bike','From bike']]}/>
      {d&&!disabled&&<div className="flexrow dieTitle">
-       <input className="field" value={d.name} maxLength={48} onChange={e=>update({name:e.target.value})} aria-label="Die name"/>
-       <IconButton icon={CopyPlus} title="Duplicate die" onClick={()=>add([{...d,id:unique(),name:d.name.slice(0,41)+' · copy'}])}/>
+       <input className="field" disabled={!!d.window} value={d.name} maxLength={48} onChange={e=>update({name:e.target.value})} aria-label="Die name"/>
+       <IconButton disabled={!!d.window} icon={CopyPlus} title="Duplicate die" onClick={()=>add([{...d,id:unique(),name:d.name.slice(0,41)+' · copy'}])}/>
        <IconButton icon={Trash2} title="Remove die" onClick={()=>ask(!confirm)}/>
      </div>}
      {confirm&&!disabled&&<div className="flexrow"><span>Linked bends keep their design radius.</span><span className="grow"/><Button kind="danger" onClick={remove}>Remove from this PC</Button></div>}
     </div>
     <div className="dieFields" key={id+tab}>
      {tab==='Bike'?<FromFrame existing={list} add={add}/>:tab==='Cobra'?<CobraRack add={add}/>:tab==='Defaults'?<Assignments shop={shop} assign={assign} toggle={toggle}/>:!d?<CobraRack add={add}/>:
+     d.window?<div className="formstack"><h3>Measured profile · {d.window.retired?'Retired':'Read only'}</h3>
+       <p>{d.material} · {d.diameter} × {d.window.width} mm · {d.wall} mm wall · R{compact(d.radius,4)} mm</p>
+       <p>{compact(d.window.low)}° to {compact(d.window.high)}° · from {d.window.from} · blank plane {compact(d.window.plane)}° · die clock {d.window.clock}°</p>
+       <p>Springback {compact(d.comp,4)}° · gain {compact(d.percent,4)}% · pointer {compact(d.adjust,4)} mm</p>
+       <Hint>Open Build tools → Test bends to inspect the readings or create a replacement version.</Hint></div>:
      tab==='Calibrate'?<Offcuts d={d} update={update} view={view}/>:tab==='Measure'?<RadiusTool d={d} update={update} view={view}/>:<>
        <div className="dieGrid">
          <div className="formstack">

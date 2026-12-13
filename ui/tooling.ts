@@ -46,7 +46,7 @@ export const defaultKeys=['cs','ss','tt','dt','st','brace']
 export function savedDie(shop:Shop,id:string,index=0){
  const key=id.endsWith('L')?id.slice(0,-1):id
  const selected=shop.chosen[key+(index?String(index+1):'')]||shop.chosen[key]||shop.chosen.all
- return shop.dies.find(d=>d.id===selected)
+ return shop.dies.find(d=>d.id===selected&&!d.window?.retired)
 }
 export const linked=(shop:Shop,id:string,t:Tube)=>{
  const ordered=t.mode==='feed'?t.bends:[...t.bends].sort((a,b)=>a.at-b.at)
@@ -71,7 +71,7 @@ export function appliedNames(design:Design,shop:Shop){
    return list.some(Boolean)?[shortName(id)+' '+list.map(d=>d?'R'+compact(d.radius,3):'as drawn').join(' / ')]:[]
  })
 }
-export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule){
+export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule,clock?:number){
  if(m&&m.bends.length!==t.bends.length)return 'Check skipped bend'
  if(Math.abs(die.radius-row.radius)>.001)return 'Die radius changed'
  if(die.material!=='Any'&&die.material!==t.material)return 'Different material'
@@ -82,7 +82,18 @@ export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule){
   return [t.h+(t.h2-t.h)*f,t.w+(t.w2-t.w)*f]
  }
  const diameters=m&&bend?[...dimensions(bend.run),...dimensions(bend.run+bend.arc)]:[t.h,t.w,t.h2,t.w2]
- if(die.diameter>0&&diameters.some(n=>Math.abs(die.diameter-n)>.02))return 'Check OD at bend'
+ const proof=die.window
+ if(proof){
+   if(proof.retired)return 'Retired test profile'
+   if(!run||!m||!bend)return 'Check the full bend schedule'
+   if(clock!==proof.clock||run.from!==proof.from||Math.abs((row.blankClock-proof.plane+540)%360-180)>.01)return 'Different bend orientation'
+   if(row.turn<proof.low-1e-5||row.turn>proof.high+1e-5)return 'Outside tested angles'
+   const a=m.stock_plan.zone_a,b=m.length-m.stock_plan.zone_b
+   const wall=(x:number)=>x<a?t.wa:x>b?t.wb:t.ta>0&&x<a+t.ta?t.wa+(t.wall-t.wa)*(x-a)/t.ta:
+     t.tb>0&&x>b-t.tb?t.wb+(t.wall-t.wb)*(b-x)/t.tb:t.wall
+   if([bend.run,bend.run+bend.arc,a,a+t.ta,b,b-t.tb].some(x=>x>=bend.run&&x<=bend.run+bend.arc&&Math.abs(wall(x)-(die.wall||0))>.01))return 'Check measured wall'
+ }
+ if(die.diameter>0&&diameters.some((n,i)=>Math.abs((i%2&&proof?proof.width:die.diameter)-n)>.02))return 'Check OD at bend'
  const wall=die.wall||0
  if(wall>0&&m&&bend){
    const a=m.stock_plan.zone_a,b=m.length-m.stock_plan.zone_b
