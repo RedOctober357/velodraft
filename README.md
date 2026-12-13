@@ -39,9 +39,36 @@ Follow the blank from the dropout or the opposite end. The rehearsal separates t
 
 ![Bender rehearsal with the mark, turn direction and both stripe clocks](docs/images/bend.png)
 
-### Workshop packet
+### One PDF for the shop
 
-Use **Ctrl+Shift+P** to open one combined job. Choose setup sheets, a workshop packet or a complete packet with templates. Select the sections you use and choose **Remember selection** to keep that combination. Click a contents row to jump ahead. Click a page header to return. Holds and omitted pages appear in the review. Check printed gauges at actual size.
+Press **Ctrl+Shift+P** or select **Print packet**. The section list, tube selection and sheet order all apply to the same PDF.
+
+| Preset | What goes in the packet |
+| --- | --- |
+| Setup sheets only | Geometry, frame jig, cut list, hole saws, Stay Slayer, bend records and mill setups |
+| Workshop records | Setup sheets plus a bench checklist, specifications, gearing, rider fit, gaps, installed stays and applicable fittings |
+| Stay bench | Rear triangle records and 1:1 drawings grouped by stay |
+| Mill and wraps | Saw list, mill drawings and full-length wraps where possible, with separate ends for other profiles |
+| Complete | Workshop records, stock and both arm checks, full-scale frame, wraps, strips and stay templates |
+
+1. Use **Tube sheets** to select the whole frame, a triangle, a stay pair or a single tube. Frame-wide reports remain complete. A Stay Slayer setup always includes its mate.
+2. Choose **By tube** to keep the drawings for each part together. Choose **By operation** to collect all bend sheets or all mill sheets together.
+3. Turn sections on or off. Save a named combination with the folder button. **Remember selection** sets the default for the next packet. The shop backup includes both.
+4. Check the cover for holds and omitted work. Choose a blue page number on the checklist or a cover row. The sheet header returns to the index. In a PDF viewer use the grouped bookmarks.
+5. Use **Save PDF** or **Open to print**. After skipping tiles, the saved packet recalculates ranges, checklist references, bookmarks and links. Use Actual size for templates and verify both axes on paper.
+
+![A checklist with links to the correct bend and mill sheets for all four stays](docs/images/checklist.png)
+
+### Try modern components
+
+- **Parts → Fork → Compare suspension forks** covers FOX, RockShox and Wren. Choose chassis, wheel, travel and offset. FOX Factory uses gold stanchions. Use **Review fixed-frame swap** to inspect a new fork on an existing bike.
+- **Parts → Drivetrain → Compare drivetrains** compares cranks, cassette and derailleur next to the current build. Select a cog and check the chainline and three clearance values. Review any proposed hanger change. Choose cable, wired or wireless. Keep, disable or restore old shift fittings independently.
+- **Arm shape & boots** compares swept crank offsets on the two sides. Use a reference or enter measurements. The separate **Both sides PDF** is also available as a packet section.
+- **Parts → Cargo** adds bottle rows. **Cable guides** places bosses, ports and guides, including repeated rows and mirrored patterns on stays. The placement schedule preserves mark IDs when printing selected tubes.
+
+![FOX fork browser showing model years, geometry changes and stanchion finish](docs/images/forks.png)
+
+![Side-by-side cassette, cage and rear derailleur comparison](docs/images/drivePicker.png)
 
 ### At the mill
 

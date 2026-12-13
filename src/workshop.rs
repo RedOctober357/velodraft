@@ -1,4 +1,4 @@
-//! Portable shop settings. Only the two specified groups enter the backup.
+//! Portable shop settings, print preferences and optional packet definitions.
 //! Reject unknown fields, broken references and invalid correction factors
 //! before an imported profile can affect a drawing or a machine reading.
 use crate::storage::{read_json, save_json, unique};
@@ -105,8 +105,36 @@ fn die(v:&Value)->Check{
     if let Some(t)=v.get("test"){proof(v,t)?}
     Ok(())
 }
+fn packet(v:&Value)->Check{
+    let sections="geometry spec wheels fit gaps arms jig cut tracker rear hardware slayer stock records saws mills wraps strips layouts frame";
+    fields(v,"packet selection",&format!("{sections} scope byTube longWraps"))?;
+    if v.get("scope").is_some(){
+        options(v,"scope","all main stays csPair ssPair tt dt st ht bb cs csL ss ssL brace cbr sbr")?;
+    }
+    for (k,item) in v.as_object().unwrap() {
+        if k!="scope"&&!item.is_boolean(){return Err("Check packet switches.".into())}
+    }
+    if !sections.split_whitespace().any(|key|v[key]==true){
+        return Err("A packet needs at least one section.".into())
+    }
+    Ok(())
+}
+fn packets(v:&Value)->Check{
+    fields(v,"packet presets","selected presets")?;
+    if !v["selected"].is_null(){packet(&v["selected"])?}
+    let list=v["presets"].as_array().ok_or("Check the list of packet presets.")?;
+    let mut names=HashSet::new();
+    for p in list{
+        fields(p,"named packet","name sections")?;
+        let name=text(p,"name",44,true)?.trim().to_lowercase();
+        if !names.insert(name){return Err("Duplicate packet name.".into())}
+        packet(&p["sections"])?;
+    }
+    Ok(())
+}
 pub fn check(v:&Value)->Check{
-    fields(v,"workshop backup","format version shop print saved")?;
+    fields(v,"workshop backup","format version shop print saved packets")?;
+    if let Some(p)=v.get("packets"){packets(p)?;}
     if v["format"]!="velodraft.workshop"||v["version"]!=1{return Err("Select a Velodraft workshop backup (version 1).".into())}
     if v.to_string().len()>LIMIT{return Err("A workshop backup may contain up to 2 MB.".into())}
     text(v,"saved",50,false)?;
@@ -174,16 +202,33 @@ pub fn load(path:&Path)->Result<Value,String>{
     Ok(v)
 }
 pub fn snapshot(prefs:&Value)->Value{
-    json!({"format":"velodraft.workshop","version":1,"shop":prefs["shop"],"print":prefs["print"]})
+    let mut record=json!({"format":"velodraft.workshop","version":1,"shop":prefs["shop"],"print":prefs["print"]});
+    if prefs.get("packet").is_some()||prefs.get("packetPresets").is_some(){
+        record["packets"]=json!({"selected":prefs["packet"],"presets":prefs.get("packetPresets").cloned().unwrap_or(json!([]))});
+    }
+    record
 }
 pub fn restore(data:&Path,prefs:&Value,target:&Value)->Result<PathBuf,String>{
     check(target)?;
-    let original=snapshot(prefs);
+    let mut original=snapshot(prefs);
+    // Explicitly represent an empty collection on rollback. Old backups
+    // without a packet group leave any existing presets untouched.
+    if target.get("packets").is_some()&&original.get("packets").is_none(){
+        original["packets"]=json!({"selected":null,"presets":[]});
+    }
     check(&original)?;
     let previous=data.join("Workshop backups").join(format!("Before restore-{}.json",unique()));
     save_json(&previous,&original,false)?;
     let mut updated=prefs.clone();
     for k in ["shop","print"]{updated[k]=target[k].clone()}
+    if let Some(value)=target.get("packets"){
+        let map=updated.as_object_mut().ok_or("Settings must be an object.")?;
+        for (name,key) in [("packet","selected"),("packetPresets","presets")]{
+            let data=&value[key];
+            if data.is_null()||data.as_array().is_some_and(Vec::is_empty){map.remove(name);}
+            else{map.insert(name.into(),data.clone());}
+        }
+    }
     save_json(&data.join("settings.json"),&updated,true)?;
     Ok(previous)
 }
@@ -205,6 +250,32 @@ mod tests{
         assert_eq!(snapshot(&current),target);
         restore(root.path(),&current,&load(&file).unwrap()).unwrap();
         assert_eq!(read_json(&root.path().join("settings.json")).unwrap(),prefs);
+    }
+    #[test]
+    fn packet_presets_restore_and_rollback_without_touching_legacy_backups(){
+        let root=tempfile::tempdir().unwrap();
+        let mut profile=BASE.clone();
+        let selected=json!({"scope":"csPair","byTube":true,"records":true,"mills":true,"wraps":true,"longWraps":false});
+        let names=json!([{"name":"Paired stays","sections":selected}]);
+        profile["packets"]=json!({"selected":selected,"presets":names});
+        check(&profile).unwrap();
+        let temp=restore(root.path(),&BASE,&profile).unwrap();
+        let file=root.path().join("settings.json");
+        let current=read_json(&file).unwrap();
+        assert_eq!(current["packet"],selected);
+        assert_eq!(current["packetPresets"],names);
+        assert_eq!(snapshot(&current),profile);
+        restore(root.path(),&current,&BASE).unwrap();
+        assert_eq!(read_json(&file).unwrap(),current);
+        restore(root.path(),&current,&load(&temp).unwrap()).unwrap();
+        assert_eq!(read_json(&file).unwrap(),*BASE);
+        for bad in [json!({"scope":"wrong","spec":true}),json!({"mills":"yes"}),json!({"wraps":true,"extra":false}),json!({"byTube":true})]{
+            let mut altered=profile.clone();
+            altered["packets"]["selected"]=bad;
+            assert!(check(&altered).is_err());
+        }
+        profile["packets"]["presets"].as_array_mut().unwrap().push(json!({"name":"PAIRED STAYS","sections":selected}));
+        assert!(check(&profile).is_err());
     }
     #[test]
     fn workshop_rejects_invalid_settings_before_any_write(){

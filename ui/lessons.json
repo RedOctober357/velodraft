@@ -22,6 +22,25 @@
         "Opening a BikeCAD file imports supported measurements. Save to a new .velo file. Keep the original for comparison, including any drawing notes and unsupported parts."
       ],
       [
+        "overview",
+        "Project overview",
+        "Overview",
+        "Start the day with the current drawing, shop checks and shortcuts to the next task.",
+        [
+          "Open Overview",
+          "Review the drawing name and revision before changing anything. The dimensions are for this design."
+        ],
+        [
+          "Check the tight spots",
+          "Open a highlighted clearance to see the affected tube. Look at the stock and actual part before changing the layout."
+        ],
+        [
+          "Make a working set",
+          "Press Ctrl+Shift+P for the workshop packet. Use Ctrl+K to search for tools by task."
+        ],
+        "Only the active drawing feeds the workshop packet. Save a named revision before exporting the drawings you plan to use."
+      ],
+      [
         "new",
         "Choose the driving dimensions",
         "New  /  Geometry",
@@ -122,6 +141,25 @@
         "The bend origin is an estimate unless measured. Use the actual bar profile, manufacturer markings, control lengths and clamp limits before deciding on a cut."
       ],
       [
+        "forks",
+        "Compare suspension forks",
+        "Parts  /  Fork  /  Compare suspension forks",
+        "See what changes with a different fork, including length, offset and front hub requirements.",
+        [
+          "Select a chassis",
+          "Filter by FOX. Pick the model year, wheel, travel and offset. Choose the Factory finish for gold stanchions."
+        ],
+        [
+          "Check the dimensions",
+          "Compare extended, sagged and bottom-out views. Check the actual brake mount, tire clearance, axle and headset."
+        ],
+        [
+          "Decide what stays fixed",
+          "Apply fork solves with the active driving dimensions. Review fixed-frame swap keeps joint positions on an existing frame."
+        ],
+        "The drawing illustrates the chassis. Verify the axle-to-crown reference, offset, crown envelope, wheel fit and travel against your fork and model year."
+      ],
+      [
         "sag",
         "Compare fork positions",
         "Design  /  Parts  /  Fork",
@@ -139,6 +177,44 @@
           "Check rim settings, crown, tires, down tube and pedal clearance. Apply swap keeps the welded frame fixed."
         ],
         "The preview uses level ground and a rigid rear end. Verify the real envelopes through steering and travel. Changed pose uses reach, stack, horizontal rear-center, BB drop and saddle height. Undo restores all inputs."
+      ],
+      [
+        "drivePicker",
+        "Compare drivetrains",
+        "Parts  /  Drivetrain  /  Compare drivetrains",
+        "Try the cranks, cassette and derailleur together. Side by side keeps the original setup visible.",
+        [
+          "Try the rear drive",
+          "Filter by Wireless or Cable. Pick a cassette and try different cogs. Check the freehub and hanger message."
+        ],
+        [
+          "Compare the cranks",
+          "Open Cranksets. Choose a model or try the suggested pair. Compare both arm gaps, the ring gap and chainline."
+        ],
+        [
+          "Check the shift line",
+          "Apply once to keep the combination. Wireless can leave unused shift fittings in the drawing. Review or disable them."
+        ],
+        "The cage, battery, chain path and guards are illustrations. Confirm actual clearances and battery access. Use the maker’s instructions to size the chain."
+      ],
+      [
+        "arms",
+        "Check crank arms",
+        "Parts  /  Drivetrain  /  Arm shape and boots",
+        "Inspect the swept inside faces of the left and right arms independently.",
+        [
+          "Choose a reference",
+          "Review the covered radius and the active Q factor. Check whether the selected preset has arm data."
+        ],
+        [
+          "Enter measured stations",
+          "Record radius from the bottom bracket axis. Use a positive inside distance from the bike center plane on each side."
+        ],
+        [
+          "Allow for boots",
+          "Enter boot thickness only if missing from the measurements. Compare the two sides and save Both sides PDF."
+        ],
+        "The SRAM drive-side W5 estimate covers the outer region only. Check the root, guard, spider and bolts on the part. Replacing the crank can reset the measured stations."
       ],
       [
         "gap",
@@ -177,6 +253,25 @@
           "Copy at a pitch or mirror to the opposite side. Save Layout PDF for the schedule and eligible bands. Apply layout to keep it."
         ],
         "Print at actual size. Verify the hardware and cable path. The cross marks a center. The dashed envelope does not specify a drill size. Seat tube ports can limit post insertion."
+      ],
+      [
+        "rows",
+        "Repeat a row of fittings",
+        "Parts  /  Cargo or Cable guides  /  Add a bottle boss row",
+        "Place a set of bosses or guides at a chosen pitch. Try a mirrored pattern on paired stays.",
+        [
+          "Locate the first mark",
+          "Select the tube, end and fitting type. Set the distance along the centerline. Clock the mark from the indicated end."
+        ],
+        [
+          "Build the row",
+          "Choose count and pitch. On stays, Both stays mirrors the clock across the frame. Check the direction and end clearances."
+        ],
+        [
+          "Keep and verify",
+          "Choose Keep row. Inspect every mark, then Apply layout. Review the fitting map and blank references on paper."
+        ],
+        "Straight cylindrical sections can use paper bands. Check the tube, insertion envelope and reinforcement needs on the actual frame before drilling."
       ],
       [
         "mounts",
@@ -605,34 +700,53 @@
       [
         "packet",
         "Make a revision packet",
-        "Export  /  PDF  /  Workshop packet",
-        "Use the project menu to set a name and revision first. Keep the current sheets together.",
+        "Print packet  /  Workshop packet",
+        "Give the frame a name and revision. Press Ctrl+Shift+P to combine the selected drawings in a single PDF.",
         [
           "Pick the sections",
-          "Press Ctrl+Shift+P. Start with Setup sheets only, Workshop packet or Complete. Use the folder button to name custom sets. Remember selection sets your default."
+          "Try Setup sheets only for geometry, jig, cut list, saws, paired stays, bender and mill records. Complete adds full-size templates."
         ],
         [
           "Review the first page",
-          "Choose a contents row to jump to a section. Choose a page heading to return. Check holds, paper, margins and revision, then save one PDF."
+          "Check holds and omissions first. Click a section or choose it below the preview. Verify the revision and paper size."
         ],
         [
-          "Save the working set",
-          "Use the tile map to skip empty areas on full-scale drawings. The saved PDF updates page ranges and links. Print at Actual size and verify both axes."
+          "Reuse the setup",
+          "Name a custom set with the folder button. Remember selection sets the default. Save PDF or Open to print."
         ],
-        "The bundled Workshop sample has 30 pages. Matching 1:1 drawings are separate in Samples. Centerlines and contours in DXF are references and require your own process planning."
+        "Open the Setup, Workshop, Stay-bench or Mill-by-tube sample PDF to compare the options. Print 1:1 sheets at Actual size. Check the scale in both directions."
+      ],
+      [
+        "checklist",
+        "Print by tube or operation",
+        "Print packet  /  Stay bench",
+        "Make one packet for the rear triangle, a pair of stays or a single tube. The checklist follows the sheets you choose.",
+        [
+          "Select the scope",
+          "Choose Stay bench. Use Tube sheets to pick the rear triangle, just the chainstays or an individual stay."
+        ],
+        [
+          "Choose the order",
+          "By tube keeps each part together. By operation groups bender records and mill sheets separately. Paired setups show both sides."
+        ],
+        [
+          "Follow the links",
+          "Use the checklist button or a contents row. Blue page numbers take you to the individual setups. A sheet header returns to the cover."
+        ],
+        "Mark a box after checking the work. A dash means no modeled operation or sheet. Resolve holds separately. Skipping a tile updates the saved page references."
       ],
       [
         "backup",
         "Back up the shop setup",
         "Settings  /  Shop backups",
-        "Back up dies, corrections, jig profiles and print settings after calibration. Keep a dated copy outside the machine.",
+        "Back up dies, corrections, jig profiles, packet presets and print settings after calibration. Keep a dated copy outside the machine.",
         [
           "Save a backup",
           "Press Ctrl+comma and open Shop backups. Review the listed contents. Choose Save backup and give it a recognizable date."
         ],
         [
           "Review before restoring",
-          "Open a backup and check the die count, assignments, fixture and print options. Restoring affects the workshop settings for this account."
+          "Check the die count, assignments, fixture and named packets. Older backups without packet settings keep your local presets."
         ],
         [
           "Keep projects separately",

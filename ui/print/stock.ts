@@ -58,10 +58,11 @@ export function stockArt(scene:Scene,id:string){
  q.text(134,56,'Blue · longest tip       /       Orange · deepest cut'+(crop?'       /       Gray · offcuts':''),2.95,C.muted,'plain','middle')
  return q
 }
-export function cutList(ctx:PrintCtx){
+export function cutList(ctx:PrintCtx,only?:string[]){
  const q=newSheet(ctx,'Cut list',true),m=pageMargin(ctx),w=q.w-m*2
- const ids=activeIds(ctx.doc.design,ctx.s)
- const y=head(q,ctx,'Tube cut list','A to B follows the marked tube. Tip length includes both contours. Add shop and workholding allowances separately.','mm   /   g')
+ const all=activeIds(ctx.doc.design,ctx.s)
+ const ids=only??all,subset=all.length!==ids.length
+ const y=head(q,ctx,subset?'Tube cut list · selected tubes':'Tube cut list','A to B follows the marked tube. Tip length includes both contours. Add shop and workholding allowances separately.','mm   /   g')
  const rows=ids.map(id=>{
    const model=ctx.s.tubes[id],p=profile(ctx.doc.design,id)
    const [a,b]=endNames(ctx,id)
@@ -75,7 +76,7 @@ export function cutList(ctx:PrintCtx){
  {warn:rows.flatMap((a,i)=>a.at(-1)?[i]:[]),accent:[8],size:3.05,h:7.8})
  end+=6
  q.text(m,end+1,'End references',3.65,C.ink,'bold')
- q.text(m+w,end+1,`Tube mass estimate  ${fmt(ctx.s.m.frameMass/1000,3)} kg`,3.5,C.navy,'bold','end')
+ q.text(m+w,end+1,subset?`Selected tube mass  ${fmt(ids.reduce((n,id)=>n+ctx.s.tubes[id].mass,0)/1000,3)} kg`:`Tube mass estimate  ${fmt(ctx.s.m.frameMass/1000,3)} kg`,3.5,C.navy,'bold','end')
  end+=5
  const lines:string[]=[
  'TT   Seat to head      /      DT   BB to head      /      ST   BB to collar      /      HT   Lower to upper      /      BB   Non-drive to drive',

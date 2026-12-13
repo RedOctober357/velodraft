@@ -28,7 +28,10 @@ export function SwapReview({trial,preset,wheels,back,appearance}:{appearance?:Pa
    rpc<SwapCheck>('frame_swap',{design:doc.design,...trial,choices,keepFront:match('front')&&!renew.front,keepRear:match('rear')&&!renew.rear})
       .then(r=>{if(live)show(r)}).catch(e=>{if(live)fail(errorText(e))})
    return()=>{live=false}
- },[doc,trial,preset,wheels,renew])
+ // The fork gallery can finish its own preview after this review opens.
+ // A parent render with equal dimensions must not reset a ready Apply button.
+ },[doc.design,preset,renew,wheels.front,wheels.rear,trial.ac,trial.rake,trial.travel,
+    trial.sag,trial.crownDepth,trial.frontDia,trial.rearDia,trial.frontTire,trial.rearTire])
  const save=async()=>{
    if(!q||busy)return
    lock(true)

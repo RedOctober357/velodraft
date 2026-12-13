@@ -30,8 +30,9 @@
 .workspace .actions .iconbtn{height:34px;width:34px}
 .workspace .actions .primary{font-size:13px;margin-left:7px}
 .workspace .rail{grid-column:1;grid-row:2/-1;display:flex;background:var(--slate);color:var(--railText);padding:8px 10px 11px;gap:5px;overflow:auto}
-.workspace .railpart{padding:0;border:0;gap:3px}
-.workspace .railpart button{position:relative;flex-direction:row;height:clamp(32px,4.28vh,45px);justify-content:flex-start;padding:0 13px;gap:12px;font-size:13.5px;letter-spacing:-.1px;font-weight:510;color:var(--railText);border-radius:9px}
+.workspace .railpart{padding:0;border:0;gap:3px;min-height:0;flex:0 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.workspace .railfoot,.workspace .railLabel{flex:none}
+.workspace .railpart button{position:relative;flex-direction:row;flex:0 1 45px;min-height:27px;height:45px;justify-content:flex-start;padding:0 13px;gap:12px;font-size:13.5px;letter-spacing:-.1px;font-weight:510;color:var(--railText);border-radius:9px}
 .workspace .railpart button svg{color:#cbd4e2}
 .workspace .railpart button:hover{background:#ffffff0f;color:white}
 .workspace .railpart button.chosen{background:var(--railAccent);box-shadow:none;color:white;font-weight:630}
@@ -45,7 +46,7 @@
 .workspace .railfoot .iconbtn{color:#dae1ec;width:34px;height:33px}
 .workspace .railfoot .iconbtn.active{color:#ffbb95;background:var(--railAccent)}
 .compactRail .rail{padding:6px 8px;gap:6px}
-.compactRail .railpart button{justify-content:center;padding:0;height:clamp(30px,4.45vh,42px)}
+.compactRail .railpart button{justify-content:center;padding:0;flex-basis:43px;height:43px}
 .compactRail .railpart .newbtn{margin:3px 0 2px}
 .compactRail .railpart button span,.compactRail .brand strong{display:none}
 .compactRail .brand{justify-content:center;padding:0}
@@ -99,6 +100,22 @@
 .workspace .partselect{background:transparent;padding:0 0 10px}
 .workspace .partselect .selectwrap select{height:36px}
 .workspace .partsFields>.section>.sectionbody .selectfield{min-width:0}
+.packetAlert{display:flex;align-items:center;text-align:left;gap:9px;color:var(--error);border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);padding:9px;border-radius:9px;font-size:12px}
+.packetAlert:hover{border-color:currentColor}
+.packetAlert>span{flex:1;display:grid;gap:2px}
+.packetAlert small{font-size:11px}
+.packetMove{display:flex;align-items:center;gap:5px;min-width:0;max-width:320px;flex:1}
+.packetMove .selectfield{flex:1;min-width:0}
+.packetMove .selectwrap select{font-size:12px}
+.packetMove + .grow{flex:0 1 170px}
+.pagenav:has(.packetMove){justify-content:space-between}
+.pagenav:has(.packetMove) .grow{display:none}
+@media(max-width:950px){.packetMove .iconbtn+button{display:none}.packetMove+.grow+.pagenumber .selectfield{width:157px}.bookcap>span{display:none}}
+.packetGroup{display:flex;align-items:center;gap:12px}
+.packetGroup b{flex:1}
+.exportpane .packetGroup button.textlink{font-size:11.5px}
+.packNotice{background:var(--surface);border-left:2px solid var(--brand);padding:5px 9px}
+.exportpane .packControls button.btn{font-size:12px}
 .packControls{display:flex;align-items:center;gap:6px}
 .packControls>*:first-child{flex:1;min-width:0}
 .packConfirm{background:var(--paper);padding:8px;display:grid;gap:6px;border-radius:9px;overflow-wrap:anywhere}
@@ -171,10 +188,6 @@
  .workspace :is(.shopbar,.shopbar h2){font-size:15px}
 }
 
-.workspace .railpart{flex-shrink:0}
-.workspace .railfoot{flex-shrink:0}
-.workspace .railpart button{height:clamp(29px,calc((100vh - 243px)/15),45px)}
-.compactRail .railpart button{height:clamp(28px,calc((100vh - 274px)/15),43px)}
 @media(max-width:1399px){
  .workspace.app{--inspector:292px}
  .workspace .topbar{gap:13px;padding-right:13px}
@@ -220,8 +233,7 @@
  .workspace .railLabel{height:26px;padding-top:2px}
  .compactRail .railLabel{height:9px}
  .workspace .railpart{gap:2px}
- .workspace .railpart button{height:clamp(27px,calc((100vh - 219px)/15),41px)}
- .compactRail .railpart button{height:clamp(27px,calc((100vh - 237px)/15),41px)}
+ .workspace .railpart button{height:41px;flex-basis:41px}
  .reportTitle{margin-bottom:14px}
  .reportDesk{padding-block:16px}
  .reportRow{padding:8px 0}

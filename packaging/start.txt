@@ -29,6 +29,9 @@ YOUR FILES
 The app reads supported .bcad fields and saves editable projects as .velo.
 Keep your originals. A .velo file may contain notes and reference images.
 Use Ctrl+B to browse designs and Ctrl+P to preview or save drawings.
+Press Ctrl+Shift+P for a single workshop PDF. Try Stay bench for four stays
+or Mill and wraps for a packet grouped by tube. Use Setup sheets only for
+a shorter batch of geometry, jig, bender and mill records.
 Use Settings > Shop backups after calibrating your dies and fixture.
 Previous file versions and recovery data are in %LOCALAPPDATA%\Velodraft.
 This is a local desktop app. Windows 11 x64 and the Edge WebView2 runtime

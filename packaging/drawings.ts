@@ -6,7 +6,7 @@ import {pdfFile} from '../ui/print/pdf'
 import {firstPrefs} from '../ui/types'
 import {produce} from '../ui/print/book'
 import {swapSheet} from '../ui/print/swap'
-import {packDefault} from '../ui/print/packet'
+import {packDefault,setupOnly,stayJob,millJob} from '../ui/print/packet'
 import {reliefDxf,fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
 import {guideNote} from '../ui/shop'
 import {zipSync,strToU8} from 'fflate'
@@ -21,8 +21,8 @@ async function build(){
  const doc=call('read',{name:'Pine Ridge 29.velo',text:await readFile(path.join(root,'Pine Ridge 29.velo'),'utf8')})
  if(doc.name!=='Pine Ridge 29')throw Error('Use the clean practice file')
  const design=doc.design,s=call('solve',{design}),shop=firstPrefs.shop
- const pats=call('patterns',{design}),runs=call('schedules',{design,options:shop.schedule})
- const ctx={doc,s,shop,prefs:firstPrefs,pats,runs,print:firstPrefs.print}
+ const {pats,slayer}=call('shop_miters',{design,saws:shop.saws,slayer:shop.slayer}),runs=call('schedules',{design,options:shop.schedule})
+ const ctx={doc,s,shop,prefs:firstPrefs,pats,runs,slayer,print:firstPrefs.print}
  const save=(name,data)=>writeFile(path.join(out,name),data)
  const pages=(kind,id='all',options={})=>produce(ctx,{kind,id,mode:'both',end:'A',record:true,both:true,onlyRecord:false,notch:false,...options})
  const pdf=async(name,list)=>{
@@ -33,7 +33,10 @@ async function build(){
  await pdf('Seatstay',pages('Stays','ss'))
  await pdf('Marking-strips',pages('Strips','cs'))
  await pdf('Mill-and-wraps',[...pages('Notching','tt',{notch:true}),...pages('Notching','dt',{notch:true})])
- await pdf('Workshop',pages('Pack','all',{pack:{...packDefault,stock:true}}))
+ await pdf('Workshop',pages('Pack','all',{pack:packDefault}))
+ await pdf('Setup',pages('Pack','all',{pack:setupOnly}))
+ await pdf('Stay-bench',pages('Pack','all',{pack:stayJob}))
+ await pdf('Mill-by-tube',pages('Pack','all',{pack:millJob}))
  await pdf('Design',[...pages('Design'),...pages('Spec'),...pages('Wheels'),...pages('Clearance')])
  const cables=call('read',{name:'Cable practice.velo',text:await readFile(path.join(root,'Cable practice.velo'),'utf8')})
  const cableCtx={...ctx,doc:cables,s:call('solve',{design:cables.design})}
@@ -71,6 +74,9 @@ async function build(){
    'Pine Ridge 29   /   Sample workshop drawings',
    '',
    'The base example is Pine Ridge 29.velo. All dimensions are in millimeters.',
+   'Workshop is a linked packet with a checklist. Setup includes geometry, jig, bend and mill records.',
+   'Stay-bench groups the sheets by stay. Mill-by-tube includes full wraps for eligible straight tubes.',
+   'Stay Slayer uses example fixture dimensions. Measure the actual setup and rebuild the packet.',
    'Fork-and-wheel-trial is a mixed-wheel comparison with a 150 mm fork.',
    'Stay-reliefs matches Relief practice.velo. Compare the flat chord and curved edge span on page 2.',
    'Cable-fittings and Cable-bands match Cable practice.velo. Dashed envelopes are not hole sizes.',

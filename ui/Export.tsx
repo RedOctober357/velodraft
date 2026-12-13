@@ -1,5 +1,5 @@
 import React,{useMemo,useState,useEffect,useRef} from 'react'
-import {ChevronLeft,ChevronRight,FileDown,Printer,FileText,ScanLine,Download,Maximize2,Minimize2,ZoomIn,ZoomOut,Eye,AlertCircle,Settings2,ArrowUpRight,FileBox,FileSpreadsheet,Image,LayoutTemplate,ChevronDown,FolderOpen,Layers3,Check,LoaderCircle,Box,Paperclip,Focus,ArrowDownToLine,Save} from 'lucide-react'
+import {ChevronLeft,ChevronRight,FileDown,Printer,FileText,ScanLine,Download,Maximize2,Minimize2,ZoomIn,ZoomOut,Eye,AlertCircle,Settings2,ArrowUpRight,FileBox,FileSpreadsheet,Image,LayoutTemplate,ChevronDown,FolderOpen,Layers3,Check,LoaderCircle,Box,Paperclip,Focus,ArrowDownToLine,Save,ListOrdered,ClipboardCheck} from 'lucide-react'
 import {useV} from './studio'
 import {useShopCuts} from './Notching'
 import {useSchedule,FeedSettings} from './Bends'
@@ -17,7 +17,8 @@ import {zipSync,strToU8} from 'fflate'
 import {gapKey,hardware} from './print/gaps'
 import {FrameOptions,frameDefault,FrameView} from './print/frame'
 import {PacketPicker} from './PacketPicker'
-import {makePacket,packDefault,PackOptions} from './print/packet'
+import {scopeName} from './print/bench'
+import {makePacket,packDefault,PackOptions,stayJob,millJob} from './print/packet'
 import {Exchange,OutputTabs,OutputType} from './output/Exchange'
 import {TileMap,mapOf,MapSelection} from './TileMap'
 import {StayMode} from './print/stays'
@@ -27,9 +28,18 @@ const initialFrame=(k:Job):FrameOptions=>k==='Full'?{...frameDefault,view:'frame
 function PageNav({pages,index,move}:{pages:Sheet[],index:number,move:(n:number)=>void}){
  const current=pages[index],tile=current?.tile
  if(!current)return null
- const multi=tile&&tile.across*tile.down>1&&tile.across*tile.down<36
+ const isPacket=pages[0]?.name==='Workshop packet'
+ const sections=isPacket?[[0,'Contents'] as const,...pages[0].links.map(l=>[l.index,l.title] as const)]:[]
+ const start=sections.filter(([n])=>n<=index).at(-1)?.[0]||0
+ const check=pages.findIndex(p=>p.name==='Bench checklist')
+ const multi=!isPacket&&tile&&tile.across*tile.down>1&&tile.across*tile.down<36
  const base=multi?index-tile.row*tile.across-tile.col:0
  return <div className="pagenav">
+  {isPacket&&<div className="packetMove">
+    <IconButton title="Packet contents" icon={ListOrdered} onClick={()=>move(0)} disabled={!index}/>
+    {check>=0&&<IconButton title="Open bench checklist" icon={ClipboardCheck} onClick={()=>move(check)} disabled={index===check}/>}
+    <Select aria="Packet section" value={String(start)} set={s=>move(+s)} options={sections.map(([n,label])=>[String(n),`${n+1} · ${label}`] as const)}/>
+  </div>}
   {multi&&<div className="tileMap" style={{gridTemplateColumns:`repeat(${tile.across},1fr)`}}>{times(tile.across*tile.down).map(i=>{
    const name=tileLabel(Math.floor(i/tile.across),i%tile.across)
    return <button key={i} title={'Tile '+name} className={i+base===index?'viewing':''} onClick={()=>move(i+base)}>{name}</button>
@@ -79,13 +89,14 @@ export function Export(){
  const first=(Object.keys(jobs).includes(requested)?requested:'Design') as Job
  const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
  const activePair=v.stay.slice(0,2) as StayPair
- const [opt,change]=useState<Layout>({kind:first,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:{...packDefault,...prefs.packet},id:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
+ const [opt,change]=useState<Layout>({kind:first,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:first==='Pack'&&tubePick==='stay'?stayJob:first==='Pack'&&tubePick==='mill'?millJob:{...packDefault,...prefs.packet},id:first==='Pack'?v.notch:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
- const ctx=useMemo<Batch>(()=>({...v.data,prefs,shop,print,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,prefs,pats,runs])
+ // Saving a named preset changes preferences without changing any sheets.
+ const ctx=useMemo<Batch>(()=>({...v.data,shop,print,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,pats,runs,cuts])
  const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
  const pair=opt.pair??activePair
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
- const [missing,omit]=useState<{pages:Sheet[],indexes:Set<number>}>()
+ const [missing,omit]=useState<{doc:Doc,layout:string,indexes:Set<number>}>()
  const usesTubes=['Strips','Bends','Stays','Notching','Stock','Wrap','Sleeve','Bridges'].includes(kind)
  const updateFrame=(partial:Partial<FrameOptions>)=>set({frame:{...frame,...partial}})
  const updatePack=(partial:Partial<PackOptions>)=>set({pack:{...pack,...partial}})
@@ -100,14 +111,20 @@ export function Export(){
    try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt,current])
  const index=Math.min(sheet,Math.max(0,pages.length-1))
- const skip=missing?.pages===pages?missing.indexes:new Set<number>()
- const setSkip=(indexes:Set<number>)=>{choose(false);omit({pages,indexes})}
+ // Keep a partial reprint through changes to the title block. A different
+ // tube list, page order, scale or tile grid invalidates the old indices.
+ const layout=useMemo(()=>JSON.stringify(pages.map(p=>[p.name,p.w,p.h,p.tile])),[pages])
+ const skip=missing?.doc===doc&&missing.layout===layout?missing.indexes:new Set<number>()
+ useEffect(()=>{if(missing&&pages.length&&(doc!==missing.doc||missing.layout!==layout))omit(undefined)},[layout,doc,pages,missing])
+ const setSkip=(indexes:Set<number>)=>{choose(false);omit({doc,layout,indexes})}
  const selected=one&&pages.length>1?[pages[index]]:pages.filter((q,i)=>!skip.has(i))
+ const review=kind==='Pack'?pages[0]?.review:undefined
  const save=async(preview=false)=>{
    if(busy||!selected.length)return
    work(preview?'Opening…':'Saving…')
    try{
-    const name=doc.name+' '+jobs[kind]+(usesTubes&&tubeLabel[current]?' '+shortName(current):'')+(one&&pages.length>1?' sheet '+(index+1):skip.size?' selection':'')
+    const filing=kind==='Pack'?' Rev '+doc.revision+(pack.scope&&pack.scope!=='all'?' '+scopeName(pack.scope):''):''
+    const name=doc.name+filing+' '+jobs[kind]+(usesTubes&&tubeLabel[current]?' '+shortName(current):'')+(one&&pages.length>1?' sheet '+(index+1):skip.size?' selection':'')
     const out=kind==='Pack'&&!one&&skip.size?makePacket(ctx,opt,skip):selected
     let path:string|null
     if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(out,doc,jobs[kind]),preview)
@@ -135,6 +152,8 @@ export function Export(){
    <div className="scroll">
     <OutputTabs {...tabs}/>
     {kind!=='Pack'&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack'})}>Workshop packet</Button>}
+    {['Stays','Rear','RearFull','Bends','Strips','Slayer'].includes(kind)&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:stayJob})}>Stay bench packet</Button>}
+    {['Notching','Wrap','Sleeve'].includes(kind)&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:millJob})}>Mill and wraps packet</Button>}
     <Section name="Drawing">
      <Select value={kind} set={k=>set({kind:k as Job,id:pick(k as Job),frame:initialFrame(k as Job)})} options={jobOptions} aria="Drawing type"/>
      {usesTubes&&<Select value={current||''} set={id=>set({id})} options={targets} aria="Tubes to print"/>}
@@ -146,6 +165,9 @@ export function Export(){
        {doc.drawing.marks.length>0&&<Switch label="My drawing notes" value={frame.markup} set={markup=>updateFrame({markup})}/>}
        {kind==='Design'&&<Switch label="Frame color" value={frame.paint} set={paint=>updateFrame({paint})}/>}
       </>}
+     {review&&(review.holds+review.omitted>0)&&<button className="packetAlert" type="button" aria-label="Review packet holds" onClick={()=>{show(review.page);toggle(false)}}>
+       <AlertCircle size={17}/><span><b>{review.summary}</b><small>Review before using these sheets</small></span><ChevronRight size={14}/>
+     </button>}
      {kind==='Pack'&&<PacketPicker pack={pack} update={updatePack}/>}
      {kind==='Slayer'&&<Hint>Both pairs use the saved fixture dimensions. Includes dropout cuts when flanges are defined. Review each hold before setup.</Hint>}
      {kind==='Clearance'&&<Select label="Highlight" value={s.gaps.some(c=>gapKey(c)===opt.gap)?opt.gap!:'min'} set={gap=>set({gap})} options={[['min','Lowest clearance'],...s.gaps.map(c=>[gapKey(c),names(c.id)+' · '+hardware(ctx,c)] as [string,string])]}/>}

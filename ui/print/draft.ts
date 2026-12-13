@@ -17,6 +17,10 @@ export const sheetSize=(pref:Print,landscape=false)=>{
  return {w:landscape?b:a,h:landscape?a:b,m:clamp(pref.margin,5,22)}
 }
 export class Sheet{
+ section?:string
+ review?:{count:number,holds:number,omitted:number,summary:string,page:number}
+ tube?:string
+ operation?:string
  links:{rect:Box,index:number,title:string}[]=[]
  w:number;h:number;name:string;items:Item[]=[];layer='LINEWORK';scaleLabel='';tile?:{row:number,col:number,across:number,down:number,stepX:number,stepY:number,originX:number,originY:number}
  constructor(w:number,h:number,name='Sheet'){

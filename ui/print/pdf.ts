@@ -76,12 +76,34 @@ export async function pdfFile(sheets:Sheet[],doc:Doc,title:string){
           Rect:[r.x*mm,(sheet.h-r.y-r.h)*mm,(r.x+r.w)*mm,(sheet.h-r.y)*mm],Dest:[pages[index].ref,'Fit']})
        pages[i].node.addAnnot(c.register(link))
      }
-     const ref=c.obj({Title:PDFHexString.fromText((i+1)+' · '+sheet.name),Parent:root,Dest:[pages[i].ref,'Fit']})
-     if(i>0)ref.set(PDFName.of('Prev'),refs[i-1])
-     if(i+1<refs.length)ref.set(PDFName.of('Next'),refs[i+1])
-     c.assign(refs[i],ref)
    })
-   c.assign(root,c.obj({Type:'Outlines',First:refs[0],Last:refs.at(-1)!,Count:sheets.length}))
+   // Keep one level for ordinary jobs. A packet uses its printed contents
+   // as parent bookmarks and exposes the exact retained pages beneath.
+   const sections:{title:string,first:number,last:number}[]=[]
+   for(const [i,sheet] of sheets.entries()){
+     const previous=sections.at(-1)
+     if(previous&&sheet.section&&previous.title===sheet.section)previous.last=i
+     else sections.push({title:sheet.section||sheet.name,first:i,last:i})
+   }
+   const groups=sections.map(()=>c.nextRef())
+   sections.forEach(({title,first,last},i)=>{
+     const ref=c.obj({Title:PDFHexString.fromText((first+1)+(last>first?'–'+(last+1):'')+' · '+title),Parent:root,Dest:[pages[first].ref,'Fit']})
+     if(i>0)ref.set(PDFName.of('Prev'),groups[i-1])
+     if(i+1<groups.length)ref.set(PDFName.of('Next'),groups[i+1])
+     if(last>first){
+       ref.set(PDFName.of('First'),refs[first])
+       ref.set(PDFName.of('Last'),refs[last])
+       ref.set(PDFName.of('Count'),c.obj(-(last-first+1)))
+       for(let j=first;j<=last;j++){
+         const child=c.obj({Title:PDFHexString.fromText((j+1)+' · '+sheets[j].name),Parent:groups[i],Dest:[pages[j].ref,'Fit']})
+         if(j>first)child.set(PDFName.of('Prev'),refs[j-1])
+         if(j<last)child.set(PDFName.of('Next'),refs[j+1])
+         c.assign(refs[j],child)
+       }
+     }
+     c.assign(groups[i],ref)
+   })
+   c.assign(root,c.obj({Type:'Outlines',First:groups[0],Last:groups.at(-1)!,Count:groups.length}))
    pdf.catalog.set(PDFName.of('Outlines'),root)
  }
  return await pdf.save({useObjectStreams:true})

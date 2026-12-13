@@ -164,10 +164,11 @@ export function gapLocation(ctx:Scene,c:Contact){
 
 
 
+export const highlightedGap=(ctx:Scene,key='')=>ctx.s.gaps.find(c=>gapKey(c)===key)??ctx.s.gaps.reduce((a,b)=>!a.valid?a:!b.valid||b.gap<a.gap?b:a)
 export function gapsReport(ctx:PrintCtx,key=''){
  const {s,doc}=ctx,g=doc.design.g
  const q=newSheet(ctx,'Stay clearance'),m=pageMargin(ctx),w=q.w-2*m
- const c=s.gaps.find(c=>gapKey(c)===key)??s.gaps.reduce((a,b)=>!a.valid?a:!b.valid||b.gap<a.gap?b:a)
+ const c=highlightedGap(ctx,key)
  const start=head(q,ctx,'Stay clearance','Modeled at design sag. The highlighted row sets the two views. All dimensions in mm.','Target    '+compact(g.minGap)+' mm')
  const col=gapColor(ctx,c),title=hardware(ctx,c)+'  /  '+shopName(c.id)
  q.text(m,start+3.4,title,4.1,C.navy,'bold','start',w*.57)

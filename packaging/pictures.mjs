@@ -49,6 +49,28 @@ try{
   await click('New');await click('Geometry',dialog);await choose('Front geometry','front',dialog)
   await shot('new')
  })
+ await run('overview',async()=>{
+  await p.getByTitle('Open project overview').click();await shot('overview')
+ })
+ await run('forks',async()=>{
+  await click('Parts');await choose('Component group','Fork')
+  await click('Compare suspension forks');await click('FOX',dialog);await click('FOX 36 · MY26–27',dialog)
+  await choose('Wheel, travel and offset','fox36-29-160-44',dialog);await click('Orange',dialog);await wait(330);await shot('forks')
+ })
+ await run('drive',async()=>{
+  await click('Parts');await choose('Component group','Drivetrain')
+  await click('Compare drivetrains');await dialog.getByTitle('XX AXS T-Type · 10–52',{exact:true}).click()
+  await click('Try XX T-Type 8-bolt',dialog);await wait(300);await click('44T',dialog);await wait(280)
+  await click('Side by side',dialog);await click('Cassette',dialog);await shot('drivePicker');await esc()
+  await choose('crank','transmission');await wait(320)
+  await click('Arm shape & boots');await click('Left arm',dialog);await wait(230);await shot('arms')
+ })
+ await run('rows',async()=>{
+  await click('Parts');await choose('Component group','Cargo');await click('Add a bottle boss row')
+  await wait();await choose('Fitting tube','ss',dialog);await wait()
+  await field('Along tube',85,dialog);await field('Clockwise',68,dialog);await field('Per side',3,dialog)
+  await dialog.getByRole('switch',{name:'Both stays'}).click();await wait(350);await shot('rows')
+ })
  await run('design',async()=>{
   await click('Tubes');await shot('tubes')
   await click('Geometry');await p.getByTitle('Inspect frame in 3D').click()
@@ -151,6 +173,8 @@ try{
   await p.getByLabel('Drawing type').selectOption('Pack')
   await choose('Packet preset','setup')
   await shot('packet')
+  await choose('Packet preset','stay')
+  await click('Open bench checklist');await shot('checklist')
  })
  if(r.errors.length)throw Error(r.errors.join('\n'))
 }finally{await r.close()}

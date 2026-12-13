@@ -10,6 +10,24 @@ Velodraft is a working design tool. It does not implement every BikeCAD feature.
 - The 3D inspection view uses modeled tube paths with schematic components. These are fit and assembly aids. Rear suspension linkages, arbitrary freeform solid modeling and full-bike 3D interchange are outside this implementation.
 - Wheel spoke, gearing and rider estimates require verified inputs. The tire envelope smooths over individual knobs. Chainring and crank checks use simplified swept envelopes. Verify runout, steering, flex and dynamic travel separately.
 
+## Component assumptions
+
+The comparison tools use the drawing dimensions and [model-specific references](../src/sources.json). Fork length, travel and offset drive the geometry. The chassis artwork and finish help identify the family. The illustrations do not reproduce a fork’s complete clearance envelope. The same caveat applies to rear shifting hardware, batteries, cable curves and guard shapes.
+
+The drivetrain illustration follows the selected tooth counts and a guide and tension pulley model. It keeps an illustrative loop length across the included multi-speed cassettes. The cage pivot, spring response, pulley positions and transverse stack are estimates. Use the specific component instructions for chain sizing, B-gap and setup. Select the actual freehub, dropout interface and shift connection. A wireless control can still require a battery lead at the rear derailleur. Unused fittings remain on the drawing until you disable or remove them.
+
+The crank study uses a swept inner profile from explicit measurements, a supported SRAM reference or a flat estimate. Distances are from the frame center plane on each side. The drive-side W5 estimate applies only near the outer portion. Interpolation of the left-side offsets and optional boot coverage are approximations. Check the inner arm root, spider, guards, actual chainring shape and any yoke separately. Only add boot material once. Verify any imported crankset hidden in the source.
+
+A fitting row places individual center marks along a developed tube. Mirroring maps the clock to the opposite stay. The row preview checks the resulting positions. The drawing cannot establish whether a new hole or boss is structurally suitable. Full-scale bands are restricted to eligible straight round sections. Use a schedule for held marks and other sections.
+
+## Print packets
+
+The bench checklist records work by physical tube. A dash in an operation column means the model does not supply that operation. A check box never overrides a hold. Confirm the fixed labels A and B before switching end, side or feed direction. Paired fixtures retain both sides even in a single-tube packet. Whole-bike reports and general warnings still apply. Scoped cut lists report only the selected stock. Save the design revision before printing.
+
+The **Mill and wraps** preset attempts a continuous wrap on straight, constant-section stock. The contents list any substitution when only an end wrap is available. If a joint is on hold, a partial wrap can contain just the verified end. Missing sheets and skipped tiles are separate conditions. Check the index, registration labels and review pages. The PDF requests unscaled printing, but printer drivers and viewers can resize pages. Check both 100 mm scales with a rule.
+
+Named packet presets and the remembered selection travel in shop backups together with the die library, fixture and print settings. A backup that predates packet support leaves local presets in place. A newer backup replaces them after review. It excludes bike files and the project library.
+
 ## Stay reliefs
 
 Single circular reliefs on chainstays and seatstays can be positioned from either end of the inside or outside profile. The modern chainstay cutout inputs in .bcad drawings use A for the inside and B for the outside. The leveled plan uses the dropout end face and the front joint plane. The dimension follows the edge, so a flat chord does not determine the edge span on a bend. Projected runs and the estimated developed centerline station are shown separately. Opposite sides have independent entries. A hold suppresses the corresponding full-size relief drawing and DXF profile. Standard bend records, material, clearance, joint computations and the assembly view still represent the original tube. These outlines do not describe a crushed section, weld or reinforcement.

@@ -3,8 +3,9 @@ import type {Batch} from './book'
 import {activeIds,shopName} from '../types'
 import {sawSize,sawRange,passName} from '../shop'
 
-export function sawList(b:Batch){
- const ids=activeIds(b.doc.design,b.s)
+export function sawList(b:Batch,only?:string[]){
+ const all=activeIds(b.doc.design,b.s)
+ const ids=only??all
  const jobs=b.pats.filter(p=>ids.includes(p.id)).flatMap(p=>p.setups.map((s,i)=>{
     const diameter=p.issue?null:s.holeSaw?.kind==='exact'?s.holeSaw.diameter:p.trial?.diameter
     const taper=s.holeSaw?.kind==='taper'
@@ -17,7 +18,7 @@ export function sawList(b:Batch){
  const pages:Sheet[]=[]
  for(let j=0;j<jobs.length;){
     const q=newSheet(b,'Hole saw list'+(j?' · '+(pages.length+1):'')),w=q.w-2*m
-    const y=head(q,b,'Hole saw list','Grouped by diameter for gathering tools. Follow pass order on the individual setup sheets.',total)
+    const y=head(q,b,ids.length===all.length?'Hole saw list':'Hole saw list · selected tubes','Grouped by diameter for gathering tools. Follow pass order on the individual setup sheets.',total)
     const n=Math.max(1,Math.floor((q.h-m-52-y)/8.7)-1)
     const group=jobs.slice(j,j+n)
     const end=table(q,m,y,w,[['Saw',-36],['Stock',-39],['End',-14],['Receiver',-39],['Contact',-57]],group.map(u=>u.items),{size:3.05,h:8.7,warn:group.flatMap((v,i)=>v.warning?[i]:[]),accent:[0]})

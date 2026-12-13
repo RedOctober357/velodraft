@@ -1,4 +1,4 @@
-import {Doc,Scene,Pattern,Schedule,Print,Shop,tubeLabel,activeIds,Prefs} from '../types'
+import {Doc,Scene,Pattern,Schedule,Print,Shop,tubeLabel,activeIds} from '../types'
 import {PrintCtx,Sheet} from './draft'
 import {stockCard,cutList} from './stock'
 import {stackSheet} from './tooling'
@@ -50,7 +50,7 @@ export const jobs={
 }
 export type Job=keyof typeof jobs
 export type Layout={tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
-export type Batch=PrintCtx&{slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>,prefs:Prefs}
+export type Batch=PrintCtx&{slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
  if(kind==='Stock')return all

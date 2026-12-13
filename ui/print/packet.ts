@@ -1,6 +1,8 @@
-import {activeIds,tubeLabel,shortName,profile} from '../types'
+import {Check,prepareReview} from './packetReview'
+import {fullWrapPages} from './fullWrap'
+import {checklist,scopeIds,scopeName,scopeContext} from './bench'
+import {shopName,shortName,profile,tubeLabel} from '../types'
 import {checkProfile} from '../stock'
-const errorText=(error:unknown)=>error instanceof Error?error.message:String(error)
 import {PrintCtx,Sheet,C,head,foot,table,newSheet,pageMargin,note} from './draft'
 import {designReport,frameDefault,plotFrame,riderReport,fullFrame} from './frame'
 import {readyStays} from '../relief'
@@ -9,7 +11,7 @@ import {rearSheets} from './rear'
 import {fittingLayout,fittingBands} from './fittings'
 import {bossSheets} from './mounts'
 import {bridgeSheet} from './bridges'
-import {gapsReport} from './gaps'
+import {gapsReport,gapKey,hardware,highlightedGap} from './gaps'
 import {buildSheet,wheelReport} from './spec'
 import {cutList,stockCard} from './stock'
 import {stackSheet} from './tooling'
@@ -23,6 +25,7 @@ import {stripSheets} from './strips'
 import {runCard,stayTemplates} from './stays'
 import type {Batch,Layout} from './book'
 
+const errorText=(error:unknown)=>error instanceof Error?error.message:String(error)
 export function scaleTest(ctx:PrintCtx){
  const q=newSheet(ctx,'Scale check'),m=pageMargin(ctx),w=q.w-m*2
  const y=head(q,ctx,q.name,'Select Actual size or 100% in the print dialog. Disable all resizing and borderless enlargement.','1:1   /   mm')
@@ -47,30 +50,48 @@ export function scaleTest(ctx:PrintCtx){
  foot(q,ctx,'Verify the page size and scale before cutting.',true)
  return q
 }
-export const packDefault={
- geometry:true,spec:true,wheels:true,fit:true,gaps:true,jig:true,cut:true,rear:true,hardware:true,slayer:true,
+export const sectionDefaults={
+ geometry:true,spec:true,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
  stock:false,records:true,saws:true,mills:true,wraps:false,strips:false,layouts:false,frame:false
 }
-export type PackKey=keyof typeof packDefault
-export type PackOptions=Partial<Record<PackKey,boolean>>
-export const setupOnly={...packDefault,spec:false,wheels:false,fit:false,gaps:false,rear:false,hardware:false}
-export const allRecords={...packDefault,stock:true,wraps:true,strips:true,layouts:true,frame:true}
-type Check=[string,string,string]
+export type PackKey=keyof typeof sectionDefaults
+export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
+export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
+export const setupOnly={...packDefault,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
+export const allRecords={...packDefault,arms:true,stock:true,wraps:true,strips:true,layouts:true,frame:true}
+export const stayJob={...setupOnly,scope:'stays',byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
+export const millJob={...setupOnly,jig:false,tracker:true,records:false,slayer:false,byTube:true,wraps:true,longWraps:true}
 export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet[]{
  const pack={...packDefault,...opt.pack},{doc,s}=ctx
- const ids=activeIds(doc.design,s),groups:{title:string,pages:Sheet[]}[]=[]
- const issues:Check[]=s.issues.filter(a=>!a.target?.startsWith('cut/')).map(a=>[a.level==='error'?'HOLD':'Review',a.area,a.text])
+ const ids=scopeIds(ctx,pack.scope),groups:{title:string,pages:Sheet[]}[]=[]
+ if(!ids.length)throw Error(scopeName(pack.scope)+' is unavailable on this bike. Choose another set of tubes.')
+ const scoped=pack.scope!=='all',local=scoped?scopeContext(ctx,ids):ctx
+ const hasPair=(prefix:string)=>ids.includes(prefix)||ids.includes(prefix+'L')
+ const issues:Check[]=s.issues.filter(a=>!a.target?.startsWith('cut/')).map(a=>[a.level==='error'?'HOLD':'Review',tubeLabel[a.area]?shortName(a.area):a.area,a.text])
  for(const warning of new Set(doc.sourceWarnings||[]))issues.push(['Import','Source',warning])
  const group=(title:string,list:Sheet[])=>{if(list.length)groups.push({title,pages:list})}
- const series=(title:string,list:string[],make:(i:string)=>Sheet[])=>group(title,list.flatMap(i=>{
-  try{return make(i)}catch(error){issues.push(['Omitted',shortName(i),title+' · '+errorText(error)]);return []}
+ const series=(title:string,list:string[],make:(i:string)=>Sheet[],operation='')=>group(title,list.flatMap(i=>{
+  try{
+    const pages=make(i)
+    for(const page of pages){page.operation=operation;page.tube=i}
+    return pages
+  }catch(error){issues.push(['Omitted',shortName(i),title+' · '+errorText(error)]);return []}
  }))
+ const tracker=pack.tracker?newSheet(ctx,'Bench checklist'):undefined
+ if(tracker)group(tracker.name,[tracker])
  if(pack.geometry)group('Frame geometry',[designReport(ctx,{...frameDefault,paint:true})])
  group([pack.spec?'Parts':'',pack.wheels?'wheels':'',pack.fit?'rider fit':''].filter(Boolean).join(' / ').replace(/^./,c=>c.toUpperCase()),
     [...pack.spec?[buildSheet(ctx)]:[],...pack.wheels?[wheelReport(ctx)]:[],...pack.fit?[riderReport(ctx)]:[]])
- if(pack.gaps)group('Clearance',[gapsReport(ctx,opt.gap)])
+ if(pack.gaps||pack.arms){
+    const highlights=new Set([...(pack.gaps?[highlightedGap(ctx,opt.gap)]:[]),...(pack.arms?s.gaps.filter(c=>c.kind==='arm'):[])])
+    group('Clearance',Array.from(highlights,c=>{
+      const page=gapsReport(ctx,gapKey(c))
+      page.name='Clearance · '+hardware(ctx,c)+' · '+shortName(c.id)
+      return page
+    }))
+ }
  if(pack.jig)group('Frame jig setup',[fixtureSheet(ctx)])
- if(pack.cut)group('Tube cut list',[cutList(ctx)])
+ if(pack.cut)group('Tube cut list',[cutList(ctx,ids)])
  for(const id of ids){
   const t=s.tubes[id],reason=checkProfile(profile(doc.design,id),t)
   if(reason)issues.push([t.form_ok&&t.pattern_ok?'Review':'HOLD',shortName(id),reason+' · Check the tube stock and contour before cutting.'])
@@ -82,13 +103,13 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  const rig=fixture(ctx,ctx.shop)
  if(pack.jig)for(const label of rig.warnings)issues.push(['Review','Fixture',label])
  if(pack.jig&&(rig.adapter||rig.j.raw||rig.j.left||rig.j.right||rig.j.bare))group('Fixture tooling',[stackSheet(ctx)])
- if(pack.rear)group('Installed stay pairs',[...rearSheets(ctx,'cs'),...rearSheets(ctx,'ss')])
+ if(pack.rear)group('Installed stay pairs',[...hasPair('cs')?rearSheets(ctx,'cs'):[],...hasPair('ss')?rearSheets(ctx,'ss'):[]])
  if(pack.hardware){
-    group('Bosses, guides and stay reliefs',[...bossSheets(ctx),...fittingLayout(ctx),...reliefRecords(ctx)])
-    series('Bridge placement',ids.filter(id=>id==='cbr'||id==='sbr'),i=>[bridgeSheet(ctx,i)])
+    group('Bosses, guides and stay reliefs',[...bossSheets(local),...fittingLayout(local),...reliefRecords(local)])
+    series('Bridge placement',ids.filter(id=>id==='cbr'||id==='sbr'),i=>[bridgeSheet(ctx,i)],'bridge')
  }
  if(pack.slayer&&ctx.slayer){
-    group('Stay Slayer · paired setups',ctx.slayer.flatMap(p=>{
+    group('Stay Slayer · paired setups',ctx.slayer.filter(p=>hasPair(p.pair)).flatMap(p=>{
         for(const issue of p.holds)issues.push(['HOLD',p.pair.toUpperCase()+' pair',issue])
         const tips=p.sides.some(t=>t.tip)
         if(tips)for(const issue of p.tipHolds)issues.push(['HOLD',p.pair.toUpperCase()+' · A',issue])
@@ -96,45 +117,43 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
         return [slayerSheet(ctx,p),...tips?[slayerSheet(ctx,p,true)]:[]]
     }))
  }
- if(pack.stock)series('Stock profiles',ids,i=>[stockCard(ctx,i)])
- if(pack.records)series('Bender records',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>[runCard(ctx,ctx.runs[i])])
  const jointIds=ids.filter(i=>ctx.pats.some(p=>p.id===i))
- if(pack.saws&&jointIds.length)group('Hole saw list',sawList(ctx))
- if(pack.mills)series('Mill setups',jointIds,i=>[millCard(ctx,ctx.pats,i)])
- if(pack.wraps||pack.layouts||pack.strips||pack.frame)group('Printer check',[scaleTest(ctx)])
+ const bendIds=ids.filter(i=>profile(doc.design,i).bends.length>0)
+ if(pack.saws&&jointIds.length)group('Hole saw list',sawList(ctx,ids))
+ const first=groups.length
+ if(pack.stock)series('Stock profiles',ids,i=>[stockCard(ctx,i)],'stock')
+ if(pack.records)series('Bender records',bendIds,i=>[runCard(ctx,ctx.runs[i])],'bend')
+ if(pack.mills)series('Mill setups',jointIds,i=>[millCard(ctx,ctx.pats,i)],'mill')
+ const afterSetup=groups.length
+ if(pack.strips)series('Bend marking strips · 1:1',bendIds,i=>stripSheets(ctx,ctx.runs[i]),'strip')
+ if(pack.wraps)series(pack.longWraps?'Full and end wraps · 1:1':'Paper wraps · 1:1',jointIds,i=>{
+    if(pack.longWraps&&!s.tubes[i].bends.length){
+      try{return fullWrapPages(ctx,ctx.pats,i)}
+      catch(error){issues.push(['End wraps',shortName(i),errorText(error)])}
+    }
+    return wrapPages(ctx,ctx.pats,[i])
+ },'wrap')
+ if(pack.layouts)series('Stay drawings · 1:1',ids.filter(i=>/^(cs|ss)/.test(i)),i=>stayTemplates(ctx,i,'both'),'art')
+ if(pack.layouts)series('Stay reliefs · 1:1',readyStays(local),id=>reliefTiles(ctx,id),'relief')
+ const full=groups.splice(afterSetup)
+ const work=pack.byTube?groups.splice(first):[]
  if(pack.frame){
    try{group('Frame layout · 1:1',fullFrame(ctx,{...frameDefault,view:'frame',dimensions:false,centers:true,markup:false}))}
    catch(error){issues.push(['Omitted','Frame layout',errorText(error)])}
  }
- if(pack.wraps)group('Fitting bands',fittingBands(ctx))
- if(pack.strips)series('Bend marking strips · 1:1',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>stripSheets(ctx,ctx.runs[i]))
- if(pack.wraps)series('Paper wraps · 1:1',jointIds,i=>wrapPages(ctx,ctx.pats,[i]))
- if(pack.layouts)series('Stay drawings · 1:1',ids.filter(i=>/^(cs|ss)/.test(i)),i=>stayTemplates(ctx,i,'both'))
- if(pack.layouts)series('Stay reliefs · 1:1',readyStays(ctx),id=>reliefTiles(ctx,id))
+ if(pack.wraps)group('Fitting bands',fittingBands(local))
+ if(full.length||groups.length>(pack.byTube?first:afterSetup)){
+   groups.splice(pack.byTube?first:afterSetup,0,{title:'Printer check',pages:[scaleTest(ctx)]})
+ }
+ if(pack.byTube){
+    const sets=[...work,...full].flatMap(set=>set.pages)
+    for(const id of ids)group(shopName(id),sets.filter(q=>q.tube===id))
+ }else groups.push(...full)
  if(!groups.length)throw Error('Choose at least one available section for your packet.')
  const q=newSheet(ctx,'Workshop packet'),m=pageMargin(ctx),w=q.w-m*2
  const list:Sheet[]=[q]
- const checks=issues.filter((a,i)=>issues.findIndex(b=>a.join('|')===b.join('|'))===i)
- // Keep short reviews on the index, where they are harder to miss.
- const inline=checks.length>0&&checks.length<=3&&q.h-2*m>195&&groups.length<=12
- const checkCols:[string,number][]=[['Status',-22],['Area',-28],['What to check',-140]]
- const drawChecks=(page:Sheet,top:number,items:Check[])=>table(page,m,top,w,checkCols,items,
-     {h:7.8,size:3.02,warn:items.flatMap(([status],k)=>['HOLD','Omitted'].includes(status)?[k]:[])})
- if(checks.length&&!inline){
-  const limit=Math.floor((q.h-2*m-78)/7.8)
-  for(let i=0;i<checks.length;i+=limit){
-   const page=newSheet(ctx,'Checks · '+(list.length))
-   const y=head(page,ctx,'Workshop checks','HOLD means stop work on this joint. Omitted sheets need a geometry correction. Review all estimates.','Design review')
-   const items=checks.slice(i,i+limit)
-   drawChecks(page,y,items)
-   note(page,{x:m,y:q.h-m-35,w,h:21},'Before using these drawings',[
-    'Match this revision to the current design. Check actual stock, joint order and tool datums on an offcut.',
-    'These are geometry checks. They do not assess structural strength, welds, clearances under flex or fatigue.'
-   ])
-   foot(page,ctx,'Checks    /    '+(i+1)+'–'+(i+items.length)+' of '+checks.length)
-   list.push(page)
-  }
- }
+ const review=prepareReview(ctx,q,list,issues,groups.length)
+ const {inline}=review
  const range=(start:number,end:number)=>start===end?String(start):start+' – '+end
  const rows:string[][]=list.length>1?[['Review before use',String(list.length-1),range(2,list.length)]]:[]
  // Tile selection uses indices in the unfiltered preview. Rebuild the page
@@ -147,21 +166,23 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
   omitted+=lost
   if(!kept.length)continue
   rows.push([part.title+(lost?' · '+lost+' skipped':''),String(kept.length),range(list.length+1,list.length+kept.length)])
+  for(const page of kept)page.section=part.title
   list.push(...kept)
  }
- const y=head(q,ctx,q.name,omitted?'Partial set · '+omitted+' tiles skipped. Match tile labels to the map before assembly. Only 1:1 sheets are actual size.':'Reference drawings and bench records   /   Only sheets marked 1:1 are actual size.',list.length+' sheets')
- const available=q.h-m-37-y-4-(inline?(checks.length+1)*7.8+3:0)
+ if(tracker)checklist(tracker,ctx,ids,list,pack.scope,omitted>0)
+ const y=head(q,ctx,scoped?q.name+' · '+scopeName(pack.scope):q.name,omitted?'Partial set · '+omitted+' tiles skipped. Match tile labels to the map before assembly. Only 1:1 sheets are actual size.':scoped?'Selected tube sheets only. Frame reports and warnings cover the bike. Stay fixtures use both sides. Print 1:1 at actual size.':'Reference drawings and bench records   /   Only sheets marked 1:1 are actual size.',list.length+' sheets')
+ const available=q.h-m-37-y-4-review.space
  const rowH=Math.min(8.1,(available-28)/(rows.length+1))
  const height=available-rowH*(rows.length+1)
  plotFrame(q,ctx,{...frameDefault,paint:true,dimensions:false,markup:false},{x:m,y,w,h:height})
- const contentsEnd=table(q,m,y+height+3,w,[['Contents · select a section',-127],['Sheets',29],['Pages',36]],rows,{h:rowH,size:Math.min(3.1,.53*rowH),accent:[2],warn:checks.length&&!inline?[0]:[]})
+ const contentsEnd=table(q,m,y+height+3,w,[['Contents · select a section',-127],['Sheets',29],['Pages',36]],rows,{h:rowH,size:Math.min(3.1,.53*rowH),accent:[2],warn:review.count&&!inline?[0]:[]})
  for(const [i,row] of rows.entries())q.links.push({rect:{x:m,y:y+height+3+rowH*(i+1),w,h:rowH},index:parseInt(row[2],10)-1,title:row[0]})
- if(inline)drawChecks(q,contentsEnd+3,checks)
- note(q,{x:m,y:q.h-m-35,w,h:22},checks.length?checks.length+(checks.length===1?' check':' checks')+' to review before cutting':'Verify the setup before cutting',[
+ if(inline)review.draw(contentsEnd+3)
+ note(q,{x:m,y:q.h-m-35,w,h:22},review.count?review.summary+'    /    Check before cutting':'Verify the setup before cutting',[
    inline?'HOLD means stop on this joint. Correct any omitted drawings. Check estimates against the parts.':
    'Use the revision shown on each sheet. Confirm the marked A and B ends, drive side, die and bender zero.',
    'Print at actual size and measure both axes. Test on an offcut before committing the finished tubing.'
- ],!!checks.length||omitted>0)
+ ],!!review.count||omitted>0)
  foot(q,ctx,'Workshop record   /   '+doc.name+'   /   Rev '+doc.revision)
  list.forEach((page,i)=>{
   if(i>0)page.links.push({rect:{x:m,y:m,w:page.w-2*m,h:13},index:0,title:'Workshop packet contents'})

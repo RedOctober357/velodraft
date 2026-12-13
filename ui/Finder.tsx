@@ -12,6 +12,11 @@ type Lesson=[string,string,string,string,Step,Step,Step,string]
 type Result={key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
+ forks:'fox 32 34 36 38 40 sl podium factory kashima gold rockshox pike zeb sid wren stanchion travel crown',
+ arms:'crankset boots crank clearance sweep profile Q factor gx xx x0 eagle 70 90',
+ drivePicker:'chain shifter chainring drivetrain wireless x0 cage derailleur axs di2 crank set',
+ overview:'dashboard frames build home summary status project start',
+ rows:'repeat rows bottle boss pair pattern mirror bungs cages guides pitch spacing',checklist:'stay bench packet tube operation sheets pair print mill batch setup',
  library:'sample files practice example import open folder recent bcad reuse designs',new:'boost 32 inch wheels standards start from scratch template',tubes:'oval taper butts thickness trim profile mass steel titanium',
  three:'3d orbit rotate spinning spatial frame assembly',post:'oneup dropper insertion travel stop v3 seatpost diameter',bars:'oneup cockpit grip stem backsweep rise trim width handlebars',
  sag:'fork sag compress bottom out travel',gap:'clearance overlap closest tire chainring crank hits rubs collision tyre tire clearance',
@@ -34,6 +39,9 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  overview:['Open overview',()=>page('Overview')],forks:['Browse forks',()=>dialog('forks')],
+  drivePicker:['Compare parts',()=>dialog('drivePicker')],arms:['Check arms',()=>dialog('arms')],
+  rows:['Add a row',()=>dialog('routes','bottleRow')],checklist:['Stay bench packet',()=>dialog('export','Pack|stay')],
   library:['Browse designs',()=>dialog('projects')],new:['New bike',()=>dialog('new')],
   tubes:['Edit tubes',()=>panel('Tubes')],three:['Show in 3D',()=>{page('Design');v.setView('spatial')}],
   post:['Compare posts',()=>dialog('post')],bars:['Compare bars',()=>dialog('bars')],sag:['Compare positions',()=>dialog('sag')],
@@ -53,10 +61,6 @@ const actions=(v:Studio)=>{
    all.push({key,title,label,desc,category,button,run,alias:aliases[key]??'',extra:row})
  }
  const add=(key:string,title:string,alias:string,label:string,desc:string,run:()=>void,button='Open tool')=>all.push({key,title,category:'More tools',label,alias,desc,run,button})
- add('overview','Project overview','dashboard frames build home summary status project start','Overview','See open checks, the closest gaps and shortcuts for this build.',()=>page('Overview'),'Open overview')
- add('drivePicker','Compare drivetrains','chain shifter chainring drivetrain wireless x0 cage derailleur axs di2 crank set','Design  /  Parts','Try the cogs, see the arm and compare predicted clearance before applying a swap.',()=>dialog('drivePicker'),'Compare parts')
- add('arms','Check crank arms','crankset boots crank clearance sweep profile Q factor gx xx x0 eagle 70 90','Design  /  Clearance','Compare arm offsets to the stays or enter your own measurements.',()=>dialog('arms'),'Check arms')
- add('forks','Compare suspension forks','fox 32 34 36 38 40 sl podium factory kashima gold rockshox pike zeb sid wren stanchion travel crown','Design  /  Parts  /  Fork','Compare fork lengths, brake mounts and finishes. Try a different fork while preserving the frame.',()=>dialog('forks'),'Browse forks')
  add('geo','Change the measurement method','reach stack front center top tube seat angle trail bb height drop horizontal geometry steering','Design  /  Geometry','Choose which measurements drive the drawing. Use the converted values to preserve the frame when switching pairs.',()=>panel('Geometry'))
  add('rails','Saddle rail layout','rail slide seatpost setback saddle contact fit point clamp tilt','Design  /  Parts  /  Saddle','Match the old fit point with a new saddle or seatpost. Enter the signed rail limits on the actual saddle before relying on the result.',()=>dialog('rails'),'Set up rails')
  add('fit','Set the rider position','rider fit body leg inseam proportions hands saddle fit','Fit','Compare body dimensions, saddle and grip position on the current bike.',()=>page('Fit'))
