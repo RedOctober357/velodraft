@@ -3,12 +3,12 @@ import React,{useState,useEffect,useMemo} from 'react'
 import {ArrowRightLeft,Axis3D,Eye,CircleCheck,Check,RotateCcw,TriangleAlert,MoveDiagonal2} from 'lucide-react'
 import {useV} from './studio'
 import {Button,Segment,IconButton,Hint,Switch,Metric} from './Controls'
-import {sawSize,sawRange,sawNote,CutView,ang,tiltWords,swapInstruction,turnWords,angleValue,angleLabel,tipAngle,passName,receive,stripeWord,doubleWord,faceCue,receiverOffset,opposite} from './shop'
+import {hasCutter,sawSize,sawRange,sawNote,CutView,ang,tiltWords,swapInstruction,turnWords,angleValue,angleLabel,tipAngle,passName,receive,stripeWord,doubleWord,faceCue,receiverOffset,opposite} from './shop'
 import {clock,fmt,compact,cos,sin,pt,mid,add,sub,len,dot,mul,along,clamp} from './math'
 import {section} from './scene/model'
 import {inspection,Pose} from './scene/check'
 import {Viewer,Project} from './scene/Viewer'
-import {ClockFace,StripeKey} from './Mill'
+import {ClockFace,StripeKey,ProfileOnly} from './Mill'
 import {Setup} from './types'
 
 function dial(w:number,h:number,r:number,x:number,y:number,s:Setup){
@@ -29,8 +29,10 @@ function dial(w:number,h:number,r:number,x:number,y:number,s:Setup){
 }
 export function Inspection({cut}:{cut:CutView}){
  const v=useV(),{tube,pats,selected:p}=cut,off=v.prefs.shop.angle==='off'
- const [pose,setPose]=useState<Pose>('mill'),[pass,pick]=useState(0),[show,toggle]=useState(true),[turned,rotate]=useState(false)
+ const [wanted,setPose]=useState<Pose>('mill'),[pass,pick]=useState(0),[show,toggle]=useState(true),[turned,rotate]=useState(false)
  const s=p.setups[pass]||p.setups[0]
+ const manual=!p.issue&&!hasCutter(p,s)
+ const pose=manual&&wanted!=='bike'?'detail':wanted
  useEffect(()=>{pick(0)},[p.end])
  const model=useMemo(()=>p.issue||!tube.form_ok?null:inspection(v.data,cut,s,pose,show),[p,s,show,pose])
  const flip=()=>{pick(0);v.setEnd(opposite(p.end))}
@@ -81,7 +83,7 @@ export function Inspection({cut}:{cut:CutView}){
   {!ok?<HeldEnd p={p}/>:model&&<>
    <div className="shopcard inspectObject">
     <div className="runTitle">
-     <Segment value={pose} label="View setup from" onChange={setPose} options={[['bike','On bike'],['mill','At mill'],['end','Into end'],['detail','Joint detail']]}/>
+     <Segment value={pose} label="View setup from" onChange={setPose} options={manual?[['bike','On bike'],['detail','Joint detail']]:[['bike','On bike'],['mill','At mill'],['end','Into end'],['detail','Joint detail']]}/>
      <span className="grow"/>
      {!isEnd&&<Switch label={mill?'Spindle axis':'Show receiver'} value={show} set={toggle}/>}
     </div>
@@ -97,6 +99,7 @@ export function Inspection({cut}:{cut:CutView}){
      {tube.length-pats.reduce((u,q)=>u+Math.max(0,q.hi),0)>12&&<><span>1 band at A</span><span>2 bands at B</span></>}
     </div>
    </div>
+   {manual?<div className="shopcard"><ProfileOnly p={p} s={s}/></div>:<>
    <div className="shopcard poseRead">
     <div><span>End {p.end} · {angleLabel(off)}</span><b>{angleValue(s,off)}</b></div>
     <div><span>Stock on right</span><b>{tiltWords(s)}</b></div>
@@ -106,7 +109,8 @@ export function Inspection({cut}:{cut:CutView}){
     <div><span>Hole saw{sawRange(s)?' · '+sawRange(s):''}</span><b>{sawSize(p,s)}</b></div>
    </div>
    {sawNote(p,s)&&<Hint warning>{sawNote(p,s)}</Hint>}
-   <div className="shopcard axisNote"><ArrowRightLeft size={17}/><span>{pass>0?'Same end. Turn '+turnWords(s.stripe-p.setups[pass-1].stripe)+' from the previous pass.':swapInstruction(pats,!!tube.bends.length)} {mill&&show?'Gold line shows the spindle axis. ':''}Verify both marks against the setup card.</span></div>
+   <div className="shopcard axisNote"><ArrowRightLeft size={17}/><span>{pass>0&&hasCutter(p,p.setups[pass-1])?'Same end. Turn '+turnWords(s.stripe-p.setups[pass-1].stripe)+' from the previous pass.':swapInstruction(pats,!!tube.bends.length)} {mill&&show?'Gold line shows the spindle axis. ':''}Verify both marks against the setup card.</span></div>
+   </>}
    {pats.some(a=>a.issue)&&<Hint warning>The other end is unresolved. Its shape is left square in this preview.</Hint>}
    <div className="inspectionNote">Orientation aid · The rim follows the outer contour. Wall edges and the spindle are schematic. Check the fit with actual stock.</div>
   </>}

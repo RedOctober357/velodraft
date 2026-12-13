@@ -1,6 +1,7 @@
 import {execFileSync} from 'node:child_process'
 import {checkPrinters} from './printers'
 import {checkRack} from './rack'
+import {checkPasses} from './passes'
 import {checkRevisions} from './revisions'
 import {checkReprints} from './changes'
 import {checkPackets} from './packets'
@@ -72,6 +73,7 @@ checkDrives()
 checkRegistration(call)
 checkPackets(call)
 await checkReprints(call)
+await checkPasses(call)
 await checkRevisions(call)
 checkReliefs(call)
 let trials=0,checks=0,max=0

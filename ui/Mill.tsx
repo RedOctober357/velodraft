@@ -5,7 +5,7 @@ import {Pattern,Setup,TubeModel,Scene,profile,Tube,V,shortName} from './types'
 import {useV} from './studio'
 import {Hint,Button,IconButton,Segment,Metric,Stat} from './Controls'
 import {pt,polar,fmt,signed,compact,cos,sin,linePath,clock,mid,rad,times,off} from './math'
-import {sawSize,sawRange,sawNote,receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,doubleWord,faceCue,clockAt,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
+import {hasCutter,sawSize,sawRange,sawNote,receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,doubleWord,faceCue,clockAt,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
 
 const blue='#2066da',orange='#d55c19',metal='#394f68'
 export function ClockFace({pat:p,setup:s,tip=false}:{pat:Pattern,setup:Setup,tip?:boolean}){
@@ -74,6 +74,19 @@ export function StripeKey({s}:{s?:Setup}){
 
 
 
+export function ProfileOnly({p,s}:{p:Pattern,s:Setup}){
+ const v=useV()
+ const view=()=>{
+    v.go('Notching');v.setNotch(p.id);v.setEnd(p.end);v.setSub('find-notch/wrap')
+ }
+ return <div className="profileOnly">
+  <b>Profile cut only</b>
+  {sawRange(s)&&<span>{sawRange(s)}</span>}
+  <Hint warning>{sawNote(p,s)||'No matching round cutter for this profile.'}</Hint>
+  <span>Compare the finished outline with the installed marks and actual receiver. Check on an offcut.</span>
+  <Button icon={Eye} onClick={view}>Review outline at {p.end}</Button>
+ </div>
+}
 function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>void}){
  const v=useV(),shop=v.prefs.shop,off=shop.angle==='off'
  const s=p.setups[pass]||p.setups[0],other=opposite(p.end)
@@ -85,6 +98,7 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
    {p.setups.length>1&&<Segment value={String(pass)} onChange={n=>setPass(+n)} label="Cutter pass" options={p.setups.map((s,i)=>[String(i),i?'Relief':'1st pass'] as const)}/>}
    {p.setups.length===1&&<span className="badge">End {p.end} · 1 pass</span>}
   </div>
+  {!hasCutter(p,s)?<ProfileOnly p={p} s={s}/>:<>
   <div className="angleline sawAngle">
    <button type="button" className="angleMain" onClick={swap} title="Switch angle reference">
     <b>{angleValue(s,off)}</b>
@@ -111,7 +125,8 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
    <span>{materialToAxis(p,s,'joint')}</span>
   </div>
   {!p.issue&&(s.shaped||p.approximation)&&<div className="notice"><TriangleAlert size={14}/><span>{sawNote(p,s)} {p.approximation?'Local section estimate. Verify on the actual part.':'Check the wrap.'}</span></div>}
-  {p.setups.length>1&&<div className="passNote"><ArrowRightLeft size={14}/>{!pass?<>Two cuts at {p.end}. Check the {receive(p.setups[1].receiver).toLowerCase()} relief next.</>:<>Same end. Roll {turnWords(s.stripe-p.setups[0].stripe)} from the first pass.</>}</div>}
+  {p.setups.length>1&&p.setups.every(r=>hasCutter(p,r))&&<div className="passNote"><ArrowRightLeft size={14}/>{!pass?<>Two cuts at {p.end}. Check the {receive(p.setups[1].receiver).toLowerCase()} relief next.</>:<>Same end. Roll {turnWords(s.stripe-p.setups[0].stripe)} from the first pass.</>}</div>}
+  </>}
  </section>
 }
 function ReferenceStock({cut}:{cut:CutView}){
@@ -150,8 +165,8 @@ export function Mill({cut}:{cut:CutView}){
   <div className={'cutpair'+(pats.length===1?' solo':'')}>
    {pats.map(p=><SetupCard key={p.end} p={p} pass={pass[p.end]&&pass[p.end]<p.setups.length?pass[p.end]:0} setPass={i=>show({...pass,[p.end]:i})}/>)}
   </div>
-  <div className="shopcard axisNote"><Eye size={17}/>{pats.some(p=>p.issue)?<span>Resolve the hold first. Use the mill setup on the revised sheet to orient the tube.</span>:<span>Look from the cutter into the end being notched. The clock runs clockwise from 12. Align <b>both</b> stripes before each pass.</span>}
-  {pats.every(p=>!p.issue)&&pats.length===2&&!tube.bends.length&&<div className="axisRead">Spindle axes <b>{fmt(distance,2)} mm</b></div>}</div>
+  <div className="shopcard axisNote"><Eye size={17}/>{pats.some(p=>p.issue)?<span>Resolve the hold first. Use the mill setup on the revised sheet to orient the tube.</span>:pats.some(p=>p.setups.some(s=>!hasCutter(p,s)))?<span>No spindle setting is supplied for a profile cut. Check against the finished outline.</span>:<span>Look from the cutter into the end being notched. The clock runs clockwise from 12. Align <b>both</b> stripes before each pass.</span>}
+  {pats.every(p=>!p.issue&&p.setups.every(s=>hasCutter(p,s)))&&pats.length===2&&!tube.bends.length&&<div className="axisRead">Spindle axes <b>{fmt(distance,2)} mm</b></div>}</div>
  </>
 }
 

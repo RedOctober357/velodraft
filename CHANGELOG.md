@@ -5,6 +5,18 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.10 · Follow each notch from one end to the other
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.10) · [Source changes from v1.0.0-rc.9](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.9...v1.0.0-rc.10)
+
+- Open Notching → Pass order. Keep each relief with its first cut and choose A first or B first. Separate drawings show the spindle, both stripes and the direction of tilt at every step.
+- Check my marks compares the end, two clock readings and tilt direction you enter. It flags an upside-down tube, inconsistent marks and a reversed tilt separately. The check clears when you change steps. Profile-only cuts omit spindle settings on the mill screen, PDF and in the CSV.
+- Save a Pass order PDF for one tube or add Pass order to a workshop packet. The optional miter_setups AI tool accepts firstEnd and returns the sequence, stripe clocks, roll and tilt changes.
+
+**At the bench**
+
+The new sheet is an orientation reference. Existing mill sheets still hold the setup details. Packets start at A where available. To print B first, use Pass order PDF in Notching. Confirm offsets, cutter, both stripes and fit on scrap.
+
 ## v1.0.0-rc.9 · Compare frame revisions and catch a reversed notch
 
 2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.9) · [Source changes from v1.0.0-rc.8](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.8...v1.0.0-rc.9)

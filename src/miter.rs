@@ -5,6 +5,7 @@ mod surface;
 pub mod contact;
 use contact::Cause;
 mod saw;
+pub mod order;
 use serde_json::Value;
 use surface::{Frame,Receiver,Hit};
 use std::f64::consts::TAU;

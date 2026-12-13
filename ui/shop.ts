@@ -96,6 +96,7 @@ export function cutterSize(mm:number){
  const fraction=top?((whole?whole+' ':'')+top+'/'+den):String(whole)
  return compact(mm,4)+' mm'+(Math.abs(mm-inch/16*25.4)<1e-6?' · '+fraction+'″':'')
 }
+export const hasCutter=(p:Pattern,s:Setup)=>!p.issue&&(s.holeSaw?.kind==='exact'||s.holeSaw?.kind==='taper'&&!!p.trial?.diameter)
 export function sawSize(p:Pattern,s:Setup){
  const a=s.holeSaw
  if(p.issue||!a)return 'Hold'
@@ -159,6 +160,7 @@ export function reversal(p:Pattern,q:Pattern){
 }
 export function swapInstruction(pats:Pattern[],bent=false){
  if(pats.some(p=>p.issue))return 'HOLD · Resolve the flagged end before cutting. Read the rim map with the single stripe up.'
+ if(pats.some(p=>p.setups.some(s=>!hasCutter(p,s))))return 'Profile cut. Identify both ends and match the installed marks to the finished contour. Check each setup separately.'
  if(bent)return 'Bent tube. Mark both ends as installed. Align the straight section next to the cut with the vise.'
  if(pats.length!==2)return 'View from the cut end toward the free stock. Match both marks to the clock before clamping.'
  const [a,b]=pats,r=reversal(a,b)

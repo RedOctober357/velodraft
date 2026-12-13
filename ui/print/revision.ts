@@ -4,7 +4,7 @@ import {Comparison,Difference,Impact,rowName,changeText,display,sections,sheetRa
 import {Sheet,C,newSheet,pageMargin,head,foot,note,table} from './draft'
 import {pageRange} from './bench'
 
-import {angleValue,opposite,passName,tiltWords,tipAngle} from '../shop'
+import {hasCutter,angleValue,opposite,passName,tiltWords,tipAngle} from '../shop'
 import {millSide,endClock} from './mill'
 export type Orientation={id:string,end:'A'|'B',pass:number,old:Pattern,now:Pattern}
 export function orientations(info:Comparison,rows=info.rows):Orientation[]{
@@ -15,6 +15,7 @@ export function orientations(info:Comparison,rows=info.rows):Orientation[]{
    const match=(p:Pattern)=>p.id===r.id&&p.end===end
    const old=info.a.pats.find(match),now=info.b.pats.find(match)
    if(!old||!now||old.issue||now.issue||!old.setups[pass]||!now.setups[pass])continue
+   if(!hasCutter(old,old.setups[pass])||!hasCutter(now,now.setups[pass]))continue
    result.set([r.id,end,pass].join('/'),{id:r.id,end,pass,old,now})
  }
  return [...result.values()]

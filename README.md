@@ -28,6 +28,7 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Compare inside and outside cutout outlines | Stays → Bends → Stay reliefs |
 | Switch between 90° square and 0° off square | Notching, then Angle reference |
 | Check orientation at a vertical mill | Notching, then Check orientation |
+| Check the end, roll and free-end tilt | Notching → Pass order → Check my marks |
 | Get a template or tracing sleeve | Paper wrap or 3D guide |
 | Save labeled guides with their setup PDF | 3D guide → Guide kit, or Print packet → Tracing guides |
 | Enter die corrections and fixture zeros | Manage dies or My fixtures |
@@ -145,6 +146,20 @@ Choose **Compare stay options**. In this practice design, moving the attachment 
 A proposal can move a shared attachment and optionally reposition bends. The default search uses a 0.5 mm step, a 32 mm range and a 20 mm minimum straight inside B after trimming. Change those settings to match the job. Verify both ends, actual tooling and gap targets. Only **Apply** changes the design. One undo restores it. Recheck the other joints and regenerate affected shop paperwork.
 
 ### At the mill
+
+Try **Pine Ridge 29 → Notching → Down tube → Pass order**. The left list keeps both A passes together. Look into the named end for the clock and stand on the operator side for the tilt. The drawing puts the vertical spindle on the left.
+
+| Practice pass | Change from previous pass | Single / double | Free stock at right |
+| --- | --- | --- | --- |
+| A1 · BB shell | Align the marks | 9 / 12 | Level |
+| A2 · Seat tube relief | Keep A at the cutter. Roll 90° clockwise looking into A. | 12 / 3 | Up |
+| B · Head tube | Change ends about a vertical axis. No extra roll on this tube. | 12 / 9 | Down |
+
+In **Check my marks**, choose B and try 6 and 3. Both marks are upside down. Try 12 and 9 with **Up** to see a different warning. Those clocks agree and the free end is on the wrong side of level. These are example readings for this practice bike.
+
+![Comparing a half-turn error against the spindle and clock on the practice bike](docs/images/passes.png)
+
+**Pass order PDF** uses the starting end you choose. Compare pages 2 and 3 of **Samples/Pass-order-Letter.pdf** to see two alternative down tube sequences. For a batch, turn on **Pass order** in **Print packet**. Packets begin at A where available. Keep **Mill setups** selected for the full dimensions.
 
 Select a pass to see the receiving diameter. For a tapered head tube, the saw selection starts at the midpoint of the two contact-edge diameters and rounds down to whole millimeters. You can choose sixteenths of an inch, compare ideal sizes, or enter measured cut diameters. A straight cutter is an approximation. The effective angle and shift are calculated from the modeled contour. Check the free end, which can reverse direction on a taper. Setback is included once. Trace the finished contour, check a test piece, then hand file to fit.
 

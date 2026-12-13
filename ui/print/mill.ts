@@ -1,4 +1,4 @@
-import {sawRange,sawSize,sawNote} from '../shop'
+import {sawRange,sawSize,sawNote,hasCutter} from '../shop'
 import {C,Sheet,PrintCtx,newSheet,head,foot,pageMargin,note,keyRow} from './draft'
 import {Pattern,Setup,TubeModel,V,shortName,tubeLabel,profile} from '../types'
 import {shopName} from '../types'
@@ -56,6 +56,15 @@ export function millSide(q:Sheet,x:number,y:number,w:number,h:number,p:Pattern,s
 function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:number,h:number){
  if(p.issue){contactPanel(q,x,y,w,h,p);return}
  const s=p.setups[i],off=ctx.shop.angle==='off'
+ if(!hasCutter(p,s)){
+   const lines=[
+      sawRange(s),p.trial?.reason||'No matching round cutter. Verify the actual receiver.',
+      'Check the finished contour against the installed marks on an offcut.',
+      sawRange(s)?'Some handfile cleanup required.':''
+   ].filter(Boolean)
+   note(q,{x,y,w,h},p.end+'   /   '+passName(p,i)+'   /   Profile cut only',lines,true)
+   return
+ }
  const dirText=tiltWords(s).toUpperCase(),mark=angleValue(s,off)
  q.box(x,y,w,h,.22,C.line)
  q.fill(x,y,w,9,C.sheet)
@@ -108,7 +117,7 @@ export function millCard(ctx:PrintCtx,all:Pattern[],id:string){
  for(const [n,p] of passes.entries())operation(q,ctx,p.p,p.i,m,start+n*(h+3),w,h)
  const adv=ctx.shop.angle==='off'?'0° off square = square':'90° included = square'
  const tip=ok?swapInstruction(pats,!!tube.bends.length):'HOLD. An end is unverified. Resolve the indicated joint before cutting.'
- const endTip=ok&&pats.length===2&&!tube.bends.length?`Selected axes, A first pass to B   /   ${fmt(tube.length-pats[0].setups[0].along-pats[1].setups[0].along,2)} mm`:'Check both end marks before each operation. Test on an offcut first.'
+ const endTip=ok&&pats.length===2&&!tube.bends.length&&pats.every(p=>p.setups.every(s=>hasCutter(p,s)))?`Selected axes, A first pass to B   /   ${fmt(tube.length-pats[0].setups[0].along-pats[1].setups[0].along,2)} mm`:'Check both end marks before each operation. Test on an offcut first.'
  note(q,{x:m,y:Math.min(after+3,start+count*(h+3)+1),w,h:22},ok?adv+'   /   Reference the straight section in the vise':'Inspection only   /   Resolve the held end before setting the vise',[
   tip,ok?'The clock reads clockwise from 12 as seen looking into the cut end. The small triangle marks a longest tip.':'Held ends show a rim check with the single stripe at 12. Do not use this clock to set the vise.',endTip],!ok)
  foot(q,ctx,'Velodraft    /    Mill setup    /    '+shortName(id)+'    /    Check both stripes')

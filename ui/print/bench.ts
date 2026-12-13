@@ -69,7 +69,7 @@ export function checklist(q:Sheet,ctx:Batch,ids:string[],pages:Sheet[],scope:str
         q.text(x,cy+1.1,stop?'Hold':'—',2.95,stop?C.red:C.line,'bold','middle')
         continue
       }
-      const pg=op?find(id,op)[0]??(op==='mill'?find(id,'guide')[0]:undefined):undefined
+      const pg=op?find(id,op)[0]??(op==='mill'?find(id,'passes')[0]??find(id,'guide')[0]:undefined):undefined
       const d=Math.min(4.5,h-2)
       q.box(x-(pg?2.6:0)-d/2,cy-d/2,d,d,.27,C.muted,C.paper)
       if(pg){

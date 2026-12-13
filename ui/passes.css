@@ -1,0 +1,113 @@
+.profileOnly{display:flex;flex-direction:column;gap:12px;padding:19px;line-height:1.5;color:var(--muted);font-size:13px;align-items:flex-start}
+.profileOnly>b{font-size:16px;color:var(--ink)}
+.passBody .profileOnly{padding:17px 0}
+.modal.wide.passModal{width:min(1090px,96vw);max-height:96vh}
+.workspace .passModal .modalHead,.passModal .modalFoot{padding:12px 19px}
+.modal.wide.passModal{height:min(873px,96vh)}
+.passModal .modalBody{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.passLayout{flex:1;display:grid;grid-template-columns:268px minmax(0,1fr);min-height:0;grid-template-rows:minmax(0,1fr)}
+.passSide,.passBody{overflow:auto;min-height:0;scrollbar-gutter:stable}
+.passSide{padding:18px 6px 18px 18px;border-right:1px solid var(--stroke);background:var(--paper)}
+.passSide>.segments{margin-top:10px}
+.passList{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:17px 0}
+.passList button{justify-content:flex-start;white-space:normal;min-width:0;background:var(--base);display:flex;align-items:flex-start;text-align:left;line-height:1.42;gap:10px;padding:11px 9px;border-radius:10px;border:1px solid var(--stroke)}
+.passList button:hover{border-color:var(--blue)}
+.passList button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 .35px var(--blue);background:var(--tint)}
+.passList button>b{display:grid;place-items:center;font-size:13px;border-radius:8px;background:var(--surface);width:29px;height:29px;flex-shrink:0}
+.passList button[aria-pressed=true]>b{background:var(--blue);color:white}
+.passList button div{display:flex;flex-direction:column;gap:3px}
+.passList button strong{font-size:13.3px;font-weight:650}
+.passList button span{font-size:11.6px;color:var(--muted)}
+.passList em{font-style:normal;font-size:12px;font-weight:600}
+.passList em.reversed{color:var(--error)}
+.passKey{font-size:12px;line-height:1.5;display:grid;gap:5px;padding:2px 4px}
+.passKey b{font-size:12.5px;margin-bottom:1px}
+.passKey span{display:flex;align-items:center;gap:7px}
+.passList button span{font-weight:500}
+.passKey p{margin-top:5px;color:var(--muted)}
+.passStage{padding:17px 8px 17px 21px}
+.passHeadline,.passMove,.passClocks,.markTop,.markReport{display:flex;align-items:center;gap:10px}
+.passHeadline h3{font-size:18px;letter-spacing:-.5px}
+.passBadge{background:var(--surface);padding:5px 9px;border-radius:6px;font-size:12px;font-weight:620;color:var(--slate)}
+.passBadge.flip{color:var(--error);background:var(--tint)}
+.passMove{padding:8px 0 12px;font-size:12.4px;color:var(--muted);line-height:1.45}
+.passMove b{color:var(--blue);white-space:nowrap}
+.passDiagram{padding:10px;background:white;border-radius:10px 10px 0 0;border:1px solid var(--stroke)}
+.passDiagram svg{height:clamp(186px,27vh,265px);width:100%;display:block}
+.passNumbers{display:grid;grid-template-columns:.86fr 1.21fr 1.2fr;border:1px solid var(--stroke);border-top:0;border-radius:0 0 10px 10px;background:var(--paper);overflow:hidden}
+.passNumbers>*{display:grid;gap:3px;padding:9px 13px;text-align:left;border:0;border-left:1px solid var(--stroke);background:transparent;align-content:start}
+.passNumbers button{border-left:0}
+.passNumbers button:hover{background:var(--tint)}
+.passNumbers span,.passNumbers small{font-size:11.5px;color:var(--muted);line-height:1.4}
+.passNumbers span::first-letter{text-transform:uppercase}
+.passNumbers b{font-weight:650;font-size:16px;font-variant-numeric:tabular-nums}
+.passNumbers button b{color:var(--blue);text-decoration:underline dotted;text-underline-offset:3px}
+.passClocks,.passCaution{font-size:11.8px;color:var(--muted);margin:9px 2px 0;flex-wrap:wrap;gap:7px}
+.passClocks b{font:500 12px var(--mono);color:var(--ink)}
+.passClocks span:last-child{margin-left:auto}
+.passCaution{color:var(--warning);line-height:1.48}
+.readMarks{border-top:1px solid var(--stroke);padding-top:8px;margin-top:13px}
+.markTop{margin-bottom:7px}
+.markTop h3{font-size:14px}
+.markTop span{color:var(--muted);font-size:11.8px}
+.markTop .btn{font-size:11.7px;min-height:26px;padding:4px}
+.markGrid{display:grid;grid-template-columns:.78fr 1fr 1fr 1.58fr;gap:16px}
+.markGrid span{display:block;margin-bottom:6px;font-size:12px;font-weight:550}
+.markGrid .segments{height:34px}
+.markGrid .segments button{font-size:12px;padding:0 5px;gap:4px}
+.markTime input{height:34px;width:100%;padding:0 9px;font:500 14px var(--mono);border:1px solid var(--stroke);border-radius:7px;background:var(--base)}
+.markTime div{display:flex;gap:3px;margin-top:4px}
+.markTime button{flex:1;border:0;border-radius:4px;background:var(--surface);font:500 12px var(--mono);height:22px}
+.markTime button:hover{background:var(--tint);color:var(--blue)}
+.markReport{padding:10px 12px;border-radius:8px;margin-top:10px;color:var(--slate);background:var(--paper);align-items:flex-start;line-height:1.4}
+.markReport svg{flex-shrink:0}
+.markReport b{font-size:12.7px}
+.passModal .markReport p{font-size:12px;margin:2px 0 0}
+.markReport.match{color:var(--success);background:#e7f7ee}
+.markReport.review{color:var(--error);background:var(--tint)}
+@media(max-height:816px){
+ .workspace .passModal .modalHead,.passModal .modalFoot{padding:8px 16px}
+ .passStage{padding:12px 4px 12px 16px}
+ .passDiagram{padding:5px}
+ .passDiagram svg{height:clamp(158px,24vh,196px)}
+ .passNumbers>*{padding:6px 10px;gap:2px}
+ .passMove{padding:6px 0 10px}
+ .readMarks{margin-top:8px;padding-top:5px}
+ .markReport{padding:7px 9px;margin-top:8px}
+}
+@media(max-width:1060px){
+ .passLayout{grid-template-columns:236px minmax(0,1fr)}
+ .passSide{padding:13px 4px 15px 12px}
+ .markGrid{gap:9px;grid-template-columns: .69fr 1fr 1fr 1.7fr}
+ .markGrid .segments button{gap:2px;padding:0 4px}
+ .passClocks span:last-child{display:none}
+ .passClocks{gap:5px;font-size:11.5px}
+ .markTop{gap:4px}
+ .passList button{gap:7px}
+}
+@media(max-height:785px){
+ .workspace .passModal .modalHead .overline{display:none}
+ .workspace .passModal .modalHead{padding-block:6px}
+ .passStage{padding-block:5px}
+ .passList{margin-block:11px}
+ .passList button{padding-block:8px}
+ .passCaution,.passClocks{margin-top:6px}
+ .passNumbers>*{padding:5px 10px}
+ .passMove{padding:5px 0 7px}
+}
+@media(max-height:687px){
+ .passSide{padding-block:10px}
+ .passKey{gap:3px;line-height:1.35}
+ .passHeadline h3{font-size:16px}
+ .passBadge{padding:3px 6px}
+.passList button span{font-size:11.1px}
+ .passMove{padding:3px 0 5px}
+ .passDiagram svg{height:145px}
+ .passNumbers>*{padding:4px 9px;gap:1px}
+ .markTime input,.markGrid .segments{height:31px}
+ .markGrid span{margin-bottom:3px}
+ .passCaution,.passClocks{margin-top:4px}
+ .markTop{margin-bottom:3px}
+ .readMarks{margin-top:4px;padding-top:2px}
+ .markReport{margin-top:5px}
+}

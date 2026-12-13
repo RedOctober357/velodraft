@@ -650,6 +650,25 @@
         "A round joint shows the matching hole saw. For a tapered head tube, read the local minimum and maximum, then check the effective angle, proposed saw and cleanup estimate. Use the wrap for the finished shape."
       ],
       [
+        "passes",
+        "Check each pass before changing ends",
+        "Notching  /  Down tube  /  Pass order",
+        "Open Pine Ridge 29. With the vertical spindle at left, read the tilt from the operator side. Read the clock looking into the cut end.",
+        [
+          "Start with A1",
+          "On this practice tube the BB pass is level. Enter A, single at 9, double at 12 and Level. Compare the readings with the diagram."
+        ],
+        [
+          "Go to A2",
+          "Choose Next pass for the seat tube relief. A stays at the cutter. The model shows a 90° clockwise roll looking into A. The free end points up."
+        ],
+        [
+          "Turn to B",
+          "Choose Next pass. The double stripe moves from 3 to 9 as the viewpoint changes. No extra roll on this tube. The free end now points down. Try B with 6 and 3 to see the upside-down warning."
+        ],
+        "A match checks the directions you entered. Confirm the angles, tool and offsets with the full mill sheet and test on scrap. Pass order PDF follows your starting end. A packet starts at A when available."
+      ],
+      [
         "clock",
         "Check a relief pass",
         "Notching  /  Into end",

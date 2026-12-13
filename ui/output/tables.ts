@@ -7,7 +7,7 @@ import {hardware,condition} from '../print/gaps'
 import {fixture} from '../jig'
 import {roughLength,commonCrop,stateName} from '../stockFit'
 import {endNames,checkProfile} from '../stock'
-import {filePeaks,sawNote,dieInfo,ang,wrap,passName,markDescription,blankAlert,extension,tiltWords,receiverOffset,materialToAxis,stripeWord,doubleWord,turnWords} from '../shop'
+import {hasCutter,filePeaks,sawNote,dieInfo,ang,wrap,passName,markDescription,blankAlert,extension,tiltWords,receiverOffset,materialToAxis,stripeWord,doubleWord,turnWords} from '../shop'
 import {clock,fmt} from '../math'
 import {strToU8,zipSync} from 'fflate'
 
@@ -135,12 +135,20 @@ export function tableData(b:Batch,name:TableName):DataTable{
    for(const p of b.pats){
     if(!ids.includes(p.id))continue
     if(p.issue){rows.push([shopName(p.id),p.end,'HOLD / '+p.issue,...Array(columns.length-3).fill(null)]);continue}
-    p.setups.forEach((a,i)=>rows.push([shopName(p.id),p.end,p.approximation?'Verify shaped section':'',passName(p,i),
+    p.setups.forEach((a,i)=>{
+      if(!hasCutter(p,a)){
+        const taper=a.holeSaw?.kind==='taper'?a.holeSaw:null
+        rows.push([shopName(p.id),p.end,'Profile cut only',passName(p,i),...Array(13).fill(null),
+          taper?.min,taper?.max,p.trial?.midpoint,null,null,null,sawNote(p,a)])
+        return
+      }
+      rows.push([shopName(p.id),p.end,p.approximation?'Verify shaped section':'',passName(p,i),
        a.shaped?'Profile cut':a.diameter,Math.abs(a.angle),Math.abs(a.tilt),tiltWords(a),stripeWord(p.id),
        clock(a.stripe),wrap(a.stripe),doubleWord(p.id),clock(a.drive),wrap(a.drive),receiverOffset(a),materialToAxis(p,a),
        a.holeSaw?.kind==='exact'?a.holeSaw.diameter:p.trial?.diameter,a.holeSaw?.kind==='taper'?a.holeSaw.min:null,
        a.holeSaw?.kind==='taper'?a.holeSaw.max:null,p.trial?.midpoint,p.trial?.diameter?p.trial.backoff:null,
-       p.trial?.diameter?p.trial.maxFile:null,p.trial?.diameter?filePeaks(p.trial.fileClock):null,sawNote(p,a)]))
+       p.trial?.diameter?p.trial.maxFile:null,p.trial?.diameter?filePeaks(p.trial.fileClock):null,sawNote(p,a)])
+    })
    }
    return table(columns,rows)
  }

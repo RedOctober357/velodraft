@@ -35,6 +35,7 @@ const aliases:Record<string,string>={
  bend:'rehearse rotate rotation bend sequence roll turn bender marks index directions die clock',feed:'reverse stock direction bender from b rotate', 
  'stay-pdf':'print chainstay seatstay stay drawing pdf full size tile map 1 1 actual',
  'mill-a':'mill angle 87 3 degrees square negative bridgeport notch miter mitre tilt upside down cutter single double stripe', 
+ passes:'pass order check my marks upside down end for end orientation which way clock stripes tilt rotation Bridgeport relief roll',
  'mill-b':'flip upside down reversed other end miter mitre turn head tube top tube spindle',clock:'bb seat tube relief second pass notch end view cut clock rotation down tube',
  wrap:'notch miter paper template taped wrap print cutout continuous full length both ends one piece strip',guide:'stl 3d print tracing guide notch miter collar fit ring template sleeve',
  slider:'axle dropouts dso 22 sliding slot paragon tension single speed gear belt',flange:'round hood flange pad ends dropout seatstay',
@@ -65,6 +66,7 @@ const actions=(v:Studio)=>{
   wrap:['Paper wrap',()=>notch('wrap')],guide:['3D guide',()=>notch('guide')],slider:['Sliding dropouts',()=>dialog('slider')],flange:['Dropout flange',()=>dialog('flange')],
   jig:['Fixture setup',()=>page('Fixture')],profiles:['My fixtures',()=>dialog('jigs')],
   changes:['Reprint changes',()=>dialog('export','Pack|changes')],blank:['Tube cut list',()=>dialog('export','Cut')],raised:['3D guide',()=>notch('guide')],kit:['Guide kit',()=>dialog('export','Guides|all')],
+  passes:['Pass order',()=>dialog('passes')],
   slayer:['Cobra Stay Slayer',()=>dialog('slayer')],saws:['Check saws',()=>notch('mill')],packet:['Workshop packet',()=>dialog('export','Pack')],backup:['Shop backups',()=>dialog('workshop')],codex:['Share with Codex',()=>dialog('share')]
  }
  const all:Result[]=[]

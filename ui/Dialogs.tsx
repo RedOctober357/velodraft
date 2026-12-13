@@ -6,6 +6,7 @@ import {Button,IconButton,ModalBox,Segment,Select,Section,Hint,Stat,Metric,Numbe
 import {DrivePicker} from './DrivePicker'
 import {ArmSetup} from './ArmSetup'
 import {ForkPicker} from './ForkPicker'
+import {PassOrder} from './PassOrder'
 import {SlayerDialog} from './StaySlayer'
 import {ReliefDialog} from './Reliefs'
 import {FittingDialog} from './Routes'
@@ -291,6 +292,7 @@ export function Dialogs(){
   case 'photo':return <PhotoDialog/>
   case 'library':return <LibraryDialog/>
   case 'wheel':return <WheelDialog/>
+  case 'passes':return <PassOrder/>
   case 'slayer':return <SlayerDialog/>
   case 'reliefs':return <ReliefDialog/>
   case 'routes':return <FittingDialog/>

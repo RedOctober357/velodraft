@@ -11,7 +11,7 @@ import {fixture,withDir} from './jig'
 import {condition,ringName,hardware} from './print/gaps'
 import {slayerReadout,slayerName} from './slayer'
 import {compact,fmt,signed,clock,delta} from './math'
-import {turnWords,tiltWords,sawSize,sawRange,tipAngle,materialToAxis,receiverOffset,dieInfo,passName,blankAlert,ang,angleLabel,angleValue} from './shop'
+import {hasCutter,turnWords,tiltWords,sawSize,sawRange,tipAngle,materialToAxis,receiverOffset,dieInfo,passName,blankAlert,ang,angleLabel,angleValue} from './shop'
 import {roughLength,stateName,needsMove} from './stockFit'
 import {face} from './mountModel'
 import {action} from './review'
@@ -172,6 +172,10 @@ function readings(ctx:Batch){
      k('Receiver',passName(p,i))
      k('Hole saw',sawSize(p,u))
      k('Taper range',sawRange(u))
+     if(!hasCutter(p,u)){
+       k('Profile',p.trial?.reason||'Check the finished outline.','',true)
+       return
+     }
      if(p.trial?.diameter)mm(k,'Hand file up to',p.trial.maxFile,true)
      k('Angle · '+angleLabel(off),angleValue(u,off))
      k('Free end',tiltWords(u),'',false,true)

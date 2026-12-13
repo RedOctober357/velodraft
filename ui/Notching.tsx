@@ -89,6 +89,7 @@ export function Notching(){
     <Section name="Tube">
      <Select aria="Notch tube" value={id} set={pick} options={list.map(i=>[i,tubeLabel[i]+(i==='cs'||i==='ss'?' · drive':'')] as const)}/>
      {!mode&&!dev&&<PickEnd cut={cut}/>}
+     {(mode||tab==='inspect')&&<Button icon={ArrowRightLeft} onClick={()=>{v.setNotch(id);v.setModal('passes')}}>Pass order</Button>}
      {isStay(id)&&<Button icon={ScanLine} kind="subtle" onClick={()=>{v.setStay(id);v.setModal('jointFit')}}>Compare stay options</Button>}
      {['cs','csL','ss','ssL'].includes(id)&&<Button icon={Crosshair} onClick={()=>{v.setStay(id);v.setModal('slayer')}}>Cobra Stay Slayer</Button>}
      {['cs','csL','ss','ssL'].includes(id)&&<Button icon={Cylinder} onClick={()=>{v.setStay(id);v.setModal('flange')}}>Dropout flange</Button>}

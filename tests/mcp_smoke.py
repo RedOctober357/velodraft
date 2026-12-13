@@ -34,6 +34,26 @@ async def run(exe):
                 base=start["measurements"]["reach"]
                 g=(await call('get_design',group='g'))["g"]
                 assert (await call('get_design',group='hoods'))['hoods']==[]
+                mill=(await call('miter_setups',tube='dt'))['passOrder']
+                assert not mill['holds'] and [r['code'] for r in mill['steps']]==['A1','A2','B']
+                bb,relief,head=mill['steps']
+                assert bb['roll'] is None and bb['tilt']=='level'
+                assert relief['roll']=={'direction':'CW','degrees':90,'beforeSingle':'9:00','beforeDouble':'12:00'}
+                assert head['move']=='swap' and head['roll']['direction']=='none' and head['roll']['degrees']==0
+                assert head['tiltReverses'] and head['single']=='12:00' and head['double']=='9:00'
+                assert head['holeSaw']==57 and abs(head['included']+head['offSquare']-90)<1e-5
+                reverse=(await call('miter_setups',tube='dt',firstEnd='B'))['passOrder']
+                assert [r['code'] for r in reverse['steps']]==['B','A1','A2']
+                assert [r['roll']['direction'] for r in reverse['steps'][1:]]==['CCW','CW']
+                await call('miter_setups',tube='tt',firstEnd='C',fail=True)
+                contour=await call('miter_setups',tube='tt',saws={'mode':'rack','rack':[20]})
+                hand=contour['passOrder']['steps'][-1]
+                assert not contour['ends'][-1]['instructions']
+                nominal=contour['ends'][-1]['setups'][0]
+                assert nominal['profileOnly'] and nominal['holeSaw']['kind']=='taper'
+                assert not set(nominal)&{'tilt','angle','stripe','rise','offset','axis','drive'}
+                assert hand['manual'] and hand['roll'] is None and not set(hand)&{'tilt','single','double','included','holeSaw'}
+                assert (await call('miter_setups',tube='ss'))['passOrder']['firstEnd']=='B'
                 angle=await call('preview_changes',patch={'g':{'seatLength':425}},workshop=True,tube='tt')
                 assert angle["workshop"]["orientationChanges"]==[{'tube':'tt','end':'B','pass':1}]
                 assert angle['workshop']['sawMode']=='metric'
@@ -42,7 +62,9 @@ async def run(exe):
                 diff=(await call('compare_design',workshop=True,tube='cs'))['workshop']
                 assert diff['blanks']['cs']['after']['hold'] and 'bends' not in diff['blanks']['cs']['after']
                 assert 'passes' not in diff['miters'][0]['after'] and diff['miters'][0]['after']['hold']
-                failed=(await call('miter_setups',tube='cs'))['ends'][0]
+                held=await call('miter_setups',tube='cs')
+                assert held['passOrder']['holds'] and not held['passOrder']['steps']
+                failed=held['ends'][0]
                 assert failed['issue'] and not failed['setups'] and not failed['instructions']
                 assert failed['longestTip'] is None and failed['maxGrip'] is None and failed['deepestCut'] is None
                 assert failed['coverage']['sectors'][0]['cause']=='face'

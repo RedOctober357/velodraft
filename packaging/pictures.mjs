@@ -136,6 +136,13 @@ try{
   await p.getByRole('group',{name:'Inspect cutter pass'}).getByRole('button').last().click()
   await click('Into end');await wait(480);await shot('clock')
  })
+ await run('passes',async()=>{
+  await click('Notching');await choose('Notch tube','dt');await click('Pass order')
+  await click('Next pass',dialog);await click('Next pass',dialog)
+  for(const mark of ['B','Single stripe at 6','Double stripe at 3','Down'])await click(mark,dialog)
+  await dialog.getByText('Both marks are upside down').waitFor()
+  await shot('passes')
+ })
  await run('wrap',async()=>{
   await open('Full wrap practice');await click('Notching');await choose('Notch tube','dt');await click('Paper wrap')
   await p.getByRole('switch',{name:'Full-length wrap'}).click()

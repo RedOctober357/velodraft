@@ -25,6 +25,7 @@ import {wrapIssue} from '../endStock'
 import {sawList} from './sawList'
 import {slayerSheet} from './slayer'
 import {contactSheet} from './contact'
+import {passSheet} from './passes'
 import {millCard} from './mill'
 import {guideCard,planGuide} from './guides'
 import {stripSheets} from './strips'
@@ -65,13 +66,13 @@ export function scaleTest(ctx:PrintCtx,landscape=false,profile?:string){
 }
 export const sectionDefaults={
  geometry:true,spec:true,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
- stock:false,rack:false,records:true,saws:true,mills:true,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
+ stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
 export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
 export const setupOnly={...packDefault,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
-export const allRecords={...packDefault,arms:true,stock:true,rack:true,contacts:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const allRecords={...packDefault,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
 export const stayJob={...setupOnly,scope:'stays',byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
 export const millJob={...setupOnly,jig:false,tracker:true,records:false,slayer:false,byTube:true,wraps:true,longWraps:true}
 export const guideJob={...setupOnly,geometry:false,jig:false,tracker:true,records:false,slayer:false,byTube:true,mills:false,guides:true}
@@ -154,6 +155,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.stock)series('Stock profiles',ids,i=>[stockCard(ctx,i)],'stock')
  if(pack.records)series('Bender records',bendIds,i=>[runCard(ctx,ctx.runs[i])],'bend')
  if(pack.contacts)series('Joint checks',jointIds,i=>[contactSheet(ctx,ctx.pats,i)],'contact')
+ if(pack.passes)series('Pass order',jointIds,i=>[passSheet(ctx,ctx.pats,i)],'passes')
  if(pack.mills)series('Mill setups',jointIds,i=>[millCard(ctx,ctx.pats,i)],'mill')
  if(pack.guides)series('Tracing guides',jointIds,i=>{
     const card=guideCard(ctx,i)

@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.0.0-rc.10",
+    "title": "Follow each notch from one end to the other",
+    "changes": [
+      "Open Notching → Pass order. Keep each relief with its first cut and choose A first or B first. Separate drawings show the spindle, both stripes and the direction of tilt at every step.",
+      "Check my marks compares the end, two clock readings and tilt direction you enter. It flags an upside-down tube, inconsistent marks and a reversed tilt separately. The check clears when you change steps. Profile-only cuts omit spindle settings on the mill screen, PDF and in the CSV.",
+      "Save a Pass order PDF for one tube or add Pass order to a workshop packet. The optional miter_setups AI tool accepts firstEnd and returns the sequence, stripe clocks, roll and tilt changes."
+    ],
+    "print": "The new sheet is an orientation reference. Existing mill sheets still hold the setup details. Packets start at A where available. To print B first, use Pass order PDF in Notching. Confirm offsets, cutter, both stripes and fit on scrap.",
+    "date": "2026-12-13"
+  },
+  {
     "version": "1.0.0-rc.9",
     "title": "Compare frame revisions and catch a reversed notch",
     "changes": [

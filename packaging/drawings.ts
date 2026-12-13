@@ -4,6 +4,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import path from 'node:path'
 import {pdfFile} from '../ui/print/pdf'
 import {firstPrefs} from '../ui/types'
+import {passSheet} from '../ui/print/passes'
 import {revisionData,changesCSV,sheetChanges} from '../ui/revisions'
 import {orientations,revisionSheets} from '../ui/print/revision'
 import {trialSheet} from '../ui/jointReview'
@@ -44,6 +45,8 @@ async function build(){
  await pdf('Chainstay',pages('Stays','cs'))
  await pdf('Seatstay',pages('Stays','ss'))
  await pdf('Marking-strips',pages('Strips','cs'))
+ const either={...ctx,print:{...ctx.print,stamp:'Velodraft    /    Practice only    /    Choose page 2 or 3'}}
+ await pdf('Pass-order',[passSheet(ctx,ctx.pats,'tt'),passSheet(either,ctx.pats,'dt'),passSheet(either,ctx.pats,'dt','B')])
  await pdf('Mill-and-wraps',[...pages('Notching','tt',{notch:true}),...pages('Notching','dt',{notch:true})])
  const record=async(c,pack)=>{
    const full=produce(c,{kind:'Pack',id:'all',mode:'both',end:'A',both:true,record:true,onlyRecord:false,notch:false,pack})
@@ -151,6 +154,8 @@ async function build(){
    'The base example is Pine Ridge 29.velo. All dimensions are in millimeters.',
    'Workshop is a linked packet with a checklist. Setup includes geometry, jig, bend and mill records.',
    'Stay-bench groups the sheets by stay. Mill-by-tube includes full wraps for eligible straight tubes.',
+   'Pass-order shows the top tube and two ways to start the down tube. Pages 2 and 3 are alternatives.',
+   'Check my marks compares your entries. Use the mill sheets and actual tooling to verify each setup.',
    'Stay Slayer uses example fixture dimensions. Measure the actual setup and rebuild the packet.',
    'Fork-and-wheel-trial is a mixed-wheel comparison with a 150 mm fork.',
    'Stay-reliefs matches Relief practice.velo. Compare the flat chord and curved edge span on page 2.',

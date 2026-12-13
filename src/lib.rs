@@ -61,6 +61,10 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "fit_tail"=>Ok(json!(form::fit_tail(&design()?,args["id"].as_str().ok_or("Pick a stay.")?,args["tail"].as_f64().ok_or("Choose the straight after the last bend.")?)?)),
         "convert"=>Ok(json!(form::convert(&design()?,args["id"].as_str().ok_or("Pick a tube.")?,args["mode"]=="feed")?)),
         "schedules"=>{let data=design()?;let s=solve::solve(&data)?; Ok(shop::schedules(&data,&s,&args["options"]))},
+        "miter_setups"=>{
+            let data=design()?;let s=solve::solve(&data)?;
+            miter::order::read(&data,&s,args["tube"].as_str().ok_or("Choose a tube.")?,args)
+        }
         "shop_miters"=>{
             let data=design()?;let s=solve::solve(&data)?;
             let pats=miter::with_saws(&data,&s,&args["saws"]);

@@ -1,5 +1,6 @@
 // Runs only for a hidden Windows test launch with an isolated data folder.
 // Exercise the real WebView-to-native bridge, renderer, file IO and exports.
+import {passes,assess} from './passPlan'
 import releases from './releases.json'
 import {guideArchive} from './guideKit'
 import {rpc,saveOutput,FileResult,guideFiles} from './bridge'
@@ -48,9 +49,14 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const {pats,slayer}=await rpc<import('./slayer').ShopCuts>('shop_miters',{design,saws:shop.saws,slayer:shop.slayer})
  const runs=await rpc<Record<string,Schedule>>('schedules',{design,options:shop.schedule})
  const ctx={doc:next,s,prefs,shop,print:prefs.print,pats,runs,slayer}
- const task:Layout={kind:'Pack',id:'all',mode:'both',end:'A',record:true,onlyRecord:false,both:true,notch:false,pack:{mills:true,fit:true,layouts:true,records:true,stock:true,wraps:true}}
+ const task:Layout={kind:'Pack',id:'all',mode:'both',end:'A',record:true,onlyRecord:false,both:true,notch:false,pack:{passes:true,mills:true,fit:true,layouts:true,records:true,stock:true,wraps:true}}
  const pages=produce(ctx,task)
  if(pages.length<29||!(s.m.reach===454))throw Error('Incomplete shop packet.')
+ const sequence=passes(s.tubes.dt,pats,false)
+ const last=sequence.rows.at(-1)
+ if(!last||!last.flip||last.roll!==0||sequence.rows[1].roll!==90||
+    assess(last,{end:'B',single:'6',double:'3',tilt:'Down'}).state!=='upside'||
+    !pages.some(q=>q.tube==='dt'&&q.operation==='passes'))throw Error('Mill orientation test failed.')
  const full=await packetProof(pages,next,'All tubes',packetLayout(task.pack!,ctx.print))
  const printed=await pdfFile(full.pages,next,'Native check',full.record)
  const ref=await readPacketRecord(printed)
@@ -81,6 +87,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

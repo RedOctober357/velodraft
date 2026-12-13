@@ -177,7 +177,7 @@ fn rack(v:&Value)->Check{
     Ok(())
 }
 fn packet(v:&Value)->Check{
-    let sections="geometry spec wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills contacts guides wraps strips layouts frame";
+    let sections="geometry spec wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills passes contacts guides wraps strips layouts frame";
     fields(v,"packet selection",&format!("{sections} scope byTube longWraps"))?;
     if v.get("scope").is_some(){
         options(v,"scope","all main stays csPair ssPair tt dt st ht bb cs csL ss ssL brace cbr sbr")?;
@@ -398,7 +398,7 @@ mod tests{
     fn packet_presets_restore_and_rollback_without_touching_legacy_backups(){
         let root=tempfile::tempdir().unwrap();
         let mut profile=BASE.clone();
-        let selected=json!({"scope":"csPair","byTube":true,"records":true,"mills":true,"wraps":true,"longWraps":false});
+        let selected=json!({"scope":"csPair","byTube":true,"records":true,"mills":true,"passes":true,"wraps":true,"longWraps":false});
         let names=json!([{"name":"Paired stays","sections":selected}]);
         profile["packets"]=json!({"selected":selected,"presets":names});
         check(&profile).unwrap();
