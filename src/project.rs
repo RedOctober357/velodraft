@@ -59,6 +59,7 @@ pub fn standard_patch(choices:&Value)->Result<Value,String>{
                     if item["g"]["stanchion"].is_null()&&item["g"]["forkType"]=="suspension"{patch["g"]["stanchion"]=json!(if id=="enduro"{36}else{32});}
                 }
                 if key=="crank"{
+                    merge(&mut patch["g"],&json!({"armMode":"flat","armGuard":false,"armLeft":[],"armRight":[],"armBoot":0,"armBootSpan":40,"crankCheckStart":0,"crankCheckEnd":0}));
                     for key in ["ringDia","innerRingDia","thirdRingDia"]{patch["g"][key]=json!(0.);}
                     patch["g"]["legacyRingProfile"]=json!(false);
                     patch["g"]["referenceCrank"]=json!(false);

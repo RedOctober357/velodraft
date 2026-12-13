@@ -22,7 +22,7 @@
   "axs": {
     "title": "SRAM · Eagle and DH Transmission",
     "url": "https://www.sram.com/globalassets/document-hierarchy/frame-fit-specifications/mtb/eagle-transmission-and-dh-transmission-frame-fit-specifications.pdf",
-    "note": "Pages 12 and 21. Check frame clearance and use the chain length and setup guide for the actual derailleur."
+    "note": "Rev F, pages 21–25. Non-drive offsets and the drive W5 reference cover different radial ranges. Verify the installed spindle, guard, boots, spacer stack and chainline."
   },
   "udh": {
     "title": "SRAM · UDH and Full Mount",

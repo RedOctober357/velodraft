@@ -98,7 +98,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
     }
     return table(['Pair','Forward of axle mm','Reference','Inside span mm','Axis span mm','Outside span mm','Window midpoint Z mm',...['Left','Drive'].flatMap(side=>['along stay from A mm','axis Z mm','axis Y from BB mm','min Z mm','max Z mm'].map(label=>side+' '+label)),'Shape status'],rows)
  }
- if(name==='clearance')return table(['Stay','Against','Status','Gap mm','Target mm','Station from A mm','X mm','Y mm','Z mm','Inboard face Z mm','Inner radius mm','Outer radius mm'],s.gaps.map(c=>[shopName(c.id),hardware(b,c),condition(b,c),c.valid?c.gap:null,g.minGap,c.valid?c.station:null,c.valid?c.center.x:null,c.valid?c.center.y:null,c.valid?c.center.z:null,c.kind==='tire'?null:c.face,c.low,c.high]))
+ if(name==='clearance')return table(['Stay','Against','Status','Gap mm','Target mm','Station from A mm','X mm','Y mm','Z mm','Inboard face Z mm','Inner radius mm','Outer radius mm','Arm basis','Arm radius / inner distance mm'],s.gaps.map(c=>[shopName(c.id),hardware(b,c),condition(b,c),c.valid?c.gap:null,g.minGap,c.valid?c.station:null,c.valid?c.center.x:null,c.valid?c.center.y:null,c.valid?c.center.z:null,c.kind==='tire'?null:c.face,c.low,c.high,c.origin||'',c.outline?.map(p=>p.join('/')).join(' | ')||'']))
  if(name==='stock'){
    return table(['Tube','A','B','Material','Stock ID','A height mm','A width mm','B height mm','B width mm','A wall mm','Center wall mm','B wall mm','Chord mm','Developed mm','A trim mm','B trim mm','Tip length mm','Usable mm','Crop A mm','Crop B mm','Estimated mass g','Review'],
    ids.map(id=>{

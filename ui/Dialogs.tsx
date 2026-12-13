@@ -3,6 +3,7 @@ import {Bot,ArrowRight,Check,Info,Settings,ChevronRight,ClipboardCheck,BookOpen,
 import {Doc,firstPrefs,Prefs,Scene,Solution,G,references,Unit,DimKey,Drawing,GuideOptions,Shop} from './types'
 import {fmt,compact,signed} from './math'
 import {Button,IconButton,ModalBox,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
+import {ArmSetup} from './ArmSetup'
 import {ForkPicker} from './ForkPicker'
 import {SlayerDialog} from './StaySlayer'
 import {ReliefDialog} from './Reliefs'
@@ -270,6 +271,7 @@ export function Dialogs(){
   case 'routes':return <FittingDialog/>
   case 'mounts':return <MountDialog/>
   case 'gears':return <GearDialog/>
+  case 'arms':return <ArmSetup/>
   case 'forks':return <ForkPicker/>
   case 'sag':return <TravelDialog/>
   case 'bars':return <BarDialog/>

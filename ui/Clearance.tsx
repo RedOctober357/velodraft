@@ -60,16 +60,19 @@ function EnvelopeControls({active:q}:{active:Contact}){
      <Section name="Crank arms">
       <Num k="crank" label="Crank length" min={1}/>
       <Num k="qFactor" label="Q factor" min={1}/>
+      <Button onClick={()=>v.setModal('arms')}>Arm shape & boots</Button>
+      {q.origin&&<Hint>{q.origin} · {compact(q.low)}–{compact(q.high)} mm from the BB axis. {q.origin.startsWith('SRAM')?'Confirm the drive root and guard separately.':''}</Hint>}
+      {v.s.issues.filter(i=>i.area==='crank').map((p,i)=><Hint key={i} warning>{p.text}</Hint>)}
+      {q.origin==='Flat estimate'&&<>
       <Num k="crankThick" label="Arm thickness" min={1}/>
       <Stat label="Inside face to center" n={g.qFactor/2-g.crankThick} d={2}/>
       <Hint>Models a symmetric pair with a flat inside face over the selected radius range. Use the thickest section within that range.</Hint>
-     </Section>
-     <Section name="Swept area">
       <Num k="crankCheckStart" label="Start radius" min={0}/>
       <Num k="crankCheckEnd" label="End radius" min={0}/>
       <Stat label="Effective start" n={g.crankCheckStart||g.crank*.65}/>
       <Stat label="Effective end" n={g.crankCheckEnd||g.crank+15}/>
       <Hint warning={(g.crankCheckStart||g.crank*.65)>=(g.crankCheckEnd||g.crank+15)}>Set a radius to zero for defaults of 65% of crank length through 15 mm past the pedal axis. Check the actual crank shape.</Hint>
+      </>}
      </Section>
     </>}
     {g.yoke&&<Section name="Yoke"><Hint warning>The yoke is a joint datum. Check its actual shape against the tire, ring and crank separately.</Hint></Section>}
@@ -92,7 +95,7 @@ export function Clearance(){
     <WorkReveal/>
     <h2>{hardware(v.data,c)}<span className="sep">/</span><span className="minor">{shopName(c.id)}</span></h2>
     <div className="grow"/>
-    <Button icon={ChartLine} onClick={()=>{v.setSub(c.kind==='ring'?'Rings':'Tires');v.setModal('limits')}}>Compare sizes</Button>
+    <Button icon={ChartLine} onClick={()=>{if(c.kind==='arm'){v.setModal('arms');return}v.setSub(c.kind==='ring'?'Rings':'Tires');v.setModal('limits')}}>{c.kind==='arm'?'Arm measurements':'Compare sizes'}</Button>
     <Button icon={Route} onClick={edit}>Edit stay</Button>
     <WorkPrint what="Clearance" label="Clearance PDF"/>
    </div>

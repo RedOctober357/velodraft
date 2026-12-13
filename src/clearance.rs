@@ -12,6 +12,8 @@ use std::f64::consts::{PI,TAU};
 #[derive(Debug,Clone,Serialize,Default)]
 #[serde(rename_all="camelCase")]
 pub struct Contact {
+    #[serde(skip_serializing_if="Vec::is_empty")] pub outline:Vec<[f64;2]>,
+    #[serde(skip_serializing_if="String::is_empty")] pub origin:String,
     pub id:String,
     pub kind:String,
     pub index:usize,
@@ -32,10 +34,11 @@ pub struct Contact {
     pub target:V,
 }
 #[derive(Clone,Copy)]
-struct Envelope {
+struct Envelope<'a> {
+    outline:&'a [[f64;2]],
     axis:V, tire:bool, low:f64, high:f64, face:f64, sign:f64, thickness:f64, measured:bool
 }
-impl Envelope {
+impl Envelope<'_> {
     // For a ring or arm, the area outboard of the inner face in the
     // swept radial band is treated as occupied. This catches a stay
     // crossing through the part, even if the surface exits on its far side.
@@ -50,6 +53,27 @@ impl Envelope {
             let l=delta.len();
             let unit=if l>1e-10{delta/l}else{Z};
             return (l-radius,c+unit*radius);
+        }
+        if !self.outline.is_empty(){
+            let rows=self.outline;
+            let z=p.z*self.sign;
+            let filled=(self.low..=self.high).contains(&r)&&z>=crate::arms::inside(rows,r);
+            // Find the shortest segment to any sampled face or to either
+            // end wall. Include a vertical step at the edge of a boot.
+            let mut best=(f64::INFINITY,0.,0.);
+            let mut check=|x:f64,y:f64|{
+                let d=(x-r).powi(2)+(y-z).powi(2);
+                if d<best.0{best=(d,x,y)}
+            };
+            check(self.low,z.max(rows[0][1]));
+            check(self.high,z.max(rows[rows.len()-1][1]));
+            for pair in rows.windows(2){
+                let ([a,b],[c,d])=(pair[0],pair[1]);
+                let (x,y)=(c-a,d-b);
+                let t=(((r-a)*x+(z-b)*y)/(x*x+y*y).max(1e-20)).clamp(0.,1.);
+                check(a+x*t,b+y*t);
+            }
+            return (if filled{-best.0.sqrt()}else{best.0.sqrt()},self.axis+direction*best.1+Z*(best.2*self.sign))
         }
         let edge=r.clamp(self.low,self.high);
         let radial=(r-self.high).max(self.low-r);
@@ -96,7 +120,7 @@ impl Section {
 }
 #[derive(Clone,Copy)]
 struct Candidate {d:f64,phi:f64,gap:f64}
-fn contact(m:&Member,e:Envelope,kind:&str,index:usize)->Contact{
+fn contact(m:&Member,e:Envelope<'_>,kind:&str,index:usize)->Contact{
     const SAMPLES:usize=32;
     let mut best=Candidate{d:0.,phi:0.,gap:f64::INFINITY};
     let step=TAU/SAMPLES as f64;
@@ -134,7 +158,7 @@ fn contact(m:&Member,e:Envelope,kind:&str,index:usize)->Contact{
     let (s,c)=best.phi.sin_cos();
     let surface=section.surface(s,c);
     let (gap,target)=e.closest(surface);
-    Contact{id:m.id.clone(),kind:kind.into(),index,valid:m.form_ok,measured:e.measured,
+    Contact{outline:vec![],origin:String::new(),id:m.id.clone(),kind:kind.into(),index,valid:m.form_ok,measured:e.measured,
         axis:e.axis,low:e.low,high:e.high,face:e.face,thickness:e.thickness,gap,station:section.d,
         center:section.center,tangent:section.tangent,h:section.h,w:section.w,surface,target}
 }
@@ -149,7 +173,7 @@ fn outside_radius(g:&crate::model::Geometry,teeth:f64)->f64{
 }
 pub fn populate(d:&Design,out:&mut Solved){
     let g=&d.g;
-    let tire=Envelope{axis:out.p["rear"],tire:true,low:g.rear_dia/2.-g.rear_tire,high:g.rear_dia/2.,face:0.,sign:1.,thickness:g.rear_tire,measured:false};
+    let tire=Envelope{outline:&[],axis:out.p["rear"],tire:true,low:g.rear_dia/2.-g.rear_tire,high:g.rear_dia/2.,face:0.,sign:1.,thickness:g.rear_tire,measured:false};
     for key in ["cs","csL","ss","ssL"]{
         let c=contact(&out.tubes[key],tire,"tire",0);
         // A held path is drawn on its chord. Its preview is never a dimension.
@@ -172,21 +196,25 @@ pub fn populate(d:&Design,out:&mut Solved){
             if teeth<5.{continue}
             let high=if dia>0.{dia/2.}else{outside_radius(g,teeth)};
             let face=outer-spacing-g.ring_thick/2.;
-            let e=Envelope{axis:O,tire:false,low:(high-14.).max(0.),high,face,sign:1.,thickness:g.ring_thick,measured:dia>0.};
+            let e=Envelope{outline:&[],axis:O,tire:false,low:(high-14.).max(0.),high,face,sign:1.,thickness:g.ring_thick,measured:dia>0.};
             let c=contact(&out.tubes["cs"],e,"ring",i);
             if c.valid{ring_gap=ring_gap.min(c.gap);}
             out.gaps.push(c);
             spacing+=g.ring_spacing;
         }
-        let low=if g.crank_check_start>0.{g.crank_check_start}else{g.crank*0.65};
-        let high=if g.crank_check_end>0.{g.crank_check_end}else{g.crank+15.};
-        if high<=low{out.error("crank","The outer crank sweep must exceed its starting radius.")}
-        else{
-            for (key,sign) in [("cs",1.),("csL",-1.)]{
-                let face=sign*(g.q_factor/2.-g.crank_thick);
-                let e=Envelope{axis:O,tire:false,low,high,face,sign,thickness:g.crank_thick,measured:g.crank_check_start>0.&&g.crank_check_end>0.};
-                let c=contact(&out.tubes[key],e,"arm",0);
+        if let Some(arms)=crate::arms::pair(g,out){
+            for (key,sign,rows) in [("cs",1.,arms.right),("csL",-1.,arms.left)]{
+                let low=rows[0][0];let high=rows[rows.len()-1][0];
+                let e=Envelope{axis:O,tire:false,low,high,face:rows[0][1]*sign,sign,thickness:g.crank_thick,
+                    measured:arms.source=="Measured stations",outline:if arms.source=="Flat estimate"&&g.arm_boot==0.{&[]}else{&rows}};
+                let mut c=contact(&out.tubes[key],e,"arm",0);
                 if c.valid{arm_gap=arm_gap.min(c.gap);}
+                c.face=sign*crate::arms::inside(&rows,c.target.side().len());
+                c.origin=match arms.source{
+                    "SRAM"=>if sign>0.{"SRAM W5 · outer arm"}else{"SRAM W1–W7"},
+                    label=>label
+                }.into();
+                c.outline=rows;
                 out.set(&format!("{key}ArmGap"),if c.valid{c.gap}else{999.});
                 out.gaps.push(c);
             }
@@ -199,9 +227,9 @@ pub fn populate(d:&Design,out:&mut Solved){
 
 use serde_json::{Value,json};
 
-fn trial_envelope(s:&Solved,diameter:f64,width:f64)->Envelope{
+fn trial_envelope(s:&Solved,diameter:f64,width:f64)->Envelope<'static>{
     let radius=diameter/2.;
-    Envelope{axis:s.p["rear"],tire:true,low:radius-width,high:radius,face:0.,thickness:width,sign:1.,measured:false}
+    Envelope{outline:&[],axis:s.p["rear"],tire:true,low:radius-width,high:radius,face:0.,thickness:width,sign:1.,measured:false}
 }
 
 /// Evaluate the actual stays and bridges at a different rear axle, keeping
@@ -291,7 +319,7 @@ pub fn limits(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
         for count in sizes{
             let measured=(count-g.ring).abs()<1e-7&&g.ring_dia>0.;
             let r=if measured{g.ring_dia*0.5}else{outside_radius(g,count)};
-            let e=Envelope{axis:O,tire:false,low:(r-14.).max(0.),high:r,face:line_outer-g.ring_thick/2.,sign:1.,thickness:g.ring_thick,measured};
+            let e=Envelope{outline:&[],axis:O,tire:false,low:(r-14.).max(0.),high:r,face:line_outer-g.ring_thick/2.,sign:1.,thickness:g.ring_thick,measured};
             let c=contact(&s.tubes["cs"],e,"ring",0);
             rings.push(json!({"teeth":count,"diameter":r*2.,"measured":measured,"gap":c.gap,"station":c.station}));
         }

@@ -21,8 +21,11 @@ export function gapMap(ctx:Scene,c:Contact,wide=false){
  const {doc,s}=ctx,g=doc.design.g,selected=s.tubes[c.id],mate=s.tubes[c.id.endsWith('L')?c.id.slice(0,2):c.id+'L']
  const color=gapColor(ctx,c),tire=c.kind==='tire',w=164,h=92
  const q=new Sheet(w,h,'Radial clearance'),art=new Sheet(w,h)
- const axis=c.axis,ref=mid(c.target,c.surface),mx=radial(ref,axis),sign=c.id.endsWith('L')?-1:1
- const span=wide?(tire?Math.max(177,g.rearTire+110):190):clamp(Math.abs(c.gap)*2.65+28,44,148)
+ const showBoth=wide&&c.kind==='arm'
+ const mateArm=showBoth?s.gaps.find(o=>o.kind==='arm'&&o.id!==c.id):undefined
+ const maxR=Math.max(c.high,mateArm?.high??0)
+ const axis=c.axis,ref=mid(c.target,c.surface),mx=showBoth?maxR*.76:radial(ref,axis),sign=c.id.endsWith('L')?-1:1
+ const span=wide?(tire?Math.max(177,g.rearTire+110):showBoth?Math.max(204,g.qFactor+32,maxR*.95):190):clamp(Math.abs(c.gap)*2.65+28,44,148)
  const k=74/span,cy=43,cx=w/2
  const z0=wide?0:ref.z,step=span>125?20:span>60?10:5
  const X=(r:number)=>cx+(r-mx)*k,Y=(z:number)=>cy+(z-z0)*k
@@ -38,6 +41,11 @@ export function gapMap(ctx:Scene,c:Contact,wide=false){
    q.text(l-1.7,Y(i)+.85,(i>0?'+':'')+compact(i),2.55,C.muted,'mono','end')
  }
  const limit=Math.max(0,g.minGap)
+ if(mateArm?.outline?.length){
+    const outline=mateArm.outline.map(([r,z])=>pt(X(r),Y(-sign*z)))
+    const end=Y(-sign*g.qFactor/2)
+    art.lines([pt(X(mateArm.low),end),...outline,pt(X(mateArm.high),end)],.26,C.line,[2,1.2],true,'#eff2f5')
+ }
  if(tire){
    const x=X((c.high+c.low)/2),radius=c.thickness/2*k
    art.layer='TIRE'
@@ -45,6 +53,26 @@ export function gapMap(ctx:Scene,c:Contact,wide=false){
    art.circle(x,Y(0),radius,.45,C.dark,'#dce5ee')
    art.circle(x,Y(0),Math.max(.5,radius-3*k),.18,C.line,'',[1.3,.85])
    art.cross(x,Y(0),2,C.muted)
+ }else if(c.outline?.length){
+   const points=c.outline.map(([r,inside])=>pt(X(r),Y(sign*inside)))
+   const outer=Y(sign*Math.max(g.qFactor/2,...c.outline.map(p=>p[1]+1)))
+   const profile=[pt(X(c.low),outer),...points,pt(X(c.high),outer)]
+   art.layer='SWEEP'
+   if(limit>0){
+     // Minkowski sum with a disk, using round ends at every station.
+     const radius=limit*k
+     const fill=(r:number,col:string)=>{
+       for(let i=1;i<profile.length;i++){
+        const a=profile[i-1],b=profile[i],n=mul(unit(perp(sub(b,a))),r)
+        art.lines([add(a,n),add(b,n),sub(b,n),sub(a,n)],0,'',[],true,col)
+       }
+       for(const p of profile)art.circle(p.x,p.y,r,0,'',col)
+     }
+     fill(radius,C.orange);fill(Math.max(.01,radius-.25),'#fff2dd')
+   }
+   art.lines(profile,.28,C.dark,[],true,'#dce5ee')
+   art.lines(points,.52,C.ink)
+   for(const a of points)art.circle(a.x,a.y,.68,.18,C.ink,C.paper)
  }else{
    const a=X(c.low),z=Y(c.face),dx=(c.high-c.low)*k
    const y=Y(c.face+sign*c.thickness)
@@ -72,7 +100,7 @@ export function gapMap(ctx:Scene,c:Contact,wide=false){
    art.lines(skin,.32,active?C.blue:C.line,[],true,active?'#deebff':'#e7edf5')
    art.lines(axisPoints,.19,active?C.blue:C.muted,[3,1,.65,1])
  }
- if(wide&&tire&&mate)drawTube(mate,false)
+ if(wide&&(tire||showBoth)&&mate)drawTube(mate,false)
  drawTube(selected,true)
  const n=unit(perp(c.tangent)),across=cross(c.tangent,n)
  const ellipse=times(90).map(i=>to(add(c.center,add(mul(n,cos(i*4)*c.h*.5),mul(across,sin(i*4)*c.w*.5)))))
@@ -82,7 +110,7 @@ export function gapMap(ctx:Scene,c:Contact,wide=false){
  art.line(a.x,a.y,target.x,target.y,1.45,C.paper)
  art.line(a.x,a.y,target.x,target.y,.64,color)
  for(const p of [a,target])art.circle(p.x,p.y,1.1,.38,color,C.paper)
- const lx=cx+36,ly=cy-13
+ const lx=showBoth?clamp(center.x+32,cx+14,r-16):cx+36,ly=showBoth?cy+sign*9:cy-13
  art.lines([center,pt(lx-20,ly),pt(lx-13,ly)],.3,color)
  art.fill(lx-14,ly-4,29,8,color)
  art.text(lx+.5,ly+1.3,c.valid?fmt(c.gap,2)+' mm':'HOLD',3.6,C.paper,'bold','middle',27)
@@ -147,7 +175,7 @@ export function gapsReport(ctx:PrintCtx,key=''){
  const map=gapMap(ctx,c),site=gapLocation(ctx,c),k=(w-5)/(map.w+site.w)
  q.place(map,m,start+7,k);q.place(site,q.w-m-site.w*k,start+7,k)
  const y=start+11+map.h*k
- const rows=s.gaps.map(a=>[shortName(a.id),hardware(ctx,a),a.kind==='tire'?compact(a.thickness)+' × Ø'+compact(a.high*2):a.kind==='arm'?compact(a.low)+'–'+compact(a.high)+' R':'Ø'+compact(a.high*2)+(a.measured?'':' est.'),a.kind==='tire'?'—':fmt(a.face,2),a.valid?fmt(a.station,2):'—',a.valid?fmt(a.gap,2):'HOLD',condition(ctx,a)])
+ const rows=s.gaps.map(a=>[shortName(a.id),hardware(ctx,a),a.kind==='tire'?compact(a.thickness)+' × Ø'+compact(a.high*2):a.kind==='arm'?compact(a.low)+'–'+compact(a.high)+' R'+(a.origin?.startsWith('SRAM')?a.id==='cs'?' · W5':' · SRAM':a.measured?' · input':' · flat'):'Ø'+compact(a.high*2)+(a.measured?'':' est.'),a.kind==='tire'?'—':fmt(a.face,2),a.valid?fmt(a.station,2):'—',a.valid?fmt(a.gap,2):'HOLD',condition(ctx,a)])
  const rowH=Math.min(8,(q.h-m-59-y)/(rows.length+1))
  const end=table(q,m,y,w,[['Stay',-18],['Against',-31],['Envelope',-35],['Face Z',20],['From A',21],['Gap',20],['Check',-34]],rows,{size:Math.min(3.1,rowH*.55),h:rowH,accent:[5],warn:s.gaps.flatMap((a,i)=>!a.valid||a.gap<g.minGap?[i]:[])})
  const j=s.gaps.findIndex(a=>gapKey(a)===gapKey(c))
@@ -155,9 +183,10 @@ export function gapsReport(ctx:PrintCtx,key=''){
  const other=['seatTireGap','bbTireGap',...g.enableCSBridge?['bridgeCSClear']:[],...g.enableSSBridge?['bridgeSSClear']:[]]
  const label=(key:string)=>({seatTireGap:'Seat tube',bbTireGap:'BB shell',bridgeCSClear:'Chainstay bridge',bridgeSSClear:'Seatstay bridge'} as Record<string,string>)[key]
  q.text(m,end+6.5,'Other tire gaps    /    '+other.filter(k=>s.m[k]!==999).map(k=>label(k)+'   '+fmt(s.m[k],2)).join('      '),3.08,C.ink,'bold','start',w)
- note(q,{x:m,y:end+10,w,h:33},'Check the actual build',[
+ note(q,{x:m,y:end+10,w,h:33},'Check the actual build'+(g.armBoot?'    /    Boots +'+compact(g.armBoot)+' mm':'') ,[
    'Measure along the tube from the dropout datum A. Positive Z points toward the drive side. Face Z is the inboard face.',
-   'The tire is round in section. Rings use the outer 14 mm band. Check the spider, bolts, chain and actual arm profile.',
+   'Round tire section. Rings use the outer 14 mm band. Check guards, spider, bolts, chain and actual arm shape.',
+   s.gaps.some(z=>z.origin?.startsWith('SRAM'))?'SRAM drawing. Drive arm uses W5 over the outer range only. Left uses interpolated W1–W7. Verify the drive root.':g.armMode==='measured'?'Arms use your measured inside offsets only between the first and last radii on each side.':'Arm estimates use a flat inside face over the specified radii.',
    g.referenceCrank?'Crankset was hidden in the source. Verify the installed chainline, sprockets and crank before relying on estimates.':'The section shows a radial projection. Negative gaps flag interference. This sheet is for reference only.',
    g.yoke?'The yoke shape is not included. Verify the yoke with the actual ring, crank and tire.':'Allow for knobs, rim setup, mud, flex and fabrication tolerances. Verify each side before committing stock.'
  ],g.yoke||s.gaps.some(a=>!a.valid||a.gap<g.minGap))

@@ -5,7 +5,7 @@ import sources from '../src/sources.json'
 export type V={x:number,y:number,z:number}
 export type Bend={die?:string,straight:number,angle:number,roll:number,radius:number,at:number,rise:number,side:number}
 export type Tube={spec:string,customDensity:number,ta:number,tb:number,taperStart:number,crop:number,rawButts:boolean,label:string,h:number,w:number,h2:number,w2:number,material:string,wa:number,wall:number,wb:number,la:number,lb:number,stock:number,loss:number,taper:number,mode:string,reverse:boolean,bends:Bend[]}
-export type G=typeof defaults.g
+export type G=Omit<typeof defaults.g,'armRight'|'armLeft'>&{armRight:number[][],armLeft:number[][]}
 export type Key=keyof G
 export type NumberKey={[K in Key]:G[K] extends number?K:never}[Key]
 export type Mount={tube:'dt'|'st'|'tt',fromB:boolean,below:boolean,offset:number,pitch:number,count:number,enabled:boolean,diameter:number,height:number,flush:boolean,cargo:boolean,length:number,width:number,base:number,lift:number,reverse:boolean,extract:number}
@@ -31,7 +31,7 @@ export type Formed={corner:V,start:V,end:V,center:V,radius:number,turn:number,ru
 export type StockPlan={deep_a:number,deep_b:number,crop_a:number,crop_b:number,usable:number,zone_a:number,zone_b:number,kept_a:number,kept_b:number,at_a:number,at_b:number,density:number,stock_ok:boolean}
 export type TubeModel=Placement&{stock_plan:StockPlan,id:string,chord:number,length:number,mass:number,angle:number,bends:Formed[],stations:Section[],outlines:V[],plan:V[],overrun:number,trim_a:number,trim_b:number,blank:number,a_angle:number,b_angle:number,target_a:string,target_b:string,form_ok:boolean,pattern_ok:boolean}
 export type Issue={target?:string,level:'warning'|'error',area:string,text:string}
-export type Contact={id:string,kind:'tire'|'ring'|'arm',index:number,valid:boolean,measured:boolean,axis:V,low:number,high:number,face:number,thickness:number,gap:number,station:number,center:V,tangent:V,h:number,w:number,surface:V,target:V}
+export type Contact={outline?:number[][],origin?:string,id:string,kind:'tire'|'ring'|'arm',index:number,valid:boolean,measured:boolean,axis:V,low:number,high:number,face:number,thickness:number,gap:number,station:number,center:V,tangent:V,h:number,w:number,surface:V,target:V}
 export type Solution={reliefs:ReliefLayout[],relief_edges:Record<string,ReliefEdges>,routes:FittingPlan[],mounts:MountPlan[],gaps:Contact[],p:Record<string,V>,m:Record<string,number>,tubes:Record<string,TubeModel>,issues:Issue[]}
 export type HoleSaw={kind:'exact',diameter:number}|{kind:'taper',min:number,max:number}|{kind:'profile'}
 export type Setup={holeSaw:HoleSaw|null,receiver:string,angle:number,tilt:number,rise:boolean,stripe:number,drive:number,offset:number,along:number,diameter:number,shaped:boolean,axis:V,direction:V}

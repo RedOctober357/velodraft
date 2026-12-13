@@ -25,6 +25,12 @@ pub struct Geometry {
     pub ring_dia: f64,
     pub inner_ring_dia: f64,
     pub third_ring_dia: f64,
+    #[serde(default="flat_arm")] pub arm_mode:String,
+    #[serde(default)] pub arm_left:Vec<[f64;2]>,
+    #[serde(default)] pub arm_right:Vec<[f64;2]>,
+    #[serde(default)] pub arm_boot:f64,
+    #[serde(default="boot_span")] pub arm_boot_span:f64,
+    #[serde(default)] pub arm_guard:bool,
     pub crank_check_start: f64,
     pub crank_check_end: f64,
     pub hip_setback: f64,
@@ -385,10 +391,13 @@ impl Profile{
         "Titanium"=>0.00451,"Aluminium"|"Aluminum"=>0.00270,"Carbon"=>0.00155,"Stainless"=>0.00795,_=>0.00785
     }}
 }
+fn flat_arm()->String{"flat".into()}
+fn boot_span()->f64{40.}
 fn unspecified_control()->String{"unknown".into()}
 impl Design{
     pub fn validate(&self)->Result<(),String>{
         let g=&self.g;
+        crate::arms::validate(g)?;
         crate::mounts::validate(self)?;
         crate::routes::validate(self)?;
         if !matches!(g.shift_control.as_str(),"mechanical"|"wired"|"wireless"|"none"|"unknown")||g.mech_model.chars().count()>100{

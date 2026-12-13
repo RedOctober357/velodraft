@@ -377,8 +377,11 @@ function Drivetrain(){
    <Num k="chainLine" label="Chainline" min={1} help="Measured from the frame center plane to the selected ring datum after any offset."/>
    <Quick k="chainLine" values={[47.5,49,52,55,56.5,57]}/>
    <Num k="qFactor" label="Q factor" min={1}/>
-   <Num k="crankThick" label="Arm thickness" min={1}/>
-   <Stat label="Arm to stay" n={m.crankGap} warn={m.crankGap<g.minGap}/>
+   {g.armMode==='flat'&&<Num k="crankThick" label="Arm thickness" min={1}/>}
+   <Button icon={Ruler} onClick={()=>v.setModal('arms')}>Arm shape & boots</Button>
+   <Switch label="Bash guards" sub="Illustration only · check fit on the bike" value={g.armGuard} set={armGuard=>geo({armGuard})}/>
+   <Stat label="Arm to stay" n={m.crankGap===999?'Check':m.crankGap} u={m.crankGap===999?'':'mm'} warn={m.crankGap===999||m.crankGap<g.minGap}/>
+   <PartWarnings areas={['crank']}/>
    <Stat label="Ring to stay" n={m.ringGap} warn={m.ringGap<g.minGap}/>
    <Button icon={Table2} onClick={()=>v.setModal('gears')}>Gear chart & cadence</Button>
   </Section>
