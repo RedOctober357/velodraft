@@ -139,6 +139,14 @@ fn contact(m:&Member,e:Envelope,kind:&str,index:usize)->Contact{
         center:section.center,tangent:section.tangent,h:section.h,w:section.w,surface,target}
 }
 
+/// Radius of an unmeasured tooth envelope. Legacy profiles follow the
+/// saved drawing convention. Actual OD data always take priority.
+fn outside_radius(g:&crate::model::Geometry,teeth:f64)->f64{
+    let pitch=g.chain_pitch/(2.*(PI/teeth).sin());
+    if g.legacy_ring_profile{
+        pitch+if g.drive=="belt"||teeth<16.{-1.}else{3.2+((teeth-24.)/28.).trunc()*0.08}
+    }else{pitch+4.}
+}
 pub fn populate(d:&Design,out:&mut Solved){
     let g=&d.g;
     let tire=Envelope{axis:out.p["rear"],tire:true,low:g.rear_dia/2.-g.rear_tire,high:g.rear_dia/2.,face:0.,sign:1.,thickness:g.rear_tire,measured:false};
@@ -162,7 +170,7 @@ pub fn populate(d:&Design,out:&mut Solved){
         let mut spacing=0.;
         for (i,(teeth,dia)) in rings.into_iter().enumerate(){
             if teeth<5.{continue}
-            let high=if dia>0.{dia/2.}else{g.chain_pitch/(2.*(PI/teeth).sin())+4.};
+            let high=if dia>0.{dia/2.}else{outside_radius(g,teeth)};
             let face=outer-spacing-g.ring_thick/2.;
             let e=Envelope{axis:O,tire:false,low:(high-14.).max(0.),high,face,sign:1.,thickness:g.ring_thick,measured:dia>0.};
             let c=contact(&out.tubes["cs"],e,"ring",i);
@@ -282,7 +290,7 @@ pub fn limits(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
         sizes.dedup();
         for count in sizes{
             let measured=(count-g.ring).abs()<1e-7&&g.ring_dia>0.;
-            let r=if measured{g.ring_dia*0.5}else{g.chain_pitch/(2.*(PI/count).sin())+4.};
+            let r=if measured{g.ring_dia*0.5}else{outside_radius(g,count)};
             let e=Envelope{axis:O,tire:false,low:(r-14.).max(0.),high:r,face:line_outer-g.ring_thick/2.,sign:1.,thickness:g.ring_thick,measured};
             let c=contact(&s.tubes["cs"],e,"ring",0);
             rings.push(json!({"teeth":count,"diameter":r*2.,"measured":measured,"gap":c.gap,"station":c.station}));

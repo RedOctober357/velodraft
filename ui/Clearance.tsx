@@ -41,6 +41,7 @@ function EnvelopeControls({active:q}:{active:Contact}){
       {(g.ring2>0||g.ring3>0)&&<Select label="Chainline to" inline value={g.chainlineMid?'mid':'outer'} set={v=>geo({chainlineMid:v==='mid',chainLine:m.outerRingLine-(v==='mid'?g.ringSpacing*((g.ring2>0?1:0)+(g.ring3>0?1:0))/2:0)})} options={[['mid','Set midpoint'],['outer','Outer ring']]}/>}
       <Num k="chainLine" label="Chainline" min={1}/>
       <Num k="ringThick" label="Ring thickness" min={.1} max={60}/>
+      <Select label="OD estimate" inline value={g.legacyRingProfile?'import':'shop'} set={v=>geo({legacyRingProfile:v==='import'})} options={[['shop','Pitch + 8 mm'],['import','BikeCAD 24.5']]}/>
       {(g.ring2>0||g.ring3>0)&&<Num k="ringSpacing" label="Center spacing" min={0}/>}
      </Section>
      {v.s.gaps.filter(c=>c.kind==='ring').map(c=><Section key={c.index} name={ringName(c)}>
@@ -49,7 +50,7 @@ function EnvelopeControls({active:q}:{active:Contact}){
       <Stat label={c.measured?'Using measured OD':'Estimated OD'} n={2*c.high} d={2}/>
       <Stat label="Inboard face" n={c.face} d={2}/>
      </Section>)}
-     <Section name="Assumptions"><Hint>Zero OD uses pitch diameter plus 8 mm. The check uses the outer 14 mm band. Changing tooth count clears the measured OD. Confirm chain, spider, bolts and ring profile separately.</Hint></Section>
+     <Section name="Assumptions"><Hint>{g.legacyRingProfile?'Zero OD uses the imported tooth profile estimate.':'Zero OD uses pitch diameter plus 8 mm.'} The check uses the outer 14 mm band. Changing tooth count clears the measured OD. Confirm chain, spider, bolts and ring profile separately.</Hint></Section>
     </>:<>
      <Section name="Crank arms">
       <Num k="crank" label="Crank length" min={1}/>

@@ -30,6 +30,14 @@ for i,(bike,name) in enumerate(templates):
         file['design']['tubes']['cs']['bends'][1]['radius']=170
         file['design']['tubes']['ss']['bends'][1]['radius']=130
     save(file)
+wrap=call('new',bike='trail',name='Full wrap practice')
+wrap=call('update',doc=wrap,patch={
+    'routes':[{'tube':'dt','service':'dropper','kind':'port','offset':135,'clock':133,'length':24,'width':8},
+              {'tube':'dt','offset':300,'clock':180},{'tube':'dt','offset':450,'clock':180},
+              {'tube':'dt','offset':80,'clock':341}],
+    'mounts':[{'tube':'dt','offset':225,'pitch':64,'count':3,'enabled':True,'below':False,'fromB':False,'cargo':False}]})
+wrap['notes']='In Notching choose the down tube, Paper wrap and Full-length wrap. Select F1. Match 4:26 from A to 7:34 from B. These are center marks only.'
+save(wrap)
 demo=call('new',bike='trail',name='Cable practice')
 demo=call('update',doc=demo,patch={'routes':[{'tube':'dt','offset':n,'clock':180} for n in [95,280,465,650]]+
      [{'tube':'tt','offset':87,'clock':50,'kind':'port','service':'dropper','length':24,'width':8}]})

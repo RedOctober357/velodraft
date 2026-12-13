@@ -2,6 +2,48 @@ use serde_json::json;
 use velodraft::{model::Design,project::{new_bike,solve_doc,update},solve::solve};
 
 #[test]
+fn imported_ring_planes_use_the_center_and_preserve_reference(){
+    let xml=r#"<properties><entry key="CRANK_SPIDER">0</entry>
+      <entry key="Crank Q factor">176</entry><entry key="Crank thickness">14</entry>
+      <entry key="CHNG_CRNK_CLEAR">21</entry><entry key="CHNG_THICK">3</entry>
+      <entry key="Number of chainrings">0</entry><entry key="Teeth on chainring 0">32</entry>
+      <entry key="Teeth on chainring 1">39</entry><entry key="CHNG_SPACING">8</entry></properties>"#;
+    let import=|bytes:&str|velodraft::bcad::read(bytes,Some(Design::default())).unwrap().design;
+    let d=import(xml);let s=solve(&d).unwrap();
+    assert_eq!(d.g.chain_line,53.);
+    let outer=s.gaps.iter().find(|q|q.kind=="ring").unwrap();
+    assert_eq!(outer.face,51.5);assert!(!outer.measured);
+    assert!((outer.high-67.98458745735238).abs()<1e-8);
+    let belt=import(&xml.replace("</properties>",r#"<entry key="BELTorCHAIN">0</entry><entry key="Number of cogs">0</entry><entry key="BELT_PITCH">11</entry><entry key="BELT_WIDTH">11</entry></properties>"#));
+    assert_eq!(belt.g.drive,"belt");assert_eq!(belt.g.chain_pitch,11.);
+    assert_eq!(belt.g.drive_width,11.);
+    let high=solve(&belt).unwrap().gaps.into_iter().find(|c|c.kind=="ring").unwrap().high;
+    assert!((high-11./(2.*(std::f64::consts::PI/32.).sin())+1.).abs()<1e-8);
+    let two=xml.replace(r#"rings">0"#,r#"rings">1"#).replace(">32<",">53<");
+    let two=import(&two);
+    let s=solve(&two).unwrap();
+    assert!(two.g.chainline_mid);
+    assert_eq!(two.g.chain_line,49.);
+    assert_eq!(s.m["outerRingLine"],53.);
+    let r=s.gaps.iter().filter(|q|q.kind=="ring").collect::<Vec<_>>();
+    assert_eq!(r[1].face,43.5);
+    assert!((r[0].high-12.7/(2.*(std::f64::consts::PI/53.).sin())-3.28).abs()<1e-8);
+    let mut doc=velodraft::project::new_doc("test",&d);
+    doc["hardware"]["bikecad"]=json!(24.5);
+    doc["design"]["g"].as_object_mut().unwrap().remove("legacyRingProfile");
+    doc["design"]["g"]["chainLine"]=json!(51.5);
+    let old=velodraft::project::normalize(doc).unwrap();
+    assert_eq!(old["design"]["g"]["chainLine"],51.5);
+    assert_eq!(old["sourceWarnings"].as_array().unwrap().len(),1);
+    let saved=velodraft::project::normalize(old).unwrap();
+    assert_eq!(saved["sourceWarnings"].as_array().unwrap().len(),1);
+    let measured=update(&saved,&json!({"g":{"legacyRingProfile":true,"ringDia":145.}})).unwrap();
+    let changed=update(&measured,&json!({"choices":{"crank":"mtb8"}})).unwrap();
+    assert_eq!(changed["design"]["g"]["legacyRingProfile"],false);
+    assert_eq!(changed["design"]["g"]["ringDia"],0.);
+}
+
+#[test]
 fn held_bends_exclude_preview_chords_from_readings_and_reports(){
     let mut doc=new_bike(&json!({"bike":"trail"})).unwrap();
     doc["design"]["tubes"]["cs"]["bends"][0]["straight"]=json!(610.);

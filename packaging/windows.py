@@ -25,7 +25,7 @@ def verify(folder):
             if any(word.encode(enc) in data for enc in ['utf-8','utf-16le']):
                 raise ValueError(f'Local path embedded in {f.name}. Check release flags.')
         if not data:raise ValueError(f)
-    assert len(list((folder/'Example designs').glob('*.velo')))==14
+    assert len(list((folder/'Example designs').glob('*.velo')))==15
     assert len(list((folder/'Samples').glob('*.pdf')))>=7
     assert {f.name for f in folder.rglob('*.exe')}=={'Velodraft.exe','velodraft-mcp.exe'}
     assert (folder/'Quick start.pdf').stat().st_size>1_000_000

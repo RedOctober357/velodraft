@@ -19,6 +19,7 @@ pub struct Geometry {
     pub slider_position: f64,
     pub slider_lift: f64,
     pub chainline_mid: bool,
+    #[serde(default)] pub legacy_ring_profile: bool,
     pub ring_dia: f64,
     pub inner_ring_dia: f64,
     pub third_ring_dia: f64,
@@ -170,6 +171,7 @@ pub struct Geometry {
     pub cs_bridge_from_tyre: f64,
     pub ss_bridge_from_tyre: f64,
     pub chain_pitch: f64,
+    pub drive_width: f64,
     pub front_mode: String,
     pub reach: f64,
     pub stack: f64,
@@ -421,7 +423,7 @@ impl Design{
             g.rear_tire>=g.rear_dia || g.ring_spacing<0. || g.ring_thick<=0. || g.crank_thick<=0. || g.q_factor<=0. {
             return Err("Check the tire width, ring diameters, teeth and crank envelope.".into());
         }
-        if g.crank<=0.||g.bb_width<10.||g.hub_width<30.||g.seat_length<15.||g.sprocket<5.||g.ring<5.||g.chain_pitch<=0.{
+        if g.crank<=0.||g.bb_width<10.||g.hub_width<30.||g.seat_length<15.||g.sprocket<5.||g.ring<5.||g.chain_pitch<=0.||!(0.1..=100.).contains(&g.drive_width){
             return Err("Check shell and hub widths, tube length and drivetrain dimensions.".into())
         }
         for id in ["tt","dt","st","ht","cs","ss","bb","brace","csL","ssL","cbr","sbr"]{

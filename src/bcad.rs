@@ -336,8 +336,16 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         g.crank_bolts=n("CRANK_SPIDER",4.);
         g.crank_bcd=n("SPIDER_DIAMETER",0.);
         g.crank_mount=if g.crank_bolts==0.{"Direct mount".into()}else{format!("{}-arm spider",g.crank_bolts)};
-        g.chainline_mid=false;g.ring_dia=0.;g.inner_ring_dia=0.;g.third_ring_dia=0.;
-        g.chain_line=g.q_factor/2.-g.crank_thick-n("CHNG_CRNK_CLEAR",5.)-g.ring_thick/2.;
+    }
+    if p.contains_key("CRANK_SPIDER")||p.contains_key("CHNG_CRNK_CLEAR"){
+        // CHNG_CRNK_CLEAR is from arm inside face to outer ring CENTER.
+        // The set chainline is midway between first and last ring planes.
+        let steps=src.idx("Number of chainrings").clamp(0,2) as f64;
+        let outer=g.q_factor/2.-g.crank_thick-n("CHNG_CRNK_CLEAR",5.);
+        g.chainline_mid=steps>0.;
+        g.chain_line=outer-steps*g.ring_spacing*0.5;
+        g.legacy_ring_profile=true;
+        g.ring_dia=0.;g.inner_ring_dia=0.;g.third_ring_dia=0.;
     }
     if p.contains_key("RIM_STYLE front"){
         let pattern=|v:&str|match src.get(v){"TRISPOKE"=>"composite","DISC"=>"disc",_=>"spokes"}.to_owned();
@@ -357,6 +365,20 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         g.big_cog=n(&format!("Teeth on cog {gears}"),g.small_cog).max(g.small_cog);
         g.sprocket=n(&format!("Teeth on cog {}",gears/2),g.small_cog).max(5.);
         g.drive=if gears>0{"derailleur"}else{"single"}.into();
+    }
+    if p.contains_key("BELTorCHAIN")||p.contains_key("Number of cogs"){
+        let belt=p.contains_key("BELTorCHAIN")&&src.idx("BELTorCHAIN")==0;
+        g.chain_pitch=if belt{n("BELT_PITCH",11.)}else{12.7};
+        g.drive_width=if belt{n("BELT_WIDTH",11.)}else{n("CHAIN_WIDTH",6.6)};
+        if belt{
+            g.drive="belt".into();g.derailleur="None".into();g.freehub="Belt".into();
+            if g.gear_count!=1.||g.ring2>0.{
+                warnings.push("Belt drive with more than one sprocket position. Confirm the drive layout and pitch.".into());
+            }
+            if g.ring_thick<g.drive_width{
+                warnings.push(format!("The saved belt is {:.1} mm wide and the front sprocket is {:.1} mm. Verify the actual belt and flange clearance.",g.drive_width,g.ring_thick));
+            }
+        }else if g.drive=="single"{g.derailleur="None".into();}
     }
     if p.contains_key("SPOKES front"){
         let count=|k:&str|[12.,14.,16.,18.,20.,24.,28.,32.,36.,40.,48.][src.idx(k).clamp(0,10) as usize];

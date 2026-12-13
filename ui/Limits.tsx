@@ -71,7 +71,7 @@ export function Limits(){
     <Section name={tire?'What limits the width':'Ring assumptions'}>
      {tire?<><Hint>The scan holds outside diameter fixed. Each row uses a wider or narrower round tire. Enter the actual OD for each tire and rim you want to compare.</Hint>
        {q&&!hold&&Object.entries(q.gaps).filter(([k])=>!/^cs|^ss/.test(k)).map(([k,n])=><Stat key={k} label={label(k)} n={n} warn={n<q.target} d={2}/>)}
-     </>:<Hint>Only the main ring is varied. Estimated OD is pitch diameter plus 8 mm. The installed tooth count uses the measured OD if available. Verify inner rings, spider and chain.</Hint>}
+     </>:<Hint>Only the main ring is varied. {g.legacyRingProfile?'The estimate uses the imported tooth profile.':'Estimated OD is pitch diameter plus 8 mm.'} The installed tooth count uses the measured OD if available. Verify inner rings, spider and chain.</Hint>}
      {g.yoke&&<Hint warning>The yoke itself needs a separate fit check.</Hint>}
     </Section>
    </div>

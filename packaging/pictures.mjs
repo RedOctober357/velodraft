@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -102,7 +102,9 @@ try{
   await click('Into end');await wait(480);await shot('clock')
  })
  await run('wrap',async()=>{
-  await click('Notching');await choose('Notch tube','dt');await click('Paper wrap')
+  await open('Full wrap practice');await click('Notching');await choose('Notch tube','dt');await click('Paper wrap')
+  await p.getByRole('switch',{name:'Full-length wrap'}).click()
+  await p.getByRole('button',{name:'Show mark F1'}).waitFor()
   await wait(300);await shot('wrap')
  })
  await run('mounts',async()=>{

@@ -50,6 +50,11 @@ pub fn standard_patch(choices:&Value)->Result<Value,String>{
             },
             "hub"|"shell"|"crank"|"fork"|"gearing"|"post"|"brake"|"headset"|"hanger"|"bar"|"stem"=>{
                 let item=select(key,id)?;
+                if key=="gearing"{patch["g"]["driveWidth"]=json!(if item["g"]["drive"]=="belt"{11.}else{6.6});}
+                if key=="crank"{
+                    for key in ["ringDia","innerRingDia","thirdRingDia"]{patch["g"][key]=json!(0.);}
+                    patch["g"]["legacyRingProfile"]=json!(false);
+                }
                 merge(&mut patch["g"],&item["g"]);
                 if !item["tubes"].is_null(){merge(&mut patch["tubes"],&item["tubes"]);}
             },
@@ -90,6 +95,11 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if !raw["design"]["g"].is_object()|| !raw["design"]["tubes"].is_object(){return Err("The project is missing its frame data.".into())}
     let mut doc=new_doc("Untitled",&Design::default());
     merge(&mut doc,&raw);
+    if raw["hardware"].get("bikecad").is_some()&&raw["design"]["g"].get("legacyRingProfile").is_none(){
+        if let Some(notes)=doc["sourceWarnings"].as_array_mut(){
+            notes.push(json!("Earlier BikeCAD import. Check drive type, pitch, crank chainline and ring OD. The prior importer treated belts as chains and shifted the ring inward by half its thickness. Your saved settings are unchanged."));
+        }
+    }
     // Old v1 drawings used one OD and a developed station for both bridges.
     if let Some(dia)=raw["design"]["g"]["bridgeDia"].as_f64(){
         for (id,k) in [("cbr","bridgeCSMode"),("sbr","bridgeSSMode")]{

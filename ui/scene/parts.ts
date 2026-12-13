@@ -166,7 +166,7 @@ export function crankset(shell:Shell,scene:Scene,angle:number){
  for(let i=0;i<path.length;i++){
     const a=path[i],b=path[(i+1)%path.length]
     const run=dist(a,b)
-    shell.cylinder(a,b,belt?5.3:3.6,belt?color.dark:'#77899B',8)
+    shell.cylinder(a,b,g.driveWidth/2,belt?color.dark:'#77899B',8)
     if(belt)continue
     for(;next<run;next+=Math.max(5,g.chainPitch)){
       const q=mid(a,b,next/run)

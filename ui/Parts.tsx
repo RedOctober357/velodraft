@@ -331,7 +331,7 @@ function Drivetrain(){
  const v=useV(),{g,m,geo}=v,multi=g.drive==='derailleur'
  const change=(drive:string)=>{
    if(drive==='derailleur'){v.patch({choices:{gearing:'eagle'}});return}
-   geo({drive,derailleur:'None',gearCount:1,bigCog:g.sprocket,smallCog:g.sprocket,chainPitch:drive==='belt'?11:12.7,cassette:String(g.sprocket),freehub:drive==='belt'?'Belt':'HG'})
+   geo({drive,derailleur:'None',gearCount:1,bigCog:g.sprocket,smallCog:g.sprocket,chainPitch:drive==='belt'?11:12.7,driveWidth:drive==='belt'?11:6.6,cassette:String(g.sprocket),freehub:drive==='belt'?'Belt':'HG'})
  }
  return <>
   <Section name="Cranks & ring">
@@ -357,6 +357,7 @@ function Drivetrain(){
    </>:<NumberBox label="Rear cog" v={g.sprocket} min={5} max={120} unit="T" digits={0} set={n=>{const sprocket=Math.round(n);geo({sprocket,smallCog:sprocket,bigCog:sprocket,cassette:String(sprocket)})}}/>}
    <ListSetting k="freehub" label="Driver" options={['HG','XD','XDR','Micro Spline','Micro Spline Lite','Fixed','Belt','Internal gear']}/>
    <Num k="chainPitch" label="Pitch" min={.1} max={100}/>
+   <Num k="driveWidth" label={g.drive==='belt'?'Belt width':'Chain width'} min={.1} max={100}/>
    <Stat label="Gear ratio" n={m.gearRatio} u="×" d={3}/>
    <Stat label="Rollout" n={m.rollout}/>
    <Stat label="90 rpm" n={m.speed90} u="km/h"/>

@@ -7,7 +7,7 @@ import {firstPrefs} from '../ui/types'
 import {produce} from '../ui/print/book'
 import {swapSheet} from '../ui/print/swap'
 import {packDefault} from '../ui/print/packet'
-import {fittingDxf,frameDxf,patternDxf,stayDxf} from '../ui/output/dxf'
+import {fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
 import {guideNote} from '../ui/shop'
 import {zipSync,strToU8} from 'fflate'
 function call(cmd,args){
@@ -40,6 +40,11 @@ async function build(){
  const guides=['Fittings','Bands'].flatMap(kind=>produce(cableCtx,{kind,id:'all',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false}))
  await save('Cable-fittings-Letter.pdf',await pdfFile(guides,cables,'Cable fittings'))
  await save('Cable-bands.dxf',fittingDxf(cableCtx).file())
+ const wrap=call('read',{name:'Full wrap practice.velo',text:await readFile(path.join(root,'Full wrap practice.velo'),'utf8')})
+ const parent={...ctx,doc:wrap,s:call('solve',{design:wrap.design}),pats:call('patterns',{design:wrap.design})}
+ const strip=produce(parent,{kind:'Sleeve',id:'dt',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false})
+ await save('Full-wrap-Letter.pdf',await pdfFile(strip,wrap,'Continuous down tube wrap'))
+ await save('Full-wrap.dxf',fullWrapDxf(parent,parent.pats,'dt').file())
  const trial=call('frame_swap',{design,choices:{fork:'lyrik150',rear:'mx25',front:'trail25'}})
  await pdf('Fork-and-wheel-trial',[swapSheet(ctx,trial,'Lyrik E1 · 29″ × 150 · 44 offset')])
  await pdf('Check-print-scale',pages('Scale'))
@@ -63,6 +68,8 @@ async function build(){
    'The base example is Pine Ridge 29.velo. All dimensions are in millimeters.',
    'Fork-and-wheel-trial is a mixed-wheel comparison with a 150 mm fork.',
    'Cable-fittings and Cable-bands match Cable practice.velo. Dashed envelopes are not hole sizes.',
+   'Full-wrap matches Full wrap practice.velo. Match the crosses on the three pages before trimming.',
+   'The fourth sheet shows both seam positions and all seven center marks. Use it to check your orientation.',
    'The geometry and setup values are for practice. Use your own verified stock and tooling.',
    '',
    'Begin with Check-print-scale-Letter.pdf. Print on US Letter at Actual size (100%).',
