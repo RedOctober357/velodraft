@@ -94,6 +94,7 @@ impl<'a> Track<'a>{
             "bbMode":"drop","drop":k.local.y,"rearMode":"horizontal","chainX":-k.local.x,"seatOffset":s.m["seatOffset"],
             "saddleMode":"polar","seatAngle":s.m["seatAngle"]+k.tilt,"saddleHeight":s.m["saddleHeight"],
             "barAngle":g.bar_angle-k.tilt,"saddleTilt":g.saddle_tilt-k.tilt}));
+        if !g.saddle_rails{fields["saddleAxisPitch"]=json!(g.saddle_axis_pitch-k.tilt);}
         for (id,x,y) in [("cs","csEndX","csEndY"),("ss","ssEndX","ssEndY"),("csL","leftCsX","leftCsY"),("ssL","leftSsX","leftSsY")]{
             let p=rot(s.tubes[id].a-k.rear);
             fields[x]=json!(p.x);

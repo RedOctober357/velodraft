@@ -44,6 +44,7 @@ function Saddle(){
    <Button icon={SlidersHorizontal} kind="subtle" onClick={()=>setModal('rails')}>Saddle rail layout</Button>
    <Stat label="Fit reference" n={g.saddleRails?'Measured rails':'Seat axis'} u=""/>
    <Stat label="Effective seat angle" n={m.effectiveSeatAngle} d={2} u="°"/>
+   {!g.saddleRails&&Math.abs(g.saddleAxisPitch)>.001&&<Hint>Slide, setback and depth follow the original drawing, now pitched {fmt(g.saddleAxisPitch,2)}°. Use Saddle rail layout for measured offsets.</Hint>}
    {g.saddleRails&&g.saddleLimits&&<Stat label="Rail margin" n={m.railRemaining} d={2} warn={m.railRemaining<0}/>}
    <Num k="saddleShift" label="Rail adjustment" help={g.saddleRails?'Positive slides the saddle forward along the inclined rail. X + Y mode adjusts the seat angle.':'Positive moves the saddle forward with fixed seat angle. In X + Y mode the seat angle adjusts.'}/>
    <Num k="saddleTilt" label="Nose up" unit="°" min={-89} max={89}/>

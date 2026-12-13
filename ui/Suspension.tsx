@@ -6,13 +6,14 @@ import {Doc,V,G,Solution,Scene,series,profile,activeIds} from './types'
 import {pt,off,rot,sub,add,dist,fmt,compact,signed,clamp,linePath,vec,unit,mul} from './math'
 import {rpc,errorText} from './bridge'
 import {Disc,Line} from './RunningGear'
+import {SwapReview} from './Swap'
 import {selectedPart} from './partData'
-export type ForkTrial={ac:number,rake:number,travel:number,sag:number,crownDepth:number,frontDia:number,rearDia:number}
+export type ForkTrial={ac:number,rake:number,travel:number,sag:number,crownDepth:number,frontDia:number,rearDia:number,frontTire:number,rearTire:number}
 export type Stage={compression:number,percent:number,axle:V,closest:V,pitch:number,headAngle:number,seatAngle:number,bbHeight:number,pedalGround:number,drop:number,wheelbase:number,trail:number,reach:number,stack:number,gripX:number,gripY:number,saddleY:number,frontCenter:number,axleToCrown:number,frontGap:number|null,crownGap:number,seatGap:number,shellGap:number|null}
-export type Curve=ForkTrial&{rows:Stage[],sagged:Stage,extended:Stage,bottom:Stage,minGap:Stage}
+export type Curve=Omit<ForkTrial,'frontTire'|'rearTire'>&{rows:Stage[],sagged:Stage,extended:Stage,bottom:Stage,minGap:Stage}
 export function baseTrial({doc,s}:Scene):ForkTrial{
  const g=doc.design.g,load=g.forkType==='suspension'
- return {ac:s.m.forkAC,rake:g.rake,travel:load?g.travel:0,sag:load?g.sag:0,crownDepth:g.crownDepth,frontDia:g.frontDia,rearDia:g.rearDia}
+ return {ac:s.m.forkAC,rake:g.rake,travel:load?g.travel:0,sag:load?g.sag:0,crownDepth:g.crownDepth,frontDia:g.frontDia,rearDia:g.rearDia,frontTire:g.frontTire,rearTire:g.rearTire}
 }
 export const calculateTravel=(doc:Doc,args:Partial<ForkTrial>={},steps=10)=>rpc<Curve>('travel_curve',{design:doc.design,...args,steps})
 export const curveKeys=[
@@ -81,7 +82,8 @@ export function TravelDialog(){
  const [both,toggle]=useState(true),[animate,play]=useState(false)
  const [mode,setMode]=useState('sagged'),[percent,position]=useState(50)
  const [preset,pick]=useState(''),[wheels,size]=useState({front:'',rear:''})
- const update=(changes:Partial<ForkTrial>)=>{test(t=>({...t,...changes}));pick('');play(false)}
+ const [review,open]=useState(false)
+ const update=(changes:Partial<ForkTrial>)=>{test(t=>({...t,...changes}));play(false)}
  const choose=(n:string)=>{
    const t=series('fork').find(q=>q.id===n)?.g
    if(t){update({ac:t.forkLength,rake:t.rake,travel:t.travel,sag:t.sag,crownDepth:t.crownDepth});pick(n)}
@@ -89,7 +91,7 @@ export function TravelDialog(){
  const reset=()=>{test(baseTrial(v.data));size({front:'',rear:''});pick('');play(false);setMode('sagged')}
  const fromWheel=(end:'front'|'rear',id:string)=>{
    const tire=series('wheel').find(c=>c.id===id) as any
-   if(tire){size({...wheels,[end]:id});test({...trial,[end+'Dia']:tire.dia})}
+   if(tire){size({...wheels,[end]:id});update({[end+'Dia']:tire.dia,[end+'Tire']:tire.tire})}
  }
  useEffect(()=>{
    let live=true
@@ -108,14 +110,16 @@ export function TravelDialog(){
    return()=>cancelAnimationFrame(i)
  },[animate])
  const stage=curve&&(mode==='extended'?curve.extended:mode==='bottom'?curve.bottom:mode==='sagged'?curve.sagged:curve.rows[percent]||curve.extended)
- const changed=Object.entries(baseTrial(v.data)).some(([n,k])=>trial[n as keyof ForkTrial]!==k)
+ const changed=!!(preset||wheels.front||wheels.rear)||Object.entries(baseTrial(v.data)).some(([n,k])=>trial[n as keyof ForkTrial]!==k)
  const chooseStage=(n:string)=>{play(false);setMode(n)}
  const currentName=selectedPart(doc,'fork').label
- const change=(k:keyof ForkTrial,label:string,min=0)=><NumberBox v={trial[k]} set={n=>{update({[k]:n});if(k==='frontDia'||k==='rearDia')size(prev=>({...prev,[k==='frontDia'?'front':'rear']:''}))}} min={min} label={label}/>
+ const change=(k:keyof ForkTrial,label:string,min=0)=><NumberBox v={trial[k]} set={n=>update({[k]:n})} min={min} label={label}/>
+ if(review)return <SwapReview trial={trial} preset={preset} wheels={wheels} back={()=>open(false)}/>
  return <ModalBox wide extra="sagDialog" title="Fork travel & wheel swaps" tag="Hardtail · fixed frame" foot={<>
    <span className="minor">{changed?'Preview only · your design is unchanged':currentName}</span><span className="grow"/>
    <Button icon={RotateCcw} onClick={reset}>Restore design</Button>
-   <Button kind="primary" onClick={v.dismiss}>Done</Button></>}>
+   <Button kind={changed?'':'primary'} onClick={v.dismiss}>Done</Button>
+   {changed&&<Button kind="primary" icon={Table2} onClick={()=>{play(false);open(true)}} disabled={!curve||!!error}>Review swap</Button>}</>}>
   <div className="saglayout">
    <div className="sagconfig">
     <StandardSelect category="fork" label="Try a different fork" value={preset} onPick={choose} live={false} custom="Current or custom"/>
@@ -124,12 +128,13 @@ export function TravelDialog(){
     {change('travel','Travel')}
     {change('sag','Rider sag')}
     {change('crownDepth','Crown depth')}
-    <div className="overline">Outside diameters</div>
+    <div className="overline">Tire size · mm</div>
     {(['front','rear'] as const).map(end=><React.Fragment key={end}>
       <StandardSelect category={end} value={wheels[end]} custom={end==='front'?'Current front tire':'Current rear tire'} onPick={n=>fromWheel(end,n)}/>
       {change(end==='front'?'frontDia':'rearDia',end==='front'?'Front tire OD':'Rear tire OD',1)}
+      {change(end==='front'?'frontTire':'rearTire',end==='front'?'Front width':'Rear width',1)}
     </React.Fragment>)}
-    <Hint>Fork and wheel swaps keep all welds and the headset fixed. Side-view estimates exclude hub, brake, crown shape, tire width and fork compatibility checks.</Hint>
+    <Hint>Review the swap at sag to check rear tire width against the stays. Confirm hardware fit separately.</Hint>
    </div>
    <div className="travelbody">{error?<Hint warning>{error}</Hint>:curve&&stage&&<>
      <div className="travelhead"><Segment label="Travel position" options={[['extended','Extended'],['sagged','At sag'],['custom','Slider'],['bottom','Bottom out']]} value={mode} onChange={chooseStage}/>

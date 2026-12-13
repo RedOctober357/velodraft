@@ -132,13 +132,13 @@
         ],
         [
           "Read each position",
-          "Watch head angle, BB height and trail as the fork compresses. Compare the same position on each candidate."
+          "Watch head angle, BB height and trail through travel. Choose Review swap for a comparison PDF at sag."
         ],
         [
           "Check the real envelope",
-          "Inspect tire to down tube, crown to frame and pedal to ground. Allow for knobs, flex, steering and mud."
+          "Check rim settings, crown, tires, down tube and pedal clearance. Apply swap keeps the welded frame fixed."
         ],
-        "A travel sweep models the movement of the fork. Confirm local clearances through the actual range with the correct crown and tire. A different fork can also change the design geometry."
+        "The preview uses level ground and a rigid rear end. Verify the real envelopes through steering and travel. Changed pose uses reach, stack, horizontal rear-center, BB drop and saddle height. Undo restores all inputs."
       ],
       [
         "gap",

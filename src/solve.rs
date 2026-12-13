@@ -83,7 +83,7 @@ pub fn solve(data:&Design)->Result<Solved,String>{
         let offset=body+xy(g.saddle_rail_x,g.saddle_depth)+unit(g.saddle_rail_angle)*g.saddle_shift;
         let a=g.saddle_tilt.to_radians();
         (rotate(body,Z,a),rotate(offset,Z,a),g.post_setback)
-    }else{(O,xy(g.saddle_shift,0.),0.)};
+    }else{(O,unit(g.saddle_axis_pitch)*g.saddle_shift,0.)};
     let projected=xy(g.saddle_x,g.saddle_y)-to_sit;
     if g.saddle_mode=="xy"{
         let (pivot,distance)=if g.rear_mode=="axle"{
@@ -114,8 +114,12 @@ pub fn solve(data:&Design)->Result<Solved,String>{
     }else{
         let axial=if g.saddle_mode=="xy"{(projected-origin).dot(us)}else{leg(g.saddle_height,seat_offset+shift)};
         let fit=origin+us*axial;
-        let post=origin+us*(axial-g.saddle_depth/us.y);
-        (fit+to_sit,post,post-xy(g.post_setback,0.),fit.len())
+        // Depth on a legacy drawing is vertical in its original posture.
+        // Keep that datum on the frame across wheel and dropout changes.
+        let rise=sin(seat+g.saddle_axis_pitch);
+        if rise<0.02{return Err("The seatpost runs too close to the saddle datum.".into())}
+        let post=origin+us*(axial-g.saddle_depth/rise);
+        (fit+to_sit,post,post-unit(g.saddle_axis_pitch)*g.post_setback,fit.len())
     };
     let mut top=match g.front_mode.as_str(){
         "stack"=>xy(g.reach,g.stack),

@@ -4,7 +4,7 @@ import {Button,IconButton,Section,Switch,Select,ModalBox,Hint,Metric,Stat,Number
 import {FamilySelect} from './Tubes'
 import {useV} from './studio'
 import {rpc,errorText} from './bridge'
-import {compact,fmt,clamp,signed,mm,fmtU,dist,sub,pt,len,dot} from './math'
+import {compact,fmt,clamp,signed,mm,fmtU,dist,sub,pt,len,dot,vec} from './math'
 import {Doc,Scene,profile,G} from './types'
 
 export type PostRow={id:string,od:number,travel:number,shim:number,drop:number,length:number,stack:number,insertion:number,belowClamp:number,minimum:number,collar:number,reserve:number,minRoom:number,reasons:string[]}
@@ -19,14 +19,9 @@ export function PostStop(){
 export function RailTarget(){
  const v=useV(),{g,m,p}=v
  return <NumberBox label="Clamp to rails" convert={v.prefs.unit} min={0} v={m.rideRailHeight} help="Changes the pedaling height. Converts a saddle X and Y layout to a fixed seat axis." set={value=>{
-   if(g.saddleRails){
-     const turn=m.seatAngle*Math.PI/180,d=value-m.rideRailHeight
-     v.geo({saddleMode:'polar',seatAngle:m.seatAngle,saddleHeight:Math.hypot(p.saddle.x-d*Math.cos(turn),p.saddle.y+d*Math.sin(turn))})
-     return
-   }
-   const h=g.saddleDepth/Math.sin(m.seatAngle*Math.PI/180)
-   const target=dist(p.stTop,p.seatOrigin)+g.seatCollarLip+value+h
-   v.geo({saddleMode:'polar',seatAngle:m.seatAngle,saddleHeight:Math.hypot(m.effectiveOffset,target)})
+   const turn=m.seatAngle*Math.PI/180,d=value-m.rideRailHeight
+   const ref=g.saddleRails?p.saddle:sub(p.saddle,vec(g.saddleAxisPitch,g.saddleShift))
+   v.geo({saddleMode:'polar',seatAngle:m.seatAngle,saddleHeight:Math.hypot(ref.x-d*Math.cos(turn),ref.y+d*Math.sin(turn))})
  }}/>
 }
 export function PostPicture({chosen,report}:{chosen:PostRow,report:PostReport}){

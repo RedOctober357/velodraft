@@ -251,6 +251,7 @@ pub struct Geometry {
     pub saddle_y: f64,
     pub saddle_shift: f64,
     pub saddle_rails: bool,
+    pub saddle_axis_pitch: f64,
     pub saddle_limits: bool,
     pub saddle_min_slide: f64,
     pub saddle_max_slide: f64,

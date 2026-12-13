@@ -66,6 +66,10 @@ async def run(exe):
                 await call("fit_limits",width=-5,fail=True)
                 curve=await call("travel_curve",rearDia=714,steps=5)
                 assert len(curve["rows"])==6 and curve["bottom"]["headAngle"]>curve["extended"]["headAngle"]
+                swap=await call("frame_swap",choices={"fork":"lyrik150","rear":"mx25"})
+                assert swap['checks']['maxDrift']<.001 and swap['patch']['g']['frontMode']=='stack'
+                assert abs(swap['changes']['headLength']['delta'])<.001
+                await call("frame_swap",choices={"hub":"boost"},fail=True)
                 saddle=await call("saddle_trial",postSetback=0,saddleTilt=2,holdContact=True,minimum=-60,maximum=60)
                 assert saddle['withinLimits'] and saddle['marked'] and abs(saddle['change']['saddleX'])<1e-6
                 await call("saddle_trial",minimum=4,maximum=-4,fail=True)

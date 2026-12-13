@@ -233,6 +233,7 @@
     "saddleY": 703,
     "saddleShift": 0,
     "saddleRails": false,
+    "saddleAxisPitch": 0,
     "saddleLimits": false,
     "saddleMinSlide": 0,
     "saddleMaxSlide": 0,

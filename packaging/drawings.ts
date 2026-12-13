@@ -5,6 +5,7 @@ import path from 'node:path'
 import {pdfFile} from '../ui/print/pdf'
 import {firstPrefs} from '../ui/types'
 import {produce} from '../ui/print/book'
+import {swapSheet} from '../ui/print/swap'
 import {packDefault} from '../ui/print/packet'
 import {frameDxf,patternDxf,stayDxf} from '../ui/output/dxf'
 import {guideNote} from '../ui/shop'
@@ -34,6 +35,8 @@ async function build(){
  await pdf('Mill-and-wraps',[...pages('Notching','tt',{notch:true}),...pages('Notching','dt',{notch:true})])
  await pdf('Workshop',pages('Pack','all',{pack:{...packDefault,stock:true}}))
  await pdf('Design',[...pages('Design'),...pages('Spec'),...pages('Wheels'),...pages('Clearance')])
+ const trial=call('frame_swap',{design,choices:{fork:'lyrik150',rear:'mx25',front:'trail25'}})
+ await pdf('Fork-and-wheel-trial',[swapSheet(ctx,trial,'Lyrik E1 · 29″ × 150 · 44 offset')])
  await pdf('Check-print-scale',pages('Scale'))
  for(const [name,data] of [
   ['Side',frameDxf(ctx,{wheels:true,contacts:true,centers:true,triangle:false})],

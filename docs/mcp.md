@@ -45,10 +45,12 @@ Try these prompts with the practice copies.
 | --- | --- |
 | Select a working copy | `list_open_bikes`, `read_open_bike`, `list_projects`, `load_project`, `new_bike` |
 | Inspect standards and inputs | `list_standards`, `find_components`, `describe_inputs`, `get_design`, `measurements` |
-| Evaluate fit | `compare_posts`, `saddle_trial`, `fit_limits`, `travel_curve`, `slider_range`, `boss_layout` |
+| Evaluate fit | `compare_posts`, `saddle_trial`, `fit_limits`, `travel_curve`, `frame_swap`, `slider_range`, `boss_layout` |
 | Plan fabrication | `preview_stay_tail`, `bend_schedule`, `preview_flange`, `miter_setups`, `export_guide` |
 | Read shop settings | `list_tooling`, `fixture_setup`, `preview_die_setup` |
 | Review and edit | `preview_changes`, `patch_design`, `apply_component`, `compare_design`, `undo_change` |
 | Deliver an edit | `propose_changes`, `save_copy` |
+
+For a fork and wheel trial, run `frame_swap` with `choices` such as `{"fork":"lyrik150","rear":"mx25"}`. Review the changed dimensions at sag, held paths and any design issues. The returned `patch` preserves rim and spoke settings at the same bead diameter unless you specify `keepFront: false` or `keepRear: false`. Switching bead diameters replaces the corresponding wheel settings. Measured OD and width overrides take priority. Use `patch_design` only on the unchanged source after reviewing the trial.
 
 Use `tools/list` for the installed schemas. Check solver warnings, missing surfaces and calibration flags before using any output in the shop.
