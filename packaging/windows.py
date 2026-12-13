@@ -17,7 +17,7 @@ def verify(folder):
         if f.is_symlink() or not (f.is_dir() or f.is_file()):
             raise ValueError(f)
         if f.is_dir():continue
-        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'}:
+        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f!=folder/'Samples'/'Stock-practice.csv':
             raise ValueError(f)
         data=f.read_bytes().lower()
         # Rust diagnostic paths should be remapped in release binaries.
