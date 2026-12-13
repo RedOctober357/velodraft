@@ -2,6 +2,7 @@ import React,{memo} from 'react'
 import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
 import {FittingDrawing} from './FittingView'
+import {ForkArt} from './ForkArt'
 import {MountDrawing} from './BossView'
 import {At,Line,Disc,Wheel,Drivetrain,RearGears,Bolt} from './RunningGear'
 
@@ -67,41 +68,27 @@ function Fork({scene,front,uid,mode,brake}:{scene:Scene,front:V,uid:string,mode:
  const {s,doc}=scene,{p}=s,g=doc.design.g,k=doc.style
  const c=mode==='print'?'#f6f8fc':k.fork,offset=g.rake,d=-g.headAngle
  const local=rot(sub(front,p.crown),-d),l=local.x
- const forkid=uid+'fork',h=Math.max(9,g.stanchion/2)
- const sheath=clamp(g.travel+44,54,l-90)
- const shell=h+5
+ const forkid=uid+'fork'
+ const detailed=g.forkType==='suspension'
  return <g>
   <defs>
    <linearGradient id={forkid} x1="0" y1="0" x2="0" y2="1">
     {[-.26,-.02,.18,-.03,-.28].map((a,i)=><stop stopColor={shade(c,a)} key={i} offset={i/4}/>)}
    </linearGradient>
-   <linearGradient id={forkid+'bar'} x1="0" y1="0" x2="0" y2="1">
-    {['#202934','#394756','#727f8e','#34404c','#111d26'].map((a,i)=><stop stopColor={a} key={i} offset={[0,.39,.67,.77,1][i]}/>)}
-   </linearGradient>
   </defs>
   <Line a={p.crown} b={p.steerTop} w={g.steerer} c="#86929f"/>
   <At p={p.crown} a={d}>
     <rect x={-g.lowerStack-2} y={-27} width={g.lowerStack+4} height="54" rx="2" fill="#333c47"/>
-    {g.forkType==='suspension'?<>
-     <rect x="3" y={offset-h} width={l-40} height={2*h} fill={`url(#${forkid}bar)`}/>
-     <path d={`M-1 -29 L15 -30 Q29 -29 35 14 L39 ${offset+h+4} H8 L2 27Z`} fill="#242c36" stroke="#182331" strokeWidth="2"/>
-     <rect x="1" y={offset-13} width="7" height="26" rx="2" fill="#3475b8"/>
-     <path d={`M${sheath} ${offset-shell} H${l-4} Q${l+20} ${offset-shell} ${l+20} ${offset} Q${l+20} ${offset+shell} ${l-6} ${offset+shell-3} L${sheath} ${offset+shell}Z`} fill={`url(#${forkid})`} stroke={shade(c,-.5)} strokeWidth="2"/>
-     <rect x={sheath-9} y={offset-shell-1.5} width={14} height={shell*2+3} rx={3} fill="#202933"/>
-     <rect x={sheath+6} y={offset-shell} width={8} height={shell*2} fill="#4a5360"/>
-     <path d={`M${sheath+17} ${offset+shell-6} q9 38 31 35 l35 -3 -7 -18 -22 -2 -6 -15`} fill={c} stroke={shade(c,-.3)} strokeWidth="2"/>
-     {times(3).map(i=><path key={i} d={`M${sheath+30+i*33} ${offset-16} l19 0 19 31 -19 0Z`} fill={k.ink} opacity={1-i*.24}/>)}
-     <text x={sheath+150} y={-(offset-6)} transform="scale(1 -1)" fontWeight={850} fill={k.ink} fontSize="17">{g.travel}</text>
-    </>:<>
+    {detailed?<ForkArt g={g} l={l} uid={forkid} c={c} stack={s.m.headLength+g.upperStack+g.lowerStack} brake={brake}/>:<>
      <path d={`M0 -27 Q${l*.4} -13 ${l*.65} -3 C${l*.87} 0 ${l*.89} ${offset-16} ${l} ${offset-16} l0 32 Q${l*.73} ${offset+7} ${l*.62} 29 L0 27Z`} fill={`url(#${forkid})`} stroke={shade(c,-.4)} strokeWidth="2"/>
      <path d={`M0 18 L${l*.65} 22`} fill="none" stroke={shade(c,.24)} strokeWidth={3}/>
     </>}
-    {brake&&g.brakes==='disc'&&<g transform={`translate(${l-g.frontRotor*.34} ${offset-g.frontRotor*.30}) rotate(40)`}>
+    {!detailed&&brake&&g.brakes==='disc'&&<g transform={`translate(${l-g.frontRotor*.34} ${offset-g.frontRotor*.30}) rotate(40)`}>
        <rect x="-33" y="-16" width="63" height="34" rx="12" fill="#262f3a" stroke="#111923" strokeWidth="2"/>
        <Bolt p={pt(-19,0)} r={5}/><Bolt p={pt(15,0)} r={5}/>
     </g>}
   </At>
-  <Disc p={front} r={17} fill={c} stroke={shade(c,-.4)} w={2}/><Bolt p={front} r={9}/>
+  {!detailed&&<><Disc p={front} r={17} fill={c} stroke={shade(c,-.4)} w={2}/><Bolt p={front} r={9}/></>}
  </g>
 }
 export function Saddle({scene}:{scene:Scene}){

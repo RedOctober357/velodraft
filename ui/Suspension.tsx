@@ -86,7 +86,7 @@ export function TravelDialog(){
  const update=(changes:Partial<ForkTrial>)=>{test(t=>({...t,...changes}));play(false)}
  const choose=(n:string)=>{
    const t=series('fork').find(q=>q.id===n)?.g
-   if(t){update({ac:t.forkLength,rake:t.rake,travel:t.travel,sag:t.sag,crownDepth:t.crownDepth});pick(n)}
+   if(t){update({ac:t.forkMode==='axial'?Math.hypot(t.forkLength!,t.rake!):t.forkLength,rake:t.rake,travel:t.travel,sag:t.sag,crownDepth:t.crownDepth});pick(n)}
  }
  const reset=()=>{test(baseTrial(v.data));size({front:'',rear:''});pick('');play(false);setMode('sagged')}
  const fromWheel=(end:'front'|'rear',id:string)=>{

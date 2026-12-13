@@ -60,7 +60,7 @@
 .workspace .inspecttitle h2{font-weight:670;font-size:19px;letter-spacing:-.53px}
 .workspace .unitchip{background:var(--base);border:1px solid var(--stroke);color:var(--muted);border-radius:7px;padding:3px 7px}
 .workspace .inspector>.scroll{padding:1px 9px 12px 13px;scrollbar-gutter:stable}
-.workspace .inspector>.scroll>.section{background:var(--base);border:1px solid var(--stroke);border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow);padding:0 14px}
+.workspace .inspector>.scroll>.section,.workspace .inspector .partsFields>.section{background:var(--base);border:1px solid var(--stroke);border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow);padding:0 14px}
 .workspace .inspector .sectiontoggle{font-size:13.25px;letter-spacing:-.17px;font-weight:655}
 .workspace .sectiontitle{min-height:43px}
 .workspace .sectionbody{gap:7px;padding-bottom:14px}
@@ -96,6 +96,9 @@
 .workspace .shopbar h2{font-size:18px;letter-spacing:-.4px}
 .workspace .shopdeck{padding:5px 16px 16px 7px}
 
+.workspace .partselect{background:transparent;padding:0 0 10px}
+.workspace .partselect .selectwrap select{height:36px}
+.workspace .partsFields>.section>.sectionbody .selectfield{min-width:0}
 .packControls{display:flex;align-items:center;gap:6px}
 .packControls>*:first-child{flex:1;min-width:0}
 .packConfirm{background:var(--paper);padding:8px;display:grid;gap:6px;border-radius:9px;overflow-wrap:anywhere}
@@ -180,7 +183,7 @@
  .workspace .overview .metric{padding-left:12px}
  .workspace .inspecttitle{padding-left:17px}
  .workspace .inspector>.scroll{padding-left:9px;padding-right:6px}
- .workspace .inspector>.scroll>.section{padding-inline:12px}
+ .workspace .inspector>.scroll>.section,.workspace .inspector .partsFields>.section{padding-inline:12px}
  .reportCard{padding:16px 18px}
 }
 @media(max-width:1190px){
@@ -190,7 +193,7 @@
  .workspace .overview .metric{padding:0 5px 0 10px}
  .workspace .overview .metric span{font-size:11px}
  .workspace .overview .metric b{font-size:16px}
- .workspace .inspector>.scroll>.section{padding-inline:10px}
+ .workspace .inspector>.scroll>.section,.workspace .inspector .partsFields>.section{padding-inline:10px}
  .workspace .inspector .sectiontoggle{font-size:12.75px}
  .reportDesk{padding:18px}
  .reportBoard,.reportColumn{gap:13px}

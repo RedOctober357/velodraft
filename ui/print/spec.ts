@@ -3,6 +3,7 @@ import {fmt,compact,pt,clamp,mid,signed,cos,sin,angle,off,rot,dist,mul,sub,add,x
 import {PrintCtx,Sheet,C,head,foot,gauge,note,table,pageMargin,newSheet,Box} from './draft'
 import {block,cardRow} from './frame'
 import {selectedPart,Family,titles,cogList,gearData,rings} from '../partData'
+import {forkFinish} from '../forkParts'
 import {checks} from '../fitMath'
 export type SpecEntry={part:string,name:string,detail:string}
 export function buildSpec(ctx:Scene){
@@ -16,7 +17,7 @@ export function buildSpec(ctx:Scene){
  push('Rear wheel',label('rear','WHEELS'),wheel('rear'))
  push('Hubs',label('hub'),`F ${c(g.frontAxle)} × ${c(g.frontHub)}   /   R ${c(g.rearAxle)} × ${c(g.hubWidth)}`)
  push('Dropouts',label('hanger','REARDROPOUTS',g.hanger),`${g.dropoutType} · ${g.hanger} · thread pitch ${c(g.axleThread)}`)
- push('Fork',label('fork','FORK'),`A–C ${fmt(m.forkAC)} · offset ${c(g.rake)} · ${g.forkType==='suspension'?c(g.travel)+' travel / '+c(g.sag)+' sag':'rigid'}`)
+ push('Fork',label('fork','FORK'),`A–C ${fmt(m.forkAC)} · axial ${fmt(m.forkAxial)} · offset ${c(g.rake)} · ${g.forkType==='suspension'?c(g.travel)+' travel / '+c(g.sag)+' sag · '+forkFinish(g):'rigid'}`)
  push('Headset',label('headset','HEADSET',g.headset),`Stacks ${c(g.upperStack)} / ${c(g.lowerStack)} · crown seat Ø${c(g.crownRace)}`)
  push('Stem',label('stem','STEM'),`${c(g.stem)} × ${c(g.stemAngle)}° · clamp Ø${c(g.stemClamp)} · ${c(g.spacers)} spacers`)
  push('Handlebar',label('bar','HANDLEBAR',g.barStyle),g.barStyle==='drop'?`Width ${c(g.barWidth)} · reach ${c(g.barReach)} · drop ${c(g.barDrop)}`:`Width ${c(g.barWidth)} · rise ${c(g.barRise)} · ${c(g.barSweep)}° back / ${c(g.barUpsweep)}° up`)

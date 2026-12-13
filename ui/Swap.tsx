@@ -4,7 +4,7 @@ import {Button,Hint,ModalBox,Switch} from './Controls'
 import {rpc,errorText,saveOutput} from './bridge'
 import {compact,fmt} from './math'
 import {useV} from './studio'
-import {series} from './types'
+import {series,Patch} from './types'
 import {pdfFile} from './print/pdf'
 import {SheetPreview} from './print/svg'
 import {swapRows,SwapCheck,swapSheet,swapDrawing,pitchText,gapRows,auditLine,holdLine,wheelLine} from './print/swap'
@@ -12,12 +12,14 @@ import {selectedPart} from './partData'
 import type {ForkTrial} from './Suspension'
 
 type Wheel='front'|'rear'
-export function SwapReview({trial,preset,wheels,back}:{trial:ForkTrial,preset:string,wheels:Record<Wheel,string>,back:()=>void}){
+export function SwapReview({trial,preset,wheels,back,appearance}:{appearance?:Patch,trial:ForkTrial,preset:string,wheels:Record<Wheel,string>,back:()=>void}){
  const v=useV(),{doc,g,prefs}=v
  const [q,show]=useState<SwapCheck>(),[error,fail]=useState(''),[busy,lock]=useState(false)
  const [renew,set]=useState({front:false,rear:false})
  const id=preset?series('fork').find(x=>x.id===preset)?.title:selectedPart(doc,'fork').label
- const fork=(id||'Custom fork')+(trial.ac!==(preset?series('fork').find(x=>x.id===preset)?.g?.forkLength:v.m.forkAC)?' · edited':'')
+ const spec=series('fork').find(x=>x.id===preset)?.g
+ const direct=spec?.forkMode==='axial'?Math.hypot(spec.forkLength!,spec.rake!):spec?.forkLength
+ const fork=(id||'Custom fork')+(Math.abs(trial.ac-(direct??v.m.forkAC))>.0001?' · edited':'')
  const match=(k:Wheel)=>!!wheels[k]&&(series('wheel').find(a=>a.id===wheels[k]) as {bsd?:number} |undefined)?.bsd===g[k==='front'?'frontBsd':'rearBsd']
  useEffect(()=>{
    let live=true
@@ -38,7 +40,7 @@ export function SwapReview({trial,preset,wheels,back}:{trial:ForkTrial,preset:st
  const apply=async()=>{
    if(!q||busy)return
    lock(true)
-   try{const action=v.patch(q.patch);v.dismiss();await action}finally{lock(false)}
+   try{const action=v.patch(appearance?{...q.patch,style:appearance.style,g:{...q.patch.g,...appearance.g}}:q.patch);v.dismiss();await action}finally{lock(false)}
  }
  return <ModalBox wide extra="swapDialog" title="Review fork & wheel swap" tag="Fixed frame  /  At rider sag" foot={<>
    <Button icon={ArrowLeft} onClick={back} disabled={busy}>Edit trial</Button>

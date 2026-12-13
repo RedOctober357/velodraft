@@ -51,6 +51,13 @@ pub fn standard_patch(choices:&Value)->Result<Value,String>{
             "hub"|"shell"|"crank"|"fork"|"gearing"|"post"|"brake"|"headset"|"hanger"|"bar"|"stem"=>{
                 let item=select(key,id)?;
                 if key=="gearing"{patch["g"]["driveWidth"]=json!(if item["g"]["drive"]=="belt"{11.}else{6.6});}
+                if key=="fork"{
+                    let model=if id.starts_with("wren"){"wren"}else if item["source"]=="fork27"{
+                        if id.starts_with("sid-sl"){"sidSl"}else{id.trim_end_matches(|c:char|c.is_ascii_digit())}
+                    }else{""};
+                    merge(&mut patch["g"],&json!({"forkModel":model,"forkTrim":"","forkBsd":0,"forkMaxEdge":0}));
+                    if item["g"]["stanchion"].is_null()&&item["g"]["forkType"]=="suspension"{patch["g"]["stanchion"]=json!(if id=="enduro"{36}else{32});}
+                }
                 if key=="crank"{
                     for key in ["ringDia","innerRingDia","thirdRingDia"]{patch["g"][key]=json!(0.);}
                     patch["g"]["legacyRingProfile"]=json!(false);

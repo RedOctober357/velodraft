@@ -1,3 +1,4 @@
+import {trimOptions,frontAction,frontMatch} from './forkParts'
 import React,{useEffect,useMemo,useState} from 'react'
 import {ArrowRight,FolderOpen,Check,CircleCheck,TriangleAlert,Plus,Bookmark,ChevronDown,ChevronRight,ArrowLeft,RefreshCcw,Info,Settings2} from 'lucide-react'
 import {Doc,G,Solution,Scene,library,series,Choices,Patch,Standard} from './types'
@@ -45,7 +46,7 @@ export function NewBike(){
  }
  const setChoice=(k:keyof Choices,id:string)=>{
    setChoices(ch=>({...ch,[k]:id,...(twin&&k==='front'?{rear:id}:{})}))
-   if(k==='fork'){const {sag,forkLength,rake,travel,...rest}=geo;setGeo(rest)}
+   if(k==='fork'){const {sag,forkTrim,frontHub,frontAxle,frontRotor,forkLength,rake,travel,...rest}=geo;setGeo(rest)}
    if(k==='crank'){const {chainLine,ring,...rest}=geo;setGeo(rest)}
    if(k==='post'){const {postShim,...rest}=geo;setGeo(rest)}
    if(k==='bar'){const {barWidth,...rest}=geo;setGeo(rest)}
@@ -120,6 +121,8 @@ export function NewBike(){
       {dial('hanger')}
       {dial('shell')}
       {dial('fork')}
+      {g.forkModel?.startsWith('fox')&&<Select label="Stanchion finish" value={g.forkTrim||'Black'} set={forkTrim=>change({forkTrim})} options={trimOptions(g)}/>}
+      {!!frontAction(frontMatch(g))&&<Button className="hubQuick" onClick={()=>change(frontMatch(g))}>Use {frontAction(frontMatch(g))}</Button>}
       {g.forkType==='suspension'&&<NumberBox label="Design sag" unit="%" v={ang??(g.travel?g.sag/g.travel*100:0)} min={0} max={100} set={setAng}/>}
       {dial('headset')}
       {!!dieSummary.length&&<Switch label="Use my bending dies" value={useDies} set={withDies} sub={dieSummary.join(' · ')}/>}

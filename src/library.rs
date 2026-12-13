@@ -92,7 +92,7 @@ pub fn apply(doc:&Value,category:&str,file:&str)->Result<Value,String>{
 
 pub fn merge_component(doc:&mut Value,source:&Value,category:&str)->Result<(),String>{
     let (fields,groups)=match category{
-        "FORK"=>("forkLength forkMode rake forkType travel sag crownDepth forkMaxDiameter forkMaxWidth forkMinBrake forkMaxBrake forkHub forkAxle stanchion","fork"),
+        "FORK"=>("forkModel forkTrim forkBsd forkMaxEdge forkLength forkMode rake forkType travel sag crownDepth forkMaxDiameter forkMaxWidth forkMinBrake forkMaxBrake forkHub forkAxle stanchion","fork"),
         "HEADSET"=>("lowerStack upperStack","headset"),
         "HEADTUBE"=>("headProfile headFlat headTransition headWaist headset","headset"),
         "HANDLEBAR"=>("barReach barDrop barWidth barStock barAngle barStyle barMethod barMinWidth barClampMax barRise barSweep handPosition","bar"),

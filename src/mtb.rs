@@ -43,8 +43,21 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     if dh&&(g.chain_line!=56.5||![148.,157.].contains(&old)){
         out.warn("parts","Check DH Transmission chainline and hub width against the current frame drawing.")
     }
+    if g.fork_bsd>0.&&g.front_bsd>0.&&g.fork_bsd!=g.front_bsd{
+        out.warn("fork",format!("Wheel size differs from the selected fork drawing ({} mm bead seat). Confirm wheel compatibility.",g.fork_bsd))
+    }
+    if g.fork_model=="fox40"{
+        let stack=out.m["headLength"]+g.upper_stack+g.lower_stack;
+        out.set("forkHeadStack",stack);
+        if !(106.8..=146.5).contains(&stack){out.error("fork",format!("Head tube and headset stack is {stack:.1} mm. FOX 40 drawing range is 106.8–146.5 mm with the drop crown."))}
+        else if stack>130.{out.warn("fork","The FOX 40 stack exceeds the 130 mm flat crown limit. Verify the drop crown and actual position.")}
+        if (g.crown_race-30.).abs()>0.25{out.warn("fork","Check the FOX 40 straight steerer and crown seat. A tapered headset needs an appropriate reducing race.")}
+    }
+    if g.fork_model.starts_with("fox")&&g.fork_type=="suspension"&&out.m.get("crownGap").is_some_and(|&gap|gap<6.&&gap>=g.min_gap){
+        out.warn("fork","Estimated tire-to-crown clearance is under 6 mm. Verify full compression with the actual tire and fork.")
+    }
     if g.fork_hub>0.&&(g.front_hub!=g.fork_hub||g.front_axle!=g.fork_axle){
-        out.error("fork",format!("The selected fork expects {} × {} mm front hardware.",g.fork_hub,g.fork_axle))
+        out.error("fork",format!("The selected fork expects a {} × {} mm front hub (axle × spacing).",g.fork_axle,g.fork_hub))
     }
     if g.fork_max_diameter>0. && g.front_dia>g.fork_max_diameter{
         out.error("fork",format!("Front tire OD exceeds the fork limit of {} mm.",g.fork_max_diameter))

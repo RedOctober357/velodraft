@@ -1,3 +1,4 @@
+import {forkLeg} from '../forkParts'
 import {transmission} from '../chain'
 import {Scene,V} from '../types'
 import {pt,add,sub,mul,mid,unit,dot,len,dist,cos,sin,vec,rot,off,clamp,along,O} from '../math'
@@ -182,41 +183,66 @@ export function steer(scene:Scene,travel:number,angle:number){
  return {front,tangent,move:swivel(p.crown,tangent,-angle)}
 }
 export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
- const {g}=scene.doc.design,k=scene.doc.style,{p}=scene.s
+ const {g}=scene.doc.design,k=scene.doc.style,{p,m}=scene.s
  const {front,move,tangent}=steer(scene,travel,angle)
- const axisAt=(q:V)=>move(q),half=g.forkHub/2+8
+ const half=(g.forkHub||g.frontHub)/2+8
  const upper=axis(p.crown,tangent,-g.crownDepth/2)
- shell.cylinder(axisAt(p.crown),axisAt(p.steerTop),g.steerer/2,k.silver)
- const susp=g.forkType==='suspension'
+ shell.cylinder(move(p.crown),move(p.steerTop),g.steerer/2,k.silver)
+ const susp=g.forkType==='suspension',l=m.forkAxial-travel
  const offset=pt(sin(g.headAngle),cos(g.headAngle))
- const clampCenter=add(upper,mul(offset,g.rake*.7))
+ const {inverse,reverse,dual,gold,silver,line,crown,wiper:t,r,u}=forkLeg(g,l)
+ const at=(x:number,y:number,z:number)=>move(off(axis(axis(p.crown,tangent,-x),offset,y),0,0,z))
+ const stack=m.headLength+g.upperStack+g.lowerStack
+ const finish=gold?'#d79b3c':silver?'#aab4be':'#38404b'
+ const cap='#1f242b',lug=inverse?cap:k.fork
  for(const sign of [-1,1]){
-  const shifted=(a:V,z:number)=>axisAt(off(a,0,0,z*sign))
-  const leg=shifted(front,half),top=shifted(clampCenter,half)
+  const z=half*sign
+  const shifted=(a:V,z:number)=>move(off(a,0,0,z*sign))
+  const leg=shifted(front,half),atLeg=(x:number,y=0)=>at(x,line+y,z)
+  const band=(x:number,x2:number,radius:number,tone:string)=>shell.cylinder(atLeg(x),atLeg(x2),radius,tone,30)
   if(susp){
-   const stem=shifted(axis(front,tangent,25),half),join=mid(stem,top,clamp(1-(g.travel-travel+17)/Math.max(1,dist(stem,top)),.3,.96))
-   const r=clamp(g.stanchion,15,65)/2
-   shell.cylinder(top,leg,r,color.steel)
-   shell.cylinder(leg,join,r+4.8,k.fork,28)
-   shell.cylinder(join,mid(join,leg,.035),r+5.5,k.ink)
-   shell.cylinder(shifted(upper,0),top,r+1,k.fork,24)
-   shell.cylinder(top,add(top,mul(tangent,7)),r+1,k.accent,20)
-  }else{
-   pipe(shell,[[leg,8],[shifted(mid(front,p.crown,.22),half+4),11],[shifted(mid(front,p.crown,.84),half),16],[shifted(upper,half*.45),16],[axisAt(upper),14]],k.fork)
-  }
-  shell.cylinder(shifted(front,half-8),shifted(front,half+9),g.frontAxle/2+5,k.fork,20)
- }
- if(susp){
-   const arch:Joint[]=[]
-   const clearance=g.frontDia/2+19
-   for(let i=0;i<=12;i++){
-     const a=180*i/12,z=half*cos(a)
-     const h=clearance-56*(1-sin(a))
-     const out=36*sin(a)
-     const v=add(axis(front,tangent,h),mul(offset,out))
-     arch.push([axisAt(off(v,0,0,z)),10+2*Math.abs(cos(a))])
+   const bridge=(x:number)=>{
+     pipe(shell,[[at(x+11,0,0),17],[at(x+10,line*.65,z*.6),13],[atLeg(x+14),13]],cap,24)
    }
-   pipe(shell,arch,k.fork,14)
+   bridge(dual?2:crown*.28)
+   band(dual?-stack-14:0,l-6,u,finish)
+   if(dual){
+     bridge(-stack-16)
+     band(-stack-17,-stack+2,r+2,cap)
+     band(-stack+30,-stack+43,u+2,cap)
+   }
+   const top=dual?-stack-22:Math.max(0,crown-41)
+   band(dual?0:top,crown,u+4,cap)
+   band(top-5,top,u-3,'#2566a1')
+   if(inverse){
+     band(crown-8,t,r,k.fork)
+     band(t-10,t+4,r+1.4,cap)
+     band(crown+40,crown+46,r+.75,cap)
+     shell.cylinder(atLeg(l-220,u+1),atLeg(l-12,u+1),8,cap,18)
+     band(l-28,l+10,r,lug)
+   }else{
+     shell.cylinder(atLeg(t),atLeg(l+9),r,k.fork,32,reverse?r-6:r-1.2)
+     band(t-6,t+3,r+.7,cap)
+     band(t+3,t+16,r+1,k.fork)
+     band(l+9,l+29,9,cap)
+     for(let i=0;i<3;i++)band(t+78+i*8,t+82+i*8,r+.3,reverse?'#414c55':gold?'#513625':k.ink)
+   }
+   pipe(shell,[[atLeg(l-24),u-2],[atLeg(l-4),u],[leg,14]],lug,20)
+  }else{
+   pipe(shell,[[leg,8],[shifted(mid(front,p.crown,.22),half+4),11],[shifted(mid(front,p.crown,.84),half),16],[shifted(upper,half*.45),16],[move(upper),14]],k.fork)
+  }
+  shell.cylinder(shifted(front,half-8),shifted(front,half+9),g.frontAxle/2+5,lug,20)
+  shell.cylinder(shifted(front,half+9),shifted(front,half+11),g.frontAxle/2,'#363a42',18)
+ }
+ if(susp&&!inverse){
+   const arch:Joint[]=[]
+   const center=l-Math.max(g.frontDia/2+20,g.forkMaxDiameter/2+12)
+   for(let i=0;i<=18;i++){
+     const a=180*i/18,z=half*cos(a),rise=sin(a)
+     const x=t+19+(center-t-19)*rise
+     arch.push([at(x,line+(reverse?-1:1)*rise*(r+31),z),9.6+3*Math.abs(cos(a))])
+   }
+   pipe(shell,arch,k.fork,16)
  }
  for(const [a,b] of [[p.crown,p.htBottom],[p.htTop,p.stemBase]]){
    shell.cylinder(a,b,g.steerer*.67,k.accent)

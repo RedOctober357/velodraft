@@ -72,6 +72,14 @@ pub fn preview(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
             options[arg]=json!(value);
         }
     }
+    // The trial API takes a direct distance. Manufacturer drawings can
+    // instead specify the projection parallel to the steering axis.
+    let axial=preset["g"]["forkMode"]=="axial";
+    if axial&&args.get("ac").is_none(){
+        let u=options["ac"].as_f64().ok_or("Missing axial fork length.")?;
+        let r=options["rake"].as_f64().ok_or("Missing fork offset.")?;
+        options["ac"]=json!(u.hypot(r));
+    }
     let path=mtb::travel_curve(d,s,&options)?;
     let state=&path["sagged"];
     let pitch=state["pitch"].as_f64().ok_or("No rolling position.")?;
@@ -136,7 +144,12 @@ pub fn preview(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
         ("sag",if g.fork_type=="suspension"{g.sag}else{0.}),("rake",g.rake),("crownDepth",g.crown_depth)].iter()
         .any(|(key,old)|(path[*key].as_f64().unwrap()-old).abs()>1e-7);
     if fork_changed{
-        project::merge(&mut fields,&json!({"forkLength":path["ac"],"forkMode":"direct","forkType":if travel>0.{"suspension"}else{"rigid"},
+        let length=if axial{
+            let ac=path["ac"].as_f64().unwrap();let r=path["rake"].as_f64().unwrap();
+            let a=(ac*ac-r*r).sqrt();let spec=preset["g"]["forkLength"].as_f64().unwrap();
+            if (a-spec).abs()<1e-7{spec}else{a}
+        }else{path["ac"].as_f64().unwrap()};
+        project::merge(&mut fields,&json!({"forkLength":length,"forkMode":if axial{"axial"}else{"direct"},"forkType":if travel>0.{"suspension"}else{"rigid"},
             "sag":path["sag"],"rake":path["rake"],"travel":travel,"crownDepth":path["crownDepth"]}));
     }
     patch["g"]=fields;

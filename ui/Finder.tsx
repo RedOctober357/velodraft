@@ -54,6 +54,7 @@ const actions=(v:Studio)=>{
  }
  const add=(key:string,title:string,alias:string,label:string,desc:string,run:()=>void,button='Open tool')=>all.push({key,title,category:'More tools',label,alias,desc,run,button})
  add('overview','Project overview','dashboard frames build home summary status project start','Overview','See open checks, the closest gaps and shortcuts for this build.',()=>page('Overview'),'Open overview')
+ add('forks','Compare suspension forks','fox 32 34 36 38 40 sl podium factory kashima gold rockshox pike zeb sid wren stanchion travel crown','Design  /  Parts  /  Fork','Compare fork lengths, brake mounts and finishes. Try a different fork while preserving the frame.',()=>dialog('forks'),'Browse forks')
  add('geo','Change the measurement method','reach stack front center top tube seat angle trail bb height drop horizontal geometry steering','Design  /  Geometry','Choose which measurements drive the drawing. Use the converted values to preserve the frame when switching pairs.',()=>panel('Geometry'))
  add('rails','Saddle rail layout','rail slide seatpost setback saddle contact fit point clamp tilt','Design  /  Parts  /  Saddle','Match the old fit point with a new saddle or seatpost. Enter the signed rail limits on the actual saddle before relying on the result.',()=>dialog('rails'),'Set up rails')
  add('fit','Set the rider position','rider fit body leg inseam proportions hands saddle fit','Fit','Compare body dimensions, saddle and grip position on the current bike.',()=>page('Fit'))

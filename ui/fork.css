@@ -1,0 +1,36 @@
+.forkGallery .modalBody{overflow:hidden}
+.forkGallery .modalFoot small{max-width:401px}
+.forkBrowse{display:grid;grid-template-columns:minmax(245px,27%) minmax(220px,1fr) minmax(290px,31%);height:min(662px,calc(93vh - 144px));min-height:340px}
+.forkBrowse>div{min-height:0;min-width:0;padding:18px}
+.forkSide,.forkRight,.forkStage{display:flex;flex-direction:column;gap:11px}
+.forkSide .segments button{padding:0 7px}
+.forkSearch{display:flex;gap:8px;align-items:center;border-radius:10px;padding:0 11px;border:1px solid var(--stroke);background:var(--paper);color:var(--muted);height:35px;flex-shrink:0}
+.forkSearch input{background:transparent;color:var(--ink);width:100%;height:100%}
+.forkFamilies{margin-right:-10px;padding-right:4px}
+.forkFamilies>button{width:100%;padding:7px 10px 7px 6px;border:1px solid transparent;white-space:normal;border-radius:12px;text-align:left;gap:10px;font-size:13px;letter-spacing:-.15px}
+.forkFamilies>button:hover{background:var(--paper)}
+.forkFamilies>button.selected{border-color:#fac4ad;background:var(--tint);color:#a33918}
+.forkFamilies>button>span{flex:1}
+.forkFamilies>button>span em{margin-left:6px;white-space:nowrap;color:var(--muted);font-size:11px;font-style:normal;font-weight:480}
+.forkFamilies>button>span small{display:block;font-size:11.5px;margin-top:3px}
+.forkFamilies .forkPortrait{height:60px;width:39px}
+.forkStage{background:linear-gradient(148deg,#f9f9f8 5%,#f0efed);text-align:center;align-items:stretch;border-inline:1px solid var(--stroke);position:relative}
+.forkStage h2{font-size:21px;margin-bottom:2px;font-weight:675}
+.showFork{position:relative;min-height:0;min-width:0;flex:1}
+.showFork .forkPortrait{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(10px 8px 6px #1b222f19)}
+.forkPaint{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px}
+.forkPaint>button,.forkPaint input{width:21px;height:21px;box-shadow:0 0 0 1px #13192226 inset;border-radius:50%}
+.forkPaint button[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 3px var(--blue)}
+.forkPaint input{border:0;cursor:pointer;padding:0;overflow:hidden;background:conic-gradient(#fb583a,#f7ba39,#3b9e6c,#5899e6,#9e75da,#fb583a)}
+.forkPaint input::-webkit-color-swatch{border:0;border-radius:50%;margin:1px}
+.forkStage .segments{align-self:center;background:#e1e2e4;padding:4px}
+.forkStage .segments button{padding-inline:15px}
+.forkCompare{border-collapse:collapse;margin:4px 0 0;font-size:12.75px}
+.forkCompare :is(td,th){font-weight:500;text-align:right;padding-block:6.5px;border-bottom:1px solid var(--soft)}
+.forkCompare :is(td,th):first-child{text-align:left;color:var(--muted);font-weight:450}
+.forkCompare th{font-size:12px;color:var(--muted)}
+.forkCompare td.changed{color:var(--blue);font-weight:640}
+.forkBrowse .source{font-size:12px;color:var(--blue)}
+.workspace .hubQuick{white-space:normal;line-height:1.3;height:auto;padding-block:8px}
+@media(max-width:1100px){.forkBrowse>div{padding:12px}.forkStage .segments button{padding-inline:8px}.forkFamilies>button{font-size:12px;gap:6px}}
+@media(max-height:820px){.forkGallery .modalFoot small{font-size:10.5px}.forkBrowse>div{padding-block:12px;gap:8px}.forkCompare :is(td,th){padding-block:4px}.forkStage h2{font-size:18px}}

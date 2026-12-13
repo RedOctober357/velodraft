@@ -1,7 +1,7 @@
 import {G,Doc,Patch,Choices,Standard,series,Part,Prefs,Tube} from './types'
 import {titles,Family} from './partData'
 export const customGroups={
-  'Fork':'forkLength forkMode rake forkType travel sag crownDepth stanchion forkMaxDiameter forkMaxWidth forkMinBrake forkMaxBrake forkHub forkAxle frontBrakeMount frontNativeRotor',
+  'Fork':'forkModel forkTrim forkBsd forkMaxEdge forkLength forkMode rake forkType travel sag crownDepth stanchion forkMaxDiameter forkMaxWidth forkMinBrake forkMaxBrake forkHub forkAxle frontBrakeMount frontNativeRotor',
   'Headset':'headset headProfile headWaist headFlat headTransition upperStack lowerStack lowerBore upperBore steerer crownRace',
   'Handlebar':'barStyle barMethod barStock barWidth barMinWidth barSweep barUpsweep barClamp barRise barReach barDrop barAngle barStraight barClampMax handPosition gripWidth gripX gripY flare',
   'Stem':'stem stemAngle collar collarDia stemOffset stemClamp stemFace',

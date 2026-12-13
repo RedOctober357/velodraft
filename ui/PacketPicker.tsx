@@ -30,8 +30,8 @@ export function PacketPicker({pack,update}:{pack:PackOptions,update:(value:PackO
    type('');show(false);v.say('Section list added to packet presets.','ok')
  }
  return <>
-  <Select aria="Packet preset" value={key} set={k=>{if(choices[k]){update(choices[k]);show(false);confirm('')}}} options={[
-     ['setup','Setup sheets only'],['shop','Workshop packet'],['all','Complete · with 1:1 templates'],
+  <Select label="Sections" aria="Packet preset" value={key} set={k=>{if(choices[k]){update(choices[k]);show(false);confirm('')}}} options={[
+     ['setup','Setup sheets only'],['shop','Workshop records'],['all','Complete · with 1:1 templates'],
      ...presets.map((p,i)=>['preset-'+i,p.name] as const),
      ...(preset?[['saved','My selection'] as const]:[]),...(key==='custom'?[['custom','Custom packet'] as const]:[])
   ]}/>

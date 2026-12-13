@@ -173,6 +173,55 @@
     "title": "Park Tool · Chainline concepts",
     "url": "https://www.parktool.com/en-int/blog/repair-help/chainline-concepts",
     "note": "Check whether the specified distance locates the center of the ring set or a particular ring. A two-ring setup can use the midpoint."
+  },
+  "fox32sc": {
+    "title": "FOX · 32 Step-Cast · MY25–27",
+    "url": "https://tech.ridefox.com/bike/spec-sheets/3021/2025-2027-32mm-step-cast",
+    "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset. Reverse arch. Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
+  },
+  "fox34": {
+    "title": "FOX · 34 · MY25–27",
+    "url": "https://tech.ridefox.com/bike/spec-sheets/3074/2025-2027-34mm-user-specifications",
+    "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset.  Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
+  },
+  "fox34sl": {
+    "title": "FOX · 34 SL · MY26–27",
+    "url": "https://tech.ridefox.com/bike/spec-sheets/3118/2026-2027-34sl-user-specifications",
+    "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset.  Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
+  },
+  "fox36sl": {
+    "title": "FOX · 36 SL · MY26–27",
+    "url": "https://tech.ridefox.com/bike/spec-sheets/3120/2026-2027-36sl-user-specifications",
+    "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset.  Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
+  },
+  "fox36": {
+    "title": "FOX · 36 · MY26–27",
+    "url": "https://tech.ridefox.com/bike/spec-sheets/3119/2026-2027-36mm-user-specifications",
+    "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset. Standard and e-optimized variants share the listed axial heights. Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
+  },
+  "fox38": {
+    "title": "FOX · 38 · MY27",
+    "url": "https://tech.ridefox.com/bike/spec-sheets/3186/2027-38mm-user-specificatons",
+    "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset.  Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
+  },
+  "foxpodium": {
+    "title": "FOX · Podium · MY26–27",
+    "url": "https://tech.ridefox.com/bike/spec-sheets/3121/2026-2027-podium-user-specifications",
+    "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset. Inverted 36 mm with 20 × 110 Boost. Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
+  },
+  "fox40": {
+    "title": "FOX · 40 · MY21–26",
+    "url": "https://tech.ridefox.com/bike/spec-sheets/1088/2021-2026-40mm-user-specifications",
+    "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset. Standard crown position only. Confirm the actual crown position and total head stack. Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
+  },
+  "fox38prev": {
+    "title": "FOX · 38 · MY21–26",
+    "url": "https://tech.ridefox.com/bike/spec-sheets/1089/2021-2026-38mm-user-specifications",
+    "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset.  Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
+  },
+  "fox32tc": {
+    "title": "FOX · 32 Taper-Cast · MY22–25",
+    "url": "https://tech.ridefox.com/bike/spec-sheets/2857/2022-2025-32mm-tc-user-specifications",
+    "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset. Flat mount. Check fender clearances separately. Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
   }
 }
-

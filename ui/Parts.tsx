@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react'
 import {MoveDown,ChevronRight,ArrowRight,ArrowDownToLine,ArrowUpFromLine,ExternalLink,Ruler,ArrowLeftRight,Table2,ChevronsDownUp,Activity,Check,Scissors,BookMarked,CircleDot,Settings2,ArrowDown,TriangleAlert,SlidersHorizontal} from 'lucide-react'
+import {trimOptions,frontMatch,frontAction} from './forkParts'
 import {FittingControls} from './Routes'
 import {MountControls} from './Mounts'
 import {useV} from './studio'
@@ -181,7 +182,7 @@ export function Parts(){
  <div className="partselect">
   <Select aria="Component group" value={tab} options={partTabs} accent set={v.setTopic}/>
  </div>
- <div key={tab}>
+ <div key={tab} className="partsFields">
  {tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Dropouts'?<Dropouts/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
  </div></>
 }
@@ -242,7 +243,10 @@ function Fork(){
  const percent=g.travel>0?g.sag/g.travel*100:0
  return <>
   <Section name="Fork dimensions">
+   <Button icon={SlidersHorizontal} onClick={()=>v.setModal('forks')}>Compare suspension forks</Button>
    <FamilySelect category="fork"/>
+   {susp&&<Select label="Stanchion finish" value={g.forkTrim||'Black'} set={forkTrim=>geo({forkTrim})} options={trimOptions(g)}/>}
+   {!!frontAction(frontMatch(g))&&<Button className="hubQuick" onClick={()=>geo(frontMatch(g))}>Use {frontAction(frontMatch(g))}</Button>}
    <Segment value={g.forkType} options={[['rigid','Rigid'],['suspension','Suspension']]} onChange={forkType=>geo(forkType==='suspension'?{forkType,travel:g.travel||130}:{forkType})}/>
    <Select label="Length reference" value={g.forkMode} options={[['direct','Axle to crown · direct'],['axial','Parallel to steerer']]} set={forkMode=>geo({forkMode,forkLength:forkMode==='direct'?m.forkAC:m.forkAxial})}/>
    <Num k="forkLength" label="Unloaded length" min={1}/>
@@ -271,6 +275,10 @@ function Fork(){
    <Stat label="Crown clearance" n={m.crownGap} warn={m.crownGap<g.minGap}/>
    {susp&&<Stat label="Compressed gap" n={m.compressionGap} warn={m.compressionGap<g.minGap}/>}
    <PartWarnings areas={['fork']}/>
+   {g.forkBsd>0&&<Stat label="Fork wheel BSD" n={g.forkBsd}/>}
+   {g.forkMaxEdge>0&&<><Stat label="Max tire edge OD" n={g.forkMaxEdge}/>
+   <Hint>Compare the shoulder lugs by hand. The drawing checks peak diameter and width. Verify the crown at full compression and steering lock.</Hint></>}
+   {g.forkModel==='fox40'&&<Stat label="Headset + head tube" n={m.forkHeadStack}/>}
    <Num k="forkMaxDiameter" label="Max tire OD" min={0}/>
    <Num k="forkMaxWidth" label="Max tire width" min={0}/>
    <Num k="forkMinBrake" label="Min rotor" min={0}/>
