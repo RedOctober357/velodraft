@@ -221,7 +221,7 @@ pub fn evaluate(d:&Design,s:&mut Solved){
     for (i,p) in rows.iter_mut().enumerate(){
         if !p.holds.is_empty(){
             p.band=0.;
-            if p.spec.enabled{s.warn(&p.spec.tube,format!("Fitting {} · {}",i+1,p.holds[0]));}
+            if p.spec.enabled{s.flag("error",&p.spec.tube,&format!("fitting/{}",i+1),format!("Fitting {} · {}",i+1,p.holds[0]));}
         }
     }
     if stop.is_finite(){s.set("fittingStop",stop)}

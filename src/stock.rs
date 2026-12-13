@@ -30,7 +30,7 @@ pub fn evaluate(data:&Design,out:&mut Solved){
     plan.kept_a=a-plan.deep_a;plan.kept_b=b-plan.deep_b;
     plan.at_a=t.gauge_at(plan.deep_a,m.length,a,b);
     plan.at_b=t.gauge_at(m.length-plan.deep_b,m.length,a,b);
-    let mut warn=|text:&str|issues.push(Issue{level:"warning".to_owned(),area:id.clone(),text:format!("{} · {text}",t.label)});
+    let mut warn=|text:&str|issues.push(Issue{target:Some("stock".into()),level:"warning".to_owned(),area:id.clone(),text:format!("{} · {text}",t.label)});
     if t.taper_start>=m.length&&!matches!(id.as_str(),"bb"|"ht"){
         plan.stock_ok=false;warn("Taper begins beyond the end of the tube.")
     }

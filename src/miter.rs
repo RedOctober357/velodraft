@@ -174,8 +174,16 @@ pub fn lengths(data:&Design,out:&mut Solved){
         if !out.tubes.contains_key(id){continue;}
         let a=pattern(data,out,id,false,720);
         let b=pattern(data,out,id,true,720);
-        if let Some(p)=a.as_ref().filter(|p|p.hood.is_some()){
-            if let Some(why)=&p.issue{out.error(id,format!("{id} · flange. {why}"))}
+        for p in [&a,&b].into_iter().flatten(){
+            if let Some(why)=&p.issue{
+                let name=match id{
+                    "tt"=>"Top tube","dt"=>"Down tube","st"=>"Seat tube","cs"=>"Chainstay · drive",
+                    "csL"=>"Chainstay · non-drive","ss"=>"Seatstay · drive","ssL"=>"Seatstay · non-drive",
+                    "cbr"=>"Chainstay bridge","sbr"=>"Seatstay bridge",_=>"Brace"
+                };
+                let part=if p.hood.is_some(){"flange"}else{"miter"};
+                out.flag("error",id,&format!("cut/{}",p.end),format!("{name} · {} {part} · {why}",p.end));
+            }
         }
         let m=out.tubes.get_mut(id).unwrap();
         let trim=|v:&Option<Pattern>|v.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|p|p.lo);

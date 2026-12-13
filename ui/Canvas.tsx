@@ -41,6 +41,7 @@ function Tags(){
  const {s,doc,m}=useV(),{p}=s
  return <g>
  {([['gapFrame','gapTire','wheelGap'],['toe','toeTire','toeClearance'],['ssSkin','ssTire','ssGap'],['csSkin','csTire','csGap']] as const).map(([a,b,key],i)=>{
+   if(m[key]===999)return null
    const val=m[key],color=val<0?'#c93531':val<doc.design.g.minGap?'#bd6412':'#14725a'
    return <g key={key}>
    <Line a={p[a]} b={p[b]} c={color} w={4}/>

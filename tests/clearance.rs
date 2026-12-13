@@ -2,6 +2,27 @@ use serde_json::json;
 use velodraft::{model::Design,project::{new_bike,solve_doc,update},solve::solve};
 
 #[test]
+fn held_bends_exclude_preview_chords_from_readings_and_reports(){
+    let mut doc=new_bike(&json!({"bike":"trail"})).unwrap();
+    doc["design"]["tubes"]["cs"]["bends"][0]["straight"]=json!(610.);
+    let d:Design=serde_json::from_value(doc["design"].clone()).unwrap();
+    let s=solve_doc(&doc).unwrap();
+    assert!(!s.tubes["cs"].form_ok);
+    assert!(s.gaps.iter().filter(|c|c.id.starts_with("cs")).all(|c|!c.valid));
+    for id in ["ringGap","crankGap","csGap","csLGap","chainstayGap"]{assert_eq!(s.m[id],999.);}
+    assert!(s.issues.iter().any(|i|i.area=="cs"&&i.target.as_deref()==Some("bend")));
+    assert!(!s.issues.iter().any(|i|i.area=="cs"&&i.target.as_deref()==Some("clearance")));
+    let q=velodraft::collection::card(&doc).unwrap();
+    let a=&q["review"];
+    assert_eq!(a["heldStays"].as_array().unwrap().len(),2);
+    assert!(a["ring"].is_null()&&a["arm"].is_null());
+    assert!(a["tire"]["tube"].as_str().unwrap().starts_with("ss"));
+    let trial=velodraft::clearance::limits(&d,&s,&json!({})).unwrap();
+    assert!(trial["gap"].is_null()&&trial["gaps"]["cs"].is_null());
+    for k in ["rings","tires"]{assert_eq!(trial[k],json!([]));}
+}
+
+#[test]
 fn closest_points_lie_on_the_same_local_section_and_feature(){
     let d=Design::default();
     let s=solve(&d).unwrap();

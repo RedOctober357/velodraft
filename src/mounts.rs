@@ -236,10 +236,10 @@ pub fn evaluate(d:&Design,out:&mut Solved){
         if !p.spec.enabled{continue}
         count+=p.marks.len();
         let row=i+1;
-        for msg in &p.holds{out.error("parts",format!("Boss row {row} · {msg}"))}
+        for msg in &p.holds{out.flag("error","parts","mounts",format!("Boss row {row} · {msg}"))}
         if let Some(dist)=p.gap{
-            if dist<0.01{out.warn("parts",format!("Row {row} · Cargo envelope reaches {} in side view.",p.nearest))}
-            else if dist<d.g.min_gap{out.warn("parts",format!("Row {row} · Only {dist:.1} mm to {} in side view.",p.nearest))}
+            if dist<0.01{out.flag("warning","parts","mounts",format!("Row {row} · Cargo envelope reaches {} in side view.",p.nearest))}
+            else if dist<d.g.min_gap{out.flag("warning","parts","mounts",format!("Row {row} · Only {dist:.1} mm to {} in side view.",p.nearest))}
         }
     }
     out.set("bossCount",count as f64);

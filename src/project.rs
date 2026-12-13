@@ -267,6 +267,7 @@ pub fn brief(doc:&Value)->Result<Value,String>{
     let g=&doc["design"]["g"];
     let mut rows=json!({});
     for key in ["reach","stack","wheelbase","headLength","seatAngle","headAngle","seatCT","actualTop","topLength","chainstay","frontCenter","drop","bbHeight","trail","standover","frameMass","wheelGap","chainstayGap","seatstayGap","frontGap","crankGap","ringGap","toeClearance","saddleDrop"]{
+        if key.ends_with("Gap")&&(s.m[key]==999.||key=="frontGap"&&g["downPresent"]==false){rows[key]=Value::Null;continue}
         rows[key]=json!((s.m[key]*1000.).round()/1000.);
     }
     Ok(json!({"name":doc["name"],"revision":doc["revision"],"frontMode":g["frontMode"],"rearMode":g["rearMode"],"bbMode":g["bbMode"],"measurements":rows,"issues":s.issues,"importNotes":doc["sourceWarnings"]}))

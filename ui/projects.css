@@ -1,4 +1,47 @@
 
+.modal.reviewPane{width:min(1190px,96vw)}
+.reviewCounts,.reviewGaps{display:grid;gap:8px;grid-template-columns:repeat(8,1fr)}
+.reviewCounts{padding:15px 19px;border-bottom:1px solid var(--stroke)}
+.reviewCounts button{background:var(--paper);padding:10px 12px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;border-radius:9px;font-size:12px;color:var(--muted);border:1px solid transparent}
+.reviewCounts strong{font-size:21px;font-weight:610;color:var(--ink)}
+.reviewCounts .red{color:#ae4b19}
+.reviewCounts button[aria-pressed=true]{background:#eaf3ff;border-color:#aec9f1;color:#165eb7}
+.reviewCounts button[aria-pressed=true] strong{color:inherit}
+.reviewCounts button:hover{border-color:var(--blue)}
+.reviewBody{display:grid;grid-template-columns:1.27fr 1fr;min-height:0;height:clamp(315px,calc(90vh - 274px),760px)}
+.reviewFilePanel{display:flex;flex-direction:column;min-height:0;min-width:0}
+.reviewTools{display:flex;align-items:center;gap:14px;padding:13px 18px;font-size:11.5px;color:var(--muted);border-bottom:1px solid var(--soft)}
+.reviewTools label.folderSearch{max-width:none;width:auto;flex:1}
+.reviewFileList,.reviewDetail{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin}
+.reviewFile{width:100%;border-bottom:1px solid var(--soft);border-left:3px solid transparent;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;padding:13px 16px;text-align:left}
+.reviewFile:hover{background:var(--paper)}
+.reviewFile[aria-pressed=true]{background:#eff6ff;border-left-color:#1d67c7;color:#103d72}
+.reviewFileLine{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.5}
+.reviewFileLine b,.reviewFileLine span,.reviewFile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reviewFileLine b{font-size:13px;font-weight:600}
+.reviewFileLine span{font-size:12px;max-width:55%;color:#657386}
+.reviewFile small{grid-column:span 2;font-size:11.5px;color:var(--muted);line-height:1.6}
+.reviewFile small b{margin-right:12px;color:#356294;font-weight:600}
+.reviewBadge{color:#1b6956;background:#e9f7f0;border-radius:5px;padding:4px 7px;font-size:11px;font-weight:600}
+.reviewBadge.hold{background:#ffefdf;color:#964216}.reviewBadge.check{background:#e4ecf7;color:#426185}
+.reviewDetail{border-left:1px solid var(--stroke);background:var(--paper);padding:19px 21px;line-height:1.48;font-size:12.5px}
+.reviewDetail>small,.reviewDetail p{color:var(--muted);font-size:11.8px;margin:3px 0 0;overflow-wrap:anywhere}
+.reviewDetail h3{font-size:16px;margin:3px 0 14px;overflow-wrap:anywhere}
+.reviewGaps{grid-template-columns:repeat(3,1fr)}
+.reviewGaps>div{display:grid;gap:6px;background:var(--base);border-radius:7px;border:1px solid var(--soft);padding:8px 10px}
+.reviewGaps span{color:var(--muted);font-size:11.4px}
+.reviewGaps b{font:500 12.3px var(--mono)}
+.reviewPost{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px 11px;border:1px solid var(--soft);background:var(--base);border-radius:7px;margin-top:13px;font-size:11.5px}
+.reviewDetail .low{color:#ad4c1c}
+.reviewLegend{margin:18px 0 4px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600;font-size:10.4px;color:var(--muted)}
+.reviewDetailRow{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--stroke);color:#205f9f}
+.reviewDetailRow p{color:var(--ink)}
+.reviewDetailRow>svg{margin-top:2px;flex:none}
+.reviewDetailRow.error{color:#994518}
+.reviewDetailRow.note,.reviewDetailRow.note p{color:var(--muted)}
+.reviewBottom{display:flex;gap:10px;align-items:center;padding:12px 18px;border-top:1px solid var(--stroke);font-size:11.7px;color:var(--muted);line-height:1.45}
+.folderSummary .btn{flex:none;white-space:nowrap}
+@media(max-width:1080px){.reviewBody{grid-template-columns:1fr 1fr}.reviewCounts button{padding:8px 5px;font-size:11px}.reviewCounts{gap:4px;padding:10px}.reviewDetail{padding:12px}.reviewGaps>div{padding:6px}.reviewGaps b{font-size:11px}.reviewPost{font-size:10.6px}.reviewBottom{font-size:11px}.reviewTools{padding:10px}.reviewFile{padding:10px}}
 .modal.projectBrowser{width:min(1230px,96vw)}
 .projectBrowser .modalBody{display:flex;flex-direction:column;min-height:0}
 .folderIntro,.folderList,.folderRight,.copyPanel,.previewCopy{display:flex;flex-direction:column;min-width:0;min-height:0}

@@ -49,7 +49,7 @@ type Check=[string,string,string]
 export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
  const pack=opt.pack??packDefault,{doc,s}=ctx
  const ids=activeIds(doc.design,s),groups:{title:string,pages:Sheet[]}[]=[]
- const issues:Check[]=s.issues.map(a=>[a.level==='error'?'HOLD':'Review',a.area,a.text])
+ const issues:Check[]=s.issues.filter(a=>!a.target?.startsWith('cut/')).map(a=>[a.level==='error'?'HOLD':'Review',a.area,a.text])
  for(const warning of new Set(doc.sourceWarnings||[]))issues.push(['Import','Source',warning])
  const group=(title:string,list:Sheet[])=>{if(list.length)groups.push({title,pages:list})}
  const series=(title:string,list:string[],make:(i:string)=>Sheet[])=>group(title,list.flatMap(i=>{

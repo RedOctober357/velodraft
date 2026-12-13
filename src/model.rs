@@ -447,6 +447,8 @@ impl Design{
 }
 #[derive(Debug,Clone,Serialize,Default)]
 pub struct Issue{
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub target:Option<String>,
     pub level:String, pub area:String, pub text:String
 }
 #[derive(Debug,Clone,Serialize)]
@@ -482,7 +484,10 @@ pub struct Solved {
 impl Solved{
     pub fn pt(&mut self,k:&str,v:V){self.p.insert(k.into(),v);}
     pub fn set(&mut self,k:&str,v:f64){self.m.insert(k.into(),v);}
-    pub fn issue(&mut self,level:&str,area:&str,text:impl Into<String>){self.issues.push(Issue{level:level.into(),area:area.into(),text:text.into()})}
+    pub fn flag(&mut self,level:&str,area:&str,target:&str,text:impl Into<String>){
+        self.issues.push(Issue{target:(!target.is_empty()).then(||target.into()),level:level.into(),area:area.into(),text:text.into()})
+    }
+    pub fn issue(&mut self,level:&str,area:&str,text:impl Into<String>){self.flag(level,area,"",text)}
     pub fn warn(&mut self,area:&str,text:impl Into<String>){self.issue("warning",area,text)}
     pub fn error(&mut self,area:&str,text:impl Into<String>){self.issue("error",area,text)}
 }

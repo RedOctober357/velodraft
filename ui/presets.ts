@@ -8,7 +8,7 @@ export const customGroups={
   'Crankset':'crankMount chainlineMid ringDia innerRingDia thirdRingDia crankCheckStart crankCheckEnd chainLine qFactor crankBolts crankBcd spindle ring ring2 ring3 pedalHoles holeStep ringOffset crank crankThick ringThick ringSpacing',
   'Drivetrain':'cassette gearCount smallCog bigCog sprocket drive chainPitch freehub derailleur',
   'Seatpost':'postDia postSetback postLength postType postTravel postStack postShim postMinimum',
-  'Saddle':'saddleLength saddleDepth saddleTilt saddleShift saddleRails saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLimits saddleMinSlide saddleMaxSlide',
+  'Saddle':'saddleLength saddleDepth saddleTilt saddleShift saddleRails saddleAxisPitch saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLimits saddleMinSlide saddleMaxSlide',
   'Shell':'bbStandard bbWidth',
   'Front hub':'frontHub frontAxle frontFd frontFn frontPd frontPn frontRotorMount frontRotorBolts',
   'Rear hub':'hubWidth rearAxle rearFd rearFn rearPd rearPn rearRotorMount rearRotorBolts freehub',
@@ -16,6 +16,7 @@ export const customGroups={
   'Rear wheel':'rearBsd rearDia rearTire rearRim rearRimWidth rearSpokes rearErd rearRimOffset rearCross rearCrossNd rearSpokeAdjust rearPattern',
   'Dropout pair':'sliderModel sliderAxis sliderTravel sliderPosition sliderLift hanger dropoutType axleThread nonDriveFace csEndX csEndY ssEndX ssEndY csInset ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset plateThick',
   'Brakes':'brakes frontRotor rearRotor frontNativeRotor rearNativeRotor frontBrakeMount rearBrakeMount rotorThick rotorOffset frontRotorMount rearRotorMount frontRotorBolts rearRotorBolts',
+  'Cable layout':'',
   'Bottle layout':'bottleDt bottleSt bottleHeight bottleDia bottleDtPos bottleStPos bottleBoss',
   'Racks & fenders':'frontRack rearRack frontRackGap rearRackGap frontRackLength rearRackLength fenders frontFenderGap rearFenderGap frontFenderDepth rearFenderDepth',
   'Color scheme':'',
@@ -28,12 +29,13 @@ export type CustomGroup=keyof typeof customGroups
 export const partGroups=Object.keys(customGroups) as CustomGroup[]
 export function collectPart(doc:Doc,group:CustomGroup,m:Record<string,number>):Patch{
    const {g,tubes}=doc.design
+   if(group==='Cable layout')return {routes:doc.design.routes?.map(f=>({...f}))||[]}
    if(group==='Color scheme')return {style:{...doc.style}}
    if(group==='Fit coordinates')return {g:{saddleMode:'xy',saddleX:m.saddleX,saddleY:m.saddleY,frontMode:'bar',barX:m.barX,barY:m.barY}}
    const values=Object.fromEntries(customGroups[group].split(' ').map(k=>[k,g[k as keyof G]]))
    const keys=({'Stay bridges':['cbr','sbr'],'Main tubes':['tt','dt','ht','st'],'Stay set':['cs','ss',...(g.asymmetric?['csL','ssL']:[])],Shell:['bb'],Headset:['ht']} as Record<string,string[]>)[group]||[]
    if(group==='Dropout pair')return {g:values,hoods:doc.design.hoods?.map(h=>({...h,draft:true}))||[]}
-   if(group==='Bottle layout'&&doc.design.mounts?.length)return {mounts:doc.design.mounts,g:values}
+   if(group==='Bottle layout')return {mounts:doc.design.mounts||[],g:values}
    return {g:values,...(keys.length?{tubes:Object.fromEntries(keys.filter(k=>tubes[k]).map(k=>[k,tubes[k]]))}:{})}
 }
 export type LibraryRow={type:'installed'|'custom'|'catalog'|'template',label:string,key:string,category:string,target?:Family,patch?:Patch,part?:Part,doc?:Doc,source?:string,starter?:string,index?:number}

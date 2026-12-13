@@ -69,7 +69,7 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     if g.saddle_rails&&g.saddle_limits{
         let room=(g.saddle_shift-g.saddle_min_slide).min(g.saddle_max_slide-g.saddle_shift);
         out.set("railRemaining",room);
-        if room< -1e-7{out.error("fit",format!("Saddle rail position is {} outside the marked range.",reported(-room)));}
+        if room< -1e-7{out.flag("error","fit","saddle",format!("Saddle rail position is {} outside the marked range.",reported(-room)));}
     }
     let shown=out.m["postShown"];
     let shim=if g.post_type=="dropper"{g.post_shim}else{0.};
@@ -87,10 +87,10 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     let avail=avail.min(out.m.get("bossStop").copied().unwrap_or(f64::INFINITY));
     let avail=avail.min(out.m.get("fittingStop").copied().unwrap_or(f64::INFINITY));
     if g.post_type!="dropper"&&depth+g.post_allowance>avail+0.01&&out.m.get("fittingStop")==Some(&avail){
-        out.error("fit",format!("Seatpost reaches a cable port or fitting by {}. Check the internal projection.",reported(depth+g.post_allowance-avail)));
+        out.flag("error","fit","post",format!("Seatpost reaches a cable port or fitting by {}. Check the internal projection.",reported(depth+g.post_allowance-avail)));
     }
     if g.post_type!="dropper"&&depth+g.post_allowance>avail+0.01&&out.m.get("bossStop")==Some(&avail){
-        out.error("fit",format!("Seatpost reaches a boss by {}. Check the actual internal projection.",reported(depth+g.post_allowance-avail)));
+        out.flag("error","fit","post",format!("Seatpost reaches a boss by {}. Check the actual internal projection.",reported(depth+g.post_allowance-avail)));
     }
     let extra=shown-g.seat_collar_lip-(g.post_travel-shim)-g.post_stack;
     out.set("straightSeatDepth",seat_limit);out.set("postAvailable",avail);
@@ -101,10 +101,10 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     out.set("rideRailHeight",shown-g.seat_collar_lip);
     out.set("maxDrop",shown-g.seat_collar_lip-g.post_stack);
     if g.post_type=="dropper"{
-        if g.post_travel<=0.||shim<0.||shim>=g.post_travel{out.error("fit","Check dropper travel and travel reduction.")}
-        if extra< -0.01{out.error("fit",format!("Dropper collar would sit below the seat clamp by {}.",reported(-extra)))}
-        if depth+g.post_allowance>avail+0.01{out.error("fit",format!("Post and routing need {} more insertion depth.",reported(depth+g.post_allowance-avail)))}
-        if depth<g.post_minimum.max(g.frame_minimum)-0.01{out.warn("fit",format!("Insertion is {} below the chosen minimum.",reported(g.post_minimum.max(g.frame_minimum)-depth)))}
+        if g.post_travel<=0.||shim<0.||shim>=g.post_travel{out.flag("error","fit","post","Check dropper travel and travel reduction.")}
+        if extra< -0.01{out.flag("error","fit","post",format!("Dropper collar would sit below the seat clamp by {}.",reported(-extra)))}
+        if depth+g.post_allowance>avail+0.01{out.flag("error","fit","post",format!("Post and routing need {} more insertion depth.",reported(depth+g.post_allowance-avail)))}
+        if depth<g.post_minimum.max(g.frame_minimum)-0.01{out.flag("warning","fit","post",format!("Insertion is {} below the chosen minimum.",reported(g.post_minimum.max(g.frame_minimum)-depth)))}
     }
     let us=up(out.m["seatAngle"]);
     let post=out.p["post"];let saddle=out.p["saddle"];

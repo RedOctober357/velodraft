@@ -103,14 +103,14 @@ export function useStudio(state:Boot,first:Bundle){
  })
  const confirm=(job:()=>void)=>action(()=>{if(ref.current.doc===saved.current){job();return}later.current=job;setModal('discard')})
  const proceed=()=>{const job=later.current;later.current=null;setModal(undefined);job?.()}
- const open=async(target?:string,compare=false)=>{
+ const open=async(target?:string,compare=false,check=false)=>{
    try{
     const file=await rpc<FileResult|null>('open',{target})
     if(!file)return
     if(compare){
      const s=await rpc<Solution>('solve',{design:file.doc.design})
      setSnapshot({doc:file.doc,s});addRecent(file.source||file.path);setGhost(true);setModal('compare')
-    }else confirm(()=>void load(file).catch(problem))
+    }else confirm(()=>void load(file).then(()=>{if(check)setModal('issues')}).catch(problem))
    }catch(e){problem(e)}
  }
  const flushField=()=>{

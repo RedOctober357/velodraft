@@ -106,8 +106,20 @@ function ProjectDetails(){
 function Checks(){
  const v=useV()
  const {doc,s,g,m}=v
- const go=(area:string)=>{
+ const go=(area:string,target='')=>{
    v.dismiss()
+   if(target.startsWith('cut/')){
+     v.setNotch(area);v.setEnd(target.endsWith('/A')?'A':'B')
+     v.go('Notching');v.setSub('find-notch/mill');return
+   }
+   if(target.startsWith('fitting/')){v.setSub(target);v.setModal('routes');return}
+   if(area==='cbr'||area==='sbr'){v.setStay(area==='cbr'?'cs':'ss');v.go('Stays');v.setSub('find-stay/bridge');return}
+   if(target==='post'){v.pick('post');return}
+   if(target==='saddle'){v.setModal('rails');return}
+   if(target==='fork'){v.pick('fork');return}
+   if(target==='clearance'){v.go('Clearance');return}
+   if(target==='mounts'){v.setModal('mounts');return}
+   if(target==='bend'&&/^(ss|cs)/.test(area))v.setSub('find-stay/bends')
    if(area==='cs'||area==='ss'||area==='csL'||area==='ssL'){v.setStay(area);v.go('Stays');return}
    if(area==='fit'){v.go('Fit');return}
    if(s.tubes[area])v.pick(area)
@@ -118,11 +130,12 @@ function Checks(){
  return <ModalBox title="Design checks" foot={<Button kind="primary" onClick={v.dismiss}>Done</Button>}>
   <div className="pad stack">
     {!s.issues.length&&!doc.sourceWarnings.length&&<div className="okmsg"><CircleCheck size={17}/>No conflicts in the checks below</div>}
-    {s.issues.map((i,j)=><button key={j} className={'checkItem '+i.level} onClick={()=>go(i.area)}><AlertTriangle size={17}/><span>{i.text}</span><ChevronRight size={15}/></button>)}
+    {s.issues.map((i,j)=><button key={j} className={'checkItem '+i.level} onClick={()=>go(i.area,i.target)}><AlertTriangle size={17}/><span>{i.text}</span><ChevronRight size={15}/></button>)}
     {doc.sourceWarnings.map((n,i)=><Hint warning key={i}>{n}</Hint>)}
     <h3>Modeled clearance</h3>
     <NumControl/>
-    {['seatTireGap',...g.bbPresent?['bbTireGap']:[],'chainstayGap','seatstayGap','crankGap','ringGap','frontGap','compressionGap','crownGap','toeClearance','standGap'].map(k=><Stat key={k} label={metricsList[k]} n={m[k]} warn={m[k]<g.minGap}/>)}
+    {s.gaps.some(c=>!c.valid)&&<Hint warning>Partial check. Resolve held stay bends. Tire, arm and ring gaps use only the remaining valid stays.</Hint>}
+    {['seatTireGap',...g.bbPresent?['bbTireGap']:[],'chainstayGap','seatstayGap',...g.bbPresent?['crankGap','ringGap']:[],...g.downPresent?['frontGap','compressionGap']:[],'crownGap','toeClearance','standGap'].map(k=><Stat key={k} label={metricsList[k]} n={m[k]} warn={m[k]<g.minGap}/>)}
     <Hint>Values are estimates. A round tire section, the modeled tube profiles and simple crank envelopes are used. Toe clearance is a side projection. Confirm the actual parts and frame alignment. Structural strength is outside these checks.</Hint>
   </div>
  </ModalBox>

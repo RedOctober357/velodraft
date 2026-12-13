@@ -1,5 +1,7 @@
 import React,{useState,useEffect,useMemo,useRef} from 'react'
-import {Archive,Search,FolderOpen,Star,ArrowRight,Table2,LayoutGrid,RefreshCw,CopyPlus,ChevronLeft,ChevronRight,GitCompare,Download,ArrowLeft,PanelRightOpen,Check,FolderSearch,Square,AlertTriangle,Bookmark} from 'lucide-react'
+import {Review} from './ReviewPane'
+import type {Audit} from './review'
+import {ClipboardCheck,Archive,Search,FolderOpen,Star,ArrowRight,Table2,LayoutGrid,RefreshCw,CopyPlus,ChevronLeft,ChevronRight,GitCompare,Download,ArrowLeft,PanelRightOpen,Check,FolderSearch,Square,AlertTriangle,Bookmark} from 'lucide-react'
 import {useV} from './studio'
 import {Button,ModalBox,IconButton,Segment,Select,Hint,Switch} from './Controls'
 import {Doc,Solution,Patch,shortName,Scene} from './types'
@@ -11,11 +13,11 @@ import {MiniBike} from './Canvas'
 import {csv} from './output/tables'
 
 type Pair=[number,number]
-type Card={
+export type Card={
  path:string,relative:string,modified:number,error?:string,name:string,revision:string,color:string,accent:string,
  points:Record<string,Pair>,dims:Record<string,number>,frame:{id:string,line:Pair[]}[],sets:Record<string,number[]>,
  material:string,hub:number,head:number,wheel:Pair,tire:Pair,travel:number,hanger:string,shell:number,asymmetric:boolean,
- checks:number,errors:number,bottles:number,yoke:boolean
+ checks:number,errors:number,bottles:number,yoke:boolean,review?:Audit
 }
 type Catalog={folder:string|null,run:string,offset:number,count:number,busy:boolean,list:Card[],skipped:number}
 const initial:Catalog={run:'',folder:'',offset:0,count:0,busy:false,list:[],skipped:0}
@@ -158,7 +160,7 @@ export function Projects(){
  const [catalog,set]=useState<Catalog>(initial),[query,ask]=useState(''),[error,report]=useState('')
  const [filter,match]=useState('all'),[sort,order]=useState('recent'),[view,look]=useState('tiles')
  const [target,pick]=useState(''),[page,toPage]=useState(0),[transfer,copy]=useState<Card>(),[waiting,wait]=useState(false)
- const [explain,help]=useState(false)
+ const [explain,help]=useState(false),[review,openReview]=useState(false)
  const cursor=useRef(0),busy=useRef(false)
  const update=async(action='load')=>{
    if(busy.current)return
@@ -214,6 +216,7 @@ export function Projects(){
  }
  const favorites=(c:Card)=><button className={'starFile'+(favorite.includes(c.path)?' on':'')} onClick={e=>{e.stopPropagation();star(c)}} aria-label={favorite.includes(c.path)?'Remove star':'Star design'}><Star size={15} fill={favorite.includes(c.path)?'currentColor':'none'}/></button>
  const go=(item:Card)=>{if(!item.error)void v.open(item.path)}
+ if(review)return <Review list={items} name={leaf(folder||'Design folder')} back={()=>openReview(false)} chosen={target} pick={pick}/>
  if(transfer)return <Transfer item={transfer} back={()=>copy(undefined)}/>
  const select=()=>update('choose')
  return <ModalBox title="Design folder" tag={folder?leaf(folder):'Local projects'} extra="projectBrowser" foot={<>
@@ -256,6 +259,7 @@ export function Projects(){
         {waiting?<span>Reading {list.length}…</span>:<span title={folder}>{folder}</span>}
         {waiting&&<button onClick={stop}>Stop scan</button>}
         {!!skipped&&<span>{skipped} unavailable</span>}
+        <div className="grow"/><Button icon={ClipboardCheck} kind="subtle" disabled={waiting||!items.length} onClick={()=>openReview(true)}>Workshop review</Button>
       </div>
       <div ref={ref} className="folderScroll">
        {!shown.length?<div className="badThumb">{waiting?'Reading local drawings…':list.length?'No matches. Clear the search or change filters.':'No .bcad or .velo drawings here.'}</div>:

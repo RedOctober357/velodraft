@@ -244,7 +244,7 @@ pub fn solve(data:&Design)->Result<Solved,String>{
     }
     if g.head_profile=="butted"&&2.*(g.head_transition+g.head_flat)>ht_len+0.01{out.warn("ht","The head tube transitions overlap at mid-height.")}
     if g.bb_present&&height-g.crank-g.pedal_stack<=0.{out.error("parts","Pedal reaches the ground at bottom dead center.")}
-    if out.m["postInsertion"]<0.{out.error("parts","Seatpost does not reach the seat tube.")}
+    if out.m["postInsertion"]<0.{out.flag("error","parts","post","Seatpost does not reach the seat tube.")}
 
     for (id,a,b) in [("bb",Z*(-g.bb_width/2.),Z*(g.bb_width/2.)),("st",st_base,st_top),("tt",tt_a,tt_b),("ht",bottom,top),("dt",dt_a,dt_b)]{
         let member=build(id,a,b,&data.tubes[id],g,&mut out.issues);
@@ -395,14 +395,19 @@ fn clearance(data:&Design,out:&mut Solved){
     for (key,n) in [("chainstayGap",cs),("seatstayGap",ss),("toeClearance",toe),("leanAngle",lean),("frontGap",front_gap),
         ("compressionGap",compressed),("crownGap",tire_to_crown),("pedalGround",bottom),
         ("ringGap",ring_gap.min(999.)),("crankGap",crank_gap.min(999.))]{out.set(key,n)}
-    for (area,label,value) in [
-        ("cs","Rear tire to chainstays",cs),("ss","Rear tire to seatstays",ss),("st","Rear tire to seat tube",seat),("bb","Rear tire to BB shell",shell),
-        ("dt","Front tire to down tube at full compression",compressed),("fork","Tire to crown at full compression",tire_to_crown),
-        ("cs","Chainring to right chainstay",ring_gap),("cs","Cranks to stays",crank_gap)
+    for (area,label,value,target,active) in [
+        ("cs","Rear tire to chainstays",cs,"clearance",true),
+        ("ss","Rear tire to seatstays",ss,"clearance",true),
+        ("st","Rear tire to seat tube",seat,"clearance",true),
+        ("bb","Rear tire to BB shell",shell,"clearance",g.bb_present),
+        ("dt","Front tire to down tube at full compression",compressed,"fork",g.down_present),
+        ("fork","Tire to crown at full compression",tire_to_crown,"fork",true),
+        ("cs","Chainring to right chainstay",ring_gap,"clearance",g.bb_present),
+        ("cs","Cranks to stays",crank_gap,"clearance",g.bb_present)
     ]{
-        let msg=format!("{label} · {value:.1} mm estimated clearance.");
-        if !g.bb_present&&matches!(label,"Chainring to right chainstay"|"Cranks to stays"){continue}
-        if value<0.{out.error(area,msg)}else if value<g.min_gap{out.warn(area,msg)}
+        if active&&value!=999.&&value<g.min_gap{
+            out.flag(if value<0.{"error"}else{"warning"},area,target,format!("{label} · {value:.1} mm estimated clearance."))
+        }
     }
 }
 fn drivetrain(data:&Design,out:&mut Solved){

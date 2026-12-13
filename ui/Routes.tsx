@@ -42,7 +42,8 @@ export function FittingDialog(){
  const options=tubeOptions(v.data)
  const first=()=>({...fitting(),tube:options.some(([k])=>k==='dt')?'dt':options[0]?.[0]||'st'})
  const [rows,change]=useState<Fitting[]>(()=>v.s.routes.length?v.s.routes.map(r=>r.spec):[first()])
- const [i,pick]=useState(0),[blank,showBlank]=useState(false),[pitch,space]=useState(130)
+ const [i,pick]=useState(()=>v.sub.startsWith('fitting/')?clamp(Number(v.sub.slice(8))-1,0,rows.length-1):0),[blank,showBlank]=useState(false),[pitch,space]=useState(130)
+ useEffect(()=>{if(v.sub.startsWith('fitting/'))v.setSub('')},[])
  const [preview,set]=useState<Scene>(),[error,fail]=useState(''),[saving,lock]=useState(false)
  const design=useMemo(()=>({...doc.design,routes:rows}),[doc.design,rows])
  const busy=saving||preview?.doc.design!==design

@@ -113,7 +113,7 @@ pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Mem
     let mut ok=true;
     let mut bad=|msg:&str|{
         ok=false;
-        issues.push(Issue{level:"error".into(),area:id.into(),text:format!("{}{} · {}",t.label,if id.ends_with('L'){" (left)"}else{""},msg)});
+        issues.push(Issue{target:Some("bend".into()),level:"error".into(),area:id.into(),text:format!("{}{} · {}",t.label,if id.ends_with('L'){" (left)"}else{""},msg)});
     };
     let (corners,draw_end,overrun)=match corners(id,a,b,t){Ok(v)=>v,Err(msg)=>{bad(&msg);(vec![],b,0.)}};
     let mut bends=Vec::new();
@@ -157,9 +157,9 @@ pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Mem
     if !ok {bends.clear();d=0.;cursor=a;}
     let last=if ok{draw_end}else{b};
     let length=d+cursor.distance(last);
-    if overrun>1e-5{issues.push(Issue{level:"error".into(),area:id.into(),text:format!("{} · bend extends {:.1} mm past the joint. Reduce the last straight or bend before cutting.",t.label,overrun)});}
+    if overrun>1e-5{issues.push(Issue{target:Some("bend".into()),level:"error".into(),area:id.into(),text:format!("{} · bend extends {:.1} mm past the joint. Reduce the last straight or bend before cutting.",t.label,overrun)});}
     if !t.raw_butts && t.la+t.lb>length+1e-3 {
-        issues.push(Issue{level:"warning".into(),area:id.into(),text:format!("{} · butt zones overlap by {:.1} mm.",t.label,t.la+t.lb-length)});
+        issues.push(Issue{target:Some("stock".into()),level:"warning".into(),area:id.into(),text:format!("{} · butt zones overlap by {:.1} mm.",t.label,t.la+t.lb-length)});
     }
     let mut seq:Vec<(V,f64)>=vec![(a,0.)];
     let straight=|end:V,run:f64,out:&mut Vec<(V,f64)>|{

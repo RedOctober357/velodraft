@@ -530,6 +530,34 @@ try{
    const file=(await output('Save DXF')).toString()
    assert.ok(file.includes('BOSS_2_ST')&&file.includes('CARGO_1'))
  })
+ await run('workshop review, filtered PDF and CSV, jump to fitting',async()=>{
+   const doc=await call('new',{bike:'trail',name:'Red trail'})
+   const port=await call('update',{doc,patch:{routes:[{tube:'st',fromB:true,offset:100,length:24,width:8,kind:'port'}]}})
+   memory.projects={'Sample/Red trail.bcad':port,'Sample/Plain.velo':await call('new',{bike:'road',name:'Plain'})}
+   memory.cards=[]
+   for(const [path,doc] of Object.entries(memory.projects)){
+     memory.cards.push({...await call('project_card',{doc}),path,relative:path,modified:0})
+   }
+   await p.keyboard.press('Control+b')
+   await dialog.locator('.folderTile').first().waitFor()
+   await click('Workshop review')
+   assert.equal(await dialog.locator('.reviewFile').count(),2)
+   await click('Fittings',dialog)
+   await value('Search files or findings',dialog).fill('internal clearance')
+   assert.equal(await dialog.locator('.reviewFile').count(),1)
+   assert.match(await dialog.locator('.reviewFile').innerText(),/Red trail/)
+   const file=await PDFDocument.load(await output('Review PDF'))
+   assert.equal(file.getPageCount(),1)
+   const rows=(await output('Review CSV')).toString('utf8')
+   assert.match(rows,/Fitting 1/)
+   assert.doesNotMatch(rows,/Plain.velo/)
+   await click('Open & check')
+   await dialog.locator('button.checkItem').filter({hasText:'Fitting 1'}).click()
+   const f=dialog.locator('.fittingBody .fittingHead strong').first()
+   await f.waitFor()
+   assert.match(await f.textContent(),/#1/)
+   await click('Cancel',dialog)
+ })
  await run('cable guides, end swap, placement sheet, bands, DXF and undo',async()=>{
    const base=await save()
    await click('Parts');await choose('Component group','Cable guides');await click('Place cable guides')

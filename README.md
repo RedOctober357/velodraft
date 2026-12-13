@@ -13,6 +13,7 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Set wheel sizes, spacing and driving dimensions | New bike, then Geometry |
 | Import an individual BikeCAD drawing | Ctrl+O or drop a .bcad on the window |
 | Search designs or reuse a tube layout | Ctrl+B or drop a folder |
+| Review a whole folder, then jump to a specific warning | Ctrl+B → Workshop review → Open & check |
 | Review the frame at the bench | Stays, then Installed, Joints or Rehearse bends |
 | Switch between 90° square and 0° off square | Notching, then Angle reference |
 | Check orientation at a vertical mill | Notching, then Check orientation |
@@ -30,6 +31,8 @@ This application calculates design geometry. It does not assess material integri
 ### Compatibility
 
 The .bcad importer reads supported BikeCAD property values into a new model. It leaves the original file untouched. Keep originals and compare important dimensions and profiles. A .velo file saves the editable design as JSON. There is no .bcad writer, dependency on a running BikeCAD installation, or full-bike 3D export. Locally available supported component files can be browsed without copying the source library into this repository. See [coverage and limitations](docs/coverage.md).
+
+**Workshop review** reads the saved files under the selected folder. Filter the reports by operation, filename or warning text. PDF gives a grouped list and CSV has one row per finding. A hold applies to the affected modeled check or shop output. Correct the tube shape first and refresh after saving changes. Partial clearance readings exclude stays that fail the bend check. Inspect both sides and verify the actual fittings. An empty warning list only describes the checks the program knows how to perform.
 
 The application stores settings, recovery drafts, older versions, optional AI projects and temporary sharing state in `%LOCALAPPDATA%\Velodraft`. Back up project folders separately from the shop backup. A project can contain user notes and a reference photo.
 

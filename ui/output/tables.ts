@@ -51,7 +51,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
       !f.enabled?'':r.holds.length?'Hold':r.wrapIssue||'Band available']
  }))
  if(name==='geometry')return table(['Dimension','Value','Unit'],[
-  ...dimensions.filter(([key])=>Number.isFinite(s.m[key])&&!(key.endsWith('Gap')&&s.m[key]===999)).map(([key,title,unit])=>[title,s.m[key],unit??'mm']),
+  ...dimensions.filter(([key])=>(key!=='bbTireGap'||g.bbPresent)&&(key!=='frontGap'||g.downPresent)&&Number.isFinite(s.m[key])&&!(key.endsWith('Gap')&&s.m[key]===999)).map(([key,title,unit])=>[title,s.m[key],unit??'mm']),
   ['Fork offset',g.rake,'mm'],['Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],['BB width',g.bbWidth,'mm'],['Chainline'+(g.ring2||g.ring3?g.chainlineMid?' to midpoint':' to outer ring':''),g.chainLine,'mm']
  ])
  if(name==='points'){

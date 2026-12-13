@@ -34,11 +34,27 @@ pub fn card(doc:&Value)->Result<Value,String>{
         if t.bends.is_empty() || key.ends_with('L')&&!g.asymmetric || !available(&s,g,key){continue}
         sets[key]=Value::Array(t.bends.iter().map(|b|json!(b.radius)).collect())
     }
+    // Keep the summary small enough to browse locally. Include component
+    // notes but no user annotations, photos or complete design inputs.
+    let offered=|k:&str|s.m.get(k).copied().filter(|n|n.is_finite());
+    let lowest=|kind:&str|s.gaps.iter().filter(|c|c.kind==kind&&c.valid)
+        .min_by(|x,y|x.gap.total_cmp(&y.gap))
+        .map(|c|json!({"tube":c.id,"gap":c.gap,"station":c.station,"measured":c.measured}));
+    let review=json!({
+        "issues":s.issues,"imports":doc["sourceWarnings"].as_array().map(|a|a.iter().take(100).filter_map(Value::as_str).map(|m|m.chars().take(500).collect::<String>()).collect::<Vec<_>>()).unwrap_or_default(),
+        "post":g.post_type,"travel":g.post_travel,"postInsertion":offered("postInsertion"),
+        "postAvailable":offered("postAvailable"),"allowance":g.post_allowance,
+        "postMargin":offered("postMargin"),"postMinimum":offered("postMinimumMargin"),"collar":offered("dropperExtension"),
+        "bossStop":offered("bossStop"),"fittingStop":offered("fittingStop"),
+        "fittings":s.routes.iter().filter(|r|r.spec.enabled).count(),"off":s.routes.iter().filter(|r|!r.spec.enabled).count(),
+        "gapTarget":g.min_gap,"tire":lowest("tire"),"ring":lowest("ring"),"arm":lowest("arm"),
+        "heldStays":s.tubes.iter().filter(|(id,m)|matches!(id.as_str(),"cs"|"ss"|"csL"|"ssL")&&!m.form_ok).map(|(id,_)|id).collect::<Vec<_>>()
+    });
     let checks=s.issues.len()+doc["sourceWarnings"].as_array().map_or(0,Vec::len);
     let errors=s.issues.iter().filter(|x|x.level=="error").count();
     Ok(json!({
        "name":doc["name"],"revision":doc["revision"],"color":doc["style"]["frame"],"accent":doc["style"]["accent"],
-       "frame":frame,"points":points,"dims":dims,"sets":sets,"hub":g.hub_width,"head":g.head_angle,
+       "review":review,"frame":frame,"points":points,"dims":dims,"sets":sets,"hub":g.hub_width,"head":g.head_angle,
        "wheel":[g.front_bsd,g.rear_bsd],"tire":[g.front_dia,g.rear_dia],"shell":g.bb_width,
        "travel":g.travel,"hanger":g.hanger,"material":design.tubes["dt"].material,
        "errors":errors,"checks":checks,"asymmetric":g.asymmetric,"yoke":g.yoke,

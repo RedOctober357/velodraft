@@ -112,7 +112,7 @@ pub fn build(data:&Design,out:&mut Solved){
         }
         if gap<g.min_gap-0.00001{
             let msg=format!("{} · tire clearance is {gap:.1} mm.",t.label);
-            if gap<0.{out.error(part,msg)}else{out.warn(part,msg)}
+            if tube.form_ok{out.flag(if gap<0.{"error"}else{"warning"},part,"bridgeGap",msg)}
         }
         if (drilled||mode=="hole")&&u.angle_to(-Z)>0.1{
             out.warn(part,format!("{} · check drilling direction on the skew bridge.",t.label));

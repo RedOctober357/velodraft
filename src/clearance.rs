@@ -144,8 +144,9 @@ pub fn populate(d:&Design,out:&mut Solved){
     let tire=Envelope{axis:out.p["rear"],tire:true,low:g.rear_dia/2.-g.rear_tire,high:g.rear_dia/2.,face:0.,sign:1.,thickness:g.rear_tire,measured:false};
     for key in ["cs","csL","ss","ssL"]{
         let c=contact(&out.tubes[key],tire,"tire",0);
-        out.set(&format!("{key}Gap"),c.gap);
-        out.set(&format!("{key}GapStation"),c.station);
+        // A held path is drawn on its chord. Its preview is never a dimension.
+        out.set(&format!("{key}Gap"),if c.valid{c.gap}else{999.});
+        if c.valid{out.set(&format!("{key}GapStation"),c.station);}
         out.pt(&format!("{key}Near"),c.center);
         out.pt(&format!("{key}Skin"),c.surface);
         out.pt(&format!("{key}Tire"),c.target);
@@ -165,7 +166,7 @@ pub fn populate(d:&Design,out:&mut Solved){
             let face=outer-spacing-g.ring_thick/2.;
             let e=Envelope{axis:O,tire:false,low:(high-14.).max(0.),high,face,sign:1.,thickness:g.ring_thick,measured:dia>0.};
             let c=contact(&out.tubes["cs"],e,"ring",i);
-            ring_gap=ring_gap.min(c.gap);
+            if c.valid{ring_gap=ring_gap.min(c.gap);}
             out.gaps.push(c);
             spacing+=g.ring_spacing;
         }
@@ -177,8 +178,8 @@ pub fn populate(d:&Design,out:&mut Solved){
                 let face=sign*(g.q_factor/2.-g.crank_thick);
                 let e=Envelope{axis:O,tire:false,low,high,face,sign,thickness:g.crank_thick,measured:g.crank_check_start>0.&&g.crank_check_end>0.};
                 let c=contact(&out.tubes[key],e,"arm",0);
-                arm_gap=arm_gap.min(c.gap);
-                out.set(&format!("{key}ArmGap"),c.gap);
+                if c.valid{arm_gap=arm_gap.min(c.gap);}
+                out.set(&format!("{key}ArmGap"),if c.valid{c.gap}else{999.});
                 out.gaps.push(c);
             }
         }
@@ -245,7 +246,7 @@ pub fn limits(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
         !(0.0..=150.).contains(&target)||!(0.0..=240.).contains(&line){
         return Err("Check the mounted diameter, tire width, clearance target and chainline.".into())
     }
-    let held=["cs","csL","ss","ssL"].into_iter().filter(|id|!s.tubes[*id].form_ok).collect::<Vec<_>>();
+    let held=["cs","csL","ss","ssL","st","cbr","sbr"].into_iter().filter(|id|s.tubes.get(*id).is_some_and(|m|!m.form_ok)).collect::<Vec<_>>();
     let gaps=tire_margins(d,s,diameter,width);
     let (feature,gap)=limiting(&gaps);
     // With a fixed outside radius, broader round cross sections contain
@@ -269,13 +270,13 @@ pub fn limits(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
     widths.push(width);
     widths.sort_by(f64::total_cmp);widths.dedup_by(|a,b|(*a-*b).abs()<0.002);
     let mut tires=vec![];
-    for w in widths{
+    for w in widths.into_iter().filter(|_|held.is_empty()){
         let clear=tire_margins(d,s,diameter,w);
         let (id,gap)=limiting(&clear);
         tires.push(json!({"width":w,"gap":gap,"against":id,"cs":clear[0].1.min(clear[1].1),"ss":clear[2].1.min(clear[3].1)}));
     }
     let mut rings=vec![];
-    if g.bb_present{
+    if g.bb_present&&s.tubes["cs"].form_ok{
         let line_outer=line+s.m["outerRingLine"]-g.chain_line;
         let mut sizes:Vec<f64>=(-6..=6).map(|k|(g.ring+(k*2) as f64).clamp(5.,220.)).collect();
         sizes.dedup();
@@ -287,9 +288,11 @@ pub fn limits(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
             rings.push(json!({"teeth":count,"diameter":r*2.,"measured":measured,"gap":c.gap,"station":c.station}));
         }
     }
-    let values=gaps.iter().map(|(k,n)|(k.to_string(),json!(n))).collect::<serde_json::Map<_,_>>();
-    Ok(json!({"contacts":s.gaps,"fixedFrame":true,"width":width,"diameter":diameter,"target":target,
-        "limiting":feature,"gap":gap,"gaps":values,"held":held,"maxWidth":max_width,"maxFeature":width_feature,
+    let values=gaps.iter().filter(|(k,_)|match *k{
+        "bridgeSS"=>!held.contains(&"sbr"),"bridgeCS"=>!held.contains(&"cbr"),_=>!held.contains(k)
+    }).map(|(k,n)|(k.to_string(),json!(n))).collect::<serde_json::Map<_,_>>();
+    Ok(json!({"contacts":s.gaps.iter().filter(|x|x.valid).collect::<Vec<_>>(),"fixedFrame":true,"width":width,"diameter":diameter,"target":target,
+        "limiting":held.is_empty().then_some(feature),"gap":held.is_empty().then_some(gap),"gaps":values,"held":held,"maxWidth":max_width,"maxFeature":held.is_empty().then_some(width_feature),
         "capped":capped,"tires":tires,"chainLine":line,"rings":rings,"yoke":g.yoke,
         "assumptions":"Contacts describe the current frame. Trials hold stay positions fixed. Width scan uses round sections at one outside diameter. Ring scan tests the outer ring only. Excludes yoke shape, spider, chain, knobs, runout, flex, fenders and hardware. Resolve held stays before use."}))
 }
