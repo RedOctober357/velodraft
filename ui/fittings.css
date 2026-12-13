@@ -1,0 +1,42 @@
+.modal.fittingModal{width:min(1120px,96vw)}
+.fittingGrid{display:grid;grid-template-columns:201px minmax(0,1fr) 284px;font-size:12px;line-height:1.43}
+.fittingGrid p{font-size:11.8px;line-height:1.45;color:var(--muted);margin:0}
+.fittingGrid>aside,.fittingBody,.fittingClones{display:flex;flex-direction:column;min-width:0;gap:10px}
+.fittingGrid>aside{padding:14px 15px;background:var(--paper)}
+.fittingList{border-right:1px solid var(--stroke)}
+.fittingHead,.fittingStation>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fittingHead>span,.fittingStation>div{font-size:11.5px;color:var(--muted)}
+.fittingHead strong{font-size:13px}
+.fittingMenu{overflow:auto;max-height:clamp(190px,38vh,480px);display:grid;gap:4px;scrollbar-width:thin}
+.fittingMenu>button{display:flex;align-items:center;gap:8px;text-align:left;min-height:54px;padding:7px 6px;border:1px solid transparent;border-radius:8px;font-size:12px;font-weight:570;line-height:1.4}
+.fittingMenu>button svg{margin-left:auto;flex:none}
+.fittingMenu>button:hover{background:var(--base)}
+.fittingMenu small{display:block;color:var(--muted);font-size:11px;font-weight:450;margin-top:1px}
+.fittingMenu>button.current,.fittingDirections button[aria-pressed=true]{color:#145ab7;border-color:#a6c3ef;background:#e8f2ff}
+.fittingId{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;color:white;font-size:11px;flex:none}
+.fittingClones{margin-top:auto;border-top:1px solid var(--stroke);padding-top:14px;gap:8px}
+.fittingGrid .overline{margin:4px 0 0;font-size:10.3px}
+.fittingBody{padding:18px}
+.fittingBike{width:100%;height:clamp(168px,26vh,324px);background:radial-gradient(circle,#d8e3f0 1px,transparent 1px) 3px 4px / 16px 16px,#f6f9fc;border-radius:9px;border:1px solid var(--soft)}
+.fittingStation{border-radius:8px;border:1px solid var(--stroke);padding:9px 12px;display:grid;gap:3px}
+.fittingStation svg{max-height:45px;display:block;width:100%}
+.fittingStation input{margin:0 3.5%;width:93%}
+.fittingClocks{display:grid;grid-template-columns:1fr 1fr 1.03fr;gap:7px}
+.fittingClocks .sheetArt{height:auto;aspect-ratio:73/49;position:relative;overflow:hidden;border-radius:8px;align-self:center}
+.fittingClocks svg{position:absolute;inset:0}
+.fittingNums{display:grid;align-content:center;grid-template-columns:1fr;gap:6px;padding:1px 5px}
+.fittingNums div{display:grid;grid-template-columns:auto auto;line-height:1.45;font-size:11.1px;color:var(--muted)}
+.fittingNums span:first-child{grid-column:span 2;font-weight:600;color:var(--ink)}
+.fittingNums b{text-align:right;font:500 11.8px/1.45 var(--mono);color:var(--ink)}
+.fittingNums small{font-size:11px;color:var(--muted)}
+.fittingGrid .fittingForm{gap:8px;border-left:1px solid var(--stroke)}
+.fittingGrid .fittingClones{margin-bottom:8px}
+.fittingDirections button{min-width:0}
+.fittingForm input[type=range]{width:97%;margin:0 auto}
+.fittingForm .selectfield.inline .selectwrap{flex:1;max-width:180px}
+.fittingDirections{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.fittingDirections button{display:grid;gap:3px;padding:6px 2px;border-radius:7px;border:1px solid var(--stroke);background:var(--base);font-size:11px;text-align:center}
+.fittingDirections button:hover{border-color:var(--blue)}
+.fittingDirections b{font-size:13px}
+@media(max-width:1030px){.fittingGrid{grid-template-columns:175px minmax(0,1fr) 245px}.fittingGrid>aside,.fittingBody{padding:12px 10px;gap:8px}.fittingGrid .fittingMenu>button{font-size:11px}.fittingHead strong{font-size:12px}.fittingForm .selectfield.inline .selectwrap{max-width:155px}.fittingNums{gap:3px}.fittingStation>div{font-size:10.5px}}
+@media(max-width:870px){.fittingGrid{grid-template-columns:minmax(0,1fr) 238px}.fittingList{grid-column:span 2}.fittingGrid .fittingList{display:flex;flex-direction:row;align-items:center}.fittingMenu,.fittingClones{display:flex;flex-direction:row;align-items:center;align-self:stretch}.fittingClones{margin-left:auto;padding:0;flex-wrap:wrap;border:0;justify-content:end}.fittingMenu button{flex:none}.fittingClones .overline,.fittingModal .minor{display:none}}

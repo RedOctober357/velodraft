@@ -1,6 +1,7 @@
 // 2D model space, millimeters. A single list drives the preview and export.
 // Circles remain circles. Tube envelopes are sampled along the solved axis.
 import {Scene,V,Pattern,activeIds,shortName,shopName,profile} from '../types'
+import {bandOK,tag,footprint,registrations,colorIndex} from '../fittings'
 import {sector} from '../print/cone'
 import {localViews,receive,stripeWord,crossBridge,doubleWord} from '../shop'
 import {pt,off,dist,xy,fmt,compact,add,sub,mul} from '../math'
@@ -115,6 +116,27 @@ class Drawing{
    return rows.join('\r\n')+'\r\n'
  }
 }
+export function fittingDxf(scene:Scene){
+ const out=new Drawing('Cable fitting bands','Paper layouts in millimeters. A left, B right. Crosses locate centers. Check real hardware before cutting.')
+ let x=0
+ for(const [i,p] of scene.s.routes.entries()){
+   if(!p.mark||!bandOK(p))continue
+   const m=p.mark,circ=Math.PI*m.h,mid=pt(x+p.band/2,-circ*.5)
+   const id='MARK_'+(i+1)+'_'+p.spec.tube.toUpperCase()
+   out.poly(id+'_BAND',[pt(x,0),pt(x+p.band,0),pt(x+p.band,-circ),pt(x,-circ)],true)
+   out.cross(id+'_CENTER',mid,2.6,7)
+   out.poly(id+'_ENVELOPE',footprint(p).map(u=>off(mid,u.x,-u.y)),true,colorIndex(p))
+   for(const r of registrations(p))for(const delta of r.drive?[-.42,.42]:[0]){
+      out.line(id+(r.drive?'_DOUBLE':'_SINGLE'),pt(x,-r.y+delta),pt(x+p.band,-r.y+delta),r.drive?2:5)
+   }
+   out.label('NOTES',pt(x,11),tag(p,i),2.7)
+   out.label('NOTES',pt(x,5),'A '+fmt(m.a,2)+'  /  B '+fmt(m.b,2),2.7)
+   out.label('NOTES',pt(x,-circ-6),'A LEFT   /   DRIVE DOUBLE',2.58)
+   x+=Math.max(p.band+16,78)
+ }
+ if(!x)throw Error('No eligible round, straight sections for 1:1 bands.')
+ return out
+}
 export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,contacts:boolean,triangle:boolean}){
  const {doc,s}=scene,{p,tubes}=s,{g}=doc.design
  const out=new Drawing('Frame layout','BB at 0,0. X forward, Y up. Side projection in mm at design sag. Lines terminate at joint datums.')
@@ -136,6 +158,13 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
  if(!options.triangle){
   if(g.enableCSBridge)out.ring('BRIDGES',p.bridgeCS,doc.design.tubes.cbr.h/2)
   if(g.enableSSBridge)out.ring('BRIDGES',p.bridgeSS,doc.design.tubes.sbr.h/2)
+ }
+ for(const [i,row] of s.routes.entries()){
+   const a=row.mark,f=row.spec
+   if(!a||!f.enabled||!ids.includes(f.tube))continue
+   const key=(row.holds.length?'HOLD_':'')+'FITTING_'+(i+1)+'_'+f.tube.toUpperCase()
+   out.cross(key,a.skin,2.5,colorIndex(row))
+   out.line(key+'_AXIS',a.skin,add(a.skin,mul(a.ray,8)),colorIndex(row))
  }
  for(const [k,row] of s.mounts.entries()){
    const r=row.spec

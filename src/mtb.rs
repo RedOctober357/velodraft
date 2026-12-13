@@ -85,6 +85,10 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     if g.seat_bore>0.&&(g.seat_bore-g.post_dia).abs()>0.05{out.warn("st","The specified finished bore and seatpost diameter differ. Verify the fit or selected shim.")} 
     let avail=if g.post_clear_depth>0.{seat_limit.min(g.post_clear_depth)}else{seat_limit};
     let avail=avail.min(out.m.get("bossStop").copied().unwrap_or(f64::INFINITY));
+    let avail=avail.min(out.m.get("fittingStop").copied().unwrap_or(f64::INFINITY));
+    if g.post_type!="dropper"&&depth+g.post_allowance>avail+0.01&&out.m.get("fittingStop")==Some(&avail){
+        out.error("fit",format!("Seatpost reaches a cable port or fitting by {}. Check the internal projection.",reported(depth+g.post_allowance-avail)));
+    }
     if g.post_type!="dropper"&&depth+g.post_allowance>avail+0.01&&out.m.get("bossStop")==Some(&avail){
         out.error("fit",format!("Seatpost reaches a boss by {}. Check the actual internal projection.",reported(depth+g.post_allowance-avail)));
     }

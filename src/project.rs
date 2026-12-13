@@ -172,8 +172,8 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){
-        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"){
-            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, hoods, choices, name, notes, revision or style."))
+        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"routes"){
+            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, hoods, choices, name, notes, revision or style."))
         }
     }
     let mut base=json!({"g":{},"tubes":{}});
@@ -236,6 +236,10 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
                 }
             }
         }
+    }
+    if let Some(routes)=patch.get("routes"){
+        if !routes.is_array(){return Err("Supply a list of fittings.".into())}
+        base["routes"]=routes.clone();
     }
     if let Some(hoods)=patch.get("hoods"){
         if !hoods.is_array(){return Err("Supply a list of stay flanges.".into())}

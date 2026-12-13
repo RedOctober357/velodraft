@@ -393,6 +393,27 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
     }
     let hardware=json!({"sourcePost":src.get("Seatpost type"),"dropout":src.get("StaticDropout"),"yoke":src.get("Yoke type"),"count":p.len()});
     if full{
+        let visible=!p.contains_key("Display CABLE_GUIDES")||src.yes("Display CABLE_GUIDES");
+        for (tube,word) in [("dt","DOWNTUBE"),("st","SEATTUBE"),("tt","TOPTUBE"),("cs","dCSSIDE"),("csL","nCSSIDE"),("ss","dSSSIDE"),("ssL","nSSSIDE")]{
+            for i in 0..64{
+                let key=|s:&str|format!("CblGuide {word}{i} {s}");
+                if !p.contains_key(&key("X")){continue}
+                if design.routes.len()>=64{warnings.push("Cable positions exceed the 64-fitting limit.".into());break}
+                let kind=src.idx(&key("STYLE"));
+                let slot=kind==1;
+                let offset=n(&key("X"),0.);
+                let l=n(&key(if slot{"L2"}else{"L"}),if slot{20.}else{12.});
+                let w=n(&key(if slot{"D2"}else{"D"}),9.);
+                let valid=(0..=1).contains(&kind)&&(1.0..=160.).contains(&l)&&(1.0..=100.).contains(&w)&&(0.0..=10000.).contains(&offset);
+                if !valid{warnings.push(format!("{tube} · Review disabled cable fitting {}.",i+1))}
+                design.routes.push(crate::routes::Fitting{
+                    tube:tube.into(),kind:if slot{"port"}else{"guide"}.into(),service:"other".into(),
+                    enabled:valid&&visible&&src.yes(&key("show")),from_b:src.yes(&key("SWCH")),offset:offset.clamp(0.,10000.),
+                    side:true,clock:(90.-n(&key("THETA"),0.)).rem_euclid(360.),length:l.clamp(1.,160.),width:w.clamp(1.,100.),flush:false
+                });
+            }
+        }
+        if !design.routes.is_empty(){warnings.push("Check cable fittings in Parts. Imported side distances, guide envelopes and port centers require verification before marking.".into());}
         // Hidden placements remain available to the builder. They must
         // not impose a post stop or put holes on the job sheet.
         let visible=src.yes("Display WATERBOTTLES");

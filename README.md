@@ -6,7 +6,7 @@ An independent Windows application for bicycle design, fit and framebuilding. On
 
 Download the **Windows x64** zip from [Releases](../../releases), extract the whole folder, then run **Velodraft.exe**. The separate `velodraft-mcp.exe` process is started by an MCP client. There is no installer. Release builds here are unsigned and intended for private evaluation.
 
-Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*, *OneUp*, *die radius* or *printer*. Choose **Pine Ridge 29** to practice with the example used throughout the included **Quick start.pdf**. The second exercise, **Slider practice**, uses a fictional housing and four test pads. Keep both exercises separate from real designs.
+Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*, *OneUp*, *die radius* or *printer*. Choose **Pine Ridge 29** to practice with the example used throughout the included **Quick start.pdf**. **Slider practice** uses a fictional housing and four test pads. **Cable practice** includes hose guides and a dropper port. Keep all exercises separate from real designs.
 
 | Task | In the app |
 | --- | --- |

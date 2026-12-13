@@ -160,6 +160,25 @@
         "The estimated crank envelope cannot describe every forging. Set your own gap targets and verify real components through travel and rotation."
       ],
       [
+        "routes",
+        "Place cable guides and ports",
+        "Design  /  Parts  /  Cable guides",
+        "Locate hose guides, port centers and single bosses on a specific tube. Cable practice.velo has four guides and a dropper port.",
+        [
+          "Set the first center",
+          "Choose the tube, end and position. Side view keeps a projected distance. Along tube uses the developed length."
+        ],
+        [
+          "Check the clock",
+          "Set the face looking into A. Read either clock after bending. On blank follows the stripe from your chosen feed end."
+        ],
+        [
+          "Print the layout",
+          "Copy at a pitch or mirror to the opposite side. Save Layout PDF for the schedule and eligible bands. Apply layout to keep it."
+        ],
+        "Print at actual size. Verify the hardware and cable path. The cross marks a center. The dashed envelope does not specify a drill size. Seat tube ports can limit post insertion."
+      ],
+      [
         "mounts",
         "Place bottle and cargo bosses",
         "Design  /  Parts  /  Cargo",

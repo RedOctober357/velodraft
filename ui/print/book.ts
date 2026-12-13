@@ -10,6 +10,7 @@ import {runCard,stayTemplates,StayMode} from './stays'
 
 import {StayPair} from '../rear'
 import {rearSheets} from './rear'
+import {fittingLayout,fittingBands} from './fittings'
 import {bossSheets} from './mounts'
 import {bridgeSheet} from './bridges'
 import {gapsReport} from './gaps'
@@ -29,6 +30,8 @@ export const jobs={
  RearFull:'Installed top view · 1:1',
  Bridges:'Stay bridges',
  Mounts:'Bottle & cargo bosses',
+ Fittings:'Cable fitting schedule',
+ Bands:'Fitting bands · 1:1',
  Bends:'Bender record',
  Strips:'Blank marking strips · 1:1',
  Notching:'Mill setup sheets',
@@ -70,6 +73,11 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Stock')return ids.map(key=>stockCard(ctx,key))
  if(kind==='Cut')return [cutList(ctx)]
  if(kind==='Rear'||kind==='RearFull')return rearSheets(ctx,opt.pair??'cs',opt.station,kind==='RearFull')
+ if(kind==='Fittings'||kind==='Bands'){
+    const pages=kind==='Bands'?fittingBands(ctx):fittingLayout(ctx)
+    if(!pages.length)throw Error(kind==='Bands'?'No 1:1 bands available. Check the fitting layout, end cuts and tube sections.':'Enable a fitting in Parts → Cable guides before printing.')
+    return pages
+ }
  if(kind==='Mounts'){
     const rows=bossSheets(ctx)
     if(!rows.length)throw Error('Enable a row in Parts → Cargo before printing.')

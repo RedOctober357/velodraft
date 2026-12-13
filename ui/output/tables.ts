@@ -24,7 +24,7 @@ export function csv(t:DataTable){
  return '\uFEFF'+[t.columns,...t.rows].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
 }
 export const tableTitles={
- geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',stock:'Tube cut list',
+ geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
 }
 export type TableName=keyof typeof tableTitles
@@ -41,6 +41,15 @@ const dimensions:[string,string,string?][]=[
 export function tableData(b:Batch,name:TableName):DataTable{
  const {doc,s,shop}=b,ids=activeIds(doc.design,s),{g}=doc.design
  const table=(columns:string[],rows:Cell[][])=>({title:tableTitles[name],columns:['Design','Revision',...columns],rows:rows.map(a=>[doc.name,doc.revision,...a])})
+ if(name==='routes')return table(['Fitting','Tube','Kind','Line','Status','From','Input convention','Offset mm','Envelope length mm','Width mm',
+      'Along from A mm','Along from B mm','Side from A mm','Side from B mm','Tip A mm','Tip B mm','Local A CW deg','Local B CW deg','Blank A CW deg','Blank B CW deg',
+      'Skin X mm','Skin Y mm','Skin Z mm','Wall mm','Seatpost stop mm','Wrap'],s.routes.map((r,i)=>{
+    const f=r.spec,a=r.mark
+    const status=!f.enabled?'OFF':r.holds.length?'HOLD / '+r.holds.join(' / '):'Review on frame'
+    return [i+1,shopName(f.tube),f.kind,f.service,status,f.fromB?'B':'A',f.side?'Projected side':'Developed',f.offset,f.length,f.width,
+      a?.a,a?.b,a?.sideA,a?.sideB,a?.tipA,a?.tipB,a?.clockA,a?.clockB,a?.blankA,a?.blankB,a?.skin.x,a?.skin.y,a?.skin.z,a?.wall,r.stop,
+      !f.enabled?'':r.holds.length?'Hold':r.wrapIssue||'Band available']
+ }))
  if(name==='geometry')return table(['Dimension','Value','Unit'],[
   ...dimensions.filter(([key])=>Number.isFinite(s.m[key])&&!(key.endsWith('Gap')&&s.m[key]===999)).map(([key,title,unit])=>[title,s.m[key],unit??'mm']),
   ['Fork offset',g.rake,'mm'],['Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],['BB width',g.bbWidth,'mm'],['Chainline'+(g.ring2||g.ring3?g.chainlineMid?' to midpoint':' to outer ring':''),g.chainLine,'mm']

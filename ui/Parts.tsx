@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react'
 import {MoveDown,ChevronRight,ArrowRight,ArrowDownToLine,ArrowUpFromLine,ExternalLink,Ruler,ArrowLeftRight,Table2,ChevronsDownUp,Activity,Check,Scissors,BookMarked,CircleDot,Settings2,ArrowDown,TriangleAlert,SlidersHorizontal} from 'lucide-react'
+import {FittingControls} from './Routes'
 import {MountControls} from './Mounts'
 import {useV} from './studio'
 import {Num,Select,Segment,NumberBox,Button,IconButton,Hint,Section,Switch,Metric,Stat,ModalBox,fieldPairs,frontMethods} from './Controls'
@@ -99,6 +100,7 @@ function Seatpost(){
    <Num k="seatBore" label="Finished bore" min={0} help="Enter the nominal post size the seat tube accepts. Zero estimates bore from tube OD and wall."/>
    {g.seatBore<=0&&<Stat label="Tube ID estimate" n={m.nominalSeatBore} warn={m.nominalSeatBore<g.postDia-.05}/>}
    <Stat label="Straight depth" n={m.straightSeatDepth}/>
+   {m.fittingStop!=null&&<Stat label="First cable fitting" n={m.fittingStop} warn={m.fittingStop<m.postInsertion+g.postAllowance}/>}
    {m.bossStop!=null&&<>
      <Stat label="First boss edge" n={m.bossStop} warn={m.bossStop<m.postInsertion+g.postAllowance}/>
      <Jump part="Cargo">Check bosses</Jump>
@@ -180,7 +182,7 @@ export function Parts(){
   <Select aria="Component group" value={tab} options={partTabs} accent set={v.setTopic}/>
  </div>
  <div key={tab}>
- {tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Dropouts'?<Dropouts/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:<Cockpit/>}
+ {tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Dropouts'?<Dropouts/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
  </div></>
 }
 

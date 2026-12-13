@@ -129,6 +129,15 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
    const color=doc.style.paintTubes?.[id]||((doc.style.finish==='contrast'&&id==='ht'||doc.style.finish==='rear'&&['cs','ss'].includes(id)||doc.style.finish==='split'&&['ht','tt','ss'].includes(id))?doc.style.accent:doc.style.frame)
    strokes(t.outlines,full?.36:other?.22:.29,other?soft:edge,other?[3,2]:[],true,full||other?'':opt.paint?color:'#ebf2fa')
  }
+ q.layer='FITTINGS'
+ for(const row of s.routes){
+   const f=row.spec,p=row.mark
+   if(!p||!f.enabled||row.holds.length||!ids.includes(f.tube))continue
+   const c=f.kind==='guide'?add(p.skin,mul(p.ray,f.width*.5)):p.skin
+   const half=mul(p.axis,f.length*.5)
+   strokes([sub(c,half),add(c,half)],full?.48:.36,C.navy)
+   if(full||opt.centers)axis(p.skin,full?2.15:.95)
+ }
  q.layer='BOSSES'
  for(const row of s.mounts){
     const a=row.spec

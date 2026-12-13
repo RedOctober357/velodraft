@@ -52,6 +52,18 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
        shell.cylinder(start,seat,9.5,k.accent,12,11)
      }
    }
+   for(const row of s.routes.filter(x=>x.spec.enabled&&use(x.spec.tube))){
+     const a=row.mark,f=row.spec
+     if(!a)continue
+     const r=f.width*.5,c=row.holds.length?'#d17936':f.kind==='port'?color.dark:color.steel
+     if(f.kind==='boss')shell.cylinder(add(a.skin,mul(a.ray,-1)),add(a.skin,mul(a.ray,3)),r,c,18)
+     else{
+        const p=f.kind==='guide'?add(a.skin,mul(a.ray,r-.28)):add(a.skin,mul(a.ray,-r*.72))
+        const z=mul(a.axis,f.length*.5)
+        shell.cylinder(sub(p,z),add(p,z),r,c,24)
+        if(f.kind==='guide')shell.cylinder(sub(p,mul(z,1.01)),add(p,mul(z,1.01)),r*.63,color.dark,18)
+     }
+   }
    for(const row of s.mounts.filter(x=>x.spec.enabled&&use(x.spec.tube))){
      const {spec:q,envelope:e}=row,cargo=e&&group==='bike'
      for(const b of row.marks){

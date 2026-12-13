@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -65,6 +65,10 @@ try{
   await dialog.getByLabel('Try a different fork').selectOption('lyrik150')
   await click('Bottom out');await shot('sag');await esc()
   await click('Clearance');await p.locator('.gapCard').waitFor();await shot('gap')
+ })
+ await run('routes',async()=>{
+  await open('Cable practice');await click('Parts');await choose('Component group','Cable guides')
+  await click('Edit cable layout');await dialog.locator('.fittingMenu>button').nth(4).click();await shot('routes')
  })
  await run('stays',async()=>{
   await click('Stays');await p.locator('.bendtable').waitFor();await shot('cs')

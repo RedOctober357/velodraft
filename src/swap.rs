@@ -46,6 +46,13 @@ fn drift(d:&Design,s:&Solved,next:&Solved,pitch:f64,axle:V)->Result<Value,String
             marks+=1;
         }
     }
+    if s.routes.len()!=next.routes.len(){return Err("The number of fittings changed.".into())}
+    for (p,q) in s.routes.iter().zip(&next.routes){
+        if let (Some(a),Some(b))=(&p.mark,&q.mark){
+            worst=worst.max(residual(a.center,b.center)).max(residual(a.skin,b.skin));
+            marks+=1;
+        }else if p.mark.is_some()!=q.mark.is_some(){return Err("A fitting moved off the tube.".into())}
+    }
     if !worst.is_finite()||worst>0.001{return Err(format!("This swap would move a frame point by {worst:.4} mm. Leave the trial as a preview."))}
     Ok(json!({"maxDrift":worst,"tubes":tubes,"bends":bends,"stations":stations,"mounts":marks,"held":held}))
 }

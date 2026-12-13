@@ -7,7 +7,7 @@ import {firstPrefs} from '../ui/types'
 import {produce} from '../ui/print/book'
 import {swapSheet} from '../ui/print/swap'
 import {packDefault} from '../ui/print/packet'
-import {frameDxf,patternDxf,stayDxf} from '../ui/output/dxf'
+import {fittingDxf,frameDxf,patternDxf,stayDxf} from '../ui/output/dxf'
 import {guideNote} from '../ui/shop'
 import {zipSync,strToU8} from 'fflate'
 function call(cmd,args){
@@ -35,6 +35,11 @@ async function build(){
  await pdf('Mill-and-wraps',[...pages('Notching','tt',{notch:true}),...pages('Notching','dt',{notch:true})])
  await pdf('Workshop',pages('Pack','all',{pack:{...packDefault,stock:true}}))
  await pdf('Design',[...pages('Design'),...pages('Spec'),...pages('Wheels'),...pages('Clearance')])
+ const cables=call('read',{name:'Cable practice.velo',text:await readFile(path.join(root,'Cable practice.velo'),'utf8')})
+ const cableCtx={...ctx,doc:cables,s:call('solve',{design:cables.design})}
+ const guides=['Fittings','Bands'].flatMap(kind=>produce(cableCtx,{kind,id:'all',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false}))
+ await save('Cable-fittings-Letter.pdf',await pdfFile(guides,cables,'Cable fittings'))
+ await save('Cable-bands.dxf',fittingDxf(cableCtx).file())
  const trial=call('frame_swap',{design,choices:{fork:'lyrik150',rear:'mx25',front:'trail25'}})
  await pdf('Fork-and-wheel-trial',[swapSheet(ctx,trial,'Lyrik E1 · 29″ × 150 · 44 offset')])
  await pdf('Check-print-scale',pages('Scale'))
@@ -55,7 +60,9 @@ async function build(){
  await save('Read first.txt',[
    'Pine Ridge 29   /   Sample workshop drawings',
    '',
-   'These files match Pine Ridge 29.velo in Example designs. All dimensions are in millimeters.',
+   'The base example is Pine Ridge 29.velo. All dimensions are in millimeters.',
+   'Fork-and-wheel-trial is a mixed-wheel comparison with a 150 mm fork.',
+   'Cable-fittings and Cable-bands match Cable practice.velo. Dashed envelopes are not hole sizes.',
    'The geometry and setup values are for practice. Use your own verified stock and tooling.',
    '',
    'Begin with Check-print-scale-Letter.pdf. Print on US Letter at Actual size (100%).',

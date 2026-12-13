@@ -61,6 +61,14 @@ async def run(exe):
                 assert (await call('boss_layout',row=1))['ranges']
                 await call('boss_layout',row=2,fail=True)
                 await call('patch_design',patch={'mounts':[]})
+                fittings=await call('preview_fittings',add=[{'kind':'port','tube':'dt','offset':90,'clock':90,'length':25,'width':8}])
+                row=fittings['placements'][0]
+                assert row['mark']['clockB']==270 and row['band']>0
+                assert (await call('get_design',group='routes'))['routes']==[]
+                await call('patch_design',patch=fittings['patch'])
+                assert abs((await call('measurements'))['routes'][0]['mark']['b']-90)<1e-6
+                await call('preview_fittings',add=[{'tube':'bad'}],fail=True)
+                await call('patch_design',patch={'routes':[]})
                 fit=await call("fit_limits",width=66,diameter=754,target=5)
                 assert len(fit["contacts"])==7 and fit["maxWidth"]>0 and fit["fixedFrame"]
                 await call("fit_limits",width=-5,fail=True)

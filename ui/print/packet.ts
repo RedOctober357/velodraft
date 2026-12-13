@@ -4,6 +4,7 @@ const errorText=(error:unknown)=>error instanceof Error?error.message:String(err
 import {PrintCtx,Sheet,C,head,foot,table,newSheet,pageMargin,note} from './draft'
 import {designReport,frameDefault,plotFrame,riderReport} from './frame'
 import {rearSheets} from './rear'
+import {fittingLayout,fittingBands} from './fittings'
 import {bossSheets} from './mounts'
 import {bridgeSheet} from './bridges'
 import {gapsReport} from './gaps'
@@ -69,12 +70,14 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
  if(rig.adapter||rig.j.raw||rig.j.left||rig.j.right||rig.j.bare)group('Fixture tooling',[stackSheet(ctx)])
  group('Installed stay pairs',[...rearSheets(ctx,'cs'),...rearSheets(ctx,'ss')])
  group('Bottle and cargo bosses',bossSheets(ctx))
+ group('Cable fittings',fittingLayout(ctx))
  series('Bridge placement',ids.filter(id=>id==='cbr'||id==='sbr'),i=>[bridgeSheet(ctx,i)])
  if(pack.stock)series('Stock profiles',ids,i=>[stockCard(ctx,i)])
  if(pack.records)series('Bender records',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>[runCard(ctx,ctx.runs[i])])
  const jointIds=ids.filter(i=>ctx.pats.some(p=>p.id===i))
  if(pack.mills)series('Mill setups',jointIds,i=>[millCard(ctx,ctx.pats,i)])
  if(pack.wraps||pack.layouts||pack.strips)group('Printer check',[scaleTest(ctx)])
+ if(pack.wraps)group('Fitting bands',fittingBands(ctx))
  if(pack.strips)series('Bend marking strips · 1:1',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>stripSheets(ctx,ctx.runs[i]))
  if(pack.wraps)series('Paper wraps · 1:1',jointIds,i=>wrapPages(ctx,ctx.pats,[i]))
  if(pack.layouts)series('Stay drawings · 1:1',ids.filter(i=>/^(cs|ss)/.test(i)),i=>stayTemplates(ctx,i,'both'))

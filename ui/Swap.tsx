@@ -38,7 +38,7 @@ export function SwapReview({trial,preset,wheels,back}:{trial:ForkTrial,preset:st
  const apply=async()=>{
    if(!q||busy)return
    lock(true)
-   try{await v.patch(q.patch);v.dismiss()}finally{lock(false)}
+   try{const action=v.patch(q.patch);v.dismiss();await action}finally{lock(false)}
  }
  return <ModalBox wide extra="swapDialog" title="Review fork & wheel swap" tag="Fixed frame  /  At rider sag" foot={<>
    <Button icon={ArrowLeft} onClick={back} disabled={busy}>Edit trial</Button>

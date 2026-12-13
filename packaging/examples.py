@@ -30,6 +30,11 @@ for i,(bike,name) in enumerate(templates):
         file['design']['tubes']['cs']['bends'][1]['radius']=170
         file['design']['tubes']['ss']['bends'][1]['radius']=130
     save(file)
+demo=call('new',bike='trail',name='Cable practice')
+demo=call('update',doc=demo,patch={'routes':[{'tube':'dt','offset':n,'clock':180} for n in [95,280,465,650]]+
+     [{'tube':'tt','offset':87,'clock':50,'kind':'port','service':'dropper','length':24,'width':8}]})
+demo['notes']='Practice guide layout. Open Parts, Cable guides, Edit cable layout. Verify the actual hardware and routing before cutting.'
+save(demo)
 doc=call('new',bike='trail',name='Slider practice',choices={'gearing':'single','hanger':'sliding'})
 d=doc['design'];g=d['g']
 g.update(sliderModel='custom',sliderAxis=-4.5,sliderTravel=20,sliderLift=16,sliderPosition=4,dropoutType='slider',csEndX=45,csEndY=2,ssEndX=40,ssEndY=36,csInset=-16,ssInset=-16)

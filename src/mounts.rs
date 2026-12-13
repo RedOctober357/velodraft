@@ -270,7 +270,7 @@ pub fn positions(d:&Design,out:&Solved,index:usize,target:f64)->Result<serde_jso
             let min=(spec.diameter+row.spec.diameter)/2.;
             candidate.marks.iter().any(|a|row.marks.iter().any(|b|(a.a-b.a).abs()<min))
         });
-        if collision{continue}
+        if collision||crate::routes::conflicts_with_row(&out.routes,&candidate){continue}
         rows[index]=candidate;
         let (gap,nearest)=clearance(d,out,&rows,index);
         if gap.is_some_and(|mm|mm<target.max(0.01)){continue}
