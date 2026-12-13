@@ -1,0 +1,161 @@
+// Coordinates, mill angles and section planes come from the Rust solver.
+// The shell is a visual model. Contours on the outside skin are sampled
+// from the same pattern used for the paper and STL tracing guides.
+import {Pattern,Setup,TubeModel,V,Scene,profile} from '../types'
+import {gauge} from '../stock'
+import {crossBridge} from '../shop'
+import {pt,add,sub,dot,len,dist,mul,unit,perp,mid,O,cos,sin,clamp,along} from '../math'
+import {Chunk} from './render'
+export const X=pt(1,0),Y=pt(0,1),Z=pt(0,0,1)
+export const cross=(a:V,b:V)=>pt(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x)
+export const reject=(u:V,n:V)=>sub(u,mul(n,dot(u,n)))
+export type Basis=[V,V,V]
+export const asBuilt:Basis=[X,Y,Z]
+export const axisCamera=(toward:V,up:V):Basis=>{
+ const front=unit(toward),right=unit(cross(up,front))
+ return [right,cross(front,right),front]
+}
+export function millBasis(s:Setup):Basis{
+ // Positive screen Z always points toward the viewer at the mill.
+ const right=unit(reject(s.direction,s.axis))
+ return [right,s.axis,cross(right,s.axis)]
+}
+export function endBasis(s:Setup):Basis{return axisCamera(mul(s.direction,-1),s.axis)}
+export const transform=([x,y,z]:Basis,p:V)=>pt(dot(x,p),dot(y,p),dot(z,p))
+export const fromBasis=([x,y,z]:Basis,p:V)=>add(add(mul(x,p.x),mul(y,p.y)),mul(z,p.z))
+export const matrix=([x,y,z]:Basis)=>[x.x,y.x,z.x,x.y,y.y,z.y,x.z,y.z,z.z]
+export function turn([x,y,z]:Basis,yaw:number,pitch:number):Basis{
+ const right=add(mul(x,cos(yaw)),mul(z,sin(yaw)))
+ const toward=add(mul(z,cos(yaw)),mul(x,-sin(yaw)))
+ const normal=add(mul(y,cos(pitch)),mul(toward,-sin(pitch)))
+ return [right,normal,cross(right,normal)]
+}
+export const RGB=(col:string)=>{
+ const c=parseInt(col.slice(1),16)
+ return [c>>16&255,c>>8&255,c&255].map(n=>n/255)
+}
+export const color={aluminum:'#A2B4C9',inside:'#566C84',edge:'#D4DBE6',blue:'#0D65FC',orange:'#F8750B',receiver:'#7286A1',band:'#2D4566',steel:'#69819A',brass:'#F1A33A',dark:'#283E57'}
+const wall=(axis:V)=>Math.hypot(axis.x,axis.y)>1e-6?unit(perp(axis)):X
+export const faceNormal=(id:string,dir:V)=>crossBridge(id)?unit(reject(Y,dir)):wall(dir)
+export const ends=(tube:TubeModel,pats:Pattern[])=>{
+ const a=pats.find(k=>k.end==='A'&&!k.issue),b=pats.find(k=>k.end==='B'&&!k.issue)
+ return {a,b}
+}
+
+export class Shell{
+ private triangles=new Map<string,number[]>()
+ private bin(name:string){
+   let batch=this.triangles.get(name)
+   if(!batch){batch=[];this.triangles.set(name,batch)}
+   return batch
+ }
+ tri(col:string,a:V,b:V,c:V){
+   const n=unit(cross(sub(b,a),sub(c,a)))
+   const dst=this.bin(col)
+   dst.push(a.x,a.y,a.z,n.x,n.y,n.z,b.x,b.y,b.z,n.x,n.y,n.z,c.x,c.y,c.z,n.x,n.y,n.z)
+ }
+ quad(col:string,a:V,b:V,c:V,d:V){this.tri(col,a,b,c);this.tri(col,c,d,a)}
+ join(a:V[],b:V[],col:string|((i:number)=>string)){
+   for(let i=0;i<a.length;i++){
+     const k=(i+1)%a.length
+     this.quad(typeof col==='string'?col:col(i),a[i],a[k],b[k],b[i])
+   }
+ }
+ cylinder(a:V,b:V,r:number,col:string,steps=40,r2=r){
+   const d=unit(sub(b,a))
+   if(len(d)<.99||r<=0)return
+   const n=wall(d),w=cross(d,n)
+   const radial=Array.from({length:steps},(_,i)=>add(mul(n,cos(360*i/steps)),mul(w,sin(360*i/steps))))
+   const p=radial.map(x=>add(a,mul(x,r))),q=radial.map(x=>add(b,mul(x,r2)))
+   this.join(p,q,col)
+   for(let i=0;i<steps;i++){
+     const k=(i+1)%steps
+     this.tri(col,p[k],p[i],a);this.tri(col,q[i],q[k],b)
+   }
+ }
+ parts():Chunk[]{return [...this.triangles].map(([col,items])=>({data:new Float32Array(items),shift:O,ink:RGB(col)}))}
+}
+export const tubeDir=(tube:TubeModel,i:number)=>{
+ const u=tube.stations
+ return unit(sub(u[Math.min(u.length-1,i+1)].p,u[Math.max(0,i-1)].p))
+}
+export function section(tube:TubeModel,at:number){
+ const stations=tube.stations
+ let i=stations.findIndex(s=>s.d>=at)
+ if(i<0)i=stations.length-1
+ i=Math.max(1,i)
+ const a=stations[i-1],b=stations[i],t=clamp((at-a.d)/Math.max(b.d-a.d,1e-8),0,1)
+ const u=unit(sub(b.p,a.p))
+ const center=add(mid(a.p,b.p,t),mul(u,at-clamp(at,a.d,b.d)))
+ const axis=unit(mid(tubeDir(tube,i-1),tubeDir(tube,i),t))
+ const n=faceNormal(tube.id,axis),w=cross(axis,n)
+ return {at,center,axis,n,w,h:a.h+(b.h-a.h)*t,b:a.w+(b.w-a.w)*t}
+}
+export function member(shell:Shell,scene:Scene,id:string,options:{
+  patterns?:Pattern[],tone?:string,mark?:boolean,low?:boolean,wall?:boolean,start?:number,end?:number
+}={}){
+ const tube=scene.s.tubes[id]
+ const t=profile(scene.doc.design,id)
+ const {a,b}=ends(tube,options.patterns||[])
+ const tone=options.tone||color.aluminum
+ const atA=options.start??0,atB=options.end??tube.length
+ const inner=options.wall!==false
+ const n=options.low?36:180
+ const highA=a?.hi??atA,lowB=tube.length-(b?.hi??tube.length-atB)
+ if(atB-atA<.0001||highA>=lowB)return
+ const step=360/n
+ const radial=Array.from({length:n},(_,i)=>[cos(i*step),sin(i*step)])
+ const create=(d:number,p?:Pattern)=>{
+    const base=section(tube,d)
+    const outer:V[]=[],inside:V[]=[]
+    for(let i=0;i<n;i++){
+       const [c,s]=radial[i]
+       const offset=p?p.points[Math.round((p.points.length-1)*i/n)][1]:0
+       const sign=p?.end==='B'?-1:1
+       const center=add(base.center,mul(base.axis,offset*sign))
+       const u=base.h/2+(p?.cone||0)*offset,v=base.b/2+(p?.cone||0)*offset
+       const face=add(center,add(mul(base.n,u*c),mul(base.w,v*s)))
+       outer.push(face)
+       if(inner){
+         const normal=unit(add(mul(base.n,c/u),mul(base.w,s/v)))
+         inside.push(sub(face,mul(normal,gauge(t,tube,d+offset*sign))))
+       }
+    }
+    return {outer,inside}
+ }
+ const start=create(atA,a),finish=create(atB,b)
+ if(inner){shell.join(start.inside,start.outer,color.edge);shell.join(finish.outer,finish.inside,color.edge)}
+ const all:number[]=[]
+ let previous=highA
+ tube.stations.forEach((s,i)=>{
+   if(s.d<=highA+1e-4||s.d>=lowB-1e-4)return
+   const changing=i>0&&i<tube.stations.length-1&&dist(tubeDir(tube,i-1),tubeDir(tube,i+1))>.00001
+   const tapered=i>0&&i<tube.stations.length-1&&Math.abs(s.h*2-tube.stations[i-1].h-tube.stations[i+1].h)>.0002
+   if(changing||tapered||s.d-previous>(options.low?70:32)){all.push(s.d);previous=s.d}
+ })
+ const space=lowB-highA
+ const band=clamp(space*.029,1.2,5)
+ const stripe=(i:number)=>{
+    if(!options.mark)return tone
+    const a=(i+.5)*step
+    if(a<5||a>355)return color.blue
+    if(Math.abs(Math.abs(a-90)-7)<3.3)return color.orange
+    return tone
+ }
+ // A narrow marker by end A and a pair by B stay clear of both fishmouths.
+ const marks=space>12&&options.mark?[[highA+band,highA+band*2],[lowB-band*2,lowB-band],[lowB-band*4,lowB-band*3]]:[]
+ for(const ab of marks)all.push(...ab)
+ let old=start,from=highA
+ const link=(next:ReturnType<typeof create>,at:number)=>{
+   const inside=(at+from)/2
+   const band=marks.some(([x,y])=>inside>x&&inside<y)
+   shell.join(old.outer,next.outer,i=>{const c=stripe(i);return band&&c===tone?color.band:c})
+   if(inner)shell.join(next.inside,old.inside,color.inside)
+   old=next;from=at
+ }
+ for(const at of all.sort((x,y)=>x-y)){
+   if(at>from+.0001&&at<lowB-.0001)link(create(at),at)
+ }
+ link(finish,lowB)
+}
+

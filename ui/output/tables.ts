@@ -78,15 +78,16 @@ export function tableData(b:Batch,name:TableName):DataTable{
    return table(['Tube','Review','Feed direction','Bend','Straight mm','Mark mm','Finish mm','Arc mm','CLR mm','Target deg','Bend plane deg','Turn stock looking from feed end','Die','Pointer mm','Set angle deg','Stock with allowances mm','Tail mm'],rows)
  }
  if(name==='mill'){
+   const columns=['Tube','Cut end on left','Review','Pass','Receiver OD mm','Included deg','Off square deg','Free end on right','Single stripe face','Single clock viewed into cut','Single deg CW','Double stripe face','Double clock viewed into cut','Double deg CW','Cutter offset','Along tube']
    const rows:Cell[][]=[]
    for(const p of b.pats){
     if(!ids.includes(p.id))continue
-    if(p.issue){rows.push([shopName(p.id),p.end,'HOLD / '+p.issue,...Array(12).fill(null)]);continue}
+    if(p.issue){rows.push([shopName(p.id),p.end,'HOLD / '+p.issue,...Array(columns.length-3).fill(null)]);continue}
     p.setups.forEach((a,i)=>rows.push([shopName(p.id),p.end,p.approximation?'Verify shaped section':'',passName(p,i),
        a.shaped?'Profile cut':a.diameter,Math.abs(a.angle),Math.abs(a.tilt),tiltWords(a),stripeWord(p.id),
        clock(a.stripe),wrap(a.stripe),doubleWord(p.id),clock(a.drive),wrap(a.drive),receiverOffset(a),materialToAxis(p,a)]))
    }
-   return table(['Tube','Cut end on left','Review','Pass','Receiver OD mm','Included deg','Off square deg','Free end on right','Single stripe face','Single clock viewed into cut','Single deg CW','Double stripe face','Double clock viewed into cut','Double deg CW','Cutter offset','Along tube'],rows)
+   return table(columns,rows)
  }
  if(name==='fixture'){
   const f=fixture(b,shop)

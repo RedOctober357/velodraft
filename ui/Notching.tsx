@@ -7,6 +7,7 @@ import {WorkHeader,WorkPrint,WorkReveal} from './Stays'
 import {Pattern,Doc,Scene,profile,Setup,activeIds,shortName,tubeLabel} from './types'
 import {fmt,compact,clock,clamp,cos} from './math'
 import {passName,materialToAxis,tipAngle,cutView,sideWord,receive,opposite,angleValue,turnWords,ang,CutView,tiltWords,receiverOffset,stripeWord} from './shop'
+import {Inspection} from './Inspection'
 import {Mill,ClockFace} from './Mill'
 import {Wrap,WrapControls} from './Wrap'
 import {Guide,GuideControls} from './Guide'
@@ -77,7 +78,7 @@ export function Notching(){
      {!mode&&<PickEnd cut={cut}/>}
      <div className="tubeinfo"><span>{t.material}</span><b>{compact(t.h)}{t.h!==t.w?' × '+compact(t.w):''} → {compact(t.h2)}{t.h2!==t.w2?' × '+compact(t.w2):''} mm</b></div>
     </Section>
-    {mode?<MillControls cut={cut}/>:tab==='guide'?<GuideControls cut={cut}/>:<WrapControls cut={cut}/>}
+    {mode||tab==='inspect'?<MillControls cut={cut}/>:tab==='guide'?<GuideControls cut={cut}/>:<WrapControls cut={cut}/>}
     <RefInfo cut={cut}/>
     <div className="pinControls"><Button icon={Cylinder} onClick={()=>{v.setId(id);v.inspect('Tubes')}}>Edit tube profile</Button></div>
     </>}
@@ -86,11 +87,11 @@ export function Notching(){
   <div className="shopspace notching">
    <div className="shopbar">
     <WorkReveal/>{id&&<h2>{tubeLabel[id]}</h2>}<div className="grow"/>
-    <Segment value={tab} onChange={change} options={[['mill','Mill setup',Drill],['wrap','Paper wrap',FileText],['guide','3D guide',Box]]}/>
-    <WorkPrint label={mode?'Setup PDF':'Wrap PDF'} what={mode?'Notching':'Wrap'}/>
+    <Segment value={tab} onChange={change} options={[['mill','Mill setup',Drill],['inspect','Check orientation',Eye],['wrap','Paper wrap',FileText],['guide','3D guide',Box]]}/>
+    <WorkPrint label={mode||tab==='inspect'?'Setup PDF':'Wrap PDF'} what={mode||tab==='inspect'?'Notching':'Wrap'}/>
    </div>
    <div className="shopdeck" key={id+tab}>
-    {!all?<div className="pending">Calculating contours…</div>:!cut?<Hint>No tube ends meet a receiver in this frame. Add a tube with an intersecting end.</Hint>:mode?<Mill cut={cut}/>:tab==='guide'?<Guide cut={cut}/>:<Wrap cut={cut}/>}
+    {!all?<div className="pending">Calculating contours…</div>:!cut?<Hint>No tube ends meet a receiver in this frame. Add a tube with an intersecting end.</Hint>:mode?<Mill cut={cut}/>:tab==='inspect'?<Inspection cut={cut}/>:tab==='guide'?<Guide cut={cut}/>:<Wrap cut={cut}/>}
    </div>
   </div>
  </>

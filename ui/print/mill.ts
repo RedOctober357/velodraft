@@ -2,7 +2,7 @@ import {C,Sheet,PrintCtx,newSheet,head,foot,pageMargin,note,keyRow} from './draf
 import {Pattern,Setup,TubeModel,V,shortName,tubeLabel,profile} from '../types'
 import {shopName} from '../types'
 import {pt,angle,cos,sin,polar,clamp,off,mid,linePath,times,fmt,compact,clock} from '../math'
-import {ang,turnWords,receiverOffset,swapInstruction,tiltWords,tipAngle,passName,angleLabel,angleValue,opposite,materialToAxis,stripeWord,doubleWord,receive,finishedLength} from '../shop'
+import {ang,turnWords,receiverOffset,swapInstruction,tiltWords,tipAngle,passName,angleLabel,angleValue,opposite,materialToAxis,stripeWord,doubleWord,faceCue,receive,finishedLength} from '../shop'
 import {summary} from './stays'
 export function endClock(q:Sheet,x:number,y:number,r:number,p:Pattern,s:Setup){
  const at=(a:number,f:number)=>polar(pt(x,y),a-90,r*f)
@@ -62,7 +62,8 @@ function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:n
  q.text(x+w-3,y+5.9,dirText,3.55,C.ink,'bold','end',w*.27)
  const caution=p.issue?'HOLD · '+p.issue:s.shaped?'Shaped receiver. A single round cutter cannot follow this profile. Check the wrap.':p.approximation?'Local profile estimate. Verify the fit against the part.':''
  const more=i>0?'Same end. Turn '+turnWords(s.stripe-p.setups[i-1].stripe)+' from pass 1.':''
- const message=[more,caution].filter(Boolean).join('   /   ')
+ const sight='From the operator side   /   Single · '+faceCue(s.stripe)+'       Double · '+faceCue(s.drive)
+ const message=[more,caution].filter(Boolean).join('   /   ')||sight
  const usable=h-9-(message?7:1)
  const top=y+9,center=top+usable/2
  const height=Math.min(usable-5,45),radius=clamp((height-6)/2,8.5,15)

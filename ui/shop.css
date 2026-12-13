@@ -611,3 +611,43 @@ tr.hot .gearbar div{background:#175ed4}
 .bridgeDeck .shopmetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .bridgeDeck .shopmetrics>.metric:last-child{justify-self:end}
 
+
+
+.objectView{flex:1;width:100%;height:100%;min-height:0;min-width:0;position:relative;overflow:hidden;background:#fbfdff;color:#163852;isolation:isolate}
+.objectGrid,.objectView>canvas,.objectMarks{position:absolute;inset:0;width:100%;height:100%}
+.objectGrid{background-image:radial-gradient(#cdd7e588 .78px,transparent 1px);background-position:center;background-size:18px 18px;pointer-events:none}
+.objectView>canvas{cursor:grab;touch-action:none}
+.objectView>canvas:active{cursor:grabbing}
+.objectMarks{pointer-events:none}
+.objectMarks text{font-family:Inter,Arial,sans-serif}
+.orbitButtons{position:absolute;display:flex;gap:6px;right:13px;top:12px;flex-direction:column;color:var(--ink)}
+.orbitButtons button{background:white;border:1px solid #d6e0ed;box-shadow:0 1px 4px #183b6410;color:#304b62}
+.objectCaption,.poseLabel{position:absolute;display:flex;align-items:center;border-radius:6px;gap:6px;padding:5px 9px;background:#ffffffda;font-size:11.5px;pointer-events:none}
+.objectCaption{bottom:6px;left:9px;color:#496380}
+.poseLabel{top:8px;left:9px;color:#244465;font-weight:550}
+.inspectSwitch,.poseTitles,.inspectKey,.poseRead{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.inspectSwitch{padding:8px 14px;min-height:50px;gap:8px}
+.poseTitles>.endkey{background:#1d62d3;color:white;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px}
+.poseView{height:clamp(230px,40vh,570px);flex:1;position:relative}
+.inspectObject .runTitle{min-height:49px;flex-wrap:wrap}
+.inspectObject .switchrow{width:auto;gap:14px}
+.inspectObject .runTitle>.seg{flex:0 0 auto}
+.inspectKey{border-top:1px solid var(--stroke);font-size:12px;color:var(--muted);padding:11px 18px;gap:18px}
+.inspectKey span{display:inline-flex;align-items:center;gap:6px}
+.poseRead{justify-content:space-between;padding:15px 18px}
+.poseRead>div{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.poseRead span{color:var(--muted);font-size:11.5px}
+.poseRead b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.clockMetric b{font-family:var(--mono)}
+.clockMetric.blue b{color:var(--blue)}
+.clockMetric.orange b{color:#c55800}
+.inspectionNote{font-size:11.5px;color:var(--muted);padding:0 5px 12px;line-height:1.5}
+.notching .shopbar .seg button{white-space:nowrap}
+
+
+.faceCue{font-size:11.5px;font-weight:580;color:#145ac6;line-height:1.5}
+.faceCue.pair{color:#b24c05}
+.inspectKey .stripe{width:17px;display:inline-block;flex:none}
+.inspectKey .stripe.single{height:2px;background:#1961ea}
+.inspectKey .stripe.double{height:5px;border-top:1.5px solid #ef741a;border-bottom:1.5px solid #ef741a}
+

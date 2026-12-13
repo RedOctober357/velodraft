@@ -73,6 +73,13 @@ export const stripeWord=(id:string)=>id==='st'?'rear':'upper'
 export function receiverOffset(s:Setup){
  return Math.abs(s.offset)<.005?'Cutter centered':'Cutter '+fmt(Math.abs(s.offset),2)+' mm '+(s.offset>0?'toward you':'away from you')
 }
+// Looking into the cut end, 3 o'clock points toward the operator.
+export function faceCue(n:number){
+ const u=wrap(n)
+ if(u<5||u>355)return 'On top'
+ if(Math.abs(u-180)<5)return 'Underneath'
+ return u<180?'Toward you':'Away from you'
+}
 export const clockAt=(a:number)=>clock(a)+'  /  '+ang(a)+'°'
 export const tipAngle=(pat:Pattern,s:Setup)=>wrap(s.stripe+(pat.end==='A'?1:-1)*pat.longest)
 export const validBlank=(tube:TubeModel,pats:Pattern[])=>!pats.some(p=>p.issue)&&tube.form_ok
@@ -92,7 +99,7 @@ export function reversal(p:Pattern,q:Pattern){
  return delta(t.stripe+s.stripe)
 }
 export function swapInstruction(pats:Pattern[],bent=false){
- if(bent)return 'Bent tube. The arrow follows the straight section in the vise. Mark each end as installed and verify both stripes.'
+ if(bent)return 'Bent tube. Mark both ends as installed. Align the straight section next to the cut with the vise.'
  if(pats.length!==2)return 'View from the cut end toward the free stock. Match both marks to the clock before clamping.'
  const [a,b]=pats,r=reversal(a,b)
  return (a.setups.length>1?'Finish both cuts at A. ':'')+'Turn end for end about a vertical axis. '+(Math.abs(r)<.05?(Math.abs(delta(a.setups.at(-1)!.stripe))<.05?'Keep the single stripe up. No extra roll.':'No extra roll.'):'At B, roll '+turnWords(r)+' looking into B.')+' Verify both marks at B.'

@@ -109,6 +109,33 @@ try{
    assert.equal(solids.length,2)
    for(const [,b] of solids)assert.equal(84+50*Buffer.from(b).readUInt32LE(80),b.byteLength)
  })
+ await run('orientation keeps the end, stripe clocks and renderer in sync',async()=>{
+   await click('Notching');await click('Check orientation')
+   const object=p.locator('.objectView canvas')
+   await object.waitFor();await wait(400)
+   const checkFrame=async()=>{
+      const image=PNG.sync.read(await object.screenshot())
+      assert.ok(image.width>400&&image.height>160)
+      let count=0
+      for(let i=0;i<image.data.length;i+=4)if(image.data[i+1]<155)count++
+      assert.ok(count>1200,'nonempty 3D view')
+   }
+   await checkFrame()
+   const first=await p.locator('.clockMetric.orange b').innerText()
+   await click('Turn to B');await wait(350);await checkFrame()
+   const second=await p.locator('.clockMetric.orange b').innerText()
+   assert.equal(first,'3:00');assert.equal(second,'9:00')
+   await click('Into end');await wait();await checkFrame()
+   await click('Joint detail');await wait()
+   const b=await object.boundingBox()
+   await p.mouse.move(b.x+140,b.y+90);await p.mouse.down()
+   await p.mouse.move(b.x+230,b.y+115,{steps:5});await p.mouse.up()
+   await p.getByText('Free orbit',{exact:true}).waitFor()
+   await p.getByTitle('Fit view',{exact:true}).click()
+   await click('On bike');await wait();await checkFrame()
+   await click('Mill setup')
+   assert.ok((await p.locator('.faceCue.pair').allInnerTexts()).includes('Away from you'))
+ })
  await run('OneUp bar width, post envelope, wheel offset and 32-inch preset',async()=>{
    await click('Parts');await click('Compare bars & cuts')
    await choose('Handlebar','v2-800-50',dialog)
