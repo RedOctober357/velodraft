@@ -331,6 +331,29 @@ try{
    assert.equal((await save()).name,'Old stay copy')
    assert.equal(project.name,'Old stay')
  })
+ await run('full-length wrap, end-on clocks, matched DXF, held bends',async()=>{
+   const start=await call('new',{name:'Ridge',bike:'trail'})
+   const doc=await call('update',{doc:start,patch:{
+     routes:[{tube:'dt',offset:135,clock:133,service:'dropper',kind:'port',length:24,width:8}],
+     mounts:[{tube:'dt',offset:225,pitch:64,count:3,enabled:true,below:false,fromB:false,cargo:false}]}})
+   memory.open={doc,path:'Ridge.velo',source:''}
+   await p.keyboard.press('Control+o');await wait(300)
+   await click('Notching');await choose('Notch tube','dt');await click('Paper wrap')
+   const sw=p.getByRole('switch',{name:'Full-length wrap'})
+   await sw.click()
+   const key=p.locator('.fullClocks')
+   assert.match(await key.textContent(),/4:26.*7:34/s)
+   await click('Show mark M1.2')
+   assert.match(await key.textContent(),/M1.2.*12:00.*12:00/s)
+   await click('Wrap PDF');await pdf(4)
+   await category('CAD')
+   assert.equal(await value('CAD type',dialog).inputValue(),'sleeve')
+   const data=(await output('Save DXF')).toString()
+   for(const name of ['CUT_A','CUT_B','PAPER_SEAM','FITTING_CENTERS','BOSS_CENTERS'])assert.ok(data.includes(name))
+   await dialog.getByText('Close',{exact:true}).click()
+   await choose('Notch tube','cs');await wait(210)
+   assert.ok(await sw.isDisabled())
+ })
  await run('mill conventions, paper wrap and two solid guide halves',async()=>{
    await click('Notching');await click('Off square')
    await click('Included');await click('Paper wrap');await p.locator('.sheetArt').first().waitFor()

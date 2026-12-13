@@ -9,7 +9,8 @@ import {fmt,compact,clock,clamp,cos} from './math'
 import {passName,materialToAxis,tipAngle,cutView,sideWord,receive,opposite,angleValue,turnWords,ang,CutView,tiltWords,receiverOffset,stripeWord} from './shop'
 import {Inspection} from './Inspection'
 import {Mill,ClockFace} from './Mill'
-import {Wrap,WrapControls} from './Wrap'
+import {Wrap,WrapControls,FullWrapControls} from './Wrap'
+import {tryFull} from './fullWrap'
 import {Guide,GuideControls} from './Guide'
 export function usePatterns(){
  const {doc,problem}=useV()
@@ -60,13 +61,15 @@ function MillControls({cut}:{cut:CutView}){
 }
 export function Notching(){
  const v=useV(),{notch,setNotch,doc,collapsed}=v
- const [tab,change]=useState('mill')
+ const [tab,change]=useState('mill'),[wantFull,setFull]=useState(false)
  useEffect(()=>{if(v.sub.startsWith('find-notch/')){change(v.sub.slice(11));v.setSub('')}},[v.sub])
  const all=usePatterns()
  const list=all?activeIds(doc.design,v.s).filter(id=>all.some(p=>p.id===id)):[]
  const id=list.includes(notch)?notch:list[0]
  const cut=all&&cutView(v.data,all,id,v.end)
  const mode=tab==='mill'
+ const full=React.useMemo(()=>tab==='wrap'&&all&&id?tryFull(v.data,all,id):undefined,[v.data,tab,all,id])
+ const dev=wantFull?full?.dev:null
  const t=profile(doc.design,id||'tt')
  const pick=(id:string)=>{setNotch(id);v.setEnd('A')}
  return <>
@@ -76,11 +79,18 @@ export function Notching(){
     {cut&&<>
     <Section name="Tube">
      <Select aria="Notch tube" value={id} set={pick} options={list.map(i=>[i,tubeLabel[i]+(i==='cs'||i==='ss'?' · drive':'')] as const)}/>
-     {!mode&&<PickEnd cut={cut}/>}
+     {!mode&&!dev&&<PickEnd cut={cut}/>}
      {['cs','csL','ss','ssL'].includes(id)&&<Button icon={Cylinder} onClick={()=>{v.setStay(id);v.setModal('flange')}}>Dropout flange</Button>}
      <div className="tubeinfo"><span>{t.material}</span><b>{compact(t.h)}{t.h!==t.w?' × '+compact(t.w):''} → {compact(t.h2)}{t.h2!==t.w2?' × '+compact(t.w2):''} mm</b></div>
     </Section>
-    {mode||tab==='inspect'?<MillControls cut={cut}/>:tab==='guide'?<GuideControls cut={cut}/>:<WrapControls cut={cut}/>}
+    {mode||tab==='inspect'?<MillControls cut={cut}/>:tab==='guide'?<GuideControls cut={cut}/>:<>
+      <Section name="Paper layout">
+        <Switch label="Full-length wrap" value={!!dev} set={setFull} disabled={!full?.dev}/>
+        {full?.issue&&<Hint>{full.issue}</Hint>}
+        {full?.dev&&!dev&&<small>Keep both ends on one continuous strip. Include cargo bosses and fitting centers.</small>}
+      </Section>
+      {dev?<FullWrapControls d={dev}/>:<WrapControls cut={cut}/>}
+     </>}
     <RefInfo cut={cut}/>
     <div className="pinControls"><Button icon={Cylinder} onClick={()=>{v.setId(id);v.inspect('Tubes')}}>Edit tube profile</Button></div>
     </>}
@@ -90,10 +100,10 @@ export function Notching(){
    <div className="shopbar">
     <WorkReveal/>{id&&<h2>{tubeLabel[id]}</h2>}<div className="grow"/>
     <Segment value={tab} onChange={change} options={[['mill','Mill setup',Drill],['inspect','Check orientation',Eye],['wrap','Paper wrap',FileText],['guide','3D guide',Box]]}/>
-    <WorkPrint label={mode||tab==='inspect'?'Setup PDF':'Wrap PDF'} what={mode||tab==='inspect'?'Notching':'Wrap'}/>
+    <WorkPrint label={mode||tab==='inspect'?'Setup PDF':'Wrap PDF'} what={mode||tab==='inspect'?'Notching':dev?'Sleeve|'+id:'Wrap|'+id}/>
    </div>
    <div className="shopdeck" key={id+tab}>
-    {!all?<div className="pending">Calculating contours…</div>:!cut?<Hint>No tube ends meet a receiver in this frame. Add a tube with an intersecting end.</Hint>:mode?<Mill cut={cut}/>:tab==='inspect'?<Inspection cut={cut}/>:tab==='guide'?<Guide cut={cut}/>:<Wrap cut={cut}/>}
+    {!all?<div className="pending">Calculating contours…</div>:!cut?<Hint>No tube ends meet a receiver in this frame. Add a tube with an intersecting end.</Hint>:mode?<Mill cut={cut}/>:tab==='inspect'?<Inspection cut={cut}/>:tab==='guide'?<Guide cut={cut}/>:<Wrap cut={cut} dev={dev??null}/>}
    </div>
   </div>
  </>

@@ -3,8 +3,11 @@ import {Copy,Printer,ScanLine,ArrowRightLeft,ZoomIn,ZoomOut,Maximize2,MoveHorizo
 import {Button,Hint,Metric,NumberBox,Segment,Section,Select,Stat,Switch,IconButton} from './Controls'
 import {useV} from './studio'
 import {CutView,angleLabel,passName,receive,stripeWord,doubleWord,opposite,tipAngle,ang,finishedLength} from './shop'
-import {fmt,compact,clamp} from './math'
+import {fmt,compact,clamp,clock} from './math'
 import {continuous} from './print/sleeve'
+import {Development} from './fullWrap'
+import {fullDrawing} from './print/fullWrap'
+import {registration} from './print/registration'
 import {wrapDrawing} from './print/wraps'
 import {SheetPreview} from './print/svg'
 import {shortName} from './types'
@@ -26,15 +29,43 @@ export function WrapControls({cut}:{cut:CutView}){
   </Section>
  </>
 }
-export function Wrap({cut}:{cut:CutView}){
+export function FullWrapControls({d}:{d:Development}){
+ const {prefs}=useV()
+ return <>
+  <Section name="One continuous strip">
+    <Stat label="End A" n={d.start.name} u=""/>
+    <Stat label="End B" n={d.finish.name} u=""/>
+    <Stat label="Tip to tip" n={d.span} d={2}/>
+    <Stat label="Circumference" n={d.circ} d={2}/>
+    <Stat label="Paper seam · from A" n={clock(d.seam)} u=""/>
+    <Hint>Look into A with the single stripe at 12. The paper seam {d.offset<.001?'meets that stripe.':'moves away from the fitting centers. Both stripes stay fixed.'}</Hint>
+    {d.local&&<Hint warning>One or both contours use a local section estimate. Verify on scrap.</Hint>}
+  </Section>
+  <Section name="Print check">
+    <div className="rig"><Printer size={18}/><div><b>{prefs.print.paper} · actual size</b><small>Match the crosses before trimming the outline. Keep the print facing out.</small></div></div>
+    <div className="rig"><MoveHorizontal size={18}/><div><b>Check the assembled length</b><small>Measure the 100 mm test line on every page and both tips after taping.</small></div></div>
+  </Section>
+ </>
+}
+export function Wrap({cut,dev}:{cut:CutView,dev:Development|null}){
  const {doc}=useV(),{pats,tube,selected:p}=cut
  const [factor,zoom]=useState(1)
+ const [id,set]=useState('')
+ const selected=dev?.marks.find(p=>p.name===id)??dev?.marks.find(p=>Math.abs(Math.sin(p.cw*Math.PI/180))>.1)??dev?.marks[0]
  const good=pats.filter(p=>!p.issue)
- const art=useMemo(()=>good.length?wrapDrawing(pats,tube,37,doc.name+' · '+shortName(p.id)):null,[pats,tube])
+ const art=useMemo(()=>{
+   if(!dev)return good.length?wrapDrawing(pats,tube,37,doc.name+' · '+shortName(p.id)):null
+   const q=fullDrawing(dev,doc.name)
+   if(selected){
+     const x=(q.w-dev.span)/2+selected.x,y=11+selected.y
+     q.circle(x,y,8.2,.95,'#2563eb','',[2.7,.9])
+   }
+   return q
+ },[pats,tube,dev,doc.name,selected])
  if(!art)return <Hint warning>{p.issue}</Hint>
  return <>
-   <div className="shopcard flatwrap">
-    <div className="runTitle"><h3>{continuous(pats,tube)?'One-piece template':'Paper template'}</h3><span>Print 1:1 · screen preview to fit</span><span className="grow"/>
+   <div className={'shopcard flatwrap'+(dev?' longwrap':'')}>
+    <div className="runTitle"><h3>{dev?'Full-length wrap':continuous(pats,tube)?'One-piece template':'Paper template'}</h3><span>Print 1:1 · screen preview to fit</span><span className="grow"/>
     <IconButton title="Zoom in on wrap" icon={ZoomIn} onClick={()=>zoom(clamp(factor+.3,1,3.5))}/>
     <IconButton title="Zoom out of wrap" icon={ZoomOut} onClick={()=>zoom(clamp(factor-.3,1,3.5))}/>
     <IconButton title="Fit both wraps" icon={Maximize2} onClick={()=>zoom(1)}/></div>
@@ -43,8 +74,20 @@ export function Wrap({cut}:{cut:CutView}){
     </div>
    </div>
    {pats.some(a=>a.issue)&&<Hint warning>Only valid ends are shown. Review the unavailable end in the inspector.</Hint>}
-   <div className="shopcard axisNote"><ArrowRightLeft size={17}/><span>Cut along the contour. The numbered end on the paper must point toward the matching joint on the bike.</span>
-    {good.length===2&&<div className="axisRead">Finished tip to tip <b>{fmt(finishedLength(tube,pats),2)} mm</b></div>}</div>
+   {dev?<FullKey d={dev} active={selected?.name} pick={set}/>:<div className="shopcard axisNote"><ArrowRightLeft size={17}/><span>Cut along the contour. The numbered end on the paper must point toward the matching joint on the bike.</span>
+    {good.length===2&&<div className="axisRead">Finished tip to tip <b>{fmt(finishedLength(tube,pats),2)} mm</b></div>}</div>}
  </>
+}
+function FullKey({d,active,pick}:{d:Development,active?:string,pick:(n:string)=>void}){
+ const reg=registration(d,d.marks.find(m=>m.name===active))
+ return <div className="shopcard fullKey">
+   <div className="fullEnds"><strong>A · {d.start.name}</strong><span/><b>{fmt(d.span,2)} mm</b><span/><strong>{d.finish.name} · B</strong></div>
+   <div className="fullClocks"><SheetPreview sheet={reg}/></div>
+   {d.omitted.length>0&&<Hint warning>Held centers are excluded. {d.omitted.join(' ')}</Hint>}
+   {d.marks.length?<><small>Choose a mark to see it from both ends. All distances in mm.</small><table>
+     <thead><tr><th>Mark</th><th>Item</th><th>Tip A</th><th>Tip B</th><th>From seam</th><th>CW at A</th><th>Into A</th><th>Into B</th></tr></thead>
+     <tbody>{d.marks.map(p=><tr key={p.name} className={p.name===active?'chosen':''} onClick={()=>pick(p.name)}><td><button aria-label={'Show mark '+p.name} aria-pressed={p.name===active}>{p.name}</button></td><td>{p.type}</td><td>{fmt(p.x,2)}</td><td>{fmt(d.span-p.x,2)}</td><td>{fmt(p.y,2)}</td><td>{fmt(p.cw,2)}°</td><td>{clock(p.cw)}</td><td>{clock(-p.cw)}</td></tr>)}</tbody>
+    </table><small>M = cargo row and boss. F = fitting. Centers only. Confirm hole size and reinforcement separately.</small></>:<small>Check both stripes and both end letters. Cut around the outside of the blue area.</small>}
+ </div>
 }
 

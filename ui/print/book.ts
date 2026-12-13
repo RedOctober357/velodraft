@@ -4,6 +4,7 @@ import {stockCard,cutList} from './stock'
 import {stackSheet} from './tooling'
 import {fixtureSheet} from './fixture'
 import {wrapPages} from './wraps'
+import {fullWrapPages} from './fullWrap'
 import {millCard} from './mill'
 import {stripSheets} from './strips'
 import {runCard,stayTemplates,StayMode} from './stays'
@@ -36,6 +37,7 @@ export const jobs={
  Strips:'Blank marking strips · 1:1',
  Notching:'Mill setup sheets',
  Wrap:'Paper miter wraps',
+ Sleeve:'Full-length tube wrap · 1:1',
  Fixture:'Fixture setup',
  Tooling:'Fixture tooling',
  Cut:'Tube cut list',
@@ -50,7 +52,7 @@ export function eligible(ctx:Batch,kind:Job){
  if(kind==='Stock')return all
  if(kind==='Bridges')return all.filter(i=>i==='cbr'||i==='sbr')
  if(kind==='Stays')return all.filter(i=>/^(cs|ss)/.test(i))
- if(kind==='Notching'||kind==='Wrap')return all.filter(id=>ctx.pats.some(p=>p.id===id))
+ if(kind==='Notching'||kind==='Wrap'||kind==='Sleeve')return all.filter(id=>ctx.pats.some(p=>p.id===id))
  return all.filter(id=>!['bb','ht','cbr','sbr'].includes(id))
 }
 export function gather(ctx:Batch,kind:Job,id:string){
@@ -98,6 +100,10 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  })
  if(kind==='Strips')return ids.flatMap(k=>stripSheets(ctx,ctx.runs[k]))
  if(kind==='Bends')return ids.map(k=>runCard(ctx,ctx.runs[k]))
+ if(kind==='Sleeve'){
+    if(!ctx.pats.some(p=>p.id===id))throw Error('Select a single tube for the continuous wrap.')
+    return fullWrapPages(ctx,ctx.pats,id)
+ }
  if(kind==='Notching')return ids.flatMap(k=>[millCard(ctx,ctx.pats,k),...opt.notch?wrapPages(ctx,ctx.pats,[k]):[]])
  return wrapPages(ctx,ctx.pats,ids,opt.both,opt.end)
 }

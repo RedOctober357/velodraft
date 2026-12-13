@@ -3,6 +3,7 @@
 import {Scene,V,Pattern,activeIds,shortName,shopName,profile} from '../types'
 import {bandOK,tag,footprint,registrations,colorIndex} from '../fittings'
 import {sector} from '../print/cone'
+import {develop} from '../fullWrap'
 import {localViews,receive,stripeWord,crossBridge,doubleWord} from '../shop'
 import {pt,off,dist,xy,fmt,compact,add,sub,mul} from '../math'
 import {Sheet,C} from '../print/draft'
@@ -229,6 +230,30 @@ export function stayDxf(scene:Scene,id:string){
  }
  return out
 }
+export function fullWrapDxf(scene:Scene,pats:Pattern[],id:string){
+ const d=develop(scene,pats,id),{span:L,circ:P,start:a,finish:b}=d
+ // Dedicated end contours avoid sending the seam or registration ticks to a cutter.
+ const msg=d.omitted.length?' · '+d.omitted.length+' held centers omitted. See placement sheets.':''
+ const out=new Drawing(d.title+' · Full wrap','X from the A tip. Y decreases clockwise from the seam looking into A. Centers are reference crosses.'+msg)
+ const map=(v:V)=>pt(v.x,-v.y)
+ for(const edge of [a,b])out.poly('CUT_'+edge.end,edge.points.map(map),false,7)
+ const band=(y:number,layer:string,color:number)=>{
+    const i=a.points.reduce((k,p,i,rows)=>Math.abs(p.y-y)<Math.abs(rows[k].y-y)?i:k,0)
+    out.line(layer,pt(a.points[i].x,-y),pt(b.points[i].x,-y),color)
+ }
+ band(0,'PAPER_SEAM',8);band(P,'PAPER_SEAM',8)
+ d.quarters.forEach((y,i)=>band(y,['SINGLE','DOUBLE','OPPOSITE','BACK'][i],i===0?5:i===1?2:9))
+ out.label('NOTES',pt(0,5),'A / '+a.name,3,5)
+ out.label('NOTES',pt(Math.max(0,L-36),5),b.name+' / B',3,5)
+ out.label('NOTES',pt(0,-P-9),'TIP TO TIP '+fmt(L,2)+' mm   /   C '+fmt(P,2)+' mm   /   SEAM '+fmt(d.seam,2)+' deg CW from A'+msg,3,8)
+ for(const m of d.marks){
+    const p=pt(m.x,-m.y)
+    out.cross(m.name.startsWith('M')?'BOSS_CENTERS':'FITTING_CENTERS',p,2.5,m.name.startsWith('M')?6:3)
+    out.label('MARK_IDS',off(p,3,1.4),m.name,2.8,7)
+ }
+ return out
+}
+
 export function patternDxf(scene:Scene,pats:Pattern[],id:string,ends:'both'|'A'|'B'){
  const tube=scene.s.tubes[id],set=pats.filter(p=>p.id===id&&(ends==='both'||p.end===ends))
  if(!tube?.form_ok||!set.length)throw Error('Choose a modeled notched end.')

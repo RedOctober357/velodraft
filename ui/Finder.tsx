@@ -21,7 +21,7 @@ const aliases:Record<string,string>={
  'stay-pdf':'print chainstay seatstay stay drawing pdf full size tile map 1 1 actual',
  'mill-a':'mill angle 87 3 degrees square negative bridgeport notch miter mitre tilt upside down cutter single double stripe', 
  'mill-b':'flip upside down reversed other end miter mitre turn head tube top tube spindle',clock:'bb seat tube relief second pass notch end view cut clock rotation down tube',
- wrap:'notch miter paper template taped wrap print cutout',guide:'stl 3d print tracing guide notch miter collar fit ring template sleeve',
+ wrap:'notch miter paper template taped wrap print cutout continuous full length both ends one piece strip',guide:'stl 3d print tracing guide notch miter collar fit ring template sleeve',
  slider:'axle dropouts dso 22 sliding slot paragon tension single speed gear belt',flange:'round hood flange pad ends dropout seatstay',
  jig:'jig creator cobra axis readings axle center tooling spacer adapter',profiles:'fixture calibration custom jig scale offset custom zero',
  packet:'workshop packet all reports print book',backup:'backup restore transfer setup shop equipment settings',codex:'ai mcp server proposal share codex chatgpt'

@@ -8,7 +8,7 @@ import {SheetPreview} from '../print/svg'
 import {shopName,activeIds,shortName} from '../types'
 import {fmt,compact,clamp} from '../math'
 import {StayPair,trialStation,stationMax} from '../rear'
-import {frameDxf,stayDxf,patternDxf,rearDxf} from './dxf'
+import {frameDxf,stayDxf,patternDxf,rearDxf,fullWrapDxf} from './dxf'
 import {tableData,csv,csvSet,tableTitles,TableName} from './tables'
 import {Art,firstArt,Artwork,artworkFile} from './Artwork'
 export type OutputType='paper'|'cad'|'data'|'image'
@@ -25,7 +25,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  const [all,include]=useState(false)
  const [rearPair,setPair]=useState<StayPair>(rear?.pair??(v.stay.slice(0,2) as StayPair))
  const [station,setStation]=useState(rear?rear.station:v.probe[rearPair])
- const [task,choose]=useState(rear?'rear':v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
+ const [task,choose]=useState(v.sub.startsWith('Sleeve')?'sleeve':rear?'rear':v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
  const [stay,selectStay]=useState(v.stay),[tube,selectTube]=useState(v.notch)
  const [end,pick]=useState<'both'|'A'|'B'>('both')
  const [scale,zoom]=useState(1)
@@ -37,7 +37,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  const {draft,sheet,issue}=useMemo(()=>{
   if(!cad)return {}
   try{
-    const draft=task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):patternDxf(ctx,ctx.pats,key,actual)
+    const draft=task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):task==='sleeve'?fullWrapDxf(ctx,ctx.pats,key):patternDxf(ctx,ctx.pats,key,actual)
     return {draft,sheet:draft.preview()}
   }catch(e){return {issue:errorText(e)}}
  },[ctx,cad,task,key,side,actual,layers,rearPair,station])
@@ -53,7 +53,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
      if(path)v.say('Saved '+path.split(/[\\/]/).at(-1),'ok')
    }catch(e){v.problem(e)}finally{work(false)}
  }
- const wait=!ready&&(data||cad&&task==='pattern')
+ const wait=!ready&&(data||cad&&(task==='pattern'||task==='sleeve'))
  return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
    <span className="minor">{cad?'DXF · mm · 1:1':data?all?Object.keys(tableTitles).length+' tables · ZIP':'UTF-8 · CSV':'Side illustration'}</span>
    <div className="grow"/>
@@ -64,7 +64,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
    <div className="scroll">
     <OutputTabs {...tabs}/>
     {cad?<Section name="CAD drawing" icon={PenTool}>
-     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={[['frame','Frame side view'],['stay','Stay projections'],['rear','Installed pair · top'],['section','Rear cross section'],['pattern','Notch contours']]}/>
+     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={[['frame','Frame side view'],['stay','Stay projections'],['rear','Installed pair · top'],['section','Rear cross section'],['pattern','Notch contours'],['sleeve','Full-length tube wrap']]}/>
      {task==='frame'?<>
        <Switch label="Centerlines & tangents" value={layers.centers} set={centers=>update({...layers,centers})}/>
        <Switch label="Main triangle only" value={layers.triangle} set={triangle=>update({...layers,triangle,wheels:!triangle,contacts:!triangle})}/>
@@ -80,9 +80,9 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
        <Hint>The two projections use separate layers. Tangent crosses show each bend start and finish.</Hint>
       </>:<>
        <Select label="Tube" inline value={key??''} set={id=>{selectTube(id);pick('both')}} options={options.map(k=>[k,shopName(k)] as const)}/>
-       {ends.length>1&&<Segment label="Contour ends" value={end} onChange={pick} options={[['both','Both'],['A','A'],['B','B']]}/>}
+       {task==='pattern'&&ends.length>1&&<Segment label="Contour ends" value={end} onChange={pick} options={[['both','Both'],['A','A'],['B','B']]}/>}
        {ends.some(q=>q.approximation&&(actual==='both'||q.end===actual))&&<Hint warning>Verify the local section estimate against the actual tube.</Hint>}
-       <Hint>Unrolled contour at the outer surface, viewed from outside. Each end is on its own layer. No kerf or tool compensation.</Hint>
+       {task==='sleeve'?<Hint>Matches the continuous paper template. Only CUT_A and CUT_B are end contours. Check all center marks against the hardware.</Hint>:<Hint>Unrolled contour at the outer surface, viewed from outside. Each end is on its own layer. No kerf or tool compensation.</Hint>}
       </>}
      {draft&&<><Stat label="Layers" u="" n={String(new Set(draft.entities.map(e=>e.layer)).size)}/><Hint>{draft.info}</Hint></>}
      <Hint>Model space in millimeters. Review sampled curves, datums and fit before using the drawing.</Hint>

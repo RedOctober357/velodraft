@@ -1,5 +1,6 @@
 import {execFileSync} from 'node:child_process'
 import {checkStage} from './rehearsal'
+import {checkRegistration} from './continuous'
 import {Schedule,Design,Doc} from '../ui/types'
 import assert from 'node:assert/strict'
 const call=(cmd:string,args:Record<string,unknown>)=>{
@@ -9,6 +10,7 @@ const call=(cmd:string,args:Record<string,unknown>)=>{
  if(k.error)throw Error(k.error)
  return k.value
 }
+checkRegistration(call)
 let trials=0,checks=0,max=0
 function rehearse(design:Design){
  const s=call('solve',{design})
