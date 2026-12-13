@@ -28,6 +28,7 @@ fn tools()->Value{
     add("get_design","Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","style","notes","hardware","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",json!({"keys":{"type":"array","items":s}}),&[],true);
+    add("fit_limits","Check signed distances on both stays. Returns the current closest points, a tire-width scan at one outside diameter and outer-ring sizes on the existing frame. Inputs in mm. Treat as a trial only. Check held stays and assumptions.",json!({"width":{"type":"number"},"diameter":{"type":"number"},"target":{"type":"number"},"chainLine":{"type":"number"}}),&[],true);
     add("travel_curve","Preview geometry through fork travel while holding the existing frame fixed. Optional fork and tire dimensions in mm. Uses direct axle-to-crown and axial travel and sag. Outputs sampled clearances and pitch on level ground. Read only.",json!({"ac":{"type":"number"},"rake":{"type":"number"},"travel":{"type":"number"},"sag":{"type":"number"},"crownDepth":{"type":"number"},"frontDia":{"type":"number"},"rearDia":{"type":"number"},"steps":{"type":"integer","minimum":1,"maximum":200}}),&[],true);
     add("compare_posts","Compare OneUp V3 sizes and 0, 10 or 20 mm travel shims against the current frame. Reports insertion limits and reasons. Supply diameter for a different nominal bore. No order or physical fit guarantee.",json!({"diameter":{"type":"number","enum":[27.2,30.9,31.6,34.9]}}),&[],true);
     add("preview_stay_tail","Suggest a revised stay profile to leave the requested straight length in mm between the final bend and joint B, without changing the document. Check clearances before applying the returned patch.",json!({"tube":{"type":"string","enum":["cs","csL","ss","ssL"]},"tail":{"type":"number","minimum":0,"maximum":2000}}),&["tube","tail"],true);
@@ -150,6 +151,10 @@ impl State{
                 }
                 Ok(json!({"measurements":s.m,"points":s.p,"tubes":members,"issues":s.issues}))
             },
+            "fit_limits"=>{
+                let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                velodraft::clearance::limits(&data,&solve_doc(doc)?,a)
+            }
             "travel_curve"=>{
                 let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
                 velodraft::mtb::travel_curve(&data,&solve_doc(doc)?,a)

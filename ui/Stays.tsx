@@ -80,6 +80,7 @@ function StayControls({active,choose}:{active:number,choose:(n:number)=>void}){
     <Button icon={Cylinder} onClick={()=>{v.setId(id);v.inspect('Tubes')}}>Edit tube & stock</Button>
    </Section>
    <Section name="Clearance">
+    <Button icon={ScanLine} onClick={()=>{v.selectGap('tire-'+id+'-0');v.go('Clearance')}}>Locate closest point</Button>
     <Stat label="Tire gap" n={m[id+'Gap']} warn={m[id+'Gap']<g.minGap}/>
     {cs&&!left&&<Stat label="Chainring gap" n={m.ringGap} warn={m.ringGap<g.minGap}/>}
     {cs&&<Stat label="Crank gap" n={m.crankGap} warn={m.crankGap<g.minGap}/>}

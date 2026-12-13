@@ -1,6 +1,7 @@
 import {Batch} from '../print/book'
 import {profile,activeIds,shopName,shortName} from '../types'
 import {buildSpec} from '../print/spec'
+import {hardware,condition} from '../print/gaps'
 import {fixture} from '../jig'
 import {endNames,checkProfile} from '../stock'
 import {dieInfo,ang,wrap,passName,markDescription,tiltWords,receiverOffset,materialToAxis,stripeWord,turnWords} from '../shop'
@@ -21,7 +22,7 @@ export function csv(t:DataTable){
  return '\uFEFF'+[t.columns,...t.rows].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
 }
 export const tableTitles={
- geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',stock:'Tube cut list',
+ geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',clearance:'Stay clearance',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
 }
 export type TableName=keyof typeof tableTitles
@@ -40,7 +41,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
  const table=(columns:string[],rows:Cell[][])=>({title:tableTitles[name],columns:['Design','Revision',...columns],rows:rows.map(a=>[doc.name,doc.revision,...a])})
  if(name==='geometry')return table(['Dimension','Value','Unit'],[
   ...dimensions.filter(([key])=>Number.isFinite(s.m[key])&&!(key.endsWith('Gap')&&s.m[key]===999)).map(([key,title,unit])=>[title,s.m[key],unit??'mm']),
-  ['Fork offset',g.rake,'mm'],['Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],['BB width',g.bbWidth,'mm'],['Chainline',g.chainLine,'mm']
+  ['Fork offset',g.rake,'mm'],['Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],['BB width',g.bbWidth,'mm'],['Chainline'+(g.ring2||g.ring3?g.chainlineMid?' to midpoint':' to outer ring':''),g.chainLine,'mm']
  ])
  if(name==='points'){
   const xyz=(key:string,p:{x:number,y:number,z:number})=>[key,p.x,p.y,p.z]
@@ -53,6 +54,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
    ])
  }
  if(name==='spec')return table(['Component','Selection','Layout dimensions (mm unless noted)'],buildSpec(b).map(p=>[p.part,p.name,p.detail]))
+ if(name==='clearance')return table(['Stay','Against','Status','Gap mm','Target mm','Station from A mm','X mm','Y mm','Z mm','Inboard face Z mm','Inner radius mm','Outer radius mm'],s.gaps.map(c=>[shopName(c.id),hardware(b,c),condition(b,c),c.valid?c.gap:null,g.minGap,c.valid?c.station:null,c.valid?c.center.x:null,c.valid?c.center.y:null,c.valid?c.center.z:null,c.kind==='tire'?null:c.face,c.low,c.high]))
  if(name==='stock'){
    return table(['Tube','A','B','Material','Stock ID','A height mm','A width mm','B height mm','B width mm','A wall mm','Center wall mm','B wall mm','Chord mm','Developed mm','A trim mm','B trim mm','Tip length mm','Usable mm','Crop A mm','Crop B mm','Estimated mass g','Review'],
    ids.map(id=>{

@@ -6,6 +6,7 @@ import {wrapPages} from './wraps'
 import {millCard} from './mill'
 import {runCard,stayTemplates,StayMode} from './stays'
 
+import {gapsReport} from './gaps'
 import {FrameOptions,designReport,fullFrame,frameDefault,riderReport} from './frame'
 import {buildSheet,wheelReport} from './spec'
 import {makePacket,scaleTest,PackOptions} from './packet'
@@ -16,6 +17,7 @@ export const jobs={
  Spec:'Build specification',
  Fit:'Rider position',
  Wheels:'Wheels & gearing',
+ Clearance:'Stay clearance',
  Stays:'Stay drawings',
  Bends:'Bender record',
  Notching:'Mill setup sheets',
@@ -26,7 +28,7 @@ export const jobs={
  Scale:'Printer scale check'
 }
 export type Job=keyof typeof jobs
-export type Layout={kind:Job,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions}
+export type Layout={kind:Job,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
 export type Batch=PrintCtx&{pats:Pattern[],runs:Record<string,Schedule>,prefs:Prefs}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
@@ -49,6 +51,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Spec')return [buildSheet(ctx)]
  if(kind==='Fit')return [riderReport(ctx)]
  if(kind==='Wheels')return [wheelReport(ctx)]
+ if(kind==='Clearance')return [gapsReport(ctx,opt.gap)]
  if(kind==='Scale')return [scaleTest(ctx)]
  if(kind==='Pack')return makePacket(ctx,opt)
  if(kind==='Stock')return ids.map(key=>stockCard(ctx,key))

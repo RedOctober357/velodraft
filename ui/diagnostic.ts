@@ -1,0 +1,37 @@
+// Runs only for a hidden Windows test launch with an isolated data folder.
+// Exercise the real WebView-to-native bridge, renderer, file IO and exports.
+import {rpc,saveOutput,FileResult} from './bridge'
+import {Scene,firstPrefs,Doc,Pattern,Schedule} from './types'
+import {pdfFile} from './print/pdf'
+import {produce,Layout} from './print/book'
+import {frameDxf} from './output/dxf'
+import {csvSet} from './output/tables'
+
+
+export async function diagnostic(){
+ const doc=await rpc<Doc>('new',{bike:'trail',name:'Workshop check'})
+ const path=await rpc<string>('save',{doc,path:''})
+ const read=await rpc<FileResult>('open',{target:path})
+ const current=read.doc
+ if(current.design.g.hubWidth!==148||current.name!==doc.name)throw Error('Project round trip failed.')
+ const next=await rpc<Doc>('update',{doc:current,patch:{revision:'B',g:{reach:454}}})
+ await rpc('save',{doc:next,path})
+ const repeat=await rpc<FileResult>('open',{target:path})
+ if(repeat.doc.revision!=='B'||repeat.doc.design.g.reach!==454)throw Error('Second revision mismatch.')
+ const prefs=firstPrefs,shop=prefs.shop,design=next.design
+ const s=await rpc<Scene['s']>('solve',{design})
+ const pats=await rpc<Pattern[]>('patterns',{design})
+ const runs=await rpc<Record<string,Schedule>>('schedules',{design,options:shop.schedule})
+ const ctx={doc:next,s,prefs,shop,print:prefs.print,pats,runs}
+ const task:Layout={kind:'Pack',id:'all',mode:'both',end:'A',record:true,onlyRecord:false,both:true,notch:false,pack:{mills:true,fit:true,layouts:true,records:true,stock:true,wraps:true}}
+ const pages=produce(ctx,task)
+ if(pages.length<29||!(s.m.reach===454))throw Error('Incomplete shop packet.')
+ await saveOutput('Native check','pdf',await pdfFile(pages,next,'Native check'))
+ await saveOutput('Native check','zip',csvSet(ctx))
+ const drawing=frameDxf(ctx,{centers:true,wheels:true,contacts:true,triangle:false})
+ await saveOutput('Native check','dxf',drawing.file())
+ const fits=await rpc<{gap:number,contacts:unknown[]}>('fit_limits',{design})
+ if(!Number.isFinite(fits.gap)||fits.contacts.length!==7)throw Error('Envelope test failed.')
+ return {revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+}
+

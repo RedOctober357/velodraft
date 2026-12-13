@@ -96,11 +96,15 @@ impl Desktop{
         let doc=normalize(args["doc"].clone())?;
         solve_doc(&doc)?;
         let chosen=args["path"].as_str().map(PathBuf::from).filter(|p|self.known.contains_key(p)&&extension(p)=="velo");
+        let safe_test=data_dir().join("Test exports");
+        let chosen=chosen.filter(|p|!self.test||p.parent()==Some(safe_test.as_path()));
         let path=if let Some(path)=chosen{
             if !path.exists()||self.known.get(&path)!=Some(&stamp_file(&path)?){
                 return Err("The original file changed outside Velodraft. Use Save as to keep both versions.".into())
             }
             path
+        }else if self.test{
+            safe_test.join(format!("test-{}.velo",unique()))
         }else{
             let name=safe_stem(doc["name"].as_str().unwrap_or("Bike"));
             let Some(file)=self.suggest(window).set_title("Save a Velodraft project")
@@ -110,11 +114,8 @@ impl Desktop{
         if path.exists(){
             let backup=data_dir().join("Previous").join(format!("{}-{}.velo",safe_stem(path.file_stem().and_then(|k|k.to_str()).unwrap_or("bike")),unique()));
             atomic(&backup,read(&path)?.as_bytes(),false)?;
-            if let Ok(files)=fs::read_dir(data_dir().join("Previous")){
-                let mut entries=files.flatten().filter(|e|extension(&e.path())=="velo").collect::<Vec<_>>();
-                entries.sort_by_key(|f|std::cmp::Reverse(f.metadata().and_then(|m|m.modified()).unwrap_or(SystemTime::UNIX_EPOCH)));
-                for e in entries.into_iter().skip(50){let _=fs::remove_file(e.path());}
-            }
+            // History can also contain explicitly saved files. Never purge
+            // a builder's project merely because a revision is older.
         }
         save_json(&path,&doc,true)?;
         self.known.insert(path.clone(),stamp_file(&path)?);
@@ -151,7 +152,7 @@ impl Desktop{
                 if let Some(path)=self.launch.take(){match self.open(&path){Ok(v)=>launch=v,Err(e)=>error=json!(e)}}
                 let prefs=read_json(&data.join("settings.json")).unwrap_or(json!({}));
                 let recover=if launch.is_null(){self.drafts()}else{vec![]};
-                return Ok(json!({"launch":launch,"error":error,"prefs":prefs,"test":self.test,"recent":self.recent,
+                return Ok(json!({"launch":launch,"error":error,"prefs":prefs,"test":self.test,"diagnostic":self.test&&std::env::var_os("VELODRAFT_DATA_DIR").is_some(),"recent":self.recent,
                     "aiFolder":documents(),"version":env!("CARGO_PKG_VERSION"),"recover":recover}))
             }
             "ready"|"failed"=>{

@@ -1,0 +1,279 @@
+//! Closest points between a formed stay and axisymmetric envelopes.
+//!
+//! X forward, Y up, Z toward the drivetrain. At every centerline station,
+//! height is normal to the side projection and width is perpendicular to
+//! both the tangent and the height vector. Preserve that local ellipse
+//! through rolls, tapers and bends. This is a layout check, not a strength
+//! analysis or a manufacturer-specific mesh of the crank or teeth.
+use crate::{form::rotate,math::*,model::{Design,Member,Solved}};
+use serde::Serialize;
+use std::f64::consts::{PI,TAU};
+
+#[derive(Debug,Clone,Serialize,Default)]
+#[serde(rename_all="camelCase")]
+pub struct Contact {
+    pub id:String,
+    pub kind:String,
+    pub index:usize,
+    pub valid:bool,
+    pub measured:bool,
+    pub axis:V,
+    pub low:f64,
+    pub high:f64,
+    pub face:f64,
+    pub thickness:f64,
+    pub gap:f64,
+    pub station:f64,
+    pub center:V,
+    pub tangent:V,
+    pub h:f64,
+    pub w:f64,
+    pub surface:V,
+    pub target:V,
+}
+#[derive(Clone,Copy)]
+struct Envelope {
+    axis:V, tire:bool, low:f64, high:f64, face:f64, sign:f64, thickness:f64, measured:bool
+}
+impl Envelope {
+    // For a ring or arm, the area outboard of the inner face in the
+    // swept radial band is treated as occupied. This catches a stay
+    // crossing through the part, even if the surface exits on its far side.
+    fn closest(self,p:V)->(f64,V){
+        let planar=p.side()-self.axis;
+        let r=planar.len();
+        let direction=if r<1e-10{xy(1.,0.)}else{planar/r};
+        if self.tire {
+            let c=self.axis+direction*((self.low+self.high)/2.);
+            let radius=(self.high-self.low)/2.;
+            let delta=p-c;
+            let l=delta.len();
+            let unit=if l>1e-10{delta/l}else{Z};
+            return (l-radius,c+unit*radius);
+        }
+        let edge=r.clamp(self.low,self.high);
+        let radial=(r-self.high).max(self.low-r);
+        let lateral=(self.face-p.z)*self.sign;
+        if radial<0.&&lateral<0.{
+            if lateral>=radial{return(lateral,p.side()+Z*self.face)}
+            let rim=if r-self.high>=self.low-r{self.high}else{self.low};
+            return(radial,self.axis+direction*rim+Z*p.z)
+        }
+        let dist=radial.max(0.).hypot(lateral.max(0.));
+        (dist,self.axis+direction*edge+Z*if lateral>0.{self.face}else{p.z})
+    }
+}
+
+#[derive(Clone,Copy)]
+struct Section {
+    d:f64,center:V,tangent:V,up:V,across:V,h:f64,w:f64
+}
+impl Section {
+    fn at(m:&Member,d:f64)->Self{
+        let d=d.clamp(0.,m.length);
+        let list=&m.stations;
+        let i=list.partition_point(|p|p.d<d).clamp(1,list.len()-1);
+        let a=&list[i-1];let b=&list[i];
+        let fraction=((d-a.d)/(b.d-a.d).max(1e-10)).clamp(0.,1.);
+        let h=lerp(a.h,b.h,fraction);
+        let w=lerp(a.w,b.w,fraction);
+        let mut tangent=(b.p-a.p).norm();
+        let mut center=a.p.lerp(b.p,fraction);
+        for bend in &m.bends{
+            if d<bend.run-1e-8{break}
+            if d>bend.run+bend.arc+1e-8{continue}
+            let arm=bend.start-bend.center;
+            let axis=arm.cross(bend.end-bend.center).norm();
+            let local=rotate(arm,axis,(d-bend.run)/bend.radius);
+            center=bend.center+local;
+            tangent=axis.cross(local).norm();
+            break
+        }
+        let up=if tangent.side().len()<1e-9{xy(0.,1.)}else{tangent.perp().norm()};
+        Self{d,center,tangent,up,across:tangent.cross(up).norm(),h,w}
+    }
+    fn surface(self,s:f64,c:f64)->V{self.center+self.up*(self.h/2.*c)+self.across*(self.w/2.*s)}
+}
+#[derive(Clone,Copy)]
+struct Candidate {d:f64,phi:f64,gap:f64}
+fn contact(m:&Member,e:Envelope,kind:&str,index:usize)->Contact{
+    const SAMPLES:usize=32;
+    let mut best=Candidate{d:0.,phi:0.,gap:f64::INFINITY};
+    let step=TAU/SAMPLES as f64;
+    let angles:[(f64,f64);SAMPLES]=std::array::from_fn(|i|(i as f64*step).sin_cos());
+    // A distance field is 1-Lipschitz. Stations farther than the larger
+    // semi-axis plus the best gap cannot give a closer point on that ellipse.
+    for st in &m.stations{
+        if e.closest(st.p).0-st.h.max(st.w)*0.5>best.gap+0.1{continue}
+        let section=Section::at(m,st.d);
+        for (j,(s,c)) in angles.iter().copied().enumerate(){
+            let gap=e.closest(section.surface(s,c)).0;
+            if gap<best.gap{best=Candidate{d:st.d,phi:j as f64*step,gap}}
+        }
+    }
+    // Refine in both station and azimuth. This removes quantization at a
+    // ring edge and on the inside of a bend between preview vertices.
+    let (mut ds,mut da)=(2.5,step/2.);
+    for _ in 0..38{
+        let initial=best;
+        for dd in [-ds,0.,ds]{
+            let section=Section::at(m,initial.d+dd);
+            for delta in [-da,0.,da]{
+                let phi=initial.phi+delta;
+                let (s,c)=phi.sin_cos();
+                let gap=e.closest(section.surface(s,c)).0;
+                if gap<best.gap-1e-11{best=Candidate{d:section.d,phi,gap}}
+            }
+        }
+        if best.gap==initial.gap{
+            ds*=0.5;da*=0.5;
+            if ds<0.00005{break}
+        }
+    }
+    let section=Section::at(m,best.d);
+    let (s,c)=best.phi.sin_cos();
+    let surface=section.surface(s,c);
+    let (gap,target)=e.closest(surface);
+    Contact{id:m.id.clone(),kind:kind.into(),index,valid:m.form_ok,measured:e.measured,
+        axis:e.axis,low:e.low,high:e.high,face:e.face,thickness:e.thickness,gap,station:section.d,
+        center:section.center,tangent:section.tangent,h:section.h,w:section.w,surface,target}
+}
+
+pub fn populate(d:&Design,out:&mut Solved){
+    let g=&d.g;
+    let tire=Envelope{axis:out.p["rear"],tire:true,low:g.rear_dia/2.-g.rear_tire,high:g.rear_dia/2.,face:0.,sign:1.,thickness:g.rear_tire,measured:false};
+    for key in ["cs","csL","ss","ssL"]{
+        let c=contact(&out.tubes[key],tire,"tire",0);
+        out.set(&format!("{key}Gap"),c.gap);
+        out.set(&format!("{key}GapStation"),c.station);
+        out.pt(&format!("{key}Near"),c.center);
+        out.pt(&format!("{key}Skin"),c.surface);
+        out.pt(&format!("{key}Tire"),c.target);
+        out.gaps.push(c);
+    }
+    let mut ring_gap=999.0_f64;let mut arm_gap=999.0_f64;
+    if g.bb_present{
+        let rings=[(g.ring,g.ring_dia),(g.ring2,g.inner_ring_dia),(g.ring3,g.third_ring_dia)];
+        let count=rings.iter().filter(|(n,_)|*n>=5.).count() as f64;
+        let offset=if g.chainline_mid{(count-1.)*g.ring_spacing/2.}else{0.};
+        let outer=g.chain_line+offset;
+        out.set("outerRingLine",outer);
+        let mut spacing=0.;
+        for (i,(teeth,dia)) in rings.into_iter().enumerate(){
+            if teeth<5.{continue}
+            let high=if dia>0.{dia/2.}else{g.chain_pitch/(2.*(PI/teeth).sin())+4.};
+            let face=outer-spacing-g.ring_thick/2.;
+            let e=Envelope{axis:O,tire:false,low:(high-14.).max(0.),high,face,sign:1.,thickness:g.ring_thick,measured:dia>0.};
+            let c=contact(&out.tubes["cs"],e,"ring",i);
+            ring_gap=ring_gap.min(c.gap);
+            out.gaps.push(c);
+            spacing+=g.ring_spacing;
+        }
+        let low=if g.crank_check_start>0.{g.crank_check_start}else{g.crank*0.65};
+        let high=if g.crank_check_end>0.{g.crank_check_end}else{g.crank+15.};
+        if high<=low{out.error("crank","The outer crank sweep must exceed its starting radius.")}
+        else{
+            for (key,sign) in [("cs",1.),("csL",-1.)]{
+                let face=sign*(g.q_factor/2.-g.crank_thick);
+                let e=Envelope{axis:O,tire:false,low,high,face,sign,thickness:g.crank_thick,measured:g.crank_check_start>0.&&g.crank_check_end>0.};
+                let c=contact(&out.tubes[key],e,"arm",0);
+                arm_gap=arm_gap.min(c.gap);
+                out.set(&format!("{key}ArmGap"),c.gap);
+                out.gaps.push(c);
+            }
+        }
+    }
+    out.set("ringGap",ring_gap);out.set("crankGap",arm_gap);
+}
+
+
+
+use serde_json::{Value,json};
+
+fn trial_envelope(s:&Solved,diameter:f64,width:f64)->Envelope{
+    let radius=diameter/2.;
+    Envelope{axis:s.p["rear"],tire:true,low:radius-width,high:radius,face:0.,thickness:width,sign:1.,measured:false}
+}
+
+fn tire_margins(d:&Design,s:&Solved,diameter:f64,width:f64)->Vec<(&'static str,f64)>{
+    let e=trial_envelope(s,diameter,width);
+    let mut list=vec![];
+    for id in ["cs","csL","ss","ssL"]{
+        list.push((id,contact(&s.tubes[id],e,"tire",0).gap));
+    }
+    let g=&d.g;
+    let change=(g.rear_dia-diameter)/2.;
+    list.push(("st",s.m["seatTireGap"]+change));
+    if g.bb_present{list.push(("bb",s.m["bbTireGap"]+change));}
+    if g.enable_c_s_bridge{list.push(("bridgeCS",s.m["bridgeCSClear"]+change));}
+    if g.enable_s_s_bridge{list.push(("bridgeSS",s.m["bridgeSSClear"]+change));}
+    list
+}
+fn limiting(gaps:&[(&'static str,f64)])->(&'static str,f64){
+    gaps.iter().copied().min_by(|a,b|a.1.total_cmp(&b.1)).unwrap()
+}
+
+/// Preview envelopes on fixed, solved tubing. Never update the frame
+/// constraints in a trial. Front-end geometry is evaluated by travel_curve.
+pub fn limits(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
+    let g=&d.g;
+    let number=|k:&str,current:f64|->Result<f64,String>{
+        args.get(k).map_or(Ok(current),|v|v.as_f64().ok_or_else(||format!("Specify {k} in mm.")))
+    };
+    let width=number("width",g.rear_tire)?;
+    let diameter=number("diameter",g.rear_dia)?;
+    let target=number("target",g.min_gap)?;
+    let line=number("chainLine",g.chain_line)?;
+    if !(1.0..=300.).contains(&width)||!(60.0..=2500.).contains(&diameter)||diameter<=width*2.||
+        !(0.0..=150.).contains(&target)||!(0.0..=240.).contains(&line){
+        return Err("Check the mounted diameter, tire width, clearance target and chainline.".into())
+    }
+    let held=["cs","csL","ss","ssL"].into_iter().filter(|id|!s.tubes[*id].form_ok).collect::<Vec<_>>();
+    let gaps=tire_margins(d,s,diameter,width);
+    let (feature,gap)=limiting(&gaps);
+    // With a fixed outside radius, broader round cross sections contain
+    // narrower ones. That makes width a monotone search for a given gap.
+    let cap=(diameter/2.-0.1).min(180.);
+    let mut low=0.;let mut high=cap;
+    let mut width_feature=feature;
+    let mut capped=false;
+    if held.is_empty(){
+        for _ in 0..14{
+            let w=(low+high)*0.5;
+            let (id,free)=limiting(&tire_margins(d,s,diameter,w));
+            width_feature=id;
+            if free>=target{low=w}else{high=w}
+        }
+        capped=low>cap-0.02;
+    }
+    let max_width=if low>=1.&&held.is_empty(){Some((low*10.).floor()/10.)}else{None};
+    let mut widths:Vec<f64>=(0..9).map(|n|(width+((n-4)*4) as f64).clamp(1.,cap)).collect();
+    if let Some(w)=max_width{widths.push(w)}
+    widths.push(width);
+    widths.sort_by(f64::total_cmp);widths.dedup_by(|a,b|(*a-*b).abs()<0.002);
+    let mut tires=vec![];
+    for w in widths{
+        let clear=tire_margins(d,s,diameter,w);
+        let (id,gap)=limiting(&clear);
+        tires.push(json!({"width":w,"gap":gap,"against":id,"cs":clear[0].1.min(clear[1].1),"ss":clear[2].1.min(clear[3].1)}));
+    }
+    let mut rings=vec![];
+    if g.bb_present{
+        let line_outer=line+s.m["outerRingLine"]-g.chain_line;
+        let mut sizes:Vec<f64>=(-6..=6).map(|k|(g.ring+(k*2) as f64).clamp(5.,220.)).collect();
+        sizes.dedup();
+        for count in sizes{
+            let measured=(count-g.ring).abs()<1e-7&&g.ring_dia>0.;
+            let r=if measured{g.ring_dia*0.5}else{g.chain_pitch/(2.*(PI/count).sin())+4.};
+            let e=Envelope{axis:O,tire:false,low:(r-14.).max(0.),high:r,face:line_outer-g.ring_thick/2.,sign:1.,thickness:g.ring_thick,measured};
+            let c=contact(&s.tubes["cs"],e,"ring",0);
+            rings.push(json!({"teeth":count,"diameter":r*2.,"measured":measured,"gap":c.gap,"station":c.station}));
+        }
+    }
+    let values=gaps.iter().map(|(k,n)|(k.to_string(),json!(n))).collect::<serde_json::Map<_,_>>();
+    Ok(json!({"contacts":s.gaps,"fixedFrame":true,"width":width,"diameter":diameter,"target":target,
+        "limiting":feature,"gap":gap,"gaps":values,"held":held,"maxWidth":max_width,"maxFeature":width_feature,
+        "capped":capped,"tires":tires,"chainLine":line,"rings":rings,"yoke":g.yoke,
+        "assumptions":"Contacts describe the current frame. Trials hold stay positions fixed. Width scan uses round sections at one outside diameter. Ring scan tests the outer ring only. Excludes yoke shape, spider, chain, knobs, runout, flex, fenders and hardware. Resolve held stays before use."}))
+}
+

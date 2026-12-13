@@ -1,5 +1,11 @@
 {
   "g": {
+    "chainlineMid": false,
+    "ringDia": 0,
+    "innerRingDia": 0,
+    "thirdRingDia": 0,
+    "crankCheckStart": 0,
+    "crankCheckEnd": 0,
     "hipSetback": 22,
     "hipRise": 76,
     "wristBack": 26,

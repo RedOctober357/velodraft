@@ -133,5 +133,16 @@
     "title": "OneUp · Stem",
     "url": "https://www.oneupcomponents.com/products/stem",
     "note": "35 mm clamp, 39 mm steerer stack and 55 mm bar clamp width."
+  },
+  "axsroad": {
+    "title": "SRAM · Road 2× chainline",
+    "url": "https://support.sram.com/hc/en-us/articles/6520213266587-What-is-the-chain-line-of-the-SRAM-RED-and-Force-eTap-AXS-crankset-chainrings-Is-it-different-than-11-speed-SRAM-road-cranksets",
+    "note": "A 45 mm double is modeled at the center of the pair. Ring spacing and diameters are editable layout assumptions. Check the exact parts."
+  },
+  "ringdatum": {
+    "title": "Park Tool · Chainline concepts",
+    "url": "https://www.parktool.com/en-int/blog/repair-help/chainline-concepts",
+    "note": "Check whether the specified distance locates the center of the ring set or a particular ring. A two-ring setup can use the midpoint."
   }
 }
+

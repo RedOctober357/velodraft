@@ -1,6 +1,7 @@
 pub mod math;
 pub mod model;
 pub mod solve;
+pub mod clearance;
 pub mod form;
 pub mod stock;
 pub mod miter;
@@ -24,6 +25,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "update"=>project::update(&args["doc"],&args["patch"]),
         "read"=>project::parse_doc(args["text"].as_str().ok_or("Choose a project.")?,args["name"].as_str().unwrap_or("Imported")),
         "solve"=>Ok(json!(solve::solve(&design()?)?)),
+        "fit_limits"=>{let d=design()?;let s=solve::solve(&d)?;clearance::limits(&d,&s,args)},
         "travel_curve"=>{let d=design()?;let s=solve::solve(&d)?;mtb::travel_curve(&d,&s,args)},
         "compare_posts"=>{let d=design()?;let s=solve::solve(&d)?;mtb::compare_posts(&d,&s,args["diameter"].as_f64().unwrap_or(d.g.post_dia))},
         "fit_tail"=>Ok(json!(form::fit_tail(&design()?,args["id"].as_str().ok_or("Pick a stay.")?,args["tail"].as_f64().ok_or("Choose the straight after the last bend.")?)?)),

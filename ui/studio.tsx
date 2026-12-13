@@ -3,9 +3,9 @@ import {rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
 import {compact} from './math'
-export type Modal='new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'sag'|'wheel'
+export type Modal='new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
-export type Boot={recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,version:string,aiFolder:string}
+export type Boot={recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={id:string,window:string,note:string,token:string,doc:Doc}
 export type Bundle={doc:Doc,s:Solution,path?:string,source?:string}
 export const defaults=(p:Partial<Prefs>={}):Prefs=>({...firstPrefs,...p,shop:{...firstPrefs.shop,...p.shop,jig:{...firstPrefs.shop.jig,...p.shop?.jig},schedule:{...firstPrefs.shop.schedule,...p.shop?.schedule},guide:{...firstPrefs.shop.guide,...p.shop?.guide}},layers:{...firstPrefs.layers,...p.layers},print:{...firstPrefs.print,...p.print}})
@@ -25,6 +25,7 @@ export function useStudio(state:Boot,first:Bundle){
  const [sharing,share]=useState(false),[proposal,setProposal]=useState<Proposal>(),[shareKey,setShareKey]=useState('')
  const [sub,setSub]=useState<string>('Frame'),[hover,setHover]=useState(''),[version,tick]=useState(0)
  const [sim,setSim]=useState<'sagged'|'unloaded'|'bottomOut'>('sagged')
+ const [gapSelection,selectGap]=useState('')
  const [refPoint,setRefPoint]=useState('bb')
  const later=useRef<(()=>void)|null>(null)
  const {doc,s,path}=data,g=doc.design.g,m=s.m,p=s.p
@@ -61,7 +62,7 @@ export function useStudio(state:Boot,first:Bundle){
  const patch=(values:Patch,record=true)=>action(async()=>{
    const previous=ref.current.doc
    let next:Doc
-   if(values.choices||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric')){
+   if(values.choices||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})
    }else{
     const {g,style,...rest}=values
@@ -93,7 +94,7 @@ export function useStudio(state:Boot,first:Bundle){
     const s=await rpc<Solution>('solve',{design:file.doc.design})
     before.current=[];after.current=[];saved.current=markSaved?file.doc:first.doc
     set({...file,s});setGhost(false);setSnapshot(undefined);go('Design');setPanel('Geometry');setCollapsed(false)
-    setView('side');setModel('bike');setId('tt');setNotch('tt');setEnd('A');setStay('cs');setSim('sagged');setFocus(undefined)
+    setView('side');setModel('bike');setId('tt');setNotch('tt');setEnd('A');selectGap('');setStay('cs');setSim('sagged');setFocus(undefined)
     share(false);setProposal(undefined);setTool('select')
     addRecent(file.path||file.source)
     if(file.source)say('Imported a copy. Save as .velo to keep your original intact.','ok')
@@ -173,7 +174,7 @@ export function useStudio(state:Boot,first:Bundle){
       if(e.key==='g')layers({grid:!layer.grid})
       if(e.key==='m'){setSim('sagged');layers({annotations:true});setTool('length')}
       if(e.key==='?')setModal('help')
-      if('12345'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit'] as Page[])[Number(e.key)-1])
+      if('123456'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit','Clearance'] as Page[])[Number(e.key)-1])
     }
    }
    const dropped=(e:Event)=>{const data=(e as CustomEvent).detail; if(data.error)problem(data.error);else launch(data)}
@@ -182,7 +183,7 @@ export function useStudio(state:Boot,first:Bundle){
  })
  return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
  model,setModel,view,setView,focus,setFocus,modal,setModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
- snapshot,setSnapshot,ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,refPoint,setRefPoint,
+ snapshot,setSnapshot,ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,refPoint,setRefPoint,gapSelection,selectGap,
  draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit:(next:Scene,record=true)=>action(()=>commit(next,record)),evaluate:(next:Doc,record=true)=>action(()=>evaluate(next,record)),pick,load,launch,open,save,dismiss,proceed,close,pin,confirm}
 }
 export type Studio=ReturnType<typeof useStudio>

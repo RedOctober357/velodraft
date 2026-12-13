@@ -275,6 +275,7 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         g.crank_bolts=n("CRANK_SPIDER",4.);
         g.crank_bcd=n("SPIDER_DIAMETER",0.);
         g.crank_mount=if g.crank_bolts==0.{"Direct mount".into()}else{format!("{}-arm spider",g.crank_bolts)};
+        g.chainline_mid=false;g.ring_dia=0.;g.inner_ring_dia=0.;g.third_ring_dia=0.;
         g.chain_line=g.q_factor/2.-g.crank_thick-n("CHNG_CRNK_CLEAR",5.)-g.ring_thick/2.;
     }
     if p.contains_key("RIM_STYLE front"){

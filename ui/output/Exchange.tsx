@@ -20,7 +20,7 @@ export function Exchange({ctx,tabs,ready}:{ctx:Batch,tabs:Tabs,ready:boolean}){
  const [art,draw]=useState<Art>(firstArt)
  const change=(p:Partial<Art>)=>draw(a=>({...a,...p}))
  const image=useRef<SVGSVGElement>(null)
- const [busy,work]=useState(false),[table,view]=useState<TableName>(v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
+ const [busy,work]=useState(false),[table,view]=useState<TableName>(v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
  const [all,include]=useState(false)
  const [task,choose]=useState(v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
  const [stay,selectStay]=useState(v.stay),[tube,selectTube]=useState(v.notch)
@@ -52,7 +52,7 @@ export function Exchange({ctx,tabs,ready}:{ctx:Batch,tabs:Tabs,ready:boolean}){
  }
  const wait=!ready&&(data||cad&&task==='pattern')
  return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
-   <span className="minor">{cad?'DXF · mm · 1:1':data?all?'8 tables · ZIP':'UTF-8 · CSV':'Side illustration'}</span>
+   <span className="minor">{cad?'DXF · mm · 1:1':data?all?'9 tables · ZIP':'UTF-8 · CSV':'Side illustration'}</span>
    <div className="grow"/>
    <Button onClick={v.dismiss} disabled={busy}>Close</Button>
    <Button icon={Download} kind="primary" disabled={wait||!!issue||busy} onClick={save}>{busy?'Saving…':'Save '+ext.toUpperCase()}</Button>
@@ -80,7 +80,7 @@ export function Exchange({ctx,tabs,ready}:{ctx:Batch,tabs:Tabs,ready:boolean}){
      <Hint>Model space in millimeters. Review sampled curves, datums and fit before using the drawing.</Hint>
     </Section>:data?<Section name="Shop data" icon={Spreadsheet}>
      <Select aria="Table" value={table} set={k=>view(k as TableName)} options={Object.entries(tableTitles)}/>
-     <Switch label="Bundle all eight tables" value={all} set={include}/>
+     <Switch label="Bundle all nine tables" value={all} set={include}/>
      <Hint>Each CSV opens in a spreadsheet. Dimensions are in mm and angles are in degrees unless the column name specifies other units.</Hint>
      {table==='mill'&&<Hint>Face the cut end to read clocks. Place the spindle on the left and the free end on the right. Use the setup sheet to confirm both stripes.</Hint>}
      {table==='bends'&&<Hint>Uses your current feed end, allowances and die corrections. Read rotations looking from the starting end toward the far end.</Hint>}

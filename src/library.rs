@@ -98,7 +98,7 @@ pub fn merge_component(doc:&mut Value,source:&Value,category:&str)->Result<(),St
         "HANDLEBAR"=>("barReach barDrop barWidth barStock barAngle barStyle barMethod barMinWidth barClampMax barRise barSweep handPosition","bar"),
         "STEM"=>("stem stemAngle collar collarDia","stem"),
         "WHEELS"=>("frontBsd frontDia frontTire frontRim frontSpokes frontCross frontFd frontFn frontPd frontPn frontErd frontPattern rearBsd rearDia rearTire rearRim rearSpokes rearCross rearFd rearFn rearPd rearPn rearErd rearPattern","front rear"),
-        "CRANKS"=>("crank qFactor ring ring2 ring3 crankBcd crankBolts crankMount crankThick ringSpacing ringThick chainLine","crank"),
+        "CRANKS"=>("crank qFactor ring ring2 ring3 crankBcd crankBolts crankMount crankThick ringSpacing ringThick chainLine chainlineMid ringDia innerRingDia thirdRingDia","crank"),
         "SPROCKETS"=>("cassette gearCount bigCog smallCog sprocket drive derailleur freehub","gearing"),
         "PEDALS"=>("pedalStack pedalWidth",""),
         "SADDLE"=>("saddleDepth saddleLength saddleTilt",""),

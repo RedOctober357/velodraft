@@ -25,7 +25,7 @@ export function buildSpec(ctx:Scene){
  if(g.bbPresent){
    push('BB shell',label('shell','',g.bbStandard),`Width ${c(g.bbWidth)} · OD ${c(tubes.bb.h)} · wall ${c(tubes.bb.wall)}`)
    push('Cranks',label('crank','CRANKS',g.crankMount),`${c(g.crank)} · Q ${c(g.qFactor)} · spindle Ø${c(g.spindle)} · ${c(g.crankBolts)} bolt`)
-   push('Rings',g.crankMount,`${rings(g).map(n=>c(n)+'T').join(' / ')} · line ${c(g.chainLine)} · offset ${c(g.ringOffset)}`)
+   push('Rings',g.crankMount,`${rings(g).map(n=>c(n)+'T').join(' / ')} · ${rings(g).length>1?(g.chainlineMid?'mid':'outer'):'line'} ${c(g.chainLine)} · offset ${c(g.ringOffset)}`)
    push('Gearing',label('gearing','SPROCKETS',g.drive),`${g.cassette.split(',').join('–')}`)
    push('Driver',g.freehub,`${g.derailleur} · pitch ${c(g.chainPitch)}`)
    push('Pedals',legacy.PEDALS||'Custom',`Width ${c(g.pedalWidth)} · stack ${c(g.pedalStack)} · ${c(g.pedalHoles)} crank hole${g.pedalHoles===1?'':'s'}`)

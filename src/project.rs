@@ -188,6 +188,11 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     if let Some(v)=patch.get("g"){copy_known(&mut base["g"],v,&doc["design"]["g"])?;}
     {
         let original=&doc["design"]["g"];
+        for (teeth,diameter) in [("ring","ringDia"),("ring2","innerRingDia"),("ring3","thirdRingDia")]{
+            if base["g"].get(teeth).is_some_and(|n|n!=&original[teeth]) && base["g"].get(diameter).is_none(){
+                base["g"][diameter]=json!(0.);
+            }
+        }
         let changed=base["g"].as_object().unwrap().iter().filter(|(k,v)|original[k]!=**v).map(|(k,v)|(k.clone(),v.clone())).collect::<serde_json::Map<_,_>>();
         if changed.keys().any(|k|k.ends_with("Mode")){
             let defaults=constraint_patch(&solve_doc(&doc)?,&Value::Object(changed))?;

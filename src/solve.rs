@@ -357,50 +357,10 @@ fn stays(data:&Design,out:&mut Solved){
 fn clearance(data:&Design,out:&mut Solved){
     let g=&data.g;
     let fr=out.p["front"];
-    let rr=out.p["rear"];
-    let rad=g.rear_dia/2.;
-    let section=g.rear_tire/2.;
-    let wheel_centre=rad-section;
-    let gear_radius=g.chain_pitch/(2.*(PI/g.ring).sin())+4.;
+    crate::clearance::populate(data,out);
+    let ring_gap=out.m["ringGap"];
+    let crank_gap=out.m["crankGap"];
     let q=g.q_factor/2.;
-    let mut ring_gap=f64::INFINITY;
-    let mut crank_gap=f64::INFINITY;
-    for key in ["cs","csL","ss","ssL"]{
-        let tube=&out.tubes[key];
-        let mut gap=f64::INFINITY;
-        let mut loc=O;
-        let mut surface=O;
-        let mut axis=0.;
-        let mut tire=O;
-        // Sweep a cross section around each station, then evaluate signed
-        // distance to a torus with a round section. Taper and bends are retained.
-        for (i,s) in tube.stations.iter().enumerate(){
-            let t=(tube.stations[(i+1).min(tube.stations.len()-1)].p-tube.stations[i.saturating_sub(1)].p).norm();
-            let v=t.perp().norm();let w=t.cross(v);
-            for j in 0..40{
-                let a=j as f64*PI/20.;
-                let p=s.p+v*(s.h/2.*a.cos())+w*(s.w/2.*a.sin());
-                let radial=(p.side()-rr).norm();
-                let refp=rr+radial*wheel_centre;
-                let dist=p.distance(refp)-section;
-                if dist<gap{
-                    gap=dist;loc=s.p;surface=p;axis=s.d;
-                    tire=refp+(p-refp).norm()*section;
-                }
-                if key=="cs" && p.side().len()<gear_radius && p.side().len()>gear_radius-14.{
-                    ring_gap=ring_gap.min(g.chain_line-g.ring_thick/2.-p.z)
-                }
-                if key.starts_with("cs")&&p.side().len()<=g.crank+15.&&p.side().len()>g.crank*0.65{
-                    crank_gap=crank_gap.min(q-g.crank_thick-p.z.abs())
-                }
-            }
-        }
-        out.set(&format!("{key}Gap"),gap);
-        out.set(&format!("{key}GapStation"),axis);
-        out.pt(&format!("{key}Near"),loc);
-        out.pt(&format!("{key}Skin"),surface);
-        out.pt(&format!("{key}Tire"),tire);
-    }
     let front_gap=closest_section(&out.tubes["dt"],fr).0-g.front_dia/2.;
     let sag_front=if g.fork_type=="suspension"{fr+up(g.head_angle)*(g.travel-g.sag)}else{fr};
     let compressed=closest_section(&out.tubes["dt"],sag_front).0-g.front_dia/2.;

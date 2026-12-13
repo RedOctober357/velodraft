@@ -35,6 +35,9 @@ async def run(exe):
                 g=(await call('get_design',group='g'))["g"]
                 assert g['hubWidth']==148 and g['frontHub']==110 and g['postTravel']==180
                 assert not start['issues']
+                fit=await call("fit_limits",width=66,diameter=754,target=5)
+                assert len(fit["contacts"])==7 and fit["maxWidth"]>0 and fit["fixedFrame"]
+                await call("fit_limits",width=-5,fail=True)
                 curve=await call("travel_curve",rearDia=714,steps=5)
                 assert len(curve["rows"])==6 and curve["bottom"]["headAngle"]>curve["extended"]["headAngle"]
                 options=await call("compare_posts",diameter=31.6)

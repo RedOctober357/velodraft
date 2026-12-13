@@ -13,6 +13,7 @@ import {Print,tubeLabel,Shop,Schedule,shortName,Pattern,Doc} from './types'
 import {fmt,compact,clamp,times} from './math'
 import {Sheet} from './print/draft'
 import {zipSync,strToU8} from 'fflate'
+import {gapKey,hardware} from './print/gaps'
 import {FrameOptions,frameDefault,FrameView} from './print/frame'
 import {packDefault,PackOptions} from './print/packet'
 import {Exchange,OutputTabs,OutputType} from './output/Exchange'
@@ -74,7 +75,7 @@ export function Export(){
  const [category,selectCategory]=useState<OutputType>('paper')
  const first=(Object.keys(jobs).includes(v.sub)?v.sub:'Design') as Job
  const pick=(kind:Job)=>kind==='Stays'?v.stay:kind==='Bends'||kind==='Stock'?v.id:v.notch
- const [opt,change]=useState<Layout>({kind:first,frame:initialFrame(first),pack:packDefault,id:pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
+ const [opt,change]=useState<Layout>({kind:first,gap:v.gapSelection,frame:initialFrame(first),pack:packDefault,id:pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  const ctx=useMemo<Batch>(()=>({...v.data,prefs,shop,print,pats:pats??[],runs}),[v.data,prefs,pats,runs])
  const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
@@ -147,6 +148,7 @@ export function Export(){
        <Switch label="Paper wraps · 1:1" value={pack.wraps} set={wraps=>updatePack({wraps})}/>
        <Switch label="All four stays · 1:1" value={pack.layouts} set={layouts=>updatePack({layouts})}/>
      </>}
+     {kind==='Clearance'&&<Select label="Highlight" value={s.gaps.some(c=>gapKey(c)===opt.gap)?opt.gap!:'min'} set={gap=>set({gap})} options={[['min','Lowest clearance'],...s.gaps.map(c=>[gapKey(c),names(c.id)+' · '+hardware(ctx,c)] as [string,string])]}/>}
      {kind==='Fixture'&&<Hint>Fixture scale readings include the corrections saved on this PC. Verify zero before setting the jig.</Hint>}
      {kind==='Stays'&&<>
       <Select label="Views" inline value={mode} set={mode=>set({mode:mode as StayMode})} options={[['both','Side + auxiliary'],['bare','Clean outlines'],['side','Side only'],['plan','Auxiliary only'],['pair','Pair on centerline']]}/>

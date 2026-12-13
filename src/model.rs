@@ -10,6 +10,12 @@ pub struct Design {
 #[derive(Debug,Clone,Deserialize,Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct Geometry {
+    pub chainline_mid: bool,
+    pub ring_dia: f64,
+    pub inner_ring_dia: f64,
+    pub third_ring_dia: f64,
+    pub crank_check_start: f64,
+    pub crank_check_end: f64,
     pub hip_setback: f64,
     pub hip_rise: f64,
     pub wrist_back: f64,
@@ -375,6 +381,11 @@ impl Design{
         if g.fork_length<=0. ||g.fork_mode=="direct"&&g.fork_length<=g.rake.abs(){
             return Err("Axle-to-crown length must exceed the fork offset.".into())
         }
+        if [g.ring_dia,g.inner_ring_dia,g.third_ring_dia,g.crank_check_start,g.crank_check_end].iter().any(|&a|!(0.0..=1200.).contains(&a)) ||
+            [g.ring2,g.ring3].iter().any(|&a|a!=0.&&!(5.0..=220.).contains(&a)) ||
+            g.rear_tire>=g.rear_dia || g.ring_spacing<0. || g.ring_thick<=0. || g.crank_thick<=0. || g.q_factor<=0. {
+            return Err("Check the tire width, ring diameters, teeth and crank envelope.".into());
+        }
         if g.crank<=0.||g.bb_width<10.||g.hub_width<30.||g.seat_length<15.||g.sprocket<5.||g.ring<5.||g.chain_pitch<=0.{
             return Err("Check shell and hub widths, tube length and drivetrain dimensions.".into())
         }
@@ -422,6 +433,7 @@ impl Member{
 pub struct Solved {
     pub p:BTreeMap<String,V>, pub m:BTreeMap<String,f64>,pub tubes: BTreeMap<String, Member>,
     pub issues:Vec<Issue>,
+    pub gaps:Vec<crate::clearance::Contact>,
 }
 impl Solved{
     pub fn pt(&mut self,k:&str,v:V){self.p.insert(k.into(),v);}

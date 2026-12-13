@@ -219,6 +219,7 @@ import {GearDialog} from './Gearing'
 import {TravelDialog} from './Suspension'
 import {BarDialog} from './BarFit'
 import {DropperDialog} from './PostFit'
+import {Limits} from './Limits'
 import {FitStay} from './FitStay'
 import {Export} from './Export'
 import {Dies} from './Bends'
@@ -232,6 +233,7 @@ export function Dialogs(){
   case 'sag':return <TravelDialog/>
   case 'bars':return <BarDialog/>
   case 'post':return <DropperDialog/>
+  case 'limits':return <Limits/>
   case 'fitStay':return <FitStay/>
   case 'export':return <Export/>
   case 'dies':return <Dies/>

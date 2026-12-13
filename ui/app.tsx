@@ -3,6 +3,8 @@ import {createRoot} from 'react-dom/client'
 import {PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
 import './app.css'
 import './shop.css'
+import {Clearance} from './Clearance'
+import {diagnostic} from './diagnostic'
 import {Fixture} from './Fixture'
 import {Notching} from './Notching'
 import {Stays} from './Stays'
@@ -23,7 +25,7 @@ import {Ctx,useStudio,useV,Boot,Bundle} from './studio'
 import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select} from './Controls'
 import {fmt,fmtU,compact} from './math'
 const panels:[Panel,any][]=[['Geometry',Triangle],['Tubes',Cylinder],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
-const pages:[Page,any][]=[['Design',DraftingCompass],['Stays',Route],['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound]]
+const pages:[Page,any][]=[['Design',DraftingCompass],['Stays',Route],['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound],['Clearance',ScanLine]]
 
 function Header(){
  const v=useV(),{doc,setModal,modal}=v
@@ -85,10 +87,16 @@ function Footer(){
 }
 function StudioUI({state,first}:{state:Boot,first:Bundle}){
  const v=useStudio(state,first)
- useEffect(()=>{rpc('ready',{name:first.doc.name,reach:first.s.m.reach}).catch(v.problem)},[])
+ useEffect(()=>{
+   const ready=async()=>{
+     const verified=state.diagnostic?await diagnostic():{}
+     return rpc('ready',{name:first.doc.name,reach:first.s.m.reach,...verified})
+   }
+   ready().catch(e=>{v.problem(e);rpc('failed',{message:errorText(e)}).catch(()=>{})})
+ },[])
  return <Ctx.Provider value={v}><main className="app" data-theme={v.prefs.theme}>
   <Header/>
-  <div className="desk"><Rail/>{v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:<><Inspector/>
+  <div className="desk"><Rail/>{v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
    <div className="work"><Canvas/>{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>

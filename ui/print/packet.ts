@@ -3,6 +3,7 @@ import {checkProfile} from '../stock'
 const errorText=(error:unknown)=>error instanceof Error?error.message:String(error)
 import {PrintCtx,Sheet,C,head,foot,table,newSheet,pageMargin,note} from './draft'
 import {designReport,frameDefault,plotFrame,riderReport} from './frame'
+import {gapsReport} from './gaps'
 import {buildSheet,wheelReport} from './spec'
 import {cutList,stockCard} from './stock'
 import {fixtureSheet} from './fixture'
@@ -48,7 +49,7 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
   try{return make(i)}catch(error){issues.push(['Omitted',shortName(i),title+' · '+errorText(error)]);return []}
  }))
  group('Design and build specification',[designReport(ctx,{...frameDefault,paint:true}),buildSheet(ctx),wheelReport(ctx),...pack.fit?[riderReport(ctx)]:[]])
- group('Fixture and cut list',[fixtureSheet(ctx),cutList(ctx)])
+ group('Clearance, fixture and cut list',[gapsReport(ctx,opt.gap),fixtureSheet(ctx),cutList(ctx)])
  for(const id of ids){
   const t=s.tubes[id],reason=checkProfile(profile(doc.design,id),t)
   if(reason)issues.push([t.form_ok&&t.pattern_ok?'Review':'HOLD',shortName(id),reason+' · Check the tube stock and contour before cutting.'])
@@ -67,14 +68,18 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
  const q=newSheet(ctx,'Workshop packet'),m=pageMargin(ctx),w=q.w-m*2
  const list:Sheet[]=[q]
  const checks=issues.filter((a,i)=>issues.findIndex(b=>a.join('|')===b.join('|'))===i)
- if(checks.length){
+ // Keep short reviews on the index, where they are harder to miss.
+ const inline=checks.length>0&&checks.length<=3&&q.h-2*m>195
+ const checkCols:[string,number][]=[['Status',-22],['Area',-28],['What to check',-140]]
+ const drawChecks=(page:Sheet,top:number,items:Check[])=>table(page,m,top,w,checkCols,items,
+     {h:7.8,size:3.02,warn:items.flatMap(([status],k)=>['HOLD','Omitted'].includes(status)?[k]:[])})
+ if(checks.length&&!inline){
   const limit=Math.floor((q.h-2*m-78)/7.8)
   for(let i=0;i<checks.length;i+=limit){
    const page=newSheet(ctx,'Checks · '+(list.length))
    const y=head(page,ctx,'Workshop checks','HOLD means stop work on this joint. Omitted sheets need a geometry correction. Review all estimates.','Design review')
    const items=checks.slice(i,i+limit)
-   table(page,m,y,w,[['Status',-22],['Area',-28],['What to check',-140]],items,
-     {h:7.8,size:3.02,warn:items.flatMap(([status],k)=>['HOLD','Omitted'].includes(status)?[k]:[])})
+   drawChecks(page,y,items)
    note(page,{x:m,y:q.h-m-35,w,h:21},'Before using these drawings',[
     'Match this revision to the current design. Check actual stock, joint order and tool datums on an offcut.',
     'These are geometry checks. They do not assess structural strength, welds, clearances under flex or fatigue.'
@@ -90,10 +95,12 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
   list.push(...part.pages)
  }
  const y=head(q,ctx,q.name,'Reference drawings and bench records   /   Only sheets marked 1:1 are actual size.',list.length+' sheets')
- const height=q.h-m-37-y-rows.length*8.1-13
+ const height=q.h-m-37-y-rows.length*8.1-13-(inline?(checks.length+1)*7.8+3:0)
  plotFrame(q,ctx,{...frameDefault,paint:true,dimensions:false,markup:false},{x:m,y,w,h:height})
- table(q,m,y+height+3,w,[['Contents',-127],['Sheets',29],['Pages',36]],rows,{h:8.1,accent:[2],warn:checks.length?[0]:[]})
- note(q,{x:m,y:q.h-m-35,w,h:22},checks.length?checks.length+' checks to review before cutting':'Verify the setup before cutting',[
+ const contentsEnd=table(q,m,y+height+3,w,[['Contents',-127],['Sheets',29],['Pages',36]],rows,{h:8.1,accent:[],warn:checks.length&&!inline?[0]:[]})
+ if(inline)drawChecks(q,contentsEnd+3,checks)
+ note(q,{x:m,y:q.h-m-35,w,h:22},checks.length?checks.length+(checks.length===1?' check':' checks')+' to review before cutting':'Verify the setup before cutting',[
+   inline?'HOLD means stop on this joint. Correct any omitted drawings. Check estimates against the parts.':
    'Use the revision shown on each sheet. Confirm the marked A and B ends, drive side, die and bender zero.',
    'Print at actual size and measure both axes. Test on an offcut before committing the finished tubing.'
  ],!!checks.length)

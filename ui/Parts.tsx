@@ -324,7 +324,8 @@ function Drivetrain(){
    <Quick k="crank" values={[145,150,155,160,165,170,172.5,175]}/>
    <Num k="ring" label="Main ring" unit="T" min={5} max={220} digits={0}/>
    <Quick k="ring" values={[26,28,30,32,34,36,38]}/>
-   <Num k="chainLine" label="Chainline" min={1} help="Frame center to the modeled outer ring center. Enter the installed dimension after any ring offset."/>
+   {(g.ring2>0||g.ring3>0)&&<Select label="Reference" inline value={g.chainlineMid?'mid':'outer'} set={what=>geo({chainlineMid:what==='mid',chainLine:(m.outerRingLine??g.chainLine)-(what==='mid'?g.ringSpacing*((g.ring2>0?1:0)+(g.ring3>0?1:0))/2:0)})} options={[['mid','Set midpoint'],['outer','Outer ring']]}/>}
+   <Num k="chainLine" label="Chainline" min={1} help="Measured from the frame center plane to the selected ring datum after any offset."/>
    <Quick k="chainLine" values={[47.5,49,52,55,56.5,57]}/>
    <Num k="qFactor" label="Q factor" min={1}/>
    <Num k="crankThick" label="Arm thickness" min={1}/>
