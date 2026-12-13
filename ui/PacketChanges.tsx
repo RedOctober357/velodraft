@@ -14,13 +14,14 @@ import {BookPreview} from './Export'
 const label=(rec:PacketRecord)=>rec.name+' · Rev '+rec.revision+' · '+rec.scope+' · '+rec.sheets.length+' pp · '+sheetCode(rec.id)
 const n=(qty:number,what:string)=>qty+' '+what+(qty===1?'':'s')
 
-export function PacketChanges({ctx,current,back,original,restore}:{ctx:Batch,current:PacketProof,back:()=>void,original?:PacketRecord,restore:(r:PacketRecord)=>void}){
+export function PacketChanges({ctx,current,back,original,restore,expected}:{expected?:string,ctx:Batch,current:PacketProof,back:()=>void,original?:PacketRecord,restore:(r:PacketRecord)=>void}){
  const v=useV(),input=useRef<HTMLInputElement>(null)
  const [records,setRecords]=useState(recentPackets)
  const [enabled,setEnabled]=useState(remembersPackets)
  const [forget,confirm]=useState(false)
  const [reference,setRef]=useState<PacketRecord|undefined>(()=>{
    if(original)return original
+   if(expected)return records.find(r=>r.id===expected)
    const same=records.filter(r=>r.name===current.record.name)
    return same.find(r=>JSON.stringify(r.layout)===JSON.stringify(current.record.layout))??same[0]
  })
@@ -84,6 +85,7 @@ export function PacketChanges({ctx,current,back,original,restore}:{ctx:Batch,cur
      <Section name="Compare two packets">
        <div className="comparePaper"><small>Current · {sheetCode(record.id)}</small><b>{record.name} · Rev {record.revision}</b><small>{record.scope} · {n(record.sheets.length,'sheet')}</small></div>
        {!!choices.length&&<Select label="Previous packet" value={reference?.id||''} set={key=>{fail('');setRef(choices.find(z=>z.id===key))}} options={[['','Select saved packet'],...choices.map(r=>[r.id,label(r)] as const)]}/>}
+       {expected&&expected!==reference?.id&&<Hint warning={!!reference}>Compare estimated the earlier packet as {sheetCode(expected)}. {reference?'The selected packet differs. Check its cover code before printing.':'Choose your actual earlier packet or open its PDF.'}</Hint>}
        <input hidden ref={input} aria-label="Choose previous PDF file" type="file" accept=".pdf,application/pdf" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)void open(f)}}/>
        <Button icon={FileUp} onClick={()=>input.current?.click()}>Open previous PDF</Button>
        {reference&&<div className="comparePaper"><small>Previous · {sheetCode(reference.id)}</small><b>{reference.name} · Rev {reference.revision}</b>

@@ -10,6 +10,8 @@ import {frameDxf} from './output/dxf'
 import {csvSet} from './output/tables'
 
 
+import {revisionData,sheetChanges} from './revisions'
+import {revisionSheets} from './print/revision'
 import {packetProof,revisionPlan,packetLayout} from './print/changes'
 import {readPacketRecord} from './print/pdf'
 export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exercises?:string[],hasGuide?:boolean}={}){
@@ -23,6 +25,10 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  await rpc('save',{doc:next,path})
  const repeat=await rpc<FileResult>('open',{target:path})
  if(repeat.doc.revision!=='B'||repeat.doc.design.g.reach!==454)throw Error('Second revision mismatch.')
+ const versions=await rpc<{id:string,legacy:boolean}[]>('previousList',{path})
+ if(versions.length!==1||versions[0].legacy)throw Error('Missing prior file.')
+ const earlier=await rpc<Doc>('previousRead',{path,id:versions[0].id})
+ if(earlier.revision!==current.revision||earlier.design.g.reach!==current.design.g.reach)throw Error('Comparison reference mismatch.')
  let state=await rpc<{busy:boolean,run:string,list:{path:string,dims:{reach:number}}[]}>('collection',{action:'choose'})
  const cards=[...state.list]
  for(let i=0;state.busy&&i<180;i++){
@@ -50,6 +56,14 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const ref=await readPacketRecord(printed)
  const compare=await revisionPlan(ctx,ref,full)
  if(compare.updated||compare.kept!==pages.length)throw Error('Packet reference failed.')
+ const past={...ctx,doc:earlier,s:await rpc<Scene['s']>('solve',{design:earlier.design}),
+    ...await rpc<import('./slayer').ShopCuts>('shop_miters',{design:earlier.design,saws:shop.saws,slayer:shop.slayer}),
+    runs:await rpc<Record<string,Schedule>>('schedules',{design:earlier.design,options:shop.schedule})}
+ const changes=revisionData(past,ctx)
+ const layout=await sheetChanges(changes,task.pack)
+ if(!changes.rows.some(r=>r.label==='Reach'&&r.change===9)||!layout.reprint||layout.total!==pages.length)throw Error('Revision review unavailable.')
+ const report=revisionSheets(changes,changes.rows,'All changes',layout)
+ await saveOutput('Revision check','pdf',await pdfFile(report,next,'Revision check'))
  await saveOutput('Native check','pdf',printed)
  await saveOutput('Native check','zip',csvSet(ctx))
  const kit=produce(ctx,{...task,kind:'Guides',id:'tt'})
@@ -67,6 +81,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

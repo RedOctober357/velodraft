@@ -47,6 +47,14 @@ Try these prompts with the practice copies.
 - A held `miter_setups` end has no setups or work instructions. Tip, depth and grip are null. If `coverage` is present, its sectors run clockwise from 12 as viewed into the cut end with the single stripe up. `start` and `sweep` use degrees. `rim` is approximate arc length in mm at the datum. `fraction` is the unflagged share of that rim. Use this data for inspection only.
 - `miter_setups` includes guide ID, allowable grip, local stock slopes and the split requirement. Check the end issue first. For `export_guide` request a split pair if the bore narrows and shorten the grip if needed. Match the raised ID and bands with the design. For the combined PDF and STL archive use Print packet in the editor.
 
+## Comparing two setups
+
+Ask Codex to preview a design edit with `workshop: true` on `preview_changes` or use `compare_design` to compare its working copy against the starting frame. Optionally choose a `tube` such as `tt`, `cs` or `ssL`. Only a named file in AI projects can be used as a file reference. Local backup history stays in the desktop app.
+
+A practice prompt for Pine Ridge 29 is “Preview changing seatLength to 425. Compare the top tube in the workshop. Which end changes direction at the mill? Leave the design untouched.”
+
+Read `orientationChanges` and `holds` first. Changed blanks include nominal starts and turns. Clocks look into the selected end. Both revisions use the same shared or built-in feed settings. Hole saw selection defaults to metric for these calls. Supply `saws` explicitly to compare a particular rack. Use `preview_die_setup` for die compensation. The desktop report includes drawings, jig adjustments, parts and a packet estimate.
+
 ## Tools
 
 | Task | Tool names |

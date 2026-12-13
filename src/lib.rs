@@ -15,6 +15,8 @@ pub mod bcad;
 pub mod guide;
 pub mod project;
 pub mod storage;
+pub mod history;
+pub mod revision;
 pub mod shop;
 pub mod mtb;
 pub mod library;

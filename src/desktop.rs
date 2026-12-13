@@ -136,8 +136,8 @@ impl Desktop{
             set_extension(file,"velo")?
         };
         if path.exists(){
-            let backup=data_dir().join("Previous").join(format!("{}-{}.velo",safe_stem(path.file_stem().and_then(|k|k.to_str()).unwrap_or("bike")),unique()));
-            atomic(&backup,read(&path)?.as_bytes(),false)?;
+            let stem=safe_stem(path.file_stem().and_then(|k|k.to_str()).unwrap_or("bike"));
+            velodraft::history::preserve(&data_dir().join("Previous"),&path,&stem)?;
             // History can also contain explicitly saved files. Never purge
             // a builder's project merely because a revision is older.
         }
@@ -231,6 +231,15 @@ impl Desktop{
                     let Some(file)=d.pick_file()else{return Ok(Value::Null)};file
                 };
                 return self.open(&path)
+            }
+            "previousList"|"previousRead"=>{
+                let file=a["path"].as_str().map(PathBuf::from)
+                    .filter(|p|self.known.contains_key(p)&&extension(p)=="velo")
+                    .ok_or("Open a saved Velodraft project to see its previous versions.")?;
+                let stem=safe_stem(file.file_stem().and_then(|k|k.to_str()).unwrap_or("bike"));
+                let folder=data.join("Previous");
+                if cmd=="previousList"{return velodraft::history::browse(&folder,&file,&stem)}
+                return velodraft::history::snapshot(&folder,&file,&stem,a["id"].as_str().ok_or("Choose a previous version.")?)
             }
             "save"=>return self.save(a,window),
             "export"=>return self.export(a,window),

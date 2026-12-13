@@ -5,6 +5,18 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.9 · Compare frame revisions and catch a reversed notch
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.9) · [Source changes from v1.0.0-rc.8](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.8...v1.0.0-rc.9)
+
+- Open Compare → Previous saves for a read-only preview of the last saved design and local backups. Check the bike on older copies that only match by filename. Restore a snapshot in the editor and Undo to go back.
+- Compare parts, clearances, blanks, bend starts, turns, jig readings and both ends of each miter. If the free end changes direction, the drawing shows both spindle views with the included and off-square angles.
+- Save a filtered Revision PDF or Changes CSV. Sheets estimates how the packet changes. Reprint changes uses a matching local packet when available. AI clients can request workshop changes with preview_changes and compare_design.
+
+**At the bench**
+
+The new report is for comparison. Use your actual earlier packet in Reprint changes. Check both stripes and the free end against the current mill sheet, especially when the angle looks almost unchanged.
+
 ## v1.0.0-rc.8 · Inspect held joints and compare stay positions
 
 2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.8) · [Source changes from v1.0.0-rc.7](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.7...v1.0.0-rc.8)

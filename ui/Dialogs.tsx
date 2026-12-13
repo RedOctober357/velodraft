@@ -1,5 +1,5 @@
 import React,{useState,useEffect,useMemo} from 'react'
-import {Bot,ArrowRight,Check,Info,Settings,ChevronRight,ClipboardCheck,BookOpen,FolderOpen,Plus,CircleCheck,AlertTriangle,CircleAlert,Undo,Bookmark,Trash2,RefreshCcw,Printer,Save,ArrowUpRight,ArrowLeftRight,Scan,ExternalLink,X,RotateCcw,Camera,Boxes,Tags,FilePlus2} from 'lucide-react'
+import {History,Bot,ArrowRight,Check,Info,Settings,ChevronRight,ClipboardCheck,BookOpen,FolderOpen,Plus,CircleCheck,AlertTriangle,CircleAlert,Undo,Bookmark,Trash2,RefreshCcw,Printer,Save,ArrowUpRight,ArrowLeftRight,Scan,ExternalLink,X,RotateCcw,Camera,Boxes,Tags,FilePlus2} from 'lucide-react'
 import {Doc,firstPrefs,Prefs,Scene,Solution,G,references,Unit,DimKey,Drawing,GuideOptions,Shop} from './types'
 import {fmt,compact,signed} from './math'
 import {Button,IconButton,ModalBox,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
@@ -12,6 +12,9 @@ import {FittingDialog} from './Routes'
 import {useV} from './studio'
 import {FlangeDialog} from './Flange'
 import {SliderDialog} from './Slider'
+import {nextRevision} from './revisions'
+import {RevisionView} from './RevisionView'
+import {Previous} from './Previous'
 import {PrinterProfiles} from './PrinterProfiles'
 import {StockPlanner} from './StockPlanner'
 import {Workshop} from './Workshop'
@@ -41,52 +44,67 @@ export const inputDiff=(a:Doc,b:Doc)=>{
  return rows
 }
 function Compare({proposal=false}:{proposal?:boolean}){
- const v=useV(),{snapshot,doc,s,data,shareKey,removeProposal}=v
+ const v=useV(),{snapshot,doc,data,shareKey,removeProposal}=v
+ const [showPrevious,browse]=useState(false)
  const [target,setTarget]=useState<Scene>()
  const [only,toggle]=useState(true)
- const [mode,set]=useState('Solved')
- useEffect(()=>{if(proposal&&v.proposal){let doc=v.proposal.doc;rpc<Solution>('solve',{design:doc.design}).then(s=>setTarget({doc,s})).catch(v.problem)}},[proposal,v.proposal])
+ useEffect(()=>{
+    let live=true
+    if(proposal&&v.proposal){
+       const doc=v.proposal.doc
+       rpc<Solution>('solve',{design:doc.design}).then(s=>{if(live)setTarget({doc,s})}).catch(v.problem)
+    }
+    return()=>{live=false}
+ },[proposal,v.proposal])
  const stale=proposal&&v.proposal?.token!==shareKey
- const a=proposal?data:snapshot,b=proposal?target:data
+ const a=proposal?data:snapshot,b=proposal?(target?.doc===v.proposal?.doc?target:undefined):data
  const apply=async()=>{
     if(!b||stale)return
-    if(proposal){v.commit({...b,doc:{...b.doc,drawing:v.doc.drawing}});await removeProposal();v.say('Applied. Undo restores the prior revision.','ok')}
-    else if(a){v.commit(a);v.dismiss();v.say('Restored the comparison snapshot.','ok')}
+    if(proposal){await v.commit({...b,doc:{...b.doc,drawing:v.doc.drawing}});await removeProposal();v.say('Applied. Undo restores the prior revision.','ok')}
+    else if(a){await v.commit({doc:a.doc,s:a.s});v.dismiss();v.say('Restored in the editor. Save to keep this version or Undo to go back.','ok')}
  }
  const changed=useMemo(()=>a&&b?inputDiff(a.doc,b.doc):[],[a,b])
+ const from=proposal?'Now':'Ref',to=proposal?'New':'Current'
+ const metric=(scene:Scene,k:string)=>{
+   const n=scene.s.m[k]
+   return n===999&&k.endsWith('Gap')?NaN:n
+ }
+ const measurements=a&&b?Object.entries(metricsList).map(([k,label])=>{
+   const l=metric(a,k),r=metric(b,k),diff=r-l
+   return {label,k,l,r,diff,changed:Number.isFinite(diff)?Math.abs(diff)>=.001:Number.isFinite(l)!==Number.isFinite(r)}
+ }):[]
  const csv=()=>{
-  if(!a||!b)return
-  const values=['Measurement,Unit,Reference,Current,Change',...Object.entries(metricsList).map(([k,label])=>[label,metricUnit(k),fmt(a.s.m[k],3),fmt(b.s.m[k],3),fmt(b.s.m[k]-a.s.m[k],3)].join(','))].join('\r\n')
+  const values=[['Measurement','Unit',proposal?'Current':'Reference',proposal?'Proposed':'Current','Change'].join(','),...measurements.map(({label,k,l,r,diff})=>[label,metricUnit(k),fmt(l,3),fmt(r,3),fmt(diff,3)].join(','))].join('\r\n')
   saveOutput('Comparison '+doc.name,'csv','\ufeff'+values).then(file=>{if(file)v.say('Comparison exported','ok')}).catch(v.problem)
  }
+ if(showPrevious&&!proposal)return <Previous exit={()=>browse(false)}/>
  return <ModalBox title={proposal?'Review AI changes':'Compare designs'} wide extra="compare" close={v.dismiss} foot={<>
-  {!proposal&&<><Button icon={Camera} onClick={v.pin}>Capture current</Button><Button icon={FolderOpen} onClick={()=>v.open('',true)}>Open reference</Button>
-  {a&&<Button onClick={csv}>CSV</Button>}</>}
+  {!proposal&&<><Button icon={History} onClick={()=>browse(true)}>Previous saves</Button><Button icon={Camera} onClick={v.pin}>Capture current</Button><Button icon={FolderOpen} onClick={()=>v.open('',true)}>Open reference</Button></>}
   <span className="grow"/>
   {proposal?<><Button onClick={()=>removeProposal().catch(v.problem)}>Dismiss proposal</Button><Button kind="primary" icon={Check} disabled={stale||!b} onClick={()=>apply().catch(v.problem)}>Apply changes</Button></>:<>
-  {a&&<Button icon={RotateCcw} onClick={()=>apply()}>Restore snapshot</Button>}<Button kind="primary" onClick={v.dismiss}>Done</Button></>}
+  {a&&<Button title="Restore in the editor only. Undo to reverse." icon={RotateCcw} onClick={()=>apply()}>Restore snapshot</Button>}<Button kind="primary" onClick={v.dismiss}>Done</Button></>}
  </>}>
-  {!a||!b?<div className="pad"><Hint>{proposal?'Calculating the proposed geometry…':'Capture this design, then make changes to see the difference. Or open any .bcad or .velo as the reference.'}</Hint><MiniBike scene={data} uid="emptyCompare"/></div>:
-   <div className="compareGrid">
-    <div className="compareLeft">
-     {proposal&&<p className="message">{v.proposal?.note}</p>}
-     {stale&&<Hint warning>Your open design has changed. Dismiss the proposal and ask Codex to load the current revision.</Hint>}
-     <div className="twoBikes dotgrid"><div><b>{proposal?'Current':a.doc.name}</b><MiniBike scene={a} uid="a"/></div><div><b>{proposal?'Proposed':b.doc.name}</b><MiniBike scene={b} uid="b"/></div></div>
-     {!proposal&&<Switch label="Overlay reference in editor" value={v.ghost} set={v.setGhost}/>}
-     {b.s.issues.map((i,j)=><Hint key={j} warning>{i.text}</Hint>)}
-    </div>
-    <div className="compareRight"><Segment value={mode} onChange={set} options={[['Solved','Measurements'],['Inputs','Inputs ('+changed.length+')']]}/>
-     {mode==='Solved'&&<Switch label="Only changed dimensions" value={only} set={toggle}/>}
-     <table className="table"><thead><tr><th>Dimension</th><th>{proposal?'Now':'Ref'}</th><th>{proposal?'New':'Current'}</th>{mode==='Solved'&&<th>Change</th>}</tr></thead><tbody>
-      {mode==='Solved'?Object.entries(metricsList).map(([k,label])=>{
-        const from=a.s.m[k],to=b.s.m[k],diff=to-from
-        if(only&&Math.abs(diff)<.001)return null
-        return <tr key={k}><td>{label} <small>{metricUnit(k)}</small></td><td>{fmt(from,2)}</td><td>{fmt(to,2)}</td><td className={diff?'blueink':''}>{signed(diff,2)}</td></tr>
-      }):changed.map((q,i)=><tr key={i}><td>{q.name}</td><td>{q.a}</td><td>{q.b}</td></tr>)}
+  {!a||!b?<div className="revisionBlank"><div>
+    <h3>{proposal?'Calculating the proposed geometry…':'Choose a reference'}</h3>
+    {!proposal&&<><p>Pick a previous save, open another .bcad or .velo, or capture this bike before trying an edit.</p>
+      <p>Compare parts, bend starts and both sides of every miter. Preview which sheets would change. The working bike stays as it is until you choose Restore snapshot.</p></>}
+    </div><MiniBike scene={data} uid="emptyCompare"/></div>:
+   <RevisionView a={a} b={b} reference={proposal?'':snapshot?.reference} proposal={proposal} changes={changed.length}
+    warning={<>{proposal&&<p className="message">{v.proposal?.note}</p>}
+     {stale&&<Hint warning>Your open design has changed. Dismiss the proposal and ask Codex to load the current revision.</Hint>}</>}
+    inputs={<>
+      <table className="table revisionInputs"><thead><tr><th>Input</th><th>{from}</th><th>{to}</th></tr></thead><tbody>
+       {changed.map((q,i)=><tr key={i}><td>{q.name}</td><td>{q.a}</td><td>{q.b}</td></tr>)}
       </tbody></table>
-      {!changed.length&&<p className="pad">Inputs match.</p>}
-    </div>
-   </div>}
+      {!changed.length&&<p className="pad">Design inputs match.</p>}
+    </>}>
+    <div className="revisionBar"><Switch label="Only changed dimensions" value={only} set={toggle}/><span className="grow"/><Button onClick={csv}>Measurements CSV</Button></div>
+    <table className="table"><thead><tr><th>Dimension</th><th>{from}</th><th>{to}</th><th>Change</th></tr></thead><tbody>
+      {measurements.filter(r=>!only||r.changed).map(({k,label,l,r,diff})=>
+        <tr key={k}><td>{label} <small>{metricUnit(k)}</small></td><td>{fmt(l,2)}</td><td>{fmt(r,2)}</td><td className={diff?'blueink':''}>{signed(diff,2)}</td></tr>)}
+    </tbody></table>
+    {!measurements.some(r=>r.changed)&&only&&<p className="pad">These measurements match.</p>}
+   </RevisionView>}
  </ModalBox>
 }
 function ProjectDetails(){
@@ -103,7 +121,9 @@ function ProjectDetails(){
  return <ModalBox title="Project details" foot={<><Button icon={Bookmark} disabled={!name.trim()} onClick={()=>save(true)}>Save as template</Button><div className="grow"/><Button onClick={v.dismiss}>Cancel</Button><Button kind="primary" onClick={()=>save()} disabled={!name.trim()}>Apply</Button></>}>
   <div className="pad stack">
    <label className="fieldLabel">Design name<input autoFocus className="field" value={name} maxLength={100} onChange={e=>setName(e.target.value)}/></label>
-   <label className="fieldLabel">Revision<input className="field" value={revision} maxLength={25} onChange={e=>rev(e.target.value)}/></label>
+   <div className="row revisionField"><label className="fieldLabel grow">Revision<input className="field" value={revision} maxLength={25} onChange={e=>rev(e.target.value)}/></label>
+     {nextRevision(revision)&&<Button onClick={()=>rev(nextRevision(revision))}>Next · {nextRevision(revision)}</Button>}
+   </div>
    <label className="fieldLabel">Build notes<textarea className="field" rows={6} value={notes} maxLength={12000} onChange={e=>memo(e.target.value)}/></label>
    {doc.hardware.bikecad&&<Hint>Imported from BikeCAD {doc.hardware.bikecad}. The original remains unchanged.</Hint>}
    <p>Templates preserve the design and finish. Notes, sketches and reference photos are left out.</p>
@@ -175,7 +195,7 @@ function Preferences(){
    <Select label="Preferred paper" value={prefs.print.paper} set={paper=>pref({print:{...prefs.print,paper:paper as any}})} options={['Letter','A4','A3','Tabloid','Roll']}/>
    <div className="row" style={{flexWrap:'wrap'}}><Button icon={Printer} onClick={()=>v.setModal('printers')}>Printer profiles</Button><Button onClick={()=>v.setModal('dies')}>Bending dies</Button><Button onClick={()=>{v.setSub(v.id);v.setModal('rack')}}>Stock planner</Button><Button icon={Save} onClick={()=>v.setModal('workshop')}>Shop backups</Button><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>Component references</Button></div>
    <h3>Files on this PC</h3>
-   <p>New projects, named templates, die settings and print preferences are local. Recent saves keep up to 50 backup copies on this PC.</p>
+   <p>New projects, named templates, die settings and print preferences are local. Save keeps the previous file on this PC when replacing a project. Use Compare to view earlier revisions.</p>
    <div className="row"><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'history'}).catch(v.problem)}>Previous versions</Button><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'drafts'}).catch(v.problem)}>Drafts</Button></div>
    {prefs.templates.length>0&&<><h3>Saved templates</h3>{prefs.templates.map((item,i)=><div className="row" key={i}><span className="grow">{item.name}</span><IconButton title="Remove template" icon={Trash2} onClick={()=>pref({templates:prefs.templates.filter((_,j)=>j!==i)})}/></div>)}</>}
    <div className="row"><p className="grow">Velodraft {v.state.version} · Windows x64</p><Button onClick={()=>v.setModal('versions')}>What’s new</Button></div>

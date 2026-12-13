@@ -4,6 +4,8 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import path from 'node:path'
 import {pdfFile} from '../ui/print/pdf'
 import {firstPrefs} from '../ui/types'
+import {revisionData,changesCSV,sheetChanges} from '../ui/revisions'
+import {orientations,revisionSheets} from '../ui/print/revision'
 import {trialSheet} from '../ui/jointReview'
 import {contactSheet} from '../ui/print/contact'
 import {produce} from '../ui/print/book'
@@ -52,7 +54,21 @@ async function build(){
    await save(name+'-Letter.pdf',await pdfFile(a.pages,doc,name,a.record))
    return a.record
  }
- await batch('Workshop',packDefault)
+ const base=await batch('Workshop',packDefault)
+ {
+   const next=call('update',{doc,patch:{g:{seatLength:425},revision:'B'}})
+   const design=next.design
+   const alt={...ctx,doc:next,s:call('solve',{design}),runs:call('schedules',{design,options:shop.schedule}),
+     ...call('shop_miters',{design,saws:shop.saws,slayer:shop.slayer})}
+   const info=revisionData(ctx,alt),impact=await sheetChanges(info)
+   const turns=orientations(info)
+   if(base.id!==impact.refId||turns.length!==1||turns[0].id!=='tt'||turns[0].end!=='B')throw Error('Check the top tube setup change')
+   const filtered=info.rows.filter(r=>r.area==='Miters'&&r.id==='tt')
+   const sheets=revisionSheets(info,filtered,'Miters · Top tube',impact)
+   console.log('Revision check',sheets.length,'pages',impact.refCode,impact.reprint,'replacements')
+   await save('Revision-practice-Letter.pdf',await pdfFile(sheets,next,'Revision practice'))
+   await save('Revision-practice.csv',changesCSV(info,filtered,impact))
+ }
  await batch('Setup',setupOnly)
  const first=await batch('Stay-bench',stayJob)
  await batch('Mill-by-tube',millJob)

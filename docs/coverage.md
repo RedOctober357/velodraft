@@ -28,6 +28,16 @@ A nonzero stock length on the drawing reserves a dedicated length for planning. 
 
 Shared cuts require a positive kerf and constant section. The planner compares possible subsets per physical bar and maximizes the number of blanks, then covered length. Ties favor fewer bars and less stock. For shared cuts it rounds lengths and kerf up to hundredths of a millimeter and usable length down. The final separating cut is included before counting the remnant. Read the physical A and B positions from one end. Review the feed letter separately. This is one job at a time. A filtered packet can reuse stock shown in another packet. No amounts are reserved across jobs or automatically deducted. The head tube and bottom bracket shell have separate stock reports.
 
+## Comparing saved designs
+
+Previous saves reads local backups from the Previous folder. New backups include a tag for the original full path. Older copies have only a filename and are marked for verification. A project that was moved or renamed may need Open reference. A date is the time the backup was made. A project revision is a label chosen by the builder. Save As starts a different file history.
+
+The workshop comparison recomputes both drawings with today's application, shop, die library, stock rack, allowances, jig and paper settings. Dimensions are compared at the displayed precision. Component rows use installed layout dimensions and preset names. Fittings use their row numbers. Inserting or reordering fittings can change several rows. The report covers the listed measurements and setups. Other input edits may appear only under Inputs. Issues persist on the design even when they are identical and absent from the list of changes.
+
+A change in free-end direction or a single stripe rotation of at least a quarter turn between matching passes brings up both mill views. Smaller changes still appear in the table. Held ends have no new cutting settings. Drawing changes can affect other tubes or the remaining setup even if a given change is hidden by a filter. Always check the full current drawing.
+
+The optional sheet estimate compares two simulated packets with the current selection. The original paper might use a different revision, printer, tooling, selection or release. Reprint changes selects a saved reference from this comparison only if its full identifier matches. Otherwise choose a previous packet or open the original PDF. Revision reports carry no workshop proof and cannot serve as a previous packet.
+
 ## Print packets
 
 The bench checklist records work by physical tube. A dash in an operation column means the model does not supply that operation. A check box never overrides a hold. Confirm the fixed labels A and B before switching end, side or feed direction. Paired fixtures retain both sides even in a single-tube packet. Whole-bike reports and general warnings still apply. Scoped cut lists report only the selected stock. Save the design revision before printing.

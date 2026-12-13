@@ -21,6 +21,18 @@ Open Settings and choose What's new. Select an earlier release to see
 what changed and which paperwork to replace. Changelog.txt also works
 offline. For RC1 to RC4, regenerate blank lists, bender records and strips.
 
+COMPARE TWO SAVES
+
+Open a working copy of Pine Ridge 29. Choose Compare, Capture current,
+then Done. Set Center to center to 425 mm. In Compare, choose Set current
+to B and filter Workshop to Miters and Top tube. End B swaps from free
+end down to free end up. See Samples > Revision-practice-Letter.pdf.
+
+Previous saves shows local copies. Restore snapshot changes the editor.
+Undo reverses the restore. Check the name and drawing on older backups.
+The Sheets tab estimates changes with today's shop settings. Use the
+earlier workshop PDF in Reprint changes to verify the set on your bench.
+
 STAY JOINTS
 
 Open Joint practice to see intentional holds on both sides. In Stays,

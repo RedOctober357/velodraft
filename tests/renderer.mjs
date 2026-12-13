@@ -33,7 +33,21 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
    if(cmd==='shareOff'){memory.shared=null;memory.sharedShop=null;return true}
    if(cmd==='poll')return memory.proposal||null
    if(cmd==='resolve'){memory.proposal=null;return true}
-   if(cmd==='save'){memory.saved=structuredClone(args.doc);return path.join(dir,'drawing.velo')}
+   if(cmd==='save'){
+     if(args.path&&memory.lastSave){
+       memory.history??=[]
+       memory.history.unshift({doc:memory.lastSave,id:'save'+memory.history.length,archivedAt:Date.now(),legacy:false})
+     }
+     memory.lastSave=structuredClone(args.doc)
+     memory.saved=structuredClone(args.doc)
+     return path.join(dir,'drawing.velo')
+   }
+   if(cmd==='previousList')return (memory.history??[]).map(({doc,...info})=>info)
+   if(cmd==='previousRead'){
+     const item=memory.history?.find(q=>q.id===args.id)
+     if(!item?.doc)throw Error('That revision is unavailable.')
+     return item.doc
+   }
    if(cmd==='readWorkshop'){
      if(!memory.workshop)return null
      await call('check_workshop',memory.workshop)

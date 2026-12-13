@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.0.0-rc.9",
+    "title": "Compare frame revisions and catch a reversed notch",
+    "changes": [
+      "Open Compare → Previous saves for a read-only preview of the last saved design and local backups. Check the bike on older copies that only match by filename. Restore a snapshot in the editor and Undo to go back.",
+      "Compare parts, clearances, blanks, bend starts, turns, jig readings and both ends of each miter. If the free end changes direction, the drawing shows both spindle views with the included and off-square angles.",
+      "Save a filtered Revision PDF or Changes CSV. Sheets estimates how the packet changes. Reprint changes uses a matching local packet when available. AI clients can request workshop changes with preview_changes and compare_design."
+    ],
+    "print": "The new report is for comparison. Use your actual earlier packet in Reprint changes. Check both stripes and the free end against the current mill sheet, especially when the angle looks almost unchanged.",
+    "date": "2026-12-13"
+  },
+  {
     "version": "1.0.0-rc.8",
     "title": "Inspect held joints and compare stay positions",
     "changes": [

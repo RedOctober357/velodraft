@@ -39,7 +39,20 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Print or export the current view | Ctrl+P |
 | Assemble one linked workshop PDF | Ctrl+Shift+P |
 | Check paired stays and the pivot offset | Stays → Joints → Cobra Stay Slayer |
-| Save a new file or revision | Ctrl+Shift+S |
+| Save a separate design file | Ctrl+Shift+S |
+| Compare against an earlier revision | Compare → Previous saves |
+| Spot a change to the end in the vise | Compare → Workshop → Miters |
+| See what changed between app versions | Settings → What’s new |
+
+### Compare two versions of a frame
+
+1. On a working copy of **Pine Ridge 29**, choose **Compare → Capture current**, then **Done**. Set the seat tube’s **Center to center** measurement to 425 mm. Open **Compare** again and choose **Set current to B**. This edits the label in memory. Save when ready.
+2. Choose **Miters** and **Top tube**. With end B at the cutter, the included angle changes by only 0.14°. The free end now points up. Both views use the same end at the cutter. Match the single stripe, double stripe and tip before using the current mill sheet.
+3. **Revision PDF** and **Changes CSV** follow the workshop filters. Try the worked example in **Samples → Revision-practice-Letter.pdf**. The optional sheet estimate covers the whole selected packet. Open **Reprint changes** with your earlier workshop PDF to confirm your printed set.
+
+![Top tube B with two similar included angles but opposite free-end directions](docs/images/revisions.png)
+
+**Previous saves** previews the last saved project during editing and copies kept before overwriting a .velo file. New backups distinguish same-named files in different folders. Check the name, dimensions and picture on older copies. **Use as reference** keeps the working drawing intact. **Restore snapshot** replaces the drawing in the editor. Undo reverses it. **Open reference** also accepts another .velo or a supported .bcad.
 
 ### At the bender
 

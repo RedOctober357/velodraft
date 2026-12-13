@@ -12,6 +12,7 @@ type Lesson=[string,string,string,string,Step,Step,Step,string]
 type Result={key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
+ revisions:'previous saves versions revisions compare designs snapshots drawing changes edit history compare reference archived undo backups part changes difference',
  joints:'compare stay options inspect joint cut contact hold partial rim clock dropout miss review face hole contour overlap angle feed clearance adjust chainstay seatstay notching',
  changes:'reprint compare reference old pdf job ID binder badge save changes list previous revision',
  printers:'calibration print measure 1:1 actual size paper margin tile overlap scale test',
@@ -47,6 +48,7 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  revisions:['Compare designs',()=>dialog('compare')],
   joints:['Compare stay options',()=>{const held=['cs','csL','ss','ssL'].find(id=>!v.s.tubes[id].pattern_ok);if(held)v.setStay(held);dialog('jointFit')}],
   rack:['Stock planner',()=>dialog('rack',v.id)],barCuts:['Bar layout',()=>dialog('rack','cuts')],printers:['Printer profiles',()=>dialog('printers')],
   overview:['Open overview',()=>page('Overview')],forks:['Browse forks',()=>dialog('forks')],

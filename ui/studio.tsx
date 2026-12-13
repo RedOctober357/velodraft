@@ -16,7 +16,7 @@ export function useStudio(state:Boot,first:Bundle){
  const [id,setId]=useState('tt'),[stay,setStay]=useState('cs'),[notch,setNotch]=useState('tt'),[end,setEnd]=useState<'A'|'B'>('A')
  const [model,setModel]=useState<ViewMode>('bike'),[view,setView]=useState<Projection>('side'),[focus,setFocus]=useState<NumberKey>()
  const [modal,setModal]=useState<Modal>(),[message,setMessage]=useState<Message>(),[failure,setFailure]=useState('')
- const [busy,setBusy]=useState(''),[snapshot,setSnapshot]=useState<Scene>(),[ghost,setGhost]=useState(false)
+ const [busy,setBusy]=useState(''),[snapshot,setSnapshot]=useState<(Scene&{reference?:string})>(),[ghost,setGhost]=useState(false)
  const [parts,setParts]=useState<Part[]>([]),[recent,setRecent]=useState<string[]>(state.recent??[])
  const [collapsed,setCollapsed]=useState(false),[zoomReset,reset]=useState(0)
  const [riding,setRiding]=useState<FitOptions>(startingFit)
@@ -110,7 +110,7 @@ export function useStudio(state:Boot,first:Bundle){
     if(!file)return
     if(compare){
      const s=await rpc<Solution>('solve',{design:file.doc.design})
-     setSnapshot({doc:file.doc,s});addRecent(file.source||file.path);setGhost(true);setModal('compare')
+     setSnapshot({doc:file.doc,s,reference:file.path||file.source});addRecent(file.source||file.path);setGhost(true);setModal('compare')
     }else confirm(()=>void load(file).then(()=>{if(check)setModal('issues')}).catch(problem))
    }catch(e){problem(e)}
  }
@@ -139,7 +139,7 @@ export function useStudio(state:Boot,first:Bundle){
      await rpc('prefs',{prefs});await rpc('quit')
    }).catch(problem)
  }
- const pin=()=>action(()=>{const {doc,s}=ref.current;setSnapshot({doc,s});setGhost(true);say('Saved a comparison snapshot','ok')})
+ const pin=()=>action(()=>{const {doc,s}=ref.current;setSnapshot({doc,s});setGhost(true);say('Captured this design for comparison','ok')})
  const removeProposal=async()=>{if(proposal)await rpc('resolve',{id:proposal.id});setProposal(undefined);dismiss()}
  useEffect(()=>{if(message){let t=setTimeout(()=>setMessage(undefined),message.kind==='error'?6000:3250);return()=>clearTimeout(t)}},[message])
  useEffect(()=>{rpc<Part[]>('library').then(setParts).catch(problem);if(state.error)problem(state.error);if(state.recover?.length&&!state.launch)setModal('recovery');else if(state.collection)setModal('projects')},[])
@@ -187,7 +187,7 @@ export function useStudio(state:Boot,first:Bundle){
  })
  return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
  model,setModel,view,setView,focus,setFocus,modal,setModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
- snapshot,setSnapshot,ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
+ savedVersion:saved.current,snapshot,previewSaved:(expected:Doc,saved:Scene,reference:string)=>action(()=>{if(ref.current.doc!==expected)throw Error('The drawing changed. Select the reference again.');setSnapshot({...saved,reference});setGhost(true)}),ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
  draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit:(next:Scene,record=true)=>action(()=>commit(next,record)),evaluate:(next:Doc,record=true)=>action(()=>evaluate(next,record)),pick,load,launch,open,save,dismiss,proceed,close,pin,confirm}
 }
 export type Studio=ReturnType<typeof useStudio>

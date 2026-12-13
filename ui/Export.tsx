@@ -94,7 +94,7 @@ export function Export(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,print=prefs.print
  const cuts=useShopCuts(),pats=cuts?.pats,runs=useSchedule()
  const [category,selectCategory]=useState<OutputType>(v.sub==='image'||v.sub==='cad'||v.sub==='data'?v.sub:'paper')
- const [requested,tubePick]=v.sub.split('|')
+ const [requested,tubePick,expectedId]=v.sub.split('|')
  const first=(Object.keys(jobs).includes(requested)?requested:'Design') as Job
  const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
  const activePair=v.stay.slice(0,2) as StayPair
@@ -183,7 +183,7 @@ export function Export(){
  const showProfile=()=>calibrate(true)
  if(calibrating)return <PrinterProfiles required={needed} back={()=>calibrate(false)}/>
  if(category!=='paper')return <Exchange ctx={ctx} tabs={tabs} rear={kind==='Rear'||kind==='RearFull'?{pair,station:opt.station}:undefined} ready={!!pats&&(!eligible(ctx,'Bends').length||!!Object.keys(runs).length)}/>
- if(comparing&&kind==='Pack'&&proof)return <PacketChanges ctx={ctx} current={proof} original={reference}
+ if(comparing&&kind==='Pack'&&proof)return <PacketChanges ctx={ctx} current={proof} original={reference} expected={tubePick==='changes'?expectedId:undefined}
    back={()=>{compare(false);preserve(undefined)}} restore={ref=>{
     if(!ref.layout)return
     const settings=copyLayout(ref.layout)

@@ -58,9 +58,11 @@ fn tools()->Value{
     add("compare_posts","Compare OneUp V3 sizes and 0, 10 or 20 mm travel shims against the current frame. Reports insertion limits and reasons. Supply diameter for a different nominal bore. No order or physical fit guarantee.",json!({"diameter":{"type":"number","enum":[27.2,30.9,31.6,34.9]}}),&[],true);
     add("preview_stay_joint","Inspect both ends of a stay pair. Compare small attachment changes and optional bend placement with the original. clear is minimum straight remaining inside joint B after the deepest cut. Check applicable, issues, unmodeled ends and gap estimates before using a patch. No edits.",json!({"tube":{"type":"string","enum":["cs","csL","ss","ssL"]},"clear":{"type":"number","minimum":0,"maximum":200},"range":{"type":"number","minimum":0,"maximum":50},"step":{"type":"number","enum":[0.5,1,2]},"bends":{"type":"boolean"}}),&["tube"],true);
     add("preview_stay_tail","Suggest a revised stay profile to leave the requested straight length in mm between the final bend and joint B, without changing the document. Check clearances before applying the returned patch.",json!({"tube":{"type":"string","enum":["cs","csL","ss","ssL"]},"tail":{"type":"number","minimum":0,"maximum":2000}}),&["tube","tail"],true);
-    add("preview_changes","Solve a proposed partial patch and report changes in measured geometry without changing the working copy.",json!({"patch":patch}),&["patch"],true);
+    let compare_shop=json!({"type":"boolean","description":"Include changed blanks, nominal feeds, tilt and stripe changes, and held cuts. Uses shared feed settings if available. Default metric saws unless supplied."});
+    let compare_saws=json!({"type":"object","properties":{"mode":{"type":"string","enum":["metric","inch","midpoint","minimum","rack"]},"rack":{"type":"array","items":{"type":"number"}}}});
+    add("preview_changes","Solve a proposed partial patch without changing the working copy. Set workshop true for setup differences, optionally filter by tube.",json!({"patch":patch,"workshop":compare_shop,"tube":tube,"saws":compare_saws}),&["patch"],true);
     add("patch_design","Apply a validated partial patch to the private copy. Arrays such as bends are replaced in full. Set mode fields first or in the same patch.",json!({"patch":patch}),&["patch"],false);
-    add("compare_design","Compare the current copy to the starting bike, or to a named file from AI projects.",json!({"file":s}),&[],true);
+    add("compare_design","Compare the current copy to the starting bike, or to a named file from AI projects. Set workshop true for setup differences, optionally filter by tube.",json!({"file":s,"workshop":compare_shop,"tube":tube,"saws":compare_saws}),&[],true);
     add("undo_change","Undo the last successful modification to the private working copy.",json!({}),&[],false);
     add("find_components","Search locally installed BikeCAD component presets by category or substring.",json!({"query":s,"category":s}),&[],true);
     add("apply_component","Apply one installed part returned by find_components to the private copy. Full-bike replacements are excluded.",json!({"category":s,"file":s}),&["category","file"],false);
@@ -93,7 +95,7 @@ fn describe()->Value{
     "mounts":"Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "bends":"Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions."})
 }
-fn compare(a:&Value,b:&Value)->Result<Value,String>{
+fn compare(a:&Value,b:&Value,args:&Value,live:Option<&(String,String)>)->Result<Value,String>{
     let base=solve_doc(a)?;let s=solve_doc(b)?;
     let mut diff=json!({});
     for (k,n) in &s.m{
@@ -102,7 +104,12 @@ fn compare(a:&Value,b:&Value)->Result<Value,String>{
             diff[k]=json!({"before":r(*old),"after":r(*n),"delta":r(n-old)});
         }}
     }
-    Ok(json!({"changed":diff,"result":brief(b)?}))
+    let mut result=json!({"changed":diff,"result":brief(b)?});
+    if args["workshop"]==true||args.get("tube").is_some(){
+        let tools=shop_tools::source(live)?;
+        result["workshop"]=velodraft::revision::workshop((a,&base),(b,&s),&tools,args)?;
+    }
+    Ok(result)
 }
 
 #[derive(Default)]
@@ -247,8 +254,8 @@ impl State{
                 Ok(json!({"patch":patch,"result":brief(&after)?,"mirrored":!data.g.asymmetric}))
             }
             "patch_design"=>self.put(update(doc,&a["patch"])?),
-            "preview_changes"=>compare(doc,&update(doc,&a["patch"])?),
-            "compare_design"=>if let Some(file)=a["file"].as_str(){compare(&read_doc(&workspace_doc(file)?)?,doc)}else{compare(self.base.as_ref().unwrap(),doc)},
+            "preview_changes"=>compare(doc,&update(doc,&a["patch"])?,a,self.live.as_ref()),
+            "compare_design"=>if let Some(file)=a["file"].as_str(){compare(&read_doc(&workspace_doc(file)?)?,doc,a,self.live.as_ref())}else{compare(self.base.as_ref().unwrap(),doc,a,self.live.as_ref())},
             "undo_change"=>{
                 let next=self.history.pop().ok_or("No previous edit in this working copy.")?;
                 let v=brief(&next)?;self.doc=Some(next);Ok(v)

@@ -34,7 +34,14 @@ async def run(exe):
                 base=start["measurements"]["reach"]
                 g=(await call('get_design',group='g'))["g"]
                 assert (await call('get_design',group='hoods'))['hoods']==[]
+                angle=await call('preview_changes',patch={'g':{'seatLength':425}},workshop=True,tube='tt')
+                assert angle["workshop"]["orientationChanges"]==[{'tube':'tt','end':'B','pass':1}]
+                assert angle['workshop']['sawMode']=='metric'
+                assert (await call('get_design',group='g'))['g']['seatLength']==g['seatLength']
                 await call('patch_design',patch={'g':{'csRoot':34}})
+                diff=(await call('compare_design',workshop=True,tube='cs'))['workshop']
+                assert diff['blanks']['cs']['after']['hold'] and 'bends' not in diff['blanks']['cs']['after']
+                assert 'passes' not in diff['miters'][0]['after'] and diff['miters'][0]['after']['hold']
                 failed=(await call('miter_setups',tube='cs'))['ends'][0]
                 assert failed['issue'] and not failed['setups'] and not failed['instructions']
                 assert failed['longestTip'] is None and failed['maxGrip'] is None and failed['deepestCut'] is None

@@ -60,6 +60,25 @@
         "Changing the driving pair first converts the current dimensions. Parts that affect axle height can still move dependent points. Review the frame after a fork or tire change."
       ],
       [
+        "revisions",
+        "Compare saved frame revisions",
+        "Project menu  /  Compare designs",
+        "See how a small change to the included angle can reverse the free end in the mill. Try this with a working copy of Pine Ridge 29.",
+        [
+          "Capture the reference",
+          "Choose Compare, Capture current, then Done. In Geometry change the seat tube’s Center to center from 385 to 425 mm. Open Compare again and select Set current to B."
+        ],
+        [
+          "Check the direction",
+          "Choose Miters and Top tube. At end B the free end switches from down to up. The included angle changes only from 88.03° to 88.17°. Read the two stripe clocks looking into B."
+        ],
+        [
+          "Keep a record",
+          "Save a Revision PDF or Changes CSV. The filters apply to workshop rows. Sheets estimates the whole selected packet. Use Reprint changes with your previous PDF to check the real set."
+        ],
+        "Previous saves previews local backups. Check older name-only copies carefully. Restore snapshot changes the editor only. Undo reverses it. Save deliberately to replace a file."
+      ],
+      [
         "tubes",
         "Check the stock at both ends",
         "Design  /  Tubes",

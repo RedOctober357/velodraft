@@ -17,7 +17,7 @@ def verify(folder):
         if f.is_symlink() or not (f.is_dir() or f.is_file()):
             raise ValueError(f)
         if f.is_dir():continue
-        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f!=folder/'Samples'/'Stock-practice.csv':
+        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f not in (folder/'Samples'/'Stock-practice.csv',folder/'Samples'/'Revision-practice.csv'):
             raise ValueError(f)
         data=f.read_bytes().lower()
         # Rust diagnostic paths should be remapped in release binaries.
@@ -49,6 +49,8 @@ def check_archive(zip_path,scratch):
     assert test['data']['version']==history[0]['version'] and test['data']['releases']==len(history)
     assert history[0]['version'] in (app/'Changelog.txt').read_text('utf8')
     assert test['data']['paperCodes']==test['data']['pages']
+    assert test['data']['previous']=='A' and test['data']['comparison']>1 and test['data']['changes']>0
+    assert (app/'Samples'/'Revision-practice.csv').is_file() and (app/'Samples'/'Revision-practice-Letter.pdf').is_file()
     if args.mcp_python:
         run(args.mcp_python.resolve(),'tests/mcp_smoke.py',app/'velodraft-mcp.exe')
 
