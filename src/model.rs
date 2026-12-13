@@ -443,8 +443,12 @@ pub struct Member{
     pub target_a:String,pub target_b:String,pub form_ok:bool,pub pattern_ok:bool,
 }
 impl Member{
-    pub fn start_dir(&self)->V{(self.stations[1].p-self.a).norm()}
-    pub fn end_dir(&self)->V{(self.b-self.stations[self.stations.len()-2].p).norm()}
+    pub fn start_dir(&self)->V{
+        self.bends.first().map_or_else(||(self.stations[1].p-self.a).norm(),|b|(b.corner-b.start).norm())
+    }
+    pub fn end_dir(&self)->V{
+        self.bends.last().map_or_else(||(self.b-self.stations[self.stations.len()-2].p).norm(),|b|(b.end-b.corner).norm())
+    }
 }
 #[derive(Serialize,Default,Debug)]
 pub struct Solved {

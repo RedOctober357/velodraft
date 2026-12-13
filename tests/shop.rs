@@ -193,3 +193,52 @@ fn tapered_guides_follow_a_true_cone_and_split_on_the_large_end(){
  }
 }
 
+
+
+#[test]
+fn compound_stay_clock_follows_the_material_in_both_feed_directions(){
+    let mut d=Design::default();
+    let t=d.tubes.get_mut("cs").unwrap();
+    t.bends[0].roll=37.;t.bends[0].angle=8.;
+    t.bends[1].roll=222.;t.bends[1].angle=13.;
+    let z=solve(&d).unwrap();
+    let close=|a:f64,b:f64|assert!(((a-b+180.).rem_euclid(360.)-180.).abs()<1e-7,"{a} vs {b}");
+    for id in ["cs","csL"]{
+        let n=|val:&serde_json::Value|val.as_f64().unwrap();
+        let mut far=None;
+        for reverse in [false,true]{
+            for die in [0.,90.,180.,200.75,270.]{
+                let m=&z.tubes[id];
+                let out=velodraft::shop::schedule(m,&d.tubes["cs"],&json!({"reverse":reverse,"dieClock":die})).unwrap();
+                assert_eq!(out["reverse"],reverse);
+                let mut clock=0.;
+                for row in out["rows"].as_array().unwrap(){
+                    clock+=n(&row["stockTurn"]);
+                    close(clock,n(&row["stripeClock"]));
+                    close(clock+n(&row["blankClock"]),die);
+                }
+                let roll=n(&out["farEndRoll"]);
+                assert!(roll.abs()>0.1);
+                if let Some(expected)=far{close(roll,expected);}
+                far=Some(roll);
+                // Project the as-installed far reference into the die frame.
+                let last=out["rows"].as_array().unwrap().last().unwrap();
+                let b=&m.bends[last["index"].as_u64().unwrap() as usize];
+                let axis=if reverse{-m.start_dir()}else{m.end_dir()};
+                let upper=axis.perp().norm()*if reverse{-1.}else{1.};
+                let normal=(b.center-if reverse{b.start}else{b.end}).norm();
+                close(clock-roll,die-form::phase(axis,upper,normal));
+            }
+        }
+    }
+}
+
+#[test]
+fn no_lead_bend_uses_exact_end_tangent(){
+    let mut d=Design::default();
+    d.tubes.get_mut("cs").unwrap().bends[0].straight=0.;
+    let out=solve(&d).unwrap();
+    let m=&out.tubes["cs"];let b=&m.bends[0];
+    assert!(m.start_dir().distance((b.corner-b.start).norm())<1e-10);
+    assert!(m.start_dir().dot(b.center-b.start).abs()<1e-8);
+}

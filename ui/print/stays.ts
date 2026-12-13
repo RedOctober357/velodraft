@@ -1,5 +1,5 @@
 import {Scene,TubeModel,Schedule,Row,Shop,Pattern,Doc,profile,tubeLabel,shortName,V} from '../types'
-import {pair,stayEnd,stayOutline,dieInfo,bendOrder,turnWords,markDescription,localViews,lengthWords,sideWord} from '../shop'
+import {pair,stayEnd,stayOutline,dieInfo,bendOrder,stripeWord,turnWords,markDescription,localViews,lengthWords,sideWord} from '../shop'
 import {tile,tilePlan} from './tile'
 import {C,Sheet,head,foot,table,note,newSheet,pageMargin,sheetSize,keyRow,PrintCtx} from './draft'
 import {sub,pt,off,along,clamp,dot,dist,len,mid,linePath,xy,unit,perp,angle,fmt,compact,clock,times,polar,add,mul} from '../math'
@@ -151,7 +151,7 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
  const f=(n:number)=>fmt(n,ctx.print.precision)
  summary(q,m,start,w,[['3D chord',f(sc.chord)],['Developed',f(sc.developed)],['Blank to mark',f(sc.total)],['Straight tail',f(sc.remaining)]])
  let y=start+23
- const art=isStay?layout(ctx,id,'both',sc.reverse):tubeElevation(ctx,id,sc.reverse)
+ const art=isStay?layout(ctx,id,'both',sc.from==='B'):tubeElevation(ctx,id,sc.from==='B')
  const available=q.h-2*m-193
  const scale=Math.max(.001,Math.min((w-2)/art.w,Math.max(22,available)/art.h))
  q.place(art,m+(w-art.w*scale)/2,y,scale)
@@ -181,7 +181,7 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
  y+=19
  if(rows.length){
    y=table(q,m,y,w,[['Step',11],['Straight',20],['Start',19],['End',19],['Turn stock',28],['Bend',17],['CLR',17],['Arc',16]],
-    rows.map(b=>[String(b.i),f(b.feed),f(b.mark),f(b.finish),b.rotation,fmt(b.turn,2)+'°',compact(b.radius,3),f(b.arc)]),{accent:[2,4],h:8.25,size:3.25})
+    rows.map(b=>[String(b.i),f(b.feed),f(b.mark),f(b.finish),turnWords(b.stockTurn,2),fmt(b.turn,2)+'°',compact(b.radius,3),f(b.arc)]),{accent:[2,4],h:8.25,size:3.25})
    y+=6
    q.text(m,y,'Die and pointer settings',3.6,C.ink,'bold')
    q.text(r,y,'Corrections apply only to explicitly linked dies',2.8,C.muted,'plain','end')
@@ -197,6 +197,7 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
  note(q,{x:m,y,w,h:23},`Look from ${sc.from} toward ${sc.to}   /   Start stripe up   /   Fixed die center at ${clockName}`,[
   'Mark starts and ends from the same edge. Straight is the feed after the previous arc. CLR is centerline radius.',
   'Turn the stock as seen from the starting end. CW is clockwise. CCW is counterclockwise. Flip is a half turn.',
+  Math.abs(sc.farEndRoll)>=.05?`At ${sc.to}, look into ${sc.to} and mark the ${stripeWord(id)} face ${turnWords(sc.farEndRoll,2)} from the carried stripe. Check on scrap.`:
   'Use a test piece to confirm springback, take-up and minimum clamp length. Compare with the full-size layout.'
  ])
  y+=28

@@ -12,6 +12,7 @@ import {cutList,stockCard} from './stock'
 import {fixtureSheet} from './fixture'
 import {wrapPages} from './wraps'
 import {millCard} from './mill'
+import {stripSheets} from './strips'
 import {runCard,stayTemplates} from './stays'
 import type {Batch,Layout} from './book'
 
@@ -39,7 +40,7 @@ export function scaleTest(ctx:PrintCtx){
  foot(q,ctx,'Verify the page size and scale before cutting.',true)
  return q
 }
-export type PackOptions={wraps:boolean,records:boolean,layouts:boolean,stock:boolean,mills:boolean,fit:boolean}
+export type PackOptions={strips?:boolean,wraps:boolean,records:boolean,layouts:boolean,stock:boolean,mills:boolean,fit:boolean}
 export const packDefault:PackOptions={wraps:false,records:true,layouts:false,stock:false,mills:true,fit:true}
 type Check=[string,string,string]
 export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
@@ -68,7 +69,8 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
  if(pack.records)series('Bender records',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>[runCard(ctx,ctx.runs[i])])
  const jointIds=ids.filter(i=>ctx.pats.some(p=>p.id===i))
  if(pack.mills)series('Mill setups',jointIds,i=>[millCard(ctx,ctx.pats,i)])
- if(pack.wraps||pack.layouts)group('Printer check',[scaleTest(ctx)])
+ if(pack.wraps||pack.layouts||pack.strips)group('Printer check',[scaleTest(ctx)])
+ if(pack.strips)series('Bend marking strips · 1:1',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>stripSheets(ctx,ctx.runs[i]))
  if(pack.wraps)series('Paper wraps · 1:1',jointIds,i=>wrapPages(ctx,ctx.pats,[i]))
  if(pack.layouts)series('Stay drawings · 1:1',ids.filter(i=>/^(cs|ss)/.test(i)),i=>stayTemplates(ctx,i,'both'))
  const q=newSheet(ctx,'Workshop packet'),m=pageMargin(ctx),w=q.w-m*2

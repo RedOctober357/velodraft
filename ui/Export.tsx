@@ -2,7 +2,7 @@ import React,{useMemo,useState,useEffect,useRef} from 'react'
 import {ChevronLeft,ChevronRight,FileDown,Printer,FileText,ScanLine,Download,Maximize2,Minimize2,ZoomIn,ZoomOut,Eye,AlertCircle,Settings2,ArrowUpRight,FileBox,FileSpreadsheet,Image,LayoutTemplate,ChevronDown,FolderOpen,Layers3,Check,LoaderCircle,Box,Paperclip,Focus,ArrowDownToLine,Save} from 'lucide-react'
 import {useV} from './studio'
 import {usePatterns} from './Notching'
-import {useSchedule} from './Bends'
+import {useSchedule,FeedSettings} from './Bends'
 import {rpc,saveOutput,errorText} from './bridge'
 import {pdfFile} from './print/pdf'
 import {sheetSvg,SheetPreview} from './print/svg'
@@ -74,17 +74,18 @@ export function Export(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,print=prefs.print
  const pats=usePatterns(),runs=useSchedule()
  const [category,selectCategory]=useState<OutputType>('paper')
- const first=(Object.keys(jobs).includes(v.sub)?v.sub:'Design') as Job
- const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Stock'?v.id:v.notch
+ const [requested,tubePick]=v.sub.split('|')
+ const first=(Object.keys(jobs).includes(requested)?requested:'Design') as Job
+ const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
  const activePair=v.stay.slice(0,2) as StayPair
- const [opt,change]=useState<Layout>({kind:first,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:packDefault,id:pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
+ const [opt,change]=useState<Layout>({kind:first,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:packDefault,id:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  const ctx=useMemo<Batch>(()=>({...v.data,prefs,shop,print,pats:pats??[],runs}),[v.data,prefs,pats,runs])
  const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
  const pair=opt.pair??activePair
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
  const [missing,omit]=useState<{pages:Sheet[],indexes:Set<number>}>()
- const usesTubes=['Bends','Stays','Notching','Stock','Wrap','Bridges'].includes(kind)
+ const usesTubes=['Strips','Bends','Stays','Notching','Stock','Wrap','Bridges'].includes(kind)
  const updateFrame=(partial:Partial<FrameOptions>)=>set({frame:{...frame,...partial}})
  const updatePack=(partial:Partial<PackOptions>)=>set({pack:{...pack,...partial}})
  const set=(p:Partial<Layout>)=>{change(old=>({...old,...p}));show(0);choose(false);if(p.kind)toggle(p.kind==='Full'||p.kind==='RearFull')}
@@ -94,7 +95,7 @@ export function Export(){
  const targets=[...options.map(k=>[k,names(k)] as [string,string]),...multi]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
-   if((['Pack','Wrap','Notching'].includes(kind)&&!pats)||(['Pack','Stays','Bends'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
+   if((['Pack','Wrap','Notching'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
    try{const pages=produce(ctx,opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt])
  const index=Math.min(sheet,Math.max(0,pages.length-1))
@@ -118,7 +119,7 @@ export function Export(){
    }catch(e){v.problem(e)}finally{work('')}
  }
  const jobOptions=Object.entries(jobs) as [string,string][]
- const tiled=pages.some(q=>!!q.tile)||kind==='Scale'
+ const tiled=pages.some(q=>!!q.tile||q.scaleLabel.startsWith('1:1'))||kind==='Scale'
  const tabs={choice:category,change:selectCategory}
  if(category!=='paper')return <Exchange ctx={ctx} tabs={tabs} rear={kind==='Rear'||kind==='RearFull'?{pair,station:opt.station}:undefined} ready={!!pats&&(!eligible(ctx,'Bends').length||!!Object.keys(runs).length)}/>
  const endOptions=pats?.filter(p=>p.id===current)||[]
@@ -149,7 +150,8 @@ export function Export(){
        <Switch label="Bender records" value={pack.records} set={records=>updatePack({records})}/>
        <Switch label="Mill setups" value={pack.mills} set={mills=>updatePack({mills})}/>
        <Switch label="Paper wraps · 1:1" value={pack.wraps} set={wraps=>updatePack({wraps})}/>
-       <Switch label="All four stays · 1:1" value={pack.layouts} set={layouts=>updatePack({layouts})}/>
+       <Switch label="Bend marking strips · 1:1" value={!!pack.strips} set={strips=>updatePack({strips})}/>
+        <Switch label="All four stays · 1:1" value={pack.layouts} set={layouts=>updatePack({layouts})}/>
      </>}
      {kind==='Clearance'&&<Select label="Highlight" value={s.gaps.some(c=>gapKey(c)===opt.gap)?opt.gap!:'min'} set={gap=>set({gap})} options={[['min','Lowest clearance'],...s.gaps.map(c=>[gapKey(c),names(c.id)+' · '+hardware(ctx,c)] as [string,string])]}/>}
      {kind==='Fixture'&&<Hint>Fixture scale readings include the corrections saved on this PC. Verify zero before setting the jig.</Hint>}
@@ -171,6 +173,7 @@ export function Export(){
      {kind==='Wrap'&&endOptions.length>1&&<Segment label="End selection" value={opt.both?'both':opt.end} onChange={q=>set({both:q==='both',end:q==='B'?'B':'A'})} options={[['both','Both ends'],['A','A only'],['B','B only']]}/>}
      {kind==='Wrap'&&pats?.some(p=>p.issue&&(id==='all'||p.id===current))&&<Hint warning>A joint needs review. Only verified ends can be printed.</Hint>}
     </Section>
+    {['Stays','Strips','Bends'].includes(kind)&&<Section name="Feed & datum" open={false}><FeedSettings/></Section>}
     <Section name="Output">
      {!!skip.size&&<Button icon={Layers3} onClick={()=>setSkip(new Set())}>Restore {skip.size} skipped</Button>}
      {pages.length>1&&<Switch label={'Only sheet '+(index+1)+' of '+pages.length} value={one} set={yes=>{choose(yes);if(yes){toggle(false);omit(undefined)}}}/>}
@@ -178,7 +181,7 @@ export function Export(){
      <Segment label="File type" value={format} onChange={type} options={[['pdf','PDF'],['svg','SVG']]}/>
      <Select label="Paper" inline value={print.paper} set={paperKey=>paper({paper:paperKey as Print['paper']})} options={['Letter','A4','A3','Tabloid',['Roll','Custom roll']]}/>
      <NumberBox label="Margin" v={print.margin} set={margin=>paper({margin})} min={5} max={22}/>
-     {tiled&&kind!=='Scale'&&print.paper!=='Roll'&&<NumberBox label="Page overlap" min={6} max={30} v={print.overlap} set={overlap=>paper({overlap})}/>}
+     {pages.some(q=>q.tile)&&print.paper!=='Roll'&&<NumberBox label="Page overlap" min={6} max={30} v={print.overlap} set={overlap=>paper({overlap})}/>}
      {tiled&&<Hint>Full-size geometry. Select 100% or Actual size. Check the 100 mm line with a ruler before marking material.</Hint>}
      <label className="fieldLabel">Title block<input className="field" maxLength={48} value={print.stamp} onChange={e=>paper({stamp:e.target.value})}/></label>
     </Section>

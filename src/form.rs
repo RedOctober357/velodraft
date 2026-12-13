@@ -197,7 +197,10 @@ pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Mem
         let i=seq.partition_point(|p|p.1<dist);
         if i==0||i>=seq.len(){continue}
         let ((a,u),(b,v))=(seq[i-1],seq[i]);
-        if dist-u>1e-6&&v-dist>1e-6 {seq.insert(i,(a.lerp(b,(dist-u)/(v-u)),dist));}
+        if dist-u>1e-6&&v-dist>1e-6 {
+            let center=on_arc(&bends,dist).unwrap_or_else(||a.lerp(b,(dist-u)/(v-u)));
+            seq.insert(i,(center,dist));
+        }
     }
     let mut mass=0.;
     let mut stations=vec![];
@@ -228,7 +231,14 @@ fn outline(stations:&[Section],project:impl Fn(&Section)->(V,f64))->Vec<V>{
     }
     upper.extend(lower.into_iter().rev());upper
 }
+fn on_arc(bends:&[FormedBend],d:f64)->Option<V>{
+    let b=bends.iter().find(|b|d>=b.run&&d<=b.run+b.arc)?;
+    let u=(b.corner-b.start).norm();
+    let a=(d-b.run)/b.radius;
+    Some(b.center+(b.start-b.center)*a.cos()+u*(b.radius*a.sin()))
+}
 pub fn at_d(m:&Member,d:f64)->V{
+    if let Some(p)=on_arc(&m.bends,d){return p}
     let s=&m.stations;
     let i=s.partition_point(|p|p.d<d).clamp(1,s.len()-1);
     s[i-1].p.lerp(s[i].p,((d-s[i-1].d)/(s[i].d-s[i-1].d).max(1e-8)).clamp(0.,1.))

@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react'
-import {ChevronRight,Plus,Trash2,LibraryBig,Settings2,Radius,SlidersHorizontal,CopyPlus,ArrowUpDown,Printer,ArrowLeftRight,Check,Bookmark,Star,Undo2} from 'lucide-react'
+import {Box,ChevronRight,Plus,Trash2,LibraryBig,Settings2,Radius,SlidersHorizontal,CopyPlus,ArrowUpDown,Printer,ArrowLeftRight,Check,Bookmark,Star,Undo2} from 'lucide-react'
 import {IconButton,Button,NumberBox,Num,Stat,Section,Hint,Select,Segment,Switch,ModalBox} from './Controls'
 import {makerDie,Tube,profile,tubeLabel,Die,Bend,Shop,Row,Schedule,ScheduleOpt} from './types'
 import {useV} from './studio'
@@ -107,6 +107,7 @@ export function BendEditor({id,active=0,choose=()=>{},bars=false}:{id:string,act
   {!feed&&<small>Offsets locate the intersections of extended straights. Corners are solved in order from A.</small>}
   {feed&&list.some(b=>Math.abs(plane(b)%90)>.0001)&&<small>Planes are absolute. 0° is {stay?'outward':'up'}, 90° is {stay?'down':'toward the drive side'}. Use the stock turns in the schedule at the bender.</small>}
   {v.s.issues.filter(i=>i.area===id&&i.level==='error').map((i,j)=><Hint warning key={j}>{i.text}</Hint>)}
+  {!stay&&list.length>0&&model.form_ok&&<Button icon={Box} kind="subtle" onClick={()=>{v.setSub(id);setModal('rehearse')}}>Rehearse bends</Button>}
   <Button icon={LibraryBig} onClick={()=>setModal('dies')}>Manage dies</Button>
  </>
 }
@@ -145,7 +146,8 @@ export function ScheduleTable({schedule:sc,active=0,choose=()=>{},quiet=false}:{
  const row=rows.findIndex(r=>r.index===active),focus=rows[row<0?0:row]
  const n=(val:number)=>fmt(val,2)
  return <div className={'runTable'+(quiet?' small':'')}>
-   <div className="runTitle"><h3>Bender sequence</h3><span>{markDescription(sc)}</span><div className="grow"/><span className="badge">mm</span></div>
+   <div className="runTitle"><h3>Bender sequence</h3><span>{markDescription(sc)}</span><div className="grow"/><span className="badge">mm</span>
+   {rows.length>0&&<Button icon={Box} kind="subtle" onClick={()=>{v.setSub(sc.id+'|'+Math.max(0,row));v.setModal('rehearse')}}>Rehearse bends</Button>}</div>
    {rows.length>0?<><div className="tscroll">
    <table className="table bendtable">
     <thead><tr><th>Order</th><th>Feed straight</th><th>Start mark</th><th>End mark</th><th>Turn stock</th><th>Bend</th><th>Radius</th><th>Arc</th></tr></thead>
@@ -155,7 +157,7 @@ export function ScheduleTable({schedule:sc,active=0,choose=()=>{},quiet=false}:{
     </tr>)}</tbody>
    </table></div>
    <div className="runNotes"><span>Look from <b>{sc.from}</b> toward <b>{sc.to}</b>. Start stripe up, die at <b>{[12,3,6,9][shop.dieClock/90]} o’clock</b>. Turn stock as shown.</span><span><span>Tail</span> <b>{n(sc.remaining)} mm</b></span></div>
-   {focus?.die&&(focus.adjusted!==focus.turn||focus.mark!==focus.pointer)&&<Hint>Step {focus.i} · {focus.die.name} calibration. Set pointer to <b>{n(focus.pointer)} mm</b> and bend to <b>{n(focus.adjusted)}°</b> for a finished {fmt(focus.turn)}°.</Hint>}
+   {focus?.die&&!focus.warn&&(focus.adjusted!==focus.turn||focus.mark!==focus.pointer)&&<Hint>Step {focus.i} · {focus.die.name} calibration. Set pointer to <b>{n(focus.pointer)} mm</b> and bend to <b>{n(focus.adjusted)}°</b> for a finished {fmt(focus.turn)}°.</Hint>}
    {rows.filter(r=>r.warn).map(r=><Hint warning key={r.i}>Bend {r.i} · {r.warn}. Use the design numbers above until corrected.</Hint>)}
    </>:<Hint>Straight tube · no bends. Use {n(sc.total)} mm between your selected ends, including allowances.</Hint>}
    {sc.stockWarning&&<Hint warning>The selected stock is short. Allow at least {n(sc.total)} mm of usable length.</Hint>}

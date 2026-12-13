@@ -60,7 +60,13 @@ async def run(exe):
                 assert (await call('measurements',keys=['reach']))['values']['reach']==base+7.5
                 await call('undo_change')
                 assert (await call('measurements',keys=['reach']))['values']['reach']==base
-                assert len((await call('bend_schedule',tube='cs',reverse=True))["rows"])==2
+                form=await call('bend_schedule',tube='cs',reverse=True,dieClock=270,extra=25)
+                assert len(form["rows"])==2 and form['reverse'] and form['from']=='B'
+                position=0
+                for item in form["rows"]:
+                    position+=item["stockTurn"]
+                    assert abs((position-item['stripeClock']+180)%360-180)<1e-5
+                    assert abs((position+item['blankClock']-270+180)%360-180)<1e-5
                 setups=(await call('miter_setups',tube='tt'))['ends']
                 assert len(setups)==2 and all(p['issue'] is None for p in setups)
                 guide=await call("export_guide",tube="tt",end="B",split=True)

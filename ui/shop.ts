@@ -22,8 +22,9 @@ export function dieInfo(shop:Shop,t:Tube,row:Row){
  const use=die&&!warn?die:undefined
  const adjusted=use?row.turn*(1+use.percent/100)+use.comp:row.turn
  const pointer=use?row.mark+use.adjust:row.mark
- const stockTurn=row.i===1?delta(shop.dieClock-row.clock):row.roll
- return {warn:warn||(adjusted<=0||pointer<0?'Check compensation':''),die:use,adjusted,pointer,stockTurn,rotation:turnWords(stockTurn)}
+ const stockTurn=row.i===1?delta(shop.dieClock-row.blankClock):row.roll
+ const stripeClock=wrap(shop.dieClock-row.blankClock)
+ return {warn:warn||(adjusted<=0||adjusted>=180||pointer<0?'Check compensation':''),die:use,adjusted,pointer,stockTurn,stripeClock,rotation:turnWords(stockTurn)}
 }
 export const stayEnd=(scene:Scene,id:string)=>{
  const g=scene.doc.design.g

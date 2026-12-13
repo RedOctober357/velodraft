@@ -223,6 +223,7 @@ import {DropperDialog} from './PostFit'
 import {Limits} from './Limits'
 import {FitStay} from './FitStay'
 import {Export} from './Export'
+import {BendDialog} from './BendView'
 import {Dies} from './Bends'
 export function Dialogs(){
  const v=useV()
@@ -238,6 +239,7 @@ export function Dialogs(){
   case 'limits':return <Limits/>
   case 'fitStay':return <FitStay/>
   case 'export':return <Export/>
+  case 'rehearse':return <BendDialog/>
   case 'dies':return <Dies/>
   case 'new':return <NewBike/>
   case 'compare':case 'proposal':return <Compare proposal={v.modal==='proposal'}/>

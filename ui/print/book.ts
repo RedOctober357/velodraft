@@ -4,6 +4,7 @@ import {stockCard,cutList} from './stock'
 import {fixtureSheet} from './fixture'
 import {wrapPages} from './wraps'
 import {millCard} from './mill'
+import {stripSheets} from './strips'
 import {runCard,stayTemplates,StayMode} from './stays'
 
 import {StayPair} from '../rear'
@@ -28,6 +29,7 @@ export const jobs={
  Bridges:'Stay bridges',
  Mounts:'Bottle & cargo bosses',
  Bends:'Bender record',
+ Strips:'Blank marking strips · 1:1',
  Notching:'Mill setup sheets',
  Wrap:'Paper miter wraps',
  Fixture:'Fixture setup',
@@ -83,6 +85,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
    if(!opt.onlyRecord)pages.push(...stayTemplates(ctx,k,mode))
    return pages
  })
+ if(kind==='Strips')return ids.flatMap(k=>stripSheets(ctx,ctx.runs[k]))
  if(kind==='Bends')return ids.map(k=>runCard(ctx,ctx.runs[k]))
  if(kind==='Notching')return ids.flatMap(k=>[millCard(ctx,ctx.pats,k),...opt.notch?wrapPages(ctx,ctx.pats,[k]):[]])
  return wrapPages(ctx,ctx.pats,ids,opt.both,opt.end)

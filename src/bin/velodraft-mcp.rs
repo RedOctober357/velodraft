@@ -39,7 +39,7 @@ fn tools()->Value{
     add("undo_change","Undo the last successful modification to the private working copy.",json!({}),&[],false);
     add("find_components","Search locally installed BikeCAD component presets by category or substring.",json!({"query":s,"category":s}),&[],true);
     add("apply_component","Apply one installed part returned by find_components to the private copy. Full-bike replacements are excluded.",json!({"category":s,"file":s}),&["category","file"],false);
-    add("bend_schedule","Get bend starts on flat stock, straight feeds, clocking and rotation. Stock roll is viewed from the starting end toward the far end. Allowances are in mm.",json!({"tube":tube,"reverse":{"type":"boolean"},"lead":{"type":"number"},"extra":{"type":"number"},"fromTips":{"type":"boolean"}}),&["tube"],true);
+    add("bend_schedule","Get bend starts on flat stock, straight feeds, clocking and rotation. Give dieClock in degrees clockwise from 12, looking from the feed end. Allowances are in mm.",json!({"tube":tube,"reverse":{"type":"boolean"},"lead":{"type":"number"},"extra":{"type":"number"},"fromTips":{"type":"boolean"},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
     add("miter_setups","Paired Bridgeport setup data with positive included and off-square angles, free-stock direction, cutter passes and clock positions.",json!({"tube":tube}),&["tube"],true);
     add("export_guide","Generate new STL tracing collar or test ring files under AI projects. Clearance is radial in mm. Never overwrites a file.",json!({"tube":tube,"end":{"type":"string","enum":["A","B"]},"clearance":{"type":"number"},"body":{"type":"number"},"wall":{"type":"number"},"ring":{"type":"boolean"},"split":{"type":"boolean"}}),&["tube","end"],false);
     add("save_copy","Save the working copy as a new .velo in AI projects. Existing files cannot be overwritten.",json!({"file":s}),&["file"],false);
@@ -202,7 +202,7 @@ impl State{
                 if name=="bend_schedule"{
                     let mut table=shop::schedules(&data,&s,a)[id].clone();
                     if let Some(e)=table["error"].as_str(){return Err(e.into())}
-                    table["conventions"]=json!("mm, degrees. Looking from the first end toward the far end. Set the first bend face toward the die, then rotate stock by roll (CW positive) against a fixed die. No springback correction. Confirm setup on scrap.");
+                    table["conventions"]=json!("mm, degrees CW positive. At the incoming straight look in the feed direction. Start the single stripe at 12. Turn the stock incrementally by stockTurn at each step, including the first. stripeClock is the resulting single stripe position from 12. blankClock is the bend direction on the flat blank relative to that stripe. After bending look into the FAR end. Mark its installed upper line farEndRoll degrees from the carried stripe. Ideal no-twist geometry. No springback correction. Confirm on scrap and check in fixture.");
                     return Ok(table)
                 }
                 if name=="miter_setups"{

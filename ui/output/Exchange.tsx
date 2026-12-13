@@ -55,7 +55,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  }
  const wait=!ready&&(data||cad&&task==='pattern')
  return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
-   <span className="minor">{cad?'DXF · mm · 1:1':data?all?'9 tables · ZIP':'UTF-8 · CSV':'Side illustration'}</span>
+   <span className="minor">{cad?'DXF · mm · 1:1':data?all?Object.keys(tableTitles).length+' tables · ZIP':'UTF-8 · CSV':'Side illustration'}</span>
    <div className="grow"/>
    <Button onClick={v.dismiss} disabled={busy}>Close</Button>
    <Button icon={Download} kind="primary" disabled={wait||!!issue||busy} onClick={save}>{busy?'Saving…':'Save '+ext.toUpperCase()}</Button>

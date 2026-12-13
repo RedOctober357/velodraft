@@ -27,6 +27,11 @@ export const mm=(v:number,u:Unit)=>v/(u==='in'?25.4:1)
 export const fmtU=(v:number,u:Unit,d=1)=>fmt(mm(v,u),u==='in'?d+2:d)
 export const signed=(n:number,d=1)=>n>0?'+'+fmt(n,d):fmt(n,d)
 export function along(m:TubeModel,d:number){
+ const b=m.bends.find(b=>d>=b.run&&d<=b.run+b.arc)
+ if(b){
+  const a=(d-b.run)/b.radius
+  return add(add(b.center,mul(sub(b.start,b.center),Math.cos(a))),mul(unit(sub(b.corner,b.start)),b.radius*Math.sin(a)))
+ }
  let p=m.stations
  let i=p.findIndex(s=>s.d>=d)
  if(i<0)return p.at(-1)!.p

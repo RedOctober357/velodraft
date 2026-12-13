@@ -100,13 +100,13 @@ export function tableData(b:Batch,name:TableName):DataTable{
    for(const id of ids){
     const sc=b.runs[id],t=profile(doc.design,id)
     if(!t.bends.length)continue
-    if(!sc||sc.error){rows.push([shopName(id),sc?.error||'Missing schedule',...Array(15).fill(null)]);continue}
+    if(!sc||sc.error){rows.push([shopName(id),sc?.error||'Missing schedule',...Array(19).fill(null)]);continue}
     for(const r of sc.rows){
      const d=dieInfo(shop,t,r)
-     rows.push([shopName(id),d.warn,markDescription(sc),r.i,r.feed,r.mark,r.finish,r.arc,r.radius,r.turn,wrap(r.clock),d.rotation,d.die?.name,d.warn?null:d.pointer,d.warn?null:d.adjusted,sc.total,sc.remaining])
+     rows.push([shopName(id),d.warn,markDescription(sc),r.i,r.feed,r.mark,r.finish,r.arc,r.radius,r.turn,wrap(r.clock),d.rotation,d.die?.name,d.warn?null:d.pointer,d.warn?null:d.adjusted,sc.total,sc.remaining,shop.dieClock,r.blankClock,d.stripeClock,sc.farEndRoll])
     }
    }
-   return table(['Tube','Review','Feed direction','Bend','Straight mm','Mark mm','Finish mm','Arc mm','CLR mm','Target deg','Bend plane deg','Turn stock looking from feed end','Die','Pointer mm','Set angle deg','Stock with allowances mm','Tail mm'],rows)
+   return table(['Tube','Review','Feed direction','Bend','Straight mm','Mark mm','Finish mm','Arc mm','CLR mm','Target deg','Bend plane deg','Turn stock looking from feed end','Die','Pointer mm','Set angle deg','Stock with allowances mm','Tail mm','Die center deg CW','Bend direction from flat stripe deg CW','Stripe from 12 after turn deg CW','Upper mark from carried stripe looking into far end deg CW'],rows)
  }
  if(name==='mill'){
    const columns=['Tube','Cut end on left','Review','Pass','Receiver OD mm','Included deg','Off square deg','Free end on right','Single stripe face','Single clock viewed into cut','Single deg CW','Double stripe face','Double clock viewed into cut','Double deg CW','Cutter offset','Along tube']

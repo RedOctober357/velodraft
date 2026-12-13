@@ -755,3 +755,66 @@ tr.hot .gearbar div{background:#175ed4}
 .probeNote span{flex:1}
 @container(max-width:920px){.probeNum b{font-size:18px}.probeNum+.probeNum{padding-left:9px}.probeNum small{font-size:11px}.probeViews>div{padding:9px 10px}.probeData .table td,.probeData .table th{padding:8px 10px}.probeNote{padding:7px 11px}.probeControls{gap:7px;padding:8px 11px}}
 @media(max-height:820px){.rearBox{flex-basis:328px}.probeShortcuts{padding:2px 10px 7px}.probeShortcuts button{font-size:11px;padding:4px 7px}.probeData .table td,.probeData .table th{padding-block:7px}.probeNote{padding-block:6px}}
+
+
+.runTitle .btn{height:27px;font-size:11.5px}
+.modal.bendLab{width:min(1140px,96vw)}
+.rehearseHead,.rehearseBody,.rehearseRead,.phaseChange,.rTitle,.rFields,.dialRead,.rBottom,.rStatus,.bendTabs{display:flex}
+.rehearseHead,.phaseChange,.rTitle,.dialRead,.rBottom,.rStatus,.bendTabs{align-items:center}
+.rehearseHead{padding:12px 19px;gap:14px;border-bottom:1px solid var(--stroke)}
+.rehearseHead>.selectfield:first-child{width:213px}
+.rehearseHead>.selectfield.inline{width:161px;gap:9px}
+.rehearseHead>.selectfield.inline>span{width:auto}
+.rehearseHead>.segments,.rehearseHead>.selectfield,.rehearseHead>.bendTabs{flex-shrink:0}
+.rehearseHead .inline .selectwrap{width:85px}
+.bendTabs{gap:4px;border-left:1px solid var(--stroke);padding-left:12px}
+.bendTabs button{height:30px;padding:0 13px;font-size:12px;font-weight:600;border-radius:6px;background:var(--paper);color:var(--muted)}
+.bendTabs button[aria-pressed="true"]{color:white;background:var(--solid)}
+.rehearseBody{min-height:clamp(420px,53vh,530px)}
+.rehearseObject{position:relative;min-height:0;min-width:0;flex:1;display:flex;flex-direction:column;gap:12px;padding:14px 18px}
+.rehearseObject>.flexrow>b{font-size:13.5px}
+.rehearseCanvas{min-height:221px;flex:1;position:relative;border:1px solid var(--stroke);border-radius:9px;overflow:hidden}
+.rehearseCanvas .objectView{position:absolute;inset:0}
+.rehearseBadge{position:absolute;top:10px;left:13px;background:#fff;color:#22476D;border:1px solid #DFE5F0;border-radius:6px;font-family:var(--mono);font-size:12px;padding:6px 9px;pointer-events:none}
+.phaseChange{gap:12px}
+.phaseChange .iconbtn{width:37px;height:37px;border-radius:50%;background:var(--tint);color:var(--blue)}
+.phaseBar{flex:1}
+.phaseBar input{width:100%;margin:0;accent-color:var(--solid);cursor:pointer}
+.phaseBar>div{display:grid;grid-template-columns:1fr 1fr 1fr;justify-items:center}
+.phaseBar button{padding:0 2px;font-size:11.5px;color:var(--muted);font-weight:550}
+.phaseBar button:first-child{justify-self:start}.phaseBar button:last-child{justify-self:end}
+.phaseBar button:is(:hover,.current){color:var(--blue)}
+.rehearseNote{padding:10px 15px;font-size:12.5px;color:var(--ink);background:var(--tint);border-radius:6px;line-height:1.6}
+.rehearseNote b{color:var(--blue);margin-right:12px}
+.rehearseRead{width:350px;flex-direction:column;border-left:1px solid var(--stroke);padding:17px 20px 15px;gap:13px}
+.rTitle{font-size:15px;font-weight:680;justify-content:space-between}
+.rTitle span,.rLook,.rBottom span,.rFields span,.rStatus,.dialRead>div>span{font-size:12px;color:var(--muted);font-weight:480}
+.rLook b{color:var(--ink)}
+.rFields,.rBottom{justify-content:space-between}
+.rFields>div,.rBottom>div{display:flex;flex-direction:column;gap:4px}
+.rFields b,.rBottom b{font:550 15px var(--mono)}
+.rFields>div.hot :is(span,b){color:var(--blue)}
+.dialRead{gap:8px;background:#F2F6FB;color:#26415F;border-radius:9px;padding:11px 11px 11px 3px;margin-top:-5px;margin-bottom:-4px;line-height:1.5}
+.dialRead>div>span{color:#506984}.dialRead strong{display:block;font-size:21px;color:#185BC4;font-weight:690;line-height:1.4}
+.dialRead>div>b{font-size:12px}
+.dialRead>div{flex:1;font-size:12px}
+.dialRead .stockDial{width:56%}
+.dialTargets{padding-top:5px;margin-top:5px;border-top:1px solid #D1DFEF;font-size:10.5px;color:#506984}
+.dialRead .single,.dialRead .double{display:flex;justify-content:space-between;font-weight:570;padding-right:3px}
+.dialRead .single{color:#135ABB}.dialRead .double{color:#984708}
+.rBottom{padding-top:12px;border-top:1px solid var(--stroke);padding-right:12px}
+.rBottom b{font-size:18px}
+.rStatus{justify-content:space-between;padding:11px 19px;border-top:1px solid var(--stroke);gap:18px;line-height:1.45;font-size:11.5px}
+.rStatus b{color:var(--ink);font-weight:590}
+@media(max-height:800px){
+ .rehearseRead{gap:8px;width:335px;padding:12px 15px}
+ .rehearseBody{min-height:360px}
+ .rehearseObject{gap:6px;padding:9px 13px}
+ .rehearseNote{padding:7px 12px}
+ .dialRead .stockDial{width:51%}
+ .dialRead{padding:6px}
+ .bendLab :is(.modalHead,.modalFoot){padding:10px 18px}.bendLab .rehearseHead{padding:8px 15px}
+ .rStatus{padding:8px 15px}
+}
+@media(max-width:1070px){.bendTabs button{padding:0 7px}.rehearseHead{gap:6px}.rehearseHead>.selectfield:first-child{width:190px}}
+
