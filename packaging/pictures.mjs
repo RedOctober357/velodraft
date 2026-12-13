@@ -192,5 +192,14 @@ try{
   await choose('Packet preset','stay')
   await click('Open bench checklist');await shot('checklist')
  })
+ await run('changes',async()=>{
+  await click('Print packet');await choose('Packet preset','stay')
+  await click('Save PDF')
+  await p.locator('.toast').first().waitFor()
+  await click('Feed & datum')
+  await click('From B',dialog);await field('Lead allowance',15,dialog);await field('Tail allowance',25,dialog)
+  await click('Reprint changes');await dialog.locator('.paperStats').waitFor()
+  await shot('changes')
+ })
  if(r.errors.length)throw Error(r.errors.join('\n'))
 }finally{await r.close()}

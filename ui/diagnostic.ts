@@ -9,6 +9,8 @@ import {frameDxf} from './output/dxf'
 import {csvSet} from './output/tables'
 
 
+import {packetProof,revisionPlan,packetLayout} from './print/changes'
+import {readPacketRecord} from './print/pdf'
 export async function diagnostic(opts:{hasExamples?:boolean,exercises?:string[],hasGuide?:boolean}={}){
  const doc=await rpc<Doc>('new',{bike:'trail',name:'Workshop check'})
  const path=await rpc<string>('save',{doc,path:''})
@@ -41,7 +43,12 @@ export async function diagnostic(opts:{hasExamples?:boolean,exercises?:string[],
  const task:Layout={kind:'Pack',id:'all',mode:'both',end:'A',record:true,onlyRecord:false,both:true,notch:false,pack:{mills:true,fit:true,layouts:true,records:true,stock:true,wraps:true}}
  const pages=produce(ctx,task)
  if(pages.length<29||!(s.m.reach===454))throw Error('Incomplete shop packet.')
- await saveOutput('Native check','pdf',await pdfFile(pages,next,'Native check'))
+ const full=await packetProof(pages,next,'All tubes',packetLayout(task.pack!,ctx.print))
+ const printed=await pdfFile(full.pages,next,'Native check',full.record)
+ const ref=await readPacketRecord(printed)
+ const compare=await revisionPlan(ctx,ref,full)
+ if(compare.updated||compare.kept!==pages.length)throw Error('Packet reference failed.')
+ await saveOutput('Native check','pdf',printed)
  await saveOutput('Native check','zip',csvSet(ctx))
  const kit=produce(ctx,{...task,kind:'Guides',id:'tt'})
  const data=await guideArchive(next,kit,await pdfFile(kit,next,'Guide kit'),()=>{},guideFiles)
@@ -58,6 +65,6 @@ export async function diagnostic(opts:{hasExamples?:boolean,exercises?:string[],
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

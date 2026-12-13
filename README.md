@@ -65,6 +65,15 @@ Press **Ctrl+Shift+P** or select **Print packet**. The section list, tube select
 
 ![A checklist with links to the correct bend and mill sheets for all four stays](docs/images/checklist.png)
 
+### Reprint just the changes
+
+1. In **Print packet**, choose your sections and **Save PDF**. The short code above the title on the cover identifies the set. Each following code identifies one binder sheet. Save a new full reference when upgrading from a build without these codes.
+2. Make your changes. Select **Reprint changes**. Match the earlier cover code or select **Open previous PDF**. The app can restore its layout while keeping the current frame, dies and jig settings.
+3. **Save changes PDF** includes a list and the replacement pages. Use the **Binder** column for the slot and **PDF page** for the position in this smaller file. Select an entry to open it. Keep a sheet only when the code also matches. Discard removed or superseded pages. Replace a changed template as a set.
+4. Start the next comparison from the last set you actually assembled. You can use its update PDF as the reference. If you cannot match the earlier packet, print the full current set. Check every hold and both print scales.
+
+**Samples** includes **Stay-bench-Letter.pdf** and **Stay-bench-changes-Letter.pdf** for practice. The change reverses the feed and sets 15 mm lead and 25 mm tail. Saved full packets and updates keep up to 24 lightweight references on this computer. Open **On this PC** in the comparison view to turn that off or clear the list. Opening a preview and saving a single sheet or partial tile selection leaves the list alone.
+
 ### Trace a notch with a printed guide
 
 Open **Tracing practice** from Ctrl+K to try both round and changing oval stays with synthetic dropout pads. Extract the sample **Tracing-practice.zip** for a complete example.

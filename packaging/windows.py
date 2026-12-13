@@ -45,6 +45,7 @@ def check_archive(zip_path,scratch):
     print('Extracted package',test)
     assert test['result']=='ready' and test['data']['testReach']==454
     assert test['data']['manual'] and test['data']['examples']==6 and test['data']['guideKitBytes']>100000
+    assert test['data']['paperCodes']==test['data']['pages']
     if args.mcp_python:
         run(args.mcp_python.resolve(),'tests/mcp_smoke.py',app/'velodraft-mcp.exe')
 

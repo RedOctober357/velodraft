@@ -12,6 +12,7 @@ type Lesson=[string,string,string,string,Step,Step,Step,string]
 type Result={key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
+ changes:'reprint compare reference old pdf job ID binder badge save changes list previous revision',
  blank:'minimum length tail allowances short stock rough cut list tip projecting past joint datum',
  kit:'batch 3d print zip STL labels print tracing guide kits all tubes setup packet marking strips',
  raised:'guide raised ID label embossed marks split grip template taper oval placement',
@@ -55,7 +56,7 @@ const actions=(v:Studio)=>{
   'stay-pdf':['Stay PDF',()=>dialog('export','Stays')],'mill-a':['Check orientation',()=>notch('inspect')],'mill-b':['Check orientation',()=>notch('inspect')],clock:['Check orientation',()=>notch('inspect')],
   wrap:['Paper wrap',()=>notch('wrap')],guide:['3D guide',()=>notch('guide')],slider:['Sliding dropouts',()=>dialog('slider')],flange:['Dropout flange',()=>dialog('flange')],
   jig:['Fixture setup',()=>page('Fixture')],profiles:['My fixtures',()=>dialog('jigs')],
-  blank:['Tube cut list',()=>dialog('export','Cut')],raised:['3D guide',()=>notch('guide')],kit:['Guide kit',()=>dialog('export','Guides|all')],
+  changes:['Reprint changes',()=>dialog('export','Pack|changes')],blank:['Tube cut list',()=>dialog('export','Cut')],raised:['3D guide',()=>notch('guide')],kit:['Guide kit',()=>dialog('export','Guides|all')],
   slayer:['Cobra Stay Slayer',()=>dialog('slayer')],saws:['Check saws',()=>notch('mill')],packet:['Workshop packet',()=>dialog('export','Pack')],backup:['Shop backups',()=>dialog('workshop')],codex:['Share with Codex',()=>dialog('share')]
  }
  const all:Result[]=[]

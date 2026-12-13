@@ -38,6 +38,9 @@ Use Ctrl+B to browse designs and Ctrl+P to preview or save drawings.
 Press Ctrl+Shift+P for a single workshop PDF. Try Stay bench for four stays
 or Mill and wraps for a packet grouped by tube. Use Setup sheets only for
 a shorter batch of geometry, jig, bender and mill records.
+Save a full packet as a reference. After a change select Reprint changes.
+Match the previous cover, keep only matching sheet codes and file replacements
+by binder number. Old packets without codes need one new full print.
 Try Tracing practice from Ctrl+K, then Ctrl+Shift+P > Tracing guides.
 Choose PDF + STLs (.zip) to get the sheets and labeled tracer parts together.
 The same example is in Samples > Tracing-practice.zip.

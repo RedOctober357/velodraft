@@ -1,4 +1,5 @@
 import {PDFDocument,PDFPage,PDFFont,PDFName,PDFHexString,PDFString,rgb,degrees,pushGraphicsState,popGraphicsState,clip,rectangle,endPath,setLineJoin,LineJoinStyle,LineCapStyle} from 'pdf-lib'
+import {PacketRecord,verifyRecord} from './changes'
 import {sfnt} from './fonts'
 import fontkit from '@pdf-lib/fontkit'
 import plain from '@fontsource/inter/files/inter-latin-400-normal.woff'
@@ -51,9 +52,21 @@ function draw(q:Sheet,page:PDFPage,fonts:Assets,ox=0,oy=0,k=1){
   }
  }
 }
-export async function pdfFile(sheets:Sheet[],doc:Doc,title:string){
+const packetKey=PDFName.of('VelodraftPacket')
+export async function readPacketRecord(bytes:Uint8Array){
+ if(bytes.byteLength>48*1024*1024||!bytes.length)throw Error('Use a Velodraft packet PDF under 48 MB.')
+ try{
+   const pdf=await PDFDocument.load(bytes,{updateMetadata:false})
+   const raw=pdf.catalog.get(packetKey)
+   if(raw instanceof PDFHexString&&raw.asBytes().byteLength<1_600_000)
+     return await verifyRecord(JSON.parse(raw.decodeText()),pdf.getPageCount())
+ }catch{throw Error('Could not verify this packet. Choose the original Velodraft PDF.')}
+ throw Error('This PDF has no sheet codes. Save a full workshop packet in RC6 or newer to start comparing.')
+}
+export async function pdfFile(sheets:Sheet[],doc:Doc,title:string,record?:PacketRecord){
  if(!sheets.length)throw Error('No printable sheets were selected.')
  const pdf=await PDFDocument.create()
+ if(record)pdf.catalog.set(packetKey,PDFHexString.fromText(JSON.stringify(await verifyRecord(record,sheets.length))))
  const asset=await fonts(pdf)
  pdf.setTitle(doc.name+' · '+title+' · '+doc.revision)
  pdf.setCreator('Velodraft');pdf.setProducer('Velodraft')

@@ -1,3 +1,7 @@
+import {PacketChanges} from './PacketChanges'
+import {PacketProof,PacketRecord,packetProof,packetLayout,copyLayout} from './print/changes'
+import {rememberPacket} from './packetHistory'
+import {History} from 'lucide-react'
 import {wrapIssue} from './endStock'
 import {guideArchive} from './guideKit'
 import {kitSummary} from './print/guides'
@@ -55,7 +59,7 @@ function PageNav({pages,index,move}:{pages:Sheet[],index:number,move:(n:number)=
   </div>
  </div>
 }
-export function BookPreview({pages,error,index,move,skip,setSkip,map,toggle}:{pages:Sheet[],error:string,index:number,move:(n:number)=>void,map:boolean,toggle:(state:boolean)=>void}&MapSelection){
+export function BookPreview({pages,error,index,move,skip,setSkip,map,toggle,fixed=false}:{fixed?:boolean,pages:Sheet[],error:string,index:number,move:(n:number)=>void,map:boolean,toggle:(state:boolean)=>void}&MapSelection){
  const [scale,zoom]=useState(1)
  const box=useRef<HTMLDivElement>(null),[size,resize]=useState({w:610,h:440})
  const q=pages[index]
@@ -72,7 +76,7 @@ export function BookPreview({pages,error,index,move,skip,setSkip,map,toggle}:{pa
  return <div className="bookview">
    <div className="bookcap">
     <b>{active?tiles?.raw.name:q?.name||'Drawing preview'}</b><div className="grow"/>
-    {tiles&&<Button icon={active?FileText:LayoutTemplate} onClick={()=>toggle(!map)}>{active?'View sheet':'Tile map'}</Button>}
+    {tiles&&!fixed&&<Button icon={active?FileText:LayoutTemplate} onClick={()=>toggle(!map)}>{active?'View sheet':'Tile map'}</Button>}
     {!active&&q&&<span>{compact(q.w)} × {compact(q.h)} mm</span>}
     {!active&&<><IconButton title="Zoom out" icon={ZoomOut} onClick={()=>zoom(clamp(scale-.3,1,5))} disabled={!q||scale<=1}/>
     <IconButton title="Fit sheet" icon={Maximize2} onClick={()=>zoom(1)}/>
@@ -113,6 +117,21 @@ export function Export(){
    if((['Slayer','Pack','Wrap','Sleeve','Notching','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Guides'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
    try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt,current])
+ const [comparing,compare]=useState(first==='Pack'&&tubePick==='changes')
+ const [reference,preserve]=useState<PacketRecord>()
+ const [stamp,setStamp]=useState<{pages:Sheet[],proof:PacketProof}>()
+ const proof=stamp?.pages===pages?stamp.proof:undefined
+ const scope=scopeName(pack.scope||'all')
+ const [proofIssue,proofError]=useState('')
+ useEffect(()=>{
+   let live=true
+   proofError('')
+   if(kind!=='Pack'||pages.length<2){setStamp(undefined);return}
+   const handle=setTimeout(()=>packetProof(pages,doc,scope,packetLayout(pack,print)).then(proof=>{
+      if(live)setStamp({pages,proof})
+   }).catch(e=>{if(live)proofError(errorText(e))}),75)
+   return ()=>{live=false;clearTimeout(handle)}
+ },[doc,kind,pages,scope])
  const index=Math.min(sheet,Math.max(0,pages.length-1))
  // Keep a partial reprint through changes to the title block. A different
  // tube list, page order, scale or tile grid invalidates the old indices.
@@ -130,19 +149,25 @@ export function Export(){
    try{
     const filing=kind==='Pack'?' Rev '+doc.revision+(pack.scope&&pack.scope!=='all'?' '+scopeName(pack.scope):''):kind==='Guides'?' Rev '+doc.revision:''
     const name=doc.name+filing+' '+(kind==='Guides'?'Tracing guides':jobs[kind])+(usesTubes&&tubeLabel[current]?' '+shortName(current):'')+(one&&pages.length>1?' sheet '+(index+1):skip.size?' selection':'')
-    const out=kind==='Pack'&&!one&&skip.size?makePacket(ctx,opt,skip):selected
+    const complete=kind==='Pack'&&!one&&!skip.size
+    const verified=complete&&proof
+    const out=verified?verified.pages:one&&kind==='Pack'&&proof?[proof.pages[index]]:kind==='Pack'&&!one&&skip.size?makePacket(ctx,opt,skip):selected
+    const record=verified?{...verified.record,at:Date.now()}:undefined
     let path:string|null
     if(includeFiles){
-      const pdf=await pdfFile(out,doc,jobs[kind])
+      const pdf=await pdfFile(out,doc,jobs[kind],record)
       const files=await guideArchive(doc,out,pdf,work,guideFiles)
       path=await saveOutput(name+(kind==='Guides'?'':' and guides'),'zip',files)
     }
-    else if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(out,doc,jobs[kind]),preview)
+    else if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(out,doc,jobs[kind],record),preview)
     else if(out.length===1)path=await saveOutput(name,'svg',sheetSvg(out[0]))
     else{
       const zip:Record<string,Uint8Array>={}
       out.forEach((page,i)=>zip['sheet-'+String(kind==='Pack'&&!one?i+1:pages.indexOf(page)+1).padStart(2,'0')+'.svg']=strToU8(sheetSvg(page)))
       path=await saveOutput(name,'zip',zipSync(zip,{level:5}))
+    }
+    if(path&&record&&!preview&&(format==='pdf'||includeFiles)){
+      try{rememberPacket(record)}catch{v.say('Saved. Open the PDF to compare later. This PC could not remember it.');return}
     }
     if(path)v.say(preview?'Opened in your PDF viewer. Select Actual size to print.':'Saved '+path.split(/[\\/]/).at(-1),'ok')
    }catch(e){v.problem(e)}finally{work('')}
@@ -151,17 +176,26 @@ export function Export(){
  const tiled=pages.some(q=>!!q.tile||q.scaleLabel.startsWith('1:1'))||kind==='Scale'
  const tabs={choice:category,change:selectCategory}
  if(category!=='paper')return <Exchange ctx={ctx} tabs={tabs} rear={kind==='Rear'||kind==='RearFull'?{pair,station:opt.station}:undefined} ready={!!pats&&(!eligible(ctx,'Bends').length||!!Object.keys(runs).length)}/>
+ if(comparing&&kind==='Pack'&&proof)return <PacketChanges ctx={ctx} current={proof} original={reference}
+   back={()=>{compare(false);preserve(undefined)}} restore={ref=>{
+    if(!ref.layout)return
+    const settings=copyLayout(ref.layout)
+    preserve(ref);updatePack(settings.pack);paper(settings.print);omit(undefined)
+   }}/>
+ const preparing=kind==='Pack'&&pages.length>1&&!skip.size&&!proof&&!proofIssue
  const endOptions=pats?.filter(p=>p.id===current)||[]
  return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
   <span className="minor">{one&&pages.length>1?'Sheet '+(index+1)+' only':skip.size?selected.length+' of '+pages.length+' sheets':pages.length?pages.length+(pages.length===1?' sheet':' sheets'):''}{tiled?'  ·  Print at actual size':''}</span><div className="grow"/>
   <Button onClick={v.dismiss} disabled={!!busy}>Close</Button>
-  <Button icon={Printer} onClick={()=>save(true)} disabled={!selected.length||!!busy}>Open to print</Button>
-  {!!kit.count&&<Button icon={Box} kind="primary" disabled={!!busy} onClick={()=>save(false,true)}>PDF + STLs (.zip)</Button>}
-  <Button icon={busy?LoaderCircle:Download} kind={kit.count?undefined:'primary'} disabled={!selected.length||!!busy} onClick={()=>save()}>{busy||('Save '+(format==='pdf'?'PDF':selected.length>1?'SVGs (.zip)':'SVG'))}</Button>
+  <Button icon={Printer} onClick={()=>save(true)} disabled={!selected.length||!!busy||preparing}>Open to print</Button>
+  {!!kit.count&&<Button icon={Box} kind="primary" disabled={!!busy||preparing} onClick={()=>save(false,true)}>PDF + STLs (.zip)</Button>}
+  <Button icon={busy?LoaderCircle:Download} kind={kit.count?undefined:'primary'} disabled={!selected.length||!!busy||preparing} onClick={()=>save()}>{busy||('Save '+(format==='pdf'?'PDF':selected.length>1?'SVGs (.zip)':'SVG'))}</Button>
  </>}>
   <div className="exportpane">
    <div className="scroll" inert={!!busy}>
     <OutputTabs {...tabs}/>
+    {kind==='Pack'&&<Button icon={History} className="packetJump" disabled={!proof||one||!!skip.size} onClick={()=>compare(true)}>Reprint changes</Button>}
+    {kind==='Pack'&&(one||!!skip.size||proofIssue)&&<small className="reprintTip">{proofIssue?'Sheet codes unavailable. '+proofIssue:'Use all sheets and tiles to compare a packet.'}</small>}
     {kind!=='Pack'&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack'})}>Workshop packet</Button>}
     {['Stays','Rear','RearFull','Bends','Strips','Slayer'].includes(kind)&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:stayJob})}>Stay bench packet</Button>}
     {['Notching','Wrap','Sleeve','Guides'].includes(kind)&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:millJob})}>Mill and wraps packet</Button>}
@@ -234,7 +268,7 @@ export function Export(){
      <label className="fieldLabel">Title block<input className="field" maxLength={48} value={print.stamp} onChange={e=>paper({stamp:e.target.value})}/></label>
     </Section>
    </div>
-   <BookPreview pages={pages} error={error} index={index} move={show} map={map&&!one} toggle={show=>{toggle(show);choose(false)}} skip={skip} setSkip={setSkip}/>
+   <BookPreview pages={proof&&!skip.size?proof.pages:pages} error={error} index={index} move={show} map={map&&!one} toggle={show=>{toggle(show);choose(false)}} skip={skip} setSkip={setSkip}/>
   </div>
  </ModalBox>
 }

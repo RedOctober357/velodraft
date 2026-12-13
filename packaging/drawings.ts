@@ -5,6 +5,8 @@ import path from 'node:path'
 import {pdfFile} from '../ui/print/pdf'
 import {firstPrefs} from '../ui/types'
 import {produce} from '../ui/print/book'
+import {packetLayout,packetProof,revisionPlan} from '../ui/print/changes'
+import {scopeName} from '../ui/print/bench'
 import {swapSheet} from '../ui/print/swap'
 import {packDefault,setupOnly,stayJob,millJob} from '../ui/print/packet'
 import {reliefDxf,fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
@@ -35,19 +37,32 @@ async function build(){
  await pdf('Seatstay',pages('Stays','ss'))
  await pdf('Marking-strips',pages('Strips','cs'))
  await pdf('Mill-and-wraps',[...pages('Notching','tt',{notch:true}),...pages('Notching','dt',{notch:true})])
- await pdf('Workshop',pages('Pack','all',{pack:packDefault}))
- await pdf('Setup',pages('Pack','all',{pack:setupOnly}))
- await pdf('Stay-bench',pages('Pack','all',{pack:stayJob}))
- await pdf('Mill-by-tube',pages('Pack','all',{pack:millJob}))
+ const record=async(c,pack)=>{
+   const full=produce(c,{kind:'Pack',id:'all',mode:'both',end:'A',both:true,record:true,onlyRecord:false,notch:false,pack})
+   return packetProof(full,c.doc,scopeName(pack.scope),packetLayout(pack,c.print))
+ }
+ const batch=async(name,pack)=>{
+   const a=await record(ctx,pack)
+   await save(name+'-Letter.pdf',await pdfFile(a.pages,doc,name,a.record))
+   return a.record
+ }
+ await batch('Workshop',packDefault)
+ await batch('Setup',setupOnly)
+ const first=await batch('Stay-bench',stayJob)
+ await batch('Mill-by-tube',millJob)
+ const schedule={...shop.schedule,reverse:true,lead:15,extra:25}
+ const changed={...ctx,shop:{...shop,schedule},runs:call('schedules',{design,options:schedule})}
+ const delta=await revisionPlan(changed,first,await record(changed,stayJob))
+ if(delta.kept!==10||delta.reprint!==20)throw Error('Check both orientations in the reprint example')
+ await save('Stay-bench-changes-Letter.pdf',await pdfFile(delta.proof.pages,doc,'Stay bench changes',delta.proof.record))
  await pdf('Design',[...pages('Design'),...pages('Spec'),...pages('Wheels'),...pages('Clearance')])
  const training=call('read',{name:'Tracing practice.velo',text:await readFile(path.join(root,'Tracing practice.velo'),'utf8')})
  const ts=training.design
  const feed={reverse:true,lead:14,extra:18,fromTips:false}
  const trainingCtx={...ctx,doc:training,shop:{...shop,schedule:feed},s:call('solve',{design:ts}),
    ...call('shop_miters',{design:ts,saws:shop.saws,slayer:shop.slayer}),runs:call('schedules',{design:ts,options:feed})}
- const kit=produce(trainingCtx,{kind:'Pack',id:'all',mode:'both',end:'A',both:true,record:true,onlyRecord:false,notch:false,
-   pack:{...guideJob,scope:'stays',records:true,slayer:true,strips:true}})
- const packet=await pdfFile(kit,training,'Tapered stay exercise')
+ const {pages:kit,record:tracing}=await record(trainingCtx,{...guideJob,scope:'stays',records:true,slayer:true,strips:true})
+ const packet=await pdfFile(kit,training,'Tapered stay exercise',tracing)
  await save('Tracing-practice-Letter.pdf',packet)
  await save('Tracing-practice.zip',await guideArchive(training,kit,packet,()=>{},async(doc,p,options)=>call('guide',{design:doc.design,id:p.id,end:p.end,options})))
  const cables=call('read',{name:'Cable practice.velo',text:await readFile(path.join(root,'Cable practice.velo'),'utf8')})

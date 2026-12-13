@@ -33,7 +33,7 @@ export async function guideArchive(doc:Doc,pages:Sheet[],pdf:Uint8Array,status:(
        const key=p.guideId.replace(' ','-')
        if(!/^[A-Z]{2,3}-[AB]$/.test(key)||seen.has(key))throw Error('Check the tube IDs in this packet.')
        seen.add(key)
-       const name='Page '+(i+1)+'   /   '+key+'   /   '+shopName(p.id)+' to '+receive(p.into)
+       const name='Page '+(i+1)+'   /   '+key+'   /   '+shopName(p.id)+' to '+receive(p.into)+(page.binderPage?'   /   Binder p. '+page.binderPage:'')
        if(hold){summary.push(name+'   /   HOLD · no STL · '+hold);continue}
        status('Guide '+(++index)+' of '+selected.length+' · '+p.guideId)
        const files=await make(doc,p,opt)

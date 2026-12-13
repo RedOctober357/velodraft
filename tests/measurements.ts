@@ -1,4 +1,5 @@
 import {execFileSync} from 'node:child_process'
+import {checkReprints} from './changes'
 import {checkPackets} from './packets'
 import {checkStage} from './rehearsal'
 import {checkReliefs} from './reliefGeometry'
@@ -65,6 +66,7 @@ checkDrives()
 
 checkRegistration(call)
 checkPackets(call)
+await checkReprints(call)
 checkReliefs(call)
 let trials=0,checks=0,max=0
 function rehearse(design:Design){

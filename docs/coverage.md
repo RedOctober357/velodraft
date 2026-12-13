@@ -52,6 +52,10 @@ Tracing guides use the modeled local height and width slopes. Grip stops at the 
 
 The optional ZIP contains the same PDF and selected guide files. Strip marks G-A and G-B locate guide backs on the developed blank from the same starting edge as the bend marks. Read the guide card for the end-specific distance. If a reliable opposite edge is unavailable, do not infer an absolute blank position from a valid local guide.
 
+Packet comparison uses a SHA-256 digest for each page, including the nested vector artwork, layout, internal destinations and guide contour data. The paper code is an eight-character shorthand. The cover identifies the packet. Pages are compared by binder position. A page number change or revised title block can require replacement even with the same geometry. A revision-only header can stay on a matching retained sheet. Whole 1:1 template sets travel together. Match the older code to the original paper before reusing pages.
+
+Saved references contain design name, revision, paper settings, selected sections, sheet codes and time. They are local to this computer and excluded from the shop backup. A full or replacement PDF carries its own record. The comparison reads the original embedded record. It cannot detect handwritten changes or edits from another PDF program, or verify that an earlier print was made or assembled. Use the original file and a complete packet when in doubt.
+
 ## Reading legacy drawings
 
 The importer handles supported XML properties across several generations. It reads common front and rear geometry, wheel and component inputs, tube profiles, supported bend data, bosses, selected dropout families and finish colors. It does not recreate all artwork, fonts, annotation positions, hidden items, proprietary component geometry or construction history. It saves native .velo projects only.

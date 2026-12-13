@@ -774,6 +774,25 @@
         "Mark a box after checking the work. A dash means no modeled operation or sheet. Resolve holds separately. Skipping a tile updates the saved page references."
       ],
       [
+        "changes",
+        "Reprint changed sheets",
+        "Print packet  /  Reprint changes",
+        "Start with an RC6 or newer workshop PDF. The short code above each title lets you check pages already at the bench.",
+        [
+          "Save a reference",
+          "Choose Stay bench and save the full PDF. Change From A to From B in Feed & datum. The bend order changes on the templates too."
+        ],
+        [
+          "Check the old cover",
+          "Select Reprint changes. Match the previous code to your old cover. You can reopen an earlier PDF and restore its layout."
+        ],
+        [
+          "File the new sheets",
+          "Save changes PDF. Read Binder for the final page position. Keep an old page only if its code matches. Replace a full tile set together."
+        ],
+        "Save from the whole packet. A single sheet, a partial tile selection and Open to print do not update the local list. Check holds and remove old copies."
+      ],
+      [
         "kit",
         "Save a PDF with matching STLs",
         "Print packet  /  Tracing guides",

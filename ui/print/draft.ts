@@ -17,6 +17,8 @@ export const sheetSize=(pref:Print,landscape=false)=>{
  return {w:landscape?b:a,h:landscape?a:b,m:clamp(pref.margin,5,22)}
 }
 export class Sheet{
+ binderPage?:number
+ heading?:{stamp:number,revision:number}
  section?:string
  guides?:import('./guides').GuidePlan[]
  review?:{count:number,holds:number,omitted:number,summary:string,page:number}
@@ -93,6 +95,7 @@ export function head(q:Sheet,ctx:PrintCtx,title:string,desc:string,scale='Refere
  const m=pageMargin(ctx),r=q.w-m,w=r-m
  const name=ctx.doc.name,rev=ctx.doc.revision
  q.fill(m,m,1.4,13,C.blue)
+ q.heading={stamp:q.items.length,revision:q.items.length+2}
  q.text(m+4,m+3.3,(ctx.print.stamp.trim()||'VELODRAFT').toUpperCase(),2.75,C.blue,'bold','start',w*.53)
  q.text(m+4,m+11.7,title,5.5,C.ink,'bold','start',w*.62)
  q.text(r,m+4,`${name}  /  Rev ${rev}`,3.45,C.ink,'bold','end',w*.4)
