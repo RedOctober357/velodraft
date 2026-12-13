@@ -485,6 +485,21 @@ fn report_preserves_positions_and_separates_drive_assumptions() {
     let bot = &rows[400];
     assert!(bot["path"].as_f64().unwrap() > bot["travel"].as_f64().unwrap());
     assert!(bot["rate"].is_number());
+    let coarse = request(
+        "suspension",
+        &json!({"design":doc["design"],"samples":5,"gears":false,"clearance":false}),
+    )
+    .unwrap();
+    for (i, j) in [(0, 0), (1, 100), (2, 200), (3, 300), (4, 400)] {
+        let fine = rows[j]["rate"].as_f64().unwrap();
+        let few = coarse["rows"][i]["rate"].as_f64().unwrap();
+        assert!((fine - few).abs() < 1e-8);
+    }
+    let rate = a["rate"].as_f64().unwrap();
+    assert!((rate - rows[120]["rate"].as_f64().unwrap()).abs() < 1e-8);
+    assert_eq!(a["rate"], data["sag"]["rate"]);
+    assert_eq!(b["rate"], data["travelSag"]["rate"]);
+    assert_eq!(coarse["sag"]["rate"], a["rate"]);
     assert_eq!(bot["force"]["shockForce"], 4200.);
     assert!(bot["force"]["drive"]["wind"].as_f64().unwrap().abs() > 1e-5);
     let off = update(

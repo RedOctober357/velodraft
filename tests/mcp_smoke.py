@@ -236,6 +236,7 @@ async def run(exe):
                 report=await call('suspension_report',samples=5,gears=True,readings=[{'at':16.5},{'axis':'travelPercent','at':30}])
                 assert len(report['gears'])==12 and len(report['rows'])==5
                 assert abs(report['readings'][0]['squat']-107.552)<0.01
+                assert 0 < report['sag']['springRateAtWheel'] == report['readings'][0]['springRateAtWheel']
                 assert abs(report['readings'][1]['travel']-report['travel']*0.3)<1e-6
                 assert report['gaps'][0]['value']>6
                 mm=(await call('measurements',keys=['crankGap','ringGap','chainstayGap','csLArmGap']))['values']

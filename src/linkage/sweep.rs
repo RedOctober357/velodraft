@@ -51,6 +51,35 @@ impl Row {
         })
     }
 }
+// Calculate the same local wheel force slope whether the caller asks for
+// two overview rows, a full plot, or an exact instrument reading. The
+// symmetric interval is 0.25% of stroke each way, clipped at the stops.
+fn wheel_rate(m: &Mechanism, f: &Forces, s: f64, fork: Option<f64>) -> Result<Option<f64>> {
+    let delta = m.stroke / 400.;
+    let at = |x: f64| -> Result<(f64, f64, Option<f64>)> {
+        let state = m.at(x)?;
+        let ground = f
+            .bike
+            .ground(state.p[R], fork.unwrap_or_else(|| f.bike.fork_at(f.a, x)))?;
+        let force = f.compute(&state, &ground, f.a.cog)?;
+        Ok((state.travel, force.ground_lr, force.wheel_force))
+    };
+    let start = (s - delta).max(0.);
+    let end = (s + delta).min(m.stroke);
+    let (t1, l1, a) = at(start)?;
+    let (t2, l2, b) = at(end)?;
+    let step = if f.a.reference == Reference::Fixed {
+        t2 - t1
+    } else {
+        if l1 <= 0. || l2 <= 0. {
+            return Ok(None);
+        }
+        (end - start) * (l1 + l2) * 0.5
+    };
+    Ok(a.zip(b)
+        .filter(|_| step > 1e-9)
+        .map(|(a, b)| (b - a) / step))
+}
 fn at_reading(m: &Mechanism, forces: &Forces, probe: &Value) -> Result<Row> {
     let pos = probe["at"]
         .as_f64()
@@ -62,7 +91,10 @@ fn at_reading(m: &Mechanism, forces: &Forces, probe: &Value) -> Result<Row> {
         "travelPercent" => m.by_travel(m.at(m.stroke)?.travel * pos / 100.)?,
         _ => return Err("Match by shock or vertical travel, in millimeters or percent.".into()),
     };
-    Row::at(&q, m.arc(q.compression)?, forces, probe["fork"].as_f64())
+    let fork = probe["fork"].as_f64();
+    let mut row = Row::at(&q, m.arc(q.compression)?, forces, fork)?;
+    row.rate = wheel_rate(m, forces, q.compression, fork)?;
+    Ok(row)
 }
 
 pub fn report(d: &Design, s: &Solved, args: &Value) -> Result<Value> {
@@ -148,20 +180,8 @@ pub fn report(d: &Design, s: &Solved, args: &Value) -> Result<Value> {
         }
         rows.push(row);
     }
-    for i in 0..rows.len() {
-        let left = &rows[i.saturating_sub(1)];
-        let right = &rows[(i + 1).min(n - 1)];
-        let increment = if a.reference == Reference::Fixed {
-            right.travel - left.travel
-        } else {
-            (right.s - left.s) * 0.5 * (left.force.ground_lr + right.force.ground_lr)
-        };
-        rows[i].rate = left
-            .force
-            .wheel_force
-            .zip(right.force.wheel_force)
-            .filter(|_| increment > 1e-9)
-            .map(|(a, b)| (b - a) / increment);
+    for row in &mut rows {
+        row.rate = wheel_rate(&m, &force, row.s, None)?;
     }
     let mut readings = vec![];
     if let Some(entries) = args.get("readings") {
