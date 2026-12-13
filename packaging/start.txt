@@ -15,6 +15,17 @@ Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
+TUBE STOCK AND PRINTERS
+
+Use Ctrl+K and search for Stock planner. Open Stock practice for a
+measured top tube and four straight-gauge stays. See the cut positions
+in Samples > Stock-practice-Letter.pdf. The exercise uses a 2000 mm bar,
+5 mm total unusable stock, a 2.1 mm kerf and no extra feed allowances.
+
+In Print & export, Printer profiles saves paper, margin and overlap.
+Print both scale tests at Actual size. Record the two dimensions for
+each orientation. Verify your actual print again before using templates.
+
 UPGRADING FROM RC1 THROUGH RC4
 
 Regenerate old cut lists, bender sheets, strips and setup packets. Tips can

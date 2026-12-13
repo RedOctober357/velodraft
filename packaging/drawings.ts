@@ -10,6 +10,10 @@ import {scopeName} from '../ui/print/bench'
 import {swapSheet} from '../ui/print/swap'
 import {packDefault,setupOnly,stayJob,millJob} from '../ui/print/packet'
 import {reliefDxf,fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
+import {scaleTest} from '../ui/print/packet'
+import {rackSheets} from '../ui/print/rack'
+import {stockCard,cutList} from '../ui/print/stock'
+import {rackPlan,newLot,stockCSV} from '../ui/rack'
 import {guideNote} from '../ui/shop'
 import {guideArchive} from '../ui/guideKit'
 import {guideJob} from '../ui/print/packet'
@@ -56,6 +60,22 @@ async function build(){
  if(delta.kept!==10||delta.reprint!==20)throw Error('Check both orientations in the reprint example')
  await save('Stay-bench-changes-Letter.pdf',await pdfFile(delta.proof.pages,doc,'Stay bench changes',delta.proof.record))
  await pdf('Design',[...pages('Design'),...pages('Spec'),...pages('Wheels'),...pages('Clearance')])
+ {
+   const stock=call('read',{name:'Stock practice.velo',text:await readFile(path.join(root,'Stock practice.velo'),'utf8')})
+   const profile=stock.design.tubes
+   const rack={kerf:2.1,items:[
+      {...newLot(profile.cs),key:'stock1',name:'Practice 4130',length:2000,loss:5,qty:1},
+      {...newLot(profile.tt),key:'stock2',name:'Top tube',qty:1}
+   ]}
+   const options={...shop.schedule,reserve:10}
+   const input={...ctx,doc:stock,rack,shop:{...shop,schedule:options},s:call('solve',{design:stock.design}),
+        runs:call('schedules',{design:stock.design,options}),...call('shop_miters',{design:stock.design,saws:shop.saws,slayer:shop.slayer})}
+   const plan=rackPlan(input)
+   if(plan.bars.length!==1||plan.bars[0].parts.length!==4||Math.abs(plan.offcut-239.16)>.001)throw Error('Check bar layout')
+   await save('Stock-practice-Letter.pdf',await pdfFile([...rackSheets(input),stockCard(input,'tt'),cutList(input)],stock,'Stock practice'))
+   await save('Stock-practice.csv',stockCSV(plan))
+   await save('Print-checks-Letter.pdf',await pdfFile([scaleTest(ctx,false,''),scaleTest(ctx,true,'')],doc,'Measure portrait and landscape test sheets'))
+ }
  const training=call('read',{name:'Tracing practice.velo',text:await readFile(path.join(root,'Tracing practice.velo'),'utf8')})
  const ts=training.design
  const feed={reverse:true,lead:14,extra:18,fromTips:false}
@@ -115,6 +135,8 @@ async function build(){
    'Measure the horizontal AND vertical scales before using the tiled drawings.',
    'Use the marks to register the overlap. Never align the cut edges of the paper alone.',
    'The mill sheets and tracing sleeves are for layout. Confirm the stripes at both ends.',
+   'Stock-practice shows four shared cuts and the initial 64 mm top tube crop. Try Balance butts to compare.',
+   'Print-checks-Letter contains portrait and landscape scale squares. Measure both and enter them in Printer profiles.',
    'Tracing-practice uses synthetic dropout pads. See Tracing practice.velo and the matching PDF and ZIP.',
    'The practice packet uses feed from B, joint datums, 14 mm lead and 18 mm tail. G-A and G-B locate guide backs.',
    'Check the blank against both longest tips. Include extra material for your tooling. Regenerate earlier strips.',

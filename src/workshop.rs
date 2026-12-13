@@ -105,8 +105,79 @@ fn die(v:&Value)->Check{
     if let Some(t)=v.get("test"){proof(v,t)?}
     Ok(())
 }
+fn printers(v:&Value)->Check{
+    fields(v,"printers","active items")?;
+    let list=v["items"].as_array().ok_or("Check the printer profiles.")?;
+    if list.len()>40{return Err("Keep up to 40 printer profiles.".into())}
+    let active=v["active"].as_str().ok_or("Missing selected printer profile.")?;
+    let mut keys=HashSet::new();
+    let mut names=HashSet::new();
+    for p in list{
+        fields(p,"printer profile","name key note paper margin overlap portrait landscape")?;
+        if !keys.insert(text(p,"key",80,true)?)||!names.insert(text(p,"name",60,true)?.trim().to_lowercase()){
+            return Err("Duplicate printer profile.".into())
+        }
+        if !p["note"].is_string(){return Err("Check printer notes.".into())}
+        text(p,"note",200,false)?;
+        options(p,"paper","Letter A4 A3 Tabloid Roll")?;
+        range(p,"margin",5.,22.)?;
+        range(p,"overlap",6.,30.)?;
+        for side in ["portrait","landscape"]{
+            let Some(r)=p.get(side) else{continue};
+            fields(r,"printer measurement","day x y d1 d2")?;
+            ranges(r,"x y ?d1 ?d2",0.001,500.)?;
+            if r.get("d1").is_some()!=r.get("d2").is_some(){
+                return Err("Record both diagonal readings.".into())
+            }
+            let date=text(r,"day",10,true)?;
+            let invalid=||"Check the date of the printer test.".to_string();
+            if date.len()!=10||!date.as_bytes().iter().enumerate().all(|(i,c)|if i==4||i==7{*c==b'-'}else{c.is_ascii_digit()}){
+                return Err(invalid())
+            }
+            let year:u32=date[..4].parse().map_err(|_|invalid())?;
+            let month:usize=date[5..7].parse().map_err(|_|invalid())?;
+            let day:usize=date[8..].parse().map_err(|_|invalid())?;
+            let leap=year%400==0||year%4==0&&year%100!=0;
+            if year<1900||month==0||month>12||day==0||day>[0,31,if leap{29}else{28},31,30,31,30,31,31,30,31,30,31][month]{
+                return Err(invalid())
+            }
+        }
+    }
+    if !active.is_empty()&&!keys.contains(active){return Err("Unknown printer profile.".into())}
+    Ok(())
+}
+fn rack(v:&Value)->Check{
+    fields(v,"tube rack","items kerf")?;
+    range(v,"kerf",0.,50.)?;
+    let list=v["items"].as_array().ok_or("Check the tube rack.")?;
+    if list.len()>100{return Err("Keep up to 100 lots in the tube rack.".into())}
+    let mut keys=HashSet::new();
+    for l in list{
+        fields(l,"tube lot","key name material spec customDensity h w h2 w2 wall wa wb la lb ta tb length loss qty")?;
+        if !keys.insert(text(l,"key",80,true)?){return Err("Duplicate tube lot.".into())}
+        text(l,"name",100,true)?;
+        text(l,"material",48,true)?;
+        if !l["spec"].is_string() || text(l,"spec",240,false)?.len()>240{return Err("Check supplier stock ID.".into())}
+        range(l,"customDensity",0.,40.)?;
+        ranges(l,"h w h2 w2",2.,300.)?;
+        ranges(l,"wall wa wb",0.0001,30.)?;
+        ranges(l,"la lb ta tb length loss",0.,50000.)?;
+        let x=|k:&str|l[k].as_f64().unwrap();
+        if range(l,"qty",0.,999.)?.fract()!=0.{return Err("Enter a whole number of blanks.".into())}
+        let size=x("length")-x("loss");
+        if size<=0.||x("la")+x("lb")+x("ta")+x("tb")>size+1e-6{
+            return Err("Butts and transitions must fit in the usable length.".into())
+        }
+        let a=x("h").min(x("w"));
+        let b=x("h2").min(x("w2"));
+        if x("wall")*2.>=a.min(b)||x("wa")*2.>=a||x("wb")*2.>=b{
+            return Err("Tube walls must leave an opening.".into())
+        }
+    }
+    Ok(())
+}
 fn packet(v:&Value)->Check{
-    let sections="geometry spec wheels fit gaps arms jig cut tracker rear hardware slayer stock records saws mills guides wraps strips layouts frame";
+    let sections="geometry spec wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills guides wraps strips layouts frame";
     fields(v,"packet selection",&format!("{sections} scope byTube longWraps"))?;
     if v.get("scope").is_some(){
         options(v,"scope","all main stays csPair ssPair tt dt st ht bb cs csL ss ssL brace cbr sbr")?;
@@ -133,7 +204,9 @@ fn packets(v:&Value)->Check{
     Ok(())
 }
 pub fn check(v:&Value)->Check{
-    fields(v,"workshop backup","format version shop print saved packets")?;
+    fields(v,"workshop backup","format version shop print saved packets rack printers")?;
+    if let Some(p)=v.get("printers"){printers(p)?;}
+    if let Some(p)=v.get("rack"){rack(p)?;}
     if let Some(p)=v.get("packets"){packets(p)?;}
     if v["format"]!="velodraft.workshop"||v["version"]!=1{return Err("Select a Velodraft workshop backup (version 1).".into())}
     if v.to_string().len()>LIMIT{return Err("A workshop backup may contain up to 2 MB.".into())}
@@ -167,7 +240,8 @@ pub fn check(v:&Value)->Check{
     range(g,"clearance",0.,3.)?;
     range(g,"body",5.,180.)?;
     let a=&s["schedule"];
-    fields(a,"bend schedule","lead extra reverse fromTips")?;
+    fields(a,"bend schedule","lead extra reverse fromTips reserve")?;
+    if a.get("reserve").is_some(){range(a,"reserve",0.,500.)?;}
     flags(a,"reverse fromTips")?;
     ranges(a,"lead extra",0.,2000.)?;
     jig(&s["jig"])?;
@@ -206,6 +280,8 @@ pub fn snapshot(prefs:&Value)->Value{
     if prefs.get("packet").is_some()||prefs.get("packetPresets").is_some(){
         record["packets"]=json!({"selected":prefs["packet"],"presets":prefs.get("packetPresets").cloned().unwrap_or(json!([]))});
     }
+    if let Some(value)=prefs.get("stockRack"){record["rack"]=value.clone();}
+    if let Some(value)=prefs.get("printers"){record["printers"]=value.clone();}
     record
 }
 pub fn restore(data:&Path,prefs:&Value,target:&Value)->Result<PathBuf,String>{
@@ -216,11 +292,27 @@ pub fn restore(data:&Path,prefs:&Value,target:&Value)->Result<PathBuf,String>{
     if target.get("packets").is_some()&&original.get("packets").is_none(){
         original["packets"]=json!({"selected":null,"presets":[]});
     }
+    if target.get("rack").is_some()&&original.get("rack").is_none(){
+        original["rack"]=json!({"items":[],"kerf":0});
+    }
+    if target.get("printers").is_some()&&original.get("printers").is_none(){
+        original["printers"]=json!({"items":[],"active":""});
+    }
     check(&original)?;
     let previous=data.join("Workshop backups").join(format!("Before restore-{}.json",unique()));
     save_json(&previous,&original,false)?;
     let mut updated=prefs.clone();
     for k in ["shop","print"]{updated[k]=target[k].clone()}
+    if let Some(value)=target.get("rack"){
+        if value["items"].as_array().is_some_and(Vec::is_empty)&&value["kerf"].as_f64()==Some(0.){
+            updated.as_object_mut().ok_or("Settings must be an object.")?.remove("stockRack");
+        }else{updated["stockRack"]=value.clone()}
+    }
+    if let Some(value)=target.get("printers"){
+        if value["items"].as_array().is_some_and(Vec::is_empty){
+            updated.as_object_mut().ok_or("Settings must be an object.")?.remove("printers");
+        }else{updated["printers"]=value.clone()}
+    }
     if let Some(value)=target.get("packets"){
         let map=updated.as_object_mut().ok_or("Settings must be an object.")?;
         for (name,key) in [("packet","selected"),("packetPresets","presets")]{
@@ -235,6 +327,57 @@ pub fn restore(data:&Path,prefs:&Value,target:&Value)->Result<PathBuf,String>{
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn tube_rack_is_optional_validated_and_reversible(){
+        let root=tempfile::tempdir().unwrap();
+        let mut target=BASE.clone();
+        let item=json!({"key":"steel1","name":"Demo length","material":"Steel","spec":"",
+            "customDensity":0,"h":31.8,"w":31.8,"h2":31.8,"w2":31.8,"wall":0.6,"wa":0.9,
+            "wb":0.9,"la":120,"lb":90,"ta":20,"tb":30,"length":770,"loss":20,"qty":2});
+        target["rack"]=json!({"items":[item],"kerf":2.5});
+        target["packets"]=json!({"selected":{"rack":true},"presets":[]});
+        let file=restore(root.path(),&BASE,&target).unwrap();
+        let current=read_json(&root.path().join("settings.json")).unwrap();
+        assert_eq!(current["stockRack"]["items"][0],item);
+        assert_eq!(snapshot(&current),target);
+        restore(root.path(),&current,&BASE).unwrap();
+        assert_eq!(read_json(&root.path().join("settings.json")).unwrap()["stockRack"],target["rack"]);
+        restore(root.path(),&current,&load(&file).unwrap()).unwrap();
+        assert_eq!(read_json(&root.path().join("settings.json")).unwrap(),*BASE);
+        for (k,v) in [("qty",json!(1.5)),("length",json!(100)),("loss",json!(790)),
+                ("key",json!("")),("wa",json!(22)),("name",json!("x\ny")),("spec",Value::Null)]{
+            let mut bad=target.clone();
+            bad["rack"]["items"][0][k]=v;
+            assert!(check(&bad).is_err(),"{k}");
+        }
+        target["rack"]["items"]=json!([item,item]);
+        assert!(check(&target).is_err());
+    }
+    #[test]
+    fn printer_profiles_validate_both_orientations_and_recover(){
+        let root=tempfile::tempdir().unwrap();
+        let mut target=BASE.clone();
+        target["printers"]=json!({"active":"front","items":[{"name":"Laser","key":"front",
+            "paper":"Letter","margin":10,"overlap":8,"note":"Actual size",
+            "portrait":{"day":"2024-02-29","x":100.1,"y":100,"d1":141.43,"d2":141.48},
+            "landscape":{"day":"2025-10-01","x":100.0,"y":100.1}
+        }]});
+        let file=restore(root.path(),&BASE,&target).unwrap();
+        let current=read_json(&root.path().join("settings.json")).unwrap();
+        assert_eq!(snapshot(&current),target);
+        restore(root.path(),&current,&BASE).unwrap();
+        assert_eq!(read_json(&root.path().join("settings.json")).unwrap()["printers"],target["printers"]);
+        restore(root.path(),&current,&load(&file).unwrap()).unwrap();
+        assert_eq!(read_json(&root.path().join("settings.json")).unwrap(),*BASE);
+        for (k,v) in [("day",json!("2025-02-29")),("day",json!("not a date")),("x",json!(0)),("y",json!(-1)),
+                ("d1",json!(102)),("factor",json!(0.99))]{
+            let mut bad=target.clone();
+            bad["printers"]["items"][0]["landscape"][k]=v;
+            assert!(check(&bad).is_err(),"{k}");
+        }
+        target["printers"]["active"]=json!("unknown");
+        assert!(check(&target).is_err());
+    }
     #[test]
     fn workshop_rollback_keeps_private_data_separate(){
         let root=tempfile::tempdir().unwrap();

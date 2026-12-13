@@ -1,3 +1,4 @@
+import {roughLength} from '../stockFit'
 // A narrow axial ruler for marking a blank *before* bending. Overlaps
 // reproduce the same coordinates. They do not add to the stock length.
 import type {GuidePlan} from './guides'
@@ -130,7 +131,7 @@ export function stripSheets(ctx:PrintCtx,sc:Schedule,guides:GuidePlan[]=[]):Shee
    const title=shopName(sc.id)+' · Marking strips'
    const q=new Sheet(w,h,title+(total>1?' · '+(k+1):''))
    const n=(v:number)=>fmt(v,2)
-   let y=head(q,ctx,title,markDescription(sc)+'    /    Blank  '+n(sc.total)+' mm    /    Tail allowance  '+compact(sc.extra,2)+' mm'+(extendedEnds(sc)?'    /    '+extendedEnds(sc)+' extended to cover tip':'')+'    /    Die at '+clock(shop.dieClock)+' looking from '+from,'1:1    /    mm    /    '+(k+1)+' of '+total)
+   let y=head(q,ctx,title,markDescription(sc)+'    /    Blank  '+n(roughLength(sc))+' mm    /    Tail allowance  '+compact(sc.extra,2)+' mm'+(extendedEnds(sc)?'    /    '+extendedEnds(sc)+' extended to cover tip':'')+'    /    Die at '+clock(shop.dieClock)+' looking from '+from,'1:1    /    mm    /    '+(k+1)+' of '+total)
    if(settings.length)y=table(q,m,y,inner,[['Step',12],['Feed',19],['Start',20],['End',20],['Turn stock',29],['Single',18],['Double',18],['CLR',18],['Bend',17],['Pointer',20],['Set angle',24]],settings.map(b=>[
       String(b.i),n(b.feed),n(b.mark),n(b.finish),turnWords(b.stockTurn,2),clock(b.stripeClock),clock(b.stripeClock+(from==='A'?90:-90)),compact(b.radius,3),n(b.turn)+'°',b.warn?'Check':n(b.pointer),b.warn?'Check':n(b.adjusted)+'°'
    ]),{h:rowHeight,accent:[2,4],size:3.16,warn:settings.flatMap((r,i)=>r.warn?[i]:[])})
@@ -157,12 +158,12 @@ export function stripSheets(ctx:PrintCtx,sc:Schedule,guides:GuidePlan[]=[]):Shee
         q.text(left+34,cy+7,'From '+from+'    /    D = die center',2.95,C.muted,'plain','start',wCell-37)
       }
    }
-   const warnings=[sc.cropWarning?'Review stock crops.':sc.stockWarning?'Stock is short.':'',settings.some(b=>b.warn||b.review)?'Check the die.':''].filter(Boolean).join(' ')
+   const warnings=[sc.placement&&['move','reserve','overlap'].includes(sc.placement.status)?'Check blank position.':sc.cropWarning?'Review stock crops.':sc.stockWarning?'Stock is short.':'',settings.some(b=>b.warn||b.review)?'Check the die.':''].filter(Boolean).join(' ')
    const backs=marks.length?'    /    Guide backs from '+from+' blank edge   '+marks.map(g=>'G-'+g.p.end+' '+n(g.station!)).join('   ·   ')+' mm':''
    const join=list.length===1?'Cut along the border.':'Overlap by '+overlap+' mm. Match both crosses at each J number.'
    const far=roll==='Hold'?'Keep the single stripe at '+sc.to+'.':'Looking into '+sc.to+', mark the '+stripeWord(sc.id)+' face '+roll+' from the carried stripe.'
    note(q,{x:m,y:h-m-40,w:inner,h:26},(warnings?warnings+'   /   ':'')+'Mark the straight blank   /   Solid = bend start   /   Dashed = bend end',[
-      join+' Check assembled length '+n(sc.total)+' mm. Line up zero with the '+from+' blank edge.'+backs,
+      join+' Check assembled length '+n(roughLength(sc))+' mm. Line up zero with the '+from+' blank edge.'+backs,
       'Lay flat along the tube. Transfer marks. Start single stripe at 12. Turn as seen along the incoming straight from '+from+' toward '+sc.to+'.',
       far+' Verify both ends in the fixture. Check die and springback on scrap.'
    ],!!warnings)

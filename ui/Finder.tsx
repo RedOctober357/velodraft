@@ -13,6 +13,9 @@ type Result={key:string,title:string,category:string,label:string,alias:string,d
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
  changes:'reprint compare reference old pdf job ID binder badge save changes list previous revision',
+ printers:'calibration print measure 1:1 actual size paper margin tile overlap scale test',
+ rack:'tube rack inventory butt limits balance offcuts measure blank stock position',
+ barCuts:'shared bar layout allocation cutting order saw width kerf remnant',
  blank:'minimum length tail allowances short stock rough cut list tip projecting past joint datum',
  kit:'batch 3d print zip STL labels print tracing guide kits all tubes setup packet marking strips',
  raised:'guide raised ID label embossed marks split grip template taper oval placement',
@@ -43,6 +46,7 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  rack:['Stock planner',()=>dialog('rack',v.id)],barCuts:['Bar layout',()=>dialog('rack','cuts')],printers:['Printer profiles',()=>dialog('printers')],
   overview:['Open overview',()=>page('Overview')],forks:['Browse forks',()=>dialog('forks')],
   drivePicker:['Compare parts',()=>dialog('drivePicker')],arms:['Check arms',()=>dialog('arms')],
   rows:['Add a row',()=>dialog('routes','bottleRow')],checklist:['Stay bench packet',()=>dialog('export','Pack|stay')],
@@ -108,7 +112,7 @@ export function Finder(){
  const change=(q:string)=>{search(q);set(0)}
  useEffect(()=>{input.current?.focus()},[])
  useEffect(()=>{menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})},[index,normalized])
- const exercise=({kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
+ const exercise=({rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
  const files=v.state.exercises??['Pine Ridge 29','Slider practice']
  const practice=async(exercise:string)=>{
     try{const f=await rpc<FileResult>('practice',{exercise});v.launch(f)}catch(e){v.problem(e)}

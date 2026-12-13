@@ -42,6 +42,7 @@ Try these prompts with the practice copies.
 ## Matching the workshop
 
 - With `bend_schedule` inspect `provisional`, `stockWarning` and `cropWarning` before using any mark. For a joint datum, `lead` and `extra` include any extensions for tips. Compare to `requestedLead` and `requestedExtra`. Use `total`, `tipAFromEdge` and `tipBFromEdge` from the same result. A provisional record has no verified tip offsets.
+- `cutLength` is the rough cut rounded up to 0.01 mm for a verified non-shell member. `total` retains the theoretical length. With the optional `reserve` in mm, `placement` checks the full wall remaining beyond each deepest miter. Inspect `status` and `note`, then `minA`, `maxA` and `balance`. The A crop locates the finished tip from usable A even when feeding from B. Compare the two feasible intervals before applying one crop to a linked pair. Local inventory and printer readings stay outside the shared design.
 - `miter_setups` includes guide ID, allowable grip, local stock slopes and the split requirement. Check the end issue first. For `export_guide` request a split pair if the bore narrows and shorten the grip if needed. Match the raised ID and bands with the design. For the combined PDF and STL archive use Print packet in the editor.
 
 ## Tools

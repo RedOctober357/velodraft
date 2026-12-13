@@ -1,4 +1,5 @@
 import {activeIds,profile,shopName,shortName,Scene} from '../types'
+import {needsMove} from '../stockFit'
 import {endNames,checkProfile} from '../stock'
 import {C,Sheet,head,foot,note,pageMargin} from './draft'
 import type {Batch} from './book'
@@ -50,7 +51,7 @@ export function checklist(q:Sheet,ctx:Batch,ids:string[],pages:Sheet[],scope:str
    const ends=ctx.pats.filter(p=>p.id===id)
    const forms=stock.bends.length>0
    const stop=!t.form_ok||!t.pattern_ok||ends.some(p=>p.issue)||forms&&!!ctx.runs[id]?.error
-   const check=stop||!!checkProfile(stock,t)||ends.some(p=>p.approximation)||!!ctx.runs[id]?.stockWarning||!!ctx.runs[id]?.cropWarning
+   const check=stop||!!checkProfile(stock,t)||ends.some(p=>p.approximation)||needsMove(ctx.runs[id]?.placement)||!!ctx.runs[id]?.stockWarning||!!ctx.runs[id]?.cropWarning
    if(check)flagged++
    const [a,b]=endNames(ctx,id),row=top+8+j*h,cy=row+h/2
    if(check||j%2===0)q.fill(m,row,w,h,check?'#FFF2E0':C.sheet)

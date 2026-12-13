@@ -79,6 +79,44 @@
         "Tube mass is an estimate. Confirm the material, stock length and wall schedule independently. This program does not analyze fatigue life or structural strength."
       ],
       [
+        "rack",
+        "Stock planner",
+        "Tubes   /   Stock planner   /   Blanks",
+        "Position the rough cut so each notch leaves enough full wall. Start with the top tube in Stock practice.",
+        [
+          "Check the ends",
+          "A is the seat tube. B is the head tube. On this blank, 700 mm minus 3 mm of unusable ends leaves 697 mm."
+        ],
+        [
+          "Choose the reserve",
+          "Enter 10 mm for Minimum butt as a practice value. It sets the full wall you want left past the deepest part of each notch."
+        ],
+        [
+          "Place the cut",
+          "Select Balance butts. The A crop moves to about 53.54 mm. Each end retains 41.44 mm. Change the crop to 3 mm and check the warning."
+        ],
+        "A crop runs to the finished tip. The rough blank starts earlier. Check tool grip, stock orientation and the actual butt transitions. The minimum applies across the shop."
+      ],
+      [
+        "barCuts",
+        "Cut several stays from one bar",
+        "Stock planner   /   Tube rack   /   Bar layout",
+        "Try the four straight-gauge stays in Stock practice. All four use the same round 19.05 mm section and 0.9 mm wall.",
+        [
+          "Measure one bar",
+          "Choose the drive chainstay and Add to rack. Enter one piece, 2000 mm raw with 5 mm unusable. Save the lot."
+        ],
+        [
+          "Enter the saw width",
+          "Set Saw kerf to 2.1 mm for this exercise. Under Bar layout, the four blanks leave a 239.16 mm remnant with zero extra allowances."
+        ],
+        [
+          "Mark from one end",
+          "Measure every start and end from the same usable zero. Label A, B and the member before separating the pieces. Read Feed for bender orientation."
+        ],
+        "Print Stock PDF or turn on Stock planner in the workshop packet. Counts stay unchanged until you edit them. Use a dedicated blank for each butted or tapered tube."
+      ],
+      [
         "three",
         "Inspect the assembled bike",
         "Design  /  3D",
@@ -791,6 +829,25 @@
           "Save changes PDF. Read Binder for the final page position. Keep an old page only if its code matches. Replace a full tile set together."
         ],
         "Save from the whole packet. A single sheet, a partial tile selection and Open to print do not update the local list. Check holds and remove old copies."
+      ],
+      [
+        "printers",
+        "Printer profiles",
+        "Print & export   /   Printer profiles",
+        "Save a paper setup and find out how far a small printing error could move a mark on a long blank.",
+        [
+          "Name the setup",
+          "Name the printer and choose paper, margin and overlap. Use Print notes for the viewer and tray. Select the actual printer in Windows."
+        ],
+        [
+          "Measure both sheets",
+          "Select Save both tests. Print at Actual size. Measure between line centers on X and Y for portrait, then do the same for landscape."
+        ],
+        [
+          "Check the difference",
+          "A width of 99.4 mm on the 100 mm square means a 500 mm span prints about 3 mm short. Fix the print settings, reprint and measure again."
+        ],
+        "Save and use applies the paper setup without rescaling the drawing. New page settings need new readings. Verify the 100 mm ruler on the sheets you actually use."
       ],
       [
         "kit",

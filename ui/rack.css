@@ -1,0 +1,70 @@
+.modal.wide.rackModal{width:min(1120px,96vw);height:min(830px,95vh)}
+.rackModal .modalHead{padding:11px 20px}
+.rackModal .modalHead>div{display:flex;gap:12px;align-items:center;flex-direction:row-reverse}
+.rackModal .modalHead>div .overline{margin:0;padding-left:12px;border-left:1px solid var(--stroke)}
+.rackModal .modalBody{display:flex;flex:1;flex-direction:column}
+.rackHeader,.rackSub{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rackHeader{flex-wrap:wrap;flex:none;border-bottom:1px solid var(--stroke);padding:11px 20px;background:var(--base)}
+.rackHeader .well{width:86px}
+.rackHeader .row{gap:20px}
+.rackGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,34%);flex:1;min-height:0}
+.rackMain,.rackSide{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:18px 20px 22px;gap:13px}
+.rackMain>*,:is(.rackSide,.rackEdit)>*{flex-shrink:0}
+.rackMain{background:var(--paper)}
+.rackSide{padding:18px;border-left:1px solid var(--stroke);gap:10px}
+.rackGrid h3{font-size:15px;font-weight:650;letter-spacing:-.25px;margin:0;overflow-wrap:anywhere}
+.rackGrid p,.rackGrid small{display:block;line-height:1.48;font-size:12px;margin:0;color:var(--muted);overflow-wrap:anywhere}
+.rackGrid small{font-size:11.5px}
+.rackGrid b{font-weight:620;overflow-wrap:anywhere}
+.rackZero{padding:10px 12px;display:grid;gap:4px;background:color-mix(in srgb,var(--success) 7%,var(--base));border-radius:9px}
+.rackZero strong{font-size:18px;font-weight:640;color:var(--success)}
+.rackMatrix,.rackItem,.rackOutline,.rackEmpty{border:1px solid var(--stroke);border-radius:12px;background:var(--base);box-shadow:var(--shadow);overflow:hidden}
+.rackLine{display:grid;grid-template-columns:minmax(0,1.75fr) .74fr minmax(0,1.08fr) 104px;gap:12px;padding:8px 14px;align-items:center;width:100%;font-size:12.5px;text-align:left;line-height:1.4;white-space:normal}
+.rackLine+button{border-top:1px solid var(--soft)}
+.rackLine span:not(.lotStatus){min-width:0;overflow-wrap:anywhere}
+.rackLine strong,.rackLabels span:nth-child(2){justify-self:end}
+.rackLine strong{font-size:14px;font-weight:610}
+.rackLine span:nth-child(3){font-size:11.75px}
+.rackLine span:last-child{justify-self:end}
+.rackLabels,.rackLabels span:nth-child(3){font-size:11px;font-weight:600;color:var(--muted)}
+.rackLabels{background:var(--hover);padding-block:9px}
+button.rackLine:hover{background:var(--hover)}
+button.rackLine[aria-pressed=true]{background:var(--tint);box-shadow:inset 3px 0 var(--brand)}
+.rackLine small{font-size:10.75px}
+.lotStatus{background:var(--surface);border-radius:20px;font-size:11.5px;line-height:1.3;padding:4px 9px;color:var(--muted);font-weight:580}
+.lotStatus.ok,.lotStatus.check,.lotStatus.stop,.lotStatus.try{color:var(--state);background:color-mix(in srgb,var(--state) 10%,var(--base))}
+.lotStatus.ok{--state:var(--success)}.lotStatus.check{--state:var(--warning)}.lotStatus.stop{--state:var(--error)}.lotStatus.try{--state:var(--blue)}
+.rackOutline{display:grid;place-items:center;background:white;padding:6px}
+.rackOutline svg{display:block;width:100%;height:auto;max-height:149px}
+.rackSide .row,.rackItem .row{gap:7px}
+.rackItem .row .btn:has(>svg:only-child){padding:6px}
+.rackBrief{display:flex;border-bottom:1px solid var(--soft);gap:10px;justify-content:space-between;padding:4px 0 12px;color:var(--muted);font-size:11.5px}
+.rackBrief b{display:block;margin-top:6px;font-size:14px;color:var(--ink)}
+.rackTry,.fitResult{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:var(--paper);overflow-wrap:anywhere}
+.rackTry .stat,.fitResult .stat{min-height:20px;gap:5px}
+.rackTry .stat b,.fitResult .stat b{white-space:normal;text-align:right}
+.rackList,.rackItem{display:flex;flex-direction:column;gap:12px}
+.rackItem{padding:14px 16px;gap:9px}
+.rackList>.row>.field{flex:1}
+.rackEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:50px 12%;text-align:center;border-style:dashed}
+.rackEmpty svg{color:var(--blue)}
+.rackGraph{height:35px;position:relative;background:var(--surface);border-radius:5px;overflow:hidden}
+.rackGraph span,.rackGraph i{position:absolute;inset-block:0;display:grid;place-items:center;white-space:nowrap;overflow:hidden;font-size:11.5px}
+.rackGraph span{background:var(--slate);color:white;font-weight:620;border-right:1px solid var(--base)}
+.rackGraph span:nth-child(even){background:#377966}
+.rackGraph i{right:0;font-style:normal;color:var(--muted)}
+.rackItem .table{font-variant-numeric:tabular-nums}
+.rackItem .table tr>*:not(:first-child){text-align:right}
+@media(max-width:1030px){
+ .rackLine{padding:9px 10px;grid-template-columns:minmax(0,1.7fr) minmax(64px,.7fr) minmax(0,1fr) 91px;gap:8px}
+ .rackMain,.rackSide,.rackHeader{padding:12px}
+ .lotStatus{padding:4px 7px;font-size:11px}
+}
+@media(max-width:850px){
+ .rackGrid{display:block;overflow:auto}
+ .rackHeader>.row{flex-wrap:wrap}
+ .rackSide{border-left:0;border-top:1px solid var(--stroke)}
+ .rackGrid .rackMain,.rackGrid .rackSide{overflow:visible}
+ .rackModal .modalFoot{flex-wrap:wrap}
+ .rackModal .modalHead>div .overline{display:none}
+}

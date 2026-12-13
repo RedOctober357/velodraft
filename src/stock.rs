@@ -1,6 +1,8 @@
 //! The raw-butt option moves gauge transitions with the cut on a stock tube.
 //! The A crop is measured from the first usable end to the longest tip.
 //! Miter length, feed length and retained thick wall are different quantities.
+mod placement;
+pub use placement::{placement,Placement};
 use crate::{model::*,math::*};
 use serde::Serialize;
 use std::f64::consts::PI;

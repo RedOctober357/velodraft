@@ -25,7 +25,7 @@ def verify(folder):
             if any(word.encode(enc) in data for enc in ['utf-8','utf-16le']):
                 raise ValueError(f'Local path embedded in {f.name}. Check release flags.')
         if not data:raise ValueError(f)
-    assert len(list((folder/'Example designs').glob('*.velo')))==17
+    assert len(list((folder/'Example designs').glob('*.velo')))==18
     assert len(list((folder/'Samples').glob('*.pdf')))>=7
     assert {f.name for f in folder.rglob('*.exe')}=={'Velodraft.exe','velodraft-mcp.exe'}
     assert (folder/'Quick start.pdf').stat().st_size>1_000_000
@@ -44,7 +44,7 @@ def check_archive(zip_path,scratch):
     test=json.loads((db/'self-test.json').read_text('utf-8'))
     print('Extracted package',test)
     assert test['result']=='ready' and test['data']['testReach']==454
-    assert test['data']['manual'] and test['data']['examples']==6 and test['data']['guideKitBytes']>100000
+    assert test['data']['manual'] and test['data']['examples']==7 and test['data']['guideKitBytes']>100000
     assert test['data']['paperCodes']==test['data']['pages']
     if args.mcp_python:
         run(args.mcp_python.resolve(),'tests/mcp_smoke.py',app/'velodraft-mcp.exe')

@@ -25,11 +25,11 @@ export type Mark={id:string,kind:'length'|'h'|'v'|'angle'|'note'|'line'|'circle'
 export type Overlay={src:string,x:number,y:number,width:number,height:number,opacity:number,angle:number,visible:boolean}
 export type Drawing={marks:Mark[],overlay:Overlay|null}
 export type Doc={format:'velodraft',version:1,name:string,revision:string,design:Design,notes:string,style:Style,drawing:Drawing,hardware:{sourcePost?:string,bike?:string,bikecad?:string,dropout?:string,choices?:Record<string,string>,installed?:Record<string,string>},sourceWarnings:string[]}
-export type Placement={a:V,b:V}
+export type Endpoints={a:V,b:V}
 export type Section={p:V,d:number,h:number,w:number}
 export type Formed={corner:V,start:V,end:V,center:V,radius:number,turn:number,run:number,arc:number,rotation:number}
 export type StockPlan={deep_a:number,deep_b:number,crop_a:number,crop_b:number,usable:number,zone_a:number,zone_b:number,kept_a:number,kept_b:number,at_a:number,at_b:number,density:number,stock_ok:boolean}
-export type TubeModel=Placement&{stock_plan:StockPlan,id:string,chord:number,length:number,mass:number,angle:number,bends:Formed[],stations:Section[],outlines:V[],plan:V[],overrun:number,trim_a:number,trim_b:number,blank:number,a_angle:number,b_angle:number,target_a:string,target_b:string,form_ok:boolean,pattern_ok:boolean}
+export type TubeModel=Endpoints&{stock_plan:StockPlan,id:string,chord:number,length:number,mass:number,angle:number,bends:Formed[],stations:Section[],outlines:V[],plan:V[],overrun:number,trim_a:number,trim_b:number,blank:number,a_angle:number,b_angle:number,target_a:string,target_b:string,form_ok:boolean,pattern_ok:boolean}
 export type Issue={target?:string,level:'warning'|'error',area:string,text:string}
 export type Contact={outline?:number[][],origin?:string,id:string,kind:'tire'|'ring'|'arm',index:number,valid:boolean,measured:boolean,axis:V,low:number,high:number,face:number,thickness:number,gap:number,station:number,center:V,tangent:V,h:number,w:number,surface:V,target:V}
 export type Solution={reliefs:ReliefLayout[],relief_edges:Record<string,ReliefEdges>,routes:FittingPlan[],mounts:MountPlan[],gaps:Contact[],p:Record<string,V>,m:Record<string,number>,tubes:Record<string,TubeModel>,issues:Issue[]}
@@ -41,8 +41,14 @@ export type Pattern={guideId:string,stock:EndStock,trial?:SawTrial,hood?:HoodRep
 export type GuideOptions={clearance:number,wall:number,body:number,split:boolean,ring:boolean}
 export type MeshFile={name:string,triangles:number,base64:string}
 export type Row={blankClock:number,stockTurn:number,stripeClock:number,i:number,index:number,feed:number,mark:number,finish:number,arc:number,radius:number,turn:number,plane:number,roll:number,clock:number,display:string,start:V,end:V,corner:V,center:V}
-export type ScheduleOpt={reverse:boolean,fromTips:boolean,lead:number,extra:number}
-export type Schedule=ScheduleOpt&{dieClock:number,farEndRoll:number,id:string,error?:string,from:'A'|'B',to:'A'|'B',developed:number,chord:number,total:number,trim:number,endTrim:number,remaining:number,rows:Row[],stockWarning:boolean,requestedLead:number,requestedExtra:number,provisional:boolean,tipAFromEdge:number|null,tipBFromEdge:number|null,cropWarning:boolean}
+export type Placement={
+ status:'ready'|'measure'|'short'|'datum'|'overlap'|'reserve'|'move'|'taper',note:string,
+ usable:number,required:number,room:number,minA:number,maxA:number,current:number,cropB:number,
+ roughA:number,roughB:number,balance:number|null,margin:number,hasButts:boolean,variable:boolean,
+ retainedA:number|null,retainedB:number|null,idealA:number|null,idealB:number|null
+}
+export type ScheduleOpt={reverse:boolean,fromTips:boolean,lead:number,extra:number,reserve?:number}
+export type Schedule=ScheduleOpt&{cutLength?:number|null,placement?:Placement|null,dieClock:number,farEndRoll:number,id:string,error?:string,from:'A'|'B',to:'A'|'B',developed:number,chord:number,total:number,trim:number,endTrim:number,remaining:number,rows:Row[],stockWarning:boolean,requestedLead:number,requestedExtra:number,provisional:boolean,tipAFromEdge:number|null,tipBFromEdge:number|null,cropWarning:boolean}
 export type Page='Overview'|'Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
 export type Panel='Geometry'|'Tubes'|'Wheels'|'Parts'|'Finish'|'Drawing'|'Library'|'Fit'
 export type ViewMode='bike'|'frame'|'print'
@@ -65,7 +71,7 @@ export type Saws={mode:'metric'|'inch'|'minimum'|'midpoint'|'rack',rack:number[]
 export type Shop={slayer?:import('./slayer').SlayerOptions,saws?:Saws,jigs?:Jig[],applyShop?:boolean,dieClock:number,dies:Die[],chosen:Record<string,string>,jig:Jig,angle:'included'|'off',guide:GuideOptions,schedule:ScheduleOpt}
 export type Print={paper:'Letter'|'A4'|'A3'|'Tabloid'|'Roll',margin:number,overlap:number,scale:number,precision:number,stamp:string}
 export type RiderPreset={name:string,fields:Partial<G>}
-export type Prefs={compactRail?:boolean,packetPresets?:{name:string,sections:import('./print/packet').PackOptions}[],packet?:import('./print/packet').PackOptions,starred?:string[],snap:boolean,gridSnap:number,markColor:string,riders:RiderPreset[],shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
+export type Prefs={printers?:import('./printers').Printers,stockRack?:import('./rack').StockRack,compactRail?:boolean,packetPresets?:{name:string,sections:import('./print/packet').PackOptions}[],packet?:import('./print/packet').PackOptions,starred?:string[],snap:boolean,gridSnap:number,markColor:string,riders:RiderPreset[],shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
 export const library=catalog
 export const references=sources
 export const series=(key:string):Preset[]=>(catalog as unknown as Record<string,Preset[]>)[key]||[]

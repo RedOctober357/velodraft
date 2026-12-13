@@ -1,4 +1,6 @@
 import {execFileSync} from 'node:child_process'
+import {checkPrinters} from './printers'
+import {checkRack} from './rack'
 import {checkReprints} from './changes'
 import {checkPackets} from './packets'
 import {checkStage} from './rehearsal'
@@ -18,6 +20,8 @@ import {transmission,loopLength,pitchRadius} from '../ui/chain'
 import {Shell} from '../ui/scene/model'
 import {crankset} from '../ui/scene/parts'
 
+checkPrinters(call)
+checkRack(call)
 function checkDrives(){
  const doc:Doc=call('new',{bike:'trail'})
  const s=call('solve',{design:doc.design})

@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -200,6 +200,42 @@ try{
   await click('From B',dialog);await field('Lead allowance',15,dialog);await field('Tail allowance',25,dialog)
   await click('Reprint changes');await dialog.locator('.paperStats').waitFor()
   await shot('changes')
+ })
+ await run('rack',async()=>{
+   memory.prefs=undefined
+   await open('Stock practice')
+   await p.keyboard.press('Control+k')
+   await dialog.locator('input').first().fill('Stock planner');await wait()
+   await p.keyboard.press('Enter')
+   await click('Review Top tube',dialog)
+   await field('Minimum butt',10,dialog)
+   await click('Balance butts',dialog)
+   await dialog.locator('.rackZero').filter({hasText:'46.35'}).waitFor()
+   await click('Review Chainstay · Drive',dialog)
+   await click('Add to rack')
+   await dialog.getByLabel('Lot name').fill('Practice 4130')
+   await field('Raw length',2000,dialog);await field('Total unusable',5,dialog)
+   await click('Save lot')
+   await field('Saw kerf',2.1,dialog);await click('Blanks')
+   await click('Review Top tube',dialog)
+   await p.mouse.move(300,550)
+   await shot('rack')
+   await click('Bar layout',dialog)
+   await dialog.getByText('239.16 mm remnant',{exact:true}).waitFor()
+   await shot('barCuts')
+ })
+ await run('printers',async()=>{
+   await click('Print packet');await choose('Packet preset','stay');await wait(430)
+   await click('Printer profiles',dialog)
+   await dialog.getByLabel('Profile name').fill('Bench laser')
+   await dialog.getByLabel('Print notes').fill('Actual size · lower tray')
+   await click('Portrait',dialog)
+   await dialog.getByLabel('Measured width').fill('100');await dialog.getByLabel('Measured height').fill('100')
+   await click('Landscape',dialog)
+   await dialog.getByLabel('Measured width').fill('99.4');await dialog.getByLabel('Measured height').fill('100.15')
+   await dialog.getByText('3 mm short',{exact:true}).waitFor()
+   await dialog.getByText('Scale check',{exact:true}).first().click()
+   await shot('printers')
  })
  if(r.errors.length)throw Error(r.errors.join('\n'))
 }finally{await r.close()}

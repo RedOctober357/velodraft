@@ -12,6 +12,8 @@ import {FittingDialog} from './Routes'
 import {useV} from './studio'
 import {FlangeDialog} from './Flange'
 import {SliderDialog} from './Slider'
+import {PrinterProfiles} from './PrinterProfiles'
+import {StockPlanner} from './StockPlanner'
 import {Workshop} from './Workshop'
 import {NewBike} from './NewBike'
 import {MiniBike} from './Canvas'
@@ -171,7 +173,7 @@ function Preferences(){
    <h3>Shop</h3>
    <label className="fieldLabel">Drawing title block<input className="field" value={prefs.print.stamp} maxLength={48} onChange={e=>pref({print:{...prefs.print,stamp:e.target.value}})}/></label>
    <Select label="Preferred paper" value={prefs.print.paper} set={paper=>pref({print:{...prefs.print,paper:paper as any}})} options={['Letter','A4','A3','Tabloid','Roll']}/>
-   <div className="row"><Button onClick={()=>v.setModal('dies')}>Bending dies</Button><Button icon={Save} onClick={()=>v.setModal('workshop')}>Shop backups</Button><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>Component references</Button></div>
+   <div className="row" style={{flexWrap:'wrap'}}><Button icon={Printer} onClick={()=>v.setModal('printers')}>Printer profiles</Button><Button onClick={()=>v.setModal('dies')}>Bending dies</Button><Button onClick={()=>{v.setSub(v.id);v.setModal('rack')}}>Stock planner</Button><Button icon={Save} onClick={()=>v.setModal('workshop')}>Shop backups</Button><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>Component references</Button></div>
    <h3>Files on this PC</h3>
    <p>New projects, named templates, die settings and print preferences are local. Recent saves keep up to 50 backup copies on this PC.</p>
    <div className="row"><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'history'}).catch(v.problem)}>Previous versions</Button><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'drafts'}).catch(v.problem)}>Drafts</Button></div>
@@ -292,6 +294,8 @@ export function Dialogs(){
   case 'name':return <ProjectDetails/>
   case 'flange':return <FlangeDialog/>
   case 'slider':return <SliderDialog/>
+  case 'printers':return <PrinterProfiles back={()=>v.setModal('settings')} cancel="Settings"/>
+  case 'rack':return <StockPlanner/>
   case 'workshop':return <Workshop/>
   case 'settings':return <Preferences/>
   case 'recovery':return <Recovery/>

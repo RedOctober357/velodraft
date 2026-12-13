@@ -105,6 +105,10 @@ async def run(exe):
                 assert (await call('measurements',keys=['reach']))['values']['reach']==base
                 form=await call('bend_schedule',tube='cs',reverse=True,dieClock=270,extra=25)
                 assert len(form["rows"])==2 and form['reverse'] and form['from']=='B'
+                assert form['cutLength']>=form['total']-1e-7 and form['cutLength']<form['total']+.0100001
+                test=await call('bend_schedule',tube='tt',reserve=10)
+                assert test['placement']['margin']==10 and test['placement']['balance'] is None
+                await call('bend_schedule',tube='tt',reserve=-1,fail=True)
                 position=0
                 for item in form["rows"]:
                     position+=item["stockTurn"]

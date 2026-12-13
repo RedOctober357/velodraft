@@ -2,6 +2,8 @@ import {Check,prepareReview} from './packetReview'
 import {fullWrapPages} from './fullWrap'
 import {checklist,scopeIds,scopeName,scopeContext} from './bench'
 import {shopName,shortName,profile,tubeLabel} from '../types'
+import {rackPlan} from '../rack'
+import {rackSheets} from './rack'
 import {checkProfile} from '../stock'
 import {blankAlert,extension} from '../shop'
 import {PrintCtx,Sheet,C,head,foot,table,newSheet,pageMargin,note} from './draft'
@@ -29,9 +31,11 @@ import {runCard,stayTemplates} from './stays'
 import type {Batch,Layout} from './book'
 
 const errorText=(error:unknown)=>error instanceof Error?error.message:String(error)
-export function scaleTest(ctx:PrintCtx){
- const q=newSheet(ctx,'Scale check'),m=pageMargin(ctx),w=q.w-m*2
- const y=head(q,ctx,q.name,'Select Actual size or 100% in the print dialog. Disable all resizing and borderless enlargement.','1:1   /   mm')
+export function scaleTest(ctx:PrintCtx,landscape=false,profile?:string){
+ const axis=landscape?'Landscape':'Portrait'
+ const q=newSheet(ctx,profile==null?'Scale check':'Scale check · '+axis,landscape),m=pageMargin(ctx),w=q.w-m*2
+ const label=profile==null?q.name:q.name+(profile?'   /   '+profile:'')
+ const y=head(q,ctx,label,'Print at Actual size or 100%. Disable resizing and borderless enlargement. Record the page width X and height Y of the square.','1:1   /   '+(ctx.print.paper==='Roll'?'A3 roll test':ctx.print.paper)+'   /   mm')
  const x=q.w/2-50,top=(y+q.h-m-37-100)/2
  q.box(x,top,100,100,.2,C.black)
  for(let i=0;i<=100;i++){
@@ -46,6 +50,11 @@ export function scaleTest(ctx:PrintCtx){
  q.circle(x+50,top+50,25,.2,C.blue);q.cross(x+50,top+50,4,C.blue)
  q.text(x+50,top+18,'100 × 100 mm',4,C.ink,'bold','middle')
  q.text(x+50,top+85,'Circle diameter 50 mm',3.4,C.navy,'bold','middle')
+ q.text(x+50,top+10,'X   /   WIDTH',2.9,C.muted,'bold','middle')
+ q.text(x+9,top+50,'Y   /   HEIGHT',2.9,C.muted,'bold','middle',45,-90)
+ if(profile!=null){
+    q.text(x+50,top+92,'X __________  mm      /      Y __________  mm',3.04,C.ink,'mono','middle',86)
+ }
  note(q,{x:m,y:q.h-m-37,w,h:22},'Measure both directions',[
   'Measure between line centers with a known rule. The two diagonals should each read 141.42 mm.',
   'If either axis is off, correct the viewer or printer settings. Check the gauge on each tiled sheet again.'
@@ -55,13 +64,13 @@ export function scaleTest(ctx:PrintCtx){
 }
 export const sectionDefaults={
  geometry:true,spec:true,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
- stock:false,records:true,saws:true,mills:true,guides:false,wraps:false,strips:false,layouts:false,frame:false
+ stock:false,rack:false,records:true,saws:true,mills:true,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
 export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
 export const setupOnly={...packDefault,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
-export const allRecords={...packDefault,arms:true,stock:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const allRecords={...packDefault,arms:true,stock:true,rack:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
 export const stayJob={...setupOnly,scope:'stays',byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
 export const millJob={...setupOnly,jig:false,tracker:true,records:false,slayer:false,byTube:true,wraps:true,longWraps:true}
 export const guideJob={...setupOnly,geometry:false,jig:false,tracker:true,records:false,slayer:false,byTube:true,mills:false,guides:true}
@@ -96,12 +105,21 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  }
  if(pack.jig)group('Frame jig setup',[fixtureSheet(ctx)])
  if(pack.cut)group('Tube cut list',[cutList(ctx,ids)])
+ if(pack.rack){
+   const plan=rackPlan(ctx,ids)
+   if(!plan.needs.length)issues.push(['Omitted','Stock plan','Use individual stock reports for the head tube and BB shell.'])
+   else{
+     group('Stock planner',rackSheets(ctx,ids,plan))
+     const review=plan.needs.filter(r=>!r.blocked&&!r.group&&r.message!=='Fits')
+     if(review.length)issues.push(['Review','Stock plan',review.length+' tubes need a measured blank or a stock check. Verify the saw, offcuts and the physical taper.'])
+   }
+ }
  const extensions:string[]=[]
  for(const id of ids){
   const t=s.tubes[id],reason=checkProfile(profile(doc.design,id),t)
   if(reason)issues.push([t.form_ok&&t.pattern_ok?'Review':'HOLD',shortName(id),reason+' · Check the tube stock and contour before cutting.'])
   const sc=ctx.runs[id]
-  if(sc&&!sc.error&&!sc.provisional&&(pack.cut||pack.guides||((pack.records||pack.strips)&&t.bends.length))){
+  if(sc&&!sc.error&&!sc.provisional&&(pack.cut||pack.stock||pack.rack||pack.guides||((pack.records||pack.strips)&&t.bends.length))){
     if(blankAlert(sc))issues.push(['Review',shortName(id),blankAlert(sc)])
     if(extension(sc))extensions.push(shortName(id)+' '+extension(sc)+' mm')
   }

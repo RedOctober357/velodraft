@@ -1,3 +1,4 @@
+import {roughLength} from '../stockFit'
 import {Pattern,GuideOptions,shopName,Schedule} from '../types'
 import {pt,fmt,compact,clock} from '../math'
 import {guideFit,stampLabel,needsSplit,outlineSize,usableGrip,fromBlank} from '../endStock'
@@ -89,7 +90,7 @@ export function guideCard(ctx:Batch,id:string){
  const delta=pair?t.length-list.reduce((s,g)=>s+g.fit.back,0):0
  const status=kitSummary([q])
  const sc=ctx.runs[id]
- const raw=sc&&!sc.error&&!sc.provisional?'Blank '+fmt(sc.total,2)+' mm':'Review blank'
+ const raw=sc&&!sc.error&&!sc.provisional?'Blank '+fmt(roughLength(sc),2)+' mm':'Review blank'
  const settingsLine=raw+'   /   '+compact(settings.wall,2)+' wall   /   '+compact(settings.clearance,3)+' radial gap   /   '+compact(settings.body,2)+' requested grip'
  q.text(m+1,y+4.3,settingsLine,3.04,C.ink,'bold','start',w*.75)
  q.text(q.w-m-1,y+4.3,status.files+' STL'+(status.files===1?'':'s')+(status.held?'   /   '+status.held+' held':''),3.35,status.held?C.red:C.navy,'bold','end',w*.24)

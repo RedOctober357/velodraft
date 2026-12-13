@@ -1,3 +1,4 @@
+import {roughLength} from '../stockFit'
 import {Scene,TubeModel,Schedule,Row,Shop,Pattern,Doc,profile,tubeLabel,shortName,V} from '../types'
 import {pair,stayEnd,stayOutline,dieInfo,bendOrder,stripeWord,turnWords,markDescription,extendedEnds,blankAlert,localViews,lengthWords,sideWord} from '../shop'
 import {tile,tilePlan} from './tile'
@@ -150,7 +151,7 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
  const m=pageMargin(ctx),r=q.w-m,w=r-m
  const start= head(q,ctx,q.name,`${markDescription(sc)}   /   ${t.material}   /   ${compact(t.h)} × ${compact(t.w)} to ${compact(t.h2)} × ${compact(t.w2)} mm`,'Bench record   /   mm')
  const f=(n:number)=>fmt(n,ctx.print.precision)
- summary(q,m,start,w,[['3D chord',f(sc.chord)],['Developed',f(sc.developed)],['Blank to mark',sc.provisional?'Hold':fmt(sc.total,2)],['Straight tail',f(sc.remaining)]])
+ summary(q,m,start,w,[['3D chord',f(sc.chord)],['Developed',f(sc.developed)],['Blank to mark',sc.provisional?'Hold':fmt(roughLength(sc),2)],['Straight tail',f(sc.remaining)]])
  let y=start+23
  const art=isStay?layout(ctx,id,'both',sc.from==='B'):tubeElevation(ctx,id,sc.from==='B')
  const available=q.h-2*m-202
@@ -178,7 +179,7 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
   q.tag(pos,y-4.6,row.i,2.4,C.blue);last=pos
  }
  q.text(m,y+13.5,'Lead  '+fmt(sc.lead,2)+' mm    /    Tail  '+fmt(sc.extra,2)+' mm'+(extendedEnds(sc)?'    /    '+extendedEnds(sc)+' extended to cover tip':''),3.01,extendedEnds(sc)?C.navy:C.muted,'bold','start',w-40)
- q.text(r,y+13.5,sc.provisional?'HOLD':'Total  '+fmt(sc.total,2)+' mm',3.25,sc.provisional?C.red:C.navy,'bold','end')
+ q.text(r,y+13.5,sc.provisional?'HOLD':'Total  '+fmt(roughLength(sc),2)+' mm',3.25,sc.provisional?C.red:C.navy,'bold','end')
  y+=19
  if(rows.length){
    y=table(q,m,y,w,[['Step',11],['Straight',20],['Start',19],['End',19],['Turn stock',28],['Bend',17],['CLR',17],['Arc',16]],

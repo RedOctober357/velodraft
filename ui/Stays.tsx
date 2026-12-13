@@ -1,3 +1,4 @@
+import {roughLength} from './stockFit'
 import React,{useState,useRef,useEffect} from 'react'
 import {FlipHorizontal2,ChevronRight,ArrowRight,Route,Printer,Axis3D,Layers3,Plus,SlidersHorizontal,ArrowDownUp,Radius,Move3d,Eye,Settings2,PanelLeftClose,PanelLeft,ArrowLeftRight,Link2,Unlink2,ScanLine,Box,Bike,Cylinder} from 'lucide-react'
 import {RearView} from './RearView'
@@ -251,7 +252,7 @@ export function Stays(){
    <div className="shopmetrics">
     <Metric name="Joint to joint" value={t.chord} digits={2}/>
     <Metric name="Developed length" value={t.length} digits={2}/>
-    <Metric name="Blank with allowances" value={sc?.provisional?'Hold':sc?.total??'—'} digits={2} highlight/>
+    <Metric name="Blank with allowances" value={sc?.provisional?'Hold':sc?.total!=null?roughLength(sc):'—'} digits={2} highlight/>
     <div style={{color:invalid?'var(--error)':'var(--success)'}}><Metric name="Tire clearance" value={gap===999?'—':gap} digits={2}/></div>
    </div>
    <section className="shopcard stayCard">

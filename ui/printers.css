@@ -1,0 +1,44 @@
+.modal.wide.printerModal{width:min(1010px,95vw);height:min(872px,94vh)}
+.printerModal .modalHead{padding:10px 18px}
+.printerModal .modalHead>div{display:flex;gap:12px;align-items:center;flex-direction:row-reverse}
+.printerModal .modalHead .overline{margin:0;border-left:1px solid var(--stroke);padding-left:12px}
+.printerModal .modalBody{display:flex;flex:1}
+.printerGrid{flex:1;display:grid;grid-template-columns:365px minmax(0,1fr);min-height:0;min-width:0}
+.printerEdit,.printerProof{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0;padding:17px 20px;overflow:auto;scrollbar-width:thin}
+.printerEdit>*{flex-shrink:0}
+.printerProof{border-left:1px solid var(--stroke);background:var(--paper);gap:12px}
+.printerGrid h3,.printerGrid b{font-size:14px;letter-spacing:-.25px;font-weight:640;margin:0}
+.printerGrid h3{display:flex;align-items:center;gap:7px}
+.printerRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.printerGrid small{line-height:1.45;color:var(--muted);font-size:11.75px}
+.printerGrid details{font-size:12px}
+.printerGrid summary{cursor:pointer;color:var(--muted);padding-block:3px}
+.printMeasure,.measureStatus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.printerGrid details .printMeasure{padding-top:7px}
+.printMeasure input{font-weight:600}
+.printMeasure .fieldLabel{font-size:11.5px}
+.printerGrid .testPage{min-height:245px;flex:1;padding:6px 15px;display:grid;place-items:center;overflow:hidden}
+.testPage .sheetArt{height:100%;width:100%;min-height:0;min-width:0;filter:drop-shadow(0px 2px 6px #1e293213)}
+.testPage .sheetArt svg{height:100%;width:100%;display:block}
+.measureStatus button{display:flex;flex-direction:column;gap:4px;align-items:start;padding:10px 14px;border-radius:10px;background:var(--base);border:1px solid var(--stroke);font-size:12.5px}
+.measureStatus button:hover{border-color:var(--blue)}
+.measureStatus span{color:var(--muted)}
+.scaleResult{border-radius:10px;background:var(--paper);padding:11px 13px;display:flex;flex-direction:column;gap:5px;font-size:12.25px}
+.scaleResult.differs{background:color-mix(in srgb,var(--warning) 9%,var(--base))}
+.scaleResult.differs .printerRow:first-child{color:var(--warning)}
+.scaleResult .printerRow:nth-child(2){margin:3px 0 2px;color:var(--muted)}
+.scaleResult .printerRow b{font-size:12.5px}
+.printerActions{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.exportmodal .btn.proofButton{min-width:36px;max-width:210px}
+.proofButton span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.proofButton.check{color:var(--warning);background:color-mix(in srgb,var(--warning) 8%,var(--base))}
+.paperStatus{font-size:11.5px;line-height:1.45;text-align:left;white-space:normal;justify-content:flex-start;width:100%;gap:8px;padding:8px 10px;border-radius:6px;background:var(--paper);overflow-wrap:anywhere}
+.paperStatus.check{color:var(--warning);background:color-mix(in srgb,var(--warning) 8%,var(--base))}
+@media(max-width:1080px){.exportmodal .btn.proofButton{max-width:145px}}
+@media(max-width:965px){.exportmodal .btn.proofButton span{display:none}.exportmodal .btn.proofButton{padding:6px}}
+@media(max-width:820px){
+ .printerGrid{display:flex;flex-direction:column}
+ .printerEdit,.printerProof{overflow:visible;flex:none}
+ .printerProof{min-height:480px}
+ .printerModal .modalFoot,.printerActions{flex-wrap:wrap}
+}

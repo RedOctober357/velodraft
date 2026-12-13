@@ -29,6 +29,9 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Get a template or tracing sleeve | Paper wrap or 3D guide |
 | Save labeled guides with their setup PDF | 3D guide → Guide kit, or Print packet → Tracing guides |
 | Enter die corrections and fixture zeros | Manage dies or My fixtures |
+| Fit a measured tube or lay out shared cuts | Ctrl+K → Stock planner |
+| Remember printer settings and check scale | Print & export → Printer profiles |
+| Replace changed sheets in a binder | Print packet → Reprint changes |
 | Print or export the current view | Ctrl+P |
 | Assemble one linked workshop PDF | Ctrl+Shift+P |
 | Check paired stays and the pivot offset | Stays → Joints → Cobra Stay Slayer |
@@ -43,6 +46,21 @@ Follow the blank from the dropout or the opposite end. The rehearsal separates t
 At **Joint datum**, lead and tail are minimum distances from each joint. Velodraft extends either end just enough to cover a projecting tip and updates every mark from that blank edge. If a 4.13 mm projection is already covered by 10 mm of lead, the lead stays at 10 mm. At **Longest miter tip**, the allowances start beyond the tips. Allow enough extra material for gripping, test cuts and finishing. The head tube and bottom bracket shell use finished lengths. A missing end contour can leave the schedule on hold.
 
 ![Bender rehearsal with the mark, turn direction and both stripe clocks](docs/images/bend.png)
+
+### Plan the tubing
+
+Press **Ctrl+K** and find **Stock planner**. Open **Stock practice** for a worked example. The planner uses the feed allowances for the current job. Verify your dies, grip and finishing allowance before choosing the blanks.
+
+- **Blanks** shows both ends. Measure the usable raw stock after end preparation. For a butted blank, record each full wall and its transition from the corresponding usable end. Choose your minimum wall reserve beyond the deepest notch. **Balance butts** finds the cut that maximizes the smaller reserve. A linked stay pair needs a common position. Check the taper by hand.
+- **Tube rack** holds measured lengths on this PC. The name and count stay in the workshop. **Apply measured blank** changes the tube dimensions in the drawing, including the A crop. Undo restores the drawing. Verify the actual lot, material and gauge before use.
+- **Bar layout** shares uniform stock. Leave the drawing's stock length at zero for shared cuts. On the practice chainstay, add a 2000 mm bar with 5 mm of unusable material. Set **Saw kerf** to 2.1 mm. With zero extra allowances, four blanks leave 239.16 mm. Measure the start and end of every cut from the same usable zero. The feed letter is a separate instruction.
+- Export **Stock CSV**, **Stock PDF**, or select **Stock planner** in a workshop packet. Compare **Samples/Stock-practice-Letter.pdf** with the matching CSV. After cutting, edit the quantity and enter usable remnants. Printing never consumes inventory.
+
+### Check your printer
+
+In **Print & export**, open **Printer profiles** and name the setup. Choose paper, margin and overlap. **Save both tests** creates a two-page PDF. Print at Actual size on the device you plan to use. Measure the 100 mm square between line centers, and record X and Y separately for portrait and landscape. You can check both diagonals as well.
+
+A width of 99.4 mm would shorten a 500 mm span by about 3 mm. Check the viewer and driver settings, reprint, then measure again. Saving applies only the page setup in Velodraft. Choose the physical printer in Windows. Check the current sheets even after you have saved test results.
 
 ### One PDF for the shop
 

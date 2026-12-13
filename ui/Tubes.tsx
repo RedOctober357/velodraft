@@ -3,10 +3,11 @@ import {Cylinder,ArrowRight,Route,ScanLine,Printer,Box,Save,SlidersHorizontal,Bo
 import {NumberBox,Num,StandardSelect,Stat,Section,Select,Hint,Switch,Button,IconButton,Segment,Metric,ModalBox} from './Controls'
 import {Tube,TubeModel,activeIds,tubeLabel,profile,shortName,Prefs,Patch,Standard} from './types'
 import {selectedPart} from './partData'
-import {BendEditor} from './Bends'
+import {roughLength,commonCrop,cropRange,edgeText,planNote,stateName} from './stockFit'
+import {BendEditor,useSchedule} from './Bends'
 import {useV} from './studio'
 import {fmt,compact,clamp,mm,fmtU} from './math'
-import {endNames,balancedCut,millimeterParts,odName,gageText,formatOD,presetGroups,strip,copyTune,checkProfile} from './stock'
+import {endNames,millimeterParts,odName,gageText,formatOD,presetGroups,strip,copyTune,checkProfile} from './stock'
 import {SheetPreview} from './print/svg'
 import {stockArt} from './print/stock'
 import {WorkPrint} from './Stays'
@@ -101,39 +102,60 @@ function Walls(){
  </Section>
 }
 function Stock(){
- const {v,id,t,m,edit,plan}=useTube(),f=v.prefs
- const spare=plan.usable-m.blank
- const balance=()=>edit({crop:balancedCut(t,m)})
+ const {v,id,t,m,edit,plan}=useTube()
+ const runs=useSchedule(),sc=runs[id],p=sc?.placement,spare=plan.usable-m.blank
+ const balance=commonCrop(runs,id,v.g.asymmetric)
+ const shell=id==='ht'||id==='bb',valid=m.form_ok&&m.pattern_ok&&m.blank>0
+ const options=v.prefs.shop.schedule,keep=options.reserve??0
+ const inch=v.prefs.unit==='in'
+ const target=p?.variable?'Set axial position':'Balance butts'
+ const canSlide=t.stock>0&&spare>0&&valid
+ const openRack=()=>{v.setSub(id);v.setModal('rack')}
  return <>
  <Section name="Raw blank">
+  {!shell&&<Button icon={ClipboardList} onClick={openRack}>Stock planner</Button>}
   <TNum k="stock" label="Stock length" digits={2}/>
   <TNum k="loss" label="Unusable length" digits={2}/>
-  <Stat label="Usable stock" n={t.stock?plan.usable:'—'}/>
-  <Stat label="Tip to tip" n={m.pattern_ok?m.blank:'Review ends'} d={2} warn={!m.pattern_ok}/>
-  {t.stock>0&&<Stat label="Stock remaining" n={spare} warn={spare<0} d={2}/>}
-  <Switch label="Butts on raw stock" value={t.rawButts} set={rawButts=>edit({rawButts,...rawButts&&t.stock<=0?{stock:Math.ceil(m.blank+t.loss+5)}:{}})} sub="Track the wall profile as you trim the blank."/>
-  {t.stock>0&&<>
-   <TNum k="crop" label="Cut off at A" digits={2}/>
-   <Stat label="Cut off at B" n={plan.crop_b} warn={plan.crop_b<0} d={2}/>
-   {spare>0&&<input type="range" aria-label="Slide cut along stock" min={0} max={spare} step={.1} value={clamp(t.crop,0,spare)} onChange={e=>edit({crop:+e.target.value})}/>}
-   <div className="flexrow"><Button kind="subtle" disabled={spare<0||!m.pattern_ok} onClick={()=>edit({crop:spare/2})}>Center cut</Button>
-   <Button kind="subtle" className="grow" onClick={balance} disabled={!t.rawButts||spare<0||!m.pattern_ok}>Balance butts</Button></div>
+  <Stat label="Usable stock" n={t.stock?plan.usable:'—'} d={2}/>
+  <Stat label="Tip to tip" n={valid?m.blank:'Review ends'} d={2} warn={!valid}/>
+  {!shell&&<Stat label="Blank with allowances" n={p?roughLength(sc):!sc?'…':'Hold'} d={2} warn={!!sc&&!p}/>}
+  {t.stock>0&&valid&&(p||shell)&&<Stat label="After rough blank" n={p?p.room:spare} warn={(p?p.room:spare)<0} d={2}/>}
+  {!shell&&<Switch label="Butts on raw stock" value={t.rawButts} set={rawButts=>edit({rawButts})} sub="Measure the butts from the two usable ends."/>}
+  {t.rawButts&&!shell&&<NumberBox label="Minimum retained butt" v={keep} min={0} max={500} digits={2} help="Applies at each full-thickness butt on every tube in your shop. Set the required wall reserve beyond the deepest cut." set={reserve=>v.setShop({schedule:{...options,reserve}})}/>}
+  {t.stock>0&&!shell&&valid&&<>
+   <TNum k="crop" label="A to finished tip" digits={3}/>
+   <Stat label="B to finished tip" n={plan.crop_b} warn={plan.crop_b<0} d={2}/>
+   {canSlide&&<input type="range" aria-label="Slide cut along stock" min={0} max={spare} step={.01} value={clamp(t.crop,0,spare)} onChange={e=>edit({crop:+e.target.value})}/>}
+   {p&&<div className="fitResult">
+     <div className="flexrow"><b>{stateName(p)}</b><span className="grow"/><small>{balance?.pair?'Both stays':'This tube'}</small></div>
+     {balance&&<>
+       <Stat label="Allowed A crop" n={cropRange(balance,inch)} u="mm"/>
+       <Stat label="Proposed A crop" n={balance.balance} d={3}/>
+       {balance.a!=null&&<Stat label="Proposed A reserve" n={balance.a} d={2}/>}
+       {balance.b!=null&&<Stat label="Proposed B reserve" n={balance.b} d={2}/>}
+     </>}
+     {p.balance!=null&&!balance&&<Hint warning>Both stays share a crop. Check the other side or use independent stays.</Hint>}
+     <small>Current offcuts to the rough ends</small>
+     <Stat label="From usable A" n={edgeText(p.roughA,inch)} warn={p.roughA<-.000001}/>
+     <Stat label="From usable B" n={edgeText(p.roughB,inch)} warn={p.roughB<-.000001}/>
+   </div>}
+   <div className="flexrow"><Button kind="subtle" disabled={!balance} onClick={()=>balance&&edit({crop:balance.center})}>Center cut</Button>
+   {p?.hasButts&&<Button kind="subtle" className="grow" disabled={!balance} onClick={()=>balance&&edit({crop:balance.balance})}>{target}</Button>}</div>
   </>}
-  <small>Crop to the longest tips. Balance butts maximizes the smaller full-wall reserve after the deepest cuts.</small>
+  {sc&&!shell&&<Hint warning={!!p&&p.status!=='ready'&&p.status!=='measure'||!valid}>{planNote(t,m,sc)}</Hint>}
+  {!shell&&<small>Crop runs from usable stock to the finished tip. Offcuts stop at the rough blank. Allow for the saw and grip. Check taper positions separately.</small>}
  </Section>
  <Section name="Joint checks">
-  {m.pattern_ok?<>{(['a','b'] as const).map(k=><React.Fragment key={k}>
+  {valid?<>{(['a','b'] as const).map(k=><React.Fragment key={k}>
     <div className="subcap">{k.toUpperCase()} · {endNames(v.data,id)[k==='a'?0:1]}</div>
     <Stat label="Wall at deepest cut" n={plan[`at_${k}`]} d={3}/>
     <Stat label="Notch depth" n={plan[`deep_${k}`]-m[`trim_${k}`]} d={2}/>
-    {(k==='a'?t.la:t.lb)>0&&<Stat label="Butt beyond notch" n={plan[`kept_${k}`]} warn={plan[`kept_${k}`]<0} d={2}/>}
+    {(k==='a'?t.la:t.lb)>0&&<Stat label="Butt beyond notch" n={plan[`kept_${k}`]} warn={plan[`kept_${k}`]<(t.rawButts?keep:0)} d={2}/>}
    </React.Fragment>)}</>:<Hint warning>Resolve the bend or contour before laying out this blank.</Hint>}
   <WorkPrint what="Stock" label="Stock report"/>
  </Section>
  </>
 }
-
-
 function SavedShapes(){
  const {v,id,t,edit}=useTube()
  const items=v.prefs.parts.filter(i=>i.category==='Tube stock')
@@ -191,7 +213,8 @@ export function Tubes(){
 export function TubeTray(){
  const {v,id,t,m,plan}=useTube()
  const [open,show]=useState(true)
- const art=useMemo(()=>stockArt(v.data,id),[v.data,id])
+ const run=useSchedule()[id]
+ const art=useMemo(()=>stockArt(v.data,id,run),[v.data,id,run])
  return <div className="tubetray">
   <div className="traytitle">
    <button className="traytoggle" onClick={()=>show(!open)}><Cylinder size={16}/>{tubeLabel[id]}{open?<ChevronDown size={15}/>:<ChevronUp size={15}/>}</button>
@@ -199,6 +222,7 @@ export function TubeTray(){
    <div className="grow"/>
    <span>Tip to tip <b>{m.pattern_ok?fmt(m.blank,2)+' mm':'Hold'}</b></span>
    <span>Tube mass <b>{fmt(m.mass,0)} g</b></span>
+   <Button icon={Cylinder} onClick={()=>{v.setSub(id);v.setModal('rack')}}>Stock planner</Button>
    <Button icon={ClipboardList} onClick={()=>{v.setSub('Cut');v.setModal('export')}}>Cut list</Button>
   </div>
   {open&&<div className="tubesection"><SheetPreview sheet={art}/></div>}

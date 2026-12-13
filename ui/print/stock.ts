@@ -1,16 +1,17 @@
 import {Scene,V,Tube,TubeModel,profile,tubeLabel,shortName,activeIds} from '../types'
 import {shopName} from '../types'
 import {fmt,compact,pt,clamp,mid,times} from '../math'
+import {roughLength,commonCrop,cropRange,edgeText,needsMove,planNote,stateName} from '../stockFit'
 import {endNames,gauge,checkProfile,formatOD,diameters,gageText} from '../stock'
 import {PrintCtx,Sheet,C,head,foot,newSheet,pageMargin,note,keyRow,table} from './draft'
 import {summary,tubeElevation} from './stays'
 import {stayTitle} from './stays'
-export function stockArt(scene:Scene,id:string){
+export function stockArt(scene:Scene,id:string,run?:import('../types').Schedule){
  const m=scene.s.tubes[id],t=profile(scene.doc.design,id),plan=m.stock_plan
  const q=new Sheet(268,60,'Wall section · '+shopName(id))
  const [a,b]=endNames(scene,id)
  const heights=m.stations.map(s=>s.h),maxH=Math.max(...heights)
- const crop=t.rawButts&&plan.usable>0&&plan.crop_b>=0
+ const crop=plan.usable>0&&plan.crop_b>=0&&m.pattern_ok&&m.form_ok
  const d0=crop?m.trim_a-plan.crop_a:Math.min(0,m.trim_a)
  const d1=crop?m.length-m.trim_b+plan.crop_b:Math.max(m.length,m.length-m.trim_b)
  const x=(d:number)=>32+(d-d0)*204/Math.max(1,d1-d0)
@@ -30,13 +31,20 @@ export function stockArt(scene:Scene,id:string){
  q.layer='PROFILE'
  for(const sign of [-1,1])q.lines([...outside(sign),...inside(sign).reverse()],.28,C.dark,[],true,'#92B7E7')
  q.line(30,y,238,y,.17,C.line,[4,1.5,.8,1.5])
- for(const [left,right] of [[d0,m.trim_a],[m.length-m.trim_b,d1]]){
+ const fit=run?.placement
+ const marked=crop&&fit?.status==='ready'&&fit.roughA>=-1e-6&&fit.roughB>=-1e-6
+ const cutA=marked?d0+fit.roughA:m.trim_a,cutB=marked?d1-fit.roughB:m.length-m.trim_b
+ for(const [left,right] of [[d0,cutA],[cutB,d1]]){
   if(crop&&right>left){
    for(let i=0;i<x(right)-x(left);i+=1.65)q.line(x(left)+i,y-10.5,x(left)+i,y+10.5,.18,C.line)
   }
  }
  for(const [d,color,weight] of [[m.trim_a,C.blue,.32],[m.length-m.trim_b,C.blue,.32],[plan.deep_a,C.orange,.23],[m.length-plan.deep_b,C.orange,.23]] as const){
     if(d>=d0&&d<=d1)q.line(x(d),y-12,x(d),y+12,weight,color,color===C.orange?[.9,.75]:[])
+ }
+ if(marked)for(const at of [x(cutA),x(cutB)]){
+    q.line(at,y-11.8,at,y+11.8,.33,C.green)
+    q.lines([pt(at-1.6,y+12.9),pt(at,y+10.5),pt(at+1.6,y+12.9)],.25,C.green,[],true,C.green)
  }
  const showCross=(xx:number,h:number,w:number,g:number,name:string,cap:string)=>{
     const factor=11/Math.max(h,w)
@@ -55,7 +63,7 @@ export function stockArt(scene:Scene,id:string){
  q.text(32,47,`A butt  ${compact(t.la)} mm   /   ${compact(t.wa,3)} wall`,3,C.muted,'plain','start',67)
  q.text(236,47,`B butt  ${compact(t.lb)} mm   /   ${compact(t.wb,3)} wall`,3,C.muted,'plain','end',67)
  q.text(134,47,'Wall ×'+compact(mag,1)+'  ·  schematic',2.9,C.muted,'plain','middle',65)
- q.text(134,56,'Blue · longest tip       /       Orange · deepest cut'+(crop?'       /       Gray · offcuts':''),2.95,C.muted,'plain','middle')
+ q.text(134,56,'Blue · longest tip       /       Orange · deepest cut'+(marked?'       /       Green · blank ends       /       Gray · outside blank':crop?'       /       Gray · outside finished tips':''),2.95,C.muted,'plain','middle')
  return q
 }
 const tipOffset=(n:number)=>Math.abs(n)<.005?'0.00':fmt(Math.abs(n),2)+(n<0?' past':' inside')
@@ -63,15 +71,15 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
  const q=newSheet(ctx,'Cut list',true),m=pageMargin(ctx),w=q.w-m*2
  const all=activeIds(ctx.doc.design,ctx.s)
  const ids=only??all,subset=all.length!==ids.length
- const y=head(q,ctx,subset?'Tube cut list · selected tubes':'Tube cut list','Tip length is finished. Blank includes feed allowances and any tip extensions. HT and BB use finished lengths. Confirm extra stock for workholding.','mm   /   g')
+ const y=head(q,ctx,subset?'Tube cut list · selected tubes':'Tube cut list','Tip length is finished. Blanks include allowances and projecting tips, rounded up to 0.01 mm. HT and BB use finished lengths. Confirm extra stock for workholding.','mm   /   g')
  const rows=ids.map(id=>{
    const model=ctx.s.tubes[id],p=profile(ctx.doc.design,id)
    const [a,b]=endNames(ctx,id)
-   const sc=ctx.runs[id],n=checkProfile(p,model)||(sc?.cropWarning?'Crop':sc?.stockWarning?'Short':sc?.error?'Review':'')
+   const sc=ctx.runs[id],n=checkProfile(p,model)||(sc?.stockWarning?'Short':sc?.cropWarning?'Crop':needsMove(sc?.placement)?'Shift':sc?.error?'Review':'')
    const valid=model.form_ok&&model.pattern_ok&&model.blank>0
    return [shortName(id),p.material,diameters(p),gageText(p),fmt(model.chord),model.form_ok?fmt(model.length,2):'Hold',
     valid?tipOffset(model.trim_a):'—',valid?tipOffset(model.trim_b):'—',valid?fmt(model.blank,2):'Hold',
-    valid&&sc&&!sc.error&&!sc.provisional?fmt(sc.total,2):'Hold',p.stock>0?fmt(p.stock-p.loss,1):'—',fmt(model.mass,0),n||'']
+    valid&&sc&&!sc.error&&!sc.provisional?fmt(roughLength(sc),2):'Hold',p.stock>0?fmt(p.stock-p.loss,1):'—',fmt(model.mass,0),n||'']
  })
  let end=table(q,m,y,w,[['Tube',-17],['Material',-24],['OD · H × W',-44],['Walls',-34],['Chord',19],['Developed',23],['A tip',23],['B tip',23],['Tip length',23],['Blank',21],['Usable',18],['Mass',15],['Check',-17]],rows,
  {warn:rows.flatMap((a,i)=>a.at(-1)?[i]:[]),accent:[9],size:3.05,h:Math.min(7.8,(q.h-2*m-70)/(rows.length+1))})
@@ -95,7 +103,7 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
  foot(q,ctx,'Velodraft   /   Cut list   /   Review flagged rows before use')
  return q
 }
-export function stockCard(ctx:PrintCtx,id:string){
+export function stockCard(ctx:import('./book').Batch,id:string){
  const q=newSheet(ctx,'Tube stock · '+shopName(id)),m=pageMargin(ctx),w=q.w-2*m
  const t=profile(ctx.doc.design,id),tube=ctx.s.tubes[id],p=tube.stock_plan
  const [a,b]=endNames(ctx,id),ok=tube.pattern_ok&&tube.form_ok
@@ -103,7 +111,7 @@ export function stockCard(ctx:PrintCtx,id:string){
  let y=head(q,ctx,q.name,`${t.material}   /   ${t.spec||'Custom stock'}   /   A at ${a}   /   B at ${b}`,'Bench record   /   mm')
  summary(q,m,y,w,[['3D chord',f(tube.chord)],['Developed',tube.form_ok?f(tube.length):'Hold'],['Tip to tip',n(tube.blank)],['Estimated mass',fmt(tube.mass,1)+' g']])
  y+=19
- const art=stockArt(ctx,id),k=w/art.w
+ const art=stockArt(ctx,id,ctx.runs[id]),k=w/art.w
  q.place(art,m,y,k)
  y+=art.h*k+7
  q.text(m,y,'Butts and transition lengths',3.9,C.ink,'bold')
@@ -122,10 +130,21 @@ export function stockCard(ctx:PrintCtx,id:string){
    keyRow(q,m+w*.52,y+i*6+3,w*.48,other[i][0],other[i][1])
  }
  y+=37
- const flag=checkProfile(t,tube)
+ const sc=ctx.runs[id],fit=sc?.placement,common=commonCrop(ctx.runs,id,ctx.doc.design.g.asymmetric)
+ if(fit){
+   q.text(m,y,'Rough blank · '+f(roughLength(sc))+' mm',3.8,C.ink,'bold')
+   q.text(m+w,y,stateName(fit)+'   /   '+f(fit.margin)+' mm minimum retained butt',3.06,needsMove(fit)?C.red:C.muted,'plain','end',w*.55)
+   y+=3
+   y=table(q,m,y,w,[['A to blank',30],['B to blank',30],['Allowed A crop',42],['Proposed A',30],['Reserve A',28],['Reserve B',28]],[
+     [t.stock?edgeText(fit.roughA):'—',t.stock?edgeText(fit.roughB):'—',common?cropRange(common):'—',common?f(common.balance):'—',common?.a!=null?f(common.a):'—',common?.b!=null?f(common.b):'—']
+   ],{h:7.5,accent:[3],warn:needsMove(fit)?[0]:[]})
+   q.text(m,y+4.5,common?.pair?'Shared crop for the pair. Proposed reserves show the smaller value per end.':'A and B are measured from the usable ends. Proposed reserves use the suggested A crop.',2.95,C.muted,'plain','start',w)
+   y+=9
+ }
+ const flag=checkProfile(t,tube)||(sc?.error?'Feed':needsMove(fit)?'Position':fit?.status==='datum'?'Butts':'')
  note(q,{x:m,y,w,h:23},flag?'Review · '+flag:'Stock check',[
   'Retained is the distance from the deepest notch to the end of the full butt. A negative value means the cut enters thinner stock.',
-  'Cropping starts at the first usable end. Add any extra material needed for workholding. Confirm taper, wall and joint geometry.',
+  fit?.balance!=null&&!common?'A shared crop does not fit these stays. Check both ends or model the left stay independently.':planNote(t,tube,sc),
   'Tip offset is in mm from the joint datum. “Inside” points toward the other end. “Past” extends beyond this joint.'
  ],!!flag)
  foot(q,ctx,'Velodraft   /   '+shortName(id)+'   /   Stock planning   /   Dimensions govern')

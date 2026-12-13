@@ -102,4 +102,12 @@ for row in call('hood_trial',design=practice['design'])['results']:
     assert not p['issue'] and p['stock']['heightRate']>0
     assert bool(p['cone'])==p['id'].startswith('ss')
 save(practice)
+stock=call('new',bike='trail',name='Stock practice')
+t=stock['design']['tubes']
+for key in ['cs','ss']:
+    t[key].update(la=0,lb=0,ta=0,tb=0,h=19.05,w=19.05,h2=19.05,w2=19.05,wall=0.9,wa=0.9,wb=0.9,spec='CR-19')
+t['tt'].update(la=108,lb=116,stock=700,loss=3,rawButts=True,crop=64)
+stock['notes']='Practice only. Press Ctrl+K and open Stock planner. Try Balance butts on the top tube. Then select a chainstay, add one 2000 mm bar with 5 mm total unusable and enter 2.1 mm saw kerf. Review Bar layout. Use actual measurements for your jobs.'
+stock['style']['frame']='#344f74'
+save(stock)
 print(len(verified),'synthetic examples reopened and verified')

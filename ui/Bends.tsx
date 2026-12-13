@@ -1,3 +1,4 @@
+import {roughLength} from './stockFit'
 import React,{useState,useEffect} from 'react'
 import {Box,ChevronRight,Plus,Trash2,LibraryBig,Settings2,Radius,SlidersHorizontal,CopyPlus,ArrowUpDown,Printer,ArrowLeftRight,Check,Bookmark,Star,Undo2} from 'lucide-react'
 import {IconButton,Button,NumberBox,Num,Stat,Section,Hint,Select,Segment,Switch,ModalBox} from './Controls'
@@ -128,7 +129,7 @@ export function ScheduleTable({schedule:sc,active=0,choose=()=>{},quiet=false}:{
    {focus?.die&&!focus.warn&&(focus.adjusted!==focus.turn||focus.mark!==focus.pointer)&&<Hint>Step {focus.i} · {focus.die.name} calibration. Set pointer to <b>{n(focus.pointer)} mm</b> and bend to <b>{n(focus.adjusted)}°</b> for a finished {fmt(focus.turn)}°.</Hint>}
    {rows.filter(r=>!r.warn&&r.review).map(r=><Hint warning key={r.i}>Bend {r.i} · {r.review}. Check on scrap before using the correction.</Hint>)}
    {rows.filter(r=>r.warn).map(r=><Hint warning key={r.i}>Bend {r.i} · {r.warn}. Use the design numbers above until corrected.</Hint>)}
-   </>:!sc.provisional&&<Hint>Straight tube · no bends. Blank length {n(sc.total)} mm including allowances.</Hint>}
+   </>:!sc.provisional&&<Hint>Straight tube · no bends. Blank length {n(roughLength(sc))} mm including allowances.</Hint>}
   </div>
 }
 

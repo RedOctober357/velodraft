@@ -1,3 +1,4 @@
+import {roughLength} from './stockFit'
 import React,{useState,useMemo,useEffect} from 'react'
 import {ArrowLeft,ArrowRight,Play,Pause,Printer,Check} from 'lucide-react'
 import {ModalBox,Button,IconButton,Select,Hint,Segment} from './Controls'
@@ -139,7 +140,7 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
      {d.warn?<Hint warning>{d.warn}. Check die settings before use.</Hint>:extra?<Hint warning={!!d.review}>{d.review?d.review+' · ':''}<b>{d.die!.name}</b> · pointer {showNum(d.pointer,' mm')} · set {showNum(d.adjusted,'°')}.</Hint>:<small>{d.die?.name||'Design radius'} · no springback correction.</small>}
    </div>
   </div>
-  <div className="rStatus"><b>{markDescription(sc)} · {sc.provisional?'Hold':fmt(sc.total,2)+' mm blank'}</b> {blankAlert(sc)||(extension(sc)?'Extended to tip · '+extension(sc)+' mm.':'')} Ideal centerline only. {oval?'Confirm oval orientation. ':''}Check clamping, twist and recovery on scrap.</div>
+  <div className="rStatus"><b>{markDescription(sc)} · {sc.provisional?'Hold':fmt(roughLength(sc),2)+' mm blank'}</b> {blankAlert(sc)||(extension(sc)?'Extended to tip · '+extension(sc)+' mm.':'')} Ideal centerline only. {oval?'Confirm oval orientation. ':''}Check clamping, twist and recovery on scrap.</div>
  </ModalBox>
 }
 

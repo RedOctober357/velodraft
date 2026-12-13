@@ -32,6 +32,9 @@ pub fn schedule(m:&Member,t:&Profile,opts:&Value)->Result<Value,String>{
     let total=m.length+offset+tail;
     let (tip_a,tip_b)=if reverse{(tail+to_tip,offset+from_tip)}else{(offset+from_tip,tail+to_tip)};
     let provisional=!m.pattern_ok||m.blank<=0.;
+    let margin=opts["reserve"].as_f64().unwrap_or(0.);
+    if !(0.0..=500.).contains(&margin){return Err("Choose a full-wall reserve from 0 to 500 mm.".into())}
+    let placement=(!provisional&&!shell).then(||crate::stock::placement(m,t,tip_a,tip_b,margin));
     let crop_warning=t.raw_butts&&!provisional&&
         (tip_a>m.stock_plan.crop_a+1e-6||tip_b>m.stock_plan.crop_b+1e-6);
     let mut rows=vec![];let mut last=0.;
@@ -80,8 +83,8 @@ pub fn schedule(m:&Member,t:&Profile,opts:&Value)->Result<Value,String>{
     }
     if total-last< -1e-4{return Err("The last bend runs past the cut.".into())}
     Ok(json!({"id":m.id,"from":if reverse{"B"}else{"A"},"to":if reverse{"A"}else{"B"},
-        "developed":m.length,"chord":m.chord,"total":total,"reverse":reverse,"dieClock":die,"farEndRoll":far,"trim":trim,"endTrim":end_trim,
-        "requestedLead":requested_lead,"requestedExtra":requested_extra,"provisional":provisional,
+        "developed":m.length,"chord":m.chord,"cutLength":(!provisional).then(||if shell{total}else{(total*100.-1e-6).ceil()/100.}),"total":total,"reverse":reverse,"dieClock":die,"farEndRoll":far,"trim":trim,"endTrim":end_trim,
+        "requestedLead":requested_lead,"requestedExtra":requested_extra,"provisional":provisional,"placement":placement,
         "tipAFromEdge":(!provisional).then_some(tip_a),"tipBFromEdge":(!provisional).then_some(tip_b),"cropWarning":crop_warning,
         "lead":lead,"extra":extra,"fromTips":tips,"remaining":(total-last).max(0.),"rows":rows,
         "stockWarning":t.stock>0.&&t.stock-t.loss<total-1e-6}))

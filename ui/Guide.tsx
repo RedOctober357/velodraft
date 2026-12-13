@@ -1,3 +1,4 @@
+import {roughLength} from './stockFit'
 import React,{useState,useEffect} from 'react'
 import {zipSync,strToU8} from 'fflate'
 import {Download,MoveHorizontal,Box,FileBox,BadgeCheck,TriangleAlert,ScanLine,Printer,Split,Info,Check,ChevronRight,Rotate3d} from 'lucide-react'
@@ -84,7 +85,7 @@ export function Guide({cut}:{cut:CutView}){
   </div>
   {!opt.ring&&!error&&<div className="guideSteps">
     <div className="shopcard"><h3><b>1</b>Identify & align</h3><p>{stampLabel(p,opt)?<><strong>{p.guideId}</strong> · </>:'Mark by hand. '}{p.end==='A'?'One base band.':'Two base bands.'} Match the single rib to the {stripeWord(p.id)} mark and the double rib to {doubleWord(p.id)}.</p></div>
-    <div className="shopcard"><h3><b>2</b>Locate the back</h3><p>Flat back <strong>{fmt(Math.abs(fit.back),2)} mm</strong> {fit.back<0?'beyond the joint':'into the tube from the joint'}, or <strong>{fmt(fit.size,2)} mm</strong> behind the finished longest tip.{edge!==null&&<> On the {fmt(sc.total,2)} mm blank, mark <strong>{fmt(edge,2)} mm from {p.end}</strong>.</>}</p></div>
+    <div className="shopcard"><h3><b>2</b>Locate the back</h3><p>Flat back <strong>{fmt(Math.abs(fit.back),2)} mm</strong> {fit.back<0?'beyond the joint':'into the tube from the joint'}, or <strong>{fmt(fit.size,2)} mm</strong> behind the finished longest tip.{edge!==null&&<> On the {fmt(roughLength(sc),2)} mm blank, mark <strong>{fmt(edge,2)} mm from {p.end}</strong>.</>}</p></div>
     <div className="shopcard"><h3><b>3</b>Trace & remove</h3><p>Shaped rim faces the joint. Trace the thin inside lip with a fine marker. Remove before machining.</p></div>
   </div>}
   {opt.ring?<Hint>This ring checks the bore and printer compensation. It has no tracing edge. Test on the actual stock before printing the full guide.</Hint>:<Hint warning={p.approximation}>{p.approximation?'Changing oval. The STL follows both dimensions. The flat wrap is approximate. ':''}Check against a wrap or receiver on an offcut first. Radial clearance, printer shrinkage and line width affect the trace.</Hint>}

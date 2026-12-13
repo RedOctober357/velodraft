@@ -20,13 +20,23 @@ The crank study uses a swept inner profile from explicit measurements, a support
 
 A fitting row places individual center marks along a developed tube. Mirroring maps the clock to the opposite stay. The row preview checks the resulting positions. The drawing cannot establish whether a new hole or boss is structurally suitable. Full-scale bands are restricted to eligible straight round sections. Use a schedule for held marks and other sections.
 
+## Stock planning
+
+The A crop runs from the usable end to the finished longest tip. The rough blank includes the material outside both tips from the active bend schedule. For measured butts, each reserve is the distance along the tube past the deepest part of the notch to the end of the full wall. The fit interval enforces the requested reserves, the end allowances and the physical length together. A linked pair uses the intersection of both intervals. The balance point is a proposal until you apply it. Verify supplier transition locations, taper, oval orientation, tooling grip and heat-affected areas independently.
+
+A nonzero stock length on the drawing reserves a dedicated length for planning. An identical measured rack entry is counted first. Each shaped or butted tube uses one piece. Matching uses the material, density setting, stock ID, both end sections and nominal gauges. Confirm the actual lot and each measurement. A taper warning requires an independent check against the real tube. An incompatible or unavailable stock length cannot supply a shared cut.
+
+Shared cuts require a positive kerf and constant section. The planner compares possible subsets per physical bar and maximizes the number of blanks, then covered length. Ties favor fewer bars and less stock. For shared cuts it rounds lengths and kerf up to hundredths of a millimeter and usable length down. The final separating cut is included before counting the remnant. Read the physical A and B positions from one end. Review the feed letter separately. This is one job at a time. A filtered packet can reuse stock shown in another packet. No amounts are reserved across jobs or automatically deducted. The head tube and bottom bracket shell have separate stock reports.
+
 ## Print packets
 
 The bench checklist records work by physical tube. A dash in an operation column means the model does not supply that operation. A check box never overrides a hold. Confirm the fixed labels A and B before switching end, side or feed direction. Paired fixtures retain both sides even in a single-tube packet. Whole-bike reports and general warnings still apply. Scoped cut lists report only the selected stock. Save the design revision before printing.
 
 The **Mill and wraps** preset attempts a continuous wrap on straight, constant-section stock. The contents list any substitution when only an end wrap is available. If a joint is on hold, a partial wrap can contain just the verified end. Missing sheets and skipped tiles are separate conditions. Check the index, registration labels and review pages. The PDF requests unscaled printing, but printer drivers and viewers can resize pages. Check both 100 mm scales with a rule.
 
-Named packet presets and the remembered selection travel in shop backups together with the die library, fixture and print settings. A backup that predates packet support leaves local presets in place. A newer backup replaces them after review. It excludes bike files and the project library.
+Named packet presets and the remembered selection travel in shop backups together with the die library, fixture and print settings. A nonempty tube rack and named printer profiles travel with the backup. Older transfers without those groups keep the local records. A backup that predates packet support leaves local presets in place. A newer backup replaces them after review. It excludes bike files and the project library.
+
+Each printer profile records prior measurements by orientation, paper, margin and tile overlap. A page setting change needs fresh readings. Optional diagonal checks compare the 100 mm square to 141.42 mm. Estimated drift assumes a uniform scale along each axis. The app does not change the PDF geometry, select a Windows device or validate its physical output. Use a new test when changing device, driver, viewer, tray or stock. Verify the gauge on the actual sheets, especially custom roll pages.
 
 ## Stay reliefs
 

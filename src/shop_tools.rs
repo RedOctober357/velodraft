@@ -112,7 +112,7 @@ pub fn preview(doc:&Value,s:&Value,a:&Value)->Result<Value,String>{
     if m.bends.len()!=order.len(){return Err("A bend was skipped. Fix the layout before using the schedule.".into())}
     let mut options=s["schedule"].clone();
     options["dieClock"]=s["dieClock"].clone();
-    for k in ["reverse","lead","extra","fromTips","dieClock"]{
+    for k in ["reverse","lead","extra","fromTips","dieClock","reserve"]{
         if let Some(v)=a.get(k){options[k]=v.clone()}
     }
     let mut run=shop::schedule(m,t,&options)?;

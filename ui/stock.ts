@@ -1,5 +1,5 @@
 import {Doc,Tube,TubeModel,Scene,Patch,profile,tubeLabel,activeIds,G,Key,Choices,series,Standard} from './types'
-import {fmt,compact,clamp} from './math'
+import {fmt,compact} from './math'
 import {stayEnd,sideWord} from './shop'
 export function endNames(scene:Scene,id:string){
  return ({
@@ -14,13 +14,6 @@ export function gauge(t:Tube,m:TubeModel,d:number){
  if(t.ta>0&&d<a+t.ta)return t.wa+(t.wall-t.wa)*(d-a)/t.ta
  if(t.tb>0&&d>b-t.tb)return t.wb+(t.wall-t.wb)*(b-d)/t.tb
  return t.wall
-}
-export function balancedCut(t:Tube,m:TubeModel){
- const spare=t.stock-t.loss-m.blank,plan=m.stock_plan
- const a=t.la-plan.deep_a+m.trim_a
- const b=t.lb-plan.deep_b+m.trim_b
- const best=t.lb<=0?0:t.la<=0?spare:(a-b+spare)/2
- return clamp(best,0,Math.max(0,spare))
 }
 export const millimeterParts=[9.5,12.7,14.3,15.875,16,17.5,19.05,22.2,22.225,25.4,28.575,28.6,30,31.75,31.8,33,34.9,35,36,38.1,40,41.275,41.3,42,44,44.45,45,46,47.6,48.6,50,50.8,54,56,57.15,60,63.5,70]
 export const odName=(n:number)=>{

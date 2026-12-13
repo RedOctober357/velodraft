@@ -1,3 +1,5 @@
+import {PrinterProfiles} from './PrinterProfiles'
+import {directionsFor,printerState} from './printers'
 import {PacketChanges} from './PacketChanges'
 import {PacketProof,PacketRecord,packetProof,packetLayout,copyLayout} from './print/changes'
 import {rememberPacket} from './packetHistory'
@@ -99,7 +101,7 @@ export function Export(){
  const [opt,change]=useState<Layout>({kind:first,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:first==='Pack'&&tubePick==='stay'?stayJob:first==='Pack'&&tubePick==='mill'?millJob:{...packDefault,...prefs.packet},id:first==='Pack'?v.notch:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  // Saving a named preset changes preferences without changing any sheets.
- const ctx=useMemo<Batch>(()=>({...v.data,shop,print,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,pats,runs,cuts])
+ const ctx=useMemo<Batch>(()=>({...v.data,shop,print,rack:prefs.stockRack,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,prefs.stockRack,pats,runs,cuts])
  const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
  const pair=opt.pair??activePair
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
@@ -114,9 +116,10 @@ export function Export(){
  const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi,...['Guides','Notching','Wrap'].includes(kind)?[['stays','Rear triangle'] as [string,string]]:[]]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
-   if((['Slayer','Pack','Wrap','Sleeve','Notching','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Guides'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
+   if((['Slayer','Pack','Wrap','Sleeve','Notching','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Stock','Rack','Guides'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
    try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt,current])
+ const [calibrating,calibrate]=useState(false)
  const [comparing,compare]=useState(first==='Pack'&&tubePick==='changes')
  const [reference,preserve]=useState<PacketRecord>()
  const [stamp,setStamp]=useState<{pages:Sheet[],proof:PacketProof}>()
@@ -175,6 +178,10 @@ export function Export(){
  const jobOptions=Object.entries(jobs) as [string,string][]
  const tiled=pages.some(q=>!!q.tile||q.scaleLabel.startsWith('1:1'))||kind==='Scale'
  const tabs={choice:category,change:selectCategory}
+ const needed=directionsFor(selected)
+ const profile=printerState(print,prefs.printers,needed)
+ const showProfile=()=>calibrate(true)
+ if(calibrating)return <PrinterProfiles required={needed} back={()=>calibrate(false)}/>
  if(category!=='paper')return <Exchange ctx={ctx} tabs={tabs} rear={kind==='Rear'||kind==='RearFull'?{pair,station:opt.station}:undefined} ready={!!pats&&(!eligible(ctx,'Bends').length||!!Object.keys(runs).length)}/>
  if(comparing&&kind==='Pack'&&proof)return <PacketChanges ctx={ctx} current={proof} original={reference}
    back={()=>{compare(false);preserve(undefined)}} restore={ref=>{
@@ -185,6 +192,7 @@ export function Export(){
  const preparing=kind==='Pack'&&pages.length>1&&!skip.size&&!proof&&!proofIssue
  const endOptions=pats?.filter(p=>p.id===current)||[]
  return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
+  <Button className={'proofButton'+(profile.warn?' check':'')} icon={profile.warn?AlertCircle:Settings2} title={profile.detail} aria-label="Printer profiles" disabled={!!busy} onClick={showProfile}><span>{profile.short}</span></Button>
   <span className="minor">{one&&pages.length>1?'Sheet '+(index+1)+' only':skip.size?selected.length+' of '+pages.length+' sheets':pages.length?pages.length+(pages.length===1?' sheet':' sheets'):''}{tiled?'  ·  Print at actual size':''}</span><div className="grow"/>
   <Button onClick={v.dismiss} disabled={!!busy}>Close</Button>
   <Button icon={Printer} onClick={()=>save(true)} disabled={!selected.length||!!busy||preparing}>Open to print</Button>
@@ -254,16 +262,19 @@ export function Export(){
      {kind==='Wrap'&&endOptions.length>1&&<Segment label="End selection" value={opt.both?'both':opt.end} onChange={q=>set({both:q==='both',end:q==='B'?'B':'A'})} options={[['both','Both ends'],['A','A only'],['B','B only']]}/>}
      {kind==='Wrap'&&pats?.some(p=>wrapIssue(p)&&(id==='all'||p.id===current))&&<Hint warning>A joint needs review. Only verified ends can be printed.</Hint>}
     </Section>
-    {['Stays','Strips','Bends','Cut','Guides','Pack'].includes(kind)&&<Section name="Feed & datum" open={false}><FeedSettings/></Section>}
+    {kind==='Rack'&&<Button icon={ClipboardCheck} onClick={()=>{v.setSub('');v.setModal('rack')}}>Edit tube rack</Button>}
+    {['Stays','Strips','Bends','Cut','Rack','Stock','Guides','Pack'].includes(kind)&&<Section name="Feed & datum" open={false}><FeedSettings/></Section>}
     <Section name="Output">
      {!!skip.size&&<Button icon={Layers3} onClick={()=>setSkip(new Set())}>Restore {skip.size} skipped</Button>}
      {pages.length>1&&<Switch label={'Only sheet '+(index+1)+' of '+pages.length} value={one} set={yes=>{choose(yes);if(yes){toggle(false);omit(undefined)}}}/>}
      {kind==='Pack'&&!!skip.size&&<Hint warning>Preview numbers include skipped tiles. The saved packet lists the reduced set and renumbers the pages and links.</Hint>}
      {(!map||!mapOf(pages[index],index))&&skip.has(index)&&<Hint warning>This sheet is currently excluded.</Hint>}
      <Segment label="File type" value={format} onChange={type} options={[['pdf','PDF'],['svg','SVG']]}/>
+     {profile.printer&&<button type="button" className={'paperStatus'+(profile.warn?' check':'')} onClick={showProfile}><Settings2 size={16}/>{profile.detail}</button>}
      <Select label="Paper" inline value={print.paper} set={paperKey=>paper({paper:paperKey as Print['paper']})} options={['Letter','A4','A3','Tabloid',['Roll','Custom roll']]}/>
      <NumberBox label="Margin" v={print.margin} set={margin=>paper({margin})} min={5} max={22}/>
      {pages.some(q=>q.tile)&&print.paper!=='Roll'&&<NumberBox label="Page overlap" min={6} max={30} v={print.overlap} set={overlap=>paper({overlap})}/>}
+     {kind==='Scale'&&<Button icon={Settings2} onClick={showProfile}>Record test measurements</Button>}
      {tiled&&<Hint>Full-size geometry. Select 100% or Actual size. Check the 100 mm line with a ruler before marking material.</Hint>}
      <label className="fieldLabel">Title block<input className="field" maxLength={48} value={print.stamp} onChange={e=>paper({stamp:e.target.value})}/></label>
     </Section>

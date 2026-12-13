@@ -1,3 +1,4 @@
+import {roughLength} from './stockFit'
 import {guideFit,outlineSize,stampLabel,fromBlank} from './endStock'
 import {toolCheck,savedDie} from './tooling'
 import {Bend,Row,Shop,Die,Doc,Scene,Tube,Schedule,V,TubeModel,tubeLabel,profile,GuideOptions,Pattern,Setup} from './types'
@@ -65,6 +66,8 @@ export function extendedEnds(s:Schedule){
 export function blankAlert(s:Schedule){
  if(s.error)return s.error
  if(s.provisional)return 'HOLD · End contour unresolved. Planning only. Do not cut to this blank.'
+ if(s.placement?.status==='reserve'||s.placement?.status==='overlap')return s.placement.note
+ if(s.placement?.status==='move'&&!s.cropWarning)return s.placement.note
  if(s.cropWarning)return 'Blank extends beyond the positioned stock. Check both crops and butt locations.'
  if(s.stockWarning)return 'Usable stock is too short for this blank.'
  return ''
@@ -183,7 +186,7 @@ export function guideNote(doc:Doc,p:Pattern,opt:GuideOptions,sc?:Schedule){
    'One lengthwise rib = '+stripeWord(p.id)+' stripe. Two ribs = '+doubleWord(p.id)+' stripe.',
    opt.ring?'Fit ring only. Check on an offcut of actual tube.':'End A has one base band. End B has two. The shaped rim faces the joint.',
    opt.ring?'':`Put the flat back ${fmt(Math.abs(fit.back),2)} mm ${fit.back<0?'beyond the joint':'into stock from the joint datum'} (${fmt(fit.size,2)} mm behind the longest tip).`,
-   opt.ring||!sc||edge===null?'':`On the ${fmt(sc.total,2)} mm planned blank, mark the flat back ${fmt(edge,2)} mm from the ${p.end} blank edge.`,
+   opt.ring||!sc||edge===null?'':`On the ${fmt(roughLength(sc),2)} mm planned blank, mark the flat back ${fmt(edge,2)} mm from the ${p.end} blank edge.`,
    !opt.ring?'At flat back · stock '+outlineSize(fit.at)+' mm · bore '+outlineSize(fit.at,opt.clearance)+' mm. Verify at this station.':'',
    fit.varies?(opt.ring?'Ring checks nominal section only. The stock varies.':'Tapered guide. Measure stations along the tube axis. Use a scrap test.'):'',
    p.approximation&&!opt.ring?'Changing oval. The guide follows both radii. The flat wrap is approximate.':'',

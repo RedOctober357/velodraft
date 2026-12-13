@@ -1,5 +1,6 @@
 import {Doc,Scene,Pattern,Schedule,Print,Shop,tubeLabel,activeIds} from '../types'
 import {PrintCtx,Sheet} from './draft'
+import {rackSheets} from './rack'
 import {stockCard,cutList} from './stock'
 import {stackSheet} from './tooling'
 import {fixtureSheet} from './fixture'
@@ -48,13 +49,15 @@ export const jobs={
  Tooling:'Fixture tooling',
  Cut:'Tube cut list',
  Stock:'Individual stock reports',
+ Rack:'Stock planner',
  Scale:'Printer scale check'
 }
 export type Job=keyof typeof jobs
 export type Layout={tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
-export type Batch=PrintCtx&{slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
+export type Batch=PrintCtx&{rack?:import('../rack').StockRack,slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
+ if(kind==='Rack')return all.filter(id=>id!=='ht'&&id!=='bb')
  if(kind==='Stock')return all
  if(kind==='Bridges')return all.filter(i=>i==='cbr'||i==='sbr')
  if(kind==='Stays')return all.filter(i=>/^(cs|ss)/.test(i))
@@ -84,6 +87,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
     return plans.flatMap(p=>[slayerSheet(ctx,p),...(p.sides.some(t=>t.tip)?[slayerSheet(ctx,p,true)]:[])])
  }
  if(kind==='Stock')return ids.map(key=>stockCard(ctx,key))
+ if(kind==='Rack')return rackSheets(ctx)
  if(kind==='Cut')return [cutList(ctx)]
  if(kind==='Rear'||kind==='RearFull')return rearSheets(ctx,opt.pair??'cs',opt.station,kind==='RearFull')
  if(kind==='Fittings'||kind==='Bands'){
