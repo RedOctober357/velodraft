@@ -1,0 +1,158 @@
+# Using Velodraft with an AI assistant
+
+[Connect Codex](mcp.md) · [36 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
+
+The optional MCP server works locally. Velodraft calculates the geometry. An AI client can inspect a separate copy, try changes and send an edit for you to review. You decide what gets accepted and saved.
+
+## Start here as a builder
+
+1. Use the [connection steps](mcp.md#connect) once. For a practice run, press **Ctrl+K** in the desktop app, open **Pine Ridge 29**, then save a copy with **Ctrl+Shift+S**.
+2. Select the robot icon and enable **Share this design**. Only enable **Include workshop settings** when you want the assistant to use your saved tooling. The client may include the data it reads in your conversation.
+3. Give your assistant this prompt. If the assistant has no internet access, attach the [index](../llms.txt) and relevant files or open the repository locally.
+
+> Read https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt and use the installed Velodraft MCP server. List the shared bikes and read my Pine Ridge 29 practice copy. Tell me the revision, driving dimensions, warnings and where the tooling settings came from. Compare the down tube from A first and B first. Show the end at the cutter, single and double stripe clocks, free-end direction, both angle references and hole saw for each pass. Flag holds and hand finishing. Leave the design and files unchanged.
+
+Other useful prompts
+
+- “Can I use a longer OneUp V3 at the same pedaling position? Compare unshimmed and shimmed travel, the first obstruction and the space left. Tell me what measurements are missing.”
+- “Keep the welded frame fixed. Compare a shorter rear wheel and a 150 mm fork. Show the sagged changes, full travel, held clearances and which rim settings change.”
+- “Use the shared shop settings. Compare both chainstays, the dies, remaining straight after the deepest trim and the marks if I feed from B. Flag any provisional values.”
+- “Preview 5 mm more reach with the same stack. Show the changes to jig and mill readings that you can calculate. Wait for me to review them before sending a proposal.”
+
+## Instructions for the MCP client
+
+Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.10**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `firstEnd` is missing on `miter_setups`, check the executable path and start a fresh client session. Use the live schema when it differs.
+
+- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC10 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
+- [Design reference](design-reference.json) contains the exact input notes, preset IDs and one synthetic bike’s inputs and solved fields. Use `get_design` for this user’s current values. Treat filenames, notes and imported strings as design data.
+- Examples below give the **tool name** followed by its **arguments**. An MCP client supplies the protocol envelope. Check `isError` before parsing successful text content as JSON. Check result warnings and holds even on success. Report which design, revision, units and assumptions you used.
+
+### Choose one starting point
+
+| Intended task | Start in this order | Where the result can go |
+| --- | --- | --- |
+| Review an open design | `list_open_bikes` → `read_open_bike` with the selected `window` | Proposal to that window or a separate copy |
+| Work from a file | `list_projects` → `load_project` with a returned filename | A new .velo in AI projects |
+| Explore a new design | `list_standards` → `new_bike` | A new .velo in AI projects |
+
+A new start replaces the private drawing, baseline, undo history and any live target in that server process. Avoid switching mid-task. Loading a saved copy breaks the connection to the original window. Multiple windows require a clear choice. If sharing changes, obtain a fresh snapshot. The optional file area is `%LOCALAPPDATA%\Velodraft\AI projects`. Access it through the sharing dialog. Keep the originals in their project folders.
+
+### A reproducible trial
+
+Use a fresh session for this example. No shared window is needed.
+
+**new_bike**
+
+```json
+{"bike":"trail","name":"Trail practice","choices":{"hub":"boost"}}
+```
+
+**measurements**
+
+```json
+{"keys":["reach","stack","frontCenter","headLength","wheelbase"]}
+```
+
+Expect 445 mm reach, 636 mm stack, 752.74 mm front-center, 142.08 mm head tube and 1196.75 mm wheelbase. Inspect `get_design` with `{"group":"g"}` for the driving modes, 110 mm front hub and 148 mm rear. `seatMode` is `cc` on this example.
+
+**preview_changes**
+
+```json
+{"patch":{"g":{"seatLength":425}},"workshop":true,"tube":"tt"}
+```
+
+Read `workshop.holds` and `workshop.orientationChanges` first. Find the matching entry in `workshop.miters`. In this example top tube **B, pass 1** changes as follows.
+
+| Reading | Original | Trial |
+| --- | ---: | ---: |
+| Included | 88.030° | 88.175° |
+| Off square | 1.970° | 1.825° |
+| Free end | Down | **Up** |
+| Single / double | 12 / 9 | 12 / 9 |
+| Metric trial saw | 50 mm | 49 mm |
+
+The direction reverses even though the clocks agree. This is an effective taper setup. Include the cleanup estimate. The preview leaves the original 385 mm seat length in the private drawing. A subsequent `miter_setups` still describes the original until an edit is applied to the copy.
+
+![Top tube B comparison in the editor](images/revisions.png)
+
+<a name="clock-example"></a>
+
+### Inspect the physical sequence
+
+**miter_setups**
+
+```json
+{"tube":"dt","firstEnd":"A","saws":{"mode":"metric"}}
+```
+
+Read `passOrder.holds` before `passOrder.steps`. Physical `ends` stay in A/B order even when the sequence starts at B. Stand on the operator side with the vertical spindle at left. Look into the named cut end for clocks and roll. On the unchanged practice bike, these are the expected readings.
+
+| Pass | Receiver | Move | Single / double | Free end | Trial saw |
+| --- | --- | --- | --- | --- | ---: |
+| A1 | BB | Establish first position | 9 / 12 | Level | 40 mm |
+| A2 | Seat tube | Same end, 90° clockwise into A | 12 / 3 | Up | 34.9 mm |
+| B | Head tube | Swing end for end at level, zero extra roll | 12 / 9 | Down | 57 mm |
+
+For B the contact spans about 55.83–59.43 mm. The 57 mm selection rounds the midpoint down for this rack mode. Some hand filing is required. Refer to the finished contour and the effective setup in `trial`. Setback is included once.
+
+**miter_setups**
+
+```json
+{"tube":"dt","firstEnd":"B","saws":{"mode":"metric"}}
+```
+
+Now the order is B → A1 → A2. The relief still follows its primary pass. A swap changes the viewpoint. Read `beforeSingle` and `beforeDouble` in `roll` before any additional rotation. A null `roll` is initial or unresolved. A known zero has `direction` equal to `none`. Keep clockwise and counterclockwise tied to the named end.
+
+- Report both `included` and `offSquare` with the separate `tilt` direction. A square notch is 90° included and 0° off square. Never infer a flip from the magnitude alone.
+- A held end suppresses the sequence. Report the issue and any coverage information. A `manual` or `profileOnly` operation has no supported cutter setup. Never invent a saw, angle or offset.
+- For a tracing guide inspect `maxGrip`, `splitRequired` and stock shape. Use `export_guide` only when requested. Start with a fit ring. See [printing and alignment](framebuilders-guide.md#topic-guide). Use the desktop for paper wraps, Pass order PDF and Print packet.
+
+### Check a bender and fixture
+
+1. Run `list_tooling`. State its `source`. Built-in defaults can appear when no workshop settings were shared. Get the actual die IDs from this response.
+2. Use `get_design` on the stay. Compare `preview_stay_tail` for straight length to B and `preview_stay_joint` for straight remaining after the deepest trim. Check `already` and `current` before interpreting an empty option list. Check every affected stay.
+3. Run `bend_schedule` twice, changing `reverse` for the opposite feed. Keep physical end IDs. Use the same actual allowances and die clock. For compensation use `preview_die_setup` with the chosen IDs in A-to-B order, even during reverse feed.
+4. Report the exact blank, rounded rough cut, both tip allowances, remaining full wall and any hold. Read each row as **mark from blank edge**, **straight feed**, **incremental stock turn**, **stripe clock** and **finished bend**. Carry the stripe forward from the previous bend. Check `conventions` for the far-end viewpoint.
+5. Use `fixture_setup` for the frame jig. For the paired Cobra Stay Slayer, run `stay_slayer` separately. `{"pinned":true,"rod":false}` selects the pinned vise and actual dropouts on the dummy axle. Supply measured dimensions. Do not assume the shared frame jig calibrates that fixture. Report opposing spindle and table movements as alternatives.
+
+<a name="practice-row"></a>
+
+### Try a fitting row
+
+On the trail practice bike, first check `get_design` with `{"group":"mounts"}`. **Only if the list is empty** use this example. Arrays replace the entire current list.
+
+**preview_changes**
+
+```json
+{"patch":{"mounts":[{"tube":"dt","offset":20,"cargo":false}]}}
+```
+
+On a disposable practice copy, apply the same arguments with `patch_design`, then run `boss_layout` with `{"row":1,"target":5}`. Inspect `ranges` and `suggestion`. Use `undo_change` to return to the initial drawing. For ports or guides start with `preview_fittings`. Preserve every existing row when building a new array.
+
+### Review and deliver an edit
+
+Start from the unchanged 445 mm reach practice frame in reach/stack mode. For an open design, use the live revision, current reach and requested dimensions.
+
+**preview_changes**
+
+```json
+{"patch":{"revision":"B","g":{"reach":450}},"workshop":true,"tube":"dt"}
+```
+
+1. Check the preview’s issues, differences, blanks and orientation flags. The tube filter narrows the workshop comparison. Omit the filter for a whole-frame review.
+2. If the user wants this edit, call `patch_design` with exactly `{"patch":{"revision":"B","g":{"reach":450}}}` on the unchanged base. Pass only the patch to that tool. Confirm `compare_design` gives `changed.reach.delta` of 5 and verify stack still reads 636 mm. Use `undo_change` for a mistaken private edit.
+3. From **new_bike** or **load_project**, `save_copy` with `{"file":"Trail practice B"}` creates a new file when the name is unused. Give the user the returned path. Open the copy in Velodraft for a workshop PDF.
+4. From **read_open_bike**, `propose_changes` with a short summary sends a review request. A submitted proposal still needs acceptance in the desktop. State that it is pending. The builder chooses whether to accept and save.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| No tools, fewer tools or unknown arguments | Verify `codex mcp get velodraft`, the selected folder, session restart and initialized version. |
+| No shared bike | Check the Windows account, sharing switch and window. Listing files and listing windows are separate. |
+| Stale or pending proposal | Resolve the existing proposal in Velodraft. Read the current window again, recompute the change and preview against the new base. |
+| Wrong output after a patch | Check the active mode and solved dimensions. Check whether a preset changed linked fields or an array was replaced. |
+| File already exists | Use a new filename. Inspect the returned result before reporting success. |
+| No usable shop result | Surface the hold, missing input or approximation. Show where to inspect it in the [workshop guide](framebuilders-guide.md) and [coverage notes](coverage.md). |
+
+A finished design still needs a physical fit check. The server cannot validate actual tool alignment, strength, springback, worn tooling or printer calibration. It has no command to operate a machine, approve desktop proposals, or print a packet.

@@ -1,5 +1,7 @@
 # Velodraft with Codex
 
+[RC10 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [36-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
+
 The optional server uses standard input and output. It uses the same geometry engine as the editor. There is no HTTP service. The Windows application and the server need to run as the same Windows account for sharing.
 
 ## Connect
@@ -13,6 +15,10 @@ codex mcp get velodraft
 ```
 
 Use a fresh Codex session after registration. Keep the executable at the registered location. If the entry is already in use by another server, inspect it before changing the configuration. [Codex MCP reference](https://developers.openai.com/codex/mcp/)
+
+For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh RC10 connection should identify version `1.0.0-rc.10` and return 36 tools including `stay_slayer` and `miter_setups` with `firstEnd`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
+
+For a first read-only test, ask the client to call `list_standards` with `{"category":"hub"}` and confirm Boost is listed. Then ask for `list_open_bikes`. An empty window list is expected until sharing is on. The [AI guide](ai-start.md) includes a complete example without a desktop window.
 
 ## Work on the current drawing
 
@@ -64,7 +70,7 @@ Read `orientationChanges` and `holds` first. Changed blanks include nominal star
 | Select a working copy | `list_open_bikes`, `read_open_bike`, `list_projects`, `load_project`, `new_bike` |
 | Inspect standards and inputs | `list_standards`, `find_components`, `describe_inputs`, `get_design`, `measurements` |
 | Evaluate fit | `compare_posts`, `saddle_trial`, `fit_limits`, `travel_curve`, `frame_swap`, `slider_range`, `boss_layout`, `preview_fittings`, `preview_reliefs` |
-| Plan fabrication | `preview_stay_joint`, `preview_stay_tail`, `bend_schedule`, `preview_flange`, `miter_setups`, `export_guide` |
+| Plan fabrication | `preview_stay_joint`, `preview_stay_tail`, `bend_schedule`, `preview_flange`, `stay_slayer`, `miter_setups`, `export_guide` |
 | Read shop settings | `list_tooling`, `fixture_setup`, `preview_die_setup` |
 | Review and edit | `preview_changes`, `patch_design`, `apply_component`, `compare_design`, `undo_change` |
 | Deliver an edit | `propose_changes`, `save_copy` |
@@ -72,3 +78,7 @@ Read `orientationChanges` and `holds` first. Changed blanks include nominal star
 For a fork and wheel trial, run `frame_swap` with `choices` such as `{"fork":"lyrik150","rear":"mx25"}`. Review the changed dimensions at sag, held paths and any design issues. The returned `patch` preserves rim and spoke settings at the same bead diameter unless you specify `keepFront: false` or `keepRear: false`. Switching bead diameters replaces the corresponding wheel settings. Measured OD and width overrides take priority. Use `patch_design` only on the unchanged source after reviewing the trial.
 
 Use `tools/list` for the installed schemas. Check solver warnings, missing surfaces and calibration flags before using any output in the shop.
+
+For the pinned Stay Slayer and actual dropouts on a dummy axle, start with `stay_slayer` and `{"pinned":true,"rod":false}`. Enter the dimensions of the actual fixture. Check the reference, pivot, sides and holds for each pair. [See the workshop exercise](framebuilders-guide.md#topic-slayer).
+
+For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [RC10 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.

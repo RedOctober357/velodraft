@@ -1,0 +1,393 @@
+# RC10 MCP tool directory
+
+[AI quick start](ai-start.md) · [Connect Codex](mcp.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
+
+Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Only the two angle-bracket strings are placeholders.
+
+The installed server’s `tools/list` is authoritative. RC10 advertises 36 tools. Of these, 27 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+
+## Directory
+
+| Task | Tools |
+| --- | --- |
+| Choose the drawing | [`list_open_bikes`](#list_open_bikes) · [`read_open_bike`](#read_open_bike) · [`list_projects`](#list_projects) · [`load_project`](#load_project) · [`new_bike`](#new_bike) |
+| Find inputs and parts | [`list_standards`](#list_standards) · [`describe_inputs`](#describe_inputs) · [`get_design`](#get_design) · [`measurements`](#measurements) · [`find_components`](#find_components) · [`apply_component`](#apply_component) |
+| Check parts and fit | [`compare_posts`](#compare_posts) · [`saddle_trial`](#saddle_trial) · [`fit_limits`](#fit_limits) · [`frame_swap`](#frame_swap) · [`travel_curve`](#travel_curve) · [`slider_range`](#slider_range) |
+| Place fittings and reliefs | [`preview_fittings`](#preview_fittings) · [`boss_layout`](#boss_layout) · [`preview_reliefs`](#preview_reliefs) |
+| Lay out stays and tooling | [`list_tooling`](#list_tooling) · [`fixture_setup`](#fixture_setup) · [`preview_die_setup`](#preview_die_setup) · [`bend_schedule`](#bend_schedule) · [`preview_stay_joint`](#preview_stay_joint) · [`preview_stay_tail`](#preview_stay_tail) · [`preview_flange`](#preview_flange) · [`stay_slayer`](#stay_slayer) |
+| Read notches and create guides | [`miter_setups`](#miter_setups) · [`export_guide`](#export_guide) |
+| Edit and deliver | [`preview_changes`](#preview_changes) · [`patch_design`](#patch_design) · [`compare_design`](#compare_design) · [`undo_change`](#undo_change) · [`save_copy`](#save_copy) · [`propose_changes`](#propose_changes) |
+
+## Choose the drawing
+
+### list_open_bikes
+
+**Read only** · [Directory](#directory)
+
+```json
+{}
+```
+
+Read `windows`. If there are several, match the intended drawing and revision before choosing its `window`. An empty list means no current share is visible.
+
+### read_open_bike
+
+**Replace working copy** · [Directory](#directory)
+
+```json
+{"window":"<window from list_open_bikes>"}
+```
+
+Replace the placeholder with the `window` just returned. This starts a fresh comparison baseline and enables proposals back to that window. Inspect `importNotes`, `issues` and the active modes.
+
+### list_projects
+
+**Read only** · [Directory](#directory)
+
+```json
+{}
+```
+
+Use a name from `files` within `folder`. This cannot browse an arbitrary project directory.
+
+### load_project
+
+**Replace working copy** · [Directory](#directory)
+
+```json
+{"file":"Trail practice B.velo"}
+```
+
+This example requires a copy previously created with `save_copy`. A supported .bcad imports into a fresh drawing. Check `importNotes`. Loading from disk clears the live destination.
+
+### new_bike
+
+**Replace working copy** · [Directory](#directory)
+
+```json
+{"bike":"trail","name":"Trail practice","choices":{"hub":"boost"}}
+```
+
+Select a template and component IDs from [the catalog](standards.md). Apply optional `patch` values after component choices. The result summarizes the new drawing and active modes. Replaces the current server copy.
+
+## Find inputs and parts
+
+### list_standards
+
+**Read only** · [Directory](#directory)
+
+```json
+{"category":"hub"}
+```
+
+Omit `category` for all IDs and titles. With a category, inspect `options` for dimensions and any multi-field changes. Wheel choices use `front` and `rear`.
+
+### describe_inputs
+
+**Read only** · [Directory](#directory)
+
+```json
+{}
+```
+
+Use the returned `g` map to select driving fields. Read `bends`, `tubes` and the group notes before changing shapes or arrays.
+
+### get_design
+
+**Read only** · [Directory](#directory)
+
+```json
+{"group":"tubes","tube":"cs"}
+```
+
+A single tube returns `profile` and `tube`. Use `group` alone for a collection. Inspect `g` for active constraints and `hardware` for recorded parts. [Input map](design-inputs.md)
+
+### measurements
+
+**Read only** · [Directory](#directory)
+
+```json
+{"keys":["reach","stack","frontCenter","headLength","wheelbase"]}
+```
+
+A filter gives `values` and `issues`. Omit `keys` for `measurements`, `points`, `tubes` and placement data. Use the solved values for dimensions.
+
+### find_components
+
+**Read only** · [Directory](#directory)
+
+```json
+{"category":"STEM"}
+```
+
+An optional local library is needed. Inspect `count` and `parts`. Empty results are possible. A component filename differs from a built-in preset ID.
+
+### apply_component
+
+**Edit private copy** · [Directory](#directory)
+
+```json
+{"category":"STEM","file":"<file from find_components>"}
+```
+
+Use the exact category and filename from `find_components`. This immediately edits the private copy. There is no file preview tool. Try an authorized change on a practice copy, compare, then undo if needed.
+
+## Check parts and fit
+
+### compare_posts
+
+**Read only** · [Directory](#directory)
+
+```json
+{"diameter":31.6}
+```
+
+Check `rows`, `bore`, `measuredBore`, `routing`, `tubeDepth`, `best` and `bestShim`. Review the reason for each exclusion before choosing travel.
+
+### saddle_trial
+
+**Read only** · [Directory](#directory)
+
+```json
+{"postSetback":0,"saddleTilt":2,"holdContact":true,"minimum":-60,"maximum":60}
+```
+
+`holdContact` tries to preserve the rider’s contact point. Check `slide` against `limits`, `withinLimits` and `issues`. Rail limits are signed millimeters.
+
+### fit_limits
+
+**Read only** · [Directory](#directory)
+
+```json
+{"width":66,"diameter":754,"target":5}
+```
+
+This is a trial on the current frame. Read `held`, `assumptions` and `capped` first. Then inspect `limiting`, `contacts`, `gaps` and the scan at the given diameter.
+
+### frame_swap
+
+**Read only** · [Directory](#directory)
+
+```json
+{"choices":{"fork":"lyrik150","rear":"mx25"}}
+```
+
+Hold the welded frame fixed. Check `reframed`, `issues`, `checks`, `kept`, `atSag`, `extended` and `bottom`. Review the returned `patch` against the same frame.
+
+### travel_curve
+
+**Read only** · [Directory](#directory)
+
+```json
+{"rearDia":714,"steps":5}
+```
+
+Read `rows`, `minGap`, `sagged` and `bottom` for a sampled travel study. Verify the travel, effective tire diameter and the model’s assumptions.
+
+### slider_range
+
+**Read only** · [Directory](#directory)
+
+```json
+{"model":"custom","angle":-6,"at":0,"travel":20,"position":17}
+```
+
+Position is measured rearward from the forward stop. Inspect `hold`, `invalid`, `samples`, `chains` and `maxDrift` before considering `patch`.
+
+## Place fittings and reliefs
+
+### preview_fittings
+
+**Read only** · [Directory](#directory)
+
+```json
+{"add":[{"kind":"port","service":"brake","tube":"dt","offset":90,"clock":90,"length":25,"width":8}]}
+```
+
+Inspect `placements` and `postAvailable`. A port envelope represents space for the fitting. The returned `patch` contains the entire routes array.
+
+### boss_layout
+
+**Read only** · [Directory](#directory)
+
+```json
+{"row":1,"target":5}
+```
+
+Row numbers start at 1. You need an existing mount row. Use [the practice row](ai-start.md#practice-row) first on a blank sample. Check `ranges` and `suggestion` for the specified `target`.
+
+### preview_reliefs
+
+**Read only** · [Directory](#directory)
+
+```json
+{"add":[{"tube":"csL","offset":135,"fromB":true,"outside":true,"widthMode":true,"size":32,"depth":4}]}
+```
+
+Read `placements`, `note` and the complete `patch`. In this example the offset runs from B on the outside edge and size is the chord width. Relief marks leave calculated mass and clearance unchanged.
+
+## Lay out stays and tooling
+
+### list_tooling
+
+**Read only** · [Directory](#directory)
+
+```json
+{}
+```
+
+Inspect `source` before assuming a custom shop. Review `dies`, `chosen`, `jig`, `schedule` and `dieClock`. Sharing an open drawing and including workshop settings are separate choices.
+
+### fixture_setup
+
+**Read only** · [Directory](#directory)
+
+```json
+{}
+```
+
+Check `source`, `warnings`, `orientation`, `axle`, `shell` and `face` alongside the H1 through S2 `readings`. Check the fixture zeros, limits, inserts and adapters on the actual jig.
+
+### preview_die_setup
+
+**Read only** · [Directory](#directory)
+
+```json
+{"tube":"csL","dies":["R110","R115 · nominal"],"reverse":true,"lead":20}
+```
+
+Use IDs from `list_tooling`, one per bend in physical A-to-B order even for reverse feed. Try `useDefaults` for saved assignments. Review `issues`, `gaps`, `schedule` and the proposed links.
+
+### bend_schedule
+
+**Read only** · [Directory](#directory)
+
+```json
+{"tube":"cs","reverse":false,"lead":14,"extra":18,"reserve":5,"dieClock":270}
+```
+
+Check `provisional`, `stockWarning`, `cropWarning`, `placement` and the returned `conventions`. Use actual `lead` and `extra`. Read `rows` for `mark`, `feed`, `stockTurn`, `stripeClock` and `turn`. This is nominal geometry.
+
+### preview_stay_joint
+
+**Read only** · [Directory](#directory)
+
+```json
+{"tube":"cs","clear":20,"range":32,"step":0.5,"bends":true}
+```
+
+`clear` is the straight needed inside B after the deepest trim. Check `current` and `already`. An empty `options` list can be valid. For each candidate inspect all affected stays and `applicable`.
+
+### preview_stay_tail
+
+**Read only** · [Directory](#directory)
+
+```json
+{"tube":"cs","tail":35}
+```
+
+`tail` is the straight from the last bend to the B joint before trimming. Check `mirrored`, `result` and the proposed `patch`. Recheck the actual cut and clearance.
+
+### preview_flange
+
+**Read only** · [Directory](#directory)
+
+```json
+{"pad":{"id":"cs","od":38.1,"width":40,"inner":-12,"x":16,"y":-2,"clock":0,"arc":150,"thickness":2},"mirror":true}
+```
+
+Use fixed-body coordinates on sliders. Inspect `preview` and `note`. The returned `patch` represents a draft. Confirm actual pad measurements in the desktop workflow before relying on shop outputs.
+
+### stay_slayer
+
+**Read only** · [Directory](#directory)
+
+```json
+{"pinned":true,"rod":false}
+```
+
+This example selects actual dropouts on the dummy axle and a pinned vise. Read `settings`, `reference` and each entry in `pairs`, including holds, preview flags and pivot data. Supply measured offsets explicitly.
+
+## Read notches and create guides
+
+### miter_setups
+
+**Read only** · [Directory](#directory)
+
+```json
+{"tube":"dt","firstEnd":"A","saws":{"mode":"metric"}}
+```
+
+Check `passOrder.holds` and each end’s `issue` first. Read `passOrder.steps` in sequence. Match the physical `ends` by letter for `setups`, `trial`, `maxGrip` and `splitRequired`. A manual profile has no cutter setup. [Worked example](ai-start.md#clock-example)
+
+### export_guide
+
+**Create local files** · [Directory](#directory)
+
+```json
+{"tube":"tt","end":"B","split":true,"clearance":0.25,"wall":2.4,"body":30}
+```
+
+Writes new STL files in AI projects. Verify `files`, `raisedId`, `stock` and the two back distances. Clearance is radial. Use `ring: true` for a fit test. Remove the guide after tracing.
+
+## Edit and deliver
+
+### preview_changes
+
+**Read only** · [Directory](#directory)
+
+```json
+{"patch":{"g":{"seatLength":425}},"workshop":true,"tube":"tt"}
+```
+
+Read `changed` and `result`. With `workshop` enabled inspect `workshop.holds`, `orientationChanges`, `miters` and `blanks`. This seat-length trial differs from the separate reach example below.
+
+### patch_design
+
+**Edit private copy** · [Directory](#directory)
+
+```json
+{"patch":{"revision":"B","g":{"reach":450}}}
+```
+
+Preview this exact patch on the same base before calling. This example changes 445 to 450 mm in reach/stack mode and labels the private revision B. Verify actual dimensions and issues.
+
+### compare_design
+
+**Read only** · [Directory](#directory)
+
+```json
+{"workshop":true,"tube":"dt"}
+```
+
+Uses the starting drawing as the reference, or specify `file` in AI projects. Read `changed` and `result`. With a workshop comparison check the selected `tubeFilter` and the source of settings.
+
+### undo_change
+
+**Edit private copy** · [Directory](#directory)
+
+```json
+{}
+```
+
+Undo the last successful private edit. Check the returned revision and measurements. A prior save or a proposal already sent remains separate.
+
+### save_copy
+
+**Create local files** · [Directory](#directory)
+
+```json
+{"file":"Trail practice B"}
+```
+
+Writes a new .velo in AI projects. Read `saved` for its path. Use an unused name. Loading it again starts a new baseline.
+
+### propose_changes
+
+**Send a proposal** · [Directory](#directory)
+
+```json
+{"summary":"Review +5 mm reach on the trail practice copy."}
+```
+
+Requires a still-current shared snapshot with reviewed edits. Inspect `status`, `proposal` and `saved`. The builder reviews in Velodraft and saves there. On stale data read again and redo the comparison.

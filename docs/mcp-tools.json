@@ -1,0 +1,2032 @@
+{
+  "server": {
+    "name": "velodraft",
+    "title": "Velodraft",
+    "version": "1.0.0-rc.10"
+  },
+  "protocolVersion": "2025-11-25",
+  "instructions": "Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
+  "tools": [
+    {
+      "name": "list_standards",
+      "description": "List built-in starter bikes and component presets. Request a category for full technical values.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "bikes",
+              "wheel",
+              "hub",
+              "shell",
+              "crank",
+              "fork",
+              "gearing",
+              "post",
+              "brake",
+              "headset",
+              "hanger",
+              "bar",
+              "stem"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "new_bike",
+      "description": "Start a private bike using a template ID, optional component choices, then a patch. Replaces the server's working copy only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "bike": {
+            "type": "string"
+          },
+          "choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.",
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "patch": {
+            "additionalProperties": false,
+            "description": "Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
+            "properties": {
+              "choices": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.",
+                "type": "object"
+              },
+              "g": {
+                "type": "object"
+              },
+              "hoods": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "arc": {
+                      "type": "number"
+                    },
+                    "clock": {
+                      "type": "number"
+                    },
+                    "draft": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "enum": [
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL"
+                      ],
+                      "type": "string"
+                    },
+                    "inner": {
+                      "type": "number"
+                    },
+                    "od": {
+                      "type": "number"
+                    },
+                    "thickness": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "od",
+                    "width",
+                    "inner",
+                    "x",
+                    "y",
+                    "clock",
+                    "arc",
+                    "thickness"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 4,
+                "type": "array"
+              },
+              "mounts": {
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 24,
+                "type": "array"
+              },
+              "name": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "reliefs": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "depth": {
+                      "maximum": 100,
+                      "minimum": 0.01,
+                      "type": "number"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "fromB": {
+                      "type": "boolean"
+                    },
+                    "offset": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "outside": {
+                      "type": "boolean"
+                    },
+                    "size": {
+                      "maximum": 4000,
+                      "minimum": 0.01,
+                      "type": "number"
+                    },
+                    "tube": {
+                      "enum": [
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL"
+                      ],
+                      "type": "string"
+                    },
+                    "widthMode": {
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 32,
+                "type": "array"
+              },
+              "revision": {
+                "type": "string"
+              },
+              "routes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clock": {
+                      "maximum": 360,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "flush": {
+                      "type": "boolean"
+                    },
+                    "fromB": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "enum": [
+                        "guide",
+                        "port",
+                        "boss"
+                      ]
+                    },
+                    "length": {
+                      "maximum": 160,
+                      "minimum": 1,
+                      "type": "number"
+                    },
+                    "offset": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "service": {
+                      "enum": [
+                        "brake",
+                        "shift",
+                        "dropper",
+                        "power",
+                        "bottle",
+                        "other"
+                      ]
+                    },
+                    "side": {
+                      "type": "boolean"
+                    },
+                    "tube": {
+                      "enum": [
+                        "tt",
+                        "st",
+                        "dt",
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL",
+                        "brace"
+                      ]
+                    },
+                    "width": {
+                      "maximum": 100,
+                      "minimum": 1,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              "style": {
+                "type": "object"
+              },
+              "tubes": {
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_open_bikes",
+      "description": "List Velodraft desktop windows currently sharing a bike with Codex.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read_open_bike",
+      "description": "Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "window": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_projects",
+      "description": "List .velo and .bcad files inside the dedicated local AI projects folder.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "load_project",
+      "description": "Load a private copy by filename in AI projects. No other directories are accessible.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_design",
+      "description": "Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "enum": [
+              "g",
+              "tubes",
+              "mounts",
+              "routes",
+              "reliefs",
+              "hoods",
+              "style",
+              "notes",
+              "hardware",
+              "all"
+            ],
+            "type": "string"
+          },
+          "tube": {
+            "enum": [
+              "tt",
+              "dt",
+              "st",
+              "ht",
+              "bb",
+              "cs",
+              "csL",
+              "ss",
+              "ssL",
+              "brace",
+              "cbr",
+              "sbr"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "describe_inputs",
+      "description": "Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "measurements",
+      "description": "Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_reliefs",
+      "description": "Preview circular reliefs in the leveled plan of each stay. Offset follows the chosen edge from dropout A or front joint B. Size is diameter unless widthMode uses chord width. Returns the complete reliefs patch. No structural or clearance credit.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "add": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "depth": {
+                  "maximum": 100,
+                  "minimum": 0.01,
+                  "type": "number"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "fromB": {
+                  "type": "boolean"
+                },
+                "offset": {
+                  "maximum": 10000,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "outside": {
+                  "type": "boolean"
+                },
+                "size": {
+                  "maximum": 4000,
+                  "minimum": 0.01,
+                  "type": "number"
+                },
+                "tube": {
+                  "enum": [
+                    "cs",
+                    "csL",
+                    "ss",
+                    "ssL"
+                  ],
+                  "type": "string"
+                },
+                "widthMode": {
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 32,
+            "type": "array"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_fittings",
+      "description": "Preview fitting positions and optional additions. Developed offsets in mm from end B by default. Clockwise from the single stripe looking into A. Includes center and surface coordinates, post stops, blank clocks and layout holds. Returns a complete routes patch.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "add": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "clock": {
+                  "maximum": 360,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "flush": {
+                  "type": "boolean"
+                },
+                "fromB": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "enum": [
+                    "guide",
+                    "port",
+                    "boss"
+                  ]
+                },
+                "length": {
+                  "maximum": 160,
+                  "minimum": 1,
+                  "type": "number"
+                },
+                "offset": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "service": {
+                  "enum": [
+                    "brake",
+                    "shift",
+                    "dropper",
+                    "power",
+                    "bottle",
+                    "other"
+                  ]
+                },
+                "side": {
+                  "type": "boolean"
+                },
+                "tube": {
+                  "enum": [
+                    "tt",
+                    "st",
+                    "dt",
+                    "cs",
+                    "csL",
+                    "ss",
+                    "ssL",
+                    "brace"
+                  ]
+                },
+                "width": {
+                  "maximum": 100,
+                  "minimum": 1,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 64,
+            "type": "array"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boss_layout",
+      "description": "Find valid whole-mm offsets for a boss row. Other rows and tube geometry stay fixed. Checks the current post and a side-view cargo envelope at the chosen target gap. Read measurements for all solved boss marks.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "row": {
+            "maximum": 24,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "target": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "row"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "slider_range",
+      "description": "Check wheel clearances while keeping all welds fixed. Axle position is measured rearward from the forward stop. Reports ground pitch and link estimates. Review the returned patch before applying. Invalid stays invalidate tire clearance.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "angle": {
+            "type": "number"
+          },
+          "at": {
+            "type": "number"
+          },
+          "lift": {
+            "type": "number"
+          },
+          "model": {
+            "enum": [
+              "dso22",
+              "ds0001",
+              "custom"
+            ],
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "steps": {
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "travel": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "fit_limits",
+      "description": "Check signed distances on both stays. Returns the current closest points, a tire-width scan at one outside diameter and outer-ring sizes on the existing frame. Inputs in mm. Treat as a trial only. Check held stays and assumptions.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "chainLine": {
+            "type": "number"
+          },
+          "diameter": {
+            "type": "number"
+          },
+          "target": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "frame_swap",
+      "description": "Keep the welded frame fixed while trying fork and wheel replacements at sag. Full axle-to-crown, axial travel and sag, tire diameters and widths are in mm. Returns an audited patch for review. Verify component compatibility.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ac": {
+            "type": "number"
+          },
+          "choices": {
+            "additionalProperties": false,
+            "description": "Only front and rear wheel IDs and fork ID.",
+            "properties": {
+              "fork": {
+                "type": "string"
+              },
+              "front": {
+                "type": "string"
+              },
+              "rear": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "crownDepth": {
+            "type": "number"
+          },
+          "frontDia": {
+            "type": "number"
+          },
+          "frontTire": {
+            "type": "number"
+          },
+          "keepFront": {
+            "description": "Keep rim and spokes, only if bead size matches. Defaults true for matching sizes.",
+            "type": "boolean"
+          },
+          "keepRear": {
+            "description": "Keep rim and spokes, only if bead size matches. Defaults true for matching sizes.",
+            "type": "boolean"
+          },
+          "rake": {
+            "type": "number"
+          },
+          "rearDia": {
+            "type": "number"
+          },
+          "rearTire": {
+            "type": "number"
+          },
+          "sag": {
+            "type": "number"
+          },
+          "travel": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "travel_curve",
+      "description": "Preview geometry through fork travel while holding the existing frame fixed. Optional fork and tire dimensions in mm. Uses direct axle-to-crown and axial travel and sag. Outputs sampled clearances and pitch on level ground. Read only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ac": {
+            "type": "number"
+          },
+          "crownDepth": {
+            "type": "number"
+          },
+          "frontDia": {
+            "type": "number"
+          },
+          "rake": {
+            "type": "number"
+          },
+          "rearDia": {
+            "type": "number"
+          },
+          "sag": {
+            "type": "number"
+          },
+          "steps": {
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "travel": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "saddle_trial",
+      "description": "Preview a measured saddle and clamp. Provide rail limits as signed minimum and maximum mm. Optionally preserve or target the fit point. Returns a patch, changes and limits. No edits.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "holdContact": {
+            "description": "Match the current saddle reference or the target XY by solving the slide. Keeps the seat axis.",
+            "type": "boolean"
+          },
+          "maximum": {
+            "type": "number"
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "postSetback": {
+            "type": "number"
+          },
+          "saddleDepth": {
+            "type": "number"
+          },
+          "saddleRailAngle": {
+            "type": "number"
+          },
+          "saddleRailX": {
+            "type": "number"
+          },
+          "saddleRefX": {
+            "type": "number"
+          },
+          "saddleRefY": {
+            "type": "number"
+          },
+          "saddleShift": {
+            "type": "number"
+          },
+          "saddleTilt": {
+            "type": "number"
+          },
+          "targetX": {
+            "type": "number"
+          },
+          "targetY": {
+            "type": "number"
+          },
+          "useLimits": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compare_posts",
+      "description": "Compare OneUp V3 sizes and 0, 10 or 20 mm travel shims against the current frame. Reports insertion limits and reasons. Supply diameter for a different nominal bore. No order or physical fit guarantee.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "diameter": {
+            "enum": [
+              27.2,
+              30.9,
+              31.6,
+              34.9
+            ],
+            "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_stay_joint",
+      "description": "Inspect both ends of a stay pair. Compare small attachment changes and optional bend placement with the original. clear is minimum straight remaining inside joint B after the deepest cut. Check applicable, issues, unmodeled ends and gap estimates before using a patch. No edits.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "bends": {
+            "type": "boolean"
+          },
+          "clear": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number"
+          },
+          "range": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "number"
+          },
+          "step": {
+            "enum": [
+              0.5,
+              1,
+              2
+            ],
+            "type": "number"
+          },
+          "tube": {
+            "enum": [
+              "cs",
+              "csL",
+              "ss",
+              "ssL"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tube"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_stay_tail",
+      "description": "Suggest a revised stay profile to leave the requested straight length in mm between the final bend and joint B, without changing the document. Check clearances before applying the returned patch.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tail": {
+            "maximum": 2000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "tube": {
+            "enum": [
+              "cs",
+              "csL",
+              "ss",
+              "ssL"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tube",
+          "tail"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_changes",
+      "description": "Solve a proposed partial patch without changing the working copy. Set workshop true for setup differences, optionally filter by tube.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "patch": {
+            "additionalProperties": false,
+            "description": "Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
+            "properties": {
+              "choices": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.",
+                "type": "object"
+              },
+              "g": {
+                "type": "object"
+              },
+              "hoods": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "arc": {
+                      "type": "number"
+                    },
+                    "clock": {
+                      "type": "number"
+                    },
+                    "draft": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "enum": [
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL"
+                      ],
+                      "type": "string"
+                    },
+                    "inner": {
+                      "type": "number"
+                    },
+                    "od": {
+                      "type": "number"
+                    },
+                    "thickness": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "od",
+                    "width",
+                    "inner",
+                    "x",
+                    "y",
+                    "clock",
+                    "arc",
+                    "thickness"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 4,
+                "type": "array"
+              },
+              "mounts": {
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 24,
+                "type": "array"
+              },
+              "name": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "reliefs": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "depth": {
+                      "maximum": 100,
+                      "minimum": 0.01,
+                      "type": "number"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "fromB": {
+                      "type": "boolean"
+                    },
+                    "offset": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "outside": {
+                      "type": "boolean"
+                    },
+                    "size": {
+                      "maximum": 4000,
+                      "minimum": 0.01,
+                      "type": "number"
+                    },
+                    "tube": {
+                      "enum": [
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL"
+                      ],
+                      "type": "string"
+                    },
+                    "widthMode": {
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 32,
+                "type": "array"
+              },
+              "revision": {
+                "type": "string"
+              },
+              "routes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clock": {
+                      "maximum": 360,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "flush": {
+                      "type": "boolean"
+                    },
+                    "fromB": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "enum": [
+                        "guide",
+                        "port",
+                        "boss"
+                      ]
+                    },
+                    "length": {
+                      "maximum": 160,
+                      "minimum": 1,
+                      "type": "number"
+                    },
+                    "offset": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "service": {
+                      "enum": [
+                        "brake",
+                        "shift",
+                        "dropper",
+                        "power",
+                        "bottle",
+                        "other"
+                      ]
+                    },
+                    "side": {
+                      "type": "boolean"
+                    },
+                    "tube": {
+                      "enum": [
+                        "tt",
+                        "st",
+                        "dt",
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL",
+                        "brace"
+                      ]
+                    },
+                    "width": {
+                      "maximum": 100,
+                      "minimum": 1,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              "style": {
+                "type": "object"
+              },
+              "tubes": {
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "saws": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "metric",
+                  "inch",
+                  "midpoint",
+                  "minimum",
+                  "rack"
+                ],
+                "type": "string"
+              },
+              "rack": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "tube": {
+            "enum": [
+              "tt",
+              "dt",
+              "st",
+              "ht",
+              "bb",
+              "cs",
+              "csL",
+              "ss",
+              "ssL",
+              "brace",
+              "cbr",
+              "sbr"
+            ],
+            "type": "string"
+          },
+          "workshop": {
+            "description": "Include changed blanks, nominal feeds, tilt and stripe changes, and held cuts. Uses shared feed settings if available. Default metric saws unless supplied.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "patch"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "patch_design",
+      "description": "Apply a validated partial patch to the private copy. Arrays such as bends are replaced in full. Set mode fields first or in the same patch.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "patch": {
+            "additionalProperties": false,
+            "description": "Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
+            "properties": {
+              "choices": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.",
+                "type": "object"
+              },
+              "g": {
+                "type": "object"
+              },
+              "hoods": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "arc": {
+                      "type": "number"
+                    },
+                    "clock": {
+                      "type": "number"
+                    },
+                    "draft": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "enum": [
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL"
+                      ],
+                      "type": "string"
+                    },
+                    "inner": {
+                      "type": "number"
+                    },
+                    "od": {
+                      "type": "number"
+                    },
+                    "thickness": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "od",
+                    "width",
+                    "inner",
+                    "x",
+                    "y",
+                    "clock",
+                    "arc",
+                    "thickness"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 4,
+                "type": "array"
+              },
+              "mounts": {
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 24,
+                "type": "array"
+              },
+              "name": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "reliefs": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "depth": {
+                      "maximum": 100,
+                      "minimum": 0.01,
+                      "type": "number"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "fromB": {
+                      "type": "boolean"
+                    },
+                    "offset": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "outside": {
+                      "type": "boolean"
+                    },
+                    "size": {
+                      "maximum": 4000,
+                      "minimum": 0.01,
+                      "type": "number"
+                    },
+                    "tube": {
+                      "enum": [
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL"
+                      ],
+                      "type": "string"
+                    },
+                    "widthMode": {
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 32,
+                "type": "array"
+              },
+              "revision": {
+                "type": "string"
+              },
+              "routes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clock": {
+                      "maximum": 360,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "flush": {
+                      "type": "boolean"
+                    },
+                    "fromB": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "enum": [
+                        "guide",
+                        "port",
+                        "boss"
+                      ]
+                    },
+                    "length": {
+                      "maximum": 160,
+                      "minimum": 1,
+                      "type": "number"
+                    },
+                    "offset": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "service": {
+                      "enum": [
+                        "brake",
+                        "shift",
+                        "dropper",
+                        "power",
+                        "bottle",
+                        "other"
+                      ]
+                    },
+                    "side": {
+                      "type": "boolean"
+                    },
+                    "tube": {
+                      "enum": [
+                        "tt",
+                        "st",
+                        "dt",
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL",
+                        "brace"
+                      ]
+                    },
+                    "width": {
+                      "maximum": 100,
+                      "minimum": 1,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              "style": {
+                "type": "object"
+              },
+              "tubes": {
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "patch"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compare_design",
+      "description": "Compare the current copy to the starting bike, or to a named file from AI projects. Set workshop true for setup differences, optionally filter by tube.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "saws": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "metric",
+                  "inch",
+                  "midpoint",
+                  "minimum",
+                  "rack"
+                ],
+                "type": "string"
+              },
+              "rack": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "tube": {
+            "enum": [
+              "tt",
+              "dt",
+              "st",
+              "ht",
+              "bb",
+              "cs",
+              "csL",
+              "ss",
+              "ssL",
+              "brace",
+              "cbr",
+              "sbr"
+            ],
+            "type": "string"
+          },
+          "workshop": {
+            "description": "Include changed blanks, nominal feeds, tilt and stripe changes, and held cuts. Uses shared feed settings if available. Default metric saws unless supplied.",
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "undo_change",
+      "description": "Undo the last successful modification to the private working copy.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_components",
+      "description": "Search locally installed BikeCAD component presets by category or substring.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "apply_component",
+      "description": "Apply one installed part returned by find_components to the private copy. Full-bike replacements are excluded.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "file"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_tooling",
+      "description": "List available die IDs, calibration and the active fixture. Built-in defaults apply unless the open bike is explicitly sharing its workshop. Read only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "fixture_setup",
+      "description": "Return H1 through S2 readings for this bike with the active corrections, fixture limits, BB adapters and axle inserts. Inspect source and warnings.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_die_setup",
+      "description": "Preview dies, linked shop corrections and resulting clearances. Provide die IDs in A-to-B order, or useDefaults to try saved assignments. Omit both for current links. No changes until you apply the returned patch.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dieClock": {
+            "maximum": 360,
+            "minimum": 0,
+            "type": "number"
+          },
+          "dies": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "extra": {
+            "maximum": 2000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "fromTips": {
+            "type": "boolean"
+          },
+          "lead": {
+            "maximum": 2000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "reserve": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number"
+          },
+          "reverse": {
+            "type": "boolean"
+          },
+          "tube": {
+            "enum": [
+              "tt",
+              "dt",
+              "st",
+              "ht",
+              "bb",
+              "cs",
+              "csL",
+              "ss",
+              "ssL",
+              "brace",
+              "cbr",
+              "sbr"
+            ],
+            "type": "string"
+          },
+          "useDefaults": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tube"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "bend_schedule",
+      "description": "Get bend starts on flat stock, straight feeds, clocking and rotation. Give dieClock in degrees clockwise from 12, looking from the feed end. Lead and extra are minimum allowances in mm from the selected datum. With fromTips false the blank extends to cover both tips. Use actual lead and extra. Total is exact, cutLength rounds rough stock up to 0.01 mm. Placement checks butt retention with optional minimum reserve in mm. Shell lengths are fixed. Do not cut provisional records.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dieClock": {
+            "maximum": 360,
+            "minimum": 0,
+            "type": "number"
+          },
+          "extra": {
+            "type": "number"
+          },
+          "fromTips": {
+            "type": "boolean"
+          },
+          "lead": {
+            "type": "number"
+          },
+          "reserve": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number"
+          },
+          "reverse": {
+            "type": "boolean"
+          },
+          "tube": {
+            "enum": [
+              "tt",
+              "dt",
+              "st",
+              "ht",
+              "bb",
+              "cs",
+              "csL",
+              "ss",
+              "ssL",
+              "brace",
+              "cbr",
+              "sbr"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tube"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_flange",
+      "description": "Check the finite width and arc of a stay dropout pad. X along the fixed body, Y above. Inner edge measured outward from hub face. Clock is the arc midpoint in degrees CCW from forward. Returns a draft patch for review.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "mirror": {
+            "type": "boolean"
+          },
+          "pad": {
+            "additionalProperties": false,
+            "properties": {
+              "arc": {
+                "type": "number"
+              },
+              "clock": {
+                "type": "number"
+              },
+              "draft": {
+                "type": "boolean"
+              },
+              "id": {
+                "enum": [
+                  "cs",
+                  "csL",
+                  "ss",
+                  "ssL"
+                ],
+                "type": "string"
+              },
+              "inner": {
+                "type": "number"
+              },
+              "od": {
+                "type": "number"
+              },
+              "thickness": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "od",
+              "width",
+              "inner",
+              "x",
+              "y",
+              "clock",
+              "arc",
+              "thickness"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "pad"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "stay_slayer",
+      "description": "Paired Cobra Stay Slayer layouts on a vertical spindle. Dummy axle and pinned vise by default. Millimeters. scale is pointer to dummy axle center or to tip rod center. Positive raise lifts A. Positive screenX places the spindle to the right of level zero, with the table moving the opposite way. Confirm fixture dimensions and all holds. Measurements do not change the bike.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "driveDown": {
+            "type": "boolean"
+          },
+          "flip": {
+            "type": "boolean"
+          },
+          "forward": {
+            "type": "number"
+          },
+          "inset": {
+            "type": "number"
+          },
+          "left": {
+            "type": "boolean"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "plate": {
+            "type": "number"
+          },
+          "post": {
+            "type": "number"
+          },
+          "rod": {
+            "type": "boolean"
+          },
+          "rodOd": {
+            "type": "number"
+          },
+          "station": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "miter_setups",
+      "description": "Paired Bridgeport setup data with positive included and off-square angles, free-stock direction, cutter passes, holeSaw and clock positions. Exact diameter in mm, taper gives min/max contact OD with hand filing, profile has no matching round saw, null means hold. Trial shows the effective taper setup, axial cleanup estimate and selected hole saw. Default metric rounds the midpoint down to whole mm. rack uses measured diameters in mm. passOrder steps start at firstEnd (A by default) and keep relief after the primary pass. A swap changes viewpoint before any roll. A null roll means initial or unresolved.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "firstEnd": {
+            "enum": [
+              "A",
+              "B"
+            ],
+            "type": "string"
+          },
+          "saws": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "metric",
+                  "inch",
+                  "midpoint",
+                  "minimum",
+                  "rack"
+                ],
+                "type": "string"
+              },
+              "rack": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "tube": {
+            "enum": [
+              "tt",
+              "dt",
+              "st",
+              "ht",
+              "bb",
+              "cs",
+              "csL",
+              "ss",
+              "ssL",
+              "brace",
+              "cbr",
+              "sbr"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tube"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "export_guide",
+      "description": "Generate new STL tracing collar or test ring files under AI projects. Clearance is radial in mm. Never overwrites a file.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "number"
+          },
+          "clearance": {
+            "type": "number"
+          },
+          "end": {
+            "enum": [
+              "A",
+              "B"
+            ],
+            "type": "string"
+          },
+          "ring": {
+            "type": "boolean"
+          },
+          "split": {
+            "type": "boolean"
+          },
+          "tube": {
+            "enum": [
+              "tt",
+              "dt",
+              "st",
+              "ht",
+              "bb",
+              "cs",
+              "csL",
+              "ss",
+              "ssL",
+              "brace",
+              "cbr",
+              "sbr"
+            ],
+            "type": "string"
+          },
+          "wall": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tube",
+          "end"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "save_copy",
+      "description": "Save the working copy as a new .velo in AI projects. Existing files cannot be overwritten.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "propose_changes",
+      "description": "Send changes to the original sharing window for manual review and approval. Does not apply or save. Stale proposals are rejected.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

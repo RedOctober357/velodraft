@@ -1,0 +1,194 @@
+{
+  "list_standards": {
+    "category": "hub"
+  },
+  "new_bike": {
+    "bike": "trail",
+    "name": "Trail practice",
+    "choices": {
+      "hub": "boost"
+    }
+  },
+  "list_open_bikes": {},
+  "read_open_bike": {
+    "window": "<window from list_open_bikes>"
+  },
+  "list_projects": {},
+  "load_project": {
+    "file": "Trail practice B.velo"
+  },
+  "get_design": {
+    "group": "tubes",
+    "tube": "cs"
+  },
+  "describe_inputs": {},
+  "measurements": {
+    "keys": [
+      "reach",
+      "stack",
+      "frontCenter",
+      "headLength",
+      "wheelbase"
+    ]
+  },
+  "preview_reliefs": {
+    "add": [
+      {
+        "tube": "csL",
+        "offset": 135,
+        "fromB": true,
+        "outside": true,
+        "widthMode": true,
+        "size": 32,
+        "depth": 4
+      }
+    ]
+  },
+  "preview_fittings": {
+    "add": [
+      {
+        "kind": "port",
+        "service": "brake",
+        "tube": "dt",
+        "offset": 90,
+        "clock": 90,
+        "length": 25,
+        "width": 8
+      }
+    ]
+  },
+  "boss_layout": {
+    "row": 1,
+    "target": 5
+  },
+  "slider_range": {
+    "model": "custom",
+    "angle": -6,
+    "at": 0,
+    "travel": 20,
+    "position": 17
+  },
+  "fit_limits": {
+    "width": 66,
+    "diameter": 754,
+    "target": 5
+  },
+  "frame_swap": {
+    "choices": {
+      "fork": "lyrik150",
+      "rear": "mx25"
+    }
+  },
+  "travel_curve": {
+    "rearDia": 714,
+    "steps": 5
+  },
+  "saddle_trial": {
+    "postSetback": 0,
+    "saddleTilt": 2,
+    "holdContact": true,
+    "minimum": -60,
+    "maximum": 60
+  },
+  "compare_posts": {
+    "diameter": 31.6
+  },
+  "preview_stay_joint": {
+    "tube": "cs",
+    "clear": 20,
+    "range": 32,
+    "step": 0.5,
+    "bends": true
+  },
+  "preview_stay_tail": {
+    "tube": "cs",
+    "tail": 35
+  },
+  "preview_changes": {
+    "patch": {
+      "g": {
+        "seatLength": 425
+      }
+    },
+    "workshop": true,
+    "tube": "tt"
+  },
+  "patch_design": {
+    "patch": {
+      "revision": "B",
+      "g": {
+        "reach": 450
+      }
+    }
+  },
+  "compare_design": {
+    "workshop": true,
+    "tube": "dt"
+  },
+  "undo_change": {},
+  "find_components": {
+    "category": "STEM"
+  },
+  "apply_component": {
+    "category": "STEM",
+    "file": "<file from find_components>"
+  },
+  "list_tooling": {},
+  "fixture_setup": {},
+  "preview_die_setup": {
+    "tube": "csL",
+    "dies": [
+      "R110",
+      "R115 · nominal"
+    ],
+    "reverse": true,
+    "lead": 20
+  },
+  "bend_schedule": {
+    "tube": "cs",
+    "reverse": false,
+    "lead": 14,
+    "extra": 18,
+    "reserve": 5,
+    "dieClock": 270
+  },
+  "preview_flange": {
+    "pad": {
+      "id": "cs",
+      "od": 38.1,
+      "width": 40,
+      "inner": -12,
+      "x": 16,
+      "y": -2,
+      "clock": 0,
+      "arc": 150,
+      "thickness": 2
+    },
+    "mirror": true
+  },
+  "stay_slayer": {
+    "pinned": true,
+    "rod": false
+  },
+  "miter_setups": {
+    "tube": "dt",
+    "firstEnd": "A",
+    "saws": {
+      "mode": "metric"
+    }
+  },
+  "export_guide": {
+    "tube": "tt",
+    "end": "B",
+    "split": true,
+    "clearance": 0.25,
+    "wall": 2.4,
+    "body": 30
+  },
+  "save_copy": {
+    "file": "Trail practice B"
+  },
+  "propose_changes": {
+    "summary": "Review +5 mm reach on the trail practice copy."
+  }
+}

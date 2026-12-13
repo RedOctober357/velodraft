@@ -1,5 +1,7 @@
 # Coverage and workshop checks
 
+[RC10 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Proposed work](roadmap.md)
+
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
 
 ## Design

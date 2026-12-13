@@ -2,7 +2,11 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases)**  ·  [Changelog and reprint notes](CHANGELOG.md)  ·  [Coverage and limitations](docs/coverage.md)  ·  [Optional Codex connection](docs/mcp.md)
+**[Download RC10 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-1.0.0-rc.10-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Quick-Start-RC10.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+
+**[Start here](docs/README.md)** · [49 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+
+**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 36 tools, tested examples and design inputs.
 
 ![Pine Ridge 29 practice design with editable geometry and setup dimensions](docs/images/home.png)
 
@@ -191,7 +195,7 @@ The application stores settings, recovery drafts, older versions, optional AI pr
 
 ## Optional AI connection
 
-Use the bundled stdio MCP executable with a compatible local client, then explicitly share one design from the editor. Codex edits a separate copy and can send a proposal for review. See [MCP guide](docs/mcp.md) for connection steps, example prompts and the file boundary.
+Use the bundled stdio MCP executable with a compatible local client, then explicitly share one design from the editor. Codex edits a separate copy and can send a proposal for review. See the [MCP guide](docs/mcp.md) for connection steps, example prompts and the file boundary. The [tool directory](docs/mcp-tools.md) shows the effects and results of each operation. The [design input guide](docs/design-inputs.md) explains how to select constraints and change a profile.
 
 ## Development
 
@@ -218,6 +222,13 @@ The packager uses locked release dependencies, remaps local compiler paths, prod
 ### Maintaining the changelog
 
 Update the package version and lockfiles for each new build. Add a new entry to `ui/releases.json` with its release date in UTC, changes and a bench note. Run `node packaging/history.mjs --write` and commit the generated `CHANGELOG.md`. Run the same command without `--write` to verify it. The app's offline history and portable changelog use the same data. The Windows packaging check compares the packaged app version to the newest entry.
+
+### Keeping the manual and AI reference current
+
+1. Check [the feature map](docs/README.md#feature-map), [coverage](docs/coverage.md), [roadmap](docs/roadmap.md), release links and [AI index](llms.txt) against the new build. Move shipped ideas out of the proposed list.
+2. Match [the online lessons](docs/framebuilders-guide.md) to the order in `ui/lessons.json`, the packaged guide pages and the sample filenames. Compare the [preset index](docs/standards.md) with `list_standards`.
+3. Start the **packaged** MCP executable in an isolated data directory. Refresh the version, instructions and `tools/list` entries in [the manifest](docs/mcp-tools.json). Check the [directory](docs/mcp-tools.md) and [examples](docs/mcp-examples.json) for missing tools and schema changes.
+4. Refresh [the field reference](docs/design-reference.json) with `describe_inputs`, `list_standards` and the synthetic trail bike with Boost hubs. Recheck both feed directions, both mill orders and the 425 mm seat tube exercise. Use only synthetic projects and simulated sharing windows for proposal tests. Exclude local paths, component filenames, customer data and actual shop profiles from published examples.
 
 ### Code map
 

@@ -1,0 +1,2706 @@
+{
+  "server": {
+    "name": "velodraft",
+    "title": "Velodraft",
+    "version": "1.0.0-rc.10"
+  },
+  "inputs": {
+    "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
+    "bends": "Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions.",
+    "bridges": "g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
+    "g": {
+      "bbMode": {
+        "drop": "drop",
+        "height": "bbHeight",
+        "pedal": "pedalHeight"
+      },
+      "extMode": "center or edge",
+      "forkMode": "direct or axial",
+      "frontMode": {
+        "actual": [
+          "topLength (actual)",
+          "topAngle"
+        ],
+        "bar": [
+          "barX",
+          "barY"
+        ],
+        "front": [
+          "frontCenter",
+          "headLength"
+        ],
+        "hands": [
+          "handDistance",
+          "handAngle"
+        ],
+        "horizontal": [
+          "frontX",
+          "headLength"
+        ],
+        "stack": [
+          "reach",
+          "stack"
+        ],
+        "top": [
+          "topLength (effective)",
+          "topAngle"
+        ],
+        "triangle": [
+          "compartment",
+          "barDistance"
+        ],
+        "wheelbase": [
+          "frontCenter (used as wheelbase)",
+          "headLength"
+        ]
+      },
+      "hubWidth": "rear dropout spacing. hub preset boost sets rear 148 and front 110.",
+      "rearMode": {
+        "axle": "chainstay + axleToSeat",
+        "gap": "wheelGap",
+        "horizontal": "chainX",
+        "length": "chainstay"
+      },
+      "saddleMode": "polar or xy",
+      "seatMode": "cc or ct controls interpretation of seatLength"
+    },
+    "hoods": "Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
+    "mounts": "Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
+    "reliefs": "Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
+    "routes": "Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. Use service bottle only with kind boss. For rows, repeat with the required pitch and use (360 - clock) mod 360 for opposite stays. ST ports and bosses reduce available post insertion unless flush is measured.",
+    "shifting": "Use list_standards gearing. g.shiftControl is mechanical, wireless, wired (a connection to the rear), unknown, or none for a single cog. Select Full Mount with choices.hanger=full. Use udh or a hanger for conventional models. An explicit control change can use mechModel set to the empty string for a custom build. Review active service=shift guides on wireless builds before setting enabled to false. Keep other services as drawn.",
+    "tubes": "tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. cbr and sbr are round stay bridges, end A drive and B non-drive. Set all four OD fields together. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
+    "units": "mm, degrees, grams for frameMass. Coordinates from BB, X forward, Y up, Z right/drive."
+  },
+  "standards": {
+    "bar": [
+      {
+        "id": "v2-760-20",
+        "title": "OneUp V2 Carbon · 760 × 20"
+      },
+      {
+        "id": "v2-760-35",
+        "title": "OneUp V2 Carbon · 760 × 35"
+      },
+      {
+        "id": "v2-800-20",
+        "title": "OneUp V2 Carbon · 800 × 20"
+      },
+      {
+        "id": "v2-800-35",
+        "title": "OneUp V2 Carbon · 800 × 35"
+      },
+      {
+        "id": "v2-800-50",
+        "title": "OneUp V2 Carbon · 800 × 50"
+      },
+      {
+        "id": "alu-800-20",
+        "title": "OneUp Aluminum · 800 × 20"
+      },
+      {
+        "id": "alu-800-35",
+        "title": "OneUp Aluminum · 800 × 35"
+      },
+      {
+        "id": "e-800-35",
+        "title": "OneUp Carbon E-Bar · 800 × 35"
+      },
+      {
+        "id": "g35-800-0",
+        "title": "MTB Ø35 · 800 × 0"
+      },
+      {
+        "id": "g35-800-10",
+        "title": "MTB Ø35 · 800 × 10"
+      },
+      {
+        "id": "g35-800-15",
+        "title": "MTB Ø35 · 800 × 15"
+      },
+      {
+        "id": "g35-800-20",
+        "title": "MTB Ø35 · 800 × 20"
+      },
+      {
+        "id": "g35-800-25",
+        "title": "MTB Ø35 · 800 × 25"
+      },
+      {
+        "id": "g35-800-30",
+        "title": "MTB Ø35 · 800 × 30"
+      },
+      {
+        "id": "g35-800-35",
+        "title": "MTB Ø35 · 800 × 35"
+      },
+      {
+        "id": "g35-800-40",
+        "title": "MTB Ø35 · 800 × 40"
+      },
+      {
+        "id": "g35-800-50",
+        "title": "MTB Ø35 · 800 × 50"
+      },
+      {
+        "id": "g35-800-60",
+        "title": "MTB Ø35 · 800 × 60"
+      },
+      {
+        "id": "g35-800-75",
+        "title": "MTB Ø35 · 800 × 75"
+      },
+      {
+        "id": "g35-800-80",
+        "title": "MTB Ø35 · 800 × 80"
+      },
+      {
+        "id": "g31-780-0",
+        "title": "MTB Ø31.8 · 780 × 0"
+      },
+      {
+        "id": "g31-780-10",
+        "title": "MTB Ø31.8 · 780 × 10"
+      },
+      {
+        "id": "g31-780-15",
+        "title": "MTB Ø31.8 · 780 × 15"
+      },
+      {
+        "id": "g31-780-20",
+        "title": "MTB Ø31.8 · 780 × 20"
+      },
+      {
+        "id": "g31-780-25",
+        "title": "MTB Ø31.8 · 780 × 25"
+      },
+      {
+        "id": "g31-780-30",
+        "title": "MTB Ø31.8 · 780 × 30"
+      },
+      {
+        "id": "g31-780-35",
+        "title": "MTB Ø31.8 · 780 × 35"
+      },
+      {
+        "id": "g31-780-40",
+        "title": "MTB Ø31.8 · 780 × 40"
+      },
+      {
+        "id": "g31-780-50",
+        "title": "MTB Ø31.8 · 780 × 50"
+      },
+      {
+        "id": "g31-780-60",
+        "title": "MTB Ø31.8 · 780 × 60"
+      },
+      {
+        "id": "g31-780-75",
+        "title": "MTB Ø31.8 · 780 × 75"
+      },
+      {
+        "id": "g31-780-80",
+        "title": "MTB Ø31.8 · 780 × 80"
+      },
+      {
+        "id": "drop-380",
+        "title": "Drop · 380 · 70 / 120"
+      },
+      {
+        "id": "drop-400",
+        "title": "Drop · 400 · 75 / 125"
+      },
+      {
+        "id": "drop-420",
+        "title": "Drop · 420 · 75 / 125"
+      },
+      {
+        "id": "drop-440",
+        "title": "Drop · 440 · 77 / 122"
+      },
+      {
+        "id": "drop-460",
+        "title": "Drop · 460 · 70 / 115"
+      },
+      {
+        "id": "drop-480",
+        "title": "Drop · 480 · 70 / 115"
+      },
+      {
+        "id": "drop-520",
+        "title": "Drop · 520 · 68 / 100"
+      }
+    ],
+    "bikes": [
+      {
+        "id": "trail",
+        "title": "Trail hardtail"
+      },
+      {
+        "id": "xc",
+        "title": "Cross country"
+      },
+      {
+        "id": "downcountry",
+        "title": "Downcountry"
+      },
+      {
+        "id": "mixed",
+        "title": "Mixed wheel"
+      },
+      {
+        "id": "enduro",
+        "title": "Long-travel"
+      },
+      {
+        "id": "big32",
+        "title": "32-inch XC"
+      },
+      {
+        "id": "big",
+        "title": "32-inch MTB"
+      },
+      {
+        "id": "gravel",
+        "title": "All-road"
+      },
+      {
+        "id": "road",
+        "title": "Endurance road"
+      },
+      {
+        "id": "tour",
+        "title": "Expedition"
+      },
+      {
+        "id": "city",
+        "title": "Utility"
+      },
+      {
+        "id": "track",
+        "title": "Track"
+      }
+    ],
+    "brake": [
+      {
+        "id": "road",
+        "title": "Flat mount · 160 / 160"
+      },
+      {
+        "id": "light",
+        "title": "Flat mount · 160 / 140"
+      },
+      {
+        "id": "xc",
+        "title": "Post mount · 180 / 160"
+      },
+      {
+        "id": "trail",
+        "title": "Post mount · 180 / 180"
+      },
+      {
+        "id": "all",
+        "title": "Post mount · 200 / 180"
+      },
+      {
+        "id": "enduro",
+        "title": "Post mount · 200 / 200"
+      },
+      {
+        "id": "gravity",
+        "title": "Post mount · 220 / 200"
+      },
+      {
+        "id": "203",
+        "title": "Post mount · 203 / 180"
+      },
+      {
+        "id": "dual203",
+        "title": "Post mount · 203 / 203"
+      },
+      {
+        "id": "is",
+        "title": "IS · 160 / 160"
+      },
+      {
+        "id": "rim",
+        "title": "Rim brakes"
+      },
+      {
+        "id": "none",
+        "title": "No brakes shown"
+      }
+    ],
+    "crank": [
+      {
+        "id": "road8",
+        "title": "Road 8-bolt · 45 mm"
+      },
+      {
+        "id": "wide8",
+        "title": "Wide 8-bolt · 47.5 mm"
+      },
+      {
+        "id": "mtb8",
+        "title": "MTB 8-bolt · 52 mm"
+      },
+      {
+        "id": "transmission",
+        "title": "GX Eagle T-Type · 8-bolt · 55 mm"
+      },
+      {
+        "id": "x0wide",
+        "title": "X0 T-Type · 8-bolt · Q174"
+      },
+      {
+        "id": "xxwide",
+        "title": "XX T-Type · 8-bolt · Q174"
+      },
+      {
+        "id": "xxslwide",
+        "title": "XX SL Wide T-Type · 8-bolt · Q174"
+      },
+      {
+        "id": "xxsl55",
+        "title": "XX SL T-Type · 8-bolt · Q168"
+      },
+      {
+        "id": "crank90",
+        "title": "Eagle 90 T-Type · 8-bolt · Q174"
+      },
+      {
+        "id": "crank70",
+        "title": "Eagle 70 T-Type · 3-bolt · Q174"
+      },
+      {
+        "id": "mtb3",
+        "title": "MTB 3-bolt · 52 mm"
+      },
+      {
+        "id": "road4",
+        "title": "Road 4-arm · 44.5 mm"
+      },
+      {
+        "id": "grx",
+        "title": "Gravel 4-arm · 49.7 mm"
+      },
+      {
+        "id": "mtb4",
+        "title": "MTB 4-arm · 50 mm"
+      },
+      {
+        "id": "classic",
+        "title": "Classic 5-arm · 45 mm"
+      },
+      {
+        "id": "track",
+        "title": "Track 5-arm · 42 mm"
+      },
+      {
+        "id": "fit",
+        "title": "8-hole adjustable · 48 mm"
+      },
+      {
+        "id": "xx52",
+        "title": "XX SL T-Type · 8-bolt · 52 mm"
+      },
+      {
+        "id": "eagledh",
+        "title": "DH T-Type · 8-bolt · 56.5 mm"
+      },
+      {
+        "id": "xtr",
+        "title": "XTR FC-M9200 · XC · 55 mm"
+      },
+      {
+        "id": "xtrend",
+        "title": "XTR FC-M9220 · Enduro · 55 mm"
+      },
+      {
+        "id": "xt",
+        "title": "XT FC-M8200 · 55 mm"
+      },
+      {
+        "id": "m6200",
+        "title": "Deore FC-M6200 · 55 mm"
+      }
+    ],
+    "fork": [
+      {
+        "id": "road",
+        "title": "Road · 370 / 45"
+      },
+      {
+        "id": "gravel",
+        "title": "All-road · 405 / 50"
+      },
+      {
+        "id": "cx",
+        "title": "Cyclocross · 398 / 47"
+      },
+      {
+        "id": "tour",
+        "title": "Touring · 422 / 48"
+      },
+      {
+        "id": "rigid",
+        "title": "Rigid MTB · 490 / 51"
+      },
+      {
+        "id": "xc",
+        "title": "XC 100 · 505 / 44"
+      },
+      {
+        "id": "trail",
+        "title": "Trail 130 · 540 / 44"
+      },
+      {
+        "id": "enduro",
+        "title": "Enduro 160 · 570 / 44"
+      },
+      {
+        "id": "32",
+        "title": "32″ rigid · 510 / 55 · custom"
+      },
+      {
+        "id": "32xc",
+        "title": "32″ XC 100 · 546 / 51 · custom"
+      },
+      {
+        "id": "city",
+        "title": "City · 394 / 47"
+      },
+      {
+        "id": "bmx",
+        "title": "BMX · 315 / 32"
+      },
+      {
+        "id": "fox32sc-29-100-44",
+        "title": "FOX 32 Step-Cast · 29″ × 100 / 44 · MY25–27"
+      },
+      {
+        "id": "fox34-29-120-44",
+        "title": "FOX 34 · 29″ × 120 / 44 · MY25–27"
+      },
+      {
+        "id": "fox34-29-120-51",
+        "title": "FOX 34 · 29″ × 120 / 51 · MY25–27"
+      },
+      {
+        "id": "fox34-29-130-44",
+        "title": "FOX 34 · 29″ × 130 / 44 · MY25–27"
+      },
+      {
+        "id": "fox34-29-130-51",
+        "title": "FOX 34 · 29″ × 130 / 51 · MY25–27"
+      },
+      {
+        "id": "fox34-29-140-44",
+        "title": "FOX 34 · 29″ × 140 / 44 · MY25–27"
+      },
+      {
+        "id": "fox34-29-140-51",
+        "title": "FOX 34 · 29″ × 140 / 51 · MY25–27"
+      },
+      {
+        "id": "fox34sl-29-110-44",
+        "title": "FOX 34 SL · 29″ × 110 / 44 · MY26–27"
+      },
+      {
+        "id": "fox34sl-29-120-44",
+        "title": "FOX 34 SL · 29″ × 120 / 44 · MY26–27"
+      },
+      {
+        "id": "fox34sl-29-130-44",
+        "title": "FOX 34 SL · 29″ × 130 / 44 · MY26–27"
+      },
+      {
+        "id": "fox36sl-29-120-44",
+        "title": "FOX 36 SL · 29″ × 120 / 44 · MY26–27"
+      },
+      {
+        "id": "fox36sl-29-130-44",
+        "title": "FOX 36 SL · 29″ × 130 / 44 · MY26–27"
+      },
+      {
+        "id": "fox36sl-29-140-44",
+        "title": "FOX 36 SL · 29″ × 140 / 44 · MY26–27"
+      },
+      {
+        "id": "fox36-29-140-44",
+        "title": "FOX 36 · 29″ × 140 / 44 · MY26–27"
+      },
+      {
+        "id": "fox36-29-150-44",
+        "title": "FOX 36 · 29″ × 150 / 44 · MY26–27"
+      },
+      {
+        "id": "fox36-29-160-44",
+        "title": "FOX 36 · 29″ × 160 / 44 · MY26–27"
+      },
+      {
+        "id": "fox36-275-140-44",
+        "title": "FOX 36 · 27.5″ × 140 / 44 · MY26–27"
+      },
+      {
+        "id": "fox36-275-150-44",
+        "title": "FOX 36 · 27.5″ × 150 / 44 · MY26–27"
+      },
+      {
+        "id": "fox36-275-160-44",
+        "title": "FOX 36 · 27.5″ × 160 / 44 · MY26–27"
+      },
+      {
+        "id": "fox38-29-160-44",
+        "title": "FOX 38 · 29″ × 160 / 44 · MY27"
+      },
+      {
+        "id": "fox38-29-170-44",
+        "title": "FOX 38 · 29″ × 170 / 44 · MY27"
+      },
+      {
+        "id": "fox38-29-180-44",
+        "title": "FOX 38 · 29″ × 180 / 44 · MY27"
+      },
+      {
+        "id": "fox38-275-160-44",
+        "title": "FOX 38 · 27.5″ × 160 / 44 · MY27"
+      },
+      {
+        "id": "fox38-275-160-37",
+        "title": "FOX 38 · 27.5″ × 160 / 37 · MY27"
+      },
+      {
+        "id": "fox38-275-170-44",
+        "title": "FOX 38 · 27.5″ × 170 / 44 · MY27"
+      },
+      {
+        "id": "fox38-275-170-37",
+        "title": "FOX 38 · 27.5″ × 170 / 37 · MY27"
+      },
+      {
+        "id": "fox38-275-180-44",
+        "title": "FOX 38 · 27.5″ × 180 / 44 · MY27"
+      },
+      {
+        "id": "fox38-275-180-37",
+        "title": "FOX 38 · 27.5″ × 180 / 37 · MY27"
+      },
+      {
+        "id": "foxpodium-29-150-44",
+        "title": "FOX Podium · 29″ × 150 / 44 · MY26–27"
+      },
+      {
+        "id": "foxpodium-29-160-44",
+        "title": "FOX Podium · 29″ × 160 / 44 · MY26–27"
+      },
+      {
+        "id": "foxpodium-29-170-44",
+        "title": "FOX Podium · 29″ × 170 / 44 · MY26–27"
+      },
+      {
+        "id": "fox40-29-190-52",
+        "title": "FOX 40 · 29″ × 190 / 52 · MY21–26"
+      },
+      {
+        "id": "fox40-29-190-48",
+        "title": "FOX 40 · 29″ × 190 / 48 · MY21–26"
+      },
+      {
+        "id": "fox40-29-190-56",
+        "title": "FOX 40 · 29″ × 190 / 56 · MY21–26"
+      },
+      {
+        "id": "fox40-29-203-52",
+        "title": "FOX 40 · 29″ × 203 / 52 · MY21–26"
+      },
+      {
+        "id": "fox40-29-203-48",
+        "title": "FOX 40 · 29″ × 203 / 48 · MY21–26"
+      },
+      {
+        "id": "fox40-29-203-56",
+        "title": "FOX 40 · 29″ × 203 / 56 · MY21–26"
+      },
+      {
+        "id": "fox40-275-190-48",
+        "title": "FOX 40 · 27.5″ × 190 / 48 · MY21–26"
+      },
+      {
+        "id": "fox40-275-190-44",
+        "title": "FOX 40 · 27.5″ × 190 / 44 · MY21–26"
+      },
+      {
+        "id": "fox40-275-190-52",
+        "title": "FOX 40 · 27.5″ × 190 / 52 · MY21–26"
+      },
+      {
+        "id": "fox40-275-203-48",
+        "title": "FOX 40 · 27.5″ × 203 / 48 · MY21–26"
+      },
+      {
+        "id": "fox40-275-203-44",
+        "title": "FOX 40 · 27.5″ × 203 / 44 · MY21–26"
+      },
+      {
+        "id": "fox40-275-203-52",
+        "title": "FOX 40 · 27.5″ × 203 / 52 · MY21–26"
+      },
+      {
+        "id": "fox38prev-29-150-44",
+        "title": "FOX 38 · 29″ × 150 / 44 · MY21–26"
+      },
+      {
+        "id": "fox38prev-29-150-51",
+        "title": "FOX 38 · 29″ × 150 / 51 · MY21–26"
+      },
+      {
+        "id": "fox38prev-29-160-44",
+        "title": "FOX 38 · 29″ × 160 / 44 · MY21–26"
+      },
+      {
+        "id": "fox38prev-29-160-51",
+        "title": "FOX 38 · 29″ × 160 / 51 · MY21–26"
+      },
+      {
+        "id": "fox38prev-29-170-44",
+        "title": "FOX 38 · 29″ × 170 / 44 · MY21–26"
+      },
+      {
+        "id": "fox38prev-29-170-51",
+        "title": "FOX 38 · 29″ × 170 / 51 · MY21–26"
+      },
+      {
+        "id": "fox38prev-29-180-44",
+        "title": "FOX 38 · 29″ × 180 / 44 · MY21–26"
+      },
+      {
+        "id": "fox38prev-29-180-51",
+        "title": "FOX 38 · 29″ × 180 / 51 · MY21–26"
+      },
+      {
+        "id": "fox38prev-275-150-44",
+        "title": "FOX 38 · 27.5″ × 150 / 44 · MY21–26"
+      },
+      {
+        "id": "fox38prev-275-150-37",
+        "title": "FOX 38 · 27.5″ × 150 / 37 · MY21–26"
+      },
+      {
+        "id": "fox38prev-275-160-44",
+        "title": "FOX 38 · 27.5″ × 160 / 44 · MY21–26"
+      },
+      {
+        "id": "fox38prev-275-160-37",
+        "title": "FOX 38 · 27.5″ × 160 / 37 · MY21–26"
+      },
+      {
+        "id": "fox38prev-275-170-44",
+        "title": "FOX 38 · 27.5″ × 170 / 44 · MY21–26"
+      },
+      {
+        "id": "fox38prev-275-170-37",
+        "title": "FOX 38 · 27.5″ × 170 / 37 · MY21–26"
+      },
+      {
+        "id": "fox38prev-275-180-44",
+        "title": "FOX 38 · 27.5″ × 180 / 44 · MY21–26"
+      },
+      {
+        "id": "fox38prev-275-180-37",
+        "title": "FOX 38 · 27.5″ × 180 / 37 · MY21–26"
+      },
+      {
+        "id": "fox32tc-700-40-45",
+        "title": "FOX 32 Taper-Cast · 700c × 40 / 45 · MY22–25"
+      },
+      {
+        "id": "fox32tc-700-40-50",
+        "title": "FOX 32 Taper-Cast · 700c × 40 / 50 · MY22–25"
+      },
+      {
+        "id": "fox32tc-700-50-45",
+        "title": "FOX 32 Taper-Cast · 700c × 50 / 45 · MY22–25"
+      },
+      {
+        "id": "fox32tc-700-50-50",
+        "title": "FOX 32 Taper-Cast · 700c × 50 / 50 · MY22–25"
+      },
+      {
+        "id": "sid-sl100",
+        "title": "SID SL E1 · 29″ × 100 · 44 offset"
+      },
+      {
+        "id": "sid-sl110",
+        "title": "SID SL E1 · 29″ × 110 · 44 offset"
+      },
+      {
+        "id": "sid100",
+        "title": "SID D1 · 29″ × 100 · 44 offset"
+      },
+      {
+        "id": "sid110",
+        "title": "SID D1 · 29″ × 110 · 44 offset"
+      },
+      {
+        "id": "sid120",
+        "title": "SID D1 · 29″ × 120 · 44 offset"
+      },
+      {
+        "id": "pike120",
+        "title": "Pike C2 · 29″ × 120 · 44 offset"
+      },
+      {
+        "id": "pike130",
+        "title": "Pike C2 · 29″ × 130 · 44 offset"
+      },
+      {
+        "id": "pike140",
+        "title": "Pike C2 · 29″ × 140 · 44 offset"
+      },
+      {
+        "id": "pike275120",
+        "title": "Pike C2 · 27.5″ × 120 · 37 offset"
+      },
+      {
+        "id": "pike275130",
+        "title": "Pike C2 · 27.5″ × 130 · 37 offset"
+      },
+      {
+        "id": "pike275140",
+        "title": "Pike C2 · 27.5″ × 140 · 37 offset"
+      },
+      {
+        "id": "lyrik140",
+        "title": "Lyrik E1 · 29″ × 140 · 44 offset"
+      },
+      {
+        "id": "lyrik150",
+        "title": "Lyrik E1 · 29″ × 150 · 44 offset"
+      },
+      {
+        "id": "lyrik160",
+        "title": "Lyrik E1 · 29″ × 160 · 44 offset"
+      },
+      {
+        "id": "lyrik170",
+        "title": "Lyrik E1 · 29″ × 170 · 44 offset"
+      },
+      {
+        "id": "lyrik275140",
+        "title": "Lyrik E1 · 27.5″ × 140 · 37 offset"
+      },
+      {
+        "id": "lyrik275150",
+        "title": "Lyrik E1 · 27.5″ × 150 · 37 offset"
+      },
+      {
+        "id": "lyrik275160",
+        "title": "Lyrik E1 · 27.5″ × 160 · 37 offset"
+      },
+      {
+        "id": "lyrik275170",
+        "title": "Lyrik E1 · 27.5″ × 170 · 37 offset"
+      },
+      {
+        "id": "lyrik26140",
+        "title": "Lyrik D2 · 29″ × 140 · 44 offset"
+      },
+      {
+        "id": "lyrik26150",
+        "title": "Lyrik D2 · 29″ × 150 · 44 offset"
+      },
+      {
+        "id": "lyrik26160",
+        "title": "Lyrik D2 · 29″ × 160 · 44 offset"
+      },
+      {
+        "id": "zeb150",
+        "title": "ZEB B1 · 29″ × 150 · 44 offset"
+      },
+      {
+        "id": "zeb160",
+        "title": "ZEB B1 · 29″ × 160 · 44 offset"
+      },
+      {
+        "id": "zeb170",
+        "title": "ZEB B1 · 29″ × 170 · 44 offset"
+      },
+      {
+        "id": "zeb180",
+        "title": "ZEB B1 · 29″ × 180 · 44 offset"
+      },
+      {
+        "id": "zeb275150",
+        "title": "ZEB B1 · 27.5″ × 150 · 38 offset"
+      },
+      {
+        "id": "zeb275160",
+        "title": "ZEB B1 · 27.5″ × 160 · 38 offset"
+      },
+      {
+        "id": "zeb275170",
+        "title": "ZEB B1 · 27.5″ × 170 · 38 offset"
+      },
+      {
+        "id": "zeb275180",
+        "title": "ZEB B1 · 27.5″ × 180 · 38 offset"
+      },
+      {
+        "id": "wren32-120",
+        "title": "Wren inverted · 32″ × 120"
+      },
+      {
+        "id": "wren32-80",
+        "title": "Wren inverted · 32″ × 80"
+      },
+      {
+        "id": "wren29-150",
+        "title": "Wren inverted · 29″ × 150"
+      },
+      {
+        "id": "wren29-110",
+        "title": "Wren inverted · 29″ × 110"
+      }
+    ],
+    "gearing": [
+      {
+        "id": "gravel",
+        "title": "Gravel 12 · 10–44"
+      },
+      {
+        "id": "road",
+        "title": "Road 12 · 10–33"
+      },
+      {
+        "id": "eagle",
+        "title": "GX Eagle · 10–52"
+      },
+      {
+        "id": "mtb",
+        "title": "Shimano 12 · 10–51"
+      },
+      {
+        "id": "tour",
+        "title": "Touring 11 · 11–42"
+      },
+      {
+        "id": "classic",
+        "title": "Classic 10 · 11–32"
+      },
+      {
+        "id": "single",
+        "title": "Single speed · 18T"
+      },
+      {
+        "id": "track",
+        "title": "Track · 16T"
+      },
+      {
+        "id": "belt",
+        "title": "Belt · 22T"
+      },
+      {
+        "id": "xs1275",
+        "title": "GX AXS T-Type · 10–52"
+      },
+      {
+        "id": "xtr945",
+        "title": "XTR Di2 GS · 9–45"
+      },
+      {
+        "id": "xtr1051",
+        "title": "XTR Di2 SGS · 10–51"
+      },
+      {
+        "id": "x0-axs",
+        "title": "X0 AXS T-Type · 10–52"
+      },
+      {
+        "id": "xx-axs",
+        "title": "XX AXS T-Type · 10–52"
+      },
+      {
+        "id": "xxsl-axs",
+        "title": "XX SL AXS T-Type · 10–52"
+      },
+      {
+        "id": "eagle70",
+        "title": "Eagle 70 cable · 10–52"
+      },
+      {
+        "id": "eagle90",
+        "title": "Eagle 90 cable · 10–52"
+      },
+      {
+        "id": "gx-axs",
+        "title": "GX Eagle AXS · 10–52"
+      },
+      {
+        "id": "force-xplr",
+        "title": "Force XPLR AXS 12 · 10–44"
+      },
+      {
+        "id": "red-xplr",
+        "title": "RED XPLR AXS 13 · 10–46"
+      },
+      {
+        "id": "xt945",
+        "title": "XT Di2 GS · 9–45"
+      },
+      {
+        "id": "xt1051",
+        "title": "XT Di2 SGS · 10–51"
+      },
+      {
+        "id": "deore1051",
+        "title": "Deore Di2 SGS · 10–51"
+      },
+      {
+        "id": "ultegra-di2",
+        "title": "Ultegra Di2 · 11–34"
+      }
+    ],
+    "hanger": [
+      {
+        "id": "hanger",
+        "title": "Replaceable hanger"
+      },
+      {
+        "id": "udh",
+        "title": "UDH fitted"
+      },
+      {
+        "id": "full",
+        "title": "UDH interface · Full Mount"
+      },
+      {
+        "id": "sliding",
+        "title": "Sliding dropout"
+      },
+      {
+        "id": "fixed",
+        "title": "Single / track"
+      }
+    ],
+    "headset": [
+      {
+        "id": "taper",
+        "title": "Custom · tapered"
+      },
+      {
+        "id": "zs4456",
+        "title": "ZS44/28.6 · ZS56/40"
+      },
+      {
+        "id": "zs44",
+        "title": "ZS44/28.6 · EC44/40"
+      },
+      {
+        "id": "zs4956",
+        "title": "ZS49/28.6 · ZS56/40"
+      },
+      {
+        "id": "zs5656",
+        "title": "ZS56/28.6 · ZS56/40"
+      },
+      {
+        "id": "ec34",
+        "title": "EC34/28.6 · EC34/30"
+      },
+      {
+        "id": "ec3444",
+        "title": "EC34/28.6 · EC44/40"
+      },
+      {
+        "id": "is4252",
+        "title": "IS42/28.6 · IS52/40"
+      }
+    ],
+    "hub": [
+      {
+        "id": "track",
+        "title": "Track · 100 / 120"
+      },
+      {
+        "id": "road-qr",
+        "title": "Road QR · 100 / 130"
+      },
+      {
+        "id": "qr",
+        "title": "QR · 100 / 135"
+      },
+      {
+        "id": "road",
+        "title": "Road thru · 100 / 142"
+      },
+      {
+        "id": "mtb",
+        "title": "MTB thru · 100 / 142"
+      },
+      {
+        "id": "boost",
+        "title": "Boost · 110 / 148"
+      },
+      {
+        "id": "super",
+        "title": "Super Boost · 110 / 157"
+      },
+      {
+        "id": "dh",
+        "title": "Downhill · 110 / 157"
+      },
+      {
+        "id": "fat",
+        "title": "Fat · 150 / 197"
+      }
+    ],
+    "post": [
+      {
+        "id": "allroad",
+        "title": "Rigid · 27.2 × 350"
+      },
+      {
+        "id": "mtb",
+        "title": "Rigid · 31.6 × 410"
+      },
+      {
+        "id": "rigid309",
+        "title": "Rigid · 30.9 × 410"
+      },
+      {
+        "id": "rigid349",
+        "title": "Rigid · 34.9 × 410"
+      },
+      {
+        "id": "v3-31.6-90",
+        "title": "OneUp V3 · 31.6 × 90"
+      },
+      {
+        "id": "v3-31.6-120",
+        "title": "OneUp V3 · 31.6 × 120"
+      },
+      {
+        "id": "v3-31.6-150",
+        "title": "OneUp V3 · 31.6 × 150"
+      },
+      {
+        "id": "v3-31.6-180",
+        "title": "OneUp V3 · 31.6 × 180"
+      },
+      {
+        "id": "v3-31.6-210",
+        "title": "OneUp V3 · 31.6 × 210"
+      },
+      {
+        "id": "v3-31.6-240",
+        "title": "OneUp V3 · 31.6 × 240"
+      },
+      {
+        "id": "v3-30.9-90",
+        "title": "OneUp V3 · 30.9 × 90"
+      },
+      {
+        "id": "v3-30.9-120",
+        "title": "OneUp V3 · 30.9 × 120"
+      },
+      {
+        "id": "v3-30.9-150",
+        "title": "OneUp V3 · 30.9 × 150"
+      },
+      {
+        "id": "v3-30.9-180",
+        "title": "OneUp V3 · 30.9 × 180"
+      },
+      {
+        "id": "v3-30.9-210",
+        "title": "OneUp V3 · 30.9 × 210"
+      },
+      {
+        "id": "v3-30.9-240",
+        "title": "OneUp V3 · 30.9 × 240"
+      },
+      {
+        "id": "v3-34.9-90",
+        "title": "OneUp V3 · 34.9 × 90"
+      },
+      {
+        "id": "v3-34.9-120",
+        "title": "OneUp V3 · 34.9 × 120"
+      },
+      {
+        "id": "v3-34.9-150",
+        "title": "OneUp V3 · 34.9 × 150"
+      },
+      {
+        "id": "v3-34.9-180",
+        "title": "OneUp V3 · 34.9 × 180"
+      },
+      {
+        "id": "v3-34.9-210",
+        "title": "OneUp V3 · 34.9 × 210"
+      },
+      {
+        "id": "v3-34.9-240",
+        "title": "OneUp V3 · 34.9 × 240"
+      },
+      {
+        "id": "v3-27.2-90",
+        "title": "OneUp V3 · 27.2 × 90"
+      },
+      {
+        "id": "v3-27.2-120",
+        "title": "OneUp V3 · 27.2 × 120"
+      },
+      {
+        "id": "generic-80",
+        "title": "Generic · 31.6 × 80"
+      },
+      {
+        "id": "generic-100",
+        "title": "Generic · 31.6 × 100"
+      },
+      {
+        "id": "generic-125",
+        "title": "Generic · 31.6 × 125"
+      },
+      {
+        "id": "generic-150",
+        "title": "Generic · 31.6 × 150"
+      },
+      {
+        "id": "generic-170",
+        "title": "Generic · 31.6 × 170"
+      },
+      {
+        "id": "generic-175",
+        "title": "Generic · 31.6 × 175"
+      },
+      {
+        "id": "generic-180",
+        "title": "Generic · 31.6 × 180"
+      },
+      {
+        "id": "generic-200",
+        "title": "Generic · 31.6 × 200"
+      },
+      {
+        "id": "generic-210",
+        "title": "Generic · 31.6 × 210"
+      },
+      {
+        "id": "generic-225",
+        "title": "Generic · 31.6 × 225"
+      },
+      {
+        "id": "generic-240",
+        "title": "Generic · 31.6 × 240"
+      },
+      {
+        "id": "generic-250",
+        "title": "Generic · 31.6 × 250"
+      }
+    ],
+    "shell": [
+      {
+        "id": "bsa68",
+        "title": "BSA · 68 mm"
+      },
+      {
+        "id": "bsa73",
+        "title": "BSA · 73 mm"
+      },
+      {
+        "id": "bsa83",
+        "title": "BSA · 83 mm"
+      },
+      {
+        "id": "bsa100",
+        "title": "BSA · 100 mm"
+      },
+      {
+        "id": "t4768",
+        "title": "T47 · 68 mm"
+      },
+      {
+        "id": "t4773",
+        "title": "T47 · 73 mm"
+      },
+      {
+        "id": "t47855",
+        "title": "T47 · 85.5 mm"
+      },
+      {
+        "id": "t47865",
+        "title": "T47 · 86.5 mm"
+      },
+      {
+        "id": "bb86",
+        "title": "BB86 · 86.5 mm"
+      },
+      {
+        "id": "bb92",
+        "title": "BB92 · 92 mm"
+      },
+      {
+        "id": "pf30",
+        "title": "PF30 · 68 mm"
+      },
+      {
+        "id": "pf3073",
+        "title": "PF30 · 73 mm"
+      },
+      {
+        "id": "bb30",
+        "title": "BB30 · 68 mm"
+      }
+    ],
+    "stem": [
+      {
+        "id": "one-35",
+        "title": "OneUp · 35 × 0°"
+      },
+      {
+        "id": "one-42",
+        "title": "OneUp · 42 × 0°"
+      },
+      {
+        "id": "one-50",
+        "title": "OneUp · 50 × 0°"
+      },
+      {
+        "id": "s-30",
+        "title": "Generic · 30 × 0°"
+      },
+      {
+        "id": "s-32",
+        "title": "Generic · 32 × 0°"
+      },
+      {
+        "id": "s-35",
+        "title": "Generic · 35 × 0°"
+      },
+      {
+        "id": "s-40",
+        "title": "Generic · 40 × 0°"
+      },
+      {
+        "id": "s-45",
+        "title": "Generic · 45 × 0°"
+      },
+      {
+        "id": "s-50",
+        "title": "Generic · 50 × 0°"
+      },
+      {
+        "id": "s-55",
+        "title": "Generic · 55 × 0°"
+      },
+      {
+        "id": "s-60",
+        "title": "Generic · 60 × 0°"
+      },
+      {
+        "id": "s-65",
+        "title": "Generic · 65 × 0°"
+      },
+      {
+        "id": "s-70",
+        "title": "Generic · 70 × 0°"
+      },
+      {
+        "id": "s-75",
+        "title": "Generic · 75 × −6°"
+      },
+      {
+        "id": "s-80",
+        "title": "Generic · 80 × −6°"
+      },
+      {
+        "id": "s-90",
+        "title": "Generic · 90 × −6°"
+      },
+      {
+        "id": "s-100",
+        "title": "Generic · 100 × −6°"
+      },
+      {
+        "id": "s-110",
+        "title": "Generic · 110 × −6°"
+      },
+      {
+        "id": "s-120",
+        "title": "Generic · 120 × −6°"
+      },
+      {
+        "id": "s-130",
+        "title": "Generic · 130 × −6°"
+      }
+    ],
+    "wheel": [
+      {
+        "id": "20",
+        "title": "20″ × 1.75"
+      },
+      {
+        "id": "24",
+        "title": "24″ × 2.1"
+      },
+      {
+        "id": "26",
+        "title": "26″ × 2.3"
+      },
+      {
+        "id": "650b",
+        "title": "650B × 47"
+      },
+      {
+        "id": "275",
+        "title": "27.5″ × 2.4"
+      },
+      {
+        "id": "700",
+        "title": "700C × 28"
+      },
+      {
+        "id": "700-32",
+        "title": "700C × 32"
+      },
+      {
+        "id": "700-38",
+        "title": "700C × 38"
+      },
+      {
+        "id": "gravel",
+        "title": "700C × 40"
+      },
+      {
+        "id": "gravel45",
+        "title": "700C × 45"
+      },
+      {
+        "id": "700-50",
+        "title": "700C × 50"
+      },
+      {
+        "id": "29",
+        "title": "29″ × 2.25"
+      },
+      {
+        "id": "trail",
+        "title": "29″ × 2.4"
+      },
+      {
+        "id": "plus",
+        "title": "29″ × 2.8"
+      },
+      {
+        "id": "32-50",
+        "title": "32″ × 2.15 · 50-686"
+      },
+      {
+        "id": "32",
+        "title": "32″ × 2.4 · 61-686"
+      },
+      {
+        "id": "36",
+        "title": "36″ × 2.25"
+      },
+      {
+        "id": "trail25",
+        "title": "29″ × 2.5"
+      },
+      {
+        "id": "mx25",
+        "title": "27.5″ × 2.5"
+      },
+      {
+        "id": "mx26",
+        "title": "27.5″ × 2.6"
+      },
+      {
+        "id": "29-26",
+        "title": "29″ × 2.6"
+      },
+      {
+        "id": "29-22",
+        "title": "29″ × 2.2"
+      },
+      {
+        "id": "29-235",
+        "title": "29″ × 2.35"
+      },
+      {
+        "id": "29-3",
+        "title": "29″ × 3.0"
+      },
+      {
+        "id": "26-fat",
+        "title": "26″ × 4.8"
+      }
+    ]
+  },
+  "example": {
+    "bike": "trail",
+    "choices": {
+      "hub": "boost"
+    },
+    "g": {
+      "ankleAbove": 59.0,
+      "ankleAngle": 8.0,
+      "ankleFromHeel": 51.0,
+      "arm": 635.0,
+      "armBoot": 0.0,
+      "armBootSpan": 40.0,
+      "armGuard": true,
+      "armLeft": [],
+      "armMode": "wide",
+      "armRight": [],
+      "asymmetric": false,
+      "axleThread": 1.0,
+      "axleToSeat": 385.0,
+      "barAngle": 0.0,
+      "barClamp": 35.0,
+      "barClampMax": 60.0,
+      "barDistance": 785.0,
+      "barDrop": 122.0,
+      "barMethod": "sweep",
+      "barMinWidth": 740.0,
+      "barReach": 44.0,
+      "barRise": 35.0,
+      "barStock": 800.0,
+      "barStraight": 90.0,
+      "barStyle": "flat",
+      "barSweep": 8.0,
+      "barUpsweep": 5.0,
+      "barWidth": 800.0,
+      "barX": 460.0,
+      "barY": 645.0,
+      "bbHeight": 278.0,
+      "bbMode": "drop",
+      "bbPresent": true,
+      "bbStandard": "BSA",
+      "bbWidth": 73.0,
+      "bigCog": 52.0,
+      "bikeMass": 10.0,
+      "bottleBoss": 64.0,
+      "bottleDia": 74.0,
+      "bottleDt": false,
+      "bottleDtPos": 200.0,
+      "bottleHeight": 210.0,
+      "bottleSt": false,
+      "bottleStPos": 195.0,
+      "brace": false,
+      "braceA": 320.0,
+      "braceB": 420.0,
+      "brakes": "disc",
+      "bridgeCS": 370.0,
+      "bridgeCSDrill": 6.0,
+      "bridgeCSHole": false,
+      "bridgeCSLeft": 0.0,
+      "bridgeCSMode": "gap",
+      "bridgeOffset": 5.0,
+      "bridgeSS": 395.0,
+      "bridgeSSDrill": 6.0,
+      "bridgeSSHole": false,
+      "bridgeSSLeft": 0.0,
+      "bridgeSSMode": "gap",
+      "cassette": "10,12,14,16,18,21,24,28,32,38,44,52",
+      "chainLine": 55.0,
+      "chainPitch": 12.7,
+      "chainX": 424.0,
+      "chainlineMid": false,
+      "chainstay": 450.0,
+      "cleat": 87.0,
+      "collar": 39.0,
+      "collarDia": 38.1,
+      "compartment": 690.0,
+      "crank": 165.0,
+      "crankAngle": -38.0,
+      "crankBcd": 0.0,
+      "crankBolts": 8.0,
+      "crankCheckEnd": 0.0,
+      "crankCheckStart": 0.0,
+      "crankMount": "GX T-Type 8-bolt",
+      "crankThick": 16.0,
+      "crownDepth": 15.0,
+      "crownRace": 40.0,
+      "csBridgeFromTyre": 10.0,
+      "csDatum": "surface",
+      "csEndX": 16.0,
+      "csEndY": -2.0,
+      "csInset": -2.0,
+      "csRoot": 19.0,
+      "csShift": 0.0,
+      "derailleur": "Eagle Transmission",
+      "downOffset": 0.0,
+      "downPresent": true,
+      "drive": "derailleur",
+      "driveWidth": 6.6,
+      "drop": 58.0,
+      "dropoutInset": 4.0,
+      "dropoutType": "thru",
+      "enableCSBridge": false,
+      "enableSSBridge": false,
+      "extMode": "center",
+      "femur": 458.0,
+      "fenders": false,
+      "fitWidth": true,
+      "flare": 12.0,
+      "foot": 267.0,
+      "forearm": 315.0,
+      "forkAxle": 15.0,
+      "forkBsd": 0.0,
+      "forkHub": 110.0,
+      "forkLength": 541.0,
+      "forkMaxBrake": 220.0,
+      "forkMaxDiameter": 770.0,
+      "forkMaxEdge": 0.0,
+      "forkMaxWidth": 81.0,
+      "forkMinBrake": 180.0,
+      "forkMode": "direct",
+      "forkModel": "pike",
+      "forkTrim": "",
+      "forkType": "suspension",
+      "frameMinimum": 0.0,
+      "freehub": "XD",
+      "frontAxle": 15.0,
+      "frontBrakeMount": "Post mount",
+      "frontBsd": 622.0,
+      "frontCenter": 610.0,
+      "frontCross": 2.0,
+      "frontCrossNd": -1.0,
+      "frontDia": 744.0,
+      "frontErd": 580.0,
+      "frontFd": 30.0,
+      "frontFenderDepth": 12.0,
+      "frontFenderGap": 12.0,
+      "frontFn": 25.0,
+      "frontHub": 110.0,
+      "frontMass": 45.0,
+      "frontMode": "stack",
+      "frontNativeRotor": 180.0,
+      "frontPattern": "spokes",
+      "frontPd": 44.0,
+      "frontPn": 44.0,
+      "frontRack": false,
+      "frontRackGap": 30.0,
+      "frontRackLength": 285.0,
+      "frontRim": 27.0,
+      "frontRimOffset": 0.0,
+      "frontRimWidth": 30.0,
+      "frontRotor": 180.0,
+      "frontRotorBolts": 6.0,
+      "frontRotorMount": "6-bolt",
+      "frontSpokeAdjust": 0.0,
+      "frontSpokes": 32.0,
+      "frontTire": 61.0,
+      "frontX": 604.0,
+      "gearCount": 12.0,
+      "gripWidth": 134.0,
+      "gripX": 40.0,
+      "gripY": 11.0,
+      "handAngle": 48.0,
+      "handDistance": 852.0,
+      "handPosition": "tops",
+      "hanger": "full",
+      "headAngle": 66.0,
+      "headFlat": 12.0,
+      "headInset": 12.0,
+      "headLength": 152.0,
+      "headProfile": "taper",
+      "headTransition": 32.0,
+      "headWaist": 42.0,
+      "headset": "ZS44/28.6 · ZS56/40",
+      "height": 1780.0,
+      "hipRise": 76.0,
+      "hipSetback": 22.0,
+      "holeStep": 5.0,
+      "hubWidth": 148.0,
+      "innerRingDia": 0.0,
+      "inseam": 833.0,
+      "leftCsInset": -9.0,
+      "leftCsX": 16.0,
+      "leftCsY": -2.0,
+      "leftSsInset": -9.0,
+      "leftSsX": 8.0,
+      "leftSsY": 16.0,
+      "legacyRingProfile": false,
+      "lowerBore": 56.0,
+      "lowerExt": 41.0,
+      "lowerStack": 4.0,
+      "mechModel": "GX AXS T-Type",
+      "minGap": 5.0,
+      "nonDriveFace": 10.0,
+      "pedalHeight": 106.0,
+      "pedalHoles": 1.0,
+      "pedalStack": 14.0,
+      "pedalWidth": 90.0,
+      "plateThick": 5.0,
+      "postAllowance": 0.0,
+      "postClearDepth": 0.0,
+      "postDia": 31.6,
+      "postLength": 489.0,
+      "postMinimum": 115.0,
+      "postSetback": 0.0,
+      "postShim": 0.0,
+      "postStack": 30.0,
+      "postTravel": 180.0,
+      "postType": "dropper",
+      "qFactor": 174.0,
+      "rake": 44.0,
+      "reach": 445.0,
+      "rearAxle": 12.0,
+      "rearBrakeMount": "Post mount",
+      "rearBsd": 622.0,
+      "rearCross": 2.0,
+      "rearCrossNd": -1.0,
+      "rearDia": 744.0,
+      "rearErd": 580.0,
+      "rearFd": 19.0,
+      "rearFenderDepth": 12.0,
+      "rearFenderGap": 12.0,
+      "rearFn": 34.0,
+      "rearMode": "length",
+      "rearNativeRotor": 180.0,
+      "rearPattern": "spokes",
+      "rearPd": 48.0,
+      "rearPn": 46.0,
+      "rearRack": false,
+      "rearRackGap": 30.0,
+      "rearRackLength": 330.0,
+      "rearRim": 27.0,
+      "rearRimOffset": 0.0,
+      "rearRimWidth": 30.0,
+      "rearRotor": 180.0,
+      "rearRotorBolts": 6.0,
+      "rearRotorMount": "6-bolt",
+      "rearSpokeAdjust": 0.0,
+      "rearSpokes": 32.0,
+      "rearTire": 61.0,
+      "referenceCrank": false,
+      "riderMass": 75.0,
+      "ring": 32.0,
+      "ring2": 0.0,
+      "ring3": 0.0,
+      "ringDia": 0.0,
+      "ringOffset": 3.0,
+      "ringSpacing": 7.5,
+      "ringThick": 4.0,
+      "rotorOffset": 18.0,
+      "rotorThick": 1.8,
+      "saddleAxisPitch": 0.0,
+      "saddleDepth": 46.0,
+      "saddleHeight": 732.0,
+      "saddleLength": 250.0,
+      "saddleLimits": false,
+      "saddleMaxSlide": 0.0,
+      "saddleMinSlide": 0.0,
+      "saddleMode": "polar",
+      "saddleRailAngle": 0.0,
+      "saddleRailX": -10.0,
+      "saddleRails": false,
+      "saddleRefX": 0.0,
+      "saddleRefY": 0.0,
+      "saddleShift": 0.0,
+      "saddleTilt": 0.0,
+      "saddleX": -208.0,
+      "saddleY": 703.0,
+      "sag": 33.0,
+      "seatAngle": 75.5,
+      "seatBore": 0.0,
+      "seatClamp": 16.0,
+      "seatCollarLip": 3.0,
+      "seatExt": 53.0,
+      "seatLength": 385.0,
+      "seatMode": "cc",
+      "seatOffset": 0.0,
+      "seatSlot": 32.0,
+      "shiftControl": "wireless",
+      "shoeLength": 270.0,
+      "shoulders": 410.0,
+      "sliderAxis": 0.0,
+      "sliderLift": 0.0,
+      "sliderModel": "fixed",
+      "sliderPosition": 0.0,
+      "sliderTravel": 20.0,
+      "slotDia": 5.0,
+      "smallCog": 10.0,
+      "spacers": 15.0,
+      "spindle": 28.99,
+      "sprocket": 21.0,
+      "ssBridgeFromTyre": 18.0,
+      "ssDrop": 67.0,
+      "ssEndX": 8.0,
+      "ssEndY": 16.0,
+      "ssInset": -2.0,
+      "ssMount": "top",
+      "ssRoot": 9.0,
+      "stFirst": true,
+      "stack": 636.0,
+      "stanchion": 35.0,
+      "standoverAt": 50.0,
+      "standoverMode": "percent",
+      "standoverX": 120.0,
+      "steerAngle": 0.0,
+      "steerer": 28.6,
+      "stem": 42.0,
+      "stemAngle": 0.0,
+      "stemClamp": 35.0,
+      "stemFace": 55.0,
+      "stemOffset": 0.0,
+      "thirdRingDia": 0.0,
+      "tibia": 442.0,
+      "topAngle": 8.0,
+      "topLength": 555.0,
+      "topPresent": true,
+      "torso": 588.0,
+      "torsoAngle": 40.0,
+      "travel": 130.0,
+      "upperBore": 44.0,
+      "upperExt": 25.0,
+      "upperStack": 9.0,
+      "wheelGap": 22.0,
+      "wristBack": 26.0,
+      "wristRise": 24.0,
+      "yoke": false,
+      "yokeDs": false,
+      "yokeLength": 120.0,
+      "yokeRise": 0.0,
+      "yokeWidth": 48.0
+    },
+    "tubes": {
+      "bb": {
+        "bends": [],
+        "crop": 0.0,
+        "customDensity": 0.0,
+        "h": 40.0,
+        "h2": 40.0,
+        "la": 0.0,
+        "label": "BB shell",
+        "lb": 0.0,
+        "loss": 0.0,
+        "material": "Steel",
+        "mode": "",
+        "rawButts": false,
+        "reverse": false,
+        "spec": "",
+        "stock": 0.0,
+        "ta": 0.0,
+        "taper": 0.0,
+        "taperStart": 0.0,
+        "tb": 0.0,
+        "w": 40.0,
+        "w2": 40.0,
+        "wa": 3.0,
+        "wall": 3.0,
+        "wb": 3.0
+      },
+      "brace": {
+        "bends": [],
+        "crop": 0.0,
+        "customDensity": 0.0,
+        "h": 25.4,
+        "h2": 25.4,
+        "la": 0.0,
+        "label": "Cross brace",
+        "lb": 0.0,
+        "loss": 0.0,
+        "material": "Steel",
+        "mode": "",
+        "rawButts": false,
+        "reverse": false,
+        "spec": "",
+        "stock": 0.0,
+        "ta": 0.0,
+        "taper": 0.0,
+        "taperStart": 0.0,
+        "tb": 0.0,
+        "w": 25.4,
+        "w2": 25.4,
+        "wa": 0.8,
+        "wall": 0.8,
+        "wb": 0.8
+      },
+      "cbr": {
+        "bends": [],
+        "crop": 0.0,
+        "customDensity": 0.0,
+        "h": 16.0,
+        "h2": 16.0,
+        "la": 0.0,
+        "label": "Chainstay bridge",
+        "lb": 0.0,
+        "loss": 0.0,
+        "material": "Steel",
+        "mode": "",
+        "rawButts": false,
+        "reverse": false,
+        "spec": "",
+        "stock": 0.0,
+        "ta": 0.0,
+        "taper": 0.0,
+        "taperStart": 0.0,
+        "tb": 0.0,
+        "w": 16.0,
+        "w2": 16.0,
+        "wa": 0.8,
+        "wall": 0.8,
+        "wb": 0.8
+      },
+      "cs": {
+        "bends": [
+          {
+            "angle": 3.0,
+            "at": 0.0,
+            "radius": 115.0,
+            "rise": 0.0,
+            "roll": 0.0,
+            "side": 0.0,
+            "straight": 80.0
+          },
+          {
+            "angle": -16.0,
+            "at": 0.0,
+            "radius": 115.0,
+            "rise": 0.0,
+            "roll": 0.0,
+            "side": 0.0,
+            "straight": 230.0
+          }
+        ],
+        "crop": 0.0,
+        "customDensity": 0.0,
+        "h": 16.0,
+        "h2": 22.0,
+        "la": 55.0,
+        "label": "Chainstay",
+        "lb": 0.0,
+        "loss": 0.0,
+        "material": "Steel",
+        "mode": "feed",
+        "rawButts": false,
+        "reverse": false,
+        "spec": "",
+        "stock": 0.0,
+        "ta": 0.0,
+        "taper": 210.0,
+        "taperStart": 0.0,
+        "tb": 0.0,
+        "w": 16.0,
+        "w2": 15.0,
+        "wa": 0.95,
+        "wall": 0.8,
+        "wb": 0.8
+      },
+      "dt": {
+        "bends": [],
+        "crop": 0.0,
+        "customDensity": 0.0,
+        "h": 38.1,
+        "h2": 38.1,
+        "la": 105.0,
+        "label": "Down tube",
+        "lb": 90.0,
+        "loss": 0.0,
+        "material": "Steel",
+        "mode": "",
+        "rawButts": false,
+        "reverse": false,
+        "spec": "",
+        "stock": 0.0,
+        "ta": 0.0,
+        "taper": 0.0,
+        "taperStart": 0.0,
+        "tb": 0.0,
+        "w": 38.1,
+        "w2": 38.1,
+        "wa": 1.0,
+        "wall": 0.7,
+        "wb": 1.0
+      },
+      "ht": {
+        "bends": [],
+        "crop": 0.0,
+        "customDensity": 0.0,
+        "h": 60.0,
+        "h2": 48.0,
+        "la": 0.0,
+        "label": "Head tube",
+        "lb": 0.0,
+        "loss": 0.0,
+        "material": "Steel",
+        "mode": "",
+        "rawButts": false,
+        "reverse": false,
+        "spec": "",
+        "stock": 0.0,
+        "ta": 0.0,
+        "taper": 0.0,
+        "taperStart": 0.0,
+        "tb": 0.0,
+        "w": 60.0,
+        "w2": 48.0,
+        "wa": 2.0,
+        "wall": 2.0,
+        "wb": 2.0
+      },
+      "sbr": {
+        "bends": [],
+        "crop": 0.0,
+        "customDensity": 0.0,
+        "h": 12.7,
+        "h2": 12.7,
+        "la": 0.0,
+        "label": "Seatstay bridge",
+        "lb": 0.0,
+        "loss": 0.0,
+        "material": "Steel",
+        "mode": "",
+        "rawButts": false,
+        "reverse": false,
+        "spec": "",
+        "stock": 0.0,
+        "ta": 0.0,
+        "taper": 0.0,
+        "taperStart": 0.0,
+        "tb": 0.0,
+        "w": 12.7,
+        "w2": 12.7,
+        "wa": 0.8,
+        "wall": 0.8,
+        "wb": 0.8
+      },
+      "ss": {
+        "bends": [
+          {
+            "angle": 6.0,
+            "at": 0.0,
+            "radius": 115.0,
+            "rise": 0.0,
+            "roll": 0.0,
+            "side": 0.0,
+            "straight": 56.0
+          },
+          {
+            "angle": -21.0,
+            "at": 0.0,
+            "radius": 115.0,
+            "rise": 0.0,
+            "roll": 0.0,
+            "side": 0.0,
+            "straight": 236.0
+          }
+        ],
+        "crop": 0.0,
+        "customDensity": 0.0,
+        "h": 13.0,
+        "h2": 15.9,
+        "la": 45.0,
+        "label": "Seatstay",
+        "lb": 0.0,
+        "loss": 0.0,
+        "material": "Steel",
+        "mode": "feed",
+        "rawButts": false,
+        "reverse": false,
+        "spec": "",
+        "stock": 0.0,
+        "ta": 0.0,
+        "taper": 210.0,
+        "taperStart": 0.0,
+        "tb": 0.0,
+        "w": 13.0,
+        "w2": 15.9,
+        "wa": 0.8,
+        "wall": 0.75,
+        "wb": 0.75
+      },
+      "st": {
+        "bends": [],
+        "crop": 0.0,
+        "customDensity": 0.0,
+        "h": 34.9,
+        "h2": 34.9,
+        "la": 90.0,
+        "label": "Seat tube",
+        "lb": 115.0,
+        "loss": 0.0,
+        "material": "Steel",
+        "mode": "",
+        "rawButts": false,
+        "reverse": false,
+        "spec": "",
+        "stock": 0.0,
+        "ta": 0.0,
+        "taper": 0.0,
+        "taperStart": 0.0,
+        "tb": 0.0,
+        "w": 34.9,
+        "w2": 34.9,
+        "wa": 1.0,
+        "wall": 0.8,
+        "wb": 1.2
+      },
+      "tt": {
+        "bends": [],
+        "crop": 0.0,
+        "customDensity": 0.0,
+        "h": 31.8,
+        "h2": 31.8,
+        "la": 85.0,
+        "label": "Top tube",
+        "lb": 85.0,
+        "loss": 0.0,
+        "material": "Steel",
+        "mode": "",
+        "rawButts": false,
+        "reverse": false,
+        "spec": "",
+        "stock": 0.0,
+        "ta": 0.0,
+        "taper": 0.0,
+        "taperStart": 0.0,
+        "tb": 0.0,
+        "w": 31.8,
+        "w2": 31.8,
+        "wa": 0.9,
+        "wall": 0.65,
+        "wb": 0.9
+      }
+    },
+    "measurements": {
+      "actualTop": 601.6872846656152,
+      "armLateral": 128.0,
+      "armReach": 464.4637452323811,
+      "armReserve": 170.5362547676189,
+      "axleToSeat": 400.06052219556403,
+      "barCutEach": 0.0,
+      "barDistance": 834.7793515366577,
+      "barX": 465.67586524719195,
+      "barY": 692.8221664166367,
+      "bareFrameMax": 158.0,
+      "bareFrameMin": 155.0,
+      "bbHeight": 314.0,
+      "bbTireGap": 58.0,
+      "bossCount": 0.0,
+      "bottomOutBbHeight": 280.1000982054423,
+      "bottomOutHeadAngle": 70.37856951779735,
+      "bottomOutPedalGround": 101.1000982054423,
+      "bottomOutPitch": -4.378569517797349,
+      "bottomOutReach": 492.2573280933248,
+      "bottomOutSeatAngle": 79.87856951779735,
+      "bottomOutStack": 600.1697451041837,
+      "bottomOutTrail": 85.90753927638218,
+      "bottomOutWheelbase": 1160.6868970387404,
+      "bridgeCSAxle": 390.00000000000017,
+      "bridgeCSClear": 10.00000000000017,
+      "bridgeCSDWidth": 15.0,
+      "bridgeCSDrillAt": 33.488286434062836,
+      "bridgeCSDriveAxle": 390.00000000000017,
+      "bridgeCSDriveFace": 390.08036430481025,
+      "bridgeCSHole": 390.08036430481025,
+      "bridgeCSLWidth": 15.0,
+      "bridgeCSLeftRun": 377.5730306580413,
+      "bridgeCSLength": 66.97657286812567,
+      "bridgeCSRun": 377.5730306580413,
+      "bridgeCSSkew": 0.0,
+      "bridgeCSWidth": 51.022932077727575,
+      "bridgeSSAxle": 396.35,
+      "bridgeSSClear": 18.00000000000002,
+      "bridgeSSDWidth": 15.9,
+      "bridgeSSDrillAt": 32.518119620569465,
+      "bridgeSSDriveAxle": 396.35,
+      "bridgeSSDriveFace": 396.5130518615251,
+      "bridgeSSHole": 396.5130518615251,
+      "bridgeSSLWidth": 15.9,
+      "bridgeSSLeftRun": 385.1286517254003,
+      "bridgeSSLength": 65.03623924113893,
+      "bridgeSSRun": 385.1286517254003,
+      "bridgeSSSkew": 0.0,
+      "bridgeSSWidth": 47.72188413287331,
+      "chainLength": 1437.034024600706,
+      "chainX": 446.24656861425836,
+      "chainstay": 450.0,
+      "chainstayGap": 9.834675664950119,
+      "clampClearance": 421.0,
+      "cogRadius": 42.60536398778333,
+      "compartment": 649.1478497301475,
+      "compressionGap": 41.2828800108565,
+      "crankGap": 11.665247661424184,
+      "crownGap": 24.566500623962384,
+      "csArmGap": 11.665247661424184,
+      "csChord": 417.7823385627259,
+      "csGap": 9.834675664950119,
+      "csGapStation": 339.9808549201804,
+      "csLArmGap": 11.748386953137533,
+      "csLChord": 417.7823385627259,
+      "csLGap": 9.834675664950119,
+      "csLGapStation": 339.9808549201804,
+      "csLLength": 420.1160739833752,
+      "csLOrigin": 16.12430782356383,
+      "csLRun": 413.8756847350906,
+      "csLength": 420.1160739833752,
+      "csOrigin": 16.12430782356383,
+      "csRun": 413.8756847350906,
+      "dax": -384.07580044775654,
+      "day": 234.49046784552905,
+      "downAngle": 48.19833709751441,
+      "downLength": 729.2938128920533,
+      "drop": 58.0,
+      "dropperExtension": 33.48658563890646,
+      "dtHeadAngle": 65.80166290248559,
+      "effectiveOffset": 0.0,
+      "effectiveSeatAngle": 75.49999999999999,
+      "elbowAngle": 94.01101585440537,
+      "elbowOut": 64.94193311190921,
+      "fitArms": 1.0,
+      "fitLegs": 1.0,
+      "forkAC": 541.0,
+      "forkAxial": 539.2077521697921,
+      "forkSagged": 506.2077521697921,
+      "frameMass": 2294.617820638308,
+      "frontAdjustedSpokeDS": 276.5163963891828,
+      "frontAdjustedSpokeND": 276.01869043972306,
+      "frontBraceDS": 6.228431442504028,
+      "frontBraceND": 5.19660538075686,
+      "frontCasingHeight": 61.0,
+      "frontCenter": 752.7439941696048,
+      "frontCircumference": 2337.344934270806,
+      "frontEffectiveDS": 30.0,
+      "frontEffectiveND": 25.0,
+      "frontGap": 129.75968527524725,
+      "frontLaceDS": 45.0,
+      "frontLaceND": 45.0,
+      "frontLoad": 40.58641463516249,
+      "frontRotorRise": 0.0,
+      "frontSpokeDS": 276.5163963891828,
+      "frontSpokeND": 276.01869043972306,
+      "frontTensionRatio": 119.7840102261021,
+      "frontX": 750.5061763626,
+      "gapAtBB": 0.0,
+      "gearInches": 44.63442069741283,
+      "gearRange": 520.0,
+      "gearRatio": 1.5238095238095237,
+      "gripSpan": 666.0,
+      "gripX": 431.5244424145108,
+      "gripY": 721.9604259603998,
+      "handAngle": 59.1327306089239,
+      "handDistance": 841.094644528234,
+      "headAngle": 66.0,
+      "headBottomX": 502.78998783753445,
+      "headBottomY": 506.20156215342024,
+      "headLength": 142.0820789602785,
+      "hipAngle": 91.62807036546634,
+      "htx": 665.2122336471664,
+      "hty": 257.9350259316846,
+      "hubOLD": 148.0,
+      "jigSeatOffset": 0.0,
+      "kneeAngle": 132.96248892954014,
+      "kneeToAxle": 0.7150402294147682,
+      "leanAngle": 37.33319573818583,
+      "legReserve": 35.04382686052918,
+      "linkCount": 113.15228540163041,
+      "links": 114.0,
+      "lowerExt": 41.0,
+      "lowerLip": 6.633377203237281,
+      "maxDrop": 213.48658563890646,
+      "maxKnee": 147.91204844279613,
+      "mechTrail": 107.30603122419768,
+      "minKnee": 72.91462812182996,
+      "nominalSeatBore": 32.5,
+      "outerRingLine": 55.0,
+      "peakKneeAngleAt": 277.19714922781793,
+      "pedalGround": 135.0,
+      "pedalHeight": 149.0,
+      "postAvailable": 418.0,
+      "postBelowClamp": 245.51341436109354,
+      "postInsertion": 242.51341436109354,
+      "postMargin": 175.48658563890646,
+      "postMinimumMargin": 127.51341436109354,
+      "postShown": 246.48658563890646,
+      "railClampX": -171.38175408748023,
+      "railClampY": 662.6840727567749,
+      "reach": 445.0,
+      "rearAdjustedSpokeDS": 274.2153781352958,
+      "rearAdjustedSpokeND": 276.31901045525524,
+      "rearBraceDS": 3.97312786177642,
+      "rearBraceND": 7.06793937456275,
+      "rearCasingHeight": 61.0,
+      "rearCircumference": 2337.344934270806,
+      "rearEffectiveDS": 19.0,
+      "rearEffectiveND": 34.0,
+      "rearLaceDS": 45.0,
+      "rearLaceND": 45.0,
+      "rearRotorRise": 0.0,
+      "rearSpokeDS": 274.2153781352958,
+      "rearSpokeND": 276.31901045525524,
+      "rearTensionRatio": 56.31105217957016,
+      "rideRailHeight": 243.48658563890646,
+      "ringGap": 7.853743202646707,
+      "ringRadius": 64.78458745735237,
+      "rollout": 3561.6684712697993,
+      "saddleDrop": 15.861906340138148,
+      "saddleHeight": 732.0,
+      "saddleToBar": 648.9540282150431,
+      "saddleX": -183.2781629678512,
+      "saddleY": 708.6840727567749,
+      "saggedBbHeight": 314.0,
+      "saggedHeadAngle": 66.0,
+      "saggedPedalGround": 135.0,
+      "saggedPitch": 0.0,
+      "saggedReach": 445.0,
+      "saggedSeatAngle": 75.5,
+      "saggedStack": 636.0,
+      "saggedTrail": 117.4610746805094,
+      "saggedWheelbase": 1196.7527449768584,
+      "seatAngle": 75.5,
+      "seatCC": 385.0,
+      "seatCT": 438.0,
+      "seatExt": 53.0,
+      "seatLip": 34.1193791652438,
+      "seatOffset": 0.0,
+      "seatTireGap": 28.060522195563976,
+      "seatstayGap": 13.12677950130363,
+      "shiftFittings": 0.0,
+      "speed90": 19.233009744856915,
+      "ssChord": 439.522464797092,
+      "ssGap": 13.12677950130363,
+      "ssGapStation": 347.6296986162208,
+      "ssLChord": 439.522464797092,
+      "ssLGap": 13.12677950130363,
+      "ssLGapStation": 347.6296986162208,
+      "ssLLength": 444.5396392790203,
+      "ssLOrigin": 16.4602255217202,
+      "ssLRun": 434.3857698651177,
+      "ssLength": 444.5396392790203,
+      "ssOrigin": 16.4602255217202,
+      "ssRun": 434.3857698651177,
+      "staDiff": 9.5,
+      "stack": 636.0,
+      "standGap": 8.706010220089354,
+      "standover": 824.2939897799106,
+      "steererLength": 209.0820789602785,
+      "straightSeatDepth": 418.0,
+      "toeClearance": 128.44421054864807,
+      "topAngle": 23.552165544169597,
+      "topLength": 613.7427267408707,
+      "trail": 117.4610746805094,
+      "ttHeadAngle": 90.4478344558304,
+      "ttSeatAngle": 99.0521655441696,
+      "udhAxleL1": 175.0,
+      "udhAxleL2Min": 160.0,
+      "unloadedBbHeight": 325.1311102012471,
+      "unloadedHeadAngle": 64.57298438411175,
+      "unloadedPedalGround": 146.1311102012471,
+      "unloadedPitch": 1.4270156158882448,
+      "unloadedReach": 429.02333174858234,
+      "unloadedSeatAngle": 74.07298438411175,
+      "unloadedStack": 646.8848280917908,
+      "unloadedTrail": 128.13429032918597,
+      "unloadedWheelbase": 1210.5504960220228,
+      "upperExt": 25.0,
+      "upperLip": 8.91192202180886,
+      "wheelFlop": 43.64529492191716,
+      "wheelGap": 28.060522195563976,
+      "wheelbase": 1196.7527449768584
+    },
+    "points": {
+      "ankle": {
+        "x": 12.436829847531328,
+        "y": -11.341244386750532,
+        "z": 0.0
+      },
+      "ankleL": {
+        "x": -247.60671884268692,
+        "y": 191.82704247071672,
+        "z": 0.0
+      },
+      "ankleOffset": {
+        "x": -117.5849444975778,
+        "y": 90.24289904198308,
+        "z": 0.0
+      },
+      "bar": {
+        "x": 465.67586524719195,
+        "y": 692.8221664166367,
+        "z": 0.0
+      },
+      "barEnd": {
+        "x": 422.1082064894506,
+        "y": 727.8221664166367,
+        "z": 0.0
+      },
+      "bb": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "bottomOutAxle": {
+        "x": 711.0527219842473,
+        "y": 146.6139093913323,
+        "z": 0.0
+      },
+      "bridgeCS": {
+        "x": -59.498136258022804,
+        "y": 7.744153872465904,
+        "z": 0.0
+      },
+      "bridgeCSD": {
+        "x": -59.498136258022804,
+        "y": 7.744153872465904,
+        "z": 33.488286434062836
+      },
+      "bridgeCSFace": {
+        "x": -60.530690087983416,
+        "y": -0.18893081057093397,
+        "z": 0.0
+      },
+      "bridgeCSL": {
+        "x": -59.498136258022804,
+        "y": 7.744153872465904,
+        "z": -33.488286434062836
+      },
+      "bridgeSS": {
+        "x": -148.92280788429156,
+        "y": 320.0914035320302,
+        "z": 0.0
+      },
+      "bridgeSSD": {
+        "x": -148.92280788429156,
+        "y": 320.0914035320302,
+        "z": 32.518119620569465
+      },
+      "bridgeSSFace": {
+        "x": -153.0369882806816,
+        "y": 324.9283467471155,
+        "z": 0.0
+      },
+      "bridgeSSL": {
+        "x": -148.92280788429156,
+        "y": 320.0914035320302,
+        "z": -32.518119620569465
+      },
+      "cg": {
+        "x": 39.47246261973807,
+        "y": 730.6932382512572,
+        "z": 0.0
+      },
+      "clamp": {
+        "x": -171.38175408748023,
+        "y": 662.6840727567749,
+        "z": 0.0
+      },
+      "compressedFront": {
+        "x": 711.0527219842473,
+        "y": 146.6139093913323,
+        "z": 0.0
+      },
+      "contact": {
+        "x": 750.5061763626,
+        "y": -314.0,
+        "z": 0.0
+      },
+      "crown": {
+        "x": 504.41693440983767,
+        "y": 502.54738032284985,
+        "z": 0.0
+      },
+      "csA": {
+        "x": -430.24656861425836,
+        "y": 56.0,
+        "z": 76.0
+      },
+      "csB": {
+        "x": -19.832711707592093,
+        "y": 2.5813845749015254,
+        "z": 19.0
+      },
+      "csLA": {
+        "x": -430.24656861425836,
+        "y": 56.0,
+        "z": -76.0
+      },
+      "csLB": {
+        "x": -19.832711707592093,
+        "y": 2.5813845749015254,
+        "z": -19.0
+      },
+      "csLNear": {
+        "x": -94.63879749601095,
+        "y": 12.317989372573415,
+        "z": -46.016476144295495
+      },
+      "csLSkin": {
+        "x": -96.6699366844495,
+        "y": 12.581327959050203,
+        "z": -38.8015522400112
+      },
+      "csLTire": {
+        "x": -99.33325303865526,
+        "y": 12.927358788871967,
+        "z": -29.34069318298075
+      },
+      "csNear": {
+        "x": -94.63879749601095,
+        "y": 12.317989372573415,
+        "z": 46.016476144295495
+      },
+      "csSkin": {
+        "x": -96.6699366844495,
+        "y": 12.581327959050203,
+        "z": 38.8015522400112
+      },
+      "csTire": {
+        "x": -99.33325303865526,
+        "y": 12.927358788871967,
+        "z": 29.34069318298075
+      },
+      "dropCollar": {
+        "x": -118.80195323604752,
+        "y": 459.3730682773722,
+        "z": 0.0
+      },
+      "dropSaddle": {
+        "x": -138.20976223805172,
+        "y": 534.4174974887155,
+        "z": 0.0
+      },
+      "dtA": {
+        "x": -0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "dtB": {
+        "x": 486.11378547142664,
+        "y": 543.6569259167669,
+        "z": 0.0
+      },
+      "elbow": {
+        "x": 124.47484352116808,
+        "y": 873.4743591686113,
+        "z": 0.0
+      },
+      "front": {
+        "x": 750.5061763626,
+        "y": 58.0,
+        "z": 0.0
+      },
+      "gapFrame": {
+        "x": -58.928918042189565,
+        "y": 158.16715516934758,
+        "z": 0.0
+      },
+      "gapSeat": {
+        "x": -58.928918042189565,
+        "y": 158.16715516934758,
+        "z": 0.0
+      },
+      "gapTire": {
+        "x": -86.09564639360235,
+        "y": 151.1413615082525,
+        "z": 0.0
+      },
+      "hands": {
+        "x": 431.5244424145108,
+        "y": 721.9604259603998,
+        "z": 0.0
+      },
+      "head": {
+        "x": 341.953440069325,
+        "y": 1291.0202841203457,
+        "z": 0.0
+      },
+      "hip": {
+        "x": -205.2781629678512,
+        "y": 784.6840727567749,
+        "z": 0.0
+      },
+      "htBottom": {
+        "x": 502.78998783753445,
+        "y": 506.20156215342024,
+        "z": 0.0
+      },
+      "htTop": {
+        "x": 445.0,
+        "y": 636.0,
+        "z": 0.0
+      },
+      "knee": {
+        "x": 79.03163838654311,
+        "y": 425.61313707160303,
+        "z": 0.0
+      },
+      "kneeL": {
+        "x": 109.62331373672723,
+        "y": 452.1166961708027,
+        "z": 0.0
+      },
+      "pedal": {
+        "x": 130.02177434510912,
+        "y": -101.58414342873361,
+        "z": 0.0
+      },
+      "pedalL": {
+        "x": -130.02177434510912,
+        "y": 101.58414342873361,
+        "z": -0.0
+      },
+      "post": {
+        "x": -171.38175408748023,
+        "y": 662.6840727567749,
+        "z": 0.0
+      },
+      "postEnd": {
+        "x": -48.94593210485834,
+        "y": 189.2598766118802,
+        "z": 0.0
+      },
+      "postLimit": {
+        "x": -5.007600081088825,
+        "y": 19.36295280756218,
+        "z": 0.0
+      },
+      "rear": {
+        "x": -446.24656861425836,
+        "y": 58.0,
+        "z": 0.0
+      },
+      "saddle": {
+        "x": -183.2781629678512,
+        "y": 708.6840727567749,
+        "z": 0.0
+      },
+      "saddleBase": {
+        "x": -183.2781629678512,
+        "y": 708.6840727567749,
+        "z": 0.0
+      },
+      "saggedAxle": {
+        "x": 750.5061763626,
+        "y": 58.0,
+        "z": 0.0
+      },
+      "seatOrigin": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "shoulder": {
+        "x": 245.15596958610786,
+        "y": 1162.64318725246,
+        "z": 0.0
+      },
+      "ssA": {
+        "x": -438.24656861425836,
+        "y": 74.0,
+        "z": 76.0
+      },
+      "ssB": {
+        "x": -107.3647887278505,
+        "y": 355.4395935196641,
+        "z": 9.0
+      },
+      "ssLA": {
+        "x": -438.24656861425836,
+        "y": 74.0,
+        "z": -76.0
+      },
+      "ssLB": {
+        "x": -107.3647887278505,
+        "y": 355.4395935196641,
+        "z": -9.0
+      },
+      "ssLNear": {
+        "x": -175.15334664197982,
+        "y": 297.7803770128307,
+        "z": -47.362257063527544
+      },
+      "ssLSkin": {
+        "x": -177.5109787930655,
+        "y": 295.69504890977277,
+        "z": -40.06188191270386
+      },
+      "ssLTire": {
+        "x": -181.40383027537786,
+        "y": 292.2518446653986,
+        "z": -28.00773773138483
+      },
+      "ssNear": {
+        "x": -175.15334664197982,
+        "y": 297.7803770128307,
+        "z": 47.362257063527544
+      },
+      "ssSkin": {
+        "x": -177.5109787930655,
+        "y": 295.69504890977277,
+        "z": 40.06188191270386
+      },
+      "ssTire": {
+        "x": -181.40383027537786,
+        "y": 292.2518446653986,
+        "z": 28.00773773138483
+      },
+      "stBase": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "stTop": {
+        "x": -109.66644177584537,
+        "y": 424.0486664856112,
+        "z": 0.0
+      },
+      "stand": {
+        "x": 179.38605725796754,
+        "y": 510.29398977991065,
+        "z": 0.0
+      },
+      "steerTop": {
+        "x": 419.3755914862246,
+        "y": 693.5533638314838,
+        "z": 0.0
+      },
+      "stemBase": {
+        "x": 427.30695602620267,
+        "y": 675.7392274074531,
+        "z": 0.0
+      },
+      "toe": {
+        "x": 252.0,
+        "y": 14.0,
+        "z": 0.0
+      },
+      "toeTire": {
+        "x": 379.94679392198685,
+        "y": 25.293057537711547,
+        "z": 0.0
+      },
+      "trail": {
+        "x": 867.9672510431094,
+        "y": -314.0,
+        "z": 0.0
+      },
+      "ttA": {
+        "x": -96.39630156095997,
+        "y": 372.7368415455715,
+        "z": 0.0
+      },
+      "ttB": {
+        "x": 455.168416076895,
+        "y": 613.161363558935,
+        "z": 0.0
+      },
+      "unloadedAxle": {
+        "x": 763.9284855841014,
+        "y": 27.85299989779417,
+        "z": 0.0
+      },
+      "wrist": {
+        "x": 405.5244424145108,
+        "y": 745.9604259603998,
+        "z": 0.0
+      }
+    }
+  }
+}

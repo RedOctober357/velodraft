@@ -1,0 +1,74 @@
+# Velodraft documentation
+
+**Windows x64 · 1.0.0-rc.10** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-1.0.0-rc.10-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Quick-Start-RC10.pdf) · [Release notes](../CHANGELOG.md)
+
+| I want to… | Start here |
+| --- | --- |
+| Install the app or update an older version | [First five minutes](#first-five-minutes) |
+| Follow a workshop task | [49 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
+| Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
+| Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
+| Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
+| See what might come next | [Proposed roadmap](roadmap.md) · [What shipped when](../CHANGELOG.md) |
+| Build or test the source | [Development guide](../README.md#development) |
+
+## First five minutes
+
+1. **Extract the entire ZIP** into its own folder. Open **Velodraft.exe** from the extracted folder. This unsigned Windows 11 preview uses Microsoft Edge WebView2. The second executable, `velodraft-mcp.exe`, is for an AI client. No development tools are required to run the editor.
+2. **Try a practice bike.** Press **Ctrl+K**, type *bend start* and open **Pine Ridge 29**. Press **Ctrl+Shift+S** to save a copy in your own project folder. **Ctrl+K** also finds tools by workshop terms such as *upside down*, *die radius* and *printer*.
+3. **Start your own frame.** In **New bike**, choose the frame type, wheels, hubs, crank and fork. Boost sets rear spacing to 148 mm and front to 110 mm. Pick your driving dimensions under **Geometry**. For an existing file use **Ctrl+O** or drop a .velo or supported .bcad on the window.
+4. **Check the model.** For an import, review warnings, both stays, tire OD, crank and chainline, dropouts and attachment points. Compare the original dimensions. Save the result as a separate .velo file. Keep the .bcad for reference.
+5. **Try the output.** Use **Ctrl+P** for the current view or **Ctrl+Shift+P** for a workshop packet. Print a scale test at 100% and measure both axes. Resolve every relevant hold before using a drawing.
+
+![The Pine Ridge 29 practice bike and its measurement controls](images/home.png)
+
+## Feature map
+
+| Task | In the editor | Through MCP |
+| --- | --- | --- |
+| Create and import | [Starting dimensions](framebuilders-guide.md#topic-new), mixed wheels, 32-inch options, supported .bcad imports, .velo projects, folder search and workshop review with **Ctrl+B** | New bike, shared snapshot or a file in AI projects. No general folder scan. |
+| Geometry and fit | Nine front constraint pairs, rear length and gap, BB references, [fork and wheel swaps](framebuilders-guide.md#topic-forks), sag, 3D inspection, fit and clearance studies | Read inputs and solved points, preview changes, study tire limits, fork travel, slider positions and fixed-frame swaps. |
+| Parts | [OneUp V3](framebuilders-guide.md#topic-post), [bars and cuts](framebuilders-guide.md#topic-bars), FOX Factory gold stanchions, 8-bolt cranks, chainline and boots, wireless and wired [drivetrains](framebuilders-guide.md#topic-drivepicker) | Look up presets, try choices, compare posts and saddle position, inspect compatible local library items. |
+| Tubes and stock | Taper, oval, butts, transitions, shared [bar layout](framebuilders-guide.md#topic-barcuts), gauge reserve and measured inventory | Read and patch profiles. Check blank and butt placement. Local inventory stays in the editor. |
+| Fittings and stays | [Boss rows](framebuilders-guide.md#topic-rows), routing, ports, bridges, independent stays, slider trials, [reliefs](framebuilders-guide.md#topic-relief), flange and joint checks | Preview placements, slider range, dropout surfaces, tail length and straight remaining after trimming. |
+| Bending | [Die rack](framebuilders-guide.md#topic-dies), calibration, installed and projected views, feed from either end, rotations, [rehearsal](framebuilders-guide.md#topic-bend), strips and full-size stay sheets | Read active or built-in tooling. Compare nominal schedules and die trials with explicit settings. |
+| Jig and notching | [Custom fixture calibration](framebuilders-guide.md#topic-profiles), [Cobra Stay Slayer](framebuilders-guide.md#topic-slayer), saw selection, angles, tilt, two stripe clocks, pass order and Check my marks | Read fixture and Stay Slayer layouts. Inspect mill passes from either end, taper ranges, effective trials, holds and setup changes. Physical readings are entered in the app. |
+| Patterns and guides | [Paper wraps](framebuilders-guide.md#topic-wrap), continuous wraps, tiled PDFs, DXF, [3D tracing sleeves](framebuilders-guide.md#topic-guide), test rings and split pairs | Inspect grip limits and create STL guide or ring files. The desktop makes printable sheets and combined kits. |
+| Printing and revisions | [One linked packet](../README.md#one-pdf-for-the-shop), by tube or operation, checklists, [selective reprints](framebuilders-guide.md#topic-changes), saved versions and comparisons | Compare a working copy to its starting point or a named file, including mill changes. Use the desktop for print, PDF, DXF, CSV, packet history and recovery. |
+| Collaboration | Opt in per drawing, optionally include workshop settings, review proposals, accept or dismiss, undo and save | Preview first, edit the private working copy, save a new file or send a proposal. No silent desktop edits. |
+
+## Go from a drawing to a shop packet
+
+1. **Check the bench setup.** Enter measured dies and test bends in **Manage dies**. In **Fixture → My fixtures** check your jig references. The pinned Stay Slayer with actual dropouts on a dummy axle has its own pivot and reference dimensions.
+2. **Select the view by job.** Use [installed stays](framebuilders-guide.md#topic-installed) for fit. Use [bend starts](framebuilders-guide.md#topic-cs) and the rehearsal for marks and rotation. Use [Stay PDF](framebuilders-guide.md#topic-stay-pdf) for a full-size outline. A projected distance can differ from the developed blank.
+3. **Check orientation.** Mark physical A and B, a single top stripe and a double drive-side stripe. In **Notching → Pass order**, read clocks into the cut end. An 87° included angle is 3° off square. Check the free end independently. Practice with the [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Paper-Practice-Letter.pdf) or [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Paper-Practice-A4.pdf) paper model.
+4. **Choose the sheet set.** For geometry, jig, cut list, saws, Stay Slayer, bender and mill records start with **Setup sheets only**. Add **Pass order** for orientation pages. Packets start at A where available. To lead with B, save the single-tube **Pass order PDF**. Choose **Stay bench** for rear-triangle sheets or **Tracing guides** for PDF and optional STLs.
+5. **Inspect the index.** Resolve omissions and holds. Save the full PDF with its revision. Measure the 100 mm scales on the actual print and register tiles by their crosses. Use **Reprint changes** against the last packet actually assembled. Replace a changed set of tiles together.
+
+## Practice files in the ZIP
+
+Find the bike under **Example designs** and matching output under **Samples**. The sample PDFs use Letter paper. Regenerate a packet for your printer when needed.
+
+| Practice bike | Open in Samples | What to compare |
+| --- | --- | --- |
+| Pine Ridge 29 | `Pass-order-Letter.pdf`, `Revision-practice-Letter.pdf` | Opposite starting ends and a change in top tube tilt |
+| Pine Ridge 29 | `Chainstay-Letter.pdf`, `Seatstay-Letter.pdf`, `Marking-strips-Letter.pdf` | Views and developed starts |
+| Pine Ridge 29 | `Setup-Letter.pdf`, `Workshop-Letter.pdf`, `Stay-bench-Letter.pdf` | One drawing, three different jobs |
+| Joint practice | `Joint-practice-Letter.pdf` | Deliberate holds and alternative stay positions |
+| Stock practice | `Stock-practice-Letter.pdf` and `Stock-practice.csv` | Shared cuts and butt placement |
+| Cable practice | `Cable-fittings-Letter.pdf` and `Cable-bands.dxf` | Fitting schedules and marks |
+| Full wrap practice | `Full-wrap-Letter.pdf` and `Full-wrap.dxf` | Both ends and seven reference marks |
+| Relief practice | `Stay-reliefs-Letter.pdf` | Chord versus distance along a curved edge |
+| Tracing practice | `Tracing-practice-Letter.pdf` and `Tracing-practice.zip` | Guide backs and matching meshes |
+
+Use **Slider practice** in the editor to try the [sliding dropout exercise](framebuilders-guide.md#topic-slider). Use `Print-checks-Letter.pdf` to check portrait and landscape print scales.
+
+## Updating and recovering
+
+- Save open work and exit the old app. Keep project files outside the extracted program folder. Back up projects and [shop settings](framebuilders-guide.md#topic-backup) separately. Extract the new version into its own folder, then open a copy of a familiar bike. Check **Settings → What’s new**.
+- Local settings, previous saves, recovery data and AI projects live under `%LOCALAPPDATA%\Velodraft`. A shop backup excludes your drawings and previous packet references. If using MCP, check that the registered path points to the intended server and start a fresh session.
+- **RC1–RC4 users** should regenerate cut lists, bender records, strips and affected packets. Earlier allowances could miss a projecting tip. [See the reprint warning](../CHANGELOG.md).
+- For a held joint, check the [joint inspection](../README.md#resolve-a-held-stay-joint) before assuming a tool or printer problem. For a missing component or import detail see [legacy drawing coverage](coverage.md#reading-legacy-drawings).
+
+The app estimates geometry and fit. It cannot certify a frame or verify the actual fixture, tool, printer or material. Check a known frame and scrap before committing stock. Keep customer projects and photos out of public issue reports.
