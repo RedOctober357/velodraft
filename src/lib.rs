@@ -16,6 +16,7 @@ pub mod mtb;
 pub mod library;
 pub mod collection;
 pub mod workshop;
+pub mod shop_tools;
 use model::Design;
 use serde_json::{Value,json};
 

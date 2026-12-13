@@ -126,14 +126,15 @@ pub fn propose(id:&str,token:&str,doc:&Value,note:&str)->Result<Value,String>{
 pub struct WindowShare{pub id:String}
 impl Default for WindowShare{fn default()->Self{Self{id:unique()}}}
 impl WindowShare{
-    pub fn publish(&self,doc:&Value)->Result<Value,String>{
+    pub fn publish(&self,doc:&Value,shop:&Value)->Result<Value,String>{
         let path=current(&self.id)?;
         let token=unique();
         let clean=normalize(doc.clone())?;
         // Reference photos remain in the drawing. They do not go to the AI.
         let mut shared=clean;
         shared["drawing"]=json!({"marks":[],"overlay":null});
-        save_json(&path,&json!({"token":token,"window":self.id,"doc":shared}),true)?;
+        let workshop=if shop.is_null(){Value::Null}else{crate::shop_tools::shared(shop)?};
+        save_json(&path,&json!({"token":token,"window":self.id,"doc":shared,"shop":workshop}),true)?;
         fs::write(path.with_extension("heartbeat"),b"").map_err(explain)?;
         Ok(json!({"window":self.id,"token":token}))
     }

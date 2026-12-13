@@ -28,7 +28,8 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
     await writeFile(out,Buffer.from(args.base64,'base64'));memory.exports.push(out);return out
    }
    if(cmd==='title'||cmd==='draft'||cmd==='prefs'){memory[cmd]=args[cmd]||args;return true}
-   if(cmd==='share'){memory.shared=args.doc;return {token:'demo'}}
+   if(cmd==='share'){memory.shared=args.doc;memory.sharedShop=args.shop;return {token:'demo'}}
+   if(cmd==='shareOff'){memory.shared=null;memory.sharedShop=null;return true}
    if(cmd==='poll')return memory.proposal||null
    if(cmd==='resolve'){memory.proposal=null;return true}
    if(cmd==='save'){memory.saved=structuredClone(args.doc);return path.join(dir,'drawing.velo')}

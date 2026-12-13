@@ -22,6 +22,7 @@ export function useStudio(state:Boot,first:Bundle){
  const [riding,setRiding]=useState<FitOptions>(startingFit)
  const fitPrefs=(partial:Partial<FitOptions>)=>setRiding(q=>({...q,...partial}))
  const [playing,play]=useState(false),[tool,setTool]=useState('select'),[angle,setAngle]=useState<number>()
+ const [includeShop,shareShop]=useState(false)
  const [sharing,share]=useState(false),[proposal,setProposal]=useState<Proposal>(),[shareKey,setShareKey]=useState('')
  const [sub,setSub]=useState<string>('Frame'),[hover,setHover]=useState(''),[version,tick]=useState(0)
  const [sim,setSim]=useState<'sagged'|'unloaded'|'bottomOut'>('sagged')
@@ -151,12 +152,13 @@ export function useStudio(state:Boot,first:Bundle){
     rpc('title',{name:doc.name,dirty}).catch(problem)
  },[doc.name,dirty])
  useEffect(()=>{
-    if(!sharing){setShareKey('');setProposal(undefined);rpc('shareOff').catch(problem);return}
+    if(!sharing){shareShop(false);setShareKey('');setProposal(undefined);rpc('shareOff').catch(problem);return}
     let active=true
-    rpc<{token:string}>('share',{doc}).then(v=>{if(active)setShareKey(v.token)}).catch(problem)
+    setShareKey('')
+    rpc<{token:string}>('share',{doc,shop:includeShop?prefs.shop:null}).then(v=>{if(active)setShareKey(v.token)}).catch(e=>{if(active){share(false);problem(e)}})
     let timer=setInterval(()=>rpc<Proposal|null>('poll').then(v=>{if(v&&active)setProposal(prev=>prev?.id===v.id?prev:v)}).catch(problem),2600)
     return()=>{active=false;clearInterval(timer)}
- },[doc,sharing,version])
+ },[doc,sharing,version,includeShop,includeShop?prefs.shop:null])
  useEffect(()=>{
    const key=(e:KeyboardEvent)=>{
     const editing=(e.target as Element)?.matches('input,textarea,select,[contenteditable=true]')
@@ -184,7 +186,7 @@ export function useStudio(state:Boot,first:Bundle){
  })
  return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
  model,setModel,view,setView,focus,setFocus,modal,setModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
- snapshot,setSnapshot,ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
+ snapshot,setSnapshot,ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
  draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit:(next:Scene,record=true)=>action(()=>commit(next,record)),evaluate:(next:Doc,record=true)=>action(()=>evaluate(next,record)),pick,load,launch,open,save,dismiss,proceed,close,pin,confirm}
 }
 export type Studio=ReturnType<typeof useStudio>

@@ -2,7 +2,7 @@
 //! exposes neither arbitrary path access nor a direct write to the live file.
 use std::io::{self, BufRead, Write};
 use serde_json::{json, Value};
-use velodraft::{project::*, storage::*, library, model::Design, miter, shop, guide};
+use velodraft::{project::*, storage::*, library, model::Design, miter, shop, guide, shop_tools};
 use base64::{Engine,engine::general_purpose::STANDARD};
 
 const INSTRUCTIONS:&str="Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.";
@@ -39,6 +39,9 @@ fn tools()->Value{
     add("undo_change","Undo the last successful modification to the private working copy.",json!({}),&[],false);
     add("find_components","Search locally installed BikeCAD component presets by category or substring.",json!({"query":s,"category":s}),&[],true);
     add("apply_component","Apply one installed part returned by find_components to the private copy. Full-bike replacements are excluded.",json!({"category":s,"file":s}),&["category","file"],false);
+    add("list_tooling","List available die IDs, calibration and the active fixture. Built-in defaults apply unless the open bike is explicitly sharing its workshop. Read only.",json!({}),&[],true);
+    add("fixture_setup","Return H1 through S2 readings for this bike with the active corrections, fixture limits, BB adapters and axle inserts. Inspect source and warnings.",json!({}),&[],true);
+    add("preview_die_setup","Preview dies, linked shop corrections and resulting clearances. Provide die IDs in A-to-B order, or useDefaults to try saved assignments. Omit both for current links. No changes until you apply the returned patch.",json!({"tube":tube,"dies":{"type":"array","maxItems":3,"items":s},"useDefaults":{"type":"boolean"},"reverse":{"type":"boolean"},"lead":{"type":"number","minimum":0,"maximum":2000},"extra":{"type":"number","minimum":0,"maximum":2000},"fromTips":{"type":"boolean"},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
     add("bend_schedule","Get bend starts on flat stock, straight feeds, clocking and rotation. Give dieClock in degrees clockwise from 12, looking from the feed end. Allowances are in mm.",json!({"tube":tube,"reverse":{"type":"boolean"},"lead":{"type":"number"},"extra":{"type":"number"},"fromTips":{"type":"boolean"},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
     add("miter_setups","Paired Bridgeport setup data with positive included and off-square angles, free-stock direction, cutter passes and clock positions.",json!({"tube":tube}),&["tube"],true);
     add("export_guide","Generate new STL tracing collar or test ring files under AI projects. Clearance is radial in mm. Never overwrites a file.",json!({"tube":tube,"end":{"type":"string","enum":["A","B"]},"clearance":{"type":"number"},"body":{"type":"number"},"wall":{"type":"number"},"ring":{"type":"boolean"},"split":{"type":"boolean"}}),&["tube","end"],false);
@@ -98,6 +101,7 @@ impl State{
                     o[k]=json!(rows.as_array().unwrap().iter().map(|r|json!({"id":r["id"],"title":r["title"]})).collect::<Vec<_>>());
                 }return Ok(o)
             }
+            "list_tooling"=>return shop_tools::source(self.live.as_ref()),
             "describe_inputs"=>return Ok(describe()),
             "new_bike"=>return self.start(new_bike(a)?,None),
             "list_projects"=>return project_list(),
@@ -155,6 +159,8 @@ impl State{
                 }
                 Ok(json!({"measurements":s.m,"points":s.p,"tubes":members,"mounts":s.mounts,"issues":s.issues}))
             },
+            "fixture_setup"=>shop_tools::fixture(doc,&shop_tools::source(self.live.as_ref())?),
+            "preview_die_setup"=>shop_tools::preview(doc,&shop_tools::source(self.live.as_ref())?,a),
             "boss_layout"=>velodraft::request("boss_layout",&json!({"design":doc["design"],"row":a["row"],"target":a["target"]})),
             "fit_limits"=>{
                 let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;

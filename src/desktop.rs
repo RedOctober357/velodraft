@@ -250,7 +250,7 @@ impl Desktop{
                 }
             }
             "prefs"=>{if a["prefs"].is_object(){save_json(&data.join("settings.json"),&a["prefs"],true)?;}}
-            "share"=>return self.live.publish(&a["doc"]),
+            "share"=>return self.live.publish(&a["doc"],&a["shop"]),
             "shareOff"=>self.live.stop(),
             "poll"=>return self.live.poll(),
             "resolve"=>self.live.consume(a["id"].as_str().unwrap_or_default())?,

@@ -35,6 +35,15 @@ async def run(exe):
                 g=(await call('get_design',group='g'))["g"]
                 assert g['hubWidth']==148 and g['frontHub']==110 and g['postTravel']==180
                 assert not start['issues']
+                tools=await call('list_tooling')
+                assert tools['source'].startswith('Built-in') and len(tools['dies'])>=9
+                fixture=await call('fixture_setup')
+                assert abs(fixture['axle']['span']-148)<1e-7 and len(fixture['readings'])==6
+                trial=await call('preview_die_setup',tube='csL',dies=['R110','R115 · nominal'],reverse=True,lead=20)
+                assert trial['patch']['tubes']['cs']['bends'][0]['radius']==110
+                assert trial['schedule']['rows'][0]['machine']['die']=='R115 · nominal'
+                assert (await call('get_design',group='tubes',tube='cs'))['profile']['bends'][0]['radius']==115
+                await call('preview_die_setup',tube='ss',dies=['bad',''],fail=True)
                 await call('patch_design',patch={'mounts':[{'tube':'dt','offset':20,'cargo':False}]})
                 assert len((await call('get_design',group='mounts'))['mounts'])==1
                 assert len((await call('measurements'))['mounts'][0]['marks'])==2
@@ -86,13 +95,28 @@ async def run(exe):
                 shared=root/'Sessions'
                 shared.mkdir(exist_ok=True)
                 (shared/'a-1.heartbeat').write_text('')
+                shop={k:v for k,v in tools.items() if k!='source'}
+                shop['dies'][0].update(comp=1,percent=10,adjust=-3,note='private')
+                shop['chosen']['cs']=shop['dies'][0]['id']
+                shop['jig'].update(mirror=True,htx=5,raw=73.5,adapter=74,bare=True,range={'htx':{'hi':5}})
                 def publish(token):
-                    (shared/'a-1.json').write_text(json.dumps(dict(window='a-1',doc=doc,token=token)))
+                    (shared/'a-1.json').write_text(json.dumps(dict(window='a-1',doc=doc,token=token,shop=shop)))
                 publish('old')
                 assert len((await call("list_open_bikes"))['windows'])==1
                 await call("read_open_bike")
+                exposed=await call('list_tooling')
+                assert exposed['source']=='Shared workshop' and 'note' not in exposed['dies'][0]
+                linked=await call('preview_die_setup',tube='cs',useDefaults=True)
+                row=linked['schedule']['rows'][0]
+                assert abs(row['machine']['scale']-row['turn']*1.1-1)<1e-7
+                assert abs(row['machine']['pointer']-row['mark']+3)<1e-7
+                active=await call('fixture_setup')
+                assert active['orientation']=='Drive side in' and active['shell']['shimsPerSide']==1
+                assert active['warnings'][0].startswith('H1')
+                assert abs(active['readings'][0]['reading']-active['readings'][0]['reference']-5)<1e-7
                 await call("patch_design",patch=patch)
                 publish('new')
+                await call('list_tooling',fail=True)
                 await call('propose_changes',fail=True,summary='Reject stale revision')
                 await call("read_open_bike")
                 await call("patch_design",patch=patch)

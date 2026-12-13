@@ -179,9 +179,10 @@ function AI(){
  return <ModalBox title="Share with Codex" foot={<><Button onClick={()=>rpc('openFolder',{kind:'ai'}).catch(v.problem)} icon={FolderOpen}>AI projects</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
   <div className="pad stack">
     <Switch value={v.sharing} set={v.share} label="Share this design" sub={v.sharing?'Live until you stop sharing or close this file':'Turn on for this window only'}/>
+    {v.sharing&&<Switch value={v.includeShop} set={v.shareShop} label="Include workshop settings" sub="Die names, test readings, defaults, feed settings and the active fixture. Die notes and other fixtures stay private."/>}
     <Hint>Sharing makes the current design, notes and settings available to a local Velodraft MCP client. Reference images and sketches stay in this window. Data a client reads may be sent to its AI service.</Hint>
     <h3>Try this in Codex</h3>
-    <p className="message">Use Velodraft to read the shared bike. Try a 5 mm shorter chainstay. Compare tire, crank and chainring clearance, then send the change for review.</p>
+    <p className="message">{v.sharing&&v.includeShop?'Use Velodraft to preview my chainstay dies on this frame. Check both sides, list the feed marks, and flag any clearance or jig problems.':'Use Velodraft to read the shared bike. Try a 5 mm shorter chainstay. Compare tire, crank and chainring clearance, then send the change for review.'}</p>
     <p>The local server edits a private copy. Proposals require review. Accepting an edit adds an undo step. Saving to disk is separate.</p>
     {v.proposal&&<Button icon={Bot} onClick={()=>v.setModal('proposal')}>Review pending changes</Button>}
     <p>Restart Codex after the server is registered. To work offline on separate .velo or .bcad copies, use the AI projects folder.</p>
