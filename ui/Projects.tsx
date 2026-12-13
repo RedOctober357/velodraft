@@ -6,7 +6,7 @@ import {useV} from './studio'
 import {Button,ModalBox,IconButton,Segment,Select,Hint,Switch} from './Controls'
 import {Doc,Solution,Patch,shortName,Scene} from './types'
 import {fmt,compact,signed,clamp} from './math'
-import {rpc,errorText,saveOutput} from './bridge'
+import {solveDesign,rpc,errorText,saveOutput} from './bridge'
 import {collectPart,partGroups,CustomGroup} from './presets'
 import {inputDiff} from './Dialogs'
 import {MiniBike} from './Canvas'
@@ -69,7 +69,7 @@ function Transfer({item,back}:{item:Card,back:()=>void}){
  useEffect(()=>{
    let active=true
    rpc<Doc>('collectionRead',{target:item.path}).then(async doc=>{
-     const s=await rpc<Solution>('solve',{design:doc.design})
+     const s=await solveDesign(doc)
      if(active)read({doc,s})
    }).catch(e=>{if(active)report(errorText(e))})
    return()=>{active=false}
@@ -80,14 +80,14 @@ function Transfer({item,back}:{item:Card,back:()=>void}){
    report('')
    const patch=collectPart(source.doc,kind,source.s.m)
    rpc<Doc>('update',{doc:v.doc,patch}).then(async doc=>{
-     const s=await rpc<Solution>('solve',{design:doc.design})
+     const s=await solveDesign(doc)
      if(active)show({key:kind,base:v.doc,scene:{doc,s}})
    }).catch(e=>{if(active)report(errorText(e))})
    return()=>{active=false}
  },[source,kind,v.doc])
  const ready=trial?.key===kind&&trial.base===v.doc&&!error?trial.scene:undefined
  const changes=ready?inputDiff(v.doc,ready.doc):[]
- const diff=ready?['reach','stack','chainstay','seatAngle','wheelbase','ringGap','chainstayGap','seatstayGap','postMargin','frameMass'].map(k=>[k,v.m[k],ready.s.m[k]] as const).filter(([_,a,b])=>Math.abs(a-b)>.0001):[]
+ const diff=ready?['reach','stack','chainstay','seatAngle','wheelbase','ringGap','chainstayGap','seatstayGap','postMargin','bareFrameMass','completeBikeMass'].map(k=>[k,v.m[k],ready.s.m[k]] as const).filter(([_,a,b])=>Math.abs(a-b)>.0001):[]
  const save=()=>{
    if(!source)return
    const key=label(item)+' · '+kind
@@ -117,7 +117,7 @@ function Transfer({item,back}:{item:Card,back:()=>void}){
     {kind==='Fit coordinates'&&<Hint>Uses the other bike’s handlebar and saddle positions as constraints.</Hint>}
     {ready&&!changes.length&&<p>This selection already matches the open design.</p>}
      {ready&&!!changes.length&&<><h4>Measured changes</h4>
-      {diff.length?<div className="copiedValues">{diff.map(([key,a,b])=><div key={key}><span>{groupNames[key]||({ringGap:'Ring gap',chainstayGap:'CS gap',seatstayGap:'SS gap',postMargin:'Post margin',frameMass:'Mass (g)'} as Record<string,string>)[key]}</span>
+      {diff.length?<div className="copiedValues">{diff.map(([key,a,b])=><div key={key}><span>{groupNames[key]||({ringGap:'Ring gap',chainstayGap:'CS gap',seatstayGap:'SS gap',postMargin:'Post margin',bareFrameMass:'Bare frame (g)',completeBikeMass:'Complete bike (g)'} as Record<string,string>)[key]}</span>
        <span>{a===999?'—':fmt(a,2)}</span><span>{b===999?'—':fmt(b,2)}</span></div>)}</div>:<p>Key geometry and clearances stay the same.</p>}
      <small>Current to preview · mm and degrees. Check joints and tooling before using the result.</small>
      <details className="copyDetails"><summary>{changes.length} input changes</summary>

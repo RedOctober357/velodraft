@@ -4,13 +4,22 @@ import {unit,perp,xy,fmt,compact,clamp,sub,pt,mul,add,linePath,dist} from './mat
 import {Line,Disc} from './RunningGear'
 import {colorFor,ends,display} from './fittings'
 
-export function FittingDrawing({p,selected=false}:{p:FittingPlan,selected?:boolean}){
+export function FittingDrawing({p,selected=false,ink=false}:{p:FittingPlan,selected?:boolean,ink?:boolean}){
  const a=p.mark,f=p.spec
  if(!a)return null
  const color=p.holds.length?'#b74025':selected?colorFor(f):'#435268'
  const center=f.kind==='guide'?add(a.skin,mul(a.ray,f.width*.5)):a.skin
  const l=f.kind==='guide'?f.length:Math.max(.01,f.length-f.width)
  const u=mul(a.axis,l*.5),from=sub(center,u),to=add(center,u)
+ if(ink){
+   const turn=Math.atan2(a.axis.y,a.axis.x)*180/Math.PI
+   const radius=f.kind==='guide'?0:f.width*.5
+   const length=dist(xy(from),xy(to))+2*radius
+   return <g transform={`translate(${center.x} ${center.y}) rotate(${turn})`} fill="white" stroke="#38475a" strokeWidth={1.3}>
+     <rect x={-length/2} y={-f.width/2} width={length} height={f.width} rx={radius}/>
+     {f.kind==='boss'&&<circle r={f.width*.21}/>}
+   </g>
+ }
  const round=f.kind==='guide'?'butt':'round'
  return <g opacity={!selected&&(a.ray.z<-.15||f.tube.endsWith('L'))?.63:1}>
    <Line a={from} b={to} w={f.width+1} c={color} strokeLinecap={round}/>

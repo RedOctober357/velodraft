@@ -141,6 +141,7 @@ export function Fit(){
    <Section name="Static load estimate" open={false}>
      <Switch label="Balance point" value={q.load} set={load=>f({load})}/>
      <Num k="bikeMass" label="Bike mass" unit="kg" min={0}/>
+     <button className="textlink" onClick={()=>v.setModal('weights')}>Estimated bike · {fmt(m.completeBikeMass/1000,2)} kg <ArrowUpRight size={13}/></button>
      <Num k="riderMass" label="Rider mass" unit="kg" min={1}/>
      <Num k="frontMass" label="Bike front load" unit="%" min={0} max={100}/>
      <Stat label="Total on front" n={m.frontLoad} u="%"/>

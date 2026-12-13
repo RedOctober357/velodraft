@@ -23,12 +23,14 @@ import {bridgeSheet} from './bridges'
 import {gapsReport} from './gaps'
 import {FrameOptions,designReport,fullFrame,frameDefault,riderReport} from './frame'
 import {buildSheet,wheelReport} from './spec'
+import {weightSheet} from './weights'
 import {makePacket,scaleTest,PackOptions} from './packet'
 export const jobs={
  Design:'Design drawing',
  Full:'Full-size frame · 1:1',
  Pack:'Workshop packet',
  Spec:'Build specification',
+ Weights:'Estimated weight',
  Fit:'Rider position',
  Wheels:'Wheels & gearing',
  Clearance:'Stay clearance',
@@ -79,6 +81,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Design')return [designReport(ctx,opt.frame??frameDefault)]
  if(kind==='Full')return fullFrame(ctx,opt.frame??frameDefault)
  if(kind==='Spec')return [buildSheet(ctx)]
+ if(kind==='Weights')return [weightSheet(ctx)]
  if(kind==='Fit')return [riderReport(ctx)]
  if(kind==='Wheels')return [wheelReport(ctx)]
  if(kind==='Clearance')return [gapsReport(ctx,opt.gap)]

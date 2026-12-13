@@ -962,6 +962,25 @@
           "For a change, ask Codex to submit a proposal. Compare the values in Velodraft, accept or reject, then save the design separately."
         ],
         "Turn sharing off when finished. Details returned to Codex enter the conversation. The AI projects folder is a separate place for files you deliberately make available."
+      ],
+      [
+        "weights",
+        "Estimate frame and bike weight",
+        "Overview  /  Estimated weight  /  View breakdown",
+        "Read the bare frame and complete build in kilograms and pounds. Each item in the breakdown uses grams.",
+        [
+          "Check the frame",
+          "Review the tube profiles and notch allowances. Add measured dropout, filler and paint weights, or enter a whole frame weight to replace the frame rows."
+        ],
+        [
+          "Check the build",
+          "Search for a part and enter its weight in grams. Zero excludes the item. The curved arrow restores the automatic value. Check your entries after a parts swap."
+        ],
+        [
+          "Share the totals",
+          "Choose Print / PDF or CSV. Add Estimated weight to a workshop packet, or open Parts → Weight to copy the complete total to Fit once."
+        ],
+        "Estimates include pedals by default and exclude rider, water and cargo. Published values use matching presets. References use a similar component. Check your actual build on a scale."
       ]
     ]
   ]

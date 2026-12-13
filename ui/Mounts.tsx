@@ -3,7 +3,7 @@ import {Plus,Printer,Trash2,SlidersHorizontal,Check,CircleDot,Copy,MoveHorizonta
 import {useV} from './studio'
 import {Section,Switch,Segment,Select,NumberBox,Stat,Hint,ModalBox,Button,IconButton,Metric} from './Controls'
 import {Mount,MountPlan,Scene,Solution} from './types'
-import {rpc,errorText} from './bridge'
+import {solveDesign,rpc,errorText} from './bridge'
 import {compact,fmt,clamp} from './math'
 import {mountDefault,mountEnds,mountTitle,face,mountRisk,Trial} from './mountModel'
 import {MountFrame} from './BossView'
@@ -37,7 +37,7 @@ export function MountDialog(){
     wait(true);fail('')
     const timer=setTimeout(async()=>{
       try{
-        const s=await rpc<Solution>('solve',{design})
+        const s=await solveDesign(doc,design)
         const trial=rows.length?await rpc<Trial>('boss_layout',{design,row:i+1,target}):undefined
         if(valid)show({scene:{doc:{...doc,design},s},index:i,trial})
       }catch(e){if(valid)fail(errorText(e))}

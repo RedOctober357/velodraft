@@ -1,0 +1,68 @@
+.weightTotals{display:grid;grid-template-columns:repeat(3,1fr);font-variant-numeric:tabular-nums}
+.weightTotals>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:0 6%;border-left:1px solid var(--stroke)}
+.weightTotals>div:first-child{border-left:none;padding-left:0}
+.weightTotals>div:last-child{padding-right:0}
+.weightTotals span{width:100%;font-size:12.5px;color:var(--muted);font-weight:530}
+.weightTotals strong{font-size:22px;letter-spacing:-.6px;font-weight:640;line-height:1.3}
+.weightTotals strong small,.weightTotals em{font-size:12px;font-style:normal;color:var(--muted);font-weight:510;letter-spacing:0}
+.weightTotals>div:last-child strong{color:var(--blue)}
+.weightCard{container-type:inline-size}
+.weightCard .weightTotals>div{display:grid;grid-template-rows:1fr auto auto;align-items:end;gap:4px;padding-inline:8%}
+.weightCard .weightTotals>div:first-child{padding-left:0}
+.weightCard .weightTotals>div:last-child{padding-right:0}
+.weightCard .weightTotals strong{font-size:clamp(16px,5.8cqw,22px);white-space:nowrap}
+.weightCard .weightTotals span{font-size:clamp(11px,3.5cqw,12.5px)}
+@container(max-width:330px){.weightCard .reportHead h2{font-size:15px}.weightCard .reportHead button{font-size:11.5px}.weightCard .weightTotals>div{padding-inline:5%}}
+.weightCard>small{display:block;color:var(--warning);margin-top:10px}
+.partWeights .weightTotals{display:block}
+.partWeights .weightTotals>div{border:0;border-bottom:1px solid var(--soft);justify-content:space-between;padding:9px 0}
+.partWeights .weightTotals>div:first-child{padding-top:0}
+.partWeights .weightTotals strong{font-size:19px}
+.partWeights .weightTotals em{font-size:13px}
+.workspace .weightDialog{width:min(990px,95vw)}
+.weightDialog .modalHead{padding-bottom:13px}
+.weightDialog .overline{max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weightDialog .modalBody{height:min(688px,calc(93vh - 146px));display:flex;flex-direction:column;overflow:hidden}
+.weightDialog .weightTotals{padding:17px 24px 18px;border-bottom:1px solid var(--stroke)}
+.weightDialog .weightTotals strong{font-size:26px}
+.weightDesk{display:grid;grid-template-columns:clamp(198px,22vw,236px) minmax(0,1fr);min-height:0;flex:1}
+.weightNav{background:#f7f7f8;padding:13px 11px;border-right:1px solid var(--stroke)}
+.weightNav button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 4px;justify-items:start;width:100%;font-size:13px;text-align:left;padding:13px 12px;border-radius:10px;margin-bottom:4px;color:var(--ink)}
+.weightNav button:hover{background:#eeeff1}
+.weightNav button[aria-pressed=true]{background:var(--slate);color:white}
+.weightNav b{font-size:12px;font-weight:530}
+.weightNav i{grid-column:1/-1;width:100%;height:4px;background:#dde1e7;border-radius:5px;overflow:hidden}
+.weightNav i span{display:block;background:#627491;height:100%;border-radius:5px}
+.weightNav [aria-pressed=true] i{background:#53617a}
+.weightNav [aria-pressed=true] i span{background:#ff9b73}
+.weightDesk p,.weightHelp{font-size:12px;color:var(--muted);line-height:1.5}
+.weightNav p{margin:16px 11px 7px}
+.weightRows{display:flex;flex-direction:column;min-width:0;min-height:0}
+.weightFind{display:flex;align-items:center;gap:9px;flex:none;height:36px;padding:0 10px;color:var(--muted);background:#fafafa;border:1px solid var(--stroke);border-radius:8px;margin:14px 19px 9px}
+.weightFind input{background:none;border:none;outline:none;flex:1;min-width:0;color:var(--ink);font-size:13px}
+.weightFind input::-webkit-search-cancel-button{appearance:none}
+.weightFind:focus-within{outline:2px solid #de8a6a;outline-offset:1px}
+.weightScroll{flex:1;padding:0 19px 12px}
+.weightScroll>p{margin:11px 0}
+.weightScroll h3,.idleWeight{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.weightScroll h3{font-size:13px;font-weight:640;background:#f3f4f6;border-radius:6px;padding:9px 10px;margin:9px 0 0}
+.weightScroll h3 b{font-weight:615;padding-right:24px}
+.weightRow,.weightScale{display:grid;gap:9px;align-items:center;grid-template-columns:minmax(0,1fr) 104px 104px 26px;padding:9px 0 9px 10px;border-bottom:1px solid var(--soft)}
+.weightScale{grid-template-columns:minmax(0,1fr) 104px 26px;background:#fff7f1;margin:3px 0 13px;border-radius:9px;padding-block:12px;border:1px solid #f3e3d8}
+.weightScale p{margin-top:3px;max-width:450px}
+.weightScale strong,.weightName b{font-size:13px;font-weight:575}
+.weightName{min-width:0;display:grid;gap:3px}
+.weightName small{font-size:11.7px;color:var(--muted);overflow-wrap:anywhere;line-height:1.4}
+.weightDesk .numeric>span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.weightDesk .numeric .well{width:104px;background:white}
+.weightRow.ignored{opacity:.64}
+.weightRow .weightBasis{display:flex;gap:5px;align-items:center;justify-self:start;border-radius:6px;padding:4px 7px;font-weight:520;font-size:11.5px;color:#566172;background:#f1f2f4}
+.weightRow button.weightBasis:hover{text-decoration:underline}
+.weightRow .Published,.weightRow .Calculated{background:#ecf6f2;color:var(--success)}
+.weightRow .Reference{background:#eef3fb;color:#37577e}
+.weightRow .Entered,.weightRow .Provisional{background:var(--tint);color:var(--blue)}
+.idleWeight{font-size:12px;margin-top:10px;padding:4px 6px;color:var(--muted)}
+.idleWeight button,.weightHelp button{color:var(--blue)}
+.weightHelp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 19px;border-top:1px solid var(--stroke);font-size:11.8px}
+@media(max-height:800px){.weightDialog .weightTotals{padding:11px 22px}.weightNav button{padding-block:9px}.weightDialog .weightTotals strong{font-size:21px}.weightNav p{margin-top:10px}}
+@media(max-width:830px){.weightDesk{grid-template-columns:176px minmax(0,1fr)}.weightNav{padding-inline:6px}.weightNav button{padding-inline:7px;font-size:12px}.weightScroll{padding-inline:10px}.weightRow{grid-template-columns:minmax(0,1fr) 90px 85px 26px;gap:5px}.weightRow .numeric .well{width:85px}.weightHelp,.weightScale p{font-size:11px}.weightDialog .modalFoot .minor{display:none}}

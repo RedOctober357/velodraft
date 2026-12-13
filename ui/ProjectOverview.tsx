@@ -2,6 +2,7 @@ import React from 'react'
 import {ArrowUpRight,CheckCircle2,ChevronRight,Cylinder,TriangleAlert,ScanLine,Route,Printer,Drill,UnfoldHorizontal,Component,Plus,Settings2} from 'lucide-react'
 import {Button,Metric} from './Controls'
 import {MiniBike} from './Canvas'
+import {WeightCard} from './Weights'
 import {useV} from './studio'
 import {activeIds,shopName} from './types'
 import {fmt,fmtU,compact} from './math'
@@ -50,6 +51,7 @@ export function ProjectOverview(){
         <small>{first||'Check the workshop packet for setup warnings.'}</small></div>
        </button>
      </section>
+     <WeightCard/>
      <section className="reportCard reportActions">
       <div className="reportHead"><h2>In the workshop</h2></div>
       {item(Cylinder,'Tube stock',tubes.length+' tubes · '+count+' bends',()=>open('Cut'))}

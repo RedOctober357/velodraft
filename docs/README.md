@@ -1,11 +1,11 @@
 # Velodraft documentation
 
-**Windows x64 · 1.0.0-rc.10** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-1.0.0-rc.10-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Quick-Start-RC10.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.0.0-rc.11** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-1.0.0-rc.11-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Quick-Start-RC11.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
 | Install the app or update an older version | [First five minutes](#first-five-minutes) |
-| Follow a workshop task | [49 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [50 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
 | Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
@@ -30,6 +30,7 @@
 | Create and import | [Starting dimensions](framebuilders-guide.md#topic-new), mixed wheels, 32-inch options, supported .bcad imports, .velo projects, folder search and workshop review with **Ctrl+B** | New bike, shared snapshot or a file in AI projects. No general folder scan. |
 | Geometry and fit | Nine front constraint pairs, rear length and gap, BB references, [fork and wheel swaps](framebuilders-guide.md#topic-forks), sag, 3D inspection, fit and clearance studies | Read inputs and solved points, preview changes, study tire limits, fork travel, slider positions and fixed-frame swaps. |
 | Parts | [OneUp V3](framebuilders-guide.md#topic-post), [bars and cuts](framebuilders-guide.md#topic-bars), FOX Factory gold stanchions, 8-bolt cranks, chainline and boots, wireless and wired [drivetrains](framebuilders-guide.md#topic-drivepicker) | Look up presets, try choices, compare posts and saddle position, inspect compatible local library items. |
+| [Estimated weight](framebuilders-guide.md#topic-weights) | Compare bare frame, components and complete build, enter weighed grams, print a weight sheet or save CSV | Read item sources, preview component overrides and inspect changes to either total. |
 | Tubes and stock | Taper, oval, butts, transitions, shared [bar layout](framebuilders-guide.md#topic-barcuts), gauge reserve and measured inventory | Read and patch profiles. Check blank and butt placement. Local inventory stays in the editor. |
 | Fittings and stays | [Boss rows](framebuilders-guide.md#topic-rows), routing, ports, bridges, independent stays, slider trials, [reliefs](framebuilders-guide.md#topic-relief), flange and joint checks | Preview placements, slider range, dropout surfaces, tail length and straight remaining after trimming. |
 | Bending | [Die rack](framebuilders-guide.md#topic-dies), calibration, installed and projected views, feed from either end, rotations, [rehearsal](framebuilders-guide.md#topic-bend), strips and full-size stay sheets | Read active or built-in tooling. Compare nominal schedules and die trials with explicit settings. |
@@ -42,7 +43,7 @@
 
 1. **Check the bench setup.** Enter measured dies and test bends in **Manage dies**. In **Fixture → My fixtures** check your jig references. The pinned Stay Slayer with actual dropouts on a dummy axle has its own pivot and reference dimensions.
 2. **Select the view by job.** Use [installed stays](framebuilders-guide.md#topic-installed) for fit. Use [bend starts](framebuilders-guide.md#topic-cs) and the rehearsal for marks and rotation. Use [Stay PDF](framebuilders-guide.md#topic-stay-pdf) for a full-size outline. A projected distance can differ from the developed blank.
-3. **Check orientation.** Mark physical A and B, a single top stripe and a double drive-side stripe. In **Notching → Pass order**, read clocks into the cut end. An 87° included angle is 3° off square. Check the free end independently. Practice with the [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Paper-Practice-Letter.pdf) or [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Paper-Practice-A4.pdf) paper model.
+3. **Check orientation.** Mark physical A and B, a single top stripe and a double drive-side stripe. In **Notching → Pass order**, read clocks into the cut end. An 87° included angle is 3° off square. Check the free end independently. Practice with the [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Paper-Practice-Letter.pdf) or [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Paper-Practice-A4.pdf) paper model.
 4. **Choose the sheet set.** For geometry, jig, cut list, saws, Stay Slayer, bender and mill records start with **Setup sheets only**. Add **Pass order** for orientation pages. Packets start at A where available. To lead with B, save the single-tube **Pass order PDF**. Choose **Stay bench** for rear-triangle sheets or **Tracing guides** for PDF and optional STLs.
 5. **Inspect the index.** Resolve omissions and holds. Save the full PDF with its revision. Measure the 100 mm scales on the actual print and register tiles by their crosses. Use **Reprint changes** against the last packet actually assembled. Replace a changed set of tiles together.
 
@@ -52,6 +53,7 @@ Find the bike under **Example designs** and matching output under **Samples**. T
 
 | Practice bike | Open in Samples | What to compare |
 | --- | --- | --- |
+| Pine Ridge 29 | `Estimated-weight-Letter.pdf` | Frame, components and complete bike with the basis of each item |
 | Pine Ridge 29 | `Pass-order-Letter.pdf`, `Revision-practice-Letter.pdf` | Opposite starting ends and a change in top tube tilt |
 | Pine Ridge 29 | `Chainstay-Letter.pdf`, `Seatstay-Letter.pdf`, `Marking-strips-Letter.pdf` | Views and developed starts |
 | Pine Ridge 29 | `Setup-Letter.pdf`, `Workshop-Letter.pdf`, `Stay-bench-Letter.pdf` | One drawing, three different jobs |

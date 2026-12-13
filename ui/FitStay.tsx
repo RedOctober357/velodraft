@@ -5,7 +5,7 @@ import {Doc,Scene,Tube,TubeModel,Solution,profile,tubeLabel,Schedule,Pattern,V} 
 import {localViews,stayEnd,bendOrder,pair,plane,ang} from './shop'
 import {Button,IconButton,Num,Segment,Select,Stat,NumberBox,ModalBox,Hint,Section,Metric} from './Controls'
 import {fmt,compact,linePath,pt,sub,clamp,dot} from './math'
-import {rpc,errorText} from './bridge'
+import {solveDesign,rpc,errorText} from './bridge'
 
 function Sketch({candidate,id}:{candidate:Scene,id:string}){
  const v=useV(),m=candidate.s.tubes[id],t=v.s.tubes[id]
@@ -42,7 +42,7 @@ export function FitStay(){
    if(!active)return
    const next=await rpc<Doc>('update',{doc,patch:{tubes:{[key]:result}}})
    if(!active)return
-   const s=await rpc<Solution>('solve',{design:next.design})
+   const s=await solveDesign(next)
    if(active)show({doc:next,s,tail,id})
   }
   const task=setTimeout(()=>trial().catch(e=>{if(active)fail(errorText(e))}),120)

@@ -1,10 +1,10 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [RC10 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [RC11 fields and values](design-reference.json)
 
-The [JSON reference](design-reference.json) has three main sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements and points. It is a lookup example. It omits the rest of a saved project.
+The [JSON reference](design-reference.json) has three main sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. It is a lookup example. It omits the rest of a saved project.
 
-Use millimeters, degrees and grams for `frameMass`. Coordinates are relative to the bottom bracket. X is forward, Y up, Z toward the drive side. A clock depends on where the observer stands. An input angle, stock rotation, spindle angle and frame pitch can all have different reference directions.
+Use millimeters and degrees. Weight results use grams. Coordinates are relative to the bottom bracket. X is forward, Y up, Z toward the drive side. A clock depends on where the observer stands. An input angle, stock rotation, spindle angle and frame pitch can all have different reference directions.
 
 ## Read before patching
 
@@ -60,6 +60,7 @@ These are independent previews. A change to a fork, headset or tire can move dep
 | `choices` | Map of built-in preset IDs. Presets expand first, then explicit `g` and `tubes` overrides take effect. |
 | `g` | Geometry, component dimensions, constraints, controls, routing and fit settings. Use actual field names from the working copy. |
 | `tubes` | Map of tube IDs to profile changes. Inspect the profile with `get_design`. |
+| `weights` | Partial map of item keys to grams. Zero excludes an item. Use null to remove a saved entry. |
 | `mounts` | Complete list of bottle or cargo rows. Use `boss_layout` with a one-based row number. |
 | `routes` | Complete fitting list. Use `preview_fittings` for an addition and review the result, including post insertion. |
 | `reliefs` | Complete list of stay layout marks. Start with `preview_reliefs`. Clearance and mass use uncut stays. |
@@ -95,6 +96,22 @@ Use the groups directly inside `patch`. `hardware` is readable separately. There
 ```
 
 This changes the **top tube stock**. The saw at the joint follows the **receiving** surface. A straight round 35 mm seat tube calls for a nominal 35 mm cut where the top tube meets it. For a taper read the contact range, trial saw and expected hand finishing in `miter_setups`.
+
+### Weights and collars
+
+Use `get_design` with `{"group":"weights"}`. The response includes `weights` for saved overrides and `estimate.items` for installed rows. Each item has a `key`, `group`, `label`, automatic grams in `auto`, active `grams`, an `entered` flag, `basis` and `note`. Match a non-null `source` to [the source index](../src/sources.json). Review `held` and `inactive`. A later change to a preset retains the override for that item. Removed components contribute zero.
+
+| Field | Meaning |
+| --- | --- |
+| `frameMass` | Existing mass of the modeled tube profiles before notching, in g |
+| `bareFrameMass` | Finished frame estimate including dropouts, fittings, joining and coating, or an entered whole frame reading |
+| `componentMass` | Installed parts and entered extras, including pedals by default |
+| `completeBikeMass` | Bare frame plus components |
+| `g.bikeMass` | Separate input in kg for static load calculations in Fit |
+
+Preview `{"patch":{"weights":{"tube.tt":295,"finish":82,"pedals":0}}}`. Item values must be numbers from 0 to 100,000 g. The special `frame` value must be positive. When `estimate.weighedFrame` is true, use `estimate.frame` instead of adding frame rows. `estimate.calculatedFrame` retains their subtotal. Clear a whole frame override with `{"patch":{"weights":{"frame":null}}}`.
+
+The seat collar uses `g.seatCollarDia` for band OD, `g.seatClamp` for depth below the rim and `g.seatCollarLip` above the rim. Zero OD estimates the band as 5 mm wider than the largest modeled seating section or post. Set depth and lip to zero to omit the clamp. The legacy `g.collarDia` is the stem collar OD.
 
 ### MTB parts and fit
 

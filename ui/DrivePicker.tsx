@@ -4,7 +4,7 @@ import {useV} from './studio'
 import {Button,ModalBox,Segment,NumberBox,Hint,IconButton,Select} from './Controls'
 import {G,Doc,Solution,Scene,series,Preset,Patch,Choices} from './types'
 import {compact,fmt,vec} from './math'
-import {rpc,errorText} from './bridge'
+import {solveDesign,rpc,errorText} from './bridge'
 import {armPaint,armStyle,controlName,pairing,shiftNote} from './driveParts'
 import {Drivetrain,RearGears} from './RunningGear'
 import {cogList,selectedPart} from './partData'
@@ -91,7 +91,7 @@ export function DrivePicker(){
      try{
        const d=await rpc<Doc>('update',{doc,patch})
        if(!live)return
-       const s=await rpc<Solution>('solve',{design:d.design})
+       const s=await solveDesign(d)
        if(live)receive({scene:{doc:d,s},patch})
      }catch(ex){if(live)fail(errorText(ex))}
    },40)

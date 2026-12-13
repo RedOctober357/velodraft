@@ -5,7 +5,7 @@ import {Switch,Button,IconButton,Segment,Select,NumberBox,Hint,ModalBox} from '.
 import {Scene,Contact,Relief,shopName,shortName,Solution} from './types'
 import {compact,fmt,clamp} from './math'
 import {pair,stayEnd} from './shop'
-import {saveOutput,rpc,errorText} from './bridge'
+import {solveDesign,saveOutput,rpc,errorText} from './bridge'
 import {SheetPreview} from './print/svg'
 import {reliefDetail,reliefPlan,reliefSheets} from './print/reliefs'
 import {pdfFile} from './print/pdf'
@@ -28,7 +28,7 @@ export function ReliefDialog(){
  useEffect(()=>{
    let live=true
    fail('')
-   const timer=setTimeout(()=>rpc<Solution>('solve',{design}).then(s=>{if(live)set({doc:{...doc,design},s})}).catch(e=>{if(live)fail(errorText(e))}),36)
+   const timer=setTimeout(()=>solveDesign(doc,design).then(s=>{if(live)set({doc:{...doc,design},s})}).catch(e=>{if(live)fail(errorText(e))}),36)
    return()=>{live=false;clearTimeout(timer)}
  },[design,doc])
  const scene=preview??v.data

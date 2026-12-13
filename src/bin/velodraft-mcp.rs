@@ -27,7 +27,7 @@ fn tools()->Value{
     }}});
     let patch=json!({"type":"object","additionalProperties":false,
         "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
-        "properties":{"g":{"type":"object"},"reliefs":reliefs,"routes":fittings,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
+        "properties":{"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
     let mut out=vec![];
     let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
         out.push(json!({"name":name,"description":desc,
@@ -40,7 +40,7 @@ fn tools()->Value{
     add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
     add("list_projects","List .velo and .bcad files inside the dedicated local AI projects folder.",json!({}),&[],true);
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
-    add("get_design","Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","mounts","routes","reliefs","hoods","style","notes","hardware","all"]},"tube":tube}),&[],true);
+    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","reliefs","hoods","style","notes","hardware","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",json!({"keys":{"type":"array","items":s}}),&[],true);
     add("preview_reliefs","Preview circular reliefs in the leveled plan of each stay. Offset follows the chosen edge from dropout A or front joint B. Size is diameter unless widthMode uses chord width. Returns the complete reliefs patch. No structural or clearance credit.",json!({"add":reliefs}),&[],true);
@@ -79,15 +79,17 @@ fn tools()->Value{
     json!(out)
 }
 fn describe()->Value{
-    json!({"units":"mm, degrees, grams for frameMass. Coordinates from BB, X forward, Y up, Z right/drive.",
+    json!({"units":"mm, degrees, grams for frameMass (pre-cut tube estimate), bareFrameMass, componentMass and completeBikeMass. Coordinates from BB, X forward, Y up, Z right/drive.",
     "g":{"frontMode":{"stack":["reach","stack"],"front":["frontCenter","headLength"],"horizontal":["frontX","headLength"],"wheelbase":["frontCenter (used as wheelbase)","headLength"],"top":["topLength (effective)","topAngle"],"actual":["topLength (actual)","topAngle"],"bar":["barX","barY"],"hands":["handDistance","handAngle"],"triangle":["compartment","barDistance"]},
     "bbMode":{"drop":"drop","height":"bbHeight","pedal":"pedalHeight"},
     "rearMode":{"length":"chainstay","gap":"wheelGap","horizontal":"chainX","axle":"chainstay + axleToSeat"},
     "seatMode":"cc or ct controls interpretation of seatLength","extMode":"center or edge","saddleMode":"polar or xy","forkMode":"direct or axial",
+    "seatCollarDia":"Outside of the seat clamp band, excluding the bolt. Zero estimates OD from the upper seat tube. seatClamp is band depth below the tube rim. seatCollarLip is height above the rim. collarDia belongs to the stem.",
     "hubWidth":"rear dropout spacing. hub preset boost sets rear 148 and front 110."},
     "bridges":"g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
     "tubes":"tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. cbr and sbr are round stay bridges, end A drive and B non-drive. Set all four OD fields together. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
     "hoods":"Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
+    "weights":"Use get_design group weights for installed keys and automatic estimates. Patch individual items in grams. Null restores automatic. Zero excludes an item. Positive frame replaces all frame entries including paint, fittings and dropouts. Complete includes pedals by default, excludes rider and cargo. Overrides stay with their slots across preset changes. g.bikeMass in kg is separate for rider fit.",
     "reliefs":"Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "arms":"g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
     "shifting":"Use list_standards gearing. g.shiftControl is mechanical, wireless, wired (a connection to the rear), unknown, or none for a single cog. Select Full Mount with choices.hanger=full. Use udh or a hanger for conventional models. An explicit control change can use mechModel set to the empty string for a custom build. Review active service=shift guides on wireless builds before setting enabled to false. Keep other services as drawn.",
@@ -169,6 +171,8 @@ impl State{
         match name{
             "get_design"=>match a["group"].as_str().unwrap_or("all"){
                 "g"=>Ok(json!({"g":doc["design"]["g"]})),
+                "weights"=>Ok(json!({"unit":"g","weights":doc["design"].get("weights").cloned().unwrap_or(json!({})),
+                    "estimate":solve_doc(doc)?.weights,"note":"A weighed frame replaces the frame rows. Reference weights represent related builds. Check actual component weights. Excludes rider and cargo."})),
                 "tubes"=>if let Some(key)=a["tube"].as_str(){
                     Ok(json!({"tube":key,"profile":doc["design"]["tubes"].get(key).ok_or("Select an available tube.")?}))
                 }else{Ok(json!({"tubes":doc["design"]["tubes"]}))},

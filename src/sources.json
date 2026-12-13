@@ -273,5 +273,65 @@
     "title": "Shimano · Ultegra R8150",
     "url": "https://bike.shimano.com/en-UK/products/components/pdp.P-RD-R8150.html",
     "note": "Shown with a 12-speed 11–34 and internal battery. Wireless levers still require an SD300 connection from battery to rear derailleur."
+  },
+  "weightfox32tc": {
+    "title": "FOX 32 TC Factory · 700c, 50 mm",
+    "url": "https://ridefox.com/products/fox-32-factory-tc-grip-sl",
+    "note": "1161 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightfox32sc": {
+    "title": "FOX 32 SC Factory · 29″",
+    "url": "https://ridefox.com/products/fox-32-factory-sc-grip-sl",
+    "note": "1276 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightfox34sl": {
+    "title": "FOX 34 SL Factory · 29″, 130 mm",
+    "url": "https://ridefox.com/products/34-sl-factory-gripsl",
+    "note": "1503 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightfox36sl": {
+    "title": "FOX 36 SL Factory · 29″",
+    "url": "https://au.ridefox.com/products/36-sl-factory-gripx",
+    "note": "1755 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightfox38": {
+    "title": "FOX 38 Factory · 29″, 180 mm",
+    "url": "https://ridefox.com/products/my27-fox-38-factory",
+    "note": "2360 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightfox40": {
+    "title": "FOX 40 Factory · 27.5″, 203 mm",
+    "url": "https://ridefox.com/collections/bike/products/my27-fox-40-factory",
+    "note": "2745 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightfoxpodium": {
+    "title": "FOX Podium Factory",
+    "url": "https://ridefox.com/products/podium",
+    "note": "2695 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightsidSl": {
+    "title": "SID SL Ultimate C1",
+    "url": "https://www.sram.com/en/service/models/fs-sids-ult-c1",
+    "note": "1326 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightsid": {
+    "title": "SID Ultimate C1 · 120 mm",
+    "url": "https://www.sram.com/en/service/models/fs-sid-ult-c1",
+    "note": "1537 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightpike": {
+    "title": "Pike Ultimate C1 · 29″, 140 mm",
+    "url": "https://www.sram.com/en/service/models/fs-pike-ult-c1",
+    "note": "1887 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightlyrik": {
+    "title": "Lyrik Ultimate D1 · 29″, 160 mm",
+    "url": "https://www.sram.com/en/service/models/fs-lyrk-ult-d1",
+    "note": "2028 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "weightzeb": {
+    "title": "ZEB Ultimate A3 · 29″, 190 mm",
+    "url": "https://www.sram.com/en/service/models/fs-zeb-ult-a3",
+    "note": "2341 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
   }
 }

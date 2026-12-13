@@ -1,5 +1,6 @@
 import {Doc,Scene,G,V,Mark,Prefs,activeIds,tubeLabel,profile} from '../types'
 import {mid,add,sub,off,mul,xy,dist,rot,cos,sin,pt,vec,angle,unit,perp,polar,fmt,compact,fmtU,clamp,times,along,linePath} from '../math'
+import {seatCollar} from '../seatCollar'
 import {transmission} from '../chain'
 import {markData,markLabel} from '../marks'
 import {Sheet,Box,C,newSheet,PrintCtx,pageMargin,head,foot,gauge,table,note,keyRow} from './draft'
@@ -128,6 +129,27 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
    if(other&&!g.asymmetric)continue
    const color=doc.style.paintTubes?.[id]||((doc.style.finish==='contrast'&&id==='ht'||doc.style.finish==='rear'&&['cs','ss'].includes(id)||doc.style.finish==='split'&&['ht','tt','ss'].includes(id))?doc.style.accent:doc.style.frame)
    strokes(t.outlines,full?.36:other?.22:.29,other?soft:edge,other?[3,2]:[],true,full||other?'':opt.paint?color:'#ebf2fa')
+ }
+ if(bike){
+   // Hardware overlays the tube only on assembled views. Keep the bare
+   // rim and the tube's actual profile legible on full-size layouts.
+   const {at,h,r,lip,depth,mid,boltY,boltRadius:b,seal,up}=seatCollar(ctx)
+   const fill=full?'':opt.paint?'#273443':C.paper
+   q.layer='CONTACT'
+   if(seal){
+     const back=perp(up)
+     const pt=(x:number,y:number)=>add(seal.base,add(mul(up,x),mul(back,y)))
+     strokes([pt(0,-seal.r),pt(0,seal.r),pt(seal.height,seal.r),pt(seal.height,-seal.r)],full?.27:.18,edge,[],true,fill)
+   }
+   if(h>0){
+     if(h>=5){
+       const e=b*1.38
+       const ear=[at(mid-e,r),...times(13).map(i=>at(mid-e*cos(15*i),boltY+e*sin(15*i))),at(mid+e,r)]
+       strokes(ear,full?.27:.18,edge,[],true,fill)
+       if(full||k*b>.32)ring(at(mid,boltY),b,full?.24:.13,edge,C.paper)
+     }
+     strokes([at(-depth,-r),at(-depth,r),at(lip,r),at(lip,-r)],full?.32:.22,edge,[],true,fill)
+   }
  }
  q.layer='FITTINGS'
  for(const row of s.routes){
@@ -341,8 +363,8 @@ export function designReport(ctx:PrintCtx,opt:FrameOptions){
  })
  q.line(l,low+21,r,low+21,.18,C.line)
  const checks=s.issues.length+doc.sourceWarnings.length
- q.text(l,low+27,`${checks?checks+' checks to review in Velodraft':'Check tire dimensions, miter setups and clearances on the build.'}`,3.02,checks?C.orange:C.muted,'plain','start',w*.69)
- q.text(r,low+27,`Tube mass estimate   ${fmt(m.frameMass/1000,2)} kg`,3.05,C.dark,'mono','end',w*.3)
+ q.text(l,low+27,`${checks?checks+' checks to review in Velodraft':'Check dimensions and clearances on the build.'}`,3.02,checks?C.orange:C.muted,'plain','start',w*.52)
+ q.text(r,low+27,`Est. frame ${fmt(m.bareFrameMass/1000,2)} kg  /  bike ${fmt(m.completeBikeMass/1000,2)} kg`,3.05,C.dark,'mono','end',w*.47)
  foot(q,ctx,'Frame drawing   /   Axle-to-crown is unloaded. Other geometry uses design sag.   /   Do not scale from this sheet.')
  return q
 }

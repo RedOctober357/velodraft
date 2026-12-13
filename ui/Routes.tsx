@@ -4,7 +4,7 @@ import {useV} from './studio'
 import {Section,Switch,Button,IconButton,Segment,Select,NumberBox,Stat,Hint,ModalBox,Metric} from './Controls'
 import {FittingPlan,Scene,Fitting,shopName,shortName,Solution} from './types'
 import {compact,fmt,clamp,clock} from './math'
-import {saveOutput,rpc,errorText} from './bridge'
+import {solveDesign,saveOutput,rpc,errorText} from './bridge'
 import {SheetPreview} from './print/svg'
 import {fittingLayout,fittingBands,fittingDial} from './print/fittings'
 import {pdfFile} from './print/pdf'
@@ -66,7 +66,7 @@ export function FittingDialog(){
    let live=true
    fail('')
    if(blocked)return
-   const timer=setTimeout(()=>rpc<Solution>('solve',{design}).then(s=>{if(live)set({doc:{...doc,design},s})}).catch(e=>{if(live)fail(errorText(e))}),45)
+   const timer=setTimeout(()=>solveDesign(doc,design).then(s=>{if(live)set({doc:{...doc,design},s})}).catch(e=>{if(live)fail(errorText(e))}),45)
    return()=>{live=false;clearTimeout(timer)}
  },[design,doc,blocked])
  const scene=preview??v.data

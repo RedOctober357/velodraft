@@ -33,7 +33,8 @@ async function build(){
  await mkdir(out,{recursive:true})
  const doc=call('read',{name:'Pine Ridge 29.velo',text:await readFile(path.join(root,'Pine Ridge 29.velo'),'utf8')})
  if(doc.name!=='Pine Ridge 29')throw Error('Use the clean practice file')
- const design=doc.design,s=call('solve',{design}),shop=firstPrefs.shop
+ const solve=d=>call('solve',{design:d.design,choices:d.hardware.choices})
+ const design=doc.design,s=solve(doc),shop=firstPrefs.shop
  const {pats,slayer}=call('shop_miters',{design,saws:shop.saws,slayer:shop.slayer}),runs=call('schedules',{design,options:shop.schedule})
  const ctx={doc,s,shop,prefs:firstPrefs,pats,runs,slayer,print:firstPrefs.print}
  const save=(name,data)=>writeFile(path.join(out,name),data)
@@ -42,6 +43,7 @@ async function build(){
    console.log(name,list.length)
    await save(name+'-Letter.pdf',await pdfFile(list,doc,name))
  }
+ await pdf('Estimated-weight',pages('Weights'))
  await pdf('Chainstay',pages('Stays','cs'))
  await pdf('Seatstay',pages('Stays','ss'))
  await pdf('Marking-strips',pages('Strips','cs'))
@@ -61,7 +63,7 @@ async function build(){
  {
    const next=call('update',{doc,patch:{g:{seatLength:425},revision:'B'}})
    const design=next.design
-   const alt={...ctx,doc:next,s:call('solve',{design}),runs:call('schedules',{design,options:shop.schedule}),
+   const alt={...ctx,doc:next,s:solve(next),runs:call('schedules',{design,options:shop.schedule}),
      ...call('shop_miters',{design,saws:shop.saws,slayer:shop.slayer})}
    const info=revisionData(ctx,alt),impact=await sheetChanges(info)
    const turns=orientations(info)
@@ -80,7 +82,7 @@ async function build(){
    const study=call('stay_trials',{design:joint.design,tube:'cs'})
    const selected=study.options.find(t=>t.meetsGap&&t.applicable)
    if(!selected)throw Error('No test position meets the gap target.')
-   const input={...ctx,doc:joint,s:call('solve',{design:joint.design}),pats:call('patterns',{design:joint.design})}
+   const input={...ctx,doc:joint,s:solve(joint),pats:call('patterns',{design:joint.design})}
    const pages=['cs','csL'].map(id=>trialSheet(input,study,selected,id))
    pages.push(...['ss','ssL'].map(id=>contactSheet(input,input.pats,id)))
    await save('Joint-practice-Letter.pdf',await pdfFile(pages,joint,'Joint practice'))
@@ -99,7 +101,7 @@ async function build(){
       {...newLot(profile.tt),key:'stock2',name:'Top tube',qty:1}
    ]}
    const options={...shop.schedule,reserve:10}
-   const input={...ctx,doc:stock,rack,shop:{...shop,schedule:options},s:call('solve',{design:stock.design}),
+   const input={...ctx,doc:stock,rack,shop:{...shop,schedule:options},s:solve(stock),
         runs:call('schedules',{design:stock.design,options}),...call('shop_miters',{design:stock.design,saws:shop.saws,slayer:shop.slayer})}
    const plan=rackPlan(input)
    if(plan.bars.length!==1||plan.bars[0].parts.length!==4||Math.abs(plan.offcut-239.16)>.001)throw Error('Check bar layout')
@@ -110,24 +112,24 @@ async function build(){
  const training=call('read',{name:'Tracing practice.velo',text:await readFile(path.join(root,'Tracing practice.velo'),'utf8')})
  const ts=training.design
  const feed={reverse:true,lead:14,extra:18,fromTips:false}
- const trainingCtx={...ctx,doc:training,shop:{...shop,schedule:feed},s:call('solve',{design:ts}),
+ const trainingCtx={...ctx,doc:training,shop:{...shop,schedule:feed},s:solve(training),
    ...call('shop_miters',{design:ts,saws:shop.saws,slayer:shop.slayer}),runs:call('schedules',{design:ts,options:feed})}
  const {pages:kit,record:tracing}=await record(trainingCtx,{...guideJob,scope:'stays',records:true,slayer:true,strips:true})
  const packet=await pdfFile(kit,training,'Tapered stay exercise',tracing)
  await save('Tracing-practice-Letter.pdf',packet)
  await save('Tracing-practice.zip',await guideArchive(training,kit,packet,()=>{},async(doc,p,options)=>call('guide',{design:doc.design,id:p.id,end:p.end,options})))
  const cables=call('read',{name:'Cable practice.velo',text:await readFile(path.join(root,'Cable practice.velo'),'utf8')})
- const cableCtx={...ctx,doc:cables,s:call('solve',{design:cables.design})}
+ const cableCtx={...ctx,doc:cables,s:solve(cables)}
  const guides=['Fittings','Bands'].flatMap(kind=>produce(cableCtx,{kind,id:'all',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false}))
  await save('Cable-fittings-Letter.pdf',await pdfFile(guides,cables,'Cable fittings'))
  await save('Cable-bands.dxf',fittingDxf(cableCtx).file())
  const relief=call('read',{name:'Relief practice.velo',text:await readFile(path.join(root,'Relief practice.velo'),'utf8')})
- const reliefCtx={...ctx,doc:relief,s:call('solve',{design:relief.design})}
+ const reliefCtx={...ctx,doc:relief,s:solve(relief)}
  const layouts=produce(reliefCtx,{kind:'Reliefs',id:'all',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false})
  await save('Stay-reliefs-Letter.pdf',await pdfFile(layouts,relief,'Stay reliefs'))
  await save('Stay-reliefs.dxf',reliefDxf(reliefCtx).file())
  const wrap=call('read',{name:'Full wrap practice.velo',text:await readFile(path.join(root,'Full wrap practice.velo'),'utf8')})
- const parent={...ctx,doc:wrap,s:call('solve',{design:wrap.design}),pats:call('patterns',{design:wrap.design})}
+ const parent={...ctx,doc:wrap,s:solve(wrap),pats:call('patterns',{design:wrap.design})}
  const strip=produce(parent,{kind:'Sleeve',id:'dt',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false})
  await save('Full-wrap-Letter.pdf',await pdfFile(strip,wrap,'Continuous down tube wrap'))
  await save('Full-wrap.dxf',fullWrapDxf(parent,parent.pats,'dt').file())
@@ -152,6 +154,7 @@ async function build(){
    'Pine Ridge 29   /   Sample workshop drawings',
    '',
    'The base example is Pine Ridge 29.velo. All dimensions are in millimeters.',
+   'Estimated-weight shows the bare frame and complete bike. Check real parts and enter weights under Parts > Weight.',
    'Workshop is a linked packet with a checklist. Setup includes geometry, jig, bend and mill records.',
    'Stay-bench groups the sheets by stay. Mill-by-tube includes full wraps for eligible straight tubes.',
    'Pass-order shows the top tube and two ways to start the down tube. Pages 2 and 3 are alternatives.',

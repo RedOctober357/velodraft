@@ -8,7 +8,7 @@ import {partGroups,collectPart,CustomGroup,LibraryRow,libraryRows,plain,matchLib
 import {selectedPart,titles,Family} from './partData'
 import {inputDiff,metricsList,metricUnit} from './Dialogs'
 import {MiniBike} from './Canvas'
-import {rpc,errorText} from './bridge'
+import {solveDesign,rpc,errorText} from './bridge'
 
 const partHint:Partial<Record<CustomGroup,string>>={
  'Headset':'Also stores your head tube profile.',Shell:'Includes shell diameter and wall thickness.',
@@ -97,7 +97,7 @@ export function LibraryDialog(){
      else if(item.part)next=await rpc<Doc>('component',{doc,category:item.part.category,file:item.part.file})
      else next=await rpc<Doc>('update',{doc,patch:item.patch})
      if(!live)return
-     const s=await rpc<Solution>('solve',{design:next.design})
+     const s=await solveDesign(next)
      if(live){propose({doc:next,s});accept(item.key)}
     }catch(e){if(live)fail(errorText(e))}
    },55)

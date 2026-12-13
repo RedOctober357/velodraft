@@ -1,9 +1,9 @@
 import {createContext,useContext,useState,useEffect,useCallback,useMemo,useRef} from 'react'
-import {rpc,errorText,FileResult} from './bridge'
+import {solveDesign,rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
 import {compact} from './math'
-export type Modal='passes'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
+export type Modal='weights'|'passes'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={hasGuide?:boolean,hasExamples?:boolean,exercises?:string[],collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={id:string,window:string,note:string,token:string,doc:Doc}
@@ -58,20 +58,20 @@ export function useStudio(state:Boot,first:Bundle){
     commit({doc:{...doc,drawing:{...doc.drawing,...changes}},s},record)
  })
  const evaluate=async(doc:Doc,record=true)=>{
-    const s=await rpc<Solution>('solve',{design:doc.design})
+    const s=await solveDesign(doc)
     commit({doc,s},record)
  }
  const patch=(values:Patch,record=true,expected?:Doc)=>action(async()=>{
    const previous=ref.current.doc
    if(expected&&previous!==expected)throw Error('The drawing changed. Check the proposal again before applying it.')
    let next:Doc
-   if(values.choices||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
+   if(values.weights||values.choices||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})
    }else{
     const {g,style,...rest}=values
     next={...previous,...rest,design:{...previous.design,g:{...previous.design.g,...g}},style:{...previous.style,...style}}
    }
-   if(values.g||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
+   if(values.weights||values.g||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
  })
  const geo=(v:Partial<G>,record=true)=>patch({g:v},record)
@@ -94,7 +94,7 @@ export function useStudio(state:Boot,first:Bundle){
  }
  const addRecent=(file?:string)=>{if(file)setRecent(prev=>[file,...prev.filter(k=>k!==file)].slice(0,12))}
  const load=(file:FileResult,markSaved=true)=>serial(async()=>{
-    const s=await rpc<Solution>('solve',{design:file.doc.design})
+    const s=await solveDesign(file.doc)
     before.current=[];after.current=[];saved.current=markSaved?file.doc:first.doc
     set({...file,s});setGhost(false);setSnapshot(undefined);go('Design');setPanel('Geometry');setCollapsed(false)
     setView('side');setModel('bike');setId('tt');setNotch('tt');setEnd('A');selectGap('');setProbe({});setStay('cs');setSim('sagged');setFocus(undefined)
@@ -109,7 +109,7 @@ export function useStudio(state:Boot,first:Bundle){
     const file=await rpc<FileResult|null>('open',{target})
     if(!file)return
     if(compare){
-     const s=await rpc<Solution>('solve',{design:file.doc.design})
+     const s=await solveDesign(file.doc)
      setSnapshot({doc:file.doc,s,reference:file.path||file.source});addRecent(file.source||file.path);setGhost(true);setModal('compare')
     }else confirm(()=>void load(file).then(()=>{if(check)setModal('issues')}).catch(problem))
    }catch(e){problem(e)}

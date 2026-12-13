@@ -7,7 +7,7 @@ import {appliedNames,applyShop} from './tooling'
 import {useV} from './studio'
 import {Hint,Button,IconButton,Select,NumberBox,StandardSelect,ModalBox,Segment,Metric,Stat,frontMethods,fieldPairs,Switch} from './Controls'
 import {MiniBike} from './Canvas'
-import {rpc,errorText} from './bridge'
+import {solveDesign,rpc,errorText} from './bridge'
 import {fmt,compact,clamp} from './math'
 
 export const optionNames:Record<keyof Choices,string>={front:'Front wheel',rear:'Rear wheel',wheel:'Both wheels',fork:'Suspension or fork',hub:'Hub spacing',hanger:'Rear interface',crank:'Crankset',shell:'BB shell',gearing:'Drivetrain',brake:'Brakes & rotors',headset:'Headset',post:'Seatpost',bar:'Handlebar',stem:'Stem'}
@@ -79,7 +79,7 @@ export function NewBike(){
       if(active){change(fields);requestModes({})}
       return
    }
-   const s=await rpc<Solution>('solve',{design:doc.design})
+   const s=await solveDesign(doc)
    if(active){preview({doc,s});setError('');setLoading(false)}
   }
   solve().catch(e=>{if(active){setError(errorText(e));setLoading(false);if(Object.keys(pending).length)requestModes({})}})

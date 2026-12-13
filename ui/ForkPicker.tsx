@@ -3,7 +3,7 @@ import {Activity,Check,Search,ChevronRight,Info} from 'lucide-react'
 import {G,Doc,Patch,Scene,series,Solution,references} from './types'
 import {Button,ModalBox,Select,Hint,Segment,Stat} from './Controls'
 import {useV} from './studio'
-import {rpc,errorText} from './bridge'
+import {solveDesign,rpc,errorText} from './bridge'
 import {fmt,compact} from './math'
 import {ForkPortrait} from './ForkArt'
 import {trimOptions,frontAction,frontMatch,forkLeg} from './forkParts'
@@ -59,7 +59,7 @@ export function ForkPicker(){
    async function solve(){
      const test=await rpc<Doc>('update',{doc,patch})
      if(!live)return
-     const s=await rpc<Solution>('solve',{design:test.design})
+     const s=await solveDesign(test)
      if(live)setTrial({doc:test,s})
    }
    solve().catch(e=>{if(live)fail(errorText(e))})

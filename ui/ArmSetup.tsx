@@ -7,7 +7,7 @@ import {compact,fmt} from './math'
 import {gapMap,gapsReport,gapKey,condition} from './print/gaps'
 import {SheetPreview} from './print/svg'
 import {pdfFile} from './print/pdf'
-import {errorText,rpc,saveOutput} from './bridge'
+import {solveDesign,errorText,rpc,saveOutput} from './bridge'
 import './arms.css'
 
 const basis=[['flat','Flat estimate'],['measured','My measurements'],['wide','SRAM · MTB Wide · Q174'],['sl','SRAM · XX SL · Q168'],['eagle70','SRAM · Eagle 70 · Q174'],['dh','SRAM · XX DH · Q183']] as const
@@ -47,7 +47,7 @@ export function ArmSetup(){
  const g=design.g,mode=g.armMode
  useEffect(()=>{
    let live=true;fail('')
-   const timer=setTimeout(()=>rpc<Solution>('solve',{design}).then(s=>{if(live)render({s,doc:{...doc,design}})}).catch(e=>{if(live)fail(errorText(e))}),55)
+   const timer=setTimeout(()=>solveDesign(doc,design).then(s=>{if(live)render({s,doc:{...doc,design}})}).catch(e=>{if(live)fail(errorText(e))}),55)
    return ()=>{clearTimeout(timer);live=false}
  },[design,doc])
  const busy=!!error||preview?.doc.design!==design

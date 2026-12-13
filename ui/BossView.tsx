@@ -3,13 +3,18 @@ import {MountPlan,Scene,V} from './types'
 import {add,sub,mul,pt,angle,mid,clamp,dist,linePath,off,cos,sin,unit} from './math'
 import {mountRisk} from './mountModel'
 
-export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=false,cargo=true}:{plan:MountPlan,index?:number,edit?:boolean,active?:boolean,conflict?:boolean,cargo?:boolean}){
+export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=false,cargo=true,ink=false}:{plan:MountPlan,ink?:boolean,index?:number,edit?:boolean,active?:boolean,conflict?:boolean,cargo?:boolean}){
  const q=p.spec,e=p.envelope
  const tone=edit?conflict?'#CF581F':active?'#1266F3':'#607991':'#536D80'
  const dark=edit?tone:'#33465c'
  return <g opacity={q.enabled?1:.38} data-row={index+1}>
    {p.marks.map((b,j)=>{
       const depth=cargo&&e?Math.max(q.lift,q.height):q.height
+      if(ink){
+        const half=mul(b.axis,q.diameter/2),step=mul(b.normal,depth)
+        const l=sub(b.skin,half),r=add(b.skin,half)
+        return <path key={j} d={linePath([l,add(l,step),add(r,step),r],true)} fill="white" stroke="#38475a" strokeWidth={1.3}/>
+      }
       return <g key={j}>
        <line x1={b.skin.x} y1={b.skin.y} x2={b.skin.x+b.normal.x*depth} y2={b.skin.y+b.normal.y*depth} stroke={dark} strokeWidth={q.diameter} strokeLinecap="butt"/>
        {edit&&<><circle r={active?5:4} cx={b.skin.x} cy={b.skin.y} fill={tone} stroke="white" strokeWidth={1.5}/>

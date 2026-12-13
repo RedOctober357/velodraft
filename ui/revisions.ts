@@ -77,6 +77,13 @@ function readings(ctx:Batch){
       mm(put,(code==='DS'?'Drive':'Non-drive')+' spoke',m[side+'AdjustedSpoke'+code])
    }
  }
+ const weight=group('Components','Estimated weight')
+ weight('Bare frame',s.weights.frame,'g')
+ weight('Complete bike',s.weights.complete,'g')
+ for(const row of s.weights.items){
+   if(row.frame&&s.weights.weighedFrame)continue
+   group('Components',row.group,'','weight-'+row.key)(row.label,row.grams,'g')
+ }
  const clearance=group('Clearance')
  mm(clearance,'Stay gap target',g.minGap)
  for(const [key,name] of Object.entries({seatTireGap:'Rear tire to seat tube',bbTireGap:'Rear tire to BB',frontGap:'Front tire to down tube',crownGap:'Crown clearance',compressionGap:'Down tube at bottom-out',toeClearance:'Toe projection',standGap:'Standover clearance'})){

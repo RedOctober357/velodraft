@@ -22,7 +22,7 @@ import {Wheels,WheelTray} from './Wheels'
 import {Parts} from './Parts'
 import {Tubes,TubeTray} from './Tubes'
 import {Geometry} from './Geometry'
-import {rpc,errorText} from './bridge'
+import {solveDesign,rpc,errorText} from './bridge'
 import {Ctx,useStudio,useV,Boot,Bundle} from './studio'
 import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select} from './Controls'
 import {fmt,fmtU,compact} from './math'
@@ -142,7 +142,7 @@ const root=createRoot(document.getElementById('root')!)
 async function start(){
  const state=await rpc<Boot>('boot')
  let doc=state.launch?.doc??await rpc<Doc>('new',{bike:'trail',name:'Strato 29',patch:{style:{frame:'#ee642e',fork:'#303942'}}})
- let s=await rpc<Solution>('solve',{design:doc.design})
+ let s=await solveDesign(doc)
  root.render(<StudioUI state={state} first={{...state.launch,doc,s}}/>)
 }
 start().catch(e=>{root.render(<div className="startupError"><h2>Unable to open the workspace</h2><p>{errorText(e)}</p></div>);rpc('failed',{message:errorText(e)}).catch(()=>{})})

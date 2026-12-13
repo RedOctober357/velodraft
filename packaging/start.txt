@@ -15,6 +15,15 @@ Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
+Overview > Estimated weight shows frame and complete bike weights.
+View breakdown to enter actual grams. A whole frame reading replaces
+all frame rows. Zero removes a component from the total. Check saved
+entries after swapping parts. See Samples > Estimated-weight-Letter.pdf.
+
+Parts > Seatpost has the seat collar dimensions. The old Collar OD box
+under Seat tube edited the stem. Check Stem collar OD if you used it.
+Use Export > Image > Line drawing to save clean SVG or PNG outlines.
+
 WHAT CHANGED
 
 Open Settings and choose What's new. Select an earlier release to see

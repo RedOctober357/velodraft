@@ -13,12 +13,18 @@ pub struct Plan{
  pub zone_a:f64,pub zone_b:f64,pub kept_a:f64,pub kept_b:f64,
  pub at_a:f64,pub at_b:f64,pub density:f64,pub stock_ok:bool,
 }
+pub(crate) fn zones(t:&Profile,m:&Member)->(f64,f64){
+    if !t.raw_butts{return (t.la,t.lb)}
+    let crop_b=(t.stock-t.loss).max(0.)-t.crop-m.blank;
+    (t.la-t.crop+m.trim_a,t.lb-crop_b+m.trim_b)
+}
 pub fn evaluate(data:&Design,out:&mut Solved){
  let mut issues=vec![];
  for (id,m) in out.tubes.iter_mut(){
     if (id=="dt"&&!data.g.down_present)||(id=="tt"&&!data.g.top_present)||(id=="bb"&&!data.g.bb_present){continue}
     let key=if id.ends_with('L')&&!data.g.asymmetric{&id[..2]}else{id};
     let t=data.tubes.get(key).unwrap_or_else(||&data.tubes[&id[..2]]);
+    let (a,b)=zones(t,m);
     let plan=&mut m.stock_plan;
     let usable=(t.stock-t.loss).max(0.);
     plan.usable=usable;
@@ -26,8 +32,6 @@ pub fn evaluate(data:&Design,out:&mut Solved){
     plan.crop_b=usable-t.crop-m.blank;
     plan.density=t.density()*1000.;
     plan.stock_ok=m.form_ok&&m.pattern_ok&&m.blank>0.&&(t.stock<=0.&&!t.raw_butts||plan.crop_b>=-1e-6);
-    let a=if t.raw_butts{t.la-t.crop+m.trim_a}else{t.la};
-    let b=if t.raw_butts{t.lb-plan.crop_b+m.trim_b}else{t.lb};
     plan.zone_a=a;plan.zone_b=b;
     plan.kept_a=a-plan.deep_a;plan.kept_b=b-plan.deep_b;
     plan.at_a=t.gauge_at(plan.deep_a,m.length,a,b);

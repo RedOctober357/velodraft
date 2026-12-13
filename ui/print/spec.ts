@@ -3,6 +3,8 @@ import {fmt,compact,pt,clamp,mid,signed,cos,sin,angle,off,rot,dist,mul,sub,add,x
 import {PrintCtx,Sheet,C,head,foot,gauge,note,table,pageMargin,newSheet,Box} from './draft'
 import {block,cardRow} from './frame'
 import {selectedPart,Family,titles,cogList,gearData,rings} from '../partData'
+import {seatCollar} from '../seatCollar'
+import {weightText} from '../weightData'
 import {controlName} from '../driveParts'
 import {forkFinish} from '../forkParts'
 import {checks} from '../fitMath'
@@ -23,6 +25,8 @@ export function buildSpec(ctx:Scene){
  push('Stem',label('stem','STEM'),`${c(g.stem)} × ${c(g.stemAngle)}° · clamp Ø${c(g.stemClamp)} · ${c(g.spacers)} spacers`)
  push('Handlebar',label('bar','HANDLEBAR',g.barStyle),g.barStyle==='drop'?`Width ${c(g.barWidth)} · reach ${c(g.barReach)} · drop ${c(g.barDrop)}`:`Width ${c(g.barWidth)} · rise ${c(g.barRise)} · ${c(g.barSweep)}° back / ${c(g.barUpsweep)}° up`)
  push('Seatpost',label('post','SEATPOST',g.postType),`Ø${c(g.postDia)} × ${c(g.postLength)} · ${g.postType==='dropper'?c(g.postTravel)+' travel / '+c(g.postShim)+' shim':c(g.postSetback)+' setback'}`)
+ const band=seatCollar(ctx)
+ if(band.h>0)push('Seat collar',band.undersized?'Check OD · estimated':g.seatCollarDia?'Custom':'Estimated OD',`Outer Ø${c(band.diameter)} · depth ${c(band.depth)} · lip ${c(band.lip)}`)
  push('Saddle',legacy.SADDLE||'Custom',`Length ${c(g.saddleLength)} · depth ${c(g.saddleDepth)} · tilt ${c(g.saddleTilt)}°`)
  if(g.bbPresent){
    push('BB shell',label('shell','',g.bbStandard),`Width ${c(g.bbWidth)} · OD ${c(tubes.bb.h)} · wall ${c(tubes.bb.wall)}`)
@@ -58,7 +62,7 @@ export function buildSheet(ctx:PrintCtx){
  const udh=g.hanger==='udh'||g.hanger==='full'
  const dims=udh?`Rear OLD ${compact(g.hubWidth)}. Frame only ${compact(m.bareFrameMin)}–${compact(m.bareFrameMax)}. D ${compact(g.nonDriveFace)}. Axle L1 ${compact(m.udhAxleL1)} nominal, L2 ${compact(m.udhAxleL2Min)} minimum.`:`Rear OLD ${compact(g.hubWidth)}. Front OLD ${compact(g.frontHub)}. Verify installed dropout geometry and axle fit.`
  note(q,{x:l,y:at+24,w,h:18.6},udh?'UDH frame reference · confirm manufacturer interfaces':'Assembly checks',[dims,'Verify shell, headset, tire clearance, rotor mounts, chainline and vendor limits against the parts on hand.'])
- foot(q,ctx,'Build specification   /   Layout values   /   Confirm edits and installed clearances before fabrication.')
+ foot(q,ctx,`Estimated weight   /   Bare frame  ${weightText(s.weights.frame)}   /   Complete bike  ${weightText(s.weights.complete)}${s.weights.held.length&&!s.weights.weighedFrame?'   /   Provisional':''}`)
  return q
 }
 export function wheelReport(ctx:PrintCtx){

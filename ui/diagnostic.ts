@@ -3,7 +3,7 @@
 import {passes,assess} from './passPlan'
 import releases from './releases.json'
 import {guideArchive} from './guideKit'
-import {rpc,saveOutput,FileResult,guideFiles} from './bridge'
+import {solveDesign,rpc,saveOutput,FileResult,guideFiles} from './bridge'
 import {Scene,firstPrefs,Doc,Pattern,Schedule} from './types'
 import {pdfFile} from './print/pdf'
 import {produce,Layout} from './print/book'
@@ -45,11 +45,12 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  await rpc('check_workshop',backup)
  const previous=await rpc<string>('restoreWorkshop',{prefs,target:backup})
  if(!previous.endsWith('.json'))throw Error('Missing prior workshop backup.')
- const s=await rpc<Scene['s']>('solve',{design})
+ const s=await solveDesign(next)
+ if(Math.abs(s.weights.frame+s.weights.parts-s.weights.complete)>.001||s.weights.items.find(i=>i.key==='post')?.grams!==498)throw Error('Weight breakdown mismatch.')
  const {pats,slayer}=await rpc<import('./slayer').ShopCuts>('shop_miters',{design,saws:shop.saws,slayer:shop.slayer})
  const runs=await rpc<Record<string,Schedule>>('schedules',{design,options:shop.schedule})
  const ctx={doc:next,s,prefs,shop,print:prefs.print,pats,runs,slayer}
- const task:Layout={kind:'Pack',id:'all',mode:'both',end:'A',record:true,onlyRecord:false,both:true,notch:false,pack:{passes:true,mills:true,fit:true,layouts:true,records:true,stock:true,wraps:true}}
+ const task:Layout={kind:'Pack',id:'all',mode:'both',end:'A',record:true,onlyRecord:false,both:true,notch:false,pack:{weights:true,passes:true,mills:true,fit:true,layouts:true,records:true,stock:true,wraps:true}}
  const pages=produce(ctx,task)
  if(pages.length<29||!(s.m.reach===454))throw Error('Incomplete shop packet.')
  const sequence=passes(s.tubes.dt,pats,false)
@@ -62,7 +63,7 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const ref=await readPacketRecord(printed)
  const compare=await revisionPlan(ctx,ref,full)
  if(compare.updated||compare.kept!==pages.length)throw Error('Packet reference failed.')
- const past={...ctx,doc:earlier,s:await rpc<Scene['s']>('solve',{design:earlier.design}),
+ const past={...ctx,doc:earlier,s:await solveDesign(earlier),
     ...await rpc<import('./slayer').ShopCuts>('shop_miters',{design:earlier.design,saws:shop.saws,slayer:shop.slayer}),
     runs:await rpc<Record<string,Schedule>>('schedules',{design:earlier.design,options:shop.schedule})}
  const changes=revisionData(past,ctx)
@@ -87,6 +88,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

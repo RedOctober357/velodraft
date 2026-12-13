@@ -297,6 +297,7 @@ pub fn lengths(data:&Design,out:&mut Solved){
         m.stock_plan.deep_a=a.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|v|v.hi);
         m.stock_plan.deep_b=b.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|v|v.hi);
         let prof=if id.ends_with('L')&&!data.g.asymmetric{&data.tubes[&id[..2]]}else{data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]])};
+        m.cut_mass=crate::weights::cut_mass(prof,m,a.as_ref(),b.as_ref());
         let short=prof.stock>0.&&prof.stock-prof.loss<m.blank;
         if short{out.warn(id,format!("{} · stock is shorter than the calculated blank.",prof.label));}
     }

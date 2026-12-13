@@ -5,6 +5,20 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.11 · Estimate frame and bike weights, show seat collars and clean up line drawings
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.11) · [Source changes from v1.0.0-rc.10](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.10...v1.0.0-rc.11)
+
+- Open Overview → Estimated weight or Parts → Weight. Review the frame, components and complete bike in kg and lb. Tube estimates use profile and notch geometry. Preset, reference and estimated component weights are labeled separately.
+- Enter individual weights in grams, or replace the frame subtotal with a scale reading. Export PDF or CSV and include the weight sheet in a packet. Codex can inspect and preview weights with the existing MCP tools.
+- Line drawing uses outlines for the fork, steerer, dropout, bridges, yoke, bosses and guides. Export → Image → Line drawing keeps the same outlines in SVG and PNG.
+- The seat clamp now wraps the seat tube in the side view, exported artwork, assembled PDF views and 3D. The rear bolt is visible. The dropper seal stays separate from the frame clamp.
+- Use Tubes → Seat tube → Profile or Parts → Seatpost to set the clamp depth and collar outside diameter. Zero OD estimates a band from the upper seat tube. The seat collar control is now independent of the stem.
+
+**At the bench**
+
+The design drawing and build specification now show weight estimates. Review the collar on assembled drawings. Cutting geometry is unchanged. If you used the old Seat tube → Collar OD setting, check Stem collar OD. The old control edited the stem.
+
 ## v1.0.0-rc.10 · Follow each notch from one end to the other
 
 2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.10) · [Source changes from v1.0.0-rc.9](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.9...v1.0.0-rc.10)

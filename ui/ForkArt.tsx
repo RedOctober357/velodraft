@@ -15,6 +15,39 @@ export function CrossFinish({id,colors}:{id:string,colors:string[]}){
   {colors.map((c,i)=><stop key={i} offset={stops[i]??1} stopColor={c}/>)}
  </linearGradient>
 }
+// The line view shares the moving leg, crown, wiper and axle positions
+// with the assembled fork. Only the casing and the functional breaks show.
+export function ForkOutline({g,l,offset,stack,steer}:{g:G,l:number,offset:number,stack:number,steer:number}){
+ const {line,u,r,crown,wiper,dual,reverse,inverse}=forkLeg(g,l)
+ const y=offset-g.rake+line
+ const radius=g.forkAxle===20?15:13
+ return <g data-outline="fork" fill="white" stroke="#38475a" strokeWidth={1.5}>
+   <rect x={-steer} y={-g.steerer/2} height={g.steerer} width={Math.max(0,steer)}/>
+   <rect x={-g.lowerStack-2} y={-27} width={Math.max(0,g.lowerStack+4)} height="54" rx="2"/>
+   {g.forkType==='suspension'?<>
+     {dual&&<>
+       <rect x={-stack-19} y={y-u} height={2*u} width={Math.max(1,stack+28)}/>
+       <rect x={-stack-17} y={y-r-2} height={2*r+4} width="20" rx="2"/>
+     </>}
+     <path d={`M-2 -27 L15 -29 Q${crown-14} -29 ${crown} ${y-r+3} V${y+r} Q12 ${y+r+3} -1 27Z`}/>
+     <g transform={`translate(0 ${y})`}>
+       <rect x={crown} y={-u} width={Math.max(0,l-crown)} height={2*u}/>
+       {inverse?<rect x={crown-2} y={-r} width={Math.max(1,wiper-crown+2)} height={2*r} rx="2"/>:<>
+         <g transform={`translate(${wiper} 0) scale(1 ${reverse?-1:1})`}>
+           <path d={`M1 ${r-7}Q3 ${r+7} -59 ${r+22}l-5 13 Q15 ${r+26} 42 ${r-5}Z`}/>
+         </g>
+         <path d={`M${wiper} ${-r} H${l-56} L${l-15} ${-r+4} Q${l+14} ${-r+4} ${l+14} 0 V${r-4} H${l-15} L${l-56} ${r} H${wiper}Z`}/>
+       </>}
+       <rect x={wiper-4} y={-r-1} width="9" height={2*r+2} rx="1"/>
+     </g>
+     <path d={`M${l-38} ${y+u} Q${l-23} ${offset+radius} ${l} ${offset+radius} a${radius} ${radius} 0 0 0 ${radius} ${-radius} L${l+11} ${y+2}`}/>
+   </>:<path d={rigidProfile(l,offset)}/>}
+   <circle cx={l} cy={offset} r={g.forkType==='suspension'?radius:17}/>
+   <circle cx={l} cy={offset} r={g.frontAxle/2}/>
+ </g>
+}
+export const rigidProfile=(l:number,offset:number)=>`M0 -27 Q${l*.4} -13 ${l*.65} -3 C${l*.87} 0 ${l*.89} ${offset-16} ${l} ${offset-16} l0 32 Q${l*.73} ${offset+7} ${l*.62} 29 L0 27Z`
+
 export function ForkArt({g,c,uid,l,stack=125,brake=false}:{g:G,c:string,uid:string,l:number,stack?:number,brake?:boolean}){
  const {fox,dual,inverse,reverse,gravel,u,lug,line,r,crown,wiper:t,gold,silver,letter,tag}=forkLeg(g,l)
  const tube=uid+'tube',leg=uid+'leg',cap=uid+'cap',ring=uid+'ring'

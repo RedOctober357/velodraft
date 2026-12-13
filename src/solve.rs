@@ -38,6 +38,9 @@ fn edge_offset(angle:f64,tube_radius:f64,receiver:f64,sign:f64)->f64{
 }
 
 pub fn solve(data:&Design)->Result<Solved,String>{
+    with_parts(data,&serde_json::Value::Null)
+}
+pub fn with_parts(data:&Design,choices:&serde_json::Value)->Result<Solved,String>{
     data.validate()?;
     let g=&data.g;
     let mut out=Solved::default();
@@ -307,7 +310,12 @@ pub fn solve(data:&Design)->Result<Solved,String>{
     crate::mtb::evaluate(data,&mut out);
     fit(data,&mut out);
     let mass=out.tubes.values().filter(|t|!(t.id=="bb"&&!g.bb_present||t.id=="tt"&&!g.top_present||t.id=="dt"&&!g.down_present)).map(|t|t.mass).sum::<f64>();
-    out.set("frameMass",mass);
+    out.set("frameMass",mass); // Backwards-compatible, unnotched tube material only.
+    let estimate=crate::weights::estimate(data,&out,choices);
+    out.set("bareFrameMass",estimate.frame);
+    out.set("componentMass",estimate.parts);
+    out.set("completeBikeMass",estimate.complete);
+    out.weights=estimate;
     if out.p.values().any(|v|!v.finite())||out.m.values().any(|n|!n.is_finite()){
         return Err("Degenerate geometry. Check the angles and lengths.".into());
     }

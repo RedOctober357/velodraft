@@ -1,4 +1,5 @@
 import {execFileSync} from 'node:child_process'
+import {checkSeatCollars} from './seatCollar'
 import {checkPrinters} from './printers'
 import {checkRack} from './rack'
 import {checkPasses} from './passes'
@@ -22,6 +23,7 @@ import {transmission,loopLength,pitchRadius} from '../ui/chain'
 import {Shell} from '../ui/scene/model'
 import {crankset} from '../ui/scene/parts'
 
+checkSeatCollars(call)
 checkPrinters(call)
 checkRack(call)
 function checkDrives(){

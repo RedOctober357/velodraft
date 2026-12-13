@@ -1,10 +1,10 @@
-# RC10 MCP tool directory
+# RC11 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect Codex](mcp.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Only the two angle-bracket strings are placeholders.
 
-The installed server’s `tools/list` is authoritative. RC10 advertises 36 tools. Of these, 27 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. RC11 advertises 36 tools. Of these, 27 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -100,7 +100,7 @@ Use the returned `g` map to select driving fields. Read `bends`, `tubes` and the
 {"group":"tubes","tube":"cs"}
 ```
 
-A single tube returns `profile` and `tube`. Use `group` alone for a collection. Inspect `g` for active constraints and `hardware` for recorded parts. [Input map](design-inputs.md)
+A single tube returns `profile` and `tube`. Use `group` alone for a collection. Inspect `g` for active constraints, `hardware` for recorded parts and `weights` for the frame and complete bike breakdown. [Input map](design-inputs.md)
 
 ### measurements
 
@@ -110,7 +110,7 @@ A single tube returns `profile` and `tube`. Use `group` alone for a collection. 
 {"keys":["reach","stack","frontCenter","headLength","wheelbase"]}
 ```
 
-A filter gives `values` and `issues`. Omit `keys` for `measurements`, `points`, `tubes` and placement data. Use the solved values for dimensions.
+A filter gives `values` and `issues`. Omit `keys` for `measurements`, `points`, `tubes` and placement data. Use the solved values for dimensions. `bareFrameMass`, `componentMass` and `completeBikeMass` are grams. [Weight example](ai-start.md#compare-weights)
 
 ### find_components
 

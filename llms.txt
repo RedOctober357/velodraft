@@ -1,6 +1,6 @@
 # Velodraft
 
-> Local Windows frame design and workshop planning. This index covers v1.0.0-rc.10. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
+> Local Windows frame design and workshop planning. This index covers v1.0.0-rc.11. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
 
 ## Start here
 
@@ -12,20 +12,20 @@
 ## Working rules
 
 1. Identify the intended drawing. For an open desktop design use list_open_bikes and read_open_bike. For an AI projects copy use list_projects and load_project. For a new design use list_standards and new_bike. Starting again replaces the private working copy.
-2. Check get_design, describe_inputs, measurements, import notes and issues. Use mm and degrees. Frame mass is in grams. Origin is the BB, X forward, Y up, Z drive. Check the active constraint modes. Keep physical tube ends fixed when changing feed.
+2. Check get_design, describe_inputs, measurements, import notes and issues. Use mm and degrees. Use get_design group weights for item estimates, references and entered values. bareFrameMass, componentMass and completeBikeMass are grams. frameMass covers unnotched tubes only. g.bikeMass is an independent fit input in kg. Origin is the BB, X forward, Y up, Z drive. Check the active constraint modes. Keep physical tube ends fixed when changing feed.
 3. Preview proposed patches with preview_changes. Arrays replace all rows. Inspect issues, holds and orientation changes. Only apply intended edits to the private copy. Compare before delivery. A stale shared window needs a fresh read and a new preview.
 4. propose_changes submits a pending desktop review. The builder accepts and saves. save_copy and export_guide create new files in AI projects. Print packets, paper templates, PDF, DXF and CSV are desktop workflows.
 5. For bending, use list_tooling and check the settings source. Look along the feed. For miters, look into the selected cut end. Report both stripe clocks, free-end tilt and angle reference. Treat held or provisional data as unresolved. Never invent cutter settings for a profile-only step.
 
 ## Reference files
 
-- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 36 RC10 tools, effects and response fields.
+- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 36 RC11 tools, effects and response fields.
 - [MCP input schemas](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.json) is a snapshot of the packaged server.
 - [Example arguments](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-examples.json) maps each tool to an independent example. Substitute local file and window IDs. Do not execute the file as a batch.
 - [Design inputs](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-inputs.md) covers geometry modes, tube ends, arrays and angle conventions.
 - [Example field dictionary](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-reference.json) contains input notes, IDs and an example trail frame with solved measurements and points.
 - [Standards](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/standards.md) lists 12 starter designs and 323 component choices.
 - [Preset values](https://raw.githubusercontent.com/RedOctober357/velodraft/main/src/catalog.json) and [component references](https://raw.githubusercontent.com/RedOctober357/velodraft/main/src/sources.json) document the shipped data.
-- [Workshop lessons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/framebuilders-guide.md) covers the 49 lessons in the illustrated guide.
+- [Workshop lessons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/framebuilders-guide.md) covers the 50 lessons in the illustrated guide.
 - [Changelog](https://raw.githubusercontent.com/RedOctober357/velodraft/main/CHANGELOG.md) records shipped features and reprint warnings.
 - [Proposed roadmap](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/roadmap.md) is for planning only. Do not treat proposed capabilities as tools or current behavior.

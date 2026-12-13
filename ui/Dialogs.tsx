@@ -21,16 +21,16 @@ import {StockPlanner} from './StockPlanner'
 import {Workshop} from './Workshop'
 import {NewBike} from './NewBike'
 import {MiniBike} from './Canvas'
-import {rpc,errorText,saveOutput} from './bridge'
+import {solveDesign,rpc,errorText,saveOutput} from './bridge'
 export const metricsList:Record<string,string>={
  ...nameDim,mechTrail:'Mechanical trail',wheelFlop:'Wheel flop',seatExt:'Seat extension',upperExt:'Head extension · upper',lowerExt:'Head extension · lower',
  wheelGap:'Tire to seat or BB',seatTireGap:'Rear tire to seat tube',bbTireGap:'Rear tire to BB shell',chainstayGap:'Chainstay gap',seatstayGap:'Seatstay gap',ringGap:'Ring clearance',crankGap:'Crank clearance',toeClearance:'Toe projection',
  frontGap:'Tire to down tube',crownGap:'Crown clearance',compressionGap:'Down tube at bottom-out',standGap:'Standover clearance',
  gripX:'Grip X',gripY:'Grip Y',gripSpan:'Hand spacing',saddleX:'Saddle X',saddleY:'Saddle Y',postInsertion:'Post insertion',
- minKnee:'Min knee angle',maxKnee:'Max knee angle',elbowAngle:'Elbow angle',frontLoad:'Front load',frameMass:'Tube mass',
+ minKnee:'Min knee angle',maxKnee:'Max knee angle',elbowAngle:'Elbow angle',frontLoad:'Front load',frameMass:'Tube mass',bareFrameMass:'Bare frame',componentMass:'Components',completeBikeMass:'Complete bike',
  csLength:'CS developed',ssLength:'SS developed',htx:'Jig head X',hty:'Jig head Y',dax:'Jig axle X',day:'Jig axle Y',staDiff:'Seat minus head'
 }
-export const metricUnit=(k:string)=>k.endsWith("Angle")||k==='staDiff'||k.endsWith('Knee')||k==='leanAngle'?'°':k==='frameMass'?'g':k==='frontLoad'?'%':'mm'
+export const metricUnit=(k:string)=>k.endsWith("Angle")||k==='staDiff'||k.endsWith('Knee')||k==='leanAngle'?'°':k.endsWith('Mass')?'g':k==='frontLoad'?'%':'mm'
 export const inputDiff=(a:Doc,b:Doc)=>{
  const rows:{name:string,a:string,b:string}[]=[]
  function walk(x:any,y:any,key:string){
@@ -53,7 +53,7 @@ function Compare({proposal=false}:{proposal?:boolean}){
     let live=true
     if(proposal&&v.proposal){
        const doc=v.proposal.doc
-       rpc<Solution>('solve',{design:doc.design}).then(s=>{if(live)setTarget({doc,s})}).catch(v.problem)
+       solveDesign(doc).then(s=>{if(live)setTarget({doc,s})}).catch(v.problem)
     }
     return()=>{live=false}
  },[proposal,v.proposal])
@@ -286,6 +286,7 @@ import {JigProfiles} from './JigProfiles'
 import {Dies} from './DieLab'
 import {Finder} from './Finder'
 import {RailFit} from './RailFit'
+import {Weights} from './Weights'
 export function Dialogs(){
  const v=useV()
  switch(v.modal){
@@ -304,6 +305,7 @@ export function Dialogs(){
   case 'sag':return <TravelDialog/>
   case 'bars':return <BarDialog/>
   case 'post':return <DropperDialog/>
+  case 'weights':return <Weights/>
   case 'limits':return <Limits/>
   case 'versions':return <Versions/>
   case 'jointFit':return <JointCheck/>

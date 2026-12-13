@@ -1,8 +1,9 @@
+import {seatCollar} from '../seatCollar'
 import {forkLeg} from '../forkParts'
 import {tensionParts,armStyle,armPaint} from '../driveParts'
 import {transmission} from '../chain'
 import {Scene,V} from '../types'
-import {pt,add,sub,mul,mid,unit,dot,len,dist,cos,sin,vec,rot,off,clamp,along,O} from '../math'
+import {pt,shade,add,sub,mul,mid,unit,dot,len,dist,cos,sin,vec,rot,off,clamp,along,O} from '../math'
 import {Shell,X,Y,Z,cross,reject,color} from './model'
 
 const axis=(p:V,dir:V,d:number)=>add(p,mul(dir,d))
@@ -343,6 +344,55 @@ export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
    shell.cylinder(a,b,g.steerer*.67,k.accent)
  }
 }
+// Keep the clamp, post and dropper wiper on the same datums as the side drawing.
+export function seatHardware(shell:Shell,scene:Scene){
+ const {p}=scene.s,{g}=scene.doc.design,k=scene.doc.style
+ const {up,at,depth,lip,h,mid,bore,r,boltY,boltRadius:b,seal}=seatCollar(scene)
+ const local=(v:V)=>off(at(v.z,v.x),0,0,v.y)
+ const postR=g.postDia/2,shaftR=seal?Math.max(.5,postR-3.5):postR
+ shell.cylinder(p.stTop,p.post,shaftR,k.post,48)
+ if(seal){
+   shell.cylinder(p.stTop,seal.base,postR,k.post,48)
+   const u=seal.r,d=seal.height
+   revolved(shell,O,[[u-.8,0],[shaftR,0],[shaftR,d],[u-1,d,'#11171f'],[u,d-1,'#11171f'],[u,d-2.5],[u,1,'#536170']],shade(k.post,-.3),
+     v=>add(seal.base,sub(local(v),p.stTop)),48)
+ }
+ if(h<=0)return
+ const bevel=Math.min(1,h*.13,(r-bore/2)*.7),inside=bore/2
+ const section:Step[]=[[r-bevel,-depth],[inside,-depth]]
+ if(lip>0&&inside>postR) section.push([inside,0],[postR,0],[postR,lip])
+ else section.push([inside,lip])
+ section.push([r-bevel,lip,'#627385'],[r,lip-bevel],[r,-depth+bevel,'#101720'])
+ // A narrow split between the two ears remains visible from the back.
+ const gap=Math.min(.7,r*.05)
+ const meridian=(a:number)=>section.map(([v,x])=>local(pt(v*cos(a),v*sin(a),x)))
+ const start=gap/r*180/Math.PI
+ let prev=meridian(start)
+ for(let i=1;i<=64;i++){
+   const next=meridian(start+(360-2*start)*i/64)
+   shell.join(prev,next,j=>section[j][2]||'#283341')
+   prev=next
+ }
+ if(h<5)return
+ const ear=at(mid,boltY)
+ const side=(p:V,z:number)=>off(p,0,0,z)
+ const span=b*1.75,e=b*1.38
+ const outline=[at(mid-e,r-e*.55),...Array.from({length:17},(_,i)=>at(mid-e*cos(i*180/16),boltY+e*sin(i*180/16))),at(mid+e,r-e*.55)].reverse()
+ // Extrude two flat cheeks with an open slot. Only the bolt crosses the gap.
+ for(const [lo,hi] of [[-span,-gap],[gap,span]]){
+   const left=outline.map(v=>side(v,lo)),right=outline.map(v=>side(v,hi))
+   shell.join(left,right,'#252f3b')
+   for(let i=0;i<left.length;i++){
+     const j=(i+1)%left.length
+     shell.tri('#252f3b',side(ear,lo),left[j],left[i])
+     shell.tri('#252f3b',side(ear,hi),right[i],right[j])
+   }
+ }
+ shell.cylinder(side(ear,-span-.2),side(ear,span+.2),b*.68,'#151d27',24)
+ shell.cylinder(side(ear,span),side(ear,span+.8),b,'#9aa9b7',32)
+ shell.cylinder(side(ear,span+.8),side(ear,span+.95),b*.49,'#14202a',6)
+}
+
 export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
  const {g}=scene.doc.design,k=scene.doc.style,{p}=scene.s
  const {move,tangent}=steer(scene,0,angle)
@@ -394,12 +444,7 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
     pipe(shell,path,k.bar)
    }
  }
- const s=unit(sub(p.post,p.stTop))
- shell.cylinder(p.stTop,p.post,g.postDia/2-1.6,k.post,30)
- if(g.postType==='dropper'){
-   shell.cylinder(p.stTop,p.dropCollar,g.postDia/2,k.post)
-   shell.cylinder(p.dropCollar,add(p.dropCollar,mul(s,11)),g.postDia*.63,k.accent)
- }
+ seatHardware(shell,scene)
  shell.cylinder(off(p.clamp,0,0,-22),off(p.clamp,0,0,22),10,color.steel)
  const profile=(u:number,y:number)=>add(p.saddleBase,rot(pt(g.saddleLength*u,y),g.saddleTilt))
  for(const d of [-20,20]){

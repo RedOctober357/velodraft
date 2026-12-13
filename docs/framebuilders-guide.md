@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Quick-Start-RC10.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Quick-Start-RC11.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 49 lessons follow the Windows RC10 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 50 lessons follow the Windows RC11 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -14,7 +14,7 @@ These 49 lessons follow the Windows RC10 guide. Page numbers refer to **Quick st
 | [Bender rehearsal and printing](#chapter-4) | [Rehearse each turn](#topic-bend) · [Feed from the opposite end](#topic-feed) · [Lay out a stay relief](#topic-relief) · [Print the stay at true size](#topic-stay-pdf) | 28–31 |
 | [Notching and tracing](#chapter-5) | [Locate both stays together](#topic-slayer) · [Choose a hole saw](#topic-saws) · [Mark the near end first](#topic-mill-a) · [Turn the top tube end for end](#topic-mill-b) · [Check each pass before changing ends](#topic-passes) · [Check a relief pass](#topic-clock) · [Wrap a paper contour](#topic-wrap) · [Print a tracing sleeve](#topic-guide) · [Read the ID on the printed guide](#topic-raised) | 32–40 |
 | [Rear ends and fixtures](#chapter-6) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) | 41–44 |
-| [Export and recovery](#chapter-7) | [Make a revision packet](#topic-packet) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) | 45–51 |
+| [Export and recovery](#chapter-7) | [Make a revision packet](#topic-packet) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Estimate frame and bike weight](#topic-weights) | 45–52 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -535,7 +535,7 @@ Open Pine Ridge 29. With the vertical spindle at left, read the tilt from the op
 
 ![Checking a half-turn error against the reference marks](images/passes.png)
 
-Practice off the machine with the printable tube model for [US Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Paper-Practice-Letter.pdf) or [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Paper-Practice-A4.pdf). Print at 100% and measure the scale. Compare pages 2 and 3 in `Samples/Pass-order-Letter.pdf` for the two starting ends.
+Practice off the machine with the printable tube model for [US Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Paper-Practice-Letter.pdf) or [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Paper-Practice-A4.pdf). Print at 100% and measure the scale. Compare pages 2 and 3 in `Samples/Pass-order-Letter.pdf` for the two starting ends.
 
 <a name="topic-clock"></a>
 
@@ -758,5 +758,23 @@ The Velodraft connection lets Codex read dimensions and propose changes to a loc
 3. **Review any edits** — For a change, ask Codex to submit a proposal. Compare the values in Velodraft, accept or reject, then save the design separately.
 
 > **Bench check** — Turn sharing off when finished. Details returned to Codex enter the conversation. The AI projects folder is a separate place for files you deliberately make available.
+
+<a name="topic-weights"></a>
+
+### Estimate frame and bike weight
+
+**Overview → Estimated weight → View breakdown** · PDF p. 52 · [Contents](#contents)
+
+Read the bare frame and complete build in kilograms and pounds. Each item in the breakdown uses grams.
+
+1. **Check the frame** — Review the tube profiles and notch allowances. Add measured dropout, filler and paint weights, or enter a whole frame weight to replace the frame rows.
+2. **Check the build** — Search for a part and enter its weight in grams. Zero excludes the item. The curved arrow restores the automatic value. Check your entries after a parts swap.
+3. **Share the totals** — Choose Print / PDF or CSV. Add Estimated weight to a workshop packet, or open Parts → Weight to copy the complete total to Fit once.
+
+![Trail 29 breakdown showing cut tube estimates and totals in kg and lb](images/weights.png)
+
+> **Bench check** — Estimates include pedals by default and exclude rider, water and cargo. Published values use matching presets. References use a similar component. Check your actual build on a scale.
+
+The stock Trail hardtail and the Pine Ridge 29 practice file are separate designs. Read the weights on your drawing. Check the [calculation notes and limits](coverage.md#weight-estimates) before comparing to a scale.
 
 Continue with [connecting Codex](mcp.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).

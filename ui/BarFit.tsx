@@ -5,7 +5,7 @@ import {ModalBox,NumberBox,Button,Select,Metric,Stat,Hint,StandardSelect,IconBut
 import {G,Solution,Scene,Doc,series} from './types'
 import {selectedPart} from './partData'
 import {compact,fmt,clamp,sin,cos,signed} from './math'
-import {rpc,errorText} from './bridge'
+import {solveDesign,rpc,errorText} from './bridge'
 const candidates=series('bar').filter(c=>c.g?.barMethod==='sweep')
 export function BarFigure({g,m,original}:{g:G,m:Solution['m'],original:G}){
  const stock=g.barStock/2,w=g.barWidth/2,holder=g.stemFace/2
@@ -78,7 +78,7 @@ export function BarDialog(){
    const timer=setTimeout(async()=>{
      try{
       const next=await rpc<Doc>('update',{doc,patch:request})
-      const s=await rpc<Solution>('solve',{design:next.design})
+      const s=await solveDesign(next)
       if(active)set({doc:next,s,key})
      }catch(e){if(active)fail(errorText(e))}
    },35)

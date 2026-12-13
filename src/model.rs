@@ -5,6 +5,7 @@ use serde::{Serialize,Deserialize};
 #[derive(Debug,Clone,Deserialize,Serialize)]
 pub struct Design {
     pub g: Geometry,
+    #[serde(default,skip_serializing_if="BTreeMap::is_empty")] pub weights:BTreeMap<String,f64>,
     #[serde(default,skip_serializing_if="Vec::is_empty")] pub hoods:Vec<crate::hood::Hood>,
     #[serde(default)] pub routes:Vec<crate::routes::Fitting>,
     #[serde(default,skip_serializing_if="Vec::is_empty")] pub reliefs:Vec<crate::relief::Relief>,
@@ -136,6 +137,7 @@ pub struct Geometry {
     pub rear_rack_gap: f64,
     pub front_rack_gap: f64,
     pub seat_clamp: f64,
+    #[serde(default)] pub seat_collar_dia: f64,
     pub front_fender_depth: f64,
     pub rear_fender_depth: f64,
     pub brace: bool,
@@ -397,6 +399,7 @@ fn unspecified_control()->String{"unknown".into()}
 impl Design{
     pub fn validate(&self)->Result<(),String>{
         let g=&self.g;
+        crate::weights::validate(&self.weights)?;
         crate::arms::validate(g)?;
         crate::mounts::validate(self)?;
         crate::routes::validate(self)?;
@@ -430,6 +433,9 @@ impl Design{
         if g.front_spokes<1.||g.rear_spokes<1.||g.front_spokes>144.||g.rear_spokes>144.||g.pedal_holes<1.||g.pedal_holes>20.
             ||g.front_hub<30.||g.rear_axle<1.||g.front_axle<1.||g.crank_bolts<0.||g.crank_bolts>24.||g.crank>600.||g.ring>220.||g.sprocket>200.||g.gear_count>24.{
             return Err("Check axle, hub, spoke or crank inputs.".into())
+        }
+        if !(0.0..=500.).contains(&g.seat_collar_dia)||!(0.0..=500.).contains(&g.seat_clamp)||!(0.0..=500.).contains(&g.seat_collar_lip){
+            return Err("Check the seat collar outside diameter, clamp depth and lip.".into())
         }
         if !(30.0..=115.0).contains(&g.head_angle)||!(30.0..=115.0).contains(&g.seat_angle){
             return Err("Head and seat angles must be between 30° and 115°.".into())
@@ -484,6 +490,7 @@ pub struct Section{pub p:V,pub d:f64,pub h:f64,pub w:f64}
 #[derive(Debug,Clone,Serialize,Default)]
 pub struct Member{
     pub stock_plan:crate::stock::Plan,
+    #[serde(skip)] pub cut_mass:f64,
     pub id:String,pub a:V,pub b:V,pub chord:f64,pub length:f64,pub mass:f64,pub angle:f64,
     pub bends:Vec<FormedBend>,pub stations:Vec<Section>,pub outlines:Vec<V>,pub plan:Vec<V>,
     pub overrun:f64,pub trim_a:f64,pub trim_b:f64,pub blank:f64,pub a_angle:f64,pub b_angle:f64,
@@ -499,6 +506,7 @@ impl Member{
 }
 #[derive(Serialize,Default,Debug)]
 pub struct Solved {
+    pub weights:crate::weights::Estimate,
     pub p:BTreeMap<String,V>, pub m:BTreeMap<String,f64>,pub tubes: BTreeMap<String, Member>,
     pub issues:Vec<Issue>,
     pub gaps:Vec<crate::clearance::Contact>,

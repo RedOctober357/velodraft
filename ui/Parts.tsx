@@ -4,9 +4,10 @@ import {controls,shiftNote,pairing} from './driveParts'
 import {trimOptions,frontMatch,frontAction} from './forkParts'
 import {FittingControls} from './Routes'
 import {MountControls} from './Mounts'
+import {WeightPanel} from './Weights'
 import {useV} from './studio'
 import {Num,Select,Segment,NumberBox,Button,IconButton,Hint,Section,Switch,Metric,Stat,ModalBox,fieldPairs,frontMethods} from './Controls'
-import {FamilySelect} from './Tubes'
+import {FamilySelect,SeatCollarFields} from './Tubes'
 import {RailTarget,PostStop,obstruction} from './PostFit'
 import {G,NumberKey,profile,series} from './types'
 import {mm,fmt,compact,fmtU,clamp,dist} from './math'
@@ -90,6 +91,7 @@ function Seatpost(){
    <RailTarget/>
    <Num k="saddleDepth" label="Saddle depth" min={1}/>
    <NumberBox label="Clamp lip" convert={prefs.unit} v={g.seatCollarLip} min={0} max={Math.min(50,obstruction(g)>0?obstruction(g)-.01:50)} help="Height of the frame clamp above the bare seat tube. Keeps your measured stop fixed." set={seatCollarLip=>geo({seatCollarLip,postClearDepth:g.postClearDepth?obstruction(g)-seatCollarLip:0})}/>
+   <SeatCollarFields/>
    {drop&&<Stat label="Collar room" n={m.dropperExtension} warn={m.dropperExtension<-.01}/>}
    <Button icon={SlidersHorizontal} onClick={()=>setModal('rails')}>Saddle rail layout</Button>
    <Jump part="Saddle">Saddle position</Jump>
@@ -126,7 +128,7 @@ export function StemControls(){
   <Num k="stemClamp" label="Bar clamp OD" min={1}/>
   <Num k="stemFace" label="Clamp width" min={1}/>
   <Num k="stemOffset" label="Rise offset"/>
-  <Num k="collarDia" label="Collar OD" min={1}/>
+  <Num k="collarDia" label="Stem collar OD" min={1}/>
   <Stat label="Steerer to top" n={m.steererLength}/>
  </>
 }
@@ -184,7 +186,7 @@ export function Parts(){
   <Select aria="Component group" value={tab} options={partTabs} accent set={v.setTopic}/>
  </div>
  <div key={tab} className="partsFields">
- {tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Dropouts'?<Dropouts/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
+ {tab==='Weight'?<WeightPanel/>:tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Dropouts'?<Dropouts/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
  </div></>
 }
 

@@ -18,10 +18,10 @@ export function OutputTabs({choice,change}:Tabs){
 }
 export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolean,rear?:{pair:StayPair,station?:number}}){
  const v=useV(),{doc,s}=ctx,kind=tabs.choice,cad=kind==='cad',data=kind==='data'
- const [art,draw]=useState<Art>(firstArt)
+ const [art,draw]=useState<Art>(()=>v.model==='print'?{...firstArt,view:'line',lineFork:v.layer.fork,extras:v.layer.extras}:firstArt)
  const change=(p:Partial<Art>)=>draw(a=>({...a,...p}))
  const image=useRef<SVGSVGElement>(null)
- const [busy,work]=useState(false),[table,view]=useState<TableName>(v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
+ const [busy,work]=useState(false),[table,view]=useState<TableName>(v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
  const [all,include]=useState(false)
  const [rearPair,setPair]=useState<StayPair>(rear?.pair??(v.stay.slice(0,2) as StayPair))
  const [station,setStation]=useState(rear?rear.station:v.probe[rearPair])
@@ -47,7 +47,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
    if(busy)return
    work(true)
    try{
-     const label=cad?draft!.name+(task==='pattern'?' '+actual:''):data?all?'Shop tables':tab!.title:art.view==='frame'?'Frame':art.view==='rider'?'Rider':'Bicycle'
+     const label=cad?draft!.name+(task==='pattern'?' '+actual:''):data?all?'Shop tables':tab!.title:art.view==='frame'?'Frame':art.view==='rider'?'Rider':art.view==='line'?'Line drawing':'Bicycle'
      const body=cad?draft!.file():data?all?csvSet(ctx):csv(tab!):await artworkFile(image.current!,art.format)
      const path=await saveOutput(doc.name+' '+label,ext,body)
      if(path)v.say('Saved '+path.split(/[\\/]/).at(-1),'ok')
@@ -96,15 +96,15 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
      {table==='bends'&&<Hint>Uses your current feed end, allowances and die corrections. Read rotations looking from the starting end toward the far end.</Hint>}
      {doc.sourceWarnings.length>0&&<Hint warning>Check import notes under Review items.</Hint>}
     </Section>:<Section name="Illustration" icon={Image}>
-     <Segment label="Illustration type" value={art.view} onChange={view=>change({view})} options={[['bike','Bike'],['rider','Rider'],['frame','Frame']]}/>
+     <Segment label="Illustration type" value={art.view} onChange={view=>change({view})} options={[['bike','Bike'],['rider','Rider'],['frame','Frame'],['line','Line drawing']]}/>
      <Select label="Background" inline value={art.color} set={color=>change({color:color as Art['color']})} options={[['white','White'],['cream','Warm white'],['dark','Navy'],['transparent','Transparent']]}/>
      {art.view==='frame'?<Switch label="Show fork" value={art.fork} set={fork=>change({fork})}/>:<>
-      <Switch label="Components" value={art.components} set={components=>change({components})}/>
-      <Switch label="Extras" value={art.extras} set={extras=>change({extras})}/>
+      {art.view==='line'?<Switch label="Show fork" value={art.lineFork} set={lineFork=>change({lineFork})}/>:<Switch label="Components" value={art.components} set={components=>change({components})}/>}
+      <Switch label={art.view==='line'?'Bosses & guides':'Extras'} value={art.extras} set={extras=>change({extras})}/>
      </>}
      <Segment label="Image format" value={art.format} onChange={format=>change({format})} options={[['png','PNG'],['svg','SVG']]}/>
      <Select label="Width" inline value={String(art.width)} set={w=>change({width:+w})} options={[['1600','1,600 px'],['2400','2,400 px'],['3200','3,200 px'],['4800','4,800 px'],['6000','6,000 px']]}/>
-     <Hint>Exports the drawing without dimensions, reference photos or editing tools. The illustration uses your saved crank position and design sag.</Hint>
+     <Hint>Exports the drawing without dimensions, reference photos or editing tools. {art.view==='line'?'Uses the same unpainted outlines as Line drawing on the canvas.':'The illustration uses your saved crank position and design sag.'}</Hint>
     </Section>}
    </div>
    {wait?<div className="pending">Preparing data…</div>:cad?<div className="bookview">

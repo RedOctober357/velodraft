@@ -10,6 +10,7 @@ pub mod arms;
 pub mod routes;
 pub mod relief;
 pub mod stock;
+pub mod weights;
 pub mod miter;
 pub mod bcad;
 pub mod guide;
@@ -43,7 +44,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "capture_modes"=>project::constraint_patch(&project::solve_doc(&args["doc"])?,&args["modes"]),
         "update"=>project::update(&args["doc"],&args["patch"]),
         "read"=>project::parse_doc(args["text"].as_str().ok_or("Choose a project.")?,args["name"].as_str().unwrap_or("Imported")),
-        "solve"=>Ok(json!(solve::solve(&design()?)?)),
+        "solve"=>Ok(json!(solve::with_parts(&design()?,&args["choices"])?)),
         "boss_layout"=>{
             let d=design()?;
             let s=solve::solve(&d)?;

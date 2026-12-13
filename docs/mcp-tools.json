@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.10"
+    "version": "1.0.0-rc.11"
   },
   "protocolVersion": "2025-11-25",
   "instructions": "Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
@@ -268,6 +268,18 @@
               },
               "tubes": {
                 "type": "object"
+              },
+              "weights": {
+                "additionalProperties": {
+                  "maximum": 100000,
+                  "minimum": 0,
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "description": "Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.",
+                "type": "object"
               }
             },
             "type": "object"
@@ -354,7 +366,7 @@
     },
     {
       "name": "get_design",
-      "description": "Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",
+      "description": "Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -362,6 +374,7 @@
             "enum": [
               "g",
               "tubes",
+              "weights",
               "mounts",
               "routes",
               "reliefs",
@@ -1173,6 +1186,18 @@
               },
               "tubes": {
                 "type": "object"
+              },
+              "weights": {
+                "additionalProperties": {
+                  "maximum": 100000,
+                  "minimum": 0,
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "description": "Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.",
+                "type": "object"
               }
             },
             "type": "object"
@@ -1444,6 +1469,18 @@
                 "type": "object"
               },
               "tubes": {
+                "type": "object"
+              },
+              "weights": {
+                "additionalProperties": {
+                  "maximum": 100000,
+                  "minimum": 0,
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "description": "Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.",
                 "type": "object"
               }
             },

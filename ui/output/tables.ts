@@ -25,7 +25,7 @@ export function csv(t:DataTable){
  return '\uFEFF'+[t.columns,...t.rows].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
 }
 export const tableTitles={
- geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',reliefs:'Stay reliefs',stock:'Tube cut list',
+ geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',weights:'Estimated weight',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',reliefs:'Stay reliefs',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
 }
 export type TableName=keyof typeof tableTitles
@@ -37,11 +37,21 @@ const dimensions:[string,string,string?][]=[
  ['forkAC','Fork axle to crown'],['barX','Bar X'],['barY','Bar Y'],['saddleHeight','Saddle height'],['saddleDrop','Saddle drop'],
  ['seatTireGap','Rear tire to seat tube'],['bbTireGap','Rear tire to BB shell'],['csGap','Drive chainstay gap'],['csLGap','Non-drive chainstay gap'],
  ['ssGap','Drive seatstay gap'],['ssLGap','Non-drive seatstay gap'],['ringGap','Chainring gap'],['crankGap','Crank gap'],
- ['frontGap','Front wheel gap'],['toeClearance','Toe gap'],['frameMass','Estimated tube mass','g']
+ ['frontGap','Front wheel gap'],['toeClearance','Toe gap'],['frameMass','Estimated tube mass','g'],
+ ['bareFrameMass','Estimated bare frame','g'],['componentMass','Estimated components','g'],['completeBikeMass','Estimated complete bike','g']
 ]
 export function tableData(b:Batch,name:TableName):DataTable{
  const {doc,s,shop}=b,ids=activeIds(doc.design,s),{g}=doc.design
  const table=(columns:string[],rows:Cell[][])=>({title:tableTitles[name],columns:['Design','Revision',...columns],rows:rows.map(a=>[doc.name,doc.revision,...a])})
+ if(name==='weights'){
+   const w=s.weights
+   return table(['Type','Group','Item','Key','Weight g','Weight kg','Weight lb','Basis','Automatic g','Details'],[
+    ...w.items.map(r=>[r.frame&&w.weighedFrame?'Excluded':'Item',r.group,r.label,r.key,r.grams,r.grams/1000,r.grams/453.59237,r.entered?'Entered':r.basis,r.auto,r.note]),
+    ['Subtotal','Frame','Bare frame','frame',w.frame,w.frame/1000,w.frame/453.59237,w.weighedFrame?'Entered':'Sum',w.calculatedFrame,'Includes dropouts, fittings, joining and finish'],
+    ['Subtotal','Parts','Components','',w.parts,w.parts/1000,w.parts/453.59237,'Sum',null,'Excludes rider and cargo'],
+    ['Total','Bike','Complete bike','',w.complete,w.complete/1000,w.complete/453.59237,'Sum',null,'Bare frame plus components']
+   ])
+ }
  if(name==='reliefs')return table(['Relief','Stay','Face','Status','Measure from','Along edge mm','Position from A mm','Position from B mm','Projected from A mm','Projected from B mm','Station from A mm','Diameter mm','Flat chord mm','Depth mm','First from A mm','Last from A mm','Circle x from A mm','Circle toward drive mm','Notes'],s.reliefs.map((r,i)=>{
     const f=r.spec,m=r.mark
     return [i+1,shopName(f.tube),f.outside?'Outside':'Inside',!f.enabled?'Off':r.holds.length?'Hold':'Reference',f.fromB?'B':'A',f.offset,m?.edgeA,m?.edgeB,m?.run,m?.back,m?.station,r.diameter,r.width,f.depth,m?.first,m?.last,m?.center.x,m?.center.y,[...r.holds,...r.hints].join(' / ')]

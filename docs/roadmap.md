@@ -1,8 +1,8 @@
-# Roadmap after RC10
+# Roadmap after RC11
 
 [What works today](README.md#feature-map) · [Release history](../CHANGELOG.md) · [Model limits](coverage.md) · [Current MCP tools](mcp-tools.md)
 
-**Status as of RC10** — The following priorities are proposals for discussion. No release date or implementation is committed. AI clients should use the installed tool list for available operations. This page describes future work.
+**Status as of RC11** — The following priorities are proposals for discussion. No release date or implementation is committed. AI clients should use the installed tool list for available operations. This page describes future work.
 
 ## First priority — verify the shop workflow
 
@@ -18,9 +18,9 @@ These checks require real equipment or independent measurements. The example fix
 
 ## Candidate improvements
 
-| Candidate | What it would add beyond RC10 | How to judge it |
+| Candidate | What it would add beyond RC11 | How to judge it |
 | --- | --- | --- |
-| Per-tube starting end in a batch | Preserve a B-first selection for individual tubes in a saved packet. RC10 allows B-first on the individual sheet. | Batch and individual pass sheets agree, including relief order and holds. |
+| Per-tube starting end in a batch | Preserve a B-first selection for individual tubes in a saved packet. RC11 allows B-first on the individual sheet. | Batch and individual pass sheets agree, including relief order and holds. |
 | AI packet review | A read-only summary of the intended packet, omitted sections, held ends and pages to replace before the user prints. | The preview agrees with the desktop cover and checklist for identical settings. |
 | Additional mountain bike parts | More verified model years, measured clearances, wireless component envelopes and mounting combinations. | Each entry identifies its source, revision and any estimated dimensions. The comparable fit case can be repeated. |
 | Setup records for a completed build | Preserve the measured shop inputs used for an earlier job. Current design comparison recomputes with today’s shop settings. | A saved job can explain why an older print differs after a die or fixture adjustment. |

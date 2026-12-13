@@ -34,6 +34,18 @@ async def run(exe):
                 base=start["measurements"]["reach"]
                 g=(await call('get_design',group='g'))["g"]
                 assert (await call('get_design',group='hoods'))['hoods']==[]
+                weights=await call('get_design',group='weights')
+                estimate=weights['estimate']
+                assert weights['weights']=={} and weights['unit']=='g'
+                assert abs(estimate['frame']+estimate['parts']-start['measurements']['completeBikeMass'])<.01
+                assert next(r for r in estimate['items'] if r['key']=='post')['grams']==498
+                trial=await call('preview_changes',patch={'weights':{'frame':2140,'pedals':0}})
+                assert trial['changed']['componentMass']['delta']==-370
+                assert (await call('get_design',group='weights'))==weights
+                await call('patch_design',patch={'weights':{'frame':2140,'pedals':0}})
+                assert (await call('measurements',keys=['bareFrameMass']))['values']['bareFrameMass']==2140
+                await call('patch_design',patch={'weights':{'frame':None,'pedals':None}})
+                assert (await call('get_design',group='weights'))==weights
                 mill=(await call('miter_setups',tube='dt'))['passOrder']
                 assert not mill['holds'] and [r['code'] for r in mill['steps']]==['A1','A2','B']
                 bb,relief,head=mill['steps']

@@ -2,9 +2,9 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download RC10 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-1.0.0-rc.10-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.10/Velodraft-Quick-Start-RC10.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+**[Download RC11 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-1.0.0-rc.11-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Quick-Start-RC11.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
-**[Start here](docs/README.md)** · [49 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+**[Start here](docs/README.md)** · [50 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
 **Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 36 tools, tested examples and design inputs.
 
@@ -24,6 +24,9 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 
 | Task | In the app |
 | --- | --- |
+| Compare the frame and full build on the scale | Overview → Estimated weight → View breakdown |
+| Save clean vector outlines | Line drawing → Export → Image → SVG |
+| Adjust the seat clamp | Parts → Seatpost → Collar OD, Clamp depth and Clamp lip |
 | Set wheel sizes, spacing and driving dimensions | New bike, then Geometry |
 | Import an individual BikeCAD drawing | Ctrl+O or drop a .bcad on the window |
 | Search designs or reuse a tube layout | Ctrl+B or drop a folder |
@@ -48,6 +51,20 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Compare against an earlier revision | Compare → Previous saves |
 | Spot a change to the end in the vise | Compare → Workshop → Miters |
 | See what changed between app versions | Settings → What’s new |
+
+### Estimate the weight of a build
+
+**Overview → Estimated weight** shows the bare frame, components and complete bike in kg and lb. Open **View breakdown** or **Parts → Weight**. Enter the grams for a weighed item or use zero to exclude it. The restore arrow returns to the automatic estimate. If you have weighed the finished frame, enter that reading once at the top. It replaces the tubing and frame hardware rows.
+
+[See the weight breakdown](docs/framebuilders-guide.md#topic-weights) · [How it is calculated](docs/coverage.md#weight-estimates) · [Ask Codex about a parts change](docs/ai-start.md#compare-weights)
+
+### Show a collar or export a line drawing
+
+**Parts → Seatpost** sets the seat clamp separately from the dropper seal. Clamp depth extends below the tube rim and clamp lip extends above it. Enter the outside diameter of the band without the bolt. Zero estimates it. In RC10 and earlier, **Seat tube → Collar OD** changed the stem. Older drawings keep that stem value. Check **Parts → Cockpit → Stem collar OD** if you used the old field.
+
+[See the seat clamp](docs/images/collar.png) · [Check the 3D view](docs/images/collar-3d.png) · [See a line drawing](docs/images/line-drawing.png)
+
+Choose **Line drawing** on the canvas or in **Export → Image** for unpainted outlines. SVG and PNG use the same drawing. Image exports omit dimensions, grid, reference photos and editing tools.
 
 ### Compare two versions of a frame
 
@@ -232,6 +249,7 @@ Update the package version and lockfiles for each new build. Add a new entry to 
 
 ### Code map
 
+- `src/weights.rs` combines the modeled tube cuts, hardware, selected preset references and item weights in grams.
 - `src/solve.rs`, `src/form.rs` and `src/math.rs` contain the frame constraints and spatial tube paths. Distances are millimeters. The bottom bracket is the origin with X forward, Y up and Z toward the drive side.
 - `src/shop.rs`, `src/miter.rs`, `src/miter/surface.rs`, `src/hood.rs` and `src/guide.rs` implement fabrication calculations, including finite receiver surfaces and tracing meshes.
 - `src/bcad.rs`, `src/project.rs`, `src/collection.rs` and `src/library.rs` handle projects and local compatibility. `src/catalog.json` and `src/sources.json` contain the built-in choices and references.

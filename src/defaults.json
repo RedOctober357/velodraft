@@ -122,6 +122,7 @@
     "rearRackGap": 30,
     "frontRackGap": 30,
     "seatClamp": 16,
+    "seatCollarDia": 0,
     "frontFenderDepth": 12,
     "rearFenderDepth": 12,
     "brace": false, "braceA": 320, "braceB": 420, "stFirst": true,

@@ -4,7 +4,7 @@ import {ModalBox,Button,Hint,IconButton} from './Controls'
 import {MiniBike} from './Canvas'
 import {useV} from './studio'
 import {Doc,Scene,Solution} from './types'
-import {rpc,errorText} from './bridge'
+import {solveDesign,rpc,errorText} from './bridge'
 import {compact} from './math'
 import './revision.css'
 
@@ -36,7 +36,7 @@ export function Previous({exit}:{exit:()=>void}){
    const read=async()=>{
      const earlier=pick==='current'?v.savedVersion:await rpc<Doc>('previousRead',{id:pick,path})
      if(!alive)return
-     const s=await rpc<Solution>('solve',{design:earlier.design})
+     const s=await solveDesign(earlier)
      if(alive)load({id:pick,scene:{doc:earlier,s}})
    }
    read().catch(e=>{if(alive)warn(errorText(e))})

@@ -52,6 +52,12 @@ try{
  await run('overview',async()=>{
   await p.getByTitle('Open project overview').click();await shot('overview')
  })
+ await run('weights',async()=>{
+  await p.getByTitle('Open project overview').click()
+  await click('View breakdown')
+  await dialog.locator('[data-weight-key="tube.tt"]').waitFor()
+  await shot('weights')
+ })
  await run('forks',async()=>{
   await click('Parts');await choose('Component group','Fork')
   await click('Compare suspension forks');await click('FOX',dialog);await click('FOX 36 · MY26–27',dialog)

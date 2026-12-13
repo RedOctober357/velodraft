@@ -16,6 +16,7 @@ import {bossSheets} from './mounts'
 import {bridgeSheet} from './bridges'
 import {gapsReport,gapKey,hardware,highlightedGap} from './gaps'
 import {buildSheet,wheelReport} from './spec'
+import {weightSheet} from './weights'
 import {cutList,stockCard} from './stock'
 import {stackSheet} from './tooling'
 import {fixture} from '../jig'
@@ -65,14 +66,14 @@ export function scaleTest(ctx:PrintCtx,landscape=false,profile?:string){
  return q
 }
 export const sectionDefaults={
- geometry:true,spec:true,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
+ geometry:true,spec:true,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
  stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
 export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
 export const setupOnly={...packDefault,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
-export const allRecords={...packDefault,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const allRecords={...packDefault,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
 export const stayJob={...setupOnly,scope:'stays',byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
 export const millJob={...setupOnly,jig:false,tracker:true,records:false,slayer:false,byTube:true,wraps:true,longWraps:true}
 export const guideJob={...setupOnly,geometry:false,jig:false,tracker:true,records:false,slayer:false,byTube:true,mills:false,guides:true}
@@ -97,6 +98,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.geometry)group('Frame geometry',[designReport(ctx,{...frameDefault,paint:true})])
  group([pack.spec?'Parts':'',pack.wheels?'wheels':'',pack.fit?'rider fit':''].filter(Boolean).join(' / ').replace(/^./,c=>c.toUpperCase()),
     [...pack.spec?[buildSheet(ctx)]:[],...pack.wheels?[wheelReport(ctx)]:[],...pack.fit?[riderReport(ctx)]:[]])
+ if(pack.weights)group('Estimated weight',[weightSheet(ctx)])
  if(pack.gaps||pack.arms){
     const highlights=new Set([...(pack.gaps?[highlightedGap(ctx,opt.gap)]:[]),...(pack.arms?s.gaps.filter(c=>c.kind==='arm'):[])])
     group('Clearance',Array.from(highlights,c=>{

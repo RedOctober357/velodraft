@@ -20,6 +20,11 @@ window.vdReply=(id,reply)=>{
  else wait.resolve(reply.value)
 }
 window.vdEvent=(name,data)=>window.dispatchEvent(new CustomEvent('vd:'+name,{detail:data}))
+// Keep the preset identity with every solve so visually identical components
+// (for example an alloy bar and a carbon bar) can carry different weights.
+export function solveDesign(doc:Doc,design=doc.design){
+ return rpc<import('./types').Solution>('solve',{design,choices:doc.hardware.choices})
+}
 export async function rpc<T=unknown>(cmd:string,args:unknown={}):Promise<T>{
  if(window.testBridge)return await window.testBridge(cmd,args) as T
  if(!window.ipc)throw Error('Open Velodraft.exe to use the desktop engine.')

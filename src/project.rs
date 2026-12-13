@@ -1,6 +1,6 @@
 //! Shared document model. The desktop and stdio clients both use these
 //! transactions, including transitions between constraint systems.
-use crate::{model::{Design, Solved}, solve::solve, bcad};
+use crate::{model::{Design, Solved}, solve::with_parts, bcad};
 use serde_json::{Value,json};
 use std::sync::LazyLock;
 
@@ -27,7 +27,7 @@ pub fn merge(v:&mut Value,changes:&Value){
 }
 pub fn solve_doc(doc:&Value)->Result<Solved,String>{
     let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|format!("Invalid frame. {e}"))?;
-    solve(&data)
+    with_parts(&data,&doc["hardware"]["choices"])
 }
 fn select(category:&str,key:&str)->Result<&'static Value,String>{
     CATALOG[category].as_array().and_then(|l|l.iter().find(|row|row["id"]==key))
@@ -210,8 +210,8 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){
-        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"routes"|"reliefs"){
-            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, reliefs, hoods, choices, name, notes, revision or style."))
+        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"routes"|"reliefs"|"weights"){
+            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, reliefs, weights, hoods, choices, name, notes, revision or style."))
         }
     }
     let mut base=json!({"g":{},"tubes":{}});
@@ -275,6 +275,15 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
             }
         }
     }
+    if let Some(weights)=patch.get("weights"){
+        let fields=weights.as_object().ok_or("Supply a map of item weights in grams.")?;
+        let mut current=doc["design"].get("weights").and_then(Value::as_object).cloned().unwrap_or_default();
+        for (key,value) in fields{
+            crate::weights::check_key(key)?;
+            if value.is_null(){current.remove(key);}else{current.insert(key.clone(),value.clone());}
+        }
+        doc["design"]["weights"]=Value::Object(current);
+    }
     if let Some(items)=patch.get("reliefs"){
         if !items.is_array(){return Err("Supply a list of stay reliefs.".into())}
         base["reliefs"]=items.clone();
@@ -308,7 +317,7 @@ pub fn brief(doc:&Value)->Result<Value,String>{
     let s=solve_doc(doc)?;
     let g=&doc["design"]["g"];
     let mut rows=json!({});
-    for key in ["reach","stack","wheelbase","headLength","seatAngle","headAngle","seatCT","actualTop","topLength","chainstay","frontCenter","drop","bbHeight","trail","standover","frameMass","wheelGap","chainstayGap","seatstayGap","frontGap","crankGap","ringGap","toeClearance","saddleDrop"]{
+    for key in ["reach","stack","wheelbase","headLength","seatAngle","headAngle","seatCT","actualTop","topLength","chainstay","frontCenter","drop","bbHeight","trail","standover","frameMass","bareFrameMass","componentMass","completeBikeMass","wheelGap","chainstayGap","seatstayGap","frontGap","crankGap","ringGap","toeClearance","saddleDrop"]{
         if key.ends_with("Gap")&&(s.m[key]==999.||key=="frontGap"&&g["downPresent"]==false){rows[key]=Value::Null;continue}
         rows[key]=json!((s.m[key]*1000.).round()/1000.);
     }

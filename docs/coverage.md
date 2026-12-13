@@ -1,6 +1,6 @@
 # Coverage and workshop checks
 
-[RC10 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Proposed work](roadmap.md)
+[RC11 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Proposed work](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
 
@@ -21,6 +21,23 @@ The drivetrain illustration follows the selected tooth counts and a guide and te
 The crank study uses a swept inner profile from explicit measurements, a supported SRAM reference or a flat estimate. Distances are from the frame center plane on each side. The drive-side W5 estimate applies only near the outer portion. Interpolation of the left-side offsets and optional boot coverage are approximations. Check the inner arm root, spider, guards, actual chainring shape and any yoke separately. Only add boot material once. Verify any imported crankset hidden in the source.
 
 A fitting row places individual center marks along a developed tube. Mirroring maps the clock to the opposite stay. The row preview checks the resulting positions. The drawing cannot establish whether a new hole or boss is structurally suitable. Full-scale bands are restricted to eligible straight round sections. Use a schedule for held marks and other sections.
+
+## Weight estimates
+
+Open [Estimated weight](framebuilders-guide.md#topic-weights) for grams per item, frame and component subtotals, and the complete build in kg and lb. [See an example](images/weights.png).
+
+| Item | What the calculation includes |
+| --- | --- |
+| Tube stock | Developed length through bends, section dimensions, butt lengths, wall transitions and material density. Custom density is in g/cm³. The cut list keeps the pre-notch estimate. |
+| Tubing in the frame | The model samples notch depth around each valid end and integrates the wall removed or extended past the joint. An invalid contour keeps the uncut tube estimate and marks it provisional. Unmodeled ends stay square. The estimate ignores holes and stay reliefs. |
+| Frame hardware | Dropouts, sliding inserts when fitted, yoke, fittings, brake tab, joining material and coating. Generic joining and coating allowances start at 35 g and 100 g. Adjust these for your process. |
+| Components | Fork with front axle, steering, wheels including rear axle, tires, tubes or sealant, drivetrain, pedals, brakes, seating, fitted racks and fenders. Add cages, tools and other extras manually. Rider, water and cargo are excluded. |
+
+**Published** uses the matched preset. The [OneUp V3](https://www.oneupcomponents.com/products/dropper-post-v3) uses rated travel and diameter. A travel shim keeps the original post weight. The dropper remote and housing are separate. Bars use [V2 Carbon](https://int.oneupcomponents.com/products/v2-carbon-handlebar), [Aluminum](https://uk.oneupcomponents.com/products/aluminum-handlebar) or [Carbon E-Bar](https://int.oneupcomponents.com/products/e-carbon-handlebar) figures. Trimmed bars use a proportional estimate. [OneUp stems](https://www.oneupcomponents.com/products/stem) include the clamp bolts.
+
+**Reference** uses a similar component. Fork weights can vary with model year, damper, wheel size, steerer length and axle. The [Strato DSO-22 listing](https://stratocycles.com/products/strato-dso-22-dropouts) gives about 190 g. Velodraft assumes that covers both bodies without inserts. Verify those parts separately. Click a source label for the manufacturer page.
+
+**Estimate** uses a planning allowance or a formula, including rim width and diameter, spoke count, tire size, drivetrain type or rotor diameter where applicable. Wheel and tire construction can make a large difference. Enter real weights before comparing small changes. If a weighed assembly already includes another listed part, set the overlapping item to zero. Check the saved entries after replacing parts. An inactive item stays in the project and contributes nothing until refitted.
 
 ## Stock planning
 

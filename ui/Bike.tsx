@@ -1,10 +1,11 @@
 import React,{memo} from 'react'
 import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
+import {seatCollar,SeatCollar} from './seatCollar'
 import {hasLine,tensionParts} from './driveParts'
 import {transmission} from './chain'
 import {FittingDrawing} from './FittingView'
-import {ForkArt} from './ForkArt'
+import {ForkArt,ForkOutline,rigidProfile} from './ForkArt'
 import {MountDrawing} from './BossView'
 import {At,Line,Disc,Wheel,Drivetrain,RearGears,Bolt} from './RunningGear'
 
@@ -57,19 +58,25 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id
   {onPick&&<path d={linePath(t.stations.map(v=>v.p))} stroke="transparent" strokeWidth={Math.max(36,height)} fill="none"/>}
  </g>
 }
-function RearHanger({g,k}:{g:G,k:Style}){
+function RearHanger({g,k,ink}:{g:G,k:Style,ink:boolean}){
  const t=g.dropoutType,w=t==='slider'||t==='track'?26:0
  return <g>
-  <path d={`M-18 -7 Q-24 19 8 24 L${Math.max(20,g.ssEndX+8)} ${Math.max(10,g.ssEndY)} L${Math.max(g.csEndX+10,26)+w} ${g.csEndY-5} L7 -17 Q-13 -24 -18 -7`} fill={k.frame} stroke={shade(k.frame,-.44)} strokeWidth="2"/>
+  <path d={`M-18 -7 Q-24 19 8 24 L${Math.max(20,g.ssEndX+8)} ${Math.max(10,g.ssEndY)} L${Math.max(g.csEndX+10,26)+w} ${g.csEndY-5} L7 -17 Q-13 -24 -18 -7`} fill={ink?'white':k.frame} stroke={ink?'#38475a':shade(k.frame,-.44)} strokeWidth={ink?1.5:2}/>
+  {ink?<g data-outline="dropout" fill="white" stroke="#38475a" strokeWidth={1.5}>
+    {w>0&&<rect x={-15} y={-6} width={w+21} height={12} rx={6}/>}
+    <circle r={15}/><circle r={g.rearAxle/2}/>
+  </g>:<>
   {w>0&&<Line a={pt(-9,0)} b={pt(w,0)} c="#131b22" w={12}/>}
   <Disc r={15} fill="#35404b" stroke="#17222f" w={2}/>
   <Bolt r={9}/>
+  </>}
  </g>
 }
 function Fork({scene,front,uid,mode,brake}:{scene:Scene,front:V,uid:string,mode:ViewMode,brake:boolean}){
  const {s,doc}=scene,{p}=s,g=doc.design.g,k=doc.style
- const c=mode==='print'?'#f6f8fc':k.fork,offset=g.rake,d=-g.headAngle
+ const c=k.fork,offset=g.rake,d=-g.headAngle
  const local=rot(sub(front,p.crown),-d),l=local.x
+ if(mode==='print')return <At p={p.crown} a={d}><ForkOutline g={g} l={l} offset={local.y} steer={dist(p.crown,p.steerTop)} stack={s.m.headLength+g.upperStack+g.lowerStack}/></At>
  const forkid=uid+'fork'
  const detailed=g.forkType==='suspension'
  return <g>
@@ -82,7 +89,7 @@ function Fork({scene,front,uid,mode,brake}:{scene:Scene,front:V,uid:string,mode:
   <At p={p.crown} a={d}>
     <rect x={-g.lowerStack-2} y={-27} width={g.lowerStack+4} height="54" rx="2" fill="#333c47"/>
     {detailed?<ForkArt g={g} l={l} uid={forkid} c={c} stack={s.m.headLength+g.upperStack+g.lowerStack} brake={brake}/>:<>
-     <path d={`M0 -27 Q${l*.4} -13 ${l*.65} -3 C${l*.87} 0 ${l*.89} ${offset-16} ${l} ${offset-16} l0 32 Q${l*.73} ${offset+7} ${l*.62} 29 L0 27Z`} fill={`url(#${forkid})`} stroke={shade(c,-.4)} strokeWidth="2"/>
+     <path d={rigidProfile(l,offset)} fill={`url(#${forkid})`} stroke={shade(c,-.4)} strokeWidth="2"/>
      <path d={`M0 18 L${l*.65} 22`} fill="none" stroke={shade(c,.24)} strokeWidth={3}/>
     </>}
     {!detailed&&brake&&g.brakes==='disc'&&<g transform={`translate(${l-g.frontRotor*.34} ${offset-g.frontRotor*.30}) rotate(40)`}>
@@ -93,21 +100,45 @@ function Fork({scene,front,uid,mode,brake}:{scene:Scene,front:V,uid:string,mode:
   {!detailed&&<><Disc p={front} r={17} fill={c} stroke={shade(c,-.4)} w={2}/><Bolt p={front} r={9}/></>}
  </g>
 }
-export function Saddle({scene}:{scene:Scene}){
- let {p,m}=scene.s,g=scene.doc.design.g,k=scene.doc.style
- let angle=180-m.seatAngle,drop=g.postType==='dropper'
- let q=drop?p.dropCollar:p.post
- let v=mul(vec(angle),-1)
- return <g>
-  <Line a={p.stTop} b={p.post} w={drop?g.postDia-7:g.postDia} c={k.post}/>
-  {drop&&<><Line a={p.stTop} b={q} w={g.postDia} c={shade(k.post,-.2)}/>
-   <Line a={q} b={polar(q,angle,14)} w={g.postDia+4} c={shade(k.post,-.17)} strokeLinecap="butt"/>
-   <Line a={polar(q,angle,6)} b={polar(p.post,angle,-13)} w={3} c="#81909e" opacity=".58"/>
+function FrameCollar({c,uid}:{c:SeatCollar,uid:string}){
+ const {depth,lip,h,mid,r,boltY,boltRadius:b}=c
+ if(h<=0)return null
+ const bevel=Math.min(1.1,h*.13),e=b*1.38
+ const metal=uid+'-seat-band'
+ return <At data-seat-collar="frame" p={c.at(0)} a={c.angle}>
+  <defs>
+   <linearGradient id={metal} x1="0" y1="0" x2="0" y2="1">
+    {['#101720','#29333f','#394451','#222c38','#141b25','#39434f','#202934'].map((v,i)=>
+      <stop key={i} offset={[0,.12,.26,.47,.77,.94,1][i]} stopColor={v}/>)}
+   </linearGradient>
+  </defs>
+  <path d={`M${mid-e} ${r-2} V${boltY} a${e} ${e} 0 0 0 ${2*e} 0 V${r-2}Z`} fill="#222d39" stroke="#101720" strokeWidth={Math.min(.8,b*.2)}/>
+  <rect data-band="true" x={-depth} width={h} y={-r} height={2*r} rx={bevel} fill={`url(#${metal})`} stroke="#101720" strokeWidth={Math.min(.7,bevel*.7)}/>
+  <path d={`M${lip-bevel} ${1-r} V${r-1}`} stroke="#aebfca" strokeOpacity=".58" strokeWidth={bevel*.78}/>
+  <path d={`M${-depth+1.6*bevel} ${1-r} V${r-1}`} stroke="#111a21" strokeWidth={bevel*.9}/>
+  {h>=5&&<>
+   <Disc p={pt(mid,boltY)} r={b*1.11} fill="#0e141d"/>
+   <Disc p={pt(mid,boltY)} r={b*.9} fill="#8e9daa" stroke="#c7d0dc" w={b*.1}/>
+   <path d={linePath(times(6).map(i=>polar(pt(mid,boltY),60*i+30,b*.53)),true)} fill="#202934"/>
   </>}
-  <At p={p.stTop} a={angle}>
-   <rect x={-g.seatClamp} y={-g.postDia/2-4} width={g.seatClamp+g.seatCollarLip} height={g.postDia+10} rx={3} fill="#232e38"/>
-   <Bolt p={pt(-g.seatClamp/2,g.postDia/2+4)} r={5.5}/>
-  </At>
+ </At>
+}
+
+export function Saddle({scene,c}:{scene:Scene,c:SeatCollar}){
+ const {p}=scene.s,g=scene.doc.design.g,k=scene.doc.style
+ const {angle,seal}=c
+ const shaft=seal?Math.max(1,g.postDia-7):g.postDia
+ return <g>
+  <Line a={p.stTop} b={p.post} w={shaft} c={k.post} strokeLinecap="butt"/>
+  {seal&&<>
+   <Line a={p.stTop} b={seal.base} w={g.postDia} c={shade(k.post,-.2)} strokeLinecap="butt"/>
+   <Line a={polar(seal.base,angle,seal.height)} b={polar(p.post,angle,-13)} w={2.4} c="#81909e" opacity=".58"/>
+   <At data-seat-collar="dropper" p={seal.base} a={angle}>
+    <rect width={seal.height} height={seal.r*2} y={-seal.r} rx={1.4} fill={shade(k.post,-.3)} stroke="#161e28" strokeWidth={.65}/>
+    <rect x={seal.height-2.5} width={2.4} height={seal.r*2-1.6} y={.8-seal.r} fill="#11171f" rx={.7}/>
+    <path d={`M1.6 ${1-seal.r}V${seal.r-1}`} stroke="#536170" strokeWidth={.85}/>
+   </At>
+  </>}
   <Line a={polar(p.post,angle,-13)} b={p.clamp} w={20} c={k.post}/>
   {g.saddleRails&&(()=>{
     const at=(x:number)=>polar(p.clamp,g.saddleTilt+g.saddleRailAngle,x)
@@ -230,6 +261,7 @@ function Extras({scene}:{scene:Scene}){
 export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',pick,crank,front:frontOverride}:{scene:Scene,layers:Layers,mode:ViewMode,uid?:string,selected?:string,pick?:(key:string)=>void,crank?:number,front?:V}){
  const {s,doc}=scene,{p}=s,g=doc.design.g,k=doc.style
  const full=mode==='bike',ink=mode==='print'
+ const collar=full&&layers.cockpit?seatCollar(scene):null
  const front=frontOverride||p.front
  const drive=full&&layers.drive&&g.bbPresent
  const ids=activeIds(doc.design,s)
@@ -237,7 +269,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
  const crankSolution=crank==null?s:{...s,p:{...p,pedal:vec(crank,g.crank),pedalL:vec(crank+180,g.crank)}}
  const part=(key:string)=>pick?{onClick:(e:React.MouseEvent)=>{e.stopPropagation();pick(key)},className:'tubeSelectable','data-part':key}:{}
  const tube=(id:string)=>ids.includes(id)?<TubeSurface key={id} t={s.tubes[id]} c={tubePaint(k,id)} id={uid+'-t-'+id} mark={k} selected={selected===id} onPick={pick} mode={mode}/>:null
- return <g fill="none" strokeLinejoin="round">
+ return <g data-bike-view={mode} fill="none" strokeLinejoin="round">
   {drive&&<Drivetrain uid={uid} g={g} s={crankSolution} back/>}
   {layers.wheels&&(['rear','front'] as const).map(name=>{
     const isFront=name==='front',center=isFront?front:p.rear
@@ -250,22 +282,23 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
   {drive&&<RearGears g={g} s={s}/>}
   {full&&layers.extras&&<Extras scene={scene}/>}
   {layers.fork&&<g {...part('fork')}><Fork scene={scene} mode={mode} front={front} uid={uid} brake={full&&layers.brakes}/></g>}
-  {full&&layers.cockpit&&<g {...part('post')}><Saddle scene={scene}/></g>}
+  {collar&&<g {...part('post')}><Saddle scene={scene} c={collar}/></g>}
   {layers.frame&&<>
    {g.asymmetric&&<g opacity=".55">{tube('ssL')}{tube('csL')}</g>}
    {tube('cs')}{tube('ss')}
-   {g.yoke&&<Line a={p.csB} b={O} w={31} c={ink?line:k.accent}/>}
-   {g.enableCSBridge&&<Disc p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={k.accent}/>}
-   {g.enableSSBridge&&<Disc p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={k.accent}/>}
+   {g.yoke&&(ink?<At p={p.csB} a={angle(sub(O,p.csB))}><rect x={-15.5} y={-15.5} width={dist(xy(p.csB),O)+31} height={31} rx={15.5} fill="white" stroke="#38475a" strokeWidth={1.5}/></At>:<Line a={p.csB} b={O} w={31} c={k.accent}/>)}
+   {g.enableCSBridge&&<Disc p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
+   {g.enableSSBridge&&<Disc p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
    {tube('brace')}{tube('tt')}{tube('dt')}{tube('st')}{tube('ht')}
-   {layers.extras&&s.routes.map((r,i)=>r.spec.enabled&&<FittingDrawing key={i} p={r}/>)}
-   {layers.extras&&s.mounts.map((r,i)=>r.spec.enabled&&<MountDrawing key={i} plan={r} cargo={full}/>)} 
+   {layers.extras&&s.routes.map((r,i)=>r.spec.enabled&&<FittingDrawing key={i} p={r} ink={ink}/>)}
+   {layers.extras&&s.mounts.map((r,i)=>r.spec.enabled&&<MountDrawing key={i} plan={r} cargo={full} ink={ink}/>)}
    {g.bbPresent&&<g {...part('bb')}>
     <Disc r={doc.design.tubes.bb.h/2} fill={ink?'#fff':tubePaint(k,'bb')} stroke={ink?line:shade(k.frame,-.34)} w={2.2}/>
     <Disc r={doc.design.tubes.bb.h/2-doc.design.tubes.bb.wall} stroke={ink?line:k.accent} w={2.4}/>
    </g>}
-   <At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k}/></At>
+   <At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k} ink={ink}/></At>
   </>}
+  {collar&&layers.frame&&<g {...part('post')}><FrameCollar c={collar} uid={uid}/></g>}
   {full&&layers.cockpit&&<g {...part('bar')}><Cockpit scene={scene} cables={layers.extras} shift={drive} brakes={layers.brakes}/></g>}
   {drive&&<g {...part('drive')}><Drivetrain uid={uid} g={g} s={crankSolution}/></g>}
   {layers.center&&<g stroke="#296eb1" opacity=".85" strokeWidth={1.6} strokeDasharray="20 5 3 5">

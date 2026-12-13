@@ -2,6 +2,7 @@ import React,{useState,useMemo,useEffect} from 'react'
 import {Cylinder,ArrowRight,Route,ScanLine,Printer,Box,Save,SlidersHorizontal,BookOpen,Ruler,Check,Settings2,ChevronDown,ArrowRightLeft,Plus,Trash2,BookmarkPlus,FlipHorizontal2,Download,Crosshair,Info,Eye,RotateCw,ClipboardList,ChevronUp} from 'lucide-react'
 import {NumberBox,Num,StandardSelect,Stat,Section,Select,Hint,Switch,Button,IconButton,Segment,Metric,ModalBox} from './Controls'
 import {Tube,TubeModel,activeIds,tubeLabel,profile,shortName,Prefs,Patch,Standard} from './types'
+import {seatCollar} from './seatCollar'
 import {selectedPart} from './partData'
 import {roughLength,commonCrop,cropRange,edgeText,planNote,stateName} from './stockFit'
 import {BendEditor,useSchedule} from './Bends'
@@ -33,6 +34,16 @@ export function FamilySelect({category,label,small=false}:{category:Exclude<Stan
 function TNum({k,label,help,min=0,max=20000,step,digits=3}:{k:TubeKey,label:string,help?:string,min?:number,max?:number,step?:number,digits?:number}){
  const {v,t,edit}=useTube()
  return <NumberBox v={t[k]} label={label} set={n=>edit({[k]:n})} min={min} max={max} digits={digits} help={help} convert={v.prefs.unit} step={step}/>
+}
+export function SeatCollarFields(){
+ const {data,g}=useV()
+ const c=seatCollar(data)
+ return <>
+  <Num k="seatClamp" label="Clamp depth" min={0} max={100} help="Distance the band covers below the bare seat tube top. Clamp lip is the height above it."/>
+  <Num k="seatCollarDia" label="Collar OD" min={0} max={500} help="Outer diameter of the frame clamp body, excluding the bolt. Zero estimates the outside diameter from the seat tube."/>
+  {(!g.seatCollarDia||c.undersized)&&<Stat label="Estimated collar OD" n={c.diameter} d={2}/>}
+  {c.undersized&&<Hint warning>The entered OD is too small to surround this tube. The drawing shows the estimate.</Hint>}
+ </>
 }
 function OD(){
  const {v,id,t,m,edit,stay}=useTube(),g=v.g
@@ -71,7 +82,7 @@ function OD(){
    <small>Measured from A. Set length to zero to taper all the way to B.</small>
   </>}
   {bb&&<><Num k="bbWidth" label="Shell width" min={10} max={400}/><FamilySelect category="shell" label="Shell standard"/></>}
-  {id==='st'&&<><Num k="slotDia" label="Relief hole" min={0}/><Num k="seatSlot" label="Slot length" min={0}/><Num k="collarDia" label="Collar OD" min={0}/></>}
+  {id==='st'&&<><Num k="slotDia" label="Relief hole" min={0}/><Num k="seatSlot" label="Slot length" min={0}/><SeatCollarFields/></>}
   {bridge&&<small>Straight round stock. A goes to the drive stay, B to the left stay. Set location in Stays.</small>}
   {id==='brace'&&<><Num k="braceA" label="Up the seat tube" min={0}/><Num k="braceB" label="Along down tube" min={0}/></>}
   <Select label="Material" inline value={t.material} set={material=>edit({material,customDensity:0})} options={['Steel','Stainless','Titanium','Aluminium','Carbon','Custom']}/>
