@@ -110,7 +110,14 @@ async def run(exe):
                     position+=item["stockTurn"]
                     assert abs((position-item['stripeClock']+180)%360-180)<1e-5
                     assert abs((position+item['blankClock']-270+180)%360-180)<1e-5
+                layout=await call('stay_slayer')
+                assert len(layout['pairs'])==2 and not layout['settings']['rod'] and layout['settings']['pinned']
+                bars=await call('stay_slayer',rod=True,rodOd=10)
+                for pair in bars['pairs']:
+                    a=pair['sides'][0]
+                    assert abs(a['scale']-a['aToJoint']-5)<.00001
                 setups=(await call('miter_setups',tube='tt'))['ends']
+                assert setups[0]['setups'][0]['holeSaw']['kind']=='exact'
                 assert len(setups)==2 and all(p['issue'] is None for p in setups)
                 guide=await call("export_guide",tube="tt",end="B",split=True)
                 assert len(guide['files'])==2

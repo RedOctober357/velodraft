@@ -4,7 +4,7 @@ import {Pattern,Setup,TubeModel,Scene,profile,Tube,V,shortName} from './types'
 import {useV} from './studio'
 import {Hint,Button,IconButton,Segment,Metric,Stat} from './Controls'
 import {pt,polar,fmt,signed,compact,cos,sin,linePath,clock,mid,rad,times,off} from './math'
-import {cutterSize,receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,doubleWord,faceCue,clockAt,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
+import {sawSize,sawRange,sawNote,receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,doubleWord,faceCue,clockAt,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
 
 const blue='#2066da',orange='#d55c19',metal='#394f68'
 export function ClockFace({pat:p,setup:s,tip=false}:{pat:Pattern,setup:Setup,tip?:boolean}){
@@ -84,12 +84,13 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
    {p.setups.length===1&&<span className="badge">End {p.end} · 1 pass</span>}
   </div>
   {p.issue&&<Hint warning>{p.issue} Review only. Hold this cut.</Hint>}
-  <div className="angleline">
+  <div className="angleline sawAngle">
    <button type="button" className="angleMain" onClick={swap} title="Switch angle reference">
     <b>{angleValue(s,off)}</b>
-    <span>{angleLabel(off)} <small>{angleValue(s,!off)} {angleLabel(!off)}</small></span>
+    <span>{p.trial?.diameter?'Effective · ':''}{angleLabel(off)} <small>{angleValue(s,!off)} {angleLabel(!off)}</small></span>
    </button>
    <span className={'updown '+(Math.abs(s.tilt)<.005?'level':s.rise?'rise':'fall')}><Icon size={19}/>{tiltWords(s)}</span>
+   <div className="sawBar"><span>Hole saw</span><b>{sawSize(p,s)}</b>{sawRange(s)&&<span>{sawRange(s)}</span>}</div>
   </div>
   <div className="millview">
    <Spindle pat={p} setup={s}/>
@@ -104,11 +105,11 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
    <div><span>Long tip ▴</span><b>{p.issue?'—':clock(tipAngle(p,s))}</b><strong className="faceCue">{p.issue?'Hold':faceCue(tipAngle(p,s))}</strong></div>
   </div>
   <div className="carddetail">
-   <span>{s.shaped?<b>Profile cut</b>:<>Cutter Ø <b>{cutterSize(s.diameter)}</b></>}</span>
+   {p.trial?.diameter&&<span>Midpoint <b>{fmt(p.trial.midpoint,2)} mm</b></span>}
    <span>{receiverOffset(s)}</span>
    <span>{materialToAxis(p,s,'joint')}</span>
   </div>
-  {(s.shaped||p.approximation)&&<div className="notice"><TriangleAlert size={14}/><span>{s.shaped?'Shaped receiver. No single round cutter follows this profile.':''} {p.approximation?'Local section estimate. Verify on the actual part.':'Use the wrap to check both sides.'}</span></div>}
+  {!p.issue&&(s.shaped||p.approximation)&&<div className="notice"><TriangleAlert size={14}/><span>{sawNote(p,s)} {p.approximation?'Local section estimate. Verify on the actual part.':'Check the wrap.'}</span></div>}
   {p.setups.length>1&&<div className="passNote"><ArrowRightLeft size={14}/>{!pass?<>Two cuts at {p.end}. Check the {receive(p.setups[1].receiver).toLowerCase()} relief next.</>:<>Same end. Roll {turnWords(s.stripe-p.setups[0].stripe)} from the first pass.</>}</div>}
  </section>
 }

@@ -2,17 +2,33 @@
 //! the cut tube, not degrees * average radius (important on an oval).
 use crate::{math::*,model::*};
 mod surface;
+mod saw;
+use serde_json::Value;
 use surface::{Frame,Receiver,Hit};
 use std::f64::consts::TAU;
 use serde::Serialize;
 
+/// Diameter of the receiving surface over this pass's actual contact line.
+/// A tapered range is a stock-removal reference. A round tool cannot cut
+/// the entire final surface of a taper in one pass.
+#[derive(Serialize,Debug,Clone,Copy)]
+#[serde(tag="kind",rename_all="camelCase")]
+pub enum HoleSaw{
+    Exact{diameter:f64},
+    Taper{min:f64,max:f64},
+    Profile,
+}
 #[derive(Serialize,Debug,Clone)]
 pub struct Setup {
+    #[serde(rename="holeSaw")]
+    pub hole_saw:Option<HoleSaw>,
     pub receiver:String,pub angle:f64,pub tilt:f64,pub rise:bool,pub stripe:f64,pub drive:f64,
     pub offset:f64,pub along:f64,pub diameter:f64,pub shaped:bool,pub axis:V,pub direction:V,
 }
 #[derive(Serialize,Debug,Clone)]
 pub struct Pattern{
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub trial:Option<saw::Trial>,
     #[serde(skip_serializing_if="Option::is_none")]
     pub hood:Option<crate::hood::Report>,
     pub id:String,pub end:String,pub into:String,pub width:f64,pub lo:f64,pub hi:f64,
@@ -23,17 +39,30 @@ pub struct Pattern{
     pub cone:f64,
 }
 #[derive(Default)]
-struct Contacted {first:Option<Frame>,shaped:bool}
+struct Contacted {first:Option<Frame>,non_circular:bool,min:f64,max:f64}
 impl Contacted {
     fn add(&mut self,hit:Hit){
         let f=hit.frame;
+        if self.first.is_none(){self.min=2.*f.r;self.max=self.min}
+        self.min=self.min.min(2.*f.r);
+        self.max=self.max.max(2.*f.r);
         let first=self.first.get_or_insert(f);
-        self.shaped|=hit.curved||(f.r-f.s).abs()>0.0001||(first.r-f.r).abs()>0.0001||
+        self.non_circular|=hit.curved||(f.r-f.s).abs()>1e-7||
              first.axis.distance(f.axis)>0.00001||(first.origin-f.origin).cross(first.axis).len()>0.001;
     }
     fn setting(&self,fallback:Frame,dir:V,normal:V,lateral:V,end:V,key:&str)->Setup{
-        let frame=if self.shaped{fallback}else{self.first.unwrap_or(fallback)};
-        setup(&frame,dir,normal,lateral,end,key,self.shaped)
+        let saw=self.first.map(|_|if self.non_circular{
+            HoleSaw::Profile
+        }else if self.max-self.min>1e-7{
+            HoleSaw::Taper{min:self.min,max:self.max}
+        }else{
+            HoleSaw::Exact{diameter:self.min}
+        });
+        let shaped=!matches!(saw,Some(HoleSaw::Exact{..}));
+        let frame=if shaped{fallback}else{self.first.unwrap_or(fallback)};
+        let mut result=setup(&frame,dir,normal,lateral,end,key,shaped);
+        result.hole_saw=saw;
+        result
     }
 }
 fn setup(surf:&Frame,dir:V,normal:V,lateral:V,end:V,into:&str,shaped:bool)->Setup{
@@ -47,7 +76,7 @@ fn setup(surf:&Frame,dir:V,normal:V,lateral:V,end:V,into:&str,shaped:bool)->Setu
     let along=(delta.dot(dir)-delta.dot(axis)*proj)/(1.-proj*proj).max(1e-9);
     let angle=dir.angle_to(axis).min(dir.angle_to(-axis));
     let clock=|v:V|crate::form::phase(dir,vertical,v).rem_euclid(360.);
-    Setup{receiver:into.into(),angle,tilt:90.-angle,rise:proj>=0.,stripe:clock(normal),drive:clock(lateral),
+    Setup{hole_saw:None,receiver:into.into(),angle,tilt:90.-angle,rise:proj>=0.,stripe:clock(normal),drive:clock(lateral),
         offset:delta.dot(toward),along,diameter:2.*surf.r,shaped:shaped||(surf.r-surf.s).abs()>0.001,axis,direction:dir}
 }
 fn targets(g:&Geometry,id:&str)->(&'static str,&'static str){
@@ -62,6 +91,9 @@ fn targets(g:&Geometry,id:&str)->(&'static str,&'static str){
     }
 }
 pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Option<Pattern>{
+    pattern_with_saws(data,sol,id,end_b,samples,&Value::Null)
+}
+pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize,saws:&Value)->Option<Pattern>{
     let m=sol.tubes.get(id)?;
     let (a,b)=targets(&data.g,id);
     let mut hood=if !end_b{crate::hood::Report::new(data,sol,id)}else{None};
@@ -92,6 +124,7 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     let other=if into=="bb"&&id=="dt"&&data.g.st_first{Some("st")}else if into=="bb"&&id=="st"&&data.g.down_present&&!data.g.st_first{Some("dt")}else{None};
     let second=other.map(|k|(k,Receiver::new(&sol.tubes[k],end)));
     let mut source=vec![];
+    let mut edges=[0.;2];
 
     // A straight round taper has generators tipped toward or away from
     // the centerline. Cast on those generators, retaining axial distances
@@ -124,6 +157,8 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
         }
         source.push(pass);
         let d=if let Some(found)=hit{
+            if i==0{edges[0]=2.*found.frame.r}
+            if i*2==samples{edges[1]=2.*found.frame.r}
             if pass==0{primary.add(found)}else{relief.add(found)}
             if i<samples{if let Some(ref mut pad)=hood{pad.contact(i,p+ray*found.d)}}
             found.d/slant
@@ -167,7 +202,11 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     if issue.is_none()&&hood.as_ref().is_some_and(|p|p.spec.draft){
         issue=Some("Draft flange. Confirm measurements in Stays → Joints → Dropout flange.".into())
     }
-    Some(Pattern{hood,height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation})
+    // With a partial hit there is no valid diameter range for this joint.
+    if issue.is_some(){for pass in &mut setups{pass.hole_saw=None}}
+    let mut p=Pattern{trial:None,hood,height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation};
+    saw::fit(&mut p,edges,saws);
+    Some(p)
 }
 pub fn lengths(data:&Design,out:&mut Solved){
     for id in ["st","dt","tt","cs","ss","csL","ssL","brace","cbr","sbr"]{
@@ -201,5 +240,8 @@ pub fn lengths(data:&Design,out:&mut Solved){
     }
 }
 pub fn all(data:&Design,out:&Solved)->Vec<Pattern>{
-    out.tubes.keys().flat_map(|id|[false,true].into_iter().filter_map(move |e|pattern(data,out,id,e,720))).collect()
+    with_saws(data,out,&Value::Null)
+}
+pub fn with_saws(data:&Design,out:&Solved,saws:&Value)->Vec<Pattern>{
+    out.tubes.keys().flat_map(|id|[false,true].into_iter().filter_map(move |e|pattern_with_saws(data,out,id,e,720,saws))).collect()
 }

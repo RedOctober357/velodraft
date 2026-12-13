@@ -49,7 +49,7 @@ function Header(){
     <Button kind="primary" icon={Download} onClick={()=>{v.setSub(v.page);setModal('export')}}>Export</Button>
    </div>
    {menu&&<><div className="catch" onClick={()=>show(false)}/><div className="pop filemenu" onClick={()=>show(false)}>
-   {([['New bike',FilePlus2,()=>setModal('new'),'Ctrl+N'],['Open design',FolderOpen,()=>v.open(),'Ctrl+O'],['Browse design folder',Archive,()=>setModal('projects'),'Ctrl+B'],['Save',Save,()=>v.save(),'Ctrl+S'],['Save as…',CopyPlus,()=>v.save(true),'Ctrl+Shift+S'],['Project details',PenLine,()=>setModal('name'),''],['Compare designs',GitCompare,()=>setModal('compare'),''],['Print & export',Printer,()=>{v.setSub(v.page);setModal('export')},'Ctrl+P']] as const).map(([title,Icon,fn,key])=><button key={title} className="rowbtn" onClick={fn}><Icon size={16}/>{title}<small>{key}</small></button>)}
+   {([['New bike',FilePlus2,()=>setModal('new'),'Ctrl+N'],['Open design',FolderOpen,()=>v.open(),'Ctrl+O'],['Browse design folder',Archive,()=>setModal('projects'),'Ctrl+B'],['Save',Save,()=>v.save(),'Ctrl+S'],['Save as…',CopyPlus,()=>v.save(true),'Ctrl+Shift+S'],['Project details',PenLine,()=>setModal('name'),''],['Compare designs',GitCompare,()=>setModal('compare'),''],['Workshop packet',FileDown,()=>{v.setSub('Pack');setModal('export')},'Ctrl+Shift+P'],['Print & export',Printer,()=>{v.setSub(v.page);setModal('export')},'Ctrl+P']] as const).map(([title,Icon,fn,key])=><button key={title} className="rowbtn" onClick={fn}><Icon size={16}/>{title}<small>{key}</small></button>)}
    {v.recent.length>0&&<><div className="menucap">Recent designs</div>{v.recent.slice(0,5).map(f=><button key={f} className="rowbtn" title={f} onClick={()=>v.open(f)}>{f.split(/[\\/]/).at(-1)}</button>)}</>}
    </div></>}
  </header>

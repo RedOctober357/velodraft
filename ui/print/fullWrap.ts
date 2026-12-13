@@ -2,6 +2,7 @@ import {Pattern,V,shortName} from '../types'
 import {Development,develop,referenceNames} from '../fullWrap'
 import {pt,fmt,clock} from '../math'
 import {PrintCtx,Sheet,C,head,foot,newSheet,pageMargin,note} from './draft'
+import {sawLine} from '../shop'
 import {tile} from './tile'
 import {registration} from './registration'
 
@@ -150,5 +151,5 @@ export function fullWrapPages(ctx:PrintCtx,pats:Pattern[],id:string){
  const ends='A '+d.start.name+'    →    B '+d.finish.name
  const msg=d.omitted.length?d.omitted.length+' marks held. See key.':d.local?'Local joint estimate. Test on scrap.':'Printed face out. Match both stripes.'
  const info=ends+'    /    '+fmt(d.span,2)+' mm    /    Seam '+clock(d.seam)+' from A    /    '+msg
- return [...tile(q,ctx,d.title+' · Full wrap',info),...centerKey(ctx,d)]
+ return [...tile(q,ctx,d.title+' · Full wrap',info+'    /    '+sawLine(pats.filter(p=>p.id===id))),...centerKey(ctx,d)]
 }

@@ -149,6 +149,26 @@
     "url": "https://support.sram.com/hc/en-us/articles/6520213266587-What-is-the-chain-line-of-the-SRAM-RED-and-Force-eTap-AXS-crankset-chainrings-Is-it-different-than-11-speed-SRAM-road-cranksets",
     "note": "A 45 mm double is modeled at the center of the pair. Ring spacing and diameters are editable layout assumptions. Check the exact parts."
   },
+  "staySlayer": {
+    "title": "Cobra · Stay Slayer resources",
+    "url": "https://cobraframebuilding.com/stay-slayer-resources/",
+    "note": "Pointer inset, post and spacer location. Check your own hardware. The even 32–100 mm spacer series is a comparison reference."
+  },
+  "staySlayerPin": {
+    "title": "Custom Framebuilding Forum · Pinned vise example",
+    "url": "https://forum.customframeforum.com/t/cobra-stay-slayer-setup/127",
+    "note": "Example pin geometry and alternate rod-edge reference. Enter measured values for your own vise and check against an indicator."
+  },
+  "taperSaw": {
+    "title": "Custom Framebuilding Forum · Tapered head tubes",
+    "url": "https://forum.customframeforum.com/t/tapered-headtube-secrets-how-to-slay-the-tapered-headtube/1134",
+    "note": "Builder practice informs the midpoint saw target and effective angle. The clearance estimate compares the round cut with the design contour. Verify with actual parts and an offcut."
+  },
+  "taperEdge": {
+    "title": "BikeCAD · Tapered head tube reference",
+    "url": "https://bikecad.ca/mitering_to_tapered_ht",
+    "note": "The smaller contact diameter provides another reference for roughing. Check the actual edges and file to the final contour."
+  },
   "ringdatum": {
     "title": "Park Tool · Chainline concepts",
     "url": "https://www.parktool.com/en-int/blog/repair-help/chainline-concepts",

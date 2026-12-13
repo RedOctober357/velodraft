@@ -1,7 +1,7 @@
 import React,{useMemo,useState,useEffect,useRef} from 'react'
 import {ChevronLeft,ChevronRight,FileDown,Printer,FileText,ScanLine,Download,Maximize2,Minimize2,ZoomIn,ZoomOut,Eye,AlertCircle,Settings2,ArrowUpRight,FileBox,FileSpreadsheet,Image,LayoutTemplate,ChevronDown,FolderOpen,Layers3,Check,LoaderCircle,Box,Paperclip,Focus,ArrowDownToLine,Save} from 'lucide-react'
 import {useV} from './studio'
-import {usePatterns} from './Notching'
+import {useShopCuts} from './Notching'
 import {useSchedule,FeedSettings} from './Bends'
 import {rpc,saveOutput,errorText} from './bridge'
 import {pdfFile} from './print/pdf'
@@ -16,6 +16,7 @@ import {Sheet} from './print/draft'
 import {zipSync,strToU8} from 'fflate'
 import {gapKey,hardware} from './print/gaps'
 import {FrameOptions,frameDefault,FrameView} from './print/frame'
+import {PacketPicker} from './PacketPicker'
 import {packDefault,PackOptions} from './print/packet'
 import {Exchange,OutputTabs,OutputType} from './output/Exchange'
 import {TileMap,mapOf,MapSelection} from './TileMap'
@@ -65,22 +66,22 @@ export function BookPreview({pages,error,index,move,skip,setSkip,map,toggle}:{pa
     <IconButton title="Zoom in" icon={ZoomIn} onClick={()=>zoom(clamp(scale+.3,1,5))} disabled={!q||scale>=5}/></>}
    </div>
    <div ref={box} className="sheetscroll">
-    {error?<div className="guideError"><AlertCircle size={22}/><h3>Check the drawing</h3><p>{error}</p></div>:active&&tiles?<TileMap view={tiles} skip={skip} setSkip={setSkip} move={inspect} width={size.w} height={size.h}/>:q?<div className="booktrack"><div className="bookleaf" style={{width:q.w*k,height:q.h*k}}><SheetPreview sheet={q}/></div></div>:<div className="pending">Preparing preview…</div>}
+    {error?<div className="guideError"><AlertCircle size={22}/><h3>Check the drawing</h3><p>{error}</p></div>:active&&tiles?<TileMap view={tiles} skip={skip} setSkip={setSkip} move={inspect} width={size.w} height={size.h}/>:q?<div className="booktrack"><div className="bookleaf" style={{width:q.w*k,height:q.h*k}}><SheetPreview sheet={q}/>{q.links.map(({rect:r,index:n,title},i)=><button key={i} type="button" aria-label={'Jump to '+title} title={title} className="packetLink" onClick={()=>inspect(n)} style={{left:r.x*k,top:r.y*k,width:r.w*k,height:r.h*k}}/>)}</div></div>:<div className="pending">Preparing preview…</div>}
    </div>
    <PageNav pages={pages} index={index} move={inspect}/>
  </div>
 }
 export function Export(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,print=prefs.print
- const pats=usePatterns(),runs=useSchedule()
+ const cuts=useShopCuts(),pats=cuts?.pats,runs=useSchedule()
  const [category,selectCategory]=useState<OutputType>(v.sub==='image'||v.sub==='cad'||v.sub==='data'?v.sub:'paper')
  const [requested,tubePick]=v.sub.split('|')
  const first=(Object.keys(jobs).includes(requested)?requested:'Design') as Job
  const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
  const activePair=v.stay.slice(0,2) as StayPair
- const [opt,change]=useState<Layout>({kind:first,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:packDefault,id:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
+ const [opt,change]=useState<Layout>({kind:first,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:{...packDefault,...prefs.packet},id:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
- const ctx=useMemo<Batch>(()=>({...v.data,prefs,shop,print,pats:pats??[],runs}),[v.data,prefs,pats,runs])
+ const ctx=useMemo<Batch>(()=>({...v.data,prefs,shop,print,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,prefs,pats,runs])
  const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
  const pair=opt.pair??activePair
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
@@ -95,7 +96,7 @@ export function Export(){
  const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
-   if((['Pack','Wrap','Sleeve','Notching'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
+   if((['Slayer','Pack','Wrap','Sleeve','Notching'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
    try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt,current])
  const index=Math.min(sheet,Math.max(0,pages.length-1))
@@ -132,6 +133,7 @@ export function Export(){
   <div className="exportpane">
    <div className="scroll">
     <OutputTabs {...tabs}/>
+    {kind!=='Pack'&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack'})}>Workshop packet</Button>}
     <Section name="Drawing">
      <Select value={kind} set={k=>set({kind:k as Job,id:pick(k as Job),frame:initialFrame(k as Job)})} options={jobOptions} aria="Drawing type"/>
      {usesTubes&&<Select value={current||''} set={id=>set({id})} options={targets} aria="Tubes to print"/>}
@@ -143,16 +145,8 @@ export function Export(){
        {doc.drawing.marks.length>0&&<Switch label="My drawing notes" value={frame.markup} set={markup=>updateFrame({markup})}/>}
        {kind==='Design'&&<Switch label="Frame color" value={frame.paint} set={paint=>updateFrame({paint})}/>}
       </>}
-     {kind==='Pack'&&<>
-       <Hint>Includes design, components, wheels, fixture and cut list. Review any holds on the check sheets.</Hint>
-       <Switch label="Rider fit" value={pack.fit} set={fit=>updatePack({fit})}/>
-       <Switch label="Individual stock reports" value={pack.stock} set={stock=>updatePack({stock})}/>
-       <Switch label="Bender records" value={pack.records} set={records=>updatePack({records})}/>
-       <Switch label="Mill setups" value={pack.mills} set={mills=>updatePack({mills})}/>
-       <Switch label="Paper wraps · 1:1" value={pack.wraps} set={wraps=>updatePack({wraps})}/>
-       <Switch label="Bend marking strips · 1:1" value={!!pack.strips} set={strips=>updatePack({strips})}/>
-        <Switch label="All four stays · 1:1" value={pack.layouts} set={layouts=>updatePack({layouts})}/>
-     </>}
+     {kind==='Pack'&&<PacketPicker pack={pack} update={updatePack}/>}
+     {kind==='Slayer'&&<Hint>Both pairs use the saved fixture dimensions. Includes dropout cuts when flanges are defined. Review each hold before setup.</Hint>}
      {kind==='Clearance'&&<Select label="Highlight" value={s.gaps.some(c=>gapKey(c)===opt.gap)?opt.gap!:'min'} set={gap=>set({gap})} options={[['min','Lowest clearance'],...s.gaps.map(c=>[gapKey(c),names(c.id)+' · '+hardware(ctx,c)] as [string,string])]}/>}
      {kind==='Reliefs'&&<Hint warning={s.reliefs.some(x=>x.spec.enabled&&x.holds.length>0)}>Records include every active relief. A hold omits the 1:1 relief outline of that stay. The regular bend drawing shows the unmodified tube.</Hint>}
      {kind==='Bands'&&<Hint warning={s.routes.some(x=>x.spec.enabled&&!x.band)}>Bands cover straight, round sections only. Review the fitting schedule for held or omitted marks.</Hint>}

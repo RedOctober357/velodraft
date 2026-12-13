@@ -20,6 +20,7 @@ pub mod collection;
 pub mod workshop;
 pub mod shop_tools;
 pub mod slider;
+pub mod slayer;
 pub mod saddle;
 pub mod swap;
 pub mod hood;
@@ -55,7 +56,13 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "fit_tail"=>Ok(json!(form::fit_tail(&design()?,args["id"].as_str().ok_or("Pick a stay.")?,args["tail"].as_f64().ok_or("Choose the straight after the last bend.")?)?)),
         "convert"=>Ok(json!(form::convert(&design()?,args["id"].as_str().ok_or("Pick a tube.")?,args["mode"]=="feed")?)),
         "schedules"=>{let data=design()?;let s=solve::solve(&data)?; Ok(shop::schedules(&data,&s,&args["options"]))},
-        "patterns"=>{let data=design()?;let s=solve::solve(&data)?;Ok(json!(miter::all(&data,&s)))},
+        "shop_miters"=>{
+            let data=design()?;let s=solve::solve(&data)?;
+            let pats=miter::with_saws(&data,&s,&args["saws"]);
+            let options=slayer::read(&args["slayer"])?;
+            Ok(json!({"pats":pats,"slayer":slayer::both(&data,&s,&pats,&options)}))
+        }
+        "patterns"=>{let data=design()?;let s=solve::solve(&data)?;Ok(json!(miter::with_saws(&data,&s,&args["saws"])))},
         "guide"=>{
             let data=design()?;let s=solve::solve(&data)?;
             let id=args["id"].as_str().ok_or("Pick a tube.")?;

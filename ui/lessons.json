@@ -384,6 +384,44 @@
     "Notching and tracing",
     [
       [
+        "slayer",
+        "Locate both stays together",
+        "Stays  /  Joints  /  Cobra Stay Slayer",
+        "Select the pair and the cut end. The default is actual dropouts on the dummy axle with a pinned round grabber for seatstays.",
+        [
+          "Set the reference",
+          "Use the level pointer center as zero. The dummy axle uses the projected distance to that center. Only the rod option adds a half-diameter."
+        ],
+        [
+          "Check the operator view",
+          "For seatstays, check A up or down and the drive face. Read either the spindle position or the opposite table movement. Never apply both."
+        ],
+        [
+          "Verify the support",
+          "For the BB shell, read each side of the spacer at the stated station. For the A ends, supply measured flange axes and actual diameters."
+        ],
+        "Measure your hardware first. The initial pivot geometry comes from a builder’s example. Confirm by indicating the pointer at a known angle. Resolve all holds and verify on a test piece."
+      ],
+      [
+        "saws",
+        "Choose a hole saw",
+        "Notching  /  Mill setup",
+        "The size next to each operation comes from the receiving surface on that pass. A 35 mm round seat tube takes a 35 mm nominal cut.",
+        [
+          "Check both edges",
+          "A taper shows the minimum and maximum at the contact plus the midpoint target. Compare a smaller saw or save your measured sizes."
+        ],
+        [
+          "Read the effective angle",
+          "On this example the tilt reverses at B. The setup already accounts for the setback. Confirm actual dimensions and saw runout on a test cut."
+        ],
+        [
+          "Use the finished shape",
+          "The plot estimates material left along the tube, clockwise into the cut end. Use the paper wrap or tracing sleeve and hand file the remaining stock."
+        ],
+        "The calculation samples the tube skin. It does not include runout, contact across wall thickness or irregularities in the actual part. A profile cut needs a separate approach."
+      ],
+      [
         "mill-a",
         "Mark the near end first",
         "Notching  /  Check orientation",
@@ -417,9 +455,9 @@
         ],
         [
           "Read the new angle",
-          "B reads 89.55° included or 0.45° off square, free end up. The head tube is shaped. Review the profile warning before planning the cut."
+          "At B the taper puts the free end down at 1.97° off square, or 88.03° included. The centerline alone would put the free end up. Follow the effective setting."
         ],
-        "A shaped receiver cannot always be reproduced with one round cutter. Where Profile cut appears, compare the developed outline against the actual part."
+        "A round joint shows the matching hole saw. For a tapered head tube, read the local minimum and maximum, then check the effective angle, proposed saw and cleanup estimate. Use the wrap for the finished shape."
       ],
       [
         "clock",
@@ -571,11 +609,11 @@
         "Use the project menu to set a name and revision first. Keep the current sheets together.",
         [
           "Pick the sections",
-          "Choose Workshop packet. Include the stock reports, bender records, mill sheets and full-size items you need."
+          "Press Ctrl+Shift+P. Start with Setup sheets only, Workshop packet or Complete. Choose your sections and use Remember selection to keep this combination."
         ],
         [
           "Review the first page",
-          "Read the contents and any holds. Check the paper, margin, selected stays and revision. Resolve geometry problems and regenerate the packet."
+          "Choose a contents row to jump to a section. Choose a page heading to return. Check holds, paper, margins and revision, then save one PDF."
         ],
         [
           "Save the working set",

@@ -68,7 +68,8 @@ fn tools()->Value{
     add("preview_die_setup","Preview dies, linked shop corrections and resulting clearances. Provide die IDs in A-to-B order, or useDefaults to try saved assignments. Omit both for current links. No changes until you apply the returned patch.",json!({"tube":tube,"dies":{"type":"array","maxItems":3,"items":s},"useDefaults":{"type":"boolean"},"reverse":{"type":"boolean"},"lead":{"type":"number","minimum":0,"maximum":2000},"extra":{"type":"number","minimum":0,"maximum":2000},"fromTips":{"type":"boolean"},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
     add("bend_schedule","Get bend starts on flat stock, straight feeds, clocking and rotation. Give dieClock in degrees clockwise from 12, looking from the feed end. Allowances are in mm.",json!({"tube":tube,"reverse":{"type":"boolean"},"lead":{"type":"number"},"extra":{"type":"number"},"fromTips":{"type":"boolean"},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
     add("preview_flange","Check the finite width and arc of a stay dropout pad. X along the fixed body, Y above. Inner edge measured outward from hub face. Clock is the arc midpoint in degrees CCW from forward. Returns a draft patch for review.",json!({"pad":pad,"mirror":{"type":"boolean"}}),&["pad"],true);
-    add("miter_setups","Paired Bridgeport setup data with positive included and off-square angles, free-stock direction, cutter passes and clock positions.",json!({"tube":tube}),&["tube"],true);
+    add("stay_slayer","Paired Cobra Stay Slayer layouts on a vertical spindle. Dummy axle and pinned vise by default. Millimeters. scale is pointer to dummy axle center or to tip rod center. Positive raise lifts A. Positive screenX places the spindle to the right of level zero, with the table moving the opposite way. Confirm fixture dimensions and all holds. Measurements do not change the bike.",json!({"rod":{"type":"boolean"},"pinned":{"type":"boolean"},"left":{"type":"boolean"},"flip":{"type":"boolean"},"driveDown":{"type":"boolean"},"rodOd":{"type":"number"},"post":{"type":"number"},"inset":{"type":"number"},"forward":{"type":"number"},"plate":{"type":"number"},"station":{"type":"number"}}),&[],true);
+    add("miter_setups","Paired Bridgeport setup data with positive included and off-square angles, free-stock direction, cutter passes, holeSaw and clock positions. Exact diameter in mm, taper gives min/max contact OD with hand filing, profile has no matching round saw, null means hold. Trial shows the effective taper setup, axial cleanup estimate and selected hole saw. Default metric rounds the midpoint down to whole mm. rack uses measured diameters in mm.",json!({"tube":tube,"saws":{"type":"object","properties":{"mode":{"type":"string","enum":["metric","inch","midpoint","minimum","rack"]},"rack":{"type":"array","items":{"type":"number"}}}}}),&["tube"],true);
     add("export_guide","Generate new STL tracing collar or test ring files under AI projects. Clearance is radial in mm. Never overwrites a file.",json!({"tube":tube,"end":{"type":"string","enum":["A","B"]},"clearance":{"type":"number"},"body":{"type":"number"},"wall":{"type":"number"},"ring":{"type":"boolean"},"split":{"type":"boolean"}}),&["tube","end"],false);
     add("save_copy","Save the working copy as a new .velo in AI projects. Existing files cannot be overwritten.",json!({"file":s}),&["file"],false);
     add("propose_changes","Send changes to the original sharing window for manual review and approval. Does not apply or save. Stale proposals are rejected.",json!({"summary":s}),&["summary"],false);
@@ -274,6 +275,15 @@ impl State{
                 }
                 Ok(json!({"preview":rows,"patch":{"hoods":d.hoods},"note":"Draft only. Confirm actual flange dimensions and cutter in Velodraft."}))
             }
+            "stay_slayer"=>{
+                let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                let s=solve_doc(doc)?;
+                let pats=miter::all(&data,&s);
+                let o=velodraft::slayer::read(a)?;
+                Ok(json!({"settings":o,"hubOLD":s.m["hubOLD"],"bareFrameMin":s.m["bareFrameMin"],"bareFrameMax":s.m["bareFrameMax"],
+                    "pairs":velodraft::slayer::both(&data,&s,&pats,&o),
+                    "reference":"A is the dropout datum. B is the BB or seat axis. The pointer is zero. axleRise and cutterRise are relative to the stay plane toward the top of the frame. Check tool dimensions and actual mounting. No cutting while held. A tips require confirmed dropouts."}))
+            }
             "bend_schedule"|"miter_setups"|"export_guide"=>{
                 let id=arg("tube")?;
                 let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
@@ -288,13 +298,13 @@ impl State{
                 if name=="miter_setups"{
                     let mut rows=vec![];
                     for end in [false,true]{
-                        if let Some(p)=miter::pattern(&data,&s,id,end,720){
-                            rows.push(json!({"end":p.end,"issue":p.issue,"approximation":p.approximation,"setups":p.setups,
-                                "instructions":p.setups.iter().filter(|_|p.issue.is_none()).map(|v|format!("Stock right, {} {:.2} degrees off square, {:.2} included. Single stripe {:.1} degrees CW from 12, double {:.1} toward {}.",if v.tilt.abs()<0.005{"level"}else if v.rise{"raise free end"}else{"lower free end"},v.tilt,v.angle,v.stripe,v.drive,if velodraft::bridges::is_bridge(&p.id){"front"}else{"drive"})).collect::<Vec<_>>()
+                        if let Some(p)=miter::pattern_with_saws(&data,&s,id,end,720,&a["saws"]){
+                            rows.push(json!({"end":p.end,"issue":p.issue,"approximation":p.approximation,"setups":p.setups,"trial":p.trial,
+                                "instructions":p.setups.iter().filter(|v|p.issue.is_none()&&(!v.shaped||p.trial.as_ref().is_some_and(|t|t.diameter.is_some()))).map(|v|format!("Stock right, {} {:.2} degrees off square, {:.2} included. Single stripe {:.1} degrees CW from 12, double {:.1} toward {}.",if v.tilt.abs()<0.005{"level"}else if v.rise{"raise free end"}else{"lower free end"},v.tilt,v.angle,v.stripe,v.drive,if velodraft::bridges::is_bridge(&p.id){"front"}else{"drive"})).collect::<Vec<_>>()
                             }));
                         }
                     }
-                    return Ok(json!({"tube":id,"ends":rows,"clock":"View from selected end into free stock. Spindle vertical. Positive offset toward operator. Verify shaped receivers separately."}))
+                    return Ok(json!({"tube":id,"ends":rows,"clock":"View from selected end into free stock. Spindle vertical. Positive offset toward operator. Use holeSaw for round size and trial.diameter for a tapered head tube. Trial angle and axis already include taper adjustment and backoff. No trial diameter on a shaped receiver means use the wrap. Some handfile cleanup required on a taper."}))
                 }
                 let end=arg("end")?;
                 if !matches!(end,"A"|"B"){return Err("Specify A or B.".into())}

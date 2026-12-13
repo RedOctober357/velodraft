@@ -8,19 +8,22 @@ import {Pattern,Doc,Scene,profile,Setup,activeIds,shortName,tubeLabel} from './t
 import {fmt,compact,clock,clamp,cos} from './math'
 import {passName,materialToAxis,tipAngle,cutView,sideWord,receive,opposite,angleValue,turnWords,ang,CutView,tiltWords,receiverOffset,stripeWord} from './shop'
 import {Inspection} from './Inspection'
+import {SawControls} from './HoleSaws'
 import {Mill,ClockFace} from './Mill'
 import {Wrap,WrapControls,FullWrapControls} from './Wrap'
 import {tryFull} from './fullWrap'
 import {Guide,GuideControls} from './Guide'
-export function usePatterns(){
- const {doc,problem}=useV()
- const [data,set]=useState<{design:Doc['design'],pats:Pattern[]}>()
+import type {ShopCuts} from './slayer'
+export function usePatterns(){return useShopCuts()?.pats}
+export function useShopCuts(){
+ const {doc,problem,prefs:{shop:{saws,slayer}}}=useV()
+ const [data,set]=useState<{design:Doc['design'],saws:typeof saws,fixture:typeof slayer,cuts:ShopCuts}>()
  useEffect(()=>{
   let active=true
-  rpc<Pattern[]>('patterns',{design:doc.design}).then(pats=>{if(active)set({design:doc.design,pats})}).catch(problem)
+  rpc<ShopCuts>('shop_miters',{design:doc.design,saws,slayer}).then(cuts=>{if(active)set({design:doc.design,cuts,saws,fixture:slayer})}).catch(problem)
   return()=>{active=false}
- },[doc.design])
- return data?.design===doc.design?data.pats:undefined
+ },[doc.design,saws,slayer])
+ return data?.design===doc.design&&data.saws===saws&&data.fixture===slayer?data.cuts:undefined
 }
 export function PickEnd({cut}:{cut:CutView}){
  const {setEnd}=useV()
@@ -80,9 +83,11 @@ export function Notching(){
     <Section name="Tube">
      <Select aria="Notch tube" value={id} set={pick} options={list.map(i=>[i,tubeLabel[i]+(i==='cs'||i==='ss'?' · drive':'')] as const)}/>
      {!mode&&!dev&&<PickEnd cut={cut}/>}
+     {['cs','csL','ss','ssL'].includes(id)&&<Button icon={Crosshair} onClick={()=>{v.setStay(id);v.setModal('slayer')}}>Cobra Stay Slayer</Button>}
      {['cs','csL','ss','ssL'].includes(id)&&<Button icon={Cylinder} onClick={()=>{v.setStay(id);v.setModal('flange')}}>Dropout flange</Button>}
      <div className="tubeinfo"><span>{t.material}</span><b>{compact(t.h)}{t.h!==t.w?' × '+compact(t.w):''} → {compact(t.h2)}{t.h2!==t.w2?' × '+compact(t.w2):''} mm</b></div>
     </Section>
+    <SawControls pats={mode||dev?cut.pats:[cut.selected]} show={!mode}/>
     {mode||tab==='inspect'?<MillControls cut={cut}/>:tab==='guide'?<GuideControls cut={cut}/>:<>
       <Section name="Paper layout">
         <Switch label="Full-length wrap" value={!!dev} set={setFull} disabled={!full?.dev}/>

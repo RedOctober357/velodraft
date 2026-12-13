@@ -79,6 +79,39 @@ export function cutterSize(mm:number){
  const fraction=top?((whole?whole+' ':'')+top+'/'+den):String(whole)
  return compact(mm,4)+' mm'+(Math.abs(mm-inch/16*25.4)<1e-6?' · '+fraction+'″':'')
 }
+export function sawSize(p:Pattern,s:Setup){
+ const a=s.holeSaw
+ if(p.issue||!a)return 'Hold'
+ if(a.kind==='exact')return cutterSize(a.diameter)
+ return p.trial?.diameter?cutterSize(p.trial.diameter):'Profile cut'
+}
+export function sawRange(s:Setup){
+ const a=s.holeSaw
+ return a?.kind==='taper'?'Min '+fmt(a.min,2)+' · Max '+fmt(a.max,2)+' mm':''
+}
+export function changedTilt(p:Pattern,s:Setup){
+ const t=p.trial
+ return !!(t?.diameter&&s.rise!==t.nominalRise&&s.tilt>=.005&&90-t.nominalAngle>=.005)
+}
+export function filePeaks(a:number){
+ const primary=Math.min(a,360-a),both=[clock(primary),clock(360-primary)]
+ return both[0]===both[1]?both[0]:both.join(' and ')
+}
+export function sawNote(p:Pattern,s:Setup,short=false){
+ if(p.issue||!s.holeSaw)return ''
+ if(s.holeSaw.kind==='profile')return 'No matching round saw. Check the finished contour against the part.'
+ if(s.holeSaw.kind!=='taper')return ''
+ const t=p.trial
+ if(!t?.diameter)return (t?.reason||'Use the finished contour.')+' Some handfile cleanup required.'
+ const alert=changedTilt(p,s)?'Tilt reverses · '+tiltWords(s).toLowerCase()+'. ':''
+ return alert+'Some handfile cleanup required. '+(short?'':'Taper angle and axis adjustment included. ')+
+   'About '+fmt(t.maxFile,2)+' mm along the tube near '+filePeaks(t.fileClock)+'.'
+}
+export function sawLine(pats:Pattern[]){
+ const passes=pats.filter(p=>!p.issue).flatMap(p=>p.setups.map((s,i)=>p.end+(p.setups.length>1?i+1:'')+'  '+sawSize(p,s)))
+ if(!passes.length)return ''
+ return 'Hole saw   '+passes.join('   /   ')+(pats.some(p=>p.setups.some(s=>s.holeSaw?.kind==='taper'))?'   ·   Some handfile cleanup required.':'')
+}
 export function receiverOffset(s:Setup){
  return Math.abs(s.offset)<.005?'Cutter centered':'Cutter '+fmt(Math.abs(s.offset),2)+' mm '+(s.offset>0?'toward you':'away from you')
 }
@@ -127,6 +160,8 @@ export function cutView(scene:Scene,all:Pattern[],id:string,end:string):CutView|
 
 export function guideNote(doc:Doc,p:Pattern,opt:GuideOptions){
  return [doc.name+' · '+tubeLabel[p.id]+' · '+p.end+' to '+receive(p.into),
+   opt.ring?'':sawLine([p]),
+   opt.ring?'':p.setups.map(s=>sawRange(s)).filter(Boolean).join(' / '),
    'Dimensions in mm. Put the flat back on the print bed. Keep original scale.',
    'Tube '+compact(p.height)+' x '+compact(p.breadth)+', radial clearance '+compact(opt.clearance,3)+', wall '+compact(opt.wall)+'.',
    'One lengthwise rib = '+stripeWord(p.id)+' stripe. Two ribs = '+doubleWord(p.id)+' stripe.',

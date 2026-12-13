@@ -7,7 +7,7 @@ import {shopName} from '../types'
 import {Sheet,C,PrintCtx,table,head,foot,note} from './draft'
 import {tile,tilePlan} from './tile'
 import {pt,fmt,compact,linePath,times,cos,sin,off,clamp} from '../math'
-import {receive,stripeWord,doubleWord,crossBridge,opposite,sideWord,finishedLength,validBlank} from '../shop'
+import {sawLine,receive,stripeWord,doubleWord,crossBridge,opposite,sideWord,finishedLength,validBlank} from '../shop'
 
 import {conePanel} from './cone'
 import {continuous,comboWrap} from './sleeve'
@@ -122,7 +122,7 @@ export function wrapPages(ctx:PrintCtx,all:Pattern[],ids:string[],both=true,end=
   const full=wrapDrawing(pair,model,37,ctx.doc.name+' · '+shortName(id))
   const caption=`${shopName(id)}  /  ${pair.filter(p=>!p.issue).map(p=>p.end+' to '+receive(p.into)).join('  ·  ')}`
   const header=pair.some(p=>p.issue)?'Only one verified end. Review the other joint in Notching.':'Keep A on the left and B on the right. The printed side faces out.'
-  return tile(full,ctx,caption,header)
+  return tile(full,ctx,caption,header+'    /    '+sawLine(pair))
  })
 }
 

@@ -2,7 +2,7 @@ import React,{useState,useEffect,useMemo} from 'react'
 import {ArrowRightLeft,Axis3D,Eye,CircleCheck,Check,RotateCcw,TriangleAlert,MoveDiagonal2} from 'lucide-react'
 import {useV} from './studio'
 import {Button,Segment,IconButton,Hint,Switch,Metric} from './Controls'
-import {CutView,ang,tiltWords,swapInstruction,turnWords,angleValue,angleLabel,tipAngle,passName,receive,stripeWord,doubleWord,faceCue,receiverOffset,opposite} from './shop'
+import {sawSize,sawRange,sawNote,CutView,ang,tiltWords,swapInstruction,turnWords,angleValue,angleLabel,tipAngle,passName,receive,stripeWord,doubleWord,faceCue,receiverOffset,opposite} from './shop'
 import {clock,fmt,compact,cos,sin,pt,mid,add,sub,len,dot,mul,along,clamp} from './math'
 import {section} from './scene/model'
 import {inspection,Pose} from './scene/check'
@@ -102,8 +102,9 @@ export function Inspection({cut}:{cut:CutView}){
     <div className="clockMetric blue"><span>Single stripe</span><b>{clock(s.stripe)}</b></div>
     <div className="clockMetric orange"><span>Double stripe</span><b>{clock(s.drive)}</b></div>
     <div><span>Long tip</span><b>{clock(tipAngle(p,s))}</b></div>
-    <div><span>{s.shaped?'Receiver':'Cutter'}</span><b>{s.shaped?'Profile cut':'Ø '+compact(s.diameter,4)}</b></div>
+    <div><span>Hole saw{sawRange(s)?' · '+sawRange(s):''}</span><b>{sawSize(p,s)}</b></div>
    </div>
+   {sawNote(p,s)&&<Hint warning>{sawNote(p,s)}</Hint>}
    <div className="shopcard axisNote"><ArrowRightLeft size={17}/><span>{pass>0?'Same end. Turn '+turnWords(s.stripe-p.setups[pass-1].stripe)+' from the previous pass.':swapInstruction(pats,!!tube.bends.length)} {mill&&show?'Gold line shows the spindle axis. ':''}Verify both marks against the setup card.</span></div>
    {pats.some(a=>a.issue)&&<Hint warning>The other end is unresolved. Its shape is left square in this preview.</Hint>}
    <div className="inspectionNote">Orientation aid · The rim follows the outer contour. Wall edges and the spindle are schematic. Check the fit with actual stock.</div>

@@ -28,7 +28,9 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Check orientation at a vertical mill | Notching, then Check orientation |
 | Get a template or tracing sleeve | Paper wrap or 3D guide |
 | Enter die corrections and fixture zeros | Manage dies or My fixtures |
-| Check the paper scale or save a packet | Ctrl+P |
+| Print or export the current view | Ctrl+P |
+| Assemble one linked workshop PDF | Ctrl+Shift+P |
+| Check paired stays and the pivot offset | Stays → Joints → Cobra Stay Slayer |
 | Save a new file or revision | Ctrl+Shift+S |
 
 ### At the bender
@@ -37,7 +39,15 @@ Follow the blank from the dropout or the opposite end. The rehearsal separates t
 
 ![Bender rehearsal with the mark, turn direction and both stripe clocks](docs/images/bend.png)
 
+### Workshop packet
+
+Use **Ctrl+Shift+P** to open one combined job. Choose setup sheets, a workshop packet or a complete packet with templates. Select the sections you use and choose **Remember selection** to keep that combination. Click a contents row to jump ahead. Click a page header to return. Holds and omitted pages appear in the review. Check printed gauges at actual size.
+
 ### At the mill
+
+Select a pass to see the receiving diameter. For a tapered head tube, the saw selection starts at the midpoint of the two contact-edge diameters and rounds down to whole millimeters. You can choose sixteenths of an inch, compare ideal sizes, or enter measured cut diameters. A straight cutter is an approximation. The effective angle and shift are calculated from the modeled contour. Check the free end, which can reverse direction on a taper. Setback is included once. Trace the finished contour, check a test piece, then hand file to fit.
+
+The **Cobra Stay Slayer** view uses the dummy axle with actual dropouts. The optional rod-edge reference adds half the rod diameter. The paired fixture has a separate angle from a single stay. Check the pin, level pointer center, post height, tilt travel, axial stack and actual spacer fit before using the settings. The printed spindle shift and equivalent table movement describe the same correction. Use only one.
 
 Choose included angle or degrees off square. Keep track of the free end and both stripes when you turn the tube around. Print a wrap or export an STL tracing guide to test on a sample.
 

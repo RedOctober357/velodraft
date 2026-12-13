@@ -1,0 +1,28 @@
+.modal.wide.slayerDialog{width:min(1260px,96vw)}
+.slayerDialog .modalBody{height:min(765px,calc(94vh - 142px));overflow:hidden;padding:0}
+.slBody{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 320px}
+.slMain{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--paper)}
+.slHead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;flex:none;padding:14px 18px;border-bottom:1px solid var(--stroke)}
+.slFlow,.slParams{overflow:auto;scrollbar-width:thin}
+.slFlow{display:flex;flex-direction:column;gap:14px;padding:17px 20px 24px}
+.slFlow>*{flex:none}
+.slParams{border-left:1px solid var(--stroke);min-width:0}
+.slSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;border:1px solid var(--stroke);border-radius:12px;overflow:hidden}
+.slSummary>div,.slCompare>div{display:flex;flex-direction:column;gap:6px}
+.slSummary>div{padding:14px 13px}
+.slSummary>div+div{border-left:1px solid var(--stroke)}
+.slSummary b,.slCompare strong{font-size:18px;letter-spacing:-.4px;font-weight:625;font-variant-numeric:tabular-nums}
+.slSummary b{font-size:clamp(14px,1.22vw,19px)}
+.slSummary small,.slCompare small,.slCard small{color:var(--muted);font-size:12px;line-height:1.4}
+.slSchematic.sheetArt{width:100%;height:auto;aspect-ratio:190/64;position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--stroke)}
+.slSchematic.sheetArt svg{position:absolute;inset:0}
+.slCompare{border-radius:12px;color:var(--ink);display:flex;gap:12px 27px;align-items:center;flex-wrap:wrap;padding:15px 18px;background:var(--tint)}
+.slCompare span{max-width:235px;margin-left:auto;font-size:12px;line-height:1.55}
+.slCompare strong{color:var(--blue)}
+.slCard{display:grid;gap:10px;padding:16px 18px;border-radius:12px;border:1px solid var(--stroke)}
+.slCard h3{font-size:14px;margin:0}
+.slCard ol{margin:0;padding:0 0 0 18px;font-size:13px;line-height:1.6}
+.slCard li+li{margin-top:5px}
+.slRows>div{display:grid;grid-template-columns:1fr 1fr 1fr;padding:8px 0;font-size:12px;border-top:1px solid var(--stroke);align-items:center}
+.slRows b{text-align:right;font-weight:580;font-variant-numeric:tabular-nums}
+@media(max-width:1160px){.slBody{grid-template-columns:minmax(0,1fr) 286px}.slCompare span{margin:0;max-width:none}.slFlow{padding:12px}.slSummary>div{padding:12px 8px}}

@@ -96,6 +96,15 @@ try{
   await click('Stays');await click('Stay PDF');await p.locator('.bookleaf').waitFor()
   await click('Next sheet');await shot('stay-pdf')
  })
+ await run('slayer',async()=>{
+  await click('Stays');await click('Joints');await click('Cobra Stay Slayer')
+  await dialog.locator('.slSchematic').waitFor()
+  await click('Seatstays',dialog);await shot('slayer')
+ })
+ await run('saws',async()=>{
+  await click('Notching');await choose('Notch tube','tt');await p.locator('.filePlot').waitFor()
+  await shot('saws')
+ })
  await run('mill',async()=>{
   await click('Notching');await click('Check orientation');await p.locator('.objectView canvas').waitFor()
   await click('Off square');await wait(500);await shot('mill-a')
@@ -140,8 +149,7 @@ try{
  await run('report',async()=>{
   await click('Export');await p.locator('.bookleaf').waitFor()
   await p.getByLabel('Drawing type').selectOption('Pack')
-  await p.getByText('All four stays · 1:1',{exact:true}).click()
-  await p.getByText('Paper wraps · 1:1',{exact:true}).click()
+  await choose('Packet preset','setup')
   await shot('packet')
  })
  if(r.errors.length)throw Error(r.errors.join('\n'))

@@ -118,6 +118,13 @@
 .setupTitle .segments button{padding-inline:8px;height:24px}
 .endkey,.stockend>b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:var(--blue);color:white;font-size:13px;font-weight:700}
 .angleline{justify-content:space-between;gap:10px;padding:14px 17px}
+.angleline.sawAngle{flex-wrap:wrap}
+.sawBar{flex:1 0 100%;display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.sawBar b{font-size:17px;font-weight:630;color:var(--blue);font-variant-numeric:tabular-nums}
+.sawBar span+ b+span{margin-left:auto}
+.sawTools{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.sawTools input{font:inherit;font-variant-numeric:tabular-nums;border-radius:5px;border:1px solid var(--line);color:var(--ink);background:var(--paper);padding:7px;max-width:100%;flex:1 1 110px;min-width:70px}
+.filePlot{display:block;width:100%;max-height:110px}
 .angleMain{gap:10px;text-align:left;border-radius:5px}
 .angleMain b{font-size:31px;font-weight:650;letter-spacing:-1.5px;line-height:1;color:var(--ink);font-feature-settings:'tnum'}
 .angleMain:hover b{color:var(--blue)}
@@ -170,7 +177,14 @@
  .stockstory{gap:21px;padding:13px 15px}
  .stockCopy{max-width:200px}
  .angleline{gap:6px;padding:13px}
- .angleMain{gap:7px}
+ .angleline.sawAngle{flex-wrap:wrap}
+.sawBar{flex:1 0 100%;display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.sawBar b{font-size:17px;font-weight:630;color:var(--blue);font-variant-numeric:tabular-nums}
+.sawBar span+ b+span{margin-left:auto}
+.sawTools{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.sawTools input{font:inherit;font-variant-numeric:tabular-nums;border-radius:5px;border:1px solid var(--line);color:var(--ink);background:var(--paper);padding:7px;max-width:100%;flex:1 1 110px;min-width:70px}
+.filePlot{display:block;width:100%;max-height:110px}
+.angleMain{gap:7px}
  .angleMain b{font-size:26px}
  .updown{font-size:11px;padding:6px}
  .millview{margin-inline:10px;padding:7px;gap:4px}
@@ -985,3 +999,9 @@ tr.hot .gearbar div{background:#175ed4}
 .fixtureCal .outside .result{background:#FFF3D6}
 @media(max-width:1170px){.fixtureCal :is(th,td){padding:7px 4px}.profileDatum{min-width:174px}}
 
+
+.exportpane>.scroll .packetJump{display:flex;margin:10px 16px 0;width:calc(100% - 32px);justify-content:flex-start;gap:9px}
+.packetGroup{padding-top:12px;border-top:1px solid var(--stroke);font-size:13px}
+.bookleaf{position:relative}
+.bookleaf .packetLink{display:block;position:absolute;z-index:2;cursor:pointer;background:transparent;border:none;padding:0}
+.bookleaf .packetLink:is(:hover,:focus-visible){outline:1.5px solid var(--blue);background:rgba(81,123,191,.09)}

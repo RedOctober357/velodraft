@@ -119,8 +119,17 @@ pub fn check(v:&Value)->Check{
     if !p["precision"].as_u64().is_some_and(|n|n<=4){return Err("Check drawing precision.".into())}
     text(p,"stamp",80,false)?;
     let s=&v["shop"];
-    fields(s,"shop settings","jigs applyShop dieClock dies chosen jig angle guide schedule")?;
+    fields(s,"shop settings","jigs applyShop dieClock dies chosen jig angle guide schedule saws slayer")?;
     flags(s,"?applyShop")?;
+    crate::slayer::read(&s["slayer"])?;
+    if let Some(c)=s.get("saws"){
+        fields(c,"hole saws","mode rack")?;
+        options(c,"mode","metric inch midpoint minimum rack")?;
+        let rack=c["rack"].as_array().ok_or("Check hole saw diameters.")?;
+        if rack.len()>128||rack.iter().any(|d|d.as_f64().is_none_or(|v|!(1.0..=250.).contains(&v))){
+            return Err("Enter up to 128 hole saw diameters from 1 to 250 mm.".into())
+        }
+    }
     if !matches!(s["dieClock"].as_u64(),Some(0|90|180|270)){return Err("Invalid die orientation.".into())}
     options(s,"angle","included off")?;
     let g=&s["guide"];

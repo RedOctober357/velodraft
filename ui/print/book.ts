@@ -10,6 +10,7 @@ import {stripSheets} from './strips'
 import {runCard,stayTemplates,StayMode} from './stays'
 
 import {StayPair} from '../rear'
+import {slayerSheet} from './slayer'
 import {reliefSheets} from './reliefs'
 import {rearSheets} from './rear'
 import {fittingLayout,fittingBands} from './fittings'
@@ -37,6 +38,7 @@ export const jobs={
  Bands:'Fitting bands · 1:1',
  Bends:'Bender record',
  Strips:'Blank marking strips · 1:1',
+ Slayer:'Cobra Stay Slayer',
  Notching:'Mill setup sheets',
  Wrap:'Paper miter wraps',
  Sleeve:'Full-length tube wrap · 1:1',
@@ -48,7 +50,7 @@ export const jobs={
 }
 export type Job=keyof typeof jobs
 export type Layout={tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
-export type Batch=PrintCtx&{pats:Pattern[],runs:Record<string,Schedule>,prefs:Prefs}
+export type Batch=PrintCtx&{slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>,prefs:Prefs}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
  if(kind==='Stock')return all
@@ -74,6 +76,11 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Clearance')return [gapsReport(ctx,opt.gap)]
  if(kind==='Scale')return [scaleTest(ctx)]
  if(kind==='Pack')return makePacket(ctx,opt)
+ if(kind==='Slayer'){
+    const plans=ctx.slayer||[]
+    if(!plans.length)throw Error('Wait for the stay joints to calculate.')
+    return plans.flatMap(p=>[slayerSheet(ctx,p),...(p.sides.some(t=>t.tip)?[slayerSheet(ctx,p,true)]:[])])
+ }
  if(kind==='Stock')return ids.map(key=>stockCard(ctx,key))
  if(kind==='Cut')return [cutList(ctx)]
  if(kind==='Rear'||kind==='RearFull')return rearSheets(ctx,opt.pair??'cs',opt.station,kind==='RearFull')

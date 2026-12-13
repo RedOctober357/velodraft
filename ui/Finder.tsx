@@ -25,7 +25,7 @@ const aliases:Record<string,string>={
  wrap:'notch miter paper template taped wrap print cutout continuous full length both ends one piece strip',guide:'stl 3d print tracing guide notch miter collar fit ring template sleeve',
  slider:'axle dropouts dso 22 sliding slot paragon tension single speed gear belt',flange:'round hood flange pad ends dropout seatstay',
  jig:'jig creator cobra axis readings axle center tooling spacer adapter',profiles:'fixture calibration custom jig scale offset custom zero',
- packet:'workshop packet all reports print book',backup:'backup restore transfer setup shop equipment settings',codex:'ai mcp server proposal share codex chatgpt'
+ slayer:'cobra stay slayer chainstay seatstay notch bridgeport axle rod pointer offset plate kurt vise grabber spacer pin',saws:'taper effective angle hole saw cutter stock rack file diameter',packet:'workshop packet all reports print book mass batch combined setup ctrl shift p',backup:'backup restore transfer setup shop equipment settings',codex:'ai mcp server proposal share codex chatgpt'
 }
 const actions=(v:Studio)=>{
  const dialog=(m:Modal,sub='')=>{v.setSub(sub);v.setModal(m)}
@@ -44,7 +44,7 @@ const actions=(v:Studio)=>{
   'stay-pdf':['Stay PDF',()=>dialog('export','Stays')],'mill-a':['Check orientation',()=>notch('inspect')],'mill-b':['Check orientation',()=>notch('inspect')],clock:['Check orientation',()=>notch('inspect')],
   wrap:['Paper wrap',()=>notch('wrap')],guide:['3D guide',()=>notch('guide')],slider:['Sliding dropouts',()=>dialog('slider')],flange:['Dropout flange',()=>dialog('flange')],
   jig:['Fixture setup',()=>page('Fixture')],profiles:['My fixtures',()=>dialog('jigs')],
-  packet:['Workshop packet',()=>dialog('export','Pack')],backup:['Shop backups',()=>dialog('workshop')],codex:['Share with Codex',()=>dialog('share')]
+  slayer:['Cobra Stay Slayer',()=>dialog('slayer')],saws:['Check saws',()=>notch('mill')],packet:['Workshop packet',()=>dialog('export','Pack')],backup:['Shop backups',()=>dialog('workshop')],codex:['Share with Codex',()=>dialog('share')]
  }
  const all:Result[]=[]
  for(const [category,items] of lessons as unknown as [string,Lesson[]][])for(const row of items){

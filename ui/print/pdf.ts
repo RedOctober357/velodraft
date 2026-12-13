@@ -70,6 +70,12 @@ export async function pdfFile(sheets:Sheet[],doc:Doc,title:string){
    const c=pdf.context,root=c.nextRef(),refs=sheets.map(()=>c.nextRef())
    const pages=pdf.getPages()
    sheets.forEach((sheet,i)=>{
+     for(const {rect:r,index,title} of sheet.links){
+       if(!pages[index])continue
+       const link=c.obj({Type:'Annot',Subtype:'Link',Border:[0,0,0],Contents:PDFHexString.fromText(title),
+          Rect:[r.x*mm,(sheet.h-r.y-r.h)*mm,(r.x+r.w)*mm,(sheet.h-r.y)*mm],Dest:[pages[index].ref,'Fit']})
+       pages[i].node.addAnnot(c.register(link))
+     }
      const ref=c.obj({Title:PDFHexString.fromText((i+1)+' · '+sheet.name),Parent:root,Dest:[pages[i].ref,'Fit']})
      if(i>0)ref.set(PDFName.of('Prev'),refs[i-1])
      if(i+1<refs.length)ref.set(PDFName.of('Next'),refs[i+1])

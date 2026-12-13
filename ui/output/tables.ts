@@ -6,7 +6,7 @@ import {buildSpec} from '../print/spec'
 import {hardware,condition} from '../print/gaps'
 import {fixture} from '../jig'
 import {endNames,checkProfile} from '../stock'
-import {dieInfo,ang,wrap,passName,markDescription,tiltWords,receiverOffset,materialToAxis,stripeWord,doubleWord,turnWords} from '../shop'
+import {filePeaks,sawNote,dieInfo,ang,wrap,passName,markDescription,tiltWords,receiverOffset,materialToAxis,stripeWord,doubleWord,turnWords} from '../shop'
 import {clock,fmt} from '../math'
 import {strToU8,zipSync} from 'fflate'
 
@@ -122,14 +122,17 @@ export function tableData(b:Batch,name:TableName):DataTable{
    return table(['Tube','Review','Feed direction','Bend','Straight mm','Mark mm','Finish mm','Arc mm','CLR mm','Target deg','Bend plane deg','Turn stock looking from feed end','Die','Pointer mm','Set angle deg','Stock with allowances mm','Tail mm','Die center deg CW','Bend direction from flat stripe deg CW','Stripe from 12 after turn deg CW','Upper mark from carried stripe looking into far end deg CW'],rows)
  }
  if(name==='mill'){
-   const columns=['Tube','Cut end on left','Review','Pass','Receiver OD mm','Included deg','Off square deg','Free end on right','Single stripe face','Single clock viewed into cut','Single deg CW','Double stripe face','Double clock viewed into cut','Double deg CW','Cutter offset','Along tube']
+   const columns=['Tube','Cut end on left','Review','Pass','Receiver OD mm','Included deg','Off square deg','Free end on right','Single stripe face','Single clock viewed into cut','Single deg CW','Double stripe face','Double clock viewed into cut','Double deg CW','Cutter offset','Along tube','Hole saw mm','Contact min mm','Contact max mm','Edge midpoint mm','Taper axis setback included mm','Estimated filing along tube mm','Peak filing clock','Notes']
    const rows:Cell[][]=[]
    for(const p of b.pats){
     if(!ids.includes(p.id))continue
     if(p.issue){rows.push([shopName(p.id),p.end,'HOLD / '+p.issue,...Array(columns.length-3).fill(null)]);continue}
     p.setups.forEach((a,i)=>rows.push([shopName(p.id),p.end,p.approximation?'Verify shaped section':'',passName(p,i),
        a.shaped?'Profile cut':a.diameter,Math.abs(a.angle),Math.abs(a.tilt),tiltWords(a),stripeWord(p.id),
-       clock(a.stripe),wrap(a.stripe),doubleWord(p.id),clock(a.drive),wrap(a.drive),receiverOffset(a),materialToAxis(p,a)]))
+       clock(a.stripe),wrap(a.stripe),doubleWord(p.id),clock(a.drive),wrap(a.drive),receiverOffset(a),materialToAxis(p,a),
+       a.holeSaw?.kind==='exact'?a.holeSaw.diameter:p.trial?.diameter,a.holeSaw?.kind==='taper'?a.holeSaw.min:null,
+       a.holeSaw?.kind==='taper'?a.holeSaw.max:null,p.trial?.midpoint,p.trial?.diameter?p.trial.backoff:null,
+       p.trial?.diameter?p.trial.maxFile:null,p.trial?.diameter?filePeaks(p.trial.fileClock):null,sawNote(p,a)]))
    }
    return table(columns,rows)
  }

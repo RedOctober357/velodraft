@@ -3,6 +3,7 @@ import {Bot,ArrowRight,Check,Info,Settings,ChevronRight,ClipboardCheck,BookOpen,
 import {Doc,firstPrefs,Prefs,Scene,Solution,G,references,Unit,DimKey,Drawing,GuideOptions,Shop} from './types'
 import {fmt,compact,signed} from './math'
 import {Button,IconButton,ModalBox,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
+import {SlayerDialog} from './StaySlayer'
 import {ReliefDialog} from './Reliefs'
 import {FittingDialog} from './Routes'
 import {useV} from './studio'
@@ -263,6 +264,7 @@ export function Dialogs(){
   case 'photo':return <PhotoDialog/>
   case 'library':return <LibraryDialog/>
   case 'wheel':return <WheelDialog/>
+  case 'slayer':return <SlayerDialog/>
   case 'reliefs':return <ReliefDialog/>
   case 'routes':return <FittingDialog/>
   case 'mounts':return <MountDialog/>

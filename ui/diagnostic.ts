@@ -34,9 +34,9 @@ export async function diagnostic(opts:{hasExamples?:boolean,exercises?:string[],
  const previous=await rpc<string>('restoreWorkshop',{prefs,target:backup})
  if(!previous.endsWith('.json'))throw Error('Missing prior workshop backup.')
  const s=await rpc<Scene['s']>('solve',{design})
- const pats=await rpc<Pattern[]>('patterns',{design})
+ const {pats,slayer}=await rpc<import('./slayer').ShopCuts>('shop_miters',{design,saws:shop.saws,slayer:shop.slayer})
  const runs=await rpc<Record<string,Schedule>>('schedules',{design,options:shop.schedule})
- const ctx={doc:next,s,prefs,shop,print:prefs.print,pats,runs}
+ const ctx={doc:next,s,prefs,shop,print:prefs.print,pats,runs,slayer}
  const task:Layout={kind:'Pack',id:'all',mode:'both',end:'A',record:true,onlyRecord:false,both:true,notch:false,pack:{mills:true,fit:true,layouts:true,records:true,stock:true,wraps:true}}
  const pages=produce(ctx,task)
  if(pages.length<29||!(s.m.reach===454))throw Error('Incomplete shop packet.')

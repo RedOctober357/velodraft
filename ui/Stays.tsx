@@ -18,6 +18,7 @@ function Joints(){
  return <>
   <Section name="A · Dropout">
    <Button icon={ArrowLeftRight} kind="subtle" onClick={()=>v.setModal('slider')}>Sliding dropouts</Button>
+   <Button icon={ScanLine} onClick={()=>v.setModal('slayer')}>Cobra Stay Slayer</Button>
    <Button icon={Cylinder} onClick={()=>v.setModal('flange')}>Dropout flange</Button>
    <Num k={cs?left?'leftCsX':'csEndX':left?'leftSsX':'ssEndX'} label="Forward of axle"/>
    <Num k={cs?left?'leftCsY':'csEndY':left?'leftSsY':'ssEndY'} label="Above axle"/>
@@ -241,6 +242,7 @@ export function Stays(){
      <Button kind="primary" icon={Printer} disabled={!(id.startsWith('cs')?g.enableCSBridge:g.enableSSBridge)} onClick={()=>{v.setSub('Bridges');v.setModal('export')}}>Bridge PDF</Button>
    </>:<><Segment value={view} options={[['both','Both views'],['side','Side'],['plan','Top'],['installed','Installed']]} onChange={project}/>
    {view==='installed'?<WorkPrint what="Rear" label="Rear PDF"/>:<>
+     <IconButton title="Open Stay Slayer" icon={ScanLine} onClick={()=>v.setModal('slayer')}/>
      <IconButton title="Show opposite stay" active={pairOn} icon={Layers3} onClick={()=>flip(!pairOn)}/>
      <WorkPrint what="Stays" label="Stay PDF"/>
    </>}</>}
