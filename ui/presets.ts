@@ -14,7 +14,7 @@ export const customGroups={
   'Rear hub':'hubWidth rearAxle rearFd rearFn rearPd rearPn rearRotorMount rearRotorBolts freehub',
   'Front wheel':'frontBsd frontDia frontTire frontRim frontRimWidth frontSpokes frontErd frontRimOffset frontCross frontCrossNd frontSpokeAdjust frontPattern',
   'Rear wheel':'rearBsd rearDia rearTire rearRim rearRimWidth rearSpokes rearErd rearRimOffset rearCross rearCrossNd rearSpokeAdjust rearPattern',
-  'Dropout pair':'hanger dropoutType axleThread nonDriveFace csEndX csEndY ssEndX ssEndY csInset ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset plateThick',
+  'Dropout pair':'sliderModel sliderAxis sliderTravel sliderPosition sliderLift hanger dropoutType axleThread nonDriveFace csEndX csEndY ssEndX ssEndY csInset ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset plateThick',
   'Brakes':'brakes frontRotor rearRotor frontNativeRotor rearNativeRotor frontBrakeMount rearBrakeMount rotorThick rotorOffset frontRotorMount rearRotorMount frontRotorBolts rearRotorBolts',
   'Bottle layout':'bottleDt bottleSt bottleHeight bottleDia bottleDtPos bottleStPos bottleBoss',
   'Racks & fenders':'frontRack rearRack frontRackGap rearRackGap frontRackLength rearRackLength fenders frontFenderGap rearFenderGap frontFenderDepth rearFenderDepth',

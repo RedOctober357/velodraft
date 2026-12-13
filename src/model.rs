@@ -11,6 +11,11 @@ pub struct Design {
 #[derive(Debug,Clone,Deserialize,Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct Geometry {
+    pub slider_model: String,
+    pub slider_axis: f64,
+    pub slider_travel: f64,
+    pub slider_position: f64,
+    pub slider_lift: f64,
     pub chainline_mid: bool,
     pub ring_dia: f64,
     pub inner_ring_dia: f64,
@@ -363,6 +368,7 @@ impl Design{
     pub fn validate(&self)->Result<(),String>{
         let g=&self.g;
         crate::mounts::validate(self)?;
+        crate::slider::validate(self)?;
         let data=serde_json::to_value(g).map_err(|e|e.to_string())?;
         for (key,item) in data.as_object().unwrap(){
             if item.is_null()||item.as_f64().is_some_and(|n|n.abs()>20000.){

@@ -35,6 +35,10 @@ async def run(exe):
                 g=(await call('get_design',group='g'))["g"]
                 assert g['hubWidth']==148 and g['frontHub']==110 and g['postTravel']==180
                 assert not start['issues']
+                await call('slider_range',fail=True)
+                slider=await call('slider_range',model='custom',angle=-6,at=0,travel=20,position=17)
+                assert slider['maxDrift']<1e-6 and slider['trial']['chainstay']>slider['base']['chainstay']+15
+                assert slider['patch']['g']['sliderPosition']==17
                 tools=await call('list_tooling')
                 assert tools['source'].startswith('Built-in') and len(tools['dies'])>=9
                 fixture=await call('fixture_setup')

@@ -4,6 +4,7 @@ import {Doc,firstPrefs,Prefs,Scene,Solution,G,references,Unit,DimKey,Drawing,Gui
 import {fmt,compact,signed} from './math'
 import {Button,IconButton,ModalBox,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
 import {useV} from './studio'
+import {SliderDialog} from './Slider'
 import {Workshop} from './Workshop'
 import {NewBike} from './NewBike'
 import {MiniBike} from './Canvas'
@@ -252,6 +253,7 @@ export function Dialogs(){
   case 'issues':return <Checks/>
   case 'close':case 'discard':return <ExitPrompt/>
   case 'name':return <ProjectDetails/>
+  case 'slider':return <SliderDialog/>
   case 'workshop':return <Workshop/>
   case 'settings':return <Preferences/>
   case 'recovery':return <Recovery/>

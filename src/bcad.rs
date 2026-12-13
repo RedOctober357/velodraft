@@ -234,6 +234,19 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         let swing=n("Dropout joint 20",0.);
         let slider=matches!(src.get("StaticDropout"),"STRATO_DSO-22"|"DS0001")&&src.idx("DropoutParamOrStatic")==1;
         let shift=if slider{22.28}else{0.};
+        if slider{
+            let strato=src.get("StaticDropout")=="STRATO_DSO-22";
+            g.slider_model=if strato{"dso22"}else{"ds0001"}.into();
+            g.slider_axis=swing;
+            g.slider_position=n("Dropout ADJ",0.);
+            g.slider_travel=if strato{20.}else{20.3};
+            g.slider_lift=shift;
+        }else{
+            g.slider_model="fixed".into();
+            g.slider_position=0.;
+            g.slider_lift=0.;
+            g.slider_axis=0.;
+        }
         let mount=|i:i32| {
             let k=|num|n(&format!("Dropout joint {}",i+num),0.);
             let p=rotate(xy(k(0)+n("Dropout ADJ",0.),k(1)+shift),Z,swing.to_radians());

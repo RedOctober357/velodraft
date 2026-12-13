@@ -16,6 +16,7 @@ function Joints(){
  const bridge=cs?'bridgeCS':'bridgeSS'
  return <>
   <Section name="A · Dropout">
+   <Button icon={ArrowLeftRight} kind="subtle" onClick={()=>v.setModal('slider')}>Sliding dropouts</Button>
    <Num k={cs?left?'leftCsX':'csEndX':left?'leftSsX':'ssEndX'} label="Forward of axle"/>
    <Num k={cs?left?'leftCsY':'csEndY':left?'leftSsY':'ssEndY'} label="Above axle"/>
    <Num k={cs?left?'leftCsInset':'csInset':left?'leftSsInset':'ssInset'} label="In from hub face"/>

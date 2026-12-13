@@ -1,5 +1,10 @@
 {
   "g": {
+    "sliderModel": "fixed",
+    "sliderAxis": 0,
+    "sliderTravel": 20,
+    "sliderPosition": 0,
+    "sliderLift": 0,
     "chainlineMid": false,
     "ringDia": 0,
     "innerRingDia": 0,

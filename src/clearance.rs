@@ -195,6 +195,23 @@ fn trial_envelope(s:&Solved,diameter:f64,width:f64)->Envelope{
     Envelope{axis:s.p["rear"],tire:true,low:radius-width,high:radius,face:0.,thickness:width,sign:1.,measured:false}
 }
 
+/// Evaluate the actual stays and bridges at a different rear axle, keeping
+/// every tube, bend, and bridge fixed. The seat and BB gaps need a fresh datum.
+pub(crate) fn axle_gaps(d:&Design,s:&Solved,rear:V)->Vec<(&'static str,f64)>{
+    let g=&d.g;
+    let r=g.rear_dia/2.;
+    let e=Envelope{axis:rear,..trial_envelope(s,g.rear_dia,g.rear_tire)};
+    let mut list=vec![];
+    for id in ["cs","csL","ss","ssL"]{
+        list.push((id,contact(&s.tubes[id],e,"tire",0).gap));
+    }
+    list.push(("st",crate::solve::closest_section(&s.tubes["st"],rear).0-r));
+    if g.bb_present{list.push(("bb",rear.len()-d.tubes["bb"].h/2.-r));}
+    if g.enable_c_s_bridge{list.push(("cbr",crate::bridges::tire_gap(&s.tubes["cbr"],rear,g.rear_dia,g.rear_tire)));}
+    if g.enable_s_s_bridge{list.push(("sbr",crate::bridges::tire_gap(&s.tubes["sbr"],rear,g.rear_dia,g.rear_tire)));}
+    list
+}
+
 fn tire_margins(d:&Design,s:&Solved,diameter:f64,width:f64)->Vec<(&'static str,f64)>{
     let e=trial_envelope(s,diameter,width);
     let mut list=vec![];

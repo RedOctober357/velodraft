@@ -1,4 +1,14 @@
 {
+  "dso22": {
+    "title": "Strato Cycles · DSO-22",
+    "url": "https://stratocycles.com/products/strato-dso-22-dropouts",
+    "note": "20 mm travel, 22 mm wide flanges and a 1⅜ in cutter. The 22.28 mm layout datum comes from the BikeCAD 24.5 insert convention. Verify against your insert."
+  },
+  "ds0001": {
+    "title": "Paragon Machine Works · DS0001",
+    "url": "https://www.paragonmachineworks.com/files/public-docs/DR4005_Flanged.PDF",
+    "note": "The DS0001 and DR4005 drawing shows 20.3 mm of adjustment. Confirm actual stops with the installed inserts. The 22.28 mm reference is the BikeCAD 24.5 layout datum."
+  },
   "fork27": {
     "title": "RockShox · MY27 technical specifications",
     "url": "https://www.sram.com/globalassets/document-hierarchy/service-manuals/rockshox/front-suspension/2027-front-suspension-specifications.pdf",

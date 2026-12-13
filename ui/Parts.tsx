@@ -191,7 +191,7 @@ export function DriveHubs(){
   <Num k="frontAxle" label="Front axle OD" min={1}/>
   <Num k="hubWidth" label="Rear OLD" min={30}/>
   <Num k="rearAxle" label="Rear axle OD" min={1}/>
-  <ListSetting k="dropoutType" label="Axle type" options={[['qr','Quick release'],['thru','Thru axle'],['solid','Nutted']]}/>
+  <ListSetting k="dropoutType" label="Axle type" options={[['qr','Quick release'],['thru','Thru axle'],['solid','Nutted'],['slider','Sliding dropout'],['hooded','Hooded'],['socket','Socket'],['plate','Plate'],['track','Track']]}/>
  </>
 }
 function Dropouts(){
@@ -217,6 +217,8 @@ function Dropouts(){
    <Jump part="Drivetrain">Chainline & cranks</Jump>
   </Section>
   <Section name="Wheel position">
+   <Button kind="subtle" icon={ArrowLeftRight} onClick={()=>setModal('slider')}>Sliding dropouts</Button>
+   {g.sliderModel!=='fixed'&&<Stat label="Aft of forward stop" n={g.sliderPosition} d={2}/>} 
    <Stat label="Rear center" n={m.chainstay}/>
    <Stat label="BB to axle X" n={m.chainX}/>
    <Num k="minGap" label="Target clearance" min={0}/>
