@@ -48,7 +48,12 @@ export function transmission(g:G,s:Solution){
  }
  const w=make(a,rb),c1=w[2].p,c2=w[3].p
  const wheels=geared?w:w.slice(0,2)
- const route=tangents(wheels)
+ const pose=s.pose||s.motion?.unloaded
+ if(pose?.idler&&pose.points.I){
+  const [x,y]=pose.points.I
+  wheels.splice(1,0,{p:pt(x,y,line),r:Math.sign(pose.idler)*pitchRadius(Math.abs(pose.idler),g.chainPitch)})
+ }
+ const route=pose?.chain===false?[]:tangents(wheels)
  return {r,rb,front,rear,c1,c2,stack,guideRadius,tensionRadius,guideTeeth,tensionTeeth,cage,geared,belt,wheels,route}
 }
 export function loopLength(wheels:{p:V,r:number}[]){

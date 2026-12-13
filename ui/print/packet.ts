@@ -65,6 +65,9 @@ export function scaleTest(ctx:PrintCtx,landscape=false,profile?:string){
  foot(q,ctx,'Verify the page size and scale before cutting.',true)
  return q
 }
+import {armSheets} from '../linkage/arm'
+import {motionSheets} from '../linkage/print'
+import {notices} from '../linkage/model'
 export const sectionDefaults={
  geometry:true,spec:true,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
  stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
@@ -83,7 +86,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(!ids.length)throw Error(scopeName(pack.scope)+' is unavailable on this bike. Choose another set of tubes.')
  const scoped=pack.scope!=='all',local=scoped?scopeContext(ctx,ids):ctx
  const hasPair=(prefix:string)=>ids.includes(prefix)||ids.includes(prefix+'L')
- const issues:Check[]=s.issues.filter(a=>!a.target?.startsWith('cut/')).map(a=>[a.level==='error'?'HOLD':'Review',tubeLabel[a.area]?shortName(a.area):a.area,a.text])
+ const issues:Check[]=s.issues.filter(a=>!a.target?.startsWith('cut/')&&(!pack.gaps||!a.target?.startsWith('suspension-'))).map(a=>[a.level==='error'?'HOLD':'Review',tubeLabel[a.area]?shortName(a.area):a.area,a.text])
  for(const warning of new Set(doc.sourceWarnings||[]))issues.push(['Import','Source',warning])
  const group=(title:string,list:Sheet[])=>{if(list.length)groups.push({title,pages:list})}
  const series=(title:string,list:string[],make:(i:string)=>Sheet[],operation='')=>group(title,list.flatMap(i=>{
@@ -99,7 +102,13 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  group([pack.spec?'Parts':'',pack.wheels?'wheels':'',pack.fit?'rider fit':''].filter(Boolean).join(' / ').replace(/^./,c=>c.toUpperCase()),
     [...pack.spec?[buildSheet(ctx)]:[],...pack.wheels?[wheelReport(ctx)]:[],...pack.fit?[riderReport(ctx)]:[]])
  if(pack.weights)group('Estimated weight',[weightSheet(ctx)])
- if(pack.gaps||pack.arms){
+ if(doc.design.linkage&&pack.gaps){
+    if(!ctx.motion)throw Error('The suspension study must finish before the packet can be prepared.')
+    group('Suspension study',motionSheets(ctx,ctx.motion))
+    for(const warning of notices(ctx.motion))issues.push(['Review','Suspension',warning])
+ }
+ if(doc.design.linkage&&pack.arms)group('Crank sweep',armSheets(ctx))
+ if(!doc.design.linkage&&(pack.gaps||pack.arms)){
     const highlights=new Set([...(pack.gaps?[highlightedGap(ctx,opt.gap)]:[]),...(pack.arms?s.gaps.filter(c=>c.kind==='arm'):[])])
     group('Clearance',Array.from(highlights,c=>{
       const page=gapsReport(ctx,gapKey(c))

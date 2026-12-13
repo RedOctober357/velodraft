@@ -85,7 +85,24 @@ function readings(ctx:Batch){
    group('Components',row.group,'','weight-'+row.key)(row.label,row.grams,'g')
  }
  const clearance=group('Clearance')
- mm(clearance,'Stay gap target',g.minGap)
+ if(ctx.motion&&doc.design.linkage){
+   const a=doc.design.linkage,r=ctx.motion
+   const info=group('Geometry','Rear suspension')
+   info('Layout',r.name)
+   info('Rear sag',a.sag,'%')
+   info('Cog',a.cog,'T')
+   info('Motion reference',a.reference+' / '+a.fork)
+   info('Drive and brake',a.chain+' / '+a.hub+' / '+a.brake)
+   mm(info,'CG height',a.cgHeight)
+   info('Anti-squat at sag',r.sag.force.drive?.squat,'%')
+   info('Anti-rise at sag',r.sag.force.rise,'%')
+   info('Kickback at sag',r.sag.force.drive?.kick,'°')
+   for(const [id,[x,y]] of Object.entries(r.setup.points)){
+     mm(info,id+' X',x);mm(info,id+' Y',y)
+   }
+   mm(clearance,'Swept gap target',a.hardware.minimum)
+   for(const q of r.gaps)mm(clearance,q.check+' · '+q.side,q.value,q.value<q.minimum)
+ }else mm(clearance,'Stay gap target',g.minGap)
  for(const [key,name] of Object.entries({seatTireGap:'Rear tire to seat tube',bbTireGap:'Rear tire to BB',frontGap:'Front tire to down tube',crownGap:'Crown clearance',compressionGap:'Down tube at bottom-out',toeClearance:'Toe projection',standGap:'Standover clearance'})){
    if(key==='bbTireGap'&&!g.bbPresent||key==='frontGap'&&!g.downPresent)continue
    mm(clearance,name,present(m[key]),m[key]<0)

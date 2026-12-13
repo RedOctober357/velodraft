@@ -78,6 +78,20 @@ export function partKey(doc:Doc,slot:string){
   rearRotor:[g.rearRotor,g.rearRotorMount],frontRotor:[g.frontRotor,g.frontRotorMount],bbUnit:[g.spindle,g.bbWidth],
   chain:[g.drive,g.chainPitch,g.cassette,g.ring],saddle:[g.saddleDepth],dropouts:[g.hubWidth,g.sliderModel,g.rearAxle]
  }
+ const a=doc.design.linkage
+ if(a&&['linkStock','rockers','shock','pivotHardware','idler'].includes(slot)){
+  const k=a.hardware
+  const eye=Math.hypot(a.points.E[0]-a.points.F[0],a.points.E[1]-a.points.F[1])
+  const detail:Record<string,[string,unknown]>={
+    linkStock:[`${a.layout} · ${k.od} × ${k.wall} mm · paired stock`,[a.layout,k.od,k.wall,k.density,a.points,g.chainX,g.drop,g.hubWidth,k.offsets,k.flareAt,k.spread,k.upperSpread,k.bridge,k.bridgeAt,k.bridgeOd,a.brake]],
+    rockers:[`${a.layout} · ${k.rocker} mm plate`,[a.layout,k.rocker,k.bearingOd,...'CDFGHJ'.split('').map(id=>a.points[id])]],
+    shock:[`${k.shock} · ${compact(eye,2)} × ${a.stroke} mm`,[k.shock,compact(eye,4),a.stroke,k.piggy,k.trunnion,k.bodyAtF,k.boltE,k.boltF,k.widthE,k.widthF]],
+    pivotHardware:[`${k.bearingCount} per pivot · ${k.bearingId} × ${k.bearingOd} × ${k.bearingWidth} mm`,[a.layout,k.bearingCount,k.bearingId,k.bearingOd,k.bearingWidth,k.tab,k.trunnion,k.gapE,k.gapF,k.spacerE,k.spacerF,k.offsets]],
+    idler:[`${a.idlerTeeth} T · ${a.chain}`,[a.chain,a.idlerTeeth,a.under]]
+  }
+  const [ref,item]=detail[slot]
+  return {identity:stamp([slot,item]),ref}
+ }
  const name=group?selectedPart(doc,group).label:''
  return {identity:stamp([slot,id,tuned[slot]]),ref:[id,name].filter(Boolean).join(' · ')}
 }

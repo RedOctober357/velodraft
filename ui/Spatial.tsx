@@ -6,6 +6,7 @@ import {fmt,compact,pt,clamp,mid,add,mul,sub,len,unit,O,cos,sin,vec} from './mat
 import {useV} from './studio'
 import {Viewer} from './scene/Viewer'
 import {usePatterns} from './Notching'
+import {motionScene} from './linkage/model'
 import {assembly,frameMarks,viewCamera,Viewpoint,Group,Show} from './scene/assembly'
 
 const preset:readonly (readonly [Group,string])[]=[['bike','Complete bike'],['rolling','Wheels & frame'],['frame','Bare frame'],['rear','Rear end'],['front','Front end']]
@@ -22,14 +23,15 @@ export function Spatial(){
  const [close,detail]=useState(false)
  const active=v.panel==='Tubes'?v.id:''
  const pats=usePatterns()
- const travel=clamp(sag??g.sag,0,g.travel)
+ const scene=useMemo(()=>motionScene(v.data,v.sim),[v.data,v.sim])
+ const travel=clamp(sag??(v.s.motion?v.sim==='bottomOut'?g.travel:v.sim==='unloaded'?0:g.sag:g.sag),0,g.travel)
  const current=useMemo<Show>(()=>({group,tires,drive,spokes,labels,angle,travel,crank:crank??g.crankAngle,active}),[group,tires,drive,spokes,labels,angle,travel,crank,g.crankAngle,active])
  const opt=useDeferredValue(current)
- const {parts,ids,invalid}=useMemo(()=>assembly(v.data,pats||[],opt),[v.data,pats,opt])
+ const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt),[scene,pats,opt])
  const selection=ids.includes(active)?s.tubes[active]:undefined
  const focus=close&&selection?{point:mid(selection.a,selection.b),span:Math.max(125,selection.length*1.5)}:undefined
  const cam=useMemo(()=>viewCamera(parts,pose,focus),[parts,pose,close,active])
- const markers=frameMarks(v.data,{...opt,active:selection?active:''})
+ const markers=frameMarks(scene,{...opt,active:selection?active:''})
  const reset=()=>{turn(0);compress(undefined);rotate(undefined);mark(false);detail(false);v.fit()}
  const side=()=>{v.setView('side');v.fit()}
  const preview=opt.angle!==0||sag!==undefined||crank!==undefined
@@ -63,6 +65,7 @@ export function Spatial(){
   </div>
   {group!=='frame'&&<div className="positionRow">
    {hasFront&&<label>Steer <input type="range" aria-label="Preview steering" value={angle} onChange={e=>turn(+e.target.value)} min="-90" max="90"/><b>{Math.abs(angle)}° {angle===0?'':angle>0?'R':'L'}</b></label>}
+   {v.s.motion&&<label>Rear suspension <select aria-label="Rear position" value={v.sim} onChange={e=>{compress(undefined);v.setSim(e.target.value as typeof v.sim)}}><option value="unloaded">Extended</option><option value="sagged">At sag</option><option value="bottomOut">Bottom-out</option></select></label>}
    {hasFront&&g.forkType==='suspension'&&<label>Fork compression <input type="range" aria-label="Preview fork compression" value={travel} onChange={e=>compress(+e.target.value)} min={0} max={g.travel} step={1}/><b>{compact(travel)} mm</b></label>}
    {hasRear&&drive&&<label>Crank <input type="range" aria-label="Preview crank" min={0} max={359} value={((crank??g.crankAngle)%360+360)%360} onChange={e=>rotate(+e.target.value)}/><b>{compact(((crank??g.crankAngle)%360+360)%360)}°</b></label>}
    <IconButton title="Reset component positions" icon={RotateCcw} onClick={reset}/>
@@ -71,7 +74,7 @@ export function Spatial(){
     <span>{group==='frame'?'Tube centerlines, profiles and notches':'Preview only · component positions reset on exit'}</span>
     <span className="grow"/><button onClick={()=>v.go('Clearance')}>Check clearance <ChevronRight size={15}/></button>
   </div>
-  {info&&<div className="spatialAbout">The frame uses solved dimensions and available notch outlines. Dropouts, yokes, fork legs, grips, saddle, hub bodies, cassette, chain path and cranks are schematic. Cuts on hold are shown square. Movements hold the frame fixed. Review actual travel in Parts and gaps in Clearance before making parts.</div>}
+  {info&&<div className="spatialAbout">The frame uses solved dimensions and available notch outlines. Dropouts, yokes, fork legs, grips, saddle, hub bodies, cassette, chain path and cranks are schematic. Cuts on hold are shown square. Movements hold the frame fixed. Check rear travel in Suspension or hardtail gaps in Clearance before making parts.</div>}
  </div>
 }
 

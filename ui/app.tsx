@@ -9,6 +9,7 @@ import {diagnostic} from './diagnostic'
 import {Fixture} from './Fixture'
 import {Notching} from './Notching'
 import {Spatial} from './Spatial'
+import {Linkage} from './linkage/Studio'
 import {Stays} from './Stays'
 import brand from './brand.svg'
 import {Doc,Solution,Panel,Page,Scene} from './types'
@@ -81,8 +82,9 @@ function Rail(){
    {nav('Overview',PanelsTopLeft,v.page==='Overview',()=>v.go('Overview'))}
    <div className="railLabel">Design</div>
    {panels.map(([label,Icon])=>nav(label,Icon,label===v.panel&&v.page==='Design',()=>v.inspect(label)))}
+   {nav('Suspension',Activity,v.page==='Suspension',()=>v.go('Suspension'))}
    <div className="railLabel">Workshop</div>
-   {pages.map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
+   {pages.filter(([label])=>!v.doc.design.linkage||!['Stays','Clearance'].includes(label)).map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
    {nav('Build tools',Workflow,false,()=>v.setModal('measure'))}
    {nav('Print packet',Printer,false,()=>{v.setSub('Pack');v.setModal('export')})}
   </nav>
@@ -110,7 +112,7 @@ function Footer(){
   <button className={'valid '+(count?'warn':'')} onClick={()=>v.setModal('issues')}>{count?<TriangleAlert size={14}/>:<CircleCheck size={14}/>}{count?count+(count===1?' check to review':' checks to review'):'No conflicts found'}</button>
   <div className="rule"/><span className="status-note">{v.failure?'Edit rejected · previous geometry kept':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'}</span>
   <span className="grow"/>
-  {g.forkType==='suspension'&&v.page==='Design'&&<label className="sagSelect"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {compact(g.sag/g.travel*100,0)}%</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}
+  {(v.doc.design.linkage||g.forkType==='suspension')&&v.page==='Design'&&<label className="sagSelect"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {v.doc.design.linkage?compact(v.doc.design.linkage.sag)+'% rear':compact(g.sag/g.travel*100,0)+'%'}</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}
   <div className="rule"/><button onClick={()=>v.setModal('compare')}><GitCompare size={14}/> Compare</button>
   <div className="rule"/><button onClick={()=>v.setModal('share')}><Bot size={15}/>{v.sharing?'Sharing with Codex':'AI access off'}</button>
  </footer>
@@ -130,7 +132,7 @@ function Workspace(){
  const v=useV(),compact=useCompactRail()
  return <main className={'app workspace'+(compact?' compactRail':'')} data-theme={v.prefs.theme}>
   <Header compact={compact}/><Rail/>
-  <div className="desk" data-panel={v.page}>{v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
+  <div className="desk" data-panel={v.page}>{v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
    <div className="work">{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>

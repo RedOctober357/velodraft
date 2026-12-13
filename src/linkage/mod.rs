@@ -425,6 +425,16 @@ pub fn setup(d: &Design) -> Result<&Assembly> {
         .as_ref()
         .ok_or_else(|| "Choose a suspension layout first.".into())
 }
+pub fn frame(a: &Assembly, p: &Pose, hub: f64) -> serde_json::Value {
+    let pivots = hardware::pivots(a)
+        .iter()
+        .map(|k| KEYS[*k])
+        .collect::<Vec<_>>();
+    serde_json::json!({"points":a.points_at(p),"pivots":pivots,
+        "bars":hardware::bars(a,p,hub), "shock":hardware::shock(a,p),
+        "idler":if a.idler(){Some(if a.under{-(a.idler_teeth as f64)}else{a.idler_teeth as f64})}else{None},
+        "chain":a.chain!=Chain::None})
+}
 pub fn apply(d: &Design, a: &Assembly, s: &mut crate::model::Solved) -> Result<()> {
     let m = motion::Mechanism::new(a, s.p["rear"])?;
     let rows = m.positions(401)?;
@@ -432,6 +442,11 @@ pub fn apply(d: &Design, a: &Assembly, s: &mut crate::model::Solved) -> Result<(
     let end = rows[400];
     let sag = m.at(a.stroke * a.sag / 100.)?;
     let bike = forces::Bike::from(d, s);
+    s.motion = Some(serde_json::json!({
+        "unloaded":frame(a,&first.p,d.g.hub_width),
+        "sagged":frame(a,&sag.p,d.g.hub_width),
+        "bottomOut":frame(a,&end.p,d.g.hub_width)
+    }));
     for i in a.nodes() {
         s.pt(&format!("link{}", KEYS[i]), first.p[i])
     }

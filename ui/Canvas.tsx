@@ -2,6 +2,7 @@ import React,{useRef,useState,useLayoutEffect,useEffect,useMemo} from 'react'
 import {ChevronDown,Move,MousePointer2,Ruler,Scan,Minus,Plus,Maximize,Layers,Undo2,Grid2x2,Focus,PenLine,Eye,Columns2,GitCompare,Box,ArrowRightLeft,ArrowUpRight,Check,Camera,Move3D,Crosshair,Frame,Component,ChevronRight,Settings2,PanelLeftOpen,SlidersHorizontal} from 'lucide-react'
 import {Scene,V,Prefs,ViewMode,DimKey,NumberKey,Key,Mark,Layers as LayerValues} from './types'
 import {pt,off,mid,mul,sub,add,angle,len,unit,perp,dist,clamp,compact,fmt,fmtU,rot,linePath,polar,O,xy} from './math'
+import {motionScene} from './linkage/model'
 import {Bike} from './Bike'
 import {Rider} from './Rider'
 import {anchors,markData,markLabel,pointNames,toolNames} from './marks'
@@ -85,6 +86,7 @@ export function Canvas(){
  const scale0=Math.max(.01,Math.min((w-82)/(b.right-b.left),(h-102)/(b.top-b.bottom)))
  const scale=scale0*z,u=1/scale
  const cx=w/2-(b.right+b.left)*scale/2+pan.x,cy=h/2+(b.top+b.bottom)*scale/2+pan.y+3
+ const atDesign=doc.design.linkage?sim==='unloaded':sim==='sagged'
  const pitch=m[sim+'Pitch']??0
  const toPoint=(x:number,y:number)=>rot(pt((x-cx)/scale,(cy-y)/scale),-pitch)
  const screen=(q:V)=>{let n=rot(q,pitch);return pt(cx+n.x*scale,cy-n.y*scale)}
@@ -177,14 +179,14 @@ export function Canvas(){
     {before&&before.visible&&<image href={before.src} width={before.width} height={before.height} opacity={before.opacity} transform={`translate(${before.x} ${before.y}) rotate(${before.angle}) scale(1 -1)`} x={-before.width/2} y={-before.height/2}/>}
     {v.ghost&&v.snapshot&&<g opacity=".38"><Bike scene={v.snapshot} layers={{...layer,wheels:true}} mode="print" uid="ghost"/></g>}
     {rider&&<Rider scene={data} crank={crank??v.g.crankAngle} u={u} options={v.riding} back/>}
-    <Bike scene={data} layers={layer} mode={model} pick={choose} selected={panel==='Tubes'?v.id:''} front={front} crank={crank}/>
+    <Bike scene={motionScene(data,sim)} layers={layer} mode={model} pick={choose} selected={panel==='Tubes'?v.id:''} front={front} crank={crank}/>
     {rider&&<Rider scene={data} crank={crank??v.g.crankAngle} u={u} options={v.riding}/>}
     {layer.clear&&<Tags/>}
-    {layer.dims&&sim==='sagged'&&!rider&&<Dimensions scene={data} prefs={prefs} scale={scale} pick={k=>{if(!isMark&&tool==='select')setEdit(k)}}/>}
-    {layer.annotations&&<DrawMarks scene={data} prefs={prefs} u={u} pick={tool==='select'?id=>{if(!stop.current){inspect('Drawing');v.setSub(id)}}:undefined}/>}
+    {layer.dims&&atDesign&&!rider&&<Dimensions scene={data} prefs={prefs} scale={scale} pick={k=>{if(!isMark&&tool==='select')setEdit(k)}}/>}
+    {layer.annotations&&(!doc.design.linkage||atDesign)&&<DrawMarks scene={data} prefs={prefs} u={u} pick={tool==='select'?id=>{if(!stop.current){inspect('Drawing');v.setSub(id)}}:undefined}/>}
     {start&&hover&&isMark&&<g opacity=".84" pointerEvents="none"><DrawMarks scene={{...data,doc:{...doc,drawing:{...doc.drawing,marks:[{id:'preview',kind:vertex?'angle':tool==='angle'?'line':tool as Mark['kind'],a:start.p,b:vertex?.p||hover,c:vertex?hover:undefined,offset:vertex?100:0,text:tool==='note'?'Note':'',color:prefs.markColor}]}}}} prefs={prefs} u={u}/></g>}
     {isMark&&hover&&<Disc p={hover} r={6*u} stroke="#cc661e" w={1.8*u}/>}
-    {layer.handles&&tool==='select'&&sim==='sagged'&&['htTop','bar','rear','saddle'].map(k=><g key={k} data-handle={k} style={{cursor:'move'}}><Disc p={p[k]} r={9*u} fill="#1860dc" stroke="white" w={2*u}/><Disc p={p[k]} r={3*u} fill="white"/></g>)}
+    {layer.handles&&tool==='select'&&atDesign&&['htTop','bar','rear','saddle'].map(k=><g key={k} data-handle={k} style={{cursor:'move'}}><Disc p={p[k]} r={9*u} fill="#1860dc" stroke="white" w={2*u}/><Disc p={p[k]} r={3*u} fill="white"/></g>)}
    </g>
    </g>
   </svg>
@@ -192,7 +194,7 @@ export function Canvas(){
    {collapsed&&<IconButton icon={PanelLeftOpen} title="Open inspector" onClick={()=>setCollapsed(false)}/>}
    <IconButton icon={MousePointer2} title="Select a component" active={tool==='select'} onClick={()=>setTool('select')}/>
    <IconButton icon={Move} title="Pan drawing" active={tool==='pan'} onClick={()=>setTool('pan')}/>
-   <IconButton icon={Ruler} title="Measure point to point (M)" active={isMark} onClick={()=>{setSim('sagged');layers({annotations:true});setTool(isMark?'select':'length')}}/>
+   <IconButton icon={Ruler} title="Measure point to point (M)" active={isMark} onClick={()=>{setSim(doc.design.linkage?'unloaded':'sagged');layers({annotations:true});setTool(isMark?'select':'length')}}/>
    <div className="rule"/>
    {page==='Design'&&<button className="drop spatialLink" title="Inspect frame in 3D" onClick={()=>{setTool('select');v.setView('spatial')}}><Box size={15}/>3D</button>}
    <button className="drop" onClick={()=>setMenu(menu==='model'?'':'model')}>{model==='bike'?'Complete bike':model==='frame'?'Frame layout':'Line drawing'}<ChevronDown size={13}/></button>
@@ -218,7 +220,7 @@ export function Canvas(){
    <IconButton icon={Plus} title="Zoom in" onClick={()=>zoom(1.25)}/>
    <div className="rule"/><IconButton icon={Scan} title="Fit drawing (F)" onClick={v.fit}/>
   </div>
-  {isMark?<div className="canvasnote">{toolNames[tool]} · {vertex?'Pick the last point':start?tool==='angle'?'Pick the vertex':'Pick the next point':'Pick a start point'} · Esc to finish</div>:sim!=='sagged'?<div className="canvasnote">{sim==='unloaded'?'Topped out':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmt(m[sim+'BbHeight'])} mm</div>:null}
+  {isMark?<div className="canvasnote">{toolNames[tool]} · {vertex?'Pick the last point':start?tool==='angle'?'Pick the vertex':'Pick the next point':'Pick a start point'} · Esc to finish</div>:!atDesign||!!doc.design.linkage?<div className="canvasnote">{sim==='unloaded'?'Topped out':sim==='sagged'?'At sag':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmt(m[sim+'BbHeight'])} mm</div>:null}
  </div>
 }
 

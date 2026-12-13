@@ -148,9 +148,9 @@ export function BendDialog(){
  const v=useV(),runs=useSchedule()
  const [id,select]=useState(v.sub.split('|')[0]),[index,set]=useState(+(v.sub.split('|')[1]||0))
  const tubes=Object.keys(runs).filter(k=>runs[k].rows?.length)
- const sc=runs[id]
+ const sc=runs[id]??(v.s.motion?runs[tubes[0]]:undefined)
  if(!sc||sc.error||!sc.rows.length)return <ModalBox title="Bender rehearsal" foot={<Button onClick={v.dismiss}>Close</Button>}>
-  <div className="rehearseHead">{!sc?'Calculating…':sc.error||'No bends on this tube.'}</div>
+  <div className="rehearseHead">{!sc?(v.s.motion&&Object.keys(runs).length?'No bent frame tubes on this design. Moving links are reviewed in Suspension.':'Calculating…'):sc.error||'No bends on this tube.'}</div>
   {sc?.error&&<div className="rehearseHead"><Button onClick={()=>{const old=v.prefs.shop.schedule;v.setShop({schedule:{...old,reverse:!old.reverse}});set(0)}}>Switch feed end</Button></div>}
  </ModalBox>
  return <StepView key={id+sc.from} sc={sc} index={Math.min(index,sc.rows.length-1)} choose={set} changeTube={name=>{select(name);set(0)}} tubes={tubes}/>

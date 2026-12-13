@@ -121,3 +121,114 @@ async function jobs(){
  console.log('PASS Travelers · independent parts, held work, setup history, reversed relief order, jig and bend changes, paired fixture and backup')
 }
 await jobs()
+
+import {frameDxf} from '../ui/output/dxf'
+import {unzipSync,strFromU8} from 'fflate'
+import {tableData,csvSet} from '../ui/output/tables'
+import {parseReadings,differences,motionCsv} from '../ui/linkage/compare'
+import {coordinateEdit,coordinateTable} from '../ui/linkage/pointTable'
+import {Report,layoutList} from '../ui/linkage/model'
+import {motionSheets} from '../ui/linkage/print'
+import {fixture as jig} from '../ui/jig'
+import {readFileSync} from 'node:fs'
+const suspended=(doc:Doc)=>({...scene(doc),motion:call('suspension',{design:doc.design}) as Report})
+async function linkage(){
+ let pages=0
+ for(const [layout] of layoutList){
+   const d:Doc=call('new',{bike:'trail',layout})
+   assert.equal(d.version,2)
+   const ctx=suspended(d),r=ctx.motion
+   const parsed=coordinateEdit(r,coordinateTable(r))
+   assert.deepEqual(parsed,{patch:{},changed:[]})
+   assert.deepEqual(coordinateEdit(r,'E;1,5;40,6\nStroke;43,1').patch,{linkage:{points:{E:[1.5,40.6]},stroke:43.1}})
+   for(const x of ['B,10','E,1,10\nE,2,10','A,4,','R,0,10','A,10in,2','Q,2,3','Stroke,0.1,2'])assert.throws(()=>coordinateEdit(r,x))
+   assert.equal(ctx.s.m.rearTravel,r.travel)
+   assert.equal(r.rows.length,401)
+   const points=tableData(ctx,'points'),gaps=tableData(ctx,'clearance')
+   assert.equal(gaps.rows.length,r.gaps.length)
+   assert.equal(tableData(ctx,'rear').rows.length,r.hardware.bars.length)
+   const cad=frameDxf(ctx,{wheels:true,centers:true,contacts:true,triangle:false})
+   assert.match(cad.file(),/SHOCK_EF/)
+   const zip=unzipSync(csvSet(ctx))
+   assert.equal(Object.keys(zip).length,16)
+   const curves=strFromU8(zip['curves.csv'])
+   assert.equal(curves.replace(/^\uFEFF/,''),motionCsv({r,a:d.design.linkage!,scene:ctx}).replace(/^\uFEFF/,''))
+   const pivots=strFromU8(zip['pivots.csv']).split(/\r?\n/)
+   const j=jig(ctx,ctx.shop)
+   assert.ok(Math.abs(j.axle.x-j.proj(ctx.s.p.rear).x)<1e-6)
+   assert.ok(Math.abs(j.axle.y-j.proj(ctx.s.p.rear).y)<1e-6)
+   for(const {id} of r.nodes){
+     const raw=r.setup.points[id],p=ctx.s.p['link'+id]
+     assert.deepEqual([p.x,p.y],raw)
+     const row=points.rows.find(q=>q[2]==='Pivot '+id+' at extension')!
+     assert.deepEqual(row.slice(3),[...raw,0])
+     const marks=cad.entities.filter(e=>e.layer==='PIVOT_'+id)
+     assert.equal(marks.length,2)
+     for(const e of marks){
+        assert.ok(e.kind==='poly')
+        assert.ok(Math.abs(e.points[0].x+e.points[1].x-2*p.x)<1e-7)
+        assert.ok(Math.abs(e.points[0].y+e.points[1].y-2*p.y)<1e-7)
+     }
+     const bar=pivots.find(q=>q.split(',')[2]==='"'+id+'"')!.split(',').slice(5,9).map(Number)
+     const to=j.proj(p)
+     assert.ok(bar.every((n,i)=>Math.abs(n-[p.x,p.y,to.x,to.y][i])<1e-7))
+   }
+   for(const paper of ['A4','Letter'] as const)for(const margin of [5,22]){
+     const sheets=motionSheets({...ctx,print:{...ctx.print,paper,margin}},r)
+     assert.ok(sheets.length>=5)
+     const labels=sheets.flatMap(q=>q.items.filter(k=>k.type==='text').map(k=>k.value))
+     assert.ok(labels.includes('Jig X')&&labels.includes('Bike Y'))
+     for(const q of sheets){
+       pages++
+       assert.doesNotMatch(JSON.stringify(q),/NaN|Infinity|undefined/)
+       for(const t of q.items)if(t.type==='text'){
+         assert.ok(t.y>0&&t.y<q.h&&t.x>0&&t.x<q.w,JSON.stringify({paper,margin,layout,t}))
+       }
+     }
+   }
+   if(layout!=='horst')continue
+   const prepared=await prepareJob(ctx,standardMethod)
+   const before=prepared.setup
+   const job=newJob(d,'horst.velo','Study',before)
+   assert.equal(before.ops.filter(o=>o.tube==='linkage').length,4)
+   assert.ok(!before.ops.some(o=>/^(cs|ss|sbr|cbr)/.test(o.tube)))
+   const backup={format:'velodraft.workshop',version:1,print:ctx.print,shop:ctx.shop,book:{version:1,jobs:[job],bends:[],scale:[],calibrations:[]}}
+   call('check_workshop',backup)
+   const renamed=await prepareJob(suspended({...d,name:'Updated title'}),standardMethod)
+   assert.equal(setupDiff(before,renamed.setup).changed.length,0)
+   const revise=async(patch:object)=>{
+     const after=suspended(call('update',{doc:d,patch})),next=await prepareJob(after,standardMethod)
+     return setupDiff(before,next.setup).changed.filter(o=>o.tube==='linkage').map(o=>o.id)
+   }
+   assert.equal((await revise({linkage:{points:{B:[-422,-8]}}})).length,4)
+   assert.deepEqual(await revise({linkage:{cgHeight:1125}}),['linkage.review'])
+   const exportReport=parseReadings(curves,'shock')
+   assert.equal(exportReport.readings.length,401)
+   assert.ok(differences(exportReport.readings,r.rows).every(q=>!q.outside))
+ }
+ console.log('PASS Suspension · 7 layouts / '+pages+' paper layouts, jig datums, DXF centers, data bundle, review dependencies and workshop backup')
+}
+await linkage()
+
+// Independent public example through the exact same coordinate and data entry as the app.
+function referenceCase(){
+ const base:Doc=call('new',{bike:'trail',layout:'horst'})
+ const r=call('suspension',{design:base.design,samples:3})
+ const {patch}=coordinateEdit(r,'ID,X,Y\nA,-31,56\nB,-410,-20\nC,-229,307\nD,-110,290\nE,58.6,221.6\nF,-106,352\nR,-437,-5\nStroke,55')
+ const doc=call('update',{doc:base,patch:{...patch,g:{...patch.g,frontMode:'horizontal',frontX:793,frontDia:740,rearDia:740,headAngle:65},linkage:{...patch.linkage,reference:'fixed',cgHeight:1150}}})
+ const input=readFileSync('research/horst/reference/motion.csv','utf8')
+ const {readings,unknown}=parseReadings(input,'shock',true)
+ assert.equal(readings.length,201)
+ assert.deepEqual(unknown,[])
+ const match=call('suspension',{design:doc.design,samples:2,rows:false,clearance:false,gears:false,readings:readings.map(q=>q.probe)})
+ const result=differences(readings,match.readings)
+ const issues=result.filter(m=>m.outside)
+ assert.equal(result.length,1608)
+ assert.equal(issues.length,0,JSON.stringify(issues.slice(0,3)))
+ const worst=(id:string)=>Math.max(...result.filter(q=>q.id===id).map(q=>Math.abs(q.delta!)))
+ assert.ok(worst('squat')<.002&&worst('travel')<.002&&worst('lr')<.001&&worst('center')<.001)
+ for(const bad of ['shock [in],travel [mm]\n1,2','at,lr\n1,%','at,lr\n40%,1','at,lr\n-1,1','at,lr\n2,1°','at,travel [cm]\n1,12','at,lr,lr\n1,2,2'])assert.throws(()=>parseReadings(bad,'shock'),bad)
+ assert.equal(parseReadings('at;lr;travel\n37,2;;8,5','shockPercent').readings[0].source.travel,8.5)
+ console.log('PASS Matched 201 independent shock positions and 1,608 readings through desktop point entry, project solver and comparison parser')
+}
+referenceCase()

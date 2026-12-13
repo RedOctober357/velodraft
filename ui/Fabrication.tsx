@@ -9,6 +9,7 @@ import {useShopCuts} from './Notching'
 import {useSchedule} from './Bends'
 import {PassStep} from './PassOrder'
 import {saveOutput,errorText} from './bridge'
+import {usePacketMotion} from './linkage/useReport'
 import {Batch} from './print/book'
 import {pdfFile} from './print/pdf'
 import {RevisionPlan,revisionPlan,sheetCode} from './print/changes'
@@ -51,7 +52,7 @@ function HistoryList({job}:{job:WorkOrder}){
     <div className="benchRows"><table className="benchTable"><thead><tr><th>Part</th><th>First end</th><th>Last recorded state at this setup</th></tr></thead>
      <tbody>{[...new Set(edition.ops.map(o=>o.tube))].map(id=>{
        const lines=statuses(job,edition).filter(l=>l.op.tube===id)
-       return <tr key={id}><td>{tag(job,id)}</td><td>{edition.orders[id]||'A'}</td><td>{lines.filter(l=>l.state==='done').length} / {lines.length} done</td></tr>
+       return <tr key={id}><td>{tag(job,id)}</td><td>{id==='linkage'?'—':edition.orders[id]||'A'}</td><td>{lines.filter(l=>l.state==='done').length} / {lines.length} done</td></tr>
      })}</tbody></table></div>
    </details>
   </section>
@@ -85,8 +86,12 @@ export function Fabrication(){
  const [ref,setRef]=useState(''),[busy,work]=useState(false),[pin,setPin]=useState(true)
  const [data,show]=useState<{ctx:Batch,method:Method,live?:Preparation,plan?:RevisionPlan,error?:string,previous?:Edition}>()
  const cuts=useShopCuts(),runs=useSchedule(),other=!!job&&project!==job.project,unsaved=v.dirty||!path
- const ctx=useMemo(()=>cuts&&runs.st&&!other?{doc,s,shop:prefs.shop,print:prefs.print,...cuts,runs}:undefined,[doc,s,cuts,runs,prefs.shop,prefs.print,other])
- const method=useMemo(()=>pending??(prev?{orders:prev.orders,paired:prev.paired}:standardMethod),[pending,prev])
+ const {motion,error:motionFailure}=usePacketMotion(doc)
+ const ctx=useMemo(()=>cuts&&runs.st&&!other&&(!doc.design.linkage||motion||motionFailure)?{doc,s,motion,shop:prefs.shop,print:prefs.print,...cuts,runs}:undefined,[doc,s,motion,motionFailure,cuts,runs,prefs.shop,prefs.print,other])
+ const method=useMemo(()=>{
+  const base=pending??(prev?{orders:prev.orders,paired:prev.paired}:standardMethod)
+  return doc.design.linkage?{...base,paired:false}:base
+ },[pending,prev,doc.design.linkage])
  const previous=job?.editions.at(-2)
  useEffect(()=>{
    if(!ctx)return
@@ -161,6 +166,7 @@ export function Fabrication(){
      {group.map(l=><button key={l.op.id} aria-pressed={line===l} data-op={l.op.id} data-state={l.state} onClick={()=>{stepId(l.op.id);partId(id)}}>
       <span>{l.op.title}</span><b>{stateName[l.state]}</b></button>)}
     </div>:page==='setup'&&<>
+      {id==='linkage'?<Hint>Log a physical motion mock-up and measured results. No cutter settings are generated for moving members.</Hint>:<>
       <h3>End order · {shopName(id)}</h3>
       <Segment label="First end" value={method.orders[id]||'A'} options={[['A','A first'],['B','B first']]} onChange={end=>{
        const orders={...method.orders}
@@ -168,14 +174,14 @@ export function Fabrication(){
        for(const part of sides)if(end==='A')delete orders[part];else orders[part]='B'
        partId(id);edit({...method,orders})
       }}/>
-      <small>Changes end preparation and relief sequence for this part. Feed direction stays with the bender schedule.</small>
-      <Check label="Use Stay Slayer for paired stay cuts" value={method.paired} on={paired=>{
+      <small>Changes end preparation and relief sequence for this part. Feed direction stays with the bender schedule.</small></>}
+      {!doc.design.linkage&&<Check label="Use Stay Slayer for paired stay cuts" value={method.paired} on={paired=>{
        const orders={...method.orders}
        if(paired)for(const side of ['cs','ss']){
          if(orders[side])orders[side+'L']=orders[side];else delete orders[side+'L']
        }
        edit({orders,paired})
-      }}/>
+      }}/>}
       {method.paired&&<Hint>The drive-side end order applies to the pair. Log each side separately. The fixture must be confirmed first.</Hint>}
       {estimate&&<Check label="Pin a private copy of this drawing’s estimate" value={pin} on={setPin}/>}
       {pending&&<Button kind="subtle" onClick={()=>edit(undefined)}>Reset staged changes</Button>}

@@ -275,7 +275,7 @@ export function crankset(shell:Shell,scene:Scene,angle:number){
 export function steer(scene:Scene,travel:number,angle:number){
  const {g}=scene.doc.design,{p}=scene.s
  const tangent=pt(-cos(g.headAngle),sin(g.headAngle))
- const front=axis(p.front,tangent,g.forkType==='suspension'?travel-g.sag:0)
+ const front=axis(p.front,tangent,g.forkType==='suspension'?travel-(scene.s.motion?0:g.sag):0)
  return {front,tangent,move:swivel(p.crown,tangent,-angle)}
 }
 export function fork(shell:Shell,scene:Scene,travel:number,angle:number){

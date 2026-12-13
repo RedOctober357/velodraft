@@ -321,8 +321,18 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
 pub fn available(s:&Solved,g:&crate::model::Geometry,id:&str)->bool{
     s.tubes.contains_key(id)&&match id{"bb"=>g.bb_present,"tt"=>g.top_present,"dt"=>g.down_present,_=>true}
 }
+// User-facing reads include the swept component envelopes. Keep the
+// kinematic solve used inside searches independent of the clearance grid.
+pub fn inspect_doc(doc:&Value)->Result<Solved,String>{
+    let mut s=solve_doc(doc)?;
+    if doc["design"]["linkage"].is_object(){
+        let d:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+        crate::linkage::clearance::component_checks(&d,&mut s)?;
+    }
+    Ok(s)
+}
 pub fn brief(doc:&Value)->Result<Value,String>{
-    let s=solve_doc(doc)?;
+    let s=inspect_doc(doc)?;
     let g=&doc["design"]["g"];
     let mut rows=json!({});
     for key in ["reach","stack","wheelbase","headLength","seatAngle","headAngle","seatCT","actualTop","topLength","chainstay","frontCenter","drop","bbHeight","trail","standover","frameMass","bareFrameMass","componentMass","completeBikeMass","wheelGap","chainstayGap","seatstayGap","frontGap","crankGap","ringGap","toeClearance","saddleDrop","shockEye","shockStroke","rearTravel","rearSag","averageLeverage","progression"]{

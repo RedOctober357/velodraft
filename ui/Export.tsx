@@ -90,18 +90,21 @@ export function BookPreview({pages,error,index,move,skip,setSkip,map,toggle,fixe
    <PageNav pages={pages} index={index} move={inspect}/>
  </div>
 }
+import {usePacketMotion} from './linkage/useReport'
 export function Export(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,print=prefs.print
  const cuts=useShopCuts(),pats=cuts?.pats,runs=useSchedule()
  const [category,selectCategory]=useState<OutputType>(v.sub==='image'||v.sub==='cad'||v.sub==='data'?v.sub:v.sub==='data|weights'?'data':'paper')
  const [requested,tubePick,expectedId]=v.sub.split('|')
- const first=(Object.keys(jobs).includes(requested)?requested:'Design') as Job
+ const allowed=(kind:string)=>s.motion?!['Clearance','Rear','RearFull','Stays','Reliefs','Slayer','Bridges'].includes(kind):kind!=='Suspension'
+ const {motion,error:motionError}=usePacketMotion(doc,true)
+ const first=(Object.keys(jobs).includes(requested)&&allowed(requested)?requested:'Design') as Job
  const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
  const activePair=v.stay.slice(0,2) as StayPair
  const [opt,change]=useState<Layout>({kind:first,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:first==='Pack'&&tubePick==='stay'?stayJob:first==='Pack'&&tubePick==='mill'?millJob:{...packDefault,...prefs.packet},id:first==='Pack'?v.notch:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  // Saving a named preset changes preferences without changing any sheets.
- const ctx=useMemo<Batch>(()=>({...v.data,shop,print,rack:prefs.stockRack,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,prefs.stockRack,pats,runs,cuts])
+ const ctx=useMemo<Batch>(()=>({...v.data,shop,print,motion,rack:prefs.stockRack,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,motion,prefs.stockRack,pats,runs,cuts])
  const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
  const pair=opt.pair??activePair
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
@@ -113,12 +116,13 @@ export function Export(){
  const paper=(p:Partial<Print>)=>v.pref({print:{...print,...p}})
  const options=eligible(ctx,kind)
  const multi:[string,string][]=kind==='Bridges'?[['all','All bridges']]:[...(kind==='Stays'?[['stays','Both drive-side stays']]:[['main','Front triangle']]) as [string,string][],['all',kind==='Stays'?'All four stays':'All tubes']]
- const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi,...['Guides','Notching','Contacts','Wrap'].includes(kind)?[['stays','Rear triangle'] as [string,string]]:[]]
+ const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi,...!s.motion&&['Guides','Notching','Contacts','Wrap'].includes(kind)?[['stays','Rear triangle'] as [string,string]]:[]]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
+   if(s.motion&&!motion&&(kind==='Suspension'||kind==='Pack'&&pack.gaps!==false))return {pages:[],error:motionError||''}
    if((['Slayer','Pack','Wrap','Sleeve','Notching','Contacts','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Stock','Rack','Guides'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
    try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
- },[ctx,opt,current])
+ },[ctx,opt,current,motionError])
  const [calibrating,calibrate]=useState(false)
  const [comparing,compare]=useState(first==='Pack'&&tubePick==='changes')
  const [reference,preserve]=useState<PacketRecord>()
@@ -175,14 +179,14 @@ export function Export(){
     if(path)v.say(preview?'Opened in your PDF viewer. Select Actual size to print.':'Saved '+path.split(/[\\/]/).at(-1),'ok')
    }catch(e){v.problem(e)}finally{work('')}
  }
- const jobOptions=Object.entries(jobs) as [string,string][]
+ const jobOptions=Object.entries(jobs).filter(([kind])=>allowed(kind)) as [string,string][]
  const tiled=pages.some(q=>!!q.tile||q.scaleLabel.startsWith('1:1'))||kind==='Scale'
  const tabs={choice:category,change:selectCategory}
  const needed=directionsFor(selected)
  const profile=printerState(print,prefs.printers,needed)
  const showProfile=()=>calibrate(true)
  if(calibrating)return <PrinterProfiles required={needed} back={()=>calibrate(false)}/>
- if(category!=='paper')return <Exchange ctx={ctx} tabs={tabs} rear={kind==='Rear'||kind==='RearFull'?{pair,station:opt.station}:undefined} ready={!!pats&&(!eligible(ctx,'Bends').length||!!Object.keys(runs).length)}/>
+ if(category!=='paper')return <Exchange ctx={ctx} tabs={tabs} rear={kind==='Rear'||kind==='RearFull'?{pair,station:opt.station}:undefined} ready={!!pats&&(!s.motion||!!motion)&&(!eligible(ctx,'Bends').length||!!Object.keys(runs).length)}/>
  if(comparing&&kind==='Pack'&&proof)return <PacketChanges ctx={ctx} current={proof} original={reference} expected={tubePick==='changes'?expectedId:undefined}
    back={()=>{compare(false);preserve(undefined)}} restore={ref=>{
     if(!ref.layout)return

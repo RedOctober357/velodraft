@@ -16,7 +16,7 @@ export function traveler(ctx:PrintCtx,job:WorkOrder,only?:string){
  for(const tube of tubes){
    const list=rows.filter(r=>r.op.tube===tube)
    const order=setup.orders[tube]||'A'
-   const title=tag(job,tube)+'    /    '+shopName(tube)+'    /    '+order+' first'
+   const title=tag(job,tube)+'    /    '+shopName(tube)+(tube==='linkage'?'    /    verification': '    /    '+order+' first')
    const checks=list.filter(r=>/^(Mill|Profile|Pair|Prepare|Form bend)/.test(r.op.title))
    const notes=list.filter(r=>r.entry?.note||r.block)
    report.ensure(Math.min(158,44+list.length*6.4+Math.min(5,checks.length)*10))
@@ -25,6 +25,7 @@ export function traveler(ctx:PrintCtx,job:WorkOrder,only?:string){
    report.table(['Operation','State','Reading','Checked by','Date'],[35,15,25,15,10],
      list.map(({op,state,entry,changed})=>({values:[op.title,stateName[state],changed?'See log':entry?.reading||'',state==='done'?'':'________',!changed&&entry?entry.at.slice(0,10):'_____'],
       color:state==='hold'||state==='rework'||state==='blocked'||state==='review'?C.orange:C.ink})),6.4,[0,1,2])
+   if(tube==='linkage')for(const r of list.slice(1))report.paragraph(r.op.title+' · '+r.op.details.join(' / '))
    for(const r of notes)report.paragraph(tag(job,tube)+' · '+r.op.title+' · '+[r.block,r.entry?.note].filter(Boolean).join(' / '),r.block?C.orange:C.muted)
    for(const {op,block} of checks){
      if(block)continue

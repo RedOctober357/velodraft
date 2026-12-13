@@ -238,6 +238,12 @@ async def run(exe):
                 assert abs(report['readings'][0]['squat']-107.552)<0.01
                 assert abs(report['readings'][1]['travel']-report['travel']*0.3)<1e-6
                 assert report['gaps'][0]['value']>6
+                mm=(await call('measurements',keys=['crankGap','ringGap','chainstayGap','csLArmGap']))['values']
+                assert mm['chainstayGap'] is None
+                for field,pair in [('crankGap','Crank / links'),('ringGap','Ring / links')]:
+                    smallest=min(x['value'] for x in report['gaps'] if x['check']==pair)
+                    assert abs(mm[field]-smallest)<1e-7 and abs(born['measurements'][field]-smallest)<.00051
+                assert abs(mm['csLArmGap']-next(q['value'] for q in report['gaps'] if q['check']=='Crank / links' and q['side']=='Non-drive'))<1e-7
                 assert {'book','estimates','jobs','supplier'}.isdisjoint(report)
                 for tool,args in [('stay_slayer',{}),('fit_limits',{}),('miter_setups',{'tube':'cs'}),('travel_curve',{}),('preview_stay_tail',{'tube':'cs','tail':15})]:
                     await call(tool,fail=True,**args)

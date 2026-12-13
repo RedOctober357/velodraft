@@ -11,19 +11,10 @@ import {hasCutter,filePeaks,sawNote,dieInfo,ang,wrap,passName,markDescription,bl
 import {clock,fmt} from '../math'
 import {strToU8,zipSync} from 'fflate'
 
-type Cell=number|string|undefined|null
-export type DataTable={title:string,columns:string[],rows:Cell[][]}
-export function csv(t:DataTable){
- const cell=(a:Cell)=>{
-   if(a==null)return ''
-   if(typeof a==='number')return Number.isFinite(a)?String(Number(a.toFixed(6))):''
-   let s=a.replace(/\0/g,'')
-   // Protect user-entered cells when CSVs open in spreadsheet software.
-   if(/^\s*[=+@-]|^[\t\r\n]/.test(s))s="'"+s
-   return '"'+s.replaceAll('"','""')+'"'
- }
- return '\uFEFF'+[t.columns,...t.rows].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
-}
+import {csv,Cell,DataTable} from './csv'
+import {motionCsv} from '../linkage/compare'
+import {nodeName,xyz as atCenter} from '../linkage/model'
+export {csv,type DataTable} from './csv'
 export const tableTitles={
  geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',weights:'Estimated weight',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',reliefs:'Stay reliefs',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
@@ -67,12 +58,14 @@ export function tableData(b:Batch,name:TableName):DataTable{
  }))
  if(name==='geometry')return table(['Dimension','Value','Unit'],[
   ...dimensions.filter(([key])=>(key!=='bbTireGap'||g.bbPresent)&&(key!=='frontGap'||g.downPresent)&&Number.isFinite(s.m[key])&&!(key.endsWith('Gap')&&s.m[key]===999)).map(([key,title,unit])=>[title,s.m[key],unit??'mm']),
-  ['Fork offset',g.rake,'mm'],['Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],['BB width',g.bbWidth,'mm'],['Chainline'+(g.ring2||g.ring3?g.chainlineMid?' to midpoint':' to outer ring':''),g.chainLine,'mm']
+  ...s.motion?[['Shock eye',s.m.shockEye,'mm'],['Shock stroke',s.m.shockStroke,'mm'],['Rear wheel travel',s.m.rearTravel,'mm'],['Wheel travel at shock sag',s.m.rearSag,'mm'],['Mean leverage',s.m.averageLeverage,'ratio'],['Progression',s.m.progression,'%']]:[],
+  ['Fork offset',g.rake,'mm'],[s.motion?'Fork sag':'Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],['BB width',g.bbWidth,'mm'],['Chainline'+(g.ring2||g.ring3?g.chainlineMid?' to midpoint':' to outer ring':''),g.chainLine,'mm']
  ])
  if(name==='points'){
   const xyz=(key:string,p:{x:number,y:number,z:number})=>[key,p.x,p.y,p.z]
   return table(['Datum','X forward mm','Y up mm','Z drive mm'],[
     ...['bb','rear','front','crown','stTop','htBottom','htTop','bar','hands','saddle','pedal'].map(k=>xyz(k,s.p[k])),
+    ...Object.entries(s.motion?.unloaded.points||{}).map(([id,[x,y]])=>['Pivot '+id+' at extension',x,y,0]),
     ...ids.flatMap(id=>{
       const m=s.tubes[id],name=shopName(id)
       return [xyz(name+' A',m.a),xyz(name+' B',m.b),...m.form_ok?m.bends.flatMap((a,i)=>[xyz(name+' bend '+(i+1)+' start',a.start),xyz(name+' bend '+(i+1)+' finish',a.end)]):[]]
@@ -88,6 +81,8 @@ export function tableData(b:Batch,name:TableName):DataTable{
       return [i+1,j+1,shopName(q.tube),face(q),k?.a,k?.b,k?.skin.x,k?.skin.y,k?.skin.z,k?.wall,q.diameter,q.height,q.count>1?q.pitch:null,p.stop,p.gap,p.nearest,p.holds.join(' ')]
    })
  }))
+ if(name==='rear'&&s.motion)return {...table(['Link','Part','Side','Class','Start X','Start Y','Start Z','End X','End Y','End Z','Center length mm','Envelope radius mm'],s.motion.unloaded.bars.map(q=>[q.code,q.part,q.side,q.class,q.start.x,q.start.y,q.start.z,q.end.x,q.end.y,q.end.z,q.length,q.radius])),title:'Linkage segments'}
+ if(name==='clearance'&&s.motion)return {...table(['Pair','Side','Detail','Status','Gap mm','Target mm','Shock mm','Fork mm','Vertical travel mm','Point 1 X','Point 1 Y','Point 1 Z','Point 2 X','Point 2 Y','Point 2 Z'],(b.motion?.gaps||[]).map(q=>[q.check,q.side,q.detail,q.status,q.value,q.minimum,q.compression,q.fork,q.travel,q.start.x,q.start.y,q.start.z,q.end.x,q.end.y,q.end.z])),title:'Suspension sweep'}
  if(name==='rear'){
     const rows:Cell[][]=[],max=stationMax(b)
     for(const pair of pairs){
@@ -180,6 +175,16 @@ export function tableData(b:Batch,name:TableName):DataTable{
 export function csvSet(b:Batch){
  const files:Record<string,Uint8Array>={}
  for(const name of Object.keys(tableTitles) as TableName[])files[name+'.csv']=strToU8(csv(tableData(b,name)))
+ if(b.doc.design.linkage){
+   if(!b.motion)throw Error('Wait for the suspension study to finish.')
+   const r=b.motion,a=b.doc.design.linkage,jig=fixture(b,b.shop)
+   files['pivots.csv']=strToU8(csv({title:'Full extension',columns:['Design','Revision','ID','Joint','Body','Bike X mm','Bike Y mm','Head vertical X mm','Head vertical Y mm','Origin','Axes','Scale offsets','Locked'],
+    rows:r.nodes.map(({id,body})=>{
+     const q=r.setup.points[id],p=jig.proj(atCenter(q))
+     return [b.doc.name,b.doc.revision,id,nodeName(a,id),body,...q,p.x,p.y,'BB at full extension','X forward Y up','None',a.locks.includes(id)?'Yes':'No']
+    })},10))
+   files['curves.csv']=strToU8(motionCsv({a,r,scene:b}))
+ }
  return zipSync(files,{level:5})
 }
 

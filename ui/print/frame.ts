@@ -1,5 +1,7 @@
 import {Doc,Scene,G,V,Mark,Prefs,activeIds,tubeLabel,profile} from '../types'
 import {mid,add,sub,off,mul,xy,dist,rot,cos,sin,pt,vec,angle,unit,perp,polar,fmt,compact,fmtU,clamp,times,along,linePath} from '../math'
+import {xyz} from '../linkage/model'
+import {supports} from '../linkage/supports'
 import {seatCollar} from '../seatCollar'
 import {transmission} from '../chain'
 import {markData,markLabel} from '../marks'
@@ -181,9 +183,26 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
     ring(p.bb,tubes.bb.h/2-tubes.bb.wall,.17,thin)
  }
  if(opt.view!=='triangle'){
-    if(g.enableCSBridge)ring(p.bridgeCS,doc.design.tubes.cbr.h/2,.22,thin)
-    if(g.enableSSBridge)ring(p.bridgeSS,doc.design.tubes.sbr.h/2,.22,thin)
-    if(g.yoke)item(p.bb,p.csB,full?.38:.85,C.muted)
+    if(s.motion&&doc.design.linkage){
+      q.layer='SUSPENSION'
+      const f=s.motion.unloaded,h=doc.design.linkage.hardware
+      for(const m of supports(ctx,f))if(m.d>.01)strokes(m.outline,.19,thin,[1,.7],true)
+      for(const b of [...f.bars,...f.shock]){
+        if(b.side==='Non-drive'&&!b.part.startsWith('Brake'))continue
+        const u=xy(b.start),v=xy(b.end),n=mul(perp(unit(sub(v,u))),b.radius)
+        if(dist(u,v)<.01)ring(u,b.radius,.25,thin)
+        else strokes([add(u,n),add(v,n),sub(v,n),sub(u,n)],.24,b.class==='body'?C.blue:edge,[],true)
+        if(opt.centers)item(u,v,.17,highlight,[2,1])
+      }
+      for(const [id,point] of Object.entries(f.points)){
+        const loc=xyz(point)
+        ring(loc,id==='E'||id==='F'?10:h.bearingOd/2,.29,edge,full?'':C.paper)
+        if(opt.centers)axis(loc)
+      }
+    }
+    if(!s.motion&&g.enableCSBridge)ring(p.bridgeCS,doc.design.tubes.cbr.h/2,.22,thin)
+    if(!s.motion&&g.enableSSBridge)ring(p.bridgeSS,doc.design.tubes.sbr.h/2,.22,thin)
+    if(!s.motion&&g.yoke)item(p.bb,p.csB,full?.38:.85,C.muted)
     ring(p.rear,g.rearAxle/2,.32,edge,full?'':C.paper)
  }
  if(opt.centers){
@@ -365,7 +384,7 @@ export function designReport(ctx:PrintCtx,opt:FrameOptions){
  const checks=s.issues.length+doc.sourceWarnings.length
  q.text(l,low+27,`${checks?checks+' checks to review in Velodraft':'Check dimensions and clearances on the build.'}`,3.02,checks?C.orange:C.muted,'plain','start',w*.52)
  q.text(r,low+27,`Est. frame ${fmt(m.bareFrameMass/1000,2)} kg  /  bike ${fmt(m.completeBikeMass/1000,2)} kg`,3.05,C.dark,'mono','end',w*.47)
- foot(q,ctx,'Frame drawing   /   Axle-to-crown is unloaded. Other geometry uses design sag.   /   Do not scale from this sheet.')
+ foot(q,ctx,ctx.s.motion?'Full extension   /   Symbolic suspension supports. Verify actual mounts and linkage separately.   /   Do not scale.':'Frame drawing   /   Axle-to-crown is unloaded. Other geometry uses design sag.   /   Do not scale from this sheet.')
  return q
 }
 

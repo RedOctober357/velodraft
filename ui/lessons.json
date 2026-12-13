@@ -3,6 +3,15 @@
     "Getting started",
     [
       [
+        "linkage",
+        "Design rear suspension",
+        "Suspension  /  Layout",
+        "Design a Horst four-bar, single pivot, high pivot, floating shock, short dual link or six-bar. Compare anti-squat, anti-rise, leverage, chain growth and kickback.",
+        ["Choose a frame","In New bike, choose Rear suspension. In an existing design, open Suspension and preview the new layout before applying it."],
+        ["Move a pivot","At full extension, drag a lettered pivot or type BB-relative X and Y. Lock a pivot or a link length, then pin your curves and try another position."],
+        ["Review the result","Check the active cog, combined center of mass and fork settings. Use the sweep and hardware pages to find problem areas. Verify with a physical mock-up before making parts."]
+      ],
+      [
         "library",
         "Open a practice frame",
         "Project menu  /  Browse design folder",

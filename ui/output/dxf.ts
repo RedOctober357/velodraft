@@ -177,7 +177,7 @@ export function fittingDxf(scene:Scene){
 }
 export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,contacts:boolean,triangle:boolean}){
  const {doc,s}=scene,{p,tubes}=s,{g}=doc.design
- const out=new Drawing('Frame layout','BB at 0,0. X forward, Y up. Side projection in mm at design sag. Lines terminate at joint datums.')
+ const out=new Drawing('Frame layout',s.motion?'Full extension. BB at 0,0. X forward and Y up in mm. Suspension axes and pivot centers for layout only.':'BB at 0,0. X forward, Y up. Side projection in mm at design sag. Lines terminate at joint datums.')
  const ids=activeIds(doc.design,s).filter(k=>!crossBridge(k)&&(!options.triangle||!/^cs|^ss/.test(k)))
  for(const id of ids){
    const t=tubes[id],key=id.toUpperCase()
@@ -193,7 +193,16 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
      for(const a of t.bends){out.cross(key+'_TANGENTS',a.start);out.cross(key+'_TANGENTS',a.end)}
    }
  }
- if(!options.triangle){
+ if(!options.triangle&&s.motion){
+  const f=s.motion.unloaded
+  for(const v of f.bars)if(v.side==='Drive'||v.part.startsWith('Brake'))out.line('LINK_'+v.code,xy(v.start),xy(v.end),3)
+  for(const [id,[x,y]] of Object.entries(f.points)){
+    // Study marks only. A circle here could be mistaken for a drill diameter.
+    out.cross('PIVOT_'+id,pt(x,y),options.centers?5:2,4)
+  }
+  out.line('SHOCK_EF',pt(...f.points.E),pt(...f.points.F),2)
+ }
+ if(!options.triangle&&!s.motion){
   if(g.enableCSBridge)out.ring('BRIDGES',p.bridgeCS,doc.design.tubes.cbr.h/2)
   if(g.enableSSBridge)out.ring('BRIDGES',p.bridgeSS,doc.design.tubes.sbr.h/2)
  }

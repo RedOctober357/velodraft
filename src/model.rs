@@ -508,6 +508,8 @@ impl Member{
 }
 #[derive(Serialize,Default,Debug)]
 pub struct Solved {
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub motion:Option<serde_json::Value>,
     pub weights:crate::weights::Estimate,
     pub p:BTreeMap<String,V>, pub m:BTreeMap<String,f64>,pub tubes: BTreeMap<String, Member>,
     pub issues:Vec<Issue>,

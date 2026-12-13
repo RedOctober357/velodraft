@@ -60,7 +60,7 @@ export function FittingView({scene,pick,sel}:{scene:Scene,pick:(i:number)=>void,
    return z
  })
  return <svg viewBox={`${x} ${-y} ${w} ${h}`} className="fittingBike" aria-label="Cable fitting positions">
-    {doc.design.g.yoke&&<Line a={ext(s.tubes.cs.b)} b={pt(0,0)} w={26} c="#c6d4e4"/>}
+    {!s.motion&&doc.design.g.yoke&&<Line a={ext(s.tubes.cs.b)} b={pt(0,0)} w={26} c="#c6d4e4"/>}
     {['ss','cs'].map(k=><Line key={k} a={ext(s.p.rear)} b={ext(s.tubes[k].a)} w={20} c="#b8c9df"/>)}
     <Disc p={ext(s.p.rear)} r={14} fill="white" stroke="#8095ae" w={6}/>
     {ids.map(id=>{

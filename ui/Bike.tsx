@@ -1,3 +1,4 @@
+import {LinkageArt} from './linkage/Art'
 import React,{memo} from 'react'
 import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
@@ -286,9 +287,9 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
   {layers.frame&&<>
    {g.asymmetric&&<g opacity=".55">{tube('ssL')}{tube('csL')}</g>}
    {tube('cs')}{tube('ss')}
-   {g.yoke&&(ink?<At p={p.csB} a={angle(sub(O,p.csB))}><rect x={-15.5} y={-15.5} width={dist(xy(p.csB),O)+31} height={31} rx={15.5} fill="white" stroke="#38475a" strokeWidth={1.5}/></At>:<Line a={p.csB} b={O} w={31} c={k.accent}/>)}
-   {g.enableCSBridge&&<Disc p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
-   {g.enableSSBridge&&<Disc p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
+   {!s.motion&&g.yoke&&(ink?<At p={p.csB} a={angle(sub(O,p.csB))}><rect x={-15.5} y={-15.5} width={dist(xy(p.csB),O)+31} height={31} rx={15.5} fill="white" stroke="#38475a" strokeWidth={1.5}/></At>:<Line a={p.csB} b={O} w={31} c={k.accent}/>)}
+   {!s.motion&&g.enableCSBridge&&<Disc p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
+   {!s.motion&&g.enableSSBridge&&<Disc p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
    {tube('brace')}{tube('tt')}{tube('dt')}{tube('st')}{tube('ht')}
    {layers.extras&&s.routes.map((r,i)=>r.spec.enabled&&<FittingDrawing key={i} p={r} ink={ink}/>)}
    {layers.extras&&s.mounts.map((r,i)=>r.spec.enabled&&<MountDrawing key={i} plan={r} cargo={full} ink={ink}/>)}
@@ -296,7 +297,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
     <Disc r={doc.design.tubes.bb.h/2} fill={ink?'#fff':tubePaint(k,'bb')} stroke={ink?line:shade(k.frame,-.34)} w={2.2}/>
     <Disc r={doc.design.tubes.bb.h/2-doc.design.tubes.bb.wall} stroke={ink?line:k.accent} w={2.4}/>
    </g>}
-   <At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k} ink={ink}/></At>
+   {s.motion?<g {...part('linkage')}><LinkageArt scene={scene} ink={ink} uid={uid+'-link'}/></g>:<At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k} ink={ink}/></At>}
   </>}
   {collar&&layers.frame&&<g {...part('post')}><FrameCollar c={collar} uid={uid}/></g>}
   {full&&layers.cockpit&&<g {...part('bar')}><Cockpit scene={scene} cables={layers.extras} shift={drive} brakes={layers.brakes}/></g>}

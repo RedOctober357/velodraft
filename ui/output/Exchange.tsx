@@ -55,7 +55,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  }
  const wait=!ready&&(data||cad&&(task==='pattern'||task==='sleeve'))
  return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
-   <span className="minor">{cad?'DXF · mm · 1:1':data?all?Object.keys(tableTitles).length+' tables · ZIP':'UTF-8 · CSV':'Side illustration'}</span>
+   <span className="minor">{cad?'DXF · mm · 1:1':data?all?(Object.keys(tableTitles).length+(s.motion?2:0))+' tables · ZIP':'UTF-8 · CSV':'Side illustration'}</span>
    <div className="grow"/>
    <Button onClick={v.dismiss} disabled={busy}>Close</Button>
    <Button icon={Download} kind="primary" disabled={wait||!!issue||busy} onClick={save}>{busy?'Saving…':'Save '+ext.toUpperCase()}</Button>
@@ -64,7 +64,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
    <div className="scroll">
     <OutputTabs {...tabs}/>
     {cad?<Section name="CAD drawing" icon={PenTool}>
-     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={[['frame','Frame side view'],['stay','Stay projections'],['reliefs','Stay reliefs'],['bands','Cable fitting bands'],['rear','Installed pair · top'],['section','Rear cross section'],['pattern','Notch contours'],['sleeve','Full-length tube wrap']]}/>
+     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={s.motion?[['frame','Frame with linkage'],['bands','Cable fitting bands'],['pattern','Notch contours'],['sleeve','Full-length tube wrap']]:[['frame','Frame side view'],['stay','Stay projections'],['reliefs','Stay reliefs'],['bands','Cable fitting bands'],['rear','Installed pair · top'],['section','Rear cross section'],['pattern','Notch contours'],['sleeve','Full-length tube wrap']]}/>
      {task==='reliefs'?<Hint warning={s.reliefs.some(r=>r.spec.enabled&&r.holds.length>0)}>Each outline is a leveled projection. Red curves are reliefs. Blue crosses are edge marks. Stays with holds are omitted.</Hint>:task==='bands'?<Hint>Includes bands for enabled fittings on straight, round sections. Check the fitting schedule for holds.</Hint>:task==='frame'?<>
        <Switch label="Centerlines & tangents" value={layers.centers} set={centers=>update({...layers,centers})}/>
        <Switch label="Main triangle only" value={layers.triangle} set={triangle=>update({...layers,triangle,wheels:!triangle,contacts:!triangle})}/>
@@ -87,8 +87,9 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
      {draft&&<><Stat label="Layers" u="" n={String(new Set(draft.entities.map(e=>e.layer)).size)}/><Hint>{draft.info}</Hint></>}
      <Hint>Model space in millimeters. Review sampled curves, datums and fit before using the drawing.</Hint>
     </Section>:data?<Section name="Shop data" icon={Spreadsheet}>
-     <Select aria="Table" value={table} set={k=>view(k as TableName)} options={Object.entries(tableTitles)}/>
-     <Switch label={`Bundle all ${Object.keys(tableTitles).length} tables`} value={all} set={include}/>
+     <Select aria="Table" value={table} set={k=>view(k as TableName)} options={Object.entries(s.motion?{...tableTitles,rear:'Linkage segments',clearance:'Suspension sweep'}:tableTitles)}/>
+     <Switch label={`Bundle all ${(Object.keys(tableTitles).length+(s.motion?2:0))} tables`} value={all} set={include}/>
+     {all&&s.motion&&<Hint>Includes curves.csv and pivots.csv with BB-relative bike and jig coordinates at full extension.</Hint>}
      <Hint>Each CSV opens in a spreadsheet. Dimensions are in mm and angles are in degrees unless the column name specifies other units.</Hint>
      {table==='rear'&&<Hint>Paired stays at 10 mm intervals and selected feature positions. X starts at the rear axle. Centerline distances start at the individual dropout joints. Blank dimensions indicate no section or a hold.</Hint>}
      {table==='mounts'&&<Hint>Only enabled rows are included. Offsets from A and B follow the tube. XYZ identifies the center on its outer skin.</Hint>}
@@ -104,7 +105,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
      </>}
      <Segment label="Image format" value={art.format} onChange={format=>change({format})} options={[['png','PNG'],['svg','SVG']]}/>
      <Select label="Width" inline value={String(art.width)} set={w=>change({width:+w})} options={[['1600','1,600 px'],['2400','2,400 px'],['3200','3,200 px'],['4800','4,800 px'],['6000','6,000 px']]}/>
-     <Hint>Exports the drawing without dimensions, reference photos or editing tools. {art.view==='line'?'Uses the same unpainted outlines as Line drawing on the canvas.':'The illustration uses your saved crank position and design sag.'}</Hint>
+     <Hint>Exports the drawing without dimensions, reference photos or editing tools. {art.view==='line'?'Uses the same unpainted outlines as Line drawing on the canvas.':s.motion?'The illustration shows the suspension at full extension.':'The illustration uses your saved crank position and design sag.'}</Hint>
     </Section>}
    </div>
    {wait?<div className="pending">Preparing data…</div>:cad?<div className="bookview">

@@ -50,8 +50,9 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  linkage:['Edit suspension',()=>page('Suspension')],
   revisions:['Compare designs',()=>dialog('compare')],
-  joints:['Compare stay options',()=>{const held=['cs','csL','ss','ssL'].find(id=>!v.s.tubes[id].pattern_ok);if(held)v.setStay(held);dialog('jointFit')}],
+  joints:['Compare stay options',()=>{const held=['cs','csL','ss','ssL'].find(id=>!v.s.tubes[id]?.pattern_ok);if(held)v.setStay(held);dialog('jointFit')}],
   rack:['Stock planner',()=>dialog('rack',v.id)],barCuts:['Bar layout',()=>dialog('rack','cuts')],printers:['Printer profiles',()=>dialog('printers')],
   weights:['View breakdown',()=>dialog('weights')],
   overview:['Open overview',()=>page('Overview')],forks:['Browse forks',()=>dialog('forks')],

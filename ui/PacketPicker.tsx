@@ -60,8 +60,8 @@ export function PacketPicker({pack,update}:{pack:PackOptions,update:(value:PackO
   {groups.map(([header,rows])=><React.Fragment key={header}>
     <div className="packetGroup"><b>{header}</b><button type="button" className="textlink" aria-label={'Select all '+header} onClick={()=>update(Object.fromEntries(rows.map(([k])=>[k,true])))}>All</button>
      <button type="button" className="textlink" aria-label={'Clear '+header} onClick={()=>update(Object.fromEntries(rows.map(([k])=>[k,false])))}>None</button></div>
-    {rows.map(([field,label])=><React.Fragment key={field}>
-      <Switch label={field==='layouts'&&opts.scope!=='all'?'Selected stays · 1:1':label} value={opts[field]} set={on=>update({[field]:on})}/>
+    {rows.filter(([k])=>!v.s.motion||!['rear','layouts','slayer'].includes(k)).map(([field,label])=><React.Fragment key={field}>
+      <Switch label={v.s.motion&&field==='gaps'?'Suspension study & sweep':field==='layouts'&&opts.scope!=='all'?'Selected stays · 1:1':label} value={opts[field]} set={on=>update({[field]:on})}/>
       {field==='passes'&&opts.passes&&<small>Starts at A if available. For B first, use Notching → Pass order.</small>}
       {field==='wraps'&&opts.wraps&&<>
        <Segment label="Wrap style" options={[['separate','Ends'],['long','Full if possible']]} value={opts.longWraps?'long':'separate'} onChange={s=>update({longWraps:s==='long'})}/>

@@ -92,9 +92,10 @@ export function Wheels(){
       <PartWarnings areas={['fork']}/><Jump part="Fork">Fork compatibility</Jump></>:<>
       <Stat label="Tire to seat tube" n={m.seatTireGap} warn={m.seatTireGap<g.minGap}/>
       {g.bbPresent&&<Stat label="Tire to BB shell" n={m.bbTireGap} warn={m.bbTireGap<g.minGap}/>} 
+      {v.s.motion?<Button onClick={()=>v.go('Suspension')}>Check suspension sweep</Button>:<>
       <Stat label="Chainstay" n={m.chainstayGap} warn={m.chainstayGap<g.minGap}/>
       <Stat label="Seatstay" n={m.seatstayGap} warn={m.seatstayGap<g.minGap}/>
-      <Button onClick={()=>v.go('Stays')}>Stay clearance views</Button></>}
+      <Button onClick={()=>v.go('Stays')}>Stay clearance views</Button></>}</>}
    </Section>
    <Section name="Hub & axle"><DriveHubs/><Jump part="Dropouts">Frame & hanger</Jump></Section>
    {spoked&&<Section name="Spoke lengths" open={false}>

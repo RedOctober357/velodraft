@@ -26,7 +26,10 @@ export function useStudio(state:Boot,first:Bundle){
  const [includeShop,shareShop]=useState(false)
  const [sharing,share]=useState(false),[proposal,setProposal]=useState<Proposal>(),[shareKey,setShareKey]=useState('')
  const [sub,setSub]=useState<string>('Frame'),[hover,setHover]=useState(''),[version,tick]=useState(0)
- const [sim,setSim]=useState<'sagged'|'unloaded'|'bottomOut'>('sagged')
+ const [loaded,setLoaded]=useState<import('./linkage/model').Pose>()
+ const sim=loaded??(data.doc.design.linkage?'unloaded':'sagged')
+ const setSim=(pose:import('./linkage/model').Pose)=>setLoaded(pose)
+ useEffect(()=>{setLoaded(undefined)},[!!data.doc.design.linkage])
  const [probe,setProbe]=useState<{cs?:number,ss?:number}>({})
  const [gapSelection,selectGap]=useState('')
  const [refPoint,setRefPoint]=useState('bb')
@@ -66,13 +69,13 @@ export function useStudio(state:Boot,first:Bundle){
    const previous=ref.current.doc
    if(expected&&previous!==expected)throw Error('The drawing changed. Check the proposal again before applying it.')
    let next:Doc
-   if(values.weights||values.choices||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
+   if(values.linkage!==undefined||previous.design.linkage&&values.g||values.weights||values.choices||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})
    }else{
     const {g,style,...rest}=values
     next={...previous,...rest,design:{...previous.design,g:{...previous.design.g,...g}},style:{...previous.style,...style}}
    }
-   if(values.weights||values.g||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
+   if(values.linkage!==undefined||values.weights||values.g||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
  })
  const geo=(v:Partial<G>,record=true)=>patch({g:v},record)
@@ -81,12 +84,17 @@ export function useStudio(state:Boot,first:Bundle){
  const undo=()=>action(()=>{const prev=before.current.pop();if(!prev)return;after.current.push(ref.current);set({...ref.current,doc:prev.doc,s:prev.s})})
  const redo=()=>action(()=>{const next=after.current.pop();if(!next)return;before.current.push(ref.current);set({...ref.current,doc:next.doc,s:next.s})})
  const go=(where:Page)=>{
+    if(ref.current.doc.design.linkage&&(where==='Stays'||where==='Clearance'||where==='Suspension')){
+       setSub(where==='Clearance'?'suspension-sweep':'suspension-layout')
+       where='Suspension'
+    }
     setPage(where);setModal(undefined);setTool('select');play(false);setAngle(undefined);fit()
-    if(where==='Fit'){setPanel('Fit');setSim('sagged');setModel('bike');setView('side');setCollapsed(false)}
+    if(where==='Fit'){setPanel('Fit');setLoaded(undefined);setModel('bike');setView('side');setCollapsed(false)}
     else if(where==='Design'&&panel==='Fit')setPanel('Geometry')
  }
- const inspect=(which:Panel)=>{if(page!=='Design')go('Design');if(which==='Finish')setView('side');if(which==='Drawing'){setSim('sagged');setView('side')}setPanel(which);setCollapsed(false);setTool('select')}
+ const inspect=(which:Panel)=>{if(page!=='Design')go('Design');if(which==='Finish')setView('side');if(which==='Drawing'){setLoaded(undefined);setView('side')}setPanel(which);setCollapsed(false);setTool('select')}
  const pick=(part:string)=>{
+    if(part==='linkage'){go('Suspension');return}
     if(part==='rear'||part==='front'){inspect('Wheels');setTopic(part==='front'?'Front':'Rear')}
     else if(['drive','bar','post','dropout','fork'].includes(part)){
       inspect('Parts');setTopic(({drive:'Drivetrain',bar:'Cockpit',post:'Seatpost',dropout:'Dropouts',fork:'Fork'} as Record<string,string>)[part])
@@ -98,7 +106,7 @@ export function useStudio(state:Boot,first:Bundle){
     const s=await solveDesign(file.doc)
     before.current=[];after.current=[];saved.current=markSaved?file.doc:first.doc
     set({...file,s});setGhost(false);setSnapshot(undefined);go('Design');setPanel('Geometry');setCollapsed(false)
-    setView('side');setModel('bike');setId('tt');setNotch('tt');setEnd('A');selectGap('');setProbe({});setStay('cs');setSim('sagged');setFocus(undefined)
+    setView('side');setModel('bike');setId('tt');setNotch('tt');setEnd('A');selectGap('');setProbe({});setStay('cs');setLoaded(undefined);setFocus(undefined)
     share(false);setProposal(undefined);setTool('select')
     addRecent(file.path||file.source)
     if(file.source)say(file.source.toLowerCase().endsWith('.velo')?'Opened a working copy. Save it under your own name.':'Imported a copy. Save as .velo to keep your original intact.','ok')
@@ -186,9 +194,9 @@ export function useStudio(state:Boot,first:Bundle){
       if(e.key==='f')fit()
       if(e.key==='d')layers({dims:!layer.dims})
       if(e.key==='g')layers({grid:!layer.grid})
-      if(e.key==='m'){setSim('sagged');layers({annotations:true});setTool('length')}
+      if(e.key==='m'){setLoaded(undefined);layers({annotations:true});setTool('length')}
       if(e.key==='?')setModal('help')
-      if('123456'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit','Clearance'] as Page[])[Number(e.key)-1])
+      if('1234567'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit','Clearance','Suspension'] as Page[])[Number(e.key)-1])
     }
    }
    const dropped=(e:Event)=>{const data=(e as CustomEvent).detail; if(data.error)problem(data.error);else if(data.collection){setSub('projects-'+data.id);setModal('projects')}else launch(data)}
@@ -196,7 +204,10 @@ export function useStudio(state:Boot,first:Bundle){
    return()=>{window.removeEventListener('keydown',key);window.removeEventListener('vd:close',close);window.removeEventListener('vd:drop',dropped)}
  })
  return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
- model,setModel,view,setView,focus,setFocus,modal,setModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
+ model,setModel,view,setView,focus,setFocus,modal,setModal:(name?:Modal)=>{
+  if(doc.design.linkage&&name&&['sag','limits','fitStay','slayer','flange','pairReview','jointFit','slider','reliefs'].includes(name)){go('Suspension');return}
+  setModal(name)
+ },message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
  savedVersion:saved.current,snapshot,previewSaved:(expected:Doc,saved:Scene,reference:string)=>action(()=>{if(ref.current.doc!==expected)throw Error('The drawing changed. Select the reference again.');setSnapshot({...saved,reference});setGhost(true)}),ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
  draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit:(next:Scene,record=true)=>action(()=>commit(next,record)),evaluate:(next:Doc,record=true)=>action(()=>evaluate(next,record)),pick,load,launch,open,save,dismiss,proceed,close,pin,confirm}
 }

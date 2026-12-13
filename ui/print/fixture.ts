@@ -33,7 +33,7 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
  q.lines([pt(h.x,up.y-9),pt(h.x,b.y)],.2,C.line,[3,1,.5,1])
  q.line(9,b.y,q.w-9,b.y,.19,C.line,[3,1.5,.5,1.5])
  q.layer='FRAME'
- if(g.yoke&&(side===1||!g.yokeDs)){
+ if(!s.motion&&g.yoke&&(side===1||!g.yokeDs)){
    const v=P(s.tubes[side===1?'cs':'csL'].b)
    q.lines([v,b],1.75,C.line,[3,1.25])
    q.text(mid(v,b).x,mid(v,b).y-4,'YOKE',2.8,C.muted,'bold','middle')
@@ -49,7 +49,18 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
    q.circle(b.x,b.y,shell*.76,.16,C.line,C.paper)
  }
  q.circle(a.x,a.y,3.1,.48,C.dark,C.paper)
- for(const id of side===1?['cs','ss']:['csL','ssL']){
+ if(s.motion){
+   const f=s.motion.unloaded
+   for(const arm of [...f.bars,...f.shock]){
+    if(arm.side===(side===1?'Non-drive':'Drive'))continue
+    q.lines([P(arm.start),P(arm.end)],arm.class==='body'?1.55:.72,arm.class==='body'?C.navy:C.dark)
+   }
+   for(const [id,[x,y]] of Object.entries(f.points)){
+    if(id==='R')continue
+    const v=P(pt(x,y));q.circle(v.x,v.y,1.22,.27,C.navy,C.paper)
+   }
+   q.text(10,7,'REAR AXLE AT FULL EXTENSION',2.7,C.orange,'bold','start',80)
+ }else for(const id of side===1?['cs','ss']:['csL','ssL']){
   const d=P(s.tubes[id].a)
   q.lines([a,d],.58,C.dark)
  }

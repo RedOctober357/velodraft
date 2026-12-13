@@ -1,5 +1,6 @@
 import {pairing,controlName,controls} from './driveParts'
 import {trimOptions,frontAction,frontMatch} from './forkParts'
+import {starters} from './linkage/model'
 import React,{useEffect,useMemo,useState} from 'react'
 import {ArrowRight,FolderOpen,Check,CircleCheck,TriangleAlert,Plus,Bookmark,ChevronDown,ChevronRight,ArrowLeft,RefreshCcw,Info,Settings2} from 'lucide-react'
 import {Doc,G,Solution,Scene,library,series,Choices,Patch,Standard} from './types'
@@ -16,6 +17,7 @@ export function NewBike(){
  const v=useV(),{prefs}=v
  const [bike,setBike]=useState('trail'),[name,setName]=useState('Untitled hardtail')
  const template=library.bikes.find(b=>b.id===bike)!
+ const [layout,setLayout]=useState('hardtail')
  const [choices,setChoices]=useState<Choices>(template.choices)
  const [geo,setGeo]=useState<Partial<G>>({})
  const [manualName,customName]=useState(false)
@@ -62,7 +64,7 @@ export function NewBike(){
   setLoading(true)
   async function solve(){
    const useName=name.trim()||'Untitled'
-   let doc= saved<0?await rpc<Doc>('new',{bike,choices,name:useName}):await rpc<Doc>('update',{doc:prefs.templates[saved],patch:{choices,name:useName}})
+   let doc= saved<0?await rpc<Doc>('new',{bike,choices,layout,name:useName}):await rpc<Doc>('update',{doc:prefs.templates[saved],patch:{choices,name:useName}})
    const diam=doc.design.g.postDia,seat=doc.design.tubes.st
    if(saved<0&&diam>seat.h2-seat.wb*2){
      const d=diam>32?38.1:34.9
@@ -84,7 +86,7 @@ export function NewBike(){
   }
   solve().catch(e=>{if(active){setError(errorText(e));setLoading(false);if(Object.keys(pending).length)requestModes({})}})
   return()=>{active=false}
- },[bike,name,saved,choices,geo,pending,ang,useDies])
+ },[bike,name,saved,layout,choices,geo,pending,ang,useDies])
  const create=()=>{
    if(!scene||error||loading)return
    const file={path:'',doc:{...scene.doc,name:name.trim()||template.title}}
@@ -118,6 +120,8 @@ export function NewBike(){
     <Segment value={step} onChange={setStep} options={[['Layout','Layout'],['Drive','Drive'],['Fit','Cockpit'],['Numbers','Geometry']]}/>
     <div className="configfields" key={step}>
     {step==='Layout'&&<>
+      {saved<0?<Select label="Rear suspension" value={layout} set={setLayout} options={starters}/>:null}
+      {scene?.doc.design.linkage&&m&&<p className="suspIntro">{compact(m.rearTravel)} mm rear · {compact(m.shockEye)} × {compact(m.shockStroke)} shock · Edit pivots in Suspension</p>}
       {dial('front',twin?'Wheels & tires':'Front wheel')}
       <Switch label="Matching front and rear" value={twin} set={b=>{match(b);if(b)setChoices(c=>({...c,rear:c.front}))}}/>
       {!twin&&dial('rear')}
@@ -142,7 +146,7 @@ export function NewBike(){
       {dial('brake')}
       <Stat label="Driver" n={g.freehub} u=""/>
       <Stat label="Rotor pair" n={g.frontRotor+' / '+g.rearRotor}/>
-      {m&&<Stat label="Chainring gap" n={m.ringGap} warn={m.ringGap<g.minGap}/>}
+      {m&&m.ringGap!==999&&<Stat label="Chainring gap" n={m.ringGap} warn={m.ringGap<(scene?.doc.design.linkage?.hardware.minimum??g.minGap)}/>}
     </>}
     {step==='Fit'&&<>
       {dial('bar')}{number('barWidth','Finished width')}

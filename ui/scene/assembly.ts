@@ -1,3 +1,5 @@
+import {supports} from '../linkage/supports'
+import {xyz} from '../linkage/model'
 import {V,Pattern,TubeModel,Scene,activeIds,shopName} from '../types'
 import {add,sub,mul,len,pt,mid,unit,off,dist,cos,sin,clamp,O,fmt,compact} from '../math'
 import {asBuilt,X,Y,Z,axisCamera,Shell,member,transform,turn,Basis,fromBasis,color} from './model'
@@ -38,7 +40,35 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
  }
  if(!nose){
    for(const pat of pats)if(pat.hood)flangeMesh(shell,pat.hood,pat.issue?'#d88727':k.accent)
-   for(const suffix of ['','L']){
+   const frame=s.pose||s.motion?.unloaded,h=doc.design.linkage?.hardware
+   if(frame&&h){
+     for(const m of supports(scene,frame)){
+       const tab=doc.design.tubes[m.tube]
+       if(!tab)continue
+       for(const z of m.planes){
+         const foot=off(m.anchor,0,0,Math.sign(z)*Math.min(Math.abs(z),tab.w*.36))
+         const end=off(m.eye,0,0,z)
+         if(dist(foot,end)>.1)shell.cylinder(foot,end,m.width*.74,k.frame,16,m.width*.57)
+       }
+     }
+     for(const b of [...frame.bars,...frame.shock]){
+       const paint=b.class==='body'?b.code==='ROD'?'#c69957':color.dark:b.class==='plate'?color.dark:k.frame
+       if(b.length>.01)shell.cylinder(b.start,b.end,b.class==='plate'?Math.min(b.radius,h.rocker*.75):b.radius,paint,20)
+     }
+     const p=frame.points
+     for(const id of frame.pivots){
+       const [a,b]=h.offsets[id],q=xyz(p[id]),pad=h.bearingWidth*h.bearingCount/4
+       for(const z of [a,-b])annulus(shell,q,h.bearingOd/2+2,h.bearingId/2,z,pad*2,k.accent,identity,32)
+       shell.cylinder(off(q,0,0,-b-pad-1),off(q,0,0,a+pad+1),h.bearingId/2,color.steel,16)
+     }
+     for(const id of ['E','F'] as const){
+       const q=xyz(p[id]),gap=h[id==='E'?'gapE':'gapF']/2
+       shell.cylinder(off(q,0,0,-gap),off(q,0,0,gap),10,color.band,20)
+       shell.cylinder(off(q,0,0,-gap-h.tab),off(q,0,0,gap+h.tab),h[id==='E'?'boltE':'boltF']/2,color.steel,12)
+     }
+     for(const z of [-1,1])annulus(shell,xyz(p.R),g.rearAxle/2+9,g.rearAxle/2,z*(g.hubWidth/2+3),6,k.accent,identity,40)
+     if(frame.idler)annulus(shell,xyz(p.I),Math.abs(frame.idler)*g.chainPitch/(Math.PI*2),6,g.chainLine,7,color.dark,identity,32)
+   }else for(const suffix of ['','L']){
      const a=s.tubes['cs'+suffix].a,b=s.tubes['ss'+suffix].a
      const z=(suffix?-1:1)*(g.hubWidth/2+3)
      const center=off(p.rear,0,0,z)

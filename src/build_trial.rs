@@ -52,6 +52,13 @@ fn statistics(d:&Design,s:&Solved)->Result<Value,String>{
         for (item,k) in [("headAngle","HeadAngle"),("reach","Reach"),("stack","Stack"),("trail","Trail"),("bbHeight","BbHeight"),("wheelbase","Wheelbase"),("pedalGround","PedalGround")]{
             metrics[item]=json!(s.m[&format!("sagged{k}")]);
         }
+        let pitch=s.m["saggedPitch"].to_radians();
+        for point in ["bar","saddle"]{
+            let q=crate::form::rotate(s.p[point],crate::math::Z,pitch);
+            metrics[format!("{point}X")]=json!(q.x);
+            metrics[format!("{point}Y")]=json!(q.y);
+        }
+        metrics["frontCenter"]=json!(s.p["saggedAxle"].len());
         metrics["linkage"]=gaps["linkage"]["gap"].clone();
         metrics["rearTravel"]=json!(s.m["rearTravel"]);
         metrics["rearSag"]=json!(s.m["rearSag"]);

@@ -128,7 +128,7 @@ pub(super) fn validate(v: &Value) -> Check {
             {
                 fields(op, "job operation", "id tube title details hold hash")?;
                 let id = text(op, "id", 80, true)?;
-                options(op, "tube", TUBES)?;
+                options(op, "tube", &format!("{TUBES} linkage"))?;
                 if !ops.insert(id) || id.split_once('.').map(|p| p.0) != op["tube"].as_str() {
                     return Err("Invalid physical part or operation ID.".into());
                 }

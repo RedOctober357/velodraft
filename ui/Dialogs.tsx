@@ -137,6 +137,7 @@ function Checks(){
  const {doc,s,g,m}=v
  const go=(area:string,target='')=>{
    v.dismiss()
+   if(area==='linkage'){v.go(target==='suspension-sweep'?'Clearance':'Suspension');if(target==='suspension-hardware')v.setSub(target);return}
    if(target.startsWith('cut/')){
      v.setNotch(area);v.setEnd(target.endsWith('/A')?'A':'B')
      v.go('Notching');v.setSub('find-notch/mill');return
@@ -175,8 +176,9 @@ function Checks(){
     {doc.sourceWarnings.map((n,i)=><Hint warning key={i}>{n}</Hint>)}
     <h3>Modeled clearance</h3>
     <NumControl/>
+    {s.motion&&<Button onClick={()=>v.go('Clearance')}>Moving link sweep · {doc.design.linkage?.hardware.minimum} mm target</Button>}
     {s.gaps.some(c=>!c.valid)&&<Hint warning>Partial check. Resolve held stay bends. Tire, arm and ring gaps use only the remaining valid stays.</Hint>}
-    {['seatTireGap',...g.bbPresent?['bbTireGap']:[],'chainstayGap','seatstayGap',...g.bbPresent?['crankGap','ringGap']:[],...g.downPresent?['frontGap','compressionGap']:[],'crownGap','toeClearance','standGap'].map(k=><Stat key={k} label={metricsList[k]} n={m[k]} warn={m[k]<g.minGap}/>)}
+    {['seatTireGap',...g.bbPresent?['bbTireGap']:[],...s.motion?[]:['chainstayGap','seatstayGap'],...g.bbPresent?['crankGap','ringGap']:[],...g.downPresent?['frontGap','compressionGap']:[],'crownGap','toeClearance','standGap'].filter(k=>m[k]!==999).map(k=><Stat key={k} label={metricsList[k]} n={m[k]} warn={m[k]<(['crankGap','ringGap'].includes(k)?doc.design.linkage?.hardware.minimum??g.minGap:g.minGap)}/>)}
     <Hint>Values are estimates. A round tire section, the modeled tube profiles and simple crank envelopes are used. Toe clearance is a side projection. Confirm the actual parts and frame alignment. Structural strength is outside these checks.</Hint>
   </div>
  </ModalBox>

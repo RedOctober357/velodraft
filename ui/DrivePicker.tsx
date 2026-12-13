@@ -123,7 +123,7 @@ export function DrivePicker(){
  </div>
  const commit=async()=>{if(busy||!changed)return;const task=v.patch(patch);v.dismiss();await task;v.pick('drive')}
  return <ModalBox title="Compare drivetrains" tag="Component library" wide extra="drivePicker" foot={<>
-    <small>Illustrated body and cage positions. Check fit on the bench.</small><span className="grow"/>
+    <small>{scene.s.motion?'Ring and arm gaps use the moving links through travel. Verify on the bench.':'Illustrated body and cage positions. Check fit on the bench.'}</small><span className="grow"/>
     <Button onClick={v.dismiss}>Cancel</Button><Button icon={Check} kind="primary" disabled={!changed||busy} onClick={commit}>Apply drivetrain</Button>
  </>}>
  <div className="driveGrid">
@@ -160,7 +160,7 @@ export function DrivePicker(){
     <div className="driveNumbers">
      {metrics.map((value,i)=>{
        const gap=[0,0,scene.s.m.ringGap,scene.s.m.csArmGap,scene.s.m.csLArmGap][i]
-       return <div key={i}><span>{stat[i]}</span><strong className={i>1&&(gap<g.minGap||!Number.isFinite(gap)||gap===999)?'issue':''}>{value}</strong>
+       return <div key={i}><span>{stat[i]}</span><strong className={i>1&&(gap<(scene.doc.design.linkage?.hardware.minimum??g.minGap)||!Number.isFinite(gap)||gap===999)?'issue':''}>{value}</strong>
         <small>{value===base[i]?'Unchanged':'Was '+base[i]}</small></div>
      })}
     </div>

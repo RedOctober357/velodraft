@@ -134,7 +134,7 @@ export const Drivetrain=memo(function Drivetrain({g,s,back=false,uid='drive',por
   <At p={O} a={angle(pedal)}>
    <Gear teeth={g.ring} r={r} color={silver?'#929aa2':style==='gx'?'#343d47':'#252b32'} spokes={g.crankBcd?Math.max(3,g.crankBolts):5} wide/>
   </At>
-  <RollerChain g={g} d={chain}/>
+  {!!route.length&&<RollerChain g={g} d={chain}/>}
   {t.geared&&<Derailleur t={t} g={g} uid={uid} portrait={portrait}/>}
  </>}
  <CrankArt g={g} pedal={pedal} ringRadius={r} uid={uid} back={back} pedals={!portrait}/>

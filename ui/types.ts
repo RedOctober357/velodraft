@@ -21,7 +21,7 @@ export type FitMark={a:number,b:number,sideA:number,sideB:number,axis:V,center:V
 export type FittingPlan={spec:Fitting,mark:FitMark|null,length:number,projected:number,holds:string[],band:number,wrapIssue:string,stop:number|null}
 export type WeightItem={key:string,label:string,group:string,frame:boolean,basis:'Reference'|'Published'|'Estimate'|'Calculated'|'Provisional',note:string,auto:number,grams:number,entered:boolean,source:keyof typeof sources|null}
 export type WeightEstimate={items:WeightItem[],calculatedFrame:number,frame:number,parts:number,complete:number,cutTubes:number,held:string[],inactive:string[],weighedFrame:boolean}
-export type Design={weights?:Record<string,number>,reliefs?:Relief[],routes?:Fitting[],hoods?:Hood[],g:G,mounts:Mount[],tubes:Record<string,Tube>}
+export type Design={linkage?:import("./linkage/model").Assembly,weights?:Record<string,number>,reliefs?:Relief[],routes?:Fitting[],hoods?:Hood[],g:G,mounts:Mount[],tubes:Record<string,Tube>}
 export type Style={frame:string,accent:string,fork:string,ink:string,wordmark:string,rim:string,sidewall:string,tire:string,spoke:string,silver:string,post:string,saddle:string,bar:string,tape:string,finish:string,decalOffset:number,decalSize:number,paintTubes:Record<string,string>,surface:string,stripeColor:string,stripeAt:number,stripeWidth:number,stripeType:string,decalAngle:number,decalWidth:number,decalStyle:string,topLabel:string,topSize:number,topAt:number,fadeAt:number}
 export type Mark={id:string,kind:'length'|'h'|'v'|'angle'|'note'|'line'|'circle',a:V,b:V,c?:V,pa?:string,pb?:string,pc?:string,offset:number,text:string,color:string}
 export type Overlay={src:string,x:number,y:number,width:number,height:number,opacity:number,angle:number,visible:boolean}
@@ -34,7 +34,7 @@ export type StockPlan={deep_a:number,deep_b:number,crop_a:number,crop_b:number,u
 export type TubeModel=Endpoints&{stock_plan:StockPlan,id:string,chord:number,length:number,mass:number,angle:number,bends:Formed[],stations:Section[],outlines:V[],plan:V[],overrun:number,trim_a:number,trim_b:number,blank:number,a_angle:number,b_angle:number,target_a:string,target_b:string,form_ok:boolean,pattern_ok:boolean}
 export type Issue={target?:string,level:'warning'|'error',area:string,text:string}
 export type Contact={outline?:number[][],origin?:string,id:string,kind:'tire'|'ring'|'arm',index:number,valid:boolean,measured:boolean,axis:V,low:number,high:number,face:number,thickness:number,gap:number,station:number,center:V,tangent:V,h:number,w:number,surface:V,target:V}
-export type Solution={weights:WeightEstimate,reliefs:ReliefLayout[],relief_edges:Record<string,ReliefEdges>,routes:FittingPlan[],mounts:MountPlan[],gaps:Contact[],p:Record<string,V>,m:Record<string,number>,tubes:Record<string,TubeModel>,issues:Issue[]}
+export type Solution={motion?:Record<import("./linkage/model").Pose,import("./linkage/model").Frame>&{arms?:Record<string,import("./linkage/arm").ArmSweep>},pose?:import("./linkage/model").Frame,weights:WeightEstimate,reliefs:ReliefLayout[],relief_edges:Record<string,ReliefEdges>,routes:FittingPlan[],mounts:MountPlan[],gaps:Contact[],p:Record<string,V>,m:Record<string,number>,tubes:Record<string,TubeModel>,issues:Issue[]}
 export type HoleSaw={kind:'exact',diameter:number}|{kind:'taper',min:number,max:number}|{kind:'profile'}
 export type Setup={holeSaw:HoleSaw|null,receiver:string,angle:number,tilt:number,rise:boolean,stripe:number,drive:number,offset:number,along:number,diameter:number,shaped:boolean,axis:V,direction:V}
 export type SawTrial={midpoint:number,upper:number,lower:number,nominalAngle:number,nominalRise:boolean,diameter:number|null,backoff:number,maxFile:number,fileClock:number,reason:string|null}
@@ -53,7 +53,7 @@ export type Placement={
 }
 export type ScheduleOpt={reverse:boolean,fromTips:boolean,lead:number,extra:number,reserve?:number}
 export type Schedule=ScheduleOpt&{cutLength?:number|null,placement?:Placement|null,dieClock:number,farEndRoll:number,id:string,error?:string,from:'A'|'B',to:'A'|'B',developed:number,chord:number,total:number,trim:number,endTrim:number,remaining:number,rows:Row[],stockWarning:boolean,requestedLead:number,requestedExtra:number,provisional:boolean,tipAFromEdge:number|null,tipBFromEdge:number|null,cropWarning:boolean}
-export type Page='Overview'|'Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
+export type Page='Suspension'|'Overview'|'Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
 export type Panel='Geometry'|'Tubes'|'Wheels'|'Parts'|'Finish'|'Drawing'|'Library'|'Fit'
 export type ViewMode='bike'|'frame'|'print'
 export type Projection='spatial'|'side'|'rear'|'top'|'fork'|'clearance'|'profile'
@@ -65,7 +65,7 @@ export type Standard=Exclude<Category,'bikes'>
 export type Choices=Partial<Record<Standard|'front'|'rear',string>>
 export type Preset={id:string,title:string,grams?:number,group?:string,source?:keyof typeof sources,g?:Partial<G>,tubes?:Record<string,Partial<Tube>>}
 export type Part={category:string,title:string,name:string,file:string}
-export type Patch={weights?:Record<string,number|null>,reliefs?:Relief[],routes?:Fitting[],hoods?:Hood[],mounts?:Mount[],g?:Partial<G>,tubes?:Record<string,Partial<Tube>>,style?:Partial<Style>,choices?:Choices,name?:string,revision?:string,notes?:string}
+export type Patch={linkage?:import("./linkage/model").Edit|null,weights?:Record<string,number|null>,reliefs?:Relief[],routes?:Fitting[],hoods?:Hood[],mounts?:Mount[],g?:Partial<G>,tubes?:Record<string,Partial<Tube>>,style?:Partial<Style>,choices?:Choices,name?:string,revision?:string,notes?:string}
 export type DieReading={set:number,measured:number}
 export type DieTest={first:DieReading,second?:DieReading,pointer?:DieReading}
 export type Die={window?:import('./bench').BendRange,test?:DieTest,note?:string,before?:number,after?:number,limit?:number,wall?:number,id:string,name:string,radius:number,diameter:number,material:string,comp:number,percent:number,adjust:number}
@@ -79,7 +79,7 @@ export type Prefs={book?:import('./bench').Book,printers?:import('./printers').P
 export const library=catalog
 export const references=sources
 export const series=(key:string):Preset[]=>(catalog as unknown as Record<string,Preset[]>)[key]||[]
-export const tubeLabel:Record<string,string>={tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Chainstay',csL:'Chainstay · left',ss:'Seatstay',ssL:'Seatstay · left',brace:'Cross brace',cbr:'Chainstay bridge',sbr:'Seatstay bridge'}
+export const tubeLabel:Record<string,string>={linkage:'Suspension mock-up',tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Chainstay',csL:'Chainstay · left',ss:'Seatstay',ssL:'Seatstay · left',brace:'Cross brace',cbr:'Chainstay bridge',sbr:'Seatstay bridge'}
 export function activeIds(d:Design,s:Solution){
  const g=d.g
  return ['tt','dt','st','ht','bb','cs','csL','ss','ssL','brace','cbr','sbr'].filter(id=>s.tubes[id]&&!(id==='tt'&&!g.topPresent||id==='dt'&&!g.downPresent||id==='bb'&&!g.bbPresent))

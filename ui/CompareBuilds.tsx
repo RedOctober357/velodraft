@@ -28,6 +28,9 @@ const measures:[string,string,string?,number?][]=[
  ['postInsertion','Post insertion'],['postMargin','Room below post'],['postMinimumMargin','Above minimum'],['pedalGround','Pedal to ground'],['barX','Bar X'],['barY','Bar Y'],['saddleX','Saddle X'],['saddleY','Saddle Y'],
  ['frame','Frame','g'],['parts','Components','g'],['complete','Complete bike','g']
 ]
+const measurements=(r:Comparison)=>r.before.metrics.rearTravel!=null?[
+ ...measures.slice(0,10),['rearTravel','Rear wheel travel'],['rearSag','Rear wheel at sag'],['linkage','Other sweep gaps','mm',2],...measures.slice(10)
+] as typeof measures:measures
 const pos=(g?:Gap)=>g?(g.id==='crown'?'Fork crown':shopName(g.id)||g.id)+(g.station!=null?' · '+fmt(g.station,1)+' from A':g.compression!=null?' · '+fmt(g.compression,1)+' compressed':''):''
 const place=(r:Result,k:string)=>r.gaps[k]?pos(r.gaps[k]):k==='frame'?(r.weights.weighedFrame?'Whole-frame scale':r.weights.held.length?'Provisional':'Calculated + allowances'):''
 const weights=(r:Comparison)=>{
@@ -52,7 +55,7 @@ function table(doc:Doc,r:Comparison){
     ['Build',status(r),'',doc.name,doc.revision,null,current(r),setting(r)],
     ...names(doc,r).map(([k,a,b])=>['Component',k,'',a,b]),
     ...Object.entries(r.patch.g||{}).filter(([,v])=>typeof v==='number').map(([k,v])=>['Input',k,'',String((doc.design.g as any)[k]),String(v)]),
-    ...measures.map(([k,label,u='mm'])=>{
+    ...measurements(r).map(([k,label,u='mm'])=>{
        const a=r.before.metrics[k],b=r.after.metrics[k]
        return ['Measure',label,u,a,b,a==null||b==null?null:b-a,place(r.before,k),place(r.after,k)]
     }),
@@ -63,11 +66,12 @@ function table(doc:Doc,r:Comparison){
 function buildReport(ctx:PrintCtx,r:Comparison,title:string){
  const report=new Report(ctx,'Build comparison',current(r)+'    /    '+setting(r)+'    /    '+status(r)+'    /    '+title,'Pinned vs candidate','Build trial    /    Inspect fit and interfaces with actual parts')
  report.table(['Measure','Unit','Pinned','Candidate','Change','Candidate position'],[27,8,14,15,12,29],
-   measures.map(([k,label,u='mm',d=1])=>{
+   measurements(r).map(([k,label,u='mm',d=1])=>{
      const a=r.before.metrics[k],b=r.after.metrics[k]
      return {values:[label,u,a==null?'—':fmt(a,d),b==null?'—':fmt(b,d),a==null||b==null?'—':signed(b-a,d),place(r.after,k)],
-       color:r.after.gaps[k]&&b!=null&&b<ctx.doc.design.g.minGap?C.red:C.ink,bold:k==='complete'}
+       color:r.after.gaps[k]&&b!=null&&b<(ctx.doc.design.linkage?.hardware.minimum??ctx.doc.design.g.minGap)?C.red:C.ink,bold:k==='complete'}
    }),6.35,[0,1,5])
+ if(ctx.doc.design.linkage)report.paragraph('Suspension frame. Geometry is at paired sag. Travel and minimum gaps use separate sweeps. Moving link clearances show shock compression unless labeled front.')
  report.paragraph('1. Minimum front clearance sampled over fork travel. Gaps are estimated. A dash indicates missing data. A whole-frame reading supersedes the individual frame items.')
  if(r.audit)report.paragraph('Frame check · '+r.audit.tubes+' members · '+r.audit.bends+' bends · '+r.audit.mounts+' marks · maximum movement '+fmt(r.audit.maxDrift,5)+' mm in frame coordinates.')
  report.heading('Components')
@@ -122,7 +126,7 @@ export function CompareBuilds(){
     return state.tuning[k]??p?.g?.[k]??p?.[k.endsWith('Dia')?'dia':'tire']??pinned.design.g[k]
  }
  const ready=same&&r?.applicable&&!busy
- const target=pinned.design.g.minGap
+ const target=pinned.design.linkage?.hardware.minimum??pinned.design.g.minGap
  const a=r?.before.metrics,b=r?.after.metrics
  const details=r?notices(r):[]
  const badge=(k:string,n:number|null)=>n==null?'':r?.after.gaps[k]||r?.before.gaps[k]?n<0?'benchBad':n<target?'benchAmber':'':k.startsWith('post')&&n<0?'benchBad':''
@@ -166,7 +170,7 @@ export function CompareBuilds(){
      <div className="benchHead"><Segment label="Comparison details" value={tab} onChange={show} options={[[ 'geometry','Fit & clearance'],['weight','Mass ledger'],['parts','Parts']]}/>
       <small>{tab==='geometry'?'Gap target '+compact(target)+' mm · angles in degrees':tab==='weight'?'Weights in grams':'Catalog choices'}</small></div>
      <div className="benchRows">{tab==='geometry'?<table className="benchTable"><thead><tr><th>Measure</th><th>Pinned</th><th>Candidate</th><th>Change</th><th className="start">Limiting position</th></tr></thead>
-      <tbody>{measures.map(([k,label,unit='mm',d=1])=>{
+      <tbody>{measurements(r).map(([k,label,unit='mm',d=1])=>{
         const before=a![k],after=b![k]
         const orig=place(r.before,k),next=place(r.after,k)
         return <tr key={k} data-metric={k}><td>{label} · {unit}</td><td className={badge(k,before)}>{before==null?'—':fmt(before,d)}</td><td className={badge(k,after)}><b>{after==null?'—':fmt(after,d)}</b></td><td>{before==null||after==null?'—':signed(after-before,d)}</td>
@@ -177,7 +181,7 @@ export function CompareBuilds(){
        <tbody>{weights(r).map(w=><tr key={w.key}><td>{w.label}</td><td>{w.before==null?'—':fmt(w.before,1)}</td><td>{w.after==null?'—':fmt(w.after,1)}</td>
         <td>{signed((w.after??0)-(w.before??0),1)}</td><td>{w.original!==w.basis?w.original+' → ':''}{w.basis}</td></tr>)}</tbody></table>}
      </div>
-     <p>¹ Front gap is the minimum across sampled travel. Rear stations are measured from dropout A. A dash indicates unavailable data. Whole-frame readings replace the individual frame estimates. Verify component interfaces and physical clearances.</p>
+     <p>¹ Front gap is the minimum across sampled travel. {pinned.design.linkage?'Geometry is at paired sag. Rear gap positions use shock compression.':'Rear stations are measured from dropout A.'} A dash indicates unavailable data. Whole-frame readings replace the individual frame estimates. Verify component interfaces and physical clearances.</p>
     </section>
    </>}
   </div>

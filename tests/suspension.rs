@@ -557,3 +557,50 @@ fn example_sweeps_include_both_sides_and_the_installed_gears() {
         }
     }
 }
+
+#[test]
+fn single_pivot_closed_form_compression_and_return() {
+    // Independent circular fixture. Rotate by a known angle instead of
+    // prescribing shock travel. With equal pitch circles and a concentric
+    // main pivot both the free tangent and wrap lengths stay constant.
+    let axle = xy(-450., 0.);
+    let mut a = preset(Layout::Direct, axle);
+    a.points.insert("A".into(), [0., 0.]);
+    a.points.insert("E".into(), [150., 250.]);
+    a.points.insert("F".into(), [0., 250.]);
+    a.reference = Reference::Fixed;
+    a.cg_height = 1100.;
+    a.cog = 32;
+    let distance = |theta: f64| (150. - 250. * theta.sin()).hypot(250. - 250. * theta.cos());
+    a.stroke = 150. - distance(16f64.to_radians());
+    let m = Mechanism::new(&a, axle).unwrap();
+    let b = Bike {
+        front: xy(780., 0.),
+        ..benchmark()
+    };
+    let force = Forces::new(&a, b, &m.base).unwrap();
+    for i in (0..=80).chain((0..80).rev()) {
+        let theta = (i as f64 / 5.).to_radians();
+        let (sn, cs) = theta.sin_cos();
+        let expected = xy(-450. * cs, 450. * sn);
+        let eye = distance(theta);
+        let q = m.at(150. - eye).unwrap();
+        assert!(q.p[R].distance(expected) < 1e-7);
+        assert!(q.ic.unwrap().len() < 1e-7);
+        let leverage = 450. * cs * eye / (37500. * cs - 62500. * sn);
+        assert!((q.vel[R].y - leverage).abs() < 1e-8);
+        let g = b.ground(q.p[R], 0.).unwrap();
+        let y = force.compute(&q, &g, 32).unwrap();
+        let drive = y.drive.unwrap();
+        assert!(drive.growth.abs() < 1e-7 && drive.kick.unwrap().abs() < 1e-7);
+        // In a fixed frame with equal tire radii, project both rays to the
+        // vertical over the front contact. Subtract that contact's height.
+        let rise = 100. * (370. + 780. * (370. - 450. * sn) / (450. * cs)) / 1100.;
+        let squat = -100. * 780. * sn / (cs * 1100.);
+        assert!((y.rise.unwrap() - rise).abs() < 1e-7);
+        assert!((drive.squat.unwrap() - squat).abs() < 1e-7);
+    }
+    let end = m.at(a.stroke).unwrap();
+    assert!((end.travel - 450. * 16f64.to_radians().sin()).abs() < 1e-7);
+    assert!((m.arc(a.stroke).unwrap() - 450. * 16f64.to_radians()).abs() < 1e-6);
+}

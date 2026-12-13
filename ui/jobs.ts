@@ -141,10 +141,34 @@ export function jobSteps(ctx:Batch,method:Method){
      }
    }
    const jig=shop.jig
-   add('fit','Dry fit',[m.a,m.b,m.bends,ends,jig,isStay?doc.design.g.hubWidth:null],['Confirm fixture settings, gaps and alignment against the jig page.'])
+   const mount=doc.design.linkage
+   const support=mount?[mount.layout,mount.points,mount.hardware.offsets,mount.hardware.tab,mount.hardware.bearingOd]:undefined
+   add('fit','Dry fit',[m.a,m.b,m.bends,ends,jig,isStay?doc.design.g.hubWidth:null,...support?[support]:[]],['Confirm fixture settings, gaps and alignment against the jig page.'])
    add('tack','Tack',null,['Check fit and centerline before tacking.'])
    add('join','Join',null,['Recheck alignment against the frame datums.'])
    add('inspect','Final inspection',null,['Record the measured result and any follow-up.'])
+ }
+ const a=doc.design.linkage,r=ctx.motion
+ if(a&&r){
+   let hash=stamp(['moving rear inspection',a.layout])
+   const inspect=(code:string,title:string,settings:unknown,details:string[],hold='')=>{
+     hash=stamp([hash,code,settings,hold])
+     ops.push({id:'linkage.'+code,tube:'linkage',title,hash,details,hold})
+   }
+   const h=r.hardware,k=a.hardware
+   inspect('pivots','Confirm pivot datums',[r.setup.points,r.members,k.offsets,r.setup.hub,doc.design.g.headAngle,shop.jig],[
+     r.name+' · BB origin at full extension. Record measured centers from a physical mock-up.',
+     'Top-out spacing '+fmt(r.setup.hub,2)+' mm · check both pivot planes and the actual axle carrier.'])
+   inspect('stack','Check mounts & bearings',[h.eyes,h.pivots,k,r.stroke],[
+     k.shock+' · '+fmt(r.eye,2)+' × '+fmt(r.stroke,2)+' mm. Verify the body, mounts and spacers.',
+     h.bearings+' bearings · '+k.bearingId+' × '+k.bearingOd+' × '+k.bearingWidth+' mm. Check actual shoulders and engagement.'],h.holds.join(' '))
+   const blocked=r.gaps.filter(q=>q.value<q.minimum)
+   inspect('sweep','Verify physical sweep',[r.gaps,r.bike,r.travel],[
+     'Remove load and check the mock-up through full travel. Inspect both sides, steering, cranks, tire, saddle and hoses.',
+     'Study minimum '+fmt(r.gaps[0]?.value,2)+' mm. Record the actual minimum and where it occurs.'],
+     blocked.map(g=>g.check+' · '+g.side+' '+fmt(g.value,2)+' mm, needs '+fmt(g.minimum,1)+' mm.').join(' '))
+   inspect('review','Record independent review',[r.warnings,r.setup.ring,r.setup.pitch,a.chain,a.cog,a.hub,a.brake,a.sag,a.center,a.cgX,a.cgHeight,a.reference,a.fork,a.spring,a.rate,a.preload,a.curve,a.idlerTeeth,a.under],[
+     'Record checks of load paths, fasteners, stops and independent geometry. The study supplies no moving-link cuts or structural approval.'])
  }
  return {ops,diagrams}
 }

@@ -20,6 +20,12 @@ export function buildSpec(ctx:Scene){
  push('Rear wheel',label('rear','WHEELS'),wheel('rear'))
  push('Hubs',label('hub'),`F ${c(g.frontAxle)} × ${c(g.frontHub)}   /   R ${c(g.rearAxle)} × ${c(g.hubWidth)}`)
  push('Dropouts',label('hanger','REARDROPOUTS',g.hanger),`${g.dropoutType} · ${g.hanger} · thread pitch ${c(g.axleThread)}`)
+ if(doc.design.linkage){
+   const a=doc.design.linkage,k=a.hardware
+   push('Suspension',a.layout+' · '+fmt(m.rearTravel)+' mm rear',fmt(a.sag)+'% shock sag · '+fmt(m.averageLeverage,3)+' mean leverage')
+   push('Shock',k.shock,fmt(m.shockEye)+' x '+fmt(a.stroke)+' · '+(k.trunnion?'Trunnion at '+(k.bodyAtF?'F':'E'):'Through-bolt')+' · '+fmt(k.widthE)+' / '+fmt(k.widthF)+' wide')
+   push('Pivots',k.bearingCount+' bearings / pivot',k.bearingId+' x '+k.bearingOd+' x '+k.bearingWidth+' mm · check stacks on suspension sheet')
+ }
  push('Fork',label('fork','FORK'),`A–C ${fmt(m.forkAC)} · axial ${fmt(m.forkAxial)} · offset ${c(g.rake)} · ${g.forkType==='suspension'?c(g.travel)+' travel / '+c(g.sag)+' sag · '+forkFinish(g):'rigid'}`)
  push('Headset',label('headset','HEADSET',g.headset),`Stacks ${c(g.upperStack)} / ${c(g.lowerStack)} · crown seat Ø${c(g.crownRace)}`)
  push('Stem',label('stem','STEM'),`${c(g.stem)} × ${c(g.stemAngle)}° · clamp Ø${c(g.stemClamp)} · ${c(g.spacers)} spacers`)

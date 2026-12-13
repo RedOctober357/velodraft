@@ -34,6 +34,7 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
     <Button icon={SlidersHorizontal} onClick={()=>show('cal')}>Calibrate my jig</Button>
    </Section>
    <Section name="Independent checks">
+    {v.s.motion&&<Hint>Rear datum at full extension. Use the suspension study to locate the pivots.</Hint>}
     <Stat label="BB to rear axle" n={m.chainstay} d={2}/>
     <Stat label="BB to lower head" n={Math.hypot(m.htx,m.hty)} d={2}/>
     <Stat label="Rear to head datum" n={Math.hypot(head.x-axle.x,head.y-axle.y)} d={2}/>

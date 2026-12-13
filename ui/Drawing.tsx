@@ -50,7 +50,7 @@ function Markups(){
  const v=useV(),{layer,layers,prefs,pref,doc,tool,setTool,sub,setSub}=v
  const marks=doc.drawing.marks,q=marks.find(m=>m.id===sub)||marks.at(-1)
  const choose=(k:string)=>{
-  v.setSim('sagged')
+  v.setSim(v.doc.design.linkage?'unloaded':'sagged')
   if(k!=='select')layers({annotations:true})
   setTool(tool===k?'select':k)
  }

@@ -681,3 +681,72 @@ mod tests {
         assert!((segment(-x, x, x + y, -x + y, 2., 3.).0 - 37.).abs() < 1e-8)
     }
 }
+
+// The interactive solution shares the component clearance values with the
+// full sweep. Keep this out of the inner loop of the target search.
+pub fn component_checks(d: &Design, s: &mut Solved) -> Result<()> {
+    let Some(a) = &d.linkage else { return Ok(()) };
+    let m = Mechanism::new(a, s.p["rear"])?;
+    let gaps = evaluate(d, s, &m)?;
+    let profile = if d.g.bb_present {
+        crate::arms::pair(&d.g, s)
+    } else {
+        None
+    };
+    let mut arms = serde_json::Map::new();
+    for g in &gaps {
+        if g.value < g.minimum {
+            s.flag(
+                "warning",
+                "linkage",
+                "suspension-sweep",
+                format!(
+                    "{} · {} · {}. {:.2} mm, target {:.2} mm at {:.2} mm shock and {:.2} mm fork.",
+                    g.check, g.side, g.detail, g.value, g.minimum, g.compression, g.fork
+                ),
+            );
+        }
+        let (key, drive) = match g.check.as_str() {
+            "Crank / links" => {
+                if g.side == "Drive" {
+                    ("csArmGap", true)
+                } else {
+                    ("csLArmGap", false)
+                }
+            }
+            "Ring / links" => ("ringGap", true),
+            _ => continue,
+        };
+        if g.value >= s.m[key] {
+            continue;
+        }
+        s.set(key, g.value);
+        if key == "ringGap" {
+            continue;
+        }
+        s.set("crankGap", s.m["crankGap"].min(g.value));
+        if let Some(p) = &profile {
+            let instant = m.at(g.compression)?;
+            let bars = hardware::bars(a, &instant.p, d.g.hub_width);
+            arms.insert(
+                if drive { "cs" } else { "csL" }.into(),
+                serde_json::json!({
+                    "gap":g,"origin":p.source,"outline":if drive{&p.right}else{&p.left},"bars":bars
+                }),
+            );
+        }
+    }
+    let kit = hardware::report(a, &m.base, d.g.hub_width);
+    for hold in kit["holds"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|q| q.as_str())
+    {
+        s.flag("warning", "linkage", "suspension-hardware", hold);
+    }
+    if let Some(cache) = &mut s.motion {
+        cache["arms"] = serde_json::Value::Object(arms);
+    }
+    Ok(())
+}

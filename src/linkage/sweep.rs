@@ -200,6 +200,20 @@ pub fn report(d: &Design, s: &Solved, args: &Value) -> Result<Value> {
     "members":a.edges().iter().map(|(i,j)|json!({"id":format!("{}{}",KEYS[*i],KEYS[*j]),"length":m.base[*i].distance(m.base[*j])})).collect::<Vec<_>>(),
     "nodes":a.nodes().iter().map(|i|json!({"id":KEYS[*i],"body":a.body(*i)})).collect::<Vec<_>>(),
     "warnings":warnings,"hardware":kit,"gaps":gaps,"gears":gears,"readings":readings});
+    if args["frames"] == true {
+        // Keep the witnesses at the actual minima, independent of the chart sampling grid.
+        let mut frames = Vec::new();
+        for gap in &gaps {
+            let p = m.at(gap.compression)?;
+            let mut witness = frame(a, &p.p, d.g.hub_width);
+            witness["front"] = json!(b.ground(p.p[R], gap.fork)?.front);
+            frames.push(witness);
+        }
+        summary["gapFrames"] = json!(frames);
+        for (j, row) in readings.iter().enumerate() {
+            summary["readings"][j]["frame"] = frame(a, &m.at(row.s)?.p, d.g.hub_width);
+        }
+    }
     if args["rows"] != false {
         summary["rows"] = json!(rows);
     }

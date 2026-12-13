@@ -208,7 +208,7 @@ export function DriveHubs(){
  </>
 }
 function Dropouts(){
- const {g,m,geo,setSub,setModal}=useV(),udh=['full','udh'].includes(g.hanger)
+ const {g,m,geo,setSub,setModal,s,go}=useV(),udh=['full','udh'].includes(g.hanger)
  return <>
   <Section name="Hub spacing"><DriveHubs/>
    <Hint>OLD is the assembled hub width. The stay endpoints follow that dimension and their own insets.</Hint>
@@ -230,14 +230,15 @@ function Dropouts(){
    <Jump part="Drivetrain">Chainline & cranks</Jump>
   </Section>
   <Section name="Wheel position">
-   <Button kind="subtle" icon={ArrowLeftRight} onClick={()=>setModal('slider')}>Sliding dropouts</Button>
+   {!s.motion&&<Button kind="subtle" icon={ArrowLeftRight} onClick={()=>setModal('slider')}>Sliding dropouts</Button>}
    {g.sliderModel!=='fixed'&&<Stat label="Aft of forward stop" n={g.sliderPosition} d={2}/>} 
    <Stat label="Rear center" n={m.chainstay}/>
    <Stat label="BB to axle X" n={m.chainX}/>
    <Num k="minGap" label="Target clearance" min={0}/>
+   {s.motion?<Button onClick={()=>go('Suspension')}>Review rear suspension</Button>:<>
    <Stat label="Tire to chainstay" n={m.chainstayGap} warn={m.chainstayGap<g.minGap}/>
    <Stat label="Tire to seatstay" n={m.seatstayGap} warn={m.seatstayGap<g.minGap}/>
-   <Jump part="cs">Edit ends, yoke & stays</Jump>
+   <Jump part="cs">Edit ends, yoke & stays</Jump></>}
   </Section>
  </>
 }
@@ -266,12 +267,12 @@ function Fork(){
    <Num k="sag" label="Design sag" min={0} max={g.travel}/>
    <NumberBox label="Percent sag" v={percent} unit="%" min={0} max={100} set={n=>geo({sag:n*g.travel/100})}/>
    <div className="quickValues">{[0,15,20,25,30].map(a=><button key={a} className={Math.abs(percent-a)<.01?'active':''} onClick={()=>geo({sag:g.travel*a/100})}>{a}%</button>)}</div>
-   <Hint>Design sag sets the fork length used to solve the frame. Preview positions below keep the frame fixed.</Hint>
+   <Hint>{v.s.motion?'Geometry uses full extension. Sag moves the front and rear together. Set shock sag in Suspension.':'Design sag sets the fork length used to solve the frame. Preview positions below keep the frame fixed.'}</Hint>
    <Segment value={v.sim} onChange={v.setSim} label="Suspension preview" options={[['unloaded','Extended'],['sagged','Design'],['bottomOut','Bottom']]}/>
    <Stat label="Head angle" n={m[v.sim+'HeadAngle']} u="°" d={2}/>
    <Stat label="BB height" n={m[v.sim+'BbHeight']}/>
    <Stat label="Trail" n={m[v.sim+'Trail']}/>
-   <Button icon={Activity} onClick={()=>v.setModal('sag')}>Compare travel positions</Button>
+   <Button icon={Activity} onClick={()=>{if(v.s.motion){v.go('Suspension');v.setSub('suspension-curves')}else v.setModal('sag')}}>Compare travel positions</Button>
   </Section>}
   <Section name="Compatibility">
    <Stat label="Tire to down tube" n={m.frontGap} warn={m.frontGap<g.minGap}/>
@@ -383,9 +384,10 @@ function Drivetrain(){
    {g.armMode==='flat'&&<Num k="crankThick" label="Arm thickness" min={1}/>}
    <Button icon={Ruler} onClick={()=>v.setModal('arms')}>Arm shape & boots</Button>
    <Switch label="Bash guards" sub="Illustration only · check fit on the bike" value={g.armGuard} set={armGuard=>geo({armGuard})}/>
+   {v.s.motion?<Button onClick={()=>v.go('Clearance')}>Review moving link gaps</Button>:<>
    <Stat label="Arm to stay" n={m.crankGap===999?'Check':m.crankGap} u={m.crankGap===999?'':'mm'} warn={m.crankGap===999||m.crankGap<g.minGap}/>
    <PartWarnings areas={['crank']}/>
-   <Stat label="Ring to stay" n={m.ringGap} warn={m.ringGap<g.minGap}/>
+   <Stat label="Ring to stay" n={m.ringGap} warn={m.ringGap<g.minGap}/></>}
    <Button icon={Table2} onClick={()=>v.setModal('gears')}>Gear chart & cadence</Button>
   </Section>
   <Section name="Gearing">

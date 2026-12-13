@@ -15,13 +15,14 @@ import {recentPackets} from './packetHistory'
 import {nextRevision,revisionData,Comparison,Difference,sections,changesCSV,sheetChanges,Impact,display,changeText,sheetReason,sheetRange,rowName} from './revisions'
 import './revision.css'
 
+import {packetMotion} from './linkage/useReport'
 export async function shopBatch(scene:Scene,prefs:Prefs):Promise<Batch>{
  const {shop,print,stockRack:rack}=prefs,design=scene.doc.design
- const [cuts,runs]=await Promise.all([
+ const [motion,cuts,runs]=await Promise.all([packetMotion(scene.doc),
    rpc<ShopCuts>('shop_miters',{design,saws:shop.saws,slayer:shop.slayer}),
    rpc<Record<string,Schedule>>('schedules',{design,options:shop.schedule})
  ])
- return {...scene,shop,print,rack,...cuts,runs}
+ return {...scene,shop,print,rack,...cuts,runs,motion}
 }
 
 type Pair={a:Scene,b:Scene,proposal:boolean}

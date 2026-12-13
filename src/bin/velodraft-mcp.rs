@@ -109,10 +109,11 @@ fn describe()->Value{
     "bends":"Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions."})
 }
 fn compare(a:&Value,b:&Value,args:&Value,live:Option<&(String,String)>)->Result<Value,String>{
-    let base=solve_doc(a)?;let s=solve_doc(b)?;
+    let base=inspect_doc(a)?;let s=inspect_doc(b)?;
     let mut diff=json!({});
     for (k,n) in &s.m{
         if let Some(old)=base.m.get(k){if (old-n).abs()>0.0001{
+            if k.ends_with("Gap")&&(*old==999.||*n==999.){continue}
             let r=|v:f64|(v*1000.).round()/1000.;
             diff[k]=json!({"before":r(*old),"after":r(*n),"delta":r(n-old)});
         }}
@@ -205,11 +206,15 @@ impl State{
                 _=>Err("Unknown group.".into())
             },
             "measurements"=>{
-                let s=solve_doc(doc)?;
+                let s=inspect_doc(doc)?;
+                let mut values=json!(s.m);
+                if s.motion.is_some(){
+                    for (k,n) in &s.m{if k.ends_with("Gap")&&*n==999.{values[k]=Value::Null}}
+                }
                 if let Some(keys)=a["keys"].as_array(){
                     let mut m=json!({});
                     for v in keys{let k=v.as_str().unwrap_or_default();
-                        if let Some(n)=s.m.get(k){m[k]=json!(n)}
+                        if let Some(n)=values.get(k){m[k]=n.clone()}
                         else if let Some(n)=s.p.get(k){m[k]=json!(n)}
                         else{return Err(format!("Unknown measurement or coordinate '{k}'."))}
                     }
@@ -221,7 +226,7 @@ impl State{
                     if !available(&s,&data.g,id){continue}
                     members[id]=json!({"a":t.a,"b":t.b,"chord":t.chord,"developed":t.length,"blank":if t.pattern_ok{Some(t.blank)}else{None},"mass":t.mass,"stock":t.stock_plan});
                 }
-                Ok(json!({"measurements":s.m,"points":s.p,"tubes":members,"mounts":s.mounts,"routes":s.routes,"reliefs":s.reliefs,"issues":s.issues}))
+                Ok(json!({"measurements":values,"points":s.p,"tubes":members,"mounts":s.mounts,"routes":s.routes,"reliefs":s.reliefs,"issues":s.issues}))
             },
             "fixture_setup"=>shop_tools::fixture(doc,&shop_tools::source(self.live.as_ref())?),
             "preview_die_setup"=>shop_tools::preview(doc,&shop_tools::source(self.live.as_ref())?,a),
