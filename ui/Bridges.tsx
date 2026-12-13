@@ -23,7 +23,7 @@ export function BridgeControls(){
     <Select aria="Bridge reference" value={mode} set={pick} options={[['gap','Tire gap at crown'],['axle','Axle to bridge center'],['run','Along stay from dropout'],['hole','Axle to drilled face']]}/>
     {mode==='gap'?<Num k={gapKey} label="Crown gap" min={0}/>:<Num k={key} label={mode==='run'?'From dropout A':mode==='axle'?'From axle':cs?'To lower face':'To upper face'} min={0}/>}
     <Num k={leftKey} label="Left adjustment" help="Extra distance along the non-drive stay, positive toward the front of the bike."/>
-    <small>{mode==='gap'?'Follows tire size. Use an axle reference to keep the bridge fixed.':mode==='run'?'Centerline distance along each formed stay from its own dropout.':'Radial distance in the frame side view. The auxiliary view shows both stays.'}</small>
+    <small>{mode==='gap'?'Follows tire size. Use an axle reference to keep the bridge fixed.':mode==='run'?'Centerline distance along each formed stay from its own dropout.':'Radial distance in the frame side view. The leveled top view shows both stays.'}</small>
     <Stat label="Drive station" n={value('Run')} d={2}/>
     <Stat label="Non-drive station" n={value('LeftRun')} d={2}/>
     <Stat label="Skew from square" n={value('Skew')} u="°" d={2}/>

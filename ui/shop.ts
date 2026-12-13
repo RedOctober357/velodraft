@@ -32,9 +32,10 @@ export const stayEnd=(scene:Scene,id:string)=>{
 export function localViews(m:TubeModel){
  const axis=unit(xy(sub(m.b,m.a))), normal=perp(axis)
  const side=(p:V)=>pt(dot(sub(p,m.a),axis), dot(sub(p,m.a),normal))
- const plan=(p:V)=>pt(dot(sub(p,m.a),axis),p.z)
+ // With A at the left, a true top view puts the drive side at the bottom.
+ const plan=(p:V)=>pt(dot(sub(p,m.a),axis),-p.z)
  const sideOutline=m.outlines.map(side)
- const topOutline=m.plan
+ const topOutline=m.plan.map(q=>pt(q.x,-q.y))
  const s=m.stations.map(v=>side(v.p)),z=m.stations.map(v=>plan(v.p))
  return {axis,normal,side,plan,sideOutline,topOutline,s,z,run:side(m.b).x}
 }

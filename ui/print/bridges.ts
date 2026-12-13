@@ -48,11 +48,11 @@ export function bridgeDiagram(ctx:Scene,cs:boolean,w=240,h=107){
  const clip={x:0,y:8,w,h:h-16}
  q.place(plot,0,0,1,clip)
  q.line(0,8,w,8,.16,C.soft);q.line(0,h-8,w,h-8,.16,C.soft)
- q.text(2,5.1,'DRIVE   /   A',3,C.navy,'bold')
- q.text(w-2,5.1,enabled?'Auxiliary view    /    Reference only':'Preview    /    Bridge off',3,C.muted,'plain','end')
- q.text(2,h-2.2,'NON-DRIVE   /   B',3,C.navy,'bold')
+ q.text(2,5.1,'NON-DRIVE   /   B',3,C.navy,'bold')
+ q.text(w-2,5.1,enabled?'Leveled top view    /    Reference only':'Preview    /    Bridge off',3,C.muted,'plain','end')
+ q.text(2,h-2.2,'DRIVE   /   A',3,C.navy,'bold')
  q.text(w-2,h-2.2,cs?'Toward BB shell   >':'Toward seat tube   >',3,C.muted,'plain','end')
- for(const [p,sign,mark] of [[A,-1,'A'],[B,1,'B']] as const){
+ for(const [p,sign,mark] of [[A,1,'A'],[B,-1,'B']] as const){
    q.line(p.x,p.y,p.x+6,p.y+sign*6,.25,color)
    q.tag(p.x+7,p.y+sign*7,mark,3.45,color)
  }

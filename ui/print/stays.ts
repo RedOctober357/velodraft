@@ -20,7 +20,7 @@ export function layout(ctx:PrintCtx,id:string,mode:StayMode,reverse=false){
  const maxSide=Math.max(0,...sideY),minSide=Math.min(0,...sideY),maxPlan=Math.max(0,...planY),minPlan=Math.min(0,...planY)
  const left=id.endsWith('L'),dy=bare?7:13
  const sideBase=dy+maxSide,sideHeight=sideOn?sideBase-minSide+(bare?4:8):0
- const planBase=sideHeight+dy+maxPlan,planHeight=auxOn?dy+maxPlan-minPlan+(bare?4:left?8:5):0
+ const planBase=sideHeight+dy+maxPlan,planHeight=auxOn?dy+maxPlan-minPlan+(bare?4:left?5:8):0
  const pad=10-minX
  const q=new Sheet(maxX+pad+10,sideHeight+planHeight,tubeLabel[id])
  const draw=(p:V,y:number)=>pt(p.x+pad,y-p.y)
@@ -76,7 +76,7 @@ export function layout(ctx:PrintCtx,id:string,mode:StayMode,reverse=false){
   if(auxOn&&!bare)q.line(1,sideHeight-1,q.w-1,sideHeight-1,.18,C.soft)
  }
  if(auxOn){
-  layoutLabel(sideHeight,'AUXILIARY   /   Drive side up',`A  Dropout   /   B  ${stayEnd(ctx,id)}   /   ${fmt(tube.chord,2)} mm chord`)
+  layoutLabel(sideHeight,'LEVELED TOP   /   Drive side below',`A  Dropout   /   B  ${stayEnd(ctx,id)}   /   ${fmt(tube.chord,2)} mm chord`)
   q.layer='DATUM'
   q.line(pad-1,planBase,q.w-9,planBase,.16,C.muted,[6,2,1,2])
   if(!bare)q.text(q.w-7,planBase+1,'CL',2.7,C.muted,'bold')
@@ -96,7 +96,7 @@ export function layout(ctx:PrintCtx,id:string,mode:StayMode,reverse=false){
     }
    }
   outline(topOutline.map(tops),z.map(tops))
-  showBends(tops,planBase,maxPlan,minPlan,!left)
+  showBends(tops,planBase,maxPlan,minPlan,left)
   if(bridge)station(tops(plan(bridge)))
   ends(tops(plan(tube.a)),tops(plan(tube.b)))
  }
@@ -110,7 +110,7 @@ function bridgeMark(ctx:PrintCtx,id:string){
 }
 export function stayTemplates(ctx:PrintCtx,id:string,mode:StayMode){
  const rev=ctx.shop.schedule.reverse,q=layout(ctx,id,mode,rev)
- const title=stayTitle(id)+'  /  '+({both:'Two views',side:'Side view',plan:'Auxiliary',pair:'Pair on centerline',bare:'Clean profiles'}[mode])
+ const title=stayTitle(id)+'  /  '+({both:'Two views',side:'Side view',plan:'Leveled top',pair:'Pair on centerline',bare:'Clean profiles'}[mode])
  const desc=`A at dropout  /  B at ${stayEnd(ctx,id)}  /  Bend order from ${rev?'B':'A'}`+(bridgeMark(ctx,id)||'  /  Black outline · blue tangencies')
  const pages=tile(q,ctx,title,desc)
  // Never break the side and auxiliary elevations across each other when the
@@ -123,7 +123,7 @@ export function stayTemplates(ctx:PrintCtx,id:string,mode:StayMode){
 }
 function stayTemplatesSingle(ctx:PrintCtx,id:string,mode:'side'|'plan'){
  const q=layout(ctx,id,mode,ctx.shop.schedule.reverse)
- return tile(q,ctx,stayTitle(id)+'  /  '+(mode==='side'?'Side':'Auxiliary'),'A at dropout  /  B at '+stayEnd(ctx,id)+'  /  Bend order from '+(ctx.shop.schedule.reverse?'B':'A')+bridgeMark(ctx,id))
+ return tile(q,ctx,stayTitle(id)+'  /  '+(mode==='side'?'Side':'Leveled top'),'A at dropout  /  B at '+stayEnd(ctx,id)+'  /  Bend order from '+(ctx.shop.schedule.reverse?'B':'A')+bridgeMark(ctx,id))
 }
 export function summary(q:Sheet,x:number,y:number,width:number,items:[string,string][],height=16){
  const cell=width/items.length

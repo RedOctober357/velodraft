@@ -6,6 +6,8 @@ import {wrapPages} from './wraps'
 import {millCard} from './mill'
 import {runCard,stayTemplates,StayMode} from './stays'
 
+import {StayPair} from '../rear'
+import {rearSheets} from './rear'
 import {bossSheets} from './mounts'
 import {bridgeSheet} from './bridges'
 import {gapsReport} from './gaps'
@@ -21,6 +23,8 @@ export const jobs={
  Wheels:'Wheels & gearing',
  Clearance:'Stay clearance',
  Stays:'Stay drawings',
+ Rear:'Installed stay pair',
+ RearFull:'Installed top view · 1:1',
  Bridges:'Stay bridges',
  Mounts:'Bottle & cargo bosses',
  Bends:'Bender record',
@@ -32,7 +36,7 @@ export const jobs={
  Scale:'Printer scale check'
 }
 export type Job=keyof typeof jobs
-export type Layout={kind:Job,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
+export type Layout={kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
 export type Batch=PrintCtx&{pats:Pattern[],runs:Record<string,Schedule>,prefs:Prefs}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
@@ -61,6 +65,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Pack')return makePacket(ctx,opt)
  if(kind==='Stock')return ids.map(key=>stockCard(ctx,key))
  if(kind==='Cut')return [cutList(ctx)]
+ if(kind==='Rear'||kind==='RearFull')return rearSheets(ctx,opt.pair??'cs',opt.station,kind==='RearFull')
  if(kind==='Mounts'){
     const rows=bossSheets(ctx)
     if(!rows.length)throw Error('Enable a row in Parts → Cargo before printing.')

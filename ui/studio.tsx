@@ -25,6 +25,7 @@ export function useStudio(state:Boot,first:Bundle){
  const [sharing,share]=useState(false),[proposal,setProposal]=useState<Proposal>(),[shareKey,setShareKey]=useState('')
  const [sub,setSub]=useState<string>('Frame'),[hover,setHover]=useState(''),[version,tick]=useState(0)
  const [sim,setSim]=useState<'sagged'|'unloaded'|'bottomOut'>('sagged')
+ const [probe,setProbe]=useState<{cs?:number,ss?:number}>({})
  const [gapSelection,selectGap]=useState('')
  const [refPoint,setRefPoint]=useState('bb')
  const later=useRef<(()=>void)|null>(null)
@@ -94,7 +95,7 @@ export function useStudio(state:Boot,first:Bundle){
     const s=await rpc<Solution>('solve',{design:file.doc.design})
     before.current=[];after.current=[];saved.current=markSaved?file.doc:first.doc
     set({...file,s});setGhost(false);setSnapshot(undefined);go('Design');setPanel('Geometry');setCollapsed(false)
-    setView('side');setModel('bike');setId('tt');setNotch('tt');setEnd('A');selectGap('');setStay('cs');setSim('sagged');setFocus(undefined)
+    setView('side');setModel('bike');setId('tt');setNotch('tt');setEnd('A');selectGap('');setProbe({});setStay('cs');setSim('sagged');setFocus(undefined)
     share(false);setProposal(undefined);setTool('select')
     addRecent(file.path||file.source)
     if(file.source)say('Imported a copy. Save as .velo to keep your original intact.','ok')
@@ -183,7 +184,7 @@ export function useStudio(state:Boot,first:Bundle){
  })
  return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
  model,setModel,view,setView,focus,setFocus,modal,setModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
- snapshot,setSnapshot,ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,refPoint,setRefPoint,gapSelection,selectGap,
+ snapshot,setSnapshot,ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
  draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit:(next:Scene,record=true)=>action(()=>commit(next,record)),evaluate:(next:Doc,record=true)=>action(()=>evaluate(next,record)),pick,load,launch,open,save,dismiss,proceed,close,pin,confirm}
 }
 export type Studio=ReturnType<typeof useStudio>

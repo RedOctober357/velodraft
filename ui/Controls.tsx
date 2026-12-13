@@ -63,7 +63,7 @@ export function NumberBox({label,v,unit='mm',set,convert='mm',digits=2,step,focu
  const [value,change]=useState(view(v)),[bad,invalid]=useState(false)
  const {say,failure,version}=useV()
  useEffect(()=>{if(failure&&document.activeElement!==input.current)change(view(v))},[failure])
- useEffect(()=>{if(document.activeElement!==input.current||v!==old.current){old.current=v;change(view(v));invalid(false)}},[v,convert,digits,version])
+ React.useLayoutEffect(()=>{if(document.activeElement!==input.current||v!==old.current){old.current=v;change(view(v));invalid(false)}},[v,convert,digits,version])
  useEffect(()=>{if(focus||auto){input.current?.focus();input.current?.select()}},[focus])
  const apply=(str:string)=>{
    if(!str.trim()||str===view(v)){change(view(v));invalid(false);return}

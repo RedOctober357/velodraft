@@ -1,4 +1,6 @@
 import {Batch} from '../print/book'
+import {referenceStops,rearSlice,stationMax,pairs} from '../rear'
+import {face} from '../mountModel'
 import {profile,activeIds,shopName,shortName} from '../types'
 import {buildSpec} from '../print/spec'
 import {hardware,condition} from '../print/gaps'
@@ -22,7 +24,7 @@ export function csv(t:DataTable){
  return '\uFEFF'+[t.columns,...t.rows].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
 }
 export const tableTitles={
- geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',clearance:'Stay clearance',stock:'Tube cut list',
+ geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
 }
 export type TableName=keyof typeof tableTitles
@@ -54,6 +56,35 @@ export function tableData(b:Batch,name:TableName):DataTable{
    ])
  }
  if(name==='spec')return table(['Component','Selection','Layout dimensions (mm unless noted)'],buildSpec(b).map(p=>[p.part,p.name,p.detail]))
+ if(name==='mounts')return table(['Row','Mark','Tube','Face','From A mm','From B mm','X skin mm','Y skin mm','Z skin mm','Wall mm','Boss OD mm','Projection mm','Pitch mm','Stop from seat lip mm','Envelope gap mm','Nearest','Holds'],s.mounts.flatMap((p,i)=>{
+   if(!p.spec.enabled)return []
+   const q=p.spec
+   return Array.from({length:q.count},(_,j)=>{
+      const k=p.marks.find(x=>x.number===j+1)
+      return [i+1,j+1,shopName(q.tube),face(q),k?.a,k?.b,k?.skin.x,k?.skin.y,k?.skin.z,k?.wall,q.diameter,q.height,q.count>1?q.pitch:null,p.stop,p.gap,p.nearest,p.holds.join(' ')]
+   })
+ }))
+ if(name==='rear'){
+    const rows:Cell[][]=[],max=stationMax(b)
+    for(const pair of pairs){
+       const stops=referenceStops(b,pair)
+       const refs=new Map<number,string[]>()
+       for(let x=0;x<=max&&x<5000;x+=10)refs.set(x,[])
+       for(const [label,x] of stops){
+         const delta=[...refs.keys()].find(t=>Math.abs(t-x)<.0001)
+         const pos=delta??x
+         refs.set(pos,[...(refs.get(pos)||[]),label])
+       }
+       for(const [x,labels] of [...refs].sort(([a],[b])=>a-b)){
+         const r=rearSlice(b,x,pair),sides=[r.left,r.right].flatMap(t=>{
+            const c=t.valid&&t.centers.length===1?t.centers[0]:undefined
+            return [c?.d,c?.p.x,c?.p.y,t.valid?t.lo:null,t.valid?t.hi:null]
+         })
+         rows.push([pair.toUpperCase(),x,labels.join(' / '),r.inside,r.span,r.outside,r.middle,...sides,(!s.tubes[pair].form_ok||!s.tubes[pair+'L'].form_ok)?'Hold':''])
+       }
+    }
+    return table(['Pair','Forward of axle mm','Reference','Inside span mm','Axis span mm','Outside span mm','Window midpoint Z mm',...['Left','Drive'].flatMap(side=>['along stay from A mm','axis Z mm','axis Y from BB mm','min Z mm','max Z mm'].map(label=>side+' '+label)),'Shape status'],rows)
+ }
  if(name==='clearance')return table(['Stay','Against','Status','Gap mm','Target mm','Station from A mm','X mm','Y mm','Z mm','Inboard face Z mm','Inner radius mm','Outer radius mm'],s.gaps.map(c=>[shopName(c.id),hardware(b,c),condition(b,c),c.valid?c.gap:null,g.minGap,c.valid?c.station:null,c.valid?c.center.x:null,c.valid?c.center.y:null,c.valid?c.center.z:null,c.kind==='tire'?null:c.face,c.low,c.high]))
  if(name==='stock'){
    return table(['Tube','A','B','Material','Stock ID','A height mm','A width mm','B height mm','B width mm','A wall mm','Center wall mm','B wall mm','Chord mm','Developed mm','A trim mm','B trim mm','Tip length mm','Usable mm','Crop A mm','Crop B mm','Estimated mass g','Review'],

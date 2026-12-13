@@ -179,7 +179,7 @@ export function stayDxf(scene:Scene,id:string){
  const ox=Math.min(0,...sideOutline.map(p=>p.x))
  const low=Math.min(0,...sideOutline.map(p=>p.y)),high=Math.max(0,...topOutline.map(p=>p.y))
  const dy=low-high-52,aux=(v:V)=>off(v,0,dy)
- const out=new Drawing(shopName(id),'Side A at 0,0 with X toward B. Auxiliary Y is lateral position from the marked centerline, positive to drive.')
+ const out=new Drawing(shopName(id),'Side A at 0,0 with X toward B. Leveled top view has drive below the marked centerline. +Y is non-drive.')
  out.poly('SIDE_SKIN',sideOutline,true);out.poly('SIDE_AXIS',s,false,5)
  out.line('SIDE_REF',pt(0,0),pt(run,0),9)
  const a=side(m.a),b=side(m.b)
@@ -189,7 +189,7 @@ export function stayDxf(scene:Scene,id:string){
  const c=aux(plan(m.a)),d=aux(plan(m.b))
  out.cross('END_CENTERS',c);out.cross('END_CENTERS',d)
  out.label('NOTES',pt(ox,Math.max(...sideOutline.map(p=>p.y))+12),shopName(id)+' / Side / A to B / mm',5)
- out.label('NOTES',pt(ox,dy+high+12),'Auxiliary / +Y to drive / Centerline Y = '+compact(dy,6),5)
+ out.label('NOTES',pt(ox,dy+high+12),'Leveled top / drive below / CL Y = '+compact(dy,6),5)
  for(const p of [a,c])out.label('ENDS',off(p,-14,-2),'A',5,5)
  for(const p of [b,d])out.label('ENDS',off(p,10,-2),'B',5,5)
  for(const b of m.bends){
@@ -236,3 +236,64 @@ export function patternDxf(scene:Scene,pats:Pattern[],id:string,ends:'both'|'A'|
  return out
 }
 
+
+
+// Model space is millimetres. Plan Y is positive to the left of the bike.
+// Sections are viewed from the rear, so X is positive to the drive side.
+import {projectedTube,projectRear,StayPair,rearSlice,trialStation,tirePlan,sectionName,stationMax} from '../rear'
+export function rearDxf(ctx:Scene,pair:StayPair,station:number|undefined,slice:boolean,wheel:boolean){
+ const {doc,s}=ctx,{tubes,p,m}=s,g=doc.design.g
+ const at=Math.max(0,Math.min(station??trialStation(ctx,pair),stationMax(ctx)))
+ const ids=[pair,pair+'L']
+ if(ids.some(k=>!tubes[k].form_ok))throw Error('Clear both stay bend errors before exporting a rear layout.')
+ if(slice){
+   const c=rearSlice(ctx,at,pair)
+   const name=sectionName(pair)+' section '+compact(at)+' mm'
+   const o=new Drawing(name,'Looking forward from behind. X toward drive, Y up from BB. At '+compact(at)+' mm forward of the axle. Untrimmed profiles at the joints.')
+   if(!c.left.curves.length&&!c.right.curves.length)throw Error('No stays at this station. Select a position within the pair.')
+   const heights=[...c.left.curves,...c.right.curves].flat().map(p=>p.y)
+   const y=(Math.max(...heights)+Math.min(...heights))/2
+   o.line('FRAME_CL',pt(0,Math.min(...heights)-20),pt(0,Math.max(...heights)+20),8)
+   if(wheel)for(const curve of c.tire)o.poly('TIRE_XSEC',curve,true,8)
+   for(const q of c.ring)o.poly('RING_XSEC',q,true,9)
+   for(const r of [c.left,c.right]){
+     const name=r.id.endsWith('L')?'LEFT':'DRIVE'
+     for(const loop of r.curves)o.poly(name+'_OUTER',loop,true,name==='LEFT'?3:5)
+     for(const a of r.centers)o.cross(name+'_AXIS',a.p,2)
+   }
+   return o
+ }
+ const o=new Drawing(sectionName(pair)+' pair','Top view. Rear axle at 0,0. X forward, Y toward non-drive. Installed envelopes, bend tangents and joint centers in mm.')
+ const anchor=(p0:V)=>off(p0,-p.rear.x,0)
+ const project=(p0:V)=>anchor(projectRear(p0,'plan'))
+ if(wheel)o.poly('TIRE_PLAN',tirePlan(ctx).map(anchor),true,8)
+ for(const id of ids){
+   const l=id.endsWith('L'),k=(l?'LEFT_':'DRIVE_')+pair.toUpperCase()
+   const t=tubes[id]
+   const a=projectedTube(t,'plan')
+   o.poly(k+'_SKIN',a.outline.map(anchor),true,l?3:5)
+   o.poly(k+'_AXIS',a.axis.map(anchor),false,8)
+   for(const b of t.bends){
+      o.cross(k+'_TANGENTS',project(b.start),2,4)
+      o.cross(k+'_TANGENTS',project(b.end),2,4)
+      o.cross(k+'_CORNERS',project(b.corner),2,6)
+   }
+   for(const v of [t.a,t.b])o.cross(k+'_JOINTS',project(v),3,1)
+ }
+ const b=pair==='cs'?'cbr':'sbr'
+ if(tubes[b]&&(pair==='cs'?g.enableCSBridge:g.enableSSBridge)){
+    const v=tubes[b],w=doc.design.tubes[b].h/2
+    const a=project(v.a),e=project(v.b),d=sub(e,a),n=mul(pt(-d.y,d.x),w/Math.max(1e-8,Math.hypot(d.x,d.y)))
+    o.line('BRIDGE_AXIS',a,e,8)
+    o.poly('BRIDGE',[add(a,n),sub(a,n),sub(e,n),add(e,n)],true,4)
+ }
+ o.line('AXLE',pt(0,-g.hubWidth/2),pt(0,g.hubWidth/2),7)
+ o.line('FRAME_CL',pt(-15,0),pt(m.chainX+15,0),8)
+ o.line('SECTION',pt(at,-g.hubWidth/2-12),pt(at,g.hubWidth/2+12),1)
+ o.cross('REAR',pt(0,0),5,6);o.cross('BB',pt(m.chainX,0),5,6)
+ if(g.bbPresent){
+   const a=m.chainX-doc.design.tubes.bb.h/2,b=m.chainX+doc.design.tubes.bb.h/2,w=g.bbWidth/2
+   o.poly('SHELL',[pt(a,w),pt(b,w),pt(b,-w),pt(a,-w)],true,7)
+ }
+ return o
+}

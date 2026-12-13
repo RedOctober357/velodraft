@@ -1,5 +1,6 @@
 import React,{useState,useRef,useEffect} from 'react'
 import {FlipHorizontal2,ChevronRight,ArrowRight,Route,Printer,Axis3D,Layers3,Plus,SlidersHorizontal,ArrowDownUp,Radius,Move3d,Eye,Settings2,PanelLeftClose,PanelLeft,ArrowLeftRight,Link2,Unlink2,ScanLine,Box,Bike,Cylinder} from 'lucide-react'
+import {RearView} from './RearView'
 import {BridgeBoard,BridgeControls} from './Bridges'
 import {useV} from './studio'
 import {IconButton,Section,Select,Switch,Num,Hint,Metric,Button,NumberBox,Stat,Segment} from './Controls'
@@ -147,7 +148,7 @@ function StayDrawing({sc,active,pick,view,pairOn}:ViewProps&{view:string,pairOn:
     {([showSide?[p,true]:null,showPlan?[q,false]:null] as ([V,boolean]|null)[]).map((item,i)=>{
      if(!item)return null
      const [start,first]=item, convert=first?(v:V)=>sc1(side(v)):(v:V)=>sc2(plan(v)),end=convert(r.end)
-     const top=first||!left,d=first?1:-1
+     const top=first||left
      const y=first?y1-extent[1]*scale-17:top?y2-planExtent[1]*scale-17:y2-planExtent[0]*scale+17
      const badgeX=(a+b)*.5
      return <g key={i}>
@@ -182,7 +183,7 @@ function StayDrawing({sc,active,pick,view,pairOn}:ViewProps&{view:string,pairOn:
     <text textAnchor="middle" x={w/2} y={split-13} fontSize={11.5} fill={muted}>{fmt(run,2)} mm projected</text>
   </>}
   {showPlan&&<>
-    {label(split,'AUXILIARY VIEW','Looking down on leveled stay  ·  drive side ↑')}
+    {label(split,'LEVELED TOP VIEW','Looking down on leveled stay  ·  drive side ↓')}
     <path d={`M${x-29} ${y2}H${w-x+29}`} stroke="#95a5b5" strokeDasharray="9 4 1 4"/>
     {pairOn&&<path d={linePath(ghost.map(sc2),true)} fill="#f2f5f8" stroke="#a7b7c6" strokeWidth="1.35"/>}
     {tire.x<w-18&&<><circle cx={tire.x} cy={tire.y} r={scale*section} fill="url(#staytire)" stroke="#8799ac"/>
@@ -212,19 +213,21 @@ export function Stays(){
  const index=bendOrder(tube).indexOf(tube.bends[n])
  const selected=sc?.rows?.find(b=>b.index===index)
  return <>
- {!v.collapsed&&<StayControls tab={tab} set={setTab} active={n} choose={pick}/>}
+ {!v.collapsed&&<StayControls tab={tab} set={name=>{setTab(name);if(name==='feed'&&view==='installed')project('both')}} active={n} choose={pick}/>}
  <div className="shopspace">
   <div className="shopbar"><WorkReveal/>
-   <h2>{tubeLabel[id.slice(0,2)]}<span className="sep">/</span><span className="minor">{tab==='bridge'?'Bridge':left?'Left side':'Drive side'}</span></h2>
+   <h2>{tubeLabel[id.slice(0,2)]}<span className="sep">/</span><span className="minor">{tab==='bridge'?'Bridge':view==='installed'?'Installed pair':left?'Left side':'Drive side'}</span></h2>
    <span className="grow"/>
    {tab==='bridge'?<>
      <Button kind="subtle" icon={Route} onClick={()=>setTab('bends')}>Bend layout</Button>
      <Button kind="primary" icon={Printer} disabled={!(id.startsWith('cs')?g.enableCSBridge:g.enableSSBridge)} onClick={()=>{v.setSub('Bridges');v.setModal('export')}}>Bridge PDF</Button>
-   </>:<><Segment value={view} options={[['both','Both views'],['side','Side'],['plan','Auxiliary']]} onChange={project}/>
-   <IconButton title="Show opposite stay" active={pairOn} icon={Layers3} onClick={()=>flip(!pairOn)}/>
-   <WorkPrint what="Stays" label="Stay PDF"/></>}
+   </>:<><Segment value={view} options={[['both','Both views'],['side','Side'],['plan','Top'],['installed','Installed']]} onChange={project}/>
+   {view==='installed'?<WorkPrint what="Rear" label="Rear PDF"/>:<>
+     <IconButton title="Show opposite stay" active={pairOn} icon={Layers3} onClick={()=>flip(!pairOn)}/>
+     <WorkPrint what="Stays" label="Stay PDF"/>
+   </>}</>}
   </div>
-  {tab==='bridge'?<BridgeBoard/>:<div className="shopdeck">
+  {tab==='bridge'?<BridgeBoard/>:view==='installed'?<RearView/>:<div className="shopdeck">
    <div className="shopmetrics">
     <Metric name="Joint to joint" value={t.chord} digits={2}/>
     <Metric name="Developed length" value={t.length} digits={2}/>

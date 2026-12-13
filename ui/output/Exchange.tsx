@@ -7,7 +7,8 @@ import type {Batch} from '../print/book'
 import {SheetPreview} from '../print/svg'
 import {shopName,activeIds,shortName} from '../types'
 import {fmt,compact,clamp} from '../math'
-import {frameDxf,stayDxf,patternDxf} from './dxf'
+import {StayPair,trialStation,stationMax} from '../rear'
+import {frameDxf,stayDxf,patternDxf,rearDxf} from './dxf'
 import {tableData,csv,csvSet,tableTitles,TableName} from './tables'
 import {Art,firstArt,Artwork,artworkFile} from './Artwork'
 export type OutputType='paper'|'cad'|'data'|'image'
@@ -15,14 +16,16 @@ export type Tabs={choice:OutputType,change:(name:OutputType)=>void}
 export function OutputTabs({choice,change}:Tabs){
  return <div className="exportTabs"><Segment label="Export category" value={choice} onChange={change} options={[['paper','Print'],['cad','CAD'],['data','Data'],['image','Image']]}/></div>
 }
-export function Exchange({ctx,tabs,ready}:{ctx:Batch,tabs:Tabs,ready:boolean}){
+export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolean,rear?:{pair:StayPair,station?:number}}){
  const v=useV(),{doc,s}=ctx,kind=tabs.choice,cad=kind==='cad',data=kind==='data'
  const [art,draw]=useState<Art>(firstArt)
  const change=(p:Partial<Art>)=>draw(a=>({...a,...p}))
  const image=useRef<SVGSVGElement>(null)
  const [busy,work]=useState(false),[table,view]=useState<TableName>(v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
  const [all,include]=useState(false)
- const [task,choose]=useState(v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
+ const [rearPair,setPair]=useState<StayPair>(rear?.pair??(v.stay.slice(0,2) as StayPair))
+ const [station,setStation]=useState(rear?rear.station:v.probe[rearPair])
+ const [task,choose]=useState(rear?'rear':v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
  const [stay,selectStay]=useState(v.stay),[tube,selectTube]=useState(v.notch)
  const [end,pick]=useState<'both'|'A'|'B'>('both')
  const [scale,zoom]=useState(1)
@@ -34,10 +37,10 @@ export function Exchange({ctx,tabs,ready}:{ctx:Batch,tabs:Tabs,ready:boolean}){
  const {draft,sheet,issue}=useMemo(()=>{
   if(!cad)return {}
   try{
-    const draft=task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):patternDxf(ctx,ctx.pats,key,actual)
+    const draft=task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):patternDxf(ctx,ctx.pats,key,actual)
     return {draft,sheet:draft.preview()}
   }catch(e){return {issue:errorText(e)}}
- },[ctx,cad,task,key,side,actual,layers])
+ },[ctx,cad,task,key,side,actual,layers,rearPair,station])
  const tab=useMemo(()=>data&&ready?tableData(ctx,table):undefined,[data,ready,ctx,table])
  const ext=cad?'dxf':data?all?'zip':'csv':art.format
  const save=async()=>{
@@ -61,12 +64,17 @@ export function Exchange({ctx,tabs,ready}:{ctx:Batch,tabs:Tabs,ready:boolean}){
    <div className="scroll">
     <OutputTabs {...tabs}/>
     {cad?<Section name="CAD drawing" icon={PenTool}>
-     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={[['frame','Frame side view'],['stay','Stay projections'],['pattern','Notch contours']]}/>
+     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={[['frame','Frame side view'],['stay','Stay projections'],['rear','Installed pair · top'],['section','Rear cross section'],['pattern','Notch contours']]}/>
      {task==='frame'?<>
        <Switch label="Centerlines & tangents" value={layers.centers} set={centers=>update({...layers,centers})}/>
        <Switch label="Main triangle only" value={layers.triangle} set={triangle=>update({...layers,triangle,wheels:!triangle,contacts:!triangle})}/>
        <Switch label="Wheel & fork references" value={layers.wheels} set={wheels=>update({...layers,wheels})}/>
        <Switch label="Contact points" value={layers.contacts} set={contacts=>update({...layers,contacts})}/>
+      </>:task==='rear'||task==='section'?<>
+        <Segment label="CAD stay pair" options={[['cs','Chainstays'],['ss','Seatstays']]} value={rearPair} onChange={pair=>{setPair(pair);setStation(v.probe[pair])}}/>
+        <NumberBox label="From axle" v={station??trialStation(ctx,rearPair)} min={0} max={stationMax(ctx)} set={setStation}/>
+        <Button onClick={()=>setStation(undefined)}>At nearest tire gap</Button>
+        <Switch label="Include tire profile" value={layers.wheels} set={wheels=>update({...layers,wheels})}/>
       </>:task==='stay'?<>
        <Select label="Stay" inline value={side??''} set={selectStay} options={each.map(k=>[k,shopName(k)] as const)}/>
        <Hint>The two projections use separate layers. Tangent crosses show each bend start and finish.</Hint>
@@ -80,8 +88,10 @@ export function Exchange({ctx,tabs,ready}:{ctx:Batch,tabs:Tabs,ready:boolean}){
      <Hint>Model space in millimeters. Review sampled curves, datums and fit before using the drawing.</Hint>
     </Section>:data?<Section name="Shop data" icon={Spreadsheet}>
      <Select aria="Table" value={table} set={k=>view(k as TableName)} options={Object.entries(tableTitles)}/>
-     <Switch label="Bundle all nine tables" value={all} set={include}/>
+     <Switch label={`Bundle all ${Object.keys(tableTitles).length} tables`} value={all} set={include}/>
      <Hint>Each CSV opens in a spreadsheet. Dimensions are in mm and angles are in degrees unless the column name specifies other units.</Hint>
+     {table==='rear'&&<Hint>Paired stays at 10 mm intervals and selected feature positions. X starts at the rear axle. Centerline distances start at the individual dropout joints. Blank dimensions indicate no section or a hold.</Hint>}
+     {table==='mounts'&&<Hint>Only enabled rows are included. Offsets from A and B follow the tube. XYZ identifies the center on its outer skin.</Hint>}
      {table==='mill'&&<Hint>Face the cut end to read clocks. Place the spindle on the left and the free end on the right. Use the setup sheet to confirm both stripes.</Hint>}
      {table==='bends'&&<Hint>Uses your current feed end, allowances and die corrections. Read rotations looking from the starting end toward the far end.</Hint>}
      {doc.sourceWarnings.length>0&&<Hint warning>Check import notes under Review items.</Hint>}

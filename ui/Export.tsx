@@ -7,6 +7,7 @@ import {rpc,saveOutput,errorText} from './bridge'
 import {pdfFile} from './print/pdf'
 import {sheetSvg,SheetPreview} from './print/svg'
 import {produce,Layout,jobs,Job,eligible,Batch} from './print/book'
+import {StayPair,trialStation,stationMax} from './rear'
 import {tileLabel} from './print/tile'
 import {Button,IconButton,Segment,Switch,NumberBox,Select,ModalBox,Section,Stat,Hint} from './Controls'
 import {Print,tubeLabel,Shop,Schedule,shortName,Pattern,Doc} from './types'
@@ -75,16 +76,18 @@ export function Export(){
  const [category,selectCategory]=useState<OutputType>('paper')
  const first=(Object.keys(jobs).includes(v.sub)?v.sub:'Design') as Job
  const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Stock'?v.id:v.notch
- const [opt,change]=useState<Layout>({kind:first,gap:v.gapSelection,frame:initialFrame(first),pack:packDefault,id:pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
+ const activePair=v.stay.slice(0,2) as StayPair
+ const [opt,change]=useState<Layout>({kind:first,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:packDefault,id:pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  const ctx=useMemo<Batch>(()=>({...v.data,prefs,shop,print,pats:pats??[],runs}),[v.data,prefs,pats,runs])
  const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
- const [one,choose]=useState(false),[map,toggle]=useState(first==='Full')
+ const pair=opt.pair??activePair
+ const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
  const [missing,omit]=useState<{pages:Sheet[],indexes:Set<number>}>()
  const usesTubes=['Bends','Stays','Notching','Stock','Wrap','Bridges'].includes(kind)
  const updateFrame=(partial:Partial<FrameOptions>)=>set({frame:{...frame,...partial}})
  const updatePack=(partial:Partial<PackOptions>)=>set({pack:{...pack,...partial}})
- const set=(p:Partial<Layout>)=>{change(old=>({...old,...p}));show(0);choose(false);if(p.kind)toggle(p.kind==='Full')}
+ const set=(p:Partial<Layout>)=>{change(old=>({...old,...p}));show(0);choose(false);if(p.kind)toggle(p.kind==='Full'||p.kind==='RearFull')}
  const paper=(p:Partial<Print>)=>v.pref({print:{...print,...p}})
  const options=eligible(ctx,kind)
  const multi:[string,string][]=kind==='Bridges'?[['all','All bridges']]:[...(kind==='Stays'?[['stays','Both drive-side stays']]:[['main','Front triangle']]) as [string,string][],['all',kind==='Stays'?'All four stays':'All tubes']]
@@ -117,7 +120,7 @@ export function Export(){
  const jobOptions=Object.entries(jobs) as [string,string][]
  const tiled=pages.some(q=>!!q.tile)||kind==='Scale'
  const tabs={choice:category,change:selectCategory}
- if(category!=='paper')return <Exchange ctx={ctx} tabs={tabs} ready={!!pats&&(!eligible(ctx,'Bends').length||!!Object.keys(runs).length)}/>
+ if(category!=='paper')return <Exchange ctx={ctx} tabs={tabs} rear={kind==='Rear'||kind==='RearFull'?{pair,station:opt.station}:undefined} ready={!!pats&&(!eligible(ctx,'Bends').length||!!Object.keys(runs).length)}/>
  const endOptions=pats?.filter(p=>p.id===current)||[]
  return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
   <span className="minor">{one&&pages.length>1?'Sheet '+(index+1)+' only':skip.size?selected.length+' of '+pages.length+' sheets':pages.length?pages.length+(pages.length===1?' sheet':' sheets'):''}{tiled?'  ·  Print at actual size':''}</span><div className="grow"/>
@@ -150,8 +153,15 @@ export function Export(){
      </>}
      {kind==='Clearance'&&<Select label="Highlight" value={s.gaps.some(c=>gapKey(c)===opt.gap)?opt.gap!:'min'} set={gap=>set({gap})} options={[['min','Lowest clearance'],...s.gaps.map(c=>[gapKey(c),names(c.id)+' · '+hardware(ctx,c)] as [string,string])]}/>}
      {kind==='Fixture'&&<Hint>Fixture scale readings include the corrections saved on this PC. Verify zero before setting the jig.</Hint>}
+     {(kind==='Rear'||kind==='RearFull')&&<>
+        <Segment label="Installed pair" options={[['cs','Chainstays'],['ss','Seatstays']]} value={pair} onChange={p=>set({pair:p,station:v.probe[p]})}/>
+        <NumberBox label="From axle" min={0} max={stationMax(ctx)} v={clamp(opt.station??trialStation(ctx,pair),0,stationMax(ctx))} set={station=>set({station})}/>
+        <Button onClick={()=>set({station:undefined})}>At nearest tire gap</Button>
+        <Switch label="Full-size plan" value={kind==='RearFull'} set={full=>set({kind:full?'RearFull':'Rear'})}/>
+        <Hint>Distance is horizontal from the rear axle. The plan shows installed projections up to the joint centers.</Hint>
+     </>}
      {kind==='Stays'&&<>
-      <Select label="Views" inline value={mode} set={mode=>set({mode:mode as StayMode})} options={[['both','Side + auxiliary'],['bare','Clean outlines'],['side','Side only'],['plan','Auxiliary only'],['pair','Pair on centerline']]}/>
+      <Select label="Views" inline value={mode} set={mode=>set({mode:mode as StayMode})} options={[['both','Side + leveled top'],['bare','Clean outlines'],['side','Side only'],['plan','Leveled top only'],['pair','Pair on centerline']]}/>
       <Switch label="Include bender record" value={opt.record} set={record=>set({record})}/>
      </>}
      {kind==='Notching'&&<>

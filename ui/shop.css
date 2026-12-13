@@ -712,3 +712,46 @@ tr.hot .gearbar div{background:#175ed4}
 .mountSetup>*,.mountMain>*:not(.mountViz){flex-shrink:0}
 .mountTable{width:100%}
 @media(max-height:835px){.mountGrid{grid-template-columns:284px 1fr}.mountMain,.mountSetup{padding:13px 17px;gap:9px}.mountViz{flex-basis:214px}}
+
+
+.rearDeck{container-type:inline-size}
+.rearDeck .shopmetrics,.rearBox,.probeData{flex-shrink:0}
+.rearBox{display:flex;flex-direction:column;overflow:hidden;flex:1 0 366px;min-height:350px}
+.probeNum{display:flex;flex-direction:column;gap:4px;min-width:0}
+.probeNum+ .probeNum{border-left:1px solid var(--stroke);padding-left:18px}
+.probeNum small{font-size:11.7px;color:var(--muted);white-space:nowrap}
+.probeNum b{font-size:20px;font-weight:610;letter-spacing:-.55px;font-variant-numeric:tabular-nums}
+.probeNum em{color:var(--muted);font-style:normal;font-size:11px;font-weight:450;letter-spacing:0}
+.probeNum.alert b{color:var(--error)}
+.probeControls,.stationRange,.probeShortcuts,.probeLegend,.viewText,.probeSide,.probeNote{display:flex;align-items:center;gap:10px}
+.probeControls{border-bottom:1px solid var(--stroke);padding:10px 17px;flex-wrap:wrap}
+.probeControls .segments{width:auto;min-width:126px}
+.probeControls .switch{gap:9px}
+.probeControls .numeric{width:192px;margin-top:0;gap:8px}
+.probeControls .selectfield{width:160px}
+.probeControls .selectfield+.numeric{margin-top:0}
+.probeViews{flex:1;display:grid;grid-template-columns:1.75fr 1fr;background:white;color:#3a5672;min-height:192px;overflow:hidden}
+.probeViews>div{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 16px;position:relative}
+.probeViews>div+div{border-left:1px solid #e0e8f2}
+.stayProjection,.stationSection{display:block;width:100%;height:0;flex-grow:1;user-select:none}
+.stayProjection{cursor:ew-resize;touch-action:none}
+.viewText{font-size:11.6px;font-weight:550;gap:7px;padding:2px 0 8px}
+.probeLegend{font-size:11.5px;font-weight:560;gap:6px}
+.probeLegend i{height:8px;width:8px;background:#027e74;border-radius:100%}
+.probeLegend i:last-child{background:#1262ce}
+.stationRange{font-size:12px;color:var(--muted);padding:9px 17px 5px;border-top:1px solid var(--stroke)}
+.stationRange button:hover{color:var(--blue)}
+.stationRange input{flex:1;accent-color:#d85816;cursor:ew-resize}
+.probeShortcuts{padding:4px 16px 10px;gap:5px;flex-wrap:wrap}
+.probeShortcuts button{padding:5px 8px;font-size:11.4px;border-radius:5px;color:var(--muted);background:var(--paper);font-weight:530}
+.probeShortcuts button:hover,.probeShortcuts button.active{background:var(--tint);color:var(--blue)}
+.probeData{overflow:hidden}
+.probeData .table{width:100%;font-size:12px}
+.probeData .table td:not(:first-child){font:500 12px var(--mono)}
+.probeData .table td,.probeData .table th{text-align:right;padding:9px 15px}
+.probeData .table td:first-child,.probeData .table th:first-child{text-align:left}
+.probeSide{font:600 12px var(--sans);gap:6px}
+.probeNote{padding:9px 16px;font-size:11.4px;color:var(--muted);line-height:1.5;border-top:1px solid var(--stroke)}
+.probeNote span{flex:1}
+@container(max-width:920px){.probeNum b{font-size:18px}.probeNum+.probeNum{padding-left:9px}.probeNum small{font-size:11px}.probeViews>div{padding:9px 10px}.probeData .table td,.probeData .table th{padding:8px 10px}.probeNote{padding:7px 11px}.probeControls{gap:7px;padding:8px 11px}}
+@media(max-height:820px){.rearBox{flex-basis:328px}.probeShortcuts{padding:2px 10px 7px}.probeShortcuts button{font-size:11px;padding:4px 7px}.probeData .table td,.probeData .table th{padding-block:7px}.probeNote{padding-block:6px}}

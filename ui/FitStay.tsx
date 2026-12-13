@@ -65,7 +65,7 @@ export function FitStay(){
   <small>Measured to the B joint, before notching. Confirm die clearance and the straight length after trimming.</small>
   {error?<Hint warning>{error}</Hint>:!t||!now||!proposed||!next?<div className="pending">Checking the proposed bend positions…</div>:<>
    <Sketch candidate={now} id={id}/>
-   <div className="flexrow"><small>Dashed · previous auxiliary view</small><span className="grow"/><small>Blue · proposed shape</small></div>
+   <div className="flexrow"><small>Leveled top · drive below · dashed original</small><span className="grow"/><small>Blue · proposed shape</small></div>
    <div className="shopmetrics">
      <Metric name="Final straight" value={b?t.length-b.run-b.arc:t.length} digits={2}/>
      <Metric name="Tire gap" value={level(gap)}/>

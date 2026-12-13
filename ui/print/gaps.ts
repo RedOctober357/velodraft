@@ -25,7 +25,7 @@ export function gapMap(ctx:Scene,c:Contact,wide=false){
  const span=wide?(tire?Math.max(177,g.rearTire+110):190):clamp(Math.abs(c.gap)*2.65+28,44,148)
  const k=74/span,cy=43,cx=w/2
  const z0=wide?0:ref.z,step=span>125?20:span>60?10:5
- const X=(r:number)=>cx+(r-mx)*k,Y=(z:number)=>cy+(z0-z)*k
+ const X=(r:number)=>cx+(r-mx)*k,Y=(z:number)=>cy+(z-z0)*k
  const to=(v:V)=>pt(X(radial(v,axis)),Y(v.z))
  const l=12,r=w-3,b=h-10,t=5
  q.fill(l,t,r-l,b-t,'#FCFDFF')
@@ -33,7 +33,7 @@ export function gapMap(ctx:Scene,c:Contact,wide=false){
    art.line(X(i),t,X(i),b,.13,C.soft)
    q.text(X(i),b+3.6,compact(i),2.45,C.muted,'mono','middle')
  }
- for(let i=Math.ceil((z0-(b-cy)/k)/step)*step;Y(i)>t;i+=step){
+ for(let i=Math.ceil((z0-(cy-t)/k)/step)*step;Y(i)<b;i+=step){
    art.line(l,Y(i),r,Y(i),i===0?.34:.13,i===0?C.line:C.soft,i===0?[3,1]:[])
    q.text(l-1.7,Y(i)+.85,(i>0?'+':'')+compact(i),2.55,C.muted,'mono','end')
  }
@@ -47,13 +47,12 @@ export function gapMap(ctx:Scene,c:Contact,wide=false){
    art.cross(x,Y(0),2,C.muted)
  }else{
    const a=X(c.low),z=Y(c.face),dx=(c.high-c.low)*k
-   const y=Y(c.face+sign*c.thickness),near=Y(c.face-sign*limit)
+   const y=Y(c.face+sign*c.thickness)
    art.layer='SWEEP'
    art.line(a,z,a+dx,z,.2,C.line)
-   const band=[pt(a,z-sign*c.thickness*k),pt(a,z),pt(a+dx,z),pt(a+dx,z-sign*c.thickness*k)]
    if(limit>0){
     const margin=limit*k
-    const arc=(cx:number,start:number)=>times(19).map(i=>pt(cx+margin*cos(start-i*5),z+sign*margin*sin(start-i*5)))
+    const arc=(cx:number,start:number)=>times(19).map(i=>pt(cx+margin*cos(start-i*5),z-sign*margin*sin(start-i*5)))
     art.lines([pt(a-margin,y),...arc(a,180),...arc(a+dx,90),pt(a+dx+margin,y)],.32,C.orange,[1.5,1],true,'#fff2dd')
    }
    art.box(a,Math.min(z,y),dx,c.thickness*k,.4,C.dark,'#dce5ee')
@@ -89,9 +88,9 @@ export function gapMap(ctx:Scene,c:Contact,wide=false){
  art.text(lx+.5,ly+1.3,c.valid?fmt(c.gap,2)+' mm':'HOLD',3.6,C.paper,'bold','middle',27)
  q.place(art,0,0,1,{x:l,y:t,w:r-l,h:b-t})
  q.box(l,t,r-l,b-t,.16,C.soft)
- q.text(l,t-1.4,'+ Drive side',2.72,C.navy,'bold')
+ q.text(l,t-1.4,'− Non-drive',2.72,C.navy,'bold')
  q.text(r,t-1.4,'Lateral position   /   mm',2.6,C.muted,'plain','end')
- q.text(l,b+8.4,'− Non-drive',2.72,C.navy,'bold')
+ q.text(l,b+8.4,'+ Drive side',2.72,C.navy,'bold')
  q.text(r,b+8.4,(tire?'Radius from rear axle':'Radius from BB')+'   /   mm',2.65,C.muted,'plain','end')
  return q
 }
