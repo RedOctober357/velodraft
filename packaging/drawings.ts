@@ -4,6 +4,8 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import path from 'node:path'
 import {pdfFile} from '../ui/print/pdf'
 import {firstPrefs} from '../ui/types'
+import {trialSheet} from '../ui/jointReview'
+import {contactSheet} from '../ui/print/contact'
 import {produce} from '../ui/print/book'
 import {packetLayout,packetProof,revisionPlan} from '../ui/print/changes'
 import {scopeName} from '../ui/print/bench'
@@ -54,6 +56,16 @@ async function build(){
  await batch('Setup',setupOnly)
  const first=await batch('Stay-bench',stayJob)
  await batch('Mill-by-tube',millJob)
+ {
+   const joint=call('read',{name:'Joint practice.velo',text:await readFile(path.join(root,'Joint practice.velo'),'utf8')})
+   const study=call('stay_trials',{design:joint.design,tube:'cs'})
+   const selected=study.options.find(t=>t.meetsGap&&t.applicable)
+   if(!selected)throw Error('No test position meets the gap target.')
+   const input={...ctx,doc:joint,s:call('solve',{design:joint.design}),pats:call('patterns',{design:joint.design})}
+   const pages=['cs','csL'].map(id=>trialSheet(input,study,selected,id))
+   pages.push(...['ss','ssL'].map(id=>contactSheet(input,input.pats,id)))
+   await save('Joint-practice-Letter.pdf',await pdfFile(pages,joint,'Joint practice'))
+ }
  const schedule={...shop.schedule,reverse:true,lead:15,extra:25}
  const changed={...ctx,shop:{...shop,schedule},runs:call('schedules',{design,options:schedule})}
  const delta=await revisionPlan(changed,first,await record(changed,stayJob))

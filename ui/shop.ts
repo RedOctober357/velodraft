@@ -158,6 +158,7 @@ export function reversal(p:Pattern,q:Pattern){
  return delta(t.stripe+s.stripe)
 }
 export function swapInstruction(pats:Pattern[],bent=false){
+ if(pats.some(p=>p.issue))return 'HOLD · Resolve the flagged end before cutting. Read the rim map with the single stripe up.'
  if(bent)return 'Bent tube. Mark both ends as installed. Align the straight section next to the cut with the vise.'
  if(pats.length!==2)return 'View from the cut end toward the free stock. Match both marks to the clock before clamping.'
  const [a,b]=pats,r=reversal(a,b)

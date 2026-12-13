@@ -29,7 +29,7 @@ export function GuideControls({cut}:{cut:CutView}){
   <Hint>{opt.split?'Place halves on the tube and tape them together clear of the rim.':'Slide the guide over a free end. For a trapped end, use the split pair.'}</Hint>
  </Section>
  <Section name="Print dimensions">
-  {!fit.over&&<><Stat label={opt.ring?'Inside height':'Bore height at back'} d={2} n={fit.at.h+2*opt.clearance}/>
+  {!fit.over&&(!p.issue||opt.ring)&&<><Stat label={opt.ring?'Inside height':'Bore height at back'} d={2} n={fit.at.h+2*opt.clearance}/>
   <Stat label={opt.ring?'Inside width':'Bore width at back'} d={2} n={fit.at.w+2*opt.clearance}/></>}
   <Stat label="Added diameter" d={2} n={2*opt.clearance}/>
   {!opt.ring&&!p.issue&&<><Stat label="Maximum grip" n={fit.maximum} d={2} warn={fit.over}/>

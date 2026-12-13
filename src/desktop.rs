@@ -15,7 +15,7 @@ fn extension(path:&Path)->String{
 fn beside_app(name:&str)->Option<PathBuf>{
     std::env::current_exe().ok()?.parent().map(|dir|dir.join(name))
 }
-const PRACTICE:[&str;7]=["Pine Ridge 29","Slider practice","Cable practice","Full wrap practice","Relief practice","Tracing practice","Stock practice"];
+const PRACTICE:[&str;8]=["Pine Ridge 29","Slider practice","Cable practice","Full wrap practice","Relief practice","Tracing practice","Stock practice","Joint practice"];
 fn practice(name:&str)->Option<PathBuf>{
     if !PRACTICE.contains(&name){return None}
     beside_app("Example designs").map(|p|p.join(format!("{name}.velo"))).filter(|p|p.is_file()&&!p.is_symlink())
@@ -259,6 +259,9 @@ impl Desktop{
                 let folder=match a["kind"].as_str(){Some("workshop")=>data.join("Workshop backups"),Some("history")=>data.join("Previous"),Some("drafts")=>data.join("Drafts"),_=>documents()};
                 fs::create_dir_all(&folder).map_err(explain)?;
                 if !self.test{Command::new("explorer.exe").arg(folder).spawn().map_err(explain)?;}
+            }
+            "openReleases"=>{
+                if !self.test{Command::new("explorer.exe").arg("https://github.com/RedOctober357/velodraft/releases").spawn().map_err(explain)?;}
             }
             "openReference"=>{
                 let refs:Value=serde_json::from_str(include_str!("sources.json")).unwrap();

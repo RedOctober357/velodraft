@@ -3,7 +3,7 @@ import {rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
 import {compact} from './math'
-export type Modal='printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
+export type Modal='jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={hasGuide?:boolean,hasExamples?:boolean,exercises?:string[],collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={id:string,window:string,note:string,token:string,doc:Doc}
@@ -61,8 +61,9 @@ export function useStudio(state:Boot,first:Bundle){
     const s=await rpc<Solution>('solve',{design:doc.design})
     commit({doc,s},record)
  }
- const patch=(values:Patch,record=true)=>action(async()=>{
+ const patch=(values:Patch,record=true,expected?:Doc)=>action(async()=>{
    const previous=ref.current.doc
+   if(expected&&previous!==expected)throw Error('The drawing changed. Check the proposal again before applying it.')
    let next:Doc
    if(values.choices||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})

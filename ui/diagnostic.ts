@@ -1,5 +1,6 @@
 // Runs only for a hidden Windows test launch with an isolated data folder.
 // Exercise the real WebView-to-native bridge, renderer, file IO and exports.
+import releases from './releases.json'
 import {guideArchive} from './guideKit'
 import {rpc,saveOutput,FileResult,guideFiles} from './bridge'
 import {Scene,firstPrefs,Doc,Pattern,Schedule} from './types'
@@ -11,7 +12,8 @@ import {csvSet} from './output/tables'
 
 import {packetProof,revisionPlan,packetLayout} from './print/changes'
 import {readPacketRecord} from './print/pdf'
-export async function diagnostic(opts:{hasExamples?:boolean,exercises?:string[],hasGuide?:boolean}={}){
+export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exercises?:string[],hasGuide?:boolean}={}){
+ if(opts.version&&opts.version!==releases[0].version)throw Error('Desktop and release history versions differ.')
  const doc=await rpc<Doc>('new',{bike:'trail',name:'Workshop check'})
  const path=await rpc<string>('save',{doc,path:''})
  const read=await rpc<FileResult>('open',{target:path})
@@ -65,6 +67,6 @@ export async function diagnostic(opts:{hasExamples?:boolean,exercises?:string[],
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

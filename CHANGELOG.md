@@ -5,6 +5,18 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.8 · Inspect held joints and compare stay positions
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.8) · [Source changes from v1.0.0-rc.7](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.7...v1.0.0-rc.8)
+
+- Read a held notch from the cut end with the single stripe up. Dashed arcs identify missing contact, a cut past the receiver face or a cut into the bend. The mill sheet hides settings for a held end.
+- Compare a new stay position with the current one. Check both sides, straight remaining after the notch, tire, ring and crank gaps. Save a comparison PDF without changing the bike. Add joint checks to a workshop packet.
+- Open What’s new in Help or Settings and choose your previous build. The optional MCP server can preview stay joints on its working copy.
+
+**At the bench**
+
+Regenerate any held mill sheets for the new diagrams. After applying an edit, check the new drawing and reprint affected sheets. A closed contour checks the modeled surfaces only. Verify fit on the actual frame.
+
 ## v1.0.0-rc.7 · Stock planner and printer profiles
 
 2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.7) · [Source changes from v1.0.0-rc.6](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.6...v1.0.0-rc.7)

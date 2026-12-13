@@ -1,3 +1,4 @@
+import {HeldEnd} from './Rim'
 import React,{useState} from 'react'
 import {ArrowUpRight,ArrowDownRight,ArrowRight,ChevronRight,RotateCw,RotateCcw,MoveHorizontal,TriangleAlert,Check,Info,CircleCheck,Eye,Settings2,ArrowRightLeft,ArrowUp,ChevronDown} from 'lucide-react'
 import {Pattern,Setup,TubeModel,Scene,profile,Tube,V,shortName} from './types'
@@ -78,12 +79,12 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
  const s=p.setups[pass]||p.setups[0],other=opposite(p.end)
  const Icon=Math.abs(s.tilt)<.005?ArrowRight:s.rise?ArrowUpRight:ArrowDownRight
  const swap=()=>v.setShop({angle:off?'included':'off'})
+ if(p.issue)return <HeldEnd p={p}/>
  return <section className="shopcard setupCard">
   <div className="setupTitle"><b className="endkey">{p.end}</b><h3>{receive(s.receiver)}{pass?' relief':''}</h3><span className="grow"/>
    {p.setups.length>1&&<Segment value={String(pass)} onChange={n=>setPass(+n)} label="Cutter pass" options={p.setups.map((s,i)=>[String(i),i?'Relief':'1st pass'] as const)}/>}
    {p.setups.length===1&&<span className="badge">End {p.end} · 1 pass</span>}
   </div>
-  {p.issue&&<Hint warning>{p.issue} Review only. Hold this cut.</Hint>}
   <div className="angleline sawAngle">
    <button type="button" className="angleMain" onClick={swap} title="Switch angle reference">
     <b>{angleValue(s,off)}</b>
@@ -133,7 +134,7 @@ function ReferenceStock({cut}:{cut:CutView}){
   </div>
   <div className="trimReads">
    <Metric name={bent?'Developed tip to tip':'Longest tip to tip'} value={ok?finishedLength(tube,pats):'—'} digits={2}/>
-   <span>{fmt(tube.length,2)} mm {bent?'developed':'joint to joint'}</span>
+   {tube.form_ok?<span>{fmt(tube.length,2)} mm {bent?'developed':'joint to joint'}</span>:<span>Check bend positions</span>}
   </div>
   </div>
   <div className="swaptext"><ArrowRightLeft size={16}/><span>{swapInstruction(pats,bent)}</span></div>
@@ -149,8 +150,8 @@ export function Mill({cut}:{cut:CutView}){
   <div className={'cutpair'+(pats.length===1?' solo':'')}>
    {pats.map(p=><SetupCard key={p.end} p={p} pass={pass[p.end]&&pass[p.end]<p.setups.length?pass[p.end]:0} setPass={i=>show({...pass,[p.end]:i})}/>)}
   </div>
-  <div className="shopcard axisNote"><Eye size={17}/><span>Look from the cutter into the end being notched. The clock runs clockwise from 12. Align <b>both</b> stripes before each pass.</span>
-  {pats.length===2&&!tube.bends.length&&<div className="axisRead">Spindle axes <b>{fmt(distance,2)} mm</b></div>}</div>
+  <div className="shopcard axisNote"><Eye size={17}/>{pats.some(p=>p.issue)?<span>Resolve the hold first. Use the mill setup on the revised sheet to orient the tube.</span>:<span>Look from the cutter into the end being notched. The clock runs clockwise from 12. Align <b>both</b> stripes before each pass.</span>}
+  {pats.every(p=>!p.issue)&&pats.length===2&&!tube.bends.length&&<div className="axisRead">Spindle axes <b>{fmt(distance,2)} mm</b></div>}</div>
  </>
 }
 

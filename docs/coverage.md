@@ -42,6 +42,14 @@ Each printer profile records prior measurements by orientation, paper, margin an
 
 Single circular reliefs on chainstays and seatstays can be positioned from either end of the inside or outside profile. The modern chainstay cutout inputs in .bcad drawings use A for the inside and B for the outside. The leveled plan uses the dropout end face and the front joint plane. The dimension follows the edge, so a flat chord does not determine the edge span on a bend. Projected runs and the estimated developed centerline station are shown separately. Opposite sides have independent entries. A hold suppresses the corresponding full-size relief drawing and DXF profile. Standard bend records, material, clearance, joint computations and the assembly view still represent the original tube. These outlines do not describe a crushed section, weld or reinforcement.
 
+## Joint checks
+
+For a held cut the inspection view fixes the single stripe at 12 and reads into the selected end. The double stripe appears at 3 on A and 9 on B. A mill setup can require a different orientation. Each marked sector spans a set of unsuccessful samples, including half a sample at each boundary. The model uses 720 evenly spaced parameter samples and measures along the actual round or elliptical section at the joint datum. Reported distances follow the rim. They are not axial cut depth, weld contact area or a gap in millimeters. Unresolved bends, draft parts and absent receivers can prevent a map.
+
+The stay search compares attachment positions with the original dropout coordinates, die radii and section dimensions. It can move the roots inward or shift the seatstay along its receiver. It does not substitute a modeled yoke, edit dropout hardware, change the actual stock or size unknown tabs. A shared root can move independent stays together. In feed mode a straight feed can change. Point mode preserves corner offsets but can change bend angles. The solver evaluates both sides again, including end contours and estimates for tire, chainring and cranks. A conservative center plane check screens the uncut stay at the sampled stations. The search has finite range and may miss possibilities requiring other edits.
+
+A negative gap blocks the edit. A small positive gap below the design target requires explicit acknowledgment in the editor. Review all remaining warnings and check both sides in the actual fixture. Measure the die grip and workholding before setting minimum straight. Recompute the setup sheets after any change.
+
 ## Tube orientation
 
 A and B identify physical ends. Changing the feed direction leaves those labels in place. For both stays, A is the rear dropout. For a conventional top tube A meets the seat tube and B meets the head tube. For a down tube A meets the BB region.

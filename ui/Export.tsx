@@ -106,17 +106,17 @@ export function Export(){
  const pair=opt.pair??activePair
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
  const [missing,omit]=useState<{doc:Doc,layout:string,indexes:Set<number>}>()
- const usesTubes=['Strips','Bends','Stays','Notching','Guides','Stock','Wrap','Sleeve','Bridges'].includes(kind)
+ const usesTubes=['Strips','Bends','Stays','Notching','Contacts','Guides','Stock','Wrap','Sleeve','Bridges'].includes(kind)
  const updateFrame=(partial:Partial<FrameOptions>)=>set({frame:{...frame,...partial}})
  const updatePack=(partial:Partial<PackOptions>)=>set({pack:{...pack,...partial}})
  const set=(p:Partial<Layout>)=>{change(old=>({...old,...p}));show(0);choose(false);if(p.kind)toggle(p.kind==='Full'||p.kind==='RearFull')}
  const paper=(p:Partial<Print>)=>v.pref({print:{...print,...p}})
  const options=eligible(ctx,kind)
  const multi:[string,string][]=kind==='Bridges'?[['all','All bridges']]:[...(kind==='Stays'?[['stays','Both drive-side stays']]:[['main','Front triangle']]) as [string,string][],['all',kind==='Stays'?'All four stays':'All tubes']]
- const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi,...['Guides','Notching','Wrap'].includes(kind)?[['stays','Rear triangle'] as [string,string]]:[]]
+ const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi,...['Guides','Notching','Contacts','Wrap'].includes(kind)?[['stays','Rear triangle'] as [string,string]]:[]]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
-   if((['Slayer','Pack','Wrap','Sleeve','Notching','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Stock','Rack','Guides'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
+   if((['Slayer','Pack','Wrap','Sleeve','Notching','Contacts','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Stock','Rack','Guides'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
    try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt,current])
  const [calibrating,calibrate]=useState(false)
@@ -253,7 +253,8 @@ export function Export(){
       <Select label="Views" inline value={mode} set={mode=>set({mode:mode as StayMode})} options={[['both','Side + leveled top'],['bare','Clean outlines'],['side','Side only'],['plan','Leveled top only'],['pair','Pair on centerline']]}/>
       <Switch label="Include bender record" value={opt.record} set={record=>set({record})}/>
      </>}
-     {kind==='Notching'&&<>
+     {kind==='Contacts'&&<Hint>Inspection view with the single stripe at 12. Use the mill sheet for the actual vise setup. Held ends have no cut settings.</Hint>}
+    {kind==='Notching'&&<>
       <Segment label="Angle display" value={shop.angle} onChange={angle=>v.setShop({angle})} options={[['included','Included'],['off','Off square']]}/>
       <Switch label="Include paper wraps" value={opt.notch} set={notch=>set({notch})}/>
      </>}

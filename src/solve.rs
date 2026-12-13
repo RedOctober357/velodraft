@@ -317,6 +317,10 @@ pub fn solve(data:&Design)->Result<Solved,String>{
 
 
 fn stays(data:&Design,out:&mut Solved){
+    rebuild_stays(data,out);
+    crate::bridges::build(data,out);
+}
+pub(crate) fn rebuild_stays(data:&Design,out:&mut Solved){
     let g=&data.g;
     let rear=out.p["rear"];
     let top=out.p["stTop"];
@@ -371,7 +375,6 @@ fn stays(data:&Design,out:&mut Solved){
     if g.yoke&&g.yoke_length+5.>out.m["chainstay"]{
         out.error("cs","The yoke reaches the rear axle. Shorten the yoke or lengthen the rear center.")
     }
-    crate::bridges::build(data,out);
 }
 fn clearance(data:&Design,out:&mut Solved){
     let g=&data.g;

@@ -20,9 +20,10 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
  const errors=[]
  page.on('pageerror',e=>{console.error(e);errors.push(e.message)})
  page.on('console',m=>{if(['warning','error'].includes(m.type())){console.log(m.type(),m.text().slice(0,220));if(m.type()==='error')errors.push(m.text())}})
+ const version=JSON.parse(await readFile('package.json','utf8')).version
  const memory={exports:[],launch,dir}
  await page.exposeFunction('testBridge',async(cmd,args)=>{
-   if(cmd==='boot')return {version:'1.0.0',recent:[],prefs:memory.prefs||{},hasExamples:!!memory.example,exercises:memory.example?[memory.example,memory.slider,...memory.exercises||[]].filter(Boolean).map(d=>d.name):[],hasGuide:!!memory.guide,launch:memory.launch,test:true,aiFolder:'AI projects'}
+   if(cmd==='boot')return {version,recent:[],prefs:memory.prefs||{},hasExamples:!!memory.example,exercises:memory.example?[memory.example,memory.slider,...memory.exercises||[]].filter(Boolean).map(d=>d.name):[],hasGuide:!!memory.guide,launch:memory.launch,test:true,aiFolder:'AI projects'}
    if(cmd==='export'){
     const out=path.join(dir,args.name+'.'+args.ext)
     await writeFile(out,Buffer.from(args.base64,'base64'));memory.exports.push(out);return out
@@ -53,7 +54,7 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
    if(cmd==='practice')return {doc:[memory.example,memory.slider,...memory.exercises||[]].find(d=>d?.name===args.exercise),source:'Example.velo',path:''}
    if(cmd==='open')return args.target&&memory.projects?.[args.target]?{doc:memory.projects[args.target],source:args.target,path:''}:memory.open||null
    if(cmd==='ready'){memory.ready=true;return true}
-   if(['shareOff','openFolder','openReference','quit','report'].includes(cmd))return true
+   if(['shareOff','openFolder','openReference','openReleases','quit','report'].includes(cmd))return true
    if(cmd==='solve'&&memory.solveDelay)await new Promise(done=>setTimeout(done,memory.solveDelay))
    return call(cmd,args)
  })

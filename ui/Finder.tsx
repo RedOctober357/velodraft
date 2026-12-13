@@ -12,6 +12,7 @@ type Lesson=[string,string,string,string,Step,Step,Step,string]
 type Result={key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
+ joints:'compare stay options inspect joint cut contact hold partial rim clock dropout miss review face hole contour overlap angle feed clearance adjust chainstay seatstay notching',
  changes:'reprint compare reference old pdf job ID binder badge save changes list previous revision',
  printers:'calibration print measure 1:1 actual size paper margin tile overlap scale test',
  rack:'tube rack inventory butt limits balance offcuts measure blank stock position',
@@ -46,6 +47,7 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  joints:['Compare stay options',()=>{const held=['cs','csL','ss','ssL'].find(id=>!v.s.tubes[id].pattern_ok);if(held)v.setStay(held);dialog('jointFit')}],
   rack:['Stock planner',()=>dialog('rack',v.id)],barCuts:['Bar layout',()=>dialog('rack','cuts')],printers:['Printer profiles',()=>dialog('printers')],
   overview:['Open overview',()=>page('Overview')],forks:['Browse forks',()=>dialog('forks')],
   drivePicker:['Compare parts',()=>dialog('drivePicker')],arms:['Check arms',()=>dialog('arms')],
@@ -70,6 +72,7 @@ const actions=(v:Studio)=>{
    all.push({key,title,label,desc,category,button,run,alias:aliases[key]??'',extra:row})
  }
  const add=(key:string,title:string,alias:string,label:string,desc:string,run:()=>void,button='Open tool')=>all.push({key,title,category:'More tools',label,alias,desc,run,button})
+ add('versions','What’s new','updates patch notes changelog change log versions release history reprint updates build rc upgrades','Help  /  What’s new','Compare releases since your last build and check which old sheets to replace.',()=>dialog('versions'),'Show changelog')
  add('geo','Change the measurement method','reach stack front center top tube seat angle trail bb height drop horizontal geometry steering','Design  /  Geometry','Choose which measurements drive the drawing. Use the converted values to preserve the frame when switching pairs.',()=>panel('Geometry'))
  add('rails','Saddle rail layout','rail slide seatpost setback saddle contact fit point clamp tilt','Design  /  Parts  /  Saddle','Match the old fit point with a new saddle or seatpost. Enter the signed rail limits on the actual saddle before relying on the result.',()=>dialog('rails'),'Set up rails')
  add('fit','Set the rider position','rider fit body leg inseam proportions hands saddle fit','Fit','Compare body dimensions, saddle and grip position on the current bike.',()=>page('Fit'))
@@ -112,7 +115,7 @@ export function Finder(){
  const change=(q:string)=>{search(q);set(0)}
  useEffect(()=>{input.current?.focus()},[])
  useEffect(()=>{menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})},[index,normalized])
- const exercise=({rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
+ const exercise=({joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
  const files=v.state.exercises??['Pine Ridge 29','Slider practice']
  const practice=async(exercise:string)=>{
     try{const f=await rpc<FileResult>('practice',{exercise});v.launch(f)}catch(e){v.problem(e)}

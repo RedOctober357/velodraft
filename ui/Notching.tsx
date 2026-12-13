@@ -7,6 +7,7 @@ import {WorkHeader,WorkPrint,WorkReveal} from './Stays'
 import {Pattern,Doc,Scene,profile,Setup,activeIds,shortName,tubeLabel} from './types'
 import {fmt,compact,clock,clamp,cos} from './math'
 import {passName,materialToAxis,tipAngle,cutView,sideWord,receive,opposite,angleValue,turnWords,ang,CutView,tiltWords,receiverOffset,stripeWord} from './shop'
+import {HeldEnd,isStay} from './Rim'
 import {Inspection} from './Inspection'
 import {SawControls} from './HoleSaws'
 import {Mill,ClockFace} from './Mill'
@@ -46,6 +47,11 @@ function RefInfo({cut}:{cut:CutView}){
 }
 function MillControls({cut}:{cut:CutView}){
  const v=useV(),{shop}=v.prefs,{tube}=cut
+ if(cut.pats.every(p=>p.issue))return <Section name="Joint review">
+   <Hint warning>Check the receiving tube and the bend layout before choosing a cutter. These diagrams use a fixed clock for inspection.</Hint>
+   <small>Dashed arcs show the part of the rim that needs review. A missing map means the shape or joint has to be resolved first.</small>
+   {isStay(tube.id)&&<Button icon={ScanLine} onClick={()=>{v.setStay(tube.id);v.go('Stays');v.setSub('find-stay/joints')}}>Edit stay joints</Button>}
+ </Section>
  return <>
  <Section name="Angle reference">
   <Segment label="Angle convention" value={shop.angle} onChange={angle=>v.setShop({angle})} options={[['included','Included'],['off','Off square']]}/>
@@ -83,6 +89,7 @@ export function Notching(){
     <Section name="Tube">
      <Select aria="Notch tube" value={id} set={pick} options={list.map(i=>[i,tubeLabel[i]+(i==='cs'||i==='ss'?' · drive':'')] as const)}/>
      {!mode&&!dev&&<PickEnd cut={cut}/>}
+     {isStay(id)&&<Button icon={ScanLine} kind="subtle" onClick={()=>{v.setStay(id);v.setModal('jointFit')}}>Compare stay options</Button>}
      {['cs','csL','ss','ssL'].includes(id)&&<Button icon={Crosshair} onClick={()=>{v.setStay(id);v.setModal('slayer')}}>Cobra Stay Slayer</Button>}
      {['cs','csL','ss','ssL'].includes(id)&&<Button icon={Cylinder} onClick={()=>{v.setStay(id);v.setModal('flange')}}>Dropout flange</Button>}
      <div className="tubeinfo"><span>{t.material}</span><b>{compact(t.h)}{t.h!==t.w?' × '+compact(t.w):''} → {compact(t.h2)}{t.h2!==t.w2?' × '+compact(t.w2):''} mm</b></div>
@@ -108,7 +115,7 @@ export function Notching(){
     <WorkPrint label={mode||tab==='inspect'?'Setup PDF':tab==='guide'?'Guide kit':'Wrap PDF'} what={mode||tab==='inspect'?'Notching':tab==='guide'?'Guides|'+id:dev?'Sleeve|'+id:'Wrap|'+id}/>
    </div>
    <div className="shopdeck" key={id+tab}>
-    {!all?<div className="pending">Calculating contours…</div>:!cut?<Hint>No tube ends meet a receiver in this frame. Add a tube with an intersecting end.</Hint>:mode?<Mill cut={cut}/>:tab==='inspect'?<Inspection cut={cut}/>:tab==='guide'?<Guide cut={cut}/>:<Wrap cut={cut} dev={dev??null}/>}
+    {!all?<div className="pending">Calculating contours…</div>:!cut?<Hint>No tube ends meet a receiver in this frame. Add a tube with an intersecting end.</Hint>:mode?<Mill cut={cut}/>:tab==='inspect'?<Inspection cut={cut}/>:cut.selected.issue&&!(tab==='guide'&&v.prefs.shop.guide.ring)?<HeldEnd p={cut.selected}/>:tab==='guide'?<Guide cut={cut}/>:<Wrap cut={cut} dev={dev??null}/>}
    </div>
   </div>
  </>

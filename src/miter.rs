@@ -2,6 +2,8 @@
 //! the cut tube, not degrees * average radius (important on an oval).
 use crate::{math::*,model::*};
 mod surface;
+pub mod contact;
+use contact::Cause;
 mod saw;
 use serde_json::Value;
 use surface::{Frame,Receiver,Hit};
@@ -65,6 +67,8 @@ impl EndStock{
 }
 #[derive(Serialize,Debug,Clone)]
 pub struct Pattern{
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub coverage:Option<contact::Coverage>,
     pub stock:EndStock,
     #[serde(rename="guideId")] pub guide_id:String,
     #[serde(skip_serializing_if="Option::is_none")]
@@ -164,6 +168,7 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     let other=if into=="bb"&&id=="dt"&&data.g.st_first{Some("st")}else if into=="bb"&&id=="st"&&data.g.down_present&&!data.g.st_first{Some("dt")}else{None};
     let second=other.map(|k|(k,Receiver::new(&sol.tubes[k],end)));
     let mut source=vec![];
+    let mut flags=Vec::with_capacity(samples);
     let mut edges=[0.;2];
 
     let stock=EndStock::new(m,end_b,limit);
@@ -194,30 +199,39 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
             }
         }
         source.push(pass);
+        let mut cause=Cause::Clear;
         let d=if let Some(found)=hit{
             if i==0{edges[0]=2.*found.frame.r}
             if i*2==samples{edges[1]=2.*found.frame.r}
             if pass==0{primary.add(found)}else{relief.add(found)}
-            if i<samples{if let Some(ref mut pad)=hood{pad.contact(i,p+ray*found.d)}}
+            if i<samples{if let Some(ref mut pad)=hood{
+                let old=pad.coverage;
+                pad.contact(i,p+ray*found.d);
+                if pad.coverage==old{cause=Cause::Flange}
+            }}
             found.d/slant
         }else{
             issue=Some(if surf.misses_face(p,ray){
+                cause=Cause::Face;
                 "The cut extends beyond the receiver face. Check the tube offsets."
             }else{
+                cause=Cause::Miss;
                 "The receiver does not cover the full circumference. No closed wrap exists for this joint."
             }.into());
             0.
         };
-        if h+kh*d<=0.||w+kw*d<=0.{issue=Some("The contour passes the apex of the taper. Check the joint.".into())}
+        if cause==Cause::Clear&&d>stock.run+0.0001{cause=Cause::Transition}
+        if h+kh*d<=0.||w+kw*d<=0.{cause=Cause::Apex;issue=Some("The contour passes the apex of the taper. Check the joint.".into())}
         if d>stock.run+0.0001&&issue.is_none(){
             issue=Some("The contour crosses a change in the stock profile. Check taper position and length before making a template.".into())
         }
-        if d>limit+0.0001{issue=Some("The cut enters a bend. This straight-end wrap would be invalid.".into())}
+        if d>limit+0.0001{cause=Cause::Bend;issue=Some("The cut enters a bend. This straight-end wrap would be invalid.".into())}
         // On an ellipse the polar angle of a point differs from its parameter.
         let physical=||(w*a.sin()).atan2(h*a.cos()).to_degrees().rem_euclid(360.);
         if d<lo-1e-9{longest=physical()}
         if d>hi+1e-9{shortest=physical()}
         lo=lo.min(d);hi=hi.max(d);
+        if i<samples{flags.push(cause)}
         points.push([wrap,d]);
     }
     let mut setups=vec![primary.setting(surf.local,dir,normal,lateral,end,into)];
@@ -245,9 +259,13 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     if issue.is_none()&&hood.as_ref().is_some_and(|p|p.spec.draft){
         issue=Some("Draft flange. Confirm measurements in Stays → Joints → Dropout flange.".into())
     }
+    if into=="tt"&&!data.g.top_present{issue=Some("The top tube is absent. Choose an installed receiver for the seatstays.".into())}
     // With a partial hit there is no valid diameter range for this joint.
     if issue.is_some(){for pass in &mut setups{pass.hole_saw=None}}
-    let mut p=Pattern{guide_id:crate::guide::code(id,end_b),stock,trial:None,hood,height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation};
+    let coverage=if (into!="tt"||data.g.top_present)&&issue.is_some()&&m.form_ok&&target.is_none_or(|m|m.form_ok){
+        contact::report(&flags,h,w,end_b)
+    }else{None};
+    let mut p=Pattern{coverage,guide_id:crate::guide::code(id,end_b),stock,trial:None,hood,height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation};
     saw::fit(&mut p,edges,saws);
     Some(p)
 }

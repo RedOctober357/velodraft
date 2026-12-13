@@ -12,6 +12,13 @@ const warning='RC1 through RC4 could leave a blank too short when a miter tip pr
 const intro='Dates use UTC. Each version links to the Windows download and its release notes. The source comparison shows every file changed since the preceding version.'
 const lines=['# Velodraft changelog','',intro,'','> [!WARNING]','> '+warning,'']
 const text=['VELODRAFT   /   What changed','',warning,'']
+const version=rows[0].version
+assert.equal(JSON.parse(await read('package.json')).version,version)
+const lock=JSON.parse(await read('package-lock.json'))
+assert.equal(lock.version,version)
+assert.equal(lock.packages[''].version,version)
+assert.equal((await read('Cargo.toml')).match(/^version = "([^"]+)"/m)?.[1],version)
+assert.ok((await read('Cargo.lock')).includes('name = "velodraft"\nversion = "'+version+'"'))
 const seen=new Set()
 for(const [i,row] of rows.entries()){
  const {version,title,changes,print,date}=row,prev=rows[i+1]

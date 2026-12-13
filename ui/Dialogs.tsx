@@ -178,13 +178,13 @@ function Preferences(){
    <p>New projects, named templates, die settings and print preferences are local. Recent saves keep up to 50 backup copies on this PC.</p>
    <div className="row"><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'history'}).catch(v.problem)}>Previous versions</Button><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'drafts'}).catch(v.problem)}>Drafts</Button></div>
    {prefs.templates.length>0&&<><h3>Saved templates</h3>{prefs.templates.map((item,i)=><div className="row" key={i}><span className="grow">{item.name}</span><IconButton title="Remove template" icon={Trash2} onClick={()=>pref({templates:prefs.templates.filter((_,j)=>j!==i)})}/></div>)}</>}
-   <p>Velodraft {v.state.version} · Windows x64</p>
+   <div className="row"><p className="grow">Velodraft {v.state.version} · Windows x64</p><Button onClick={()=>v.setModal('versions')}>What’s new</Button></div>
   </div>
  </ModalBox>
 }
 function Help(){
  const v=useV()
- return <ModalBox title="Working in Velodraft" foot={<><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>References</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
+ return <ModalBox title="Working in Velodraft" foot={<><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>References</Button><Button onClick={()=>v.setModal('versions')}>What’s new</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
   <div className="pad stack">
    <div className="toolTips"><Button kind="subtle" icon={BookOpen} onClick={()=>v.setModal('finder')}>Find a tool · Ctrl+K</Button>{v.state.hasGuide&&<Button onClick={()=>rpc('guideBook').catch(v.problem)}>Framebuilder’s guide</Button>}</div>
     <h3>From design to drawing</h3>
@@ -255,6 +255,8 @@ import {TravelDialog} from './Suspension'
 import {BarDialog} from './BarFit'
 import {DropperDialog} from './PostFit'
 import {Limits} from './Limits'
+import {Versions} from './Versions'
+import {JointCheck} from './JointCheck'
 import {FitStay} from './FitStay'
 import {Export} from './Export'
 import {BendDialog} from './BendView'
@@ -281,6 +283,8 @@ export function Dialogs(){
   case 'bars':return <BarDialog/>
   case 'post':return <DropperDialog/>
   case 'limits':return <Limits/>
+  case 'versions':return <Versions/>
+  case 'jointFit':return <JointCheck/>
   case 'fitStay':return <FitStay/>
   case 'export':return <Export/>
   case 'rehearse':return <BendDialog/>

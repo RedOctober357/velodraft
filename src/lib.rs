@@ -1,6 +1,7 @@
 pub mod math;
 pub mod model;
 pub mod solve;
+pub mod joint_fit;
 pub mod clearance;
 pub mod form;
 pub mod bridges;
@@ -54,6 +55,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "travel_curve"=>{let d=design()?;let s=solve::solve(&d)?;mtb::travel_curve(&d,&s,args)},
         "saddle_trial"=>saddle::trial(&design()?,args),
         "compare_posts"=>{let d=design()?;let s=solve::solve(&d)?;mtb::compare_posts(&d,&s,args["diameter"].as_f64().unwrap_or(d.g.post_dia))},
+        "stay_trials"=>joint_fit::preview(&design()?,args),
         "fit_tail"=>Ok(json!(form::fit_tail(&design()?,args["id"].as_str().ok_or("Pick a stay.")?,args["tail"].as_f64().ok_or("Choose the straight after the last bend.")?)?)),
         "convert"=>Ok(json!(form::convert(&design()?,args["id"].as_str().ok_or("Pick a tube.")?,args["mode"]=="feed")?)),
         "schedules"=>{let data=design()?;let s=solve::solve(&data)?; Ok(shop::schedules(&data,&s,&args["options"]))},

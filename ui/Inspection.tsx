@@ -1,3 +1,4 @@
+import {HeldEnd} from './Rim'
 import React,{useState,useEffect,useMemo} from 'react'
 import {ArrowRightLeft,Axis3D,Eye,CircleCheck,Check,RotateCcw,TriangleAlert,MoveDiagonal2} from 'lucide-react'
 import {useV} from './studio'
@@ -77,7 +78,7 @@ export function Inspection({cut}:{cut:CutView}){
     <span className="grow"/>
     {haveOther&&<Button onClick={flip} icon={ArrowRightLeft}>Turn to {opposite(p.end)}</Button>}
   </div>
-  {!ok?<Hint warning>{p.issue||'Correct the tube before inspecting its cut.'}</Hint>:model&&<>
+  {!ok?<HeldEnd p={p}/>:model&&<>
    <div className="shopcard inspectObject">
     <div className="runTitle">
      <Segment value={pose} label="View setup from" onChange={setPose} options={[['bike','On bike'],['mill','At mill'],['end','Into end'],['detail','Joint detail']]}/>

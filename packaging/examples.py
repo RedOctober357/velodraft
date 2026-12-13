@@ -10,9 +10,12 @@ def call(cmd='solve',**args):
     if 'error' in reply: raise ValueError(reply['error'])
     return reply['value']
 verified=[]
-def save(doc,relief=False):
+def save(doc,relief=False,held=False):
     result=call(design=doc['design'])
-    if relief:
+    if held:
+        assert {i['area']for i in result['issues']if i.get('target')=='cut/B'}=={'cs','csL','ss','ssL'}
+        assert all(i['area'] in {'cs','csL','ss','ssL'} for i in result['issues'])
+    elif relief:
         assert len(result['reliefs'])==3 and all(a['mark'] and not a['holds'] for a in result['reliefs'])
         assert len(result['issues'])==3 and all(q['level']=='warning' and q['target'].startswith('relief/') for q in result['issues'])
     else:
@@ -110,4 +113,11 @@ t['tt'].update(la=108,lb=116,stock=700,loss=3,rawButts=True,crop=64)
 stock['notes']='Practice only. Press Ctrl+K and open Stock planner. Try Balance butts on the top tube. Then select a chainstay, add one 2000 mm bar with 5 mm total unusable and enter 2.1 mm saw kerf. Review Bar layout. Use actual measurements for your jobs.'
 stock['style']['frame']='#344f74'
 save(stock)
+joint=call('new',bike='trail',name='Joint practice',patch={'g':{'csRoot':34,'ssRoot':15}})
+joint['style']['frame']='#24746b'
+joint['notes']='Intentional holds for practice only. Do not cut from this drawing. Compare the two chainstay options in Stays > Joints. Moving inward can close the contour while leaving very little chainring clearance. Check the seatstay separately.'
+trial=call('stay_trials',design=joint['design'],tube='cs')
+assert len(trial['options'])==2 and trial['options'][1]['meetsGap'] and not trial['options'][0]['meetsGap']
+assert round(trial['options'][1]['minGap'],2)==5.02
+save(joint,held=True)
 print(len(verified),'synthetic examples reopened and verified')

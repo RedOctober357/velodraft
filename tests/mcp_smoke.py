@@ -34,6 +34,18 @@ async def run(exe):
                 base=start["measurements"]["reach"]
                 g=(await call('get_design',group='g'))["g"]
                 assert (await call('get_design',group='hoods'))['hoods']==[]
+                await call('patch_design',patch={'g':{'csRoot':34}})
+                failed=(await call('miter_setups',tube='cs'))['ends'][0]
+                assert failed['issue'] and not failed['setups'] and not failed['instructions']
+                assert failed['longestTip'] is None and failed['maxGrip'] is None and failed['deepestCut'] is None
+                assert failed['coverage']['sectors'][0]['cause']=='face'
+                proposals=await call('preview_stay_joint',tube='cs',clear=20,range=32,step=0.5,bends=True)
+                assert proposals['current']['root']==34
+                assert any(t['applicable'] and t['meetsGap'] for t in proposals['options'])
+                assert (await call('get_design',group='g'))['g']['csRoot']==34
+                await call('preview_stay_joint',tube='tt',fail=True)
+                await call('undo_change')
+                assert (await call('get_design',group='g'))['g']['csRoot']==g['csRoot']
                 pad=dict(id='cs',od=38.1,width=40,inner=-12,x=g['csEndX'],y=g['csEndY'],clock=0,arc=150,thickness=2)
                 view=await call('preview_flange',pad=pad,mirror=True)
                 assert len(view['preview'])==2 and view['patch']['hoods'][0]['draft']

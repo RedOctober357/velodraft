@@ -43,6 +43,8 @@ Try these prompts with the practice copies.
 
 - With `bend_schedule` inspect `provisional`, `stockWarning` and `cropWarning` before using any mark. For a joint datum, `lead` and `extra` include any extensions for tips. Compare to `requestedLead` and `requestedExtra`. Use `total`, `tipAFromEdge` and `tipBFromEdge` from the same result. A provisional record has no verified tip offsets.
 - `cutLength` is the rough cut rounded up to 0.01 mm for a verified non-shell member. `total` retains the theoretical length. With the optional `reserve` in mm, `placement` checks the full wall remaining beyond each deepest miter. Inspect `status` and `note`, then `minA`, `maxA` and `balance`. The A crop locates the finished tip from usable A even when feeding from B. Compare the two feasible intervals before applying one crop to a linked pair. Local inventory and printer readings stay outside the shared design.
+- `preview_stay_joint` takes `tube` (`cs`, `ss`, `csL` or `ssL`), optional `clear` (0–200 mm), `range` (0–50 mm), `step` (0.5, 1 or 2 mm) and `bends`. It checks the pair on a scratch copy. Look at `current`, then compare the proposals' `affected` stays, `issues`, `blocks`, `meetsGap` and `applicable`. `clear` measures remaining straight inside B after trimming. `preview_stay_tail` measures the straight before trimming. A proposal may change both sides. Only use an applicable patch after reviewing it and the actual parts with the builder.
+- A held `miter_setups` end has no setups or work instructions. Tip, depth and grip are null. If `coverage` is present, its sectors run clockwise from 12 as viewed into the cut end with the single stripe up. `start` and `sweep` use degrees. `rim` is approximate arc length in mm at the datum. `fraction` is the unflagged share of that rim. Use this data for inspection only.
 - `miter_setups` includes guide ID, allowable grip, local stock slopes and the split requirement. Check the end issue first. For `export_guide` request a split pair if the bore narrows and shorten the grip if needed. Match the raised ID and bands with the design. For the combined PDF and STL archive use Print packet in the editor.
 
 ## Tools
@@ -52,7 +54,7 @@ Try these prompts with the practice copies.
 | Select a working copy | `list_open_bikes`, `read_open_bike`, `list_projects`, `load_project`, `new_bike` |
 | Inspect standards and inputs | `list_standards`, `find_components`, `describe_inputs`, `get_design`, `measurements` |
 | Evaluate fit | `compare_posts`, `saddle_trial`, `fit_limits`, `travel_curve`, `frame_swap`, `slider_range`, `boss_layout`, `preview_fittings`, `preview_reliefs` |
-| Plan fabrication | `preview_stay_tail`, `bend_schedule`, `preview_flange`, `miter_setups`, `export_guide` |
+| Plan fabrication | `preview_stay_joint`, `preview_stay_tail`, `bend_schedule`, `preview_flange`, `miter_setups`, `export_guide` |
 | Read shop settings | `list_tooling`, `fixture_setup`, `preview_die_setup` |
 | Review and edit | `preview_changes`, `patch_design`, `apply_component`, `compare_design`, `undo_change` |
 | Deliver an edit | `propose_changes`, `save_copy` |

@@ -73,7 +73,7 @@ export function FitStay(){
    </div>
    <table className="table">
     <thead><tr><th>Bend</th><th>{feed?'Old straight':'Old position'}</th><th>Proposal</th><th>Radius</th><th>New angle</th></tr></thead>
-    <tbody>{proposed.bends.map((b,i)=><tr key={i}><td>{i+1}</td><td>{feed?fmt(input.bends[i].straight,2)+' mm':fmt(input.bends[i].at,2)+'%'}</td><td><b>{feed?fmt(b.straight,2)+' mm':fmt(b.at,2)+'%'}</b></td><td>{compact(b.radius)} mm</td><td>{fmt(t.bends[i].turn,2)}°</td></tr>)}</tbody>
+    <tbody>{proposed.bends.map((b,i)=><tr key={i}><td>{i+1}</td><td>{feed?fmt(input.bends[i].straight,2)+' mm':fmt(input.bends[i].at,2)+'%'}</td><td><b>{feed?fmt(b.straight,2)+' mm':fmt(b.at,2)+'%'}</b></td><td>{compact(b.radius)} mm</td><td>{t.bends[i]?fmt(t.bends[i].turn,2)+'°':'—'}</td></tr>)}</tbody>
    </table>
    {affected.map((item,i)=><Hint warning key={i}>{item.text}</Hint>)}
    {!t.pattern_ok&&<Hint warning>This end still needs review. No verified wrap is available.</Hint>}

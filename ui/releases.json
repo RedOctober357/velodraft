@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.0.0-rc.8",
+    "title": "Inspect held joints and compare stay positions",
+    "changes": [
+      "Read a held notch from the cut end with the single stripe up. Dashed arcs identify missing contact, a cut past the receiver face or a cut into the bend. The mill sheet hides settings for a held end.",
+      "Compare a new stay position with the current one. Check both sides, straight remaining after the notch, tire, ring and crank gaps. Save a comparison PDF without changing the bike. Add joint checks to a workshop packet.",
+      "Open What’s new in Help or Settings and choose your previous build. The optional MCP server can preview stay joints on its working copy."
+    ],
+    "print": "Regenerate any held mill sheets for the new diagrams. After applying an edit, check the new drawing and reprint affected sheets. A closed contour checks the modeled surfaces only. Verify fit on the actual frame.",
+    "date": "2026-12-13"
+  },
+  {
     "version": "1.0.0-rc.7",
     "title": "Stock planner and printer profiles",
     "changes": [

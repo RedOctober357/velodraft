@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -200,6 +200,22 @@ try{
   await click('From B',dialog);await field('Lead allowance',15,dialog);await field('Tail allowance',25,dialog)
   await click('Reprint changes');await dialog.locator('.paperStats').waitFor()
   await shot('changes')
+ })
+ await run('joints',async()=>{
+   await open('Joint practice')
+   await click('Stays');await click('Joints')
+   await click('Compare stay options')
+   await dialog.locator('.jointOption.selected').filter({hasText:'5.02 mm'}).waitFor()
+   await shot('joints')
+   await click('Cancel',dialog)
+   await click('Notching')
+   await choose('Notch tube','cs')
+   await p.locator('.heldEnd').waitFor()
+   await shot('heldRim')
+   await p.keyboard.press('Control+,')
+   await click('What’s new')
+   await shot('versions')
+   await click('Done',dialog)
  })
  await run('rack',async()=>{
    memory.prefs=undefined

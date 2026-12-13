@@ -15,6 +15,21 @@ Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
+WHAT CHANGED
+
+Open Settings and choose What's new. Select an earlier release to see
+what changed and which paperwork to replace. Changelog.txt also works
+offline. For RC1 to RC4, regenerate blank lists, bender records and strips.
+
+STAY JOINTS
+
+Open Joint practice to see intentional holds on both sides. In Stays,
+choose Joints, then Compare stay options. Find the first closed contour
+and compare the ring gap with the next option. Select Non-drive to see
+the same joint from the other side. Save a comparison PDF before editing.
+These views use the single stripe up. Use mill sheets for vise setup.
+Check real tooling, hardware and material. Do not cut from a held sheet.
+
 TUBE STOCK AND PRINTERS
 
 Use Ctrl+K and search for Stock planner. Open Stock practice for a

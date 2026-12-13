@@ -14,6 +14,8 @@ Design a bicycle, check how the parts fit and take the same measurements to the 
 
 The portable builds are unsigned previews. They need Microsoft Edge WebView2. No programming tools or GitHub account are required. Only use the separate `velodraft-mcp.exe` with an MCP client. This page describes the current source. See the release notes for the contents of a specific build.
 
+Find the installed build and compare versions in **Settings → What’s new**. Choose a previous version to see the changes since then. The ZIP includes **Changelog.txt** for offline reference. Earlier versions displayed 1.0.0, so use the original ZIP name to identify RC1 through RC7.
+
 Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*, *OneUp*, *die radius* or *printer*. Choose **Pine Ridge 29** to practice with the example used throughout the included **Quick start.pdf**. **Slider practice** uses a fictional housing and four test pads. **Cable practice** includes hose guides and a dropper port. **Full wrap practice** matches the tiled template with seven center marks and a shifted seam. Keep all exercises separate from real designs.
 
 | Task | In the app |
@@ -31,6 +33,8 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Enter die corrections and fixture zeros | Manage dies or My fixtures |
 | Fit a measured tube or lay out shared cuts | Ctrl+K → Stock planner |
 | Remember printer settings and check scale | Print & export → Printer profiles |
+| Check why a joint is held | Notching → Mill setup → Joint check PDF |
+| Compare attachment changes on both sides | Stays → Joints → Compare stay options |
 | Replace changed sheets in a binder | Print packet → Reprint changes |
 | Print or export the current view | Ctrl+P |
 | Assemble one linked workshop PDF | Ctrl+Shift+P |
@@ -115,6 +119,18 @@ Open **Tracing practice** from Ctrl+K to try both round and changing oval stays 
 
 ![Side-by-side cassette, cage and rear derailleur comparison](docs/images/drivePicker.png)
 
+### Resolve a held stay joint
+
+Open **Joint practice** for a drawing with deliberate holds. In **Notching**, choose the drive chainstay. Look into B with the single stripe at 12. The dashed arc shows where the modeled cut extends past the BB face. The clock interval and distance run around the rim. Use the revised mill sheet to orient stock in the vise.
+
+![Chainstay inspection showing where the rim goes beyond the BB shell](docs/images/heldRim.png)
+
+Choose **Compare stay options**. In this practice design, moving the attachment from 34 to 28.5 mm from center closes the outline but leaves just 0.11 mm of chainring clearance. At 22.5 mm the estimate is 5.02 mm. Click **Non-drive** to check the other stay. **Custom** lets you try a position yourself. **Comparison PDF** records the original and proposed values without applying anything.
+
+![Two candidate chainstay positions and a before/after comparison](docs/images/joints.png)
+
+A proposal can move a shared attachment and optionally reposition bends. The default search uses a 0.5 mm step, a 32 mm range and a 20 mm minimum straight inside B after trimming. Change those settings to match the job. Verify both ends, actual tooling and gap targets. Only **Apply** changes the design. One undo restores it. Recheck the other joints and regenerate affected shop paperwork.
+
 ### At the mill
 
 Select a pass to see the receiving diameter. For a tapered head tube, the saw selection starts at the midpoint of the two contact-edge diameters and rounds down to whole millimeters. You can choose sixteenths of an inch, compare ideal sizes, or enter measured cut diameters. A straight cutter is an approximation. The effective angle and shift are calculated from the modeled contour. Check the free end, which can reverse direction on a taper. Setback is included once. Trace the finished contour, check a test piece, then hand file to fit.
@@ -170,6 +186,10 @@ python packaging/windows.py --out dist/Velodraft-Windows-x64.zip
 ```
 
 The packager uses locked release dependencies, remaps local compiler paths, produces synthetic designs, composes the guide from captured UI states and generates drawings through the shipping exporters. It creates third-party notices, tests a clean extraction in an isolated data directory, and emits a SHA-256 checksum. Pass `--mcp-python` with a Python interpreter containing the SDK to also test the extracted MCP server. The package builder expects a new output file.
+
+### Maintaining the changelog
+
+Update the package version and lockfiles for each new build. Add a new entry to `ui/releases.json` with its release date in UTC, changes and a bench note. Run `node packaging/history.mjs --write` and commit the generated `CHANGELOG.md`. Run the same command without `--write` to verify it. The app's offline history and portable changelog use the same data. The Windows packaging check compares the packaged app version to the newest entry.
 
 ### Code map
 

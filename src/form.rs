@@ -316,6 +316,9 @@ pub fn fit_tail(data:&Design,id:&str,tail:f64)->Result<Profile,String>{
     if !(0.0..=2000.).contains(&tail){return Err("Choose a straight length from zero to 2000 mm.".into())}
     let solved=crate::solve::solve(data)?;
     let member=solved.tubes.get(id).ok_or("The selected stay is unavailable.")?;
+    fit_member(data,id,member,tail)
+}
+pub(crate) fn fit_member(data:&Design,id:&str,member:&Member,tail:f64)->Result<Profile,String>{
     let key=if id.ends_with('L')&&!data.g.asymmetric{&id[..2]}else{id};
     let mut t=data.tubes.get(key).ok_or("No stay profile.")?.clone();
     let count=t.bends.len();

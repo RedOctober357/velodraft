@@ -56,6 +56,7 @@ fn tools()->Value{
     for key in ["targetX","targetY","minimum","maximum","postSetback","saddleDepth","saddleShift","saddleTilt","saddleRailX","saddleRailAngle","saddleRefX","saddleRefY"]{rail[key]=json!({"type":"number"});}
     add("saddle_trial","Preview a measured saddle and clamp. Provide rail limits as signed minimum and maximum mm. Optionally preserve or target the fit point. Returns a patch, changes and limits. No edits.",rail,&[],true);
     add("compare_posts","Compare OneUp V3 sizes and 0, 10 or 20 mm travel shims against the current frame. Reports insertion limits and reasons. Supply diameter for a different nominal bore. No order or physical fit guarantee.",json!({"diameter":{"type":"number","enum":[27.2,30.9,31.6,34.9]}}),&[],true);
+    add("preview_stay_joint","Inspect both ends of a stay pair. Compare small attachment changes and optional bend placement with the original. clear is minimum straight remaining inside joint B after the deepest cut. Check applicable, issues, unmodeled ends and gap estimates before using a patch. No edits.",json!({"tube":{"type":"string","enum":["cs","csL","ss","ssL"]},"clear":{"type":"number","minimum":0,"maximum":200},"range":{"type":"number","minimum":0,"maximum":50},"step":{"type":"number","enum":[0.5,1,2]},"bends":{"type":"boolean"}}),&["tube"],true);
     add("preview_stay_tail","Suggest a revised stay profile to leave the requested straight length in mm between the final bend and joint B, without changing the document. Check clearances before applying the returned patch.",json!({"tube":{"type":"string","enum":["cs","csL","ss","ssL"]},"tail":{"type":"number","minimum":0,"maximum":2000}}),&["tube","tail"],true);
     add("preview_changes","Solve a proposed partial patch and report changes in measured geometry without changing the working copy.",json!({"patch":patch}),&["patch"],true);
     add("patch_design","Apply a validated partial patch to the private copy. Arrays such as bends are replaced in full. Set mode fields first or in the same patch.",json!({"patch":patch}),&["patch"],false);
@@ -232,6 +233,10 @@ impl State{
                 let s=solve_doc(doc)?;
                 velodraft::mtb::compare_posts(&data,&s,a["diameter"].as_f64().unwrap_or(data.g.post_dia))
             }
+            "preview_stay_joint"=>{
+                let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                velodraft::joint_fit::preview(&data,a)
+            }
             "preview_stay_tail"=>{
                 let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
                 let id=arg("tube")?;
@@ -301,12 +306,12 @@ impl State{
                     let mut rows=vec![];
                     for end in [false,true]{
                         if let Some(p)=miter::pattern_with_saws(&data,&s,id,end,720,&a["saws"]){
-                            rows.push(json!({"end":p.end,"issue":p.issue,"approximation":p.approximation,"stock":p.stock,"guideId":p.guide_id,"longestTip":p.lo,"deepestCut":p.hi,"maxGrip":(p.stock.run-p.hi).max(0.),"splitRequired":p.stock.split(),"setups":p.setups,"trial":p.trial,
+                            rows.push(json!({"end":p.end,"issue":p.issue,"coverage":p.coverage,"approximation":p.approximation,"stock":p.stock,"guideId":p.guide_id,"longestTip":p.issue.is_none().then_some(p.lo),"deepestCut":p.issue.is_none().then_some(p.hi),"maxGrip":p.issue.is_none().then_some((p.stock.run-p.hi).max(0.)),"splitRequired":p.stock.split(),"setups":if p.issue.is_none(){p.setups.as_slice()}else{&[]},"trial":p.trial,
                                 "instructions":p.setups.iter().filter(|v|p.issue.is_none()&&(!v.shaped||p.trial.as_ref().is_some_and(|t|t.diameter.is_some()))).map(|v|format!("Stock right, {} {:.2} degrees off square, {:.2} included. Single stripe {:.1} degrees CW from 12, double {:.1} toward {}.",if v.tilt.abs()<0.005{"level"}else if v.rise{"raise free end"}else{"lower free end"},v.tilt,v.angle,v.stripe,v.drive,if velodraft::bridges::is_bridge(&p.id){"front"}else{"drive"})).collect::<Vec<_>>()
                             }));
                         }
                     }
-                    return Ok(json!({"tube":id,"ends":rows,"clock":"View from selected end into free stock. Spindle vertical. Positive offset toward operator. Use holeSaw for round size and trial.diameter for a tapered head tube. Trial angle and axis already include taper adjustment and backoff. No trial diameter on a shaped receiver means use the wrap. Some handfile cleanup required on a taper."}))
+                    return Ok(json!({"tube":id,"ends":rows,"clock":"Hold any end with an issue. Coverage sectors are diagnostic rim intervals in degrees CW looking into that end with the single stripe at 12. fraction is the estimated unflagged share at the datum. View from selected end into free stock. Spindle vertical. Positive offset toward operator. Use holeSaw for round size and trial.diameter for a tapered head tube. Trial angle and axis already include taper adjustment and backoff. No trial diameter on a shaped receiver means use the wrap. Some handfile cleanup required on a taper."}))
                 }
                 let end=arg("end")?;
                 if !matches!(end,"A"|"B"){return Err("Specify A or B.".into())}

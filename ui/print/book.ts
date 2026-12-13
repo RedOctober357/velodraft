@@ -4,8 +4,10 @@ import {rackSheets} from './rack'
 import {stockCard,cutList} from './stock'
 import {stackSheet} from './tooling'
 import {fixtureSheet} from './fixture'
+import {wrapIssue} from '../endStock'
 import {wrapPages} from './wraps'
 import {fullWrapPages} from './fullWrap'
+import {contactSheet} from './contact'
 import {millCard} from './mill'
 import {guideCard} from './guides'
 import {stripSheets} from './strips'
@@ -42,6 +44,7 @@ export const jobs={
  Strips:'Blank marking strips · 1:1',
  Slayer:'Cobra Stay Slayer',
  Notching:'Mill setup sheets',
+ Contacts:'Joint checks',
  Guides:'Tracing guides · PDF + STL',
  Wrap:'Paper miter wraps',
  Sleeve:'Full-length tube wrap · 1:1',
@@ -61,7 +64,7 @@ export function eligible(ctx:Batch,kind:Job){
  if(kind==='Stock')return all
  if(kind==='Bridges')return all.filter(i=>i==='cbr'||i==='sbr')
  if(kind==='Stays')return all.filter(i=>/^(cs|ss)/.test(i))
- if(kind==='Notching'||kind==='Wrap'||kind==='Sleeve'||kind==='Guides')return all.filter(id=>ctx.pats.some(p=>p.id===id))
+ if(kind==='Contacts'||kind==='Notching'||kind==='Wrap'||kind==='Sleeve'||kind==='Guides')return all.filter(id=>ctx.pats.some(p=>p.id===id))
  return all.filter(id=>!['bb','ht','cbr','sbr'].includes(id))
 }
 export function gather(ctx:Batch,kind:Job,id:string){
@@ -125,7 +128,8 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
     return fullWrapPages(ctx,ctx.pats,id)
  }
  if(kind==='Guides')return ids.map(k=>guideCard(ctx,k))
- if(kind==='Notching')return ids.flatMap(k=>[millCard(ctx,ctx.pats,k),...opt.notch?wrapPages(ctx,ctx.pats,[k]):[]])
+ if(kind==='Contacts')return ids.map(k=>contactSheet(ctx,ctx.pats,k))
+ if(kind==='Notching')return ids.flatMap(k=>[millCard(ctx,ctx.pats,k),...opt.notch&&ctx.pats.some(p=>p.id===k&&!wrapIssue(p))?wrapPages(ctx,ctx.pats,[k]):[]])
  return wrapPages(ctx,ctx.pats,ids,opt.both,opt.end)
 }
 

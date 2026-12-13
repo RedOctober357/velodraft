@@ -17,6 +17,7 @@ function Joints(){
  const enable=cs?g.enableCSBridge:g.enableSSBridge
  const bridge=cs?'bridgeCS':'bridgeSS'
  return <>
+  <div className="pinControls"><Button icon={Route} kind="subtle" onClick={()=>v.setModal('jointFit')}>Compare stay options</Button></div>
   <Section name="A · Dropout">
    <Button icon={ArrowLeftRight} kind="subtle" onClick={()=>v.setModal('slider')}>Sliding dropouts</Button>
    <Button icon={ScanLine} onClick={()=>v.setModal('slayer')}>Cobra Stay Slayer</Button>
@@ -72,7 +73,7 @@ function StayControls({active,choose,tab,set}:{active:number,choose:(n:number)=>
  <div className="subtabs">{[['bends','Bends'],['joints','Joints'],['bridge','Bridge'],['feed','Bender']].map(([k,name])=><button key={k} className={tab===k?'active':''} onClick={()=>set(k)}>{name}</button>)}</div>
  <div className="scroll" key={id+tab}>
   {tab==='bends'?<>
-   <Section name="Bend layout">{!v.s.tubes[id].form_ok&&<Button icon={Route} kind="subtle" onClick={()=>v.setModal('fitStay')}>Preview bend adjustment</Button>}<BendEditor id={id} active={active} choose={choose}/>
+   <Section name="Bend layout">{!v.s.tubes[id].pattern_ok&&<Button icon={ScanLine} kind="subtle" onClick={()=>v.setModal('jointFit')}>Compare stay options</Button>}{!v.s.tubes[id].form_ok&&<Button icon={Route} kind="subtle" onClick={()=>v.setModal('fitStay')}>Preview bend adjustment</Button>}<BendEditor id={id} active={active} choose={choose}/>
    {!!t.bends.length&&v.s.tubes[id].form_ok&&<Button icon={Route} onClick={()=>v.setModal('fitStay')}>Set final straight</Button>}</Section>
    <Section name="Tube profile">
     <Stat label="A · height × width" n={compact(t.h)+' × '+compact(t.w)} u="mm"/>

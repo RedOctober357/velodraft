@@ -393,6 +393,25 @@
         "A projected angle can look smaller than the true bend or almost disappear. Read the finished angle and rotation from the bend record. Keep independent drawings for asymmetric stays."
       ],
       [
+        "joints",
+        "Compare stay options",
+        "Stays → Joints → Compare stay options",
+        "Inspect a held end and try a different joint position before editing the frame.",
+        [
+          "Look into B",
+          "Keep the single stripe up and the double stripe at 9. A dashed arc shows which part of the rim needs review. Its length runs around the rim."
+        ],
+        [
+          "Compare positions",
+          "Set the minimum straight left after the deepest cut. Compare the nearest closed position with one that meets the gap target. Check the tire on both sides, the chainring and the crank."
+        ],
+        [
+          "Check the other side",
+          "Switch between Drive and Non-drive. Save a comparison PDF or choose Custom to try another position. Apply only the changes you want. Undo restores the previous drawing."
+        ],
+        "A joint check is for inspection. Confirm the receiver, tooling and stock before using new mill and bender sheets."
+      ],
+      [
         "installed",
         "Inspect both stays on the bike",
         "Stays  /  Installed",
