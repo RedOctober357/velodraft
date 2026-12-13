@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -87,6 +87,10 @@ try{
   await click('Stays');await p.locator('.bendtable').waitFor();await click('Bend 2')
   await click('Rehearse bends');await p.locator('.stockDial').waitFor();await wait(500);await shot('bend')
   await click('From B',dialog);await click('Along feed',dialog);await wait(500);await shot('feed')
+ })
+ await run('relief',async()=>{
+  await open('Relief practice');await click('Stays');await click('Stay reliefs')
+  await dialog.locator('.fittingMenu>button').nth(1).click();await shot('relief')
  })
  await run('stay_pdf',async()=>{
   await click('Stays');await click('Stay PDF');await p.locator('.bookleaf').waitFor()

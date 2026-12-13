@@ -16,6 +16,7 @@ export const customGroups={
   'Rear wheel':'rearBsd rearDia rearTire rearRim rearRimWidth rearSpokes rearErd rearRimOffset rearCross rearCrossNd rearSpokeAdjust rearPattern',
   'Dropout pair':'sliderModel sliderAxis sliderTravel sliderPosition sliderLift hanger dropoutType axleThread nonDriveFace csEndX csEndY ssEndX ssEndY csInset ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset plateThick',
   'Brakes':'brakes frontRotor rearRotor frontNativeRotor rearNativeRotor frontBrakeMount rearBrakeMount rotorThick rotorOffset frontRotorMount rearRotorMount frontRotorBolts rearRotorBolts',
+  'Stay reliefs':'',
   'Cable layout':'',
   'Bottle layout':'bottleDt bottleSt bottleHeight bottleDia bottleDtPos bottleStPos bottleBoss',
   'Racks & fenders':'frontRack rearRack frontRackGap rearRackGap frontRackLength rearRackLength fenders frontFenderGap rearFenderGap frontFenderDepth rearFenderDepth',
@@ -29,6 +30,7 @@ export type CustomGroup=keyof typeof customGroups
 export const partGroups=Object.keys(customGroups) as CustomGroup[]
 export function collectPart(doc:Doc,group:CustomGroup,m:Record<string,number>):Patch{
    const {g,tubes}=doc.design
+   if(group==='Stay reliefs')return {reliefs:doc.design.reliefs?.map(f=>({...f}))||[]}
    if(group==='Cable layout')return {routes:doc.design.routes?.map(f=>({...f}))||[]}
    if(group==='Color scheme')return {style:{...doc.style}}
    if(group==='Fit coordinates')return {g:{saddleMode:'xy',saddleX:m.saddleX,saddleY:m.saddleY,frontMode:'bar',barX:m.barX,barY:m.barY}}

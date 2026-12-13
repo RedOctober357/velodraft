@@ -7,7 +7,7 @@ import {firstPrefs} from '../ui/types'
 import {produce} from '../ui/print/book'
 import {swapSheet} from '../ui/print/swap'
 import {packDefault} from '../ui/print/packet'
-import {fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
+import {reliefDxf,fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
 import {guideNote} from '../ui/shop'
 import {zipSync,strToU8} from 'fflate'
 function call(cmd,args){
@@ -40,6 +40,11 @@ async function build(){
  const guides=['Fittings','Bands'].flatMap(kind=>produce(cableCtx,{kind,id:'all',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false}))
  await save('Cable-fittings-Letter.pdf',await pdfFile(guides,cables,'Cable fittings'))
  await save('Cable-bands.dxf',fittingDxf(cableCtx).file())
+ const relief=call('read',{name:'Relief practice.velo',text:await readFile(path.join(root,'Relief practice.velo'),'utf8')})
+ const reliefCtx={...ctx,doc:relief,s:call('solve',{design:relief.design})}
+ const layouts=produce(reliefCtx,{kind:'Reliefs',id:'all',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false})
+ await save('Stay-reliefs-Letter.pdf',await pdfFile(layouts,relief,'Stay reliefs'))
+ await save('Stay-reliefs.dxf',reliefDxf(reliefCtx).file())
  const wrap=call('read',{name:'Full wrap practice.velo',text:await readFile(path.join(root,'Full wrap practice.velo'),'utf8')})
  const parent={...ctx,doc:wrap,s:call('solve',{design:wrap.design}),pats:call('patterns',{design:wrap.design})}
  const strip=produce(parent,{kind:'Sleeve',id:'dt',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false})
@@ -67,6 +72,7 @@ async function build(){
    '',
    'The base example is Pine Ridge 29.velo. All dimensions are in millimeters.',
    'Fork-and-wheel-trial is a mixed-wheel comparison with a 150 mm fork.',
+   'Stay-reliefs matches Relief practice.velo. Compare the flat chord and curved edge span on page 2.',
    'Cable-fittings and Cable-bands match Cable practice.velo. Dashed envelopes are not hole sizes.',
    'Full-wrap matches Full wrap practice.velo. Match the crosses on the three pages before trimming.',
    'The fourth sheet shows both seam positions and all seven center marks. Use it to check your orientation.',

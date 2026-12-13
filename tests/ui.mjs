@@ -29,7 +29,7 @@ const save=async()=>{
 }
 const run=async(name,test)=>{
  await p.goto('about:blank')
- for(const k of ['prefs','launch','open','saved','proposal','draft','projects','cards','workshop','previousShop','guide','example','slider','openedGuide'])delete memory[k]
+ for(const k of ['prefs','launch','open','saved','proposal','draft','projects','cards','workshop','previousShop','guide','example','slider','exercises','openedGuide'])delete memory[k]
  await ui.load()
  try{
    await test()
@@ -624,6 +624,49 @@ try{
    await p.keyboard.press('Control+z');await wait()
    assert.deepEqual((await save()).design,base.design)
  })
+ await run('Stay relief references, mirror, projection, holds, PDF and DXF',async()=>{
+   const previous=await save()
+   await click('Stays')
+   await click('Stay reliefs')
+   await set('Edge distance',142,dialog)
+   const distance=await p.locator('.reliefReadings').innerText()
+   const toB=Number(await p.locator('.reliefReadings b').last().innerText())
+   assert.ok(toB>170)
+   await choose('Measure relief from','B',dialog);await wait()
+   assert.equal(Number(await value('Edge distance',dialog).inputValue()),toB)
+   assert.equal(await p.locator('.reliefReadings').innerText(),distance)
+   await click('Width',dialog);await wait()
+   assert.equal(Number(await value('Flat chord',dialog).inputValue()),32.5)
+   await click('Mirror to CS · L',dialog);await wait()
+   const dxf=(await output('Profiles DXF')).toString()
+   assert.ok(dxf.includes('CSL_RELIEF_2')&&dxf.includes('CS_RELIEF_1'))
+   await set('Edge distance',.1,dialog)
+   await dialog.getByText(/Hold · Relief runs/).waitFor()
+   const partial=(await output('Profiles DXF')).toString()
+   assert.ok(!partial.includes('CSL_RELIEF_2')&&partial.includes('CS_RELIEF_1'))
+   const single=await PDFDocument.load(await output('This stay PDF'))
+   assert.equal(single.getPageCount(),1)
+   await set('Edge distance',165,dialog)
+   await dialog.getByRole('button',{name:/Rear tire/}).click();await wait()
+   const pair=await PDFDocument.load(await output('All reliefs PDF'))
+   assert.ok(pair.getPageCount()>=4)
+   await click('Apply reliefs',dialog);await dialog.waitFor({state:'detached'})
+   const doc=await save()
+   assert.equal(doc.design.reliefs.length,2)
+   assert.equal(doc.design.reliefs[1].tube,'csL')
+   const s=await call('solve',{design:doc.design})
+   assert.ok(Math.abs(s.reliefs[0].mark.edgeA-142)<1e-8)
+   assert.ok(Math.abs(s.reliefs[0].diameter-70)<1e-8)
+   await click('Export')
+   await choose('Drawing type','Reliefs');await wait()
+   await pdf(pair.getPageCount())
+   await category('CAD')
+   await choose('CAD type','reliefs')
+   assert.ok((await output('Save DXF')).toString().includes('CS_RELIEF_1'))
+   await p.keyboard.press('Escape');await wait()
+   await p.keyboard.press('Control+z');await wait()
+   assert.deepEqual((await save()).design,previous.design)
+ })
  await run('packet, selectable full-size map and printer check',async()=>{
    await click('Export');await p.locator('.bookleaf').waitFor()
    await choose('Drawing type','Pack')
@@ -657,10 +700,11 @@ try{
    }
    await category('Data');await choose('Table','mill')
    assert.ok((await output('Save CSV')).toString().includes('"Included deg"'))
-   await p.getByText('Bundle all 12 tables',{exact:true}).click()
+   await p.getByText('Bundle all 13 tables',{exact:true}).click()
    const tables=unzipSync(await output('Save ZIP'))
-   assert.equal(Object.keys(tables).length,12)
+   assert.equal(Object.keys(tables).length,13)
    assert.match(strFromU8(tables['rear.csv']),/Forward of axle/)
+   assert.match(strFromU8(tables['reliefs.csv']),/Flat chord mm/)
    assert.match(strFromU8(tables['mounts.csv']),/X skin mm/)
    assert.match(strFromU8(tables['bends.csv']),/Turn stock/)
  })
@@ -699,6 +743,7 @@ try{
  await run('Search tools by bench terms and leave the original bike unchanged',async()=>{
    memory.example=await call('new',{bike:'trail',name:'Pine Ridge 29'})
    memory.slider=await call('new',{bike:'trail',name:'Slider practice'})
+   memory.exercises=[await call('new',{bike:'trail',name:'Relief practice'})]
    memory.guide=true
    await ui.load()
    const find=async phrase=>{
@@ -728,6 +773,10 @@ try{
    await value('Search tools and instructions').fill('zzzzzzz');await p.getByText('No matching tools').waitFor()
    await click('Clear search');await click('Pine Ridge 29')
    await poll(async()=>await p.locator('.project').innerText()==='Pine Ridge 29','example copy')
+   await find('scallop')
+   assert.match(await p.locator('.practiceCue').innerText(),/Relief practice/)
+   await click('Relief practice')
+   await poll(async()=>await p.locator('.project').innerText()==='Relief practice','relief example')
    assert.equal(memory.saved,undefined)
  })
 }finally{await ui.close()}

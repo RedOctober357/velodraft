@@ -14,6 +14,11 @@ fn tools()->Value{
         "id":{"type":"string","enum":["cs","csL","ss","ssL"]},"od":{"type":"number"},"width":{"type":"number"},"inner":{"type":"number"},
         "x":{"type":"number"},"y":{"type":"number"},"clock":{"type":"number"},"arc":{"type":"number"},"thickness":{"type":"number"},"draft":{"type":"boolean"}},
         "required":["id","od","width","inner","x","y","clock","arc","thickness"]});
+    let reliefs=json!({"type":"array","maxItems":32,"items":{"type":"object","additionalProperties":false,"properties":{
+        "tube":{"type":"string","enum":["cs","csL","ss","ssL"]},"enabled":{"type":"boolean"},"fromB":{"type":"boolean"},
+        "outside":{"type":"boolean"},"widthMode":{"type":"boolean"},"offset":{"type":"number","minimum":0,"maximum":10000},
+        "size":{"type":"number","minimum":0.01,"maximum":4000},"depth":{"type":"number","minimum":0.01,"maximum":100}
+    }}});
     let fittings=json!({"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,"properties":{
         "tube":{"enum":["tt","st","dt","cs","csL","ss","ssL","brace"]},"kind":{"enum":["guide","port","boss"]},"service":{"enum":["brake","shift","dropper","power","other"]},
         "enabled":{"type":"boolean"},"fromB":{"type":"boolean"},"side":{"type":"boolean"},"flush":{"type":"boolean"},
@@ -22,7 +27,7 @@ fn tools()->Value{
     }}});
     let patch=json!({"type":"object","additionalProperties":false,
         "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
-        "properties":{"g":{"type":"object"},"routes":fittings,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
+        "properties":{"g":{"type":"object"},"reliefs":reliefs,"routes":fittings,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
     let mut out=vec![];
     let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
         out.push(json!({"name":name,"description":desc,
@@ -35,9 +40,10 @@ fn tools()->Value{
     add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
     add("list_projects","List .velo and .bcad files inside the dedicated local AI projects folder.",json!({}),&[],true);
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
-    add("get_design","Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","mounts","routes","hoods","style","notes","hardware","all"]},"tube":tube}),&[],true);
+    add("get_design","Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","mounts","routes","reliefs","hoods","style","notes","hardware","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",json!({"keys":{"type":"array","items":s}}),&[],true);
+    add("preview_reliefs","Preview circular reliefs in the leveled plan of each stay. Offset follows the chosen edge from dropout A or front joint B. Size is diameter unless widthMode uses chord width. Returns the complete reliefs patch. No structural or clearance credit.",json!({"add":reliefs}),&[],true);
     add("preview_fittings","Preview fitting positions and optional additions. Developed offsets in mm from end B by default. Clockwise from the single stripe looking into A. Includes center and surface coordinates, post stops, blank clocks and layout holds. Returns a complete routes patch.",json!({"add":fittings}),&[],true);
     add("boss_layout","Find valid whole-mm offsets for a boss row. Other rows and tube geometry stay fixed. Checks the current post and a side-view cargo envelope at the chosen target gap. Read measurements for all solved boss marks.",json!({"row":{"type":"integer","minimum":1,"maximum":24},"target":{"type":"number","minimum":0,"maximum":500}}),&["row"],true);
     add("slider_range","Check wheel clearances while keeping all welds fixed. Axle position is measured rearward from the forward stop. Reports ground pitch and link estimates. Review the returned patch before applying. Invalid stays invalidate tire clearance.",json!({"position":{"type":"number"},"steps":{"type":"integer","minimum":1,"maximum":200},"model":{"type":"string","enum":["dso22","ds0001","custom"]},"angle":{"type":"number"},"lift":{"type":"number"},"at":{"type":"number"},"travel":{"type":"number"}}),&[],true);
@@ -78,6 +84,7 @@ fn describe()->Value{
     "bridges":"g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
     "tubes":"tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. cbr and sbr are round stay bridges, end A drive and B non-drive. Set all four OD fields together. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
     "hoods":"Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
+    "reliefs":"Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "routes":"Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. ST ports and bosses reduce available post insertion unless flush is measured.",
     "mounts":"Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "bends":"Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions."})
@@ -155,6 +162,7 @@ impl State{
                     Ok(json!({"tube":key,"profile":doc["design"]["tubes"].get(key).ok_or("Select an available tube.")?}))
                 }else{Ok(json!({"tubes":doc["design"]["tubes"]}))},
                 "hoods"=>Ok(json!({"hoods":doc["design"].get("hoods").cloned().unwrap_or(json!([]))})),
+                "reliefs"=>Ok(json!({"reliefs":doc["design"].get("reliefs").cloned().unwrap_or(json!([]))})),
                 "routes"=>Ok(json!({"routes":doc["design"].get("routes").cloned().unwrap_or(json!([]))})),
                 "mounts"=>Ok(json!({"mounts":solve_doc(doc)?.mounts.into_iter().map(|p|p.spec).collect::<Vec<_>>()})),
                 "style"=>Ok(json!({"style":doc["style"]})),
@@ -180,10 +188,20 @@ impl State{
                     if !available(&s,&data.g,id){continue}
                     members[id]=json!({"a":t.a,"b":t.b,"chord":t.chord,"developed":t.length,"blank":if t.pattern_ok{Some(t.blank)}else{None},"mass":t.mass,"stock":t.stock_plan});
                 }
-                Ok(json!({"measurements":s.m,"points":s.p,"tubes":members,"mounts":s.mounts,"routes":s.routes,"issues":s.issues}))
+                Ok(json!({"measurements":s.m,"points":s.p,"tubes":members,"mounts":s.mounts,"routes":s.routes,"reliefs":s.reliefs,"issues":s.issues}))
             },
             "fixture_setup"=>shop_tools::fixture(doc,&shop_tools::source(self.live.as_ref())?),
             "preview_die_setup"=>shop_tools::preview(doc,&shop_tools::source(self.live.as_ref())?,a),
+            "preview_reliefs"=>{
+                let mut d:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                if let Some(v)=a.get("add"){
+                    let rows:Vec<velodraft::relief::Relief>=serde_json::from_value(v.clone()).map_err(|e|e.to_string())?;
+                    d.reliefs.extend(rows);
+                }
+                let s=velodraft::solve::solve(&d)?;
+                Ok(json!({"placements":s.reliefs,"patch":{"reliefs":d.reliefs},
+                     "note":"In each leveled plan, x runs forward from the A center, y toward drive from the bike center plane. Pin is the edge mark. First and last follow that edge from A. Station estimates developed centerline from A. Projections are references only. Clearance still uses the unmodified stay."}))
+            },
             "preview_fittings"=>{
                 let mut d:velodraft::model::Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
                 if let Some(v)=a.get("add"){

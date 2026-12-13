@@ -10,9 +10,13 @@ def call(cmd='solve',**args):
     if 'error' in reply: raise ValueError(reply['error'])
     return reply['value']
 verified=[]
-def save(doc):
+def save(doc,relief=False):
     result=call(design=doc['design'])
-    assert not result['issues'],(doc['name'],result['issues'])
+    if relief:
+        assert len(result['reliefs'])==3 and all(a['mark'] and not a['holds'] for a in result['reliefs'])
+        assert len(result['issues'])==3 and all(q['level']=='warning' and q['target'].startswith('relief/') for q in result['issues'])
+    else:
+        assert not result['issues'],(doc['name'],result['issues'])
     verified.append(doc['name'])
     path=folder/(doc['name']+'.velo')
     body=json.dumps(doc,ensure_ascii=False,indent=2)
@@ -32,6 +36,13 @@ for i,(bike,name) in enumerate(templates):
         file['design']['tubes']['cs']['bends'][1]['radius']=170
         file['design']['tubes']['ss']['bends'][1]['radius']=130
     save(file)
+relief=call('new',bike='trail',name='Relief practice')
+relief=call('update',doc=relief,patch={'reliefs':[
+    {'tube':'cs','offset':345,'size':76,'depth':3.5},
+    {'tube':'cs','offset':92,'fromB':True,'outside':True,'widthMode':True,'size':28,'depth':2.5},
+    {'tube':'csL','offset':345,'size':76,'depth':3.5}]})
+relief['notes']='Open Stays and choose Stay reliefs. Compare the outside flat chord and edge span on relief 2. The three review reminders are expected. These practice outlines are for comparison only.'
+save(relief,True)
 wrap=call('new',bike='trail',name='Full wrap practice')
 wrap=call('update',doc=wrap,patch={
     'routes':[{'tube':'dt','service':'dropper','kind':'port','offset':135,'clock':133,'length':24,'width':8},

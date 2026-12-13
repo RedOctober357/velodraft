@@ -12,7 +12,7 @@ GET STARTED
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
 Try Ctrl+K and search for "upside down", "die radius", "dropper",
-"bridge", "sliding", "printer" or "wrap". Press Enter to open the tool.
+"bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
 SHOP CHECKS

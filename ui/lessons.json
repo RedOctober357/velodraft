@@ -341,6 +341,25 @@
         "On a compound stay the original list cannot simply be read in reverse. The near straight, side of approach and carried stripe can all change."
       ],
       [
+        "relief",
+        "Lay out a stay relief",
+        "Stays  /  Bends  /  Stay reliefs",
+        "In Relief practice.velo select relief 2 on the outside of the drive chainstay. Both edges have their own length on a curved stay.",
+        [
+          "Locate the mark",
+          "A is the dropout. B is the forward joint. Read along the blue edge. Change From to A and watch the distance change while the dot stays put."
+        ],
+        [
+          "Compare the span",
+          "Width is the chord on a flat edge. Read Edge span to see what happens on a bend. The dashed line shows the original profile."
+        ],
+        [
+          "Check the other side",
+          "Select the other reliefs. A hold omits that stay from the full-size relief sheets and DXF. Apply reliefs to keep the layout."
+        ],
+        "This is a projected outline. The clearance model still uses the full tube. Check the formed sample, reinforcement and end cuts separately. The ordinary bend sheet shows the unmodified stay."
+      ],
+      [
         "stay-pdf",
         "Print the stay at true size",
         "Stays  /  Stay PDF",

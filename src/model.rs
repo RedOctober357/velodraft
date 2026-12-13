@@ -7,6 +7,7 @@ pub struct Design {
     pub g: Geometry,
     #[serde(default,skip_serializing_if="Vec::is_empty")] pub hoods:Vec<crate::hood::Hood>,
     #[serde(default)] pub routes:Vec<crate::routes::Fitting>,
+    #[serde(default,skip_serializing_if="Vec::is_empty")] pub reliefs:Vec<crate::relief::Relief>,
     #[serde(default)] pub mounts:Vec<crate::mounts::Mount>,
     pub tubes:BTreeMap<String,Profile>,
 }
@@ -383,6 +384,7 @@ impl Design{
         let g=&self.g;
         crate::mounts::validate(self)?;
         crate::routes::validate(self)?;
+        crate::relief::validate(self)?;
         crate::slider::validate(self)?;
         crate::hood::validate(self)?;
         let data=serde_json::to_value(g).map_err(|e|e.to_string())?;
@@ -483,6 +485,8 @@ pub struct Solved {
     pub gaps:Vec<crate::clearance::Contact>,
     pub mounts:Vec<crate::mounts::Plan>,
     pub routes:Vec<crate::routes::Placement>,
+    pub reliefs:Vec<crate::relief::Layout>,
+    pub relief_edges:BTreeMap<String,crate::relief::Edges>,
 }
 impl Solved{
     pub fn pt(&mut self,k:&str,v:V){self.p.insert(k.into(),v);}

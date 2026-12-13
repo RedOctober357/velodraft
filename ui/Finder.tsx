@@ -15,6 +15,7 @@ const aliases:Record<string,string>={
  library:'sample files practice example import open folder recent bcad reuse designs',new:'boost 32 inch wheels standards start from scratch template',tubes:'oval taper butts thickness trim profile mass steel titanium',
  three:'3d orbit rotate spinning spatial frame assembly',post:'oneup dropper insertion travel stop v3 seatpost diameter',bars:'oneup cockpit grip stem backsweep rise trim width handlebars',
  sag:'fork sag compress bottom out travel',gap:'clearance overlap closest tire chainring crank hits rubs collision tyre tire clearance',
+ relief:'chainstay seatstay dimple carve cutout cope scallop tire crank chainring bend curved notch diameter width depth',
  routes:'internal hose brake routing external fittings clamps dropper holes frame bag single boss zip tie mark',mounts:'bottle water cage rivnut mounting bosses cargo place drill hole',cs:'bend start distance mark feed bend end chainstay length straight',ss:'seatstay views rear triangle orientation left right projection',installed:'section installed cross section tire pair',
  dies:'die radius cobra toob bender tools die library defaults bend radius groove',test:'springback compensate overbend calibrate angle pointer offcut bend allowance',
  bend:'rehearse rotate rotation bend sequence roll turn bender marks index directions die clock',feed:'reverse stock direction bender from b rotate', 
@@ -36,7 +37,7 @@ const actions=(v:Studio)=>{
   library:['Browse designs',()=>dialog('projects')],new:['New bike',()=>dialog('new')],
   tubes:['Edit tubes',()=>panel('Tubes')],three:['Show in 3D',()=>{page('Design');v.setView('spatial')}],
   post:['Compare posts',()=>dialog('post')],bars:['Compare bars',()=>dialog('bars')],sag:['Compare positions',()=>dialog('sag')],
-  gap:['Check gaps',()=>page('Clearance')],routes:['Lay out fittings',()=>dialog('routes')],mounts:['Place bosses',()=>dialog('mounts')],
+  relief:['Stay reliefs',()=>dialog('reliefs')],gap:['Check gaps',()=>page('Clearance')],routes:['Lay out fittings',()=>dialog('routes')],mounts:['Place bosses',()=>dialog('mounts')],
   cs:['Chainstay bends',()=>stay('bends',v.stay.endsWith('L')?'csL':'cs')],ss:['Seatstay bends',()=>stay('bends',v.stay.endsWith('L')?'ssL':'ss')],
   installed:['Installed pair',()=>stay('installed')],dies:['Manage dies',()=>dialog('dies')],test:['Manage dies',()=>dialog('dies')],
   bend:['Rehearse bends',()=>dialog('rehearse',v.stay+'|0')],feed:['Rehearse bends',()=>dialog('rehearse',v.stay+'|0')],
@@ -94,8 +95,10 @@ export function Finder(){
  const change=(q:string)=>{search(q);set(0)}
  useEffect(()=>{input.current?.focus()},[])
  useEffect(()=>{menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})},[index,normalized])
- const practice=async(slider=false)=>{
-    try{const f=await rpc<FileResult>('practice',{slider});v.launch(f)}catch(e){v.problem(e)}
+ const exercise=({slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
+ const files=v.state.exercises??['Pine Ridge 29','Slider practice']
+ const practice=async(exercise:string)=>{
+    try{const f=await rpc<FileResult>('practice',{exercise});v.launch(f)}catch(e){v.problem(e)}
  }
  const onKey=(e:React.KeyboardEvent)=>{
    if(!results.length)return
@@ -126,13 +129,12 @@ export function Finder(){
     <article className="scroll finderPane" key={selected.key}>
      <div className="overline">{selected.label}</div>
      <h2>{selected.title}</h2>
-     {lesson&&<div className="practiceCue"><BookOpen size={13}/>{selected.key==='slider'||selected.key==='flange'?'Slider practice':'Pine Ridge 29'} · Example only. Read your values in the tool.</div>}
+     {lesson&&<div className="practiceCue"><BookOpen size={13}/>{exercise} · Example only. Read your values in the tool.</div>}
      <p>{selected.desc}</p>
      {lesson&&<>{(lesson.slice(4,7) as Step[]).map(([title,detail],n)=><div className="finderStep" key={title}><b>{n+1}</b><div><h3>{title}</h3><p>{detail}</p></div></div>)}
      <div className="finderNote">{lesson[7]}</div></>}
      {v.state.hasExamples&&<div className="finderPractice"><span>Practice with a copy</span>
-     <button className="textlink" onClick={()=>practice(false)}><FilePlus2 size={15}/>Pine Ridge 29</button>
-     <button className="textlink" onClick={()=>practice(true)}><FilePlus2 size={15}/>Slider practice</button></div>}
+     {[...new Set([exercise,...files])].filter(file=>files.includes(file)).map(file=><button key={file} className="textlink" onClick={()=>practice(file)}><FilePlus2 size={15}/>{file}</button>)}</div>}
     </article>
   </div>:<div className="finderEmpty"><Search size={27}/><h3>No matching tools</h3><p>Try a shorter phrase or choose one of these topics.</p>
    <div>{['Die radius','Notch','Dropper','Print'].map(q=><Button key={q} onClick={()=>{change(q);input.current?.focus()}}>{q}</Button>)}</div></div>}

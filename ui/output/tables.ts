@@ -24,7 +24,7 @@ export function csv(t:DataTable){
  return '\uFEFF'+[t.columns,...t.rows].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
 }
 export const tableTitles={
- geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',stock:'Tube cut list',
+ geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',reliefs:'Stay reliefs',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
 }
 export type TableName=keyof typeof tableTitles
@@ -41,6 +41,10 @@ const dimensions:[string,string,string?][]=[
 export function tableData(b:Batch,name:TableName):DataTable{
  const {doc,s,shop}=b,ids=activeIds(doc.design,s),{g}=doc.design
  const table=(columns:string[],rows:Cell[][])=>({title:tableTitles[name],columns:['Design','Revision',...columns],rows:rows.map(a=>[doc.name,doc.revision,...a])})
+ if(name==='reliefs')return table(['Relief','Stay','Face','Status','Measure from','Along edge mm','Position from A mm','Position from B mm','Projected from A mm','Projected from B mm','Station from A mm','Diameter mm','Flat chord mm','Depth mm','First from A mm','Last from A mm','Circle x from A mm','Circle toward drive mm','Notes'],s.reliefs.map((r,i)=>{
+    const f=r.spec,m=r.mark
+    return [i+1,shopName(f.tube),f.outside?'Outside':'Inside',!f.enabled?'Off':r.holds.length?'Hold':'Reference',f.fromB?'B':'A',f.offset,m?.edgeA,m?.edgeB,m?.run,m?.back,m?.station,r.diameter,r.width,f.depth,m?.first,m?.last,m?.center.x,m?.center.y,[...r.holds,...r.hints].join(' / ')]
+ }))
  if(name==='routes')return table(['Fitting','Tube','Kind','Line','Status','From','Input convention','Offset mm','Envelope length mm','Width mm',
       'Along from A mm','Along from B mm','Side from A mm','Side from B mm','Tip A mm','Tip B mm','Local A CW deg','Local B CW deg','Blank A CW deg','Blank B CW deg',
       'Skin X mm','Skin Y mm','Skin Z mm','Wall mm','Seatpost stop mm','Wrap'],s.routes.map((r,i)=>{

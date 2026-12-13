@@ -1,0 +1,16 @@
+.modal.reliefModal{width:min(1150px,97vw)}
+.reliefCard,.reliefDetail{overflow:hidden;background:white;border:1px solid var(--stroke);border-radius:10px}
+.reliefCard{padding:10px 12px 8px}
+.reliefEnds{display:flex;justify-content:space-between;color:#263b52;font-size:11.5px}
+.reliefEnds span{color:#2260bd;font-weight:550}
+.reliefOverview.sheetArt{height:clamp(105px,16vh,185px)}
+.reliefCard input{width:94%;margin:0 3%;display:block}
+.reliefReadings{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:0;background:var(--paper);border:1px solid var(--stroke);border-radius:9px;overflow:hidden}
+.reliefReadings>*{padding:4px 12px}
+.reliefReadings>:nth-child(-n+3){font-size:11.6px;color:var(--muted)}
+.reliefReadings>:not(:nth-child(3n+1)){text-align:right}
+.reliefReadings>:nth-child(n+4):not(:nth-child(3n+1)){font:500 12px/1.4 var(--mono)}
+.reliefReadings>b{color:#1756ab;background:#eaf3ff}
+.reliefDetail.sheetArt{height:clamp(122px,17vh,192px)}
+.reliefGaps{display:grid;gap:5px}
+@media(max-width:1000px){.reliefReadings>*{padding:4px 7px}.reliefEnds span{display:none}.reliefReadings{grid-template-columns:1.8fr 1fr 1fr}}

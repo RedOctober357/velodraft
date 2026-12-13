@@ -69,6 +69,14 @@ async def run(exe):
                 assert abs((await call('measurements'))['routes'][0]['mark']['b']-90)<1e-6
                 await call('preview_fittings',add=[{'tube':'bad'}],fail=True)
                 await call('patch_design',patch={'routes':[]})
+                relief=await call('preview_reliefs',add=[{'tube':'csL','offset':135,'fromB':True,'outside':True,'widthMode':True,'size':32,'depth':4}])
+                row=relief['placements'][0]
+                assert row['mark']['edgeB']==135 and row['diameter']==68
+                assert (await call('get_design',group='reliefs'))['reliefs']==[]
+                await call('patch_design',patch=relief['patch'])
+                assert (await call('measurements'))['reliefs']==relief['placements']
+                await call('preview_reliefs',add=[{'tube':'tt'}],fail=True)
+                await call('patch_design',patch={'reliefs':[]})
                 fit=await call("fit_limits",width=66,diameter=754,target=5)
                 assert len(fit["contacts"])==7 and fit["maxWidth"]>0 and fit["fixedFrame"]
                 await call("fit_limits",width=-5,fail=True)

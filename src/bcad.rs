@@ -416,6 +416,28 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
             }
         }else{warnings.push("Resolve the primary dimensions before checking imported bends.".into())}
     }
+    if full{
+        for (id,prefix) in [("cs","CSAUX"),("csL","nCSAUX")]{
+            for i in 0..64{
+                let key=|k:&str|format!("carve {prefix}{i} {k}");
+                if !p.contains_key(&key("X")){continue}
+                if design.reliefs.len()>=32{
+                    warnings.push("Check the stay cutouts. The first 32 were retained.".into());break
+                }
+                let outside=src.yes(&key("flip"));
+                let depth=n(&key("Y"),4.);
+                let size=n(&key("D"),70.);
+                let offset=n(&key("X"),0.);
+                if !(0.01..=100.).contains(&depth)||!(0.01..=4000.).contains(&size)||!(0.0..=10000.).contains(&offset){
+                    warnings.push(format!("{id} · Check cutout {} in the original file. Its dimensions could not be imported.",i+1));continue
+                }
+                design.reliefs.push(crate::relief::Relief{
+                    tube:id.into(),enabled:!p.contains_key(&key("show"))||src.yes(&key("show")),
+                    outside,from_b:outside,width_mode:src.idx(&key("WorD"))==1,size,depth,offset,
+                });
+            }
+        }
+    }
     let hardware=json!({"sourcePost":src.get("Seatpost type"),"dropout":src.get("StaticDropout"),"yoke":src.get("Yoke type"),"count":p.len()});
     if full{
         let visible=!p.contains_key("Display CABLE_GUIDES")||src.yes("Display CABLE_GUIDES");

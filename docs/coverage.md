@@ -10,6 +10,10 @@ Velodraft is a working design tool. It does not implement every BikeCAD feature.
 - The 3D inspection view uses modeled tube paths with schematic components. These are fit and assembly aids. Rear suspension linkages, arbitrary freeform solid modeling and full-bike 3D interchange are outside this implementation.
 - Wheel spoke, gearing and rider estimates require verified inputs. The tire envelope smooths over individual knobs. Chainring and crank checks use simplified swept envelopes. Verify runout, steering, flex and dynamic travel separately.
 
+## Stay reliefs
+
+Single circular reliefs on chainstays and seatstays can be positioned from either end of the inside or outside profile. The modern chainstay cutout inputs in .bcad drawings use A for the inside and B for the outside. The leveled plan uses the dropout end face and the front joint plane. The dimension follows the edge, so a flat chord does not determine the edge span on a bend. Projected runs and the estimated developed centerline station are shown separately. Opposite sides have independent entries. A hold suppresses the corresponding full-size relief drawing and DXF profile. Standard bend records, material, clearance, joint computations and the assembly view still represent the original tube. These outlines do not describe a crushed section, weld or reinforcement.
+
 ## Tube orientation
 
 A and B identify physical ends. Changing the feed direction leaves those labels in place. For both stays, A is the rear dropout. For a conventional top tube A meets the seat tube and B meets the head tube. For a down tube A meets the BB region.

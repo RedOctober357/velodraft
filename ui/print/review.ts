@@ -32,7 +32,7 @@ export function reviewSheets(scene:PrintCtx,list:Result[],selected:string,name:s
  if(!list.length)throw Error('No designs match the review filter.')
  const ctx={...scene,doc:{...scene.doc,name,revision:new Date().toLocaleDateString('en-US')}}
  const m=pageMargin(ctx)
- const groups=[['holds','Files with holds'],['bend','Bend / bridge'],['cut','Miter reviews'],['gap','Gap reviews'],['post','Post or saddle'],['parts','Fittings']] as const
+ const groups=[['holds','Files with holds'],['bend','Stay layouts'],['cut','Miter reviews'],['gap','Gap reviews'],['post','Post or saddle'],['parts','Fittings']] as const
  const pages:Sheet[]=[]
  const start=()=>{
     const q=newSheet(ctx,'Folder review '+(pages.length+1))

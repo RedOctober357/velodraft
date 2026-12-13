@@ -7,6 +7,7 @@ import {IconButton,Section,Select,Switch,Num,Hint,Metric,Button,NumberBox,Stat,S
 import {BendEditor,FeedSettings,useSchedule,ScheduleTable} from './Bends'
 import {Schedule,TubeModel,Doc,profile,Scene,V,Shop,Row,tubeLabel} from './types'
 import {clamp,unit,xy,sub,fmt,compact,perp,pt,off,dot,linePath,along,times,mid,len,mul,add,cos,sin,angle,signed} from './math'
+import {enabledReliefs,reliefArc} from './relief'
 import {localViews,pair,stayOutline,stayEnd,markDescription,dieInfo,turnWords,ang,bendOrder} from './shop'
 
 function Joints(){
@@ -77,6 +78,8 @@ function StayControls({active,choose,tab,set}:{active:number,choose:(n:number)=>
     <Button icon={Cylinder} onClick={()=>{v.setId(id);v.inspect('Tubes')}}>Edit tube & stock</Button>
    </Section>
    <Section name="Clearance">
+    <Button icon={Cylinder} onClick={()=>{v.setSub('');v.setModal('reliefs')}}>Stay reliefs</Button>
+    {v.s.reliefs.some(r=>r.spec.enabled&&r.spec.tube===id)&&<Hint warning={v.s.reliefs.some(r=>r.spec.enabled&&r.spec.tube===id&&r.holds.length>0)}>See reliefs for the projected outline. Gap checks use the full stay.</Hint>}
     <Button icon={ScanLine} onClick={()=>{v.selectGap('tire-'+id+'-0');v.go('Clearance')}}>Locate closest point</Button>
     <Stat label="Tire gap" n={m[id+'Gap']} warn={m[id+'Gap']<g.minGap}/>
     {cs&&!left&&<Stat label="Chainring gap" n={m.ringGap} warn={m.ringGap<g.minGap}/>}
@@ -192,6 +195,18 @@ function StayDrawing({sc,active,pick,view,pairOn}:ViewProps&{view:string,pairOn:
       <text x={tire.x-scale*section-8} y={tire.y-7} fontSize={11} fill={muted} textAnchor="end">Tire · {compact(g.rearTire)}</text></>}
     {enabled&&<path d={linePath([s.p[bridge+'D'],s.p[bridge+'L']].map(p=>sc2(plan(p))))} stroke="#929fae" strokeWidth={Math.max(2,v.doc.design.tubes[cs?'cbr':'sbr'].h*scale)}/>}
     {outline(topOutline,z,sc2)}
+    {enabledReliefs(v.data,id).map(({r,i})=>{
+       if(!r.mark)return null
+       const {edge,arc}=reliefArc(s.relief_edges[id],r)
+       const pos=(p:V)=>sc2(pt(p.x,-p.y)),o=pos(r.mark.pin),color=r.holds.length?'#af2828':'#b54c13'
+       return <g key={i} style={{cursor:'pointer'}} onClick={()=>{v.setSub('relief/'+(i+1));v.setModal('reliefs')}}>
+         <title>Relief {i+1} · {r.spec.outside?'Outside':'Inside'} · {compact(r.spec.offset)} from {r.spec.fromB?'B':'A'}{r.holds.length?' · Hold':''}</title>
+         <path d={linePath([...edge,...arc.slice().reverse()].map(pos),true)} fill="#fdd9b4" stroke="none"/>
+         <path d={linePath(arc.map(pos))} fill="none" stroke={color} strokeWidth={2}/>
+         <circle cx={o.x} cy={o.y} r={3.2} fill="white" stroke={color} strokeWidth={1.7}/>
+         <circle cx={o.x} cy={o.y} r={9} fill="transparent"/>
+       </g>
+    })}
     {center(sc2(plan(m.a)),(left?'Left':'Drive')+'  ·  A')}{center(sc2(plan(m.b)),'B · '+compact(Math.abs(m.b.z))+' mm',true)}
     {pairOn&&<text x={x-14} y={sc2(plan(other.a)).y+3} fill={muted} textAnchor="end" fontSize={11}>{left?'Drive':'Left'}</text>}
   </>}

@@ -3,6 +3,7 @@ import {Bot,ArrowRight,Check,Info,Settings,ChevronRight,ClipboardCheck,BookOpen,
 import {Doc,firstPrefs,Prefs,Scene,Solution,G,references,Unit,DimKey,Drawing,GuideOptions,Shop} from './types'
 import {fmt,compact,signed} from './math'
 import {Button,IconButton,ModalBox,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
+import {ReliefDialog} from './Reliefs'
 import {FittingDialog} from './Routes'
 import {useV} from './studio'
 import {FlangeDialog} from './Flange'
@@ -112,6 +113,7 @@ function Checks(){
      v.setNotch(area);v.setEnd(target.endsWith('/A')?'A':'B')
      v.go('Notching');v.setSub('find-notch/mill');return
    }
+   if(target.startsWith('relief/')){v.setSub(target);v.setModal('reliefs');return}
    if(target.startsWith('fitting/')){v.setSub(target);v.setModal('routes');return}
    if(area==='cbr'||area==='sbr'){v.setStay(area==='cbr'?'cs':'ss');v.go('Stays');v.setSub('find-stay/bridge');return}
    if(target==='post'){v.pick('post');return}
@@ -261,6 +263,7 @@ export function Dialogs(){
   case 'photo':return <PhotoDialog/>
   case 'library':return <LibraryDialog/>
   case 'wheel':return <WheelDialog/>
+  case 'reliefs':return <ReliefDialog/>
   case 'routes':return <FittingDialog/>
   case 'mounts':return <MountDialog/>
   case 'gears':return <GearDialog/>

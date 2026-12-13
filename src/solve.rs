@@ -303,6 +303,7 @@ pub fn solve(data:&Design)->Result<Solved,String>{
     crate::stock::evaluate(data,&mut out);
     crate::mounts::evaluate(data,&mut out);
     crate::routes::evaluate(data,&mut out);
+    crate::relief::evaluate(data,&mut out);
     crate::mtb::evaluate(data,&mut out);
     fit(data,&mut out);
     let mass=out.tubes.values().filter(|t|!(t.id=="bb"&&!g.bb_present||t.id=="tt"&&!g.top_present||t.id=="dt"&&!g.down_present)).map(|t|t.mass).sum::<f64>();

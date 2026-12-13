@@ -8,7 +8,7 @@ import {SheetPreview} from '../print/svg'
 import {shopName,activeIds,shortName} from '../types'
 import {fmt,compact,clamp} from '../math'
 import {StayPair,trialStation,stationMax} from '../rear'
-import {frameDxf,stayDxf,patternDxf,rearDxf,fullWrapDxf} from './dxf'
+import {reliefDxf,fittingDxf,frameDxf,stayDxf,patternDxf,rearDxf,fullWrapDxf} from './dxf'
 import {tableData,csv,csvSet,tableTitles,TableName} from './tables'
 import {Art,firstArt,Artwork,artworkFile} from './Artwork'
 export type OutputType='paper'|'cad'|'data'|'image'
@@ -37,7 +37,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  const {draft,sheet,issue}=useMemo(()=>{
   if(!cad)return {}
   try{
-    const draft=task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):task==='sleeve'?fullWrapDxf(ctx,ctx.pats,key):patternDxf(ctx,ctx.pats,key,actual)
+    const draft=task==='reliefs'?reliefDxf(ctx):task==='bands'?fittingDxf(ctx):task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):task==='sleeve'?fullWrapDxf(ctx,ctx.pats,key):patternDxf(ctx,ctx.pats,key,actual)
     return {draft,sheet:draft.preview()}
   }catch(e){return {issue:errorText(e)}}
  },[ctx,cad,task,key,side,actual,layers,rearPair,station])
@@ -64,8 +64,8 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
    <div className="scroll">
     <OutputTabs {...tabs}/>
     {cad?<Section name="CAD drawing" icon={PenTool}>
-     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={[['frame','Frame side view'],['stay','Stay projections'],['rear','Installed pair · top'],['section','Rear cross section'],['pattern','Notch contours'],['sleeve','Full-length tube wrap']]}/>
-     {task==='frame'?<>
+     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={[['frame','Frame side view'],['stay','Stay projections'],['reliefs','Stay reliefs'],['bands','Cable fitting bands'],['rear','Installed pair · top'],['section','Rear cross section'],['pattern','Notch contours'],['sleeve','Full-length tube wrap']]}/>
+     {task==='reliefs'?<Hint warning={s.reliefs.some(r=>r.spec.enabled&&r.holds.length>0)}>Each outline is a leveled projection. Red curves are reliefs. Blue crosses are edge marks. Stays with holds are omitted.</Hint>:task==='bands'?<Hint>Includes bands for enabled fittings on straight, round sections. Check the fitting schedule for holds.</Hint>:task==='frame'?<>
        <Switch label="Centerlines & tangents" value={layers.centers} set={centers=>update({...layers,centers})}/>
        <Switch label="Main triangle only" value={layers.triangle} set={triangle=>update({...layers,triangle,wheels:!triangle,contacts:!triangle})}/>
        <Switch label="Wheel & fork references" value={layers.wheels} set={wheels=>update({...layers,wheels})}/>

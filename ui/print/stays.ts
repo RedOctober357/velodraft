@@ -103,6 +103,7 @@ export function layout(ctx:PrintCtx,id:string,mode:StayMode,reverse=false){
  return q
 }
 function bridgeMark(ctx:PrintCtx,id:string){
+ if(ctx.s.reliefs?.some(r=>r.spec.enabled&&r.spec.tube===id))return '  /  Unmodified stay. See the separate relief layout.'
  const cs=id.startsWith('cs'),br=ctx.s.tubes[cs?'cbr':'sbr']
  if(!br?.form_ok)return ''
  const key=(cs?'bridgeCS':'bridgeSS')+(id.endsWith('L')?'LeftRun':'Run')

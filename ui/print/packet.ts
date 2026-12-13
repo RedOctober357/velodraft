@@ -3,6 +3,8 @@ import {checkProfile} from '../stock'
 const errorText=(error:unknown)=>error instanceof Error?error.message:String(error)
 import {PrintCtx,Sheet,C,head,foot,table,newSheet,pageMargin,note} from './draft'
 import {designReport,frameDefault,plotFrame,riderReport} from './frame'
+import {readyStays} from '../relief'
+import {reliefRecords,reliefTiles} from './reliefs'
 import {rearSheets} from './rear'
 import {fittingLayout,fittingBands} from './fittings'
 import {bossSheets} from './mounts'
@@ -71,6 +73,7 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
  group('Installed stay pairs',[...rearSheets(ctx,'cs'),...rearSheets(ctx,'ss')])
  group('Bottle and cargo bosses',bossSheets(ctx))
  group('Cable fittings',fittingLayout(ctx))
+ group('Stay relief records',reliefRecords(ctx))
  series('Bridge placement',ids.filter(id=>id==='cbr'||id==='sbr'),i=>[bridgeSheet(ctx,i)])
  if(pack.stock)series('Stock profiles',ids,i=>[stockCard(ctx,i)])
  if(pack.records)series('Bender records',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>[runCard(ctx,ctx.runs[i])])
@@ -81,6 +84,7 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
  if(pack.strips)series('Bend marking strips · 1:1',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>stripSheets(ctx,ctx.runs[i]))
  if(pack.wraps)series('Paper wraps · 1:1',jointIds,i=>wrapPages(ctx,ctx.pats,[i]))
  if(pack.layouts)series('Stay drawings · 1:1',ids.filter(i=>/^(cs|ss)/.test(i)),i=>stayTemplates(ctx,i,'both'))
+ if(pack.layouts)series('Stay reliefs · 1:1',readyStays(ctx),id=>reliefTiles(ctx,id))
  const q=newSheet(ctx,'Workshop packet'),m=pageMargin(ctx),w=q.w-m*2
  const list:Sheet[]=[q]
  const checks=issues.filter((a,i)=>issues.findIndex(b=>a.join('|')===b.join('|'))===i)

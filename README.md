@@ -1,10 +1,18 @@
 # Velodraft
 
-An independent Windows application for bicycle design, fit and framebuilding. One Rust model drives the interactive drawing, bending records, setup sheets, tracing guides and the local Codex tools. The desktop UI uses TypeScript, React and the WebView2 runtime. Work stays on the machine unless a user chooses to share or export it.
+Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
+
+**[Download for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases)**  ·  [Coverage and limitations](docs/coverage.md)  ·  [Optional Codex connection](docs/mcp.md)
+
+![Pine Ridge 29 practice design with editable geometry and setup dimensions](docs/images/home.png)
 
 ## Open the Windows app
 
-Download the **Windows x64** zip from [Releases](../../releases), extract the whole folder, then run **Velodraft.exe**. The separate `velodraft-mcp.exe` process is started by an MCP client. There is no installer. Release builds here are unsigned and intended for private evaluation.
+1. On [Releases](https://github.com/RedOctober357/velodraft/releases), expand **Assets** under the newest build and choose the file ending in **Windows-x64.zip**.
+2. In Downloads, right-click the ZIP and choose **Extract All**. Keep the extracted files together.
+3. Open the Velodraft folder and double-click **Velodraft.exe**. The bundled **Quick start.pdf** walks through a practice frame.
+
+The portable builds are unsigned previews. They need Microsoft Edge WebView2. No programming tools or GitHub account are required. Only use the separate `velodraft-mcp.exe` with an MCP client. This page describes the current source. See the release notes for the contents of a specific build.
 
 Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*, *OneUp*, *die radius* or *printer*. Choose **Pine Ridge 29** to practice with the example used throughout the included **Quick start.pdf**. **Slider practice** uses a fictional housing and four test pads. **Cable practice** includes hose guides and a dropper port. **Full wrap practice** matches the tiled template with seven center marks and a shifted seam. Keep all exercises separate from real designs.
 
@@ -15,12 +23,25 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Search designs or reuse a tube layout | Ctrl+B or drop a folder |
 | Review a whole folder, then jump to a specific warning | Ctrl+B → Workshop review → Open & check |
 | Review the frame at the bench | Stays, then Installed, Joints or Rehearse bends |
+| Compare inside and outside cutout outlines | Stays → Bends → Stay reliefs |
 | Switch between 90° square and 0° off square | Notching, then Angle reference |
 | Check orientation at a vertical mill | Notching, then Check orientation |
 | Get a template or tracing sleeve | Paper wrap or 3D guide |
 | Enter die corrections and fixture zeros | Manage dies or My fixtures |
 | Check the paper scale or save a packet | Ctrl+P |
 | Save a new file or revision | Ctrl+Shift+S |
+
+### At the bender
+
+Follow the blank from the dropout or the opposite end. The rehearsal separates the feed distance, the mark from your chosen datum, the turn of the stock and the finished bend angle.
+
+![Bender rehearsal with the mark, turn direction and both stripe clocks](docs/images/bend.png)
+
+### At the mill
+
+Choose included angle or degrees off square. Keep track of the free end and both stripes when you turn the tube around. Print a wrap or export an STL tracing guide to test on a sample.
+
+![Top tube in a tilting fixture with a vertical spindle and the free end up](docs/images/mill-a.png)
 
 ### Before using the drawings
 
@@ -34,6 +55,8 @@ The .bcad importer reads supported BikeCAD property values into a new model. It 
 
 **One continuous tube wrap** is in Notching → Paper wrap → Full-length wrap. It combines both end contours on straight round or oval tubes of constant section. The seat tube can have a square top. An automatic seam shift keeps reference marks clear where possible. Look into A with the single stripe up, then look back from B without rolling the stock. The double stripe changes sides. Select a mark to see the clock from each end. The 1:1 tiled PDF includes a placement key when marks are present. In CAD → Full-length tube wrap, the layer names CUT_A and CUT_B identify the end contours. Reference crosses locate centers only. Confirm reinforcement and actual fitting geometry before making an opening.
 
+**Stay reliefs** supports circular cutout references from either end, measured along the chosen leveled edge. Open **Relief practice** from Ctrl+K. Compare the flat chord with the actual distance along a curved edge. Each stay has independent marks. Use the reference sheet, 1:1 layout or CAD drawing separately from the unmodified bend setup. Clearance and mass estimates retain the complete stay.
+
 **Imported drivetrains** use the saved arm position to locate the outer chainring center. On multi-ring cranks the displayed chainline is the middle of the set. Clearance → Chainring allows the saved tooth profile estimate or a generic outside diameter of pitch diameter plus 8 mm. Measure the actual OD and thickness for your hardware. A previous importer treated belts as chains and placed the outer ring half its thickness too far inward. Existing .velo values stay as saved. Compare a fresh import before using earlier shop drawings.
 
 **Workshop review** reads the saved files under the selected folder. Filter the reports by operation, filename or warning text. PDF gives a grouped list and CSV has one row per finding. A hold applies to the affected modeled check or shop output. Correct the tube shape first and refresh after saving changes. Partial clearance readings exclude stays that fail the bend check. Inspect both sides and verify the actual fittings. An empty warning list only describes the checks the program knows how to perform.
@@ -46,7 +69,7 @@ Use the bundled stdio MCP executable with a compatible local client, then explic
 
 ## Development
 
-For a local Windows x64 build use a current Rust toolchain supporting edition 2024 and the MSVC target, Visual Studio C++ Build Tools, the Windows SDK, Node 22+ and npm. The runtime uses Microsoft Edge WebView2. Packaging also uses Python 3.11+ and an installed Chromium browser. The executable uses the compiled assets in `dist`.
+The application uses Rust, TypeScript, React and WebView2. For a local Windows x64 build use a current Rust toolchain supporting edition 2024 and the MSVC target, Visual Studio C++ Build Tools, the Windows SDK, Node 22+ and npm. The runtime uses Microsoft Edge WebView2. Packaging also uses Python 3.11+ and an installed Chromium browser. The executable uses the compiled assets in `dist`.
 
 ```powershell
 npm ci
@@ -75,4 +98,4 @@ The packager uses locked release dependencies, remaps local compiler paths, prod
 - `ui/studio.tsx` coordinates editor transactions. `ui/scene` handles 3D inspection. `ui/print` and `ui/output` implement the PDF and vector exporters. `ui/lessons.json` is shared by the in-app finder and the guide.
 - `tests` uses synthetic cases. `packaging` generates the Windows release from clean examples.
 
-This private repository excludes customer drawings, the original program, its installers, configuration files, license data and all private comparison fixtures.
+This repository excludes customer drawings, the original program, its installers, configuration files, license data and all private comparison fixtures.

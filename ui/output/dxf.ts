@@ -1,6 +1,7 @@
 // 2D model space, millimeters. A single list drives the preview and export.
 // Circles remain circles. Tube envelopes are sampled along the solved axis.
 import {Scene,V,Pattern,activeIds,shortName,shopName,profile} from '../types'
+import {enabledReliefs,projected,readyStays,reliefArc,reliefFace} from '../relief'
 import {bandOK,tag,footprint,registrations,colorIndex} from '../fittings'
 import {sector} from '../print/cone'
 import {develop} from '../fullWrap'
@@ -116,6 +117,42 @@ class Drawing{
    add(0,'EOF')
    return rows.join('\r\n')+'\r\n'
  }
+}
+export function reliefDxf(scene:Scene){
+ const ids=readyStays(scene)
+ if(!ids.length)throw Error('Enable a relief and clear the holds on that stay before exporting.')
+ const d=new Drawing('Stay reliefs','Leveled plans · projection only · drive below · held stays omitted')
+ let top=0
+ for(const id of ids){
+    const edges=scene.s.relief_edges[id],t=scene.s.tubes[id]
+    const vertices=[...edges.inside,...edges.outside]
+    const low=Math.min(...vertices.map(p=>p.y),0),high=Math.max(...vertices.map(p=>p.y),0)
+    const to=(p:V)=>pt(p.x,top-p.y+low-26)
+    const prefix=id.toUpperCase()+'_'
+    d.label('NOTES',pt(0,top-6),shopName(id)+'    /    Leveled plan    /    Drive below    /    2D reference only',5)
+    d.poly(prefix+'ORIGINAL',[...edges.inside,...edges.outside.slice().reverse()].map(to),true,8)
+    d.poly(prefix+'CENTER',t.stations.map(q=>to(projected(scene,id,q.p))),false,4)
+    d.line('BIKE_CENTER',to(pt(0,0)),to(pt(scene.s.m[id+'Run'],0)),8)
+    d.label('NOTES',off(to(projected(scene,id,t.a)),-14,-2),'A',5,7)
+    d.label('NOTES',off(to(projected(scene,id,t.b)),10,-2),'B',5,7)
+    for(const {i,r} of enabledReliefs(scene,id)){
+       const m=r.mark!,n=prefix+'RELIEF_'+(i+1)
+       const {arc}=reliefArc(edges,r)
+       if(!arc.length)throw Error('Check the intersections for relief '+(i+1))
+       d.poly(n,arc.map(to),false,1)
+       d.cross(n+'_MARK',to(m.pin),2,5)
+       d.line(n+'_DEPTH',to(m.pin),to(sub(m.pin,mul(m.normal,r.spec.depth))),5)
+       d.label(n+'_ID',to(add(m.pin,mul(m.normal,9))),String(i+1),4,1)
+    }
+    top-=high-low+44
+    for(const {i,r} of enabledReliefs(scene,id)){
+       const f=r.spec
+       d.label('NOTES',pt(0,top),'#'+(i+1)+'  '+reliefFace(f)+'   /   Edge '+compact(f.offset)+' from '+(f.fromB?'B':'A')+'   /   Depth '+compact(f.depth)+'   /   Dia '+compact(r.diameter,3)+'   /   Flat chord '+compact(r.width,3),4,7)
+       top-=9
+    }
+    top-=12
+ }
+ return d
 }
 export function fittingDxf(scene:Scene){
  const out=new Drawing('Cable fitting bands','Paper layouts in millimeters. A left, B right. Crosses locate centers. Check real hardware before cutting.')

@@ -11,20 +11,21 @@ export type Audit={
 }
 export type ReviewItem=Omit<Issue,'level'>&{level:'error'|'warning'|'note'}
 export type Result={c:Card,items:ReviewItem[],count:number,info:number}
-export const categories=[['all','All files'],['holds','Holds'],['bend','Bends & bridges'],['cut','Miters'],['gap','Clearance'],['post','Seatpost'],['parts','Fittings'],['import','Import notes']] as const
+export const categories=[['all','All files'],['holds','Holds'],['bend','Stay layouts'],['cut','Miters'],['gap','Clearance'],['post','Seatpost'],['parts','Fittings'],['import','Import notes']] as const
 export function topic(i:ReviewItem){
  const target=i.target||'',area=i.area
  if(target.startsWith('cut/'))return 'cut'
  if(target.startsWith('fitting/')||target==='mounts')return 'parts'
  if(target==='post'||target==='saddle')return 'post'
  if(target==='clearance'||target==='ringGap'||target==='armGap'||target==='fork'||target==='bridgeGap')return 'gap'
- if(target==='bend'||area==='cbr'||area==='sbr')return 'bend'
+ if(target==='bend'||target.startsWith('relief/')||area==='cbr'||area==='sbr')return 'bend'
  if(target==='import')return 'import'
  return 'other'
 }
 export function action(i:ReviewItem){
  const key=i.target||''
  if(key.startsWith('cut/'))return 'Notching · '+shortName(i.area)+' · '+key.slice(-1)
+ if(key.startsWith('relief/'))return 'Stay relief · '+key.split('/')[1]
  if(key.startsWith('fitting/'))return 'Cable guides · '+key.split('/')[1]
  if(key==='mounts')return 'Cargo'
  if(key==='post')return 'Seatpost'
