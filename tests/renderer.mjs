@@ -32,6 +32,16 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
    if(cmd==='poll')return memory.proposal||null
    if(cmd==='resolve'){memory.proposal=null;return true}
    if(cmd==='save'){memory.saved=structuredClone(args.doc);return path.join(dir,'drawing.velo')}
+   if(cmd==='readWorkshop'){
+     if(!memory.workshop)return null
+     await call('check_workshop',memory.workshop)
+     return memory.workshop
+   }
+   if(cmd==='restoreWorkshop'){
+     await call('check_workshop',args.target)
+     memory.previousShop={shop:args.prefs.shop,print:args.prefs.print}
+     return 'Workshop backups/before.json'
+   }
    if(cmd==='photo')return memory.photo||null
    if(cmd==='collection'){
      if(args.action==='clear')memory.cards=[]

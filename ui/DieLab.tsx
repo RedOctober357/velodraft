@@ -177,7 +177,14 @@ export function Dies(){
  const assign=(key:string,name:string)=>prefer(old=>({...old,[key]:name}))
  const shop={...saved,dies:list,chosen,applyShop}
  const choose=(id:string)=>{select(id);ask(false);view('Details')}
- const update:Update=patch=>saveList(old=>old.map(item=>item.id===d.id?{...item,...patch}:item))
+ const update:Update=patch=>{
+   const changed=(['radius','diameter','wall','material'] as const).some(k=>patch[k]!=null&&patch[k]!==d[k])
+   if(changed&&(d.test||d.comp||d.adjust||d.percent)){
+     patch={...patch,comp:0,adjust:0,percent:0,test:undefined}
+     v.say('Die or stock changed. Corrections cleared. Retest on an offcut.','info')
+   }
+   saveList(old=>old.map(item=>item.id===d.id?{...item,...patch}:item))
+ }
  const add=(dies:Die[])=>{
     if(!dies.length)return
     saveList(old=>[...dies,...old]);choose(dies[0].id)

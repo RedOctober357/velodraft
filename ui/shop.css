@@ -1,5 +1,7 @@
 .flexrow,.shopbar,.runTitle,.runNotes,.bendnav,.stepcaption,.colfoot,.shopmetrics,.subtabs,.formrow{display:flex;align-items:center;gap:9px}
 .formstack,.benditem,.pinControls{display:flex;flex-direction:column;gap:9px}
+.modal.shopBackup{width:min(750px,94vw)}
+.shopBackup .table td:not(:first-child){font-family:inherit;text-align:left;font-weight:500}
 .formstack .subcap{margin:5px 0 0}
 .subcap,.badge{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:660}
 .badge{font:500 11px var(--mono);text-transform:none;background:var(--surface);padding:3px 7px;border-radius:5px;letter-spacing:0}
@@ -840,7 +842,9 @@ tr.hot .gearbar div{background:#175ed4}
 .trialAngle:not(.arc) .trialNum{min-width:0;width:53%}
 .dieGrid{display:grid;grid-template-columns:1fr 1fr;gap:36px}
 .dieGrid .formstack{gap:9px}
-.dieGrid .formstack .subcap{padding:1px 0 4px}
+.dieGrid .modal.shopBackup{width:min(750px,94vw)}
+.shopBackup .table td:not(:first-child){font-family:inherit;text-align:left;font-weight:500}
+.formstack .subcap{padding:1px 0 4px}
 .dieGrid .formstack .numeric .well{width:128px}
 .dieGrid .formstack .selectfield.inline>span{flex:1}
 .dieGrid .formstack .selectfield.inline>.selectwrap{flex:0 0 128px}

@@ -29,7 +29,7 @@ const save=async()=>{
 }
 const run=async(name,test)=>{
  await p.goto('about:blank')
- for(const k of ['prefs','launch','open','saved','proposal','draft','projects','cards'])delete memory[k]
+ for(const k of ['prefs','launch','open','saved','proposal','draft','projects','cards','workshop','previousShop'])delete memory[k]
  await ui.load()
  try{
    await test()
@@ -201,6 +201,38 @@ try{
     await p.locator('.bookleaf').waitFor()
     await dialog.getByRole('switch',{name:'Include tooling sheet'}).click()
     await pdf(2)
+ })
+ await run('workshop backup, validation, review, restore and rollback',async()=>{
+    await click('Settings');await click('Shop backups')
+    const copy=JSON.parse(await output('Save backup'))
+    assert.deepEqual(Object.keys(copy).sort(),['format','print','saved','shop','version'])
+    memory.workshop=structuredClone(copy)
+    const s=memory.workshop.shop
+    s.chosen={ss:'unknown'}
+    await click('Open backup')
+    await dialog.getByText(/Missing default die/).waitFor()
+    assert.equal(memory.previousShop,undefined)
+    s.chosen={cs:'R110',cs2:'R115 · nominal'};s.applyShop=true
+    s.jig.name='Fixture one';s.jigs=[s.jig];s.angle='off'
+    const first=s.dies.find(d=>d.id==='R110')
+    Object.assign(first,{comp:1,percent:10,adjust:-3,test:{first:{set:12,measured:10},second:{set:23,measured:20},pointer:{set:100,measured:103}}})
+    memory.workshop.print.paper='A3'
+    await click('Open backup')
+    await dialog.getByText('Fixture one').waitFor()
+    assert.equal(memory.previousShop,undefined)
+    await click('Restore this backup')
+    await poll(()=>memory.prefs?.print?.paper==='A3','active settings')
+    assert.deepEqual(memory.previousShop.shop,copy.shop)
+    assert.deepEqual(memory.prefs.shop,s)
+    await click('Review previous setup');await click('Restore this backup')
+    await poll(()=>memory.prefs?.print?.paper==='Letter','rollback')
+    assert.deepEqual(memory.prefs.shop,copy.shop)
+    await click('Review previous setup');await click('Restore this backup')
+    await click('Settings',dialog);await click('Bending dies')
+    assert.equal(await value('Springback').inputValue(),'1')
+    await set('Groove OD',19)
+    assert.equal(await value('Springback').inputValue(),'0')
+    assert.equal(await value('Pointer offset').inputValue(),'0')
  })
  await run('design folder, filtered CSV, component transfer, undo and new copy',async()=>{
    const project=await call('new',{name:'Old stay',bike:'mixed'})

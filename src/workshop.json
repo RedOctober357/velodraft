@@ -1,0 +1,135 @@
+{
+  "format": "velodraft.workshop",
+  "version": 1,
+  "shop": {
+    "dieClock": 0,
+    "dies": [
+      {
+        "id": "Cobra 4.5″",
+        "name": "Cobra 4.5″",
+        "radius": 114.3,
+        "diameter": 0,
+        "material": "Any",
+        "comp": 0,
+        "percent": 0,
+        "adjust": 0
+      },
+      {
+        "id": "Cobra 6.75″",
+        "name": "Cobra 6.75″",
+        "radius": 171.45,
+        "diameter": 0,
+        "material": "Any",
+        "comp": 0,
+        "percent": 0,
+        "adjust": 0
+      },
+      {
+        "id": "Cobra 9″",
+        "name": "Cobra 9″",
+        "radius": 228.6,
+        "diameter": 0,
+        "material": "Any",
+        "comp": 0,
+        "percent": 0,
+        "adjust": 0
+      },
+      {
+        "id": "R115 · nominal",
+        "name": "R115 · nominal",
+        "radius": 115.0,
+        "diameter": 0,
+        "material": "Any",
+        "comp": 0,
+        "percent": 0,
+        "adjust": 0
+      },
+      {
+        "id": "R170 · nominal",
+        "name": "R170 · nominal",
+        "radius": 170.0,
+        "diameter": 0,
+        "material": "Any",
+        "comp": 0,
+        "percent": 0,
+        "adjust": 0
+      },
+      {
+        "id": "R230 · nominal",
+        "name": "R230 · nominal",
+        "radius": 230.0,
+        "diameter": 0,
+        "material": "Any",
+        "comp": 0,
+        "percent": 0,
+        "adjust": 0
+      },
+      {
+        "id": "R100",
+        "name": "R100",
+        "radius": 100.0,
+        "diameter": 0,
+        "material": "Any",
+        "comp": 0,
+        "percent": 0,
+        "adjust": 0
+      },
+      {
+        "id": "R110",
+        "name": "R110",
+        "radius": 110.0,
+        "diameter": 0,
+        "material": "Any",
+        "comp": 0,
+        "percent": 0,
+        "adjust": 0
+      },
+      {
+        "id": "R220",
+        "name": "R220",
+        "radius": 220.0,
+        "diameter": 0,
+        "material": "Any",
+        "comp": 0,
+        "percent": 0,
+        "adjust": 0
+      }
+    ],
+    "chosen": {},
+    "angle": "included",
+    "schedule": {
+      "reverse": false,
+      "fromTips": false,
+      "lead": 0,
+      "extra": 0
+    },
+    "jig": {
+      "face": "bottom",
+      "htx": 0,
+      "hty": 0,
+      "dax": 0,
+      "day": 0,
+      "seat": 0,
+      "diff": 0,
+      "raw": 0,
+      "bare": false,
+      "left": 0,
+      "right": 0
+    },
+    "guide": {
+      "wall": 2.4,
+      "body": 30,
+      "clearance": 0.25,
+      "split": false,
+      "ring": false
+    }
+  },
+  "print": {
+    "paper": "Letter",
+    "margin": 10,
+    "overlap": 10,
+    "scale": 1,
+    "precision": 2,
+    "stamp": "STRATO CYCLES"
+  }
+}

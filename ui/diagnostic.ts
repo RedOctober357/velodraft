@@ -29,6 +29,10 @@ export async function diagnostic(){
  const fromFolder=await rpc<Doc>('collectionRead',{target:cards[0].path})
  if(fromFolder.revision!=='B')throw Error('Local folder selection mismatch.')
  const prefs=firstPrefs,shop=prefs.shop,design=next.design
+ const backup={format:'velodraft.workshop',version:1,shop,print:{...prefs.print,stamp:'Test shop'}}
+ await rpc('check_workshop',backup)
+ const previous=await rpc<string>('restoreWorkshop',{prefs,target:backup})
+ if(!previous.endsWith('.json'))throw Error('Missing prior workshop backup.')
  const s=await rpc<Scene['s']>('solve',{design})
  const pats=await rpc<Pattern[]>('patterns',{design})
  const runs=await rpc<Record<string,Schedule>>('schedules',{design,options:shop.schedule})

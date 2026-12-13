@@ -1,3 +1,4 @@
+import initialShop from '../src/workshop.json'
 import defaults from '../src/defaults.json'
 import catalog from '../src/catalog.json'
 import sources from '../src/sources.json'
@@ -69,10 +70,8 @@ export const firstPrefs:Prefs={
  digits:1,snap:true,gridSnap:0,markColor:'#9a491d',unit:'mm',theme:'light',parts:[],templates:[],riders:[],
  layers:{grid:true,dims:true,frame:true,fork:true,wheels:true,cockpit:true,drive:true,brakes:true,extras:true,center:false,clear:false,annotations:true,rider:true,handles:false,ground:true},
  dims:['reach','stack','wheelbase','headAngle','seatAngle','chainstay'],
- shop:{dieClock:0,dies:[makerDie('Cobra 4.5″',114.3),makerDie('Cobra 6.75″',171.45),makerDie('Cobra 9″',228.6),makerDie('R115 · nominal',115),makerDie('R170 · nominal',170),makerDie('R230 · nominal',230),makerDie('R100',100),makerDie('R110',110),makerDie('R220',220)],
- chosen:{},angle:'included',schedule:{reverse:false,fromTips:false,lead:0,extra:0},
- jig:{face:"bottom",htx:0,hty:0,dax:0,day:0,seat:0,diff:0,raw:0,bare:false,left:0,right:0},guide:{wall:2.4,body:30,clearance:0.25,split:false,ring:false}},
- print:{paper:'Letter',margin:10,overlap:10,scale:1,precision:2,stamp:'STRATO CYCLES'}
+ shop:initialShop.shop as Shop,print:initialShop.print as Print
 }
+
 export type Scene={doc:Doc,s:Solution}
 

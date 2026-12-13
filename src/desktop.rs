@@ -7,7 +7,7 @@ use tao::window::Window;
 use rfd::FileDialog;
 use velodraft::{request,storage::*,project::{normalize,solve_doc}};
 use std::hash::{DefaultHasher,Hash,Hasher};
-use velodraft::collection::Collection;
+use velodraft::{collection::Collection,workshop};
 
 fn extension(path:&Path)->String{
     path.extension().and_then(|s|s.to_str()).unwrap_or_default().to_ascii_lowercase()
@@ -218,6 +218,12 @@ impl Desktop{
             }
             "save"=>return self.save(a,window),
             "export"=>return self.export(a,window),
+            "readWorkshop"=>{
+                let Some(path)=self.suggest(window).set_title("Review workshop backup")
+                    .add_filter("Velodraft workshop",&["json"]).pick_file() else{return Ok(Value::Null)};
+                return workshop::load(&path)
+            }
+            "restoreWorkshop"=>return workshop::restore(&data,&a["prefs"],&a["target"]).map(|p|json!(p)),
             "photo"=>{
                 let Some(file)=self.suggest(window).set_title("Choose reference photo").add_filter("Images",&["png","jpg","jpeg","webp"]).pick_file()else{return Ok(Value::Null)};
                 let ext=match extension(&file).as_str(){"png"=>"png","jpg"|"jpeg"=>"jpeg","webp"=>"webp",_=>return Err("Choose a PNG, JPEG or WebP.".into())};
@@ -225,7 +231,7 @@ impl Desktop{
                 return Ok(json!(format!("data:image/{ext};base64,{}",STANDARD.encode(fs::read(file).map_err(explain)?))))
             }
             "openFolder"=>{
-                let folder=match a["kind"].as_str(){Some("history")=>data.join("Previous"),Some("drafts")=>data.join("Drafts"),_=>documents()};
+                let folder=match a["kind"].as_str(){Some("workshop")=>data.join("Workshop backups"),Some("history")=>data.join("Previous"),Some("drafts")=>data.join("Drafts"),_=>documents()};
                 fs::create_dir_all(&folder).map_err(explain)?;
                 if !self.test{Command::new("explorer.exe").arg(folder).spawn().map_err(explain)?;}
             }
