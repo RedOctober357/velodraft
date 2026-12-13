@@ -72,7 +72,11 @@ export function Linkage(){
  const point=r.nodes.some(n=>n.id===selected)?selected:'A'
  const index=Math.round(percent/100*(r.rows.length-1))
  const row=percent===current.a.sag?r.sag:r.rows[index]
- const apply=(patch:Patch)=>{if(!busy){play(false);void v.patch(patch,true,scene.doc)}}
+ const apply=(patch:Patch)=>{
+   if(busy)return
+   play(false);setMoving(true)
+   void v.patch(patch,true,scene.doc).finally(()=>setMoving(false))
+ }
  const move:Session['move']=async(point,to)=>{
    if(busy)return
    setMoving(true)

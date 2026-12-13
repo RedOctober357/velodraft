@@ -393,7 +393,13 @@ try{
    await click('Curves',motion);await choose('Curves','Detail',motion)
    await choose('Channel','squat',motion);await click('Sag',motion)
    assert.ok(await motion.locator('.motionTable').first().getByText('Pinned').count())
-   await choose('Freehub','coasting',motion);await settled()
+   memory.solveDelay=360
+   try{
+     await choose('Freehub','coasting',motion);await wait(95)
+     assert.equal(await motion.getAttribute('aria-busy'),'true')
+     assert.ok(await motion.getByRole('button',{name:'CSV',exact:true}).isDisabled())
+     await settled()
+   }finally{delete memory.solveDelay}
    assert.match(await motion.locator('.motionRight').innerText(),/Kickback\s+—/)
    await choose('Ground','fixed',motion);await settled()
    await choose('Fork','paired',motion);await settled()
