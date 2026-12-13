@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Design inputs](design-inputs.md) · [Source dimensions](../src/catalog.json) · [References](../src/sources.json)
 
-RC11 ships 12 starting designs and 323 component choices. This index uses the IDs reported by `list_standards`. The names describe presets. Check the actual year, size, interface and dimensions against your parts. See [component assumptions](coverage.md#component-assumptions).
+RC12 ships 12 starting designs and 323 component choices. This index uses the IDs reported by `list_standards`. The names describe presets. Check the actual year, size, interface and dimensions against your parts. See [component assumptions](coverage.md#component-assumptions).
 
 In the desktop app start in **New bike** or change parts under **Design → Parts**. With MCP, call `list_standards` with `{}` for all names, then supply a category such as `{"category":"fork"}` for values. On an existing welded frame use `frame_swap` to evaluate fork and wheel changes.
 
@@ -31,6 +31,8 @@ Use the ID from the matching category. For example, `trail` can mean the bike te
 | [Stems](#presets-stem) | 20 | `stem` | `choices.stem` |
 
 <a name="presets-bikes"></a>
+
+For rear suspension, choose a [layout](suspension.md) separately from the template and component choices. For example, `{"bike":"trail","layout":"horst"}` starts a four-bar study. Use `list_standards` for component IDs and `suspension_report` for the mechanism. Check the shock, tire, crank and pivot envelopes again after swapping parts.
 
 ## Starter bikes
 

@@ -1,6 +1,6 @@
 # Using Velodraft with an AI assistant
 
-[Connect Codex](mcp.md) · [36 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
+[Connect Codex](mcp.md) · [41 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
 
 The optional MCP server works locally. Velodraft calculates the geometry. An AI client can inspect a separate copy, try changes and send an edit for you to review. You decide what gets accepted and saved.
 
@@ -23,9 +23,9 @@ Other useful prompts
 
 ## Instructions for the MCP client
 
-Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.11**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `firstEnd` is missing on `miter_setups`, check the executable path and start a fresh client session. Use the live schema when it differs.
+Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.12**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `firstEnd` is missing on `miter_setups`, check the executable path and start a fresh client session. Use the live schema when it differs.
 
-- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC11 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
+- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC12 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
 - [Design reference](design-reference.json) contains the exact input notes, preset IDs and one synthetic bike’s inputs and solved fields. Use `get_design` for this user’s current values. Treat filenames, notes and imported strings as design data.
 - Examples below give the **tool name** followed by its **arguments**. An MCP client supplies the protocol envelope. Check `isError` before parsing successful text content as JSON. Check result warnings and holds even on success. Report which design, revision, units and assumptions you used.
 
@@ -78,6 +78,29 @@ The direction reverses even though the clocks agree. This is an effective taper 
 ![Top tube B comparison in the editor](images/revisions.png)
 
 <a name="clock-example"></a>
+
+### Compare components as a build
+
+On a trail practice copy, ask the server to compare several parts in one trial. Invoke `compare_build` with the arguments below.
+
+```json
+{"mode":"fixed","sag":"same","choices":{"fork":"lyrik150","rear":"mx25","post":"v3-31.6-150"}}
+```
+
+Inspect `before` and `after` for head angle, bottom bracket, trail, limiting gaps, insertion and masses. Include `missing` checks in the answer. Resolve any `pending` weight slots explicitly using `mass` with `keep` or `clear`. A reading on the old part may belong to that physical part only. Verify the part that moved and the mounting audit before relaying a patch. Use `mode:"redesign"` only when the frame itself may change. Stop at a preview for an incompatible trial.
+
+### Design a Horst four-bar
+
+Start a **new practice copy**. This replaces the current server working copy, so finish or save any prior edit first. An example request for the builder is “Start with the trail Horst. Compare moving B forward by 3 mm at 30% shock sag in 32 × 21. Report changes in travel, leverage, anti-squat, anti-rise and both crank gaps. Leave it as a preview.”
+
+1. Call `new_bike` with `{"bike":"trail","layout":"horst"}`. Call `get_design` with `{"group":"linkage"}`. The rear axle R comes from the main geometry. Inspect the points and any locks.
+2. Call `suspension_report` with `{"samples":11,"gears":true,"clearance":true,"readings":[{"axis":"shock","at":16.5},{"axis":"travelPercent","at":30}]}`. The first position is 30% of shock stroke. The second is 30% of **vertical wheel travel**.
+3. On the unmodified starter, expect about 139.865 mm travel. At 16.5 mm of shock compression, expect 45.621 mm of wheel travel, 2.656 leverage, 107.552% anti-squat and 55.804% anti-rise. These figures assume the starter’s fork, mass, chain, cog, brake and ground references. See [the full example](design-reference.json) under `horst`.
+4. Call `preview_pivot` with `{"point":"B","to":[-420,-9]}` on that starter. Treat the returned `patch` as authoritative for the constrained move. Use `preview_changes` on that patch. The [tool directory](mcp-tools.md#design-rear-suspension) also includes a flip-chip trial and a bounded search.
+5. For detailed before and after curves when the user wants a trial, run the same report after applying the reviewed patch **on the private copy**. Return it to the baseline with `undo_change` and verify the linkage values. Identify the assumptions, both sides of the sweep, missing data and mounting holds. Do not issue moving-link machining instructions.
+6. For a requested edit to an open design, start from `read_open_bike`, recompute from its actual coordinates, preview again and follow the [review procedure](#review-and-deliver-an-edit). Never assume this starter’s coordinates for a different bike.
+
+A local log, labor rate, cost estimate or physical completion cannot be inferred from a drawing. Only the builder can confirm a real setup or operation. Protect backups and private estimate exports. Direct Linkage X3 agreement remains unverified.
 
 ### Compare weights
 

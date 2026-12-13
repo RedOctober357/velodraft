@@ -1,80 +1,57 @@
 # Velodraft development plan
 
-[What ships in RC11](README.md#feature-map) · [Coverage](coverage.md) · [Suspension design study](linkage-design.md) · [MCP tools](mcp-tools.md)
+[Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-**Build order after RC11, December 13, 2026.** These are planned capabilities. RC11 remains the current desktop release. The suspension study is a separate experiment. It cannot update a bike or issue a shop drawing. Release numbers and dates depend on the checks below.
+**RC12, December 13, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
-| Order | Builder's task | First useful result |
+| Phase | Where to try it | What has been checked |
 | --- | --- | --- |
-| [1](#1-review-both-stays) | Resolve a rear-end warning | Both stays, both ends and a reversible trial on one screen |
-| [2](#2-record-shop-measurements) | Reuse an actual shop measurement | Trace a bend correction or finishing allowance to a dated observation |
-| [3](#3-compare-component-builds) | Choose between builds | One table of geometry, clearances and mass changes |
-| [4](#4-estimate-build-cost) | Price the work | A private estimate and a separate customer-facing quote |
-| [5](#5-track-fabrication) | Pick up a partially completed frame | Per-tube progress tied to the revision and physical setup |
-| [6](#6-design-full-suspension) | Lay out a full-suspension frame | Start from an editable Horst four-bar and compare curves at matched travel |
+| [1](#1-review-both-stays) | Stays → Joints → Review pair | Reversible pair trials, independent sides and held outputs |
+| [2](#2-record-shop-measurements) | Build tools → Test bends or Scale log | Matching setup, withheld check, retirement, finish pairs and backup |
+| [3](#3-compare-component-builds) | Build tools → Compare builds | Fixed mounts, sag, a mixed wheel trial, incompatible 32-inch swap and undo |
+| [4](#4-estimate-build-cost) | Build tools → Estimate | Pricing, offcuts, missing rates, margin, frozen totals and customer export |
+| [5](#5-track-fabrication) | Build tools → Fabrication | Reopening, mill order, independent parts, setup changes and reprints |
+| [6](#6-design-full-suspension) | Suspension | Seven mechanisms, analytic and public references, hardware, sweeps, PDF, CSV, DXF and AI |
 
 ## 1. Review both stays
 
-**Today.** Joint checks can already preview a moved inboard attachment, bend stations and clearance. The comparison sheet concentrates on one B joint. Imported geometry can generate several messages for one unresolved cut.
+Open [Joint practice](framebuilders-guide.md#topic-pairs) to see each side, the physical ends, the cause of a hold and any bridge. Try the proposed positions, straight lengths and gaps on a copy. Folder review reads supported projects without editing them. An unresolved end stays off cutting outputs.
 
-**Build next**
-
-1. Open **Review pair** from a chainstay or seatstay warning. Show drive and non-drive at the same scale. Use a physical part label alongside each A/B code. Include a bridge only when it belongs to the pair. Distinguish an unmodeled dropout face from an attempted intersection that failed.
-2. Show the bend and its tangent, straight length consumed by the notch, straight remaining, receiver edge and requested margin. Mark the first cause and identify downstream holds. Keep imported approximations visible. Group matching messages with separate side details and never infer symmetry from matching messages.
-3. Overlay current and proposed geometry. Test a bend move, root position or attachment shift on a copy using the existing joint solver. Show both sides' contour, tire, crank and ring gaps, blank length, affected marks and bridge status. Preserve independent stays. Apply one reviewed patch with one undo step. Keep manual redraw available when no valid patch exists.
-4. Add a read-only folder summary once the single-pair view is reliable. Group by failed bend, notch entering the bend, missed receiver and bridge. A folder scan must leave every source file untouched.
-
-**Ready when** a mirrored pair, one-sided fault, asymmetric pair, detached side, tangent cut and conflicting bridge each have a reproducible test. A trial that fixes one side and spoils the other shows that conflict. A held end never produces a new wrap or mill setup. Cancel preserves the original and undo restores all affected features.
+**Next** — Check measured dropout geometry, asymmetric and hand-formed stays against known parts. Add more synthetic cases for non-round stock and difficult legacy imports. Preserve the individual holds when several warnings have the same root cause.
 
 ## 2. Record shop measurements
 
-**Today.** Die presets and offcut readings adjust the bender setup. RC11 supports individual component weights and a measured frame subtotal.
+The [offcut log](framebuilders-guide.md#topic-offcuts) keeps observations with the machine, die and stock details. A separate check bend and a builder confirmation precede using a fitted setting. The [scale log](framebuilders-guide.md#topic-scalelog) compares bare and finished readings with matching hardware. Workshop backups can include these private records.
 
-- Keep a dated log by machine, die, groove, stock diameter, wall, material and orientation. Record loaded and released angles, actual centerline radius, lead and measurement method. Keep the nominal values and observations separate. Show count, range and applicable angle range before offering a correction.
-- Record bare metal, finished frame and complete-bike scale readings with a checklist of included hardware. Derive a finish allowance only from comparable weigh-ins. A scale reading for the whole frame continues to replace the calculated subtotal.
-- Preview the effect on one drawing before adopting a new shop default. Store the prior calibration with each job. Include records in the local workshop backup and let the builder retire a suspect observation without rewriting old work.
-
-**Ready when** a repeated offcut exercise reproduces the expected correction, incompatible stock never inherits it, old job records stay reproducible and restoring a backup preserves the measurement history. Compare predicted and actual values on a fresh offcut before adopting a profile.
+**Next** — Recheck repeated offcuts on specific tooling, assess repeatability between batches and compare the finish allowance with independently weighed frames. Keep raw observations intact.
 
 ## 3. Compare component builds
 
-Start with the existing fork and wheel trials, part presets, clearance report and weight ledger. Pin the current bike and compare a second complete build. Preserve the drawing while editing the candidate. State whether frame mounting points are fixed or the frame itself is being redesigned.
+[Compare builds](framebuilders-guide.md#topic-assemblies) supports a fixed frame or redesign, equal or stated fork sag, changes across multiple parts, explicit old weight choices and a saved variant. `compare_build` offers the same calculation to MCP clients. The output distinguishes missing checks and blocking combinations.
 
-- Start with fork, tires, wheel sizes, cranks, chainring and dropper. Report at least reach, stack, head angle, trail, BB height, minimum tire and chainring gaps, crank clearance, post insertion, frame mass and complete mass. Identify the limiting part and position.
-- Compare at equal fork settings or at each fork's stated sag, with the choice visible. Separate estimates, measured weights, incompatible interfaces and missing checks. Ask what to do with an old part's measured override when replacing it.
-- Save a variant, export the difference and apply the whole compatible set in one undoable action. Carry the same part identifiers into costs, fabrication and later shock alternatives.
-
-**Ready when** swapping back restores the starting measurements, a fixed-frame trial holds all weld points in frame coordinates, incomplete builds keep their warning and an impossible combination stays a preview. Test 29/29, mixed wheel and 32-inch cases.
+**Next** — Add verified part envelopes for more forks, cranksets, shocks and reservoirs. Expand physical fit comparisons to specific frame hardware and alternate spring packages.
 
 ## 4. Estimate build cost
 
-Use the selected parts and the stock plan as a starting bill of materials. Give every line a quantity, unit, currency, source, revision and editable cost. Add joining supplies, finishing, subcontract work, shop time by operation, overhead, freight and a waste allowance. Support frame-only and complete-bike quotes.
+[Estimate](framebuilders-guide.md#topic-costs) distinguishes entire purchased lengths and allocated stock. Enter rates, purchased parts, time, offcuts, outside work and allowances. Zero is deliberate. A blank price needs attention. For 800.00 in costs, 25% markup gives 1,000.00 and a 25% target margin gives 1,066.67. Freeze a customer quote for that revision. The internal export and backup contain private information.
 
-- Charge for purchased lengths or allocated stock with an explicit offcut policy. Avoid counting both the bar and its cut pieces. Flag unpriced items separately from deliberate zero-cost items.
-- Keep rates and supplier costs in local shop records. Freeze a dated quote with its source revision. Compare estimate with actual use and labor. A separate customer PDF omits internal prices, notes and margins by default.
-- Show markup and gross margin separately. For a cost of 800, 25% markup yields 1,000. A 25% target margin yields 1,066.67 after rounding. Use currency minor units and reject undefined margin calculations.
-
-**Ready when** quantity changes, missing rates, a reused offcut and a component swap reconcile between the estimate and private CSV. Inspect the customer export for private fields. Opening a historical quote must not reprice it.
+**Next** — Compare estimated and actual quantities on consecutive shop jobs. Consider a supplier price history and reusable operation times that preserve the previous quote.
 
 ## 5. Track fabrication
 
-Extend the packet checklist, mill pass order, stripe checks and revision history with persistent job state. Assign each physical part an ID and each operation a status. A new job starts from a saved design revision and the actual shop settings used for that packet.
+A [job](framebuilders-guide.md#topic-traveler) starts from a saved drawing. Print a part traveler with the physical end order and setup. Record observations, holds, rework and actual completion. Revisions identify affected steps and replacement pages while preserving earlier entries.
 
-- Follow each blank through identification, marking, forming, end preparation, dry fit, tack, joining and final inspection. For the relevant operations show tube, side, physical end, free-end direction, stripe clock, fixture and angle convention. Support B-first per tube, including relief order.
-- Let the builder record a measurement, a hold, a rework reason or completion. Keep left and right independent. Retain the prior record if the drawing, die or fixture changes and flag only dependent operations for review.
-- Offer a concise bench view, a printable traveler and a list of changed pages. A software check never records that a person performed a physical operation.
-
-**Ready when** a reopened job resumes correctly, flipping an end is visible on screen and on paper, changing a bend flags the affected downstream work and editing a title leaves unaffected work intact. Walk through a paper rehearsal and a scrap setup before relying on printed orientation.
+**Next** — Walk through both mill orders, both sides and a setup change on scrap with an actual shop fixture. Consider a read-only AI packet review that excludes prices and customer data. An AI client should never mark physical work done from the drawing.
 
 ## 6. Design full suspension
 
-After the five shop features, make **new design → four-bar → Horst** the first editable production workflow. Place the pivot near the dropout on the chainstay and carry the axle on the seatstay. Enter or drag hard points, specify a shock, scrub travel and compare against an independent curve. Design from scratch first. Native project-file imports can wait.
+Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the stroke and compare the result with independent readings. The example in **Horst reference** uses a permitted public dataset. Direct Linkage X3 agreement and physical validation are outstanding. The moving components are design studies with no machining templates.
 
-The [linkage plan and experiment](linkage-design.md) cover the actual solver, reference checks, moving clearances, shock hardware, full-bike sag, reporting and other layouts. The early study informs the model without changing the first five milestones.
+**Next** — Validate a scratch design in X3 under matched assumptions. Compare measured wheel paths, leverages, spring response and clearance on a physical prototype. Add hardware detail from verified drawings, then reassess manufacturing outputs. Native X3 project import is deferred.
 
 ## What carries across releases
 
-- **Data.** Keep stable identifiers for parts, ends, setups and revisions. Make new data optional for old files. Pin shop settings and costs at job creation. Keep private shop data out of public examples, customer exports and AI responses by default.
+- **Data.** Keep stable identifiers for parts, ends, setups and revisions. Make new data optional for old files. Keep the saved setup with each job and each price snapshot with its quote. Keep private shop data out of public examples, customer exports and AI responses by default.
 - **AI.** Start with read-only reports and previews. Reuse revision checking, explicit acceptance and undo for changes. Do not mark shop work complete from a calculation. Use the [installed tool list](mcp-tools.md) to determine what is available today.
 - **Proof.** Add anonymous test cases, compare the desktop, printed packet and machine-readable output, and test open, save, undo and migration. Update help, samples, MCP schemas and the changelog as capabilities ship.
 - **Physical checks.** Recheck real die corrections, jig and Stay Slayer references, guide fit and cut templates against known stock and fixtures. These checks need actual measurements. Software tests cannot validate a physical setup.

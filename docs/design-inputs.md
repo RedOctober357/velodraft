@@ -1,8 +1,8 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [RC11 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [RC12 fields and values](design-reference.json)
 
-The [JSON reference](design-reference.json) has three main sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. It is a lookup example. It omits the rest of a saved project.
+The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
 Use millimeters and degrees. Weight results use grams. Coordinates are relative to the bottom bracket. X is forward, Y up, Z toward the drive side. A clock depends on where the observer stands. An input angle, stock rotation, spindle angle and frame pitch can all have different reference directions.
 
@@ -127,3 +127,24 @@ The seat collar uses `g.seatCollarDia` for band OD, `g.seatClamp` for depth belo
 ```
 
 Check the solved result and outstanding warnings. See the [standards index](standards.md) for the exact IDs and [source data](../src/catalog.json) for the values set by each choice.
+
+## Suspension assembly
+
+Read `horst.create`, `horst.linkage`, `horst.rear` and `horst.report` in the [machine-readable example](design-reference.json). The interactive [walkthrough](suspension.md) describes the seven layouts and the difference between the two Horst examples.
+
+- Set `layout` at creation to `horst`, `direct`, `driven`, `twin`, `high`, `floating` or `six`. Omit it for a hardtail. A preview patch of `{"linkage":{"layout":"horst"}}` starts from the current frame. Changing layouts resets the mechanism. `{"linkage":null}` restores rigid stays.
+- A linkage patch is a partial assembly. Send `points` as a map of IDs to [X,Y] in mm relative to the extended BB. R belongs to the main geometry. Use `preview_pivot` for a snapped move. `locks` is the full point lock list. `lengths` is a **replacement map** of center distances. Preserve existing locks unless the user explicitly changes them. EF is the shock eye length.
+- `stroke` is mm and `sag` is percent of **shock** stroke. Fork `g.sag` is in mm. For force references `fork` is `extended`, `static` at sag, or `paired`. `reference` is `level` for the tire-contact frame or `fixed` for original XY axes. `center` is `constant` or `frame`. `cgHeight` is mm above the original ground and `cgX` is the longitudinal coordinate used by the frame model.
+- `cog` is the rear tooth count in the analysis. The ring and pitch come from the main drivetrain. `chain` may be `direct`, `fixed`, `arm`, `rocker` or `none` for compatible layouts. Idler I appears only when needed. `brake` is `carrier`, `arm` with M/N, or `none`. `hub` uses `fixed` for the locked reference, `rolling` or `coasting`.
+- `spring` is `coil` or `table`. Coil `rate` uses N/mm and `preload` uses mm. A force table replaces `curve` with pairs of shock compression in mm and force in N. Cover the entire stroke. `hardware` holds the shock, mounting, bearing, lateral offsets, bridge, hose and link stock fields. Confirm widths and offsets for both sides.
+- Read `report.bike` for the paired whole-bike positions. Read `sag` for the entered shock percentage, `travelSag` for the same percentage of vertical wheel travel and `readings` for requested probes. A force row is computed at its chosen front reference. Missing values are unavailable. Check the reported assumptions before comparing designs.
+
+For bulk coordinates preview this patch on the unmodified Horst starter.
+
+```json
+{"patch":{"linkage":{"points":{"B":[-420,-9],"C":[-207,303]},"stroke":55}}}
+```
+
+If R must also move, the same patch can include `"g":{"rearMode":"horizontal","chainX":455,"bbMode":"drop","drop":12}` for an axle at [−455,12]. Any dimension changes must satisfy the frame’s active constraints and locks. Keep the patch returned by the solver for pivot and chip previews. A full report and hardware checks are still required after a trial.
+
+An assembly switches the file to version 2. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)

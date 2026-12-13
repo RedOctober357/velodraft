@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Quick-Start-RC11.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Quick-Start-RC12.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 50 lessons follow the Windows RC11 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 62 lessons follow the Windows RC12 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -11,10 +11,12 @@ These 50 lessons follow the Windows RC11 guide. Page numbers refer to **Quick st
 | [Getting started](#chapter-1) | [Open a practice frame](#topic-library) · [Project overview](#topic-overview) · [Choose the driving dimensions](#topic-new) · [Compare saved frame revisions](#topic-revisions) · [Check the stock at both ends](#topic-tubes) · [Stock planner](#topic-rack) · [Cut several stays from one bar](#topic-barcuts) · [Inspect the assembled bike](#topic-three) | 3–10 |
 | [Components and fit](#chapter-2) | [Fit a OneUp V3](#topic-post) · [Try a bar before trimming](#topic-bars) · [Compare suspension forks](#topic-forks) · [Compare fork positions](#topic-sag) · [Compare drivetrains](#topic-drivepicker) · [Check crank arms](#topic-arms) · [Find the tightest local gap](#topic-gap) · [Place cable guides and ports](#topic-routes) · [Repeat a row of fittings](#topic-rows) · [Place bottle and cargo bosses](#topic-mounts) | 11–20 |
 | [Stay layout and bending](#chapter-3) | [Find the marks on the blank](#topic-cs) · [Check the blank before bending](#topic-blank) · [Choose the right stay view](#topic-ss) · [Compare stay options](#topic-joints) · [Inspect both stays on the bike](#topic-installed) · [Save your Cobra die rack](#topic-dies) · [Calibrate on an offcut](#topic-test) | 21–27 |
-| [Bender rehearsal and printing](#chapter-4) | [Rehearse each turn](#topic-bend) · [Feed from the opposite end](#topic-feed) · [Lay out a stay relief](#topic-relief) · [Print the stay at true size](#topic-stay-pdf) | 28–31 |
-| [Notching and tracing](#chapter-5) | [Locate both stays together](#topic-slayer) · [Choose a hole saw](#topic-saws) · [Mark the near end first](#topic-mill-a) · [Turn the top tube end for end](#topic-mill-b) · [Check each pass before changing ends](#topic-passes) · [Check a relief pass](#topic-clock) · [Wrap a paper contour](#topic-wrap) · [Print a tracing sleeve](#topic-guide) · [Read the ID on the printed guide](#topic-raised) | 32–40 |
-| [Rear ends and fixtures](#chapter-6) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) | 41–44 |
-| [Export and recovery](#chapter-7) | [Make a revision packet](#topic-packet) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Estimate frame and bike weight](#topic-weights) | 45–52 |
+| [Build tools](#chapter-4) | [Review a stay pair](#topic-pairs) · [Check a bender on scrap](#topic-offcuts) · [Measure finish weight](#topic-scalelog) · [Compare complete builds](#topic-assemblies) · [Prepare a customer quote](#topic-costs) · [Track fabrication by part](#topic-traveler) | 28–33 |
+| [Bender rehearsal and printing](#chapter-5) | [Rehearse each turn](#topic-bend) · [Feed from the opposite end](#topic-feed) · [Lay out a stay relief](#topic-relief) · [Print the stay at true size](#topic-stay-pdf) | 34–37 |
+| [Notching and tracing](#chapter-6) | [Locate both stays together](#topic-slayer) · [Choose a hole saw](#topic-saws) · [Mark the near end first](#topic-mill-a) · [Turn the top tube end for end](#topic-mill-b) · [Check each pass before changing ends](#topic-passes) · [Check a relief pass](#topic-clock) · [Wrap a paper contour](#topic-wrap) · [Print a tracing sleeve](#topic-guide) · [Read the ID on the printed guide](#topic-raised) | 38–46 |
+| [Rear ends and fixtures](#chapter-7) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) | 47–50 |
+| [Export and recovery](#chapter-8) | [Make a revision packet](#topic-packet) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Estimate frame and bike weight](#topic-weights) | 51–58 |
+| [Rear suspension](#chapter-9) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) | 59–64 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -393,13 +395,113 @@ The example measurements demonstrate the calculation. They are not settings for 
 
 <a name="chapter-4"></a>
 
-## 4. Bender rehearsal and printing
+## 4. Build tools
+
+<a name="topic-pairs"></a>
+
+### Review a stay pair
+
+**Stays → Joints → Review pair** · PDF p. 28 · [Contents](#contents)
+
+Try both ends of two stays on a working copy. Read the cause of a held notch before moving the first bend.
+
+1. **Start with Joint practice** — Select the chainstays. Compare drive and non-drive at the same scale. A is at the dropout and B is at the frame.
+2. **Test a change** — Choose a suggested shift or enter a trial. Check straight length, both contours, blank length, tire, crank, ring and bridge.
+3. **Keep the better fit** — Save the comparison sheet. Cancel to leave the drawing alone or apply the proposal and use Ctrl+Z to restore the prior pair.
+
+![Review a stay pair](images/pairs.png)
+
+> **Bench check** — An unmodeled dropout needs a measured receiver. A better gap on one side can still leave the other side held.
+
+<a name="topic-offcuts"></a>
+
+### Check a bender on scrap
+
+**Build tools → Test bends** · PDF p. 29 · [Contents](#contents)
+
+Group real readings by die, stock and bend plane. Preserve the raw observations even if a correction changes.
+
+1. **Identify the setup** — Match the machine, groove, tube size, wall, material and orientation. Record the pointer mark and measured lead.
+2. **Measure springback** — Enter the angle under load, then the released angle and measured centerline radius. Repeat at another angle covering your work.
+3. **Test independently** — Choose Fresh check and record another bend. Compare the suggested feed and setting with your offcut before saving and linking.
+
+![Check a bender on scrap](images/offcuts.png)
+
+> **Bench check** — Use the fit only within the observed range and with matching hardware. Retire questionable readings. The workshop backup includes this log.
+
+<a name="topic-scalelog"></a>
+
+### Measure finish weight
+
+**Build tools → Scale log** · PDF p. 30 · [Contents](#contents)
+
+Use the same scale and the same parts for two readings. A difference can represent finish only when the underlying frame is unchanged.
+
+1. **Weigh bare metal** — Record the frame with its date, revision and the attached hardware. Tick everything on the scale.
+2. **Weigh it again** — Repeat after finishing. Match both the frame and the hardware. A hanger attached only on the second pass invalidates the difference.
+3. **Apply a measurement** — Confirm the pair. Apply the finish allowance or use the finished total. Record complete-bike readings separately.
+
+![Measure finish weight](images/scaleLog.png)
+
+> **Bench check** — A complete frame weight replaces all frame estimates, including finish. The local log remains private when you share a bike file.
+
+<a name="topic-assemblies"></a>
+
+### Compare complete builds
+
+**Build tools → Compare builds** · PDF p. 31 · [Contents](#contents)
+
+Pin the starting frame and change several parts together. Check the result before applying a whole build.
+
+1. **Choose the comparison** — Keep the welds fixed to try new hardware on a frame. Choose a redesign to allow frame geometry to change. Pick a sag convention.
+2. **Swap parts** — Change the fork, wheel, tire, crank, dropper or bars. Decide which old weight readings are still valid for the new parts.
+3. **Read the limiting gaps** — Check both sides and the worst position. Export the difference, save a variant or apply a compatible build as one undoable edit.
+
+![Compare complete builds](images/assemblies.png)
+
+> **Bench check** — An unavailable check needs review. Confirm fork, wheel, axle, brake, hub and post interfaces with actual parts.
+
+<a name="topic-costs"></a>
+
+### Prepare a customer quote
+
+**Build tools → Estimate** · PDF p. 32 · [Contents](#contents)
+
+Price a frame or complete build. Keep internal costs and supplier notes private when you share the quote.
+
+1. **Price the stock** — Review the drawing revision. Charge for purchased lengths or allocated stock, then account for offcuts, allowances and waste.
+2. **Add your time** — Enter operation hours, labor rates, supplies and outside work. Resolve blank prices. Pick markup or target margin.
+3. **Freeze the quote** — Choose Review quote and check the customer details. Freeze the total for that revision. Use Actuals for later costs and hours.
+
+![Prepare a customer quote](images/costs.png)
+
+> **Bench check** — Send only the customer PDF. The estimate CSV and the workshop backup include private information. Check all public text before sharing.
+
+<a name="topic-traveler"></a>
+
+### Track fabrication by part
+
+**Build tools → Fabrication** · PDF p. 33 · [Contents](#contents)
+
+Create one job from a saved design and the physical setup. Keep the current operation and drawing revision together.
+
+1. **Identify the part** — Enter a job number and choose the tube or linkage mock-up. Confirm the first end, shop settings and physical label.
+2. **Record the work** — Read the setup before starting. Record a measurement, a hold or rework. Mark a step done only after checking the physical part.
+3. **Handle revisions** — Compare changed steps and replacement sheets. Keep previous entries for reference. Print a part traveler for the bench.
+
+![Track fabrication by part](images/traveler.png)
+
+> **Bench check** — Check both sides independently. An earlier completion on an old setup does not prove the current operation was performed.
+
+<a name="chapter-5"></a>
+
+## 5. Bender rehearsal and printing
 
 <a name="topic-bend"></a>
 
 ### Rehearse each turn
 
-**Stays → Rehearse bends** · PDF p. 28 · [Contents](#contents)
+**Stays → Rehearse bends** · PDF p. 34 · [Contents](#contents)
 
 For Pine Ridge 29, try the drive chainstay from A with the fixed die center at 12 o’clock.
 
@@ -415,7 +517,7 @@ For Pine Ridge 29, try the drive chainstay from A with the fixed die center at 1
 
 ### Feed from the opposite end
 
-**Rehearse bends → From B** · PDF p. 29 · [Contents](#contents)
+**Rehearse bends → From B** · PDF p. 35 · [Contents](#contents)
 
 Reversing the feed keeps the physical A and B labels. Velodraft recomputes the approach from the other end.
 
@@ -429,7 +531,7 @@ Reversing the feed keeps the physical A and B labels. Velodraft recomputes the a
 
 ### Lay out a stay relief
 
-**Stays → Bends → Stay reliefs** · PDF p. 30 · [Contents](#contents)
+**Stays → Bends → Stay reliefs** · PDF p. 36 · [Contents](#contents)
 
 In Relief practice.velo select relief 2 on the outside of the drive chainstay. Both edges have their own length on a curved stay.
 
@@ -443,7 +545,7 @@ In Relief practice.velo select relief 2 on the outside of the drive chainstay. B
 
 ### Print the stay at true size
 
-**Stays → Stay PDF** · PDF p. 31 · [Contents](#contents)
+**Stays → Stay PDF** · PDF p. 37 · [Contents](#contents)
 
 For a simple chainstay drawing choose drive side, both views, a bend record and the paper loaded in your printer.
 
@@ -453,15 +555,15 @@ For a simple chainstay drawing choose drive side, both views, a bend record and 
 
 > **Bench check** — The record is a dimensioned sketch. Only pages marked 1:1 are full size. Blank marking strips use the same overlapping coordinates. Join J1 to J1 without adding the overlap twice.
 
-<a name="chapter-5"></a>
+<a name="chapter-6"></a>
 
-## 5. Notching and tracing
+## 6. Notching and tracing
 
 <a name="topic-slayer"></a>
 
 ### Locate both stays together
 
-**Stays → Joints → Cobra Stay Slayer** · PDF p. 32 · [Contents](#contents)
+**Stays → Joints → Cobra Stay Slayer** · PDF p. 38 · [Contents](#contents)
 
 Select the pair and the cut end. The default is actual dropouts on the dummy axle with a pinned round grabber for seatstays.
 
@@ -475,7 +577,7 @@ Select the pair and the cut end. The default is actual dropouts on the dummy axl
 
 ### Choose a hole saw
 
-**Notching → Mill setup** · PDF p. 33 · [Contents](#contents)
+**Notching → Mill setup** · PDF p. 39 · [Contents](#contents)
 
 The size next to each operation comes from the receiving surface on that pass. A 35 mm round seat tube takes a 35 mm nominal cut.
 
@@ -493,7 +595,7 @@ The size next to each operation comes from the receiving surface on that pass. A
 
 ### Mark the near end first
 
-**Notching → Check orientation** · PDF p. 34 · [Contents](#contents)
+**Notching → Check orientation** · PDF p. 40 · [Contents](#contents)
 
 In this view the spindle is vertical on the left and the free stock extends to the right. Start with the top tube.
 
@@ -509,7 +611,7 @@ In this view the spindle is vertical on the left and the free stock extends to t
 
 ### Turn the top tube end for end
 
-**Notching → Check orientation → Turn to B** · PDF p. 35 · [Contents](#contents)
+**Notching → Check orientation → Turn to B** · PDF p. 41 · [Contents](#contents)
 
 The tube turns around a vertical axis. Keep its upper face identified throughout the change of ends.
 
@@ -523,7 +625,7 @@ The tube turns around a vertical axis. Keep its upper face identified throughout
 
 ### Check each pass before changing ends
 
-**Notching → Down tube → Pass order** · PDF p. 36 · [Contents](#contents)
+**Notching → Down tube → Pass order** · PDF p. 42 · [Contents](#contents)
 
 Open Pine Ridge 29. With the vertical spindle at left, read the tilt from the operator side. Read the clock looking into the cut end.
 
@@ -535,13 +637,13 @@ Open Pine Ridge 29. With the vertical spindle at left, read the tilt from the op
 
 ![Checking a half-turn error against the reference marks](images/passes.png)
 
-Practice off the machine with the printable tube model for [US Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Paper-Practice-Letter.pdf) or [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Paper-Practice-A4.pdf). Print at 100% and measure the scale. Compare pages 2 and 3 in `Samples/Pass-order-Letter.pdf` for the two starting ends.
+Practice off the machine with the printable tube model for [US Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Paper-Practice-Letter.pdf) or [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Paper-Practice-A4.pdf). Print at 100% and measure the scale. Compare pages 2 and 3 in `Samples/Pass-order-Letter.pdf` for the two starting ends.
 
 <a name="topic-clock"></a>
 
 ### Check a relief pass
 
-**Notching → Into end** · PDF p. 37 · [Contents](#contents)
+**Notching → Into end** · PDF p. 43 · [Contents](#contents)
 
 Try the down tube on Pine Ridge 29 after practicing the top tube. There are two passes at end A.
 
@@ -555,7 +657,7 @@ Try the down tube on Pine Ridge 29 after practicing the top tube. There are two 
 
 ### Wrap a paper contour
 
-**Notching → Paper wrap** · PDF p. 38 · [Contents](#contents)
+**Notching → Paper wrap** · PDF p. 44 · [Contents](#contents)
 
 Align the tube labels, the lengthwise stripes and one axial measurement before tracing.
 
@@ -569,7 +671,7 @@ Align the tube labels, the lengthwise stripes and one axial measurement before t
 
 ### Print a tracing sleeve
 
-**Notching → 3D guide** · PDF p. 39 · [Contents](#contents)
+**Notching → 3D guide** · PDF p. 45 · [Contents](#contents)
 
 The tracing rim follows the modeled tube. Use a ring to check the nominal bore before printing the whole guide.
 
@@ -583,7 +685,7 @@ The tracing rim follows the modeled tube. Use a ring to check the nominal bore b
 
 ### Read the ID on the printed guide
 
-**Notching → 3D guide → Read raised ID** · PDF p. 40 · [Contents](#contents)
+**Notching → 3D guide → Read raised ID** · PDF p. 46 · [Contents](#contents)
 
 Open Tracing practice and select the drive seatstay. Read the code with the flat back on your left.
 
@@ -595,15 +697,15 @@ Open Tracing practice and select the drive seatstay. Read the code with the flat
 
 ![Identifying the tube and end from a guide](images/raised.png)
 
-<a name="chapter-6"></a>
+<a name="chapter-7"></a>
 
-## 6. Rear ends and fixtures
+## 7. Rear ends and fixtures
 
 <a name="topic-slider"></a>
 
 ### Move the axle along the slot
 
-**Stays → Joints → Sliding dropouts** · PDF p. 41 · [Contents](#contents)
+**Stays → Joints → Sliding dropouts** · PDF p. 47 · [Contents](#contents)
 
 Open Slider practice.velo. It has an invented 20 mm slot, a single-speed drivetrain and four round practice pads.
 
@@ -617,7 +719,7 @@ Open Slider practice.velo. It has an invented 20 mm slot, a single-speed drivetr
 
 ### Verify the dropout surface
 
-**Stays → Joints → Dropout flange** · PDF p. 42 · [Contents](#contents)
+**Stays → Joints → Dropout flange** · PDF p. 48 · [Contents](#contents)
 
 With Slider practice open, select Seatstays. Review the modeled contact between the tube rim and the finite pad.
 
@@ -631,7 +733,7 @@ With Slider practice open, select Seatstays. Review the modeled contact between 
 
 ### Set the fixture references
 
-**Fixture → Setup** · PDF p. 43 · [Contents](#contents)
+**Fixture → Setup** · PDF p. 49 · [Contents](#contents)
 
 The frame rotates so the steering axis is vertical. Read the design references first and then the fixture readings.
 
@@ -645,7 +747,7 @@ The frame rotates so the steering axis is vertical. Read the design references f
 
 ### Calibrate your own jig
 
-**Fixture → My fixtures** · PDF p. 44 · [Contents](#contents)
+**Fixture → My fixtures** · PDF p. 50 · [Contents](#contents)
 
 Record the true distance and the observed scale reading at the same position.
 
@@ -655,15 +757,15 @@ Record the true distance and the observed scale reading at the same position.
 
 > **Bench check** — Corrections change the scale readings. The actual design distances remain the same. An offset cannot correct an inaccurate scale factor, flex or poor squareness.
 
-<a name="chapter-7"></a>
+<a name="chapter-8"></a>
 
-## 7. Export and recovery
+## 8. Export and recovery
 
 <a name="topic-packet"></a>
 
 ### Make a revision packet
 
-**Print packet → Workshop packet** · PDF p. 45 · [Contents](#contents)
+**Print packet → Workshop packet** · PDF p. 51 · [Contents](#contents)
 
 Give the frame a name and revision. Press Ctrl+Shift+P to combine the selected drawings in a single PDF.
 
@@ -677,7 +779,7 @@ Give the frame a name and revision. Press Ctrl+Shift+P to combine the selected d
 
 ### Print by tube or operation
 
-**Print packet → Stay bench** · PDF p. 46 · [Contents](#contents)
+**Print packet → Stay bench** · PDF p. 52 · [Contents](#contents)
 
 Make one packet for the rear triangle, a pair of stays or a single tube. The checklist follows the sheets you choose.
 
@@ -693,7 +795,7 @@ Make one packet for the rear triangle, a pair of stays or a single tube. The che
 
 ### Reprint changed sheets
 
-**Print packet → Reprint changes** · PDF p. 47 · [Contents](#contents)
+**Print packet → Reprint changes** · PDF p. 53 · [Contents](#contents)
 
 Start with an RC6 or newer workshop PDF. The short code above each title lets you check pages already at the bench.
 
@@ -707,7 +809,7 @@ Start with an RC6 or newer workshop PDF. The short code above each title lets yo
 
 ### Printer profiles
 
-**Print & export → Printer profiles** · PDF p. 48 · [Contents](#contents)
+**Print & export → Printer profiles** · PDF p. 54 · [Contents](#contents)
 
 Save a paper setup and find out how far a small printing error could move a mark on a long blank.
 
@@ -721,7 +823,7 @@ Save a paper setup and find out how far a small printing error could move a mark
 
 ### Save a PDF with matching STLs
 
-**Print packet → Tracing guides** · PDF p. 49 · [Contents](#contents)
+**Print packet → Tracing guides** · PDF p. 55 · [Contents](#contents)
 
 Use one ZIP to keep every label, placement sheet and printable part with the right frame revision.
 
@@ -735,7 +837,7 @@ Use one ZIP to keep every label, placement sheet and printable part with the rig
 
 ### Back up the shop setup
 
-**Settings → Shop backups** · PDF p. 50 · [Contents](#contents)
+**Settings → Shop backups** · PDF p. 56 · [Contents](#contents)
 
 Back up dies, corrections, jig profiles, packet presets and print settings after calibration. Keep a dated copy outside the machine.
 
@@ -749,7 +851,7 @@ Back up dies, corrections, jig profiles, packet presets and print settings after
 
 ### Ask Codex for a trial
 
-**Share with Codex → Share this design** · PDF p. 51 · [Contents](#contents)
+**Share with Codex → Share this design** · PDF p. 57 · [Contents](#contents)
 
 The Velodraft connection lets Codex read dimensions and propose changes to a local working copy.
 
@@ -763,7 +865,7 @@ The Velodraft connection lets Codex read dimensions and propose changes to a loc
 
 ### Estimate frame and bike weight
 
-**Overview → Estimated weight → View breakdown** · PDF p. 52 · [Contents](#contents)
+**Overview → Estimated weight → View breakdown** · PDF p. 58 · [Contents](#contents)
 
 Read the bare frame and complete build in kilograms and pounds. Each item in the breakdown uses grams.
 
@@ -776,5 +878,105 @@ Read the bare frame and complete build in kilograms and pounds. Each item in the
 > **Bench check** — Estimates include pedals by default and exclude rider, water and cargo. Published values use matching presets. References use a similar component. Check your actual build on a scale.
 
 The stock Trail hardtail and the Pine Ridge 29 practice file are separate designs. Read the weights on your drawing. Check the [calculation notes and limits](coverage.md#weight-estimates) before comparing to a scale.
+
+<a name="chapter-9"></a>
+
+## 9. Rear suspension
+
+<a name="topic-linkage"></a>
+
+### Design rear suspension
+
+**New bike → Rear suspension → Horst four-bar** · PDF p. 59 · [Contents](#contents)
+
+Start a new mechanism or choose Suspension on an existing frame. The seven layouts share the same BB origin at full extension.
+
+1. **Find the pivots** — In Horst practice, A and D are frame pivots. B is near the dropout. C joins the carrier and rocker. R rides on the carrier.
+2. **Enter your dimensions** — Drag a point or type its coordinates. Use Enter coordinates to paste several points at once. Lock a center or a link length to constrain movement.
+3. **Set the shock** — Check eye spacing, stroke and shock sag. Pin the current version before moving B. Play the travel and watch the axle path.
+
+![Design rear suspension](images/linkage.png)
+
+> **Remember** — Positive X points forward and Y points up. Moving R changes the horizontal rear center and BB drop. Undo restores the previous layout.
+
+<a name="topic-response"></a>
+
+### Read the suspension curves
+
+**Suspension → Curves** · PDF p. 60 · [Contents](#contents)
+
+Match the gear, center of mass, chain path, freehub, fork and brake reference before comparing anti-squat or anti-rise.
+
+1. **Choose a position** — Select Top, Sag or Bottom. The cursor follows the shock. Compare vertical wheel displacement with distance along the axle path.
+2. **Read the response** — Compare leverage, progression and rearward motion. Switch gears to see changes in anti-squat, chain take-up and kickback.
+3. **Check both ends** — Read paired geometry at extension, sag and bottom-out. Set a coil rate or measured force table. Use CSV for the full sweep.
+
+![Read the suspension curves](images/response.png)
+
+> **Remember** — Thirty percent of shock stroke can give a different percentage of wheel travel. Verify both before transferring a sag setting.
+
+<a name="topic-movinggaps"></a>
+
+### Find the tightest moving gap
+
+**Suspension → Clearances** · PDF p. 61 · [Contents](#contents)
+
+Check both sides through the stroke. A collision can occur between top-out, sag and bottom-out.
+
+1. **Set your target** — Enter the minimum gap. Review tire, frame, shock, crank and ring checks. Select a pair to display the closest position.
+2. **Inspect in 3D** — Orbit around the highlighted points. Read shock, fork and wheel positions. Check the side and the two named surfaces.
+3. **Repeat on a mock-up** — Inspect the lowered saddle, reservoir, cable and hose motion. Include mud, steering, tire deflection, hardware and welds.
+
+![Find the tightest moving gap](images/movingGaps.png)
+
+> **Remember** — These checks use sampled envelopes and simplified shapes. A positive gap alone cannot establish safe travel or structural strength.
+
+<a name="topic-shockkit"></a>
+
+### Plan shock and pivot hardware
+
+**Suspension → Hardware** · PDF p. 62 · [Contents](#contents)
+
+Use the actual shock and bearing dimensions to check the mounting stack. Record center distances separately from physical link lengths.
+
+1. **Place the body** — Choose the body end. Set the shaft and can dimensions, then check any reservoir, lateral offset and collapsed space.
+2. **Review the mounts** — Enter mount widths, tabs and spacers. Review the residual at both eyes. Check bearing count, pivot banks and the available gap.
+3. **Print the study** — Use PDF for the pivot table, loads, limiting gaps and stock plan. The two column pairs use level ground and a vertical head tube.
+
+![Plan shock and pivot hardware](images/shockKit.png)
+
+> **Remember** — Jig coordinates are measured from the BB before scale offsets. Pivot marks in CAD are layout references. Independently verify fasteners, structure and tooling.
+
+<a name="topic-tuning"></a>
+
+### Try a pivot or flip chip
+
+**Suspension → Targets** · PDF p. 63 · [Contents](#contents)
+
+Compare small, bounded changes with a pinned baseline. Keep the original drawing available while you inspect each result.
+
+1. **Define the search** — Select an unlocked pivot. Enter the search range, target and tolerance. Start with one metric such as wheel travel.
+2. **Read the alternatives** — Choose Find candidates. Inspect leverage, progression, clearance and geometry at sag. A nearby solution can miss a target.
+3. **Try a chip** — Use Flip chip for an eye displacement. Review frame rotation and the reverse offset. Choose Pin current & apply only after comparing.
+
+![Try a pivot or flip chip](images/tuning.png)
+
+> **Remember** — The search samples a finite grid. No result does not prove the design is impossible. Check full travel after each change.
+
+<a name="topic-checkdata"></a>
+
+### Check independent readings
+
+**Suspension → Check data** · PDF p. 64 · [Contents](#contents)
+
+Compare measured points or a matching Linkage X3 design. Try Horst reference with Samples / Horst-reference.csv first.
+
+1. **Match the setup** — Use identical coordinates, radii, stroke and force references. The supplied example uses a fixed frame, 32 × 21 and 1,150 mm CG height.
+2. **Paste the numbers** — Copy the CSV text including headers. Match by Shock · mm. For the example choose BB to axle Δ as the Growth channel.
+3. **Review differences** — Choose Compare readings. Inspect unavailable and outlying rows. Save the differences CSV before leaving this tab.
+
+![Check independent readings](images/checkData.png)
+
+> **Remember** — Load self-check uses the current solver. The reference file is an independent public example. Direct comparison with Linkage X3 remains unverified.
 
 Continue with [connecting Codex](mcp.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).

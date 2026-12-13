@@ -2,11 +2,323 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.11"
+    "version": "1.0.0-rc.12"
   },
   "protocolVersion": "2025-11-25",
   "instructions": "Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
   "tools": [
+    {
+      "name": "suspension_report",
+      "description": "Read an existing rear suspension study. Sample positions by shock compression. Match exact readings by shock or vertical travel, in mm or percent. Rear-center change, chain take-up and kickback differ. Air gaps use schematic hardware envelopes. A null value is unavailable. Never authorize a cut from this study.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clearance": {
+            "type": "boolean"
+          },
+          "gears": {
+            "type": "boolean"
+          },
+          "readings": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "axis": {
+                  "enum": [
+                    "shock",
+                    "travel",
+                    "shockPercent",
+                    "travelPercent"
+                  ]
+                },
+                "fork": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "at"
+              ],
+              "type": "object"
+            },
+            "maxItems": 64,
+            "type": "array"
+          },
+          "samples": {
+            "maximum": 101,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_pivot",
+      "description": "Preview moving one top-out point to [X,Y] in mm from the BB. Honors point locks and snaps to locked lengths. R sets horizontal rear center and BB drop. Review the returned patch and issues before proposing a change.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "point": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "R",
+              "G",
+              "H",
+              "J",
+              "I",
+              "M",
+              "N"
+            ],
+            "type": "string"
+          },
+          "to": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          }
+        },
+        "required": [
+          "point",
+          "to"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_flip_chip",
+      "description": "Try an [X,Y] offset at frame shock eye E. Preserves eye length, physical links and front triangle. Returns a candidate patch and reverse offset. Cannot move a locked point.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "offset": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          }
+        },
+        "required": [
+          "offset"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "tune_linkage",
+      "description": "Search one unlocked pivot over a local grid. Targets use mm, percentages, leverage ratio or crank degrees. Squat, rise and kick are evaluated at shock sag. Returns up to three reversible trial patches. Empty means no feasible sampled point. No edits.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "enum": [
+              "x",
+              "y",
+              "xy"
+            ]
+          },
+          "goals": {
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "kick": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "type": "number"
+                  },
+                  "tolerance": {
+                    "minimum": 0.001,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "target",
+                  "tolerance"
+                ],
+                "type": "object"
+              },
+              "mean": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "type": "number"
+                  },
+                  "tolerance": {
+                    "minimum": 0.001,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "target",
+                  "tolerance"
+                ],
+                "type": "object"
+              },
+              "progression": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "type": "number"
+                  },
+                  "tolerance": {
+                    "minimum": 0.001,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "target",
+                  "tolerance"
+                ],
+                "type": "object"
+              },
+              "rearward": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "type": "number"
+                  },
+                  "tolerance": {
+                    "minimum": 0.001,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "target",
+                  "tolerance"
+                ],
+                "type": "object"
+              },
+              "rise": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "type": "number"
+                  },
+                  "tolerance": {
+                    "minimum": 0.001,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "target",
+                  "tolerance"
+                ],
+                "type": "object"
+              },
+              "squat": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "type": "number"
+                  },
+                  "tolerance": {
+                    "minimum": 0.001,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "target",
+                  "tolerance"
+                ],
+                "type": "object"
+              },
+              "travel": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "type": "number"
+                  },
+                  "tolerance": {
+                    "minimum": 0.001,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "target",
+                  "tolerance"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "minimum": {
+            "maximum": 150,
+            "minimum": 0,
+            "type": "number"
+          },
+          "point": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "R",
+              "G",
+              "H",
+              "J",
+              "I",
+              "M",
+              "N"
+            ],
+            "type": "string"
+          },
+          "radius": {
+            "maximum": 50,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "steps": {
+            "maximum": 8,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "point",
+          "goals"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
     {
       "name": "list_standards",
       "description": "List built-in starter bikes and component presets. Request a category for full technical values.",
@@ -56,6 +368,19 @@
             },
             "description": "Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.",
             "type": "object"
+          },
+          "layout": {
+            "enum": [
+              "hardtail",
+              "horst",
+              "direct",
+              "driven",
+              "twin",
+              "high",
+              "floating",
+              "six"
+            ],
+            "type": "string"
           },
           "name": {
             "type": "string"
@@ -130,6 +455,13 @@
                 },
                 "maxItems": 4,
                 "type": "array"
+              },
+              "linkage": {
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail.",
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "mounts": {
                 "items": {
@@ -382,6 +714,7 @@
               "style",
               "notes",
               "hardware",
+              "linkage",
               "all"
             ],
             "type": "string"
@@ -687,6 +1020,109 @@
           },
           "width": {
             "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compare_build",
+      "description": "Preview a complete build. Fixed frame audits welds and mounts in frame coordinates. Same sag uses the source percentage of fork travel. Tuning uses mm or ring teeth. Resolve old measured overrides with keep or clear and review missing checks. Only propose an applicable patch.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "choices": {
+            "additionalProperties": false,
+            "properties": {
+              "bar": {
+                "type": "string"
+              },
+              "brake": {
+                "type": "string"
+              },
+              "crank": {
+                "type": "string"
+              },
+              "fork": {
+                "type": "string"
+              },
+              "front": {
+                "type": "string"
+              },
+              "gearing": {
+                "type": "string"
+              },
+              "post": {
+                "type": "string"
+              },
+              "rear": {
+                "type": "string"
+              },
+              "stem": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "mass": {
+            "additionalProperties": {
+              "enum": [
+                "keep",
+                "clear"
+              ],
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "fixed",
+              "redesign"
+            ],
+            "type": "string"
+          },
+          "sag": {
+            "enum": [
+              "same",
+              "stated"
+            ],
+            "type": "string"
+          },
+          "tuning": {
+            "additionalProperties": false,
+            "properties": {
+              "chainLine": {
+                "type": "number"
+              },
+              "crank": {
+                "type": "number"
+              },
+              "frontDia": {
+                "type": "number"
+              },
+              "frontTire": {
+                "type": "number"
+              },
+              "postShim": {
+                "type": "number"
+              },
+              "rearDia": {
+                "type": "number"
+              },
+              "rearTire": {
+                "type": "number"
+              },
+              "ring": {
+                "type": "number"
+              }
+            },
+            "type": "object"
           }
         },
         "required": [],
@@ -1049,6 +1485,13 @@
                 "maxItems": 4,
                 "type": "array"
               },
+              "linkage": {
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail.",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "mounts": {
                 "items": {
                   "type": "object"
@@ -1332,6 +1775,13 @@
                 },
                 "maxItems": 4,
                 "type": "array"
+              },
+              "linkage": {
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail.",
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "mounts": {
                 "items": {

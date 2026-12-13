@@ -1,10 +1,10 @@
-# RC11 MCP tool directory
+# RC12 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect Codex](mcp.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Only the two angle-bracket strings are placeholders.
 
-The installed server’s `tools/list` is authoritative. RC11 advertises 36 tools. Of these, 27 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. RC12 advertises 41 tools. Of these, 32 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -12,7 +12,8 @@ The installed server’s `tools/list` is authoritative. RC11 advertises 36 tools
 | --- | --- |
 | Choose the drawing | [`list_open_bikes`](#list_open_bikes) · [`read_open_bike`](#read_open_bike) · [`list_projects`](#list_projects) · [`load_project`](#load_project) · [`new_bike`](#new_bike) |
 | Find inputs and parts | [`list_standards`](#list_standards) · [`describe_inputs`](#describe_inputs) · [`get_design`](#get_design) · [`measurements`](#measurements) · [`find_components`](#find_components) · [`apply_component`](#apply_component) |
-| Check parts and fit | [`compare_posts`](#compare_posts) · [`saddle_trial`](#saddle_trial) · [`fit_limits`](#fit_limits) · [`frame_swap`](#frame_swap) · [`travel_curve`](#travel_curve) · [`slider_range`](#slider_range) |
+| Check parts and fit | [`compare_build`](#compare_build) · [`compare_posts`](#compare_posts) · [`saddle_trial`](#saddle_trial) · [`fit_limits`](#fit_limits) · [`frame_swap`](#frame_swap) · [`travel_curve`](#travel_curve) · [`slider_range`](#slider_range) |
+| Design rear suspension | [`suspension_report`](#suspension_report) · [`preview_pivot`](#preview_pivot) · [`preview_flip_chip`](#preview_flip_chip) · [`tune_linkage`](#tune_linkage) |
 | Place fittings and reliefs | [`preview_fittings`](#preview_fittings) · [`boss_layout`](#boss_layout) · [`preview_reliefs`](#preview_reliefs) |
 | Lay out stays and tooling | [`list_tooling`](#list_tooling) · [`fixture_setup`](#fixture_setup) · [`preview_die_setup`](#preview_die_setup) · [`bend_schedule`](#bend_schedule) · [`preview_stay_joint`](#preview_stay_joint) · [`preview_stay_tail`](#preview_stay_tail) · [`preview_flange`](#preview_flange) · [`stay_slayer`](#stay_slayer) |
 | Read notches and create guides | [`miter_setups`](#miter_setups) · [`export_guide`](#export_guide) |
@@ -68,7 +69,7 @@ This example requires a copy previously created with `save_copy`. A supported .b
 {"bike":"trail","name":"Trail practice","choices":{"hub":"boost"}}
 ```
 
-Select a template and component IDs from [the catalog](standards.md). Apply optional `patch` values after component choices. The result summarizes the new drawing and active modes. Replaces the current server copy.
+Omit `layout` for a hardtail. The [suspension layouts](design-inputs.md#suspension-assembly) use `layout` alongside `bike`. Select a template and component IDs from [the catalog](standards.md). Apply optional `patch` values after component choices. The result summarizes the new drawing and active modes. Replaces the current server copy.
 
 ## Find inputs and parts
 
@@ -134,6 +135,16 @@ Use the exact category and filename from `find_components`. This immediately edi
 
 ## Check parts and fit
 
+### compare_build
+
+**Read only** · [Directory](#directory)
+
+```json
+{"choices":{"fork":"lyrik150","rear":"mx25","post":"v3-31.6-150"}}
+```
+
+Inspect `before` and `after`, the limiting gaps, `audit`, `holds`, `missing` and `pending`. A fixed-frame trial checks the original welds. Resolve old measured weights with `mass` per slot. Review the returned `patch` with `preview_changes` only after `applicable` is true.
+
 ### compare_posts
 
 **Read only** · [Directory](#directory)
@@ -193,6 +204,50 @@ Read `rows`, `minGap`, `sagged` and `bottom` for a sampled travel study. Verify 
 ```
 
 Position is measured rearward from the forward stop. Inspect `hold`, `invalid`, `samples`, `chains` and `maxDrift` before considering `patch`.
+
+## Design rear suspension
+
+Start these four examples with a **fresh** `new_bike` call using `{"bike":"trail","layout":"horst"}` or an existing suspension study. Use `get_design` with `{"group":"linkage"}` before a trial. The examples are read-only. [Try the workflow](ai-start.md#design-a-horst-four-bar).
+
+### suspension_report
+
+**Read only** · [Directory](#directory)
+
+```json
+{"samples":11,"gears":true,"clearance":true,"readings":[{"axis":"shock","at":16.5},{"axis":"travelPercent","at":30}]}
+```
+
+The report gives up to 101 sampled rows and 64 exact readings. Axes are `shock`, `shockPercent`, `travel` and `travelPercent`. Travel is vertical in frame coordinates. Supply `fork` in mm for a reading only if it was independently measured. The component sweep uses its own grid. Review `warnings`, `hardware.holds` and each gap against its own `minimum`. Null means unavailable.
+
+### preview_pivot
+
+**Read only** · [Directory](#directory)
+
+```json
+{"point":"B","to":[-420,-9]}
+```
+
+Request one BB-relative point in mm at full extension. The result can snap to locked lengths. Read the returned patch, after measurements, limiting gap and warnings. Moving R sets horizontal rear center and BB drop. For a whole set of points see [bulk coordinates](design-inputs.md#suspension-assembly).
+
+### preview_flip_chip
+
+**Read only** · [Directory](#directory)
+
+```json
+{"offset":[1.5,-3]}
+```
+
+Try an X and Y offset in mm at the frame shock eye. Review the rotated pose, `checks.maxDrift` and `reverse`. Inspect the whole patch. A floating shock has no frame eye for this trial.
+
+### tune_linkage
+
+**Read only** · [Directory](#directory)
+
+```json
+{"point":"B","radius":3,"steps":1,"goals":{"travel":{"target":140,"tolerance":4}}}
+```
+
+This is a bounded grid search around one unlocked pivot. Goals use vertical travel, mean leverage, progression, maximum rearward movement, or squat, rise and kick at shock sag. Check the attempt counts, rejected gaps, candidate distances and holds. An empty trial list means no sampled point qualified.
 
 ## Place fittings and reliefs
 

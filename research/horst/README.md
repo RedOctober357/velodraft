@@ -2,7 +2,7 @@
 
 [Build order](../../docs/roadmap.md) · [Calculation notes, assumptions and X3 checks](../../docs/linkage-design.md) · [Self-contained HTML](../../docs/downloads/Velodraft-Horst-study.html)
 
-**Independent research, separate from the Windows app.** On GitHub, open the HTML link, use **Download raw file** and open the saved HTML in a current browser. It works offline. The included design is a fictional test fixture. RC11 project files, the installed MCP server and X3 are not used.
+**Original offline research study.** For editable bike projects and MCP use the [RC12 desktop workflow](../../docs/suspension.md). On GitHub, open the HTML link, use **Download raw file** and open the saved HTML in a current browser. It works offline. The included design is a fictional test fixture. RC11 project files, the installed MCP server and X3 are not used.
 
 ![The study showing a chain-driven anti-squat curve and an editable Horst four-bar](../../docs/images/horst-study.png)
 

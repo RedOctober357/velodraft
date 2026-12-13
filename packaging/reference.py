@@ -1,0 +1,76 @@
+"""Refresh local MCP schemas and synthetic dimensions. Requires mcp and jsonschema."""
+import argparse
+import asyncio
+import json
+import os
+import tempfile
+from pathlib import Path
+from jsonschema import validate
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+root=Path(__file__).resolve().parents[1]
+docs=root/'docs'
+args=argparse.ArgumentParser()
+args.add_argument('exe',type=Path,default=root/'target/release/velodraft-mcp.exe',nargs='?')
+args.add_argument('--write',action='store_true',help='Write reference files. Default checks the checked-in copies.')
+opts=args.parse_args()
+
+def read(file):
+    return json.loads(file.read_text('utf8'))
+
+def store(stem,data):
+    file=docs/(stem+'.json')
+    if opts.write:
+        file.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    else:
+        assert read(file)==data,f'{file} needs refreshing'
+    print(stem,'verified')
+
+async def run(client):
+    hello=await client.initialize()
+    assert hello.serverInfo.version==read(root/'package.json')['version']
+    tools=(await client.list_tools()).tools
+    examples=read(docs/'mcp-examples.json')
+    assert {t.name for t in tools}==set(examples)
+    for t in tools:
+        validate(examples[t.name],t.inputSchema)
+    def raw(obj):
+        return obj.model_dump(mode='json',exclude_none=True,by_alias=True)
+    out=dict(server=raw(hello.serverInfo),protocolVersion=hello.protocolVersion,
+             instructions=hello.instructions,tools=[raw(t) for t in tools])
+    async def call(tool,**kwargs):
+        result=await client.call_tool(tool,kwargs)
+        if result.isError:
+            raise ValueError(tool,result.content[0].text)
+        return json.loads(result.content[0].text)
+    fields=await call('describe_inputs')
+    standards=await call('list_standards')
+    await call('new_bike',bike='trail',choices={'hub':'boost'})
+    solved=await call('measurements')
+    example=dict(bike='trail',choices={'hub':'boost'},g=(await call('get_design',group='g'))['g'],
+                 tubes=(await call('get_design',group='tubes'))['tubes'],measurements=solved['measurements'],
+                 points=solved['points'],weights=await call('get_design',group='weights'))
+    await call('compare_build',**examples['compare_build'])
+    await call('new_bike',bike='trail',layout='horst')
+    study=await call('get_design',group='linkage')
+    for name in ['suspension_report','preview_pivot','preview_flip_chip','tune_linkage']:
+        result=await call(name,**examples[name])
+        if name=='suspension_report':
+            study['report']=result
+    assert (await call('get_design',group='linkage'))['linkage']==study['linkage']
+    study['create']={'bike':'trail','layout':'horst'}
+    ref=dict(server=out['server'],inputs=fields,standards=standards,example=example,horst=study)
+    store('mcp-tools',out)
+    store('design-reference',ref)
+    print(len(tools),'tools,',sum(bool(t.annotations and t.annotations.readOnlyHint) for t in tools),'read-only')
+
+async def main():
+    with tempfile.TemporaryDirectory(prefix='velodraft-docs-') as tmp:
+        server=StdioServerParameters(command=str(opts.exe.resolve()),args=[],env={**os.environ,'VELODRAFT_DATA_DIR':tmp})
+        async with stdio_client(server) as (reader,writer):
+            async with ClientSession(reader,writer) as client:
+                await run(client)
+
+if __name__=='__main__':
+    asyncio.run(main())

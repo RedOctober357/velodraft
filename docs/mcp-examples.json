@@ -190,5 +190,51 @@
   },
   "propose_changes": {
     "summary": "Review +5 mm reach on the trail practice copy."
+  },
+  "compare_build": {
+    "choices": {
+      "fork": "lyrik150",
+      "rear": "mx25",
+      "post": "v3-31.6-150"
+    }
+  },
+  "suspension_report": {
+    "samples": 11,
+    "gears": true,
+    "clearance": true,
+    "readings": [
+      {
+        "axis": "shock",
+        "at": 16.5
+      },
+      {
+        "axis": "travelPercent",
+        "at": 30
+      }
+    ]
+  },
+  "preview_pivot": {
+    "point": "B",
+    "to": [
+      -420,
+      -9
+    ]
+  },
+  "preview_flip_chip": {
+    "offset": [
+      1.5,
+      -3
+    ]
+  },
+  "tune_linkage": {
+    "point": "B",
+    "radius": 3,
+    "steps": 1,
+    "goals": {
+      "travel": {
+        "target": 140,
+        "tolerance": 4
+      }
+    }
   }
 }

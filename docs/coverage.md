@@ -1,6 +1,6 @@
 # Coverage and workshop checks
 
-[RC11 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Proposed work](roadmap.md)
+[RC12 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
 
@@ -9,8 +9,14 @@ Velodraft is a working design tool. It does not implement every BikeCAD feature.
 - The parametric model supports independent wheel and tire sizing, mixed wheels, 32-inch examples, front and rear spacing, fork length and sag, headset stack, crank and chainline choices, a bottom bracket, dropouts and conventional double-triangle frames.
 - Multiple pairs can drive the front triangle. Converting the current drawing to a new pair captures the solved numbers before the next edit. Check the effect of later component changes.
 - The component library combines built-in standards, user presets and selected local BikeCAD component properties. Check the source in **Help → References**, your item revision and the measured part. “8-bolt” refers to the direct-mount chainring interface when selected on a crank. It does not by itself specify chainline, axle or frame clearance.
-- The 3D inspection view uses modeled tube paths with schematic components. These are fit and assembly aids. Rear suspension linkages, arbitrary freeform solid modeling and full-bike 3D interchange are outside this implementation.
+- The 3D inspection view uses modeled tube paths with schematic components. These are fit and assembly aids. [Moving rear assemblies](suspension.md) use planar mechanisms with lateral hardware envelopes. Arbitrary freeform solid modeling and full-bike 3D interchange remain outside this implementation.
 - Wheel spoke, gearing and rider estimates require verified inputs. The tire envelope smooths over individual knobs. Chainring and crank checks use simplified swept envelopes. Verify runout, steering, flex and dynamic travel separately.
+
+## Rear suspension
+
+Start with **Horst practice** or choose a layout in **New bike**. The seven [linkage studies](suspension.md) cover pivot entry, travel, gearing, brake response, spring rate, sampled clearances, hardware and coordinate exports. The solver flags limits such as a toggle or short stroke. Read the completion status before comparing two travel curves. A separate Horst reference checks the solver against independent data. Its parts and frame can conflict.
+
+A moving rear assembly changes the applicable drawings. Fixed-stay cut lengths and miters cannot describe these links. Use the study sheets for mockup and verify joint paths, shock clearance, both crank sides, brake hose travel, bearing and fastener access with real hardware. This release does not produce machining drawings for moving links or assess strength or fatigue.
 
 ## Component assumptions
 
@@ -64,6 +70,8 @@ The bench checklist records work by physical tube. A dash in an operation column
 The **Mill and wraps** preset attempts a continuous wrap on straight, constant-section stock. The contents list any substitution when only an end wrap is available. If a joint is on hold, a partial wrap can contain just the verified end. Missing sheets and skipped tiles are separate conditions. Check the index, registration labels and review pages. The PDF requests unscaled printing, but printer drivers and viewers can resize pages. Check both 100 mm scales with a rule.
 
 Named packet presets and the remembered selection travel in shop backups together with the die library, fixture and print settings. A nonempty tube rack and named printer profiles travel with the backup. Older transfers without those groups keep the local records. A backup that predates packet support leaves local presets in place. A newer backup replaces them after review. It excludes bike files and the project library.
+
+**Include private shop records** adds bend trials, scale readings, offcut calibrations, estimates, quotes and job history. Leave it off for a settings-only transfer. Restoring a backup with these records replaces the local set after review and saves the previous set locally. A backup without this group leaves the local records in place. Keep shop backups private even when this option is off because settings can include notes. Share the reviewed customer PDF for a quote.
 
 Each printer profile records prior measurements by orientation, paper, margin and tile overlap. A page setting change needs fresh readings. Optional diagonal checks compare the 100 mm square to 141.42 mm. Estimated drift assumes a uniform scale along each axis. The app does not change the PDF geometry, select a Windows device or validate its physical output. Use a new test when changing device, driver, viewer, tray or stock. Verify the gauge on the actual sheets, especially custom roll pages.
 

@@ -2,13 +2,13 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download RC11 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-1.0.0-rc.11-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.11/Velodraft-Quick-Start-RC11.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+**[Download RC12 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-1.0.0-rc.12-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Quick-Start-RC12.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
-**[Start here](docs/README.md)** · [50 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+**[Start here](docs/README.md)** · [62 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 36 tools, tested examples and design inputs.
+**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 41 tools, tested examples and design inputs.
 
-**Suspension research** · [Try the standalone Horst study](research/horst/README.md) · [Read the build plan and X3 comparison procedure](docs/linkage-design.md). The experiment is separate from RC11.
+**[Design a Horst four-bar](docs/suspension.md)** · [Follow a build in the shop](docs/framebuilders-guide.md#chapter-4) · [Check an independent example](docs/suspension.md#compare-linkage-x3-or-independent-readings)
 
 ![Pine Ridge 29 practice design with editable geometry and setup dimensions](docs/images/home.png)
 
@@ -26,6 +26,12 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 
 | Task | In the app |
 | --- | --- |
+| Design a Horst, single pivot, short link, high pivot, floating or six-bar bike | New bike → Rear suspension, then Suspension |
+| Compare leverage, axle path, anti-squat and anti-rise | Suspension → Curves, then Check data |
+| Review both rear stays, both ends and the bridge | Stays → Joints → Review pair |
+| Check bender corrections and measured weights | Build tools → Test bends or Scale log |
+| Compare component choices and save a variant | Build tools → Compare builds |
+| Price a build or track a tube through the shop | Build tools → Estimate or Fabrication |
 | Compare the frame and full build on the scale | Overview → Estimated weight → View breakdown |
 | Save clean vector outlines | Line drawing → Export → Image → SVG |
 | Adjust the seat clamp | Parts → Seatpost → Collar OD, Clamp depth and Clamp lip |
@@ -53,6 +59,25 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Compare against an earlier revision | Compare → Previous saves |
 | Spot a change to the end in the vise | Compare → Workshop → Miters |
 | See what changed between app versions | Settings → What’s new |
+
+### Start a rear suspension design
+
+Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Suspension drawings use version 2 and require RC12 or newer. Hardtails still use version 1.
+
+![Horst four-bar editor with a draggable pivot, stroke control and pinned comparison tools](docs/images/linkage.png)
+
+The [suspension walkthrough](docs/suspension.md) explains the seven layouts, gear and brake assumptions, paired sag, spring curves, swept gaps, bearing stacks, targets, chip offsets, PDFs and CAD layout. [Check data](docs/framebuilders-guide.md#topic-checkdata) compares readings by shock or vertical wheel travel. **Horst reference** includes a [public numerical comparison](research/horst/reference/NOTICE.txt). Direct Linkage X3 agreement remains unverified.
+
+Moving links have no cutting sheets. The stock, supports and clearances are planning estimates. Verify actual motion, stops, fasteners, structure and tooling independently.
+
+### Follow a build in the shop
+
+1. Open **Joint practice**. Use [Review pair](docs/framebuilders-guide.md#topic-pairs) to inspect both chainstays, compare a trial and print the before and after sheet.
+2. Open [Build tools](docs/framebuilders-guide.md#chapter-4). Record offcuts and scale readings. Use **Compare builds** to choose between hardware sets without committing the first trial.
+3. Use **Estimate** to price the frame or complete build. Freeze the quote for a revision. Review the customer PDF before sharing. The estimate CSV and shop backups contain private information.
+4. Save the design and open **Fabrication**. Select the part and first end, start the job and check each operation on the physical piece. A change in the setup can bring steps back for review.
+
+![Fabrication log with steps, mill order and physical part setup](docs/images/traveler.png)
 
 ### Estimate the weight of a build
 
@@ -227,12 +252,13 @@ cargo build --locked --bin velodraft --bin velodraft-mcp --bin engine
 cargo run --locked --bin velodraft
 ```
 
-`npm test` builds the shared solver, runs Rust integration tests, checks TypeScript, bundles the interface, checks geometric invariants and exercises the UI with the Rust engine. The Playwright harness uses a disposable headless browser. Set `BROWSER_PATH` if Chrome and Edge are installed outside their usual folders. The optional server smoke test needs the Python `mcp` package in a development environment.
+`npm test` builds the shared solver, runs Rust integration tests, checks TypeScript, bundles the interface, checks geometric invariants and exercises the UI with the Rust engine. The Playwright harness uses a disposable headless browser. Set `BROWSER_PATH` if Chrome and Edge are installed outside their usual folders. The optional server smoke test needs the Python `mcp` package in a development environment. The reference checker also uses `jsonschema`. It reads a temporary, isolated server session. Use `--write` to refresh the checked-in tool and design references.
 
 ```powershell
 npm test
 cargo build --no-default-features --bin velodraft-mcp
 python tests/mcp_smoke.py target/debug/velodraft-mcp.exe
+python packaging/reference.py target/debug/velodraft-mcp.exe
 python packaging/windows.py --out dist/Velodraft-Windows-x64.zip
 ```
 
@@ -257,6 +283,8 @@ Update the package version and lockfiles for each new build. Add a new entry to 
 - `src/bcad.rs`, `src/project.rs`, `src/collection.rs` and `src/library.rs` handle projects and local compatibility. `src/catalog.json` and `src/sources.json` contain the built-in choices and references.
 - `src/desktop.rs` handles native dialogs, opening and saving. `src/storage.rs` and `src/bin/velodraft-mcp.rs` implement the local collaboration boundary.
 - `ui/studio.tsx` coordinates editor transactions. `ui/scene` handles 3D inspection. `ui/print` and `ui/output` implement the PDF and vector exporters. `ui/lessons.json` is shared by the in-app finder and the guide.
+- `src/linkage` and `ui/linkage` implement suspension solving, force references, editing, plots, optimization, hardware studies and reporting. See [method and evidence](docs/linkage-design.md).
+- `ui/BuildDesk.tsx`, `src/build_trial.rs`, `ui/bench.ts`, `ui/cost.ts`, `ui/jobs.ts` and `src/workshop` cover component trials and local build records.
 - `tests` uses synthetic cases. `packaging` generates the Windows release from clean examples.
 
 This repository excludes customer drawings, the original program, its installers, configuration files, license data and all private comparison fixtures.
