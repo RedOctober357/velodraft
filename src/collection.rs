@@ -40,7 +40,28 @@ pub fn card(doc:&Value)->Result<Value,String>{
     let lowest=|kind:&str|s.gaps.iter().filter(|c|c.kind==kind&&c.valid)
         .min_by(|x,y|x.gap.total_cmp(&y.gap))
         .map(|c|json!({"tube":c.id,"gap":c.gap,"station":c.station,"measured":c.measured}));
+    // Record each physical side separately. A bad layout can invalidate both
+    // intersections, so don't count those secondary holds as missed receivers.
+    let mut flags=vec![];
+    for id in ["cs","csL","ss","ssL","cbr","sbr"]{
+        let Some(m)=s.tubes.get(id) else{continue};
+        if matches!(id,"cbr"|"sbr"){
+            if !m.form_ok||!m.pattern_ok||s.issues.iter().any(|i|i.area==id&&i.target.as_deref()==Some("bridgeGap")){
+                flags.push(json!({"id":id,"reason":"bridge"}));
+            }
+        }else if !m.form_ok{
+            flags.push(json!({"id":id,"reason":"layout"}));
+        }else if !m.pattern_ok{
+            for end in [false,true]{
+                if let Some(p)=crate::miter::pattern(&design,&s,id,end,720).filter(|p|p.issue.is_some()){
+                    let bend=p.coverage.is_some_and(|c|c.sectors.iter().any(|t|t.cause==crate::miter::contact::Cause::Bend));
+                    flags.push(json!({"id":id,"end":p.end,"reason":if bend{"bend"}else{"receiver"}}));
+                }
+            }
+        }
+    }
     let review=json!({
+        "pairFlags":flags,
         "issues":s.issues,"imports":doc["sourceWarnings"].as_array().map(|a|a.iter().take(100).filter_map(Value::as_str).map(|m|m.chars().take(500).collect::<String>()).collect::<Vec<_>>()).unwrap_or_default(),
         "post":g.post_type,"travel":g.post_travel,"postInsertion":offered("postInsertion"),
         "postAvailable":offered("postAvailable"),"allowance":g.post_allowance,

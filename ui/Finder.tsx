@@ -13,7 +13,7 @@ type Result={key:string,title:string,category:string,label:string,alias:string,d
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
  revisions:'previous saves versions revisions compare designs snapshots drawing changes edit history compare reference archived undo backups part changes difference',
- joints:'compare stay options inspect joint cut contact hold partial rim clock dropout miss review face hole contour overlap angle feed clearance adjust chainstay seatstay notching',
+ joints:'review pair compare stay options inspect joint cut contact hold partial rim clock dropout miss review face hole contour overlap angle feed clearance adjust chainstay seatstay notching',
  changes:'reprint compare reference old pdf job ID binder badge save changes list previous revision',
  printers:'calibration print measure 1:1 actual size paper margin tile overlap scale test',
  rack:'tube rack inventory butt limits balance offcuts measure blank stock position',

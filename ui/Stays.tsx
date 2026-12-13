@@ -17,7 +17,7 @@ function Joints(){
  const enable=cs?g.enableCSBridge:g.enableSSBridge
  const bridge=cs?'bridgeCS':'bridgeSS'
  return <>
-  <div className="pinControls"><Button icon={Route} kind="subtle" onClick={()=>v.setModal('jointFit')}>Compare stay options</Button></div>
+  <div className="pinControls"><Button icon={Route} kind="subtle" onClick={()=>v.setModal('jointFit')}>Compare stay options</Button><Button onClick={()=>v.setModal('pairReview')}>Review pair</Button></div>
   <Section name="A · Dropout">
    <Button icon={ArrowLeftRight} kind="subtle" onClick={()=>v.setModal('slider')}>Sliding dropouts</Button>
    <Button icon={ScanLine} onClick={()=>v.setModal('slayer')}>Cobra Stay Slayer</Button>

@@ -70,6 +70,9 @@ impl EndStock{
 pub struct Pattern{
     #[serde(skip_serializing_if="Option::is_none")]
     pub coverage:Option<contact::Coverage>,
+    /// Least axial distance to a face, only for fully resolved contact
+    /// on a straight stay receiver (or to the edges of a measured pad).
+    pub face_margin:Option<f64>,
     pub stock:EndStock,
     #[serde(rename="guideId")] pub guide_id:String,
     #[serde(skip_serializing_if="Option::is_none")]
@@ -171,6 +174,8 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     let mut source=vec![];
     let mut flags=Vec::with_capacity(samples);
     let mut edges=[0.;2];
+    let face_target=target.filter(|t|matches!(id,"cs"|"csL"|"ss"|"ssL")&&t.bends.is_empty());
+    let mut margin=f64::INFINITY;
 
     let stock=EndStock::new(m,end_b,limit);
     let kh=stock.height_rate;
@@ -205,6 +210,10 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
             if i==0{edges[0]=2.*found.frame.r}
             if i*2==samples{edges[1]=2.*found.frame.r}
             if pass==0{primary.add(found)}else{relief.add(found)}
+            if let Some(t)=face_target{
+                let along=(p+ray*found.d-t.a).dot(t.start_dir());
+                margin=margin.min(along.min(t.length-along));
+            }
             if i<samples{if let Some(ref mut pad)=hood{
                 let old=pad.coverage;
                 pad.contact(i,p+ray*found.d);
@@ -266,7 +275,8 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     let coverage=if (into!="tt"||data.g.top_present)&&issue.is_some()&&m.form_ok&&target.is_none_or(|m|m.form_ok){
         contact::report(&flags,h,w,end_b)
     }else{None};
-    let mut p=Pattern{coverage,guide_id:crate::guide::code(id,end_b),stock,trial:None,hood,height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation};
+    let face_margin=if issue.is_none(){hood.as_ref().map(|h|h.edge).or_else(||margin.is_finite().then_some(margin))}else{None};
+    let mut p=Pattern{coverage,face_margin,guide_id:crate::guide::code(id,end_b),stock,trial:None,hood,height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation};
     saw::fit(&mut p,edges,saws);
     Some(p)
 }

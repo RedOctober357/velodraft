@@ -4,7 +4,11 @@ import {fmt,compact} from './math'
 import {csv} from './output/tables'
 
 type Limit={tube:string,gap:number,station:number,measured:boolean}
+export const pairReasons={layout:'Failed bend layout',bend:'Notch enters bend',receiver:'Receiver or contour hold',bridge:'Bridge check'}
+export type PairFlag={id:string,end?:string,reason:keyof typeof pairReasons}
+export const pairFlagText=(f:PairFlag)=>[shortName(f.id),f.end,pairReasons[f.reason]].filter(Boolean).join(' · ')
 export type Audit={
+ pairFlags?:PairFlag[],
  issues:Issue[],imports:string[],post:string,travel:number,postInsertion:number,postAvailable:number,allowance:number,
  postMargin:number,postMinimum:number,collar:number,bossStop:number|null,fittingStop:number|null,
  fittings:number,off:number,gapTarget:number,referenceCrank?:boolean,tire:Limit|null,ring:Limit|null,arm:Limit|null,heldStays:string[]
@@ -63,12 +67,12 @@ export const files=(list:Card[])=>list.map(result).sort((a,b)=>(a.c.error?-1:a.c
   (a.items.length&&b.items.length?rank(a.items[0])-rank(b.items[0]):0)||b.count-a.count||b.c.modified-a.c.modified)
 export function reviewCSV(list:Result[]){
  return csv({title:'Workshop review',columns:['File','Design','Result','Level','Tool','Tube or area','Finding','Stays needing bend correction','Gap target mm',
-   'Tire to valid stays mm','At stay','Station from A mm','Ring mm','Arm mm','Insertion mm (negative = short)','Stop mm','Routing mm','Post margin mm','Fitting stop mm','Active fittings','Fittings off','Hidden crank reference'],
+   'Tire to valid stays mm','At stay','Station from A mm','Ring mm','Arm mm','Insertion mm (negative = short)','Stop mm','Routing mm','Post margin mm','Fitting stop mm','Active fittings','Fittings off','Hidden crank reference','Stay and bridge checks'],
    rows:list.flatMap(row=>{
      const {c,items}=row
      const r=c.review
      return (items.length?items:[undefined]).map(v=>[c.relative,c.name,status(row),
          v?.level,v?action(v):'',v?.area,v?.text,r?.heldStays.map(shortName).join(', '),r?.gapTarget,
-         r?.tire?.gap,r?.tire?.tube,r?.tire?.station,r?.ring?.gap,r?.arm?.gap,r?.postInsertion,r?.postAvailable,r?.allowance,r&&r.postInsertion>0?r.postMargin:null,r?.fittingStop,r?.fittings,r?.off,r?.referenceCrank?'Check':''])
+         r?.tire?.gap,r?.tire?.tube,r?.tire?.station,r?.ring?.gap,r?.arm?.gap,r?.postInsertion,r?.postAvailable,r?.allowance,r&&r.postInsertion>0?r.postMargin:null,r?.fittingStop,r?.fittings,r?.off,r?.referenceCrank?'Check':'',r?.pairFlags?.map(pairFlagText).join(' | ')])
    })})
 }

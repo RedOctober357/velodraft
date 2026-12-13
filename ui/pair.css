@@ -1,0 +1,24 @@
+.pairInspect .pairPlan{background:white;border-radius:12px;border:1px solid var(--stroke);overflow:hidden}
+.pairArt svg{width:100%;display:block}
+.pairArt{width:100%;height:auto;aspect-ratio:204/55}
+.pairTargets,.pairCap,.pairEnd>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pairTargets,.pairInspect .jointCap strong{font-size:12px;color:var(--muted)}
+.pairGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pairCap{padding:12px 14px}
+.pairCap>b{font-size:14px}
+.pairEnd{border-top:1px solid var(--stroke);padding:9px 14px;font-size:12px}
+.pairEnd strong{font-weight:610}
+.pairEnd>div>span{font-size:11px;color:var(--muted)}
+.pairEnd>div+div{margin-top:6px}
+.pairEnd>div>div{display:grid;gap:3px}
+.pairEnd b{font-size:11.5px;font-weight:570;font-variant-numeric:tabular-nums}
+.pairAlerts,.pairBefore{font-size:12px;padding:10px 13px;line-height:1.48;color:var(--warning);background:color-mix(in srgb,var(--warning) 7%,var(--base));border-radius:10px}
+.pairBefore{border-radius:0}
+.pairAlerts p+p{margin-top:4px}
+.pairInspect .pairHold,.pairInspect .pairEnd .pairHold small{color:var(--error)}
+.pairGrid .jointTable td:last-child{color:var(--ink);font-weight:560}
+.pairGrid .jointTable td.short{color:var(--warning)}
+.pairGrid .jointTable td{padding:6px 13px}
+.pairGrid .jointTable td:first-child{width:auto}
+.pairFilter select{font-size:12px;padding:6px;border:1px solid var(--stroke);border-radius:8px;flex:1;min-width:0;background:var(--base);color:var(--ink)}
+@media(max-width:1020px){.pairGrid{grid-template-columns:1fr}}

@@ -37,13 +37,26 @@ impl Search<'_>{
     fn row(&self,d:&Design,s:&Solved,id:&str)->Value{
         let m=&s.tubes[id];
         let ends=[false,true].into_iter().filter_map(|b|miter::pattern(d,s,id,b,720))
-            .map(|p|json!({"id":p.id,"end":p.end,"into":p.into,"height":p.height,"breadth":p.breadth,"issue":p.issue,"coverage":p.coverage})).collect::<Vec<_>>();
+            .map(|p|json!({"id":p.id,"end":p.end,"into":p.into,"height":p.height,"breadth":p.breadth,"issue":p.issue,"coverage":p.coverage,
+                "straight":m.form_ok.then_some(p.straight),"face":p.face_margin,
+                "depth":(m.form_ok&&p.issue.is_none()).then(||p.hi.max(0.)),
+                "land":(m.form_ok&&p.issue.is_none()).then(||p.straight-p.hi.max(0.))})).collect::<Vec<_>>();
         let key=if id.ends_with('L')&&!self.independent{&id[..2]}else{id};
         let t=d.tubes.get(key).unwrap_or(&d.tubes[&id[..2]]);
         let linked=self.attached(d,id);
         let clear=if linked{net(m)}else{None};
-        json!({"id":id,"ends":ends,"attached":linked,"form":m.form_ok,"closed":m.pattern_ok&&linked,
-            "profile":t.mode,"bends":t.bends,"turns":m.bends.iter().map(|b|b.turn).collect::<Vec<_>>(),
+        let gap=|kind:&str|s.gaps.iter().filter(|c|c.valid&&c.id==id&&c.kind==kind).map(|c|c.gap).reduce(f64::min);
+        let mut marks=Vec::new();
+        for (i,t) in s.routes.iter().enumerate().filter(|(_,t)|t.spec.tube==id&&t.spec.enabled){
+            marks.push(json!({"label":format!("Guide {}",i+1),"at":t.mark.as_ref().map(|m|m.a),
+                "point":t.mark.as_ref().map(|m|m.skin),"holds":t.holds}));
+        }
+        for (i,t) in s.mounts.iter().enumerate().filter(|(_,t)|t.spec.tube==id&&t.spec.enabled){
+            for p in &t.marks{marks.push(json!({"label":format!("Boss {}.{}",i+1,p.number),"at":p.a,"point":p.skin,"holds":t.holds}))}
+        }
+        json!({"id":id,"marks":marks,"axis":m.stations.iter().map(|t|t.p).collect::<Vec<_>>(),
+            "tangents":m.bends.iter().flat_map(|t|[t.start,t.end]).collect::<Vec<_>>(),"ends":ends,"attached":linked,"form":m.form_ok,"closed":m.pattern_ok&&linked,
+            "ring":gap("ring"),"arm":gap("arm"),"profile":t.mode,"bends":t.bends,"turns":m.bends.iter().map(|b|b.turn).collect::<Vec<_>>(),
             "stock":m.stock_plan.stock_ok,"tail":m.form_ok.then(||tail(m)),"clear":clear,
             "blank":(m.pattern_ok&&linked).then_some(m.blank),"overrun":m.overrun,
             "edge":m.form_ok.then(||edge(m)),"tire":usable(s.m[&format!("{id}Gap")])})
@@ -92,11 +105,19 @@ impl Search<'_>{
         if min_gap.is_none(){blocks.push("No modeled rear clearance is available.".into());}
         if min_gap.is_some_and(|n|n< -1e-6){blocks.push("The estimated clearance is negative.".into());}
         if affected.is_empty(){blocks.push("No modeled B joint moves with this setting.".into())}
+        let (bridge_id,clearance)=if self.cs{("cbr","bridgeCSClear")}else{("sbr","bridgeSSClear")};
+        let bridge=s.tubes.get(bridge_id).map(|b|{
+            let gap=s.m.get(clearance).copied().and_then(usable);
+            let valid=b.form_ok&&b.pattern_ok&&gap.is_some_and(|v|v>=0.);
+            if !valid&&kind!="current"{blocks.push("Check both bridge ends and the bridge tire gap.".into())}
+            json!({"id":bridge_id,"a":b.a,"b":b.b,"gap":gap,"ok":valid,
+                "blank":(b.form_ok&&b.pattern_ok).then_some(b.blank)})
+        });
         let applicable=kind!="current"&&blocks.is_empty()&&patch!=json!({});
         let issues=s.issues.iter().filter(|issue|self.ids.contains(&issue.area.as_str())||
             issue.area==if self.cs{"cbr"}else{"sbr"}||
             !self.base.issues.iter().any(|old|old.text==issue.text&&old.area==issue.area)).collect::<Vec<_>>();
-        json!({"kind":kind,"patch":patch,"affected":affected,"applicable":applicable,"blocks":blocks,"issues":issues,
+        json!({"kind":kind,"bridge":bridge,"patch":patch,"affected":affected,"applicable":applicable,"blocks":blocks,"issues":issues,
             "root":self.root(d),"station":(!self.cs).then_some(d.g.ss_drop),
             "ring":self.cs.then(||usable(s.m["ringGap"])).flatten(),"crank":self.cs.then(||usable(s.m["crankGap"])).flatten(),
             "minGap":min_gap,"meetsGap":min_gap.is_some_and(|n|n>=d.g.min_gap),

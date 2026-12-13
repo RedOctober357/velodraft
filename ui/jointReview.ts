@@ -1,13 +1,16 @@
-import {Bend,Issue,Patch,shopName} from './types'
+import {V,Bend,Issue,Patch,shopName} from './types'
 import {EndCheck,contactPanel} from './print/contact'
 import {C,PrintCtx,newSheet,head,foot,pageMargin,note} from './print/draft'
 import {compact,fmt} from './math'
 export type Amount=number|null
+export type PairEnd=EndCheck&{straight:Amount,depth:Amount,land:Amount,face:Amount}
 export type SideCheck={
- id:string,ends:EndCheck[],attached:boolean,form:boolean,closed:boolean,profile:string,bends:Bend[],turns:number[],stock:boolean,
+ axis:V[],tangents:V[],ring:Amount,arm:Amount,marks:{label:string,point:V|null,at:Amount,holds:string[]}[],
+ id:string,ends:PairEnd[],attached:boolean,form:boolean,closed:boolean,profile:string,bends:Bend[],turns:number[],stock:boolean,
  tail:Amount,clear:Amount,blank:Amount,overrun:number,edge:Amount,tire:Amount
 }
 export type JointOption={
+ bridge:{id:string,a:V,b:V,gap:Amount,blank:Amount,ok:boolean}|null,
  kind:string,patch:Patch,affected:string[],applicable:boolean,blocks:string[],issues:Issue[],root:number,
  station:Amount,ring:Amount,crank:Amount,minGap:Amount,meetsGap:boolean,rows:SideCheck[]
 }
@@ -52,6 +55,9 @@ export function compareJoint(r:JointTrials,o:JointOption,id:string,top:boolean){
 }
 export function sideIssues(r:JointTrials,o:JointOption){
  const blocks=new Set(o.blocks)
+ if(o.bridge&&!o.bridge.ok)blocks.add('Resolve the bridge and its clearance before fabrication.')
+ if(o.bridge?.gap!=null&&o.bridge.gap<r.target)blocks.add('Bridge tire gap '+checkMM(o.bridge.gap)+' is below target.')
+ for(const row of o.rows)for(const m of row.marks)if(m.holds.length)blocks.add(side(row.id)+' · '+m.label+' · '+m.holds.join(' '))
  if(o.minGap!=null&&o.minGap<r.target)blocks.add('Lowest gap '+checkMM(o.minGap)+' is below '+compact(r.target)+' mm.')
  if(o.rows.some(a=>a.closed&&!a.stock&&o.affected.includes(a.id)))blocks.add('Recheck tube stock for the proposed lengths.')
  if(o.rows.some(a=>a.attached&&!a.closed&&!o.affected.includes(a.id)))blocks.add('The opposite stay remains on hold.')

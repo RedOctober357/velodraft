@@ -28,7 +28,7 @@ const fit=(v:string,width:number)=>{
  if(row)lines.push(row)
  return lines
 }
-export function reviewSheets(scene:PrintCtx,list:Result[],selected:string,name:string){
+export function reviewSheets(scene:PrintCtx,list:Result[],selected:string,name:string,reason?:string){
  if(!list.length)throw Error('No designs match the review filter.')
  const ctx={...scene,doc:{...scene.doc,name,revision:new Date().toLocaleDateString('en-US')}}
  const m=pageMargin(ctx)
@@ -36,7 +36,7 @@ export function reviewSheets(scene:PrintCtx,list:Result[],selected:string,name:s
  const pages:Sheet[]=[]
  const start=()=>{
     const q=newSheet(ctx,'Folder review '+(pages.length+1))
-    const y=head(q,ctx,'Workshop review','Filter   /   '+title(selected)+'    ·    '+list.length+(list.length===1?' design':' designs')+'    ·    Latest local scan. Refresh after editing.','Estimates   /   mm')
+    const y=head(q,ctx,'Workshop review','Filter   /   '+title(selected)+(reason?' / '+reason:'')+'    ·    '+list.length+(list.length===1?' design':' designs')+'    ·    Latest local scan. Refresh after editing.','Estimates   /   mm')
     pages.push(q)
     return {q,y}
  }

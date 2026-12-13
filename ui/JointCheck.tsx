@@ -5,6 +5,8 @@ import {rpc,errorText,saveOutput} from './bridge'
 import {Button,Hint,ModalBox,NumberBox,Select,Segment,Switch} from './Controls'
 import {profile,Doc,shopName} from './types'
 import {compact} from './math'
+import {PairReview,pairSheets} from './PairReview'
+import './pair.css'
 import {Rim} from './Rim'
 import {JointOption,JointTrials,side,sideOf,bEnd,checkMM,formatCheck,labelOf,differences,compareJoint,sideIssues,trialSheet} from './jointReview'
 import {focusOn} from './print/contact'
@@ -64,6 +66,7 @@ function Compare({r,opt,id,view,setView}:{r:JointTrials,opt?:JointOption,id:stri
 const ids=['cs','csL','ss','ssL']
 export function JointCheck(){
  const v=useV(),{doc,g}=v
+ const [paired,toggle]=useState(v.modal==='pairReview')
  const [id,pick]=useState(v.stay),[view,see]=useState(v.stay),[mode,change]=useState('search')
  const cs=id.startsWith('cs'),top=g.ssMount==='topTube'
  const [step,setStep]=useState(.5),[range,setRange]=useState(32),[clear,setClear]=useState(20),[bends,allow]=useState(true)
@@ -91,11 +94,11 @@ export function JointCheck(){
    setRoot(tube.startsWith('cs')?g.csRoot:g.ssRoot);setStation(g.ssDrop)
  }
  const save=async()=>{
-   if(!choice||!r||busy)return
+   if((!choice&&!paired)||!r||busy)return
    work(true)
    try{
     const ctx={...v.data,print:v.prefs.print,shop:v.prefs.shop}
-    const pages=r.current.rows.filter(x=>bEnd(r.current,x.id)&&bEnd(choice,x.id)).map(x=>trialSheet(ctx,r,choice,x.id))
+    const pages=paired?pairSheets(ctx,r,choice):r.current.rows.filter(x=>bEnd(r.current,x.id)&&bEnd(choice!,x.id)).map(x=>trialSheet(ctx,r,choice!,x.id))
     const bytes=await pdfFile(pages,doc,'Stay comparison')
     if(await saveOutput(doc.name+' '+(cs?'chainstay':'seatstay')+' trial','pdf',bytes))v.say('Comparison saved. The drawing is unchanged.','ok')
    }catch(e){v.problem(e)}finally{work(false)}
@@ -107,13 +110,14 @@ export function JointCheck(){
  const hold=(t:string)=>!v.s.tubes[t].pattern_ok?' · Hold':''
  return <ModalBox title="Compare stay options" wide extra="jointDialog" tag="Trial · original stays unchanged" foot={<>
    <Button icon={Printer} onClick={()=>{v.setSub('Contacts|'+view);v.setModal('export')}} disabled={!r||!sideOf(r.current,view).ends.length}>Current joint PDF</Button>
-   <Button icon={FileDown} onClick={save} disabled={busy||!choice}>Comparison PDF</Button>
+   <Button icon={FileDown} onClick={save} disabled={busy||!r||(!paired&&!choice)}>{paired?'Pair PDF':'Comparison PDF'}</Button>
    <span className="grow"/>{warning&&<label className="jointAccept"><input type="checkbox" checked={review===choice} onChange={e=>ack(e.currentTarget.checked?choice:undefined)}/>Use with warnings</label>}
    <Button onClick={v.dismiss}>Cancel</Button>
    <Button icon={Check} kind="primary" disabled={busy||!valid} onClick={apply}>Apply to {choice?.affected.length===1?'one stay':'both stays'}</Button>
  </>}>
   <div className="jointLayout">
    <div className="jointInputs">
+    <Segment label="Joint view" value={paired?'pair':'rim'} onChange={k=>toggle(k==='pair')} options={[[ 'rim','Joint detail'],['pair','Review pair']]}/>
     <Select value={id} set={reset} label="Stay to adjust" options={ids.map(t=>[t,shopName(t)+hold(t)] as const)}/>
     <Segment label="Trial method" value={mode} onChange={k=>{if(k==='manual'&&choice){setRoot(choice.root);setStation(choice.station??g.ssDrop)}change(k)}} options={[[ 'search','Find options',ScanSearch],['manual','Custom']]}/>
     <div className="jointFields">
@@ -138,7 +142,7 @@ export function JointCheck(){
     <Button icon={RotateCcw} kind="subtle" onClick={()=>{reset(id);setStep(.5);setRange(32);setClear(20);allow(true)}}>Reset trial</Button>
    </div>
    {data?.error?<div className="jointInspect"><Hint warning>{data.error}</Hint></div>:r?
-    <Compare r={r} opt={choice} id={id} view={view} setView={see}/>:<div className="pending" role="status">Checking bends, joint surfaces and clearances…</div>}
+    paired?<PairReview r={r} opt={choice} inspect={id=>{see(id);toggle(false)}}/>:<Compare r={r} opt={choice} id={id} view={view} setView={see}/>:<div className="pending" role="status">Checking bends, joint surfaces and clearances…</div>}
   </div>
  </ModalBox>
 }

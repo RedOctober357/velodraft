@@ -166,6 +166,10 @@ function Checks(){
  return <ModalBox title="Design checks" foot={<Button kind="primary" onClick={v.dismiss}>Done</Button>}>
   <div className="pad stack">
     {!s.issues.length&&!doc.sourceWarnings.length&&<div className="okmsg"><CircleCheck size={17}/>No conflicts in the checks below</div>}
+    {(['cs','ss'] as const).map(id=>{
+      const first=s.issues.find(i=>[id,id+'L',id==='cs'?'cbr':'sbr'].includes(i.area))
+      return first&&<Button key={id} kind="subtle" onClick={()=>{v.setStay(first.area.endsWith('L')?id+'L':id);v.setModal('pairReview')}}>Review pair · {id==='cs'?'Chainstays':'Seatstays'}</Button>
+    })}
     {s.issues.map((i,j)=><button key={j} className={'checkItem '+i.level} onClick={()=>go(i.area,i.target)}><AlertTriangle size={17}/><span>{i.text}</span><ChevronRight size={15}/></button>)}
     {doc.sourceWarnings.map((n,i)=><Hint warning key={i}>{n}</Hint>)}
     <h3>Modeled clearance</h3>
@@ -308,6 +312,7 @@ export function Dialogs(){
   case 'weights':return <Weights/>
   case 'limits':return <Limits/>
   case 'versions':return <Versions/>
+  case 'pairReview':
   case 'jointFit':return <JointCheck/>
   case 'fitStay':return <FitStay/>
   case 'export':return <Export/>

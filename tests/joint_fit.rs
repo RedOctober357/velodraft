@@ -110,3 +110,59 @@ fn avoids_moving_yokes_or_absent_receivers(){
         assert!(joint_fit::preview(&d,&bad).is_err());
     }
 }
+
+#[test]
+fn both_ends_keep_unmodeled_datums_separate_from_misses(){
+    let (_,d)=bike(json!({}));
+    let a=trial(&d,"cs");
+    assert!(a["current"]["bridge"].is_null());
+    for row in a["current"]["rows"].as_array().unwrap(){
+        assert_eq!(row["ends"].as_array().unwrap().len(),1);
+        let end=&row["ends"][0];
+        assert_eq!(end["end"],"B");
+        assert!(end["face"].as_f64().unwrap()>0.);
+        assert!((end["land"].as_f64().unwrap()-row["clear"].as_f64().unwrap()).abs()<1e-6);
+        assert_eq!(row["tangents"].as_array().unwrap().len(),4);
+    }
+}
+#[test]
+fn folder_stay_reasons_are_per_side_and_skip_secondary_misses(){
+    let (mut doc,_)=bike(json!({"g":{"asymmetric":true}}));
+    let scan=|doc:&Value|velodraft::collection::card(doc).unwrap()["review"]["pairFlags"].clone();
+    assert_eq!(scan(&doc),json!([]));
+    doc["design"]["tubes"]["csL"]["bends"][1]["straight"]=json!(299.);
+    assert_eq!(scan(&doc),json!([{"id":"csL","end":"B","reason":"bend"}]));
+    let d:Design=serde_json::from_value(doc["design"].clone()).unwrap();
+    let a=trial(&d,"csL");
+    let b=&a["current"]["rows"][1]["ends"][0];
+    assert!(b["straight"].is_number()&&b["depth"].is_null()&&b["land"].is_null());
+    let hold=miter::pattern(&d,&solve(&d).unwrap(),"csL",true,720).unwrap();
+    assert!(hold.setups.iter().all(|p|p.hole_saw.is_none()));
+    assert!(guide::mesh(&hold,&guide::Options::default(),0).is_err());
+    doc["design"]["tubes"]["csL"]["bends"][1]["straight"]=json!(310.);
+    assert_eq!(scan(&doc),json!([{"id":"csL","reason":"layout"}]));
+    let (mirror,_)=bike(json!({"g":{"csRoot":34}}));
+    assert_eq!(scan(&mirror),json!([{"id":"cs","reason":"receiver","end":"B"},{"id":"csL","reason":"receiver","end":"B"}]));
+}
+#[test]
+fn conflicts_on_the_other_side_or_the_bridge_remain_inspection_only(){
+    let (_,mut d)=bike(json!({"g":{"csRoot":23,"asymmetric":true}}));
+    d.tubes.get_mut("cs").unwrap().w2=30.;
+    d.tubes.get_mut("csL").unwrap().w2=22.;
+    let a=joint_fit::preview(&d,&json!({"tube":"cs","manual":{"root":10}})).unwrap();
+    let before=&a["current"]["rows"];
+    let opt=&a["options"][0];
+    assert_eq!(before[0]["closed"],false);
+    assert_eq!(before[1]["closed"],true);
+    assert!(before[1]["tire"].as_f64().unwrap()>0.);
+    assert_eq!(opt["rows"][0]["closed"],true);
+    assert!(opt["rows"][1]["tire"].as_f64().unwrap()<0.);
+    assert_eq!(opt["applicable"],false);
+    let (doc,d)=bike(json!({"g":{"enableCSBridge":true,"bridgeCSMode":"run","bridgeCS":800}}));
+    let a=joint_fit::preview(&d,&json!({"tube":"cs","manual":{"root":22}})).unwrap();
+    assert_eq!(a["options"][0]["bridge"]["ok"],false);
+    assert_eq!(a["options"][0]["applicable"],false);
+    assert!(trial(&d,"ss")["current"]["bridge"].is_null());
+    let review=velodraft::collection::card(&doc).unwrap();
+    assert_eq!(review["review"]["pairFlags"],json!([{"id":"cbr","reason":"bridge"}]));
+}

@@ -30,6 +30,7 @@ export function HeldEnd({p}:{p:EndCheck}){
    <div className="rimWarning"><AlertTriangle size={17}/><div><b>Hold this cut</b><p>{p.issue}</p><p>{focusOn(p)}</p></div></div>
    <div className="rimActions">
     {isStay(p.id)&&<Button icon={ScanSearch} kind="primary" onClick={()=>{v.setStay(p.id);v.setModal(p.end==='A'?'flange':'jointFit')}}>{p.end==='A'?'Inspect dropout flange':'Compare stay options'}</Button>}
+    {isStay(p.id)&&<Button onClick={()=>{v.setStay(p.id);v.setModal('pairReview')}}>Review pair</Button>}
     <Button icon={FileText} onClick={()=>{v.setSub('Contacts|'+p.id);v.setModal('export')}}>Joint check PDF</Button>
    </div>
  </section>
