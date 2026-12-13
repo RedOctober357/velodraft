@@ -58,8 +58,9 @@ export function Linkage(){
  const seek=(x:number)=>{play(false);set(clamp(x,0,100))}
  const show=(t:Tab)=>{open(t);coordinates(false);play(false)}
  useEffect(()=>{
-   if(v.sub==='suspension-sweep'||v.sub==='suspension-hardware'||v.sub==='suspension-curves'){
-    show(v.sub==='suspension-sweep'?'Clearances':v.sub==='suspension-curves'?'Curves':'Hardware');chooser(false);v.setSub('suspension-layout')
+   const target:Record<string,Tab>={'suspension-sweep':'Clearances','suspension-hardware':'Hardware','suspension-curves':'Curves','suspension-targets':'Targets','suspension-readings':'Check data'}
+   if(target[v.sub]){
+    show(target[v.sub]);chooser(false);v.setSub('suspension-layout')
    }
  },[v.sub])
  const back=()=>{chooser(false);show('Layout');seek(0)}

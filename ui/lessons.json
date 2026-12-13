@@ -3,15 +3,6 @@
     "Getting started",
     [
       [
-        "linkage",
-        "Design rear suspension",
-        "Suspension  /  Layout",
-        "Design a Horst four-bar, single pivot, high pivot, floating shock, short dual link or six-bar. Compare anti-squat, anti-rise, leverage, chain growth and kickback.",
-        ["Choose a frame","In New bike, choose Rear suspension. In an existing design, open Suspension and preview the new layout before applying it."],
-        ["Move a pivot","At full extension, drag a lettered pivot or type BB-relative X and Y. Lock a pivot or a link length, then pin your curves and try another position."],
-        ["Review the result","Check the active cog, combined center of mass and fork settings. Use the sweep and hardware pages to find problem areas. Verify with a physical mock-up before making parts."]
-      ],
-      [
         "library",
         "Open a practice frame",
         "Project menu  /  Browse design folder",
@@ -495,6 +486,125 @@
           "Compare the pointer reading and the observed start from one datum. Apply to this die, then save the die rack."
         ],
         "An indicated setting, a released bend and an arc radius describe different things. Mark the real start position on scrap. Recheck after changes to stock, tooling or setup."
+      ]
+    ]
+  ],
+  [
+    "Build tools",
+    [
+      [
+        "pairs",
+        "Review a stay pair",
+        "Stays  /  Joints  /  Review pair",
+        "Try both ends of two stays on a working copy. Read the cause of a held notch before moving the first bend.",
+        [
+          "Start with Joint practice",
+          "Select the chainstays. Compare drive and non-drive at the same scale. A is at the dropout and B is at the frame."
+        ],
+        [
+          "Test a change",
+          "Choose a suggested shift or enter a trial. Check straight length, both contours, blank length, tire, crank, ring and bridge."
+        ],
+        [
+          "Keep the better fit",
+          "Save the comparison sheet. Cancel to leave the drawing alone or apply the proposal and use Ctrl+Z to restore the prior pair."
+        ],
+        "An unmodeled dropout needs a measured receiver. A better gap on one side can still leave the other side held."
+      ],
+      [
+        "offcuts",
+        "Check a bender on scrap",
+        "Build tools  /  Test bends",
+        "Group real readings by die, stock and bend plane. Preserve the raw observations even if a correction changes.",
+        [
+          "Identify the setup",
+          "Match the machine, groove, tube size, wall, material and orientation. Record the pointer mark and measured lead."
+        ],
+        [
+          "Measure springback",
+          "Enter the angle under load, then the released angle and measured centerline radius. Repeat at another angle covering your work."
+        ],
+        [
+          "Test independently",
+          "Choose Fresh check and record another bend. Compare the suggested feed and setting with your offcut before saving and linking."
+        ],
+        "Use the fit only within the observed range and with matching hardware. Retire questionable readings. The workshop backup includes this log."
+      ],
+      [
+        "scaleLog",
+        "Measure finish weight",
+        "Build tools  /  Scale log",
+        "Use the same scale and the same parts for two readings. A difference can represent finish only when the underlying frame is unchanged.",
+        [
+          "Weigh bare metal",
+          "Record the frame with its date, revision and the attached hardware. Tick everything on the scale."
+        ],
+        [
+          "Weigh it again",
+          "Repeat after finishing. Match both the frame and the hardware. A hanger attached only on the second pass invalidates the difference."
+        ],
+        [
+          "Apply a measurement",
+          "Confirm the pair. Apply the finish allowance or use the finished total. Record complete-bike readings separately."
+        ],
+        "A complete frame weight replaces all frame estimates, including finish. The local log remains private when you share a bike file."
+      ],
+      [
+        "assemblies",
+        "Compare complete builds",
+        "Build tools  /  Compare builds",
+        "Pin the starting frame and change several parts together. Check the result before applying a whole build.",
+        [
+          "Choose the comparison",
+          "Keep the welds fixed to try new hardware on a frame. Choose a redesign to allow frame geometry to change. Pick a sag convention."
+        ],
+        [
+          "Swap parts",
+          "Change the fork, wheel, tire, crank, dropper or bars. Decide which old weight readings are still valid for the new parts."
+        ],
+        [
+          "Read the limiting gaps",
+          "Check both sides and the worst position. Export the difference, save a variant or apply a compatible build as one undoable edit."
+        ],
+        "An unavailable check needs review. Confirm fork, wheel, axle, brake, hub and post interfaces with actual parts."
+      ],
+      [
+        "costs",
+        "Prepare a customer quote",
+        "Build tools  /  Estimate",
+        "Price a frame or complete build. Keep internal costs and supplier notes private when you share the quote.",
+        [
+          "Price the stock",
+          "Review the drawing revision. Charge for purchased lengths or allocated stock, then account for offcuts, allowances and waste."
+        ],
+        [
+          "Add your time",
+          "Enter operation hours, labor rates, supplies and outside work. Resolve blank prices. Pick markup or target margin."
+        ],
+        [
+          "Freeze the quote",
+          "Choose Review quote and check the customer details. Freeze the total for that revision. Use Actuals for later costs and hours."
+        ],
+        "Send only the customer PDF. The estimate CSV and the workshop backup include private information. Check all public text before sharing."
+      ],
+      [
+        "traveler",
+        "Track fabrication by part",
+        "Build tools  /  Fabrication",
+        "Create one job from a saved design and the physical setup. Keep the current operation and drawing revision together.",
+        [
+          "Identify the part",
+          "Enter a job number and choose the tube or linkage mock-up. Confirm the first end, shop settings and physical label."
+        ],
+        [
+          "Record the work",
+          "Read the setup before starting. Record a measurement, a hold or rework. Mark a step done only after checking the physical part."
+        ],
+        [
+          "Handle revisions",
+          "Compare changed steps and replacement sheets. Keep previous entries for reference. Print a part traveler for the bench."
+        ],
+        "Check both sides independently. An earlier completion on an old setup does not prove the current operation was performed."
       ]
     ]
   ],
@@ -990,6 +1100,125 @@
           "Choose Print / PDF or CSV. Add Estimated weight to a workshop packet, or open Parts → Weight to copy the complete total to Fit once."
         ],
         "Estimates include pedals by default and exclude rider, water and cargo. Published values use matching presets. References use a similar component. Check your actual build on a scale."
+      ]
+    ]
+  ],
+  [
+    "Rear suspension",
+    [
+      [
+        "linkage",
+        "Design rear suspension",
+        "New bike  /  Rear suspension  /  Horst four-bar",
+        "Start a new mechanism or choose Suspension on an existing frame. The seven layouts share the same BB origin at full extension.",
+        [
+          "Find the pivots",
+          "In Horst practice, A and D are frame pivots. B is near the dropout. C joins the carrier and rocker. R rides on the carrier."
+        ],
+        [
+          "Enter your dimensions",
+          "Drag a point or type its coordinates. Use Enter coordinates to paste several points at once. Lock a center or a link length to constrain movement."
+        ],
+        [
+          "Set the shock",
+          "Check eye spacing, stroke and shock sag. Pin the current version before moving B. Play the travel and watch the axle path."
+        ],
+        "Positive X points forward and Y points up. Moving R changes the horizontal rear center and BB drop. Undo restores the previous layout."
+      ],
+      [
+        "response",
+        "Read the suspension curves",
+        "Suspension  /  Curves",
+        "Match the gear, center of mass, chain path, freehub, fork and brake reference before comparing anti-squat or anti-rise.",
+        [
+          "Choose a position",
+          "Select Top, Sag or Bottom. The cursor follows the shock. Compare vertical wheel displacement with distance along the axle path."
+        ],
+        [
+          "Read the response",
+          "Compare leverage, progression and rearward motion. Switch gears to see changes in anti-squat, chain take-up and kickback."
+        ],
+        [
+          "Check both ends",
+          "Read paired geometry at extension, sag and bottom-out. Set a coil rate or measured force table. Use CSV for the full sweep."
+        ],
+        "Thirty percent of shock stroke can give a different percentage of wheel travel. Verify both before transferring a sag setting."
+      ],
+      [
+        "movingGaps",
+        "Find the tightest moving gap",
+        "Suspension  /  Clearances",
+        "Check both sides through the stroke. A collision can occur between top-out, sag and bottom-out.",
+        [
+          "Set your target",
+          "Enter the minimum gap. Review tire, frame, shock, crank and ring checks. Select a pair to display the closest position."
+        ],
+        [
+          "Inspect in 3D",
+          "Orbit around the highlighted points. Read shock, fork and wheel positions. Check the side and the two named surfaces."
+        ],
+        [
+          "Repeat on a mock-up",
+          "Inspect the lowered saddle, reservoir, cable and hose motion. Include mud, steering, tire deflection, hardware and welds."
+        ],
+        "These checks use sampled envelopes and simplified shapes. A positive gap alone cannot establish safe travel or structural strength."
+      ],
+      [
+        "shockKit",
+        "Plan shock and pivot hardware",
+        "Suspension  /  Hardware",
+        "Use the actual shock and bearing dimensions to check the mounting stack. Record center distances separately from physical link lengths.",
+        [
+          "Place the body",
+          "Choose the body end. Set the shaft and can dimensions, then check any reservoir, lateral offset and collapsed space."
+        ],
+        [
+          "Review the mounts",
+          "Enter mount widths, tabs and spacers. Review the residual at both eyes. Check bearing count, pivot banks and the available gap."
+        ],
+        [
+          "Print the study",
+          "Use PDF for the pivot table, loads, limiting gaps and stock plan. The two column pairs use level ground and a vertical head tube."
+        ],
+        "Jig coordinates are measured from the BB before scale offsets. Pivot marks in CAD are layout references. Independently verify fasteners, structure and tooling."
+      ],
+      [
+        "tuning",
+        "Try a pivot or flip chip",
+        "Suspension  /  Targets",
+        "Compare small, bounded changes with a pinned baseline. Keep the original drawing available while you inspect each result.",
+        [
+          "Define the search",
+          "Select an unlocked pivot. Enter the search range, target and tolerance. Start with one metric such as wheel travel."
+        ],
+        [
+          "Read the alternatives",
+          "Choose Find candidates. Inspect leverage, progression, clearance and geometry at sag. A nearby solution can miss a target."
+        ],
+        [
+          "Try a chip",
+          "Use Flip chip for an eye displacement. Review frame rotation and the reverse offset. Choose Pin current & apply only after comparing."
+        ],
+        "The search samples a finite grid. No result does not prove the design is impossible. Check full travel after each change."
+      ],
+      [
+        "checkData",
+        "Check independent readings",
+        "Suspension  /  Check data",
+        "Compare measured points or a matching Linkage X3 design. Try Horst reference with Samples / Horst-reference.csv first.",
+        [
+          "Match the setup",
+          "Use identical coordinates, radii, stroke and force references. The supplied example uses a fixed frame, 32 × 21 and 1,150 mm CG height."
+        ],
+        [
+          "Paste the numbers",
+          "Copy the CSV text including headers. Match by Shock · mm. For the example choose BB to axle Δ as the Growth channel."
+        ],
+        [
+          "Review differences",
+          "Choose Compare readings. Inspect unavailable and outlying rows. Save the differences CSV before leaving this tab."
+        ],
+        "Load self-check uses the current solver. The reference file is an independent public example. Direct comparison with Linkage X3 remains unverified."
       ]
     ]
   ]

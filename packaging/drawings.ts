@@ -3,6 +3,9 @@ import {execFileSync} from 'node:child_process'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import path from 'node:path'
 import {pdfFile} from '../ui/print/pdf'
+import {motionSheets} from '../ui/linkage/print'
+import {armSheets} from '../ui/linkage/arm'
+import {motionCsv} from '../ui/linkage/compare'
 import {firstPrefs} from '../ui/types'
 import {passSheet} from '../ui/print/passes'
 import {revisionData,changesCSV,sheetChanges} from '../ui/revisions'
@@ -42,6 +45,15 @@ async function build(){
  const pdf=async(name,list)=>{
    console.log(name,list.length)
    await save(name+'-Letter.pdf',await pdfFile(list,doc,name))
+ }
+ {
+   const name='Horst practice.velo',doc=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
+   const s=solve(doc),r=call('suspension',{design:doc.design}),study={doc,s,shop,print:ctx.print}
+   if(r.rows.length!==401||!s.motion?.arms?.csL)throw Error('Missing motion measurements')
+   await save('Horst-study-Letter.pdf',await pdfFile(motionSheets(study,r),doc,'Horst study'))
+   await save('Horst-crank-Letter.pdf',await pdfFile(armSheets(study),doc,'Crank sweep'))
+   await save('Horst-layout.dxf',frameDxf(study,{wheels:true,centers:true,contacts:false,triangle:false}).file())
+   await save('Horst-curves.csv',motionCsv({a:doc.design.linkage,r,scene:study}))
  }
  await pdf('Estimated-weight',pages('Weights'))
  await pdf('Chainstay',pages('Stays','cs'))

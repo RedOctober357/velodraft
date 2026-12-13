@@ -17,7 +17,7 @@ def verify(folder):
         if f.is_symlink() or not (f.is_dir() or f.is_file()):
             raise ValueError(f)
         if f.is_dir():continue
-        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f not in (folder/'Samples'/'Stock-practice.csv',folder/'Samples'/'Revision-practice.csv'):
+        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f not in (folder/'Samples'/'Stock-practice.csv',folder/'Samples'/'Revision-practice.csv',folder/'Samples'/'Horst-reference.csv',folder/'Samples'/'Horst-curves.csv'):
             raise ValueError(f)
         data=f.read_bytes().lower()
         # Rust diagnostic paths should be remapped in release binaries.
@@ -25,7 +25,7 @@ def verify(folder):
             if any(word.encode(enc) in data for enc in ['utf-8','utf-16le']):
                 raise ValueError(f'Local path embedded in {f.name}. Check release flags.')
         if not data:raise ValueError(f)
-    assert len(list((folder/'Example designs').glob('*.velo')))==19
+    assert len(list((folder/'Example designs').glob('*.velo')))==21
     assert len(list((folder/'Samples').glob('*.pdf')))>=7
     assert {f.name for f in folder.rglob('*.exe')}=={'Velodraft.exe','velodraft-mcp.exe'}
     assert (folder/'Quick start.pdf').stat().st_size>1_000_000
@@ -44,7 +44,8 @@ def check_archive(zip_path,scratch):
     test=json.loads((db/'self-test.json').read_text('utf-8'))
     print('Extracted package',test)
     assert test['result']=='ready' and test['data']['testReach']==454
-    assert test['data']['manual'] and test['data']['examples']==8 and test['data']['guideKitBytes']>100000
+    assert abs(test['data']['motionTravel']-139.865)<0.01 and test['data']['motionPages']>=5
+    assert test['data']['manual'] and test['data']['examples']==10 and test['data']['guideKitBytes']>100000
     history=json.loads((root/'ui'/'releases.json').read_text('utf8'))
     assert test['data']['version']==history[0]['version'] and test['data']['releases']==len(history)
     assert history[0]['version'] in (app/'Changelog.txt').read_text('utf8')
@@ -70,6 +71,11 @@ def release(scratch,dest):
     run(py,'packaging/examples.py',examples)
     run(py,'packaging/notices.py',folder/'Third-party notices.txt')
     run('node','packaging/samples.mjs',examples,folder/'Samples')
+    ref=root/'research'/'horst'/'reference'
+    shutil.copyfile(ref/'motion.csv',folder/'Samples'/'Horst-reference.csv')
+    shutil.copyfile(ref/'NOTICE.txt',folder/'Samples'/'Horst-reference-NOTICE.txt')
+    with (folder/'Third-party notices.txt').open('a',encoding='utf8') as handle:
+        handle.write('\nHorst reference.velo and Horst-reference.csv\n'+(ref/'NOTICE.txt').read_text('utf8'))
     run('node','packaging/pictures.mjs',examples)
     run('node','packaging/manual.mjs',folder/'Quick start.pdf')
     verify(folder)

@@ -15,6 +15,24 @@ Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
+REAR SUSPENSION AND BUILD TOOLS
+
+Choose New bike > Rear suspension > Horst four-bar or open Horst practice.
+In Suspension, pin a layout and move B near the rear axle. Use Curves,
+Clearances, Hardware and Targets to inspect a trial. The PDF includes bike
+and jig coordinates at full extension. Moving links have no cutting sheets.
+Verify motion, structure, stops and actual hardware independently.
+
+For a numerical comparison, open Horst reference. In Check data select
+Shock in mm and BB to axle change for Growth. Paste the text from
+Samples / Horst-reference.csv. This public example has physical conflicts
+and is only for checking the numbers. Direct X3 agreement is unverified.
+
+Keep your hardtail originals. A suspension project needs RC12 or newer.
+Build tools has Test bends, Scale log, Compare builds, Estimate and
+Fabrication. Back up shop records in Shop backups before moving computers.
+Keep this backup private. Use the customer PDF for a quote.
+
 Overview > Estimated weight shows frame and complete bike weights.
 View breakdown to enter actual grams. A whole frame reading replaces
 all frame rows. Zero removes a component from the total. Check saved

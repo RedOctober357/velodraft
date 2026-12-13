@@ -1,5 +1,7 @@
 // Runs only for a hidden Windows test launch with an isolated data folder.
 // Exercise the real WebView-to-native bridge, renderer, file IO and exports.
+import {report as solveLinkage} from './linkage/connect'
+import {motionSheets} from './linkage/print'
 import {passes,assess} from './passPlan'
 import releases from './releases.json'
 import {guideArchive} from './guideKit'
@@ -82,12 +84,23 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const fits=await rpc<{gap:number,contacts:unknown[]}>('fit_limits',{design})
  if(!Number.isFinite(fits.gap)||fits.contacts.length!==7)throw Error('Envelope test failed.')
  if(opts.hasGuide)await rpc('guideBook')
+ const study=await rpc<Doc>('new',{bike:'trail',name:'Motion check',layout:'horst'})
+ const body=await solveDesign(study)
+ const curve=await solveLinkage(study,{frames:true})
+ if(study.version!==2||curve.rows.length!==401||!body.motion?.arms?.csL||Math.abs(curve.travel-body.m.rearTravel)>1e-6||curve.gapFrames?.length!==curve.gaps.length)throw Error('Motion check failed.')
+ const reportPages=motionSheets({s:body,doc:study,shop:firstPrefs.shop,print:firstPrefs.print},curve)
+ const fileData=await pdfFile(reportPages,study,'Motion check')
+ if(reportPages.length<5||fileData.length<10000)throw Error('Motion sheet check failed.')
+ const edit=await rpc<Doc>('update',{doc:study,patch:{linkage:{points:{B:[-422,-9]}}}})
+ const savedStudy=await rpc<string>('save',{doc:edit,path:''})
+ const back=await rpc<FileResult>('open',{target:savedStudy})
+ if(back.doc.design.linkage?.points.B[0]!==-422||back.doc.version!==2)throw Error('Linkage file check failed.')
  let examples=0
  if(opts.hasExamples)for(const exercise of opts.exercises??[]){
    const file=await rpc<FileResult>('practice',{exercise})
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

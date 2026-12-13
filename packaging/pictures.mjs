@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice','Horst practice','Horst reference']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -278,6 +278,72 @@ try{
    await dialog.getByText('3 mm short',{exact:true}).waitFor()
    await dialog.getByText('Scale check',{exact:true}).first().click()
    await shot('printers')
+ })
+ await run('bench',async()=>{
+  await open('Joint practice')
+  await click('Stays');await click('Joints');await click('Review pair')
+  await dialog.locator('.pairInspect svg').first().waitFor()
+  await shot('pairs')
+  await open(files[0])
+  await click('Build tools')
+  await field('Pointer mark',101,dialog);await field('Measured lead',100,dialog)
+  for(const [a,b,check] of [[3.2,2,false],[5.4,4,false],[4.3,3,true]]){
+   if(check)await click('Fresh check',dialog)
+   await field('Loaded angle',a,dialog);await field('Released angle',b,dialog);await field('Released CLR',115,dialog)
+   await click('Record offcut',dialog);await wait()
+  }
+  await shot('offcuts')
+  await click('Scale log',dialog)
+  for(const n of [2100,2170]){await field('Scale reading',n,dialog);await click('Record weight',dialog);await wait()}
+  await shot('scaleLog')
+  await click('Compare builds',dialog)
+  for(const [label,id] of [['Fork','lyrik150'],['Rear wheel','mx25'],['Seatpost','v3-31.6-150'],['Cranks','xxwide']]){
+   await choose(label,id,dialog);await dialog.locator('[data-build-status]').waitFor()
+  }
+  await shot('assemblies')
+  await click('Estimate',dialog)
+  await field('Hourly rate',100,dialog);await click('Fill missing labor rates',dialog)
+  await field('Design & setup quantity',8,dialog)
+  await click('Include unpriced at zero',dialog)
+  await dialog.getByRole('button',{name:/Confirm zero for/}).click()
+  await click('Review quote',dialog)
+  for(const [label,s] of [['Shop name','Ridge Frame Works'],['Public description','Trail frame'],['Prepared for','Sample customer']]){
+    const control=dialog.getByLabel(label,{exact:true});await control.fill(s);await control.blur()
+  }
+  await shot('costs')
+  await click('Fabrication',dialog)
+  const jobs=dialog.locator('.fabrication')
+  await field('Job number','PINE-01',jobs)
+  await choose('Physical part','dt',jobs)
+  await click('B first',jobs)
+  await click('Start job',jobs)
+  await jobs.locator('[data-op="dt.B"]').click()
+  await shot('traveler')
+ })
+ await run('suspension',async()=>{
+  const studio=p.getByTestId('suspension')
+  const study=async name=>{
+    await open(name)
+    await click('Suspension')
+    await studio.locator('.motionPointTable').waitFor()
+  }
+  await study('Horst practice')
+  await shot('linkage')
+  await click('Curves',studio)
+  await click('Sag',studio);await shot('response')
+  await click('Clearances',studio);await click('3D',studio);await wait(1300);await shot('movingGaps')
+  await click('Hardware',studio);await shot('shockKit')
+  await click('Targets',studio);await field('Steps per side',1,studio);await click('Find candidates',studio)
+  await studio.getByTestId('trial').waitFor()
+  await shot('tuning')
+  await study('Horst reference')
+  await click('Check data',studio)
+  await choose('Growth channel','center',studio)
+  await studio.getByLabel('Reference readings').fill(await readFile('research/horst/reference/motion.csv','utf8'))
+  await click('Compare readings',studio)
+  await studio.getByTestId('deltas').waitFor()
+  if(!/201 rows · 1608 readings · 0 to review/.test(await studio.innerText()))throw Error('Horst practice comparison failed')
+  await shot('checkData')
  })
  if(r.errors.length)throw Error(r.errors.join('\n'))
 }finally{await r.close()}

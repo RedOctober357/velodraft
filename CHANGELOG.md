@@ -5,6 +5,21 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.12 · Design rear suspension and track a build from trial to fabrication
+
+2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.12) · [Source changes from v1.0.0-rc.11](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.11...v1.0.0-rc.12)
+
+- Open Suspension or choose Rear suspension in New bike. Start with a Horst four-bar or six other layouts. Drag a pivot, paste a complete coordinate table, lock a point or length and pin a design for comparison.
+- Play the stroke and review axle motion, leverage, progression, gears, anti-squat, anti-rise, kickback and spring response. Check hardware stacks and swept gaps, try a flip chip or search a bounded area for a pivot. Compare independent readings by shock or wheel travel.
+- Review pair in Stays checks both sides, both ends and the bridge. Inspect a trial before applying it. Browse a folder to triage issues without editing the source drawings.
+- Build tools adds offcut calibration, independent checks and a scale log. Compare complete builds, review component weight overrides and save a variant or apply it with one undo.
+- Price a frame or complete bike, freeze a customer quote and compare actual costs. Track each physical part, its mill order and changed steps. Use Shop backups for local measurements, prices and work history. Protect these files as private records.
+- Two Horst examples and 12 new illustrated lessons accompany the release. The MCP server now has 41 tools including build comparisons, motion reports, pivot and flip-chip previews and target searches.
+
+**At the bench**
+
+For suspension frames, the bike and jig sheets use full extension. Use the suspension study, component sweep and mock-up record. Moving members have no machining templates. Check against a physical mock-up and independent engineering review. Hardtails keep the existing format. Save suspension drawings as new version 2 files and open them with RC12 or later.
+
 ## v1.0.0-rc.11 · Estimate frame and bike weights, show seat collars and clean up line drawings
 
 2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.11) · [Source changes from v1.0.0-rc.10](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.10...v1.0.0-rc.11)

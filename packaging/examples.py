@@ -12,7 +12,10 @@ def call(cmd='solve',**args):
 verified=[]
 def save(doc,relief=False,held=False):
     result=call(design=doc['design'])
-    if held:
+    if doc['design'].get('linkage'):
+        assert doc['version']==2 and result['motion']['arms']
+        assert all(i['level']=='warning' and i['area']=='linkage' for i in result['issues']),result['issues']
+    elif held:
         assert {i['area']for i in result['issues']if i.get('target')=='cut/B'}=={'cs','csL','ss','ssL'}
         assert all(i['area'] in {'cs','csL','ss','ssL'} for i in result['issues'])
     elif relief:
@@ -120,4 +123,20 @@ trial=call('stay_trials',design=joint['design'],tube='cs')
 assert len(trial['options'])==2 and trial['options'][1]['meetsGap'] and not trial['options'][0]['meetsGap']
 assert round(trial['options'][1]['minGap'],2)==5.02
 save(joint,held=True)
+horst=call('new',bike='trail',name='Horst practice',layout='horst')
+horst['notes']='Open Suspension. Drag B on the dropout side of the chainstay, inspect the curves in 32 x 21 and review the sweep. This synthetic practice frame includes schematic supports and no moving-link cuts.'
+hr=call('suspension',design=horst['design'],samples=3,gears=False)
+assert not hr['hardware']['holds'] and hr['gaps'][0]['value']>10 and abs(hr['travel']-139.865)<0.01
+save(horst)
+ref=json.loads((root/'research/horst/reference/trail-29.json').read_text('utf8'))
+xy=ref['hard_points_mm']
+points={key:xy[field] for key,field in zip('ABCDEF',['main_pivot','horst_pivot','seatstay_rocker_pivot','rocker_pivot','shock_frame_mount','shock_rocker_mount'])}
+other=call('new',bike='trail',name='Horst reference',layout='horst',patch={
+    'g':{'drop':xy['rear_axle'][1],'chainX':-xy['rear_axle'][0],'frontMode':'horizontal','frontX':793,'headAngle':65,'frontDia':740,'rearDia':740},
+    'linkage':{'points':points,'reference':'fixed','cgHeight':1150}})
+other['notes']='Numerical reference only. Deliberate physical conflicts with the example frame. Do not build. Points and readings by Oscar García Alonso (MIT), see Samples / Horst-reference-NOTICE.txt. In Suspension > Check data use Shock in mm and BB to axle change for growth. Paste Samples / Horst-reference.csv including headers.'
+other['style']['frame']='#1e766f'
+rr=call('suspension',design=other['design'],samples=3,gears=False)
+assert abs(rr['setup']['front'][0]-793)<.000001 and abs(rr['travel']-139.29)<.01 and rr['gaps'][0]['value']<0
+save(other)
 print(len(verified),'synthetic examples reopened and verified')

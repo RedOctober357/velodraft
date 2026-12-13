@@ -23,7 +23,7 @@ try{
   let block='<article><h2>'+c+'</h2>'
   for(let row of rows){
    const [k,title,route,lead,a,b,d,note]=row
-   const bench=[2,3,4,5].includes(toc.length)
+   const bench=[2,3,4,5,6].includes(toc.length)
    block+=label(row,++page)
    const steps=[a,b,d].map(([h,desc],i)=>'<div><h3><b>'+(i+1)+'</b>'+h+'</h3><p>'+desc+'</p></div>').join('')
    topics+='<section id="'+k+'">'+head(c,page)+'<div class="path">'+route+'</div><h1>'+title+'</h1><p class="lead">'+lead+'</p>'+
@@ -32,8 +32,8 @@ try{
   }
   toc.push(block+'</article>')
  }
- const contents='<section class="toc" id="toc">'+head('Quick start  /  Windows',2)+'<h1>Find a workflow</h1><p class="lead">Select any topic. Choose Contents at the bottom of a page to come back here.</p><div class="index"><div>'+toc.slice(0,3).join('')+'</div><div>'+toc.slice(3).join('')+'</div></div>'+foot(2,'home')+'</section>'
- const cover='<section class="hero" id="home">'+head('Windows  /  Version 1.0',1)+'<div class="opening"><div><div class="intro">Quick start</div><h1>Framebuilder’s<br>guide</h1><p>Work through one practice bike, from the first dimensions to the marks on the blank.</p><a href="#toc" class="go">Browse the guide &nbsp; ›</a></div>'+
+ const contents='<section class="toc" id="toc">'+head('Quick start  /  Windows',2)+'<h1>Find a workflow</h1><p class="lead">Select any topic. Choose Contents at the bottom of a page to come back here.</p><div class="index"><div>'+toc.slice(0,3).join('')+'</div><div>'+toc.slice(3,6).join('')+'</div><div>'+toc.slice(6).join('')+'</div></div>'+foot(2,'home')+'</section>'
+ const cover='<section class="hero" id="home">'+head('Windows  /  Version 1.0',1)+'<div class="opening"><div><div class="intro">Quick start</div><h1>Framebuilder’s<br>guide</h1><p>Design a frame, compare a suspension layout and bring the right setup sheets to the bench.</p><a href="#toc" class="go">Browse the guide &nbsp; ›</a></div>'+
   await pic('home')+'</div><div class="steps"><div><b>01 &nbsp; Open Velodraft</b><p>Extract the entire zip. Open the Velodraft folder and double-click Velodraft.exe. The MCP file is for Codex.</p></div><div><b>02 &nbsp; Start with the example</b><p>Press Ctrl+O. In Example designs choose Pine Ridge 29.velo. Press Ctrl+Shift+S to save your own copy.</p></div><div><b>03 &nbsp; Check the setup</b><p>Use the Samples folder for practice. Verify dimensions, scale, materials, fit and tooling before committing stock.</p></div></div>'+foot(1)+'</section>'
  await p.setContent('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Velodraft · Framebuilder’s guide</title><style>@font-face{font-family:Guide;src:url(data:font/woff2;base64,'+font+') format("woff2");font-weight:100 900}'+style+'</style></head><body>'+cover+contents+topics+'</body></html>')
  await p.emulateMedia({media:'print'})
