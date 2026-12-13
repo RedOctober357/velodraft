@@ -81,7 +81,7 @@ export function useStudio(state:Boot,first:Bundle){
     if(where==='Fit'){setPanel('Fit');setSim('sagged');setModel('bike');setView('side');setCollapsed(false)}
     else if(where==='Design'&&panel==='Fit')setPanel('Geometry')
  }
- const inspect=(which:Panel)=>{if(page!=='Design')go('Design');if(which==='Drawing'){setSim('sagged');setView('side')}setPanel(which);setCollapsed(false);setTool('select')}
+ const inspect=(which:Panel)=>{if(page!=='Design')go('Design');if(which==='Finish')setView('side');if(which==='Drawing'){setSim('sagged');setView('side')}setPanel(which);setCollapsed(false);setTool('select')}
  const pick=(part:string)=>{
     if(part==='rear'||part==='front'){inspect('Wheels');setTopic(part==='front'?'Front':'Rear')}
     else if(['drive','bar','post','dropout','fork'].includes(part)){

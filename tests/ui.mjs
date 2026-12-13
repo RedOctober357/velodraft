@@ -206,6 +206,26 @@ try{
    await click('Cranks');await click('Left crank · Chainstay · Non-drive')
    await click('Clearance PDF');await p.locator('.bookleaf').waitFor();await pdf(1)
  })
+ await run('3D assembly, handed views and non-destructive motion',async()=>{
+   const before=await save()
+   await p.getByTitle('Inspect frame in 3D').click()
+   await p.locator('.modelViewport canvas').waitFor()
+   const bar=p.getByRole('group',{name:'Frame view'})
+   for(const [pose,stamp] of [['Rear','drive side right'],['Front','drive side left'],['Top','drive side below']]){
+     await click(pose,bar)
+     await p.locator('.viewStamp').filter({hasText:stamp}).waitFor()
+   }
+   await value('Preview steering').fill('50')
+   await value('Preview fork compression').fill('65')
+   await value('Preview crank').fill('180')
+   await p.locator('.viewStamp b').filter({hasText:'Preview'}).waitFor()
+   const now=await save()
+   assert.deepEqual(now.design,before.design)
+   await choose('Assembly','frame')
+   assert.equal(await value('Preview steering').count(),0)
+   await click('2D drawing')
+   await p.getByTitle('Inspect frame in 3D').waitFor()
+ })
  await run('packet, selectable full-size map and printer check',async()=>{
    await click('Export');await p.locator('.bookleaf').waitFor()
    await choose('Drawing type','Pack')

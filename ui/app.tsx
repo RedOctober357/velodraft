@@ -7,6 +7,7 @@ import {Clearance} from './Clearance'
 import {diagnostic} from './diagnostic'
 import {Fixture} from './Fixture'
 import {Notching} from './Notching'
+import {Spatial} from './Spatial'
 import {Stays} from './Stays'
 import brand from './brand.svg'
 import {Doc,Solution,Panel,Page,Scene} from './types'
@@ -97,7 +98,7 @@ function StudioUI({state,first}:{state:Boot,first:Bundle}){
  return <Ctx.Provider value={v}><main className="app" data-theme={v.prefs.theme}>
   <Header/>
   <div className="desk"><Rail/>{v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
-   <div className="work"><Canvas/>{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
+   <div className="work">{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>
   <Dialogs/>

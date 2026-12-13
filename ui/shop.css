@@ -651,3 +651,31 @@ tr.hot .gearbar div{background:#175ed4}
 .inspectKey .stripe.single{height:2px;background:#1961ea}
 .inspectKey .stripe.double{height:5px;border-top:1.5px solid #ef741a;border-bottom:1.5px solid #ef741a}
 
+
+
+.spatialLink{color:var(--blue)!important;font-weight:600}
+.spatial{display:flex;flex-direction:column;min-height:0;flex:1;background:var(--base);container-type:inline-size}
+.viewRow,.viewFlags,.viewStamp,.spatialDesc,.positionRow,.positionRow label{display:flex;align-items:center;gap:10px}
+.viewRow{padding:9px 16px;flex-wrap:wrap;border-bottom:1px solid var(--stroke);position:relative;z-index:2}
+.viewRow .segments{width:auto}
+.viewRow .segments button{min-width:48px;padding:0 12px}
+.viewSel{min-width:144px}
+.modelViewport{position:relative;flex:1;min-height:0;background:#FAFCFE}
+.viewFlags,.viewStamp{position:absolute;font-size:12px;font-weight:550}
+.viewFlags{bottom:12px;right:16px;gap:7px}
+.viewFlags button,.viewStamp{gap:7px;padding:6px 10px;background:white;color:#33516f;border-radius:7px}
+.viewStamp{top:14px;left:14px;pointer-events:none;background:#ffffffdf;color:#51677f}
+.viewStamp b{background:#ebf2fc;border-radius:4px;color:#1a57ba;padding:3px 7px;font-weight:540}
+.viewFlags button{border:1px solid #d3dfea}
+.viewFlags button:hover{background:var(--tint);color:var(--blue)}
+.spatialPop{right:16px;top:8px;width:215px;display:flex;flex-direction:column;gap:14px;padding:17px}
+.positionRow,.spatialDesc{padding:10px 18px 9px;border-top:1px solid var(--stroke);font-size:12px;color:var(--muted)}
+.positionRow{justify-content:space-between;gap:20px;flex-wrap:wrap}
+.positionRow label{flex:1;white-space:nowrap;color:var(--ink);font-weight:550}
+.positionRow label input{min-width:68px;width:90px;flex:1;accent-color:var(--blue)}
+.positionRow b{font:500 12px var(--mono);min-width:46px}
+.spatialDesc{font-size:11.5px;border:0;background:var(--paper);padding-block:9px;gap:14px}
+.spatialDesc button{display:flex;gap:5px;font-weight:550;color:var(--blue)}
+.spatialAbout{max-height:95px;overflow:auto;padding:8px 17px 14px;color:var(--muted);font-size:12px;line-height:1.5;background:var(--paper)}
+@container(max-width:860px){.viewRow{gap:7px;padding-inline:10px}.viewRow .segments button{min-width:38px;padding:0 7px}.viewSel{min-width:122px}.positionRow{gap:8px}.positionRow label{font-size:11.5px;gap:5px}.spatialDesc>span:not(.grow){display:none}}
+

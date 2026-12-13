@@ -193,6 +193,7 @@ export function Canvas(){
    <IconButton icon={Move} title="Pan drawing" active={tool==='pan'} onClick={()=>setTool('pan')}/>
    <IconButton icon={Ruler} title="Measure point to point (M)" active={isMark} onClick={()=>{setSim('sagged');layers({annotations:true});setTool(isMark?'select':'length')}}/>
    <div className="rule"/>
+   {page==='Design'&&<button className="drop spatialLink" title="Inspect frame in 3D" onClick={()=>{setTool('select');v.setView('spatial')}}><Box size={15}/>3D</button>}
    <button className="drop" onClick={()=>setMenu(menu==='model'?'':'model')}>{model==='bike'?'Complete bike':model==='frame'?'Frame layout':'Line drawing'}<ChevronDown size={13}/></button>
   </div>
   <div className="cvtools right">

@@ -1,4 +1,5 @@
 import React,{memo} from 'react'
+import {transmission} from './chain'
 import {V,G,Style,Solution} from './types'
 import {pt,off,add,sub,polar,vec,angle,dist,mid,unit,perp,mul,cos,sin,shade,times,linePath,O,clamp} from './math'
 
@@ -100,11 +101,8 @@ export function RearGears({g,s}:{g:G,s:Solution}){
 export function Drivetrain({g,s,back=false}:{g:G,s:Solution,back?:boolean}){
  const rear=s.p.rear,pedal=back?s.p.pedalL:s.p.pedal
  const r=s.m.ringRadius,rb=s.m.cogRadius
- const axis=angle(rear),lift=axis-90-Math.asin(clamp((r-rb)/s.m.chainstay,-1,1))*180/Math.PI
- const c1=off(rear,-28,-rb-33),c2=off(c1,68,-68)
- const a=polar(O,lift,r),b=polar(rear,lift,rb),c=polar(rear,lift+180,rb),d=polar(O,lift+180,r)
- const next=g.drive==='derailleur'?`Q${c1.x-48} ${c1.y+8} ${c1.x-3} ${c1.y-20} L${c2.x-18} ${c2.y-11} Q${c2.x-10} ${c2.y-29} ${c2.x+14} ${c2.y-19}`:''
- const chain=`M${a.x} ${a.y} L${b.x} ${b.y} A${rb} ${rb} 0 0 1 ${c.x} ${c.y} ${next} L${d.x} ${d.y} A${r} ${r} 0 0 1 ${a.x} ${a.y} Z`
+ const {route,c1,c2}=transmission(g,s)
+ const chain=linePath(route.flat(),true)
  const arm=back?'#58636e':'#27303b'
  return <g>
  {!back&&<>
