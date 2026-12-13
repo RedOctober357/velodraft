@@ -1,16 +1,13 @@
 import React,{memo} from 'react'
-import {transmission} from './chain'
+import {CrankArt} from './CrankArt'
+import {Jockeys,Derailleur} from './MechArt'
+import {armStyle,mechFamily} from './driveParts'
+import {transmission,pitchRadius} from './chain'
 import {V,G,Style,Solution} from './types'
 import {pt,off,add,sub,polar,vec,angle,dist,mid,unit,perp,mul,cos,sin,shade,times,linePath,O,clamp} from './math'
 
-export const Line=({a,b,w,c,...props}:{a:V,b:V,w:number,c:string}&React.SVGProps<SVGLineElement>)=>
- <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={c} strokeWidth={w} strokeLinecap="round" {...props}/>
-export const Disc=({p=O,r,fill='none',stroke='none',w=0,...props}:{p?:V,r:number,fill?:string,stroke?:string,w?:number}&React.SVGProps<SVGCircleElement>)=>
- <circle cx={p.x} cy={p.y} r={Math.max(.01,r)} fill={fill} stroke={stroke} strokeWidth={w} {...props}/>
-export const At=({p,a=0,children,...rest}:{p:V,a?:number}&React.SVGProps<SVGGElement>)=>
- <g transform={`translate(${p.x} ${p.y}) rotate(${a})`} {...rest}>{children}</g>
-export const ringPts=(size:number,n:number,phase=0)=>times(n).map(i=>vec(360*i/n+phase,size))
-export const Bolt=({p=O,r=7,c='#a5b2c0'}:{p?:V,r?:number,c?:string})=><g><Disc p={p} r={r} fill={c} stroke="#111d28" w={1.8}/><At p={p}><path d={linePath(ringPts(.52*r,6,30),true)} fill="#273341"/></At></g>
+import {At,Line,Disc,Bolt,ringPts} from './vectorParts'
+export {At,Line,Disc,Bolt,ringPts} from './vectorParts'
 function Rotor({size,bolts,uid}:{size:number,bolts:number,uid:string}){
  const r=size/2
  const arm=`M-9 -17 Q${-r*.83} ${-r*.08} ${-r*.19} ${r-8} L${-r*.01} ${r-10} Q${-r*.53} ${r*.18} -6 -6Z`
@@ -79,57 +76,67 @@ export const Wheel=memo(function Wheel({front,g,style:k,uid,brakes}:WheelProps){
   <Bolt r={11}/>
  </g>
 })
-function Gear({teeth,r,color,center=O,wide=false}:{teeth:number,r:number,color:string,center?:V,wide?:boolean}){
- const n=clamp(Math.round(teeth),5,160)
- const path=times(n).flatMap(i=>{let a=360*i/n;return [vec(a,r-2.45),vec(a+93/n,r+3.6),vec(a+230/n,r+3.6),vec(a+300/n,r-2.45)]})
- return <At p={center}>
-  <path d={linePath(path,true)+' '+linePath(ringPts(r*(wide?.78:.7),64),true)} fill={color} stroke={shade(color,-.4)} strokeWidth={1.1} fillRule="evenodd"/>
-  {times(5).map(i=><g key={i} transform={`rotate(${i*72})`}>
-   <path d={`M-17 5 L-5 ${r*.92} l${r*.23} -3 L15 8Z`} fill={color}/>
-   <Disc p={pt(0,r*.83)} r={Math.min(2.4,r*.06)} fill={shade(color,.56)}/>
-  </g>)}
-  <Disc r={r*.93} stroke={shade(color,.35)} w={1}/>
- </At>
-}
-export function RearGears({g,s}:{g:G,s:Solution}){
- const n=Math.min(6,Math.max(1,g.gearCount)),r=g.chainPitch/(2*sin(180/Math.max(5,g.drive==='derailleur'?g.bigCog:g.sprocket)))
- return <At p={s.p.rear}>{times(n).map(i=>{
-  const v=i/Math.max(n-1,1),ri=r-(r-21)*v
-  return <Gear key={i} r={ri} teeth={ri*6.28/g.chainPitch} color={i%2?'#818d99':'#545f6a'}/>
- })}<Bolt r={13}/></At>
-}
-export function Drivetrain({g,s,back=false}:{g:G,s:Solution,back?:boolean}){
- const rear=s.p.rear,pedal=back?s.p.pedalL:s.p.pedal
- const r=s.m.ringRadius,rb=s.m.cogRadius
- const {route,c1,c2}=transmission(g,s)
- const chain=linePath(route.flat(),true)
- const arm=back?'#58636e':'#27303b'
- return <g>
- {!back&&<>
-  {g.drive==='derailleur'&&<g>
-    <Line a={rear} b={c1} w={22} c="#26313e"/><Line a={c1} b={c2} w={14} c="#394351"/>
-    {[c1,c2].map((p,i)=><Gear key={i} center={p} r={22} teeth={12} color="#343d48"/>)}
-    <Line a={c1} b={c2} w={12} c="#202a35"/><Bolt p={c1}/><Bolt p={c2}/>
-    <At p={off(rear,-11,-rb*.74)} a={-20}><rect x={-37} y={-22} width={70} height={43} rx="12" fill="#414d58" stroke="#273545" strokeWidth="3"/><path d="M-29 14 h20 l12 -29 h-23Z" fill="#202b38"/><Bolt p={pt(19,4)}/></At>
-  </g>}
-  {g.ring2>0&&<Gear teeth={g.ring2} r={g.ring2*g.chainPitch/(2*Math.PI)} color="#687382"/>}
-  <Gear teeth={g.ring} r={r} color="#2a3440" wide/>
-  <path d={chain} fill="none" stroke="#252d38" strokeWidth="8" strokeLinejoin="round"/>
-  <path d={chain} fill="none" stroke={g.drive==='belt'?'#52616f':'#9cabb7'} strokeWidth="5.6" strokeDasharray="8 4.7" strokeLinecap="round"/>
-  <path d={chain} fill="none" stroke="#252d38" strokeWidth="2" strokeDasharray="1 11.7" strokeDashoffset="-4" strokeLinecap="round"/>
-  {ringPts(g.crankBcd?g.crankBcd/2:21,Math.max(0,g.crankBolts),angle(s.p.pedal)+22.5).map((q,i)=><Bolt key={i} p={q} r={g.crankBcd?4.6:3.5}/>)}
- </>}
- <At p={O} a={angle(pedal)}>
-  <path d={`M0 24 Q${g.crank*.46} 13 ${g.crank} 15 A15 15 0 1 0 ${g.crank} -15 Q${g.crank*.42} -14 0 -24 A24 24 0 0 0 0 24Z`} fill={arm} stroke="#171f28" strokeWidth="2"/>
-  <path d={`M23 13 L${g.crank-12} 10 L48 3Z`} fill={shade(arm,.22)}/>
-  {times(g.pedalHoles).slice(1).map(i=><Bolt key={i} p={pt(g.crank-i*g.holeStep,0)} r={3}/>)}
-  <Bolt r={12} c="#657380"/>
- </At>
- <At p={pedal} a={-g.ankleAngle}>
-  <rect x={-46} y={-9} width={92} height={18} rx={5} fill={arm} stroke="#131d27" strokeWidth={2}/>
-  <path d="M-42 -9v-3m11 3v-4m61 4v-4m10 4v-4m-82 22v4m11 -4v4m60 -4v4m10 -4v4" stroke="#1d2734" strokeWidth="3"/>
-  <Bolt r={6}/>
- </At>
+type GearProps={teeth:number,r:number,color:string,wide?:boolean,spokes?:number}
+const Gear=memo(function Gear({teeth,r,color,wide=false,spokes=6}:GearProps){
+ const n=clamp(Math.round(teeth),5,220)
+ const profile=times(n).flatMap(i=>{const a=360*i/n;return [vec(a,r-2.85),vec(a+94/n,r+3.17),vec(a+217/n,r+3.12),vec(a+298/n,r-2.85)]})
+ const inner=Math.max(3,r-(wide?12:7.5)),hub=Math.min(inner*.74,wide?22:14)
+ const step=360/spokes
+ const voids=times(spokes).map(i=>{
+    const a=i*step
+    const upper=times(8).map(j=>vec(a+step*(.19+j*.094),inner))
+    return linePath([vec(a+.18*step,hub),...upper,vec(a+.57*step,hub)],true)
+ }).join(' ')
+ const holes=!wide&&r>=45?times(Math.min(32,n)).map(i=>linePath(ringPts(1.65,6).map(p=>add(p,vec(360*i/Math.min(32,n),r-5))),true)).join(' '):''
+ return <g data-sprocket={n}>
+  <path d={linePath(profile,true)+' '+voids+' '+holes} fill={color} stroke={shade(color,-.57)} strokeWidth={.8} fillRule="evenodd"/>
+  <Disc r={r-3} stroke={shade(color,.31)} w={.7}/>
+  {wide&&<Disc r={inner+2.5} stroke="#090e15" w={1.4}/>}
+ </g>
+})
+export const RearGears=memo(function RearGears({g,s}:{g:G,s:Solution}){
+ const {stack}=transmission(g,s)
+ const shim=mechFamily(g)==='shimano'||g.freehub==='Micro Spline',dark=g.freehub==='XD',xx=g.mechModel.startsWith('XX')
+ return <At p={s.p.rear} data-cassette={stack.length}>{[...stack].reverse().map(({tooth,r},i)=>{
+    const base=shim&&i===0?'#474f58':xx||shim?'#abb4bc':dark?i===0?'#505c69':'#394049':'#8e99a3'
+    return <g key={i} transform={`rotate(${i*2.8})`}><Gear r={r} teeth={tooth} spokes={r>60?9:6} color={i%2?shade(base,-.2):base}/></g>
+ })}<Disc r={15} fill="#252c32" stroke="#818b96" w={1.2}/><Bolt r={10}/></At>
+})
+// A pair of outer plates and two pins repeats every two chain pitches.
+function RollerChain({d,g}:{d:string,g:G}){
+ const belt=g.drive==='belt'
+ const pitch=g.chainPitch
+ if(belt)return <g>
+   <path d={d} fill="none" stroke="#1c272f" strokeWidth="8"/>
+   <path d={d} fill="none" stroke="#546470" strokeWidth="5.8" strokeDasharray={`${pitch*.72} ${pitch*.28}`}/>
+ </g>
+ const outer=`${pitch} ${pitch}`
+ const dots=`.04 ${Math.max(.05,pitch-.04)}`
+ return <g strokeLinejoin="round" fill="none" strokeLinecap="round">
+  <path d={d} stroke="#11171f" strokeWidth={8.3}/>
+  <path d={d} stroke="#757f88" strokeWidth={6.1}/>
+  <path d={d} stroke="#393f44" strokeWidth={8.1} strokeDasharray={outer}/>
+  <path d={d} stroke="#d5d9d9" strokeWidth={6.9} strokeDasharray={outer}/>
+  <path d={d} stroke="#383f45" strokeWidth={3.9} strokeDasharray={dots}/>
+  <path d={d} stroke="#a1a7ac" strokeWidth={2.7} strokeDasharray={dots}/>
  </g>
 }
-
+export const Drivetrain=memo(function Drivetrain({g,s,back=false,uid='drive',portrait=false}:{g:G,s:Solution,back?:boolean,uid?:string,portrait?:boolean}){
+ const pedal=back?s.p.pedalL:s.p.pedal
+ const t=transmission(g,s),{route,r}=t,style=armStyle(g)
+ const chain=linePath(route.flat(),true)
+ const silver=style==='classic'||style==='xtr'||style==='xx'
+ return <g>
+ {!back&&<>
+  {t.geared&&<Jockeys g={g} t={t}/>}
+  {g.ring3>0&&<Gear teeth={g.ring3} r={pitchRadius(g.ring3,g.chainPitch)} color="#555d67"/>}
+  {g.ring2>0&&<Gear teeth={g.ring2} r={pitchRadius(g.ring2,g.chainPitch)} color="#808893"/>}
+  <At p={O} a={angle(pedal)}>
+   <Gear teeth={g.ring} r={r} color={silver?'#929aa2':style==='gx'?'#343d47':'#252b32'} spokes={g.crankBcd?Math.max(3,g.crankBolts):5} wide/>
+  </At>
+  <RollerChain g={g} d={chain}/>
+  {t.geared&&<Derailleur t={t} g={g} uid={uid} portrait={portrait}/>}
+ </>}
+ <CrankArt g={g} pedal={pedal} ringRadius={r} uid={uid} back={back} pedals={!portrait}/>
+ </g>
+})

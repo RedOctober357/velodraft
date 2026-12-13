@@ -1,7 +1,8 @@
 import React,{memo} from 'react'
 import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
-import {hasLine} from './driveParts'
+import {hasLine,tensionParts} from './driveParts'
+import {transmission} from './chain'
 import {FittingDrawing} from './FittingView'
 import {ForkArt} from './ForkArt'
 import {MountDrawing} from './BossView'
@@ -136,7 +137,8 @@ function ShiftLine({scene}:{scene:Scene}){
  const marks=tags.map(r=>({p:r.mark!.skin,port:r.spec.kind==='port'})).sort((a,b)=>dist(a.p,p.hands)-dist(b.p,p.hands))
  const input=off(p.hands,18,-14),lead=marks[0]?.p||off(p.dtB,-115,-94)
  const tail=marks.at(-1)?.p||off(p.rear,95,-2)
- const rear=off(p.rear,-29,-s.m.cogRadius*.5-28)
+ const {elbow}=tensionParts(g,transmission(g,s))
+ const rear=electrical?elbow:polar(elbow,167,18)
  const v=(a:V)=>a.x+' '+a.y
  // Only exterior runs are drawn. Leave a harness inside the frame implicit.
  let inside=electrical
@@ -147,6 +149,7 @@ function ShiftLine({scene}:{scene:Scene}){
    const b=marks[i+1]?.p
    if(!inside&&b)d.push(`M${v(a)} Q${v(off(mid(a,b),0,-Math.min(18,dist(a,b)*.04)))} ${v(b)}`)
  })
+ if(!electrical&&!marks.length)d.push(`M${v(lead)} Q${v(off(O,22,-45))} ${v(tail)}`)
  if(!inside||!marks.length)d.push(`M${v(tail)} C${v(off(tail,-45,-11))} ${v(off(rear,-52,18))} ${v(rear)}`)
  return <g data-cable="shift" strokeLinecap="round" fill="none"><path d={d.join(' ')} stroke="#171e27" strokeWidth={electrical?2.3:4.2}/><path d={d.join(' ')} stroke="#596473" strokeWidth={.95}/></g>
 }
@@ -235,7 +238,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
  const part=(key:string)=>pick?{onClick:(e:React.MouseEvent)=>{e.stopPropagation();pick(key)},className:'tubeSelectable','data-part':key}:{}
  const tube=(id:string)=>ids.includes(id)?<TubeSurface key={id} t={s.tubes[id]} c={tubePaint(k,id)} id={uid+'-t-'+id} mark={k} selected={selected===id} onPick={pick} mode={mode}/>:null
  return <g fill="none" strokeLinejoin="round">
-  {drive&&<Drivetrain g={g} s={crankSolution} back/>}
+  {drive&&<Drivetrain uid={uid} g={g} s={crankSolution} back/>}
   {layers.wheels&&(['rear','front'] as const).map(name=>{
     const isFront=name==='front',center=isFront?front:p.rear
     return <At key={name} p={center} {...part(name)}>
@@ -264,7 +267,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    <At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k}/></At>
   </>}
   {full&&layers.cockpit&&<g {...part('bar')}><Cockpit scene={scene} cables={layers.extras} shift={drive} brakes={layers.brakes}/></g>}
-  {drive&&<g {...part('drive')}><Drivetrain g={g} s={crankSolution}/></g>}
+  {drive&&<g {...part('drive')}><Drivetrain uid={uid} g={g} s={crankSolution}/></g>}
   {layers.center&&<g stroke="#296eb1" opacity=".85" strokeWidth={1.6} strokeDasharray="20 5 3 5">
     {ids.map(id=><path key={id} d={linePath(s.tubes[id].stations.map(q=>q.p))}/>)}
     <path d={linePath([p.rear,front])}/><path d={linePath([p.steerTop,p.trail])}/>

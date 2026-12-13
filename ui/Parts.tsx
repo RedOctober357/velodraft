@@ -366,6 +366,7 @@ function Drivetrain(){
  }
  return <>
   <Section name="Cranks & ring">
+   <Button icon={SlidersHorizontal} onClick={()=>v.setModal('drivePicker')}>Compare drivetrains</Button>
    <FamilySelect category="crank"/>
    {g.referenceCrank&&<><Hint warning>Hidden crank in source. The gaps use its saved dimensions. Choose a crankset or confirm the numbers below.</Hint>
     <Button onClick={()=>geo({referenceCrank:false})}>I checked these dimensions</Button></>}

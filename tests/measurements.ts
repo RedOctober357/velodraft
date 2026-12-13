@@ -11,6 +11,57 @@ const call=(cmd:string,args:Record<string,unknown>)=>{
  if(k.error)throw Error(k.error)
  return k.value
 }
+import {Scene,series} from '../ui/types'
+import {transmission,loopLength,pitchRadius} from '../ui/chain'
+import {Shell} from '../ui/scene/model'
+import {crankset} from '../ui/scene/parts'
+
+function checkDrives(){
+ const doc:Doc=call('new',{bike:'trail'})
+ const s=call('solve',{design:doc.design})
+ let cogs=0,drives=0,worst=0
+ for(const item of series('gearing')){
+   if(item.g!.drive!=='derailleur')continue
+   const g={...doc.design.g,...item.g}
+   const lengths:number[]=[]
+   let previous=-Math.PI
+   for(const tooth of g.cassette.split(',').map(Number)){
+      const t=transmission({...g,sprocket:tooth},{...s,m:{...s.m,cogRadius:pitchRadius(tooth,g.chainPitch)}})
+      const a=Math.atan2(t.c2.y-t.c1.y,t.c2.x-t.c1.x)
+      assert.ok(a>previous,item.id+' cage angle at '+tooth+'T')
+      previous=a
+      lengths.push(loopLength(t.wheels))
+      const u=t.route.flat()
+      const cross=(a:typeof u[number],b:typeof a,c:typeof a)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
+      for(let i=0;i<u.length;i++){
+        const a=u[i],b=u[(i+1)%u.length]
+        for(let j=i+2;j<u.length;j++){
+          if(i===0&&j===u.length-1)continue
+          const c=u[j],d=u[(j+1)%u.length]
+          assert.ok(cross(a,b,c)*cross(a,b,d)>=0||cross(c,d,a)*cross(c,d,b)>=0,item.id+' chain crosses at '+tooth+'T')
+        }
+      }
+      cogs++
+   }
+   const err=Math.max(...lengths)-Math.min(...lengths)
+   assert.ok(err<.015,item.id+' loop length changed by '+err)
+   worst=Math.max(worst,err);drives++
+ }
+ let sets=0
+ for(const item of series('crank')){
+    const d=call('update',{doc,patch:{choices:{crank:item.id}}})
+    const scene:Scene={doc:d,s:call('solve',{design:d.design})}
+    const model=new Shell()
+    crankset(model,scene,37)
+    const parts=model.parts()
+    assert.ok(parts.length>0&&parts.every(c=>c.data.length>0&&c.data.every(Number.isFinite)),item.id)
+    sets++
+ }
+ assert.ok(drives>=21&&cogs>=248&&sets>=23)
+ console.log('PASS',drives,'cassette ranges /',cogs,'non-crossing chain paths / max loop delta',worst,'mm /',sets,'crank assemblies')
+}
+checkDrives()
+
 checkRegistration(call)
 checkReliefs(call)
 let trials=0,checks=0,max=0

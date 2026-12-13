@@ -89,7 +89,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
  if(body||nose){
    wheel(shell,scene,true,front.front,front.move,tires,drive,spokes)
    fork(shell,scene,travel,angle)
-   if(group==='bike')controls(shell,scene,angle)
+   if(group==='bike')controls(shell,scene,angle,drive)
  }
  return {parts:shell.parts(),invalid,ids}
 }

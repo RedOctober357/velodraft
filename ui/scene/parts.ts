@@ -1,4 +1,5 @@
 import {forkLeg} from '../forkParts'
+import {tensionParts,armStyle,armPaint} from '../driveParts'
 import {transmission} from '../chain'
 import {Scene,V} from '../types'
 import {pt,add,sub,mul,mid,unit,dot,len,dist,cos,sin,vec,rot,off,clamp,along,O} from '../math'
@@ -106,33 +107,90 @@ export function crankset(shell:Shell,scene:Scene,angle:number){
  const axis=(v:V,z:number)=>off(v,0,0,z)
  const q=g.qFactor/2
  shell.cylinder(axis(O,-q+2),axis(O,q-2),g.spindle/2,color.steel,28)
+ const family=armStyle(g)
+ const crankPaint=armPaint[family],silver=family==='classic'||family==='xx'||family==='xtr'
+ const azimuth=(a:number,r:number,z:number)=>axis(vec(a+angle,r),z)
  for(const c of scene.s.gaps.filter(k=>k.kind==='ring')){
-   const center=c.face+c.thickness/2
-   annulus(shell,O,c.high,c.low,center,c.thickness,color.dark)
-   for(let i=0;i<4;i++)shell.cylinder(axis(vec(angle+i*90,10),center),axis(vec(angle+i*90+15,c.low+1),center),5,color.band,8)
+    const center=c.face+c.thickness/2
+    const ringTone=silver?color.steel:color.dark
+    const tooth=360/Math.max(5,g.ring)
+    const outer=c.index===0&&g.drive!=='belt'
+    const branches=g.crankBcd>0?clamp(Math.round(g.crankBolts),3,12):5
+    annulus(shell,O,outer?Math.max(c.low+1,c.high-6.7):c.high,c.low,center,c.thickness,ringTone)
+    if(outer)for(let i=0;i<Math.round(g.ring);i++){
+      const section=(z:number)=>[[0,-7.5],[.23,-.45],[.64,-.45],[.82,-7.5]].map(([phase,dr])=>azimuth((i+phase)*tooth,c.high+dr,z))
+      const near=section(center-.9),far=section(center+.9)
+      shell.join(near,far,ringTone);shell.quad(ringTone,near[0],near[1],near[2],near[3]);shell.quad(ringTone,far[3],far[2],far[1],far[0])
+    }
+    for(let i=0;i<branches;i++){
+      const theta=i*360/branches+(branches===4?45:0)
+      shell.cylinder(azimuth(theta,13,center),azimuth(theta+13,c.low+2,center),5,color.band,8)
+      if(c.index===0&&g.crankBcd>0){
+        const r=g.crankBcd/2
+        shell.cylinder(azimuth(theta,14,center+3),azimuth(theta,r,center+3),7,crankPaint,8)
+        shell.cylinder(azimuth(theta,r,center),azimuth(theta,r,center+11),4.7,color.steel,12)
+      }
+    }
+    if(!c.index&&!g.crankBcd){
+       annulus(shell,O,26,14,center,6,color.band)
+       for(let i=0;i<g.crankBolts;i++){
+         const a=i*360/g.crankBolts
+         shell.cylinder(azimuth(a,20,center-4),azimuth(a,20,center-3),3,color.steel,6)
+       }
+    }
+    if(!c.index&&g.armGuard)for(const a of [90,270]){
+       const shade=family==='xx'?color.steel:color.dark
+       const band=(r:number,start:number,end:number,n:number,thick:number)=>{
+         for(let i=0;i<n;i++)shell.cylinder(azimuth(a+start+(end-start)*i/n,r,center+4.5),azimuth(a+start+(end-start)*(i+1)/n,r,center+4.5),thick,shade,8)
+       }
+       band(c.high+2.4,-38,38,18,2.4);band(c.high-11,-36,36,18,3.2)
+       for(const deg of [-36,0,36])shell.cylinder(azimuth(a+deg,c.high-11,center+4.5),azimuth(a+deg,c.high+2,center+4.5),3.1,shade,10)
+    }
  }
  for(const sign of [-1,1]){
     const v=vec(angle+(sign===1?0:180),g.crank)
     const arm=(f:number,z:number)=>axis(mul(v,f),z*sign)
     const thick=g.crankThick
-    const z=q-thick/2
     const side=unit(pt(-v.y,v.x))
-    let last:V[]|undefined
-    for(const [u,w] of [[0,17],[.2,16],[.7,11],[1,13]]){
-      const ring=Array.from({length:16},(_,i)=>{
-        const a=360*i/16,e=(x:number)=>Math.sign(x)*Math.pow(Math.abs(x),.48)
-        return add(arm(u,z+e(sin(a))*thick/2),mul(side,w*e(cos(a))))
-      })
-      if(last)shell.join(last,ring,'#263341')
-      last=ring
+    const contour=scene.s.gaps.find(c=>c.id===(sign>0?'cs':'csL')&&c.kind==='arm')?.outline
+    const inside=(u:number)=>{
+      const r=g.crank*u
+      const first=contour?.[0]
+      const boss=Math.min(q-8,Math.max(g.bbWidth/2+3,sign>0?g.chainLine+3:g.bbWidth/2+12))
+      if(!contour||!first)return q-thick
+      if(r<first[0])return boss+(first[1]-boss)*(r/Math.max(1,first[0]))
+      const j=contour.findIndex(a=>a[0]>r)
+      if(j<=0)return contour.at(-1)![1]
+      const [a,b]=contour[j-1],[c,d]=contour[j]
+      return b+(d-b)*(r-a)/Math.max(.001,c-a)
+    }
+    const hollow=family==='x0'&&g.crank>110
+    const offsets=[0,.14,.19,.22,.32,.42,.48,.58,.77,.9,1,...(contour||[]).map(a=>a[0]/g.crank).filter(q=>q>0&&q<1)]
+    const stops=[...new Set(offsets)].sort((a,b)=>a-b)
+    for(const rail of hollow?[-1,1]:[0]){
+      let last:V[]|undefined
+      for(const u of stops){
+        const boot=g.armBoot&&u*g.crank>=g.crank+15-g.armBootSpan
+        const low=inside(u),hi=Math.max(q-Math.max(0,1-2.5*u)*Math.min(12,Math.max(0,q-low-16)),low+1)
+        const slot=hollow?clamp(Math.min((u-.15)/.06,(.5-u)/.12,1),0,1)*9:0
+        const w=(family==='classic'?13:family==='fit'?16:family==='road'?24-10*u:19-6*u)+(boot?g.armBoot:0)
+        const half=hollow?(w-slot)*.5:w
+        const ring=Array.from({length:16},(_,i)=>{
+          const a=360*i/16,e=(x:number)=>Math.sign(x)*Math.pow(Math.abs(x),.48)
+          return add(arm(u,low+(hi-low)*(.5+e(sin(a))*.5)),mul(side,rail*(half+slot)+half*e(cos(a))))
+        })
+        const paint=boot?'#151b22':family==='xtr'&&u<.32?color.steel:family==='xx'&&u>.48&&u<.77?color.dark:crankPaint
+        if(last)shell.join(last,ring,paint)
+        last=ring
+      }
     }
     for(let i=1;i<Math.min(15,g.pedalHoles);i++){
       const u=1-i*g.holeStep/Math.max(1,g.crank)
       if(u>.1)shell.cylinder(arm(u,q),arm(u,q+1),4.5,color.steel,12)
     }
-    shell.cylinder(arm(0,q-thick),arm(0,q),18,color.dark)
+    shell.cylinder(arm(0,inside(0)),arm(0,q),18,crankPaint)
     shell.cylinder(arm(0,q),arm(0,q+1.2),10,color.steel)
-    shell.cylinder(arm(1,q-thick),arm(1,q),13,color.dark)
+    shell.cylinder(arm(1,inside(1)),arm(1,q),14+g.armBoot,g.armBoot?color.dark:crankPaint)
     shell.cylinder(arm(1,q),arm(1,q+g.pedalWidth),5.8,color.steel)
     const centre=arm(1,q+g.pedalWidth/2+4),k=g.pedalWidth*.45
     for(const z of [-k,0,k])shell.cylinder(off(centre,-41,0,z),off(centre,41,0,z),6,color.dark,6)
@@ -152,15 +210,52 @@ export function crankset(shell:Shell,scene:Scene,angle:number){
    }
  }
  if(chain.geared){
-   const post=axis(p.rear,g.hubWidth/2+8),knuckle=off(post,-15,-42)
-   shell.cylinder(post,knuckle,7,color.dark,16)
-   shell.cylinder(knuckle,axis(c1,9),11,color.band,16)
-   shell.cylinder(off(knuckle,-18,-10,-5),off(knuckle,18,6,-5),14,color.dark,16)
-   for(const pulley of [c1,c2]){
-     shell.cylinder(axis(pulley,-2),axis(pulley,2),guideRadius,color.dark,24)
-     shell.cylinder(axis(pulley,-9),axis(pulley,9),6,color.steel,12)
+   const {pivot,hanger,elbow,full,shield,gx,motor,finish,xx}=tensionParts(g,chain)
+   const z=g.hubWidth/2+8
+   const mount=pt(hanger.x,hanger.y,z),anchor=pt(elbow.x,elbow.y,z+4)
+   const boss=axis(pivot,10)
+   if(!full)shell.cylinder(axis(p.rear,z),mount,8,color.dark,18)
+   else{
+     const inner=axis(p.rear,z-13)
+     shell.cylinder(inner,off(anchor,0,0,-18),6,color.dark,16)
+     shell.cylinder(off(anchor,0,0,-18),anchor,9,color.band,16)
    }
-   for(const side of [-6,6])shell.cylinder(axis(c1,side),axis(c2,side),5.5,color.band,8)
+   for(const side of [-1,1])shell.cylinder(off(mount,side*6,0),off(anchor,side*13,0),6,finish,10)
+   shell.cylinder(axis(mount,-5),axis(mount,6),12.5,finish,24)
+   shell.cylinder(axis(mount,6),axis(mount,8),8,color.dark,20)
+   shell.cylinder(axis(mount,8),axis(mount,9),4,color.steel,6)
+   for(const sign of [-1,1]){
+      const a=off(anchor,sign*10,-3),b=off(boss,sign*8,0)
+      shell.cylinder(a,b,6,finish,10)
+      shell.cylinder(mid(a,b,.25),off(mid(a,b,.66),sign*-12,0,0),3.2,color.band,8)
+   }
+   if(motor){
+      const pack=shield?mid(anchor,boss,.54):off(anchor,-12,6,-4)
+      const start=off(pack,-10,15),end=off(pack,9,-14)
+      shell.cylinder(start,end,shield?14:16,'#191e24',8)
+      shell.cylinder(start,off(start,-1,2),11,shield||gx?color.band:'#9e3330',8)
+   }else if(g.shiftControl==='mechanical'){
+      pipe(shell,[[off(mount,49,11,-16),2.3],[off(anchor,7,33),2.3],[off(anchor,-23,28),2.3],[off(anchor,-34,12),2.3],[off(anchor,-31,-6),2.3],[anchor,2.3]],color.band,8)
+   }
+   shell.cylinder(axis(pivot,-9),axis(pivot,21),16.5,color.dark,20)
+   shell.cylinder(axis(pivot,21),axis(pivot,24),7.5,color.band,18)
+   for(const pulley of [c1,c2]){
+     const r=pulley===c1?guideRadius:chain.tensionRadius
+     shell.cylinder(axis(pulley,-9),axis(pulley,9),6,color.steel,12)
+     if(shield)shell.cylinder(axis(pulley,-2),axis(pulley,2),r,color.dark,24)
+     else{
+       annulus(shell,pt(pulley.x,pulley.y),r,r-5,pulley.z,4,color.dark,identity,24)
+       for(let i=0;i<5;i++)shell.cylinder(pulley,add(pulley,vec(i*72,r-2)),2.8,color.band,6)
+     }
+     for(const side of [-6,6])shell.cylinder(axis(pulley,side),axis(pivot,side),6,xx&&side>0?color.steel:color.dark,10)
+   }
+   if(full||shield){
+     const dir=Math.atan2(c2.y-pivot.y,c2.x-pivot.x)*180/Math.PI
+     const point=(deg:number)=>add(axis(c2,7),vec(dir+deg,chain.tensionRadius+3))
+     for(let i=-2;i<3;i++)shell.cylinder(point(33*i),point(33*(i+1)),3.2,xx?color.steel:color.band,8)
+     shell.cylinder(axis(c2,7),point(99),3.6,finish,8)
+     shell.cylinder(axis(c2,7),point(-66),3.6,finish,8)
+   }
  }
  const path=route.flat()
  let next=2
@@ -248,7 +343,7 @@ export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
    shell.cylinder(a,b,g.steerer*.67,k.accent)
  }
 }
-export function controls(shell:Shell,scene:Scene,angle:number){
+export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
  const {g}=scene.doc.design,k=scene.doc.style,{p}=scene.s
  const {move,tangent}=steer(scene,0,angle)
  const at=(p:V,d:number)=>move(off(p,0,0,d))
@@ -269,6 +364,29 @@ export function controls(shell:Shell,scene:Scene,angle:number){
     pipe(shell,[[a,r],[start,r],[mid(start,corner,.2),r*.98],[mid(start,corner,.62),r*.88],[corner,12.6],[joint,11.1],[e,11.1]],k.bar)
     shell.cylinder(joint,e,15.1,k.tape,22)
     shell.cylinder(e,add(e,mul(unit(drop),3)),15.35,k.accent,22)
+    const u=unit(drop)
+    const at=(x:number,y:number,w:number)=>add(add(joint,mul(u,w)),sub(move(off(p.hands,x,y)),move(p.hands)))
+    shell.cylinder(at(0,0,0),at(0,0,7),16,color.dark,20)
+    for(let i=0;i<7;i++)shell.cylinder(at(0,0,12+6*i),at(0,0,12.7+6*i),15.5,color.band,22)
+    if(g.brakes!=='none'){
+       shell.cylinder(at(0,0,-14),at(0,0,-3),14,color.dark,16)
+       shell.cylinder(at(0,0,-9),at(35,-12,-8),10,color.dark,12,8)
+       pipe(shell,[[at(33,-12,-10),4.5],[at(40,-15,6),4.5],[at(33,-13,30),4],[at(33,-15,46),4.5]],color.band,10)
+    }
+    const shift=sign>0&&drive&&g.drive==='derailleur',post=sign<0&&g.postType==='dropper'
+    if(shift||post){
+       shell.cylinder(at(0,0,-18),at(5,-25,0),5,color.dark,10)
+       if(shift&&g.shiftControl==='wireless'){
+          shell.cylinder(at(5,-25,-2),at(5,-25,9),14,color.dark,10)
+          for(const k of [-1,1])shell.cylinder(at(6+k*5,-24+k*4,7),at(4+k*5,-26+k*4,12),5.6,color.band,12)
+       }else{
+          shell.cylinder(at(5,-25,-3),at(1,-24,19),9,color.dark,10)
+          shell.cylinder(at(4,-26,9),at(-7,-32,29),5,color.band,8)
+          if(shift&&g.shiftControl==='mechanical'||post){
+            pipe(shell,[[at(12,-22,0),2.3],[at(26,-22,-70),2.3],[at(65,-15,-155),2.3],[off(p.bar,65,-44,55*sign),2.3],[off(p.htBottom,24,-16,48*sign),2.3],[off(p.dtB,-78,-55,13*sign),2.3]],color.dark,8)
+          }
+       }
+    }
    }else{
     const path:Joint[]=[[b(p.bar,0),r],[b(p.bar,W*.7),12]]
     const end=(x:number,y:number)=>b(add(p.bar,rot(pt(x,y),g.barAngle)),W)

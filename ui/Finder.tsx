@@ -54,6 +54,7 @@ const actions=(v:Studio)=>{
  }
  const add=(key:string,title:string,alias:string,label:string,desc:string,run:()=>void,button='Open tool')=>all.push({key,title,category:'More tools',label,alias,desc,run,button})
  add('overview','Project overview','dashboard frames build home summary status project start','Overview','See open checks, the closest gaps and shortcuts for this build.',()=>page('Overview'),'Open overview')
+ add('drivePicker','Compare drivetrains','chain shifter chainring drivetrain wireless x0 cage derailleur axs di2 crank set','Design  /  Parts','Try the cogs, see the arm and compare predicted clearance before applying a swap.',()=>dialog('drivePicker'),'Compare parts')
  add('arms','Check crank arms','crankset boots crank clearance sweep profile Q factor gx xx x0 eagle 70 90','Design  /  Clearance','Compare arm offsets to the stays or enter your own measurements.',()=>dialog('arms'),'Check arms')
  add('forks','Compare suspension forks','fox 32 34 36 38 40 sl podium factory kashima gold rockshox pike zeb sid wren stanchion travel crown','Design  /  Parts  /  Fork','Compare fork lengths, brake mounts and finishes. Try a different fork while preserving the frame.',()=>dialog('forks'),'Browse forks')
  add('geo','Change the measurement method','reach stack front center top tube seat angle trail bb height drop horizontal geometry steering','Design  /  Geometry','Choose which measurements drive the drawing. Use the converted values to preserve the frame when switching pairs.',()=>panel('Geometry'))

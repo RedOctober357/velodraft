@@ -116,7 +116,7 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
     const drive=transmission(g,s)
     strokes(drive.route.flat(),.14,soft,[],true)
     if(drive.geared){
-       ring(drive.c1,drive.guideRadius,.19,thin);ring(drive.c2,drive.guideRadius,.19,thin)
+       ring(drive.c1,drive.guideRadius,.19,thin);ring(drive.c2,drive.tensionRadius,.19,thin)
        strokes([p.rear,drive.c1,drive.c2],.35,thin)
     }
    }
