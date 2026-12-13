@@ -65,6 +65,7 @@ fn targets(g:&Geometry,id:&str)->(&'static str,&'static str){
         "tt"=>if g.top_present{("st","ht")}else{("","")},
         "dt"=>if g.down_present{(if g.bb_present{"bb"}else{""},"ht")}else{("","")},
         "st"=>(if g.bb_present{"bb"}else{""},""),"brace"=>("st","dt"),
+        "cbr"=>("cs","csL"),"sbr"=>("ss","ssL"),
         "cs"|"csL"=>("",if !g.bb_present||g.yoke&&(!g.yoke_ds||id=="cs"){""}else{"bb"}),
         "ss"|"ssL"=>("",if g.ss_mount=="topTube"{"tt"}else{"st"}),
         _=>("","")
@@ -83,7 +84,12 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     let surf=receiver(into,target,end);
     let axis=surf.axis;
     let angle=dir.angle_to(axis).min(dir.angle_to(-axis));
-    let normal=tube_dir.perp().norm();
+    // On transverse bridges use the projected top and forward faces.
+    let bridge=crate::bridges::is_bridge(id);
+    let normal=if bridge{
+        let up=xy(0.,1.);
+        (up-tube_dir*up.dot(tube_dir)).norm()
+    }else{tube_dir.perp().norm()};
     let lateral=tube_dir.cross(normal);
     let mut issue=None;
     let (h,w)=(s.h/2.,s.w/2.);
@@ -138,8 +144,11 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
             issue=Some("The receiver does not cover the full circumference. No closed wrap exists for this joint.".to_owned());0.
         });
         if d>limit+0.0001{issue=Some("The cut enters a bend. This straight-end wrap would be invalid.".into())}
-        if into=="ht"||into=="bb"{
-            let at=(p+dir*d-target.a).dot(axis);
+        if into=="ht"||into=="bb"||into=="st"||into=="tt"||into=="dt"||bridge{
+            let at=if !target.bends.is_empty(){
+                let k=target.stations.iter().min_by(|a,b|a.p.distance(surf.origin).total_cmp(&b.p.distance(surf.origin))).unwrap();
+                k.d+(p+dir*d-k.p).dot(axis)
+            }else{(p+dir*d-target.a).dot(axis)};
             if nonuniform{
                 let od=head_dia(&data.g,ht,at.clamp(0.,target.length),target.length);
                 least_od=least_od.min(od);most_od=most_od.max(od);
@@ -160,7 +169,7 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
         setups[0].diameter=most_od;
     }
     let mut approximation=!target.bends.is_empty()||(!nonuniform&&((target.stations[0].h-target.stations.last()?.h).abs()>0.01||(target.stations[0].w-target.stations.last()?.w).abs()>0.01));
-    if !m.form_ok || !target.form_ok {issue=Some("Fix this tube's bends before making a wrap.".into())}
+    if !m.form_ok || !target.form_ok {issue=Some(if bridge{"Check both stays and bridge placement before making a wrap."}else{"Fix this tube's bends before making a wrap."}.into())}
     if let Some((key,other_surf))=second{
         if source.contains(&1){
             let receiver=&sol.tubes[key];
@@ -177,7 +186,7 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     Some(Pattern{height:2.*h,breadth:2.*w,straight:limit,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation})
 }
 pub fn lengths(data:&Design,out:&mut Solved){
-    for id in ["st","dt","tt","cs","ss","csL","ssL","brace"]{
+    for id in ["st","dt","tt","cs","ss","csL","ssL","brace","cbr","sbr"]{
         if !out.tubes.contains_key(id){continue;}
         let a=pattern(data,out,id,false,720);
         let b=pattern(data,out,id,true,720);

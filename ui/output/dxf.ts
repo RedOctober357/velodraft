@@ -1,7 +1,7 @@
 // 2D model space, millimeters. A single list drives the preview and export.
 // Circles remain circles. Tube envelopes are sampled along the solved axis.
 import {Scene,V,Pattern,activeIds,shortName,shopName,profile} from '../types'
-import {localViews,receive,stripeWord} from '../shop'
+import {localViews,receive,stripeWord,crossBridge,doubleWord} from '../shop'
 import {pt,off,dist,xy,fmt,compact} from '../math'
 import {Sheet,C} from '../print/draft'
 
@@ -117,7 +117,7 @@ class Drawing{
 export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,contacts:boolean,triangle:boolean}){
  const {doc,s}=scene,{p,tubes}=s,{g}=doc.design
  const out=new Drawing('Frame layout','BB at 0,0. X forward, Y up. Side projection in mm at design sag. Lines terminate at joint datums.')
- const ids=activeIds(doc.design,s).filter(k=>!options.triangle||!/^cs|^ss/.test(k))
+ const ids=activeIds(doc.design,s).filter(k=>!crossBridge(k)&&(!options.triangle||!/^cs|^ss/.test(k)))
  for(const id of ids){
    const t=tubes[id],key=id.toUpperCase()
    if(!t.form_ok)throw Error(shopName(id)+' has unresolved bends. Check the tube before exporting its profile.')
@@ -133,8 +133,8 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
    }
  }
  if(!options.triangle){
-  if(g.enableCSBridge)out.ring('BRIDGES',p.bridgeCS,g.bridgeDia/2)
-  if(g.enableSSBridge)out.ring('BRIDGES',p.bridgeSS,g.bridgeDia/2)
+  if(g.enableCSBridge)out.ring('BRIDGES',p.bridgeCS,doc.design.tubes.cbr.h/2)
+  if(g.enableSSBridge)out.ring('BRIDGES',p.bridgeSS,doc.design.tubes.sbr.h/2)
  }
  out.cross('ORIGIN',p.bb,8,1)
  if(options.wheels){
@@ -190,7 +190,7 @@ export function patternDxf(scene:Scene,pats:Pattern[],id:string,ends:'both'|'A'|
  const tube=scene.s.tubes[id],set=pats.filter(p=>p.id===id&&(ends==='both'||p.end===ends))
  if(!tube?.form_ok||!set.length)throw Error('Choose a modeled notched end.')
  if(set.some(p=>p.issue))throw Error(set.find(p=>p.issue)!.issue||'Check the selected contour.')
- const out=new Drawing(shopName(id)+' · Contours','A on the left. X from A along the developed axis. Y decreases toward drive from the single stripe. CUT layers contain only the contour.')
+ const out=new Drawing(shopName(id)+' · Contours','A on the left. X from A along the developed axis. Y decreases toward '+doubleWord(id)+' from the single stripe. CUT layers contain only the contour.')
  const a=set.find(q=>q.end==='A'),b=set.find(q=>q.end==='B')
  for(const p of set){
   const first=p.end==='A'

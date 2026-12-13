@@ -60,7 +60,9 @@ export const dieDefault=(shop:Shop,id:string)=>shop.dies.find(x=>x.id===shop.cho
 
 
 export const sideWord=(id:string)=>id.endsWith('L')?'Left':id==='ss'||id==='cs'?'Drive':''
-export const receive=(id:string)=>({tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Chainstay',ss:'Seatstay',brace:'Brace'} as Record<string,string>)[id.slice(0,2)]||id
+export const crossBridge=(id:string)=>id==='cbr'||id==='sbr'
+export const doubleWord=(id:string)=>crossBridge(id)?'front':'drive'
+export const receive=(id:string)=>({csL:'Left CS',ssL:'Left SS',tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Drive CS',ss:'Drive SS',brace:'Brace'} as Record<string,string>)[id]||id
 export const opposite=(end:string)=>end==='A'?'B':'A'
 export function tiltWords(s:Setup){
  return Math.abs(s.tilt)<.005?'Level':s.rise?'Free end up':'Free end down'
@@ -81,7 +83,7 @@ export function materialToAxis(p:Pattern,s:Setup,reference:'tip'|'joint'='tip'){
  return 'Axis '+fmt(Math.abs(displacement),2)+' mm '+(displacement<0?'outside':'inside')+' '+(reference==='tip'?'tip':'datum')
 }
 export function ribCheck(p:Pattern){
- return 'Single stripe on '+stripeWord(p.id)+' face. Double stripe toward drive side.'
+ return 'Single stripe on '+stripeWord(p.id)+' face. Double stripe toward '+doubleWord(p.id)+'.'
 }
 export function reversal(p:Pattern,q:Pattern){
  const s=p.setups.at(-1)!,t=q.setups[0]

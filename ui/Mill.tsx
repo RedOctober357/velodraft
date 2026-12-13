@@ -4,7 +4,7 @@ import {Pattern,Setup,TubeModel,Scene,profile,Tube,V,shortName} from './types'
 import {useV} from './studio'
 import {Hint,Button,IconButton,Segment,Metric,Stat} from './Controls'
 import {pt,polar,fmt,signed,compact,cos,sin,linePath,clock,mid,rad,times,off} from './math'
-import {receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,clockAt,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
+import {receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,doubleWord,clockAt,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
 
 const blue='#2066da',orange='#d55c19',metal='#394f68'
 export function ClockFace({pat:p,setup:s,tip=false}:{pat:Pattern,setup:Setup,tip?:boolean}){
@@ -123,11 +123,11 @@ function ReferenceStock({cut}:{cut:CutView}){
   <div className="stockstory"><div className="stockCopy">
    <h3>Mark before cutting</h3>
    <span>One line on the {stripeWord(tube.id)} face.</span>
-   <span>Two lines on the drive side.</span>
+   <span>Two lines toward the {doubleWord(tube.id)} side.</span>
   </div>
   <div className="stockArt">
     {from(a,true)}
-    <div className="stocktube"><span>Single · {stripeWord(tube.id)}</span><div className="upper"/><div className="doublemark"/><span>Double · drive</span></div>
+    <div className="stocktube"><span>Single · {stripeWord(tube.id)}</span><div className="upper"/><div className="doublemark"/><span>Double · {doubleWord(tube.id)}</span></div>
     {from(b,false)}
   </div>
   <div className="trimReads">

@@ -3,6 +3,7 @@ pub mod model;
 pub mod solve;
 pub mod clearance;
 pub mod form;
+pub mod bridges;
 pub mod stock;
 pub mod miter;
 pub mod bcad;

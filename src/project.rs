@@ -90,6 +90,15 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if !raw["design"]["g"].is_object()|| !raw["design"]["tubes"].is_object(){return Err("The project is missing its frame data.".into())}
     let mut doc=new_doc("Untitled",&Design::default());
     merge(&mut doc,&raw);
+    // Old v1 drawings used one OD and a developed station for both bridges.
+    if let Some(dia)=raw["design"]["g"]["bridgeDia"].as_f64(){
+        for (id,k) in [("cbr","bridgeCSMode"),("sbr","bridgeSSMode")]{
+            if raw["design"]["tubes"].get(id).is_none(){
+                for k2 in ["h","h2","w","w2"]{doc["design"]["tubes"][id][k2]=json!(dia)}
+                doc["design"]["g"][k]=json!("run");
+            }
+        }
+    }
     for key in ["name","revision","notes"]{
         let s=doc[key].as_str().ok_or_else(||format!("Missing {key}."))?;
         if s.len()>if key=="notes"{65536}else{256}{return Err(format!("Please shorten {key}."))}
@@ -108,7 +117,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
         }
     }
     if let Some(colors)=doc["style"]["paintTubes"].as_object_mut(){
-        colors.retain(|key,val| ["ht","st","dt","tt","cs","ss","brace","bb"].contains(&key.as_str()) &&
+        colors.retain(|key,val| ["ht","st","dt","tt","cs","ss","brace","bb","cbr","sbr"].contains(&key.as_str()) &&
             val.as_str().is_some_and(|s|s.len()==7&&s.starts_with('#')&&s[1..].bytes().all(|b|b.is_ascii_hexdigit())));
     }else{doc["style"]["paintTubes"]=json!({});}
     if !doc["sourceWarnings"].is_array() || !doc["drawing"]["marks"].is_array() || !doc["hardware"].is_object(){
@@ -213,7 +222,7 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     }
     if let Some(tubes)=patch.get("tubes"){
         for (id,t) in tubes.as_object().ok_or("Specify tube IDs.")?{
-            if !matches!(id.as_str(),"tt"|"dt"|"st"|"ht"|"bb"|"cs"|"ss"|"csL"|"ssL"|"brace"){return Err(format!("Unknown tube {id}."))}
+            if !matches!(id.as_str(),"tt"|"dt"|"st"|"ht"|"bb"|"cs"|"ss"|"csL"|"ssL"|"brace"|"sbr"|"cbr"){return Err(format!("Unknown tube {id}."))}
             if id.ends_with('L') && base["g"]["asymmetric"]!=true && (base["g"]["asymmetric"]==false || doc["design"]["g"]["asymmetric"]!=true){return Err("Set g.asymmetric to true to edit the left stay.".into())}
             if doc["design"]["tubes"][id].is_null(){doc["design"]["tubes"][id]=doc["design"]["tubes"][&id[..2]].clone();}
             if base["tubes"][id].is_null(){base["tubes"][id]=json!({});}

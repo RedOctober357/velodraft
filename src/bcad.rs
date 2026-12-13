@@ -176,7 +176,21 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
             if g.asymmetric{src.stay(&mut prof,id,"n");t.insert(format!("{id}L"),prof);}
         }
         g.enable_c_s_bridge=src.yes("CHAINSTAYbrdgCheck");g.enable_s_s_bridge=src.yes("SEATSTAYbrdgCheck");
-        g.bridge_dia=n("SEATSTAYbrdgdia1",14.);
+        let configure=|name:&str,od:f64,at:f64,tube:&mut Profile|{
+            let dia=n(&format!("{name}brdgdia1"),od);
+            tube.h=dia;tube.w=dia;tube.h2=dia;tube.w2=dia;
+            let drilled=src.yes(&format!("{name}holeCheck"));
+            let setting=if drilled{"brdgholeshift"}else{"brdgshift"};
+            let mode=if drilled{"hole"}else{"axle"};
+            (n(&format!("{name}{setting}"),at),mode.into(),drilled,n("Bridge_hole_dia",6.))
+        };
+        (g.bridge_c_s,g.bridge_c_s_mode,g.bridge_c_s_hole,g.bridge_c_s_drill)=configure("CHAINSTAY",18.,350.,t.get_mut("cbr").unwrap());
+        (g.bridge_s_s,g.bridge_s_s_mode,g.bridge_s_s_hole,g.bridge_s_s_drill)=configure("SEATSTAY",16.,385.,t.get_mut("sbr").unwrap());
+        for (name,enabled) in [("CHAINSTAY",g.enable_c_s_bridge),("SEATSTAY",g.enable_s_s_bridge)]{
+            if enabled&&(src.yes(&format!("{name}brdgvari"))||n(&format!("{name}brdgoffset"),0.).abs()>0.001){
+                warnings.push(format!("{name} bridge · using centered round stock. Check the shaped profile or offset before cutting."));
+            }
+        }
         if g.yoke {warnings.push("Yoke interfaces use their joint coordinates. Confirm the actual tab shape and mating angle.".into());}
         g.seat_slot=n("ST_slot_depth",35.);g.slot_dia=n("ST_slot_hole_dia",4.);
         g.bottle_dt=false;g.bottle_st=false;
@@ -328,8 +342,6 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
                     }
                 }
             }
-            design.g.bridge_c_s=(n("CHAINSTAYbrdgshift",350.)-s.m["csOrigin"]).max(0.);
-            design.g.bridge_s_s=(n("SEATSTAYbrdgshift",385.)-s.m["ssOrigin"]).max(0.);
         }else{warnings.push("Resolve the primary dimensions before checking imported bends.".into())}
     }
     let hardware=json!({"dropout":src.get("StaticDropout"),"yoke":src.get("Yoke type"),"count":p.len()});

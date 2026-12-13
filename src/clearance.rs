@@ -205,8 +205,8 @@ fn tire_margins(d:&Design,s:&Solved,diameter:f64,width:f64)->Vec<(&'static str,f
     let change=(g.rear_dia-diameter)/2.;
     list.push(("st",s.m["seatTireGap"]+change));
     if g.bb_present{list.push(("bb",s.m["bbTireGap"]+change));}
-    if g.enable_c_s_bridge{list.push(("bridgeCS",s.m["bridgeCSClear"]+change));}
-    if g.enable_s_s_bridge{list.push(("bridgeSS",s.m["bridgeSSClear"]+change));}
+    if g.enable_c_s_bridge{list.push(("bridgeCS",crate::bridges::tire_gap(&s.tubes["cbr"],s.p["rear"],diameter,width)));}
+    if g.enable_s_s_bridge{list.push(("bridgeSS",crate::bridges::tire_gap(&s.tubes["sbr"],s.p["rear"],diameter,width)));}
     list
 }
 fn limiting(gaps:&[(&'static str,f64)])->(&'static str,f64){

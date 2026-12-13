@@ -338,21 +338,7 @@ fn stays(data:&Design,out:&mut Solved){
     if g.yoke&&g.yoke_length+5.>out.m["chainstay"]{
         out.error("cs","The yoke reaches the rear axle. Shorten the yoke or lengthen the rear center.")
     }
-    for (id,key,d) in [("cs","bridgeCS",g.bridge_c_s),("ss","bridgeSS",g.bridge_s_s)]{
-        let ds=&out.tubes[id];
-        let nds=&out.tubes[&format!("{id}L")];
-        let a=at_d(ds,d);
-        let b=at_d(nds,d);
-        let p=a.lerp(b,0.5);
-        let dia=data.tubes[id].width(d/ds.length.max(1.));
-        let gap=p.side().distance(rear)-g.rear_dia/2.-g.bridge_dia/2.;
-        out.pt(key,p);out.pt(&format!("{key}D"),a);out.pt(&format!("{key}L"),b);
-        out.set(&format!("{key}Clear"),gap);out.set(&format!("{key}Width"),a.distance(b)-dia);
-        if (id=="cs"&&g.enable_c_s_bridge)||(id=="ss"&&g.enable_s_s_bridge){
-            if d>=out.tubes[id].length{out.error(id,"Bridge station exceeds the stay length.")}
-            if gap<g.min_gap{out.warn(id,format!("Bridge clearance is {gap:.1} mm."))}
-        }
-    }
+    crate::bridges::build(data,out);
 }
 fn clearance(data:&Design,out:&mut Solved){
     let g=&data.g;

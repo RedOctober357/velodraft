@@ -282,7 +282,14 @@ pub struct Geometry {
     pub min_gap: f64,
     pub bridge_c_s: f64,
     pub bridge_s_s: f64,
-    pub bridge_dia: f64,
+    pub bridge_c_s_mode: String,
+    pub bridge_s_s_mode: String,
+    pub bridge_c_s_left: f64,
+    pub bridge_s_s_left: f64,
+    pub bridge_c_s_hole: bool,
+    pub bridge_s_s_hole: bool,
+    pub bridge_c_s_drill: f64,
+    pub bridge_s_s_drill: f64,
     pub enable_c_s_bridge: bool,
     pub enable_s_s_bridge: bool,
     pub rear_rack: bool,
@@ -360,7 +367,12 @@ impl Design{
                 return Err(format!("Check {key}. The value is outside the drawing range."))
             }
         }
+        if g.bridge_c_s_drill<=0.||g.bridge_s_s_drill<=0.||g.bridge_c_s<0.||g.bridge_s_s<0. {
+            return Err("Bridge stations and drill diameters must be positive.".into())
+        }
         for (k,v,allowed) in [
+            ("chainstay bridge",g.bridge_c_s_mode.as_str(),&["run","axle","gap","hole"][..]),
+            ("seatstay bridge",&g.bridge_s_s_mode,&["run","axle","gap","hole"][..]),
             ("front",g.front_mode.as_str(),&["front","horizontal","triangle","hands","top","actual","wheelbase","bar","stack"][..]),
             ("rear",&g.rear_mode,&["length","gap","horizontal","axle"]),("BB",&g.bb_mode,&["height","drop","pedal"]),
             ("seat",&g.seat_mode,&["ct","cc"]),("extension",&g.ext_mode,&["edge","center"]),
@@ -389,9 +401,12 @@ impl Design{
         if g.crank<=0.||g.bb_width<10.||g.hub_width<30.||g.seat_length<15.||g.sprocket<5.||g.ring<5.||g.chain_pitch<=0.{
             return Err("Check shell and hub widths, tube length and drivetrain dimensions.".into())
         }
-        for id in ["tt","dt","st","ht","cs","ss","bb","brace","csL","ssL"]{
+        for id in ["tt","dt","st","ht","cs","ss","bb","brace","csL","ssL","cbr","sbr"]{
             if id.ends_with('L')&&!self.tubes.contains_key(id){continue}
             let t=self.tubes.get(id).ok_or_else(||format!("Missing profile for {id}"))?;
+            if matches!(id,"cbr"|"sbr") && (!t.bends.is_empty()||[t.h2,t.w,t.w2].iter().any(|v|(*v-t.h).abs()>1e-7)){
+                return Err("A stay bridge needs straight, round, constant-diameter stock.".into());
+            }
             let small=t.h.min(t.h2).min(t.w).min(t.w2);
             if small<2.||t.h.max(t.h2).max(t.w).max(t.w2)>300.||t.wall<=0.||t.wa<=0.||t.wb<=0.
                 ||2.*t.wall>=small||2.*t.wa>=t.h.min(t.w)||2.*t.wb>=t.h2.min(t.w2)

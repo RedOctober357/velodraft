@@ -74,20 +74,20 @@ export function Export(){
  const pats=usePatterns(),runs=useSchedule()
  const [category,selectCategory]=useState<OutputType>('paper')
  const first=(Object.keys(jobs).includes(v.sub)?v.sub:'Design') as Job
- const pick=(kind:Job)=>kind==='Stays'?v.stay:kind==='Bends'||kind==='Stock'?v.id:v.notch
+ const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Stock'?v.id:v.notch
  const [opt,change]=useState<Layout>({kind:first,gap:v.gapSelection,frame:initialFrame(first),pack:packDefault,id:pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  const ctx=useMemo<Batch>(()=>({...v.data,prefs,shop,print,pats:pats??[],runs}),[v.data,prefs,pats,runs])
  const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full')
  const [missing,omit]=useState<{pages:Sheet[],indexes:Set<number>}>()
- const usesTubes=['Bends','Stays','Notching','Stock','Wrap'].includes(kind)
+ const usesTubes=['Bends','Stays','Notching','Stock','Wrap','Bridges'].includes(kind)
  const updateFrame=(partial:Partial<FrameOptions>)=>set({frame:{...frame,...partial}})
  const updatePack=(partial:Partial<PackOptions>)=>set({pack:{...pack,...partial}})
  const set=(p:Partial<Layout>)=>{change(old=>({...old,...p}));show(0);choose(false);if(p.kind)toggle(p.kind==='Full')}
  const paper=(p:Partial<Print>)=>v.pref({print:{...print,...p}})
  const options=eligible(ctx,kind)
- const multi:[string,string][]=[...(kind==='Stays'?[['stays','Both drive-side stays']]:[['main','Front triangle']]) as [string,string][],['all',kind==='Stays'?'All four stays':'All tubes']]
+ const multi:[string,string][]=kind==='Bridges'?[['all','All bridges']]:[...(kind==='Stays'?[['stays','Both drive-side stays']]:[['main','Front triangle']]) as [string,string][],['all',kind==='Stays'?'All four stays':'All tubes']]
  const targets=[...options.map(k=>[k,names(k)] as [string,string]),...multi]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{

@@ -6,6 +6,7 @@ import {wrapPages} from './wraps'
 import {millCard} from './mill'
 import {runCard,stayTemplates,StayMode} from './stays'
 
+import {bridgeSheet} from './bridges'
 import {gapsReport} from './gaps'
 import {FrameOptions,designReport,fullFrame,frameDefault,riderReport} from './frame'
 import {buildSheet,wheelReport} from './spec'
@@ -19,6 +20,7 @@ export const jobs={
  Wheels:'Wheels & gearing',
  Clearance:'Stay clearance',
  Stays:'Stay drawings',
+ Bridges:'Stay bridges',
  Bends:'Bender record',
  Notching:'Mill setup sheets',
  Wrap:'Paper miter wraps',
@@ -33,9 +35,10 @@ export type Batch=PrintCtx&{pats:Pattern[],runs:Record<string,Schedule>,prefs:Pr
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
  if(kind==='Stock')return all
+ if(kind==='Bridges')return all.filter(i=>i==='cbr'||i==='sbr')
  if(kind==='Stays')return all.filter(i=>/^(cs|ss)/.test(i))
  if(kind==='Notching'||kind==='Wrap')return all.filter(id=>ctx.pats.some(p=>p.id===id))
- return all.filter(id=>id!=='bb'&&id!=='ht')
+ return all.filter(id=>!['bb','ht','cbr','sbr'].includes(id))
 }
 export function gather(ctx:Batch,kind:Job,id:string){
  const group=eligible(ctx,kind)
@@ -56,6 +59,10 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Pack')return makePacket(ctx,opt)
  if(kind==='Stock')return ids.map(key=>stockCard(ctx,key))
  if(kind==='Cut')return [cutList(ctx)]
+ if(kind==='Bridges'){
+    if(!ids.length)throw Error('Enable at least one bridge in Stays → Bridge.')
+    return ids.map(i=>bridgeSheet(ctx,i))
+ }
  if(kind==='Fixture')return [fixtureSheet(ctx)]
  if(!ids.length)throw Error('No matching tubes are available in this design.')
  if(kind==='Stays')return ids.flatMap(k=>{

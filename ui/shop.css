@@ -597,3 +597,17 @@ tr.hot .gearbar div{background:#175ed4}
 .limitBody .shopmetrics>.metric{flex:none}
 @media(max-width:1110px){.limitBody{grid-template-columns:249px minmax(0,1fr)}.limitResult{padding:14px 12px}}
 
+
+
+.bridgeCard .sheetArt{height:clamp(255px,46vh,560px);padding:0 16px}
+.bridgeDeck{padding-bottom:25px}
+.bridgeDeck .hint{margin:0}
+.bridgeCard .runTitle{min-height:48px}
+.bridgeCard .stepcaption{flex-wrap:wrap;height:auto;min-height:40px;padding-block:9px}
+.bridgeCard .stepcaption span{white-space:nowrap}
+.bridgeDeck .axisNote{line-height:1.6}
+
+
+.bridgeDeck .shopmetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.bridgeDeck .shopmetrics>.metric:last-child{justify-self:end}
+

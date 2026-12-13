@@ -2,8 +2,9 @@ import React,{useMemo,useState} from 'react'
 import {Copy,Printer,ScanLine,ArrowRightLeft,ZoomIn,ZoomOut,Maximize2,MoveHorizontal,Eye,AlertTriangle,ChevronDown,ChevronRight,Check,RotateCcw} from 'lucide-react'
 import {Button,Hint,Metric,NumberBox,Segment,Section,Select,Stat,Switch,IconButton} from './Controls'
 import {useV} from './studio'
-import {CutView,angleLabel,passName,receive,stripeWord,opposite,tipAngle,ang,finishedLength} from './shop'
+import {CutView,angleLabel,passName,receive,stripeWord,doubleWord,opposite,tipAngle,ang,finishedLength} from './shop'
 import {fmt,compact,clamp} from './math'
+import {continuous} from './print/sleeve'
 import {wrapDrawing} from './print/wraps'
 import {SheetPreview} from './print/svg'
 import {shortName} from './types'
@@ -13,9 +14,9 @@ export function WrapControls({cut}:{cut:CutView}){
   <Section name={'End '+p.end+' · '+receive(p.into)}>
    <Stat label="Circumference" n={p.width} d={2}/>
    <Stat label="Notch depth" n={p.issue?'—':p.hi-p.lo} d={2}/>
-   <Stat label="Back from joint" n={p.issue?'—':p.hi+37} d={2}/>
-   <Stat label="Back from tip" n={p.issue?'—':p.hi-p.lo+37} d={2}/>
-   {p.issue?<Hint warning>{p.issue}</Hint>:<Hint>Keep the printed side out. Align both blue edges at the single {stripeWord(p.id)} stripe and match the double mark to drive.</Hint>}
+   {continuous(cut.pats,cut.tube)?<Stat label="One piece · tip length" n={finishedLength(cut.tube,cut.pats)} d={2}/>:<><Stat label="Back from joint" n={p.issue?'—':p.hi+37} d={2}/>
+   <Stat label="Back from tip" n={p.issue?'—':p.hi-p.lo+37} d={2}/></>}
+   {p.issue?<Hint warning>{p.issue}</Hint>:<Hint>Keep the printed side out. Align both blue edges at the single {stripeWord(p.id)} stripe and match the double mark to {doubleWord(p.id)}.</Hint>}
   </Section>
   <Section name="Print check">
    <div className="rig"><Printer size={18}/><div><b>{prefs.print.paper} · actual size</b><small>Disable Fit, Scale to fit and Shrink</small></div></div>
@@ -32,7 +33,7 @@ export function Wrap({cut}:{cut:CutView}){
  if(!art)return <Hint warning>{p.issue}</Hint>
  return <>
    <div className="shopcard flatwrap">
-    <div className="runTitle"><h3>Paper template</h3><span>Print 1:1 · screen preview to fit</span><span className="grow"/>
+    <div className="runTitle"><h3>{continuous(pats,tube)?'One-piece template':'Paper template'}</h3><span>Print 1:1 · screen preview to fit</span><span className="grow"/>
     <IconButton title="Zoom in on wrap" icon={ZoomIn} onClick={()=>zoom(clamp(factor+.3,1,3.5))}/>
     <IconButton title="Zoom out of wrap" icon={ZoomOut} onClick={()=>zoom(clamp(factor-.3,1,3.5))}/>
     <IconButton title="Fit both wraps" icon={Maximize2} onClick={()=>zoom(1)}/></div>

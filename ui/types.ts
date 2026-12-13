@@ -50,14 +50,14 @@ export type Prefs={snap:boolean,gridSnap:number,markColor:string,riders:RiderPre
 export const library=catalog
 export const references=sources
 export const series=(key:string):Preset[]=>(catalog as unknown as Record<string,Preset[]>)[key]||[]
-export const tubeLabel:Record<string,string>={tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Chainstay',csL:'Chainstay · left',ss:'Seatstay',ssL:'Seatstay · left',brace:'Cross brace'}
+export const tubeLabel:Record<string,string>={tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Chainstay',csL:'Chainstay · left',ss:'Seatstay',ssL:'Seatstay · left',brace:'Cross brace',cbr:'Chainstay bridge',sbr:'Seatstay bridge'}
 export function activeIds(d:Design,s:Solution){
  const g=d.g
- return ['tt','dt','st','ht','bb','cs','csL','ss','ssL','brace'].filter(id=>s.tubes[id]&&!(id==='tt'&&!g.topPresent||id==='dt'&&!g.downPresent||id==='bb'&&!g.bbPresent))
+ return ['tt','dt','st','ht','bb','cs','csL','ss','ssL','brace','cbr','sbr'].filter(id=>s.tubes[id]&&!(id==='tt'&&!g.topPresent||id==='dt'&&!g.downPresent||id==='bb'&&!g.bbPresent))
 }
 export function profile(d:Design,id:string){return d.tubes[id.endsWith('L')&&!d.g.asymmetric?id.slice(0,-1):id]??d.tubes[id.slice(0,2)]}
 export const shopName=(id:string)=>/^(cs|ss)/.test(id)?tubeLabel[id.slice(0,2)]+(id.endsWith('L')?' · Non-drive':' · Drive'):tubeLabel[id]
-export const shortName=(id:string)=>({cs:'CS · R',ss:'SS · R',csL:'CS · L',ssL:'SS · L',brace:'Brace'} as Record<string,string>)[id]??id.toUpperCase()
+export const shortName=(id:string)=>({cs:'CS · R',ss:'SS · R',csL:'CS · L',ssL:'SS · L',brace:'Brace',cbr:'CS br.',sbr:'SS br.'} as Record<string,string>)[id]??id.toUpperCase()
 export const makerDie=(name:string,radius:number,diameter=0,id=name):Die=>({id,name,radius,diameter,material:'Any',comp:0,percent:0,adjust:0})
 export const firstPrefs:Prefs={
  digits:1,snap:true,gridSnap:0,markColor:'#9a491d',unit:'mm',theme:'light',parts:[],templates:[],riders:[],

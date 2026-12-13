@@ -7,7 +7,7 @@ import {NumberBox,Stat,Button,Section,Switch,Hint,Segment,Metric} from './Contro
 import {WorkPrint} from './Stays'
 import {ClockFace} from './Mill'
 import {useV} from './studio'
-import {CutView,receive,sideWord,tipAngle,turnWords,stripeWord,ang,passName} from './shop'
+import {CutView,doubleWord,receive,sideWord,tipAngle,turnWords,stripeWord,ang,passName} from './shop'
 import {fmt,compact,clamp,clock} from './math'
 import {GuideView} from './GuideView'
 
@@ -36,7 +36,7 @@ export function guideNote(doc:Doc,p:Pattern,opt:GuideOptions){
  return [doc.name+' · '+tubeLabel[p.id]+' · '+p.end+' to '+receive(p.into),
    'Dimensions in mm. Put the flat back on the print bed. Keep original scale.',
    'Tube '+compact(p.height)+' x '+compact(p.breadth)+', radial clearance '+compact(opt.clearance,3)+', wall '+compact(opt.wall)+'.',
-   'One lengthwise rib = '+stripeWord(p.id)+' stripe. Two ribs = drive stripe.',
+   'One lengthwise rib = '+stripeWord(p.id)+' stripe. Two ribs = '+doubleWord(p.id)+' stripe.',
    opt.ring?'Fit ring only. Check on an offcut of actual tube.':'End A has one base band. End B has two. The shaped rim faces the joint.',
    opt.ring?'':`Put the flat back ${fmt(p.hi+opt.body,2)} mm from the joint datum into the stock (${fmt(p.hi-p.lo+opt.body,2)} mm behind the longest tip).`,
    opt.split?'Align the two halves and secure together away from the trace.':'',
@@ -91,7 +91,7 @@ export function Guide({cut}:{cut:CutView}){
     <Metric name="Mesh triangles" value={files?files.reduce((s,t)=>s+t.triangles,0).toLocaleString('en-US'):'—'} unit=""/></div>
   </div>
   {!opt.ring&&!error&&<div className="guideSteps">
-    <div className="shopcard"><h3><b>1</b>Identify & align</h3><p>{p.end==='A'?'One base band is A.':'Two base bands are B.'} Match the single rib to the {stripeWord(p.id)} mark and the double rib to drive.</p></div>
+    <div className="shopcard"><h3><b>1</b>Identify & align</h3><p>{p.end==='A'?'One base band is A.':'Two base bands are B.'} Match the single rib to the {stripeWord(p.id)} mark and the double rib to {doubleWord(p.id)}.</p></div>
     <div className="shopcard"><h3><b>2</b>Locate the back</h3><p>Flat back <strong>{fmt(p.hi+opt.body,2)} mm</strong> into the tube from the joint datum, or <strong>{fmt(height,2)} mm</strong> behind the finished longest tip.</p></div>
     <div className="shopcard"><h3><b>3</b>Trace & remove</h3><p>Shaped rim faces the joint. Trace the thin inside lip with a fine marker. Remove before machining.</p></div>
   </div>}

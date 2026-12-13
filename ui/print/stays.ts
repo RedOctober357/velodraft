@@ -41,6 +41,13 @@ export function layout(ctx:PrintCtx,id:string,mode:StayMode,reverse=false){
   q.text(pad,start+3.3,label,3.05,C.navy,'bold','start',q.w*.32)
   q.text(q.w-pad,start+3.3,right,3,C.muted,'mono','end',q.w*.42)
  }
+ const br=ctx.s.tubes[id.startsWith('cs')?'cbr':'sbr']
+ const bridge=br?.form_ok?(left?br.b:br.a):null
+ const station=(p:V)=>{
+   q.layer='BRIDGE'
+   q.circle(p.x,p.y,1.75,.26,C.orange,C.paper)
+   q.cross(p.x,p.y,3.2,C.orange)
+ }
  const showBends=(pos:(p:V)=>V,base:number,high:number,low:number,up:boolean)=>{
   let taken:number[]=[]
   tube.bends.forEach((b,i)=>{
@@ -64,6 +71,7 @@ export function layout(ctx:PrintCtx,id:string,mode:StayMode,reverse=false){
   layoutLabel(0,'SIDE   /   Leveled A to B',`${fmt(run,2)} mm projected  ·  ${fmt(Math.abs(tube.angle),2)}° ${tube.angle<0?'fall':'rise'} on bike`)
   outline(sideOutline.map(sides),s.map(sides))
   showBends(sides,sideBase,maxSide,minSide,true)
+  if(bridge)station(sides(side(bridge)))
   ends(sides(side(tube.a)),sides(side(tube.b)))
   if(auxOn&&!bare)q.line(1,sideHeight-1,q.w-1,sideHeight-1,.18,C.soft)
  }
@@ -89,14 +97,21 @@ export function layout(ctx:PrintCtx,id:string,mode:StayMode,reverse=false){
    }
   outline(topOutline.map(tops),z.map(tops))
   showBends(tops,planBase,maxPlan,minPlan,!left)
+  if(bridge)station(tops(plan(bridge)))
   ends(tops(plan(tube.a)),tops(plan(tube.b)))
  }
  return q
 }
+function bridgeMark(ctx:PrintCtx,id:string){
+ const cs=id.startsWith('cs'),br=ctx.s.tubes[cs?'cbr':'sbr']
+ if(!br?.form_ok)return ''
+ const key=(cs?'bridgeCS':'bridgeSS')+(id.endsWith('L')?'LeftRun':'Run')
+ return '  /  Orange cross · bridge '+fmt(ctx.s.m[key],2)+' mm along stay from A'
+}
 export function stayTemplates(ctx:PrintCtx,id:string,mode:StayMode){
  const rev=ctx.shop.schedule.reverse,q=layout(ctx,id,mode,rev)
  const title=stayTitle(id)+'  /  '+({both:'Two views',side:'Side view',plan:'Auxiliary',pair:'Pair on centerline',bare:'Clean profiles'}[mode])
- const desc=`A at dropout  /  B at ${stayEnd(ctx,id)}  /  Bend order from ${rev?'B':'A'}  /  Black outline · blue tangencies`
+ const desc=`A at dropout  /  B at ${stayEnd(ctx,id)}  /  Bend order from ${rev?'B':'A'}`+(bridgeMark(ctx,id)||'  /  Black outline · blue tangencies')
  const pages=tile(q,ctx,title,desc)
  // Never break the side and auxiliary elevations across each other when the
  // two drawings can have independent strips with fewer page joins.
@@ -108,7 +123,7 @@ export function stayTemplates(ctx:PrintCtx,id:string,mode:StayMode){
 }
 function stayTemplatesSingle(ctx:PrintCtx,id:string,mode:'side'|'plan'){
  const q=layout(ctx,id,mode,ctx.shop.schedule.reverse)
- return tile(q,ctx,stayTitle(id)+'  /  '+(mode==='side'?'Side':'Auxiliary'),'A at dropout  /  B at '+stayEnd(ctx,id)+'  /  Bend order from '+(ctx.shop.schedule.reverse?'B':'A'))
+ return tile(q,ctx,stayTitle(id)+'  /  '+(mode==='side'?'Side':'Auxiliary'),'A at dropout  /  B at '+stayEnd(ctx,id)+'  /  Bend order from '+(ctx.shop.schedule.reverse?'B':'A')+bridgeMark(ctx,id))
 }
 export function summary(q:Sheet,x:number,y:number,width:number,items:[string,string][],height=16){
  const cell=width/items.length

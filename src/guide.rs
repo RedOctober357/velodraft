@@ -94,7 +94,8 @@ pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,Stri
 }
 pub fn stl(faces:&[Face],label:&str)->Vec<u8>{
     let mut bytes=vec![0u8;80];
-    let header=format!("Velodraft | {label} | mm | 1 line datum, 2 drive");
+    let double=if label.starts_with("cbr-")||label.starts_with("sbr-"){"front"}else{"drive"};
+    let header=format!("Velodraft | {label} | mm | 1 datum, 2 {double}");
     let size=header.len().min(80);
     bytes[..size].copy_from_slice(&header.as_bytes()[..size]);
     bytes.extend_from_slice(&(faces.len() as u32).to_le_bytes());

@@ -130,6 +130,25 @@ try{
    assert.equal(d.design.g.frontBsd,686)
    assert.equal(d.design.g.barWidth,760)
  })
+ await run('independent stay bridges, radial and developed datums, one-piece wrap',async()=>{
+   await click('Stays');await click('Bridge');await click('Seatstays')
+   await click('Add bridge');await wait()
+   await p.getByText('Center hole',{exact:true}).click();await wait()
+   const a=await save()
+   const x=await call('solve',{design:a.design})
+   for(const key of ['run','hole','axle','gap']){
+    await choose('Bridge reference',key);await wait()
+    const d=await save();assert.equal(d.design.g.bridgeSSMode,key)
+    const trial=await call('solve',{design:d.design})
+    assert.ok(Math.abs(x.m.bridgeSSRun-trial.m.bridgeSSRun)<.0001)
+   }
+   await click('Bridge PDF');await p.locator('.bookleaf').waitFor()
+   await pdf(1)
+   await p.keyboard.press('Escape');await wait()
+   await click('Notches & wrap');await click('Paper wrap')
+   await p.getByText('One-piece template',{exact:true}).waitFor()
+   await click('Wrap PDF');await p.locator('.bookleaf').waitFor();await pdf(1)
+ })
  await run('fork swap, gearing and fit views',async()=>{
    await click('Parts');await choose('Component group','Fork')
    await click('Compare travel positions');await choose('Try a different fork','lyrik150',dialog)

@@ -2,7 +2,7 @@ import {C,Sheet,PrintCtx,newSheet,head,foot,pageMargin,note,keyRow} from './draf
 import {Pattern,Setup,TubeModel,V,shortName,tubeLabel,profile} from '../types'
 import {shopName} from '../types'
 import {pt,angle,cos,sin,polar,clamp,off,mid,linePath,times,fmt,compact,clock} from '../math'
-import {ang,turnWords,receiverOffset,swapInstruction,tiltWords,tipAngle,passName,angleLabel,angleValue,opposite,materialToAxis,stripeWord,receive,finishedLength} from '../shop'
+import {ang,turnWords,receiverOffset,swapInstruction,tiltWords,tipAngle,passName,angleLabel,angleValue,opposite,materialToAxis,stripeWord,doubleWord,receive,finishedLength} from '../shop'
 import {summary} from './stays'
 export function endClock(q:Sheet,x:number,y:number,r:number,p:Pattern,s:Setup){
  const at=(a:number,f:number)=>polar(pt(x,y),a-90,r*f)
@@ -94,7 +94,7 @@ export function millCard(ctx:PrintCtx,all:Pattern[],id:string){
  const passes=pats.flatMap(p=>p.setups.map((s,i)=>({p,i})))
  if(!passes.length)throw Error('This tube does not have a notched end.')
  const ok=pats.every(p=>!p.issue)&&tube.form_ok
- const label=`Vertical spindle   /   Single stripe on the ${stripeWord(id)} face   /   Double stripe toward drive   /   Schematic`
+ const label=`Vertical spindle   /   Single stripe on the ${stripeWord(id)} face   /   Double stripe toward ${doubleWord(id)}   /   Schematic`
  const y=head(q,ctx,shopName(id)+'  /  Mill setups',label,'Bridgeport   /   mm')
  const desc=pats.length>1?'Tip to tip':'Cut to opposite datum'
  summary(q,m,y,w,[['Joint length',fmt(tube.length,2)],[desc,ok?fmt(finishedLength(tube,pats),2):'HOLD'],['Tube A · H × W',compact(t.h)+' × '+compact(t.w)],['Tube B · H × W',compact(t.h2)+' × '+compact(t.w2)]],15)

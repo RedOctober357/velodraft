@@ -4,7 +4,7 @@ import {stayEnd,sideWord} from './shop'
 export function endNames(scene:Scene,id:string){
  return ({
   tt:['Seat tube','Head tube'],dt:['BB shell','Head tube'],st:['BB shell','Seat collar'],ht:['Lower','Upper'],
-  bb:['Non-drive','Drive'],brace:['Seat tube','Down tube']
+  bb:['Non-drive','Drive'],brace:['Seat tube','Down tube'],cbr:['Drive stay','Left stay'],sbr:['Drive stay','Left stay']
  } as Record<string,string[]>)[id]??['Dropout',stayEnd(scene,id)]
 }
 export function gauge(t:Tube,m:TubeModel,d:number){

@@ -121,8 +121,8 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
     ring(p.bb,tubes.bb.h/2-tubes.bb.wall,.17,thin)
  }
  if(opt.view!=='triangle'){
-    if(g.enableCSBridge)ring(p.bridgeCS,g.bridgeDia/2,.22,thin)
-    if(g.enableSSBridge)ring(p.bridgeSS,g.bridgeDia/2,.22,thin)
+    if(g.enableCSBridge)ring(p.bridgeCS,doc.design.tubes.cbr.h/2,.22,thin)
+    if(g.enableSSBridge)ring(p.bridgeSS,doc.design.tubes.sbr.h/2,.22,thin)
     if(g.yoke)item(p.bb,p.csB,full?.38:.85,C.muted)
     ring(p.rear,g.rearAxle/2,.32,edge,full?'':C.paper)
  }

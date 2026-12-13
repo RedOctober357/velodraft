@@ -79,7 +79,7 @@ export function cutList(ctx:PrintCtx){
  end+=5
  const lines:string[]=[
  'TT   Seat to head      /      DT   BB to head      /      ST   BB to collar      /      HT   Lower to upper      /      BB   Non-drive to drive',
- 'CS   Dropout to BB or yoke      /      SS   Dropout to seat cluster or TT      /      Cross brace   Seat tube to down tube'
+ 'CS   Dropout to BB or yoke      /      SS   Dropout to seat cluster or TT      /      Cross brace   ST to DT      /      Bridges   Drive to left'
  ]
  if(q.h-m-end>49){
   lines.forEach((l,i)=>q.text(m,end+3+i*5.5,l,3.03,C.muted,'plain','start',w))
@@ -88,7 +88,7 @@ export function cutList(ctx:PrintCtx){
  note(q,{x:m,y:end,w,h:22},'Before cutting',[
   'Trim is measured inward from the modeled joint. A negative trim puts the longest point beyond the joint. Blank = developed length minus both trims.',
   'Hold indicates a bend or contour conflict. Dropout and yoke ends are joint datums. Confirm actual tab shapes. Usable stock excludes the stated loss.',
-  'Tube mass uses the modeled profiles before notching and excludes dropouts, bosses, bridges, welds and paint. Verify butt positions on the actual stock.'
+  'Tube mass uses the modeled profiles before notching and excludes dropouts, bosses, welds and paint. Verify butt positions on the actual stock.'
  ])
  foot(q,ctx,'Velodraft   /   Cut list   /   Review flagged rows before use')
  return q

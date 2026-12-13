@@ -12,7 +12,7 @@ import {stockArt} from './print/stock'
 import {WorkPrint} from './Stays'
 
 type TubeKey={[K in keyof Tube]:Tube[K] extends number?K:never}[keyof Tube]
-export const tubeIDs=['tt','dt','st','ht','bb','cs','csL','ss','ssL','brace']
+export const tubeIDs=['tt','dt','st','ht','bb','cs','csL','ss','ssL','brace','cbr','sbr']
 export function useTube(){
  const v=useV(),items=activeIds(v.doc.design,v.s)
  const id=items.includes(v.id)?v.id:items[0]||'st'
@@ -38,7 +38,7 @@ function OD(){
  const [a,b]=endNames(v.data,id),bb=id==='bb',ht=id==='ht'
  const [lock,setLock]=useState(t.h===t.w&&t.h2===t.w2)
  const [same,unify]=useState(t.h===t.h2&&t.w===t.w2)
- const round=bb||ht||lock,match=bb||same
+ const bridge=id==='sbr'||id==='cbr',round=bb||ht||bridge||lock,match=bb||bridge||same
  const setDiameter=(side:string,number:number,wide=false)=>{
    const d:Partial<Tube>={}
    if(side==='A'||match){if(!wide)d.h=number;if(round||wide)d.w=number}
@@ -55,8 +55,8 @@ function OD(){
   </>
  }
  return <Section name="Outside profile">
-  {!bb&&!ht&&<Segment label="Section shape" value={round?'round':'oval'} onChange={e=>{setLock(e==='round');if(e==='round')edit({w:t.h,w2:t.h2})}} options={[['round','Round'],['oval','Oval']]}/>}
-  {!bb&&<Switch label="Same size at both ends" value={match} set={n=>{unify(n);if(n)edit({w2:t.w,h2:t.h})}}/>}
+  {!bb&&!ht&&!bridge&&<Segment label="Section shape" value={round?'round':'oval'} onChange={e=>{setLock(e==='round');if(e==='round')edit({w:t.h,w2:t.h2})}} options={[['round','Round'],['oval','Oval']]}/>}
+  {!bb&&!bridge&&<Switch label="Same size at both ends" value={match} set={n=>{unify(n);if(n)edit({w2:t.w,h2:t.h})}}/>}
   {diameter('A')}
   {!match&&diameter('B')}
   {ht&&<Select label="Head profile" inline value={g.headProfile} set={headProfile=>v.geo({headProfile})} options={[['taper','Straight / taper'],['butted','Relieved center']]}/>}
@@ -71,6 +71,7 @@ function OD(){
   </>}
   {bb&&<><Num k="bbWidth" label="Shell width" min={10} max={400}/><FamilySelect category="shell" label="Shell standard"/></>}
   {id==='st'&&<><Num k="slotDia" label="Relief hole" min={0}/><Num k="seatSlot" label="Slot length" min={0}/><Num k="collarDia" label="Collar OD" min={0}/></>}
+  {bridge&&<small>Straight round stock. A goes to the drive stay, B to the left stay. Set location in Stays.</small>}
   {id==='brace'&&<><Num k="braceA" label="Up the seat tube" min={0}/><Num k="braceB" label="Along down tube" min={0}/></>}
   <Select label="Material" inline value={t.material} set={material=>edit({material,customDensity:0})} options={['Steel','Stainless','Titanium','Aluminium','Carbon','Custom']}/>
   <NumberBox label="Density" unit="g/cm³" step={.05} digits={3} min={.001} max={40} v={m.stock_plan.density} set={customDensity=>edit({customDensity})}/>
@@ -153,7 +154,7 @@ function SavedShapes(){
 export function Tubes(){
  const {v,id,t,m,items,stay}=useTube()
  const [tab,change]=useState('Profile'),[index,pick]=useState(0)
- const canBend=id!=='ht'&&id!=='bb'
+ const canBend=!['ht','bb','cbr','sbr'].includes(id)
  const panel=tab==='Bends'&&!canBend?'Profile':tab
  const openStay=()=>{v.setStay(id);v.go('Stays')}
  const g=v.g

@@ -4,7 +4,7 @@ import {buildSpec} from '../print/spec'
 import {hardware,condition} from '../print/gaps'
 import {fixture} from '../jig'
 import {endNames,checkProfile} from '../stock'
-import {dieInfo,ang,wrap,passName,markDescription,tiltWords,receiverOffset,materialToAxis,stripeWord,turnWords} from '../shop'
+import {dieInfo,ang,wrap,passName,markDescription,tiltWords,receiverOffset,materialToAxis,stripeWord,doubleWord,turnWords} from '../shop'
 import {clock,fmt} from '../math'
 import {strToU8,zipSync} from 'fflate'
 
@@ -84,9 +84,9 @@ export function tableData(b:Batch,name:TableName):DataTable{
     if(p.issue){rows.push([shopName(p.id),p.end,'HOLD / '+p.issue,...Array(12).fill(null)]);continue}
     p.setups.forEach((a,i)=>rows.push([shopName(p.id),p.end,p.approximation?'Verify shaped section':'',passName(p,i),
        a.diameter,Math.abs(a.angle),Math.abs(a.tilt),tiltWords(a),stripeWord(p.id),
-       clock(a.stripe),wrap(a.stripe),clock(a.drive),wrap(a.drive),receiverOffset(a),materialToAxis(p,a)]))
+       clock(a.stripe),wrap(a.stripe),doubleWord(p.id),clock(a.drive),wrap(a.drive),receiverOffset(a),materialToAxis(p,a)]))
    }
-   return table(['Tube','Cut end on left','Review','Pass','Receiver OD mm','Included deg','Off square deg','Free end on right','Single stripe face','Single clock viewed into cut','Single deg CW','Drive clock viewed into cut','Drive deg CW','Cutter offset','Along tube'],rows)
+   return table(['Tube','Cut end on left','Review','Pass','Receiver OD mm','Included deg','Off square deg','Free end on right','Single stripe face','Single clock viewed into cut','Single deg CW','Double stripe face','Double clock viewed into cut','Double deg CW','Cutter offset','Along tube'],rows)
  }
  if(name==='fixture'){
   const f=fixture(b,shop)

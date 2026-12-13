@@ -1,5 +1,6 @@
 import React,{useState,useRef,useEffect} from 'react'
 import {FlipHorizontal2,ChevronRight,ArrowRight,Route,Printer,Axis3D,Layers3,Plus,SlidersHorizontal,ArrowDownUp,Radius,Move3d,Eye,Settings2,PanelLeftClose,PanelLeft,ArrowLeftRight,Link2,Unlink2,ScanLine,Box,Bike,Cylinder} from 'lucide-react'
+import {BridgeBoard,BridgeControls} from './Bridges'
 import {useV} from './studio'
 import {IconButton,Section,Select,Switch,Num,Hint,Metric,Button,NumberBox,Stat,Segment} from './Controls'
 import {BendEditor,FeedSettings,useSchedule,ScheduleTable} from './Bends'
@@ -36,14 +37,7 @@ function Joints(){
     <Num k="ssRoot" label="From center plane" min={0}/>
    </>}
   </Section>
-  <Section name="Bridge">
-   <Switch label="Show bridge" value={enable} set={e=>geo(cs?{enableCSBridge:e}:{enableSSBridge:e})}/>
-   <Num k={bridge} label="Station from A" min={0}/>
-   <Num k="bridgeDia" label="Bridge diameter" min={1}/>
-   <Stat label="Inside span" n={m[bridge+'Width']}/>
-   <Stat label="Tire gap" n={m[bridge+'Clear']} warn={m[bridge+'Clear']<g.minGap}/>
-   <small>Bridge position follows the developed centerline. Check the actual endpoints on asymmetric stays.</small>
-  </Section>
+
  </>
 }
 export function WorkHeader({title}:{title:string}){
@@ -58,18 +52,18 @@ export function WorkPrint({what,label='Print sheets'}:{what:string,label?:string
  const v=useV()
  return <Button icon={Printer} kind="primary" onClick={()=>{v.setSub(what);v.setModal('export')}}>{label}</Button>
 }
-function StayControls({active,choose}:{active:number,choose:(n:number)=>void}){
+function StayControls({active,choose,tab,set}:{active:number,choose:(n:number)=>void,tab:string,set:(tab:string)=>void}){
  const v=useV(),{g,m,stay:id,setStay}=v
- const [tab,set]=useState('bends')
+
  const left=id.endsWith('L'),cs=id.startsWith('cs')
  const t=profile(v.doc.design,id)
  return <aside className="inspector shopcol">
  <WorkHeader title="Stay design"/>
  <div className="pinControls">
   <Segment value={id.slice(0,2)} onChange={s=>{setStay(s+(left?'L':''));choose(0)}} options={[['cs','Chainstays'],['ss','Seatstays']]}/>
-  <Select value={left?'L':'R'} inline label="Side" set={c=>setStay(id.slice(0,2)+(c==='L'?'L':''))} options={[['R','Right · drive'],['L','Left · non-drive']]}/>
+  {tab!=='bridge'&&<Select value={left?'L':'R'} inline label="Side" set={c=>setStay(id.slice(0,2)+(c==='L'?'L':''))} options={[['R','Right · drive'],['L','Left · non-drive']]}/>}
  </div>
- <div className="subtabs">{[['bends','Bends'],['joints','Joints'],['feed','Bender']].map(([k,name])=><button key={k} className={tab===k?'active':''} onClick={()=>set(k)}>{name}</button>)}</div>
+ <div className="subtabs">{[['bends','Bends'],['joints','Joints'],['bridge','Bridge'],['feed','Bender']].map(([k,name])=><button key={k} className={tab===k?'active':''} onClick={()=>set(k)}>{name}</button>)}</div>
  <div className="scroll" key={id+tab}>
   {tab==='bends'?<>
    <Section name="Bend layout">{!v.s.tubes[id].form_ok&&<Button icon={Route} kind="subtle" onClick={()=>v.setModal('fitStay')}>Preview bend adjustment</Button>}<BendEditor id={id} active={active} choose={choose}/>
@@ -85,7 +79,7 @@ function StayControls({active,choose}:{active:number,choose:(n:number)=>void}){
     {cs&&!left&&<Stat label="Chainring gap" n={m.ringGap} warn={m.ringGap<g.minGap}/>}
     {cs&&<Stat label="Crank gap" n={m.crankGap} warn={m.crankGap<g.minGap}/>}
     <Num k="minGap" label="Target clearance" min={0}/>
-   </Section></>:tab==='joints'?<Joints/>:<>
+   </Section></>:tab==='joints'?<Joints/>:tab==='bridge'?<BridgeControls/>:<>
     <Section name="Feed & datum"><FeedSettings/></Section>
     <Section name="Marking the blank"><Hint>Measure start and end marks on straight stock from the same square end. Feed straight is the clear distance since the previous bend. Arc lengths are along the centerline.</Hint>
     <Hint>Test the first part against the 1:1 sheet. Springback, take-up and minimum straight lengths depend on the tube and die.</Hint></Section>
@@ -193,7 +187,7 @@ function StayDrawing({sc,active,pick,view,pairOn}:ViewProps&{view:string,pairOn:
     {pairOn&&<path d={linePath(ghost.map(sc2),true)} fill="#f2f5f8" stroke="#a7b7c6" strokeWidth="1.35"/>}
     {tire.x<w-18&&<><circle cx={tire.x} cy={tire.y} r={scale*section} fill="url(#staytire)" stroke="#8799ac"/>
       <text x={tire.x-scale*section-8} y={tire.y-7} fontSize={11} fill={muted} textAnchor="end">Tire · {compact(g.rearTire)}</text></>}
-    {enabled&&<path d={linePath([s.p[bridge+'D'],s.p[bridge+'L']].map(p=>sc2(plan(p))))} stroke="#929fae" strokeWidth={Math.max(2,g.bridgeDia*scale)}/>}
+    {enabled&&<path d={linePath([s.p[bridge+'D'],s.p[bridge+'L']].map(p=>sc2(plan(p))))} stroke="#929fae" strokeWidth={Math.max(2,v.doc.design.tubes[cs?'cbr':'sbr'].h*scale)}/>}
     {outline(topOutline,z,sc2)}
     {center(sc2(plan(m.a)),(left?'Left':'Drive')+'  ·  A')}{center(sc2(plan(m.b)),'B · '+compact(Math.abs(m.b.z))+' mm',true)}
     {pairOn&&<text x={x-14} y={sc2(plan(other.a)).y+3} fill={muted} textAnchor="end" fontSize={11}>{left?'Drive':'Left'}</text>}
@@ -210,6 +204,7 @@ function StayDrawing({sc,active,pick,view,pairOn}:ViewProps&{view:string,pairOn:
 
 export function Stays(){
  const v=useV(),{stay:id,g,s,m}=v
+ const [tab,setTab]=useState('bends')
  const [active,pick]=useState(0),[view,project]=useState('both'),[pairOn,flip]=useState(true)
  const sc=useSchedule()[id],t=s.tubes[id],tube=profile(v.doc.design,id),left=id.endsWith('L')
  const gap=m[id+'Gap'],invalid=gap<g.minGap
@@ -217,16 +212,19 @@ export function Stays(){
  const index=bendOrder(tube).indexOf(tube.bends[n])
  const selected=sc?.rows?.find(b=>b.index===index)
  return <>
- {!v.collapsed&&<StayControls active={n} choose={pick}/>}
+ {!v.collapsed&&<StayControls tab={tab} set={setTab} active={n} choose={pick}/>}
  <div className="shopspace">
   <div className="shopbar"><WorkReveal/>
-   <h2>{tubeLabel[id.slice(0,2)]}<span className="sep">/</span><span className="minor">{left?'Left side':'Drive side'}</span></h2>
+   <h2>{tubeLabel[id.slice(0,2)]}<span className="sep">/</span><span className="minor">{tab==='bridge'?'Bridge':left?'Left side':'Drive side'}</span></h2>
    <span className="grow"/>
-   <Segment value={view} options={[['both','Both views'],['side','Side'],['plan','Auxiliary']]} onChange={project}/>
+   {tab==='bridge'?<>
+     <Button kind="subtle" icon={Route} onClick={()=>setTab('bends')}>Bend layout</Button>
+     <Button kind="primary" icon={Printer} disabled={!(id.startsWith('cs')?g.enableCSBridge:g.enableSSBridge)} onClick={()=>{v.setSub('Bridges');v.setModal('export')}}>Bridge PDF</Button>
+   </>:<><Segment value={view} options={[['both','Both views'],['side','Side'],['plan','Auxiliary']]} onChange={project}/>
    <IconButton title="Show opposite stay" active={pairOn} icon={Layers3} onClick={()=>flip(!pairOn)}/>
-   <WorkPrint what="Stays" label="Stay PDF"/>
+   <WorkPrint what="Stays" label="Stay PDF"/></>}
   </div>
-  <div className="shopdeck">
+  {tab==='bridge'?<BridgeBoard/>:<div className="shopdeck">
    <div className="shopmetrics">
     <Metric name="Joint to joint" value={t.chord} digits={2}/>
     <Metric name="Developed length" value={t.length} digits={2}/>
@@ -247,7 +245,7 @@ export function Stays(){
    <section className="shopcard">
     <ScheduleTable schedule={sc} active={index} choose={i=>pick(tube.bends.indexOf(bendOrder(tube)[i]))}/>
    </section>
-  </div>
+  </div>}
  </div>
  </>
 }

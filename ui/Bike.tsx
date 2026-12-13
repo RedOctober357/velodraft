@@ -231,8 +231,8 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    {g.asymmetric&&<g opacity=".55">{tube('ssL')}{tube('csL')}</g>}
    {tube('cs')}{tube('ss')}
    {g.yoke&&<Line a={p.csB} b={O} w={31} c={ink?line:k.accent}/>}
-   {g.enableCSBridge&&<Disc p={p.bridgeCS} r={g.bridgeDia/2} fill={k.accent}/>}
-   {g.enableSSBridge&&<Disc p={p.bridgeSS} r={g.bridgeDia/2} fill={k.accent}/>}
+   {g.enableCSBridge&&<Disc p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={k.accent}/>}
+   {g.enableSSBridge&&<Disc p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={k.accent}/>}
    {tube('brace')}{tube('tt')}{tube('dt')}{tube('st')}{tube('ht')}
    {g.bbPresent&&<g {...part('bb')}>
     <Disc r={doc.design.tubes.bb.h/2} fill={ink?'#fff':tubePaint(k,'bb')} stroke={ink?line:shade(k.frame,-.34)} w={2.2}/>

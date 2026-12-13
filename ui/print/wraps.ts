@@ -7,8 +7,9 @@ import {shopName} from '../types'
 import {Sheet,C,PrintCtx,table,head,foot,note} from './draft'
 import {tile,tilePlan} from './tile'
 import {pt,fmt,compact,linePath,times,cos,sin,off,clamp} from '../math'
-import {receive,stripeWord,opposite,sideWord,finishedLength,validBlank} from '../shop'
+import {receive,stripeWord,doubleWord,crossBridge,opposite,sideWord,finishedLength,validBlank} from '../shop'
 
+import {continuous,comboWrap} from './sleeve'
 export const tab=8
 const xDepth=(p:Pattern)=>p.hi-p.lo
 export function wrapPanel(p:Pattern,land=37,identity=''){
@@ -47,8 +48,8 @@ export function wrapPanel(p:Pattern,land=37,identity=''){
  const cap=`${p.end}   /   ${receive(p.into).toUpperCase()}`
  q.text(center,y-6.8,cap,3.1,C.ink,'bold','middle',labelW+Math.min(cut,4))
  q.text(center,y-2.2,`SINGLE  ·  ${stripeWord(p.id).toUpperCase()}`,2.55,C.blue,'bold','middle',labelW)
- q.text(center,drive-2.2,'DOUBLE · DRIVE',2.6,C.orange,'bold','middle',labelW)
- if(p.width>54)q.text(center,nondrive+4,'NON-DRIVE',2.55,C.muted,'bold','middle',labelW)
+ q.text(center,drive-2.2,'DOUBLE · '+doubleWord(p.id).toUpperCase(),2.6,C.orange,'bold','middle',labelW)
+ if(p.width>54)q.text(center,nondrive+4,crossBridge(p.id)?'REAR':'NON-DRIVE',2.55,C.muted,'bold','middle',labelW)
  q.fill(near+.5,base-Math.min(10,p.width*.18),far-near-1,Math.min(20,p.width*.36),C.sheet)
  if(p.width>56){
   q.text(center,base-5.2,identity||shopName(p.id),2.6,C.muted,'plain','middle',labelW)
@@ -65,6 +66,7 @@ export function wrapDrawing(pats:Pattern[],m:TubeModel,land=37,name=''){
  const good=pats.filter(p=>!p.issue)
  if(!good.length)throw Error(pats[0]?.issue||'No valid wrap exists for this tube.')
  const list=good.slice().sort((a,b)=>a.end.localeCompare(b.end))
+ if(continuous(list,m))return comboWrap(list,m,name)
  const panels=list.map(p=>wrapPanel(p,land,name||shopName(p.id)))
  const joint=finishedLength(m,good)
  const both=panels.length===2
@@ -102,7 +104,7 @@ export function wrapDrawing(pats:Pattern[],m:TubeModel,land=37,name=''){
  q.text(2,notes+2,both?`${m.bends.length?'Developed distance':'Distance'} between back edges  ${fmt(middle,2)} mm`:'Place the back edge from the joint datum',3.5,C.ink,'bold','start',width-4)
  if(both&&middle<0)q.text(2,notes+7.8,'Short stock. Patterns overlap. Place and mark one end at a time.',2.95,C.red,'bold','start',width-4)
  else q.text(2,notes+7.8,list.map(p=>`${p.end}  ·  Back edge ${fmt(Math.abs(p.hi+land),2)} mm ${p.hi+land>=0?'in from':'beyond'} joint`).join('      /      '),3,C.navy,'mono','start',width-4)
- q.text(2,notes+13,'Printed side out. Match the single lines at the seam. Check both drive marks before taping.',3,C.ink,'plain','start',width-4)
+ q.text(2,notes+13,'Printed side out. Match the single lines at the seam. Check both '+doubleWord(m.id)+' marks before taping.',3,C.ink,'plain','start',width-4)
  q.text(2,notes+18,'Cut the dark contour. Keep the tinted area. The gap on this sheet is compressed.',3,C.ink,'plain','start',width-4)
  const relief=list.find(p=>p.setups.length>1)
  q.text(2,notes+23,relief?'The colored part of the contour includes the '+receive(relief.setups[1].receiver).toLowerCase()+' relief.':'Test on the actual diameter and verify against the receiver before cutting stock.',3,relief?C.orange:C.muted,'plain','start',width-4)
