@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useState} from 'react'
 import {ArrowRight,FolderOpen,Check,CircleCheck,TriangleAlert,Plus,Bookmark,ChevronDown,ChevronRight,ArrowLeft,RefreshCcw,Info,Settings2} from 'lucide-react'
 import {Doc,G,Solution,Scene,library,series,Choices,Patch,Standard} from './types'
+import {appliedNames,applyShop} from './tooling'
 import {useV} from './studio'
 import {Hint,Button,IconButton,Select,NumberBox,StandardSelect,ModalBox,Segment,Metric,Stat,frontMethods,fieldPairs,Switch} from './Controls'
 import {MiniBike} from './Canvas'
@@ -24,6 +25,7 @@ export function NewBike(){
  const [method,chooseMethod]=useState('stack')
  const [twin,match]=useState(template.choices.front===template.choices.rear)
  const [ang,setAng]=useState(0)
+ const [useDies,withDies]=useState(!!prefs.shop.applyShop)
  const chosen=(k:keyof Choices)=>series(k==='front'||k==='rear'?'wheel':k).find(v=>v.id===choices[k])
  const change=(patch:Partial<G>)=>setGeo(prev=>({...prev,...patch}))
  const setBase=(id:string)=>{
@@ -62,13 +64,14 @@ export function NewBike(){
     if(ang>0)patch.sag=ang/100*doc.design.g.travel
     doc={...doc,design:{...doc.design,g:{...doc.design.g,...patch}}}
    }
+   if(saved<0&&useDies)doc={...doc,design:applyShop(doc.design,prefs.shop)}
    if(method!==doc.design.g.frontMode)doc=await rpc<Doc>('update',{doc,patch:{g:{frontMode:method}}})
    const s=await rpc<Solution>('solve',{design:doc.design})
    if(active){preview({doc,s});setError('');setLoading(false)}
   }
   solve().catch(e=>{if(active){setError(errorText(e));setLoading(false)}})
   return()=>{active=false}
- },[bike,name,saved,choices,geo,method,ang])
+ },[bike,name,saved,choices,geo,method,ang,useDies])
  const create=()=>{
    if(!scene||error||loading)return
    const file={path:'',doc:{...scene.doc,name:name.trim()||template.title}}
@@ -77,6 +80,7 @@ export function NewBike(){
  const g=scene?.doc.design.g??v.g
  const m=scene?.s.m
  const issues=scene?.s.issues??[]
+ const dieSummary=saved<0&&scene?appliedNames(scene.doc.design,prefs.shop):[]
  const errors=issues.filter(i=>i.level==='error')
  const number=(key:keyof G,label:string,u='mm',val?:number)=><NumberBox v={val??g[key] as number} label={label} unit={u} set={n=>change({[key]:n})}/>
  return <ModalBox title="New bike" wide extra="newBike" foot={<>
@@ -110,6 +114,7 @@ export function NewBike(){
       {dial('fork')}
       {g.forkType==='suspension'&&<NumberBox label="Design sag" unit="%" v={ang||g.sag/g.travel*100} min={0} max={100} set={n=>{setAng(n);change({sag:g.travel*n/100})}}/>}
       {dial('headset')}
+      {!!dieSummary.length&&<Switch label="Use my bending dies" value={useDies} set={withDies} sub={dieSummary.join(' · ')}/>}
     </>}
     {step==='Drive'&&<>
       {dial('crank')}<Select label="Arm length" value={String(g.crank)} set={n=>change({crank:+n})} options={crankSizes.map(n=>[n,n+' mm'])}/>

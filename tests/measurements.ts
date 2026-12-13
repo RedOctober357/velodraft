@@ -50,3 +50,39 @@ for(let total=50;total<1400;total+=3.57){
 }
 console.log('PASS marking strip joins and full developed lengths')
 
+
+
+import {radiusFromArc,fitCalibration,cobra,grooves,cobraDie,toolCheck} from '../ui/tooling'
+import {makerDie} from '../ui/types'
+for(const r of [95,100,114.3,115,170,230,290]){
+  for(const od of [12.7,22.2,31.8]){
+    for(const [side,offset] of [['inside',-od*.5],['outside',od*.5],['center',0]] as const){
+      const surface=r+offset,c=80
+      const rise=surface-Math.sqrt(surface*surface-c*c/4)
+      assert.ok(Math.abs(radiusFromArc(c,rise,side,od)!-r)<.000001)
+    }
+  }
+}
+assert.equal(radiusFromArc(20,12,'center',0),null)
+assert.equal(cobraDie(1,3,true).diameter,19.05)
+assert.equal(cobraDie(2,0,false).radius,230)
+assert.equal(cobraDie(0,1,true).diameter,14.2875)
+assert.equal(cobraDie(2,13,true).diameter,31.6)
+for(const gain of [.96,1,1.2])for(const comp of [-1,0,2,3.56]){
+ const p=fitCalibration({set:6*gain+comp,measured:6},{set:20*gain+comp,measured:20},{set:85,measured:87.5})
+ assert.ok(!p.error)
+ assert.ok(Math.abs(p.comp-comp)<1e-7)
+ assert.ok(Math.abs(1+p.percent/100-gain)<1e-7)
+ assert.equal(p.adjust,-2.5)
+}
+assert.ok(fitCalibration({set:12,measured:10},{set:12,measured:10}).error)
+const model=call('solve',{design:doc.design}).tubes.cs
+const row=schedule.rows[0]
+const die=makerDie('Test',row.radius)
+assert.equal(toolCheck(die,cs,row,model,schedule),'')
+assert.match(toolCheck({...die,before:row.feed+3},cs,row,model,schedule),/3 mm before/)
+assert.match(toolCheck({...die,after:schedule.rows[1].feed+2},cs,row,model,schedule),/2 mm after/)
+assert.match(toolCheck({...die,diameter:200},cs,row,model,schedule),/OD/)
+assert.match(toolCheck({...die,wall:12},cs,row,model,schedule),/wall/)
+console.log('PASS die sizes, centerline radius, scale fit and stock limits')
+

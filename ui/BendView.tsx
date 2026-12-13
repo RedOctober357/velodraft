@@ -45,7 +45,7 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
  const tube=s.tubes[sc.id],t=profile(doc.design,sc.id),r=sc.rows[index]
  const [progress,seek]=useState(2),[playing,play]=useState(false)
  const [view,look]=useState<Stage>('angle')
- const d=dieInfo(shop,t,r),end=index===sc.rows.length-1
+ const d=dieInfo(shop,t,r,tube,sc),end=index===sc.rows.length-1
  const mesh=useMemo(()=>bendMesh(tube,sc,index,die,progress,view),[tube,sc,index,die,progress,view])
  const state=mesh.state
  const move=(n:number)=>{play(false);seek(n)}
@@ -136,7 +136,7 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
        <div><span>Finished bend</span><b>{fmt(r.turn,2)}°</b></div>
        <div><span>Centerline radius</span><b>{compact(r.radius,3)} mm</b></div>
      </div>
-     {d.warn?<Hint warning>{d.warn}. Check die settings before use.</Hint>:extra?<Hint><b>{d.die!.name}</b> · pointer {showNum(d.pointer,' mm')} · set {showNum(d.adjusted,'°')}.</Hint>:<small>{d.die?.name||'Design radius'} · no springback correction.</small>}
+     {d.warn?<Hint warning>{d.warn}. Check die settings before use.</Hint>:extra?<Hint warning={!!d.review}>{d.review?d.review+' · ':''}<b>{d.die!.name}</b> · pointer {showNum(d.pointer,' mm')} · set {showNum(d.adjusted,'°')}.</Hint>:<small>{d.die?.name||'Design radius'} · no springback correction.</small>}
    </div>
   </div>
   <div className="rStatus"><b>{markDescription(sc)} · {fmt(sc.total,2)} mm blank</b> {sc.stockWarning?'Stock is short. ':''}Ideal centerline only. {oval?'Confirm oval orientation. ':''}Check clamping, twist and recovery on scrap.</div>

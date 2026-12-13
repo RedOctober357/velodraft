@@ -224,7 +224,7 @@ import {Limits} from './Limits'
 import {FitStay} from './FitStay'
 import {Export} from './Export'
 import {BendDialog} from './BendView'
-import {Dies} from './Bends'
+import {Dies} from './DieLab'
 export function Dialogs(){
  const v=useV()
  switch(v.modal){

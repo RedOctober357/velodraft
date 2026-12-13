@@ -101,7 +101,7 @@ export function stripSheets(ctx:PrintCtx,sc:Schedule):Sheet[]{
  if(sc.error)throw Error(shopName(sc.id)+' · '+sc.error)
  const {shop,doc}=ctx,from=sc.from
  const t=profile(doc.design,sc.id)
- const settings=sc.rows.map(b=>({...b,...dieInfo(shop,t,b)}))
+ const settings=sc.rows.map(b=>({...b,...dieInfo(shop,t,b,ctx.s.tubes[sc.id],sc)}))
  const roll=turnWords(sc.farEndRoll,2)
  const {w,h,m}=sheetSize(ctx.print,true),inner=w-2*m
  const list=divideBlank(sc,inner-16)
@@ -141,7 +141,7 @@ export function stripSheets(ctx:PrintCtx,sc:Schedule):Sheet[]{
         q.text(left+34,cy+7,'From '+from+'    /    D = die center',2.95,C.muted,'plain','start',wCell-37)
       }
    }
-   const warnings=[sc.stockWarning?'Stock is short.':'',settings.some(b=>b.warn)?'Check the die.':''].filter(Boolean).join(' ')
+   const warnings=[sc.stockWarning?'Stock is short.':'',settings.some(b=>b.warn||b.review)?'Check the die.':''].filter(Boolean).join(' ')
    const join=list.length===1?'Cut along the border.':'Overlap by '+overlap+' mm. Match both crosses at each J number.'
    const far=roll==='Hold'?'Keep the single stripe at '+sc.to+'.':'Looking into '+sc.to+', mark the '+stripeWord(sc.id)+' face '+roll+' from the carried stripe.'
    note(q,{x:m,y:h-m-40,w:inner,h:26},(warnings?warnings+'   /   ':'')+'Mark the straight blank   /   Solid = bend start   /   Dashed = bend end',[

@@ -818,3 +818,78 @@ tr.hot .gearbar div{background:#175ed4}
 }
 @media(max-width:1070px){.bendTabs button{padding:0 7px}.rehearseHead{gap:6px}.rehearseHead>.selectfield:first-child{width:190px}}
 
+
+
+.modal.toolLibrary{width:min(960px,95vw)}
+.toolLibrary .dieBody{display:grid;grid-template-columns:236px minmax(0,1fr);height:clamp(425px,calc(91vh - 142px),645px)}
+.toolLibrary .dieList{padding:8px 10px 12px;gap:2px;max-height:none}
+.toolLibrary .dieList .subcap{padding:10px}
+.toolLibrary .dieList button{flex-shrink:0}
+.toolLibrary .dieList button span{max-width:188px}
+.toolLibrary .dieList small{font-size:11.5px}
+.diePane{display:flex;flex-direction:column;min-height:0}
+.diePage{padding:15px 22px 0;display:flex;flex-direction:column;gap:10px}
+.diePage .segments button{min-height:28px}
+.dieTitle>.field{flex:1;font-size:14px;font-weight:640}
+.dieFields{padding:15px 22px 19px;overflow:auto;min-height:0;scrollbar-width:thin;flex:1}
+.dieFields h3{font-size:15px}
+.dieFields p,.dieSummary small{font-size:12.5px;color:var(--muted);line-height:1.55}
+.dieFields .formstack{gap:10px}
+.dieFields .formstack:has(.trialAngle:not(.arc)){gap:8px}
+.trialAngle:not(.arc)>.fieldLabel{flex-direction:row;align-items:center;white-space:nowrap;gap:12px;justify-content:space-between}
+.trialAngle:not(.arc) .trialNum{min-width:0;width:53%}
+.dieGrid{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.dieGrid .formstack{gap:9px}
+.dieGrid .formstack .subcap{padding:1px 0 4px}
+.dieGrid .formstack .numeric .well{width:128px}
+.dieGrid .formstack .selectfield.inline>span{flex:1}
+.dieGrid .formstack .selectfield.inline>.selectwrap{flex:0 0 128px}
+.dieSummary,.dieForms,.diePredictions,.radiusResult{display:flex;align-items:center;gap:10px}
+.dieSummary{justify-content:space-between;background:var(--paper);padding:12px 14px;border-radius:8px;margin-top:15px;font-size:12.5px}
+.dieSummary small{display:block;font-size:11.5px;margin-top:3px}
+.dieForms{display:grid;grid-template-columns:1fr 1fr 1fr}
+.dieForms button,.groovePick button{gap:9px;position:relative;border:1px solid var(--stroke);border-radius:8px;padding:14px;color:var(--ink)}
+.dieForms button{justify-content:flex-start}
+.dieForms button:is(:hover,[aria-pressed=true]),.groovePick button:is(:hover,[aria-pressed=true]){color:var(--blue);border-color:var(--blue);background:var(--tint)}
+.dieForms button b{font-size:15px}
+.dieForms button span{font-size:12px}
+.groovePick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.groovePick button{height:39px;justify-content:flex-start;padding:0 9px;font-size:12px}
+.groovePick button span{font-size:11.5px;color:var(--muted)}
+.groovePick button b{font-weight:580}
+.groovePick button svg{position:absolute;top:3px;right:3px}
+.dieAssignments{display:grid;grid-template-columns:94px repeat(3,minmax(0,1fr));align-items:center;column-gap:9px;row-gap:8px;font-size:12.5px}
+.dieAssignments b{color:var(--muted);font-size:11.5px}
+.trialAngle{display:grid;grid-template-columns:48px 1fr 1fr;align-items:center;gap:12px}
+.trialAngle.arc{grid-template-columns:1fr 1fr 1.2fr;align-items:end}
+.trialAngle.arc .numeric{flex-direction:column;align-items:stretch;gap:5px}
+.trialAngle.arc .well{width:100%}
+.trialAngle>span{background:var(--tint);color:var(--blue);text-align:center;padding:7px;border-radius:5px;font-size:12px;font-weight:640;align-self:end;margin-bottom:2px}
+.trialNum{position:relative}
+.trialNum .field{padding-right:39px;font-family:var(--mono)}
+.trialNum span{position:absolute;right:11px;top:9px;color:var(--muted)}
+.dieFit,.radiusResult{padding:14px 16px;border-radius:8px;background:var(--paper)}
+.dieFit>.flexrow,.diePredictions{margin-bottom:12px}
+.dieFit .numeric{gap:9px}
+.diePredictions{justify-content:space-between}
+.diePredictions div{display:flex;flex-direction:column;gap:3px}
+.diePredictions span,.radiusResult>span{font-size:12px;color:var(--muted)}
+.diePredictions b,.radiusResult strong{font:540 15px var(--mono)}
+.diePredictions div:last-child,.radiusResult strong{color:var(--blue)}
+.arcDiagram{background:#f5f9fd;border-radius:9px;height:166px}
+@media(max-height:810px){
+ .toolLibrary .dieBody{height:calc(92vh - 147px)}
+ .dieFields .formstack{gap:8px}
+ .diePage{padding-top:11px}
+}
+
+
+
+.collectedDies{display:flex;flex-direction:column;gap:5px}
+.collectedDies button{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(170px,1.6fr) 86px 23px;align-items:center;text-align:left;gap:8px;padding:12px 14px;border-radius:7px;border:1px solid var(--stroke);font-size:12.5px}
+.collectedDies button>span:not(.dieCheck){color:var(--muted);font-size:11.5px;white-space:normal;line-height:1.45}
+.dieCheck{display:flex;align-items:center;justify-content:center;border-radius:4px;border:1px solid var(--stroke);width:19px;height:19px}
+.collectedDies button:hover{background:var(--hover)}
+.collectedDies button[aria-pressed=true]{background:var(--tint);border-color:#98BDED}
+.collectedDies button[aria-pressed=true] .dieCheck{color:white;background:var(--solid);border-color:var(--solid)}
+

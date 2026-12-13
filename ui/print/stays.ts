@@ -165,7 +165,7 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
  q.tag(a-4.3,y+3.5,sc.from,2.7,C.dark)
  q.tag(b+4.3,y+3.5,sc.to,2.7,C.dark)
  q.line(a,y+3.5,b,y+3.5,.14,C.muted,[3,1.6])
- const rows=sc.rows.map(v=>({...v,...dieInfo(shop,t,v)}))
+ const rows=sc.rows.map(v=>({...v,...dieInfo(shop,t,v,tube,sc)}))
  let last=-100
  for(const row of rows){
   const x=mark(row.mark),end=mark(row.finish)
@@ -187,7 +187,7 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
    q.text(r,y,'Corrections apply only to explicitly linked dies',2.8,C.muted,'plain','end')
    y+=3
    y=table(q,m,y,w,[['Step',12],['Selected die',-46],['Pointer',23],['Set angle',23],['Status',-48]],
-     rows.map(b=>[String(b.i),b.die?.name||'Design radius',b.warn?'Verify':f(b.pointer),b.warn?'Verify':fmt(b.adjusted,2)+'°',b.warn||(b.pointer!==b.mark||b.adjusted!==b.turn?'Correction applied':'No correction')]),{h:7,size:3.05,warn:rows.flatMap((b,i)=>b.warn?[i]:[])})
+     rows.map(b=>[String(b.i),b.die?.name||'Design radius',b.warn?'Verify':f(b.pointer),b.warn?'Verify':fmt(b.adjusted,2)+'°',b.warn||b.review||(b.pointer!==b.mark||b.adjusted!==b.turn?'Correction applied':'No correction')]),{h:7,size:3.05,warn:rows.flatMap((b,i)=>b.warn||b.review?[i]:[])})
    y+=5
  }else{
    q.text(m,y+5,'Straight stock. No bends are required.',3.6,C.ink,'bold')

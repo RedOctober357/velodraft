@@ -3,54 +3,18 @@ import {Box,ChevronRight,Plus,Trash2,LibraryBig,Settings2,Radius,SlidersHorizont
 import {IconButton,Button,NumberBox,Num,Stat,Section,Hint,Select,Segment,Switch,ModalBox} from './Controls'
 import {makerDie,Tube,profile,tubeLabel,Die,Bend,Shop,Row,Schedule,ScheduleOpt} from './types'
 import {useV} from './studio'
+import {linked} from './tooling'
 import {rpc} from './bridge'
 import {compact,clamp,fmt,len,sub,along} from './math'
 import {namePlane,plane,wrap,ang,dieDefault,dieInfo,markDescription,turnWords,bendOrder} from './shop'
 
-export function Dies(){
- const v=useV(),shop=v.prefs.shop
- const [list,update]=useState(shop.dies),[id,choose]=useState(shop.chosen.all||shop.dies[0]?.id),[fav,prefer]=useState(shop.chosen.all)
- const [confirm,ask]=useState(false)
- const d=list.find(a=>a.id===id)||list[0]
- const select=(id:string)=>{choose(id);ask(false)}
- const change=(q:Partial<Die>)=>update(prev=>prev.map(a=>a.id===d.id?{...a,...q}:a))
- const make=(copy=false)=>{
-  let entry=copy?{...d,name:d.name+' · copy'}:makerDie('My die',114.3,0)
-  entry.id='user-'+Date.now().toString(36);update([...list,entry]);select(entry.id)
- }
- const save=()=>{
-  if(list.some(d=>!d.name.trim())){v.say('Give each die a name.','error');return}
-  v.setShop({dies:list,chosen:{...shop.chosen,all:fav||''}});v.dismiss()
- }
- return <ModalBox title="Bending dies" tag="Workshop settings" extra="dietool" foot={<><Button icon={Plus} onClick={()=>make()}>Add die</Button><span className="grow"/><Button onClick={v.dismiss}>Cancel</Button><Button kind="primary" icon={Check} onClick={save}>Save dies</Button></>}>
-  <div className="diesbody">
-   <div className="dieList">{list.map(a=><button className={a.id===d.id?'current':''} key={a.id} onClick={()=>select(a.id)}>
-     <span>{a.name}{a.id===fav&&<Star size={12} fill="currentColor"/>}</span><small>R{compact(a.radius,3)} mm {a.diameter?' · Ø'+compact(a.diameter):''}</small>
-    </button>)}</div>
-   {d&&<div className="formstack" key={d.id}>
-    <div className="flexrow"><input className="field" value={d.name} maxLength={48} onChange={e=>change({name:e.target.value})} aria-label="Die name"/>
-    <IconButton icon={CopyPlus} title="Duplicate die" onClick={()=>make(true)}/>
-    <IconButton icon={Trash2} title="Remove die" onClick={()=>ask(!confirm)}/></div>
-    {confirm&&<Button kind="danger" onClick={()=>{update(list.filter(x=>x.id!==d.id));select('');if(d.id===fav)prefer('')}}>Remove from this PC</Button>}
-    <NumberBox label="Centerline radius" v={d.radius} set={radius=>change({radius})} min={1} digits={3}/>
-    <NumberBox label="Groove OD · 0 for any" v={d.diameter} set={diameter=>change({diameter})} min={0} digits={3}/>
-    <Select label="Material" inline value={d.material} set={material=>change({material})} options={['Any','Steel','Titanium','Aluminium','Carbon','Stainless','Custom']}/>
-    <Switch value={fav===d.id} set={on=>prefer(on?d.id:'')} label="Default for new bends"/>
-    <div className="subcap">Measured corrections</div>
-    <NumberBox label="Springback" v={d.comp} set={comp=>change({comp})} unit="°" min={-30} max={30}/>
-    <NumberBox label="Angle gain" v={d.percent} set={percent=>change({percent})} unit="%" min={-50} max={80}/>
-    <NumberBox label="Pointer offset" v={d.adjust} set={adjust=>change({adjust})} min={-300} max={300}/>
-    <Hint>Test on offcuts first. A 10° bend at a 100 mm start would read <b>{compact(10*(1+d.percent/100)+d.comp)}°</b> and <b>{compact(100+d.adjust)} mm</b>. Corrections only apply to explicitly linked dies.</Hint>
-   </div>}
-  </div>
-  <div className="dieNote">Saved on this PC. Use your measured radius when it differs from the nominal size. Your existing bend radii stay as drawn.</div>
- </ModalBox>
-}
 export function BendEditor({id,active=0,choose=()=>{},bars=false}:{id:string,active?:number,choose?:(n:number)=>void,bars?:boolean}){
  const v=useV(),{prefs,doc,tube,setModal}=v,shop=prefs.shop,model=v.s.tubes[id]
  const t=profile(doc.design,id),list=t.bends
  const stay=/^(cs|ss)/.test(id),seat=id==='st'
  const mode=t.mode||'feed',feed=mode==='feed'
+ const proposed=linked(shop,id,t)
+ const changes=proposed.some((b,i)=>b.radius!==list[i].radius||b.die!==list[i].die)
  const setMode=async(next:string)=>{
   try{
    const updated=await rpc<Tube>('convert',{design:doc.design,id,mode:next})
@@ -60,7 +24,7 @@ export function BendEditor({id,active=0,choose=()=>{},bars=false}:{id:string,act
  const save=(i:number,value:Partial<Bend>)=>{tube(id,{bends:list.map((b,j)=>i===j?{...b,...value}:b)})}
  const remove=(index:number)=>{tube(id,{bends:list.filter((b,i)=>i!==index)});choose(Math.max(0,index-1))}
  const add=()=>{
-  const die=dieDefault(shop,id)
+  const die=dieDefault(shop,id,list.length)
   const i=list.length,odd=i%2===1
   const tail=model.length-(model.bends.length?model.bends.at(-1)!.run+model.bends.at(-1)!.arc:0)
   const last=list.at(-1)
@@ -107,6 +71,7 @@ export function BendEditor({id,active=0,choose=()=>{},bars=false}:{id:string,act
   {!feed&&<small>Offsets locate the intersections of extended straights. Corners are solved in order from A.</small>}
   {feed&&list.some(b=>Math.abs(plane(b)%90)>.0001)&&<small>Planes are absolute. 0° is {stay?'outward':'up'}, 90° is {stay?'down':'toward the drive side'}. Use the stock turns in the schedule at the bender.</small>}
   {v.s.issues.filter(i=>i.area===id&&i.level==='error').map((i,j)=><Hint warning key={j}>{i.text}</Hint>)}
+  {changes&&<Button kind="subtle" icon={Star} title={proposed.map((b,i)=>'Bend '+(i+1)+'  R'+compact(b.radius,4)).join(' · ')} onClick={()=>tube(id,{bends:proposed})}>Use my dies · {proposed.map(b=>'R'+compact(b.radius,3)).join(' / ')}</Button>}
   {!stay&&list.length>0&&model.form_ok&&<Button icon={Box} kind="subtle" onClick={()=>{v.setSub(id);setModal('rehearse')}}>Rehearse bends</Button>}
   <Button icon={LibraryBig} onClick={()=>setModal('dies')}>Manage dies</Button>
  </>
@@ -142,7 +107,7 @@ export function ScheduleTable({schedule:sc,active=0,choose=()=>{},quiet=false}:{
  if(!sc)return <div className="pending">Calculating the developed length…</div>
  if(sc.error)return <Hint warning>{sc.error}</Hint>
  const t=profile(v.doc.design,sc.id)
- const rows=sc.rows.map(b=>({...b,...dieInfo(shop,t,b)}))
+ const rows=sc.rows.map(b=>({...b,...dieInfo(shop,t,b,v.s.tubes[sc.id],sc)}))
  const row=rows.findIndex(r=>r.index===active),focus=rows[row<0?0:row]
  const n=(val:number)=>fmt(val,2)
  return <div className={'runTable'+(quiet?' small':'')}>
@@ -158,6 +123,7 @@ export function ScheduleTable({schedule:sc,active=0,choose=()=>{},quiet=false}:{
    </table></div>
    <div className="runNotes"><span>Look from <b>{sc.from}</b> toward <b>{sc.to}</b>. Start stripe up, die at <b>{[12,3,6,9][shop.dieClock/90]} o’clock</b>. Turn stock as shown.</span><span><span>Tail</span> <b>{n(sc.remaining)} mm</b></span></div>
    {focus?.die&&!focus.warn&&(focus.adjusted!==focus.turn||focus.mark!==focus.pointer)&&<Hint>Step {focus.i} · {focus.die.name} calibration. Set pointer to <b>{n(focus.pointer)} mm</b> and bend to <b>{n(focus.adjusted)}°</b> for a finished {fmt(focus.turn)}°.</Hint>}
+   {rows.filter(r=>!r.warn&&r.review).map(r=><Hint warning key={r.i}>Bend {r.i} · {r.review}. Check on scrap before using the correction.</Hint>)}
    {rows.filter(r=>r.warn).map(r=><Hint warning key={r.i}>Bend {r.i} · {r.warn}. Use the design numbers above until corrected.</Hint>)}
    </>:<Hint>Straight tube · no bends. Use {n(sc.total)} mm between your selected ends, including allowances.</Hint>}
    {sc.stockWarning&&<Hint warning>The selected stock is short. Allow at least {n(sc.total)} mm of usable length.</Hint>}

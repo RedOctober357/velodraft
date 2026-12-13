@@ -1,3 +1,4 @@
+import {toolCheck,savedDie} from './tooling'
 import {Bend,Row,Shop,Die,Doc,Scene,Tube,Schedule,V,TubeModel,profile,GuideOptions,Pattern,Setup} from './types'
 import {fmt,delta,compact,dot,sub,len,pt,perp,xy,unit,mid,clock,along} from './math'
 export const wrap=(a:number)=>((a%360)+360)%360
@@ -13,18 +14,18 @@ export function turnWords(turn:number,digits=1){
 export function bendOrder(t:Tube){
  return t.mode==='feed'?t.bends:[...t.bends].sort((a,b)=>a.at-b.at)
 }
-export function dieInfo(shop:Shop,t:Tube,row:Row){
+export function dieInfo(shop:Shop,t:Tube,row:Row,m?:TubeModel,run?:Schedule){
  const bend=bendOrder(t)[row.index]
  const die=bend?.die&&shop.dies.find(d=>d.id===bend.die)
- const warn=bend?.die&&!die?'Die unavailable here':!die?'':Math.abs(die.radius-row.radius)>.001?'Die radius has changed':
-   die.material!=='Any'&&die.material!==t.material?'Wrong material':
-   die.diameter>0&&[t.h,t.w,t.h2,t.w2].some(v=>Math.abs(v-die.diameter)>.02)?'Check OD against die':''
+ const warn=bend?.die&&!die?'Die unavailable here':!die?'':toolCheck(die,t,row,m,run)
  const use=die&&!warn?die:undefined
  const adjusted=use?row.turn*(1+use.percent/100)+use.comp:row.turn
  const pointer=use?row.mark+use.adjust:row.mark
  const stockTurn=row.i===1?delta(shop.dieClock-row.blankClock):row.roll
  const stripeClock=wrap(shop.dieClock-row.blankClock)
- return {warn:warn||(adjusted<=0||adjusted>=180||pointer<0?'Check compensation':''),die:use,adjusted,pointer,stockTurn,stripeClock,rotation:turnWords(stockTurn)}
+ const test=use?.test
+ const review=test?.second&&(row.turn<Math.min(test.first.measured,test.second.measured)-1e-5||row.turn>Math.max(test.first.measured,test.second.measured)+1e-5)?'Outside test angles':''
+ return {warn:warn||(adjusted<=0||adjusted>=180||pointer<0||run&&pointer>run.total?'Check compensation':use?.limit&&use.limit<adjusted?'Past scale limit':''),review,die:use,adjusted,pointer,stockTurn,stripeClock,rotation:turnWords(stockTurn)}
 }
 export const stayEnd=(scene:Scene,id:string)=>{
  const g=scene.doc.design.g
@@ -57,7 +58,7 @@ export const titleCase=(s:string)=>s.slice(0,1).toUpperCase()+s.slice(1)
 export function markDescription(s:Schedule){
  return 'From '+s.from+' '+lengthWords(s)+(s.lead>0?' + '+compact(s.lead)+' mm lead':'')+' toward '+s.to
 }
-export const dieDefault=(shop:Shop,id:string)=>shop.dies.find(x=>x.id===shop.chosen[id])||shop.dies.find(x=>x.id===shop.chosen.all)
+export const dieDefault=savedDie
 
 
 
