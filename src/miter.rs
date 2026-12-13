@@ -1,6 +1,8 @@
 //! Surface intersections for wrap templates. Profile x is arc length around
 //! the cut tube, not degrees * average radius (important on an oval).
-use crate::{math::*,model::*,form::head_dia};
+use crate::{math::*,model::*};
+mod surface;
+use surface::{Frame,Receiver,Hit};
 use std::f64::consts::TAU;
 use serde::Serialize;
 
@@ -15,38 +17,24 @@ pub struct Pattern{
     pub angle:f64,pub points:Vec<[f64;2]>,pub issue:Option<String>,pub approximation:bool,
     pub height:f64, pub breadth:f64, pub setups:Vec<Setup>, pub longest:f64, pub shortest:f64,
     pub straight:f64, pub taper:f64,pub parallel:f64,pub source:Vec<u8>,
+    /// Signed change in radius per axial millimeter toward the free stock.
+    pub cone:f64,
 }
-struct Surface{
-    origin:V,axis:V,n:V,w:V,r:f64,s:f64
-}
-impl Surface{
-    fn local(&self,p:V)->V{xy(p.dot(self.n)/self.r,p.dot(self.w)/self.s)}
-    fn hit(&self,p:V,direction:V)->Option<f64>{
-        let v=self.local(p-self.origin);let u=self.local(direction);
-        let a=u.dot(u);let b=v.dot(u);let c=v.dot(v)-1.;
-        let det=b*b-a*c;
-        if a<1e-10||det< -1e-7{return None}
-        Some((-b+det.max(0.).sqrt())/a)
+#[derive(Default)]
+struct Contacted {first:Option<Frame>,shaped:bool}
+impl Contacted {
+    fn add(&mut self,hit:Hit){
+        let f=hit.frame;
+        let first=self.first.get_or_insert(f);
+        self.shaped|=hit.curved||(f.r-f.s).abs()>0.0001||(first.r-f.r).abs()>0.0001||
+             first.axis.distance(f.axis)>0.00001||(first.origin-f.origin).cross(first.axis).len()>0.001;
+    }
+    fn setting(&self,fallback:Frame,dir:V,normal:V,lateral:V,end:V,key:&str)->Setup{
+        let frame=if self.shaped{fallback}else{self.first.unwrap_or(fallback)};
+        setup(&frame,dir,normal,lateral,end,key,self.shaped)
     }
 }
-fn receiver(which:&str,m:&Member,end:V)->Surface{
-    let mut closest=f64::INFINITY;
-    let mut origin=m.a;let mut axis=(m.b-m.a).norm();
-    let mut h=m.stations[0].h;let mut w=m.stations[0].w;
-    for pair in m.stations.windows(2){
-        let a=pair[0].p;let b=pair[1].p;
-        let q=end.closest(a,b);let dist=end.distance(q);
-        if dist<closest{
-            closest=dist;origin=q;axis=(b-a).norm();
-            let f=a.distance(q)/a.distance(b).max(1e-9);
-            h=lerp(pair[0].h,pair[1].h,f);
-            w=lerp(pair[0].w,pair[1].w,f);
-        }
-    }
-    let n=if which=="bb"{xy(1.,0.)}else{axis.perp().norm()};
-    Surface{origin,axis,n,w:axis.cross(n).norm(),r:h/2.,s:w/2.}
-}
-fn setup(surf:&Surface,dir:V,normal:V,lateral:V,end:V,into:&str,shaped:bool)->Setup{
+fn setup(surf:&Frame,dir:V,normal:V,lateral:V,end:V,into:&str,shaped:bool)->Setup{
     // Operator sees the free stock to the right of a vertical cutter.
     // Choose the equivalent spindle direction keeping the stripe near 12.
     let axis=if surf.axis.dot(normal)< -1e-8{-surf.axis}else{surf.axis};
@@ -81,8 +69,8 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     let tube_dir=if end_b{m.end_dir()}else{m.start_dir()};
     let dir=if end_b{-tube_dir}else{tube_dir};
     let s=if end_b{m.stations.last()?}else{m.stations.first()?};
-    let surf=receiver(into,target,end);
-    let axis=surf.axis;
+    let surf=Receiver::new(target,end);
+    let axis=surf.local.axis;
     let angle=dir.angle_to(axis).min(dir.angle_to(-axis));
     // On transverse bridges use the projected top and forward faces.
     let bridge=crate::bridges::is_bridge(id);
@@ -97,13 +85,22 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     let mut wrap=0.;
     let mut points=vec![];
     let limit=if end_b{m.bends.last().map(|b|m.length-b.run-b.arc)}else{m.bends.first().map(|b|b.run)}.unwrap_or(m.length);
-    let ht=&data.tubes["ht"];
-    let nonuniform=into=="ht"&&(data.g.head_profile=="butted"||(ht.h-ht.h2).abs()>1e-7);
-    let mut setups=vec![setup(&surf,dir,normal,lateral,end,into,nonuniform||!target.bends.is_empty()||(target.stations[0].h-target.stations.last()?.h).abs()>0.01)];
+    let (mut primary,mut relief)=(Contacted::default(),Contacted::default());
     let other=if into=="bb"&&id=="dt"&&data.g.st_first{Some("st")}else if into=="bb"&&id=="st"&&data.g.down_present&&!data.g.st_first{Some("dt")}else{None};
-    let second=other.map(|k|(k,receiver(k,&sol.tubes[k],end)));
+    let second=other.map(|k|(k,Receiver::new(&sol.tubes[k],end)));
     let mut source=vec![];
-    let (mut least_od,mut most_od)=(f64::INFINITY,0_f64);
+
+    // A straight round taper has generators tipped toward or away from
+    // the centerline. Cast on those generators, retaining axial distances
+    // for the blank, the paper sector and the tracing sleeve.
+    let cone=if m.bends.is_empty()&&m.length>1e-6{
+        let start=&m.stations[0];let finish=m.stations.last()?;
+        let k=(finish.h-start.h)/(2.*m.length);
+        if k.abs()>1e-9&&m.stations.iter().all(|s|(s.h-s.w).abs()<1e-6&&(s.h-start.h-2.*s.d*k).abs()<1e-6){
+            if end_b{-k}else{k}
+        }else{0.}
+    }else{0.};
+    let slant=1f64.hypot(cone);
     let (mut longest,mut shortest)=(0.,0.);
     let step=TAU/samples as f64;
     let speed=|a:f64|(h*a.sin()).hypot(w*a.cos());
@@ -111,52 +108,31 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
         let a=i as f64*step;
         if i>0{wrap+=step*(speed(a-step)+4.*speed(a-step/2.)+speed(a))/6.;}
         let p=end+normal*(a.cos()*h)+lateral*(a.sin()*w);
-        let mut hit=surf.hit(p,dir);
-        if nonuniform{
-            // For a varying head tube solve along a generator, in the outward
-            // half of the receiver. Limit the domain to the actual head tube.
-            let radial=|v:V|(v-axis*v.dot(axis)).len();
-            let f=|d:f64|{
-                let q=p+dir*d-target.a;
-                radial(q)-head_dia(&data.g,ht,q.dot(axis).clamp(0.,target.length),target.length)/2.
-            };
-            let tp=(p-target.a)-axis*(p-target.a).dot(axis);
-            let td=dir-axis*dir.dot(axis);
-            let mut lower=-tp.dot(td)/td.dot(td).max(1e-10);
-            let mut upper=lower+ht.h.max(ht.h2).max(data.g.head_waist)/td.len().max(0.03);
-            if f(lower)>1e-7 {hit=None}else{
-                for _ in 0..38{let mid=0.5*(lower+upper);if f(mid)>0.{upper=mid}else{lower=mid}}
-                hit=Some(0.5*(lower+upper));
-            }
-        }
+        let ray=if cone==0.{dir}else{(dir+(normal*a.cos()+lateral*a.sin())*cone)/slant};
+        let mut hit=surf.hit(p,ray);
         let mut pass=0;
-        if let Some((key,cutter))=&second {
-            if let Some(relief)=cutter.hit(p,dir) {
-                let axial=(p+dir*relief-sol.tubes[*key].a).dot(cutter.axis);
-                if axial>=0. && axial<=sol.tubes[*key].length && hit.is_none_or(|d|relief>d+1e-8) {
-                    hit=Some(relief);
+        if let Some((_,cutter))=&second {
+            if let Some(side)=cutter.hit(p,ray) {
+                if hit.is_none_or(|q|side.d>q.d+1e-8) {
+                    hit=Some(side);
                     pass=1;
                 }
             }
         }
         source.push(pass);
-        let d=hit.unwrap_or_else(||{
-            issue=Some("The receiver does not cover the full circumference. No closed wrap exists for this joint.".to_owned());0.
-        });
+        let d=if let Some(found)=hit{
+            if pass==0{primary.add(found)}else{relief.add(found)}
+            found.d/slant
+        }else{
+            issue=Some(if surf.misses_face(p,ray){
+                "The cut extends beyond the receiver face. Check the tube offsets."
+            }else{
+                "The receiver does not cover the full circumference. No closed wrap exists for this joint."
+            }.into());
+            0.
+        };
+        if h+cone*d<=0.{issue=Some("The contour passes the apex of the taper. Check the joint.".into())}
         if d>limit+0.0001{issue=Some("The cut enters a bend. This straight-end wrap would be invalid.".into())}
-        if into=="ht"||into=="bb"||into=="st"||into=="tt"||into=="dt"||bridge{
-            let at=if !target.bends.is_empty(){
-                let k=target.stations.iter().min_by(|a,b|a.p.distance(surf.origin).total_cmp(&b.p.distance(surf.origin))).unwrap();
-                k.d+(p+dir*d-k.p).dot(axis)
-            }else{(p+dir*d-target.a).dot(axis)};
-            if nonuniform{
-                let od=head_dia(&data.g,ht,at.clamp(0.,target.length),target.length);
-                least_od=least_od.min(od);most_od=most_od.max(od);
-            }
-            if at< -0.05||at>target.length+0.05{
-                issue=Some("The cut extends beyond the receiver face. Check the tube offsets.".into());
-            }
-        }
         // On an ellipse the polar angle of a point differs from its parameter.
         let physical=||(w*a.sin()).atan2(h*a.cos()).to_degrees().rem_euclid(360.);
         if d<lo-1e-9{longest=physical()}
@@ -164,17 +140,12 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
         lo=lo.min(d);hi=hi.max(d);
         points.push([wrap,d]);
     }
-    if nonuniform&&most_od-least_od<=0.001&&target.bends.is_empty()&&issue.is_none(){
-        setups[0].shaped=false;
-        setups[0].diameter=most_od;
-    }
-    let mut approximation=!target.bends.is_empty()||(!nonuniform&&((target.stations[0].h-target.stations.last()?.h).abs()>0.01||(target.stations[0].w-target.stations.last()?.w).abs()>0.01));
+    let mut setups=vec![primary.setting(surf.local,dir,normal,lateral,end,into)];
     if !m.form_ok || !target.form_ok {issue=Some(if bridge{"Check both stays and bridge placement before making a wrap."}else{"Fix this tube's bends before making a wrap."}.into())}
     if let Some((key,other_surf))=second{
-        if source.contains(&1){
-            let receiver=&sol.tubes[key];
-            approximation|=!receiver.bends.is_empty()||(receiver.stations[0].h-receiver.stations.last()?.h).abs()>0.01||(receiver.stations[0].w-receiver.stations.last()?.w).abs()>0.01;
-            setups.push(setup(&other_surf,dir,normal,lateral,end,key,!receiver.bends.is_empty()||(receiver.stations[0].h-receiver.stations.last()?.h).abs()>0.01));
+        if relief.first.is_some(){
+            if !sol.tubes[key].form_ok{issue=Some("Resolve the receiving tube bends before making a relief cut.".into())}
+            setups.push(relief.setting(other_surf.local,dir,normal,lateral,end,key));
         }
     }
     let profile=if id.ends_with('L')&&!data.g.asymmetric{&data.tubes[&id[..2]]}else{data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]])};
@@ -182,8 +153,8 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     let tapered_len=if profile.taper>0.{profile.taper.min(available)}else{available};
     let taper=(profile.h-profile.h2).abs().max((profile.w-profile.w2).abs())/tapered_len.max(1e-5);
     let parallel=if taper<1e-8{m.length}else if end_b{available-tapered_len}else{profile.taper_start};
-    approximation|=taper*(hi-parallel).max(0.)>0.01;
-    Some(Pattern{height:2.*h,breadth:2.*w,straight:limit,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation})
+    let approximation=cone==0.&&taper*(hi-parallel).max(0.)>0.01;
+    Some(Pattern{height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation})
 }
 pub fn lengths(data:&Design,out:&mut Solved){
     for id in ["st","dt","tt","cs","ss","csL","ssL","brace","cbr","sbr"]{

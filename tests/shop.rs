@@ -162,3 +162,34 @@ fn wheel_dish_is_relative_to_the_drilled_rim_bed(){
     assert!((x.hypot(y).hypot(z)-1.2-s.m[&format!("rearAdjustedSpoke{k}")]).abs()<1e-9);
  }
 }
+
+
+#[test]
+fn tapered_guides_follow_a_true_cone_and_split_on_the_large_end(){
+ let mut d=Design::default();
+ let t=d.tubes.get_mut("tt").unwrap();
+ t.h=25.4;t.w=25.4;t.h2=28.6;t.w2=28.6;t.bends.clear();t.taper_start=0.;t.taper=0.;
+ let s=solve(&d).unwrap();
+ for b in [false,true]{
+   let p=miter::pattern(&d,&s,"tt",b,720).unwrap();
+   assert!(p.issue.is_none()&&!p.approximation&&p.cone.abs()>0.);
+   let opt=guide::Options{clearance:0.18,..Default::default()};
+   assert_eq!(guide::mesh(&p,&opt,0).is_err(),b);
+   let opt=guide::Options{split:true,..opt};
+   let mut matches=[false;720];
+   for part in [0,1]{
+     let shape=guide::mesh(&p,&opt,part).unwrap();
+     for v in shape.iter().flatten(){
+       let d=p.hi+opt.body-v.z;
+       let expected=p.height/2.+p.cone*d+opt.clearance;
+       assert!(v.x.hypot(v.y)>=expected-1e-7);
+       if (v.x.hypot(v.y)-expected).abs()>1e-7{continue}
+       let a=(if b{-v.x}else{v.x}).atan2(v.y).to_degrees().rem_euclid(360.);
+       let i=(a*2.).round() as usize%720;
+       if (p.points[i][1]-d).abs()<1e-7{matches[i]=true;}
+     }
+   }
+   assert!(matches.iter().all(|x|*x));
+ }
+}
+

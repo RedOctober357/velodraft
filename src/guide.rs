@@ -28,7 +28,10 @@ pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,Stri
         if options.body+pattern.hi>pattern.straight+0.001{
             return Err(format!("Only {:.1} mm of straight stock after this cut. Shorten the sleeve or move the bend.",pattern.straight-pattern.hi))
         }
-        if pattern.taper*(options.body+pattern.hi-pattern.parallel).max(0.)>0.20{return Err("This end changes diameter. A fixed-bore sleeve would not register reliably. Use a parallel end portion.".into())}
+        if pattern.cone< -1e-8&&!options.split{
+            return Err("The large end of this taper blocks a closed sleeve. Select Split pair.".into())
+        }
+        if pattern.cone==0.&&pattern.taper*(options.body+pattern.hi-pattern.parallel).max(0.)>0.20{return Err("This end changes diameter. A fixed-bore sleeve would not register reliably. Use a parallel end portion.".into())}
     }
     if !(0.0..=3.).contains(&options.clearance)||!(0.8..=10.).contains(&options.wall)||!(5.0..=180.).contains(&options.body){
         return Err("Check radial clearance (0–3 mm), wall (0.8–10 mm) and land (5–180 mm).".into())
@@ -49,7 +52,8 @@ pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,Stri
         let r=a.min(b)+options.wall;
         let twin=(2.0/r).min(0.31);
         let ribs=rib(t,r).max(rib(t-TAU/4.-twin,r)).max(rib(t-TAU/4.+twin,r));
-        let inner=p+v*options.clearance;
+        let slope=if options.ring{0.}else{pattern.cone};
+        let inner=p+v*(options.clearance+slope*(pattern.hi+options.body));
         let outside=inner+v*(options.wall+ribs);
         let relief=if options.ring{0.}else{(options.wall*0.50).min(2.).min(options.body*0.20)};
         let mut pairs=vec![(inner,outside)];
@@ -60,12 +64,12 @@ pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,Stri
             for band in 0..num{
                 let base=0.60+band as f64*1.90;
                 for (dz,gain) in [(0.,0.),(0.45,0.40),(0.80,0.40),(1.25,0.)]{
-                    let up=Z*(base+dz);
+                    let up=(Z-v*slope)*(base+dz);
                     pairs.push((inner+up,outside+up+v*gain));
                 }
             }
         }
-        pairs.push((inner+Z*h,outside+Z*(h-relief)));
+        pairs.push((inner+(Z-v*slope)*h,outside+(Z-v*slope)*(h-relief)));
         pairs
     };
     let mut tris=Vec::with_capacity(count*44+40);

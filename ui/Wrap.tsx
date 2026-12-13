@@ -12,7 +12,8 @@ export function WrapControls({cut}:{cut:CutView}){
  const {prefs}=useV(),p=cut.selected
  return <>
   <Section name={'End '+p.end+' · '+receive(p.into)}>
-   <Stat label="Circumference" n={p.width} d={2}/>
+   <Stat label={p.cone?'Wrap at joint':'Circumference'} n={p.width} d={2}/>
+   {!!p.cone&&<><Stat label="Back diameter" n={p.height+2*p.cone*(p.hi+37)} d={2}/><Hint>This tube is tapered. The curved paper sector follows its changing diameter. Measure placement along the tube axis.</Hint></>}
    <Stat label="Notch depth" n={p.issue?'—':p.hi-p.lo} d={2}/>
    {continuous(cut.pats,cut.tube)?<Stat label="One piece · tip length" n={finishedLength(cut.tube,cut.pats)} d={2}/>:<><Stat label="Back from joint" n={p.issue?'—':p.hi+37} d={2}/>
    <Stat label="Back from tip" n={p.issue?'—':p.hi-p.lo+37} d={2}/></>}

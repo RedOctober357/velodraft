@@ -17,6 +17,7 @@ export function GuideControls({cut}:{cut:CutView}){
  return <>
  <Section name="Tracing guide">
   <Segment label="Guide type" value={opt.split?'split':'full'} onChange={s=>set({split:s==='split'})} options={[['full','Sleeve'],['split','Split pair']]}/>
+  {!!p.cone&&<Hint warning={p.cone<0&&!opt.split&&!opt.ring}>{opt.ring?'Test ring fits the nominal joint diameter.':p.cone<0?'Tapered bore. Use the split pair on the large end.':'Tapered bore. Match the base to the specified axial mark.'}</Hint>}
   <NumberBox label="Radial clearance" v={opt.clearance} set={clearance=>set({clearance})} min={0} max={3} step={.05} digits={3} help="Gap on each side. 0.25 mm adds 0.50 mm to the bore diameter."/>
   <NumberBox label="Wall thickness" v={opt.wall} set={wall=>set({wall})} min={.8} max={10} step={.2}/>
   <NumberBox label="Grip length" v={opt.body} set={body=>set({body})} disabled={opt.ring} min={5} max={180}/>
@@ -39,6 +40,7 @@ export function guideNote(doc:Doc,p:Pattern,opt:GuideOptions){
    'One lengthwise rib = '+stripeWord(p.id)+' stripe. Two ribs = '+doubleWord(p.id)+' stripe.',
    opt.ring?'Fit ring only. Check on an offcut of actual tube.':'End A has one base band. End B has two. The shaped rim faces the joint.',
    opt.ring?'':`Put the flat back ${fmt(p.hi+opt.body,2)} mm from the joint datum into the stock (${fmt(p.hi-p.lo+opt.body,2)} mm behind the longest tip).`,
+   p.cone&&!opt.ring?'Tapered sleeve. Tube OD at back '+fmt(p.height+2*p.cone*(p.hi+opt.body),3)+' mm. Verify the part at this station.':'',
    opt.split?'Align the two halves and secure together away from the trace.':'',
    opt.ring?'':'Trace the thin inside edge, remove the guide and test on scrap. Do not use it for cutting, clamping or welding.'
  ].filter(Boolean).join('\r\n')

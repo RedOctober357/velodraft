@@ -60,7 +60,7 @@ function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:n
  q.text(x+10,y+5.9,passName(p,i),3.6,C.ink,'bold','start',w*.31)
  q.text(x+w*.38,y+5.9,mark+' '+angleLabel(off),3.65,C.blue,'bold','start',w*.3)
  q.text(x+w-3,y+5.9,dirText,3.55,C.ink,'bold','end',w*.27)
- const caution=p.issue?'HOLD · '+p.issue:s.shaped?'Shaped receiver. Use the local diameter only for roughing. Check the wrap before finishing.':p.approximation?'Local profile estimate. Verify the fit against the part.':''
+ const caution=p.issue?'HOLD · '+p.issue:s.shaped?'Shaped receiver. A single round cutter cannot follow this profile. Check the wrap.':p.approximation?'Local profile estimate. Verify the fit against the part.':''
  const more=i>0?'Same end. Turn '+turnWords(s.stripe-p.setups[i-1].stripe)+' from pass 1.':''
  const message=[more,caution].filter(Boolean).join('   /   ')
  const usable=h-9-(message?7:1)
@@ -77,7 +77,7 @@ function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:n
  const row=Math.min(6.55,(usable-1)/7),first=center-row*3+1
  const data:[[string,string],...[string,string][]]=[
   [off?'Included':'Off square',angleValue(s,!off)],
-  [s.shaped?'Local OD':'Cutter diameter',fmt(s.diameter,2)+' mm'],
+  [s.shaped?'Shaped joint':'Cutter diameter',s.shaped?'Profile cut':fmt(s.diameter,2)+' mm'],
   ['Single stripe',clock(s.stripe)+'  /  '+ang(s.stripe,2)+'°'],
   ['Double stripe',clock(s.drive)+'  /  '+ang(s.drive,2)+'°'],
   ['Long tip',p.issue?'Hold':clock(tipAngle(p,s))+'  /  '+ang(tipAngle(p,s),1)+'°']

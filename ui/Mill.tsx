@@ -104,11 +104,11 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
    <div><span>Long tip ▴</span><b>{p.issue?'—':clock(tipAngle(p,s))}</b></div>
   </div>
   <div className="carddetail">
-   <span>{s.shaped?'Local OD':'Cutter Ø'} <b>{compact(s.diameter)} mm</b></span>
+   <span>{s.shaped?<b>Profile cut</b>:<>Cutter Ø <b>{compact(s.diameter)} mm</b></>}</span>
    <span>{receiverOffset(s)}</span>
    <span>{materialToAxis(p,s,'joint')}</span>
   </div>
-  {(s.shaped||p.approximation)&&<div className="notice"><TriangleAlert size={14}/><span>{s.shaped?'Shaped receiver. A round cutter can only rough this contour.':''} {p.approximation?'Local section estimate. Verify on the actual part.':'Finish to the wrap.'}</span></div>}
+  {(s.shaped||p.approximation)&&<div className="notice"><TriangleAlert size={14}/><span>{s.shaped?'Shaped receiver. No single round cutter follows this profile.':''} {p.approximation?'Local section estimate. Verify on the actual part.':'Use the wrap to check both sides.'}</span></div>}
   {p.setups.length>1&&<div className="passNote"><ArrowRightLeft size={14}/>{!pass?<>Two cuts at {p.end}. Check the {receive(p.setups[1].receiver).toLowerCase()} relief next.</>:<>Same end. Roll {turnWords(s.stripe-p.setups[0].stripe)} from the first pass.</>}</div>}
  </section>
 }

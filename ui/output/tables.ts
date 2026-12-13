@@ -83,7 +83,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
     if(!ids.includes(p.id))continue
     if(p.issue){rows.push([shopName(p.id),p.end,'HOLD / '+p.issue,...Array(12).fill(null)]);continue}
     p.setups.forEach((a,i)=>rows.push([shopName(p.id),p.end,p.approximation?'Verify shaped section':'',passName(p,i),
-       a.diameter,Math.abs(a.angle),Math.abs(a.tilt),tiltWords(a),stripeWord(p.id),
+       a.shaped?'Profile cut':a.diameter,Math.abs(a.angle),Math.abs(a.tilt),tiltWords(a),stripeWord(p.id),
        clock(a.stripe),wrap(a.stripe),doubleWord(p.id),clock(a.drive),wrap(a.drive),receiverOffset(a),materialToAxis(p,a)]))
    }
    return table(['Tube','Cut end on left','Review','Pass','Receiver OD mm','Included deg','Off square deg','Free end on right','Single stripe face','Single clock viewed into cut','Single deg CW','Double stripe face','Double clock viewed into cut','Double deg CW','Cutter offset','Along tube'],rows)

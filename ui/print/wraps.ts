@@ -9,11 +9,13 @@ import {tile,tilePlan} from './tile'
 import {pt,fmt,compact,linePath,times,cos,sin,off,clamp} from '../math'
 import {receive,stripeWord,doubleWord,crossBridge,opposite,sideWord,finishedLength,validBlank} from '../shop'
 
+import {conePanel} from './cone'
 import {continuous,comboWrap} from './sleeve'
 export const tab=8
 const xDepth=(p:Pattern)=>p.hi-p.lo
 export function wrapPanel(p:Pattern,land=37,identity=''){
  if(p.issue)throw Error(p.end+' · '+p.issue)
+ if(p.cone)return conePanel(p,land,identity)
  const b=p.end==='B',cut=xDepth(p),width=cut+land
  const q=new Sheet(width,p.width+tab+24,p.end+' · '+receive(p.into))
  const y=12,drive=y+p.width*.25,nondrive=y+p.width*.75,bottom=y+p.width
@@ -99,13 +101,13 @@ export function wrapDrawing(pats:Pattern[],m:TubeModel,land=37,name=''){
    a+=gap
   }
  }
- const middle=joint-innerW+gap
+ const middle=m.length-list.reduce((s,p)=>s+p.hi+land,0)
  q.line(1,notes-3,width-1,notes-3,.25,C.line)
  q.text(2,notes+2,both?`${m.bends.length?'Developed distance':'Distance'} between back edges  ${fmt(middle,2)} mm`:'Place the back edge from the joint datum',3.5,C.ink,'bold','start',width-4)
  if(both&&middle<0)q.text(2,notes+7.8,'Short stock. Patterns overlap. Place and mark one end at a time.',2.95,C.red,'bold','start',width-4)
  else q.text(2,notes+7.8,list.map(p=>`${p.end}  ·  Back edge ${fmt(Math.abs(p.hi+land),2)} mm ${p.hi+land>=0?'in from':'beyond'} joint`).join('      /      '),3,C.navy,'mono','start',width-4)
  q.text(2,notes+13,'Printed side out. Match the single lines at the seam. Check both '+doubleWord(m.id)+' marks before taping.',3,C.ink,'plain','start',width-4)
- q.text(2,notes+18,'Cut the dark contour. Keep the tinted area. The gap on this sheet is compressed.',3,C.ink,'plain','start',width-4)
+ q.text(2,notes+18,list.some(p=>p.cone)?'Tapered sector. Match the seam. Take all stated distances along the tube axis.':'Cut the dark contour. Keep the tinted area. The gap on this sheet is compressed.',3,C.ink,'plain','start',width-4)
  const relief=list.find(p=>p.setups.length>1)
  q.text(2,notes+23,relief?'The colored part of the contour includes the '+receive(relief.setups[1].receiver).toLowerCase()+' relief.':'Test on the actual diameter and verify against the receiver before cutting stock.',3,relief?C.orange:C.muted,'plain','start',width-4)
  if(isApprox)q.text(2,notes+29,'Local section estimate for a shaped joint. Verify the fit manually.',3,C.orange,'bold','start',width-4)

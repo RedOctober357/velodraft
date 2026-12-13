@@ -1,6 +1,7 @@
 // 2D model space, millimeters. A single list drives the preview and export.
 // Circles remain circles. Tube envelopes are sampled along the solved axis.
 import {Scene,V,Pattern,activeIds,shortName,shopName,profile} from '../types'
+import {sector} from '../print/cone'
 import {localViews,receive,stripeWord,crossBridge,doubleWord} from '../shop'
 import {pt,off,dist,xy,fmt,compact} from '../math'
 import {Sheet,C} from '../print/draft'
@@ -196,20 +197,28 @@ export function patternDxf(scene:Scene,pats:Pattern[],id:string,ends:'both'|'A'|
   const first=p.end==='A'
   const X=(d:number)=>first?d:tube.length-d
   const endX=X(p.hi+26)
-  const rim=p.points.map(([u,d])=>pt(X(d),-u))
+  // Use one sector for both ends of a full-length linear taper.
+  const slope=first?p.cone:-p.cone, r0=first?p.height/2:p.height/2-slope*tube.length
+  const stamp=(u:number,d:number)=>{
+   if(!slope)return pt(d,-u)
+   const v=sector(r0,slope,d,u/p.width)
+   return pt(v.x,-v.y-Math.PI*r0)
+  }
+  const rim=p.points.map(([u,d])=>stamp(u,X(d)))
   out.poly('CUT_'+p.end,rim,false,7)
   for(const ix of [0,1,2,3,4]){
    const edge=rim[(rim.length-1)*ix/4]
-   out.line(ix===1?'DRIVE':ix===0||ix===4?'SINGLE':'GUIDES',edge,pt(endX,edge.y),ix===1?2:ix===0||ix===4?5:9)
+   out.line(ix===1?doubleWord(id).toUpperCase():ix===0||ix===4?'SINGLE':'GUIDES',edge,stamp(p.width*ix/4,endX),ix===1?2:ix===0||ix===4?5:9)
   }
-  out.line('DATUM',pt(X(0),5),pt(X(0),-p.width-5),8)
-  const label=p.end+' to '+receive(p.into)+(p.approximation?' / Verify shape':'')
+  if(slope)out.poly('DATUM',p.points.map(([u])=>stamp(u,X(0))),false,8)
+  else out.line('DATUM',pt(X(0),5),pt(X(0),-p.width-5),8)
+  const label=p.end+' to '+receive(p.into)+(p.approximation?' / Verify shape':p.cone?' / Cone sector':'')
   out.label('NOTES',pt(Math.min(X(p.lo),endX),8),label,3.2,8)
   out.label('NOTES',pt(Math.min(X(p.lo),endX),-p.width-8),'Single stripe / '+stripeWord(id),3.2,5)
  }
  if(a&&b){
-   out.line('DEVELOPED',pt(0,22),pt(tube.length,22),9)
-   out.label('NOTES',pt(0,26),'Developed joint spacing '+compact(tube.length,4)+' mm / A to B / Printed side out',4)
+   out.line('DEVELOPED',pt(0,22),pt(tube.length*Math.hypot(1,a.cone),22),9)
+   out.label('NOTES',pt(0,26),(a.cone?'Axial spacing ':'Developed joint spacing ')+compact(tube.length,4)+' mm / A to B / Printed side out',4)
  }
  return out
 }
