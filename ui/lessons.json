@@ -609,7 +609,7 @@
         "Use the project menu to set a name and revision first. Keep the current sheets together.",
         [
           "Pick the sections",
-          "Press Ctrl+Shift+P. Start with Setup sheets only, Workshop packet or Complete. Choose your sections and use Remember selection to keep this combination."
+          "Press Ctrl+Shift+P. Start with Setup sheets only, Workshop packet or Complete. Use the folder button to name custom sets. Remember selection sets your default."
         ],
         [
           "Review the first page",
@@ -617,7 +617,7 @@
         ],
         [
           "Save the working set",
-          "Save PDF. Use the separate export tabs for vector artwork, millimeter DXF and tabulated measurements when needed."
+          "Use the tile map to skip empty areas on full-scale drawings. The saved PDF updates page ranges and links. Print at Actual size and verify both axes."
         ],
         "The bundled Workshop sample has 30 pages. Matching 1:1 drawings are separate in Samples. Centerlines and contours in DXF are references and require your own process planning."
       ],

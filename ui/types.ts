@@ -42,7 +42,7 @@ export type MeshFile={name:string,triangles:number,base64:string}
 export type Row={blankClock:number,stockTurn:number,stripeClock:number,i:number,index:number,feed:number,mark:number,finish:number,arc:number,radius:number,turn:number,plane:number,roll:number,clock:number,display:string,start:V,end:V,corner:V,center:V}
 export type ScheduleOpt={reverse:boolean,fromTips:boolean,lead:number,extra:number}
 export type Schedule=ScheduleOpt&{dieClock:number,farEndRoll:number,id:string,error?:string,from:'A'|'B',to:'A'|'B',developed:number,chord:number,total:number,trim:number,endTrim:number,remaining:number,rows:Row[],stockWarning:boolean}
-export type Page='Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
+export type Page='Overview'|'Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
 export type Panel='Geometry'|'Tubes'|'Wheels'|'Parts'|'Finish'|'Drawing'|'Library'|'Fit'
 export type ViewMode='bike'|'frame'|'print'
 export type Projection='spatial'|'side'|'rear'|'top'|'fork'|'clearance'|'profile'
@@ -64,7 +64,7 @@ export type Saws={mode:'metric'|'inch'|'minimum'|'midpoint'|'rack',rack:number[]
 export type Shop={slayer?:import('./slayer').SlayerOptions,saws?:Saws,jigs?:Jig[],applyShop?:boolean,dieClock:number,dies:Die[],chosen:Record<string,string>,jig:Jig,angle:'included'|'off',guide:GuideOptions,schedule:ScheduleOpt}
 export type Print={paper:'Letter'|'A4'|'A3'|'Tabloid'|'Roll',margin:number,overlap:number,scale:number,precision:number,stamp:string}
 export type RiderPreset={name:string,fields:Partial<G>}
-export type Prefs={packet?:import('./print/packet').PackOptions,starred?:string[],snap:boolean,gridSnap:number,markColor:string,riders:RiderPreset[],shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
+export type Prefs={compactRail?:boolean,packetPresets?:{name:string,sections:import('./print/packet').PackOptions}[],packet?:import('./print/packet').PackOptions,starred?:string[],snap:boolean,gridSnap:number,markColor:string,riders:RiderPreset[],shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
 export const library=catalog
 export const references=sources
 export const series=(key:string):Preset[]=>(catalog as unknown as Record<string,Preset[]>)[key]||[]

@@ -26,19 +26,36 @@ import {rpc,errorText} from './bridge'
 import {Ctx,useStudio,useV,Boot,Bundle} from './studio'
 import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select} from './Controls'
 import {fmt,fmtU,compact} from './math'
+import {ProjectOverview} from './ProjectOverview'
+import './workspace.css'
 const panels:[Panel,any][]=[['Geometry',Triangle],['Tubes',Cylinder],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
-const pages:[Page,any][]=[['Design',DraftingCompass],['Stays',Route],['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound],['Clearance',ScanLine]]
+const pages:[Page,any][]=[['Stays',Route],['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound],['Clearance',ScanLine]]
+function useCompactRail(){
+ const v=useV()
+ const [media]=useState(()=>window.matchMedia('(max-width: 1299px)'))
+ const [small,resize]=useState(media.matches)
+ useEffect(()=>{
+   const update=()=>resize(media.matches)
+   media.addEventListener('change',update)
+   return ()=>media.removeEventListener('change',update)
+ },[media])
+ return v.prefs.compactRail??small
+}
 
-function Header(){
+function Header({compact}:{compact:boolean}){
  const v=useV(),{doc,setModal,modal}=v
  const [menu,show]=useState(false)
  return <header className="topbar">
-   <div className="filearea">
+   <div className="brandZone">
     <button className="brand" onClick={()=>show(!menu)} title="Velodraft project menu"><img alt="" src={brand}/><strong>Velodraft</strong></button>
-    <div className="rule"/>
-    <button className="project" onClick={()=>show(!menu)} title="Project menu"><span>{doc.name}</span>{v.dirty&&<i/>}<ChevronDown size={14}/></button>
    </div>
-   <nav className="topnav">{pages.map(([where,Icon])=><button key={where} className={where===v.page?'active':''} onClick={()=>v.go(where)}><Icon size={17} strokeWidth={1.9}/>{where}</button>)}</nav>
+   <div className="filearea">
+    <IconButton title={compact?'Expand navigation':'Collapse navigation'} icon={compact?PanelLeft:PanelLeftClose} onClick={()=>v.pref({compactRail:!compact})}/>
+    <button className="project" onClick={()=>show(!menu)} title="Project menu"><span>{doc.name}</span>{v.dirty&&<i/>}<ChevronDown size={14}/></button>
+    {v.page!=='Overview'&&<><ChevronRight size={15} className="crumbArrow"/><button className="crumb" onClick={()=>v.go('Overview')} title="Open project overview">Overview</button></>}
+    <ChevronRight size={15} className="crumbArrow"/><span className="crumb current">{v.page==='Design'?v.panel:v.page}</span>
+   </div>
+   <button className="workspaceSearch" aria-label="Find a tool (Ctrl+K)" title="Find a tool (Ctrl+K)" onClick={()=>setModal('finder')}><Search size={16}/><span>Find a tool</span><kbd>Ctrl K</kbd></button>
    <div className="actions">
     <IconButton icon={Undo2} disabled={!v.canUndo} title="Undo (Ctrl+Z)" onClick={v.undo}/>
     <IconButton icon={Redo2} disabled={!v.canRedo} title="Redo (Ctrl+Y)" onClick={v.redo}/>
@@ -46,6 +63,7 @@ function Header(){
     <IconButton icon={Archive} title="Browse design folder (Ctrl+B)" onClick={()=>setModal('projects')}/>
     <IconButton icon={FolderOpen} title="Open design (Ctrl+O)" onClick={()=>v.open()}/>
     <IconButton icon={Save} title="Save (Ctrl+S)" onClick={()=>v.save()}/>
+    <IconButton icon={Printer} title="Workshop packet (Ctrl+Shift+P)" onClick={()=>{v.setSub('Pack');setModal('export')}}/>
     <Button kind="primary" icon={Download} onClick={()=>{v.setSub(v.page);setModal('export')}}>Export</Button>
    </div>
    {menu&&<><div className="catch" onClick={()=>show(false)}/><div className="pop filemenu" onClick={()=>show(false)}>
@@ -56,10 +74,18 @@ function Header(){
 }
 function Rail(){
  const v=useV()
- return <aside className="rail">
-  <button className="newbtn" title="New bike (Ctrl+N)" onClick={()=>v.setModal('new')}><Plus size={20}/><span>New</span></button>
-  <div className="railpart">{panels.map(([label,Icon])=><button key={label} className={label===v.panel&&v.page==='Design'&&!v.collapsed?'chosen':''} onClick={()=>v.inspect(label)}><Icon size={20}/><span>{label}</span></button>)}</div>
-  <div className="railfoot"><IconButton title="Find a tool (Ctrl+K)" icon={Search} size={19} onClick={()=>v.setModal('finder')}/><IconButton title="Share with Codex" icon={Bot} size={20} active={v.sharing} onClick={()=>v.setModal('share')}/>
+ const nav=(label:string,Icon:any,active:boolean,action:()=>void)=><button type="button" title={label} aria-label={label} aria-current={active?'page':undefined} key={label} className={active?'chosen':''} onClick={action}><Icon size={18} strokeWidth={1.8}/><span>{label}</span></button>
+ return <aside className="rail" aria-label="Navigation">
+  <nav className="railpart">
+   <button className="newbtn" title="New bike (Ctrl+N)" aria-label="New" onClick={()=>v.setModal('new')}><Plus size={18}/><span>New bike</span></button>
+   {nav('Overview',PanelsTopLeft,v.page==='Overview',()=>v.go('Overview'))}
+   <div className="railLabel">Design</div>
+   {panels.map(([label,Icon])=>nav(label,Icon,label===v.panel&&v.page==='Design',()=>v.inspect(label)))}
+   <div className="railLabel">Workshop</div>
+   {pages.map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
+   {nav('Print packet',Printer,false,()=>{v.setSub('Pack');v.setModal('export')})}
+  </nav>
+  <div className="railfoot"><IconButton title="Share with Codex" icon={Bot} size={20} active={v.sharing} onClick={()=>v.setModal('share')}/>
    <IconButton title="Help & shortcuts" icon={HelpCircle} size={19} onClick={()=>v.setModal('help')}/>
    <IconButton title="Settings" icon={Settings} size={19} onClick={()=>v.setModal('settings')}/></div>
  </aside>
@@ -97,16 +123,20 @@ function StudioUI({state,first}:{state:Boot,first:Bundle}){
    }
    ready().catch(e=>{v.problem(e);rpc('failed',{message:errorText(e)}).catch(()=>{})})
  },[])
- return <Ctx.Provider value={v}><main className="app" data-theme={v.prefs.theme}>
-  <Header/>
-  <div className="desk"><Rail/>{v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
+ return <Ctx.Provider value={v}><Workspace/></Ctx.Provider>
+}
+function Workspace(){
+ const v=useV(),compact=useCompactRail()
+ return <main className={'app workspace'+(compact?' compactRail':'')} data-theme={v.prefs.theme}>
+  <Header compact={compact}/><Rail/>
+  <div className="desk" data-panel={v.page}>{v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
    <div className="work">{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>
   <Dialogs/>
   {v.proposal&&!v.modal&&<button className="proposal" onClick={()=>v.setModal('proposal')}><Bot size={18}/> Review proposed changes <ChevronRight size={16}/></button>}
   {v.message&&<div role="status" className={'toast '+v.message.kind}>{v.message.text}</div>}
- </main></Ctx.Provider>
+ </main>
 }
 const root=createRoot(document.getElementById('root')!)
 async function start(){

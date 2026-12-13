@@ -17,7 +17,7 @@ import {zipSync,strToU8} from 'fflate'
 import {gapKey,hardware} from './print/gaps'
 import {FrameOptions,frameDefault,FrameView} from './print/frame'
 import {PacketPicker} from './PacketPicker'
-import {packDefault,PackOptions} from './print/packet'
+import {makePacket,packDefault,PackOptions} from './print/packet'
 import {Exchange,OutputTabs,OutputType} from './output/Exchange'
 import {TileMap,mapOf,MapSelection} from './TileMap'
 import {StayMode} from './print/stays'
@@ -108,12 +108,13 @@ export function Export(){
    work(preview?'Opening…':'Saving…')
    try{
     const name=doc.name+' '+jobs[kind]+(usesTubes&&tubeLabel[current]?' '+shortName(current):'')+(one&&pages.length>1?' sheet '+(index+1):skip.size?' selection':'')
+    const out=kind==='Pack'&&!one&&skip.size?makePacket(ctx,opt,skip):selected
     let path:string|null
-    if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(selected,doc,jobs[kind]),preview)
-    else if(selected.length===1)path=await saveOutput(name,'svg',sheetSvg(selected[0]))
+    if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(out,doc,jobs[kind]),preview)
+    else if(out.length===1)path=await saveOutput(name,'svg',sheetSvg(out[0]))
     else{
       const zip:Record<string,Uint8Array>={}
-      selected.forEach((page,i)=>zip['sheet-'+String(pages.indexOf(page)+1).padStart(2,'0')+'.svg']=strToU8(sheetSvg(page)))
+      out.forEach((page,i)=>zip['sheet-'+String(kind==='Pack'&&!one?i+1:pages.indexOf(page)+1).padStart(2,'0')+'.svg']=strToU8(sheetSvg(page)))
       path=await saveOutput(name,'zip',zipSync(zip,{level:5}))
     }
     if(path)v.say(preview?'Opened in your PDF viewer. Select Actual size to print.':'Saved '+path.split(/[\\/]/).at(-1),'ok')
@@ -176,6 +177,7 @@ export function Export(){
     <Section name="Output">
      {!!skip.size&&<Button icon={Layers3} onClick={()=>setSkip(new Set())}>Restore {skip.size} skipped</Button>}
      {pages.length>1&&<Switch label={'Only sheet '+(index+1)+' of '+pages.length} value={one} set={yes=>{choose(yes);if(yes){toggle(false);omit(undefined)}}}/>}
+     {kind==='Pack'&&!!skip.size&&<Hint warning>Preview numbers include skipped tiles. The saved packet lists the reduced set and renumbers the pages and links.</Hint>}
      {(!map||!mapOf(pages[index],index))&&skip.has(index)&&<Hint warning>This sheet is currently excluded.</Hint>}
      <Segment label="File type" value={format} onChange={type} options={[['pdf','PDF'],['svg','SVG']]}/>
      <Select label="Paper" inline value={print.paper} set={paperKey=>paper({paper:paperKey as Print['paper']})} options={['Letter','A4','A3','Tabloid',['Roll','Custom roll']]}/>

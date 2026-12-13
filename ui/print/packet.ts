@@ -2,7 +2,7 @@ import {activeIds,tubeLabel,shortName,profile} from '../types'
 import {checkProfile} from '../stock'
 const errorText=(error:unknown)=>error instanceof Error?error.message:String(error)
 import {PrintCtx,Sheet,C,head,foot,table,newSheet,pageMargin,note} from './draft'
-import {designReport,frameDefault,plotFrame,riderReport} from './frame'
+import {designReport,frameDefault,plotFrame,riderReport,fullFrame} from './frame'
 import {readyStays} from '../relief'
 import {reliefRecords,reliefTiles} from './reliefs'
 import {rearSheets} from './rear'
@@ -49,14 +49,14 @@ export function scaleTest(ctx:PrintCtx){
 }
 export const packDefault={
  geometry:true,spec:true,wheels:true,fit:true,gaps:true,jig:true,cut:true,rear:true,hardware:true,slayer:true,
- stock:false,records:true,saws:true,mills:true,wraps:false,strips:false,layouts:false
+ stock:false,records:true,saws:true,mills:true,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof packDefault
 export type PackOptions=Partial<Record<PackKey,boolean>>
 export const setupOnly={...packDefault,spec:false,wheels:false,fit:false,gaps:false,rear:false,hardware:false}
-export const allRecords={...packDefault,stock:true,wraps:true,strips:true,layouts:true}
+export const allRecords={...packDefault,stock:true,wraps:true,strips:true,layouts:true,frame:true}
 type Check=[string,string,string]
-export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
+export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet[]{
  const pack={...packDefault,...opt.pack},{doc,s}=ctx
  const ids=activeIds(doc.design,s),groups:{title:string,pages:Sheet[]}[]=[]
  const issues:Check[]=s.issues.filter(a=>!a.target?.startsWith('cut/')).map(a=>[a.level==='error'?'HOLD':'Review',a.area,a.text])
@@ -101,7 +101,11 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
  const jointIds=ids.filter(i=>ctx.pats.some(p=>p.id===i))
  if(pack.saws&&jointIds.length)group('Hole saw list',sawList(ctx))
  if(pack.mills)series('Mill setups',jointIds,i=>[millCard(ctx,ctx.pats,i)])
- if(pack.wraps||pack.layouts||pack.strips)group('Printer check',[scaleTest(ctx)])
+ if(pack.wraps||pack.layouts||pack.strips||pack.frame)group('Printer check',[scaleTest(ctx)])
+ if(pack.frame){
+   try{group('Frame layout · 1:1',fullFrame(ctx,{...frameDefault,view:'frame',dimensions:false,centers:true,markup:false}))}
+   catch(error){issues.push(['Omitted','Frame layout',errorText(error)])}
+ }
  if(pack.wraps)group('Fitting bands',fittingBands(ctx))
  if(pack.strips)series('Bend marking strips · 1:1',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>stripSheets(ctx,ctx.runs[i]))
  if(pack.wraps)series('Paper wraps · 1:1',jointIds,i=>wrapPages(ctx,ctx.pats,[i]))
@@ -133,11 +137,19 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
  }
  const range=(start:number,end:number)=>start===end?String(start):start+' – '+end
  const rows:string[][]=list.length>1?[['Review before use',String(list.length-1),range(2,list.length)]]:[]
+ // Tile selection uses indices in the unfiltered preview. Rebuild the page
+ // counts, each link destination and the printed headers in output order.
+ let cursor=list.length,omitted=0
  for(const part of groups){
-  rows.push([part.title,String(part.pages.length),range(list.length+1,list.length+part.pages.length)])
-  list.push(...part.pages)
+  const kept=part.pages.filter((page,i)=>!page.tile||!skip?.has(cursor+i))
+  cursor+=part.pages.length
+  const lost=part.pages.length-kept.length
+  omitted+=lost
+  if(!kept.length)continue
+  rows.push([part.title+(lost?' · '+lost+' skipped':''),String(kept.length),range(list.length+1,list.length+kept.length)])
+  list.push(...kept)
  }
- const y=head(q,ctx,q.name,'Reference drawings and bench records   /   Only sheets marked 1:1 are actual size.',list.length+' sheets')
+ const y=head(q,ctx,q.name,omitted?'Partial set · '+omitted+' tiles skipped. Match tile labels to the map before assembly. Only 1:1 sheets are actual size.':'Reference drawings and bench records   /   Only sheets marked 1:1 are actual size.',list.length+' sheets')
  const available=q.h-m-37-y-4-(inline?(checks.length+1)*7.8+3:0)
  const rowH=Math.min(8.1,(available-28)/(rows.length+1))
  const height=available-rowH*(rows.length+1)
@@ -149,7 +161,7 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
    inline?'HOLD means stop on this joint. Correct any omitted drawings. Check estimates against the parts.':
    'Use the revision shown on each sheet. Confirm the marked A and B ends, drive side, die and bender zero.',
    'Print at actual size and measure both axes. Test on an offcut before committing the finished tubing.'
- ],!!checks.length)
+ ],!!checks.length||omitted>0)
  foot(q,ctx,'Workshop record   /   '+doc.name+'   /   Rev '+doc.revision)
  list.forEach((page,i)=>{
   if(i>0)page.links.push({rect:{x:m,y:m,w:page.w-2*m,h:13},index:0,title:'Workshop packet contents'})
