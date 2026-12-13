@@ -1,5 +1,5 @@
 import {toolCheck,savedDie} from './tooling'
-import {Bend,Row,Shop,Die,Doc,Scene,Tube,Schedule,V,TubeModel,profile,GuideOptions,Pattern,Setup} from './types'
+import {Bend,Row,Shop,Die,Doc,Scene,Tube,Schedule,V,TubeModel,tubeLabel,profile,GuideOptions,Pattern,Setup} from './types'
 import {fmt,delta,compact,dot,sub,len,pt,perp,xy,unit,mid,clock,along} from './math'
 export const wrap=(a:number)=>((a%360)+360)%360
 export const ang=(a:number,d=1)=>fmt(wrap(Number(fmt(a,d))),d)
@@ -124,3 +124,16 @@ export function cutView(scene:Scene,all:Pattern[],id:string,end:string):CutView|
  return selected&&tube?{tube,pats,selected}:undefined
 }
 
+
+export function guideNote(doc:Doc,p:Pattern,opt:GuideOptions){
+ return [doc.name+' · '+tubeLabel[p.id]+' · '+p.end+' to '+receive(p.into),
+   'Dimensions in mm. Put the flat back on the print bed. Keep original scale.',
+   'Tube '+compact(p.height)+' x '+compact(p.breadth)+', radial clearance '+compact(opt.clearance,3)+', wall '+compact(opt.wall)+'.',
+   'One lengthwise rib = '+stripeWord(p.id)+' stripe. Two ribs = '+doubleWord(p.id)+' stripe.',
+   opt.ring?'Fit ring only. Check on an offcut of actual tube.':'End A has one base band. End B has two. The shaped rim faces the joint.',
+   opt.ring?'':`Put the flat back ${fmt(p.hi+opt.body,2)} mm from the joint datum into the stock (${fmt(p.hi-p.lo+opt.body,2)} mm behind the longest tip).`,
+   p.cone&&!opt.ring?'Tapered sleeve. Tube OD at back '+fmt(p.height+2*p.cone*(p.hi+opt.body),3)+' mm. Verify the part at this station.':'',
+   opt.split?'Align the two halves and secure together away from the trace.':'',
+   opt.ring?'':'Trace the thin inside edge, remove the guide and test on scrap. Do not use it for cutting, clamping or welding.'
+ ].filter(Boolean).join('\r\n')
+}

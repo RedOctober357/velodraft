@@ -1,0 +1,138 @@
+// Capture the manual from the compiled UI, using the packaged practice bikes only.
+import {renderer} from '../tests/renderer.mjs'
+import {readFile} from 'node:fs/promises'
+import path from 'node:path'
+const dir='.test-output/manual'
+const root=process.argv[2]||'dist/Example designs'
+const r=await renderer({dir,width:1440,height:920,engine:'target/release/engine.exe'})
+const {page:p,call,memory}=r
+const wait=(n=240)=>p.waitForTimeout(n),btn=(name,where=p)=>where.getByRole('button',{name,exact:true}),click=(name,where)=>btn(name,where).click()
+const choose=(name,value,where=p)=>where.getByLabel(name,{exact:true}).selectOption(value)
+const dialog=p.getByRole('dialog')
+const field=async(name,value,where=p)=>{
+ const f=where.getByLabel(name,{exact:true})
+ await f.fill(String(value));await f.press('Enter');await wait(140)
+}
+const shot=async name=>{
+ await p.mouse.move(1,1)
+ await wait(240)
+ await p.locator('.toast').first().waitFor({state:'detached'})
+ await r.shot(name)
+}
+const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice']
+const key=name=>'Example designs/'+name+'.velo'
+async function open(name){
+ await r.load()
+ memory.open={doc:memory.projects[key(name)],source:key(name),path:key(name)}
+ await p.getByTitle('Open design (Ctrl+O)').click()
+ await wait(520)
+}
+try{
+ memory.cards=[];memory.projects={}
+ for(const name of files){
+  const file=await call('read',{name:name+'.velo',text:await readFile(path.join(root,name+'.velo'),'utf8')})
+  memory.projects[key(name)]=file
+  const q=await call('project_card',{doc:file})
+  memory.cards.push({...q,path:key(name),relative:name+'.velo',modified:1796974800000-memory.cards.length*86400000})
+ }
+ const run=async(label,f)=>{
+  if(process.argv[3]&&!process.argv.slice(3).includes(label))return
+  console.log('Preparing',label)
+  await open(files[0]);await f()
+ }
+ await run('intro',async()=>{
+  await shot('home')
+  await p.getByTitle('Browse design folder (Ctrl+B)').click()
+  await dialog.locator('.folderTile').first().waitFor();await click('Select Switchback MX')
+  await shot('library');await esc()
+  await click('New');await click('Geometry',dialog);await choose('Front geometry','front',dialog)
+  await shot('new')
+ })
+ await run('design',async()=>{
+  await click('Tubes');await shot('tubes')
+  await click('Geometry');await p.getByTitle('Inspect frame in 3D').click()
+  await p.locator('.objectView canvas').waitFor();await wait(600);await shot('three')
+ })
+ await run('parts',async()=>{
+  await click('Parts')
+  await click('Compare bars & cuts');await choose('Handlebar','v2-800-50',dialog);await field('Cut width',760,dialog)
+  await shot('bars');await esc()
+  await p.getByLabel('Component group').selectOption('Seatpost')
+  await field('Clamp to stop',304);await field('Routing space',15);await field('Finished bore',31.6);await field('Frame minimum',120)
+  await click('Compare OneUp V3 sizes');await shot('post');await esc()
+  await p.getByLabel('Component group').selectOption('Fork');await click('Compare travel positions')
+  await dialog.getByLabel('Try a different fork').selectOption('lyrik150')
+  await click('Bottom out');await shot('sag');await esc()
+  await click('Clearance');await p.locator('.gapCard').waitFor();await shot('gap')
+ })
+ await run('stays',async()=>{
+  await click('Stays');await p.locator('.bendtable').waitFor();await shot('cs')
+  await click('Seatstays');await shot('ss')
+  await click('Installed');await click('Tread');await shot('installed')
+ })
+ await run('dies',async()=>{
+  await click('Stays');await click('Manage dies');await click('Add from Cobra')
+  await dialog.locator('.groovePick button').nth(3).click();await dialog.locator('.groovePick button').nth(4).click()
+  await shot('dies');await click('Add selected (2)');await click('Test bends');await click('Two bends')
+  await field('Scale 1',12);await field('Released 1',10);await field('Scale 2',23);await field('Released 2',20)
+  await p.getByText('Include a pointer check',{exact:true}).click()
+  await field('Pointer setting',100);await field('Actual bend start',103);await shot('test')
+ })
+ await run('bend',async()=>{
+  await click('Stays');await p.locator('.bendtable').waitFor();await click('Bend 2')
+  await click('Rehearse bends');await p.locator('.stockDial').waitFor();await wait(500);await shot('bend')
+  await click('From B',dialog);await click('Along feed',dialog);await wait(500);await shot('feed')
+ })
+ await run('stay_pdf',async()=>{
+  await click('Stays');await click('Stay PDF');await p.locator('.bookleaf').waitFor()
+  await click('Next sheet');await shot('stay-pdf')
+ })
+ await run('mill',async()=>{
+  await click('Notching');await click('Check orientation');await p.locator('.objectView canvas').waitFor()
+  await click('Off square');await wait(500);await shot('mill-a')
+  await click('Turn to B');await wait(480);await shot('mill-b')
+  await click('Into end');await choose('Notch tube','dt');await wait(440)
+  if(await btn('Turn to A').count())await click('Turn to A')
+  await p.getByRole('group',{name:'Inspect cutter pass'}).getByRole('button').last().click()
+  await click('Into end');await wait(480);await shot('clock')
+ })
+ await run('wrap',async()=>{
+  await click('Notching');await choose('Notch tube','dt');await click('Paper wrap')
+  await wait(300);await shot('wrap')
+ })
+ await run('mounts',async()=>{
+  await click('Parts');await p.getByLabel('Component group').selectOption('Cargo')
+  await click('Place bosses');await wait(350)
+  await field('Boss count',3);await click('Add row');await wait(350);await click('Bottle')
+  await field('Bottom to boss',15);await wait(400);await click('Placement')
+  await field('First center',120);await wait(350);await click('Focus row')
+  await shot('mounts')
+ })
+ await run('guide',async()=>{
+  await click('Notching');await choose('Notch tube','dt');await wait(340);await click('3D guide')
+  await click('Split pair');await p.locator('canvas').first().waitFor();await wait(500);await shot('guide')
+ })
+ await run('jig',async()=>{
+  await click('Fixture');await shot('jig')
+  await click('My fixtures');await shot('profiles')
+ })
+ await run('slider',async()=>{
+  await open('Slider practice');await click('Stays');await click('Joints')
+  await click('Sliding dropouts');await field('Trial position',12);await wait(320);await shot('slider');await esc()
+  await click('Seatstays');await click('Dropout flange');await wait(250);await shot('flange')
+ })
+ await run('save',async()=>{
+  await click('Settings');await click('Shop backups');await shot('backup');await esc()
+  await click('Share with Codex');await dialog.getByRole('switch',{name:/Share this design/}).click()
+  await shot('codex')
+ })
+ await run('report',async()=>{
+  await click('Export');await p.locator('.bookleaf').waitFor()
+  await p.getByLabel('Drawing type').selectOption('Pack')
+  await p.getByText('All four stays · 1:1',{exact:true}).click()
+  await p.getByText('Paper wraps · 1:1',{exact:true}).click()
+  await shot('packet')
+ })
+ if(r.errors.length)throw Error(r.errors.join('\n'))
+}finally{await r.close()}

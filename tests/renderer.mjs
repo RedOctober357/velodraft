@@ -22,7 +22,7 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
  page.on('console',m=>{if(['warning','error'].includes(m.type())){console.log(m.type(),m.text().slice(0,220));if(m.type()==='error')errors.push(m.text())}})
  const memory={exports:[],launch,dir}
  await page.exposeFunction('testBridge',async(cmd,args)=>{
-   if(cmd==='boot')return {version:'1.0.0',recent:[],prefs:memory.prefs||{},launch:memory.launch,test:true,aiFolder:'AI projects'}
+   if(cmd==='boot')return {version:'1.0.0',recent:[],prefs:memory.prefs||{},hasExamples:!!memory.example,hasGuide:!!memory.guide,launch:memory.launch,test:true,aiFolder:'AI projects'}
    if(cmd==='export'){
     const out=path.join(dir,args.name+'.'+args.ext)
     await writeFile(out,Buffer.from(args.base64,'base64'));memory.exports.push(out);return out
@@ -49,6 +49,8 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
      return {run:'test',offset:0,count:memory.cards?.length||0,busy:false,skipped:0,list:memory.cards||[],folder:memory.cards?.length?'Sample frames':''}
    }
    if(cmd==='collectionRead')return memory.projects?.[args.target]
+   if(cmd==='guideBook'){memory.openedGuide=true;return true}
+   if(cmd==='practice')return {doc:args.slider?memory.slider:memory.example,source:'Example.velo',path:''}
    if(cmd==='open')return args.target&&memory.projects?.[args.target]?{doc:memory.projects[args.target],source:args.target,path:''}:memory.open||null
    if(cmd==='ready'){memory.ready=true;return true}
    if(['shareOff','openFolder','openReference','quit','report'].includes(cmd))return true

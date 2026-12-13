@@ -1,0 +1,53 @@
+"""Create only synthetic design examples. Never read a user project folder."""
+import sys,subprocess,json,math
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+exe=root/'target'/'release'/'engine.exe'
+folder=Path(sys.argv[1]) if len(sys.argv)>1 else root/'dist'/'Example designs'
+folder.mkdir(exist_ok=True,parents=True)
+def call(cmd='solve',**args):
+    reply=json.loads(subprocess.check_output([exe],input=(json.dumps(dict(cmd=cmd,args=args))+'\n').encode(),cwd=root))
+    if 'error' in reply: raise ValueError(reply['error'])
+    return reply['value']
+def save(doc):
+    result=call(design=doc['design'])
+    assert not result['issues'],(doc['name'],result['issues'])
+    path=folder/(doc['name']+'.velo')
+    body=json.dumps(doc,ensure_ascii=False,indent=2)
+    copy=call('read',text=body,name=path.name)
+    assert copy['name']==doc['name']
+    assert abs(call(design=copy['design'])['m']['wheelbase']-result['m']['wheelbase'])<1e-6
+    if path.exists() and path.read_text(encoding='utf-8')!=body:
+        raise FileExistsError(path)
+    path.write_text(body,encoding='utf-8')
+templates=[["trail","Pine Ridge 29"],["mixed","Switchback MX"],["xc","Cedar XC"],["big","Ridgeline 32"],["enduro","Overlook 160"],["gravel","All-road 700"],["tour","Atlas expedition"],["downcountry","Crest 120"],["big32","Cross-country 32"],["road","Granite"],["city","Shop run"],["track","Track"]]
+colors=["#206AAD","#E3571F","#148975","#7559AD","#70AD40","#AB476A","#AA752D","#2B7885","#485569"]
+for i,(bike,name) in enumerate(templates):
+    file=call('new',bike=bike,name=name)
+    file['style']['frame']=colors[i%len(colors)]
+    file['notes']='Practice drawing. Save As before editing. Verify every dimension with actual parts before fabrication.'
+    if bike=='mixed':
+        file['design']['tubes']['cs']['bends'][1]['radius']=170
+        file['design']['tubes']['ss']['bends'][1]['radius']=130
+    save(file)
+doc=call('new',bike='trail',name='Slider practice',choices={'gearing':'single','hanger':'sliding'})
+d=doc['design'];g=d['g']
+g.update(sliderModel='custom',sliderAxis=-4.5,sliderTravel=20,sliderLift=16,sliderPosition=4,dropoutType='slider',csEndX=45,csEndY=2,ssEndX=40,ssEndY=36,csInset=-16,ssInset=-16)
+for k in ['cs','ss']:d['tubes'][k].update(taperStart=90)
+s=call(design=d)
+v=call('slider_range',design=d,position=14)
+a=math.radians(g['sliderAxis'])
+c=math.cos(a);w=math.sin(a)
+d['hoods']=[]
+for id in ['cs','csL','ss','ssL']:
+ m=s['tubes'][id];ax=m['a']['x']-s['p']['rear']['x'];ay=m['a']['y']-s['p']['rear']['y']
+ # orient prototype arc about the first tangent
+ t=m['bends'][0]['start']
+ theta=math.degrees(math.atan2(t['y']-m['a']['y'],t['x']-m['a']['x'])-a)
+ d['hoods'].append(dict(id=id,x=ax*c+ay*w-g['sliderPosition'],y=-ax*w+ay*c-g['sliderLift'],od=34.925,width=24,inner=4,clock=theta,arc=105,thickness=2,draft=False))
+for row in call('hood_trial',design=d)['results']:
+    assert row['tip'] and not row['pat']['issue'] and not row['pat']['approximation']
+doc['notes']='Synthetic exercise with a custom 20 mm slot and four round test pads. These are invented training dimensions. Verify your own part separately. Open Stays, then Joints to try axle positions, surface checks and guides.'
+doc['style']['frame']='#247064'
+save(doc)
+print(len(templates)+1,'synthetic examples reopened and verified')

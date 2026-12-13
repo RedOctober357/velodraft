@@ -209,6 +209,7 @@ export function Stays(){
  const v=useV(),{stay:id,g,s,m}=v
  const [tab,setTab]=useState('bends')
  const [active,pick]=useState(0),[view,project]=useState('both'),[pairOn,flip]=useState(true)
+ useEffect(()=>{if(v.sub.startsWith('find-stay/')){const dest=v.sub.slice(10);project(dest==='installed'?'installed':'both');setTab(dest==='installed'?'bends':dest);pick(0);v.setSub('')}},[v.sub])
  const sc=useSchedule()[id],t=s.tubes[id],tube=profile(v.doc.design,id),left=id.endsWith('L')
  const gap=m[id+'Gap'],invalid=gap<g.minGap
  const n=Math.min(Math.max(0,tube.bends.length-1),active)

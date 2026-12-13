@@ -8,7 +8,7 @@ import {frameDxf} from './output/dxf'
 import {csvSet} from './output/tables'
 
 
-export async function diagnostic(){
+export async function diagnostic(opts:{hasExamples?:boolean,hasGuide?:boolean}={}){
  const doc=await rpc<Doc>('new',{bike:'trail',name:'Workshop check'})
  const path=await rpc<string>('save',{doc,path:''})
  const read=await rpc<FileResult>('open',{target:path})
@@ -46,6 +46,13 @@ export async function diagnostic(){
  await saveOutput('Native check','dxf',drawing.file())
  const fits=await rpc<{gap:number,contacts:unknown[]}>('fit_limits',{design})
  if(!Number.isFinite(fits.gap)||fits.contacts.length!==7)throw Error('Envelope test failed.')
- return {revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ if(opts.hasGuide)await rpc('guideBook')
+ let examples=0
+ if(opts.hasExamples)for(const slider of [false,true]){
+   const file=await rpc<FileResult>('practice',{slider})
+   if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==(slider?'Slider practice':'Pine Ridge 29'))throw Error('Practice file is not an independent copy.')
+   examples++
+ }
+ return {examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

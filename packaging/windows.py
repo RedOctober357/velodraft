@@ -1,0 +1,89 @@
+"""Stage a clean Windows release, then verify a fresh extraction. Run from any folder."""
+import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, zipfile
+from pathlib import Path
+
+root=Path(__file__).resolve().parents[1]
+py=sys.executable
+args=argparse.ArgumentParser()
+args.add_argument('--skip-build',action='store_true',help='Use a verified local Release build')
+args.add_argument('--out',type=Path,default=root/'dist'/'Velodraft-Windows-x64.zip')
+args.add_argument('--mcp-python',type=Path,help='Interpreter with MCP SDK to verify the extracted server')
+args=args.parse_args()
+
+def run(*command,env=None):
+    subprocess.run(list(map(str,command)),check=True,cwd=root,env=env)
+def verify(folder):
+    for f in folder.rglob('*'):
+        if f.is_symlink() or not (f.is_dir() or f.is_file()):
+            raise ValueError(f)
+        if f.is_dir():continue
+        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'}:
+            raise ValueError(f)
+        data=f.read_bytes().lower()
+        # Rust diagnostic paths should be remapped in release binaries.
+        for word in [str(Path.home()).lower(),'my drive\\','fixture-cache\\','file:///c:/users/']:
+            if any(word.encode(enc) in data for enc in ['utf-8','utf-16le']):
+                raise ValueError(f'Local path embedded in {f.name}. Check release flags.')
+        if not data:raise ValueError(f)
+    assert len(list((folder/'Example designs').glob('*.velo')))==13
+    assert len(list((folder/'Samples').glob('*.pdf')))>=7
+    assert {f.name for f in folder.rglob('*.exe')}=={'Velodraft.exe','velodraft-mcp.exe'}
+    assert (folder/'Quick start.pdf').stat().st_size>1_000_000
+    assert (folder/'Third-party notices.txt').stat().st_size>100_000
+
+def check_archive(zip_path,scratch):
+    with zipfile.ZipFile(zip_path,'r') as archive:
+        assert archive.testzip() is None
+        archive.extractall(scratch/'extracted')
+    app=scratch/'extracted'/'Velodraft'
+    verify(app)
+    db=scratch/'data'
+    env={**os.environ,'VELODRAFT_DATA_DIR':str(db)}
+    process=subprocess.run([app/'Velodraft.exe','--self-test'],check=True,cwd=app,
+                            env=env,timeout=90,creationflags=subprocess.CREATE_NO_WINDOW)
+    test=json.loads((db/'self-test.json').read_text('utf-8'))
+    print('Extracted package',test)
+    assert test['result']=='ready' and test['data']['testReach']==454
+    assert test['data']['manual'] and test['data']['examples']==2
+    if args.mcp_python:
+        run(args.mcp_python.resolve(),'tests/mcp_smoke.py',app/'velodraft-mcp.exe')
+
+def build():
+    run('npm.cmd','run','build')
+    env={**os.environ,'CARGO_ENCODED_RUSTFLAGS':'--remap-path-prefix='+str(Path.home())+'=/local'}
+    run('cargo','build','--release','--locked','--bin','velodraft','--bin','velodraft-mcp','--bin','engine',env=env)
+
+def release(scratch,dest):
+    folder=scratch/'Velodraft'
+    examples=folder/'Example designs'
+    folder.mkdir()
+    for name in ('Velodraft.exe','velodraft-mcp.exe'):
+        shutil.copyfile(root/'target'/'release'/name,folder/name)
+    shutil.copyfile(root/'packaging'/'start.txt',folder/'START HERE.txt')
+    run(py,'packaging/examples.py',examples)
+    run(py,'packaging/notices.py',folder/'Third-party notices.txt')
+    run('node','packaging/samples.mjs',examples,folder/'Samples')
+    run('node','packaging/pictures.mjs',examples)
+    run('node','packaging/manual.mjs',folder/'Quick start.pdf')
+    verify(folder)
+    temp=scratch/'Velodraft.zip'
+    with zipfile.ZipFile(temp,'x',zipfile.ZIP_DEFLATED,compresslevel=8) as z:
+        for f in sorted(folder.rglob('*')):
+            if f.is_file():z.write(f,f.relative_to(scratch).as_posix())
+    check_archive(temp,scratch)
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    if dest.exists() or dest.is_symlink():raise FileExistsError(dest)
+    with dest.open('xb') as stream:stream.write(temp.read_bytes())
+    checksum=hashlib.sha256(dest.read_bytes()).hexdigest()
+    print(checksum,dest.name)
+    dest.with_suffix('.sha256').write_text(checksum+'  '+dest.name+'\n',encoding='ascii')
+
+if __name__=='__main__':
+    if sys.platform!='win32':sys.exit('Run this builder from a Windows x64 machine.')
+    if args.out.suffix.lower()!='.zip':sys.exit('Use a .zip output path.')
+    if args.out.exists():raise FileExistsError(args.out)
+    if not args.skip_build:build()
+    tmp=root/'.test-output'
+    tmp.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='package-',dir=tmp) as scratch:
+        release(Path(scratch),args.out.resolve())

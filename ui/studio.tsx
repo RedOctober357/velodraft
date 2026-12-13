@@ -3,9 +3,9 @@ import {rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
 import {compact} from './math'
-export type Modal='new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
+export type Modal='finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
-export type Boot={collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
+export type Boot={hasGuide?:boolean,hasExamples?:boolean,collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={id:string,window:string,note:string,token:string,doc:Doc}
 export type Bundle={doc:Doc,s:Solution,path?:string,source?:string}
 export const defaults=(p:Partial<Prefs>={}):Prefs=>({...firstPrefs,...p,shop:{...firstPrefs.shop,...p.shop,jig:{...firstPrefs.shop.jig,...p.shop?.jig},schedule:{...firstPrefs.shop.schedule,...p.shop?.schedule},guide:{...firstPrefs.shop.guide,...p.shop?.guide}},layers:{...firstPrefs.layers,...p.layers},print:{...firstPrefs.print,...p.print}})
@@ -99,7 +99,7 @@ export function useStudio(state:Boot,first:Bundle){
     setView('side');setModel('bike');setId('tt');setNotch('tt');setEnd('A');selectGap('');setProbe({});setStay('cs');setSim('sagged');setFocus(undefined)
     share(false);setProposal(undefined);setTool('select')
     addRecent(file.path||file.source)
-    if(file.source)say('Imported a copy. Save as .velo to keep your original intact.','ok')
+    if(file.source)say(file.source.toLowerCase().endsWith('.velo')?'Opened a working copy. Save it under your own name.':'Imported a copy. Save as .velo to keep your original intact.','ok')
  })
  const confirm=(job:()=>void)=>action(()=>{if(ref.current.doc===saved.current){job();return}later.current=job;setModal('discard')})
  const proceed=()=>{const job=later.current;later.current=null;setModal(undefined);job?.()}
@@ -167,9 +167,9 @@ export function useStudio(state:Boot,first:Bundle){
       setTool('select');setFailure('');play(false);setAngle(undefined);return
     }
     if(e.ctrlKey||e.metaKey){
-      if(e.key==='s'&&!modal){e.preventDefault();save(e.shiftKey);return}
+      if(e.key.toLowerCase()==='s'&&!modal){e.preventDefault();save(e.shiftKey);return}
       if(editing||modal)return
-      const commands:Record<string,()=>void>={z:e.shiftKey?redo:undo,y:redo,n:()=>setModal('new'),b:()=>setModal('projects'),o:()=>open(),p:()=>{setSub(page);setModal('export')},'0':fit,',':()=>setModal('settings')}
+      const commands:Record<string,()=>void>={k:()=>setModal('finder'),z:e.shiftKey?redo:undo,y:redo,n:()=>setModal('new'),b:()=>setModal('projects'),o:()=>open(),p:()=>{setSub(page);setModal('export')},'0':fit,',':()=>setModal('settings')}
       if(commands[e.key.toLowerCase()]){e.preventDefault();commands[e.key.toLowerCase()]()}
     }else if(!modal&&!editing){
       if(e.key==='f')fit()

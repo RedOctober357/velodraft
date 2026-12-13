@@ -1,0 +1,62 @@
+// Produce a self-contained, searchable, bookmarked Letter guide using only the practice data.
+import {chromium} from 'playwright-core'
+import {readFile,writeFile,mkdir} from 'node:fs/promises'
+import {existsSync} from 'node:fs'
+import path from 'node:path'
+const chapters=JSON.parse(await readFile('ui/lessons.json','utf8'))
+import {PDFDocument} from 'pdf-lib'
+const tmp='.test-output/manual',dest=process.argv[2]||'dist/Quick start.pdf'
+const browser=await chromium.launch({headless:true,executablePath:[process.env.BROWSER_PATH,'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe','C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'].find(f=>f&&existsSync(f))})
+try{
+ const p=await browser.newPage({viewport:{width:1056,height:816}})
+ const pic=async k=>'<figure><img alt="'+k+'" src="data:image/png;base64,'+(await readFile(path.join(tmp,k+'.png'))).toString('base64')+'"></figure>'
+ const style=await readFile('packaging/guide.css','utf8')
+ const logo=(await readFile('ui/brand.svg','utf8')).replaceAll('id="b"','id="vb"').replace('#b)','#vb)')
+ const font=(await readFile('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')).toString('base64')
+ const head=(label,k)=>'<header><a href="#home" class="logo">'+logo.replaceAll('vb','vb'+k)+'Velodraft</a><div class="tag">'+label+'</div></header>'
+ const num=n=>String(n).padStart(2,'0')
+ const count=2+chapters.reduce((n,[,rows])=>n+rows.length,0)
+ const foot=(page,to='toc')=>'<footer><span>Velodraft &nbsp; / &nbsp; Framebuilder’s guide</span><div><a href="#'+to+'">'+(to==='toc'?'Contents':'Start')+'</a><b>'+num(page)+'&nbsp; / &nbsp;'+num(count)+'</b></div></footer>'
+ const label=([k,title],page)=>'<a href="#'+k+'"><span>'+title+'</span><b>'+num(page)+'</b></a>'
+ let page=2,toc=[],topics=''
+ for(let [c,rows] of chapters){
+  let block='<article><h2>'+c+'</h2>'
+  for(let row of rows){
+   const [k,title,route,lead,a,b,d,note]=row
+   const bench=[2,3,4,5].includes(toc.length)
+   block+=label(row,++page)
+   const steps=[a,b,d].map(([h,desc],i)=>'<div><h3><b>'+(i+1)+'</b>'+h+'</h3><p>'+desc+'</p></div>').join('')
+   topics+='<section id="'+k+'">'+head(c,page)+'<div class="path">'+route+'</div><h1>'+title+'</h1><p class="lead">'+lead+'</p>'+
+    '<div class="pair">'+await pic(k)+'<div class="numbers">'+steps+'</div></div>'+
+    '<div class="note '+(bench?'bench':'')+'"><span class="head">'+(bench?'Bench check':'Remember')+'</span><p>'+note+'</p></div>'+foot(page)+'</section>'
+  }
+  toc.push(block+'</article>')
+ }
+ const contents='<section class="toc" id="toc">'+head('Quick start  /  Windows',2)+'<h1>Find a workflow</h1><p class="lead">Select any topic. Choose Contents at the bottom of a page to come back here.</p><div class="index"><div>'+toc.slice(0,3).join('')+'</div><div>'+toc.slice(3).join('')+'</div></div>'+foot(2,'home')+'</section>'
+ const cover='<section class="hero" id="home">'+head('Windows  /  Version 1.0',1)+'<div class="opening"><div><div class="intro">Quick start</div><h1>Framebuilder’s<br>guide</h1><p>Work through one practice bike, from the first dimensions to the marks on the blank.</p><a href="#toc" class="go">Browse the guide &nbsp; ›</a></div>'+
+  await pic('home')+'</div><div class="steps"><div><b>01 &nbsp; Open Velodraft</b><p>Extract the entire zip. Open the Velodraft folder and double-click Velodraft.exe. The MCP file is for Codex.</p></div><div><b>02 &nbsp; Start with the example</b><p>Press Ctrl+O. In Example designs choose Pine Ridge 29.velo. Press Ctrl+Shift+S to save your own copy.</p></div><div><b>03 &nbsp; Check the setup</b><p>Use the Samples folder for practice. Verify dimensions, scale, materials, fit and tooling before committing stock.</p></div></div>'+foot(1)+'</section>'
+ await p.setContent('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Velodraft · Framebuilder’s guide</title><style>@font-face{font-family:Guide;src:url(data:font/woff2;base64,'+font+') format("woff2");font-weight:100 900}'+style+'</style></head><body>'+cover+contents+topics+'</body></html>')
+ await p.emulateMedia({media:'print'})
+ const metrics=await p.evaluate(async()=>{
+  await document.fonts.ready
+  await Promise.all([...document.images].map(i=>i.decode()))
+  const result=[]
+  for(const el of document.querySelectorAll('section')){
+   const footer=el.querySelector('footer')
+   const slack=el.getBoundingClientRect().bottom-footer.getBoundingClientRect().bottom-33
+   const first=el.querySelector('h1'),lines=first.offsetHeight/parseFloat(getComputedStyle(first).lineHeight)
+   if(slack<-.5||el.scrollWidth>el.clientWidth+1||lines>(el.id==='home'?2.1:1.1))result.push([el.id,slack,lines])
+  }
+  return result
+ })
+ console.log('Page overflow',JSON.stringify(metrics))
+ const pdf=await PDFDocument.load(await p.pdf({printBackground:true,preferCSSPageSize:true,tagged:true,outline:true}))
+ console.log('Pages',pdf.getPageCount(),'expected',count)
+ if(metrics.length||pdf.getPageCount()!==count)throw Error('Check layout')
+ pdf.setTitle('Velodraft · Framebuilder’s guide')
+ pdf.setAuthor('Velodraft')
+ pdf.setSubject('Design, layout, bend and notch references for a practice bicycle')
+ pdf.setProducer('Velodraft');pdf.setCreator('Velodraft')
+ await mkdir(path.dirname(dest),{recursive:true});await writeFile(dest,await pdf.save())
+ console.log(dest)
+}finally{await browser.close()}

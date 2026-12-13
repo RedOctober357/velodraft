@@ -73,7 +73,7 @@ export function BookPreview({pages,error,index,move,skip,setSkip,map,toggle}:{pa
 export function Export(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,print=prefs.print
  const pats=usePatterns(),runs=useSchedule()
- const [category,selectCategory]=useState<OutputType>('paper')
+ const [category,selectCategory]=useState<OutputType>(v.sub==='image'||v.sub==='cad'||v.sub==='data'?v.sub:'paper')
  const [requested,tubePick]=v.sub.split('|')
  const first=(Object.keys(jobs).includes(requested)?requested:'Design') as Job
  const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch

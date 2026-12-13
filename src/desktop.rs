@@ -12,6 +12,18 @@ use velodraft::{collection::Collection,workshop};
 fn extension(path:&Path)->String{
     path.extension().and_then(|s|s.to_str()).unwrap_or_default().to_ascii_lowercase()
 }
+fn beside_app(name:&str)->Option<PathBuf>{
+    std::env::current_exe().ok()?.parent().map(|dir|dir.join(name))
+}
+fn practice(slider:bool)->Option<PathBuf>{
+    beside_app("Example designs").map(|p|p.join(if slider{"Slider practice.velo"}else{"Pine Ridge 29.velo"}))
+}
+// Examples supplied next to the application start as unsaved working copies.
+fn is_example(path:&Path)->bool{
+    let Some(folder)=beside_app("Example designs") else{return false};
+    let Some(dir)=path.parent() else{return false};
+    dir==folder||matches!((dir.canonicalize(),folder.canonicalize()),(Ok(a),Ok(b)) if a==b)
+}
 fn stamp_file(path:&Path)->Result<u64,String>{
     let mut h=DefaultHasher::new();read(path)?.hash(&mut h);Ok(h.finish())
 }
@@ -70,7 +82,7 @@ impl Desktop{
         let doc=read_doc(path)?;
         solve_doc(&doc)?;
         self.remember(path);
-        if ext=="velo"{
+        if ext=="velo"&&!is_example(path){
             self.known.insert(path.to_owned(),stamp_file(path)?);
             Ok(json!({"doc":doc,"path":path}))
         }else{Ok(json!({"doc":doc,"source":path,"path":""}))}
@@ -167,6 +179,7 @@ impl Desktop{
                 let prefs=read_json(&data.join("settings.json")).unwrap_or(json!({}));
                 let recover=if launch.is_null(){self.drafts()}else{vec![]};
                 return Ok(json!({"collection":collection,"launch":launch,"error":error,"prefs":prefs,"test":self.test,"diagnostic":self.test&&std::env::var_os("VELODRAFT_DATA_DIR").is_some(),"recent":self.recent,
+                    "hasGuide":beside_app("Quick start.pdf").is_some_and(|p|p.is_file()),"hasExamples":practice(false).is_some_and(|p|p.is_file())&&practice(true).is_some_and(|p|p.is_file()),
                     "aiFolder":documents(),"version":env!("CARGO_PKG_VERSION"),"recover":recover}))
             }
             "ready"|"failed"=>{
@@ -229,6 +242,14 @@ impl Desktop{
                 let ext=match extension(&file).as_str(){"png"=>"png","jpg"|"jpeg"=>"jpeg","webp"=>"webp",_=>return Err("Choose a PNG, JPEG or WebP.".into())};
                 if fs::metadata(&file).map_err(explain)?.len()>12*1024*1024{return Err("Use an image smaller than 12 MB.".into())}
                 return Ok(json!(format!("data:image/{ext};base64,{}",STANDARD.encode(fs::read(file).map_err(explain)?))))
+            }
+            "practice"=>{
+                let file=practice(a["slider"]==true).filter(|p|p.is_file()&&!p.is_symlink()).ok_or("Keep the Example designs folder beside Velodraft.exe.")?;
+                return self.open(&file)
+            }
+            "guideBook"=>{
+                let file=beside_app("Quick start.pdf").filter(|p|p.is_file()&&!p.is_symlink()).ok_or("Keep Quick start.pdf beside Velodraft.exe.")?;
+                if !self.test{Command::new("explorer.exe").arg(file).spawn().map_err(explain)?;}
             }
             "openFolder"=>{
                 let folder=match a["kind"].as_str(){Some("workshop")=>data.join("Workshop backups"),Some("history")=>data.join("Previous"),Some("drafts")=>data.join("Drafts"),_=>documents()};

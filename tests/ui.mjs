@@ -29,7 +29,7 @@ const save=async()=>{
 }
 const run=async(name,test)=>{
  await p.goto('about:blank')
- for(const k of ['prefs','launch','open','saved','proposal','draft','projects','cards','workshop','previousShop'])delete memory[k]
+ for(const k of ['prefs','launch','open','saved','proposal','draft','projects','cards','workshop','previousShop','guide','example','slider','openedGuide'])delete memory[k]
  await ui.load()
  try{
    await test()
@@ -544,6 +544,40 @@ try{
    assert.match(strFromU8(tables['rear.csv']),/Forward of axle/)
    assert.match(strFromU8(tables['mounts.csv']),/X skin mm/)
    assert.match(strFromU8(tables['bends.csv']),/Turn stock/)
+ })
+ await run('Search tools by bench terms and leave the original bike unchanged',async()=>{
+   memory.example=await call('new',{bike:'trail',name:'Pine Ridge 29'})
+   memory.slider=await call('new',{bike:'trail',name:'Slider practice'})
+   memory.guide=true
+   await ui.load()
+   const find=async phrase=>{
+    await p.keyboard.press('Control+k')
+    await value('Search tools and instructions').fill(phrase)
+    await p.waitForSelector('.finderPane')
+   }
+   const enter=async()=>{await p.keyboard.press('Enter');await wait(170)}
+   await find('upside down')
+   assert.match(await p.locator('.practiceCue').innerText(),/Example only/)
+   assert.equal(await p.locator('[role=option]').count(),2)
+   await p.keyboard.press('ArrowDown')
+   assert.equal(await p.locator('[aria-selected=true]').first().getAttribute('id'),'found-mill-b')
+   await enter()
+   await p.locator('.objectView').waitFor()
+   await find('paper wrap');await enter()
+   assert.ok(await p.getByRole('button',{name:'Wrap PDF'}).count())
+   await find('bend start');await enter()
+   await p.locator('.bendtable').waitFor()
+   await find('die radius');await enter()
+   await value('Die settings').waitFor()
+   await p.keyboard.press('Escape')
+   await find('oneup');await click('Open PDF guide');await poll(()=>memory.openedGuide,'manual')
+   await click('Slider practice')
+   await poll(async()=>await p.locator('.project').innerText()==='Slider practice','practice design')
+   await p.keyboard.press('Control+k')
+   await value('Search tools and instructions').fill('zzzzzzz');await p.getByText('No matching tools').waitFor()
+   await click('Clear search');await click('Pine Ridge 29')
+   await poll(async()=>await p.locator('.project').innerText()==='Pine Ridge 29','example copy')
+   assert.equal(memory.saved,undefined)
  })
 }finally{await ui.close()}
 

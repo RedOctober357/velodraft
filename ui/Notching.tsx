@@ -61,6 +61,7 @@ function MillControls({cut}:{cut:CutView}){
 export function Notching(){
  const v=useV(),{notch,setNotch,doc,collapsed}=v
  const [tab,change]=useState('mill')
+ useEffect(()=>{if(v.sub.startsWith('find-notch/')){change(v.sub.slice(11));v.setSub('')}},[v.sub])
  const all=usePatterns()
  const list=all?activeIds(doc.design,v.s).filter(id=>all.some(p=>p.id===id)):[]
  const id=list.includes(notch)?notch:list[0]

@@ -1,0 +1,54 @@
+# Velodraft with Codex
+
+The optional server uses standard input and output. It uses the same geometry engine as the editor. There is no HTTP service. The Windows application and the server need to run as the same Windows account for sharing.
+
+## Connect
+
+In a Codex installation with the MCP CLI, check `codex mcp list` first. If an entry named `velodraft` already points to the correct file you are ready. If it is absent, open PowerShell in the extracted Velodraft folder and run the following once.
+
+```powershell
+$exe = (Get-Item -LiteralPath '.\velodraft-mcp.exe').FullName
+codex mcp add velodraft -- $exe
+codex mcp get velodraft
+```
+
+Use a fresh Codex session after registration. Keep the executable at the registered location. If the entry is already in use by another server, inspect it before changing the configuration. [Codex MCP reference](https://developers.openai.com/codex/mcp/)
+
+## Work on the current drawing
+
+1. Open the desired bike in Velodraft. Choose the robot icon and turn on **Share this design**.
+2. In Codex, ask it to read the shared design. Identify the window explicitly if several are shared.
+3. Ask for a read-only comparison, then an edit proposal. Check the dimensions and any warnings in the editor.
+4. Accept or reject the proposal. Accepting it adds an Undo step. Save separately if desired.
+5. Turn off sharing when finished. A new drawing or a closed window ends the current share.
+
+Try these prompts with the practice copies.
+
+- “For this bike, compare the OneUp V3 options. Show why each longer post fails and how much insertion space is left. Make no edits.”
+- “List the drive chainstay starts, straight feeds, stock turns and stripe clocks from A. Repeat from B. Explain where to look from.”
+- “Show the top tube setup at both ends with square at 90 degrees. Give the free-end direction, both stripe clocks and any limits on the receiver.”
+- “Preview 5 mm more reach. Hold stack, check the front-center, and show a change table. Submit a proposal after the checks.”
+- “Use the active shop profile to review the fixture readings and die assignments. Do not change the drawing.”
+
+## Data boundary
+
+- A desktop window publishes a temporary snapshot only while sharing is enabled. Responses sent through the MCP client can become part of a conversation. Share only data appropriate to that client.
+- The **Include workshop settings** switch is separate. It shares the active fixture, die parameters and calibration data, defaults and feed settings. It omits die notes and unrelated fixture profiles.
+- File work is confined to copies placed in the **AI projects** folder under `%LOCALAPPDATA%\Velodraft`. The button in the sharing dialog opens that folder. Do not point it at a customer archive.
+- The client maintains a private drawing in the current server process. A live proposal is tied to the shared revision. If the drawing changed, load it again. Pending proposals must be resolved before sending another.
+- `save_copy` uses a new name. `export_guide` creates tracing geometry. Neither replaces an existing user project. Opening the original .bcad in an editor or enabling sharing is separate from distributing it.
+- The default model uses millimeters and degrees. Names, notes, design inputs and measurements can be sensitive. A private drawing can persist in a running client after sharing stops. End the client session when needed.
+
+## Tools
+
+| Task | Tool names |
+| --- | --- |
+| Select a working copy | `list_open_bikes`, `read_open_bike`, `list_projects`, `load_project`, `new_bike` |
+| Inspect standards and inputs | `list_standards`, `find_components`, `describe_inputs`, `get_design`, `measurements` |
+| Evaluate fit | `compare_posts`, `fit_limits`, `travel_curve`, `slider_range`, `boss_layout` |
+| Plan fabrication | `preview_stay_tail`, `bend_schedule`, `preview_flange`, `miter_setups`, `export_guide` |
+| Read shop settings | `list_tooling`, `fixture_setup`, `preview_die_setup` |
+| Review and edit | `preview_changes`, `patch_design`, `apply_component`, `compare_design`, `undo_change` |
+| Deliver an edit | `propose_changes`, `save_copy` |
+
+Use `tools/list` for the installed schemas. Check solver warnings, missing surfaces and calibration flags before using any output in the shop.

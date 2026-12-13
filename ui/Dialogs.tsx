@@ -157,12 +157,13 @@ function Help(){
  const v=useV()
  return <ModalBox title="Working in Velodraft" foot={<><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>References</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
   <div className="pad stack">
-   <h3>From design to drawing</h3>
+   <div className="toolTips"><Button kind="subtle" icon={BookOpen} onClick={()=>v.setModal('finder')}>Find a tool · Ctrl+K</Button>{v.state.hasGuide&&<Button onClick={()=>rpc('guideBook').catch(v.problem)}>Framebuilder’s guide</Button>}</div>
+    <h3>From design to drawing</h3>
    <p>Start a new bike, drag a .bcad file into the window or choose Open. The editable copy saves as .velo. Click a part in the side view to inspect it.</p>
    <p>Pick a measurement method in Geometry. Changing methods captures the current shape at full precision. Select a blue dimension to edit it, or turn on drag handles in Layers.</p>
    <p>Use Stays for tube shape, feed marks and bend rotations. In Notching, identify A and B before moving stock. Use the reference stripes on the clock, paper wrap and tracing collar.</p>
    <p>Compare your bike to an open-file reference or a snapshot. Changing a value recalculates the entire design, including the shop sheets.</p>
-   <table className="table"><tbody>{[['Ctrl + N / O','New / open'],['Ctrl + S','Save'],['Ctrl + P','Export or preview PDF'],['Ctrl + Z / Y','Undo / redo'],['1 – 5','Switch workspaces'],['F / Ctrl + 0','Fit drawing'],['D / G','Dimensions / grid'],['M','Measure between points'],['Esc','Exit tool or close panel'],['Scroll / drag','Zoom / pan'],['Shift while dragging','0.1 mm increments']].map(([k,n])=><tr key={k}><td>{n}</td><td>{k}</td></tr>)}</tbody></table>
+   <table className="table"><tbody>{[['Ctrl + N / O','New / open'],['Ctrl + S','Save'],['Ctrl + Shift + S','Save as a copy'],['Ctrl + B','Browse a design folder'],['Ctrl + ,','Settings and shop backups'],['Ctrl + P','Export or preview PDF'],['Ctrl + Z / Y','Undo / redo'],['1 – 6','Switch workspaces'],['F / Ctrl + 0','Fit drawing'],['D / G','Dimensions / grid'],['M','Measure between points'],['Esc','Exit tool or close panel'],['Scroll / drag','Zoom / pan'],['Shift while dragging','0.1 mm increments']].map(([k,n])=><tr key={k}><td>{n}</td><td>{k}</td></tr>)}</tbody></table>
   </div>
  </ModalBox>
 }
@@ -231,6 +232,7 @@ import {BendDialog} from './BendView'
 import {Projects} from './Projects'
 import {JigProfiles} from './JigProfiles'
 import {Dies} from './DieLab'
+import {Finder} from './Finder'
 export function Dialogs(){
  const v=useV()
  switch(v.modal){
@@ -259,6 +261,7 @@ export function Dialogs(){
   case 'workshop':return <Workshop/>
   case 'settings':return <Preferences/>
   case 'recovery':return <Recovery/>
+  case 'finder':return <Finder/>
   case 'help':return <Help/>
   case 'share':return <AI/>
   case 'sources':return <Sources/>

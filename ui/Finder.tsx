@@ -1,0 +1,139 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {ArrowRight,BookOpen,ChevronRight,FilePlus2,Search,X} from 'lucide-react'
+import {useV,Modal,Studio} from './studio'
+import {FileResult,rpc} from './bridge'
+import {Button,IconButton,ModalBox} from './Controls'
+import {Panel,Page} from './types'
+import lessons from './lessons.json'
+import './finder.css'
+
+type Step=[string,string]
+type Lesson=[string,string,string,string,Step,Step,Step,string]
+type Result={key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
+const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
+const aliases:Record<string,string>={
+ library:'sample files practice example import open folder recent bcad reuse designs',new:'boost 32 inch wheels standards start from scratch template',tubes:'oval taper butts thickness trim profile mass steel titanium',
+ three:'3d orbit rotate spinning spatial frame assembly',post:'oneup dropper insertion travel stop v3 seatpost diameter',bars:'oneup cockpit grip stem backsweep rise trim width handlebars',
+ sag:'fork sag compress bottom out travel',gap:'clearance overlap closest tire chainring crank hits rubs collision tyre tire clearance',
+ mounts:'bottle water cage rivnut mounting bosses cargo place drill hole',cs:'bend start distance mark feed bend end chainstay length straight',ss:'seatstay views rear triangle orientation left right projection',installed:'section installed cross section tire pair',
+ dies:'die radius cobra toob bender tools die library defaults bend radius groove',test:'springback compensate overbend calibrate angle pointer offcut bend allowance',
+ bend:'rehearse rotate rotation bend sequence roll turn bender marks index directions die clock',feed:'reverse stock direction bender from b rotate', 
+ 'stay-pdf':'print chainstay seatstay stay drawing pdf full size tile map 1 1 actual',
+ 'mill-a':'mill angle 87 3 degrees square negative bridgeport notch miter mitre tilt upside down cutter single double stripe', 
+ 'mill-b':'flip upside down reversed other end miter mitre turn head tube top tube spindle',clock:'bb seat tube relief second pass notch end view cut clock rotation down tube',
+ wrap:'notch miter paper template taped wrap print cutout',guide:'stl 3d print tracing guide notch miter collar fit ring template sleeve',
+ slider:'axle dropouts dso 22 sliding slot paragon tension single speed gear belt',flange:'round hood flange pad ends dropout seatstay',
+ jig:'jig creator cobra axis readings axle center tooling spacer adapter',profiles:'fixture calibration custom jig scale offset custom zero',
+ packet:'workshop packet all reports print book',backup:'backup restore transfer setup shop equipment settings',codex:'ai mcp server proposal share codex chatgpt'
+}
+const actions=(v:Studio)=>{
+ const dialog=(m:Modal,sub='')=>{v.setSub(sub);v.setModal(m)}
+ const page=(p:Page)=>{v.go(p);v.setCollapsed(false)}
+ const panel=(p:Panel)=>{v.dismiss();v.inspect(p);v.setView('side')}
+ const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
+ const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
+ const send:Record<string,[string,()=>void]>={
+  library:['Browse designs',()=>dialog('projects')],new:['New bike',()=>dialog('new')],
+  tubes:['Edit tubes',()=>panel('Tubes')],three:['Show in 3D',()=>{page('Design');v.setView('spatial')}],
+  post:['Compare posts',()=>dialog('post')],bars:['Compare bars',()=>dialog('bars')],sag:['Compare positions',()=>dialog('sag')],
+  gap:['Check gaps',()=>page('Clearance')],mounts:['Place bosses',()=>dialog('mounts')],
+  cs:['Chainstay bends',()=>stay('bends',v.stay.endsWith('L')?'csL':'cs')],ss:['Seatstay bends',()=>stay('bends',v.stay.endsWith('L')?'ssL':'ss')],
+  installed:['Installed pair',()=>stay('installed')],dies:['Manage dies',()=>dialog('dies')],test:['Manage dies',()=>dialog('dies')],
+  bend:['Rehearse bends',()=>dialog('rehearse',v.stay+'|0')],feed:['Rehearse bends',()=>dialog('rehearse',v.stay+'|0')],
+  'stay-pdf':['Stay PDF',()=>dialog('export','Stays')],'mill-a':['Check orientation',()=>notch('inspect')],'mill-b':['Check orientation',()=>notch('inspect')],clock:['Check orientation',()=>notch('inspect')],
+  wrap:['Paper wrap',()=>notch('wrap')],guide:['3D guide',()=>notch('guide')],slider:['Sliding dropouts',()=>dialog('slider')],flange:['Dropout flange',()=>dialog('flange')],
+  jig:['Fixture setup',()=>page('Fixture')],profiles:['My fixtures',()=>dialog('jigs')],
+  packet:['Workshop packet',()=>dialog('export','Pack')],backup:['Shop backups',()=>dialog('workshop')],codex:['Share with Codex',()=>dialog('share')]
+ }
+ const all:Result[]=[]
+ for(const [category,items] of lessons as unknown as [string,Lesson[]][])for(const row of items){
+   const [key,title,label,desc]=row
+   const [button,run]=send[key]
+   all.push({key,title,label,desc,category,button,run,alias:aliases[key]??'',extra:row})
+ }
+ const add=(key:string,title:string,alias:string,label:string,desc:string,run:()=>void,button='Open tool')=>all.push({key,title,category:'More tools',label,alias,desc,run,button})
+ add('geo','Change the measurement method','reach stack front center top tube seat angle trail bb height drop horizontal geometry steering','Design  /  Geometry','Choose which measurements drive the drawing. Use the converted values to preserve the frame when switching pairs.',()=>panel('Geometry'))
+ add('fit','Set the rider position','rider fit body leg inseam proportions hands saddle fit','Fit','Compare body dimensions, saddle and grip position on the current bike.',()=>page('Fit'))
+ add('wheels','Lay out wheels and tires','erd spoke wheelset hub boost rims 32 tire bead seat','Design  /  Wheels','Set the bead seat diameter, actual tire size, axle and hub dimensions. Check both wheels separately.',()=>panel('Wheels'))
+ add('library-parts','Browse the component library','parts standards preload saved favorites presets','Design  /  Library','Review dimensions before applying a component preset or saved part to the current bike.',()=>panel('Library'))
+ add('br','Place a stay bridge','bridge hole seat chain rear tire fender mudguard','Stays  /  Bridge','Choose the stay pair and verify the actual attachment, tire gap and end profiles.',()=>stay('bridge'))
+ add('parts','Set up a drivetrain','gear crank 8 bolt cranks chainline chain ring cassette transmission','Design  /  Parts','Choose chainring and crank dimensions, then review ring clearance on the drive side.',()=>{panel('Parts');v.setTopic('Drivetrain')})
+ add('paint','Change paint and finishes','finish color paint decals logo','Design  /  Finish','Choose colors for the frame and components. Review the side view before exporting the drawing.',()=>panel('Finish'))
+ add('draw','Annotate the drawing','dimensions labels notes annotation reference photo drawing','Design  /  Drawing','Set drawing annotations and reference points. Check your dimensions before exporting.',()=>panel('Drawing'))
+ add('stock','Print the cut list','butt length tube mass angle sizes stock report pdf','Export  /  Tube cut list','Review stock dimensions, allowances and warnings on a combined sheet.',()=>dialog('export','Cut'))
+ add('scale','Check printer scaling','scale test 100 percent ruler calibration printer paper','Export  /  Printer scale check','Print at Actual size. Measure both axes before relying on a full-size drawing.',()=>dialog('export','Scale'))
+ add('strips','Marking strips for a straight blank','ruler tape measure 1 1 print bending marking strip','Export  /  Blank marking strips','Use an overlapping strip to transfer marks from one origin. Verify your feed end, lead, tail and die before marking stock.',()=>dialog('export','Strips|'+v.stay))
+ add('tiling','Full-size frame drawing','blueprint 1 1 full size tile paper template poster scale pdf','Export  /  Full-size frame','Tile the frame across several sheets. The tile map lets you skip blank pages and reprint selected sheets.',()=>dialog('export','Full'))
+ add('cad','Export a DXF drawing','cad autocad dwg dxf drawing vector','Export  /  CAD','Export frame, stay or miter profiles in millimeters. Recheck the units when opening a DXF in another program.',()=>dialog('export','cad'))
+ add('data','Save a CSV table','tables excel spreadsheet measurements csv report data','Export  /  Data','Choose a measurement table and save it for a spreadsheet or shop record.',()=>dialog('export','data'))
+ add('image','Save a bike illustration','photo image png svg illustration','Export  /  Image','Choose a view, layers and output dimensions for the illustration.',()=>dialog('export','image'))
+ add('setup','Change settings','dark mode light preferences units metric imperial inch inches decimal','Settings','Set display units and drawing preferences. The underlying model and fabrication measurements use millimeters.',()=>dialog('settings'))
+ add('help','See keyboard shortcuts','keyboard hotkeys shortcuts commands','Help','Learn the drawing controls and shortcuts.',()=>dialog('help'))
+ return all
+}
+function score(row:Result,q:string){
+ if(!q)return 0
+ const title=plain(row.title),alias=plain(row.alias+' '+row.button),label=plain(row.label),desc=plain(row.desc+' '+(row.extra?.slice(4).flat().join(' ')??''))
+ let total=title.includes(q)?60:alias.includes(q)?50:label.includes(q)?35:0
+ for(const word of q.split(/\s+/)){
+   if(title.includes(word))total+=18
+   else if(alias.includes(word))total+=14
+   else if(label.includes(word))total+=10
+   else if(desc.includes(word))total+=1
+   else return -1
+ }
+ return total
+}
+export function Finder(){
+ const v=useV(),[query,search]=useState(''),[index,set]=useState(0)
+ const input=useRef<HTMLInputElement>(null),menu=useRef<HTMLDivElement>(null)
+ const normalized=plain(query).replace(/\s+/g,' ').trim()
+ const results=actions(v).map(row=>({row,weight:score(row,normalized)})).filter(x=>x.weight>=0).sort((a,b)=>b.weight-a.weight).map(x=>x.row)
+ const selected=results[index],lesson=selected?.extra
+ const change=(q:string)=>{search(q);set(0)}
+ useEffect(()=>{input.current?.focus()},[])
+ useEffect(()=>{menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})},[index,normalized])
+ const practice=async(slider=false)=>{
+    try{const f=await rpc<FileResult>('practice',{slider});v.launch(f)}catch(e){v.problem(e)}
+ }
+ const onKey=(e:React.KeyboardEvent)=>{
+   if(!results.length)return
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+     set(i=>(i+(e.key==='ArrowDown'?1:-1)+results.length)%results.length)
+   }else if(e.key==='Enter'&&e.target===input.current&&selected)selected.run()
+   else return
+   e.preventDefault()
+ }
+ return <ModalBox title="Find a tool" tag="Workshop guide   /   Ctrl + K" extra="finderBox" foot={<>
+  {v.state.hasGuide&&<Button icon={BookOpen} onClick={()=>rpc('guideBook').catch(v.problem)}>Open PDF guide</Button>}
+  <div className="grow"/>
+  <Button onClick={v.dismiss}>Cancel</Button>
+  {selected&&<Button kind="primary" onClick={selected.run}>{selected.button}<ArrowRight size={15}/></Button>}
+ </>}>
+ <div className="finderTop">
+  <Search size={18}/><input type="text" aria-label="Search tools and instructions" ref={input} placeholder="Try “bend start”, “upside down” or “OneUp”" value={query} onChange={e=>change(e.target.value)} onKeyDown={onKey} role="combobox" aria-controls="toolList" aria-expanded="true" aria-autocomplete="list" aria-activedescendant={selected?'found-'+selected.key:undefined}/>
+  {query&&<IconButton title="Clear search" icon={X} onClick={()=>{change('');input.current?.focus()}}/>}
+  <span aria-live="polite">{results.length} {results.length===1?'tool':'tools'}</span>
+ </div>
+ {selected?<div className="finderGrid">
+    <div id="toolList" role="listbox" aria-label="Matching tools" className="scroll toolList" ref={menu} onKeyDown={onKey}>
+     {results.map((r,i)=><React.Fragment key={r.key}>
+      {(!normalized&&r.category!==results[i-1]?.category)&&<div className="groupName">{r.category}</div>}
+      <button role="option" id={'found-'+r.key} aria-selected={i===index} tabIndex={-1} onClick={()=>{set(i);input.current?.focus()}} onDoubleClick={r.run}>{r.title}<ChevronRight size={13}/></button>
+     </React.Fragment>)}
+    </div>
+    <article className="scroll finderPane" key={selected.key}>
+     <div className="overline">{selected.label}</div>
+     <h2>{selected.title}</h2>
+     {lesson&&<div className="practiceCue"><BookOpen size={13}/>{selected.key==='slider'||selected.key==='flange'?'Slider practice':'Pine Ridge 29'} · Example only. Read your values in the tool.</div>}
+     <p>{selected.desc}</p>
+     {lesson&&<>{(lesson.slice(4,7) as Step[]).map(([title,detail],n)=><div className="finderStep" key={title}><b>{n+1}</b><div><h3>{title}</h3><p>{detail}</p></div></div>)}
+     <div className="finderNote">{lesson[7]}</div></>}
+     {v.state.hasExamples&&<div className="finderPractice"><span>Practice with a copy</span>
+     <button className="textlink" onClick={()=>practice(false)}><FilePlus2 size={15}/>Pine Ridge 29</button>
+     <button className="textlink" onClick={()=>practice(true)}><FilePlus2 size={15}/>Slider practice</button></div>}
+    </article>
+  </div>:<div className="finderEmpty"><Search size={27}/><h3>No matching tools</h3><p>Try a shorter phrase or choose one of these topics.</p>
+   <div>{['Die radius','Notch','Dropper','Print'].map(q=><Button key={q} onClick={()=>{change(q);input.current?.focus()}}>{q}</Button>)}</div></div>}
+ </ModalBox>
+}

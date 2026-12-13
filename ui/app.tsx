@@ -1,6 +1,6 @@
 import React,{useState,useEffect,Component} from 'react'
 import {createRoot} from 'react-dom/client'
-import {PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
+import {Search,PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
 import './app.css'
 import './shop.css'
 import './projects.css'
@@ -49,7 +49,7 @@ function Header(){
     <Button kind="primary" icon={Download} onClick={()=>{v.setSub(v.page);setModal('export')}}>Export</Button>
    </div>
    {menu&&<><div className="catch" onClick={()=>show(false)}/><div className="pop filemenu" onClick={()=>show(false)}>
-   {([['New bike',FilePlus2,()=>setModal('new'),'Ctrl+N'],['Open design',FolderOpen,()=>v.open(),'Ctrl+O'],['Browse design folder',Archive,()=>setModal('projects'),'Ctrl+B'],['Save',Save,()=>v.save(),'Ctrl+S'],['Save as…',CopyPlus,()=>v.save(true),''],['Project details',PenLine,()=>setModal('name'),''],['Compare designs',GitCompare,()=>setModal('compare'),''],['Print & export',Printer,()=>{v.setSub(v.page);setModal('export')},'Ctrl+P']] as const).map(([title,Icon,fn,key])=><button key={title} className="rowbtn" onClick={fn}><Icon size={16}/>{title}<small>{key}</small></button>)}
+   {([['New bike',FilePlus2,()=>setModal('new'),'Ctrl+N'],['Open design',FolderOpen,()=>v.open(),'Ctrl+O'],['Browse design folder',Archive,()=>setModal('projects'),'Ctrl+B'],['Save',Save,()=>v.save(),'Ctrl+S'],['Save as…',CopyPlus,()=>v.save(true),'Ctrl+Shift+S'],['Project details',PenLine,()=>setModal('name'),''],['Compare designs',GitCompare,()=>setModal('compare'),''],['Print & export',Printer,()=>{v.setSub(v.page);setModal('export')},'Ctrl+P']] as const).map(([title,Icon,fn,key])=><button key={title} className="rowbtn" onClick={fn}><Icon size={16}/>{title}<small>{key}</small></button>)}
    {v.recent.length>0&&<><div className="menucap">Recent designs</div>{v.recent.slice(0,5).map(f=><button key={f} className="rowbtn" title={f} onClick={()=>v.open(f)}>{f.split(/[\\/]/).at(-1)}</button>)}</>}
    </div></>}
  </header>
@@ -59,7 +59,7 @@ function Rail(){
  return <aside className="rail">
   <button className="newbtn" title="New bike (Ctrl+N)" onClick={()=>v.setModal('new')}><Plus size={20}/><span>New</span></button>
   <div className="railpart">{panels.map(([label,Icon])=><button key={label} className={label===v.panel&&v.page==='Design'&&!v.collapsed?'chosen':''} onClick={()=>v.inspect(label)}><Icon size={20}/><span>{label}</span></button>)}</div>
-  <div className="railfoot"><IconButton title="Share with Codex" icon={Bot} size={20} active={v.sharing} onClick={()=>v.setModal('share')}/>
+  <div className="railfoot"><IconButton title="Find a tool (Ctrl+K)" icon={Search} size={19} onClick={()=>v.setModal('finder')}/><IconButton title="Share with Codex" icon={Bot} size={20} active={v.sharing} onClick={()=>v.setModal('share')}/>
    <IconButton title="Help & shortcuts" icon={HelpCircle} size={19} onClick={()=>v.setModal('help')}/>
    <IconButton title="Settings" icon={Settings} size={19} onClick={()=>v.setModal('settings')}/></div>
  </aside>
@@ -92,7 +92,7 @@ function StudioUI({state,first}:{state:Boot,first:Bundle}){
  const v=useStudio(state,first)
  useEffect(()=>{
    const ready=async()=>{
-     const verified=state.diagnostic?await diagnostic():{}
+     const verified=state.diagnostic?await diagnostic(state):{}
      return rpc('ready',{name:first.doc.name,reach:first.s.m.reach,...verified})
    }
    ready().catch(e=>{v.problem(e);rpc('failed',{message:errorText(e)}).catch(()=>{})})

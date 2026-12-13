@@ -1,0 +1,46 @@
+VELODRAFT    /    FRAME DESIGN FOR WINDOWS
+
+GET STARTED
+
+1. Extract the entire ZIP to a folder where you can save files.
+2. Open the Velodraft folder. Double-click Velodraft.exe.
+   The separate velodraft-mcp.exe is for Codex.
+3. Press Ctrl+K, type "bend start", and click Pine Ridge 29 under
+   Practice with a copy. Or use Ctrl+O to open a .velo or .bcad file.
+4. Save your working copy with Ctrl+Shift+S. Give it a distinct name.
+5. Open Quick start.pdf next to the app for the illustrated walkthrough.
+   Practice drawings, a test ring and the split tracing guide are in Samples.
+
+Try Ctrl+K and search for "upside down", "die radius", "dropper",
+"bridge", "sliding", "printer" or "wrap". Press Enter to open the tool.
+The guide describes the example bikes. The tool uses your open design.
+
+SHOP CHECKS
+
+Use paper marked 1:1 at Actual size. Measure BOTH axes of the scale sheet.
+Match the revision, tube ID, A and B ends, and drive side before using a drawing.
+Verify every die, calibration, datum, stock profile and orientation on scrap.
+Measure the actual components. Recheck imported values and all flagged items.
+A drawing, positive clearance or closed outline does not assess structural safety.
+Use tracing sleeves only to mark the tube. Remove before any work on the part.
+
+YOUR FILES
+
+The app reads supported .bcad fields and saves editable projects as .velo.
+Keep your originals. A .velo file may contain notes and reference images.
+Use Ctrl+B to browse designs and Ctrl+P to preview or save drawings.
+Use Settings > Shop backups after calibrating your dies and fixture.
+Previous file versions and recovery data are in %LOCALAPPDATA%\Velodraft.
+This is a local desktop app. Windows 11 x64 and the Edge WebView2 runtime
+are needed. No developer tools are needed for the packaged version.
+
+OPTIONAL CODEX CONNECTION
+
+After the Velodraft MCP server is registered, start a fresh Codex session.
+Click the robot icon to share one window. Share workshop settings separately
+if you want to include them. Review proposals in the editor, then save.
+Information returned to Codex can become part of your chat.
+Keep the registered executable at its configured location.
+
+Velodraft is an independent implementation. Manufacturer and product names
+identify interfaces and presets. Check the exact part revision before use.

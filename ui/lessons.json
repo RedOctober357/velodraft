@@ -1,0 +1,588 @@
+[
+  [
+    "Getting started",
+    [
+      [
+        "library",
+        "Open a practice frame",
+        "Project menu  /  Browse design folder",
+        "Open Pine Ridge 29 first. Its geometry matches the sample PDFs, DXFs and tracing guide.",
+        [
+          "Find the folder",
+          "Press Ctrl+B and choose Example designs beside Velodraft.exe. Select a card to see its dimensions."
+        ],
+        [
+          "Keep a working copy",
+          "Open Pine Ridge 29 and press Ctrl+Shift+S. Give your copy a new name and place it in your own project folder."
+        ],
+        [
+          "Find a similar frame",
+          "Try the Table view. Search for hub=148 reach>=440 to see frames that satisfy both conditions."
+        ],
+        "Opening a BikeCAD file imports supported measurements. Save to a new .velo file. Keep the original for comparison, including any drawing notes and unsupported parts."
+      ],
+      [
+        "new",
+        "Choose the driving dimensions",
+        "New  /  Geometry",
+        "Start with a bike type. Choose the wheels, hub interfaces and fork before setting the final geometry.",
+        [
+          "Pick standards",
+          "Try a mixed-wheel build. Check the bead seat diameters, actual tire heights and front and rear spacing. Boost rear sets the hub to 148 mm."
+        ],
+        [
+          "Set the front pair",
+          "Choose reach and stack, front-center and head tube, or another available pair. Enter the two measurements you want held."
+        ],
+        [
+          "Set the other references",
+          "Choose how you measure rear length, BB position and seat length. Check the preview before creating the bike."
+        ],
+        "Changing the driving pair first converts the current dimensions. Parts that affect axle height can still move dependent points. Review the frame after a fork or tire change."
+      ],
+      [
+        "tubes",
+        "Check the stock at both ends",
+        "Design  /  Tubes",
+        "Describe the tube that is on the bench. A profile change can affect both the miter and clearance.",
+        [
+          "Read the end labels",
+          "Select a tube and check which joint is A. The stock drawing runs from A to B. Keep the same labels on your blank."
+        ],
+        [
+          "Define the sections",
+          "Enter measured outside sizes, oval orientation and taper. Make sure the stock profile still matches after trimming."
+        ],
+        [
+          "Check the butts",
+          "Set the wall and stock transitions. Review the remaining butt at each end in Individual stock reports under Export."
+        ],
+        "Tube mass is an estimate. Confirm the material, stock length and wall schedule independently. This program does not analyze fatigue life or structural strength."
+      ],
+      [
+        "three",
+        "Inspect the assembled bike",
+        "Design  /  3D",
+        "Look at the frame along an axle, from above or in an orbit view. Use the turning controls to explore the layout.",
+        [
+          "Isolate the frame",
+          "Open the 3D view above the drawing. Select the frame alone to see tube centerlines, offsets and junctions."
+        ],
+        [
+          "Change your viewpoint",
+          "Drag to orbit and use the wheel to zoom. Try the top view to see the rear triangle around the tire."
+        ],
+        [
+          "Move one part at a time",
+          "Compare steering, crank rotation and fork positions. Return to the original pose before comparing another frame."
+        ],
+        "Hardware is schematic. Verify material gaps with dimensions in Clearance, fork comparisons and actual parts. The 3D pose does not certify freedom from contact."
+      ]
+    ]
+  ],
+  [
+    "Components and fit",
+    [
+      [
+        "post",
+        "Fit a OneUp V3",
+        "Design  /  Parts  /  Seatpost",
+        "Use your pedaling rail height, finished bore and measured insertion depth to compare travel options.",
+        [
+          "Set the rider first",
+          "Establish the saddle and rail position. Check the collar lip and the rail height above the clamp at full extension."
+        ],
+        [
+          "Measure usable room",
+          "Enter the first real obstruction, routing space and the frame minimum insertion. Check bends, bottle hardware and the actuator."
+        ],
+        [
+          "Compare the lengths",
+          "Choose Compare OneUp V3 sizes. Check insertion and remaining clearance for each travel and shim option. Apply an acceptable row."
+        ],
+        "Use the post’s exact diameter and generation. Check the post and frame minimums, then measure the actual housing bend. Do not use a passing row as a substitute for a test fit."
+      ],
+      [
+        "bars",
+        "Try a bar before trimming",
+        "Design  /  Parts  /  Compare bars & cuts",
+        "The picture shows a 50 mm rise bar with a proposed 760 mm width. Compare the hand position before saving.",
+        [
+          "Choose a starting bar",
+          "Set the bar model, original width and clamp diameter. Match the stem and spacer arrangement on the bike."
+        ],
+        [
+          "Try the finished width",
+          "Enter the total width across both ends. Check the indicated cut per side, minimum width and available control space."
+        ],
+        [
+          "Check hand position",
+          "Review the resulting reach and height. Change rise, stem length or roll and compare again before using the setup."
+        ],
+        "The bend origin is an estimate unless measured. Use the actual bar profile, manufacturer markings, control lengths and clamp limits before deciding on a cut."
+      ],
+      [
+        "sag",
+        "Compare fork positions",
+        "Design  /  Parts  /  Fork",
+        "Compare a candidate fork and wheel at full extension, sag and bottom out. Start with the measured axle-to-crown length.",
+        [
+          "Choose a candidate",
+          "Open Compare travel positions. Match the offset, travel and wheel sizes to the exact fork and tires you have."
+        ],
+        [
+          "Read each position",
+          "Watch head angle, BB height and trail as the fork compresses. Compare the same position on each candidate."
+        ],
+        [
+          "Check the real envelope",
+          "Inspect tire to down tube, crown to frame and pedal to ground. Allow for knobs, flex, steering and mud."
+        ],
+        "A travel sweep models the movement of the fork. Confirm local clearances through the actual range with the correct crown and tire. A different fork can also change the design geometry."
+      ],
+      [
+        "gap",
+        "Find the tightest local gap",
+        "Clearance",
+        "Read each side separately. The smallest tire gap and the closest chainring point can occur at different stations.",
+        [
+          "Select the pair",
+          "Pick a row for the tire, ring or crank. The drawing marks the local section and its position on the bike."
+        ],
+        [
+          "Use measured sizes",
+          "Replace estimated ring diameter and tire dimensions with measurements at the intended rim and pressure."
+        ],
+        [
+          "Check both sides",
+          "Review the non-drive side and any asymmetric stays. After a change to spacing, axle position or bends, repeat the check."
+        ],
+        "The estimated crank envelope cannot describe every forging. Set your own gap targets and verify real components through travel and rotation."
+      ],
+      [
+        "mounts",
+        "Place bottle and cargo bosses",
+        "Design  /  Parts  /  Cargo",
+        "Lay out one or more rows. Use the cross-section and the center positions to check the intended mounting face.",
+        [
+          "Choose the reference",
+          "Open Place bosses. Pick a tube and end. Enter the first center, pitch and count from that end."
+        ],
+        [
+          "Model what will sit there",
+          "Set the bottle dimensions and the distance from its bottom to the first boss. Check nearby tubes, bends and other rows."
+        ],
+        [
+          "Confirm and export",
+          "Apply the layout. Use the boss sheet for center positions and recheck seatpost insertion if the row is on the seat tube."
+        ],
+        "Boss projection, cage shape and fastener length matter inside and outside the tube. A center on a bend or beyond the usable surface needs separate review."
+      ]
+    ]
+  ],
+  [
+    "Stay layout and bending",
+    [
+      [
+        "cs",
+        "Find the marks on the blank",
+        "Stays  /  Chainstays  /  Bends",
+        "For the drive chainstay on Pine Ridge 29, A is the dropout and B is the bottom bracket. Read one column at a time.",
+        [
+          "Start from one end",
+          "Use the example settings from A with zero lead. The first bend starts at 80.00 mm and ends at 86.02 mm. Its centerline arc uses 6.02 mm."
+        ],
+        [
+          "Read the next straight",
+          "Feed straight is the distance since the previous bend ended. Add 230.00 mm to 86.02 mm to get the second start at 316.02 mm."
+        ],
+        [
+          "Check the total",
+          "Bend 2 ends at 348.14 mm. The remaining straight is 71.98 mm. This gives a developed blank length of 420.12 mm."
+        ],
+        "The 417.78 mm 3D chord is shorter than the path along the centerline. Use the marking table for the blank. Include your real lead, tail, trim and grip requirements."
+      ],
+      [
+        "ss",
+        "Choose the right stay view",
+        "Stays  /  Seatstays",
+        "A seatstay has its own bend schedule. A is still the dropout. B goes toward the seat cluster.",
+        [
+          "Read the side view",
+          "The drawing levels the line from A to B. The rise or fall on the assembled bike is shown separately."
+        ],
+        [
+          "Read the top view",
+          "Look down on the leveled stay with the drive side below. Follow the A and B marks even if you normally feed from B."
+        ],
+        [
+          "Check the other side",
+          "Switch between drive and non-drive stays. Use the correct side’s feed, rotation and section. Check any bridge location."
+        ],
+        "A projected angle can look smaller than the true bend or almost disappear. Read the finished angle and rotation from the bend record. Keep independent drawings for asymmetric stays."
+      ],
+      [
+        "installed",
+        "Inspect both stays on the bike",
+        "Stays  /  Installed",
+        "Use this view to understand how the pair passes around the tire at the actual mounting locations.",
+        [
+          "Start at the tread",
+          "Select Tread and look at the indicated station. The section shows the stay pair and tire at the same plane."
+        ],
+        [
+          "Move the section",
+          "Move through the area around the closest point. Compare left and right tube heights, lateral positions and section shapes."
+        ],
+        [
+          "Confirm the limiting gap",
+          "Check the local section against Clearance. Return to Bends for changes, then check the assembled pair again."
+        ],
+        "The narrowest opening between stays can occur away from the widest part of the tire. Keep tire clearance and clearance between the two stays as separate measurements."
+      ],
+      [
+        "dies",
+        "Save your Cobra die rack",
+        "Stays  /  Manage dies",
+        "Keep a named entry for each die, groove and stock combination you actually use.",
+        [
+          "Choose the form and groove",
+          "Open Add from Cobra. Choose the form, nominal or converted radius and the groove sizes. Add the selected tools to the list."
+        ],
+        [
+          "Use your measured values",
+          "Check the released centerline radius with scrap. Use Find radius for a measured chord and rise, or type the verified radius."
+        ],
+        [
+          "Assign the defaults",
+          "In Defaults, choose the die for each bend and enable Apply to new bikes if desired. Choose Save dies. Recheck the new bike preview."
+        ],
+        "Saved and imported designs keep their existing radii. From open bike collects radii without changing those designs. Match each die deliberately before applying a correction."
+      ],
+      [
+        "test",
+        "Calibrate on an offcut",
+        "Manage dies  /  Test bends",
+        "The example measurements demonstrate the calculation. They are not settings for your machine.",
+        [
+          "Record the released bend",
+          "Select the actual die. Enter the indicated scale reading and the angle after release, using the same stock and setup."
+        ],
+        [
+          "Add a second test",
+          "Use two distinct bends to estimate how correction changes with angle. Check the result at another angle in the working range."
+        ],
+        [
+          "Check the pointer",
+          "Compare the pointer reading and the observed start from one datum. Apply to this die, then save the die rack."
+        ],
+        "An indicated setting, a released bend and an arc radius describe different things. Mark the real start position on scrap. Recheck after changes to stock, tooling or setup."
+      ]
+    ]
+  ],
+  [
+    "Bender rehearsal and printing",
+    [
+      [
+        "bend",
+        "Rehearse each turn",
+        "Stays  /  Rehearse bends",
+        "For Pine Ridge 29, try the drive chainstay from A with the fixed die center at 12 o’clock.",
+        [
+          "Look along the feed",
+          "Start with the single stripe at 12. Read the direction looking from A toward B. Match the on-screen die clock to your bender."
+        ],
+        [
+          "Follow the index",
+          "For this example step 1 turns 90° counterclockwise. With the single stripe at 9, the double stripe should be at 12."
+        ],
+        [
+          "Advance one bend",
+          "Step 2 calls for a 180° flip from step 1. Check the single at 3 and double at 6. Read the finished angle and any corrected setting."
+        ],
+        "Rehearsal is an ideal path. Confirm material twist, springback, clamp room and tool interference with the real bender. Refresh the sheet after changing the die clock."
+      ],
+      [
+        "feed",
+        "Feed from the opposite end",
+        "Rehearse bends  /  From B",
+        "Reversing the feed keeps the physical A and B labels. Velodraft recomputes the approach from the other end.",
+        [
+          "Preserve the labels",
+          "Mark A and B on the same faces you used for the original drawing. Select From B before reading the first mark."
+        ],
+        [
+          "Change your viewpoint",
+          "Choose Along feed. Look from B toward A now. Use the new clock and sequence, including any roll at the first bend."
+        ],
+        [
+          "Regenerate the record",
+          "Use the Bender PDF or marking strips for this direction. Check the origin and pull the superseded sheet off the bench."
+        ],
+        "On a compound stay the original list cannot simply be read in reverse. The near straight, side of approach and carried stripe can all change."
+      ],
+      [
+        "stay-pdf",
+        "Print the stay at true size",
+        "Stays  /  Stay PDF",
+        "For a simple chainstay drawing choose drive side, both views, a bend record and the paper loaded in your printer.",
+        [
+          "Verify the printer first",
+          "Export Printer scale check. Print at Actual size or 100%. Turn off Fit and Shrink. Measure the 100 mm box on both axes."
+        ],
+        [
+          "Print the matching tiles",
+          "Save the stay PDF. Match revision, side, paper and scale. Use the tile map to reprint just a damaged sheet."
+        ],
+        [
+          "Assemble the overlap",
+          "Align matching crosses over a light source and tape away from the outlines. Check the assembled length and a second reference."
+        ],
+        "The record is a dimensioned sketch. Only pages marked 1:1 are full size. Blank marking strips use the same overlapping coordinates. Join J1 to J1 without adding the overlap twice."
+      ]
+    ]
+  ],
+  [
+    "Notching and tracing",
+    [
+      [
+        "mill-a",
+        "Mark the near end first",
+        "Notching  /  Check orientation",
+        "In this view the spindle is vertical on the left and the free stock extends to the right. Start with the top tube.",
+        [
+          "Label the installed faces",
+          "A is the seat tube. B is the head tube. Put one continuous stripe on top and a double stripe on the drive face. Label both ends."
+        ],
+        [
+          "Read the absolute tilt",
+          "At A in this example, 80.95° included equals 9.05° off square. Read Free end up separately. A square cut reads 90° or 0°."
+        ],
+        [
+          "Look into A",
+          "Look from the cut end into the stock. The single stripe reads 12 o’clock and the double stripe reads 3. Cross-check the clock and side view."
+        ],
+        "First rehearse with a marked scrap and the machine stopped. The tilt describes the adjacent straight. Do not infer the direction from an old signed angle or a mirrored side drawing."
+      ],
+      [
+        "mill-b",
+        "Turn the top tube end for end",
+        "Notching  /  Check orientation  /  Turn to B",
+        "The tube turns around a vertical axis. Keep its upper face identified throughout the change of ends.",
+        [
+          "Follow the turn prompt",
+          "Choose Turn to B. This example needs no additional roll. Other profiles can call for a specific roll after the turn."
+        ],
+        [
+          "Look into B",
+          "The single stripe stays at 12. The double stripe is now at 9 because you face the other end. Stop and check if either mark disagrees."
+        ],
+        [
+          "Read the new angle",
+          "B reads 89.55° included or 0.45° off square, free end up. The head tube is shaped. Review the profile warning before planning the cut."
+        ],
+        "A shaped receiver cannot always be reproduced with one round cutter. Where Profile cut appears, compare the developed outline against the actual part."
+      ],
+      [
+        "clock",
+        "Check a relief pass",
+        "Notching  /  Into end",
+        "Try the down tube on Pine Ridge 29 after practicing the top tube. There are two passes at end A.",
+        [
+          "Choose the BB pass",
+          "Select Down tube and the BB shell at A. The first pass is square. Look into A and match single at 9, double at 12."
+        ],
+        [
+          "Stay at the same end",
+          "Select the seat tube relief. At A, the example rotates 90° clockwise to single at 12 and double at 3. The free end points up."
+        ],
+        [
+          "Check B independently",
+          "Only then review the head tube end. For this bike B needs 24.20° off square with the free end down. Look at the profile warning."
+        ],
+        "Compare the clock with page 3 of Mill-and-wraps-Letter.pdf. Confirm the receiver before changing ends. On bent stock mark both end faces as installed."
+      ],
+      [
+        "wrap",
+        "Wrap a paper contour",
+        "Notching  /  Paper wrap",
+        "Align the tube labels, the lengthwise stripes and one axial measurement before tracing.",
+        [
+          "Choose the right outline",
+          "Choose tube, end and receiver. Inspect warnings. Save the wrap at actual size and check its scale and printed circumference."
+        ],
+        [
+          "Orient the sheet",
+          "Keep print facing out. Start the two blue seam edges at the single stripe. The orange double mark must meet the second stripe."
+        ],
+        [
+          "Set the axial position",
+          "Use Back from joint or Back from tip as labeled. The shaped edge faces the marked joint. Keep the shaded material."
+        ],
+        "When both ends are on one wrap, identify each joint before taping. Check the indicated distance between reference edges and the seam. A tapered wrap has curved reference edges."
+      ],
+      [
+        "guide",
+        "Print a tracing sleeve",
+        "Notching  /  3D guide",
+        "The tracing rim follows the same contour as the wrap. Use a ring to test the bore before printing the whole guide.",
+        [
+          "Check the fit",
+          "Choose the correct section. Radial clearance is per side. Print a test ring in millimeters at 100% and try it on the real stock."
+        ],
+        [
+          "Choose the body",
+          "Use a sleeve for a free end or Split pair for a trapped end. Place the flat back on the print bed. The zip includes Placement.txt."
+        ],
+        [
+          "Align and trace",
+          "One rib matches the single stripe, two match the double. One base band means A, two mean B. Position the back and trace the inside rim."
+        ],
+        "Remove the guide after tracing. Use it only for layout. Keep it clear of machines, cutters, clamping loads and heat. Verify the profile and trial fit on scrap."
+      ]
+    ]
+  ],
+  [
+    "Rear ends and fixtures",
+    [
+      [
+        "slider",
+        "Move the axle along the slot",
+        "Stays  /  Joints  /  Sliding dropouts",
+        "Open Slider practice.velo. It has an invented 20 mm slot, a single-speed drivetrain and four round practice pads.",
+        [
+          "Choose the actual slot",
+          "Select the dropout and confirm its axis, travel, height and current position. Measure custom geometry from your part."
+        ],
+        [
+          "Try another position",
+          "Move Trial position to 12 mm. Compare rear-center, BB drop and the tire gap. Check the closest point over the full range."
+        ],
+        [
+          "Compare fixed loops",
+          "For a single speed or belt, inspect the length suggestions. They assume zero slack. Set the real tensioning allowance separately."
+        ],
+        "Applying a new axle position keeps the welds fixed and can change the driving dimensions. Review the proposed geometry and bridge settings, then use Undo to return."
+      ],
+      [
+        "flange",
+        "Verify the dropout surface",
+        "Stays  /  Joints  /  Dropout flange",
+        "With Slider practice open, select Seatstays. Review the modeled contact between the tube rim and the finite pad.",
+        [
+          "Measure the pad",
+          "Check the center, diameter, width, inner offset, thickness and arc on the actual side. Treat preset estimates as drafts."
+        ],
+        [
+          "Examine the entire rim",
+          "Check contact all the way around the tube. Resolve short edges, unsupported sectors, bends in the cut and open contours."
+        ],
+        [
+          "Retain the evidence",
+          "Use Trial PDF to review. Save draft until you have measured the part. Confirm the joint and orientation again before layout."
+        ],
+        "The exercise uses fictitious circular pads. A different forging, hood or edge needs its own measurements. A closed contour verifies geometric contact only."
+      ],
+      [
+        "jig",
+        "Set the fixture references",
+        "Fixture  /  Setup",
+        "The frame rotates so the steering axis is vertical. Read the design references first and then the fixture readings.",
+        [
+          "Choose the viewing side",
+          "Set Drive side out or Drive side in to match the jig. Verify which way each axis increases. Identify the chosen height datum."
+        ],
+        [
+          "Check the tool stack",
+          "Open Tooling. Verify shell widths, blank and finished faces, adapters, hub spacing and any inserts. Keep hub and bare-frame spacing distinct."
+        ],
+        [
+          "Compare independent spans",
+          "Measure BB to rear axle and BB to lower head on the fixture. Compare the rear-to-head span before committing the setup."
+        ],
+        "Your jig may be patterned after a Creator and still have different zeros, adapters or direction signs. Measure each scale and save a profile for the physical setup."
+      ],
+      [
+        "profiles",
+        "Calibrate your own jig",
+        "Fixture  /  My fixtures",
+        "Record the true distance and the observed scale reading at the same position.",
+        [
+          "Start with a named setup",
+          "Choose an existing profile or Factory zero. Give the new profile a name that identifies the jig, orientation and adapters."
+        ],
+        [
+          "Enter signed readings",
+          "Use the direction shown beneath each scale. A 200.00 mm reference reading 201.00 mm produces a +1.00 mm scale correction."
+        ],
+        [
+          "Confirm a second point",
+          "Check the result at another known distance. Set travel limits and save the profile only after you understand any discrepancy."
+        ],
+        "Corrections change the scale readings. The actual design distances remain the same. An offset cannot correct an inaccurate scale factor, flex or poor squareness."
+      ]
+    ]
+  ],
+  [
+    "Export and recovery",
+    [
+      [
+        "packet",
+        "Make a revision packet",
+        "Export  /  PDF  /  Workshop packet",
+        "Use the project menu to set a name and revision first. Keep the current sheets together.",
+        [
+          "Pick the sections",
+          "Choose Workshop packet. Include the stock reports, bender records, mill sheets and full-size items you need."
+        ],
+        [
+          "Review the first page",
+          "Read the contents and any holds. Check the paper, margin, selected stays and revision. Resolve geometry problems and regenerate the packet."
+        ],
+        [
+          "Save the working set",
+          "Save PDF. Use the separate export tabs for vector artwork, millimeter DXF and tabulated measurements when needed."
+        ],
+        "The bundled Workshop sample has 30 pages. Matching 1:1 drawings are separate in Samples. Centerlines and contours in DXF are references and require your own process planning."
+      ],
+      [
+        "backup",
+        "Back up the shop setup",
+        "Settings  /  Shop backups",
+        "Back up dies, corrections, jig profiles and print settings after calibration. Keep a dated copy outside the machine.",
+        [
+          "Save a backup",
+          "Press Ctrl+comma and open Shop backups. Review the listed contents. Choose Save backup and give it a recognizable date."
+        ],
+        [
+          "Review before restoring",
+          "Open a backup and check the die count, assignments, fixture and print options. Restoring affects the workshop settings for this account."
+        ],
+        [
+          "Keep projects separately",
+          "Store .velo files with the project records. If offered a recovery draft, inspect it and use Save as before replacing a good drawing."
+        ],
+        "Workshop backups exclude project files and your original BikeCAD files. Back up those folders separately. Use a known reference to recheck a restored setup."
+      ],
+      [
+        "codex",
+        "Ask Codex for a trial",
+        "Share with Codex  /  Share this design",
+        "The Velodraft connection lets Codex read dimensions and propose changes to a local working copy.",
+        [
+          "Share one window",
+          "After registration restart Codex. Use the robot icon and enable Share this design. Workshop settings are a separate opt-in."
+        ],
+        [
+          "Request a bounded change",
+          "Try “Compare OneUp V3 options at this saddle height. Show insertion and reserve. Leave the design unchanged.”"
+        ],
+        [
+          "Review any edits",
+          "For a change, ask Codex to submit a proposal. Compare the values in Velodraft, accept or reject, then save the design separately."
+        ],
+        "Turn sharing off when finished. Details returned to Codex enter the conversation. The AI projects folder is a separate place for files you deliberately make available."
+      ]
+    ]
+  ]
+]
