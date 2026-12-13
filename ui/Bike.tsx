@@ -1,6 +1,7 @@
 import React,{memo} from 'react'
 import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
+import {hasLine} from './driveParts'
 import {FittingDrawing} from './FittingView'
 import {ForkArt} from './ForkArt'
 import {MountDrawing} from './BossView'
@@ -127,13 +128,52 @@ export function Saddle({scene}:{scene:Scene}){
 
 
 
-function Cockpit({scene,cables}:{scene:Scene,cables:boolean}){
+function ShiftLine({scene}:{scene:Scene}){
+ const {s,doc}=scene,{g}=doc.design,{p}=s
+ if(!hasLine(g))return null
+ const electrical=g.shiftControl==='wired'
+ const tags=s.routes.filter(r=>r.spec.service==='shift'&&r.spec.enabled&&r.mark&&!r.holds.length)
+ const marks=tags.map(r=>({p:r.mark!.skin,port:r.spec.kind==='port'})).sort((a,b)=>dist(a.p,p.hands)-dist(b.p,p.hands))
+ const input=off(p.hands,18,-14),lead=marks[0]?.p||off(p.dtB,-115,-94)
+ const tail=marks.at(-1)?.p||off(p.rear,95,-2)
+ const rear=off(p.rear,-29,-s.m.cogRadius*.5-28)
+ const v=(a:V)=>a.x+' '+a.y
+ // Only exterior runs are drawn. Leave a harness inside the frame implicit.
+ let inside=electrical
+ const d:string[]=[]
+ if(!inside)d.push(`M${v(input)} C${v(off(input,110,-18))} ${v(off(lead,110,-88))} ${v(lead)}`)
+ marks.forEach(({p:a,port},i)=>{
+   if(port)inside=!inside
+   const b=marks[i+1]?.p
+   if(!inside&&b)d.push(`M${v(a)} Q${v(off(mid(a,b),0,-Math.min(18,dist(a,b)*.04)))} ${v(b)}`)
+ })
+ if(!inside||!marks.length)d.push(`M${v(tail)} C${v(off(tail,-45,-11))} ${v(off(rear,-52,18))} ${v(rear)}`)
+ return <g data-cable="shift" strokeLinecap="round" fill="none"><path d={d.join(' ')} stroke="#171e27" strokeWidth={electrical?2.3:4.2}/><path d={d.join(' ')} stroke="#596473" strokeWidth={.95}/></g>
+}
+function Shifter({g}:{g:G}){
+ if(g.drive!=='derailleur')return null
+ const wireless=g.shiftControl==='wireless',di=g.derailleur==='Shimano Di2'
+ return <g data-control={g.shiftControl}>
+   <path d="M10 -5L18 -11L22 -29" stroke="#1e2730" strokeWidth={5} fill="none"/>
+   {wireless?<At p={pt(19,-25)} a={di?10:-25}>
+     <rect x={-9} y={-12} rx={6} width={19} height={26} fill="#171c21" stroke="#656c74" strokeWidth={1.5}/>
+     {di?<path d="M-2 10h12l10 -7 -2 -4 -15 1 -2 -7 -14 -4 1 7 6 4Z" fill="#34404b"/>:
+      [-6,6].map(y=><Disc key={y} p={pt(0,y)} r={5} fill="#444f5e" stroke="#697782" w={.8}/>)}
+   </At>:<>
+     <path d="M5 -20 Q9 -9 19 -11 L30 -16 L26 -25 L8 -29Z" fill="#242e38"/>
+     <path d="M17 -21 L1 -32 L-8 -31 M13 -18 L3 -23 L-6 -20" stroke="#39414e" strokeWidth="4" fill="none" strokeLinecap="round"/>
+   </>}
+ </g>
+}
+function Cockpit({scene,cables,shift,brakes}:{scene:Scene,cables:boolean,shift:boolean,brakes:boolean}){
  let {doc,s}=scene,{p,m}=s,g=doc.design.g,k=doc.style
  const angle=180-g.headAngle,drop=g.barStyle==='drop'
  const end=p.barEnd
  const distance=dist(p.hands,p.crown)
  return <g>
- {cables&&<g fill="none" stroke="#1c2530" strokeWidth="3.7" opacity=".88">
+ {cables&&shift&&<ShiftLine scene={scene}/>}
+ {cables&&g.postType==='dropper'&&<path data-cable="dropper" d={`M${p.hands.x} ${p.hands.y-12} C${p.bar.x-133} ${p.bar.y-18},${p.bar.x-124} ${p.bar.y-172} ${p.dtB.x-111} ${p.dtB.y-99}`} stroke="#263240" fill="none" strokeWidth="3.5"/>}
+ {cables&&brakes&&g.brakes!=='none'&&<g data-cable="brake" fill="none" stroke="#1c2530" strokeWidth="3.7" opacity=".88">
   <path d={`M${p.hands.x} ${p.hands.y} q ${drop?26:130} ${drop?-139:14} ${drop?-36:100} ${-distance*.47} T${p.crown.x+40} ${p.crown.y-59}`}/>
   <path d={`M${p.hands.x} ${p.hands.y-4} C${p.bar.x-165} ${p.bar.y-12},${p.bar.x-135} ${p.bar.y-163} ${p.dtB.x-66} ${p.dtB.y-64}`}/>
  </g>}
@@ -155,6 +195,7 @@ function Cockpit({scene,cables}:{scene:Scene,cables:boolean}){
   <Line a={p.bar} b={end} w={20} c={k.bar}/>
   <Line a={p.hands} b={end} w={29} c={k.tape}/>
   <At p={p.hands} a={g.barAngle}>
+    {shift&&<Shifter g={g}/>}
     <path d="M2 -8 q10 -12 27 -24 l12 -2" stroke="#202935" fill="none" strokeWidth="5" strokeLinecap="round"/>
     <path d="M-3 5 l25 -3 2 -13 -21 -4Z" fill="#384351"/>
   </At>
@@ -222,7 +263,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    </g>}
    <At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k}/></At>
   </>}
-  {full&&layers.cockpit&&<g {...part('bar')}><Cockpit scene={scene} cables={layers.extras}/></g>}
+  {full&&layers.cockpit&&<g {...part('bar')}><Cockpit scene={scene} cables={layers.extras} shift={drive} brakes={layers.brakes}/></g>}
   {drive&&<g {...part('drive')}><Drivetrain g={g} s={crankSolution}/></g>}
   {layers.center&&<g stroke="#296eb1" opacity=".85" strokeWidth={1.6} strokeDasharray="20 5 3 5">
     {ids.map(id=><path key={id} d={linePath(s.tubes[id].stations.map(q=>q.p))}/>)}

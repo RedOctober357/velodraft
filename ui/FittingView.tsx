@@ -1,6 +1,6 @@
 import React from 'react'
 import {FittingPlan,Scene,activeIds,profile,shopName,V} from './types'
-import {fmt,compact,clamp,sub,pt,mul,add,linePath,dist} from './math'
+import {unit,perp,xy,fmt,compact,clamp,sub,pt,mul,add,linePath,dist} from './math'
 import {Line,Disc} from './RunningGear'
 import {colorFor,ends,display} from './fittings'
 
@@ -34,6 +34,22 @@ export function FittingView({scene,pick,sel}:{scene:Scene,pick:(i:number)=>void,
    </g>
  }
  const active=s.tubes[tube]
+ // A drive and non-drive pair often projects to precisely the same dot.
+ // Place paired numbers on opposite sides of the tube with leaders.
+ const limit=(p:V)=>pt(clamp(p.x,x+33,x+w-33),clamp(p.y,33-y,h-y-33))
+ const anchored=s.routes.map((p,i)=>p.mark&&(p.spec.enabled||i===sel)?ext(p.mark.skin):null)
+ const occupied:V[]=active?[add(ext(active.a),pt(tube==='st'?45:-38,32)),add(ext(active.b),pt(tube==='st'?-15:37,-30))]:[]
+ const spots=anchored.map((m,i)=>{
+   const a=s.routes[i].mark
+   if(!m||!a)return null
+   const nearby=anchored.some((b,j)=>j!==i&&b&&dist(m,b)<59)
+   const side=a.skin.z>=0?1:-1,u=unit(ext(xy(a.axis))),v=mul(perp(u),side)
+   const candidates:V[]=nearby?[]:[m]
+   for(const amount of [56,87,120,155])for(const scale of [1,-1])for(const d of [0,56,-56])candidates.push(limit(add(m,add(mul(v,scale*amount),mul(u,d)))))
+   const z=candidates.find(z=>occupied.every(p=>dist(p,z)>53)&&anchored.every((a,j)=>j===i||!a||dist(a,z)>35))||m
+   occupied.push(z)
+   return z
+ })
  return <svg viewBox={`${x} ${-y} ${w} ${h}`} className="fittingBike" aria-label="Cable fitting positions">
     {doc.design.g.yoke&&<Line a={ext(s.tubes.cs.b)} b={pt(0,0)} w={26} c="#c6d4e4"/>}
     {['ss','cs'].map(k=><Line key={k} a={ext(s.p.rear)} b={ext(s.tubes[k].a)} w={20} c="#b8c9df"/>)}
@@ -55,12 +71,15 @@ export function FittingView({scene,pick,sel}:{scene:Scene,pick:(i:number)=>void,
     {s.routes.map((row,i)=>{
       const a=row.mark,focus=i===sel
       if(!a||(!row.spec.enabled&&!focus))return null
-      const color=row.holds.length?'#ad411b':colorFor(row.spec),m=ext(a.skin)
+      const color=row.holds.length?'#ad411b':colorFor(row.spec),m=ext(a.skin),z=spots[i]||m
       return <g key={i} onClick={()=>pick(i)} style={{cursor:'pointer'}} opacity={row.spec.enabled?1:.6}>
         <g transform="scale(1 -1)"><FittingDrawing p={row} selected={focus}/></g>
-        {focus&&<Disc p={m} r={32} stroke={color} w={3.5} fill="none"/>}
-        <Disc p={m} r={focus?23:19} fill={color} stroke="white" w={3}/>
-        <text x={m.x} y={m.y+8.5} fill="white" fontSize={24} fontWeight="600" textAnchor="middle">{i+1}</text>
+        {z!==m&&<><Line a={m} b={z} c={color} w={2.8}/><Disc p={m} r={6} fill={color}/></>}
+        <g transform={`translate(${z.x} ${z.y})`} data-station={i+1}>
+          {focus&&<Disc r={31} stroke={color} w={3.5} fill="none"/>}
+          <Disc r={focus?23:20} fill={row.spec.tube.endsWith('L')?'white':color} stroke={row.spec.tube.endsWith('L')?color:'white'} w={3}/>
+          <text y={8.5} fontSize={24} fontWeight={650} fill={row.spec.tube.endsWith('L')?color:'white'} textAnchor="middle">{i+1}</text>
+        </g>
       </g>
     })}
  </svg>

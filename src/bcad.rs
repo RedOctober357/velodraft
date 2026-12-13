@@ -361,7 +361,7 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
     }
     if p.contains_key("Number of chainrings"){g.ring3=if src.idx("Number of chainrings")>1{n("Teeth on chainring 2",0.)}else{0.};g.ring2=if src.idx("Number of chainrings")>0{n("Teeth on chainring 1",0.)}else{0.};}
     if p.contains_key("Number of cogs"){
-        g.derailleur="Conventional".into();g.freehub="Check driver".into();
+        g.derailleur="Conventional".into();g.mech_model.clear();g.shift_control="unknown".into();g.freehub="Check driver".into();
         let gears=src.idx("Number of cogs").clamp(0,15);
         g.gear_count=(gears+1) as f64;
         g.cassette=(0..=gears).map(|i|n(&format!("Teeth on cog {i}"),g.small_cog).to_string()).collect::<Vec<_>>().join(",");
@@ -374,14 +374,14 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         g.chain_pitch=if belt{n("BELT_PITCH",11.)}else{12.7};
         g.drive_width=if belt{n("BELT_WIDTH",11.)}else{n("CHAIN_WIDTH",6.6)};
         if belt{
-            g.drive="belt".into();g.derailleur="None".into();g.freehub="Belt".into();
+            g.drive="belt".into();g.derailleur="None".into();g.shift_control="none".into();g.freehub="Belt".into();
             if g.gear_count!=1.||g.ring2>0.{
                 warnings.push("Belt drive with more than one sprocket position. Confirm the drive layout and pitch.".into());
             }
             if g.ring_thick<g.drive_width{
                 warnings.push(format!("The saved belt is {:.1} mm wide and the front sprocket is {:.1} mm. Verify the actual belt and flange clearance.",g.drive_width,g.ring_thick));
             }
-        }else if g.drive=="single"{g.derailleur="None".into();}
+        }else if g.drive=="single"{g.derailleur="None".into();g.shift_control="none".into();}
     }
     if p.contains_key("SPOKES front"){
         let count=|k:&str|[12.,14.,16.,18.,20.,24.,28.,32.,36.,40.,48.][src.idx(k).clamp(0,10) as usize];

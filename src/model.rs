@@ -54,6 +54,8 @@ pub struct Geometry {
     pub axle_thread: f64,
     pub freehub: String,
     pub derailleur: String,
+    #[serde(default="unspecified_control")] pub shift_control:String,
+    #[serde(default)] pub mech_model:String,
     pub ring_offset: f64,
     pub front_rotor_mount: String,
     pub rear_rotor_mount: String,
@@ -383,11 +385,15 @@ impl Profile{
         "Titanium"=>0.00451,"Aluminium"|"Aluminum"=>0.00270,"Carbon"=>0.00155,"Stainless"=>0.00795,_=>0.00785
     }}
 }
+fn unspecified_control()->String{"unknown".into()}
 impl Design{
     pub fn validate(&self)->Result<(),String>{
         let g=&self.g;
         crate::mounts::validate(self)?;
         crate::routes::validate(self)?;
+        if !matches!(g.shift_control.as_str(),"mechanical"|"wired"|"wireless"|"none"|"unknown")||g.mech_model.chars().count()>100{
+            return Err("Check rear shift control and derailleur model.".into())
+        }
         crate::relief::validate(self)?;
         crate::slider::validate(self)?;
         crate::hood::validate(self)?;

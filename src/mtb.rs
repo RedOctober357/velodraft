@@ -1,6 +1,51 @@
 //! Component envelope and compatibility checks. Values are for layout and
 //! deliberately separate hub OLD from the bare hangerless interface.
 use crate::{model::{Design,Solved},math::*,form::rotate};
+fn drive_checks(d:&Design,out:&mut Solved){
+    let g=&d.g;
+    let geared=g.drive=="derailleur";
+    let full=matches!(g.derailleur.as_str(),"Eagle Transmission"|"DH Transmission"|"XPLR Full Mount");
+    if geared{
+        if full&&g.hanger!="full"{
+            out.warn("parts","This derailleur needs a UDH frame in Full Mount configuration. Check the rear interface.")
+        }else if !full&&g.derailleur!="None"&&matches!(g.hanger.as_str(),"full"|"fixed"){
+            out.warn("parts","This derailleur needs a hanger. Fit the UDH on a UDH frame or select the actual hanger.")
+        }
+        if g.shift_control=="none"{out.warn("parts","Select the shift connection for the rear derailleur.")}
+        if g.derailleur=="XPLR Full Mount"{
+            let len=out.m["chainstay"];
+            if !((g.chain_line==47.5&&len>=415.)||(g.chain_line==45.&&len>=405.)){
+                out.warn("parts","Review RED XPLR rear center. SRAM specifies at least 415 mm at 47.5 mm chainline, with a 45 mm option down to 405 mm.")
+            }
+        }
+        if !g.mech_model.is_empty(){
+            let expected=crate::project::CATALOG["gearing"].as_array().unwrap().iter().map(|p|&p["g"]).find(|s|s["mechModel"]==g.mech_model);
+            if let Some(p)=expected{
+                if p["shiftControl"]!=g.shift_control||p["derailleur"]!=g.derailleur{
+                    out.warn("parts",format!("Check {} against the chosen shifting method and mount.",g.mech_model))
+                }
+                if p["gearCount"].as_f64()!=Some(g.gear_count)||p["smallCog"].as_f64()!=Some(g.small_cog)||p["bigCog"].as_f64()!=Some(g.big_cog)||p["freehub"]!=g.freehub{
+                    out.warn("parts",format!("{} differs from its {}-speed {}–{}T {} pairing. Confirm the cassette, driver and cage.",g.mech_model,p["gearCount"],p["smallCog"],p["bigCog"],p["freehub"].as_str().unwrap_or("")))
+                }
+                let multi=g.ring2>0.||g.ring3>0.;
+                if (g.mech_model=="Ultegra R8150")!=multi{
+                    out.warn("parts",format!("Check front ring count. This {} pairing uses {}.",g.mech_model,if multi{"a single ring"}else{"two rings"}))
+                }
+            }
+        }
+    }
+    let mut active=0;
+    let mut first=None;
+    for (i,p) in d.routes.iter().enumerate(){
+        if p.service=="shift"&&p.enabled{active+=1;first.get_or_insert(i+1);}
+    }
+    out.set("shiftFittings",active as f64);
+    if let Some(i)=first{
+        if !geared||g.shift_control=="wireless"{
+            out.flag("warning","parts",&format!("fitting/{i}"),format!("{} uses no rear shift line. Review {} active shift fitting{} before marking. Locations are still saved.",if geared{"Wireless shifting"}else{"Single-cog drive"},active,if active==1{""}else{"s"}))
+        }
+    }
+}
 fn reported(v:f64)->String{format!("{v:.1} mm")}
 pub fn evaluate(d:&Design,out:&mut Solved){
     let g=&d.g;
@@ -31,16 +76,14 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     }
     let eagle=g.derailleur=="Eagle Transmission";
     let dh=g.derailleur=="DH Transmission";
-    if (eagle||dh)&&g.hanger!="full"{
-        out.warn("parts","Transmission uses the hangerless interface in Full Mount configuration. Check the hanger selection.")
-    }
-    if eagle{
+    drive_checks(d,out);
+    if eagle&&g.drive=="derailleur"{
         if out.m["chainstay"]<425.{out.warn("cs","Rear center is below the 425 mm Eagle Transmission MTB design reference. Verify the exact drivetrain.")}
         if !(52.0..=55.0).contains(&g.chain_line)||(old==142.&&g.chain_line!=52.)||(old==157.&&g.chain_line!=55.){
             out.warn("parts","Review the T-Type MTB chainline for this rear hub width. Check the actual chainring and spindle combination.")
         }
     }
-    if dh&&(g.chain_line!=56.5||![148.,157.].contains(&old)){
+    if dh&&g.drive=="derailleur"&&(g.chain_line!=56.5||![148.,157.].contains(&old)){
         out.warn("parts","Check DH Transmission chainline and hub width against the current frame drawing.")
     }
     if g.fork_bsd>0.&&g.front_bsd>0.&&g.fork_bsd!=g.front_bsd{

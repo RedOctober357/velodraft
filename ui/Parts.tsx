@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react'
 import {MoveDown,ChevronRight,ArrowRight,ArrowDownToLine,ArrowUpFromLine,ExternalLink,Ruler,ArrowLeftRight,Table2,ChevronsDownUp,Activity,Check,Scissors,BookMarked,CircleDot,Settings2,ArrowDown,TriangleAlert,SlidersHorizontal} from 'lucide-react'
+import {controls,shiftNote,pairing} from './driveParts'
 import {trimOptions,frontMatch,frontAction} from './forkParts'
 import {FittingControls} from './Routes'
 import {MountControls} from './Mounts'
@@ -335,11 +336,33 @@ function Cogs(){
   <Stat label="Selected cog" n={g.sprocket} d={0} u="T"/>
  </>
 }
+function Shifting(){
+ const v=useV(),{g,geo}=v
+ const match=pairing(g,g.hanger),pres=selectedPart(v.doc,'gearing').part?.g
+ const slots=v.s.routes.map(p=>p.spec),route=slots.filter(p=>p.service==='shift')
+ const active=route.filter(p=>p.enabled).length,without=g.drive!=='derailleur'||g.shiftControl==='wireless'
+ const toggle=(enabled:boolean)=>v.patch({routes:slots.map(p=>p.service==='shift'?{...p,enabled}:p)})
+ return <>
+   {g.drive==='derailleur'&&<>
+    <Segment label="Rear shifting" options={controls} value={g.shiftControl} onChange={shiftControl=>geo({shiftControl,mechModel:pres?.shiftControl===shiftControl&&pres.derailleur===g.derailleur?pres.mechModel||'':''})}/>
+    <Stat label="Model" n={g.mechModel||'Custom'} u=""/>
+    <Select label="Rear derailleur" value={g.derailleur} options={['Conventional','Eagle Transmission','DH Transmission','XPLR Full Mount','Shimano Di2','None']} set={derailleur=>geo({derailleur,mechModel:pres?.derailleur===derailleur&&pres.shiftControl===g.shiftControl?pres.mechModel||'':''})}/>
+    {match&&<>
+     <Hint warning>{match==='full'?'Requires a UDH-compatible frame in Full Mount configuration.':match==='udh'?'Install the hanger on the UDH interface.':'Check dropout compatibility with a replaceable hanger.'}</Hint>
+     <Button onClick={()=>v.patch({choices:{hanger:match}})}>{match==='full'?'Use Full Mount':match==='udh'?'Fit UDH hanger':'Use replaceable hanger'}</Button>
+    </>}
+   </>}
+   <Hint warning={!!active&&without}>{shiftNote(g)} {route.length>0&&`${active} of ${route.length} saved shift fittings active.${active&&without?' Still included in shop output.':''}`}</Hint>
+   {!!active&&without&&<Button onClick={()=>toggle(false)}>Disable shift fittings</Button>}
+   {active<route.length&&!without&&<Button onClick={()=>toggle(true)}>Enable all shift fittings</Button>}
+   <Button onClick={()=>{const at=slots.findIndex(f=>f.service==='shift');v.setSub(at<0?'shiftStart':'fitting/'+(at+1));v.setModal('routes')}}>{route.length?'Review shift fittings':without?'Review cable layout':'Place shift fittings'}</Button>
+ </>
+}
 function Drivetrain(){
  const v=useV(),{g,m,geo}=v,multi=g.drive==='derailleur'
  const change=(drive:string)=>{
    if(drive==='derailleur'){v.patch({choices:{gearing:'eagle'}});return}
-   geo({drive,derailleur:'None',gearCount:1,bigCog:g.sprocket,smallCog:g.sprocket,chainPitch:drive==='belt'?11:12.7,driveWidth:drive==='belt'?11:6.6,cassette:String(g.sprocket),freehub:drive==='belt'?'Belt':'HG'})
+   geo({drive,derailleur:'None',mechModel:'',shiftControl:'none',gearCount:1,bigCog:g.sprocket,smallCog:g.sprocket,chainPitch:drive==='belt'?11:12.7,driveWidth:drive==='belt'?11:6.6,cassette:String(g.sprocket),freehub:drive==='belt'?'Belt':'HG'})
  }
  return <>
   <Section name="Cranks & ring">
@@ -362,9 +385,8 @@ function Drivetrain(){
   <Section name="Gearing">
    <FamilySelect category="gearing"/>
    <Segment label="Drive system" options={[['derailleur','Geared'],['single','Single'],['belt','Belt']]} value={g.drive} onChange={change}/>
-   {multi?<><Cogs/>
-    <ListSetting k="derailleur" label="Rear derailleur" options={['Conventional','Eagle Transmission','DH Transmission','Shimano Di2','None']}/>
-   </>:<NumberBox label="Rear cog" v={g.sprocket} min={5} max={120} unit="T" digits={0} set={n=>{const sprocket=Math.round(n);geo({sprocket,smallCog:sprocket,bigCog:sprocket,cassette:String(sprocket)})}}/>}
+   <Shifting/>
+   {multi?<Cogs/>:<NumberBox label="Rear cog" v={g.sprocket} min={5} max={120} unit="T" digits={0} set={n=>{const sprocket=Math.round(n);geo({sprocket,smallCog:sprocket,bigCog:sprocket,cassette:String(sprocket)})}}/>}
    <ListSetting k="freehub" label="Driver" options={['HG','XD','XDR','Micro Spline','Micro Spline Lite','Fixed','Belt','Internal gear']}/>
    <Num k="chainPitch" label="Pitch" min={.1} max={100}/>
    <Num k="driveWidth" label={g.drive==='belt'?'Belt width':'Chain width'} min={.1} max={100}/>
@@ -433,6 +455,10 @@ function Cargo(){
  const v=useV(),{g,geo}=v
  return <>
   <MountControls/>
+  <Section name="Stay & offset mounts">
+   <Button disabled={v.s.routes.length>62} onClick={()=>{v.setSub('bottleRow');v.setModal('routes')}}>Add a bottle boss row</Button>
+   <Hint>Set the pitch and clock on any main tube, stay or brace. Use this for side, under-tube or mirrored rows. Check actual cage fit separately.</Hint>
+  </Section>
   <Section name="Fenders">
    <Switch label="Show fenders" value={g.fenders} set={fenders=>geo({fenders})}/>
    {g.fenders&&<>

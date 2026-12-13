@@ -75,7 +75,21 @@ pub fn new_bike(args:&Value)->Result<Value,String>{
     let id=args["bike"].as_str().unwrap_or("trail");
     let bike=select("bikes",id)?;
     let mut choices=bike["choices"].clone();
-    if let Some(extra)=args.get("choices"){merge(&mut choices,extra);}
+    if let Some(extra)=args.get("choices"){
+        merge(&mut choices,extra);
+        // Infer the interface on creation only. An explicit choice always
+        // wins, and switching drivetrains on a saved frame leaves it alone.
+        if extra.get("hanger").is_none(){
+            if let Some(id)=extra["gearing"].as_str(){
+                let g=&select("gearing",id)?["g"];
+                if g["drive"]=="derailleur"{
+                    if matches!(g["derailleur"].as_str(),Some("Eagle Transmission"|"DH Transmission"|"XPLR Full Mount")){choices["hanger"]=json!("full")}
+                    else if choices["hanger"]=="full"{choices["hanger"]=json!("udh")}
+                    else if choices["hanger"]=="fixed"{choices["hanger"]=json!("hanger")}
+                }
+            }
+        }
+    }
     let mut doc=new_doc(args["name"].as_str().unwrap_or(bike["title"].as_str().unwrap()),&Design::default());
     merge(&mut doc["design"]["g"],&bike["g"]);
     merge(&mut doc["design"]["tubes"],&bike["tubes"]);
@@ -103,6 +117,11 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if !raw["design"]["g"].is_object()|| !raw["design"]["tubes"].is_object(){return Err("The project is missing its frame data.".into())}
     let mut doc=new_doc("Untitled",&Design::default());
     merge(&mut doc,&raw);
+    // Older drawings did not distinguish a cassette from a shift method.
+    // Never infer an electronic system or hide a cable based on tooth counts.
+    if raw["design"]["g"].get("shiftControl").is_none(){
+        doc["design"]["g"]["shiftControl"]=json!(if doc["design"]["g"]["drive"]=="derailleur"{"unknown"}else{"none"});
+    }
     if raw["hardware"].get("bikecad").is_some()&&raw["design"]["g"].get("legacyRingProfile").is_none(){
         if let Some(notes)=doc["sourceWarnings"].as_array_mut(){
             notes.push(json!("Earlier BikeCAD import. Check drive type, pitch, crank chainline and ring OD. The prior importer treated belts as chains and shifted the ring inward by half its thickness. Your saved settings are unchanged."));

@@ -3,6 +3,7 @@ import {fmt,compact,pt,clamp,mid,signed,cos,sin,angle,off,rot,dist,mul,sub,add,x
 import {PrintCtx,Sheet,C,head,foot,gauge,note,table,pageMargin,newSheet,Box} from './draft'
 import {block,cardRow} from './frame'
 import {selectedPart,Family,titles,cogList,gearData,rings} from '../partData'
+import {controlName} from '../driveParts'
 import {forkFinish} from '../forkParts'
 import {checks} from '../fitMath'
 export type SpecEntry={part:string,name:string,detail:string}
@@ -29,6 +30,9 @@ export function buildSpec(ctx:Scene){
    push('Rings',g.crankMount,`${rings(g).map(n=>c(n)+'T').join(' / ')} · ${rings(g).length>1?(g.chainlineMid?'mid':'outer'):'line'} ${c(g.chainLine)} · offset ${c(g.ringOffset)}`)
    push('Gearing',label('gearing','SPROCKETS',g.drive),`${g.cassette.split(',').join('–')}`)
    push('Driver',g.freehub,`${g.derailleur} · pitch ${c(g.chainPitch)}`)
+   if(g.drive==='derailleur')push('Shifting',g.mechModel||'Custom',`${controlName(g)} · ${m.shiftFittings||0} active shift fittings${g.shiftControl==='wireless'&&m.shiftFittings?' · review guides':''}`)
+   const features=s.routes.filter(p=>p.spec.enabled)
+   if(features.length)push('Fittings',`${features.length} active`,['boss','guide','port'].map(k=>k+' × '+features.filter(p=>p.spec.kind===k).length).join('   /   '))
    push('Pedals',legacy.PEDALS||'Custom',`Width ${c(g.pedalWidth)} · stack ${c(g.pedalStack)} · ${c(g.pedalHoles)} crank hole${g.pedalHoles===1?'':'s'}`)
  }
  push('Brakes',label('brake','',g.brakes),g.brakes==='disc'?`F ${c(g.frontRotor)} ${g.frontBrakeMount} · R ${c(g.rearRotor)} ${g.rearBrakeMount}`:g.brakes)

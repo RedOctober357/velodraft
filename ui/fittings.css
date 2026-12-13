@@ -21,6 +21,12 @@
 .fittingStation{border-radius:8px;border:1px solid var(--stroke);padding:9px 12px;display:grid;gap:3px}
 .fittingStation svg{max-height:45px;display:block;width:100%}
 .fittingStation input{margin:0 3.5%;width:93%}
+.fittingMenu.patternList{max-height:clamp(130px,22vh,205px)}
+.fittingMenu.patternList button:disabled{opacity:1;cursor:default}
+.fittingGrid .stationPreview{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:570}
+.fittingGrid .stayIndex{text-align:center;font-size:11px;line-height:1.2;color:var(--ink)}
+.fittingGrid p.rowAlert{color:#a6401b;font-weight:570}
+.fittingGrid .fittingClones .segments button{font-size:11px}
 .fittingClocks{display:grid;grid-template-columns:1fr 1fr 1.03fr;gap:7px}
 .fittingClocks .sheetArt{height:auto;aspect-ratio:73/49;position:relative;overflow:hidden;border-radius:8px;align-self:center}
 .fittingClocks svg{position:absolute;inset:0}

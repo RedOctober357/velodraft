@@ -22,9 +22,10 @@ pub fn validate(d:&Design)->Result<(),String>{
             return Err("Choose a main tube, stay or brace for this guide.".into())
         }
         if !matches!(f.kind.as_str(),"guide"|"port"|"boss")||
-           !matches!(f.service.as_str(),"brake"|"shift"|"dropper"|"power"|"other"){
+           !matches!(f.service.as_str(),"brake"|"shift"|"dropper"|"power"|"bottle"|"other"){
             return Err("Unrecognized fitting style or line.".into())
         }
+        if f.service=="bottle"&&f.kind!="boss"{return Err("Use a boss for bottle hardware.".into())}
         if !(0.0..=10000.).contains(&f.offset)||!(0.0..=360.).contains(&f.clock)||
             !(1.0..=160.).contains(&f.length)||!(1.0..=100.).contains(&f.width){
             return Err("Check fitting distance, dimensions and clock (0–360° from the single stripe).".into())

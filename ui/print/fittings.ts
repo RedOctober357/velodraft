@@ -31,9 +31,64 @@ export function fittingDial(row:FittingPlan,fromB:boolean,blank:boolean){
  q.text(36.5,44,time(a),4.6,color,'bold','middle')
  return q
 }
+function badge(q:Sheet,x:number,y:number,p:FittingPlan,i:number){
+ const ink=p.holds.length?C.red:colorFor(p.spec),left=p.spec.tube.endsWith('L')
+ q.circle(x,y,3.1,.38,ink,left?C.paper:ink)
+ q.text(x,y+1.05,i+1,3,left?ink:C.paper,'bold','middle')
+}
+function fittingMap(ctx:PrintCtx){
+ const items=listed(ctx)
+ if(items.length<4&&!items.some(({p})=>p.spec.tube.endsWith('L')))return []
+ const m=pageMargin(ctx),pages:Sheet[]=[],page=sheetSize(ctx.print)
+ const rows:{id:string,part:number,n:number,line:typeof items}[]=[]
+ for(const id of ['tt','dt','st','brace','cs','csL','ss','ssL']){
+    const group=items.filter(({p})=>p.spec.tube===id).sort((a,b)=>(a.p.mark?.a??Infinity)-(b.p.mark?.a??Infinity))
+    for(let j=0;j<group.length;j+=6)rows.push({id,line:group.slice(j,j+6),part:1+j/6,n:Math.ceil(group.length/6)})
+ }
+ const count=Math.max(1,Math.floor((page.h-2*m-64)/42))
+ for(let j=0;j<rows.length;j+=count){
+    const q=newSheet(ctx,'Fitting map'),w=q.w-2*m
+    let y=head(q,ctx,'Fitting map','Developed centerlines from A to B. Numbers match the fitting schedule. Use the schedule for blank clocks and tip distances.','Schematic   /   '+(j/count+1)+' of '+Math.ceil(rows.length/count))
+    const cards=rows.slice(j,j+count)
+    for(const {id,line,part,n} of cards){
+      const t=ctx.s.tubes[id],length=t?.length??0,[a,b]=ends(ctx,id)
+      q.fill(m,y,w,7,C.dark)
+      q.text(m+2,y+4.8,shopName(id)+(n===1?'':'  /  '+part+' of '+n),3.08,C.paper,'bold','start',w*.43)
+      q.text(m+w-2,y+4.8,'A · '+a+'     /     B · '+b+'     /     '+(length?fmt(length,2)+' mm':'Check tube'),3,C.paper,'plain','end',w*.54)
+      const run=(d:number)=>m+7+Math.max(0,Math.min(d,Math.max(1,length)))/Math.max(1,length)*(w-14)
+      q.fill(m+7,y+12,w-14,3.6,C.soft)
+      if(t&&length)for(const bend of t.bends){
+         q.fill(run(bend.run),y+12,Math.max(0,run(bend.run+bend.arc)-run(bend.run)),3.6,'#d0af89')
+      }
+      q.text(m+3,y+15,'A',3.1,C.ink,'bold','middle')
+      q.text(m+w-3,y+15,'B',3.1,C.ink,'bold','middle')
+      line.forEach(({p,i},k)=>{
+        const mark=p.mark,x=m+(k+.5)*w/line.length,hold=p.holds.length>0
+        if(mark){
+           q.line(run(mark.a),y+13.8,x,y+23,.22,C.muted)
+           q.circle(run(mark.a),y+13.8,1.05,.22,C.ink,hold?C.red:C.dark)
+        }
+        badge(q,x,y+23,p,i)
+        q.text(x,y+31,hold||!mark?'HOLD':fmt(mark.a,2)+' mm',3.1,hold?C.red:C.ink,'mono','middle',w/line.length-2)
+        q.text(x,y+36.1,mark&&!hold?'A · '+clock(mark.clockA):'See schedule',2.94,C.muted,'bold','middle',w/line.length-2)
+      })
+      y+=42
+    }
+    const noLine=ctx.doc.design.g.drive!=='derailleur'||ctx.doc.design.g.shiftControl==='wireless'
+    const conflict=noLine&&items.some(({p})=>p.spec.service==='shift')
+    note(q,{x:m,y,w,h:24},'Numbers are fixed to the saved fitting list.',[
+     'Hollow numbers identify non-drive stays. Shaded sections mark bends. The horizontal drawing is schematic.',
+     'Measure from the joint datum at A along the centerline. Read each clock looking into A with its single stripe at the top.',
+     conflict?'Shift locations are still enabled on a drive with no shift line. Check the saved route before marking.':'Check hardware and clearance on the actual tube. Boss spacing along a bend can differ from a rigid cage.'
+    ],conflict)
+    foot(q,ctx,'Fitting map   /   Installed stations in mm   /   Do not scale from this drawing.')
+    pages.push(q)
+ }
+ return pages
+}
 export function fittingLayout(ctx:PrintCtx){
  const m=pageMargin(ctx)
- const pages:Sheet[]=[]
+ const pages:Sheet[]=fittingMap(ctx)
  const items=listed(ctx)
  const count=Math.min(9,Math.floor((sheetSize(ctx.print).h-2*m-73)/25))
  for(let j=0;j<items.length;j+=count){
@@ -50,7 +105,8 @@ export function fittingLayout(ctx:PrintCtx){
        const bad=!!p.holds.length,ink=bad?C.red:colorFor(f)
        const x=(n:number)=>m+2+w*cols[n]
        q.fill(m,y,w,24.7,bad?'#fff4e7':C.sheet)
-       q.text(x(0),y+5.25,'#'+(i+1)+'   '+shopName(f.tube),3.06,ink,'bold','start',w*.25-2)
+       badge(q,x(0)+2.9,y+4.45,p,i)
+       q.text(x(0)+7.55,y+5.4,shopName(f.tube),3.06,ink,'bold','start',w*.25-9)
        q.text(x(0),y+10.8,display(f),3.03,C.ink,'plain','start',w*.25-2)
        q.text(x(0),y+16.3,compact(f.length)+' × '+compact(f.width)+' mm',2.9,C.muted,'mono','start',w*.25-2)
        if(a){
@@ -70,7 +126,9 @@ export function fittingLayout(ctx:PrintCtx){
        }
        const [aEnd,bEnd]=ends(ctx,f.tube)
        const base='A · '+aEnd+'     B · '+bEnd+'     /     '+(f.side?'Side':'Developed')+' '+compact(f.offset)+' from '+(f.fromB?'B':'A')
-       q.text(x(0),y+22,bad?'HOLD   /   '+p.holds.join('  /  '):base+'     /     '+(p.band?'1:1 band':'No flat band'),2.86,bad?C.red:C.navy,bad?'bold':'plain','start',w-4)
+       const shift=f.service==='shift'&&(ctx.doc.design.g.drive!=='derailleur'||ctx.doc.design.g.shiftControl==='wireless')
+       q.text(x(0),y+22,bad?'HOLD   /   '+p.holds.join('  /  '):base+'     /     '+(p.band?'1:1 band':'No flat band')+(shift?'   /   Check shift line.':''),
+            2.86,bad||shift?C.red:C.navy,bad||shift?'bold':'plain','start',w-4)
        q.line(m,y+24.88,m+w,y+24.88,.15,C.soft);y+=25
     }
     note(q,{x:m,y:y+4,w,h:29},'Face the named end. The clock advances clockwise from its single stripe.',[

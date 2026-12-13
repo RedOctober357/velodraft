@@ -99,7 +99,7 @@ pub fn merge_component(doc:&mut Value,source:&Value,category:&str)->Result<(),St
         "STEM"=>("stem stemAngle collar collarDia","stem"),
         "WHEELS"=>("frontBsd frontDia frontTire frontRim frontSpokes frontCross frontFd frontFn frontPd frontPn frontErd frontPattern rearBsd rearDia rearTire rearRim rearSpokes rearCross rearFd rearFn rearPd rearPn rearErd rearPattern","front rear"),
         "CRANKS"=>("crank qFactor ring ring2 ring3 crankBcd crankBolts crankMount crankThick ringSpacing ringThick chainLine chainlineMid legacyRingProfile referenceCrank ringDia innerRingDia thirdRingDia","crank"),
-        "SPROCKETS"=>("cassette gearCount bigCog smallCog sprocket drive chainPitch driveWidth derailleur freehub","gearing"),
+        "SPROCKETS"=>("cassette gearCount bigCog smallCog sprocket drive chainPitch driveWidth derailleur freehub shiftControl mechModel","gearing"),
         "PEDALS"=>("pedalStack pedalWidth",""),
         "SADDLE"=>("saddleDepth saddleLength saddleTilt saddleShift saddleRails saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLimits saddleMinSlide saddleMaxSlide",""),
         "SEATPOST"=>("postDia postLength postSetback postType postTravel postShim postStack","post"),

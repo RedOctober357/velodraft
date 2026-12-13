@@ -40,6 +40,8 @@
     "axleThread": 1.5,
     "freehub": "XDR",
     "derailleur": "Conventional",
+    "shiftControl": "mechanical",
+    "mechModel": "",
     "ringOffset": 0,
     "frontRotorMount": "6-bolt",
     "rearRotorMount": "6-bolt",

@@ -1,3 +1,4 @@
+import {pairing,controlName,controls} from './driveParts'
 import {trimOptions,frontAction,frontMatch} from './forkParts'
 import React,{useEffect,useMemo,useState} from 'react'
 import {ArrowRight,FolderOpen,Check,CircleCheck,TriangleAlert,Plus,Bookmark,ChevronDown,ChevronRight,ArrowLeft,RefreshCcw,Info,Settings2} from 'lucide-react'
@@ -45,7 +46,10 @@ export function NewBike(){
    if(!manualName)setName(prefs.templates[i].name+' copy')
  }
  const setChoice=(k:keyof Choices,id:string)=>{
-   setChoices(ch=>({...ch,[k]:id,...(twin&&k==='front'?{rear:id}:{})}))
+   const set= k==='gearing'?series('gearing').find(v=>v.id===id)?.g:undefined
+   const matchHanger=set?pairing(set,g.hanger):''
+   setChoices(ch=>({...ch,[k]:id,...(twin&&k==='front'?{rear:id}:{}),...(matchHanger?{hanger:matchHanger}:{})}))
+   if(k==='gearing'){const {shiftControl,mechModel,...rest}=geo;setGeo(rest)}
    if(k==='fork'){const {sag,forkTrim,frontHub,frontAxle,frontRotor,forkLength,rake,travel,...rest}=geo;setGeo(rest)}
    if(k==='crank'){const {chainLine,ring,...rest}=geo;setGeo(rest)}
    if(k==='post'){const {postShim,...rest}=geo;setGeo(rest)}
@@ -130,7 +134,12 @@ export function NewBike(){
     {step==='Drive'&&<>
       {dial('crank')}<Select label="Arm length" value={String(g.crank)} set={n=>change({crank:+n})} options={crankSizes.map(n=>[n,n+' mm'])}/>
       {number('ring','Chainring','T')}{number('chainLine','Chainline')}
-      {dial('gearing')}{dial('brake')}
+      {dial('gearing')}
+      {g.drive==='derailleur'&&<>
+        <Segment label="Rear shifting" options={controls} value={g.shiftControl} onChange={shiftControl=>change({shiftControl,mechModel:shiftControl===chosen('gearing')?.g?.shiftControl?chosen('gearing')?.g?.mechModel||'':''})}/>
+        <Hint>{controlName(g)} · {g.mechModel||'Custom'} · {series('hanger').find(p=>p.id===g.hanger)?.title||g.hanger}</Hint>
+      </>}
+      {dial('brake')}
       <Stat label="Driver" n={g.freehub} u=""/>
       <Stat label="Rotor pair" n={g.frontRotor+' / '+g.rearRotor}/>
       {m&&<Stat label="Chainring gap" n={m.ringGap} warn={m.ringGap<g.minGap}/>}

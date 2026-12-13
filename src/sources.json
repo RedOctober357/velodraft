@@ -223,5 +223,55 @@
     "title": "FOX · 32 Taper-Cast · MY22–25",
     "url": "https://tech.ridefox.com/bike/spec-sheets/2857/2022-2025-32mm-tc-user-specifications",
     "note": "Dimension A is parallel to the steerer. Select by model year, wheel, travel and offset. Flat mount. Check fender clearances separately. Sag and crown clearance are estimates. Check the exact variant, tire and rotor against the drawing."
+  },
+  "eagle12": {
+    "title": "SRAM · GX Eagle XG-1275",
+    "url": "https://www.sram.com/en/sram/models/cs-xg-1275-b1",
+    "note": "Original Eagle 10–52 includes a 36 and a 42. Use the distinct XS pattern for Transmission."
+  },
+  "axsTransmit": {
+    "title": "SRAM · Eagle AXS Transmission",
+    "url": "https://support.sram.com/hc/en-us/articles/13828085579803-What-are-the-differences-between-SRAM-Eagle-AXS-Transmission-GX-X0-XX-and-XX-SL",
+    "note": "Full Mount 1×12 families shown with the 10–52 XD progression. Verify the exact chain, chainring, and setup key."
+  },
+  "transCable": {
+    "title": "SRAM · Eagle 70 & 90",
+    "url": "https://support.sram.com/hc/en-us/articles/34720405161755-What-is-the-difference-between-the-Eagle-70-and-90-Transmission-derailleurs",
+    "note": "Mechanical Full Mount. The preset pairs these derailleurs with a 10–52 T-Type XD cassette. Verify the selected driver."
+  },
+  "axsGX": {
+    "title": "SRAM · GX Eagle AXS",
+    "url": "https://www.sram.com/en/service/models/rd-gx-1e-a1",
+    "note": "Hanger-mounted AXS paired with an XG-1275 10–52. This is original Eagle."
+  },
+  "axsForce": {
+    "title": "SRAM · Force XPLR 12",
+    "url": "https://www.sram.com/en/sram/models/rd-frc-1e-d2",
+    "note": "Hanger mount with a 10–44 XDR cassette and single ring."
+  },
+  "axsRed": {
+    "title": "SRAM · RED XPLR 13",
+    "url": "https://support.sram.com/hc/en-us/articles/27118530717467-What-kind-of-bike-frame-is-compatible-with-SRAM-RED-XPLR-AXS",
+    "note": "Full Mount with an XG-1391 10–46. Review the rear center and chainline together. Variable chainstay lengths with suspension are unsupported."
+  },
+  "xtrDi": {
+    "title": "Shimano · XTR M9250",
+    "url": "https://bike.shimano.com/en-UK/products/components/pdp.P-RD-M9250-GS.html",
+    "note": "Wireless GS paired with 9–45 or SGS paired with 10–51. Confirm lockring tooling when using 9T."
+  },
+  "xtDi": {
+    "title": "Shimano · XT M8250",
+    "url": "https://bike.shimano.com/en-UK/products/components/pdp.P-RD-M8250-GS.html",
+    "note": "Wireless GS paired with 9–45 or SGS with 10–51. The GS cage is shorter."
+  },
+  "deoreDi": {
+    "title": "Shimano · Deore M6250",
+    "url": "https://bike.shimano.com/en-SG/products/components/pdp.P-RD-M6250-SGS.html",
+    "note": "Wireless SGS paired with a 10–51 cassette. Plan access for the removable battery."
+  },
+  "roadDi": {
+    "title": "Shimano · Ultegra R8150",
+    "url": "https://bike.shimano.com/en-UK/products/components/pdp.P-RD-R8150.html",
+    "note": "Shown with a 12-speed 11–34 and internal battery. Wireless levers still require an SD300 connection from battery to rear derailleur."
   }
 }
