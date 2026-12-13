@@ -1,0 +1,98 @@
+import React,{useState,useEffect} from 'react'
+import {FileDown,Printer,Settings2,ScanLine,FlipHorizontal2,ShieldCheck,Eye,ArrowRight,ArrowRightLeft,Box,PanelLeft,Download,Cylinder,SlidersHorizontal,Scissors,Layers3,Crosshair,ChevronRight,FileText,RotateCcw,Drill,TriangleAlert} from 'lucide-react'
+import {useV} from './studio'
+import {rpc} from './bridge'
+import {Select,Num,NumberBox,Stat,Button,IconButton,Segment,ModalBox,Switch,Hint,Section,Metric} from './Controls'
+import {WorkHeader,WorkPrint,WorkReveal} from './Stays'
+import {Pattern,Doc,Scene,profile,Setup,activeIds,shortName,tubeLabel} from './types'
+import {fmt,compact,clock,clamp,cos} from './math'
+import {passName,materialToAxis,tipAngle,cutView,sideWord,receive,opposite,angleValue,turnWords,ang,CutView,tiltWords,receiverOffset,stripeWord} from './shop'
+import {Mill,ClockFace} from './Mill'
+import {Wrap,WrapControls} from './Wrap'
+import {Guide,GuideControls} from './Guide'
+export function usePatterns(){
+ const {doc,problem}=useV()
+ const [data,set]=useState<{design:Doc['design'],pats:Pattern[]}>()
+ useEffect(()=>{
+  let active=true
+  rpc<Pattern[]>('patterns',{design:doc.design}).then(pats=>{if(active)set({design:doc.design,pats})}).catch(problem)
+  return()=>{active=false}
+ },[doc.design])
+ return data?.design===doc.design?data.pats:undefined
+}
+export function PickEnd({cut}:{cut:CutView}){
+ const {setEnd}=useV()
+ return <Segment value={cut.selected.end} onChange={setEnd} options={cut.pats.map(p=>[p.end,p.end+' · '+receive(p.into)] as const)} label="Choose tube end"/>
+}
+function RefInfo({cut}:{cut:CutView}){
+ const v=useV(),{tube,pats}=cut
+ return <Section name="End details" open={false}>
+  {pats.map(p=><React.Fragment key={p.end}>
+   <b className="subcap">{p.end} · {receive(p.into)}</b>
+   {!p.issue&&<><Stat label="Longest tip" n={Math.abs(p.lo)} d={2} u={p.lo<0?'mm beyond':'mm in'}/>
+   <Stat label="Shortest point" n={Math.abs(p.hi)} d={2} u={p.hi<0?'mm beyond':'mm in'}/>
+   <Stat label="Depth" n={p.hi-p.lo} d={2}/>
+   <Stat label="Wrap length" n={p.width} d={2}/>
+   <Stat label="Straight left" n={p.straight-p.hi} d={2}/></>}
+   {p.issue&&<Hint warning>{p.issue}</Hint>}
+  </React.Fragment>)}
+  <small>End measurements start at the design joint and run into the tube. “Beyond” adds length outside that joint.</small>
+ </Section>
+}
+function MillControls({cut}:{cut:CutView}){
+ const v=useV(),{shop}=v.prefs,{tube}=cut
+ return <>
+ <Section name="Angle reference">
+  <Segment label="Angle convention" value={shop.angle} onChange={angle=>v.setShop({angle})} options={[['included','Included'],['off','Off square']]}/>
+  <Hint>{shop.angle==='included'?'90° means a square notch. Read the smaller angle between tube and cutter.':'0° means square. Read how far the tube tilts from level.'} The arrow shows which way the free end points.</Hint>
+ </Section>
+ {(tube.id==='dt'||tube.id==='st')&&v.g.bbPresent&&<Section name="Bottom bracket">
+  <Select aria="First joint at shell" value={v.g.stFirst?'st':'dt'} set={id=>v.geo({stFirst:id==='st'})} options={[['st','Seat tube fitted first'],['dt','Down tube fitted first']]}/>
+  <small>The second tube can need a relief cut where it meets the first.</small>
+ </Section>}
+ <Section name="Bridgeport setup">
+   <div className="rig"><Crosshair size={18}/><div><b>Vertical spindle</b><small>Tube tilted in fixture or vise</small></div></div>
+   <div className="rig"><Eye size={18}/><div><b>Look into the cut end</b><small>Free end to your right at the mill</small></div></div>
+   <div className="rig"><ScanLine size={18}/><div><b>Check both stripes</b><small>Use the end-on clock for each setup</small></div></div>
+ </Section>
+ </>
+}
+export function Notching(){
+ const v=useV(),{notch,setNotch,doc,collapsed}=v
+ const [tab,change]=useState('mill')
+ const all=usePatterns()
+ const list=all?activeIds(doc.design,v.s).filter(id=>all.some(p=>p.id===id)):[]
+ const id=list.includes(notch)?notch:list[0]
+ const cut=all&&cutView(v.data,all,id,v.end)
+ const mode=tab==='mill'
+ const t=profile(doc.design,id||'tt')
+ const pick=(id:string)=>{setNotch(id);v.setEnd('A')}
+ return <>
+  {!collapsed&&<aside className="inspector shopcol">
+   <WorkHeader title="Notching"/>
+   <div className="scroll">
+    {cut&&<>
+    <Section name="Tube">
+     <Select aria="Notch tube" value={id} set={pick} options={list.map(i=>[i,tubeLabel[i]+(i==='cs'||i==='ss'?' · drive':'')] as const)}/>
+     {!mode&&<PickEnd cut={cut}/>}
+     <div className="tubeinfo"><span>{t.material}</span><b>{compact(t.h)}{t.h!==t.w?' × '+compact(t.w):''} → {compact(t.h2)}{t.h2!==t.w2?' × '+compact(t.w2):''} mm</b></div>
+    </Section>
+    {mode?<MillControls cut={cut}/>:tab==='guide'?<GuideControls cut={cut}/>:<WrapControls cut={cut}/>}
+    <RefInfo cut={cut}/>
+    <div className="pinControls"><Button icon={Cylinder} onClick={()=>{v.setId(id);v.inspect('Tubes')}}>Edit tube profile</Button></div>
+    </>}
+   </div>
+  </aside>}
+  <div className="shopspace notching">
+   <div className="shopbar">
+    <WorkReveal/>{id&&<h2>{tubeLabel[id]}</h2>}<div className="grow"/>
+    <Segment value={tab} onChange={change} options={[['mill','Mill setup',Drill],['wrap','Paper wrap',FileText],['guide','3D guide',Box]]}/>
+    <WorkPrint label={mode?'Setup PDF':'Wrap PDF'} what={mode?'Notching':'Wrap'}/>
+   </div>
+   <div className="shopdeck" key={id+tab}>
+    {!all?<div className="pending">Calculating contours…</div>:!cut?<Hint>No tube ends meet a receiver in this frame. Add a tube with an intersecting end.</Hint>:mode?<Mill cut={cut}/>:tab==='guide'?<Guide cut={cut}/>:<Wrap cut={cut}/>}
+   </div>
+  </div>
+ </>
+}
+

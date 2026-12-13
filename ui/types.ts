@@ -2,7 +2,7 @@ import defaults from '../src/defaults.json'
 import catalog from '../src/catalog.json'
 import sources from '../src/sources.json'
 export type V={x:number,y:number,z:number}
-export type Bend={straight:number,angle:number,roll:number,radius:number,at:number,rise:number,side:number}
+export type Bend={die?:string,straight:number,angle:number,roll:number,radius:number,at:number,rise:number,side:number}
 export type Tube={label:string,h:number,w:number,h2:number,w2:number,material:string,wa:number,wall:number,wb:number,la:number,lb:number,stock:number,loss:number,taper:number,mode:string,reverse:boolean,bends:Bend[]}
 export type G=typeof defaults.g
 export type Key=keyof G
@@ -20,7 +20,7 @@ export type TubeModel=Placement&{id:string,chord:number,length:number,mass:numbe
 export type Issue={level:'warning'|'error',area:string,text:string}
 export type Solution={p:Record<string,V>,m:Record<string,number>,tubes:Record<string,TubeModel>,issues:Issue[]}
 export type Setup={receiver:string,angle:number,tilt:number,rise:boolean,stripe:number,drive:number,offset:number,along:number,diameter:number,shaped:boolean,axis:V,direction:V}
-export type Pattern={id:string,end:'A'|'B',into:string,width:number,lo:number,hi:number,angle:number,points:[number,number][],issue:string|null,approximation:boolean,height:number,breadth:number,setups:Setup[],longest:number,shortest:number,straight:number,taper:number,source:number[]}
+export type Pattern={id:string,end:'A'|'B',into:string,width:number,lo:number,hi:number,angle:number,points:[number,number][],issue:string|null,approximation:boolean,height:number,breadth:number,setups:Setup[],longest:number,shortest:number,straight:number,taper:number,parallel:number,source:number[]}
 export type GuideOptions={clearance:number,wall:number,body:number,split:boolean,ring:boolean}
 export type MeshFile={name:string,triangles:number,base64:string}
 export type Row={i:number,index:number,feed:number,mark:number,finish:number,arc:number,radius:number,turn:number,plane:number,roll:number,clock:number,display:string,start:V,end:V,corner:V,center:V}
@@ -41,7 +41,7 @@ export type Part={category:string,title:string,name:string,file:string}
 export type Patch={g?:Partial<G>,tubes?:Record<string,Partial<Tube>>,style?:Partial<Style>,choices?:Choices,name?:string,revision?:string,notes?:string}
 export type Die={id:string,name:string,radius:number,diameter:number,material:string,comp:number,percent:number,adjust:number}
 export type Jig={htx:number,hty:number,dax:number,day:number,seat:number,diff:number,raw:number,bare:boolean,left:number,right:number}
-export type Shop={dies:Die[],chosen:Record<string,string>,jig:Jig,angle:'included'|'off',guide:GuideOptions,schedule:ScheduleOpt}
+export type Shop={dieClock:number,dies:Die[],chosen:Record<string,string>,jig:Jig,angle:'included'|'off',guide:GuideOptions,schedule:ScheduleOpt}
 export type Print={paper:'Letter'|'A4'|'A3'|'Tabloid'|'Roll',margin:number,overlap:number,scale:number,precision:number,stamp:string}
 export type Prefs={shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
 export const library=catalog
@@ -59,7 +59,7 @@ export const firstPrefs:Prefs={
  digits:1,unit:'mm',theme:'light',parts:[],templates:[],
  layers:{grid:true,dims:true,frame:true,fork:true,wheels:true,cockpit:true,drive:true,brakes:true,extras:true,center:false,clear:false,annotations:true,rider:true,handles:false,ground:true},
  dims:['reach','stack','wheelbase','headAngle','seatAngle','chainstay'],
- shop:{dies:[makerDie('Cobra 4.5″',114.3),makerDie('Cobra 6.75″',171.45),makerDie('Cobra 9″',228.6),makerDie('R115 · nominal',115),makerDie('R170 · nominal',170),makerDie('R230 · nominal',230),makerDie('R100',100),makerDie('R110',110),makerDie('R220',220)],
+ shop:{dieClock:0,dies:[makerDie('Cobra 4.5″',114.3),makerDie('Cobra 6.75″',171.45),makerDie('Cobra 9″',228.6),makerDie('R115 · nominal',115),makerDie('R170 · nominal',170),makerDie('R230 · nominal',230),makerDie('R100',100),makerDie('R110',110),makerDie('R220',220)],
  chosen:{},angle:'included',schedule:{reverse:false,fromTips:false,lead:0,extra:0},
  jig:{htx:0,hty:0,dax:0,day:0,seat:0,diff:0,raw:0,bare:false,left:0,right:0},guide:{wall:2.4,body:30,clearance:0.25,split:false,ring:false}},
  print:{paper:'Letter',margin:10,overlap:10,scale:1,precision:2,stamp:'STRATO CYCLES'}

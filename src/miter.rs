@@ -14,7 +14,7 @@ pub struct Pattern{
     pub id:String,pub end:String,pub into:String,pub width:f64,pub lo:f64,pub hi:f64,
     pub angle:f64,pub points:Vec<[f64;2]>,pub issue:Option<String>,pub approximation:bool,
     pub height:f64, pub breadth:f64, pub setups:Vec<Setup>, pub longest:f64, pub shortest:f64,
-    pub straight:f64, pub taper:f64,pub source:Vec<u8>,
+    pub straight:f64, pub taper:f64,pub parallel:f64,pub source:Vec<u8>,
 }
 struct Surface{
     origin:V,axis:V,n:V,w:V,r:f64,s:f64
@@ -97,6 +97,7 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     let other=if into=="bb"&&id=="dt"&&data.g.st_first{Some("st")}else if into=="bb"&&id=="st"&&data.g.down_present&&!data.g.st_first{Some("dt")}else{None};
     let second=other.map(|k|(k,receiver(k,&sol.tubes[k],end)));
     let mut source=vec![];
+    let (mut least_od,mut most_od)=(f64::INFINITY,0_f64);
     let (mut longest,mut shortest)=(0.,0.);
     let step=TAU/samples as f64;
     let speed=|a:f64|(h*a.sin()).hypot(w*a.cos());
@@ -139,35 +140,46 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
         if d>limit+0.0001{issue=Some("The cut enters a bend. This straight-end wrap would be invalid.".into())}
         if into=="ht"||into=="bb"{
             let at=(p+dir*d-target.a).dot(axis);
+            if nonuniform{
+                let od=head_dia(&data.g,ht,at.clamp(0.,target.length),target.length);
+                least_od=least_od.min(od);most_od=most_od.max(od);
+            }
             if at< -0.05||at>target.length+0.05{
                 issue=Some("The cut extends beyond the receiver face. Check the tube offsets.".into());
             }
         }
-        if d<lo{longest=a.to_degrees()}
-        if d>hi{shortest=a.to_degrees()}
+        // On an ellipse the polar angle of a point differs from its parameter.
+        let physical=||(w*a.sin()).atan2(h*a.cos()).to_degrees().rem_euclid(360.);
+        if d<lo-1e-9{longest=physical()}
+        if d>hi+1e-9{shortest=physical()}
         lo=lo.min(d);hi=hi.max(d);
         points.push([wrap,d]);
     }
-    let shaped=(m.stations[0].h-m.stations.last()?.h).abs()>0.01 ||
-        (m.stations[0].w-m.stations.last()?.w).abs()>0.01;
-    let approximation=shaped||!target.bends.is_empty()||(!nonuniform&&(target.stations[0].h-target.stations.last()?.h).abs()>0.01);
+    if nonuniform&&most_od-least_od<=0.001&&target.bends.is_empty()&&issue.is_none(){
+        setups[0].shaped=false;
+        setups[0].diameter=most_od;
+    }
+    let mut approximation=!target.bends.is_empty()||(!nonuniform&&((target.stations[0].h-target.stations.last()?.h).abs()>0.01||(target.stations[0].w-target.stations.last()?.w).abs()>0.01));
     if !m.form_ok || !target.form_ok {issue=Some("Fix this tube's bends before making a wrap.".into())}
     if let Some((key,other_surf))=second{
         if source.contains(&1){
             let receiver=&sol.tubes[key];
+            approximation|=!receiver.bends.is_empty()||(receiver.stations[0].h-receiver.stations.last()?.h).abs()>0.01||(receiver.stations[0].w-receiver.stations.last()?.w).abs()>0.01;
             setups.push(setup(&other_surf,dir,normal,lateral,end,key,!receiver.bends.is_empty()||(receiver.stations[0].h-receiver.stations.last()?.h).abs()>0.01));
         }
     }
-    let profile=data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]]);
+    let profile=if id.ends_with('L')&&!data.g.asymmetric{&data.tubes[&id[..2]]}else{data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]])};
     let tapered_len=if profile.taper>0.{profile.taper.min(m.length)}else{m.length};
-    let taper=if end_b && m.length-tapered_len>hi+50.{0.}else{(profile.h-profile.h2).abs().max((profile.w-profile.w2).abs())/tapered_len.max(1e-5)};
-    Some(Pattern{height:2.*h,breadth:2.*w,straight:limit,taper,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation})
+    let taper=(profile.h-profile.h2).abs().max((profile.w-profile.w2).abs())/tapered_len.max(1e-5);
+    let parallel=if taper<1e-8{m.length}else if end_b{m.length-tapered_len}else{0.};
+    approximation|=taper*(hi-parallel).max(0.)>0.01;
+    Some(Pattern{height:2.*h,breadth:2.*w,straight:limit,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation})
 }
 pub fn lengths(data:&Design,out:&mut Solved){
     for id in ["st","dt","tt","cs","ss","csL","ssL","brace"]{
         if !out.tubes.contains_key(id){continue;}
-        let a=pattern(data,out,id,false,96);
-        let b=pattern(data,out,id,true,96);
+        let a=pattern(data,out,id,false,720);
+        let b=pattern(data,out,id,true,720);
         let m=out.tubes.get_mut(id).unwrap();
         let trim=|v:&Option<Pattern>|v.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|p|p.lo);
         let angle=|v:&Option<Pattern>|v.as_ref().map_or(90.,|p|p.angle);
@@ -176,7 +188,7 @@ pub fn lengths(data:&Design,out:&mut Solved){
         m.trim_a=trim(&a);m.trim_b=trim(&b);
         m.pattern_ok=m.pattern_ok&&[&a,&b].iter().all(|p|p.as_ref().is_none_or(|v|v.issue.is_none()));
         m.blank=m.length-m.trim_a-m.trim_b;
-        let prof=data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]]);
+        let prof=if id.ends_with('L')&&!data.g.asymmetric{&data.tubes[&id[..2]]}else{data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]])};
         let short=prof.stock>0.&&prof.stock-prof.loss<m.blank;
         if short{out.warn(id,format!("{} · stock is shorter than the calculated blank.",prof.label));}
     }

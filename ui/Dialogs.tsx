@@ -212,9 +212,13 @@ function Recovery(){
   </div>
  </ModalBox>
 }
+import {Export} from './Export'
+import {Dies} from './Bends'
 export function Dialogs(){
  const v=useV()
  switch(v.modal){
+  case 'export':return <Export/>
+  case 'dies':return <Dies/>
   case 'new':return <NewBike/>
   case 'compare':case 'proposal':return <Compare proposal={v.modal==='proposal'}/>
   case 'issues':return <Checks/>

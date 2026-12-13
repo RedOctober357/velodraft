@@ -282,6 +282,7 @@ impl Default for Design {
 
 #[derive(Clone,Debug,Serialize,Deserialize)]
 pub struct Bend {
+    #[serde(default, skip_serializing_if="String::is_empty")] pub die:String,
     #[serde(default)] pub straight:f64,
     #[serde(default)] pub angle:f64,
     #[serde(default)] pub roll:f64,

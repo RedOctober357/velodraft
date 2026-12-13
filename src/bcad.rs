@@ -54,7 +54,7 @@ impl Reader<'_>{
             let at=100.*if ratio{n("CXr",0.5)}else{n("CX",chord/2.)/chord.max(1.)};
             let offset=n("CY",0.)*sign;
             if !feed&&(at>=100.||at<=0.){warnings.push(format!("{id} · A bend position falls outside the tube. Check the corner station."))}
-            prof.bends.push(Bend{at:at.clamp(0.01,99.99),side:if is_stay{offset}else{0.},rise:if is_stay{0.}else{offset},
+            prof.bends.push(Bend{die:String::new(),at:at.clamp(0.01,99.99),side:if is_stay{offset}else{0.},rise:if is_stay{0.}else{offset},
                 straight:straight.max(0.),angle:angle.clamp(-165.,165.),roll:0.,radius:r.max(0.)});
         }
         if !feed {

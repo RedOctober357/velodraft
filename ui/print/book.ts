@@ -1,0 +1,42 @@
+import {Doc,Scene,Pattern,Schedule,Print,Shop,tubeLabel,activeIds,Prefs} from '../types'
+import {PrintCtx,Sheet} from './draft'
+import {wrapPages} from './wraps'
+import {millCard} from './mill'
+import {runCard,stayTemplates,StayMode} from './stays'
+
+export const jobs={
+ Stays:'Stay drawings',
+ Bends:'Bender record',
+ Notching:'Mill setup sheets',
+ Wrap:'Paper miter wraps'
+}
+export type Job=keyof typeof jobs
+export type Layout={kind:Job,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean}
+export type Batch=PrintCtx&{pats:Pattern[],runs:Record<string,Schedule>,prefs:Prefs}
+export function eligible(ctx:Batch,kind:Job){
+ const all=activeIds(ctx.doc.design,ctx.s)
+ if(kind==='Stays')return all.filter(i=>/^(cs|ss)/.test(i))
+ if(kind==='Notching'||kind==='Wrap')return all.filter(id=>ctx.pats.some(p=>p.id===id))
+ return all.filter(id=>id!=='bb'&&id!=='ht')
+}
+export function gather(ctx:Batch,kind:Job,id:string){
+ const group=eligible(ctx,kind)
+ if(id==='all')return group
+ if(id==='main')return group.filter(i=>['tt','dt','st','brace'].includes(i))
+ if(id==='stays')return group.filter(i=>['cs','ss'].includes(i))
+ return group.includes(id)?[id]:group.slice(0,1)
+}
+export function produce(ctx:Batch,opt:Layout):Sheet[]{
+ const {kind,id,mode}=opt,ids=gather(ctx,kind,id)
+ if(!ids.length)throw Error('No matching tubes are available in this design.')
+ if(kind==='Stays')return ids.flatMap(k=>{
+   const pages:Sheet[]=[]
+   if(opt.record||opt.onlyRecord)pages.push(runCard(ctx,ctx.runs[k]))
+   if(!opt.onlyRecord)pages.push(...stayTemplates(ctx,k,mode))
+   return pages
+ })
+ if(kind==='Bends')return ids.map(k=>runCard(ctx,ctx.runs[k]))
+ if(kind==='Notching')return ids.flatMap(k=>[millCard(ctx,ctx.pats,k),...opt.notch?wrapPages(ctx,ctx.pats,[k]):[]])
+ return wrapPages(ctx,ctx.pats,ids,opt.both,opt.end)
+}
+

@@ -2,6 +2,9 @@ import React,{useState,useEffect,Component} from 'react'
 import {createRoot} from 'react-dom/client'
 import {PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
 import './app.css'
+import './shop.css'
+import {Notching} from './Notching'
+import {Stays} from './Stays'
 import brand from './brand.svg'
 import {Doc,Solution,Panel,Page,Scene} from './types'
 import {Canvas} from './Canvas'
@@ -64,7 +67,7 @@ function Footer(){
  const v=useV(),{s,doc,g}=v
  const count=s.issues.length+doc.sourceWarnings.length
  return <footer className="status">
-  <button className={'valid '+(count?'warn':'')} onClick={()=>v.setModal('issues')}>{count?<TriangleAlert size={14}/>:<CircleCheck size={14}/>}{count?count+' checks to review':'No conflicts found'}</button>
+  <button className={'valid '+(count?'warn':'')} onClick={()=>v.setModal('issues')}>{count?<TriangleAlert size={14}/>:<CircleCheck size={14}/>}{count?count+(count===1?' check to review':' checks to review'):'No conflicts found'}</button>
   <div className="rule"/><span className="status-note">{v.failure?'Edit rejected · previous geometry kept':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'}</span>
   <span className="grow"/>
   {g.forkType==='suspension'&&v.page==='Design'&&<label className="sagSelect"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {compact(g.sag/g.travel*100,0)}%</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}
@@ -77,8 +80,8 @@ function StudioUI({state,first}:{state:Boot,first:Bundle}){
  useEffect(()=>{rpc('ready',{name:first.doc.name,reach:first.s.m.reach}).catch(v.problem)},[])
  return <Ctx.Provider value={v}><main className="app" data-theme={v.prefs.theme}>
   <Header/>
-  <div className="desk"><Rail/><Inspector/>
-   <div className="work"><Canvas/><Overview/></div>
+  <div className="desk"><Rail/>{v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:<><Inspector/>
+   <div className="work"><Canvas/><Overview/></div></>}
   </div>
   <Footer/>
   <Dialogs/>

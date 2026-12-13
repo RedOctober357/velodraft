@@ -1,0 +1,108 @@
+import {Bend,Row,Shop,Die,Doc,Scene,Tube,Schedule,V,TubeModel,profile,GuideOptions,Pattern,Setup} from './types'
+import {fmt,delta,compact,dot,sub,len,pt,perp,xy,unit,mid,clock,along} from './math'
+export const wrap=(a:number)=>((a%360)+360)%360
+export const ang=(a:number,d=1)=>fmt(wrap(Number(fmt(a,d))),d)
+export const plane=(b:Bend)=>wrap(b.roll+(b.angle<0?180:0))
+export function namePlane(n:number,stay:boolean){
+ return (stay?['Outward','Down','Inward','Up']:['Up','Drive side','Down','Left side'])[Math.round(wrap(n)/90)%4]
+}
+export function turnWords(turn:number,digits=1){
+ const amt=Math.abs(delta(turn))
+ return amt<.5*10**(-digits)?'Hold':amt>180-.5*10**(-digits)?'Flip 180°':fmt(amt,digits)+'° '+(delta(turn)>0?'CW':'CCW')
+}
+export function bendOrder(t:Tube){
+ return t.mode==='feed'?t.bends:[...t.bends].sort((a,b)=>a.at-b.at)
+}
+export function dieInfo(shop:Shop,t:Tube,row:Row){
+ const bend=bendOrder(t)[row.index]
+ const die=bend?.die&&shop.dies.find(d=>d.id===bend.die)
+ const warn=bend?.die&&!die?'Die unavailable here':!die?'':Math.abs(die.radius-row.radius)>.001?'Die radius has changed':
+   die.material!=='Any'&&die.material!==t.material?'Wrong material':
+   die.diameter>0&&[t.h,t.w,t.h2,t.w2].some(v=>Math.abs(v-die.diameter)>.02)?'Check OD against die':''
+ const use=die&&!warn?die:undefined
+ const adjusted=use?row.turn*(1+use.percent/100)+use.comp:row.turn
+ const pointer=use?row.mark+use.adjust:row.mark
+ const stockTurn=row.i===1?delta(shop.dieClock-row.clock):row.roll
+ return {warn:warn||(adjusted<=0||pointer<0?'Check compensation':''),die:use,adjusted,pointer,stockTurn,rotation:turnWords(stockTurn)}
+}
+export const stayEnd=(scene:Scene,id:string)=>{
+ const g=scene.doc.design.g
+ return id.startsWith('ss')?g.ssMount==='topTube'?'Top tube':'Seat tube':g.yoke&&(!id.endsWith('L')||!g.yokeDs)?'Yoke':g.csDatum==='surface'?'BB shell':'BB axis'
+}
+export function localViews(m:TubeModel){
+ const axis=unit(xy(sub(m.b,m.a))), normal=perp(axis)
+ const side=(p:V)=>pt(dot(sub(p,m.a),axis), dot(sub(p,m.a),normal))
+ const plan=(p:V)=>pt(dot(sub(p,m.a),axis),p.z)
+ const sideOutline=m.outlines.map(side)
+ const topOutline=m.plan
+ const s=m.stations.map(v=>side(v.p)),z=m.stations.map(v=>plan(v.p))
+ return {axis,normal,side,plan,sideOutline,topOutline,s,z,run:side(m.b).x}
+}
+export const atPoint=(p:V,q:V)=>[p.x-q.x,p.y-q.y,p.z-q.z]
+export function stayOutline(m:TubeModel,other:TubeModel,project:(v:V)=>V,side=false){
+ const pts=other.stations.map(v=>project(v.p))
+ const up:V[]=[],down:V[]=[]
+ for(let i=0;i<pts.length;i++){
+  const p=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)]
+  const n=unit(perp(sub(b,a))),r=(side?other.stations[i].h:other.stations[i].w)/2
+  up.push(pt(p.x+n.x*r,p.y+n.y*r));down.push(pt(p.x-n.x*r,p.y-n.y*r))
+ }
+ return up.concat(down.reverse())
+}
+export const pair=(id:string)=>id.endsWith('L')?id.slice(0,-1):id+'L'
+export const lengthWords=(s:Schedule)=>s.fromTips?'longest tip':'joint datum'
+export const titleCase=(s:string)=>s.slice(0,1).toUpperCase()+s.slice(1)
+export function markDescription(s:Schedule){
+ return 'From '+s.from+' '+lengthWords(s)+(s.lead>0?' + '+compact(s.lead)+' mm lead':'')+' toward '+s.to
+}
+export const dieDefault=(shop:Shop,id:string)=>shop.dies.find(x=>x.id===shop.chosen[id])||shop.dies.find(x=>x.id===shop.chosen.all)
+
+
+
+export const sideWord=(id:string)=>id.endsWith('L')?'Left':id==='ss'||id==='cs'?'Drive':''
+export const receive=(id:string)=>({tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Chainstay',ss:'Seatstay',brace:'Brace'} as Record<string,string>)[id.slice(0,2)]||id
+export const opposite=(end:string)=>end==='A'?'B':'A'
+export function tiltWords(s:Setup){
+ return Math.abs(s.tilt)<.005?'Level':s.rise?'Free end up':'Free end down'
+}
+export const angleLabel=(off:boolean)=>off?'off square':'included'
+export const angleValue=(s:Setup,off:boolean)=>fmt(Math.abs(off?s.tilt:s.angle),2)+'°'
+export const stripeWord=(id:string)=>id==='st'?'rear':'upper'
+export function receiverOffset(s:Setup){
+ return Math.abs(s.offset)<.005?'Cutter centered':'Cutter '+fmt(Math.abs(s.offset),2)+' mm '+(s.offset>0?'toward you':'away from you')
+}
+export const clockAt=(a:number)=>clock(a)+'  /  '+ang(a)+'°'
+export const tipAngle=(pat:Pattern,s:Setup)=>wrap(s.stripe+(pat.end==='A'?1:-1)*pat.longest)
+export const validBlank=(tube:TubeModel,pats:Pattern[])=>!pats.some(p=>p.issue)&&tube.form_ok
+export const finishedLength=(tube:TubeModel,pats:Pattern[])=>tube.length-pats.reduce((a,p)=>a+(p.issue?0:p.lo),0)
+export function materialToAxis(p:Pattern,s:Setup,reference:'tip'|'joint'='tip'){
+ const displacement=s.along-(reference==='tip'?p.lo:0)
+ if(Math.abs(displacement)<.005)return 'Axis at '+(reference==='tip'?'longest tip':'joint datum')
+ return 'Axis '+fmt(Math.abs(displacement),2)+' mm '+(displacement<0?'outside':'inside')+' '+(reference==='tip'?'tip':'datum')
+}
+export function ribCheck(p:Pattern){
+ return 'Single stripe on '+stripeWord(p.id)+' face. Double stripe toward drive side.'
+}
+export function reversal(p:Pattern,q:Pattern){
+ const s=p.setups.at(-1)!,t=q.setups[0]
+ // End-for-end about vertical reverses the old end clock. Turning the
+ // spindle-facing end clockwise then adds the new stripe setting.
+ return delta(t.stripe+s.stripe)
+}
+export function swapInstruction(pats:Pattern[],bent=false){
+ if(bent)return 'Bent tube. The arrow follows the straight section in the vise. Mark each end as installed and verify both stripes.'
+ if(pats.length!==2)return 'View from the cut end toward the free stock. Match both marks to the clock before clamping.'
+ const [a,b]=pats,r=reversal(a,b)
+ return (a.setups.length>1?'Finish both cuts at A. ':'')+'Turn end for end about a vertical axis. '+(Math.abs(r)<.05?(Math.abs(delta(a.setups.at(-1)!.stripe))<.05?'Keep the single stripe up. No extra roll.':'No extra roll.'):'At B, roll '+turnWords(r)+' looking into B.')+' Verify both marks at B.'
+}
+export function passName(p:Pattern,n:number){
+ return (p.setups.length>1?String(n+1)+'  ·  ':'')+receive(p.setups[n].receiver)+(n?' relief':'')
+}
+export type CutView={tube:TubeModel,pats:Pattern[],selected:Pattern}
+export function cutView(scene:Scene,all:Pattern[],id:string,end:string):CutView|undefined{
+ const pats=all.filter(p=>p.id===id).sort((a,b)=>a.end.localeCompare(b.end))
+ const selected=pats.find(p=>p.end===end)||pats[0]
+ const tube=scene.s.tubes[id]
+ return selected&&tube?{tube,pats,selected}:undefined
+}
+

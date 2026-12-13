@@ -226,3 +226,58 @@ pub fn at_x(m:&Member,x:f64)->V{
     }
     if (m.b.x-x).abs()<(m.a.x-x).abs(){m.b}else{m.a}
 }
+
+
+// Recover the absolute plane angle and tangent feed from solved tangencies.
+// Work in the actual 3-D chord frame. In particular the projected angle seen
+// on a plan view is not a suitable bender angle for a compound bend.
+pub fn convert(data:&Design,id:&str,want_feed:bool)->Result<Profile,String>{
+    let solved=crate::solve::solve(data)?;
+    let m=solved.tubes.get(id).ok_or("Choose a tube in the design.")?;
+    let key=if id.ends_with('L')&&!data.g.asymmetric {&id[..2]}else{id};
+    let t=data.tubes.get(key).ok_or("Tube is missing.")?;
+    if !m.form_ok{return Err("Resolve the current bend errors before converting.".into())}
+    let (e,v,w)=bases(id,m.a,m.b);
+    let seat=id=="st";
+    let mode=if want_feed{"feed"}else if seat{"seatOffset"}else{"points"};
+    if t.mode==mode{return Ok(t.clone())}
+    let mut out=t.clone();
+    out.mode=mode.into();
+    out.bends.clear();
+    if t.mode!="feed"{out.reverse=false}
+    let mut input=t.bends.clone();
+    if t.mode!="feed"{input.sort_by(|a,b|a.at.total_cmp(&b.at))}
+    let side=if id.ends_with('L'){-1.}else{1.};
+    let mut n=if id.starts_with("cs")||id.starts_with("ss"){w}else{v};
+    let mut finish=0.;
+    
+    let shift=seat_shift(t);
+    let u=if seat{rotate(e,Z,(shift/m.chord).clamp(-1.,1.).asin())}else{e};
+    for (i,b) in m.bends.iter().enumerate(){
+        let f=(b.corner-b.start).norm();
+        let normal=(b.center-b.start).norm();
+        if i==0{n=carry(n,e,f)}
+        let roll=phase(f,n,normal)*side;
+        let offset=b.corner-m.a;
+        let rise=offset.dot(if seat{u.perp()}else{v});
+        let at=100.*offset.dot(u)/if seat{leg(m.chord,shift)}else{m.chord};
+        if !want_feed&&!(0.0..100.).contains(&at){return Err("A corner is beyond its chord. Keep the feed layout.".into())}
+        if seat&&offset.z.abs()>1e-5{return Err("The seat tube offset view requires planar bends.".into())}
+        let die=input.get(i).filter(|v|(v.radius-b.radius).abs()<1e-7).map(|x|x.die.clone()).unwrap_or_default();
+        out.bends.push(Bend{die,straight:(b.run-finish).max(0.),angle:b.turn,roll,radius:b.radius,at,rise,side:offset.dot(w)});
+        n=rotate(n,f.cross(normal).norm(),b.turn.to_radians());
+
+        finish=b.run+b.arc;
+    }
+    if out.bends.len()!=t.bends.len(){return Err("Remove the unused zero angle or collinear point first.".into())}
+    let mut proof=data.clone();
+    proof.tubes.insert(key.into(),out.clone());
+    let check=crate::solve::solve(&proof)?;
+    let shape=&check.tubes[id];
+    if !shape.form_ok||shape.bends.len()!=m.bends.len()||shape.a.distance(m.a)>1e-4||shape.b.distance(m.b)>1e-4||
+       shape.bends.iter().zip(&m.bends).any(|(a,b)|a.corner.distance(b.corner)>1e-4){
+        return Err("This shape cannot be represented exactly in that mode. The original shape was kept.".into())
+    }
+    Ok(out)
+}
+

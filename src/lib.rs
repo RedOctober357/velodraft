@@ -23,6 +23,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "update"=>project::update(&args["doc"],&args["patch"]),
         "read"=>project::parse_doc(args["text"].as_str().ok_or("Choose a project.")?,args["name"].as_str().unwrap_or("Imported")),
         "solve"=>Ok(json!(solve::solve(&design()?)?)),
+        "convert"=>Ok(json!(form::convert(&design()?,args["id"].as_str().ok_or("Pick a tube.")?,args["mode"]=="feed")?)),
         "schedules"=>{let data=design()?;let s=solve::solve(&data)?; Ok(shop::schedules(&data,&s,&args["options"]))},
         "patterns"=>{let data=design()?;let s=solve::solve(&data)?;Ok(json!(miter::all(&data,&s)))},
         "guide"=>{

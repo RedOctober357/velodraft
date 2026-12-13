@@ -25,7 +25,7 @@ await writeFile('dist/brand.ico',Buffer.concat([dir,...icons]))
 await writeFile('dist/brand.rgba',PNG.sync.read(icons[5]).data)
 await build({
  entryPoints:['ui/app.tsx'],bundle:true,outdir:'dist',platform:'browser',format:'iife',target:['chrome112'],
- loader:{'.woff2':'dataurl','.svg':'dataurl'},
+ loader:{'.woff':'binary','.woff2':'dataurl','.svg':'dataurl'},
  define:{'process.env.NODE_ENV':'"production"'},
  minify:true,legalComments:'external',logLevel:'info'
 })

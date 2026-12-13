@@ -184,6 +184,13 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     if base["g"]["asymmetric"]==true && doc["design"]["g"]["asymmetric"]!=true{
         for id in ["cs","ss"]{
             doc["design"]["tubes"][format!("{id}L")]=doc["design"]["tubes"][id].clone();
+            for (suffix,key) in [("X","EndX"),("Y","EndY"),("Inset","Inset")]{
+                let left=format!("left{}{}",if id=="cs"{"Cs"}else{"Ss"},suffix);
+                let right=format!("{id}{key}");
+                if base["g"].get(&left).is_none(){
+                    base["g"][left]=base["g"].get(&right).unwrap_or(&doc["design"]["g"][right]).clone();
+                }
+            }
         }
     }
     if let Some(tubes)=patch.get("tubes"){
@@ -197,7 +204,7 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
             if let Some(bends)=t.get("bends"){
                 for b in bends.as_array().ok_or("Bends must be an array.")?{
                     for p in b.as_object().ok_or("Provide bend dimensions.")?.keys(){
-                        if !matches!(p.as_str(),"radius"|"straight"|"angle"|"roll"|"at"|"rise"|"side"){return Err(format!("Unknown bend field {p}."))}
+                        if !matches!(p.as_str(),"radius"|"straight"|"angle"|"roll"|"at"|"rise"|"side"|"die"){return Err(format!("Unknown bend field {p}."))}
                     }
                 }
             }
