@@ -2,12 +2,12 @@ import {createContext,useContext,useState,useEffect,useCallback,useMemo,useRef} 
 import {rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {compact} from './math'
-export type Modal='new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'
+export type Modal='new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'sag'|'wheel'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,version:string,aiFolder:string}
 export type Proposal={id:string,window:string,note:string,token:string,doc:Doc}
 export type Bundle={doc:Doc,s:Solution,path?:string,source?:string}
-export const defaults=(p:Partial<Prefs>={}):Prefs=>({...firstPrefs,...p,shop:{...firstPrefs.shop,...p.shop},layers:{...firstPrefs.layers,...p.layers},print:{...firstPrefs.print,...p.print}})
+export const defaults=(p:Partial<Prefs>={}):Prefs=>({...firstPrefs,...p,shop:{...firstPrefs.shop,...p.shop,jig:{...firstPrefs.shop.jig,...p.shop?.jig},schedule:{...firstPrefs.shop.schedule,...p.shop?.schedule},guide:{...firstPrefs.shop.guide,...p.shop?.guide}},layers:{...firstPrefs.layers,...p.layers},print:{...firstPrefs.print,...p.print}})
 export function useStudio(state:Boot,first:Bundle){
  const [data,setData]=useState(first),[prefs,updatePrefs]=useState<Prefs>(()=>defaults(state.prefs))
  const ref=useRef(data),saved=useRef(first.doc),before=useRef<Scene[]>([]),after=useRef<Scene[]>([]),queue=useRef(Promise.resolve())

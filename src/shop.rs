@@ -51,7 +51,7 @@ pub fn schedules(d:&crate::model::Design,s:&crate::model::Solved,opts:&Value)->V
     let mut list=json!({});
     for (id,m) in &s.tubes{
         if !crate::project::available(s,&d.g,id){continue}
-        let t=if id.ends_with('L')&&!d.g.asymmetric{&d.tubes[&id[..2]]}else{d.tubes.get(id).unwrap_or(&d.tubes[&id[..2]])};
+        let t=if id.ends_with('L')&&!d.g.asymmetric{&d.tubes[&id[..2]]}else{d.tubes.get(id).unwrap_or_else(||&d.tubes[&id[..2]])};
         list[id]=schedule(m,t,opts).unwrap_or_else(|e|json!({"id":id,"error":e}))
     }
     list

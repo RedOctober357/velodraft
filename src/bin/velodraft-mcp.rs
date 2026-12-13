@@ -28,6 +28,9 @@ fn tools()->Value{
     add("get_design","Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","style","notes","hardware","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",json!({"keys":{"type":"array","items":s}}),&[],true);
+    add("travel_curve","Preview geometry through fork travel while holding the existing frame fixed. Optional fork and tire dimensions in mm. Uses direct axle-to-crown and axial travel and sag. Outputs sampled clearances and pitch on level ground. Read only.",json!({"ac":{"type":"number"},"rake":{"type":"number"},"travel":{"type":"number"},"sag":{"type":"number"},"crownDepth":{"type":"number"},"frontDia":{"type":"number"},"rearDia":{"type":"number"},"steps":{"type":"integer","minimum":1,"maximum":200}}),&[],true);
+    add("compare_posts","Compare OneUp V3 sizes and 0, 10 or 20 mm travel shims against the current frame. Reports insertion limits and reasons. Supply diameter for a different nominal bore. No order or physical fit guarantee.",json!({"diameter":{"type":"number","enum":[27.2,30.9,31.6,34.9]}}),&[],true);
+    add("preview_stay_tail","Suggest a revised stay profile to leave the requested straight length in mm between the final bend and joint B, without changing the document. Check clearances before applying the returned patch.",json!({"tube":{"type":"string","enum":["cs","csL","ss","ssL"]},"tail":{"type":"number","minimum":0,"maximum":2000}}),&["tube","tail"],true);
     add("preview_changes","Solve a proposed partial patch and report changes in measured geometry without changing the working copy.",json!({"patch":patch}),&["patch"],true);
     add("patch_design","Apply a validated partial patch to the private copy. Arrays such as bends are replaced in full. Set mode fields first or in the same patch.",json!({"patch":patch}),&["patch"],false);
     add("compare_design","Compare the current copy to the starting bike, or to a named file from AI projects.",json!({"file":s}),&[],true);
@@ -48,7 +51,7 @@ fn describe()->Value{
     "rearMode":{"length":"chainstay","gap":"wheelGap","horizontal":"chainX","axle":"chainstay + axleToSeat"},
     "seatMode":"cc or ct controls interpretation of seatLength","extMode":"center or edge","saddleMode":"polar or xy","forkMode":"direct or axial",
     "hubWidth":"rear dropout spacing. hub preset boost sets rear 148 and front 110."},
-    "tubes":"tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length.",
+    "tubes":"tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
     "bends":"Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions."})
 }
 fn compare(a:&Value,b:&Value)->Result<Value,String>{
@@ -143,10 +146,28 @@ impl State{
                 let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
                 for (id,t) in &s.tubes{
                     if !available(&s,&data.g,id){continue}
-                    members[id]=json!({"a":t.a,"b":t.b,"chord":t.chord,"developed":t.length,"blank":if t.pattern_ok{Some(t.blank)}else{None},"mass":t.mass});
+                    members[id]=json!({"a":t.a,"b":t.b,"chord":t.chord,"developed":t.length,"blank":if t.pattern_ok{Some(t.blank)}else{None},"mass":t.mass,"stock":t.stock_plan});
                 }
                 Ok(json!({"measurements":s.m,"points":s.p,"tubes":members,"issues":s.issues}))
             },
+            "travel_curve"=>{
+                let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                velodraft::mtb::travel_curve(&data,&solve_doc(doc)?,a)
+            }
+            "compare_posts"=>{
+                let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                let s=solve_doc(doc)?;
+                velodraft::mtb::compare_posts(&data,&s,a["diameter"].as_f64().unwrap_or(data.g.post_dia))
+            }
+            "preview_stay_tail"=>{
+                let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                let id=arg("tube")?;
+                let t=velodraft::form::fit_tail(&data,id,a["tail"].as_f64().ok_or("Specify a tail length.")?)?;
+                let key=if id.ends_with('L')&&!data.g.asymmetric{&id[..2]}else{id};
+                let patch=json!({"tubes":{(key):t}});
+                let after=update(doc,&patch)?;
+                Ok(json!({"patch":patch,"result":brief(&after)?,"mirrored":!data.g.asymmetric}))
+            }
             "patch_design"=>self.put(update(doc,&a["patch"])?),
             "preview_changes"=>compare(doc,&update(doc,&a["patch"])?),
             "compare_design"=>if let Some(file)=a["file"].as_str(){compare(&read_doc(&workspace_doc(file)?)?,doc)}else{compare(self.base.as_ref().unwrap(),doc)},

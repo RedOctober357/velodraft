@@ -212,11 +212,23 @@ function Recovery(){
   </div>
  </ModalBox>
 }
+import {WheelDialog} from './Wheels'
+import {GearDialog} from './Gearing'
+import {TravelDialog} from './Suspension'
+import {BarDialog} from './BarFit'
+import {DropperDialog} from './PostFit'
+import {FitStay} from './FitStay'
 import {Export} from './Export'
 import {Dies} from './Bends'
 export function Dialogs(){
  const v=useV()
  switch(v.modal){
+  case 'wheel':return <WheelDialog/>
+  case 'gears':return <GearDialog/>
+  case 'sag':return <TravelDialog/>
+  case 'bars':return <BarDialog/>
+  case 'post':return <DropperDialog/>
+  case 'fitStay':return <FitStay/>
   case 'export':return <Export/>
   case 'dies':return <Dies/>
   case 'new':return <NewBike/>

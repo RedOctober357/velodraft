@@ -35,6 +35,12 @@ async def run(exe):
                 g=(await call('get_design',group='g'))["g"]
                 assert g['hubWidth']==148 and g['frontHub']==110 and g['postTravel']==180
                 assert not start['issues']
+                curve=await call("travel_curve",rearDia=714,steps=5)
+                assert len(curve["rows"])==6 and curve["bottom"]["headAngle"]>curve["extended"]["headAngle"]
+                options=await call("compare_posts",diameter=31.6)
+                assert len(options['rows'])==18 and options['travel']>=180
+                trial=await call("preview_stay_tail",tube="cs",tail=35)
+                assert trial["mirrored"] and "cs" in trial["patch"]["tubes"]
                 patch=dict(g={'reach':base+7.5})
                 preview=await call('preview_changes',patch=patch)
                 assert preview["changed"]["reach"]["delta"]==7.5

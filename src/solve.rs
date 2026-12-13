@@ -20,7 +20,7 @@ fn grip(g:&Geometry)->V{
     };
     rotate(v,Z,g.bar_angle.to_radians())
 }
-fn closest_section(m:&Member,wheel:V)->(f64,V){
+pub(crate) fn closest_section(m:&Member,wheel:V)->(f64,V){
     let mut best=(f64::INFINITY,O);
     for v in m.stations.windows(2){
         let a=v[0].p.side();let b=v[1].p.side();
@@ -212,7 +212,7 @@ pub fn solve(data:&Design)->Result<Solved,String>{
     if g.head_profile=="butted"&&2.*(g.head_transition+g.head_flat)>ht_len+0.01{out.warn("ht","The head tube transitions overlap at mid-height.")}
     if g.bb_present&&height-g.crank-g.pedal_stack<=0.{out.error("parts","Pedal reaches the ground at bottom dead center.")}
     if out.m["postInsertion"]<0.{out.error("parts","Seatpost does not reach the seat tube.")}
-    if g.post_dia>st.h2.min(st.w2)-st.wb*2.+0.05{out.warn("st","Post diameter exceeds the modeled seat tube bore. Check reaming and wall thickness.")}
+
     for (id,a,b) in [("bb",Z*(-g.bb_width/2.),Z*(g.bb_width/2.)),("st",st_base,st_top),("tt",tt_a,tt_b),("ht",bottom,top),("dt",dt_a,dt_b)]{
         let member=build(id,a,b,&data.tubes[id],g,&mut out.issues);
         out.tubes.insert(id.into(),member);
@@ -251,8 +251,9 @@ pub fn solve(data:&Design)->Result<Solved,String>{
     drivetrain(data,&mut out);
     fit(data,&mut out);
     wheel_build(g,&mut out);
-    crate::mtb::evaluate(data,&mut out);
     miter::lengths(data,&mut out);
+    crate::stock::evaluate(data,&mut out);
+    crate::mtb::evaluate(data,&mut out);
     let mass=out.tubes.values().filter(|t|!(t.id=="bb"&&!g.bb_present||t.id=="tt"&&!g.top_present||t.id=="dt"&&!g.down_present)).map(|t|t.mass).sum::<f64>();
     out.set("frameMass",mass);
     if out.p.values().any(|v|!v.finite())||out.m.values().any(|n|!n.is_finite()){
@@ -462,24 +463,36 @@ fn fit(data:&Design,out:&mut Solved){
 
 
 fn wheel_build(g:&Geometry,out:&mut Solved){
-    // Straight-line, centre-to-centre spoke lengths. No nipple, J-bend
-    // or rim offset correction is presumed.
+    // Centerline lengths measured between spoke holes. Positive spoke bed
+    // offset is toward the drive side. Keep the builder adjustment separate.
     for (id,erd,count,cross,ds,nd,pd,pn,hub) in [
         ("rear",g.rear_erd,g.rear_spokes,g.rear_cross,g.rear_fd,g.rear_fn,g.rear_pd,g.rear_pn,g.hub_width),
         ("front",g.front_erd,g.front_spokes,g.front_cross,g.front_fd,g.front_fn,g.front_pd,g.front_pn,g.front_hub)
     ]{
-        let angle=4.*PI*cross/count.max(1.);
+        let (off,individual,adjust,pattern,bsd,diameter)=if id=="front"{
+            (g.front_rim_offset,g.front_cross_nd,g.front_spoke_adjust,&g.front_pattern,g.front_bsd,g.front_dia)
+        }else{(g.rear_rim_offset,g.rear_cross_nd,g.rear_spoke_adjust,&g.rear_pattern,g.rear_bsd,g.rear_dia)};
+        let cross_nd=if individual<0.{cross}else{individual};
         let mut ratio=1.;
-        for (side,d,p) in [("DS",ds,pd),("ND",nd,pn)]{
+        out.set(&format!("{id}CasingHeight"),(diameter-bsd)/2.);
+        out.set(&format!("{id}Circumference"),PI*diameter);
+        for (side,d,p,cross) in [("DS",ds-off,pd,cross),("ND",nd+off,pn,cross_nd)]{
+            let angle=4.*PI*cross/count.max(1.);
+            out.set(&format!("{id}Effective{side}"),d);
+            out.set(&format!("{id}Lace{side}"),angle.to_degrees());
             let length=((erd*erd+p*p-2.*erd*p*angle.cos())/4.+d*d).max(0.).sqrt();
             out.set(&format!("{id}Spoke{side}"),length);
+            out.set(&format!("{id}AdjustedSpoke{side}"),length+adjust);
             let slope=d/length.max(0.01);
             out.set(&format!("{id}Brace{side}"),slope.clamp(-1.,1.).asin().to_degrees());
             if side=="DS"{ratio=slope}else{ratio/=slope.max(0.001)}
         }
         out.set(&format!("{id}TensionRatio"),ratio*100.);
+        if pattern!="spokes"{continue}
+        if erd<=pd.max(pn)||erd>bsd+2.||pd<=0.||pn<=0.{out.warn("wheels",format!("Check {id} effective rim diameter and flange diameters."))}
+        if ds-off<=0.||nd+off<=0.{out.warn("wheels",format!("The {id} spoke bed must be between the flanges."))}
         if ds>=hub/2.||nd>=hub/2.||ds<=0.||nd<=0.{out.warn("wheels",format!("Check {id} hub flange distances against hub width."))}
-        if cross*4.>count/2.||count%2.!=0.{
+        if cross.max(cross_nd)*4.>count/2.||cross.min(cross_nd)<0.||cross.fract()!=0.||cross_nd.fract()!=0.||count%2.!=0.{
             out.warn("wheels",format!("Check {id} spoke count and crossings. The lacing may pass another spoke hole."))
         }
     }

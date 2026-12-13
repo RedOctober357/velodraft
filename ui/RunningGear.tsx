@@ -20,8 +20,8 @@ function Rotor({size,bolts,uid}:{size:number,bolts:number,uid:string}){
   {times(6).map(i=><g key={i} transform={`rotate(${60*i})`}>
    <path d={arm} fill="#606c78" stroke="#424e5a" strokeWidth={1.4}/>
    <Disc p={pt(0,r-11)} r={3.2} fill="#c8d3df"/>
-   {bolts===6&&<Bolt p={pt(0,21)} r={4.5}/>}
   </g>)}
+  {bolts>0?ringPts(21,Math.min(12,bolts)).map((p,i)=><Bolt key={i} p={p} r={4.5}/>):<Disc r={20} stroke="#323d49" w={6} strokeDasharray="3 2"/>}
  </g>
 }
 type WheelProps={front:boolean,g:G,style:Style,uid:string,brakes:boolean}
@@ -46,8 +46,10 @@ export const Wheel=memo(function Wheel({front,g,style:k,uid,brakes}:WheelProps){
   {brakes&&g.brakes==='disc'&&disc>0&&<Rotor size={disc} bolts={front?g.frontRotorBolts:g.rearRotorBolts} uid={uid}/>}
   {pattern==='disc'?<Disc r={b} fill={k.rim}/>:pattern==='composite'?times(3).map(i=>
    <path key={i} transform={`rotate(${i*120})`} d={`M-26 -45 L-42 ${b} H37 L16 12Z`} fill={k.rim}/>):holes.map(i=>{
-    const near=i%2===0,a=i*360/count,ang=a+(i%4<2?1:-1)*cross*720/count
-    const start=vec(ang,flange),end=vec(a,inner+6)
+    const near=i%2===0,a=i*360/count
+    const ndCross=front?g.frontCrossNd:g.rearCrossNd
+    const ang=a+(i%4<2?1:-1)*(near||ndCross<0?cross:ndCross)*720/count
+    const start=vec(ang,near?flange:(front?g.frontPn:g.rearPn)/2),end=vec(a,inner+6)
     return <g key={i}>
      <Line a={start} b={end} w={near?1.95:1.55} c={near?k.spoke:shade(k.spoke,.22)} opacity={.87}/>
      <Line a={mid(start,end,.947)} b={end} w={3.4} c="#46505d"/>

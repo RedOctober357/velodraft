@@ -1,5 +1,7 @@
 import {Doc,Scene,Pattern,Schedule,Print,Shop,tubeLabel,activeIds,Prefs} from '../types'
 import {PrintCtx,Sheet} from './draft'
+import {stockCard,cutList} from './stock'
+import {fixtureSheet} from './fixture'
 import {wrapPages} from './wraps'
 import {millCard} from './mill'
 import {runCard,stayTemplates,StayMode} from './stays'
@@ -8,13 +10,17 @@ export const jobs={
  Stays:'Stay drawings',
  Bends:'Bender record',
  Notching:'Mill setup sheets',
- Wrap:'Paper miter wraps'
+ Wrap:'Paper miter wraps',
+ Fixture:'Fixture setup',
+ Cut:'Tube cut list',
+ Stock:'Individual stock reports'
 }
 export type Job=keyof typeof jobs
 export type Layout={kind:Job,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean}
 export type Batch=PrintCtx&{pats:Pattern[],runs:Record<string,Schedule>,prefs:Prefs}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
+ if(kind==='Stock')return all
  if(kind==='Stays')return all.filter(i=>/^(cs|ss)/.test(i))
  if(kind==='Notching'||kind==='Wrap')return all.filter(id=>ctx.pats.some(p=>p.id===id))
  return all.filter(id=>id!=='bb'&&id!=='ht')
@@ -28,6 +34,9 @@ export function gather(ctx:Batch,kind:Job,id:string){
 }
 export function produce(ctx:Batch,opt:Layout):Sheet[]{
  const {kind,id,mode}=opt,ids=gather(ctx,kind,id)
+ if(kind==='Stock')return ids.map(key=>stockCard(ctx,key))
+ if(kind==='Cut')return [cutList(ctx)]
+ if(kind==='Fixture')return [fixtureSheet(ctx)]
  if(!ids.length)throw Error('No matching tubes are available in this design.')
  if(kind==='Stays')return ids.flatMap(k=>{
    const pages:Sheet[]=[]

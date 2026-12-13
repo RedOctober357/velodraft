@@ -44,6 +44,7 @@ pub fn standard_patch(choices:&Value)->Result<Value,String>{
                     patch["g"][format!("{key}{prop}")]=item[k].clone();
                 }
                 patch["g"][format!("{key}Pattern")]=json!("spokes");
+                patch["g"][format!("{key}RimOffset")]=json!(0.);
             },
             "hub"|"shell"|"crank"|"fork"|"gearing"|"post"|"brake"|"headset"|"hanger"|"bar"|"stem"=>{
                 let item=select(key,id)?;

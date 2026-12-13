@@ -169,9 +169,10 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
         }
     }
     let profile=if id.ends_with('L')&&!data.g.asymmetric{&data.tubes[&id[..2]]}else{data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]])};
-    let tapered_len=if profile.taper>0.{profile.taper.min(m.length)}else{m.length};
+    let available=(m.length-profile.taper_start).max(0.0001);
+    let tapered_len=if profile.taper>0.{profile.taper.min(available)}else{available};
     let taper=(profile.h-profile.h2).abs().max((profile.w-profile.w2).abs())/tapered_len.max(1e-5);
-    let parallel=if taper<1e-8{m.length}else if end_b{m.length-tapered_len}else{0.};
+    let parallel=if taper<1e-8{m.length}else if end_b{available-tapered_len}else{profile.taper_start};
     approximation|=taper*(hi-parallel).max(0.)>0.01;
     Some(Pattern{height:2.*h,breadth:2.*w,straight:limit,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation})
 }
@@ -188,6 +189,8 @@ pub fn lengths(data:&Design,out:&mut Solved){
         m.trim_a=trim(&a);m.trim_b=trim(&b);
         m.pattern_ok=m.pattern_ok&&[&a,&b].iter().all(|p|p.as_ref().is_none_or(|v|v.issue.is_none()));
         m.blank=m.length-m.trim_a-m.trim_b;
+        m.stock_plan.deep_a=a.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|v|v.hi);
+        m.stock_plan.deep_b=b.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|v|v.hi);
         let prof=if id.ends_with('L')&&!data.g.asymmetric{&data.tubes[&id[..2]]}else{data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]])};
         let short=prof.stock>0.&&prof.stock-prof.loss<m.blank;
         if short{out.warn(id,format!("{} · stock is shorter than the calculated blank.",prof.label));}

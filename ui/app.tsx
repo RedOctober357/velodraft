@@ -3,12 +3,16 @@ import {createRoot} from 'react-dom/client'
 import {PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
 import './app.css'
 import './shop.css'
+import {Fixture} from './Fixture'
 import {Notching} from './Notching'
 import {Stays} from './Stays'
 import brand from './brand.svg'
 import {Doc,Solution,Panel,Page,Scene} from './types'
 import {Canvas} from './Canvas'
 import {Dialogs} from './Dialogs'
+import {Wheels,WheelTray} from './Wheels'
+import {Parts} from './Parts'
+import {Tubes,TubeTray} from './Tubes'
 import {Geometry} from './Geometry'
 import {rpc,errorText} from './bridge'
 import {Ctx,useStudio,useV,Boot,Bundle} from './studio'
@@ -55,7 +59,7 @@ function Inspector(){
  const {panel,collapsed,setCollapsed,prefs,pref}=useV()
  return !collapsed?<aside className="inspector">
    <div className="inspecttitle"><h2>{panel==='Fit'?'Rider fit':panel}</h2><button className="unitchip" title="Switch display units" onClick={()=>pref({unit:prefs.unit==='mm'?'in':'mm'})}>{prefs.unit}</button><IconButton icon={PanelLeftClose} size={16} title="Collapse inspector" onClick={()=>setCollapsed(true)}/></div>
-   <div className="scroll" key={panel}><Geometry/></div>
+   <div className="scroll" key={panel}>{panel==='Tubes'?<Tubes/>:panel==='Parts'?<Parts/>:panel==='Wheels'?<Wheels/>:<Geometry/>}</div>
  </aside>:null
 }
 function Overview(){
@@ -80,8 +84,8 @@ function StudioUI({state,first}:{state:Boot,first:Bundle}){
  useEffect(()=>{rpc('ready',{name:first.doc.name,reach:first.s.m.reach}).catch(v.problem)},[])
  return <Ctx.Provider value={v}><main className="app" data-theme={v.prefs.theme}>
   <Header/>
-  <div className="desk"><Rail/>{v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:<><Inspector/>
-   <div className="work"><Canvas/><Overview/></div></>}
+  <div className="desk"><Rail/>{v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:<><Inspector/>
+   <div className="work"><Canvas/>{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>
   <Dialogs/>

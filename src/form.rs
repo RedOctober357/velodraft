@@ -103,7 +103,7 @@ fn corners(id:&str,a:V,b:V,t:&Profile)->Result<(Vec<(V,f64)>,V,f64),String>{
 }
 
 pub fn head_dia(g:&Geometry,t:&Profile,d:f64,l:f64)->f64{
-    if g.head_profile!="butted" {return t.height(d/l.max(0.01))}
+    if g.head_profile!="butted" {return t.height(t.progress(d,l))}
     let x=d.min(l-d);
     let outer=if d<l/2.{t.h}else{t.h2};
     lerp(outer,g.head_waist,((x-g.head_flat)/g.head_transition.max(0.01)).clamp(0.,1.))
@@ -158,7 +158,7 @@ pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Mem
     let last=if ok{draw_end}else{b};
     let length=d+cursor.distance(last);
     if overrun>1e-5{issues.push(Issue{level:"error".into(),area:id.into(),text:format!("{} · bend extends {:.1} mm past the joint. Reduce the last straight or bend before cutting.",t.label,overrun)});}
-    if t.la+t.lb>length+1e-3 {
+    if !t.raw_butts && t.la+t.lb>length+1e-3 {
         issues.push(Issue{level:"warning".into(),area:id.into(),text:format!("{} · butt zones overlap by {:.1} mm.",t.label,t.la+t.lb-length)});
     }
     let mut seq:Vec<(V,f64)>=vec![(a,0.)];
@@ -188,8 +188,7 @@ pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Mem
     let mut stations=vec![];
     let mut prev=0.;
     for (p,run) in &seq{
-        let taper=if t.taper>0.{t.taper.min(length)}else{length};
-        let f=*run/taper.max(1e-7);
+        let f=t.progress(*run,length);
         let h=if id=="ht"{head_dia(g,t,*run,length)}else{t.height(f)};
         let w=if id=="ht"{h}else{t.width(f)};
         let gauge=t.gauge((run+prev)/2.,length);
@@ -279,5 +278,87 @@ pub fn convert(data:&Design,id:&str,want_feed:bool)->Result<Profile,String>{
         return Err("This shape cannot be represented exactly in that mode. The original shape was kept.".into())
     }
     Ok(out)
+}
+
+
+
+// Preview only. A fabricator can substitute this profile on a working copy.
+// On feed layouts the last straight is a vector along the incoming tangent.
+// Solving |end + feed*incoming + tail*outgoing| = chord preserves all radii,
+// rotations, and bend angles, even when the planes differ.
+pub fn fit_tail(data:&Design,id:&str,tail:f64)->Result<Profile,String>{
+    if !matches!(id,"cs"|"csL"|"ss"|"ssL"){return Err("Choose a stay.".into())}
+    if !(0.0..=2000.).contains(&tail){return Err("Choose a straight length from zero to 2000 mm.".into())}
+    let solved=crate::solve::solve(data)?;
+    let member=solved.tubes.get(id).ok_or("The selected stay is unavailable.")?;
+    let key=if id.ends_with('L')&&!data.g.asymmetric{&id[..2]}else{id};
+    let mut t=data.tubes.get(key).ok_or("No stay profile.")?.clone();
+    let count=t.bends.len();
+    if count==0{return Err("A straight stay has no bends to move.".into())}
+    let chord=member.chord;
+    if tail>=chord{return Err("The requested clear straight is longer than the stay chord.".into())}
+    let check=|t:&Profile|{
+        let test=build(id,member.a,member.b,t,&data.g,&mut vec![]);
+        let remain=test.bends.last().map_or(0.,|b|test.length-b.run-b.arc);
+        test.form_ok && test.bends.len()==count && remain>=tail-1e-5
+    };
+    if t.mode=="feed"{
+        let sign=if id.ends_with('L'){-1.}else{1.};
+        let mut previous=t.clone();previous.bends.pop();
+        let incoming=feed_path(&previous,sign).tangent;
+        t.bends[count-1].straight=0.;
+        let p=feed_path(&t,sign);
+        let base=p.end+p.tangent*tail;
+        let direct=base.dot(incoming);
+        let discriminant=chord*chord-base.dot(base)+direct*direct;
+        if discriminant>=0.{
+            for x in [discriminant.sqrt()-direct,-discriminant.sqrt()-direct]{
+                if !(0.0..=2500.).contains(&x){continue}
+                t.bends[count-1].straight=x;
+                if check(&t){return Ok(t)}
+            }
+        }
+        // If the final straight before the bend is already zero, look for
+        // the nearest feasible reduction of earlier straight lengths.
+        t.bends[count-1].straight=0.;
+        for ix in (0..count-1).rev(){
+            previous=t.clone();previous.bends.truncate(ix);
+            let axis=feed_path(&previous,sign).tangent;
+            t.bends[ix].straight=0.;
+            let p=feed_path(&t,sign);
+            let base=p.end+p.tangent*tail;
+            let dot=base.dot(axis);
+            let det=chord*chord-base.dot(base)+dot*dot;
+            if det<0.{continue}
+            let x=det.sqrt()-dot;
+            if (0.0..=2500.).contains(&x){
+                t.bends[ix].straight=x;
+                if check(&t){return Ok(t)}
+                t.bends[ix].straight=0.;
+            }
+        }
+    }else{
+        // For position constraints keep each corner's local offsets. First
+        // try moving only the last intersection. If that is insufficient,
+        // separate earlier corners with the smallest step toward even spacing.
+        t.bends.sort_by(|a,b|a.at.total_cmp(&b.at));
+        if check(&t){return Ok(t)}
+        let input=t.clone();
+        let limit=100.*(1.-tail/chord);
+        for i in 1..=180{
+            let f=i as f64/180.;
+            for style in 0..3{
+                for (j,b) in t.bends.iter_mut().enumerate(){
+                    let old=input.bends[j].at;
+                    let even=limit*(j as f64+1.)/(count as f64+1.);
+                    let dest=match style {0 if j+1<count=>old,0=>even.min(old),1=>even,_=>100.*(j as f64+1.)/(count as f64+1.)};
+                    b.at=lerp(old,dest,f);
+                }
+                if t.bends.windows(2).any(|w|w[0].at>=w[1].at){continue}
+                if check(&t){return Ok(t)}
+            }
+        }
+    }
+    Err("No layout at these radii and angles leaves that much straight stock. Try a shorter tail or adjust the bend geometry.".into())
 }
 

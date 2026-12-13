@@ -1,5 +1,13 @@
 {
   "g": {
+    "frontRimOffset": 0,
+    "rearRimOffset": 0,
+    "frontCrossNd": -1,
+    "rearCrossNd": -1,
+    "frontSpokeAdjust": 0,
+    "rearSpokeAdjust": 0,
+    "seatBore": 0,
+    "frameMinimum": 0,
     "barMethod": "direct",
     "barStock": 440,
     "barMinWidth": 0,

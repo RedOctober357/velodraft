@@ -1,0 +1,206 @@
+import React,{useState,useMemo,useEffect} from 'react'
+import {Cylinder,ArrowRight,Route,ScanLine,Printer,Box,Save,SlidersHorizontal,BookOpen,Ruler,Check,Settings2,ChevronDown,ArrowRightLeft,Plus,Trash2,BookmarkPlus,FlipHorizontal2,Download,Crosshair,Info,Eye,RotateCw,ClipboardList,ChevronUp} from 'lucide-react'
+import {NumberBox,Num,StandardSelect,Stat,Section,Select,Hint,Switch,Button,IconButton,Segment,Metric,ModalBox} from './Controls'
+import {Tube,TubeModel,activeIds,tubeLabel,profile,shortName,Prefs,Patch,Standard} from './types'
+import {selectedPart} from './partData'
+import {BendEditor} from './Bends'
+import {useV} from './studio'
+import {fmt,compact,clamp,mm,fmtU} from './math'
+import {endNames,balancedCut,millimeterParts,odName,gageText,formatOD,presetGroups,strip,copyTune,checkProfile} from './stock'
+import {SheetPreview} from './print/svg'
+import {stockArt} from './print/stock'
+import {WorkPrint} from './Stays'
+
+type TubeKey={[K in keyof Tube]:Tube[K] extends number?K:never}[keyof Tube]
+export const tubeIDs=['tt','dt','st','ht','bb','cs','csL','ss','ssL','brace']
+export function useTube(){
+ const v=useV(),items=activeIds(v.doc.design,v.s)
+ const id=items.includes(v.id)?v.id:items[0]||'st'
+ const t=profile(v.doc.design,id),m=v.s.tubes[id]
+ const stay=/^(cs|ss)/.test(id)
+ const edit=(changes:Partial<Tube>)=>v.tube(id,changes)
+ return {v,id,t,m,items,stay,edit,plan:m.stock_plan}
+}
+export function FamilySelect({category,label,small=false}:{category:Exclude<Standard,'wheel'>|'front'|'rear',label?:string,small?:boolean}){
+ const v=useV()
+ const {id:choice,fields,changed}=selectedPart(v.doc,category)
+ const pick=(id:string)=>v.patch({choices:{[category]:id}})
+ return <div className="familyselect"><StandardSelect category={category} value={choice} label={label} live small={small} onPick={pick}/>
+  {changed&&choice&&<div className="presetedit"><span title={fields.join(', ')}>Edited · {fields.length} {fields.length===1?'field':'fields'}</span><button onClick={()=>pick(choice)}>Restore preset</button></div>}
+ </div>
+}
+function TNum({k,label,help,min=0,max=20000,step,digits=3}:{k:TubeKey,label:string,help?:string,min?:number,max?:number,step?:number,digits?:number}){
+ const {v,t,edit}=useTube()
+ return <NumberBox v={t[k]} label={label} set={n=>edit({[k]:n})} min={min} max={max} digits={digits} help={help} convert={v.prefs.unit} step={step}/>
+}
+function OD(){
+ const {v,id,t,m,edit,stay}=useTube(),g=v.g
+ const [a,b]=endNames(v.data,id),bb=id==='bb',ht=id==='ht'
+ const [lock,setLock]=useState(t.h===t.w&&t.h2===t.w2)
+ const [same,unify]=useState(t.h===t.h2&&t.w===t.w2)
+ const round=bb||ht||lock,match=bb||same
+ const setDiameter=(side:string,number:number,wide=false)=>{
+   const d:Partial<Tube>={}
+   if(side==='A'||match){if(!wide)d.h=number;if(round||wide)d.w=number}
+   if(side==='B'||match){if(!wide)d.h2=number;if(round||wide)d.w2=number}
+   edit(d)
+ }
+ const diameter=(side:'A'|'B')=>{
+  const h=side==='A'?t.h:t.h2,w=side==='A'?t.w:t.w2
+  return <>
+   <div className="subcap">{match?'Both ends':side+' · '+(side==='A'?a:b)}</div>
+   <Select value="" aria={'Standard outside diameter '+side} set={n=>{if(n)setDiameter(side,+n)}} options={[['',round?'Standard OD…':'Standard height…'],...millimeterParts.map(n=>[String(n),odName(n)] as const)]}/>
+   <NumberBox v={h} label={(match?'':side+' · ')+(round?'Outside diameter':'Height')} set={n=>setDiameter(side,n)} min={2} max={300} digits={3} convert={v.prefs.unit}/>
+   {!round&&<NumberBox label={(match?'':side+' · ')+'Width'} v={w} set={n=>setDiameter(side,n,true)} min={2} max={300} digits={3} convert={v.prefs.unit}/>}
+  </>
+ }
+ return <Section name="Outside profile">
+  {!bb&&!ht&&<Segment label="Section shape" value={round?'round':'oval'} onChange={e=>{setLock(e==='round');if(e==='round')edit({w:t.h,w2:t.h2})}} options={[['round','Round'],['oval','Oval']]}/>}
+  {!bb&&<Switch label="Same size at both ends" value={match} set={n=>{unify(n);if(n)edit({w2:t.w,h2:t.h})}}/>}
+  {diameter('A')}
+  {!match&&diameter('B')}
+  {ht&&<Select label="Head profile" inline value={g.headProfile} set={headProfile=>v.geo({headProfile})} options={[['taper','Straight / taper'],['butted','Relieved center']]}/>}
+  {ht&&g.headProfile==='butted'?<>
+    <Num k="headWaist" label="Waist diameter" min={3} max={150}/>
+    <Num k="headFlat" label="Full OD at ends" min={0}/>
+    <Num k="headTransition" label="Transition" min={0}/>
+  </>:!match&&<>
+   <TNum label="Taper starts at" k="taperStart" max={Math.max(.01,m.length-.1)}/>
+   <TNum label="Taper length" k="taper"/>
+   <small>Measured from A. Set length to zero to taper all the way to B.</small>
+  </>}
+  {bb&&<><Num k="bbWidth" label="Shell width" min={10} max={400}/><FamilySelect category="shell" label="Shell standard"/></>}
+  {id==='st'&&<><Num k="slotDia" label="Relief hole" min={0}/><Num k="seatSlot" label="Slot length" min={0}/><Num k="collarDia" label="Collar OD" min={0}/></>}
+  {id==='brace'&&<><Num k="braceA" label="Up the seat tube" min={0}/><Num k="braceB" label="Along down tube" min={0}/></>}
+  <Select label="Material" inline value={t.material} set={material=>edit({material,customDensity:0})} options={['Steel','Stainless','Titanium','Aluminium','Carbon','Custom']}/>
+  <NumberBox label="Density" unit="g/cm³" step={.05} digits={3} min={.001} max={40} v={m.stock_plan.density} set={customDensity=>edit({customDensity})}/>
+  <label className="fieldLabel">Supplier / stock number<input key={id+t.spec} defaultValue={t.spec} placeholder="Optional" className="field" maxLength={90} onBlur={e=>{if(t.spec!==e.target.value.trim())edit({spec:e.target.value.trim()})}} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}/></label>
+ </Section>
+}
+function Walls(){
+ const {v,id,t,m,edit,plan}=useTube()
+ const [a,b]=endNames(v.data,id)
+ const butt=(first:boolean)=>{
+   const k=first?'la':'lb',w=first?'wa':'wb',transition=first?'ta':'tb'
+   return <>
+    <div className="subcap">{first?'A · '+a:'B · '+b}</div>
+    <TNum k={k} label={(first?'A':'B')+' butt length'} digits={2}/>
+    <TNum k={w} label={(first?'A':'B')+' wall'} min={.01} step={.05} max={30}/>
+    <TNum k={transition} label={(first?'A':'B')+' transition'} digits={2}/>
+    {t[k]>0&&m.pattern_ok&&<Stat label="Full butt retained" n={first?plan.kept_a:plan.kept_b} warn={(first?plan.kept_a:plan.kept_b)<0} d={2}/>}
+   </>
+ }
+ return <Section name="Gauge & butting">
+  <Select aria="Gauge presets" value="" set={n=>{if(n)edit({...presetGroups[+n][1],ta:0,tb:0,customDensity:0})}} options={[['','Generic wall presets…'],...presetGroups.map(([name],i)=>[String(i),name] as const)]}/>
+  <TNum k="wall" label="Center wall" min={.01} max={30} step={.05}/>
+  <Button onClick={()=>edit({la:0,lb:0,ta:0,tb:0,wa:t.wall,wb:t.wall})}>Make straight gauge</Button>
+  {butt(true)}{butt(false)}
+  <Button icon={ArrowRightLeft} onClick={()=>edit({la:t.lb,lb:t.la,ta:t.tb,tb:t.ta,wa:t.wb,wb:t.wa,reverse:!t.reverse})}>Swap A / B butts</Button>
+  <small>{t.rawButts?'Lengths start at the usable blank ends.':'Lengths start at the design joint datums.'} Transitions follow the full butt. Outside dimensions and bend locations stay fixed.</small>
+ </Section>
+}
+function Stock(){
+ const {v,id,t,m,edit,plan}=useTube(),f=v.prefs
+ const spare=plan.usable-m.blank
+ const balance=()=>edit({crop:balancedCut(t,m)})
+ return <>
+ <Section name="Raw blank">
+  <TNum k="stock" label="Stock length" digits={2}/>
+  <TNum k="loss" label="Unusable length" digits={2}/>
+  <Stat label="Usable stock" n={t.stock?plan.usable:'—'}/>
+  <Stat label="Tip to tip" n={m.pattern_ok?m.blank:'Review ends'} d={2} warn={!m.pattern_ok}/>
+  {t.stock>0&&<Stat label="Stock remaining" n={spare} warn={spare<0} d={2}/>}
+  <Switch label="Butts on raw stock" value={t.rawButts} set={rawButts=>edit({rawButts,...rawButts&&t.stock<=0?{stock:Math.ceil(m.blank+t.loss+5)}:{}})} sub="Track the wall profile as you trim the blank."/>
+  {t.stock>0&&<>
+   <TNum k="crop" label="Cut off at A" digits={2}/>
+   <Stat label="Cut off at B" n={plan.crop_b} warn={plan.crop_b<0} d={2}/>
+   {spare>0&&<input type="range" aria-label="Slide cut along stock" min={0} max={spare} step={.1} value={clamp(t.crop,0,spare)} onChange={e=>edit({crop:+e.target.value})}/>}
+   <div className="flexrow"><Button kind="subtle" disabled={spare<0||!m.pattern_ok} onClick={()=>edit({crop:spare/2})}>Center cut</Button>
+   <Button kind="subtle" className="grow" onClick={balance} disabled={!t.rawButts||spare<0||!m.pattern_ok}>Balance butts</Button></div>
+  </>}
+  <small>Crop to the longest tips. Balance butts maximizes the smaller full-wall reserve after the deepest cuts.</small>
+ </Section>
+ <Section name="Joint checks">
+  {m.pattern_ok?<>{(['a','b'] as const).map(k=><React.Fragment key={k}>
+    <div className="subcap">{k.toUpperCase()} · {endNames(v.data,id)[k==='a'?0:1]}</div>
+    <Stat label="Wall at deepest cut" n={plan[`at_${k}`]} d={3}/>
+    <Stat label="Notch depth" n={plan[`deep_${k}`]-m[`trim_${k}`]} d={2}/>
+    {(k==='a'?t.la:t.lb)>0&&<Stat label="Butt beyond notch" n={plan[`kept_${k}`]} warn={plan[`kept_${k}`]<0} d={2}/>}
+   </React.Fragment>)}</>:<Hint warning>Resolve the bend or contour before laying out this blank.</Hint>}
+  <WorkPrint what="Stock" label="Stock report"/>
+ </Section>
+ </>
+}
+
+
+function SavedShapes(){
+ const {v,id,t,edit}=useTube()
+ const items=v.prefs.parts.filter(i=>i.category==='Tube stock')
+ const key=v.prefs.parts.length
+ const [name,rename]=useState(t.spec||t.material+' · '+formatOD(t.h,t.w)+' · '+gageText(t))
+ const save=()=>{
+  if(!name.trim())return
+  const list=[{name:name.trim(),category:'Tube stock',patch:{tubes:{[id]:strip(t)}}},...v.prefs.parts.filter(x=>x.name!==name.trim()||x.category!=='Tube stock')]
+  v.pref({parts:list});v.say('Profile saved to your local library','ok')
+ }
+ return <Section name="My tube stock" open={false}>
+  <input aria-label="Tube stock name" className="field" value={name} onChange={e=>rename(e.target.value)} maxLength={90}/>
+  <Button onClick={save} disabled={!name.trim()} icon={BookmarkPlus}>{items.some(q=>q.name===name.trim())?'Update profile':'Save profile'}</Button>
+  {items.length>0&&<Select aria="My tube profiles" value="" set={index=>{const s=items[+index];if(s&&index){edit(Object.values(s.patch.tubes||{})[0]||{});rename(s.name)}}} options={[['','Apply saved profile…'],...items.map((x,i)=>[String(i),x.name] as const)]}/>}
+  <small>Stores the wall and shape, material and raw stock. Bends stay with the frame.</small>
+ </Section>
+}
+export function Tubes(){
+ const {v,id,t,m,items,stay}=useTube()
+ const [tab,change]=useState('Profile'),[index,pick]=useState(0)
+ const canBend=id!=='ht'&&id!=='bb'
+ const panel=tab==='Bends'&&!canBend?'Profile':tab
+ const openStay=()=>{v.setStay(id);v.go('Stays')}
+ const g=v.g
+ return <>
+  <div className="pinControls">
+   <Select value={id} aria="Tube to edit" set={part=>{v.setId(part);pick(0)}} options={items.map(k=>[k,tubeLabel[k]+(k==='cs'||k==='ss'?' · drive':'')] as const)}/>
+   <div className="tubeinfo"><span>{t.material} · {fmt(m.mass,0)} g</span><b>{fmt(m.length,2)} mm</b></div>
+  </div>
+  <div className="subtabs compactTabs">{['Profile','Walls','Stock',...canBend?['Bends']:[]].map(k=><button key={k} className={k===panel?'active':''} onClick={()=>change(k)}>{k}</button>)}</div>
+  <div key={id+panel}>
+   {panel==='Profile'?<OD/>:panel==='Walls'?<Walls/>:panel==='Stock'?<Stock/>:
+    <Section name="Centerline bends">
+     {stay&&<Button icon={Route} kind="subtle" onClick={openStay}>Full stay layout</Button>}
+     <BendEditor id={id} active={index} choose={pick}/>
+     <WorkPrint what="Bends" label="Bender record"/>
+    </Section>}
+   {v.s.issues.filter(i=>(i.area===id||stay&&i.area===id.slice(0,2))&&!(i.level==='error'&&panel==='Bends')).map((i,j)=><div key={j} className="issueinset"><Hint warning>{i.text}</Hint></div>)}
+   <SavedShapes/>
+   <Section name="Frame members" open={false}>
+    <Switch label="Top tube" value={g.topPresent} set={topPresent=>v.geo({topPresent})}/>
+    <Switch label="Down tube" value={g.downPresent} set={downPresent=>v.geo({downPresent})}/>
+    <Switch label="Cross brace" value={g.brace} set={brace=>{v.geo({brace});if(brace){v.setId('brace');change('Profile')}}}/>
+    <Switch label="Bottom bracket" value={g.bbPresent} set={bbPresent=>v.geo({bbPresent})}/>
+    <Switch label="Independent left stays" value={g.asymmetric} set={asymmetric=>v.geo({asymmetric})}/>
+   </Section>
+   <div className="pinControls">
+    {stay&&panel!=='Bends'&&<Button icon={Route} onClick={openStay}>Open stays</Button>}
+    {(m.target_a||m.target_b)&&<Button icon={ScanLine} onClick={()=>{v.setNotch(id);v.go('Notching')}}>Set up notches</Button>}
+    <WorkPrint what="Cut" label="Frame cut list"/>
+   </div>
+  </div>
+ </>
+}
+export function TubeTray(){
+ const {v,id,t,m,plan}=useTube()
+ const [open,show]=useState(true)
+ const art=useMemo(()=>stockArt(v.data,id),[v.data,id])
+ return <div className="tubetray">
+  <div className="traytitle">
+   <button className="traytoggle" onClick={()=>show(!open)}><Cylinder size={16}/>{tubeLabel[id]}{open?<ChevronDown size={15}/>:<ChevronUp size={15}/>}</button>
+   <span>{t.material}</span>
+   <div className="grow"/>
+   <span>Tip to tip <b>{m.pattern_ok?fmt(m.blank,2)+' mm':'Hold'}</b></span>
+   <span>Tube mass <b>{fmt(m.mass,0)} g</b></span>
+   <Button icon={ClipboardList} onClick={()=>{v.setSub('Cut');v.setModal('export')}}>Cut list</Button>
+  </div>
+  {open&&<div className="tubesection"><SheetPreview sheet={art}/></div>}
+ </div>
+}
+

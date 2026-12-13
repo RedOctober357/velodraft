@@ -3,7 +3,7 @@ import catalog from '../src/catalog.json'
 import sources from '../src/sources.json'
 export type V={x:number,y:number,z:number}
 export type Bend={die?:string,straight:number,angle:number,roll:number,radius:number,at:number,rise:number,side:number}
-export type Tube={label:string,h:number,w:number,h2:number,w2:number,material:string,wa:number,wall:number,wb:number,la:number,lb:number,stock:number,loss:number,taper:number,mode:string,reverse:boolean,bends:Bend[]}
+export type Tube={spec:string,customDensity:number,ta:number,tb:number,taperStart:number,crop:number,rawButts:boolean,label:string,h:number,w:number,h2:number,w2:number,material:string,wa:number,wall:number,wb:number,la:number,lb:number,stock:number,loss:number,taper:number,mode:string,reverse:boolean,bends:Bend[]}
 export type G=typeof defaults.g
 export type Key=keyof G
 export type NumberKey={[K in Key]:G[K] extends number?K:never}[Key]
@@ -16,7 +16,8 @@ export type Doc={format:'velodraft',version:1,name:string,revision:string,design
 export type Placement={a:V,b:V}
 export type Section={p:V,d:number,h:number,w:number}
 export type Formed={corner:V,start:V,end:V,center:V,radius:number,turn:number,run:number,arc:number,rotation:number}
-export type TubeModel=Placement&{id:string,chord:number,length:number,mass:number,angle:number,bends:Formed[],stations:Section[],outlines:V[],plan:V[],overrun:number,trim_a:number,trim_b:number,blank:number,a_angle:number,b_angle:number,target_a:string,target_b:string,form_ok:boolean,pattern_ok:boolean}
+export type StockPlan={deep_a:number,deep_b:number,crop_a:number,crop_b:number,usable:number,zone_a:number,zone_b:number,kept_a:number,kept_b:number,at_a:number,at_b:number,density:number,stock_ok:boolean}
+export type TubeModel=Placement&{stock_plan:StockPlan,id:string,chord:number,length:number,mass:number,angle:number,bends:Formed[],stations:Section[],outlines:V[],plan:V[],overrun:number,trim_a:number,trim_b:number,blank:number,a_angle:number,b_angle:number,target_a:string,target_b:string,form_ok:boolean,pattern_ok:boolean}
 export type Issue={level:'warning'|'error',area:string,text:string}
 export type Solution={p:Record<string,V>,m:Record<string,number>,tubes:Record<string,TubeModel>,issues:Issue[]}
 export type Setup={receiver:string,angle:number,tilt:number,rise:boolean,stripe:number,drive:number,offset:number,along:number,diameter:number,shaped:boolean,axis:V,direction:V}
@@ -40,7 +41,7 @@ export type Preset={id:string,title:string,group?:string,source?:keyof typeof so
 export type Part={category:string,title:string,name:string,file:string}
 export type Patch={g?:Partial<G>,tubes?:Record<string,Partial<Tube>>,style?:Partial<Style>,choices?:Choices,name?:string,revision?:string,notes?:string}
 export type Die={id:string,name:string,radius:number,diameter:number,material:string,comp:number,percent:number,adjust:number}
-export type Jig={htx:number,hty:number,dax:number,day:number,seat:number,diff:number,raw:number,bare:boolean,left:number,right:number}
+export type Jig={face:'bottom'|'middle'|'top',htx:number,hty:number,dax:number,day:number,seat:number,diff:number,raw:number,bare:boolean,left:number,right:number}
 export type Shop={dieClock:number,dies:Die[],chosen:Record<string,string>,jig:Jig,angle:'included'|'off',guide:GuideOptions,schedule:ScheduleOpt}
 export type Print={paper:'Letter'|'A4'|'A3'|'Tabloid'|'Roll',margin:number,overlap:number,scale:number,precision:number,stamp:string}
 export type Prefs={shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
@@ -61,7 +62,7 @@ export const firstPrefs:Prefs={
  dims:['reach','stack','wheelbase','headAngle','seatAngle','chainstay'],
  shop:{dieClock:0,dies:[makerDie('Cobra 4.5″',114.3),makerDie('Cobra 6.75″',171.45),makerDie('Cobra 9″',228.6),makerDie('R115 · nominal',115),makerDie('R170 · nominal',170),makerDie('R230 · nominal',230),makerDie('R100',100),makerDie('R110',110),makerDie('R220',220)],
  chosen:{},angle:'included',schedule:{reverse:false,fromTips:false,lead:0,extra:0},
- jig:{htx:0,hty:0,dax:0,day:0,seat:0,diff:0,raw:0,bare:false,left:0,right:0},guide:{wall:2.4,body:30,clearance:0.25,split:false,ring:false}},
+ jig:{face:"bottom",htx:0,hty:0,dax:0,day:0,seat:0,diff:0,raw:0,bare:false,left:0,right:0},guide:{wall:2.4,body:30,clearance:0.25,split:false,ring:false}},
  print:{paper:'Letter',margin:10,overlap:10,scale:1,precision:2,stamp:'STRATO CYCLES'}
 }
 export type Scene={doc:Doc,s:Solution}

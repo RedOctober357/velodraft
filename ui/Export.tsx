@@ -61,8 +61,8 @@ export function BookPreview({pages,error,index,move}:{pages:Sheet[],error:string
 export function Export(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,print=prefs.print
  const pats=usePatterns(),runs=useSchedule()
- const first=(Object.keys(jobs).includes(v.sub)?v.sub:'Stays') as Job
- const pick=(kind:Job)=>kind==='Stays'?v.stay:kind==='Bends'?v.id:v.notch
+ const first=(Object.keys(jobs).includes(v.sub)?v.sub:'Cut') as Job
+ const pick=(kind:Job)=>kind==='Stays'?v.stay:kind==='Bends'||kind==='Stock'?v.id:v.notch
  const [opt,change]=useState<Layout>({kind:first,id:pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  const ctx=useMemo<Batch>(()=>({...v.data,prefs,shop,print,pats:pats??[],runs}),[v.data,prefs,pats,runs])
@@ -82,7 +82,7 @@ export function Export(){
    if(busy||!pages.length)return
    work(preview?'Opening…':'Saving…')
    try{
-    const name=doc.name+' '+jobs[kind]+(tubeLabel[current]?' '+shortName(current):'')
+    const name=doc.name+' '+jobs[kind]+(!['Fixture','Cut'].includes(kind)&&tubeLabel[current]?' '+shortName(current):'')
     let path:string|null
     if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(pages,doc,jobs[kind]),preview)
     else if(pages.length===1)path=await saveOutput(name,'svg',sheetSvg(pages[0]))
@@ -107,7 +107,8 @@ export function Export(){
    <div className="scroll">
     <Section name="Drawing">
      <Select value={kind} set={k=>set({kind:k as Job,id:pick(k as Job)})} options={jobOptions} aria="Drawing type"/>
-     <Select value={current||''} set={id=>set({id})} options={targets} aria="Tubes to print"/>
+     {!['Fixture','Cut'].includes(kind)&&<Select value={current||''} set={id=>set({id})} options={targets} aria="Tubes to print"/>}
+     {kind==='Fixture'&&<Hint>Fixture scale readings include the corrections saved on this PC. Verify zero before setting the jig.</Hint>}
      {kind==='Stays'&&<>
       <Select label="Views" inline value={mode} set={mode=>set({mode:mode as StayMode})} options={[['both','Side + auxiliary'],['bare','Clean outlines'],['side','Side only'],['plan','Auxiliary only'],['pair','Pair on centerline']]}/>
       <Switch label="Include bender record" value={opt.record} set={record=>set({record})}/>

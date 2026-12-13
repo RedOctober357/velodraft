@@ -34,7 +34,7 @@ export function Dies(){
     {confirm&&<Button kind="danger" onClick={()=>{update(list.filter(x=>x.id!==d.id));select('');if(d.id===fav)prefer('')}}>Remove from this PC</Button>}
     <NumberBox label="Centerline radius" v={d.radius} set={radius=>change({radius})} min={1} digits={3}/>
     <NumberBox label="Groove OD · 0 for any" v={d.diameter} set={diameter=>change({diameter})} min={0} digits={3}/>
-    <Select label="Material" inline value={d.material} set={material=>change({material})} options={['Any','Steel','Titanium','Aluminum','Carbon','Stainless','Bamboo']}/>
+    <Select label="Material" inline value={d.material} set={material=>change({material})} options={['Any','Steel','Titanium','Aluminium','Carbon','Stainless','Custom']}/>
     <Switch value={fav===d.id} set={on=>prefer(on?d.id:'')} label="Default for new bends"/>
     <div className="subcap">Measured corrections</div>
     <NumberBox label="Springback" v={d.comp} set={comp=>change({comp})} unit="°" min={-30} max={30}/>

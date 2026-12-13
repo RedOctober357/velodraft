@@ -165,10 +165,11 @@ function Extras({scene}:{scene:Scene}){
   })}
   {(['front','rear'] as const).map(k=>{
     const front=k==='front',y=g[k+'Dia' as 'frontDia']/2
-    const r=y+(front?g.frontFenderGap:g.rearFenderGap),w=front?g.frontRackLength:g.rearRackLength
+    const depth=front?g.frontFenderDepth:g.rearFenderDepth
+    const r=y+(front?g.frontFenderGap:g.rearFenderGap)+depth/2,w=front?g.frontRackLength:g.rearRackLength
     const deck=y+(front?g.frontRackGap:g.rearRackGap)
     return <At key={k} p={p[k]}>
-     {g.fenders&&<g transform={front?'scale(-1 1)':''}><path d={linePath(times(58).map(i=>vec(16+i*3.35,r)))} stroke="#535f6a" fill="none" strokeWidth="9"/>
+     {g.fenders&&<g transform={front?'scale(-1 1)':''}><path d={linePath(times(58).map(i=>vec(16+i*3.35,r)))} stroke="#535f6a" fill="none" strokeWidth={depth}/>
       <Line a={O} b={vec(171,r)} c="#677481" w={3}/></g>}
      {(front?g.frontRack:g.rearRack)&&<g stroke="#3b4958" strokeWidth="8" strokeLinecap="round" fill="none">
        <path d={`M${-w*.5} ${deck} h${w} M${-w*.45} ${deck} L0 4 L${w*.25} ${deck}`}/>

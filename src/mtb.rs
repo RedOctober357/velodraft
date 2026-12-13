@@ -71,11 +71,19 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     let depth=out.m["postInsertion"]-shim;
     out.set("postInsertion",depth);
     let st=&out.tubes["st"];
-    let seat_limit=st.bends.last().map_or(st.length,|b|st.length-b.run-b.arc);
+    let seat_limit=if st.form_ok{
+        st.bends.last().map_or((st.length-st.stock_plan.deep_a.max(0.)).max(0.),|b|st.length-b.run-b.arc)
+    }else{0.};
+    let st_profile=&d.tubes["st"];
+    let bore=st_profile.h2.min(st_profile.w2)-st.stock_plan.at_b*2.;
+    out.set("nominalSeatBore",bore);
+    if g.seat_bore>0.&&(g.seat_bore-g.post_dia).abs()>0.05{out.warn("st","The specified finished bore and seatpost diameter differ. Verify the fit or selected shim.")} 
     let avail=if g.post_clear_depth>0.{seat_limit.min(g.post_clear_depth)}else{seat_limit};
     let extra=shown-g.seat_collar_lip-(g.post_travel-shim)-g.post_stack;
     out.set("straightSeatDepth",seat_limit);out.set("postAvailable",avail);
-    out.set("postMargin",avail-depth-g.post_allowance);out.set("postMinimumMargin",depth-g.post_minimum);
+    out.set("postMargin",avail-depth-g.post_allowance);out.set("postMinimumMargin",depth-g.post_minimum.max(g.frame_minimum));
+    out.set("postBelowClamp",depth+g.seat_collar_lip);
+    out.set("clampClearance",avail+g.seat_collar_lip);
     out.set("dropperExtension",extra);
     out.set("rideRailHeight",shown-g.seat_collar_lip);
     out.set("maxDrop",shown-g.seat_collar_lip-g.post_stack);
@@ -83,7 +91,7 @@ pub fn evaluate(d:&Design,out:&mut Solved){
         if g.post_travel<=0.||shim<0.||shim>=g.post_travel{out.error("fit","Check dropper travel and travel reduction.")}
         if extra< -0.01{out.error("fit",format!("Dropper collar would sit below the seat clamp by {}.",reported(-extra)))}
         if depth+g.post_allowance>avail+0.01{out.error("fit",format!("Post and routing need {} more insertion depth.",reported(depth+g.post_allowance-avail)))}
-        if depth<g.post_minimum-0.01{out.warn("fit",format!("Insertion is {} below the chosen minimum.",reported(g.post_minimum-depth)))}
+        if depth<g.post_minimum.max(g.frame_minimum)-0.01{out.warn("fit",format!("Insertion is {} below the chosen minimum.",reported(g.post_minimum.max(g.frame_minimum)-depth)))}
     }
     let us=up(out.m["seatAngle"]);
     let post=out.p["post"];let saddle=out.p["saddle"];
@@ -113,5 +121,117 @@ pub fn evaluate(d:&Design,out:&mut Solved){
         out.pt(&format!("{prefix}Axle"),front);
     }
     if g.fork_type=="suspension"&&g.travel>=out.m["forkAxial"]{out.error("fork","Travel is greater than the fork's axial height.")}
+}
+
+
+
+/// Return every chart row and shim, including the reason a length is out.
+/// "Insertion" is measured below the top of the tube. Clamp height is
+/// reported independently for a tape measurement at the assembled collar.
+pub fn compare_posts(d:&Design,s:&Solved,diameter:f64)->Result<serde_json::Value,String>{
+    use serde_json::json;
+    let g=&d.g;
+    let shown=s.m["postShown"];
+    let available=s.m["postAvailable"];
+    let bore=if g.seat_bore>0.{g.seat_bore}else{s.m["nominalSeatBore"]};
+    let mut rows=vec![];
+    let mut best=(0.,0.,String::new());
+    for item in crate::project::CATALOG["post"].as_array().unwrap(){
+        let id=item["id"].as_str().unwrap_or("");
+        if !id.starts_with("v3-"){continue}
+        let number=|k:&str|item["g"][k].as_f64().unwrap_or(0.);
+        let od=number("postDia");
+        if (od-diameter).abs()>0.01{continue}
+        let travel=number("postTravel");
+        let post_min=number("postMinimum");
+        let minimum=post_min.max(g.frame_minimum);
+        let stack=number("postStack");
+        let length=number("postLength");
+        for shim in [0.,10.,20.]{
+            let drop=travel-shim;
+            let insertion=length-shim-shown;
+            let collar=shown-drop-stack-g.seat_collar_lip;
+            let reserve=available-insertion-g.post_allowance;
+            let min_room=insertion-minimum;
+            let mut reasons=vec![];
+            if !s.tubes["st"].form_ok{reasons.push("Seat tube bends need review".to_owned());}
+            if od>bore+0.05||g.seat_bore>0.&&(bore-od).abs()>0.05{reasons.push("Check bore".into())}
+            if collar< -0.01{reasons.push(format!("Height short {:.1}",-collar))}
+            if min_room< -0.01{reasons.push(format!("Insert {:.1} more",-min_room))}
+            if reserve< -0.01{reasons.push(format!("Depth short {:.1}",-reserve))}
+            if reasons.is_empty()&&(drop>best.0||drop==best.0&&shim<best.1){best=(drop,shim,id.to_owned())}
+            rows.push(json!({"id":id,"od":od,"travel":travel,"shim":shim,"drop":drop,"length":length,
+                "stack":stack,"insertion":insertion,"belowClamp":insertion+g.seat_collar_lip,"minimum":minimum,
+                "collar":collar,"reserve":reserve,"minRoom":min_room,"reasons":reasons}));
+        }
+    }
+    if rows.is_empty(){return Err("Pick a listed V3 post diameter.".into())}
+    Ok(json!({"rows":rows,"best":best.2,"bestShim":best.1,"travel":best.0,"clampToRails":shown-g.seat_collar_lip,
+        "tubeDepth":available,"bore":bore,"measuredBore":g.seat_bore>0.,"routing":g.post_allowance,
+        "note":"All dimensions in mm. Compare against the actual bore, post, routing, minimums and insertion limit before ordering. A blank best ID means none matched."}))
+}
+
+
+
+/// Hold every welded member fixed. Replace only the wheels and the rigid or
+/// telescoping fork, then pitch around the rear axle to regain two contacts.
+/// Mixed diameters use the exact common tangent of the two tire circles.
+pub fn travel_curve(d:&Design,s:&Solved,options:&serde_json::Value)->Result<serde_json::Value,String>{
+    use serde_json::json;
+    let g=&d.g;
+    let get=|name:&str,default:f64|->Result<f64,String>{
+        if let Some(n)=options.get(name){
+            n.as_f64().filter(|v|v.is_finite()&&v.abs()<5000.).ok_or_else(||format!("Invalid value for {name}."))
+        }else{Ok(default)}
+    };
+    let ac=get("ac",s.m["forkAC"])?;
+    let rake=get("rake",g.rake)?;
+    let crown_depth=get("crownDepth",g.crown_depth)?;
+    let suspended=g.fork_type=="suspension";
+    let travel=get("travel",if suspended{g.travel}else{0.})?;
+    let sag=get("sag",if suspended{g.sag}else{0.})?;
+    let fr=get("frontDia",g.front_dia)?/2.;
+    let rr=get("rearDia",g.rear_dia)?/2.;
+    let steps=get("steps",10.)?.round().clamp(1.,200.) as usize;
+    let axial=leg(ac,rake);
+    if !(ac>rake.abs()&&travel>=0.&&sag>=0.&&sag<=travel&&travel<axial&&fr>0.&&rr>0.&&crown_depth>=0.){
+        return Err("Check axle-to-crown length, offset, tire diameters, crown, travel and sag.".into())
+    }
+    let rear=s.p["rear"];
+    let crown=s.p["crown"];
+    let slider=up(g.head_angle);
+    let front=crown-slider*axial+forward(g.head_angle)*rake;
+    let at=|compression:f64|->Result<serde_json::Value,String>{
+        let axle=front+slider*compression;
+        let v=axle-rear;
+        if v.x<1.||v.len()<=(fr-rr).abs(){return Err("Wheel sizes or fork length prevent a level rolling position.".into())}
+        let rotation=((fr-rr)/v.len()).clamp(-1.,1.).asin()-v.y.atan2(v.x);
+        let r=|p:V|rotate(p,Z,rotation);
+        let head=g.head_angle-rotation.to_degrees();
+        if sin(head).abs()<0.001{return Err("Steerer is too close to horizontal.".into())}
+        let trail=(fr*cos(head)-rake)/sin(head);
+        let bb=rr-r(rear).y;
+        let ht=r(s.p["htTop"]);
+        let grip=r(s.p["hands"]);
+        let saddle=r(s.p["saddle"]);
+        let (gap,closest)=crate::solve::closest_section(&s.tubes["dt"],axle);
+        let (seat_gap,_)=crate::solve::closest_section(&s.tubes["st"],rear);
+        Ok(json!({
+            "compression":compression, "percent":if travel>0.{compression*100./travel}else{0.},
+            "axle":axle, "closest":closest, "pitch":rotation.to_degrees(),
+            "headAngle":head,"seatAngle":s.m["seatAngle"]-rotation.to_degrees(),
+            "bbHeight":bb, "pedalGround":bb-g.crank-g.pedal_stack,
+            "drop":r(rear).y,"wheelbase":r(v).x,"trail":trail,
+            "reach":ht.x,"stack":ht.y,"gripX":grip.x,"gripY":grip.y,"saddleY":saddle.y,
+            "frontCenter":axle.len(),"axleToCrown":axle.distance(crown),
+            "frontGap":if g.down_present{Some(gap-fr)}else{None},
+            "crownGap":axle.distance(crown)-fr-crown_depth,"seatGap":seat_gap-rr
+        }))
+    };
+    let rows:Vec<_>=(0..=if travel>0.{steps}else{0}).map(|i|at(travel*i as f64/steps as f64)).collect::<Result<_,_>>()?;
+    let min_gap=rows.iter().min_by(|a,b|a["frontGap"].as_f64().unwrap_or(0.).total_cmp(&b["frontGap"].as_f64().unwrap_or(0.)));
+    Ok(json!({"ac":ac,"rake":rake,"travel":travel,"sag":sag,"crownDepth":crown_depth,"frontDia":2.*fr,"rearDia":2.*rr,
+        "extended":rows.first(),"sagged":at(sag)?,"bottom":rows.last(),"minGap":min_gap,
+        "rows":rows,"note":"Fixed frame, rigid rear end, round tires and axial fork. Planar estimates. Check full envelopes, fit and component limits separately."}))
 }
 

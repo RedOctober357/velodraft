@@ -10,6 +10,14 @@ pub struct Design {
 #[derive(Debug,Clone,Deserialize,Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct Geometry {
+    pub front_rim_offset: f64,
+    pub rear_rim_offset: f64,
+    pub front_cross_nd: f64,
+    pub rear_cross_nd: f64,
+    pub front_spoke_adjust: f64,
+    pub rear_spoke_adjust: f64,
+    pub seat_bore: f64,
+    pub frame_minimum: f64,
     pub bar_method: String,
     pub bar_stock: f64,
     pub bar_min_width: f64,
@@ -293,6 +301,13 @@ pub struct Bend {
 }
 #[derive(Clone,Debug,Serialize,Deserialize)]
 pub struct Profile {
+    #[serde(default)] pub spec:String,
+    #[serde(default,rename="customDensity")] pub custom_density:f64,
+    #[serde(default)] pub ta:f64,
+    #[serde(default)] pub tb:f64,
+    #[serde(default)] pub crop:f64,
+    #[serde(default,rename="rawButts")] pub raw_butts:bool,
+    #[serde(default,rename="taperStart")] pub taper_start:f64,
     #[serde(default)] pub mode:String,
     #[serde(default)] pub reverse:bool,
     #[serde(default)] pub taper:f64,
@@ -306,11 +321,21 @@ pub struct Profile {
 impl Profile{
     pub fn height(&self,t:f64)->f64{lerp(self.h,self.h2,t.clamp(0.,1.))}
     pub fn width(&self,t:f64)->f64{lerp(self.w,self.w2,t.clamp(0.,1.))}
-    pub fn gauge(&self,d:f64,l:f64)->f64{
-        if d<self.la{self.wa}else if d>l-self.lb{self.wb}else{self.wall}
+    pub fn progress(&self,d:f64,l:f64)->f64{
+        let available=(l-self.taper_start).max(0.0001);
+        let span=if self.taper>0.{self.taper.min(available)}else{available};
+        ((d-self.taper_start)/span).clamp(0.,1.)
     }
-    pub fn density(&self)->f64{match self.material.as_str(){
-        "Titanium"=>0.00451,"Aluminium"=>0.00270,"Carbon"=>0.00155,"Stainless"=>0.00795,_=>0.00785
+    pub fn gauge_at(&self,d:f64,l:f64,a:f64,b:f64)->f64{
+        if d<a{return self.wa}
+        if d>l-b{return self.wb}
+        if self.ta>0.&&d<a+self.ta{return lerp(self.wa,self.wall,(d-a)/self.ta)}
+        if self.tb>0.&&d>l-b-self.tb{return lerp(self.wb,self.wall,(l-b-d)/self.tb)}
+        self.wall
+    }
+    pub fn gauge(&self,d:f64,l:f64)->f64{self.gauge_at(d,l,self.la,self.lb)}
+    pub fn density(&self)->f64{if self.custom_density>0.{return self.custom_density/1000.}match self.material.as_str(){
+        "Titanium"=>0.00451,"Aluminium"|"Aluminum"=>0.00270,"Carbon"=>0.00155,"Stainless"=>0.00795,_=>0.00785
     }}
 }
 impl Design{
@@ -355,6 +380,7 @@ impl Design{
                 ||t.la<0.||t.lb<0.||t.loss<0.||t.stock<0.{
                 return Err(format!("{} needs positive diameters and a wall thinner than the radius.",t.label))
             }
+            if t.ta<0.||t.tb<0.||t.crop<0.||t.taper_start<0.||t.taper<0.||t.custom_density<0.||t.custom_density>40.||t.spec.len()>240||[t.la,t.lb,t.ta,t.tb,t.crop,t.taper_start,t.taper,t.stock,t.loss].iter().any(|n|*n>50000.){return Err(format!("Check stock dimensions and density on {}.",t.label))}
             if !matches!(t.mode.as_str(),""|"points"|"feed"|"seatOffset"){return Err("Choose a bend measurement method.".into());}
             if t.bends.len()>3|| t.bends.iter().any(|b|(t.mode!="feed"&&(b.at<=0.||b.at>=100.))||b.straight<0.||b.straight>2500.||b.angle.abs()>165.||b.rise.abs()>600.||b.side.abs()>600.||b.radius<0.||b.radius>20000.){
                 return Err(format!("Check bend positions and radii for {}.",t.label))
@@ -375,6 +401,7 @@ pub struct FormedBend{
 pub struct Section{pub p:V,pub d:f64,pub h:f64,pub w:f64}
 #[derive(Debug,Clone,Serialize,Default)]
 pub struct Member{
+    pub stock_plan:crate::stock::Plan,
     pub id:String,pub a:V,pub b:V,pub chord:f64,pub length:f64,pub mass:f64,pub angle:f64,
     pub bends:Vec<FormedBend>,pub stations:Vec<Section>,pub outlines:Vec<V>,pub plan:Vec<V>,
     pub overrun:f64,pub trim_a:f64,pub trim_b:f64,pub blank:f64,pub a_angle:f64,pub b_angle:f64,

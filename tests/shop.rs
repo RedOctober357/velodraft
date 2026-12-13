@@ -88,3 +88,77 @@ fn no_silent_sleeve_across_a_taper(){
  assert!(guide::mesh(&p,&guide::Options{body:105.,..Default::default()},0).is_err());
 }
 
+
+#[test]
+fn bend_schedules_include_braces(){
+ let mut d=Design::default();d.g.brace=true;
+ let out=solve(&d).unwrap();
+ let runs=velodraft::shop::schedules(&d,&out,&json!({}));
+ assert_eq!(runs["brace"]["id"],"brace");
+ assert!(runs["brace"]["total"].as_f64().unwrap()>0.);
+}
+
+
+#[test]
+fn solving_the_tail_keeps_die_angles_and_the_design_unchanged(){
+ let mut d=Design::default();
+ let bend=&mut d.tubes.get_mut("cs").unwrap().bends[1];
+ bend.straight=375.;bend.roll=-26.;
+ assert!(!solve(&d).unwrap().tubes["cs"].form_ok);
+ let proposal=form::fit_tail(&d,"cs",35.).unwrap();
+ assert_eq!(d.tubes["cs"].bends[1].straight,375.);
+ assert_eq!(d.tubes["cs"].bends[1].radius,proposal.bends[1].radius);
+ assert_eq!(d.tubes["cs"].bends[1].angle,proposal.bends[1].angle);
+ assert_eq!(d.tubes["cs"].bends[1].roll,proposal.bends[1].roll);
+ d.tubes.insert("cs".into(),proposal);
+ let solution=solve(&d).unwrap();
+ for id in ["cs","csL"]{
+  let t=&solution.tubes[id];let b=t.bends.last().unwrap();
+  assert!(t.form_ok);
+  assert!((t.length-b.run-b.arc-35.).abs()<1e-6);
+ }
+}
+
+
+
+#[test]
+fn travel_sweep_is_a_rigid_pitch_about_the_back_axle(){
+ let doc=project::new_bike(&json!({"bike":"trail"})).unwrap();
+ let d:Design=serde_json::from_value(doc["design"].clone()).unwrap();
+ let s=solve(&d).unwrap();
+ let curve=velodraft::mtb::travel_curve(&d,&s,&json!({})).unwrap();
+ for key in ["reach","stack","headAngle","seatAngle","bbHeight","trail","frontCenter","wheelbase","frontGap"]{
+    assert!((curve["sagged"][key].as_f64().unwrap()-s.m[key]).abs()<1e-8,"{key}");
+ }
+ let swap=json!({"frontDia":804,"rearDia":716,"ac":590,"rake":45,"travel":155,"sag":36.5,"steps":31});
+ let curve=velodraft::mtb::travel_curve(&d,&s,&swap).unwrap();
+ let rows=curve["rows"].as_array().unwrap();
+ assert_eq!(rows.len(),32);
+ for row in rows {
+    let a:velodraft::math::V=serde_json::from_value(row["axle"].clone()).unwrap();
+    let difference=a-s.p["rear"];
+    let phi=row["pitch"].as_f64().unwrap().to_radians();
+    assert!((difference.x*phi.sin()+difference.y*phi.cos()-44.).abs()<1e-9);
+    let height=(590_f64.powi(2)-45_f64.powi(2)).sqrt()-row["compression"].as_f64().unwrap();
+    assert!((a.distance(s.p["crown"])-height.hypot(45.)).abs()<1e-9);
+ }
+ assert!(velodraft::mtb::travel_curve(&d,&s,&json!({"ac":50,"rake":60})).is_err());
+ assert!(velodraft::mtb::travel_curve(&d,&s,&json!({"sag":500})).is_err());
+}
+
+
+#[test]
+fn wheel_dish_is_relative_to_the_drilled_rim_bed(){
+ let mut d=Design::default();
+ d.g.rear_cross=3.;d.g.rear_cross_nd=2.;
+ d.g.rear_rim_offset=-4.;d.g.rear_spoke_adjust=-1.2;
+ let s=solve(&d).unwrap();
+ let g=&d.g;
+ for (k,p,c,d) in [("DS",g.rear_pd,3.,g.rear_fd),("ND",g.rear_pn,2.,-g.rear_fn)]{
+    let angle=4.*std::f64::consts::PI*c/g.rear_spokes;
+    let x=g.rear_erd/2.-p/2.*angle.cos();
+    let y=p/2.*angle.sin();
+    let z=d-g.rear_rim_offset;
+    assert!((x.hypot(y).hypot(z)-1.2-s.m[&format!("rearAdjustedSpoke{k}")]).abs()<1e-9);
+ }
+}
