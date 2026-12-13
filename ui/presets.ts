@@ -32,6 +32,7 @@ export function collectPart(doc:Doc,group:CustomGroup,m:Record<string,number>):P
    if(group==='Fit coordinates')return {g:{saddleMode:'xy',saddleX:m.saddleX,saddleY:m.saddleY,frontMode:'bar',barX:m.barX,barY:m.barY}}
    const values=Object.fromEntries(customGroups[group].split(' ').map(k=>[k,g[k as keyof G]]))
    const keys=({'Stay bridges':['cbr','sbr'],'Main tubes':['tt','dt','ht','st'],'Stay set':['cs','ss',...(g.asymmetric?['csL','ssL']:[])],Shell:['bb'],Headset:['ht']} as Record<string,string[]>)[group]||[]
+   if(group==='Dropout pair')return {g:values,hoods:doc.design.hoods?.map(h=>({...h,draft:true}))||[]}
    if(group==='Bottle layout'&&doc.design.mounts?.length)return {mounts:doc.design.mounts,g:values}
    return {g:values,...(keys.length?{tubes:Object.fromEntries(keys.filter(k=>tubes[k]).map(k=>[k,tubes[k]]))}:{})}
 }

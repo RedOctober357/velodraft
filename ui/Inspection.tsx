@@ -102,7 +102,7 @@ export function Inspection({cut}:{cut:CutView}){
     <div className="clockMetric blue"><span>Single stripe</span><b>{clock(s.stripe)}</b></div>
     <div className="clockMetric orange"><span>Double stripe</span><b>{clock(s.drive)}</b></div>
     <div><span>Long tip</span><b>{clock(tipAngle(p,s))}</b></div>
-    <div><span>{s.shaped?'Receiver':'Cutter'}</span><b>{s.shaped?'Profile cut':'Ø '+compact(s.diameter)}</b></div>
+    <div><span>{s.shaped?'Receiver':'Cutter'}</span><b>{s.shaped?'Profile cut':'Ø '+compact(s.diameter,4)}</b></div>
    </div>
    <div className="shopcard axisNote"><ArrowRightLeft size={17}/><span>{pass>0?'Same end. Turn '+turnWords(s.stripe-p.setups[pass-1].stripe)+' from the previous pass.':swapInstruction(pats,!!tube.bends.length)} {mill&&show?'Gold line shows the spindle axis. ':''}Verify both marks against the setup card.</span></div>
    {pats.some(a=>a.issue)&&<Hint warning>The other end is unresolved. Its shape is left square in this preview.</Hint>}

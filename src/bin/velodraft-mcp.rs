@@ -10,9 +10,13 @@ fn tools()->Value{
     let s=json!({"type":"string"});
     let tube=json!({"type":"string","enum":["tt","dt","st","ht","bb","cs","csL","ss","ssL","brace","cbr","sbr"]});
     let choices=json!({"type":"object","description":"Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.","additionalProperties":{"type":"string"}});
+    let pad=json!({"type":"object","additionalProperties":false,"properties":{
+        "id":{"type":"string","enum":["cs","csL","ss","ssL"]},"od":{"type":"number"},"width":{"type":"number"},"inner":{"type":"number"},
+        "x":{"type":"number"},"y":{"type":"number"},"clock":{"type":"number"},"arc":{"type":"number"},"thickness":{"type":"number"},"draft":{"type":"boolean"}},
+        "required":["id","od","width","inner","x","y","clock","arc","thickness"]});
     let patch=json!({"type":"object","additionalProperties":false,
         "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
-        "properties":{"g":{"type":"object"},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
+        "properties":{"g":{"type":"object"},"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
     let mut out=vec![];
     let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
         out.push(json!({"name":name,"description":desc,
@@ -25,7 +29,7 @@ fn tools()->Value{
     add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
     add("list_projects","List .velo and .bcad files inside the dedicated local AI projects folder.",json!({}),&[],true);
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
-    add("get_design","Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","mounts","style","notes","hardware","all"]},"tube":tube}),&[],true);
+    add("get_design","Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","mounts","hoods","style","notes","hardware","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",json!({"keys":{"type":"array","items":s}}),&[],true);
     add("boss_layout","Find valid whole-mm offsets for a boss row. Other rows and tube geometry stay fixed. Checks the current post and a side-view cargo envelope at the chosen target gap. Read measurements for all solved boss marks.",json!({"row":{"type":"integer","minimum":1,"maximum":24},"target":{"type":"number","minimum":0,"maximum":500}}),&["row"],true);
@@ -44,6 +48,7 @@ fn tools()->Value{
     add("fixture_setup","Return H1 through S2 readings for this bike with the active corrections, fixture limits, BB adapters and axle inserts. Inspect source and warnings.",json!({}),&[],true);
     add("preview_die_setup","Preview dies, linked shop corrections and resulting clearances. Provide die IDs in A-to-B order, or useDefaults to try saved assignments. Omit both for current links. No changes until you apply the returned patch.",json!({"tube":tube,"dies":{"type":"array","maxItems":3,"items":s},"useDefaults":{"type":"boolean"},"reverse":{"type":"boolean"},"lead":{"type":"number","minimum":0,"maximum":2000},"extra":{"type":"number","minimum":0,"maximum":2000},"fromTips":{"type":"boolean"},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
     add("bend_schedule","Get bend starts on flat stock, straight feeds, clocking and rotation. Give dieClock in degrees clockwise from 12, looking from the feed end. Allowances are in mm.",json!({"tube":tube,"reverse":{"type":"boolean"},"lead":{"type":"number"},"extra":{"type":"number"},"fromTips":{"type":"boolean"},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
+    add("preview_flange","Check the finite width and arc of a stay dropout pad. X along the fixed body, Y above. Inner edge measured outward from hub face. Clock is the arc midpoint in degrees CCW from forward. Returns a draft patch for review.",json!({"pad":pad,"mirror":{"type":"boolean"}}),&["pad"],true);
     add("miter_setups","Paired Bridgeport setup data with positive included and off-square angles, free-stock direction, cutter passes and clock positions.",json!({"tube":tube}),&["tube"],true);
     add("export_guide","Generate new STL tracing collar or test ring files under AI projects. Clearance is radial in mm. Never overwrites a file.",json!({"tube":tube,"end":{"type":"string","enum":["A","B"]},"clearance":{"type":"number"},"body":{"type":"number"},"wall":{"type":"number"},"ring":{"type":"boolean"},"split":{"type":"boolean"}}),&["tube","end"],false);
     add("save_copy","Save the working copy as a new .velo in AI projects. Existing files cannot be overwritten.",json!({"file":s}),&["file"],false);
@@ -59,6 +64,7 @@ fn describe()->Value{
     "hubWidth":"rear dropout spacing. hub preset boost sets rear 148 and front 110."},
     "bridges":"g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
     "tubes":"tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. cbr and sbr are round stay bridges, end A drive and B non-drive. Set all four OD fields together. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
+    "hoods":"Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
     "mounts":"Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "bends":"Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions."})
 }
@@ -134,6 +140,7 @@ impl State{
                 "tubes"=>if let Some(key)=a["tube"].as_str(){
                     Ok(json!({"tube":key,"profile":doc["design"]["tubes"].get(key).ok_or("Select an available tube.")?}))
                 }else{Ok(json!({"tubes":doc["design"]["tubes"]}))},
+                "hoods"=>Ok(json!({"hoods":doc["design"].get("hoods").cloned().unwrap_or(json!([]))})),
                 "mounts"=>Ok(json!({"mounts":solve_doc(doc)?.mounts.into_iter().map(|p|p.spec).collect::<Vec<_>>()})),
                 "style"=>Ok(json!({"style":doc["style"]})),
                 "hardware"=>Ok(json!({"hardware":doc["hardware"]})),
@@ -202,6 +209,26 @@ impl State{
                 let (window,token)=self.live.as_ref().ok_or("Use read_open_bike before editing to identify the destination window.")?;
                 propose(window,token,doc,arg("summary")?)
             }
+            "preview_flange"=>{
+                let mut pad:velodraft::hood::Hood=serde_json::from_value(a["pad"].clone()).map_err(|e|e.to_string())?;
+                let mirror=a["mirror"]==true;
+                let other=if pad.id.ends_with('L'){pad.id.trim_end_matches('L').to_string()}else{format!("{}L",pad.id)};
+                let mut d:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                d.hoods.retain(|v|v.id!=pad.id&&(!mirror||v.id!=other));
+                let first=d.hoods.len();
+                pad.draft=false;d.hoods.push(pad.clone());
+                if mirror{pad.id=other;d.hoods.push(pad)}
+                let preview=velodraft::hood::preview(&d)?;
+                let mut rows=vec![];
+                for (i,h) in d.hoods.iter_mut().enumerate().skip(first){
+                    h.draft=true;
+                    let pat=&preview["results"][i]["pat"];
+                    let mut q=pat["hood"].clone();
+                    q.as_object_mut().unwrap().remove("contacts");
+                    rows.push(json!({"fit":q,"issue":pat["issue"],"approximation":pat["approximation"]}));
+                }
+                Ok(json!({"preview":rows,"patch":{"hoods":d.hoods},"note":"Draft only. Confirm actual flange dimensions and cutter in Velodraft."}))
+            }
             "bend_schedule"|"miter_setups"|"export_guide"=>{
                 let id=arg("tube")?;
                 let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
@@ -218,7 +245,7 @@ impl State{
                     for end in [false,true]{
                         if let Some(p)=miter::pattern(&data,&s,id,end,720){
                             rows.push(json!({"end":p.end,"issue":p.issue,"approximation":p.approximation,"setups":p.setups,
-                                "instructions":p.setups.iter().map(|v|format!("Stock right, {} {:.2} degrees off square, {:.2} included. Single stripe {:.1} degrees CW from 12, double {:.1} toward {}.",if v.tilt.abs()<0.005{"level"}else if v.rise{"raise free end"}else{"lower free end"},v.tilt,v.angle,v.stripe,v.drive,if velodraft::bridges::is_bridge(&p.id){"front"}else{"drive"})).collect::<Vec<_>>()
+                                "instructions":p.setups.iter().filter(|_|p.issue.is_none()).map(|v|format!("Stock right, {} {:.2} degrees off square, {:.2} included. Single stripe {:.1} degrees CW from 12, double {:.1} toward {}.",if v.tilt.abs()<0.005{"level"}else if v.rise{"raise free end"}else{"lower free end"},v.tilt,v.angle,v.stripe,v.drive,if velodraft::bridges::is_bridge(&p.id){"front"}else{"drive"})).collect::<Vec<_>>()
                             }));
                         }
                     }

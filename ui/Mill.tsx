@@ -4,7 +4,7 @@ import {Pattern,Setup,TubeModel,Scene,profile,Tube,V,shortName} from './types'
 import {useV} from './studio'
 import {Hint,Button,IconButton,Segment,Metric,Stat} from './Controls'
 import {pt,polar,fmt,signed,compact,cos,sin,linePath,clock,mid,rad,times,off} from './math'
-import {receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,doubleWord,faceCue,clockAt,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
+import {cutterSize,receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,doubleWord,faceCue,clockAt,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
 
 const blue='#2066da',orange='#d55c19',metal='#394f68'
 export function ClockFace({pat:p,setup:s,tip=false}:{pat:Pattern,setup:Setup,tip?:boolean}){
@@ -104,7 +104,7 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
    <div><span>Long tip ▴</span><b>{p.issue?'—':clock(tipAngle(p,s))}</b><strong className="faceCue">{p.issue?'Hold':faceCue(tipAngle(p,s))}</strong></div>
   </div>
   <div className="carddetail">
-   <span>{s.shaped?<b>Profile cut</b>:<>Cutter Ø <b>{compact(s.diameter)} mm</b></>}</span>
+   <span>{s.shaped?<b>Profile cut</b>:<>Cutter Ø <b>{cutterSize(s.diameter)}</b></>}</span>
    <span>{receiverOffset(s)}</span>
    <span>{materialToAxis(p,s,'joint')}</span>
   </div>

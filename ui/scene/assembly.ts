@@ -1,6 +1,7 @@
 import {V,Pattern,TubeModel,Scene,activeIds,shopName} from '../types'
 import {add,sub,mul,len,pt,mid,unit,off,dist,cos,sin,clamp,O,fmt,compact} from '../math'
 import {asBuilt,X,Y,Z,axisCamera,Shell,member,transform,turn,Basis,fromBasis,color} from './model'
+import {flangeMesh} from './flange'
 import {wheel,fork,controls,steer,identity,crankset,annulus} from './parts'
 import {tubePaint} from '../Bike'
 import type {Camera,Marker} from './Viewer'
@@ -36,6 +37,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
    member(shell,scene,id,{tone,patterns,low:true,start:trim,wall:true})
  }
  if(!nose){
+   for(const pat of pats)if(pat.hood)flangeMesh(shell,pat.hood,pat.issue?'#d88727':k.accent)
    for(const suffix of ['','L']){
      const a=s.tubes['cs'+suffix].a,b=s.tubes['ss'+suffix].a
      const z=(suffix?-1:1)*(g.hubWidth/2+3)

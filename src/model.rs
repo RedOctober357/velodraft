@@ -5,6 +5,7 @@ use serde::{Serialize,Deserialize};
 #[derive(Debug,Clone,Deserialize,Serialize)]
 pub struct Design {
     pub g: Geometry,
+    #[serde(default,skip_serializing_if="Vec::is_empty")] pub hoods:Vec<crate::hood::Hood>,
     #[serde(default)] pub mounts:Vec<crate::mounts::Mount>,
     pub tubes:BTreeMap<String,Profile>,
 }
@@ -369,6 +370,7 @@ impl Design{
         let g=&self.g;
         crate::mounts::validate(self)?;
         crate::slider::validate(self)?;
+        crate::hood::validate(self)?;
         let data=serde_json::to_value(g).map_err(|e|e.to_string())?;
         for (key,item) in data.as_object().unwrap(){
             if item.is_null()||item.as_f64().is_some_and(|n|n.abs()>20000.){

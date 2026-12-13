@@ -18,6 +18,7 @@ pub mod collection;
 pub mod workshop;
 pub mod shop_tools;
 pub mod slider;
+pub mod hood;
 use model::Design;
 use serde_json::{Value,json};
 
@@ -40,6 +41,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
             let index=args["row"].as_u64().filter(|n|*n>0&&*n<=24).ok_or("Choose a boss row starting at 1.")?-1;
             mounts::positions(&d,&s,index as usize,args["target"].as_f64().unwrap_or(d.g.min_gap))
         },
+        "hood_trial"=>hood::preview(&design()?),
         "slider_range"=>{let d=design()?;let s=solve::solve(&d)?;slider::preview(&d,&s,args)},
         "fit_limits"=>{let d=design()?;let s=solve::solve(&d)?;clearance::limits(&d,&s,args)},
         "travel_curve"=>{let d=design()?;let s=solve::solve(&d)?;mtb::travel_curve(&d,&s,args)},

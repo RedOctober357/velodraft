@@ -87,7 +87,7 @@ export function cutList(ctx:PrintCtx){
  }
  note(q,{x:m,y:end,w,h:22},'Before cutting',[
   'Trim is measured inward from the modeled joint. A negative trim puts the longest point beyond the joint. Blank = developed length minus both trims.',
-  'Hold indicates a bend or contour conflict. Dropout and yoke ends are joint datums. Confirm actual tab shapes. Usable stock excludes the stated loss.',
+  'Hold indicates a bend or contour conflict. Dropout ends without a flange use joint datums. Check all tabs and yokes. Usable stock excludes the stated loss.',
   'Tube mass uses the modeled profiles before notching and excludes dropouts, bosses, welds and paint. Verify butt positions on the actual stock.'
  ])
  foot(q,ctx,'Velodraft   /   Cut list   /   Review flagged rows before use')

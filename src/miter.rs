@@ -13,6 +13,8 @@ pub struct Setup {
 }
 #[derive(Serialize,Debug,Clone)]
 pub struct Pattern{
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub hood:Option<crate::hood::Report>,
     pub id:String,pub end:String,pub into:String,pub width:f64,pub lo:f64,pub hi:f64,
     pub angle:f64,pub points:Vec<[f64;2]>,pub issue:Option<String>,pub approximation:bool,
     pub height:f64, pub breadth:f64, pub setups:Vec<Setup>, pub longest:f64, pub shortest:f64,
@@ -62,14 +64,15 @@ fn targets(g:&Geometry,id:&str)->(&'static str,&'static str){
 pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Option<Pattern>{
     let m=sol.tubes.get(id)?;
     let (a,b)=targets(&data.g,id);
-    let into=if end_b{b}else{a};
+    let mut hood=if !end_b{crate::hood::Report::new(data,sol,id)}else{None};
+    let into=if hood.is_some(){"hood"}else if end_b{b}else{a};
     if into.is_empty(){return None}
-    let target=&sol.tubes[into];
+    let target=sol.tubes.get(into);
     let end=if end_b{m.b}else{m.a};
     let tube_dir=if end_b{m.end_dir()}else{m.start_dir()};
     let dir=if end_b{-tube_dir}else{tube_dir};
     let s=if end_b{m.stations.last()?}else{m.stations.first()?};
-    let surf=Receiver::new(target,end);
+    let surf=if let Some(ref pad)=hood{Receiver::cylinder(pad.center,pad.spec.od)}else{Receiver::new(target?,end)};
     let axis=surf.local.axis;
     let angle=dir.angle_to(axis).min(dir.angle_to(-axis));
     // On transverse bridges use the projected top and forward faces.
@@ -122,6 +125,7 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
         source.push(pass);
         let d=if let Some(found)=hit{
             if pass==0{primary.add(found)}else{relief.add(found)}
+            if i<samples{if let Some(ref mut pad)=hood{pad.contact(i,p+ray*found.d)}}
             found.d/slant
         }else{
             issue=Some(if surf.misses_face(p,ray){
@@ -141,7 +145,10 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
         points.push([wrap,d]);
     }
     let mut setups=vec![primary.setting(surf.local,dir,normal,lateral,end,into)];
-    if !m.form_ok || !target.form_ok {issue=Some(if bridge{"Check both stays and bridge placement before making a wrap."}else{"Fix this tube's bends before making a wrap."}.into())}
+    if let Some(ref mut pad)=hood{
+        if let Some(why)=pad.finish(samples){issue=Some(why)}
+    }
+    if !m.form_ok || target.is_some_and(|m|!m.form_ok) {issue=Some(if bridge{"Check both stays and bridge placement before making a wrap."}else{"Fix this tube's bends before making a wrap."}.into())}
     if let Some((key,other_surf))=second{
         if relief.first.is_some(){
             if !sol.tubes[key].form_ok{issue=Some("Resolve the receiving tube bends before making a relief cut.".into())}
@@ -154,13 +161,22 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     let taper=(profile.h-profile.h2).abs().max((profile.w-profile.w2).abs())/tapered_len.max(1e-5);
     let parallel=if taper<1e-8{m.length}else if end_b{available-tapered_len}else{profile.taper_start};
     let approximation=cone==0.&&taper*(hi-parallel).max(0.)>0.01;
-    Some(Pattern{height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation})
+    if issue.is_none()&&hood.is_some()&&lo< -0.0001&&cone==0.&&taper>1e-8&&profile.taper_start<0.0001{
+        issue=Some("The flange needs material before the start of a taper. Check the stock profile.".into())
+    }
+    if issue.is_none()&&hood.as_ref().is_some_and(|p|p.spec.draft){
+        issue=Some("Draft flange. Confirm measurements in Stays → Joints → Dropout flange.".into())
+    }
+    Some(Pattern{hood,height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation})
 }
 pub fn lengths(data:&Design,out:&mut Solved){
     for id in ["st","dt","tt","cs","ss","csL","ssL","brace","cbr","sbr"]{
         if !out.tubes.contains_key(id){continue;}
         let a=pattern(data,out,id,false,720);
         let b=pattern(data,out,id,true,720);
+        if let Some(p)=a.as_ref().filter(|p|p.hood.is_some()){
+            if let Some(why)=&p.issue{out.error(id,format!("{id} · flange. {why}"))}
+        }
         let m=out.tubes.get_mut(id).unwrap();
         let trim=|v:&Option<Pattern>|v.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|p|p.lo);
         let angle=|v:&Option<Pattern>|v.as_ref().map_or(90.,|p|p.angle);

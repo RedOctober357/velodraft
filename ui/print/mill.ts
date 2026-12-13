@@ -1,3 +1,4 @@
+import {cutterSize} from '../shop'
 import {C,Sheet,PrintCtx,newSheet,head,foot,pageMargin,note,keyRow} from './draft'
 import {Pattern,Setup,TubeModel,V,shortName,tubeLabel,profile} from '../types'
 import {shopName} from '../types'
@@ -78,7 +79,7 @@ function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:n
  const row=Math.min(6.55,(usable-1)/7),first=center-row*3+1
  const data:[[string,string],...[string,string][]]=[
   [off?'Included':'Off square',angleValue(s,!off)],
-  [s.shaped?'Shaped joint':'Cutter diameter',s.shaped?'Profile cut':fmt(s.diameter,2)+' mm'],
+  [s.shaped?'Shaped joint':'Cutter diameter',s.shaped?'Profile cut':cutterSize(s.diameter)],
   ['Single stripe',clock(s.stripe)+'  /  '+ang(s.stripe,2)+'°'],
   ['Double stripe',clock(s.drive)+'  /  '+ang(s.drive,2)+'°'],
   ['Long tip',p.issue?'Hold':clock(tipAngle(p,s))+'  /  '+ang(tipAngle(p,s),1)+'°']

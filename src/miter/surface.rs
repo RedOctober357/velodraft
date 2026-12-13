@@ -133,6 +133,14 @@ pub(super) struct Receiver {
     spans:Vec<Span>,
 }
 impl Receiver{
+    pub fn cylinder(center:V,dia:f64)->Self{
+        let local=Frame::new(center,Z,dia,dia);
+        // Infinite-cylinder construction. The caller checks the actual limits
+        // of the measured flange after contact.
+        let a=Frame::new(center-Z*20000.,Z,dia,dia);
+        let b=Frame::new(center+Z*20000.,Z,dia,dia);
+        Self{local,spans:vec![Span{a,b,arc:None,len:40000.,mid:center,bound:20000.+dia}]}
+    }
     pub fn new(m:&Member,end:V)->Self{
         let mut spans=vec![];
         let mut closest=f64::INFINITY;

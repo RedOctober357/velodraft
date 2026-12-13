@@ -65,7 +65,7 @@ export const dieDefault=savedDie
 export const sideWord=(id:string)=>id.endsWith('L')?'Left':id==='ss'||id==='cs'?'Drive':''
 export const crossBridge=(id:string)=>id==='cbr'||id==='sbr'
 export const doubleWord=(id:string)=>crossBridge(id)?'front':'drive'
-export const receive=(id:string)=>({csL:'Left CS',ssL:'Left SS',tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Drive CS',ss:'Drive SS',brace:'Brace'} as Record<string,string>)[id]||id
+export const receive=(id:string)=>({hood:'Dropout flange',csL:'Left CS',ssL:'Left SS',tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Drive CS',ss:'Drive SS',brace:'Brace'} as Record<string,string>)[id]||id
 export const opposite=(end:string)=>end==='A'?'B':'A'
 export function tiltWords(s:Setup){
  return Math.abs(s.tilt)<.005?'Level':s.rise?'Free end up':'Free end down'
@@ -73,6 +73,12 @@ export function tiltWords(s:Setup){
 export const angleLabel=(off:boolean)=>off?'off square':'included'
 export const angleValue=(s:Setup,off:boolean)=>fmt(Math.abs(off?s.tilt:s.angle),2)+'°'
 export const stripeWord=(id:string)=>id==='st'?'rear':'upper'
+export function cutterSize(mm:number){
+ const inch=Math.round(mm/25.4*16),den=inch%8===0?2:inch%4===0?4:inch%2===0?8:16
+ const whole=Math.floor(inch/16),top=(inch%16)/(16/den)
+ const fraction=top?((whole?whole+' ':'')+top+'/'+den):String(whole)
+ return compact(mm,4)+' mm'+(Math.abs(mm-inch/16*25.4)<1e-6?' · '+fraction+'″':'')
+}
 export function receiverOffset(s:Setup){
  return Math.abs(s.offset)<.005?'Cutter centered':'Cutter '+fmt(Math.abs(s.offset),2)+' mm '+(s.offset>0?'toward you':'away from you')
 }

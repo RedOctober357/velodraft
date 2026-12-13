@@ -33,6 +33,13 @@ async def run(exe):
                 start=await call('new_bike',name="Test bike",bike="trail")
                 base=start["measurements"]["reach"]
                 g=(await call('get_design',group='g'))["g"]
+                assert (await call('get_design',group='hoods'))['hoods']==[]
+                pad=dict(id='cs',od=38.1,width=40,inner=-12,x=g['csEndX'],y=g['csEndY'],clock=0,arc=150,thickness=2)
+                view=await call('preview_flange',pad=pad,mirror=True)
+                assert len(view['preview'])==2 and view['patch']['hoods'][0]['draft']
+                await call('patch_design',patch=view['patch'])
+                assert not (await call('miter_setups',tube='cs'))['ends'][0]['instructions']
+                await call('undo_change')
                 assert g['hubWidth']==148 and g['frontHub']==110 and g['postTravel']==180
                 assert not start['issues']
                 await call('slider_range',fail=True)

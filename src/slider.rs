@@ -73,7 +73,22 @@ impl<'a> Track<'a>{
         let rot=|p:V|rotate(p,Z,-k.tilt.to_radians());
         let mut fields=json!({"sliderModel":self.model,"sliderAxis":self.angle-k.tilt,"sliderTravel":self.travel,
             "sliderPosition":t,"sliderLift":self.lift,"dropoutType":"slider"});
-        if (t-self.at).abs()<1e-9{return Ok((json!({"g":fields}),0.))}
+        // Re-express measured pads when the user changes the slot datum.
+        let mut patch=json!({});
+        if !self.d.hoods.is_empty(){
+            let mut pads=self.d.hoods.clone();
+            let (origin,angle)=crate::hood::datum(self.d,s);
+            let u=unit(angle);
+            let to=self.forward+self.u.perp()*self.lift;
+            for h in &mut pads {
+                let rel=origin+u*h.x+u.perp()*h.y-to;
+                h.x=rel.dot(self.u);
+                h.y=rel.dot(self.u.perp());
+                h.clock=(h.clock+angle-self.angle+180.).rem_euclid(360.)-180.;
+            }
+            patch["hoods"]=json!(pads);
+        }
+        if (t-self.at).abs()<1e-9{patch["g"]=fields;return Ok((patch,0.))}
         let top=rot(s.p["htTop"]);
         project::merge(&mut fields,&json!({"frontMode":"stack","reach":top.x,"stack":top.y,"headAngle":g.head_angle+k.tilt,
             "bbMode":"drop","drop":k.local.y,"rearMode":"horizontal","chainX":-k.local.x,"seatOffset":s.m["seatOffset"],
@@ -93,7 +108,7 @@ impl<'a> Track<'a>{
             fields[format!("{key}Mode")]=json!("run");
             fields[format!("{key}Left")]=json!(s.m[&format!("{key}LeftRun")]-a);
         }
-        let patch=json!({"g":fields});
+        patch["g"]=fields;
         let doc=project::new_doc("Axle trial",self.d);
         let next=project::update(&doc,&patch)?;
         let updated=project::solve_doc(&next)?;
@@ -102,6 +117,7 @@ impl<'a> Track<'a>{
             if !project::available(s,g,id){continue}
             let other=updated.tubes.get(id).ok_or("A tube disappeared during this trial.")?;
             worst=worst.max(other.a.distance(rot(m.a))).max(other.b.distance(rot(m.b))).max((m.length-other.length).abs());
+            if !self.d.hoods.is_empty(){worst=worst.max((other.trim_a-m.trim_a).abs());}
             if other.bends.len()!=m.bends.len(){return Err("The bend layout changed. Keep this position as a preview only.".into())}
             for (v,w) in m.bends.iter().zip(&other.bends){
                 worst=worst.max(w.start.distance(rot(v.start))).max(w.end.distance(rot(v.end))).max(w.center.distance(rot(v.center)));
