@@ -90,7 +90,8 @@ export function Wheels(){
       <Stat label="Compressed gap" n={m.compressionGap} warn={m.compressionGap<g.minGap}/>
       <Stat label="Toe" n={m.toeClearance} warn={m.toeClearance<g.minGap}/>
       <PartWarnings areas={['fork']}/><Jump part="Fork">Fork compatibility</Jump></>:<>
-      <Stat label="Tire to seat tube" n={m.wheelGap} warn={m.wheelGap<g.minGap}/>
+      <Stat label="Tire to seat tube" n={m.seatTireGap} warn={m.seatTireGap<g.minGap}/>
+      {g.bbPresent&&<Stat label="Tire to BB shell" n={m.bbTireGap} warn={m.bbTireGap<g.minGap}/>} 
       <Stat label="Chainstay" n={m.chainstayGap} warn={m.chainstayGap<g.minGap}/>
       <Stat label="Seatstay" n={m.seatstayGap} warn={m.seatstayGap<g.minGap}/>
       <Button onClick={()=>v.go('Stays')}>Stay clearance views</Button></>}

@@ -17,11 +17,13 @@ export function Geometry(){
    <Num k="seatLength" label={g.seatMode==='cc'?'Center to center':'Center to top'}/>
   </Section>
   <Section name="Rear triangle">
-   <Select aria="Rear end method" value={g.rearMode} set={rearMode=>geo({rearMode})} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap','Tire to seat tube gap'],['axle','Chainstay + axle to seat']]}/>
+   <Select aria="Rear end method" value={g.rearMode} set={rearMode=>geo({rearMode})} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap','Tire gap to seat tube or BB'],['axle','Chainstay + axle to seat']]}/>
    {g.rearMode==='gap'?<Num k="wheelGap" label="Wheel gap"/>:g.rearMode==='horizontal'?<Num k="chainX" label="Horizontal rear"/>:<Num k="chainstay" label="Chainstay"/>}
    {g.rearMode==='axle'&&<Num k="axleToSeat" label="Axle to seat"/>}
    <Num k="hubWidth" label="Rear hub spacing" min={30}/>
-   <Stat label="Seat tube gap" n={m.wheelGap} warn={m.wheelGap<g.minGap}/>
+   <Stat label={'Seat tube gap'+(!m.gapAtBB&&g.bbPresent?' · limit':'')} n={m.seatTireGap} warn={m.seatTireGap<g.minGap}/>
+   {g.bbPresent&&<Stat label={'BB shell gap'+(m.gapAtBB?' · limit':'')} n={m.bbTireGap} warn={m.bbTireGap<g.minGap}/>}
+   {g.rearMode==='gap'&&<Hint>The smaller of these gaps sets the chainstay length. Check the stays separately.</Hint>}
   </Section>
   <Section name="Bottom bracket">
     <Segment value={g.bbMode} onChange={bbMode=>geo({bbMode})} options={[['drop','Drop'],['height','Height'],['pedal','Pedal']]} label="Bottom bracket reference"/>

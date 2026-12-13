@@ -1,0 +1,117 @@
+import React,{useState,useMemo,useRef} from 'react'
+import {AlertCircle,Box,Download,ZoomIn,ZoomOut,Maximize2,FileText,Image,Sheet as Spreadsheet,PenTool} from 'lucide-react'
+import {useV} from '../studio'
+import {Button,IconButton,Segment,Switch,NumberBox,Select,ModalBox,Section,Stat,Hint} from '../Controls'
+import {saveOutput,errorText} from '../bridge'
+import type {Batch} from '../print/book'
+import {SheetPreview} from '../print/svg'
+import {shopName,activeIds,shortName} from '../types'
+import {fmt,compact,clamp} from '../math'
+import {frameDxf,stayDxf,patternDxf} from './dxf'
+import {tableData,csv,csvSet,tableTitles,TableName} from './tables'
+import {Art,firstArt,Artwork,artworkFile} from './Artwork'
+export type OutputType='paper'|'cad'|'data'|'image'
+export type Tabs={choice:OutputType,change:(name:OutputType)=>void}
+export function OutputTabs({choice,change}:Tabs){
+ return <div className="exportTabs"><Segment label="Export category" value={choice} onChange={change} options={[['paper','Print'],['cad','CAD'],['data','Data'],['image','Image']]}/></div>
+}
+export function Exchange({ctx,tabs,ready}:{ctx:Batch,tabs:Tabs,ready:boolean}){
+ const v=useV(),{doc,s}=ctx,kind=tabs.choice,cad=kind==='cad',data=kind==='data'
+ const [art,draw]=useState<Art>(firstArt)
+ const change=(p:Partial<Art>)=>draw(a=>({...a,...p}))
+ const image=useRef<SVGSVGElement>(null)
+ const [busy,work]=useState(false),[table,view]=useState<TableName>(v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
+ const [all,include]=useState(false)
+ const [task,choose]=useState(v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
+ const [stay,selectStay]=useState(v.stay),[tube,selectTube]=useState(v.notch)
+ const [end,pick]=useState<'both'|'A'|'B'>('both')
+ const [scale,zoom]=useState(1)
+ const [layers,update]=useState({wheels:true,contacts:true,triangle:false,centers:true})
+ const ids=activeIds(doc.design,s),options=ids.filter(i=>ctx.pats.some(p=>p.id===i))
+ const each=ids.filter(i=>/^(ss|cs)/.test(i)),key=options.includes(tube)?tube:options[0],side=each.includes(stay)?stay:each[0]
+ const ends=ctx.pats.filter(p=>p.id===key)
+ const actual=ends.length===1?ends[0].end:end
+ const {draft,sheet,issue}=useMemo(()=>{
+  if(!cad)return {}
+  try{
+    const draft=task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):patternDxf(ctx,ctx.pats,key,actual)
+    return {draft,sheet:draft.preview()}
+  }catch(e){return {issue:errorText(e)}}
+ },[ctx,cad,task,key,side,actual,layers])
+ const tab=useMemo(()=>data&&ready?tableData(ctx,table):undefined,[data,ready,ctx,table])
+ const ext=cad?'dxf':data?all?'zip':'csv':art.format
+ const save=async()=>{
+   if(busy)return
+   work(true)
+   try{
+     const label=cad?draft!.name+(task==='pattern'?' '+actual:''):data?all?'Shop tables':tab!.title:art.view==='frame'?'Frame':art.view==='rider'?'Rider':'Bicycle'
+     const body=cad?draft!.file():data?all?csvSet(ctx):csv(tab!):await artworkFile(image.current!,art.format)
+     const path=await saveOutput(doc.name+' '+label,ext,body)
+     if(path)v.say('Saved '+path.split(/[\\/]/).at(-1),'ok')
+   }catch(e){v.problem(e)}finally{work(false)}
+ }
+ const wait=!ready&&(data||cad&&task==='pattern')
+ return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
+   <span className="minor">{cad?'DXF · mm · 1:1':data?all?'8 tables · ZIP':'UTF-8 · CSV':'Side illustration'}</span>
+   <div className="grow"/>
+   <Button onClick={v.dismiss} disabled={busy}>Close</Button>
+   <Button icon={Download} kind="primary" disabled={wait||!!issue||busy} onClick={save}>{busy?'Saving…':'Save '+ext.toUpperCase()}</Button>
+ </>}>
+  <div className="exportpane">
+   <div className="scroll">
+    <OutputTabs {...tabs}/>
+    {cad?<Section name="CAD drawing" icon={PenTool}>
+     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={[['frame','Frame side view'],['stay','Stay projections'],['pattern','Notch contours']]}/>
+     {task==='frame'?<>
+       <Switch label="Centerlines & tangents" value={layers.centers} set={centers=>update({...layers,centers})}/>
+       <Switch label="Main triangle only" value={layers.triangle} set={triangle=>update({...layers,triangle,wheels:!triangle,contacts:!triangle})}/>
+       <Switch label="Wheel & fork references" value={layers.wheels} set={wheels=>update({...layers,wheels})}/>
+       <Switch label="Contact points" value={layers.contacts} set={contacts=>update({...layers,contacts})}/>
+      </>:task==='stay'?<>
+       <Select label="Stay" inline value={side??''} set={selectStay} options={each.map(k=>[k,shopName(k)] as const)}/>
+       <Hint>The two projections use separate layers. Tangent crosses show each bend start and finish.</Hint>
+      </>:<>
+       <Select label="Tube" inline value={key??''} set={id=>{selectTube(id);pick('both')}} options={options.map(k=>[k,shopName(k)] as const)}/>
+       {ends.length>1&&<Segment label="Contour ends" value={end} onChange={pick} options={[['both','Both'],['A','A'],['B','B']]}/>}
+       {ends.some(q=>q.approximation&&(actual==='both'||q.end===actual))&&<Hint warning>Verify the local section estimate against the actual tube.</Hint>}
+       <Hint>Unrolled contour at the outer surface, viewed from outside. Each end is on its own layer. No kerf or tool compensation.</Hint>
+      </>}
+     {draft&&<><Stat label="Layers" u="" n={String(new Set(draft.entities.map(e=>e.layer)).size)}/><Hint>{draft.info}</Hint></>}
+     <Hint>Model space in millimeters. Review sampled curves, datums and fit before using the drawing.</Hint>
+    </Section>:data?<Section name="Shop data" icon={Spreadsheet}>
+     <Select aria="Table" value={table} set={k=>view(k as TableName)} options={Object.entries(tableTitles)}/>
+     <Switch label="Bundle all eight tables" value={all} set={include}/>
+     <Hint>Each CSV opens in a spreadsheet. Dimensions are in mm and angles are in degrees unless the column name specifies other units.</Hint>
+     {table==='mill'&&<Hint>Face the cut end to read clocks. Place the spindle on the left and the free end on the right. Use the setup sheet to confirm both stripes.</Hint>}
+     {table==='bends'&&<Hint>Uses your current feed end, allowances and die corrections. Read rotations looking from the starting end toward the far end.</Hint>}
+     {doc.sourceWarnings.length>0&&<Hint warning>Check import notes under Review items.</Hint>}
+    </Section>:<Section name="Illustration" icon={Image}>
+     <Segment label="Illustration type" value={art.view} onChange={view=>change({view})} options={[['bike','Bike'],['rider','Rider'],['frame','Frame']]}/>
+     <Select label="Background" inline value={art.color} set={color=>change({color:color as Art['color']})} options={[['white','White'],['cream','Warm white'],['dark','Navy'],['transparent','Transparent']]}/>
+     {art.view==='frame'?<Switch label="Show fork" value={art.fork} set={fork=>change({fork})}/>:<>
+      <Switch label="Components" value={art.components} set={components=>change({components})}/>
+      <Switch label="Extras" value={art.extras} set={extras=>change({extras})}/>
+     </>}
+     <Segment label="Image format" value={art.format} onChange={format=>change({format})} options={[['png','PNG'],['svg','SVG']]}/>
+     <Select label="Width" inline value={String(art.width)} set={w=>change({width:+w})} options={[['1600','1,600 px'],['2400','2,400 px'],['3200','3,200 px'],['4800','4,800 px'],['6000','6,000 px']]}/>
+     <Hint>Exports the drawing without dimensions, reference photos or editing tools. The illustration uses your saved crank position and design sag.</Hint>
+    </Section>}
+   </div>
+   {wait?<div className="pending">Preparing data…</div>:cad?<div className="bookview">
+    <div className="bookcap"><b>{draft?.name||'CAD drawing'}</b><div className="grow"/>
+     <span>{draft?draft.entities.length+' entities':''}</span>
+     <IconButton icon={ZoomOut} title="Zoom out" onClick={()=>zoom(clamp(scale-.5,1,6))} disabled={scale<=1}/>
+     <IconButton icon={Maximize2} title="Fit drawing" onClick={()=>zoom(1)}/>
+     <IconButton icon={ZoomIn} title="Zoom in" onClick={()=>zoom(clamp(scale+.5,1,6))} disabled={scale>=6}/>
+    </div>
+    {issue?<div className="guideError"><AlertCircle/><h3>Review the geometry</h3><p>{issue}</p></div>:sheet&&<div className="sheetscroll"><div className="cadLayer" style={{width:scale*100+'%',height:scale*100+'%'}}><SheetPreview sheet={sheet}/></div></div>}
+   </div>:tab?<div className="dataView">
+    <div className="dataHead"><b>{tab.title}</b><span className="grow"/><span>{tab.rows.length} rows</span></div>
+    {tab.rows.length?<div className="scroll"><table><thead><tr>{tab.columns.map(k=><th key={k}>{k}</th>)}</tr></thead>
+     <tbody>{tab.rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j} className={typeof v==='number'?'num':''}>{typeof v==='number'?compact(v,4):v}</td>)}</tr>)}</tbody>
+    </table></div>:<div className="guideError"><FileText/><h3>No rows for this design</h3></div>}
+   </div>:<Artwork target={image} scene={v.data} opt={art}/>}
+  </div>
+ </ModalBox>
+}
+

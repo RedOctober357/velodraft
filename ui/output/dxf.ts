@@ -1,0 +1,216 @@
+// 2D model space, millimeters. A single list drives the preview and export.
+// Circles remain circles. Tube envelopes are sampled along the solved axis.
+import {Scene,V,Pattern,activeIds,shortName,shopName,profile} from '../types'
+import {localViews,receive,stripeWord} from '../shop'
+import {pt,off,dist,xy,fmt,compact} from '../math'
+import {Sheet,C} from '../print/draft'
+
+type Path={kind:'poly',points:V[],closed:boolean}
+type Ring={kind:'circle',p:V,r:number}
+type Label={kind:'label',p:V,value:string,size:number}
+type Entity=(Path|Ring|Label)&{layer:string,color:number}
+const n=(a:number)=>{if(!Number.isFinite(a))throw Error('Non-finite coordinate. Check the design.');return Number(a.toFixed(7))}
+const text=(a:string)=>a.replace(/[\n\t\r]/g,' ').replace(/[^\x20-\x7E]/g,x=>'\\U+'+x.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')).slice(0,230)
+const swatches:Record<number,string>={1:C.red,2:C.orange,3:C.green,4:'#19888C',5:C.blue,6:'#975190',7:C.ink,8:C.muted,9:C.line}
+class Drawing{
+ entities:Entity[]=[]
+ constructor(public name:string,public info:string){}
+ poly(layer:string,points:V[],closed=false,color=7){
+   const clean=points.filter((p,i)=>!i||dist(xy(p),xy(points[i-1]))>1e-6)
+   if(closed&&clean.length&&dist(xy(clean[0]),xy(clean.at(-1)!))<1e-6)clean.pop()
+   if(clean.length>1)this.entities.push({kind:'poly',layer,points:clean,closed,color})
+ }
+ line(layer:string,a:V,b:V,color=7){this.poly(layer,[a,b],false,color)}
+ cross(layer:string,p:V,r=3,color=6){
+   this.line(layer,off(p,-r,0),off(p,r,0),color);this.line(layer,off(p,0,-r),off(p,0,r),color)
+ }
+ ring(layer:string,p:V,r:number,color=7){if(r>0)this.entities.push({kind:'circle',p,r,layer,color})}
+ label(layer:string,p:V,value:string,size=4,color=8){this.entities.push({kind:'label',p,value,size,layer,color})}
+ get bounds(){
+   let x=Infinity,y=x,u=-x,v=-x
+   const use=(p:V,r=0)=>{x=Math.min(x,p.x-r);y=Math.min(y,p.y-r);u=Math.max(u,p.x+r);v=Math.max(v,p.y+r)}
+   for(const a of this.entities){
+    if(a.kind==='poly')a.points.forEach(p=>use(p))
+    else if(a.kind==='circle')use(a.p,a.r)
+    else{use(a.p);use(off(a.p,a.value.length*a.size*.76,1.3*a.size))}
+   }
+   return {x,y,u,v}
+ }
+ preview(){
+   const {x,y,u,v}=this.bounds
+   if(!Number.isFinite(u+v+x+y))throw Error('No finite entities selected.')
+   const w=u-x,h=v-y,r=Math.max(w,h)/25
+   const q=new Sheet(w+2*r,h+2*r,this.name),to=(p:V)=>pt(p.x-x+r,v-p.y+r),heavy=Math.max(.26,w/1150,h/780)
+   for(const a of this.entities){
+    q.layer=a.layer
+    const color=swatches[a.color]||C.ink,k=a.color===7?heavy:heavy*.76
+    if(a.kind==='poly')q.lines(a.points.map(to),k,color,[],a.closed)
+    else{
+     const p=to(a.p)
+     if(a.kind==='circle')q.circle(p.x,p.y,a.r,k,color)
+     else q.text(p.x,p.y,a.value,a.size*1.23,color)
+    }
+   }
+   return q
+ }
+ file(){
+   const rows:(string|number)[]=[]
+   const add=(...pairs:(string|number)[])=>rows.push(...pairs)
+   const {x,y,u,v}=this.bounds
+   const pos=(code:number,p:V)=>add(code,n(p.x),code+10,n(p.y),code+20,0)
+   const layers=new Map<string,number>([['0',7]])
+   this.entities.forEach(a=>layers.set(a.layer,a.color))
+   let seed=32
+   const id=()=> (seed++).toString(16).toUpperCase()
+   const section=(name:string)=>add(0,'SECTION',2,name)
+   const end=()=>add(0,'ENDSEC')
+   const table=(name:string,handle:string,count:number)=>add(0,'TABLE',2,name,5,handle,330,'0',100,'AcDbSymbolTable',70,count)
+   const symbol=(type:string,handle:string,owner:string,record:string)=>add(0,type,5,handle,330,owner,100,'AcDbSymbolTableRecord',100,record)
+   const entity=(type:string,layer:string,owner='D')=>add(0,type,5,id(),330,owner,100,'AcDbEntity',8,layer)
+   const zero=pt(0,0)
+   section('HEADER')
+   add(9,'$ACADVER',1,'AC1015',9,'$DWGCODEPAGE',3,'ANSI_1252',9,'$INSUNITS',70,4,9,'$MEASUREMENT',70,1,9,'$LUNITS',70,2,9,'$LUPREC',70,5,9,'$HANDSEED',5,'FFFFF')
+   add(9,'$INSBASE');pos(10,zero)
+   add(9,'$EXTMIN');pos(10,pt(x,y));add(9,'$EXTMAX');pos(10,pt(u,v));end()
+   section('CLASSES');end()
+   section('TABLES')
+   table('LTYPE','1',3)
+   for(const lt of ['ByBlock','ByLayer','Continuous']){
+     symbol('LTYPE',id(),'1','AcDbLinetypeTableRecord');add(2,lt,70,0,3,lt==='Continuous'?'Solid line':'',72,65,73,0,40,0)
+   }
+   add(0,'ENDTAB');table('LAYER','2',layers.size)
+   for(const [key,ink] of layers){
+     symbol('LAYER',id(),'2','AcDbLayerTableRecord');add(2,key,70,0,62,ink,6,'Continuous')
+   }
+   add(0,'ENDTAB');table('STYLE','3',1)
+   symbol('STYLE','4','3','AcDbTextStyleTableRecord')
+   add(2,'Standard',70,0,40,0,41,1,50,0,71,0,42,4,3,'txt',4,'',0,'ENDTAB')
+   const spaces=[['*Model_Space','D'],['*Paper_Space','E']]
+   table('BLOCK_RECORD','9',2)
+   for(const [name,handle] of spaces){symbol('BLOCK_RECORD',handle,'9','AcDbBlockTableRecord');add(2,name)}
+   add(0,'ENDTAB');end()
+   section('BLOCKS')
+   for(const [name,handle] of spaces){
+    entity('BLOCK','0',handle);add(100,'AcDbBlockBegin',2,name,70,0);pos(10,zero)
+    add(3,name,1,'');entity('ENDBLK','0',handle);add(100,'AcDbBlockEnd')
+   }
+   end();section('ENTITIES')
+   for(const a of this.entities){
+    if(a.kind==='poly'){
+     if(a.points.length===2&&!a.closed){
+       entity('LINE',a.layer);add(100,'AcDbLine');pos(10,a.points[0]);pos(11,a.points[1])
+     }else{
+       entity('LWPOLYLINE',a.layer);add(100,'AcDbPolyline',90,a.points.length,70,a.closed?1:0)
+       for(const p of a.points)add(10,n(p.x),20,n(p.y))
+     }
+    }else if(a.kind==='circle'){
+     entity('CIRCLE',a.layer);add(100,'AcDbCircle');pos(10,a.p);add(40,n(a.r))
+    }else{
+     entity('TEXT',a.layer);add(100,'AcDbText');pos(10,a.p);add(40,n(a.size),1,text(a.value),7,'Standard',100,'AcDbText')
+    }
+   }
+   end();section('OBJECTS');add(0,'DICTIONARY',5,'F',330,'0',100,'AcDbDictionary',281,1);end()
+   add(0,'EOF')
+   return rows.join('\r\n')+'\r\n'
+ }
+}
+export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,contacts:boolean,triangle:boolean}){
+ const {doc,s}=scene,{p,tubes}=s,{g}=doc.design
+ const out=new Drawing('Frame layout','BB at 0,0. X forward, Y up. Side projection in mm at design sag. Lines terminate at joint datums.')
+ const ids=activeIds(doc.design,s).filter(k=>!options.triangle||!/^cs|^ss/.test(k))
+ for(const id of ids){
+   const t=tubes[id],key=id.toUpperCase()
+   if(!t.form_ok)throw Error(shopName(id)+' has unresolved bends. Check the tube before exporting its profile.')
+   if(id==='bb'){
+    const b=profile(doc.design,id)
+    out.ring('BB',p.bb,b.h/2);out.ring('BB',p.bb,b.h/2-b.wall);continue
+   }
+   out.poly(key+'_SKIN',t.outlines,true)
+   if(options.centers){
+     out.poly(key+'_AXIS',t.stations.map(a=>a.p),false,5)
+     for(const a of [t.a,t.b])out.cross('JOINTS',a,3,6)
+     for(const a of t.bends){out.cross(key+'_TANGENTS',a.start);out.cross(key+'_TANGENTS',a.end)}
+   }
+ }
+ if(!options.triangle){
+  if(g.enableCSBridge)out.ring('BRIDGES',p.bridgeCS,g.bridgeDia/2)
+  if(g.enableSSBridge)out.ring('BRIDGES',p.bridgeSS,g.bridgeDia/2)
+ }
+ out.cross('ORIGIN',p.bb,8,1)
+ if(options.wheels){
+  for(const end of ['rear','front'] as const){
+   out.ring('TIRE',p[end],g[`${end}Dia`]/2,8)
+   out.ring('BEAD',p[end],g[`${end}Bsd`]/2,9)
+   out.ring('AXLE',p[end],g[`${end}Axle`]/2)
+   out.cross('AXIS',p[end],14,5)
+  }
+  out.line('GROUND',pt(p.rear.x-g.rearDia/2,-s.m.bbHeight),pt(p.front.x+g.frontDia/2,-s.m.bbHeight),8)
+  out.poly('FORK_REF',[p.front,p.crown,p.steerTop],false,5)
+ }
+ if(options.contacts){
+   out.poly('COCKPIT',[p.steerTop,p.stemBase,p.bar,p.hands],false,4)
+   out.poly('SEATPOST',[p.postEnd,p.post,p.clamp,p.saddle],false,4)
+   out.line('CRANK',p.bb,p.pedal,4)
+   for(const a of [p.saddle,p.pedal,p.hands,p.bar])out.cross('CONTACTS',a,5,3)
+ }
+ return out
+}
+
+
+
+export function stayDxf(scene:Scene,id:string){
+ const m=scene.s.tubes[id]
+ if(!m?.form_ok)throw Error('Resolve the stay bends before exporting this drawing.')
+ const {side,plan,sideOutline,topOutline,s,z,run}=localViews(m)
+ const ox=Math.min(0,...sideOutline.map(p=>p.x))
+ const low=Math.min(0,...sideOutline.map(p=>p.y)),high=Math.max(0,...topOutline.map(p=>p.y))
+ const dy=low-high-52,aux=(v:V)=>off(v,0,dy)
+ const out=new Drawing(shopName(id),'Side A at 0,0 with X toward B. Auxiliary Y is lateral position from the marked centerline, positive to drive.')
+ out.poly('SIDE_SKIN',sideOutline,true);out.poly('SIDE_AXIS',s,false,5)
+ out.line('SIDE_REF',pt(0,0),pt(run,0),9)
+ const a=side(m.a),b=side(m.b)
+ out.cross('END_CENTERS',a);out.cross('END_CENTERS',b)
+ out.poly('AUX_SKIN',topOutline.map(aux),true);out.poly('AUX_AXIS',z.map(aux),false,5)
+ out.line('CENTER_PLANE',pt(0,dy),pt(run,dy),8)
+ const c=aux(plan(m.a)),d=aux(plan(m.b))
+ out.cross('END_CENTERS',c);out.cross('END_CENTERS',d)
+ out.label('NOTES',pt(ox,Math.max(...sideOutline.map(p=>p.y))+12),shopName(id)+' / Side / A to B / mm',5)
+ out.label('NOTES',pt(ox,dy+high+12),'Auxiliary / +Y to drive / Centerline Y = '+compact(dy,6),5)
+ for(const p of [a,c])out.label('ENDS',off(p,-14,-2),'A',5,5)
+ for(const p of [b,d])out.label('ENDS',off(p,10,-2),'B',5,5)
+ for(const b of m.bends){
+   for(const p of [b.start,b.end]){
+     out.cross('SIDE_TANGENTS',side(p),2,1)
+     out.cross('AUX_TANGENTS',aux(plan(p)),2,1)
+   }
+ }
+ return out
+}
+export function patternDxf(scene:Scene,pats:Pattern[],id:string,ends:'both'|'A'|'B'){
+ const tube=scene.s.tubes[id],set=pats.filter(p=>p.id===id&&(ends==='both'||p.end===ends))
+ if(!tube?.form_ok||!set.length)throw Error('Choose a modeled notched end.')
+ if(set.some(p=>p.issue))throw Error(set.find(p=>p.issue)!.issue||'Check the selected contour.')
+ const out=new Drawing(shopName(id)+' · Contours','A on the left. X from A along the developed axis. Y decreases toward drive from the single stripe. CUT layers contain only the contour.')
+ const a=set.find(q=>q.end==='A'),b=set.find(q=>q.end==='B')
+ for(const p of set){
+  const first=p.end==='A'
+  const X=(d:number)=>first?d:tube.length-d
+  const endX=X(p.hi+26)
+  const rim=p.points.map(([u,d])=>pt(X(d),-u))
+  out.poly('CUT_'+p.end,rim,false,7)
+  for(const ix of [0,1,2,3,4]){
+   const edge=rim[(rim.length-1)*ix/4]
+   out.line(ix===1?'DRIVE':ix===0||ix===4?'SINGLE':'GUIDES',edge,pt(endX,edge.y),ix===1?2:ix===0||ix===4?5:9)
+  }
+  out.line('DATUM',pt(X(0),5),pt(X(0),-p.width-5),8)
+  const label=p.end+' to '+receive(p.into)+(p.approximation?' / Verify shape':'')
+  out.label('NOTES',pt(Math.min(X(p.lo),endX),8),label,3.2,8)
+  out.label('NOTES',pt(Math.min(X(p.lo),endX),-p.width-8),'Single stripe / '+stripeWord(id),3.2,5)
+ }
+ if(a&&b){
+   out.line('DEVELOPED',pt(0,22),pt(tube.length,22),9)
+   out.label('NOTES',pt(0,26),'Developed joint spacing '+compact(tube.length,4)+' mm / A to B / Printed side out',4)
+ }
+ return out
+}
+

@@ -9,7 +9,7 @@ import {MiniBike} from './Canvas'
 import {rpc,errorText,saveOutput} from './bridge'
 export const metricsList:Record<string,string>={
  ...nameDim,mechTrail:'Mechanical trail',wheelFlop:'Wheel flop',seatExt:'Seat extension',upperExt:'Head extension · upper',lowerExt:'Head extension · lower',
- wheelGap:'Rear tire to seat',chainstayGap:'Chainstay gap',seatstayGap:'Seatstay gap',ringGap:'Ring clearance',crankGap:'Crank clearance',toeClearance:'Toe projection',
+ wheelGap:'Tire to seat or BB',seatTireGap:'Rear tire to seat tube',bbTireGap:'Rear tire to BB shell',chainstayGap:'Chainstay gap',seatstayGap:'Seatstay gap',ringGap:'Ring clearance',crankGap:'Crank clearance',toeClearance:'Toe projection',
  frontGap:'Tire to down tube',crownGap:'Crown clearance',compressionGap:'Down tube at bottom-out',standGap:'Standover clearance',
  gripX:'Grip X',gripY:'Grip Y',gripSpan:'Hand spacing',saddleX:'Saddle X',saddleY:'Saddle Y',postInsertion:'Post insertion',
  minKnee:'Min knee angle',maxKnee:'Max knee angle',elbowAngle:'Elbow angle',frontLoad:'Front load',frameMass:'Tube mass',
@@ -118,7 +118,7 @@ function Checks(){
     {doc.sourceWarnings.map((n,i)=><Hint warning key={i}>{n}</Hint>)}
     <h3>Modeled clearance</h3>
     <NumControl/>
-    {['wheelGap','chainstayGap','seatstayGap','crankGap','ringGap','frontGap','compressionGap','crownGap','toeClearance','standGap'].map(k=><Stat key={k} label={metricsList[k]} n={m[k]} warn={m[k]<g.minGap}/>)}
+    {['seatTireGap',...g.bbPresent?['bbTireGap']:[],'chainstayGap','seatstayGap','crankGap','ringGap','frontGap','compressionGap','crownGap','toeClearance','standGap'].map(k=><Stat key={k} label={metricsList[k]} n={m[k]} warn={m[k]<g.minGap}/>)}
     <Hint>Values are estimates. A round tire section, the modeled tube profiles and simple crank envelopes are used. Toe clearance is a side projection. Confirm the actual parts and frame alignment. Structural strength is outside these checks.</Hint>
   </div>
  </ModalBox>

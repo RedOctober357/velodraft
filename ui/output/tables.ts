@@ -1,0 +1,109 @@
+import {Batch} from '../print/book'
+import {profile,activeIds,shopName,shortName} from '../types'
+import {buildSpec} from '../print/spec'
+import {fixture} from '../jig'
+import {endNames,checkProfile} from '../stock'
+import {dieInfo,ang,wrap,passName,markDescription,tiltWords,receiverOffset,materialToAxis,stripeWord,turnWords} from '../shop'
+import {clock,fmt} from '../math'
+import {strToU8,zipSync} from 'fflate'
+
+type Cell=number|string|undefined|null
+export type DataTable={title:string,columns:string[],rows:Cell[][]}
+export function csv(t:DataTable){
+ const cell=(a:Cell)=>{
+   if(a==null)return ''
+   if(typeof a==='number')return Number.isFinite(a)?String(Number(a.toFixed(6))):''
+   let s=a.replace(/\0/g,'')
+   // Protect user-entered cells when CSVs open in spreadsheet software.
+   if(/^\s*[=+@-]|^[\t\r\n]/.test(s))s="'"+s
+   return '"'+s.replaceAll('"','""')+'"'
+ }
+ return '\uFEFF'+[t.columns,...t.rows].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
+}
+export const tableTitles={
+ geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',stock:'Tube cut list',
+ bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
+}
+export type TableName=keyof typeof tableTitles
+const dimensions:[string,string,string?][]=[
+ ['reach','Reach'],['stack','Stack'],['headAngle','Head angle','deg'],['headLength','Head tube length'],
+ ['seatAngle','Seat angle','deg'],['seatCT','Seat tube C-T'],['seatCC','Seat tube C-C'],['topLength','Effective top tube'],
+ ['actualTop','Actual top tube'],['frontCenter','Front-center'],['chainstay','Chainstay'],['chainX','Horizontal rear-center'],
+ ['wheelbase','Wheelbase'],['bbHeight','BB height'],['drop','BB drop'],['standover','Standover'],['trail','Geometric trail'],
+ ['forkAC','Fork axle to crown'],['barX','Bar X'],['barY','Bar Y'],['saddleHeight','Saddle height'],['saddleDrop','Saddle drop'],
+ ['seatTireGap','Rear tire to seat tube'],['bbTireGap','Rear tire to BB shell'],['csGap','Drive chainstay gap'],['csLGap','Non-drive chainstay gap'],
+ ['ssGap','Drive seatstay gap'],['ssLGap','Non-drive seatstay gap'],['ringGap','Chainring gap'],['crankGap','Crank gap'],
+ ['frontGap','Front wheel gap'],['toeClearance','Toe gap'],['frameMass','Estimated tube mass','g']
+]
+export function tableData(b:Batch,name:TableName):DataTable{
+ const {doc,s,shop}=b,ids=activeIds(doc.design,s),{g}=doc.design
+ const table=(columns:string[],rows:Cell[][])=>({title:tableTitles[name],columns:['Design','Revision',...columns],rows:rows.map(a=>[doc.name,doc.revision,...a])})
+ if(name==='geometry')return table(['Dimension','Value','Unit'],[
+  ...dimensions.filter(([key])=>Number.isFinite(s.m[key])&&!(key.endsWith('Gap')&&s.m[key]===999)).map(([key,title,unit])=>[title,s.m[key],unit??'mm']),
+  ['Fork offset',g.rake,'mm'],['Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],['BB width',g.bbWidth,'mm'],['Chainline',g.chainLine,'mm']
+ ])
+ if(name==='points'){
+  const xyz=(key:string,p:{x:number,y:number,z:number})=>[key,p.x,p.y,p.z]
+  return table(['Datum','X forward mm','Y up mm','Z drive mm'],[
+    ...['bb','rear','front','crown','stTop','htBottom','htTop','bar','hands','saddle','pedal'].map(k=>xyz(k,s.p[k])),
+    ...ids.flatMap(id=>{
+      const m=s.tubes[id],name=shopName(id)
+      return [xyz(name+' A',m.a),xyz(name+' B',m.b),...m.form_ok?m.bends.flatMap((a,i)=>[xyz(name+' bend '+(i+1)+' start',a.start),xyz(name+' bend '+(i+1)+' finish',a.end)]):[]]
+    })
+   ])
+ }
+ if(name==='spec')return table(['Component','Selection','Layout dimensions (mm unless noted)'],buildSpec(b).map(p=>[p.part,p.name,p.detail]))
+ if(name==='stock'){
+   return table(['Tube','A','B','Material','Stock ID','A height mm','A width mm','B height mm','B width mm','A wall mm','Center wall mm','B wall mm','Chord mm','Developed mm','A trim mm','B trim mm','Tip length mm','Usable mm','Crop A mm','Crop B mm','Estimated mass g','Review'],
+   ids.map(id=>{
+    const m=s.tubes[id],t=profile(doc.design,id),a=m.stock_plan,valid=m.form_ok&&m.pattern_ok&&m.blank>0
+    return [shopName(id),...endNames(b,id),t.material,t.spec,t.h,t.w,t.h2,t.w2,t.la?t.wa:t.wall,t.wall,t.lb?t.wb:t.wall,m.chord,
+     m.form_ok?m.length:null,valid?m.trim_a:null,valid?m.trim_b:null,valid?m.blank:null,t.stock>0?a.usable:null,
+     valid&&t.stock>0?a.crop_a:null,valid&&t.stock>0?a.crop_b:null,m.form_ok?m.mass:null,checkProfile(t,m)]
+   }))
+ }
+ if(name==='bends'){
+   const rows:Cell[][]=[]
+   for(const id of ids){
+    const sc=b.runs[id],t=profile(doc.design,id)
+    if(!t.bends.length)continue
+    if(!sc||sc.error){rows.push([shopName(id),sc?.error||'Missing schedule',...Array(15).fill(null)]);continue}
+    for(const r of sc.rows){
+     const d=dieInfo(shop,t,r)
+     rows.push([shopName(id),d.warn,markDescription(sc),r.i,r.feed,r.mark,r.finish,r.arc,r.radius,r.turn,wrap(r.clock),d.rotation,d.die?.name,d.warn?null:d.pointer,d.warn?null:d.adjusted,sc.total,sc.remaining])
+    }
+   }
+   return table(['Tube','Review','Feed direction','Bend','Straight mm','Mark mm','Finish mm','Arc mm','CLR mm','Target deg','Bend plane deg','Turn stock looking from feed end','Die','Pointer mm','Set angle deg','Stock with allowances mm','Tail mm'],rows)
+ }
+ if(name==='mill'){
+   const rows:Cell[][]=[]
+   for(const p of b.pats){
+    if(!ids.includes(p.id))continue
+    if(p.issue){rows.push([shopName(p.id),p.end,'HOLD / '+p.issue,...Array(12).fill(null)]);continue}
+    p.setups.forEach((a,i)=>rows.push([shopName(p.id),p.end,p.approximation?'Verify shaped section':'',passName(p,i),
+       a.diameter,Math.abs(a.angle),Math.abs(a.tilt),tiltWords(a),stripeWord(p.id),
+       clock(a.stripe),wrap(a.stripe),clock(a.drive),wrap(a.drive),receiverOffset(a),materialToAxis(p,a)]))
+   }
+   return table(['Tube','Cut end on left','Review','Pass','Receiver OD mm','Included deg','Off square deg','Free end on right','Single stripe face','Single clock viewed into cut','Single deg CW','Drive clock viewed into cut','Drive deg CW','Cutter offset','Along tube'],rows)
+ }
+ if(name==='fixture'){
+  const f=fixture(b,shop)
+  return table(['Head reference','Head datum','Step','Setting','Nominal','Nominal direction','Correction','Positive correction toward','Reading','Direction','Unit'],
+   f.rows.map(a=>[f.jigWord,shop.jig.face,a.code,a.title,Math.abs(a.ref),a.rawDir,a.adjust,a.positive,Math.abs(a.read),a.dir,a.unit]))
+ }
+ return table(['Status','Area','Description'],[
+   ...s.issues.map(a=>[a.level,a.area,a.text]),
+   ...doc.sourceWarnings.map(w=>['Import','Source',w]),
+   ...b.pats.filter(p=>p.issue||p.approximation).map(p=>[p.issue?'HOLD':'Review',shopName(p.id)+' '+p.end,p.issue||'Verify the shaped joint.']),
+   ...ids.flatMap(k=>{
+    const flag=checkProfile(profile(doc.design,k),s.tubes[k])
+    return flag?[['Review',shopName(k),flag+' / Check stock, bends and contours before use.']]:[]
+   })
+ ])
+}
+export function csvSet(b:Batch){
+ const files:Record<string,Uint8Array>={}
+ for(const name of Object.keys(tableTitles) as TableName[])files[name+'.csv']=strToU8(csv(tableData(b,name)))
+ return zipSync(files,{level:5})
+}
+

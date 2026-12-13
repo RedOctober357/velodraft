@@ -61,9 +61,9 @@ export function NumberBox({label,v,unit='mm',set,convert='mm',digits=2,step,focu
  const factor=inch?25.4:1
  const view=(n:number)=>compact(n/factor,digits+(inch?2:0))
  const [value,change]=useState(view(v)),[bad,invalid]=useState(false)
- const {say,failure}=useV()
+ const {say,failure,version}=useV()
  useEffect(()=>{if(failure&&document.activeElement!==input.current)change(view(v))},[failure])
- useEffect(()=>{if(document.activeElement!==input.current||v!==old.current){old.current=v;change(view(v));invalid(false)}},[v,convert,digits])
+ useEffect(()=>{if(document.activeElement!==input.current||v!==old.current){old.current=v;change(view(v));invalid(false)}},[v,convert,digits,version])
  useEffect(()=>{if(focus||auto){input.current?.focus();input.current?.select()}},[focus])
  const apply=(str:string)=>{
    if(!str.trim()||str===view(v)){change(view(v));invalid(false);return}
@@ -80,7 +80,8 @@ export function NumberBox({label,v,unit='mm',set,convert='mm',digits=2,step,focu
       if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}
       if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!disabled){
        e.preventDefault();const dir=e.key==='ArrowUp'?1:-1
-       const val=(parseField(value)*factor||v)+(step??(unit==='°'?.1:unit==='mm'&&inch?.3175:1))*dir*(e.shiftKey?10:e.altKey?.1:1)
+       const entered=parseField(value)*factor
+         const val=(Number.isFinite(entered)?entered:v)+(step??(unit==='°'?.1:unit==='mm'&&inch?.3175:1))*dir*(e.shiftKey?10:e.altKey?.1:1)
        const n=clamp(Math.round(val*1e6)/1e6,min,max);set(n);change(view(n))
       }
     }}/>

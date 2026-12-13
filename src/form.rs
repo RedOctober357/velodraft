@@ -184,6 +184,21 @@ pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Mem
     }
     straight(last,length,&mut seq);
     if seq.len()<2{seq.push((b,length));}
+    // Exact profile transitions keep the side silhouette, intersections and
+    // DXF vertices independent of the nominal station spacing.
+    let mut steps=vec![t.taper_start,t.taper_start+t.taper];
+    if id=="ht"&&g.head_profile=="butted" {
+        let d=g.head_flat;
+        let b=d+g.head_transition;
+        steps=vec![d,b,length-b,length-d];
+    }
+    for dist in steps{
+        if dist<=1e-7 || dist>=length-1e-7 {continue}
+        let i=seq.partition_point(|p|p.1<dist);
+        if i==0||i>=seq.len(){continue}
+        let ((a,u),(b,v))=(seq[i-1],seq[i]);
+        if dist-u>1e-6&&v-dist>1e-6 {seq.insert(i,(a.lerp(b,(dist-u)/(v-u)),dist));}
+    }
     let mut mass=0.;
     let mut stations=vec![];
     let mut prev=0.;

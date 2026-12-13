@@ -8,7 +8,7 @@ import {rpc,errorText} from './bridge'
 import {Disc,Line} from './RunningGear'
 import {selectedPart} from './partData'
 export type ForkTrial={ac:number,rake:number,travel:number,sag:number,crownDepth:number,frontDia:number,rearDia:number}
-export type Stage={compression:number,percent:number,axle:V,closest:V,pitch:number,headAngle:number,seatAngle:number,bbHeight:number,pedalGround:number,drop:number,wheelbase:number,trail:number,reach:number,stack:number,gripX:number,gripY:number,saddleY:number,frontCenter:number,axleToCrown:number,frontGap:number|null,crownGap:number,seatGap:number}
+export type Stage={compression:number,percent:number,axle:V,closest:V,pitch:number,headAngle:number,seatAngle:number,bbHeight:number,pedalGround:number,drop:number,wheelbase:number,trail:number,reach:number,stack:number,gripX:number,gripY:number,saddleY:number,frontCenter:number,axleToCrown:number,frontGap:number|null,crownGap:number,seatGap:number,shellGap:number|null}
 export type Curve=ForkTrial&{rows:Stage[],sagged:Stage,extended:Stage,bottom:Stage,minGap:Stage}
 export function baseTrial({doc,s}:Scene):ForkTrial{
  const g=doc.design.g,load=g.forkType==='suspension'
@@ -17,7 +17,7 @@ export function baseTrial({doc,s}:Scene):ForkTrial{
 export const calculateTravel=(doc:Doc,args:Partial<ForkTrial>={},steps=10)=>rpc<Curve>('travel_curve',{design:doc.design,...args,steps})
 export const curveKeys=[
  ['headAngle','Head angle','°'],['seatAngle','Seat angle','°'],['trail','Trail','mm'],['bbHeight','BB height','mm'],['pedalGround','Pedal gap','mm'],['wheelbase','Wheelbase','mm'],
- ['reach','Reach','mm'],['stack','Stack','mm'],['frontCenter','Front-center','mm'],['frontGap','Tire to DT','mm'],['crownGap','Tire to crown','mm'],['seatGap','Rear tire to ST','mm']
+ ['reach','Reach','mm'],['stack','Stack','mm'],['frontCenter','Front-center','mm'],['frontGap','Tire to DT','mm'],['crownGap','Tire to crown','mm'],['seatGap','Rear tire to ST','mm'],['shellGap','Rear tire to BB','mm']
 ] as const
 function TravelPicture({scene,curve,show,both}:{scene:Scene,curve:Curve,show:Stage,both:boolean}){
  const {doc,s}=scene,{p,m}=s,g=doc.design.g,r=curve.rearDia/2,f=curve.frontDia/2
@@ -153,12 +153,12 @@ export function TravelDialog(){
      <div className="traveltable"><table className="table"><thead><tr><th>Position · mm</th>
       <th>Design</th><th>Extended</th><th>At sag</th><th>Bottom out</th><th>Selected</th><th>Δ design</th></tr></thead>
       <tbody>{curveKeys.map(([key,label,unit])=>{
-        const ref=key==='seatGap'?m.wheelGap:key==='crownGap'?m.forkAC-g.frontDia/2-g.crownDepth+(Math.hypot(m.forkSagged,g.rake)-m.forkAC):m[key]
-        const warn=(n:number|null)=>n!==null&&((key==='pedalGround'&&n<0)||(['frontGap','crownGap','seatGap'].includes(key)&&n<g.minGap))
+        const ref=key==='seatGap'?m.seatTireGap:key==='shellGap'?m.bbTireGap:key==='crownGap'?m.forkAC-g.frontDia/2-g.crownDepth+(Math.hypot(m.forkSagged,g.rake)-m.forkAC):m[key]
+        const warn=(n:number|null)=>n!==null&&((key==='pedalGround'&&n<0)||(['frontGap','crownGap','seatGap','shellGap'].includes(key)&&n<g.minGap))
         const digits=unit==='°'?2:1
         return <tr key={key}><td>{label}{unit==='°'?' °':''}</td><td>{fmt(ref,digits)}</td>{[curve.extended,curve.sagged,curve.bottom,stage].map((r,i)=><td key={i} className={warn(r[key])?'alert':''}>{r[key]===null?'—':fmt(r[key]!,digits)}</td>)}<td>{stage[key]===null?'—':signed(stage[key]!-ref,digits)}</td></tr>
       })}</tbody></table></div>
-     <Hint warning={curve.bottom.crownGap<g.minGap||(curve.minGap.frontGap??Infinity)<g.minGap||curve.bottom.pedalGround<0||curve.bottom.seatGap<g.minGap}>Minimum sampled gaps · down tube {curve.minGap.frontGap===null?'—':fmt(curve.minGap.frontGap)+' mm'} · crown {fmt(curve.bottom.crownGap)} mm · seat tube {fmt(curve.bottom.seatGap)} mm. Check the complete tire envelope before building.</Hint>
+     <Hint warning={curve.bottom.crownGap<g.minGap||(curve.minGap.frontGap??Infinity)<g.minGap||curve.bottom.pedalGround<0||Math.min(curve.bottom.seatGap,curve.bottom.shellGap??Infinity)<g.minGap}>Minimum sampled gaps · down tube {curve.minGap.frontGap===null?'—':fmt(curve.minGap.frontGap)+' mm'} · crown {fmt(curve.bottom.crownGap)} mm · seat tube {fmt(curve.bottom.seatGap)} mm{curve.bottom.shellGap!=null?' · BB '+fmt(curve.bottom.shellGap)+' mm':''}. Check the complete tire envelope before building.</Hint>
    </>}</div>
   </div>
  </ModalBox>

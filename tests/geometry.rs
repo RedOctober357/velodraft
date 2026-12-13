@@ -127,3 +127,27 @@ fn malformed_input_is_rejected(){
     assert!(solve(&d).is_err());
 }
 
+
+
+#[test]
+fn rear_gap_tracks_the_shell_and_inverse_size_uses_the_same_limit(){
+    let mut d=Design::default();
+    let b=d.tubes.get_mut("bb").unwrap();
+    b.h=55.;b.w=55.;b.h2=55.;b.w2=55.;
+    d.g.seat_angle=90.;
+    let s=solve(&d).unwrap();
+    assert!(s.m["seatTireGap"]>s.m["bbTireGap"]);
+    close(s.m["wheelGap"],s.m["chainstay"]-27.5-d.g.rear_dia/2.);
+    close(s.p["gapFrame"].len(),27.5);
+    d.g.rear_mode="gap".to_string();
+    d.g.wheel_gap=s.m["wheelGap"]+6.;
+    let t=solve(&d).unwrap();
+    close(t.m["chainstay"],s.m["chainstay"]+6.);
+    close(t.m["wheelGap"],d.g.wheel_gap);
+    d.g.bb_present=false;
+    let u=solve(&d).unwrap();
+    close(u.m["gapAtBB"],0.);
+    close(u.m["seatTireGap"],d.g.wheel_gap);
+    assert!(u.m["chainstay"]<t.m["chainstay"]);
+}
+

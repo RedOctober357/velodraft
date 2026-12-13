@@ -15,6 +15,7 @@ import {Sheet} from './print/draft'
 import {zipSync,strToU8} from 'fflate'
 import {FrameOptions,frameDefault,FrameView} from './print/frame'
 import {packDefault,PackOptions} from './print/packet'
+import {Exchange,OutputTabs,OutputType} from './output/Exchange'
 import {TileMap,mapOf,MapSelection} from './TileMap'
 import {StayMode} from './print/stays'
 export {shopName as names} from './types'
@@ -70,6 +71,7 @@ export function BookPreview({pages,error,index,move,skip,setSkip,map,toggle}:{pa
 export function Export(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,print=prefs.print
  const pats=usePatterns(),runs=useSchedule()
+ const [category,selectCategory]=useState<OutputType>('paper')
  const first=(Object.keys(jobs).includes(v.sub)?v.sub:'Design') as Job
  const pick=(kind:Job)=>kind==='Stays'?v.stay:kind==='Bends'||kind==='Stock'?v.id:v.notch
  const [opt,change]=useState<Layout>({kind:first,frame:initialFrame(first),pack:packDefault,id:pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
@@ -113,6 +115,8 @@ export function Export(){
  }
  const jobOptions=Object.entries(jobs) as [string,string][]
  const tiled=pages.some(q=>!!q.tile)||kind==='Scale'
+ const tabs={choice:category,change:selectCategory}
+ if(category!=='paper')return <Exchange ctx={ctx} tabs={tabs} ready={!!pats&&(!eligible(ctx,'Bends').length||!!Object.keys(runs).length)}/>
  const endOptions=pats?.filter(p=>p.id===current)||[]
  return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
   <span className="minor">{one&&pages.length>1?'Sheet '+(index+1)+' only':skip.size?selected.length+' of '+pages.length+' sheets':pages.length?pages.length+(pages.length===1?' sheet':' sheets'):''}{tiled?'  ·  Print at actual size':''}</span><div className="grow"/>
@@ -122,6 +126,7 @@ export function Export(){
  </>}>
   <div className="exportpane">
    <div className="scroll">
+    <OutputTabs {...tabs}/>
     <Section name="Drawing">
      <Select value={kind} set={k=>set({kind:k as Job,id:pick(k as Job),frame:initialFrame(k as Job)})} options={jobOptions} aria="Drawing type"/>
      {usesTubes&&<Select value={current||''} set={id=>set({id})} options={targets} aria="Tubes to print"/>}

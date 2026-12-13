@@ -40,12 +40,12 @@ export const layerNames:[keyof LayerValues,string][]=[['dims','Dimensions'],['ce
 function Tags(){
  const {s,doc,m}=useV(),{p}=s
  return <g>
- {([['gapSeat','gapTire','wheelGap'],['toe','toeTire','toeClearance'],['ssSkin','ssTire','ssGap'],['csSkin','csTire','csGap']] as const).map(([a,b,key],i)=>{
+ {([['gapFrame','gapTire','wheelGap'],['toe','toeTire','toeClearance'],['ssSkin','ssTire','ssGap'],['csSkin','csTire','csGap']] as const).map(([a,b,key],i)=>{
    const val=m[key],color=val<0?'#c93531':val<doc.design.g.minGap?'#bd6412':'#14725a'
    return <g key={key}>
    <Line a={p[a]} b={p[b]} c={color} w={4}/>
    <Line a={p[a]} b={off(p[a],i===1?98:-95,i===2?75:i===3?-135:64)} c={color} w={2.6}/>
-   <Caption p={off(p[a],i===1?98:-95,i===2?75:i===3?-135:64)} text={`${['ST','TOE','SS','CS'][i]} ${fmt(val)}`} c={color} u={1.75} tone="plain"/>
+   <Caption p={off(p[a],i===1?98:-95,i===2?75:i===3?-135:64)} text={`${[m.gapAtBB?'BB':'ST','TOE','SS','CS'][i]} ${fmt(val)}`} c={color} u={1.75} tone="plain"/>
    </g>
  })}
  </g>

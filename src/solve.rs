@@ -62,6 +62,9 @@ pub fn solve(data:&Design)->Result<Solved,String>{
     let st=&data.tubes["st"];let ht=&data.tubes["ht"];
     let tt=&data.tubes["tt"];let dt=&data.tubes["dt"];
     let shift=seat_shift(st);
+    // A bent seat tube can clear the tire by more than the BB shell.
+    // Use the same limiting feature for display and inverse rear-center sizing.
+    let shell_r=if g.bb_present {data.tubes["bb"].h/2.}else{f64::NEG_INFINITY};
     let mut seat_offset=g.seat_offset;
     let mut seat=g.seat_angle;
     let mut cx=match g.rear_mode.as_str(){
@@ -140,7 +143,7 @@ pub fn solve(data:&Design)->Result<Solved,String>{
         let mut lo=0.;let mut hi=2500.;
         for _ in 0..55{
             let trial=(lo+hi)/2.;
-            let gap=closest_section(&st_piece,xy(-trial,drop)).0-rr;
+            let gap=closest_section(&st_piece,xy(-trial,drop)).0.min(trial.hypot(drop)-shell_r)-rr;
             if gap<g.wheel_gap {lo=trial}else{hi=trial}
         }
         cx=(lo+hi)/2.;
@@ -226,15 +229,31 @@ pub fn solve(data:&Design)->Result<Solved,String>{
         out.tubes.insert("brace".into(),tube);
     }
     let (gap,near)=closest_section(&out.tubes["st"],rear);
+    let shell=cs-shell_r;
+    let frame=if shell<gap{rear.norm()*shell_r}else{near};
     out.pt("gapSeat",near);
-    out.pt("gapTire",rear+(near-rear).norm()*rr);
-    out.set("wheelGap",gap-rr);
+    out.pt("gapFrame",frame);
+    out.pt("gapTire",rear+(frame-rear).norm()*rr);
+    out.set("seatTireGap",gap-rr);
+    out.set("bbTireGap",if g.bb_present{shell-rr}else{999.});
+    out.set("gapAtBB",if shell<gap{1.}else{0.});
+    out.set("wheelGap",gap.min(shell)-rr);
     let at=if g.standover_mode=="x"{g.standover_x}else if g.standover_mode=="edges" {
         let member=&out.tubes["tt"];
         let rear_face=tt_a+fs*(st.h2/2.)+us*(seat_ext-seat_lip);
-        let front_face=tt_b-fh*(head_dia(g,ht,ht_len-head_ext+cup,ht_len)/2.)+uh*(head_ext-cup);
+        let front_face=tt_b-fh*(head_dia(g,ht,ht_len-cup,ht_len)/2.)+uh*(head_ext-cup);
         let aa=intersection(tt_a+member.start_dir().perp()*(tt.h/2.),member.start_dir(),tt_a+fs*(st.h2/2.),us).unwrap_or(rear_face);
-        let ab=intersection(tt_b+member.end_dir().perp()*(tt.h2/2.),member.end_dir(),tt_b-fh*(head_dia(g,ht,ht_len-head_ext+cup,ht_len)/2.),uh).unwrap_or(front_face);
+        // The upper tangent of the top tube can meet a head-tube
+        // transition, so the OD at the centerline is insufficient.
+        let head=&out.tubes["ht"];
+        let along=member.end_dir();
+        let edge_p=tt_b+along.perp()*(tt.h2/2.);
+        let ab=head.outlines[..head.stations.len()].windows(2).filter_map(|line|{
+            let ray=line[1]-line[0];
+            let q=intersection(edge_p,along,line[0],ray)?;
+            ((q-line[0]).dot(q-line[1])<=1e-7).then_some(q)
+        }).min_by(|a,b|a.distance(tt_b).total_cmp(&b.distance(tt_b)))
+            .unwrap_or_else(||intersection(edge_p,along,front_face,uh).unwrap_or(front_face));
         (aa.x+ab.x)*0.5
     }else{lerp(tt_a.x,tt_b.x,g.standover_at/100.)};
     let mut so=at_x(&out.tubes["tt"],at);
@@ -394,12 +413,12 @@ fn clearance(data:&Design,out:&mut Solved){
     out.pt("compressedFront",sag_front);
     let cs=out.m["csGap"].min(out.m["csLGap"]);
     let ss=out.m["ssGap"].min(out.m["ssLGap"]);
-    let seat=out.m["wheelGap"];
+    let seat=out.m["seatTireGap"];let shell=out.m["bbTireGap"];
     for (key,n) in [("chainstayGap",cs),("seatstayGap",ss),("toeClearance",toe),("leanAngle",lean),("frontGap",front_gap),
         ("compressionGap",compressed),("crownGap",tire_to_crown),("pedalGround",bottom),
         ("ringGap",ring_gap.min(999.)),("crankGap",crank_gap.min(999.))]{out.set(key,n)}
     for (area,label,value) in [
-        ("cs","Rear tire to chainstays",cs),("ss","Rear tire to seatstays",ss),("st","Rear tire to seat tube",seat),
+        ("cs","Rear tire to chainstays",cs),("ss","Rear tire to seatstays",ss),("st","Rear tire to seat tube",seat),("bb","Rear tire to BB shell",shell),
         ("dt","Front tire to down tube at full compression",compressed),("fork","Tire to crown at full compression",tire_to_crown),
         ("cs","Chainring to right chainstay",ring_gap),("cs","Cranks to stays",crank_gap)
     ]{

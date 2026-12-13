@@ -225,7 +225,7 @@ pub fn travel_curve(d:&Design,s:&Solved,options:&serde_json::Value)->Result<serd
             "reach":ht.x,"stack":ht.y,"gripX":grip.x,"gripY":grip.y,"saddleY":saddle.y,
             "frontCenter":axle.len(),"axleToCrown":axle.distance(crown),
             "frontGap":if g.down_present{Some(gap-fr)}else{None},
-            "crownGap":axle.distance(crown)-fr-crown_depth,"seatGap":seat_gap-rr
+            "crownGap":axle.distance(crown)-fr-crown_depth,"seatGap":seat_gap-rr,"shellGap":if g.bb_present{Some(rear.len()-s.tubes["bb"].stations[0].h/2.-rr)}else{None}
         }))
     };
     let rows:Vec<_>=(0..=if travel>0.{steps}else{0}).map(|i|at(travel*i as f64/steps as f64)).collect::<Result<_,_>>()?;

@@ -37,21 +37,26 @@ export function useStudio(state:Boot,first:Bundle){
  const layers=useCallback((v:Partial<Layers>)=>updatePrefs(prev=>({...prev,layers:{...prev.layers,...v}})),[])
  const fit=useCallback(()=>reset(n=>n+1),[])
  const set=(now:Bundle)=>{ref.current=now;setData(now);setFailure('');setShareKey('');tick(n=>n+1)}
+ // Apply user intents in input order even when a solve is in flight.
+ const serial=<T,>(job:()=>T|Promise<T>)=>{
+    const result=queue.current.then(job)
+    queue.current=result.then(()=>{},()=>{})
+    return result
+ }
+ const action=(job:()=>Promise<void>|void)=>serial(job).catch(e=>{
+    setFailure(errorText(e));tick(n=>n+1);problem(e)
+ })
  const commit=(next:Scene,record=true)=>{
     if(record){before.current=[...before.current.slice(-79),{doc:ref.current.doc,s:ref.current.s}];after.current=[]}
     set({...ref.current,...next})
  }
- const draw=(changes:Partial<Drawing>,record=true)=>{
+ const draw=(changes:Partial<Drawing>,record=true)=>action(()=>{
     const {doc,s}=ref.current
     commit({doc:{...doc,drawing:{...doc.drawing,...changes}},s},record)
- }
+ })
  const evaluate=async(doc:Doc,record=true)=>{
     const s=await rpc<Solution>('solve',{design:doc.design})
     commit({doc,s},record)
- }
- const action=(job:()=>Promise<void>)=>{
-    queue.current=queue.current.then(job).catch(e=>{setFailure(errorText(e));problem(e)})
-    return queue.current
  }
  const patch=(values:Patch,record=true)=>action(async()=>{
    const previous=ref.current.doc
@@ -68,8 +73,8 @@ export function useStudio(state:Boot,first:Bundle){
  const geo=(v:Partial<G>,record=true)=>patch({g:v},record)
  const tube=(key:string,v:Partial<Tube>)=>patch({tubes:{[key.endsWith('L')&&!g.asymmetric?key.slice(0,2):key]:v}})
  const paint=(v:Partial<Style>,record=true)=>patch({style:v},record)
- const undo=()=>{const prev=before.current.pop();if(!prev)return;after.current.push(ref.current);set({...ref.current,doc:prev.doc,s:prev.s})}
- const redo=()=>{const next=after.current.pop();if(!next)return;before.current.push(ref.current);set({...ref.current,doc:next.doc,s:next.s})}
+ const undo=()=>action(()=>{const prev=before.current.pop();if(!prev)return;after.current.push(ref.current);set({...ref.current,doc:prev.doc,s:prev.s})})
+ const redo=()=>action(()=>{const next=after.current.pop();if(!next)return;before.current.push(ref.current);set({...ref.current,doc:next.doc,s:next.s})})
  const go=(where:Page)=>{
     setPage(where);setModal(undefined);setTool('select');play(false);setAngle(undefined);fit()
     if(where==='Fit'){setPanel('Fit');setSim('sagged');setModel('bike');setView('side');setCollapsed(false)}
@@ -84,7 +89,7 @@ export function useStudio(state:Boot,first:Bundle){
     else if(part){setId(part);inspect('Tubes')}
  }
  const addRecent=(file?:string)=>{if(file)setRecent(prev=>[file,...prev.filter(k=>k!==file)].slice(0,12))}
- const load=async(file:FileResult,markSaved=true)=>{
+ const load=(file:FileResult,markSaved=true)=>serial(async()=>{
     const s=await rpc<Solution>('solve',{design:file.doc.design})
     before.current=[];after.current=[];saved.current=markSaved?file.doc:first.doc
     set({...file,s});setGhost(false);setSnapshot(undefined);go('Design');setPanel('Geometry');setCollapsed(false)
@@ -92,8 +97,8 @@ export function useStudio(state:Boot,first:Bundle){
     share(false);setProposal(undefined);setTool('select')
     addRecent(file.path||file.source)
     if(file.source)say('Imported a copy. Save as .velo to keep your original intact.','ok')
- }
- const confirm=(job:()=>void)=>{if(!dirty){job();return}later.current=job;setModal('discard')}
+ })
+ const confirm=(job:()=>void)=>action(()=>{if(ref.current.doc===saved.current){job();return}later.current=job;setModal('discard')})
  const proceed=()=>{const job=later.current;later.current=null;setModal(undefined);job?.()}
  const open=async(target?:string,compare=false)=>{
    try{
@@ -105,9 +110,13 @@ export function useStudio(state:Boot,first:Bundle){
     }else confirm(()=>void load(file).catch(problem))
    }catch(e){problem(e)}
  }
- const save=async(as=false)=>{
+ const flushField=()=>{
+   if(document.activeElement instanceof HTMLInputElement||document.activeElement instanceof HTMLTextAreaElement)document.activeElement.blur()
+ }
+ const save=(as=false)=>{
+   flushField()
+   return serial(async()=>{
     try{
-     await queue.current
      const now=ref.current
      const result=await rpc<string|null>('save',{path:as?'':now.path,doc:now.doc})
      if(!result)return false
@@ -115,11 +124,18 @@ export function useStudio(state:Boot,first:Bundle){
      set({...now,path:result,source:undefined});addRecent(result);say('Saved '+now.doc.name,'ok')
      return true
     }catch(e){problem(e);return false}
+   })
  }
  const launch=(file:FileResult)=>confirm(()=>void load(file).catch(problem))
  const dismiss=()=>{setModal(undefined);setFocus(undefined)}
- const close=()=>{if(dirty)setModal('close');else rpc('quit').catch(problem)}
- const pin=()=>{setSnapshot({doc,s});setGhost(true);say('Saved a comparison snapshot','ok')}
+ const close=()=>{
+   flushField()
+   serial(async()=>{
+     if(ref.current.doc!==saved.current){setModal('close');return}
+     await rpc('prefs',{prefs});await rpc('quit')
+   }).catch(problem)
+ }
+ const pin=()=>action(()=>{const {doc,s}=ref.current;setSnapshot({doc,s});setGhost(true);say('Saved a comparison snapshot','ok')})
  const removeProposal=async()=>{if(proposal)await rpc('resolve',{id:proposal.id});setProposal(undefined);dismiss()}
  useEffect(()=>{if(message){let t=setTimeout(()=>setMessage(undefined),message.kind==='error'?6000:3250);return()=>clearTimeout(t)}},[message])
  useEffect(()=>{rpc<Part[]>('library').then(setParts).catch(problem);if(state.error)problem(state.error);if(state.recover?.length&&!state.launch)setModal('recovery')},[])
@@ -164,10 +180,10 @@ export function useStudio(state:Boot,first:Bundle){
    window.addEventListener('keydown',key);window.addEventListener('vd:close',close);window.addEventListener('vd:drop',dropped)
    return()=>{window.removeEventListener('keydown',key);window.removeEventListener('vd:close',close);window.removeEventListener('vd:drop',dropped)}
  })
- return {state,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
+ return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
  model,setModel,view,setView,focus,setFocus,modal,setModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
  snapshot,setSnapshot,ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,refPoint,setRefPoint,
- draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit,evaluate,pick,load,launch,open,save,dismiss,proceed,close,pin,confirm}
+ draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit:(next:Scene,record=true)=>action(()=>commit(next,record)),evaluate:(next:Doc,record=true)=>action(()=>evaluate(next,record)),pick,load,launch,open,save,dismiss,proceed,close,pin,confirm}
 }
 export type Studio=ReturnType<typeof useStudio>
 export const Ctx=createContext<Studio|null>(null)

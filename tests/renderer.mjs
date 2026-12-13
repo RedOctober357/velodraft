@@ -36,9 +36,10 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
    if(cmd==='open')return memory.open||null
    if(cmd==='ready'){memory.ready=true;return true}
    if(['shareOff','openFolder','openReference','quit','report'].includes(cmd))return true
+   if(cmd==='solve'&&memory.solveDelay)await new Promise(done=>setTimeout(done,memory.solveDelay))
    return call(cmd,args)
  })
- page.setDefaultTimeout(6500)
+ page.setDefaultTimeout(12500)
  const shot=async(name)=>{
    await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(140)
    const filepath=path.resolve(dir,name+'.png')
