@@ -1,0 +1,59 @@
+import React from 'react'
+import {CornerDownRight,ArrowUpRight,ArrowRight,Settings2,Plus,PenLine} from 'lucide-react'
+import {useV} from './studio'
+import {NumberKey,G} from './types'
+import {Section,Select,Segment,Hint,Num,Stat,Switch,Button,IconButton,fieldPairs,frontMethods,NumberBox} from './Controls'
+import {compact} from './math'
+export function Geometry(){
+ const {g,m,geo,prefs,patch,inspect,setTopic,setId}=useV()
+ return <>
+  <Section name="Front triangle">
+   <Select aria="Front end method" accent value={g.frontMode} set={frontMode=>geo({frontMode})} options={frontMethods as [string,string][]}/>
+   {fieldPairs[g.frontMode].map(([k,label,u])=><Num key={k} k={k} label={label} unit={u}/>)}
+   <Num k="headAngle" label="Head angle" unit="°" min={30} max={115}/>
+   <Num k="seatAngle" label="Seat angle" unit="°" value={m.seatAngle} disabled={g.saddleMode==='xy'} min={30} max={115}/>
+   {g.saddleMode==='xy'&&<button className="textlink" onClick={()=>geo({saddleMode:'polar'})}>Drive by seat angle</button>}
+   <div className="fieldpair"><label>Seat tube</label><Segment value={g.seatMode} onChange={seatMode=>geo({seatMode})} options={[['cc','C–C'],['ct','C–T']]} label="Seat tube measured to"/></div>
+   <Num k="seatLength" label={g.seatMode==='cc'?'Center to center':'Center to top'}/>
+  </Section>
+  <Section name="Rear triangle">
+   <Select aria="Rear end method" value={g.rearMode} set={rearMode=>geo({rearMode})} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap','Tire to seat tube gap'],['axle','Chainstay + axle to seat']]}/>
+   {g.rearMode==='gap'?<Num k="wheelGap" label="Wheel gap"/>:g.rearMode==='horizontal'?<Num k="chainX" label="Horizontal rear"/>:<Num k="chainstay" label="Chainstay"/>}
+   {g.rearMode==='axle'&&<Num k="axleToSeat" label="Axle to seat"/>}
+   <Num k="hubWidth" label="Rear hub spacing" min={30}/>
+   <Stat label="Seat tube gap" n={m.wheelGap} warn={m.wheelGap<g.minGap}/>
+  </Section>
+  <Section name="Bottom bracket">
+    <Segment value={g.bbMode} onChange={bbMode=>geo({bbMode})} options={[['drop','Drop'],['height','Height'],['pedal','Pedal']]} label="Bottom bracket reference"/>
+    {g.bbMode==='drop'?<Num k="drop" label="BB drop"/>:g.bbMode==='height'?<Num k="bbHeight" label="BB height"/>:<Num k="pedalHeight" label="Pedal axis height"/>}
+    <Num k="bbWidth" label="Shell width"/>
+    <Stat label={g.bbMode==='height'?'BB drop':'BB height'} n={g.bbMode==='height'?m.drop:m.bbHeight}/>
+  </Section>
+  <Section name="Fork & steering">
+   <Select aria="Length reference" set={forkMode=>geo({forkMode})} value={g.forkMode} options={[['direct','Axle to crown · direct'],['axial','Along steering axis']]}/>
+   <Num k="forkLength" label="Fork length"/><Num k="rake" label="Offset"/>
+   {g.forkType==='suspension'&&<><Num k="travel" label="Travel"/><Num k="sag" label="Sag"/><Stat label="Sag" n={100*g.sag/g.travel} u="%"/></>}
+   <Stat label="Mechanical trail" n={m.mechTrail}/>
+   <button className="textlink" onClick={()=>{inspect('Parts');setTopic('Fork')}}>Fork & headset options <ArrowRight size={14}/></button>
+  </Section>
+  <Section name="Tube extensions">
+   <Segment value={g.extMode} onChange={extMode=>geo({extMode})} options={[['center','From center'],['edge','From edge']]}/>
+   <Num k="seatExt" label="Seat tube"/>
+   <Num k="upperExt" label="Upper head"/>
+   <Num k="lowerExt" label="Lower head"/>
+   <Num k="seatOffset" label="ST offset at BB" disabled={g.rearMode==='axle'} value={m.seatOffset}/>
+   <Num k="downOffset" label="DT offset at BB"/>
+   <Hint>Offsets are perpendicular to the tube axis. Switch references without moving the frame.</Hint>
+  </Section>
+  <Section name="Frame layout" open={false}>
+   <Switch label="Top tube" value={g.topPresent} set={topPresent=>geo({topPresent})}/>
+   <Switch label="Down tube" value={g.downPresent} set={downPresent=>geo({downPresent})}/>
+   <Switch label="Bottom bracket" value={g.bbPresent} set={bbPresent=>geo({bbPresent})}/>
+   <Switch label="Cross brace" value={g.brace} set={brace=>geo({brace})}/>
+   {g.brace&&<><Num k="braceA" label="From BB on seat"/><Num k="braceB" label="From BB on down"/><Button onClick={()=>{inspect('Tubes');setId('brace')}}>Edit brace</Button></>}
+   <Select label="Standover point" value={g.standoverMode} set={standoverMode=>geo({standoverMode})} options={[['percent','Along top tube'],['edges','Midpoint between edges'],['x','Horizontal distance from BB']]}/>
+   {g.standoverMode==='x'?<Num k="standoverX" label="Distance from BB"/>:g.standoverMode==='percent'?<Num k="standoverAt" min={0} max={100} label="From seat tube" unit="%"/>:null}
+  </Section>
+ </>
+}
+

@@ -1,0 +1,68 @@
+import defaults from '../src/defaults.json'
+import catalog from '../src/catalog.json'
+import sources from '../src/sources.json'
+export type V={x:number,y:number,z:number}
+export type Bend={straight:number,angle:number,roll:number,radius:number,at:number,rise:number,side:number}
+export type Tube={label:string,h:number,w:number,h2:number,w2:number,material:string,wa:number,wall:number,wb:number,la:number,lb:number,stock:number,loss:number,taper:number,mode:string,reverse:boolean,bends:Bend[]}
+export type G=typeof defaults.g
+export type Key=keyof G
+export type NumberKey={[K in Key]:G[K] extends number?K:never}[Key]
+export type Design={g:G,tubes:Record<string,Tube>}
+export type Style={frame:string,accent:string,fork:string,ink:string,wordmark:string,rim:string,sidewall:string,tire:string,spoke:string,silver:string,post:string,saddle:string,bar:string,tape:string,finish:string,decalOffset:number,decalSize:number}
+export type Mark={id:string,kind:'length'|'h'|'v'|'angle'|'note'|'line'|'circle',a:V,b:V,c?:V,pa?:string,pb?:string,offset:number,text:string,color:string}
+export type Overlay={src:string,x:number,y:number,width:number,height:number,opacity:number,angle:number,visible:boolean}
+export type Drawing={marks:Mark[],overlay:Overlay|null}
+export type Doc={format:'velodraft',version:1,name:string,revision:string,design:Design,notes:string,style:Style,drawing:Drawing,hardware:{bike?:string,bikecad?:string,dropout?:string,choices?:Record<string,string>,installed?:Record<string,string>},sourceWarnings:string[]}
+export type Placement={a:V,b:V}
+export type Section={p:V,d:number,h:number,w:number}
+export type Formed={corner:V,start:V,end:V,center:V,radius:number,turn:number,run:number,arc:number,rotation:number}
+export type TubeModel=Placement&{id:string,chord:number,length:number,mass:number,angle:number,bends:Formed[],stations:Section[],outlines:V[],plan:V[],overrun:number,trim_a:number,trim_b:number,blank:number,a_angle:number,b_angle:number,target_a:string,target_b:string,form_ok:boolean,pattern_ok:boolean}
+export type Issue={level:'warning'|'error',area:string,text:string}
+export type Solution={p:Record<string,V>,m:Record<string,number>,tubes:Record<string,TubeModel>,issues:Issue[]}
+export type Setup={receiver:string,angle:number,tilt:number,rise:boolean,stripe:number,drive:number,offset:number,along:number,diameter:number,shaped:boolean,axis:V,direction:V}
+export type Pattern={id:string,end:'A'|'B',into:string,width:number,lo:number,hi:number,angle:number,points:[number,number][],issue:string|null,approximation:boolean,height:number,breadth:number,setups:Setup[],longest:number,shortest:number,straight:number,taper:number,source:number[]}
+export type GuideOptions={clearance:number,wall:number,body:number,split:boolean,ring:boolean}
+export type MeshFile={name:string,triangles:number,base64:string}
+export type Row={i:number,index:number,feed:number,mark:number,finish:number,arc:number,radius:number,turn:number,plane:number,roll:number,clock:number,display:string,start:V,end:V,corner:V,center:V}
+export type ScheduleOpt={reverse:boolean,fromTips:boolean,lead:number,extra:number}
+export type Schedule=ScheduleOpt&{id:string,error?:string,from:'A'|'B',to:'A'|'B',developed:number,chord:number,total:number,trim:number,endTrim:number,remaining:number,rows:Row[],stockWarning:boolean}
+export type Page='Design'|'Stays'|'Notching'|'Fixture'|'Fit'
+export type Panel='Geometry'|'Tubes'|'Wheels'|'Parts'|'Finish'|'Drawing'|'Library'|'Fit'
+export type ViewMode='bike'|'frame'|'print'
+export type Projection='side'|'rear'|'top'|'fork'|'clearance'|'profile'
+export type Layers={grid:boolean,dims:boolean,frame:boolean,fork:boolean,wheels:boolean,cockpit:boolean,drive:boolean,brakes:boolean,extras:boolean,center:boolean,clear:boolean,annotations:boolean,rider:boolean,handles:boolean,ground:boolean}
+export type DimKey='reach'|'stack'|'wheelbase'|'chainstay'|'frontCenter'|'headAngle'|'seatAngle'|'bbHeight'|'drop'|'headLength'|'topLength'|'seatCT'|'standover'|'trail'|'forkAC'|'barX'|'barY'|'saddleHeight'|'downLength'|'chainX'|'actualTop'|'seatCC'|'saddleDrop'
+export type Unit='mm'|'in'
+export type Category=keyof typeof catalog
+export type Standard=Exclude<Category,'bikes'>
+export type Choices=Partial<Record<Standard|'front'|'rear',string>>
+export type Preset={id:string,title:string,group?:string,source?:keyof typeof sources,g?:Partial<G>,tubes?:Record<string,Partial<Tube>>}
+export type Part={category:string,title:string,name:string,file:string}
+export type Patch={g?:Partial<G>,tubes?:Record<string,Partial<Tube>>,style?:Partial<Style>,choices?:Choices,name?:string,revision?:string,notes?:string}
+export type Die={id:string,name:string,radius:number,diameter:number,material:string,comp:number,percent:number,adjust:number}
+export type Jig={htx:number,hty:number,dax:number,day:number,seat:number,diff:number,raw:number,bare:boolean,left:number,right:number}
+export type Shop={dies:Die[],chosen:Record<string,string>,jig:Jig,angle:'included'|'off',guide:GuideOptions,schedule:ScheduleOpt}
+export type Print={paper:'Letter'|'A4'|'A3'|'Tabloid'|'Roll',margin:number,overlap:number,scale:number,precision:number,stamp:string}
+export type Prefs={shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
+export const library=catalog
+export const references=sources
+export const series=(key:string):Preset[]=>(catalog as unknown as Record<string,Preset[]>)[key]||[]
+export const tubeLabel:Record<string,string>={tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Chainstay',csL:'Chainstay · left',ss:'Seatstay',ssL:'Seatstay · left',brace:'Cross brace'}
+export function activeIds(d:Design,s:Solution){
+ const g=d.g
+ return ['tt','dt','st','ht','bb','cs','csL','ss','ssL','brace'].filter(id=>s.tubes[id]&&!(id==='tt'&&!g.topPresent||id==='dt'&&!g.downPresent||id==='bb'&&!g.bbPresent))
+}
+export function profile(d:Design,id:string){return d.tubes[id.endsWith('L')&&!d.g.asymmetric?id.slice(0,-1):id]??d.tubes[id.slice(0,2)]}
+export const shortName=(id:string)=>({cs:'CS · R',ss:'SS · R',csL:'CS · L',ssL:'SS · L',brace:'Brace'} as Record<string,string>)[id]??id.toUpperCase()
+export const makerDie=(name:string,radius:number,diameter=0,id=name):Die=>({id,name,radius,diameter,material:'Any',comp:0,percent:0,adjust:0})
+export const firstPrefs:Prefs={
+ digits:1,unit:'mm',theme:'light',parts:[],templates:[],
+ layers:{grid:true,dims:true,frame:true,fork:true,wheels:true,cockpit:true,drive:true,brakes:true,extras:true,center:false,clear:false,annotations:true,rider:true,handles:false,ground:true},
+ dims:['reach','stack','wheelbase','headAngle','seatAngle','chainstay'],
+ shop:{dies:[makerDie('Cobra 4.5″',114.3),makerDie('Cobra 6.75″',171.45),makerDie('Cobra 9″',228.6),makerDie('R115 · nominal',115),makerDie('R170 · nominal',170),makerDie('R230 · nominal',230),makerDie('R100',100),makerDie('R110',110),makerDie('R220',220)],
+ chosen:{},angle:'included',schedule:{reverse:false,fromTips:false,lead:0,extra:0},
+ jig:{htx:0,hty:0,dax:0,day:0,seat:0,diff:0,raw:0,bare:false,left:0,right:0},guide:{wall:2.4,body:30,clearance:0.25,split:false,ring:false}},
+ print:{paper:'Letter',margin:10,overlap:10,scale:1,precision:2,stamp:'STRATO CYCLES'}
+}
+export type Scene={doc:Doc,s:Solution}
+

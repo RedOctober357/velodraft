@@ -1,0 +1,228 @@
+import React,{memo} from 'react'
+import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
+import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
+import {At,Line,Disc,Wheel,Drivetrain,RearGears,Bolt} from './RunningGear'
+
+function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id:string,mark?:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
+ const a=xy(t.a),b=xy(t.b),d=angle(sub(b,a)),v=unit(perp(sub(b,a))),av=mid(a,b)
+ const height=Math.max(1,(t.stations[0].h+t.stations.at(-1)!.h)/2)
+ const l=add(av,mul(v,-height*.5)),r=add(av,mul(v,height*.5))
+ const outline=linePath(t.outlines,true)
+ const ink=mode==='print', metallic=t.bends.length===0&&!ink
+ const decal=mark?mid(a,b,mark.decalOffset/100):a
+ return <g onClick={onPick?ev=>{ev.stopPropagation();onPick(t.id)}:undefined} className={onPick?'tubeSelectable':undefined} data-part={t.id} >
+  {metallic&&<defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1={l.x} y1={l.y} x2={r.x} y2={r.y}>
+   {[-.32,-.1,.015,.2,.025,-.13].map((f,i)=><stop key={i} offset={[0,.19,.55,.77,.89,1][i]} stopColor={shade(c,f)}/>)}
+  </linearGradient></defs>}
+  {selected&&<path d={outline} stroke="#3582fb" strokeOpacity=".27" strokeWidth="18" fill="none"/>}
+  <path d={outline} strokeLinejoin="round" fill={ink?'white':metallic?`url(#${id})`:c} stroke={selected?'#1764e4':ink?'#38475a':shade(c,-.32)} strokeWidth={selected?3.5:1.5}/>
+  {!ink&&!metallic&&<path d={linePath(t.outlines.slice(0,t.stations.length))} stroke={shade(c,.28)} strokeWidth={1.6} fill="none"/>}
+  {!ink&&mark&&mark.wordmark&&<At p={decal} a={d}>
+   <g transform="scale(1 -1) skewX(-11)">
+    <text textAnchor="middle" y={mark.decalSize*.36} fill={mark.ink} fontSize={mark.decalSize} fontWeight={890} letterSpacing={mark.decalSize*.13}>{mark.wordmark}</text>
+   </g>
+  </At>}
+  {t.id==='st'&&!ink&&<At p={mid(a,b,.71)} a={d}>
+    <rect x="-8" y={-height/2} width="9" height={height} fill="#f9f9eb" opacity=".84"/><rect x="5" y={-height/2} width="3" height={height} fill="#faf9ed"/>
+  </At>}
+  {onPick&&<path d={linePath(t.stations.map(v=>v.p))} stroke="transparent" strokeWidth={Math.max(36,height)} fill="none"/>}
+ </g>
+}
+function RearHanger({g,k}:{g:G,k:Style}){
+ const t=g.dropoutType,w=t==='slider'||t==='track'?26:0
+ return <g>
+  <path d={`M-18 -7 Q-24 19 8 24 L${Math.max(20,g.ssEndX+8)} ${Math.max(10,g.ssEndY)} L${Math.max(g.csEndX+10,26)+w} ${g.csEndY-5} L7 -17 Q-13 -24 -18 -7`} fill={k.frame} stroke={shade(k.frame,-.44)} strokeWidth="2"/>
+  {w>0&&<Line a={pt(-9,0)} b={pt(w,0)} c="#131b22" w={12}/>}
+  <Disc r={15} fill="#35404b" stroke="#17222f" w={2}/>
+  <Bolt r={9}/>
+ </g>
+}
+function Fork({scene,front,uid,mode,brake}:{scene:Scene,front:V,uid:string,mode:ViewMode,brake:boolean}){
+ const {s,doc}=scene,{p}=s,g=doc.design.g,k=doc.style
+ const c=mode==='print'?'#f6f8fc':k.fork,offset=g.rake,d=-g.headAngle
+ const local=rot(sub(front,p.crown),-d),l=local.x
+ const forkid=uid+'fork',h=Math.max(9,g.stanchion/2)
+ const sheath=clamp(g.travel+44,54,l-90)
+ const shell=h+5
+ return <g>
+  <defs>
+   <linearGradient id={forkid} x1="0" y1="0" x2="0" y2="1">
+    {[-.26,-.02,.18,-.03,-.28].map((a,i)=><stop stopColor={shade(c,a)} key={i} offset={i/4}/>)}
+   </linearGradient>
+   <linearGradient id={forkid+'bar'} x1="0" y1="0" x2="0" y2="1">
+    {['#202934','#394756','#727f8e','#34404c','#111d26'].map((a,i)=><stop stopColor={a} key={i} offset={[0,.39,.67,.77,1][i]}/>)}
+   </linearGradient>
+  </defs>
+  <Line a={p.crown} b={p.steerTop} w={g.steerer} c="#86929f"/>
+  <At p={p.crown} a={d}>
+    <rect x={-g.lowerStack-2} y={-27} width={g.lowerStack+4} height="54" rx="2" fill="#333c47"/>
+    {g.forkType==='suspension'?<>
+     <rect x="3" y={offset-h} width={l-40} height={2*h} fill={`url(#${forkid}bar)`}/>
+     <path d={`M-1 -29 L15 -30 Q29 -29 35 14 L39 ${offset+h+4} H8 L2 27Z`} fill="#242c36" stroke="#182331" strokeWidth="2"/>
+     <rect x="1" y={offset-13} width="7" height="26" rx="2" fill="#3475b8"/>
+     <path d={`M${sheath} ${offset-shell} H${l-4} Q${l+20} ${offset-shell} ${l+20} ${offset} Q${l+20} ${offset+shell} ${l-6} ${offset+shell-3} L${sheath} ${offset+shell}Z`} fill={`url(#${forkid})`} stroke={shade(c,-.5)} strokeWidth="2"/>
+     <rect x={sheath-9} y={offset-shell-1.5} width={14} height={shell*2+3} rx={3} fill="#202933"/>
+     <rect x={sheath+6} y={offset-shell} width={8} height={shell*2} fill="#4a5360"/>
+     <path d={`M${sheath+17} ${offset+shell-6} q9 38 31 35 l35 -3 -7 -18 -22 -2 -6 -15`} fill={c} stroke={shade(c,-.3)} strokeWidth="2"/>
+     {times(3).map(i=><path key={i} d={`M${sheath+30+i*33} ${offset-16} l19 0 19 31 -19 0Z`} fill={k.ink} opacity={1-i*.24}/>)}
+     <text x={sheath+150} y={-(offset-6)} transform="scale(1 -1)" fontWeight={850} fill={k.ink} fontSize="17">{g.travel}</text>
+    </>:<>
+     <path d={`M0 -27 Q${l*.4} -13 ${l*.65} -3 C${l*.87} 0 ${l*.89} ${offset-16} ${l} ${offset-16} l0 32 Q${l*.73} ${offset+7} ${l*.62} 29 L0 27Z`} fill={`url(#${forkid})`} stroke={shade(c,-.4)} strokeWidth="2"/>
+     <path d={`M0 18 L${l*.65} 22`} fill="none" stroke={shade(c,.24)} strokeWidth={3}/>
+    </>}
+    {brake&&g.brakes==='disc'&&<g transform={`translate(${l-g.frontRotor*.34} ${offset-g.frontRotor*.30}) rotate(40)`}>
+       <rect x="-33" y="-16" width="63" height="34" rx="12" fill="#262f3a" stroke="#111923" strokeWidth="2"/>
+       <Bolt p={pt(-19,0)} r={5}/><Bolt p={pt(15,0)} r={5}/>
+    </g>}
+  </At>
+  <Disc p={front} r={17} fill={c} stroke={shade(c,-.4)} w={2}/><Bolt p={front} r={9}/>
+ </g>
+}
+export function Saddle({scene}:{scene:Scene}){
+ let {p,m}=scene.s,g=scene.doc.design.g,k=scene.doc.style
+ let angle=180-m.seatAngle,drop=g.postType==='dropper'
+ let q=drop?p.dropCollar:p.post
+ let v=mul(vec(angle),-1)
+ return <g>
+  <Line a={p.stTop} b={p.post} w={drop?g.postDia-7:g.postDia} c={k.post}/>
+  {drop&&<><Line a={p.stTop} b={q} w={g.postDia} c={shade(k.post,-.2)}/>
+   <Line a={q} b={polar(q,angle,14)} w={g.postDia+4} c={shade(k.post,-.17)} strokeLinecap="butt"/>
+   <Line a={polar(q,angle,6)} b={polar(p.post,angle,-13)} w={3} c="#81909e" opacity=".58"/>
+  </>}
+  <At p={p.stTop} a={angle}>
+   <rect x={-g.seatClamp} y={-g.postDia/2-4} width={g.seatClamp+g.seatCollarLip} height={g.postDia+10} rx={3} fill="#232e38"/>
+   <Bolt p={pt(-g.seatClamp/2,g.postDia/2+4)} r={5.5}/>
+  </At>
+  <Line a={polar(p.post,angle,-13)} b={p.clamp} w={20} c={k.post}/>
+  <At p={p.saddle} a={g.saddleTilt}>
+   <g transform={`scale(${g.saddleLength/250} ${g.saddleDepth/46})`}>
+    <path d="M-91 -14 C-67 -20 -64 -45 -34 -46 H41 Q63 -46 82 -19" stroke="#7b8793" fill="none" strokeWidth="5.5" strokeLinecap="round"/>
+    <path d="M-123 4 Q-109 17 -68 10 Q-21 -4 19 0 Q87 5 122 -6 Q136 -12 127 -22 Q95 -24 68 -20 Q39 -16 30 -20 L-91 -22 Q-122 -15 -123 4Z" fill={k.saddle} stroke={shade(k.saddle,-.62)} strokeWidth="2"/>
+    <path d="M-115 2 Q-98 11 -64 4 Q-19 -7 20 -4 Q79 1 113 -9" stroke={shade(k.saddle,.28)} strokeWidth="2.7" fill="none"/>
+    <path d="M-100 -13 Q-65 -15 -38 -13 L-72 -8Z" fill="#c3cdd6"/>
+   </g>
+  </At>
+  <At p={p.clamp} a={g.saddleTilt}><rect x="-22" y="-8" width="44" height="16" rx="5" fill={k.post}/><Bolt r={5}/></At>
+ </g>
+}
+
+
+
+function Cockpit({scene,cables}:{scene:Scene,cables:boolean}){
+ let {doc,s}=scene,{p,m}=s,g=doc.design.g,k=doc.style
+ const angle=180-g.headAngle,drop=g.barStyle==='drop'
+ const end=p.barEnd
+ const distance=dist(p.hands,p.crown)
+ return <g>
+ {cables&&<g fill="none" stroke="#1c2530" strokeWidth="3.7" opacity=".88">
+  <path d={`M${p.hands.x} ${p.hands.y} q ${drop?26:130} ${drop?-139:14} ${drop?-36:100} ${-distance*.47} T${p.crown.x+40} ${p.crown.y-59}`}/>
+  <path d={`M${p.hands.x} ${p.hands.y-4} C${p.bar.x-165} ${p.bar.y-12},${p.bar.x-135} ${p.bar.y-163} ${p.dtB.x-66} ${p.dtB.y-64}`}/>
+ </g>}
+ <At p={p.htTop} a={angle}>
+  <path d={`M0 -24 L${g.upperStack} -19 H${g.upperStack+g.spacers} V19 H${g.upperStack} L0 24Z`} fill="#1e2b38"/>
+  {times(Math.floor(g.spacers/5)).map(i=><path key={i} d={`M${g.upperStack+5*i} -19 v38`} stroke="#5f6976" strokeWidth="1.5"/>)}
+  <rect x={g.spacers+g.upperStack} y={-g.collarDia/2} width={g.collar} height={g.collarDia} fill={k.bar} rx="4"/>
+  <rect x={g.spacers+g.upperStack+g.collar-.8} y="-17" width="5" height="34" rx="2" fill="#151e26"/>
+ </At>
+ <Line a={p.stemBase} b={p.bar} w={29} c={k.bar}/>
+ <Line a={off(p.stemBase,1,8)} b={off(p.bar,0,9)} w={5} c={shade(k.bar,.19)}/>
+ <Disc p={p.bar} r={g.barClamp/2+4} fill={k.bar} stroke="#151e26" w={2}/>
+ <Bolt p={p.stemBase} r={5.5}/>
+ {drop?<At p={p.bar} a={g.barAngle}>
+  <path d={`M0 0 C${g.barReach*.5} -11 ${g.barReach} 15 ${g.barReach} ${-g.barDrop*.37} S${g.barReach*.23} ${-g.barDrop} -42 ${-g.barDrop}`} stroke={k.tape} fill="none" strokeWidth="25" strokeLinecap="round"/>
+  <path d={`M${g.barReach-15} -21 l18 27 20 22 16 -3 -7 -30 -30 -28Z`} fill={k.tape} stroke="#131c28" strokeWidth="3"/>
+  <path d={`M${g.barReach+19} -13 q5 -40 -16 -76`} stroke="#232f39" fill="none" strokeWidth="7" strokeLinecap="round"/>
+ </At>:<>
+  <Line a={p.bar} b={end} w={20} c={k.bar}/>
+  <Line a={p.hands} b={end} w={29} c={k.tape}/>
+  <At p={p.hands} a={g.barAngle}>
+    <path d="M2 -8 q10 -12 27 -24 l12 -2" stroke="#202935" fill="none" strokeWidth="5" strokeLinecap="round"/>
+    <path d="M-3 5 l25 -3 2 -13 -21 -4Z" fill="#384351"/>
+  </At>
+  <Disc p={end} r={16} fill={k.tape} stroke="#111b25" w={1.9}/>
+  <Disc p={end} r={10} stroke="#515d6c" w={1.7}/>
+  <Bolt p={end} r={4} c="#66717e"/>
+ </>}
+ </g>
+}
+function Extras({scene}:{scene:Scene}){
+ const {s,doc}=scene,{p}=s,g=doc.design.g
+ return <g>
+  {['dt','st'].map(id=>{
+   if(id==='dt'?!g.bottleDt:!g.bottleSt)return null
+   const a=along(s.tubes[id],id==='dt'?g.bottleDtPos:g.bottleStPos)
+   const d=s.tubes[id].angle,flip=id==='dt'?1:-1
+   return <At key={id} p={a} a={d}>
+    <g transform={`scale(1 ${flip})`}>
+      {[0,g.bottleBoss].map(x=><rect key={x} x={x-5} y="12" width="10" height="22" fill="#414c56"/>)}
+      <rect x="-44" y="28" width="147" height="4" fill="#334051"/>
+      <rect x="-41" y="33" width={Math.max(1,g.bottleHeight-26)} height={g.bottleDia} rx="13" fill="#cedbe3" stroke="#526570" strokeWidth="2"/>
+      <rect x={g.bottleHeight-68} y="41" width="16" height={g.bottleDia-16} rx="3" fill="#35465a"/>
+      <rect x={g.bottleHeight-55} y={33+g.bottleDia/2-7} width="14" height="14" fill="#34475b"/>
+      <path d="M-41 30 v75 l77 3 q38 -3 44 -54 l15 -25" fill="none" stroke="#385269" strokeWidth="5"/>
+    </g>
+   </At>
+  })}
+  {(['front','rear'] as const).map(k=>{
+    const front=k==='front',y=g[k+'Dia' as 'frontDia']/2
+    const r=y+(front?g.frontFenderGap:g.rearFenderGap),w=front?g.frontRackLength:g.rearRackLength
+    const deck=y+(front?g.frontRackGap:g.rearRackGap)
+    return <At key={k} p={p[k]}>
+     {g.fenders&&<g transform={front?'scale(-1 1)':''}><path d={linePath(times(58).map(i=>vec(16+i*3.35,r)))} stroke="#535f6a" fill="none" strokeWidth="9"/>
+      <Line a={O} b={vec(171,r)} c="#677481" w={3}/></g>}
+     {(front?g.frontRack:g.rearRack)&&<g stroke="#3b4958" strokeWidth="8" strokeLinecap="round" fill="none">
+       <path d={`M${-w*.5} ${deck} h${w} M${-w*.45} ${deck} L0 4 L${w*.25} ${deck}`}/>
+       <Line a={pt((front?-1:1)*w*.5,deck)} b={sub(front?p.crown:p.ttA,p[k])} c="#3b4958" w={6}/>
+     </g>}
+    </At>
+  })}
+ </g>
+}
+export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',pick,crank,front:frontOverride}:{scene:Scene,layers:Layers,mode:ViewMode,uid?:string,selected?:string,pick?:(key:string)=>void,crank?:number,front?:V}){
+ const {s,doc}=scene,{p}=s,g=doc.design.g,k=doc.style
+ const full=mode==='bike',ink=mode==='print'
+ const front=frontOverride||p.front
+ const drive=full&&layers.drive&&g.bbPresent
+ const ids=activeIds(doc.design,s)
+ const line='#607695'
+ const crankSolution=crank==null?s:{...s,p:{...p,pedal:vec(crank,g.crank),pedalL:vec(crank+180,g.crank)}}
+ const part=(key:string)=>pick?{onClick:(e:React.MouseEvent)=>{e.stopPropagation();pick(key)},className:'tubeSelectable','data-part':key}:{}
+ const tube=(id:string)=>ids.includes(id)?<TubeSurface key={id} t={s.tubes[id]} c={id==='ht'&&k.finish==='contrast'?k.accent:k.frame} id={uid+'-t-'+id} mark={id==='dt'&&full?k:undefined} selected={selected===id} onPick={pick} mode={mode}/>:null
+ return <g fill="none" strokeLinejoin="round">
+  {drive&&<Drivetrain g={g} s={crankSolution} back/>}
+  {layers.wheels&&(['rear','front'] as const).map(name=>{
+    const isFront=name==='front',center=isFront?front:p.rear
+    return <At key={name} p={center} {...part(name)}>
+     {full?<Wheel front={isFront} g={g} style={k} uid={uid+'-'+name} brakes={layers.brakes}/>:<g>
+      <Disc r={(isFront?g.frontDia:g.rearDia)/2} stroke={line} w={2}/>
+      <Disc r={(isFront?g.frontBsd:g.rearBsd)/2} stroke={line} w={1.8} strokeDasharray="12 5"/>
+      <Disc r={7} stroke={line} w={2}/></g>}
+    </At>})}
+  {drive&&<RearGears g={g} s={s}/>}
+  {full&&layers.extras&&<Extras scene={scene}/>}
+  {layers.fork&&<g {...part('fork')}><Fork scene={scene} mode={mode} front={front} uid={uid} brake={full&&layers.brakes}/></g>}
+  {full&&layers.cockpit&&<g {...part('post')}><Saddle scene={scene}/></g>}
+  {layers.frame&&<>
+   {g.asymmetric&&<g opacity=".55">{tube('ssL')}{tube('csL')}</g>}
+   {tube('cs')}{tube('ss')}
+   {g.yoke&&<Line a={p.csB} b={O} w={31} c={ink?line:k.accent}/>}
+   {g.enableCSBridge&&<Disc p={p.bridgeCS} r={g.bridgeDia/2} fill={k.accent}/>}
+   {g.enableSSBridge&&<Disc p={p.bridgeSS} r={g.bridgeDia/2} fill={k.accent}/>}
+   {tube('brace')}{tube('tt')}{tube('dt')}{tube('st')}{tube('ht')}
+   {g.bbPresent&&<g {...part('bb')}>
+    <Disc r={doc.design.tubes.bb.h/2} fill={ink?'#fff':k.frame} stroke={ink?line:shade(k.frame,-.34)} w={2.2}/>
+    <Disc r={doc.design.tubes.bb.h/2-doc.design.tubes.bb.wall} stroke={ink?line:k.accent} w={2.4}/>
+   </g>}
+   <At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k}/></At>
+  </>}
+  {full&&layers.cockpit&&<g {...part('bar')}><Cockpit scene={scene} cables={layers.extras}/></g>}
+  {drive&&<g {...part('drive')}><Drivetrain g={g} s={crankSolution}/></g>}
+  {layers.center&&<g stroke="#296eb1" opacity=".85" strokeWidth={1.6} strokeDasharray="20 5 3 5">
+    {ids.map(id=><path key={id} d={linePath(s.tubes[id].stations.map(q=>q.p))}/>)}
+    <path d={linePath([p.rear,front])}/><path d={linePath([p.steerTop,p.trail])}/>
+    <path d={linePath([p.seatOrigin,p.saddle])}/>
+    {[p.bb,p.rear,front,p.htTop,p.htBottom,p.ttA].map((v,i)=><At p={v} key={i}><path strokeDasharray="none" d="M-25 0h50M0 -25v50"/></At>)}
+  </g>}
+ </g>
+})
+

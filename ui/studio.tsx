@@ -1,0 +1,168 @@
+import {createContext,useContext,useState,useEffect,useCallback,useMemo,useRef} from 'react'
+import {rpc,errorText,FileResult} from './bridge'
+import {firstPrefs,Doc,Prefs,G,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
+import {compact} from './math'
+export type Modal='new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'
+type Message={text:string,kind:'ok'|'error'|'info'}
+export type Boot={recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,version:string,aiFolder:string}
+export type Proposal={id:string,window:string,note:string,token:string,doc:Doc}
+export type Bundle={doc:Doc,s:Solution,path?:string,source?:string}
+export const defaults=(p:Partial<Prefs>={}):Prefs=>({...firstPrefs,...p,shop:{...firstPrefs.shop,...p.shop},layers:{...firstPrefs.layers,...p.layers},print:{...firstPrefs.print,...p.print}})
+export function useStudio(state:Boot,first:Bundle){
+ const [data,setData]=useState(first),[prefs,updatePrefs]=useState<Prefs>(()=>defaults(state.prefs))
+ const ref=useRef(data),saved=useRef(first.doc),before=useRef<Scene[]>([]),after=useRef<Scene[]>([]),queue=useRef(Promise.resolve())
+ const [page,setPage]=useState<Page>('Design'),[panel,setPanel]=useState<Panel>('Geometry'),[topic,setTopic]=useState('Cockpit')
+ const [id,setId]=useState('tt'),[stay,setStay]=useState('cs'),[notch,setNotch]=useState('tt'),[end,setEnd]=useState<'A'|'B'>('A')
+ const [model,setModel]=useState<ViewMode>('bike'),[view,setView]=useState<Projection>('side'),[focus,setFocus]=useState<NumberKey>()
+ const [modal,setModal]=useState<Modal>(),[message,setMessage]=useState<Message>(),[failure,setFailure]=useState('')
+ const [busy,setBusy]=useState(''),[snapshot,setSnapshot]=useState<Scene>(),[ghost,setGhost]=useState(false)
+ const [parts,setParts]=useState<Part[]>([]),[recent,setRecent]=useState<string[]>(state.recent??[])
+ const [collapsed,setCollapsed]=useState(false),[zoomReset,reset]=useState(0)
+ const [playing,play]=useState(false),[tool,setTool]=useState('select'),[angle,setAngle]=useState<number>()
+ const [sharing,share]=useState(false),[proposal,setProposal]=useState<Proposal>(),[shareKey,setShareKey]=useState('')
+ const [sub,setSub]=useState<string>('Frame'),[hover,setHover]=useState(''),[version,tick]=useState(0)
+ const [sim,setSim]=useState<'sagged'|'unloaded'|'bottomOut'>('sagged')
+ const [refPoint,setRefPoint]=useState('bb')
+ const later=useRef<(()=>void)|null>(null)
+ const {doc,s,path}=data,g=doc.design.g,m=s.m,p=s.p
+ const dirty=doc!==saved.current
+ const layer=prefs.layers
+ const say=useCallback((text:string,kind:Message['kind']='info')=>{setMessage({text,kind})},[])
+ const problem=useCallback((e:unknown)=>say(errorText(e),'error'),[say])
+ const pref=useCallback((v:Partial<Prefs>)=>updatePrefs(prev=>({...prev,...v})),[])
+ const setShop=useCallback((v:Partial<Shop>)=>updatePrefs(prev=>({...prev,shop:{...prev.shop,...v}})),[])
+ const layers=useCallback((v:Partial<Layers>)=>updatePrefs(prev=>({...prev,layers:{...prev.layers,...v}})),[])
+ const fit=useCallback(()=>reset(n=>n+1),[])
+ const set=(now:Bundle)=>{ref.current=now;setData(now);setFailure('');setShareKey('');tick(n=>n+1)}
+ const commit=(next:Scene,record=true)=>{
+    if(record){before.current=[...before.current.slice(-79),{doc:ref.current.doc,s:ref.current.s}];after.current=[]}
+    set({...ref.current,...next})
+ }
+ const evaluate=async(doc:Doc,record=true)=>{
+    const s=await rpc<Solution>('solve',{design:doc.design})
+    commit({doc,s},record)
+ }
+ const action=(job:()=>Promise<void>)=>{
+    queue.current=queue.current.then(job).catch(e=>{setFailure(errorText(e));problem(e)})
+    return queue.current
+ }
+ const patch=(values:Patch,record=true)=>action(async()=>{
+   const previous=ref.current.doc
+   let next:Doc
+   if(values.choices||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric')){
+     next=await rpc<Doc>('update',{doc:previous,patch:values})
+   }else{
+    const {g,style,...rest}=values
+    next={...previous,...rest,design:{...previous.design,g:{...previous.design.g,...g}},style:{...previous.style,...style}}
+   }
+   if(values.g||values.tubes||values.choices)await evaluate(next,record)
+   else commit({doc:next,s:ref.current.s},record)
+ })
+ const geo=(v:Partial<G>,record=true)=>patch({g:v},record)
+ const tube=(key:string,v:Partial<Tube>)=>patch({tubes:{[key.endsWith('L')&&!g.asymmetric?key.slice(0,2):key]:v}})
+ const paint=(v:Partial<Style>,record=true)=>patch({style:v},record)
+ const undo=()=>{const prev=before.current.pop();if(!prev)return;after.current.push(ref.current);set({...ref.current,doc:prev.doc,s:prev.s})}
+ const redo=()=>{const next=after.current.pop();if(!next)return;before.current.push(ref.current);set({...ref.current,doc:next.doc,s:next.s})}
+ const go=(where:Page)=>{
+    setPage(where);setModal(undefined);setTool('select');play(false);setAngle(undefined);fit()
+    if(where==='Fit')setPanel('Fit')
+    else if(where==='Design'&&panel==='Fit')setPanel('Geometry')
+ }
+ const inspect=(which:Panel)=>{if(page!=='Design')go('Design');setPanel(which);setCollapsed(false);setTool('select')}
+ const pick=(part:string)=>{
+    if(part==='rear'||part==='front'){inspect('Wheels');setTopic(part==='front'?'Front':'Rear')}
+    else if(['drive','bar','post','dropout','fork'].includes(part)){
+      inspect('Parts');setTopic(({drive:'Drivetrain',bar:'Cockpit',post:'Seatpost',dropout:'Dropouts',fork:'Fork'} as Record<string,string>)[part])
+    }else if(['ss','cs','ssL','csL'].includes(part)){setStay(part);go('Stays')}
+    else if(part){setId(part);inspect('Tubes')}
+ }
+ const addRecent=(file?:string)=>{if(file)setRecent(prev=>[file,...prev.filter(k=>k!==file)].slice(0,12))}
+ const load=async(file:FileResult,markSaved=true)=>{
+    const s=await rpc<Solution>('solve',{design:file.doc.design})
+    before.current=[];after.current=[];saved.current=markSaved?file.doc:first.doc
+    set({...file,s});setGhost(false);setSnapshot(undefined);go('Design');setPanel('Geometry');setCollapsed(false)
+    setView('side');setModel('bike');setId('tt');setNotch('tt');setEnd('A');setStay('cs');setSim('sagged');setFocus(undefined)
+    share(false);setProposal(undefined);setTool('select')
+    addRecent(file.path||file.source)
+    if(file.source)say('Imported a copy. Save as .velo to keep your original intact.','ok')
+ }
+ const confirm=(job:()=>void)=>{if(!dirty){job();return}later.current=job;setModal('discard')}
+ const proceed=()=>{const job=later.current;later.current=null;setModal(undefined);job?.()}
+ const open=async(target?:string,compare=false)=>{
+   try{
+    const file=await rpc<FileResult|null>('open',{target})
+    if(!file)return
+    if(compare){
+     const s=await rpc<Solution>('solve',{design:file.doc.design})
+     setSnapshot({doc:file.doc,s});addRecent(file.source||file.path);setGhost(true);setModal('compare')
+    }else confirm(()=>void load(file).catch(problem))
+   }catch(e){problem(e)}
+ }
+ const save=async(as=false)=>{
+    try{
+     await queue.current
+     const now=ref.current
+     const result=await rpc<string|null>('save',{path:as?'':now.path,doc:now.doc})
+     if(!result)return false
+     saved.current=now.doc
+     set({...now,path:result,source:undefined});addRecent(result);say('Saved '+now.doc.name,'ok')
+     return true
+    }catch(e){problem(e);return false}
+ }
+ const launch=(file:FileResult)=>confirm(()=>void load(file).catch(problem))
+ const dismiss=()=>{setModal(undefined);setFocus(undefined)}
+ const close=()=>{if(dirty)setModal('close');else rpc('quit').catch(problem)}
+ const pin=()=>{setSnapshot({doc,s});setGhost(true);say('Saved a comparison snapshot','ok')}
+ const removeProposal=async()=>{if(proposal)await rpc('resolve',{id:proposal.id});setProposal(undefined);dismiss()}
+ useEffect(()=>{if(message){let t=setTimeout(()=>setMessage(undefined),message.kind==='error'?6000:3250);return()=>clearTimeout(t)}},[message])
+ useEffect(()=>{rpc<Part[]>('library').then(setParts).catch(problem);if(state.error)problem(state.error);if(state.recover?.length&&!state.launch)setModal('recovery')},[])
+ useEffect(()=>{
+    const t=setTimeout(()=>rpc('prefs',{prefs}).catch(problem),420);return()=>clearTimeout(t)
+ },[prefs])
+ useEffect(()=>{
+    const t=setTimeout(()=>rpc('draft',{doc:dirty?doc:null,path}).catch(problem),680);return()=>clearTimeout(t)
+ },[doc,path,dirty])
+ useEffect(()=>{
+    rpc('title',{name:doc.name,dirty}).catch(problem)
+ },[doc.name,dirty])
+ useEffect(()=>{
+    if(!sharing){setShareKey('');setProposal(undefined);rpc('shareOff').catch(problem);return}
+    let active=true
+    rpc<{token:string}>('share',{doc}).then(v=>{if(active)setShareKey(v.token)}).catch(problem)
+    let timer=setInterval(()=>rpc<Proposal|null>('poll').then(v=>{if(v&&active)setProposal(prev=>prev?.id===v.id?prev:v)}).catch(problem),2600)
+    return()=>{active=false;clearInterval(timer)}
+ },[doc,sharing,version])
+ useEffect(()=>{
+   const key=(e:KeyboardEvent)=>{
+    const editing=(e.target as Element)?.matches('input,textarea,select,[contenteditable=true]')
+    if(e.key==='Escape'){
+      if(!['discard','close','recovery'].includes(modal||''))dismiss()
+      setTool('select');setFailure('');play(false);setAngle(undefined);return
+    }
+    if(e.ctrlKey||e.metaKey){
+      if(e.key==='s'&&!modal){e.preventDefault();save(e.shiftKey);return}
+      if(editing||modal)return
+      const commands:Record<string,()=>void>={z:e.shiftKey?redo:undo,y:redo,n:()=>setModal('new'),o:()=>open(),p:()=>{setSub(page);setModal('export')},'0':fit,',':()=>setModal('settings')}
+      if(commands[e.key.toLowerCase()]){e.preventDefault();commands[e.key.toLowerCase()]()}
+    }else if(!modal&&!editing){
+      if(e.key==='f')fit()
+      if(e.key==='d')layers({dims:!layer.dims})
+      if(e.key==='g')layers({grid:!layer.grid})
+      if(e.key==='m'){setTool('length')}
+      if(e.key==='?')setModal('help')
+      if('12345'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit'] as Page[])[Number(e.key)-1])
+    }
+   }
+   const dropped=(e:Event)=>{const data=(e as CustomEvent).detail; if(data.error)problem(data.error);else launch(data)}
+   window.addEventListener('keydown',key);window.addEventListener('vd:close',close);window.addEventListener('vd:drop',dropped)
+   return()=>{window.removeEventListener('keydown',key);window.removeEventListener('vd:close',close);window.removeEventListener('vd:drop',dropped)}
+ })
+ return {state,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
+ model,setModel,view,setView,focus,setFocus,modal,setModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
+ snapshot,setSnapshot,ghost,setGhost,playing,play,tool,setTool,angle,setAngle,sharing,share,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,refPoint,setRefPoint,
+ undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit,evaluate,pick,load,launch,open,save,dismiss,proceed,close,pin,confirm}
+}
+export type Studio=ReturnType<typeof useStudio>
+export const Ctx=createContext<Studio|null>(null)
+export const useV=()=>useContext(Ctx)!
+

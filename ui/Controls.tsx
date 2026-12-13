@@ -1,0 +1,116 @@
+import React,{useRef,useState,useEffect,type ReactNode} from 'react'
+import {ChevronDown,ChevronRight,Info,X,AlertTriangle,Check,Lock,MoveRight,SlidersHorizontal} from 'lucide-react'
+import {fmt,compact,parseField,mm,clamp} from './math'
+import {useV} from './studio'
+import {G,Key,NumberKey,Unit,DimKey,Standard,Preset,Choices,series,references} from './types'
+export function Button({children,icon:Icon,kind='',className='',...rest}:{icon?:any,kind?:string}&React.ButtonHTMLAttributes<HTMLButtonElement>){
+ return <button type="button" className={`btn ${kind} ${className}`} {...rest}>{Icon&&<Icon size={16} strokeWidth={1.9}/>}{children}</button>
+}
+export function IconButton({icon:Icon,title,active=false,size=17,...rest}:{icon:any,title:string,active?:boolean,size?:number}&React.ButtonHTMLAttributes<HTMLButtonElement>){
+ return <button aria-label={title} title={title} type="button" className={'iconbtn'+(active?' active':'')} {...rest}><Icon size={size} strokeWidth={1.85}/></button>
+}
+export function Segment<T extends string>({value,options,onChange,label,className=''}:{value:T,options:readonly (readonly [T,string,any?])[],onChange:(s:T)=>void,label?:string,className?:string}){
+ return <div className={'segments '+className} role="group" aria-label={label}>
+  {options.map(([v,n,Icon])=><button type="button" key={v} aria-pressed={v===value} className={v===value?'active':''} onClick={()=>onChange(v)}>{Icon&&<Icon size={15}/>}{n}</button>)}
+ </div>
+}
+export function Section({name,children,action,open=true,help,icon:Icon}:{name:string,children:ReactNode,action?:ReactNode,open?:boolean,help?:string,icon?:any}){
+ const [shown,set]=useState(open)
+ return <section className="section"><div className="sectiontitle"><button className="sectiontoggle" onClick={()=>set(!shown)} aria-expanded={shown}>
+ {Icon&&<Icon size={15}/>}<span>{name}</span>{help&&<span title={help}><Info size={13}/></span>}{shown?<ChevronDown size={15}/>:<ChevronRight size={15}/>}</button>{action}</div>
+ {shown&&<div className="sectionbody">{children}</div>}</section>
+}
+export function Hint({children,warning=false}:{children:ReactNode,warning?:boolean}){
+ return <div className={'hint'+(warning?' warning':'')}>{warning?<AlertTriangle size={15}/>:<Info size={15}/>}<span>{children}</span></div>
+}
+export function Switch({value,set,label,sub,disabled=false}:{value:boolean,set:(n:boolean)=>void,label:string,sub?:string,disabled?:boolean}){
+ return <button type="button" className="switchrow" role="switch" disabled={disabled} aria-checked={!!value} onClick={()=>set(!value)}>
+  <span>{label}{sub&&<small>{sub}</small>}</span><i className={value?'on':''}/>
+ </button>
+}
+type Opt=string|readonly [string,string]
+export function Select({value,set,options,label,aria,disabled=false,accent=false,inline=false}:{value:string,set:(v:string)=>void,options:readonly Opt[],label?:string,aria?:string,disabled?:boolean,accent?:boolean,inline?:boolean}){
+ return <label className={'selectfield'+(inline?' inline':'')+(accent?' accent':'')}>
+  {label&&<span>{label}</span>}
+  <div className="selectwrap"><select disabled={disabled} value={value} onChange={e=>set(e.target.value)} aria-label={aria||label}>
+    {options.map(row=>Array.isArray(row)?<option key={row[0]} value={row[0]}>{row[1]}</option>:<option key={row as string} value={row as string}>{row}</option>)}
+  </select><ChevronDown size={14}/></div>
+ </label>
+}
+export function StandardSelect({category,value,onPick,label,live=false,filter,custom='Custom',small=false}:{category:keyof Choices,value?:string,onPick:(id:string)=>void,label?:string,live?:boolean,filter?:(p:Preset)=>boolean,custom?:string,small?:boolean}){
+ const list=series(category==='rear'||category==='front'?'wheel':category).filter(p=>!filter||filter(p))
+ const groups=[...new Set(list.map(v=>v.group||''))]
+ const item=list.find(q=>q.id===value)
+ const {setModal,setSub}=useV()
+ const note=item?.source&&references[item.source]
+ const option=(o:Preset)=><option key={o.id} value={o.id}>{o.title}</option>
+ return <div className={'preset'+(small?' small':'')}><label className="selectfield">
+ {label&&<span>{label}</span>}
+ <div className="selectwrap"><select aria-label={label||String(category)} value={item?value:''} onChange={e=>{if(e.target.value)onPick(e.target.value)}}>
+  <option value="" disabled>{custom}</option>
+  {groups.map(k=>!k?list.filter(o=>!o.group).map(option):<optgroup key={k} label={k}>{list.filter(o=>o.group===k).map(option)}</optgroup>)}
+ </select><ChevronDown size={14}/></div>
+ </label>
+ {live&&note&&<button type="button" className="source" title={note.note} onClick={()=>{setSub(item!.source!);setModal('sources')}}><Info size={12}/>{note.title}</button>}
+ </div>
+}
+type NumProps={label:string,v:number,unit?:string,set:(v:number)=>void,convert?:Unit,digits?:number,step?:number,focus?:boolean,disabled?:boolean,min?:number,max?:number,help?:string,code?:string,auto?:boolean}
+export function NumberBox({label,v,unit='mm',set,convert='mm',digits=2,step,focus,disabled,min=-20000,max=20000,help,code,auto}:NumProps){
+ const input=useRef<HTMLInputElement>(null),old=useRef(v)
+ const inch=convert==='in'&&unit==='mm'
+ const factor=inch?25.4:1
+ const view=(n:number)=>compact(n/factor,digits+(inch?2:0))
+ const [value,change]=useState(view(v)),[bad,invalid]=useState(false)
+ const {say,failure}=useV()
+ useEffect(()=>{if(failure&&document.activeElement!==input.current)change(view(v))},[failure])
+ useEffect(()=>{if(document.activeElement!==input.current||v!==old.current){old.current=v;change(view(v));invalid(false)}},[v,convert,digits])
+ useEffect(()=>{if(focus||auto){input.current?.focus();input.current?.select()}},[focus])
+ const apply=(str:string)=>{
+   if(!str.trim()||str===view(v)){change(view(v));invalid(false);return}
+   const n=parseField(str)*factor
+   if(!Number.isFinite(n)||n<min||n>max){invalid(true);change(view(v));say(`Check ${label} · enter ${compact(min/factor)} to ${compact(max/factor)}. `,'error');return}
+   change(view(n));invalid(false);if(n!==v)set(n)
+ }
+ return <label className={'numeric'+(disabled?' locked':'')+(bad?' bad':'')} title={help}>
+   <span>{code&&<i className="fieldCode">{code}</i>}{label}</span>
+   <div className="well">{disabled&&<Lock size={11}/>}<input ref={input} type="text" inputMode="decimal" aria-label={label} value={value} readOnly={disabled}
+    onFocus={e=>{e.target.select();invalid(false)}} onChange={e=>change(e.target.value)}
+    onBlur={e=>apply(e.target.value)} onKeyDown={e=>{
+      if(e.key==='Escape'){change(view(v));e.currentTarget.value=view(v);e.currentTarget.blur();e.stopPropagation()}
+      if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}
+      if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!disabled){
+       e.preventDefault();const dir=e.key==='ArrowUp'?1:-1
+       const val=(parseField(value)*factor||v)+(step??(unit==='°'?.1:unit==='mm'&&inch?.3175:1))*dir*(e.shiftKey?10:e.altKey?.1:1)
+       const n=clamp(Math.round(val*1e6)/1e6,min,max);set(n);change(view(n))
+      }
+    }}/>
+    <small>{inch?'in':unit}</small>
+   </div>
+ </label>
+}
+export function Num({k,label,unit,disabled=false,value,...props}:{k:NumberKey,label:string,unit?:string,value?:number,disabled?:boolean}&Partial<Omit<NumProps,'set'|'v'|'label'>>){
+ let {g,prefs,geo,focus,setFocus}=useV()
+ return <NumberBox v={value??g[k]} label={label} unit={unit} disabled={disabled} convert={prefs.unit} set={n=>{geo({[k]:n});setFocus(undefined)}} focus={focus===k} {...props}/>
+}
+export function Metric({name,value,unit='mm',digits=1,tip,highlight=false,muted=false}:{name:string,value:number|string,unit?:string,digits?:number,tip?:string,highlight?:boolean,muted?:boolean}){
+ return <div className={'metric'+(highlight?' highlight':'')+(muted?' muted':'')} title={tip}><span>{name}</span><b>{typeof value==='number'?fmt(value,digits):value}{unit&&<small>{unit}</small>}</b></div>
+}
+export function Stat({label,n,u='mm',warn=false,d=1}:{label:string,n:number|string,u?:string,warn?:boolean,d?:number}){
+ const {prefs}=useV()
+ const imperial=prefs.unit==='in'&&u==='mm'
+ return <div className={'stat'+(warn?' warn':'')}><span>{label}</span><b>{typeof n==='number'?(n===999?'—':fmt(n/(imperial?25.4:1),d+(imperial?2:0))):n}<small>{n===999?'':imperial?'in':u}</small></b></div>
+}
+export function ModalBox({title,children,foot,wide=false,small=false,close,x=true,tag,extra=''}:{title:string,children:ReactNode,foot?:ReactNode,wide?:boolean,small?:boolean,close?:()=>void,x?:boolean,tag?:string,extra?:string}){
+ const {dismiss}=useV()
+ const done=close??dismiss
+ return <div className="scrim" onMouseDown={e=>{if(e.target===e.currentTarget&&x)done()}}><div className={`modal ${wide?'wide':''} ${small?'small':''} ${extra}`} role="dialog" aria-modal="true" aria-label={title}>
+  <div className="modalHead"><div>{tag&&<div className="overline">{tag}</div>}<h2>{title}</h2></div>{x&&<IconButton title="Close" icon={X} onClick={done}/>}</div>
+  <div className="modalBody">{children}</div>{foot&&<div className="modalFoot">{foot}</div>}
+ </div></div>
+}
+export const frontMethods=[['stack','Reach + stack'],['front','Front-center + head tube'],['horizontal','Horizontal FC + head tube'],['wheelbase','Wheelbase + head tube'],['top','Effective top tube + slope'],['actual','Actual top tube + slope'],['bar','Handlebar X + Y'],['triangle','Compartment + BB to bar'],['hands','BB to hands + angle']]
+export const fieldPairs:Record<string,[NumberKey,string,string?][]>={
+ stack:[['reach','Reach'],['stack','Stack']],front:[['frontCenter','Front-center'],['headLength','Head tube']],horizontal:[['frontX','Horizontal FC'],['headLength','Head tube']],wheelbase:[['frontCenter','Wheelbase'],['headLength','Head tube']],top:[['topLength','Effective top tube'],['topAngle','Top tube slope','°']],actual:[['topLength','Actual top tube'],['topAngle','Top tube slope','°']],bar:[['barX','Bar center X'],['barY','Bar center Y']],hands:[['handDistance','BB to hands'],['handAngle','Hand angle','°']],triangle:[['compartment','Saddle to bar'],['barDistance','BB to bar']]
+}
+export const nameDim:Record<DimKey,string>={reach:'Reach',stack:'Stack',headAngle:'Head angle',seatAngle:'Seat angle',wheelbase:'Wheelbase',chainstay:'Chainstay',frontCenter:'Front-center',headLength:'Head tube',seatCT:'Seat tube C–T',seatCC:'Seat tube C–C',topLength:'Effective TT',drop:'BB drop',bbHeight:'BB height',standover:'Standover',trail:'Trail',forkAC:'Axle to crown',barX:'Bar X',barY:'Bar Y',saddleHeight:'Saddle height',downLength:'Down tube',actualTop:'Actual TT',chainX:'Rear X',saddleDrop:'Bar drop'}
+

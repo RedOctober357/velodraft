@@ -1,0 +1,97 @@
+import React,{useState,useEffect,Component} from 'react'
+import {createRoot} from 'react-dom/client'
+import {PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
+import './app.css'
+import brand from './brand.svg'
+import {Doc,Solution,Panel,Page,Scene} from './types'
+import {Canvas} from './Canvas'
+import {Dialogs} from './Dialogs'
+import {Geometry} from './Geometry'
+import {rpc,errorText} from './bridge'
+import {Ctx,useStudio,useV,Boot,Bundle} from './studio'
+import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select} from './Controls'
+import {fmt,fmtU,compact} from './math'
+const panels:[Panel,any][]=[['Geometry',Triangle],['Tubes',Cylinder],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
+const pages:[Page,any][]=[['Design',DraftingCompass],['Stays',Route],['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound]]
+
+function Header(){
+ const v=useV(),{doc,setModal,modal}=v
+ const [menu,show]=useState(false)
+ return <header className="topbar">
+   <div className="filearea">
+    <button className="brand" onClick={()=>show(!menu)} title="Velodraft project menu"><img alt="" src={brand}/><strong>Velodraft</strong></button>
+    <div className="rule"/>
+    <button className="project" onClick={()=>show(!menu)} title="Project menu"><span>{doc.name}</span>{v.dirty&&<i/>}<ChevronDown size={14}/></button>
+   </div>
+   <nav className="topnav">{pages.map(([where,Icon])=><button key={where} className={where===v.page?'active':''} onClick={()=>v.go(where)}><Icon size={17} strokeWidth={1.9}/>{where}</button>)}</nav>
+   <div className="actions">
+    <IconButton icon={Undo2} disabled={!v.canUndo} title="Undo (Ctrl+Z)" onClick={v.undo}/>
+    <IconButton icon={Redo2} disabled={!v.canRedo} title="Redo (Ctrl+Y)" onClick={v.redo}/>
+    <div className="rule"/>
+    <IconButton icon={FolderOpen} title="Open design (Ctrl+O)" onClick={()=>v.open()}/>
+    <IconButton icon={Save} title="Save (Ctrl+S)" onClick={()=>v.save()}/>
+    <Button kind="primary" icon={Download} onClick={()=>{v.setSub(v.page);setModal('export')}}>Export</Button>
+   </div>
+   {menu&&<><div className="catch" onClick={()=>show(false)}/><div className="pop filemenu" onClick={()=>show(false)}>
+   {([['New bike',FilePlus2,()=>setModal('new'),'Ctrl+N'],['Open design',FolderOpen,()=>v.open(),'Ctrl+O'],['Save',Save,()=>v.save(),'Ctrl+S'],['Save as…',CopyPlus,()=>v.save(true),''],['Project details',PenLine,()=>setModal('name'),''],['Compare designs',GitCompare,()=>setModal('compare'),''],['Print & export',Printer,()=>{v.setSub(v.page);setModal('export')},'Ctrl+P']] as const).map(([title,Icon,fn,key])=><button key={title} className="rowbtn" onClick={fn}><Icon size={16}/>{title}<small>{key}</small></button>)}
+   {v.recent.length>0&&<><div className="menucap">Recent designs</div>{v.recent.slice(0,5).map(f=><button key={f} className="rowbtn" title={f} onClick={()=>v.open(f)}>{f.split(/[\\/]/).at(-1)}</button>)}</>}
+   </div></>}
+ </header>
+}
+function Rail(){
+ const v=useV()
+ return <aside className="rail">
+  <button className="newbtn" title="New bike (Ctrl+N)" onClick={()=>v.setModal('new')}><Plus size={20}/><span>New</span></button>
+  <div className="railpart">{panels.map(([label,Icon])=><button key={label} className={label===v.panel&&v.page==='Design'&&!v.collapsed?'chosen':''} onClick={()=>v.inspect(label)}><Icon size={20}/><span>{label}</span></button>)}</div>
+  <div className="railfoot"><IconButton title="Share with Codex" icon={Bot} size={20} active={v.sharing} onClick={()=>v.setModal('share')}/>
+   <IconButton title="Help & shortcuts" icon={HelpCircle} size={19} onClick={()=>v.setModal('help')}/>
+   <IconButton title="Settings" icon={Settings} size={19} onClick={()=>v.setModal('settings')}/></div>
+ </aside>
+}
+function Inspector(){
+ const {panel,collapsed,setCollapsed,prefs,pref}=useV()
+ return !collapsed?<aside className="inspector">
+   <div className="inspecttitle"><h2>{panel==='Fit'?'Rider fit':panel}</h2><button className="unitchip" title="Switch display units" onClick={()=>pref({unit:prefs.unit==='mm'?'in':'mm'})}>{prefs.unit}</button><IconButton icon={PanelLeftClose} size={16} title="Collapse inspector" onClick={()=>setCollapsed(true)}/></div>
+   <div className="scroll" key={panel}><Geometry/></div>
+ </aside>:null
+}
+function Overview(){
+ const v=useV(),{m,prefs,page}=v
+ const fields=[['wheelbase','Wheelbase'],['frontCenter','Front-center'],['headLength','Head tube'],['trail','Trail'],['bbHeight','BB height'],['standover','Standover']]
+ return <div className="overview">{fields.map(([k,label])=><Metric key={k} name={label} unit={prefs.unit} value={fmtU(m[k],prefs.unit,prefs.digits)}/>)}</div>
+}
+function Footer(){
+ const v=useV(),{s,doc,g}=v
+ const count=s.issues.length+doc.sourceWarnings.length
+ return <footer className="status">
+  <button className={'valid '+(count?'warn':'')} onClick={()=>v.setModal('issues')}>{count?<TriangleAlert size={14}/>:<CircleCheck size={14}/>}{count?count+' checks to review':'No conflicts found'}</button>
+  <div className="rule"/><span className="status-note">{v.failure?'Edit rejected · previous geometry kept':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'}</span>
+  <span className="grow"/>
+  {g.forkType==='suspension'&&v.page==='Design'&&<label className="sagSelect"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {compact(g.sag/g.travel*100,0)}%</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}
+  <div className="rule"/><button onClick={()=>v.setModal('compare')}><GitCompare size={14}/> Compare</button>
+  <div className="rule"/><button onClick={()=>v.setModal('share')}><Bot size={15}/>{v.sharing?'Sharing with Codex':'AI access off'}</button>
+ </footer>
+}
+function StudioUI({state,first}:{state:Boot,first:Bundle}){
+ const v=useStudio(state,first)
+ useEffect(()=>{rpc('ready',{name:first.doc.name,reach:first.s.m.reach}).catch(v.problem)},[])
+ return <Ctx.Provider value={v}><main className="app" data-theme={v.prefs.theme}>
+  <Header/>
+  <div className="desk"><Rail/><Inspector/>
+   <div className="work"><Canvas/><Overview/></div>
+  </div>
+  <Footer/>
+  <Dialogs/>
+  {v.proposal&&!v.modal&&<button className="proposal" onClick={()=>v.setModal('proposal')}><Bot size={18}/> Review proposed changes <ChevronRight size={16}/></button>}
+  {v.message&&<div role="status" className={'toast '+v.message.kind}>{v.message.text}</div>}
+ </main></Ctx.Provider>
+}
+const root=createRoot(document.getElementById('root')!)
+async function start(){
+ const state=await rpc<Boot>('boot')
+ let doc=state.launch?.doc??await rpc<Doc>('new',{bike:'trail',name:'Strato 29',patch:{style:{frame:'#ee642e',fork:'#303942'}}})
+ let s=await rpc<Solution>('solve',{design:doc.design})
+ root.render(<StudioUI state={state} first={{...state.launch,doc,s}}/>)
+}
+start().catch(e=>{root.render(<div className="startupError"><h2>Unable to open the workspace</h2><p>{errorText(e)}</p></div>);rpc('failed',{message:errorText(e)}).catch(()=>{})})
+

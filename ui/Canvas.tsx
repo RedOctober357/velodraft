@@ -1,0 +1,209 @@
+import React,{useRef,useState,useLayoutEffect,useEffect,useMemo} from 'react'
+import {ChevronDown,Move,MousePointer2,Ruler,Scan,Minus,Plus,Maximize,Layers,Undo2,Grid2x2,Focus,PenLine,Eye,Columns2,GitCompare,Box,ArrowRightLeft,ArrowUpRight,Check,Camera,Move3D,Crosshair,Frame,Component,ChevronRight,Settings2,PanelLeftOpen,SlidersHorizontal} from 'lucide-react'
+import {Scene,V,Prefs,ViewMode,DimKey,NumberKey,Key,Mark,Layers as LayerValues} from './types'
+import {pt,off,mid,mul,sub,add,angle,len,unit,perp,dist,clamp,compact,fmt,fmtU,rot,linePath,polar,O,xy} from './math'
+import {Bike} from './Bike'
+import {Dimensions,Dimension,Caption,Arrow} from './Dimensions'
+import {At,Line,Disc} from './RunningGear'
+import {useV} from './studio'
+import {IconButton,Button,Segment,Select,Switch,NumberBox,nameDim} from './Controls'
+
+export function bounds(scene:Scene,mode:ViewMode,layer:LayerValues,rider=false,dims:DimKey[]=[]){
+ const {doc,s}=scene,{p,m}=s,g=doc.design.g
+ const wheels=layer.wheels,fit=mode==='bike'&&layer.cockpit
+ const pad=layer.dims?0:0
+ return {left:p.rear.x-(wheels?g.rearDia/2:72),right:p.front.x+(wheels?g.frontDia/2:110),
+  top:Math.max(wheels?Math.max(g.frontDia,g.rearDia)-m.bbHeight:0,
+    fit?Math.max(p.saddle.y+42,p.hands.y+65,p.barEnd.y+40,p.steerTop.y+32):Math.max(p.htTop.y+25,p.stTop.y+20),
+    rider?p.head.y+145:0)+(layer.dims?(dims.includes('barX')?184:dims.includes('reach')?109:28):0),
+  bottom:Math.min(wheels?-m.bbHeight:-54,mode==='bike'&&g.bbPresent?-g.crank-19:0)-(layer.dims?108:23)}
+}
+export function useSize<T extends HTMLElement>(){
+ const ref=useRef<T>(null)
+ const [size,set]=useState({w:980,h:680})
+ useLayoutEffect(()=>{const el=ref.current;if(!el)return;const measure=()=>{const {clientWidth:w,clientHeight:h}=el;if(h&&w)set({w,h})};measure();const res=new ResizeObserver(measure);res.observe(el);return()=>res.disconnect()},[])
+ return [ref,size] as const
+}
+export function MiniBike({scene,uid='mini',showGrid=false,mode='bike'}:{scene:Scene,uid?:string,showGrid?:boolean,mode?:ViewMode}){
+ const layers={frame:true,extras:true,wheels:true,ground:false,cockpit:true,drive:true,brakes:true,center:false,grid:false,fork:true,clear:false,dims:false,annotations:false,rider:false,handles:false}
+ const b=bounds(scene,mode,layers)
+ return <svg className="miniBike" viewBox={`${b.left-55} ${-b.top-35} ${b.right-b.left+110} ${b.top-b.bottom+70}`}>
+  <g transform="scale(1 -1)">
+   <Line a={pt(b.left,-scene.s.m.bbHeight)} b={pt(b.right,-scene.s.m.bbHeight)} w={2} c="#c0ceda"/>
+   <Bike scene={scene} mode={mode} layers={layers} uid={uid}/>
+  </g>
+ </svg>
+}
+export const layerNames:[keyof LayerValues,string][]=[['dims','Dimensions'],['center','Centerlines'],['grid','Dot grid'],['ground','Ground line'],['handles','Drag handles'],['clear','Clearances'],['frame','Frame'],['wheels','Wheels'],['fork','Fork'],['cockpit','Cockpit & seat'],['drive','Drivetrain'],['brakes','Disc brakes'],['extras','Extras & cables'],['annotations','Markups']]
+function Tags(){
+ const {s,doc,m}=useV(),{p}=s
+ return <g>
+ {([['gapSeat','gapTire','wheelGap'],['toe','toeTire','toeClearance'],['ssSkin','ssTire','ssGap'],['csSkin','csTire','csGap']] as const).map(([a,b,key],i)=>{
+   const val=m[key],color=val<0?'#c93531':val<doc.design.g.minGap?'#bd6412':'#14725a'
+   return <g key={key}>
+   <Line a={p[a]} b={p[b]} c={color} w={4}/>
+   <Line a={p[a]} b={off(p[a],i===1?98:-95,i===2?75:i===3?-135:64)} c={color} w={2.6}/>
+   <Caption p={off(p[a],i===1?98:-95,i===2?75:i===3?-135:64)} text={`${['ST','TOE','SS','CS'][i]} ${fmt(val)}`} c={color} u={1.75} tone="plain"/>
+   </g>
+ })}
+ </g>
+}
+function DrawMarks({scene,prefs,u}:{scene:Scene,prefs:Prefs,u:number}){
+ const marks=scene.doc.drawing.marks
+ return <g>
+ {marks.map(q=>{
+   const a=q.pa?scene.s.p[q.pa]||q.a:q.a,b=q.pb?scene.s.p[q.pb]||q.b:q.b
+   const x=xy(a),y=xy(b),r=dist(x,y)
+   if(q.kind==='line')return <Line key={q.id} a={a} b={b} c={q.color} w={2*u}/>
+   if(q.kind==='circle')return <Disc key={q.id} p={a} r={r} stroke={q.color} w={1.5*u}/>
+   if(q.kind==='note')return <g key={q.id}><Arrow a={b} b={a} c={q.color} u={u} both={false}/><Caption p={b} text={q.text} c={q.color} u={u} tone="plain"/></g>
+   const val=q.kind==='h'?Math.abs(x.x-y.x):q.kind==='v'?Math.abs(x.y-y.y):r
+   return <Dimension key={q.id} a={x} b={y} da={q.offset+(q.kind==='h'?a.y:q.kind==='v'?a.x:0)} dir={q.kind==='h'?'x':q.kind==='v'?'y':undefined} u={u} text={q.text||fmtU(val,prefs.unit,prefs.digits)} c={q.color}/>
+ })}
+ </g>
+}
+export function Canvas(){
+ const v=useV()
+ const {doc,data,s,m,p,layer,layers,model,setModel,prefs,setModal,zoomReset,tool,setTool,panel,page,pick,angle:crank,sim,setSim,geo,inspect,setFocus,collapsed,setCollapsed}=v
+ const [ref,{w,h}]=useSize<HTMLDivElement>()
+ const [pan,move]=useState(pt(0,0)),[z,setZoom]=useState(1)
+ const [menu,setMenu]=useState(''),[hover,pointAt]=useState<V>(),[start,markStart]=useState<{p:V,key?:string}>()
+ const [edit,setEdit]=useState<DimKey>()
+ const drag=useRef<{x:number,y:number,initial:V,handle?:string,moved?:boolean}|undefined>(undefined)
+ const stop=useRef(false)
+ const rider=page==='Fit'&&layer.rider
+ const b=bounds(data,model,layer,rider,prefs.dims)
+ const scale0=Math.max(.01,Math.min((w-82)/(b.right-b.left),(h-102)/(b.top-b.bottom)))
+ const scale=scale0*z,u=1/scale
+ const cx=w/2-(b.right+b.left)*scale/2+pan.x,cy=h/2+(b.top+b.bottom)*scale/2+pan.y+3
+ const pitch=m[sim+'Pitch']??0
+ const toPoint=(x:number,y:number)=>rot(pt((x-cx)/scale,(cy-y)/scale),-pitch)
+ const screen=(q:V)=>{let n=rot(q,pitch);return pt(cx+n.x*scale,cy-n.y*scale)}
+ useEffect(()=>{move(O);setZoom(1);setMenu('');setEdit(undefined);markStart(undefined)},[zoomReset,page])
+ useEffect(()=>{markStart(undefined)},[tool])
+ const zoom=(k:number,x=w/2,y=h/2)=>{
+    let next=clamp(z*k,.28,16),f=next/z
+    move(pt(pan.x*f+(x-w/2)*(1-f),pan.y*f+(y-h/2-3)*(1-f)));setZoom(next)
+ }
+ const mmStep=Math.pow(10,Math.round(Math.log10(120/scale)))
+ const ruler=[.5,1,2,5].map(n=>n*mmStep).find(n=>n*scale>=68)||mmStep
+ const step=25*scale*(scale<.42?2:scale>1.4?.25:1)
+ const front=p[sim+'Axle']??p.front
+ const keyNames=['bb','htTop','htBottom','ttA','ttB','dtA','dtB','rear','front','saddle','bar','stTop','crown','hands','csA','csB','ssA','ssB','post','pedal','stand']
+ const nearest=(q:V)=>{
+    const k=keyNames.filter(k=>p[k]).sort((a,b)=>dist(xy(p[a]),q)-dist(xy(p[b]),q))[0]
+    return dist(xy(p[k]),q)<13*u?{p:xy(p[k]),key:k}:{p:q}
+ }
+ const local=(e:React.PointerEvent|React.WheelEvent)=>{
+   const rect=ref.current!.getBoundingClientRect();return pt(e.clientX-rect.left,e.clientY-rect.top)
+ }
+ const isMark=['length','h','v','note','line','circle'].includes(tool)
+ const down=(e:React.PointerEvent<SVGSVGElement>)=>{
+   if(e.button===2)return
+   setMenu('');setEdit(undefined)
+   const q=local(e),world=toPoint(q.x,q.y)
+   if(isMark&&e.button===0){
+    let at=e.altKey?{p:world,key:undefined}:nearest(world)
+    if(!start){markStart(at);return}
+    if(dist(start.p,at.p)<.01)return
+    const mark:Mark={id:Date.now().toString(36),kind:tool as Mark['kind'],a:start.p,b:at.p,pa:start.key,pb:at.key,text:tool==='note'?'Note':'',offset:42,color:'#985021'}
+    v.commit({...data,doc:{...doc,drawing:{...doc.drawing,marks:[...doc.drawing.marks,mark]}}})
+    markStart(undefined)
+    if(tool==='note'){inspect('Drawing');v.setSub(mark.id)}
+    return
+   }
+   let handle=(e.target as Element).closest('[data-handle]')?.getAttribute('data-handle')||undefined
+   drag.current={x:e.clientX,y:e.clientY,initial:pan,handle}
+   stop.current=false
+   if(e.button===1||tool==='pan'||handle)e.currentTarget.setPointerCapture(e.pointerId)
+ }
+ const motion=(e:React.PointerEvent<SVGSVGElement>)=>{
+   const q=local(e),world=toPoint(q.x,q.y);pointAt(isMark?nearest(world).p:world)
+   if(!drag.current||!e.buttons)return
+   let a=drag.current
+   const dx=e.clientX-a.x,dy=e.clientY-a.y
+   if(Math.hypot(dx,dy)<3&&!a.moved)return
+   if(!e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.setPointerCapture(e.pointerId)
+   if(a.handle){
+    const adjust=(n:number)=>Math.round(n*(e.shiftKey?10:1))/(e.shiftKey?10:1)
+    const base=world
+    if(a.handle==='htTop')geo({frontMode:'stack',reach:adjust(base.x),stack:adjust(base.y)},!a.moved)
+    if(a.handle==='saddle')geo({saddleMode:'xy',saddleX:adjust(base.x),saddleY:adjust(base.y)},!a.moved)
+    if(a.handle==='bar')geo({frontMode:'bar',barX:adjust(base.x),barY:adjust(base.y)},!a.moved)
+    if(a.handle==='rear')geo({rearMode:'length',chainstay:adjust(Math.hypot(base.x,p.rear.y))},!a.moved)
+   }else move(off(a.initial,dx,dy))
+   a.moved=true;stop.current=true
+ }
+ const choose=(key:string)=>{if(!stop.current&&tool==='select'&&!rider)pick(key)}
+ const driveKey=(k:DimKey):[NumberKey|undefined,string,boolean]=>{
+   const methods:Record<string,[string,string]>={reach:['reach','stack'],stack:['stack','stack'],frontCenter:['frontCenter','front'],headLength:['headLength','front'],wheelbase:['frontCenter','wheelbase'],actualTop:['topLength','actual'],topLength:['topLength','top'],barX:['barX','bar'],barY:['barY','bar']}
+   const ends=methods[k]
+   if(ends)return [ends[0] as NumberKey,ends[1],v.g.frontMode!==ends[1]&&!(k==='headLength'&&['wheelbase','horizontal'].includes(v.g.frontMode))]
+   if(k==='chainstay'||k==='chainX')return [k,k==='chainstay'?'length':'horizontal',v.g.rearMode!==(k==='chainstay'?'length':'horizontal')]
+   if(k==='bbHeight'||k==='drop')return [k,k==='drop'?'drop':'height',v.g.bbMode!==(k==='drop'?'drop':'height')]
+   if(k==='seatCT'||k==='seatCC')return ['seatLength',k==='seatCC'?'cc':'ct',v.g.seatMode!==(k==='seatCC'?'cc':'ct')]
+   if(k==='seatAngle'||k==='saddleHeight')return [k,'polar',v.g.saddleMode!=='polar']
+   if(k==='forkAC')return ['forkLength','direct',v.g.forkMode!=='direct']
+   if(k==='headAngle')return [k,'',false]
+   return [undefined,'',false]
+ }
+ const applyDim=(k:DimKey,n:number)=>{
+  const [key,mode,change]=driveKey(k);if(!key)return
+  const field=['length','horizontal'].includes(mode)&&['chainstay','chainX'].includes(k)?'rearMode':['drop','height'].includes(mode)?'bbMode':['ct','cc'].includes(mode)?'seatMode':mode==='polar'?'saddleMode':mode==='direct'?'forkMode':'frontMode'
+  geo({[key]:n,...change&&{[field]:mode}});setEdit(undefined)
+ }
+ const originY=screen(pt(0,-m[sim+'BbHeight'])).y
+ const before=doc.drawing.overlay
+ const ground=-m[sim+'BbHeight']
+ return <div className="viewport" ref={ref} style={{backgroundSize:layer.grid?`${step}px ${step}px`:'',backgroundPosition:`${cx}px ${cy}px`}} data-grid={layer.grid}
+  onWheel={e=>{if((e.target as Element).closest('.pop,.cvtools'))return;const q=local(e);zoom(Math.exp(-clamp(e.deltaY,-260,260)*.00155),q.x,q.y)}} onContextMenu={e=>e.preventDefault()}>
+  <svg id="design-svg" className={'drawingSvg tool-'+tool} width={w} height={h} viewBox={`0 0 ${w} ${h}`} onPointerDown={down} onPointerMove={motion}
+   onPointerUp={()=>{drag.current=undefined}} onPointerCancel={()=>{drag.current=undefined}} onPointerLeave={()=>pointAt(undefined)} onDoubleClick={e=>{if(!isMark&&e.target===e.currentTarget)v.fit()}}>
+   <g transform={`translate(${cx} ${cy}) scale(${scale} ${-scale})`}>
+   {layer.ground&&<Line a={pt(-w*u-cx*u,ground)} b={pt(w*u*2,ground)} c="#becad5" w={u*1.1}/>}
+   <g transform={`rotate(${pitch})`}>
+    {before&&before.visible&&<image href={before.src} width={before.width} height={before.height} opacity={before.opacity} transform={`translate(${before.x} ${before.y}) rotate(${before.angle}) scale(1 -1)`} x={-before.width/2} y={-before.height/2}/>}
+    {v.ghost&&v.snapshot&&<g opacity=".38"><Bike scene={v.snapshot} layers={{...layer,wheels:true}} mode="print" uid="ghost"/></g>}
+    <Bike scene={data} layers={layer} mode={model} pick={choose} selected={panel==='Tubes'?v.id:''} front={front} crank={crank}/>
+    {layer.clear&&<Tags/>}
+    {layer.dims&&sim==='sagged'&&!rider&&<Dimensions scene={data} prefs={prefs} scale={scale} pick={k=>{if(!isMark&&tool==='select')setEdit(k)}}/>}
+    {layer.annotations&&<DrawMarks scene={data} prefs={prefs} u={u}/>}
+    {start&&hover&&<Dimension a={start.p} b={hover} da={0} u={u} c="#b9501e" text={fmt(dist(start.p,hover))}/>}
+    {isMark&&hover&&<Disc p={hover} r={6*u} stroke="#cc661e" w={1.8*u}/>}
+    {layer.handles&&tool==='select'&&sim==='sagged'&&['htTop','bar','rear','saddle'].map(k=><g key={k} data-handle={k} style={{cursor:'move'}}><Disc p={p[k]} r={9*u} fill="#1860dc" stroke="white" w={2*u}/><Disc p={p[k]} r={3*u} fill="white"/></g>)}
+   </g>
+   </g>
+  </svg>
+  <div className="cvtools left">
+   {collapsed&&<IconButton icon={PanelLeftOpen} title="Open inspector" onClick={()=>setCollapsed(false)}/>}
+   <IconButton icon={MousePointer2} title="Select a component" active={tool==='select'} onClick={()=>setTool('select')}/>
+   <IconButton icon={Move} title="Pan drawing" active={tool==='pan'} onClick={()=>setTool('pan')}/>
+   <IconButton icon={Ruler} title="Measure point to point (M)" active={isMark} onClick={()=>setTool(isMark?'select':'length')}/>
+   <div className="rule"/>
+   <button className="drop" onClick={()=>setMenu(menu==='model'?'':'model')}>{model==='bike'?'Complete bike':model==='frame'?'Frame layout':'Line drawing'}<ChevronDown size={13}/></button>
+  </div>
+  <div className="cvtools right">
+   <IconButton icon={Grid2x2} title="Grid (G)" active={layer.grid} onClick={()=>layers({grid:!layer.grid})}/>
+   <IconButton icon={ArrowRightLeft} title="Dimensions (D)" active={layer.dims} onClick={()=>layers({dims:!layer.dims})}/>
+   <div className="rule"/><button className="drop" onClick={()=>setMenu(menu==='layers'?'':'layers')}><Layers size={16}/>Layers<ChevronDown size={13}/></button>
+  </div>
+  {menu==='layers'&&<div className="pop layermenu">{layerNames.map(([k,n])=><Switch key={k} label={n} value={layer[k]} set={b=>layers({[k]:b})}/>)}</div>}
+  {menu==='model'&&<div className="pop viewmenu">{([['bike','Complete bike'],['frame','Frame layout'],['print','Line drawing']] as const).map(([k,n])=><button className="rowbtn" key={k} onClick={()=>{setModel(k);setMenu('');v.fit()}}>{n}{model===k&&<Check size={14}/>}</button>)}</div>}
+  {edit&&<div className="pop quickfield"><b>{nameDim[edit]}</b>
+    {driveKey(edit)[0]?<>
+     {driveKey(edit)[2]&&<p>This switches the controlling dimension to {nameDim[edit].toLowerCase()}.</p>}
+     <NumberBox v={m[edit]} auto label="Value" convert={prefs.unit} unit={edit.endsWith('Angle')?'°':'mm'} set={n=>applyDim(edit,n)}/>
+    </>:<p>Calculated from the frame and component settings.</p>}
+    <button className="textlink" onClick={()=>setEdit(undefined)}>Done</button>
+  </div>}
+  <div className="scaleWidget"><div className="axis"><i/>X<span>Y</span></div><div><span>{fmtU(ruler,prefs.unit,0)} {prefs.unit}</span><div className="rulebar" style={{width:ruler*scale}}/></div></div>
+  <div className="cvtools bottom">
+   <IconButton icon={Minus} title="Zoom out" onClick={()=>zoom(.8)}/>
+   <button className="percent" onClick={v.fit}>{Math.round(z*100)}%</button>
+   <IconButton icon={Plus} title="Zoom in" onClick={()=>zoom(1.25)}/>
+   <div className="rule"/><IconButton icon={Scan} title="Fit drawing (F)" onClick={v.fit}/>
+  </div>
+  {isMark?<div className="canvasnote">{start?'Pick the next point':'Pick a start point'} · Esc to finish</div>:sim!=='sagged'?<div className="canvasnote">{sim==='unloaded'?'Topped out':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmt(m[sim+'BbHeight'])} mm</div>:null}
+ </div>
+}
+

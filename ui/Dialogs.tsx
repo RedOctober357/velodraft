@@ -1,0 +1,231 @@
+import React,{useState,useEffect,useMemo} from 'react'
+import {Bot,ArrowRight,Check,Info,Settings,ChevronRight,ClipboardCheck,BookOpen,FolderOpen,Plus,CircleCheck,AlertTriangle,CircleAlert,Undo,Bookmark,Trash2,RefreshCcw,Printer,Save,ArrowUpRight,ArrowLeftRight,Scan,ExternalLink,X,RotateCcw,Camera,Boxes,Tags,FilePlus2} from 'lucide-react'
+import {Doc,firstPrefs,Prefs,Scene,Solution,G,references,Unit,DimKey,Drawing,GuideOptions,Shop} from './types'
+import {fmt,compact,signed} from './math'
+import {Button,IconButton,ModalBox,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
+import {useV} from './studio'
+import {NewBike} from './NewBike'
+import {MiniBike} from './Canvas'
+import {rpc,errorText,saveOutput} from './bridge'
+export const metricsList:Record<string,string>={
+ ...nameDim,mechTrail:'Mechanical trail',wheelFlop:'Wheel flop',seatExt:'Seat extension',upperExt:'Head extension · upper',lowerExt:'Head extension · lower',
+ wheelGap:'Rear tire to seat',chainstayGap:'Chainstay gap',seatstayGap:'Seatstay gap',ringGap:'Ring clearance',crankGap:'Crank clearance',toeClearance:'Toe projection',
+ frontGap:'Tire to down tube',crownGap:'Crown clearance',compressionGap:'Down tube at bottom-out',standGap:'Standover clearance',
+ gripX:'Grip X',gripY:'Grip Y',gripSpan:'Hand spacing',saddleX:'Saddle X',saddleY:'Saddle Y',postInsertion:'Post insertion',
+ minKnee:'Min knee angle',maxKnee:'Max knee angle',elbowAngle:'Elbow angle',frontLoad:'Front load',frameMass:'Tube mass',
+ csLength:'CS developed',ssLength:'SS developed',htx:'Jig head X',hty:'Jig head Y',dax:'Jig axle X',day:'Jig axle Y',staDiff:'Seat minus head'
+}
+export const metricUnit=(k:string)=>k.endsWith("Angle")||k==='staDiff'||k.endsWith('Knee')||k==='leanAngle'?'°':k==='frameMass'?'g':k==='frontLoad'?'%':'mm'
+export const inputDiff=(a:Doc,b:Doc)=>{
+ const rows:{name:string,a:string,b:string}[]=[]
+ function walk(x:any,y:any,key:string){
+  if(x===y)return
+  if(x&&y&&typeof x==='object'&&typeof y==='object'){for(const k of new Set([...Object.keys(x),...Object.keys(y)]))walk(x[k],y[k],(key?key+' · ':'')+k)}
+  else{
+   const str=(v:unknown)=>typeof v==='number'?compact(v,4):v==null?'—':typeof v==='object'?'Updated':String(v)
+   rows.push({name:key,a:str(x),b:str(y)})
+  }
+ }
+ for(const name of ['name','revision','notes','style','design'] as const)walk(a[name],b[name],name==='design'?'':name)
+ return rows
+}
+function Compare({proposal=false}:{proposal?:boolean}){
+ const v=useV(),{snapshot,doc,s,data,shareKey,removeProposal}=v
+ const [target,setTarget]=useState<Scene>()
+ const [only,toggle]=useState(true)
+ const [mode,set]=useState('Solved')
+ useEffect(()=>{if(proposal&&v.proposal){let doc=v.proposal.doc;rpc<Solution>('solve',{design:doc.design}).then(s=>setTarget({doc,s})).catch(v.problem)}},[proposal,v.proposal])
+ const stale=proposal&&v.proposal?.token!==shareKey
+ const a=proposal?data:snapshot,b=proposal?target:data
+ const apply=async()=>{
+    if(!b||stale)return
+    if(proposal){v.commit({...b,doc:{...b.doc,drawing:v.doc.drawing}});await removeProposal();v.say('Applied. Undo restores the prior revision.','ok')}
+    else if(a){v.commit(a);v.dismiss();v.say('Restored the comparison snapshot.','ok')}
+ }
+ const changed=useMemo(()=>a&&b?inputDiff(a.doc,b.doc):[],[a,b])
+ const csv=()=>{
+  if(!a||!b)return
+  const values=['Measurement,Unit,Reference,Current,Change',...Object.entries(metricsList).map(([k,label])=>[label,metricUnit(k),fmt(a.s.m[k],3),fmt(b.s.m[k],3),fmt(b.s.m[k]-a.s.m[k],3)].join(','))].join('\r\n')
+  saveOutput('Comparison '+doc.name,'csv','\ufeff'+values).then(file=>{if(file)v.say('Comparison exported','ok')}).catch(v.problem)
+ }
+ return <ModalBox title={proposal?'Review AI changes':'Compare designs'} wide extra="compare" close={v.dismiss} foot={<>
+  {!proposal&&<><Button icon={Camera} onClick={v.pin}>Capture current</Button><Button icon={FolderOpen} onClick={()=>v.open('',true)}>Open reference</Button>
+  {a&&<Button onClick={csv}>CSV</Button>}</>}
+  <span className="grow"/>
+  {proposal?<><Button onClick={()=>removeProposal().catch(v.problem)}>Dismiss proposal</Button><Button kind="primary" icon={Check} disabled={stale||!b} onClick={()=>apply().catch(v.problem)}>Apply changes</Button></>:<>
+  {a&&<Button icon={RotateCcw} onClick={()=>apply()}>Restore snapshot</Button>}<Button kind="primary" onClick={v.dismiss}>Done</Button></>}
+ </>}>
+  {!a||!b?<div className="pad"><Hint>{proposal?'Calculating the proposed geometry…':'Capture this design, then make changes to see the difference. Or open any .bcad or .velo as the reference.'}</Hint><MiniBike scene={data} uid="emptyCompare"/></div>:
+   <div className="compareGrid">
+    <div className="compareLeft">
+     {proposal&&<p className="message">{v.proposal?.note}</p>}
+     {stale&&<Hint warning>Your open design has changed. Dismiss the proposal and ask Codex to load the current revision.</Hint>}
+     <div className="twoBikes dotgrid"><div><b>{proposal?'Current':a.doc.name}</b><MiniBike scene={a} uid="a"/></div><div><b>{proposal?'Proposed':b.doc.name}</b><MiniBike scene={b} uid="b"/></div></div>
+     {!proposal&&<Switch label="Overlay reference in editor" value={v.ghost} set={v.setGhost}/>}
+     {b.s.issues.map((i,j)=><Hint key={j} warning>{i.text}</Hint>)}
+    </div>
+    <div className="compareRight"><Segment value={mode} onChange={set} options={[['Solved','Measurements'],['Inputs','Inputs ('+changed.length+')']]}/>
+     {mode==='Solved'&&<Switch label="Only changed dimensions" value={only} set={toggle}/>}
+     <table className="table"><thead><tr><th>Dimension</th><th>{proposal?'Now':'Ref'}</th><th>{proposal?'New':'Current'}</th>{mode==='Solved'&&<th>Change</th>}</tr></thead><tbody>
+      {mode==='Solved'?Object.entries(metricsList).map(([k,label])=>{
+        const from=a.s.m[k],to=b.s.m[k],diff=to-from
+        if(only&&Math.abs(diff)<.001)return null
+        return <tr key={k}><td>{label} <small>{metricUnit(k)}</small></td><td>{fmt(from,2)}</td><td>{fmt(to,2)}</td><td className={diff?'blueink':''}>{signed(diff,2)}</td></tr>
+      }):changed.map((q,i)=><tr key={i}><td>{q.name}</td><td>{q.a}</td><td>{q.b}</td></tr>)}
+      </tbody></table>
+      {!changed.length&&<p className="pad">Inputs match.</p>}
+    </div>
+   </div>}
+ </ModalBox>
+}
+function ProjectDetails(){
+ const v=useV(),{doc,prefs,pref}=v
+ const [name,setName]=useState(doc.name),[revision,rev]=useState(doc.revision),[notes,memo]=useState(doc.notes)
+ const save=async(template=false)=>{
+    await v.patch({name:name.trim(),revision,notes})
+    if(template){
+     let templates=[{...doc,name:name.trim(),notes:'',revision:'A',drawing:{marks:[],overlay:null}},...prefs.templates.filter(t=>t.name!==name.trim())].slice(0,30)
+     pref({templates});v.say('Added to New bike starting points','ok')
+    }
+    v.dismiss()
+ }
+ return <ModalBox title="Project details" foot={<><Button icon={Bookmark} disabled={!name.trim()} onClick={()=>save(true)}>Save as template</Button><div className="grow"/><Button onClick={v.dismiss}>Cancel</Button><Button kind="primary" onClick={()=>save()} disabled={!name.trim()}>Apply</Button></>}>
+  <div className="pad stack">
+   <label className="fieldLabel">Design name<input autoFocus className="field" value={name} maxLength={100} onChange={e=>setName(e.target.value)}/></label>
+   <label className="fieldLabel">Revision<input className="field" value={revision} maxLength={25} onChange={e=>rev(e.target.value)}/></label>
+   <label className="fieldLabel">Build notes<textarea className="field" rows={6} value={notes} maxLength={12000} onChange={e=>memo(e.target.value)}/></label>
+   {doc.hardware.bikecad&&<Hint>Imported from BikeCAD {doc.hardware.bikecad}. The original remains unchanged.</Hint>}
+   <p>Templates preserve the design and finish. Notes, sketches and reference photos are left out.</p>
+  </div>
+ </ModalBox>
+}
+function Checks(){
+ const v=useV()
+ const {doc,s,g,m}=v
+ const go=(area:string)=>{
+   v.dismiss()
+   if(area==='cs'||area==='ss'||area==='csL'||area==='ssL'){v.setStay(area);v.go('Stays');return}
+   if(area==='fit'){v.go('Fit');return}
+   if(s.tubes[area])v.pick(area)
+   else if(area==='frame')v.inspect('Geometry')
+   else if(area==='wheels')v.inspect('Wheels')
+   else v.pick(area==='cockpit'?'bar':area==='fork'?'fork':'drive')
+ }
+ return <ModalBox title="Design checks" foot={<Button kind="primary" onClick={v.dismiss}>Done</Button>}>
+  <div className="pad stack">
+    {!s.issues.length&&!doc.sourceWarnings.length&&<div className="okmsg"><CircleCheck size={17}/>No conflicts in the checks below</div>}
+    {s.issues.map((i,j)=><button key={j} className={'checkItem '+i.level} onClick={()=>go(i.area)}><AlertTriangle size={17}/><span>{i.text}</span><ChevronRight size={15}/></button>)}
+    {doc.sourceWarnings.map((n,i)=><Hint warning key={i}>{n}</Hint>)}
+    <h3>Modeled clearance</h3>
+    <NumControl/>
+    {['wheelGap','chainstayGap','seatstayGap','crankGap','ringGap','frontGap','compressionGap','crownGap','toeClearance','standGap'].map(k=><Stat key={k} label={metricsList[k]} n={m[k]} warn={m[k]<g.minGap}/>)}
+    <Hint>Values are estimates. A round tire section, the modeled tube profiles and simple crank envelopes are used. Toe clearance is a side projection. Confirm the actual parts and frame alignment. Structural strength is outside these checks.</Hint>
+  </div>
+ </ModalBox>
+}
+function NumControl(){
+ const {g,geo}=useV()
+ return <NumberBox label="Flag gaps below" v={g.minGap} min={0} set={minGap=>geo({minGap})}/>
+}
+
+
+
+function Preferences(){
+ const v=useV(),{prefs,pref}=v
+ return <ModalBox title="Settings" foot={<Button kind="primary" onClick={v.dismiss}>Done</Button>}>
+  <div className="pad stack">
+   <h3>Drawing</h3>
+   <div className="fieldpair"><label>Length fields</label><Segment value={prefs.unit} options={[['mm','mm'],['in','inch']]} onChange={(unit:Unit)=>pref({unit})}/></div>
+   <Select inline label="Dimension decimals" value={String(prefs.digits)} set={n=>pref({digits:+n})} options={['0','1','2','3']}/>
+   <p>Workshop schedules and files stay in millimeters. Type a fraction or a simple calculation into a numeric field. Shift + ↑ or ↓ changes a value by ten steps.</p>
+   <h3>Shop</h3>
+   <label className="fieldLabel">Drawing title block<input className="field" value={prefs.print.stamp} maxLength={48} onChange={e=>pref({print:{...prefs.print,stamp:e.target.value}})}/></label>
+   <Select label="Preferred paper" value={prefs.print.paper} set={paper=>pref({print:{...prefs.print,paper:paper as any}})} options={['Letter','A4','A3','Tabloid','Roll']}/>
+   <div className="row"><Button onClick={()=>v.setModal('dies')}>Bending dies</Button><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>Component references</Button></div>
+   <h3>Files on this PC</h3>
+   <p>New projects, named templates, die settings and print preferences are local. Recent saves keep up to 50 backup copies on this PC.</p>
+   <div className="row"><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'history'}).catch(v.problem)}>Previous versions</Button><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'drafts'}).catch(v.problem)}>Drafts</Button></div>
+   {prefs.templates.length>0&&<><h3>Saved templates</h3>{prefs.templates.map((item,i)=><div className="row" key={i}><span className="grow">{item.name}</span><IconButton title="Remove template" icon={Trash2} onClick={()=>pref({templates:prefs.templates.filter((_,j)=>j!==i)})}/></div>)}</>}
+   <p>Velodraft {v.state.version} · Windows x64</p>
+  </div>
+ </ModalBox>
+}
+function Help(){
+ const v=useV()
+ return <ModalBox title="Working in Velodraft" foot={<><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>References</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
+  <div className="pad stack">
+   <h3>From design to drawing</h3>
+   <p>Start a new bike, drag a .bcad file into the window or choose Open. The editable copy saves as .velo. Click a part in the side view to inspect it.</p>
+   <p>Pick a measurement method in Geometry. Changing methods captures the current shape at full precision. Select a blue dimension to edit it, or turn on drag handles in Layers.</p>
+   <p>Use Stays for tube shape, feed marks and bend rotations. In Notching, identify A and B before moving stock. Use the reference stripes on the clock, paper wrap and tracing collar.</p>
+   <p>Compare your bike to an open-file reference or a snapshot. Changing a value recalculates the entire design, including the shop sheets.</p>
+   <table className="table"><tbody>{[['Ctrl + N / O','New / open'],['Ctrl + S','Save'],['Ctrl + P','Export or preview PDF'],['Ctrl + Z / Y','Undo / redo'],['1 – 5','Switch workspaces'],['F / Ctrl + 0','Fit drawing'],['D / G','Dimensions / grid'],['M','Measure between points'],['Esc','Exit tool or close panel'],['Scroll / drag','Zoom / pan'],['Shift while dragging','0.1 mm increments']].map(([k,n])=><tr key={k}><td>{n}</td><td>{k}</td></tr>)}</tbody></table>
+  </div>
+ </ModalBox>
+}
+function Sources(){
+ const v=useV()
+ return <ModalBox title="Component references" foot={<Button onClick={v.dismiss} kind="primary">Done</Button>}>
+ <div className="pad stack"><p>Open manufacturer references in your default browser. Presets describe geometry envelopes. Check the exact model, revision, tolerances and measured part before building.</p>
+ {Object.entries(references).sort(([k],[q])=>Number(q===v.sub)-Number(k===v.sub)).map(([key,r])=><div key={key} className="sourceRow">
+  <button className="textlink" onClick={()=>rpc('openReference',{key}).catch(v.problem)}>{r.title} <ExternalLink size={14}/></button>
+  <p>{r.note}</p>
+ </div>)}
+ </div></ModalBox>
+}
+function AI(){
+ const v=useV()
+ return <ModalBox title="Share with Codex" foot={<><Button onClick={()=>rpc('openFolder',{kind:'ai'}).catch(v.problem)} icon={FolderOpen}>AI projects</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
+  <div className="pad stack">
+    <Switch value={v.sharing} set={v.share} label="Share this design" sub={v.sharing?'Live until you stop sharing or close this file':'Turn on for this window only'}/>
+    <Hint>Sharing makes the current design, notes and settings available to a local Velodraft MCP client. Reference images and sketches stay in this window. Data a client reads may be sent to its AI service.</Hint>
+    <h3>Try this in Codex</h3>
+    <p className="message">Use Velodraft to read the shared bike. Try a 5 mm shorter chainstay. Compare tire, crank and chainring clearance, then send the change for review.</p>
+    <p>The local server edits a private copy. Proposals require review. Accepting an edit adds an undo step. Saving to disk is separate.</p>
+    {v.proposal&&<Button icon={Bot} onClick={()=>v.setModal('proposal')}>Review pending changes</Button>}
+    <p>Restart Codex after the server is registered. To work offline on separate .velo or .bcad copies, use the AI projects folder.</p>
+    <div className="filedetail">{v.state.aiFolder}</div>
+  </div>
+ </ModalBox>
+}
+function ExitPrompt(){
+ const v=useV(),close=v.modal==='close'
+ const complete=async(action:'keep'|'save'|'discard')=>{
+    if(action==='save'&&!await v.save())return
+    if(close){
+      if(action==='keep')await rpc('draft',{doc:v.doc,path:v.path})
+      await rpc('prefs',{prefs:v.prefs});await rpc('quit',{keep:action==='keep'})
+    }else v.proceed()
+ }
+ return <ModalBox title="Save your changes?" small x={false} foot={<><Button kind="quiet" onClick={v.dismiss}>Cancel</Button><div className="grow"/><Button kind="danger" onClick={()=>complete('discard').catch(v.problem)}>Discard</Button><Button kind="primary" onClick={()=>complete('save').catch(v.problem)}>Save</Button></>}>
+ <div className="pad stack"><p>{v.doc.name} has unsaved changes.</p>{close&&<Button onClick={()=>complete('keep').catch(v.problem)}>Keep a recovery draft and close</Button>}</div>
+ </ModalBox>
+}
+function Recovery(){
+ const v=useV()
+ return <ModalBox title="Recover a draft" foot={<Button kind="primary" onClick={v.dismiss}>Start fresh</Button>}>
+  <div className="pad stack"><p>Unsaved work was found on this PC. Open it as a new copy or leave it here for later.</p>
+   {(v.state.recover as (import('./bridge').FileResult&{savedAt:number,recovery:string})[])?.map((r,i)=>
+    <div className="row" key={i}><div className="grow"><b>{r.doc.name}</b><p>{new Date(r.savedAt*1000).toLocaleString()}</p></div>
+     <Button onClick={async()=>{await v.load(r,false);await rpc('draft',{doc:r.doc});await rpc('removeDraft',{key:r.recovery})}}>Open draft</Button>
+    </div>)}
+  </div>
+ </ModalBox>
+}
+export function Dialogs(){
+ const v=useV()
+ switch(v.modal){
+  case 'new':return <NewBike/>
+  case 'compare':case 'proposal':return <Compare proposal={v.modal==='proposal'}/>
+  case 'issues':return <Checks/>
+  case 'close':case 'discard':return <ExitPrompt/>
+  case 'name':return <ProjectDetails/>
+  case 'settings':return <Preferences/>
+  case 'recovery':return <Recovery/>
+  case 'help':return <Help/>
+  case 'share':return <AI/>
+  case 'sources':return <Sources/>
+  default:return null
+ }
+}
+

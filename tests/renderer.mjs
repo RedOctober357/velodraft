@@ -1,0 +1,50 @@
+// Integration harness for the compiled UI with the real solver on stdio.
+// Uses a disposable headless test instance. No HTTP server or user profile.
+import {chromium} from 'playwright-core'
+import {spawn} from 'node:child_process'
+import {createInterface} from 'node:readline'
+import {pathToFileURL} from 'node:url'
+import path from 'node:path'
+import {readFile,mkdir,writeFile} from 'node:fs/promises'
+import {existsSync} from 'node:fs'
+export async function renderer({width=1536,height=960,dir='.test-output',launch,engine='target/debug/engine.exe'}={}){
+ await mkdir(dir,{recursive:true})
+ const child=spawn(path.resolve(engine),[],{windowsHide:true,stdio:['pipe','pipe','inherit']})
+ const lines=createInterface({input:child.stdout})
+ const queue=[]
+ lines.on('line',s=>{const r=JSON.parse(s),[ok,no]=queue.shift();if(r.error)no(Error(r.error));else ok(r.value)})
+ const call=(cmd,args={})=>new Promise((ok,no)=>{queue.push([ok,no]);child.stdin.write(JSON.stringify({cmd,args})+'\n')})
+ const locations=[process.env.BROWSER_PATH,'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe','C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe']
+ const browser=await chromium.launch({headless:true,executablePath:locations.find(f=>f&&existsSync(f))})
+ const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1})
+ const errors=[]
+ page.on('pageerror',e=>{console.error(e);errors.push(e.message)})
+ page.on('console',m=>{if(['warning','error'].includes(m.type())){console.log(m.type(),m.text().slice(0,220));if(m.type()==='error')errors.push(m.text())}})
+ const memory={exports:[],launch,dir}
+ await page.exposeFunction('testBridge',async(cmd,args)=>{
+   if(cmd==='boot')return {version:'1.0.0',recent:[],prefs:memory.prefs||{},launch:memory.launch,test:true,aiFolder:'AI projects'}
+   if(cmd==='export'){
+    const out=path.join(dir,args.name+'.'+args.ext)
+    await writeFile(out,Buffer.from(args.base64,'base64'));memory.exports.push(out);return out
+   }
+   if(cmd==='title'||cmd==='draft'||cmd==='prefs'){memory[cmd]=args[cmd]||args;return true}
+   if(cmd==='share'){memory.shared=args.doc;return {token:'demo'}}
+   if(cmd==='poll')return memory.proposal||null
+   if(cmd==='resolve'){memory.proposal=null;return true}
+   if(cmd==='save'){memory.saved=structuredClone(args.doc);return path.join(dir,'drawing.velo')}
+   if(cmd==='open')return memory.open||null
+   if(cmd==='ready'){memory.ready=true;return true}
+   if(['shareOff','openFolder','openReference','quit','report'].includes(cmd))return true
+   return call(cmd,args)
+ })
+ page.setDefaultTimeout(6500)
+ const shot=async(name)=>{
+   await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(140)
+   const filepath=path.resolve(dir,name+'.png')
+   await page.screenshot({path:filepath,animations:'disabled'})
+   console.log(path.basename(filepath));return filepath
+ }
+ const load=async()=>{await page.goto(pathToFileURL(path.resolve('dist/index.html')).href);await page.locator('#design-svg').waitFor()}
+ const close=async()=>{child.stdin.end();await browser.close()}
+ return {page,memory,call,shot,close,load,errors}
+}

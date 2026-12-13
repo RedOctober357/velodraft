@@ -1,1 +1,85 @@
-fn main() {}
+#![cfg_attr(target_os="windows",windows_subsystem="windows")]
+mod desktop;
+use std::{borrow::Cow,fs,path::PathBuf,time::{Instant,Duration},panic::AssertUnwindSafe};
+use serde_json::{json,Value};
+use tao::{dpi::LogicalSize,event::{Event, WindowEvent},event_loop::{ControlFlow,EventLoopBuilder},window::{WindowBuilder,Icon}};
+use velodraft::storage::{data_dir,save_json};
+use wry::{WebViewBuilder,WebContext,DragDropEvent,NewWindowResponse,http::Response};
+
+enum Ui{Call(String),Open(PathBuf)}
+fn main(){
+    if let Err(e)=run(){
+        let message=format!("Velodraft could not start.\n\n{e}\n\nCheck that the Microsoft Edge WebView2 Runtime is available.");
+        let _=save_json(&data_dir().join("startup-error.json"),&json!({"error":message}),true);
+        if !std::env::args().any(|a|a=="--self-test"){
+            rfd::MessageDialog::new().set_title("Velodraft").set_description(&message).set_level(rfd::MessageLevel::Error).show();
+        }
+    }
+}
+fn run()->Result<(),Box<dyn std::error::Error>>{
+    let test=std::env::args().any(|x|x=="--self-test");
+    let launch=std::env::args_os().skip(1).map(PathBuf::from).find(|p|p.is_file());
+    let start=Instant::now();let timeout=start+Duration::from_secs(38);
+    let event_loop=EventLoopBuilder::<Ui>::with_user_event().build();
+    let ipc=event_loop.create_proxy();let drop_proxy=event_loop.create_proxy();
+    let icon=Icon::from_rgba(include_bytes!("../dist/brand.rgba").to_vec(),128,128).ok();
+    let window=WindowBuilder::new().with_title("Velodraft").with_visible(!test).with_window_icon(icon)
+        .with_inner_size(LogicalSize::new(1450,920)).with_min_inner_size(LogicalSize::new(970,640))
+        .with_maximized(!test).build(&event_loop)?;
+    fs::create_dir_all(data_dir())?;
+    let mut context=WebContext::new(Some(data_dir().join("WebView")));
+    let mut app=desktop::Desktop::new(test,launch);
+    let web=WebViewBuilder::new_with_web_context(&mut context)
+     .with_devtools(false).with_background_color((245,247,250,255))
+     .with_custom_protocol("velodraft".into(),|_,r|{
+       let (mime,data):(&str,&'static [u8])=match r.uri().path(){
+        ""|"/"|"/index.html"=>("text/html; charset=utf-8",include_bytes!("../dist/index.html")),
+        "/app.js"=>("text/javascript; charset=utf-8",include_bytes!("../dist/app.js")),
+        "/app.css"=>("text/css; charset=utf-8",include_bytes!("../dist/app.css")),
+        _=>return Response::builder().status(404).body(Cow::Borrowed(&[][..])).unwrap()
+       };
+       Response::builder().header("Content-Type",mime).header("Cache-Control","no-store").header("X-Content-Type-Options","nosniff").body(Cow::Borrowed(data)).unwrap()
+     })
+     .with_navigation_handler(|url|{
+        ["velodraft://localhost","http://velodraft.localhost","https://velodraft.localhost"].iter()
+            .any(|origin|url.trim_end_matches('/')==*origin || url==format!("{origin}/index.html"))
+     })
+     .with_new_window_req_handler(|_,_|NewWindowResponse::Deny)
+     .with_ipc_handler(move |msg|{let _=ipc.send_event(Ui::Call(msg.into_body()));})
+     .with_drag_drop_handler(move |event|{
+         if let DragDropEvent::Drop{paths,..}=event{if let Some(path)=paths.into_iter().next(){let _=drop_proxy.send_event(Ui::Open(path));}}
+         true
+     })
+     .with_url("velodraft://localhost/").build(&window)?;
+    event_loop.run(move |evt,_,flow|{
+        *flow=if !app.ready{ControlFlow::WaitUntil(timeout)}else{ControlFlow::Wait};
+        if !app.ready&&Instant::now()>timeout {
+            app.ready=true;
+            let _=save_json(&data_dir().join("startup-error.json"),&json!({"error":"Editor startup timed out","address":web.url().ok()}),true);
+            if test{app.exit=true;}
+        }
+        match evt{
+            Event::UserEvent(Ui::Call(payload))=>{
+                if let Ok(v)=serde_json::from_str::<Value>(&payload){
+                    let id=v["id"].as_u64().unwrap_or(0);
+                    let cmd=v["cmd"].as_str().unwrap_or("");
+                    let r=std::panic::catch_unwind(AssertUnwindSafe(||app.handle(cmd,&v["args"],&window)))
+                      .unwrap_or_else(|_|Err("Unable to process this input. Your previous design is still open.".into()));
+                    let reply=match r{Ok(data)=>json!({"value":data}),Err(error)=>json!({"error":error})};
+                    let _=web.evaluate_script(&format!("window.vdReply({id},{reply});"));
+                }
+            }
+            Event::UserEvent(Ui::Open(path))=>{
+                let r=app.open(&path).unwrap_or_else(|e|json!({"error":e}));
+                let _=web.evaluate_script(&format!("window.vdEvent('drop',{r})"));
+            }
+            Event::WindowEvent{event:WindowEvent::CloseRequested,..}=>{
+                if test||!app.ready{app.exit=true}
+                else{let _=web.evaluate_script("window.vdEvent('close',null)");}
+            }
+            _=>{}
+        }
+        if app.exit{app.finish();*flow=ControlFlow::Exit}
+    })
+}
+

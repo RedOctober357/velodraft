@@ -1,0 +1,215 @@
+//! Desktop-only file boundary. All original BikeCAD files are read-only.
+//! Exports go through a native Save dialog. No listening socket is required.
+use base64::{Engine,engine::general_purpose::STANDARD};
+use std::{fs,collections::HashMap,path::{Path,PathBuf},process::Command,time::SystemTime};
+use serde_json::{Value,json};
+use tao::window::Window;
+use rfd::FileDialog;
+use velodraft::{request,storage::*,project::{normalize,solve_doc}};
+use std::hash::{DefaultHasher,Hash,Hasher};
+
+fn extension(path:&Path)->String{
+    path.extension().and_then(|s|s.to_str()).unwrap_or_default().to_ascii_lowercase()
+}
+fn stamp_file(path:&Path)->Result<u64,String>{
+    let mut h=DefaultHasher::new();read(path)?.hash(&mut h);Ok(h.finish())
+}
+fn safe_stem(s:&str)->String{
+    let stem:String=s.trim().chars().take(128).map(|c|if c.is_control()||r#"\/:*?"<>|"#.contains(c){'-'}else{c}).collect();
+    if ensure_name(&stem).is_ok(){stem}else{"Bike".into()}
+}
+fn set_extension(mut path:PathBuf,ext:&str)->Result<PathBuf,String>{
+    if extension(&path)=="bcad"{return Err("BikeCAD source files are protected. Choose a new name.".into())}
+    if extension(&path)!=ext{
+        let mut name=path.file_name().ok_or("Choose a file name.")?.to_os_string();
+        name.push(format!(".{ext}"));path.set_file_name(name);
+        if path.exists(){return Err("The destination already exists. Select it explicitly to replace it.".into())}
+    }
+    if path.is_symlink(){return Err("Choose a regular destination file.".into())}
+    Ok(path)
+}
+pub struct Desktop{
+    pub live:WindowShare,
+    pub test:bool,
+    pub ready:bool,
+    pub exit:bool,
+    known:HashMap<PathBuf,u64>,
+    recent:Vec<PathBuf>,
+    last_dir:Option<PathBuf>,
+    launch:Option<PathBuf>,
+    draft:PathBuf,
+    keep_draft:bool,
+}
+impl Desktop{
+    pub fn new(test:bool,launch:Option<PathBuf>)->Self{
+        let recent=read_json(&data_dir().join("recent.json")).ok()
+            .and_then(|v|serde_json::from_value::<Vec<PathBuf>>(v).ok()).unwrap_or_default();
+        let last_dir=recent.first().and_then(|p|p.parent().map(PathBuf::from));
+        let live=WindowShare::default();
+        let draft=data_dir().join("Drafts").join(format!("{}.json",live.id));
+        Self{live,test,ready:false,exit:false,known:HashMap::new(),recent,last_dir,launch,draft,keep_draft:false}
+    }
+    fn remember(&mut self,path:&Path){
+        self.recent.retain(|p|p!=path);self.recent.insert(0,path.to_owned());self.recent.truncate(12);
+        self.last_dir=path.parent().map(PathBuf::from);
+        if !self.test{let _=save_json(&data_dir().join("recent.json"),&json!(self.recent),true);}
+    }
+    pub fn open(&mut self,path:&Path)->Result<Value,String>{
+        let ext=extension(path);
+        if !matches!(ext.as_str(),"velo"|"bcad"){return Err("Open a .velo project or .bcad design.".into())}
+        let doc=read_doc(path)?;
+        solve_doc(&doc)?;
+        self.remember(path);
+        if ext=="velo"{
+            self.known.insert(path.to_owned(),stamp_file(path)?);
+            Ok(json!({"doc":doc,"path":path}))
+        }else{Ok(json!({"doc":doc,"source":path,"path":""}))}
+    }
+    fn suggest(&self,window:&Window)->FileDialog{
+        let mut dialog=FileDialog::new().set_parent(window);
+        if let Some(dir)=self.last_dir.as_ref().filter(|p|p.is_dir()){dialog=dialog.set_directory(dir);}
+        dialog
+    }
+    fn drafts(&self)->Vec<Value>{
+        let mut list=vec![];
+        if let Ok(entries)=fs::read_dir(data_dir().join("Drafts")){
+            for file in entries.flatten(){
+                let path=file.path();
+                if extension(&path)!="json"||path==self.draft{continue}
+                let dt=fs::metadata(&path).and_then(|v|v.modified()).unwrap_or(SystemTime::UNIX_EPOCH);
+                if let Ok(rec)=read_json(&path){
+                    if let Ok(doc)=normalize(rec["doc"].clone()){
+                        if solve_doc(&doc).is_ok(){
+                            list.push((dt,json!({"doc":doc,"path":"","recovery":path.file_stem(),"savedAt":dt.duration_since(SystemTime::UNIX_EPOCH).unwrap_or_default().as_secs()})));
+                        }
+                    }
+                }
+            }
+        }
+        list.sort_by_key(|f|std::cmp::Reverse(f.0));list.into_iter().take(5).map(|f|f.1).collect()
+    }
+    fn remove_draft(&self){
+        if self.draft.is_file(){let _=fs::remove_file(&self.draft);}
+    }
+    pub fn finish(&self){self.live.stop();if !self.keep_draft{self.remove_draft();}}
+    fn save(&mut self,args:&Value,window:&Window)->Result<Value,String>{
+        let doc=normalize(args["doc"].clone())?;
+        solve_doc(&doc)?;
+        let chosen=args["path"].as_str().map(PathBuf::from).filter(|p|self.known.contains_key(p)&&extension(p)=="velo");
+        let path=if let Some(path)=chosen{
+            if !path.exists()||self.known.get(&path)!=Some(&stamp_file(&path)?){
+                return Err("The original file changed outside Velodraft. Use Save as to keep both versions.".into())
+            }
+            path
+        }else{
+            let name=safe_stem(doc["name"].as_str().unwrap_or("Bike"));
+            let Some(file)=self.suggest(window).set_title("Save a Velodraft project")
+                .set_file_name(format!("{name}.velo")).add_filter("Velodraft project",&["velo"]).save_file()else{return Ok(Value::Null)};
+            set_extension(file,"velo")?
+        };
+        if path.exists(){
+            let backup=data_dir().join("Previous").join(format!("{}-{}.velo",safe_stem(path.file_stem().and_then(|k|k.to_str()).unwrap_or("bike")),unique()));
+            atomic(&backup,read(&path)?.as_bytes(),false)?;
+            if let Ok(files)=fs::read_dir(data_dir().join("Previous")){
+                let mut entries=files.flatten().filter(|e|extension(&e.path())=="velo").collect::<Vec<_>>();
+                entries.sort_by_key(|f|std::cmp::Reverse(f.metadata().and_then(|m|m.modified()).unwrap_or(SystemTime::UNIX_EPOCH)));
+                for e in entries.into_iter().skip(50){let _=fs::remove_file(e.path());}
+            }
+        }
+        save_json(&path,&doc,true)?;
+        self.known.insert(path.clone(),stamp_file(&path)?);
+        self.remember(&path);
+        Ok(json!(path))
+    }
+    fn export(&self,args:&Value,window:&Window)->Result<Value,String>{
+        let ext=args["ext"].as_str().ok_or("Choose an export format.")?;
+        let name=safe_stem(args["name"].as_str().unwrap_or("Frame"));
+        let filetype=match ext{"pdf"=>"PDF drawing","svg"=>"SVG drawing","csv"=>"CSV table","stl"=>"STL guide",
+            "dxf"=>"DXF drawing","png"=>"PNG image","zip"=>"ZIP archive","json"=>"JSON data","txt"=>"Text",
+            _=>return Err("Choose a supported format.".into())};
+        let bytes=STANDARD.decode(args["base64"].as_str().ok_or("Empty file.")?).map_err(|e|e.to_string())?;
+        if ext=="pdf"&&!bytes.starts_with(b"%PDF-"){return Err("Invalid PDF.".into())}
+        let preview=args["preview"]==true&&ext=="pdf";
+        let path=if preview||self.test{
+            data_dir().join(if self.test{"Test exports"}else{"Print"}).join(format!("{name}-{}.{}",unique(),ext))
+        }else{
+            let Some(file)=self.suggest(window).set_title(format!("Export {filetype}")).set_file_name(format!("{name}.{ext}"))
+                .add_filter(filetype,&[ext]).save_file()else{return Ok(Value::Null)};
+            set_extension(file,ext)?
+        };
+        atomic(&path,&bytes,true)?;
+        if preview&&!self.test{
+            Command::new("explorer.exe").arg(&path).spawn().map_err(explain)?;
+        }
+        Ok(json!(path))
+    }
+    pub fn handle(&mut self,cmd:&str,a:&Value,window:&Window)->Result<Value,String>{
+        let data=data_dir();
+        match cmd{
+            "boot"=>{
+                let (mut launch,mut error)=(Value::Null,Value::Null);
+                if let Some(path)=self.launch.take(){match self.open(&path){Ok(v)=>launch=v,Err(e)=>error=json!(e)}}
+                let prefs=read_json(&data.join("settings.json")).unwrap_or(json!({}));
+                let recover=if launch.is_null(){self.drafts()}else{vec![]};
+                return Ok(json!({"launch":launch,"error":error,"prefs":prefs,"test":self.test,"recent":self.recent,
+                    "aiFolder":documents(),"version":env!("CARGO_PKG_VERSION"),"recover":recover}))
+            }
+            "ready"|"failed"=>{
+                self.ready=true;
+                if self.test{save_json(&data.join("self-test.json"),&json!({"result":cmd,"data":a}),true)?;self.exit=true;}
+            }
+            "title"=>{
+                let title=a["name"].as_str().unwrap_or("Drawing").replace(['\n','\r','\0']," ");
+                window.set_title(&format!("{title}{}  —  Velodraft",if a["dirty"]==true{" *"}else{""}))
+            }
+            "open"=>{
+                let path=if let Some(s)=a["target"].as_str().filter(|p|!p.is_empty()){
+                    let p=PathBuf::from(s);
+                    if !self.recent.contains(&p)&&!self.known.contains_key(&p)&&!p.starts_with(documents()){return Err("Use Open to choose this project.".into())}p
+                }else{
+                    let mut d=self.suggest(window).set_title("Open design").add_filter("Bicycle designs",&["velo","bcad"])
+                        .add_filter("Velodraft",&["velo"]).add_filter("BikeCAD",&["bcad"]);
+                    if a["ai"]==true{fs::create_dir_all(documents()).map_err(explain)?;d=d.set_directory(documents());}
+                    let Some(file)=d.pick_file()else{return Ok(Value::Null)};file
+                };
+                return self.open(&path)
+            }
+            "save"=>return self.save(a,window),
+            "export"=>return self.export(a,window),
+            "photo"=>{
+                let Some(file)=self.suggest(window).set_title("Choose reference photo").add_filter("Images",&["png","jpg","jpeg","webp"]).pick_file()else{return Ok(Value::Null)};
+                let ext=match extension(&file).as_str(){"png"=>"png","jpg"|"jpeg"=>"jpeg","webp"=>"webp",_=>return Err("Choose a PNG, JPEG or WebP.".into())};
+                if fs::metadata(&file).map_err(explain)?.len()>12*1024*1024{return Err("Use an image smaller than 12 MB.".into())}
+                return Ok(json!(format!("data:image/{ext};base64,{}",STANDARD.encode(fs::read(file).map_err(explain)?))))
+            }
+            "openFolder"=>{
+                let folder=match a["kind"].as_str(){Some("history")=>data.join("Previous"),Some("drafts")=>data.join("Drafts"),_=>documents()};
+                fs::create_dir_all(&folder).map_err(explain)?;
+                if !self.test{Command::new("explorer.exe").arg(folder).spawn().map_err(explain)?;}
+            }
+            "openReference"=>{
+                let refs:Value=serde_json::from_str(include_str!("sources.json")).unwrap();
+                let key=a["key"].as_str().ok_or("Select a reference.")?;
+                let url=refs[key]["url"].as_str().filter(|s|s.starts_with("https://")).ok_or("Unknown source.")?;
+                if !self.test{Command::new("explorer.exe").arg(url).spawn().map_err(explain)?;}
+            }
+            "draft"=>if a["doc"].is_null(){self.remove_draft()}else{save_json(&self.draft,a,true)?},
+            "removeDraft"=>{
+                let key=a["key"].as_str().ok_or("Choose a draft.")?;
+                if !key.is_empty()&&key.chars().all(|c|c.is_ascii_hexdigit()||c=='-'){
+                    let file=data.join("Drafts").join(format!("{key}.json"));
+                    if file.exists(){fs::remove_file(file).map_err(explain)?;}
+                }
+            }
+            "prefs"=>{if a["prefs"].is_object(){save_json(&data.join("settings.json"),&a["prefs"],true)?;}}
+            "share"=>return self.live.publish(&a["doc"]),
+            "shareOff"=>self.live.stop(),
+            "poll"=>return self.live.poll(),
+            "resolve"=>self.live.consume(a["id"].as_str().unwrap_or_default())?,
+            "quit"=>{self.keep_draft=a["keep"]==true;self.exit=true}
+            _=>return request(cmd,a)
+        }
+        Ok(json!(true))
+    }
+}
+
