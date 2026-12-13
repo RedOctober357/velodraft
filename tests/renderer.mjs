@@ -33,7 +33,12 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
    if(cmd==='resolve'){memory.proposal=null;return true}
    if(cmd==='save'){memory.saved=structuredClone(args.doc);return path.join(dir,'drawing.velo')}
    if(cmd==='photo')return memory.photo||null
-   if(cmd==='open')return memory.open||null
+   if(cmd==='collection'){
+     if(args.action==='clear')memory.cards=[]
+     return {run:'test',offset:0,count:memory.cards?.length||0,busy:false,skipped:0,list:memory.cards||[],folder:memory.cards?.length?'Sample frames':''}
+   }
+   if(cmd==='collectionRead')return memory.projects?.[args.target]
+   if(cmd==='open')return args.target&&memory.projects?.[args.target]?{doc:memory.projects[args.target],source:args.target,path:''}:memory.open||null
    if(cmd==='ready'){memory.ready=true;return true}
    if(['shareOff','openFolder','openReference','quit','report'].includes(cmd))return true
    if(cmd==='solve'&&memory.solveDelay)await new Promise(done=>setTimeout(done,memory.solveDelay))

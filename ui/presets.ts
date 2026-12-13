@@ -5,7 +5,7 @@ export const customGroups={
   'Headset':'headset headProfile headWaist headFlat headTransition upperStack lowerStack lowerBore upperBore steerer crownRace',
   'Handlebar':'barStyle barMethod barStock barWidth barMinWidth barSweep barUpsweep barClamp barRise barReach barDrop barAngle barStraight barClampMax handPosition gripWidth gripX gripY flare',
   'Stem':'stem stemAngle collar collarDia stemOffset stemClamp stemFace',
-  'Crankset':'crankMount chainLine qFactor crankBolts crankBcd spindle ring ring2 ring3 pedalHoles holeStep ringOffset crank crankThick ringThick ringSpacing',
+  'Crankset':'crankMount chainlineMid ringDia innerRingDia thirdRingDia crankCheckStart crankCheckEnd chainLine qFactor crankBolts crankBcd spindle ring ring2 ring3 pedalHoles holeStep ringOffset crank crankThick ringThick ringSpacing',
   'Drivetrain':'cassette gearCount smallCog bigCog sprocket drive chainPitch freehub derailleur',
   'Seatpost':'postDia postSetback postLength postType postTravel postStack postShim postMinimum',
   'Saddle':'saddleLength saddleDepth saddleTilt saddleShift',
@@ -20,6 +20,7 @@ export const customGroups={
   'Racks & fenders':'frontRack rearRack frontRackGap rearRackGap frontRackLength rearRackLength fenders frontFenderGap rearFenderGap frontFenderDepth rearFenderDepth',
   'Color scheme':'',
   'Main tubes':'headProfile headWaist headFlat headTransition',
+  'Stay bridges':'bridgeOffset csBridgeFromTyre ssBridgeFromTyre bridgeCS bridgeSS bridgeCSMode bridgeSSMode bridgeCSLeft bridgeSSLeft bridgeCSHole bridgeSSHole bridgeCSDrill bridgeSSDrill enableCSBridge enableSSBridge',
   'Stay set':'asymmetric csDatum csRoot ssRoot csShift ssDrop ssMount csInset ssInset csEndX csEndY ssEndX ssEndY leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset yoke yokeDs yokeLength yokeWidth yokeRise',
   'Fit coordinates':'',
 } as const
@@ -30,7 +31,8 @@ export function collectPart(doc:Doc,group:CustomGroup,m:Record<string,number>):P
    if(group==='Color scheme')return {style:{...doc.style}}
    if(group==='Fit coordinates')return {g:{saddleMode:'xy',saddleX:m.saddleX,saddleY:m.saddleY,frontMode:'bar',barX:m.barX,barY:m.barY}}
    const values=Object.fromEntries(customGroups[group].split(' ').map(k=>[k,g[k as keyof G]]))
-   const keys=({'Main tubes':['tt','dt','ht','st'],'Stay set':['cs','ss',...(g.asymmetric?['csL','ssL']:[])],Shell:['bb'],Headset:['ht']} as Record<string,string[]>)[group]||[]
+   const keys=({'Stay bridges':['cbr','sbr'],'Main tubes':['tt','dt','ht','st'],'Stay set':['cs','ss',...(g.asymmetric?['csL','ssL']:[])],Shell:['bb'],Headset:['ht']} as Record<string,string[]>)[group]||[]
+   if(group==='Bottle layout'&&doc.design.mounts?.length)return {mounts:doc.design.mounts,g:values}
    return {g:values,...(keys.length?{tubes:Object.fromEntries(keys.filter(k=>tubes[k]).map(k=>[k,tubes[k]]))}:{})}
 }
 export type LibraryRow={type:'installed'|'custom'|'catalog'|'template',label:string,key:string,category:string,target?:Family,patch?:Patch,part?:Part,doc?:Doc,source?:string,starter?:string,index?:number}

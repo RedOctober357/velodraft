@@ -18,6 +18,16 @@ export async function diagnostic(){
  await rpc('save',{doc:next,path})
  const repeat=await rpc<FileResult>('open',{target:path})
  if(repeat.doc.revision!=='B'||repeat.doc.design.g.reach!==454)throw Error('Second revision mismatch.')
+ let state=await rpc<{busy:boolean,run:string,list:{path:string,dims:{reach:number}}[]}>('collection',{action:'choose'})
+ const cards=[...state.list]
+ for(let i=0;state.busy&&i<180;i++){
+   await new Promise(ok=>setTimeout(ok,20))
+   state=await rpc<typeof state>('collection',{run:state.run,offset:cards.length})
+   cards.push(...state.list)
+ }
+ if(cards.length!==1||cards[0].dims?.reach!==454)throw Error('Local design preview failed.')
+ const fromFolder=await rpc<Doc>('collectionRead',{target:cards[0].path})
+ if(fromFolder.revision!=='B')throw Error('Local folder selection mismatch.')
  const prefs=firstPrefs,shop=prefs.shop,design=next.design
  const s=await rpc<Scene['s']>('solve',{design})
  const pats=await rpc<Pattern[]>('patterns',{design})

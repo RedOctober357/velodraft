@@ -29,7 +29,7 @@ const save=async()=>{
 }
 const run=async(name,test)=>{
  await p.goto('about:blank')
- for(const k of ['prefs','launch','open','saved','proposal','draft'])delete memory[k]
+ for(const k of ['prefs','launch','open','saved','proposal','draft','projects','cards'])delete memory[k]
  await ui.load()
  try{
    await test()
@@ -201,6 +201,43 @@ try{
     await p.locator('.bookleaf').waitFor()
     await dialog.getByRole('switch',{name:'Include tooling sheet'}).click()
     await pdf(2)
+ })
+ await run('design folder, filtered CSV, component transfer, undo and new copy',async()=>{
+   const project=await call('new',{name:'Old stay',bike:'mixed'})
+   const current=await call('new',{name:'Plain example',bike:'road'})
+   project.design.tubes.cs.bends[0].radius=114.3
+   project.design.tubes.cs.bends[1].radius=170
+   memory.projects={'Sample/stays.bcad':project,'Sample/road.velo':current}
+   memory.cards=[]
+   for(const [path,doc] of Object.entries(memory.projects)){
+     memory.cards.push({...await call('project_card',{doc}),path,relative:path,modified:0})
+   }
+   await p.keyboard.press('Control+b')
+   await dialog.locator('.folderTile').first().waitFor()
+   assert.equal(await dialog.locator('.folderTile').count(),2)
+   await click('Select Old stay')
+   await dialog.locator('.starFile').first().click()
+   await click('Table',dialog)
+   await value('Search designs',dialog).fill('hub=148 reach>=440 radius=114.3')
+   assert.equal(await dialog.locator('tbody tr').count(),1)
+   const lines=(await output('Save filtered index as CSV')).toString('utf8').trim().split(/\r?\n/)
+   assert.equal(lines.length,2);assert.match(lines[1],/R114.3/)
+   await click('Reuse components')
+   await dialog.locator('.miniBike').waitFor()
+   await click('Apply to current bike')
+   const result=await save()
+   assert.equal(result.design.tubes.cs.bends[1].radius,170)
+   assert.equal(result.design.g.chainstay,450)
+   assert.equal(result.name,'Strato 29')
+   await p.keyboard.press('Control+z')
+   assert.equal((await save()).design.tubes.cs.bends[1].radius,115)
+   await p.keyboard.press('Control+b')
+   await choose('Filter designs','starred',dialog)
+   assert.equal(await dialog.locator('.folderTile').count(),1)
+   await click('Start a copy')
+   await poll(async()=>await dialog.count()===0,'new copy')
+   assert.equal((await save()).name,'Old stay copy')
+   assert.equal(project.name,'Old stay')
  })
  await run('mill conventions, paper wrap and two solid guide halves',async()=>{
    await click('Notching');await click('Off square')

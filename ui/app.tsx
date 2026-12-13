@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
 import './app.css'
 import './shop.css'
+import './projects.css'
 import {Clearance} from './Clearance'
 import {diagnostic} from './diagnostic'
 import {Fixture} from './Fixture'
@@ -42,12 +43,13 @@ function Header(){
     <IconButton icon={Undo2} disabled={!v.canUndo} title="Undo (Ctrl+Z)" onClick={v.undo}/>
     <IconButton icon={Redo2} disabled={!v.canRedo} title="Redo (Ctrl+Y)" onClick={v.redo}/>
     <div className="rule"/>
+    <IconButton icon={Archive} title="Browse design folder (Ctrl+B)" onClick={()=>setModal('projects')}/>
     <IconButton icon={FolderOpen} title="Open design (Ctrl+O)" onClick={()=>v.open()}/>
     <IconButton icon={Save} title="Save (Ctrl+S)" onClick={()=>v.save()}/>
     <Button kind="primary" icon={Download} onClick={()=>{v.setSub(v.page);setModal('export')}}>Export</Button>
    </div>
    {menu&&<><div className="catch" onClick={()=>show(false)}/><div className="pop filemenu" onClick={()=>show(false)}>
-   {([['New bike',FilePlus2,()=>setModal('new'),'Ctrl+N'],['Open design',FolderOpen,()=>v.open(),'Ctrl+O'],['Save',Save,()=>v.save(),'Ctrl+S'],['Save as…',CopyPlus,()=>v.save(true),''],['Project details',PenLine,()=>setModal('name'),''],['Compare designs',GitCompare,()=>setModal('compare'),''],['Print & export',Printer,()=>{v.setSub(v.page);setModal('export')},'Ctrl+P']] as const).map(([title,Icon,fn,key])=><button key={title} className="rowbtn" onClick={fn}><Icon size={16}/>{title}<small>{key}</small></button>)}
+   {([['New bike',FilePlus2,()=>setModal('new'),'Ctrl+N'],['Open design',FolderOpen,()=>v.open(),'Ctrl+O'],['Browse design folder',Archive,()=>setModal('projects'),'Ctrl+B'],['Save',Save,()=>v.save(),'Ctrl+S'],['Save as…',CopyPlus,()=>v.save(true),''],['Project details',PenLine,()=>setModal('name'),''],['Compare designs',GitCompare,()=>setModal('compare'),''],['Print & export',Printer,()=>{v.setSub(v.page);setModal('export')},'Ctrl+P']] as const).map(([title,Icon,fn,key])=><button key={title} className="rowbtn" onClick={fn}><Icon size={16}/>{title}<small>{key}</small></button>)}
    {v.recent.length>0&&<><div className="menucap">Recent designs</div>{v.recent.slice(0,5).map(f=><button key={f} className="rowbtn" title={f} onClick={()=>v.open(f)}>{f.split(/[\\/]/).at(-1)}</button>)}</>}
    </div></>}
  </header>

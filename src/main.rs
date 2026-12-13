@@ -18,7 +18,7 @@ fn main(){
 }
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let test=std::env::args().any(|x|x=="--self-test");
-    let launch=std::env::args_os().skip(1).map(PathBuf::from).find(|p|p.is_file());
+    let launch=std::env::args_os().skip(1).map(PathBuf::from).find(|p|p.is_file()||p.is_dir());
     let start=Instant::now();let timeout=start+Duration::from_secs(38);
     let event_loop=EventLoopBuilder::<Ui>::with_user_event().build();
     let ipc=event_loop.create_proxy();let drop_proxy=event_loop.create_proxy();
@@ -70,7 +70,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
                 }
             }
             Event::UserEvent(Ui::Open(path))=>{
-                let r=app.open(&path).unwrap_or_else(|e|json!({"error":e}));
+                let r=if path.is_dir(){app.browse(path)}else{app.open(&path)}.unwrap_or_else(|e|json!({"error":e}));
                 let _=web.evaluate_script(&format!("window.vdEvent('drop',{r})"));
             }
             Event::WindowEvent{event:WindowEvent::CloseRequested,..}=>{

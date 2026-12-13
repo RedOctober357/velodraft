@@ -14,12 +14,14 @@ pub mod storage;
 pub mod shop;
 pub mod mtb;
 pub mod library;
+pub mod collection;
 use model::Design;
 use serde_json::{Value,json};
 
 pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
     let design=||serde_json::from_value::<Design>(args["design"].clone()).map_err(|e|format!("Invalid project. {e}"));
     match cmd {
+        "project_card"=>collection::card(&args["doc"]),
         "library"=>Ok(library::list()),
         "component"=>library::apply(&args["doc"],args["category"].as_str().ok_or("Pick a category.")?,args["file"].as_str().ok_or("Pick a part.")?),
         "catalog"=>Ok(project::CATALOG.clone()),

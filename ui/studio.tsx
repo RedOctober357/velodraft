@@ -3,9 +3,9 @@ import {rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
 import {compact} from './math'
-export type Modal='new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
+export type Modal='new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
-export type Boot={recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
+export type Boot={collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={id:string,window:string,note:string,token:string,doc:Doc}
 export type Bundle={doc:Doc,s:Solution,path?:string,source?:string}
 export const defaults=(p:Partial<Prefs>={}):Prefs=>({...firstPrefs,...p,shop:{...firstPrefs.shop,...p.shop,jig:{...firstPrefs.shop.jig,...p.shop?.jig},schedule:{...firstPrefs.shop.schedule,...p.shop?.schedule},guide:{...firstPrefs.shop.guide,...p.shop?.guide}},layers:{...firstPrefs.layers,...p.layers},print:{...firstPrefs.print,...p.print}})
@@ -140,7 +140,7 @@ export function useStudio(state:Boot,first:Bundle){
  const pin=()=>action(()=>{const {doc,s}=ref.current;setSnapshot({doc,s});setGhost(true);say('Saved a comparison snapshot','ok')})
  const removeProposal=async()=>{if(proposal)await rpc('resolve',{id:proposal.id});setProposal(undefined);dismiss()}
  useEffect(()=>{if(message){let t=setTimeout(()=>setMessage(undefined),message.kind==='error'?6000:3250);return()=>clearTimeout(t)}},[message])
- useEffect(()=>{rpc<Part[]>('library').then(setParts).catch(problem);if(state.error)problem(state.error);if(state.recover?.length&&!state.launch)setModal('recovery')},[])
+ useEffect(()=>{rpc<Part[]>('library').then(setParts).catch(problem);if(state.error)problem(state.error);if(state.recover?.length&&!state.launch)setModal('recovery');else if(state.collection)setModal('projects')},[])
  useEffect(()=>{
     const t=setTimeout(()=>rpc('prefs',{prefs}).catch(problem),420);return()=>clearTimeout(t)
  },[prefs])
@@ -167,7 +167,7 @@ export function useStudio(state:Boot,first:Bundle){
     if(e.ctrlKey||e.metaKey){
       if(e.key==='s'&&!modal){e.preventDefault();save(e.shiftKey);return}
       if(editing||modal)return
-      const commands:Record<string,()=>void>={z:e.shiftKey?redo:undo,y:redo,n:()=>setModal('new'),o:()=>open(),p:()=>{setSub(page);setModal('export')},'0':fit,',':()=>setModal('settings')}
+      const commands:Record<string,()=>void>={z:e.shiftKey?redo:undo,y:redo,n:()=>setModal('new'),b:()=>setModal('projects'),o:()=>open(),p:()=>{setSub(page);setModal('export')},'0':fit,',':()=>setModal('settings')}
       if(commands[e.key.toLowerCase()]){e.preventDefault();commands[e.key.toLowerCase()]()}
     }else if(!modal&&!editing){
       if(e.key==='f')fit()
@@ -178,7 +178,7 @@ export function useStudio(state:Boot,first:Bundle){
       if('123456'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit','Clearance'] as Page[])[Number(e.key)-1])
     }
    }
-   const dropped=(e:Event)=>{const data=(e as CustomEvent).detail; if(data.error)problem(data.error);else launch(data)}
+   const dropped=(e:Event)=>{const data=(e as CustomEvent).detail; if(data.error)problem(data.error);else if(data.collection){setSub('projects-'+data.id);setModal('projects')}else launch(data)}
    window.addEventListener('keydown',key);window.addEventListener('vd:close',close);window.addEventListener('vd:drop',dropped)
    return()=>{window.removeEventListener('keydown',key);window.removeEventListener('vd:close',close);window.removeEventListener('vd:drop',dropped)}
  })

@@ -7,6 +7,7 @@ use tao::window::Window;
 use rfd::FileDialog;
 use velodraft::{request,storage::*,project::{normalize,solve_doc}};
 use std::hash::{DefaultHasher,Hash,Hasher};
+use velodraft::collection::Collection;
 
 fn extension(path:&Path)->String{
     path.extension().and_then(|s|s.to_str()).unwrap_or_default().to_ascii_lowercase()
@@ -34,6 +35,8 @@ pub struct Desktop{
     pub ready:bool,
     pub exit:bool,
     known:HashMap<PathBuf,u64>,
+    projects:Collection,
+    folder:Option<PathBuf>,
     recent:Vec<PathBuf>,
     last_dir:Option<PathBuf>,
     launch:Option<PathBuf>,
@@ -47,7 +50,14 @@ impl Desktop{
         let last_dir=recent.first().and_then(|p|p.parent().map(PathBuf::from));
         let live=WindowShare::default();
         let draft=data_dir().join("Drafts").join(format!("{}.json",live.id));
-        Self{live,test,ready:false,exit:false,known:HashMap::new(),recent,last_dir,launch,draft,keep_draft:false}
+        let folder=read_json(&data_dir().join("design-folder.json")).ok().and_then(|v|v.as_str().map(PathBuf::from));
+        Self{live,test,projects:Collection::default(),folder,ready:false,exit:false,known:HashMap::new(),recent,last_dir,launch,draft,keep_draft:false}
+    }
+    pub fn browse(&mut self,path:PathBuf)->Result<Value,String>{
+        self.projects.begin(path.clone())?;
+        self.folder=Some(path.clone());
+        if !self.test{save_json(&data_dir().join("design-folder.json"),&json!(path),true)?;}
+        Ok(json!({"collection":true,"id":unique()}))
     }
     fn remember(&mut self,path:&Path){
         self.recent.retain(|p|p!=path);self.recent.insert(0,path.to_owned());self.recent.truncate(12);
@@ -149,10 +159,14 @@ impl Desktop{
         match cmd{
             "boot"=>{
                 let (mut launch,mut error)=(Value::Null,Value::Null);
-                if let Some(path)=self.launch.take(){match self.open(&path){Ok(v)=>launch=v,Err(e)=>error=json!(e)}}
+                let mut collection=false;
+                if let Some(path)=self.launch.take(){
+                    if path.is_dir(){match self.browse(path){Ok(_)=>collection=true,Err(e)=>error=json!(e)}}
+                    else{match self.open(&path){Ok(v)=>launch=v,Err(e)=>error=json!(e)}}
+                }
                 let prefs=read_json(&data.join("settings.json")).unwrap_or(json!({}));
                 let recover=if launch.is_null(){self.drafts()}else{vec![]};
-                return Ok(json!({"launch":launch,"error":error,"prefs":prefs,"test":self.test,"diagnostic":self.test&&std::env::var_os("VELODRAFT_DATA_DIR").is_some(),"recent":self.recent,
+                return Ok(json!({"collection":collection,"launch":launch,"error":error,"prefs":prefs,"test":self.test,"diagnostic":self.test&&std::env::var_os("VELODRAFT_DATA_DIR").is_some(),"recent":self.recent,
                     "aiFolder":documents(),"version":env!("CARGO_PKG_VERSION"),"recover":recover}))
             }
             "ready"|"failed"=>{
@@ -163,10 +177,37 @@ impl Desktop{
                 let title=a["name"].as_str().unwrap_or("Drawing").replace(['\n','\r','\0']," ");
                 window.set_title(&format!("{title}{}  —  Velodraft",if a["dirty"]==true{" *"}else{""}))
             }
+            "collection"=>{
+                match a["action"].as_str(){
+                    Some("choose")=>{
+                        let file=if self.test{Some(data.join("Test exports"))}else{
+                          self.suggest(window).set_title("Browse a folder of bicycle designs").pick_folder()
+                        };
+                        let Some(folder)=file else{return Ok(Value::Null)};
+                        self.browse(folder)?;
+                    },
+                    Some("clear")=>{
+                        self.projects=Collection::default();self.folder=None;
+                        if !self.test{save_json(&data.join("design-folder.json"),&Value::Null,true)?;}
+                    },
+                    Some("stop")=>self.projects.stop(),
+                    action=>{
+                       if action==Some("refresh") || !self.projects.loaded(){
+                          if let Some(folder)=&self.folder{self.projects.begin(folder.clone())?;}
+                       }
+                    }
+                }
+                return Ok(self.projects.snapshot(a))
+            }
+            "collectionRead"=>{
+                let path=PathBuf::from(a["target"].as_str().ok_or("Choose a design.")?);
+                if !self.projects.contains(&path)||path.is_symlink(){return Err("Refresh this folder and select the file again.".into())}
+                return read_doc(&path)
+            }
             "open"=>{
                 let path=if let Some(s)=a["target"].as_str().filter(|p|!p.is_empty()){
                     let p=PathBuf::from(s);
-                    if !self.recent.contains(&p)&&!self.known.contains_key(&p)&&!p.starts_with(documents()){return Err("Use Open to choose this project.".into())}p
+                    if !self.recent.contains(&p)&&!self.known.contains_key(&p)&&!(self.projects.contains(&p)&&!p.is_symlink())&&!p.starts_with(documents()){return Err("Use Open to choose this project.".into())}p
                 }else{
                     let mut d=self.suggest(window).set_title("Open design").add_filter("Bicycle designs",&["velo","bcad"])
                         .add_filter("Velodraft",&["velo"]).add_filter("BikeCAD",&["bcad"]);

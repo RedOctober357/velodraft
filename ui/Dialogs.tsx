@@ -224,6 +224,7 @@ import {Limits} from './Limits'
 import {FitStay} from './FitStay'
 import {Export} from './Export'
 import {BendDialog} from './BendView'
+import {Projects} from './Projects'
 import {JigProfiles} from './JigProfiles'
 import {Dies} from './DieLab'
 export function Dialogs(){
@@ -241,6 +242,7 @@ export function Dialogs(){
   case 'fitStay':return <FitStay/>
   case 'export':return <Export/>
   case 'rehearse':return <BendDialog/>
+  case 'projects':return <Projects key={v.sub}/>
   case 'jigs':return <JigProfiles/>
   case 'dies':return <Dies/>
   case 'new':return <NewBike/>
