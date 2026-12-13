@@ -1,0 +1,228 @@
+//! Circular centreline bends. The two input styles meet at the intersections
+//! of the extended tangents. Developed distances always refer to the neutral
+//! centreline, not the edge of the tube or a projected distance.
+use crate::{math::*,model::*};
+use std::f64::consts::PI;
+const X:V=V{x:1.,y:0.,z:0.};
+const Y:V=V{x:0.,y:1.,z:0.};
+
+pub fn rotate(p:V, axis:V, a:f64)->V{
+    p*a.cos()+axis.cross(p)*a.sin()+axis*(axis.dot(p)*(1.-a.cos()))
+}
+fn carry(p:V, a:V,b:V)->V{
+    let n=a.cross(b);
+    if n.len()<1e-10{if a.dot(b)>0.{p}else{rotate(p,Z,PI)}}
+    else{rotate(p,n.norm(),n.len().atan2(a.dot(b)))}
+}
+pub fn phase(axis:V,from:V,to:V)->f64{
+    let a=axis.dot(from.cross(to)).atan2(from.dot(to)).to_degrees();
+    if (a.abs()-180.).abs()<1e-6{180.}else if a.abs()<1e-7{0.}else{a}
+}
+
+struct FeedPath{
+    end:V,
+    tangent:V,
+    corners: Vec<(V,f64)>,
+}
+// Construct a sequence starting at (0,0,0) tangent to X. Roll is an absolute
+// angle about the transported tangent relative to the original bending plane.
+fn feed_path(t:&Profile,mirror:f64)->FeedPath{
+    let mut p=O;let mut f=X;let mut n=Y;
+    let mut corners=Vec::new();
+    for bend in &t.bends{
+        p=p+f*bend.straight;
+        let a=bend.angle.to_radians();
+        if a.abs()<1e-9{continue}
+        let q=rotate(n,f,bend.roll.to_radians()*mirror);
+        let axis=f.cross(q).norm();
+        let next=rotate(f,axis,a).norm();
+        let off=bend.radius*(a.abs()*0.5).tan();
+        corners.push((p+f*off,bend.radius));
+        p=p+(f+next)*off;
+        n=rotate(n,axis,a).norm();
+        f=next;
+    }
+    FeedPath{end:p,tangent:f,corners}
+}
+// The final straight part of a bent seat tube defines the seatpost axis.
+// Return its signed forward translation at the BB reference plane.
+pub fn seat_shift(t:&Profile)->f64{
+    if t.bends.is_empty(){return 0.}
+    if t.mode=="feed"{
+        let path=feed_path(t,1.);
+        path.end.cross(path.tangent).z
+    }else{ -t.bends.last().map_or(0.,|b|b.rise) }
+}
+
+pub fn bases(id:&str,a:V,b:V)->(V,V,V){
+    let e=(b-a).norm();
+    let mirror=if id.ends_with('L'){-1.}else{1.};
+    let vertical=e.perp().norm();
+    let outward=e.cross(vertical)*mirror;
+    (e,vertical,outward)
+}
+fn corners(id:&str,a:V,b:V,t:&Profile)->Result<(Vec<(V,f64)>,V,f64),String>{
+    let len=a.distance(b);
+    let (e,v,w)=bases(id,a,b);
+    if t.mode=="feed"{
+        let left=id.ends_with('L');
+        let stay=id.starts_with("cs")||id.starts_with("ss");
+        let first=if stay{w}else{v};
+        let path=feed_path(t,if left{-1.}else{1.});
+        let s=path.end.dot(path.tangent);
+        let off=(path.end-path.tangent*s).len();
+        if off>len+1e-6{
+            return Err("The bends overrun the joint. Reduce a feed, radius or angle.".into());
+        }
+        let last=leg(len,off)-s;
+        let skew=(path.end+path.tangent*last).norm();
+        let result=path.corners.iter().map(|(p,r)|{
+            let local=carry(*p,skew,X);
+            (a+e*local.x+first*local.y+e.cross(first)*local.z,*r)
+        }).collect();
+        let extra=(-last).max(0.);
+        let tail=carry(path.tangent,skew,X);
+        let end=b+(e*tail.x+first*tail.y+e.cross(first)*tail.z)*extra;
+        Ok((result,end,extra))
+    } else {
+        let mut order=t.bends.clone();
+        order.sort_by(|x,y|x.at.total_cmp(&y.at));
+        let mut c=vec![];
+        for bend in order{
+            if id=="st"&&t.mode=="seatOffset"{
+                let seatdir=(b-a).norm();
+                let shift=seat_shift(t);
+                let u=rotate(seatdir,Z,(shift/len).clamp(-1.,1.).asin());
+                c.push((a+u*(leg(len,shift)*bend.at/100.)+u.perp()*bend.rise,bend.radius));
+            }else{
+                c.push((a.lerp(b,bend.at/100.)+v*bend.rise+w*bend.side,bend.radius));
+            }
+        }
+        Ok((c,b,0.))
+    }
+}
+
+pub fn head_dia(g:&Geometry,t:&Profile,d:f64,l:f64)->f64{
+    if g.head_profile!="butted" {return t.height(d/l.max(0.01))}
+    let x=d.min(l-d);
+    let outer=if d<l/2.{t.h}else{t.h2};
+    lerp(outer,g.head_waist,((x-g.head_flat)/g.head_transition.max(0.01)).clamp(0.,1.))
+}
+pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Member{
+    let chord=a.distance(b);
+    let mut ok=true;
+    let mut bad=|msg:&str|{
+        ok=false;
+        issues.push(Issue{level:"error".into(),area:id.into(),text:format!("{}{} · {}",t.label,if id.ends_with('L'){" (left)"}else{""},msg)});
+    };
+    let (corners,draw_end,overrun)=match corners(id,a,b,t){Ok(v)=>v,Err(msg)=>{bad(&msg);(vec![],b,0.)}};
+    let mut bends=Vec::new();
+    let mut d=0.;
+    let mut cursor=a;
+    let mut last_axis=None;
+    for (i,&(corner,radius)) in corners.iter().enumerate(){
+        let prev=if i>0 {corners[i-1].0}else{a};
+        let next=if i+1<corners.len(){corners[i+1].0}else{draw_end};
+        let f=(corner-prev).norm();
+        let after=(next-corner).norm();
+        if (corner-prev).len()<1e-5||(next-corner).len()<1e-5{
+            bad("Two bend points coincide. Separate the points.");continue;
+        }
+        let turn=f.angle_to(after);
+        if turn<1e-6{continue}
+        if turn>169.99||radius<=0.{
+            bad(&format!("Bend {} needs a positive radius and a turn under 170°.",i+1));continue;
+        }
+        let axis=f.cross(after).norm();
+        let tangent=radius*(turn.to_radians()/2.).tan();
+        let start=corner-f*tangent;
+        let end=corner+after*tangent;
+        let center=start+axis.cross(f)*radius;
+        let travel=(start-cursor).dot(f);
+        if travel< -1e-4 || (next-end).dot(after)< -1e-4{
+            bad(&format!("Bend {} overlaps a tangent or joint. Move the start or reduce the radius.",i+1));
+            continue
+        }
+        if 2.*radius<=t.h.max(t.h2).max(t.w).max(t.w2){
+            bad(&format!("Bend {} has no inside radius.",i+1));
+        }
+        d+=travel.max(0.);
+        let arc=radius*turn.to_radians();
+        let rotation=last_axis.map_or(0.,|prev|phase(f,prev,axis));
+        last_axis=Some(axis);
+        bends.push(FormedBend{corner,start,end,center,radius,turn,run:d,arc,rotation});
+        d+=arc;
+        cursor=end;
+    }
+    if !ok {bends.clear();d=0.;cursor=a;}
+    let last=if ok{draw_end}else{b};
+    let length=d+cursor.distance(last);
+    if overrun>1e-5{issues.push(Issue{level:"error".into(),area:id.into(),text:format!("{} · bend extends {:.1} mm past the joint. Reduce the last straight or bend before cutting.",t.label,overrun)});}
+    if t.la+t.lb>length+1e-3 {
+        issues.push(Issue{level:"warning".into(),area:id.into(),text:format!("{} · butt zones overlap by {:.1} mm.",t.label,t.la+t.lb-length)});
+    }
+    let mut seq:Vec<(V,f64)>=vec![(a,0.)];
+    let straight=|end:V,run:f64,out:&mut Vec<(V,f64)>|{
+        let (start,base)=*out.last().unwrap();
+        let n=((run-base)/5.).ceil().clamp(1.,1600.) as usize;
+        if run-base>1e-7{
+            for i in 1..=n{
+                let f=i as f64/n as f64;
+                out.push((start.lerp(end,f),lerp(base,run,f)));
+            }
+        }
+    };
+    for bend in &bends{
+        straight(bend.start,bend.run,&mut seq);
+        let n=(bend.turn/1.5).ceil().max(4.) as usize;
+        let r=bend.start-bend.center;
+        let axis=r.cross(bend.end-bend.center).norm();
+        for i in 1..=n{
+            let f=i as f64/n as f64;
+            seq.push((bend.center+rotate(r,axis,bend.turn.to_radians()*f),bend.run+bend.arc*f));
+        }
+    }
+    straight(last,length,&mut seq);
+    if seq.len()<2{seq.push((b,length));}
+    let mut mass=0.;
+    let mut stations=vec![];
+    let mut prev=0.;
+    for (p,run) in &seq{
+        let taper=if t.taper>0.{t.taper.min(length)}else{length};
+        let f=*run/taper.max(1e-7);
+        let h=if id=="ht"{head_dia(g,t,*run,length)}else{t.height(f)};
+        let w=if id=="ht"{h}else{t.width(f)};
+        let gauge=t.gauge((run+prev)/2.,length);
+        mass+=PI*gauge*((h+w)/2.-gauge)*t.density()*(run-prev);
+        stations.push(Section{p:*p,d:*run,h,w});
+        prev=*run;
+    }
+    let plane=(b-a).side().norm();
+    let outlines=outline(&stations,|s|(s.p.side(),s.h));
+    let plan=outline(&stations,|s|(xy((s.p-a).dot(plane),s.p.z),s.w));
+    Member{id:id.into(),a,b,chord,length,angle:(b-a).angle(),mass,stations,outlines,plan,bends,overrun,pattern_ok:ok&&overrun<=1e-5,blank:length,..Default::default()}
+}
+fn outline(stations:&[Section],project:impl Fn(&Section)->(V,f64))->Vec<V>{
+    let mut upper=vec![];let mut lower=vec![];
+    for i in 0..stations.len(){
+        let (p,h)=project(&stations[i]);
+        let (before,_)=project(&stations[i.saturating_sub(1)]);
+        let (after,_)=project(&stations[(i+1).min(stations.len()-1)]);
+        let offset=(after-before).perp().norm()*(h/2.);
+        upper.push(p+offset);
+        lower.push(p-offset);
+    }
+    upper.extend(lower.into_iter().rev());upper
+}
+pub fn at_d(m:&Member,d:f64)->V{
+    let s=&m.stations;
+    let i=s.partition_point(|p|p.d<d).clamp(1,s.len()-1);
+    s[i-1].p.lerp(s[i].p,((d-s[i-1].d)/(s[i].d-s[i-1].d).max(1e-8)).clamp(0.,1.))
+}
+pub fn at_x(m:&Member,x:f64)->V{
+    for pair in m.stations.windows(2){
+        let (a,b)=(pair[0].p,pair[1].p);
+        if (a.x-x)*(b.x-x)<=0. && (a.x-b.x).abs()>1e-10{return a.lerp(b,(x-a.x)/(b.x-a.x))}
+    }
+    if (m.b.x-x).abs()<(m.a.x-x).abs(){m.b}else{m.a}
+}

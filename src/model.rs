@@ -1,0 +1,301 @@
+use std::collections::BTreeMap;
+use crate::math::*;
+use serde::{Serialize,Deserialize};
+
+#[derive(Debug,Clone,Deserialize,Serialize)]
+pub struct Design {
+    pub g: Geometry,
+    pub tubes:BTreeMap<String,Profile>,
+}
+#[derive(Debug,Clone,Deserialize,Serialize)]
+#[serde(rename_all="camelCase")]
+pub struct Geometry {
+    pub brace: bool,
+    pub brace_a: f64,
+    pub brace_b: f64,
+    pub st_first: bool,
+    pub bb_present: bool,
+    pub top_present: bool,
+    pub down_present: bool,
+    pub cs_datum: String,
+    pub cs_shift: f64,
+    pub cs_inset: f64,
+    pub ss_inset: f64,
+    pub ss_mount: String,
+    pub yoke: bool,
+    pub yoke_ds: bool,
+    pub yoke_length: f64,
+    pub yoke_width: f64,
+    pub yoke_rise: f64,
+    pub asymmetric: bool,
+    pub left_cs_x: f64,
+    pub left_cs_y: f64,
+    pub left_cs_inset: f64,
+    pub left_ss_x: f64,
+    pub left_ss_y: f64,
+    pub left_ss_inset: f64,
+    pub collar_dia: f64,
+    pub stem_offset: f64,
+    pub grip_x: f64,
+    pub grip_y: f64,
+    pub steer_angle: f64,
+    pub ring2: f64,
+    pub standover_mode: String,
+    pub standover_x: f64,
+    pub front_fender_gap: f64,
+    pub rear_fender_gap: f64,
+    pub seat_slot: f64,
+    pub slot_dia: f64,
+    pub bridge_offset: f64,
+    pub plate_thick: f64,
+    pub dropout_type: String,
+    pub head_inset: f64,
+    pub head_profile: String,
+    pub head_waist: f64,
+    pub head_flat: f64,
+    pub head_transition: f64,
+    pub cs_bridge_from_tyre: f64,
+    pub ss_bridge_from_tyre: f64,
+    pub chain_pitch: f64,
+    pub front_mode: String,
+    pub reach: f64,
+    pub stack: f64,
+    pub head_angle: f64,
+    pub seat_angle: f64,
+    pub seat_mode: String,
+    pub seat_length: f64,
+    pub top_length: f64,
+    pub top_angle: f64,
+    pub head_length: f64,
+    pub front_center: f64,
+    pub front_x: f64,
+    pub bar_x: f64,
+    pub bar_y: f64,
+    pub bar_distance: f64,
+    pub compartment: f64,
+    pub hand_distance: f64,
+    pub hand_angle: f64,
+    pub bb_mode: String,
+    pub drop: f64,
+    pub bb_height: f64,
+    pub pedal_height: f64,
+    pub rear_mode: String,
+    pub chainstay: f64,
+    pub chain_x: f64,
+    pub wheel_gap: f64,
+    pub axle_to_seat: f64,
+    pub ext_mode: String,
+    pub seat_ext: f64,
+    pub upper_ext: f64,
+    pub lower_ext: f64,
+    pub seat_offset: f64,
+    pub down_offset: f64,
+    pub bb_width: f64,
+    pub hub_width: f64,
+    pub dropout_inset: f64,
+    pub cs_root: f64,
+    pub ss_root: f64,
+    pub ss_drop: f64,
+    pub cs_end_x: f64,
+    pub cs_end_y: f64,
+    pub ss_end_x: f64,
+    pub ss_end_y: f64,
+    pub fork_mode: String,
+    pub fork_length: f64,
+    pub rake: f64,
+    pub fork_type: String,
+    pub travel: f64,
+    pub sag: f64,
+    pub lower_stack: f64,
+    pub upper_stack: f64,
+    pub crown_depth: f64,
+    pub steerer: f64,
+    pub spacers: f64,
+    pub stem: f64,
+    pub stem_angle: f64,
+    pub collar: f64,
+    pub bar_style: String,
+    pub bar_reach: f64,
+    pub bar_drop: f64,
+    pub bar_rise: f64,
+    pub bar_width: f64,
+    pub bar_angle: f64,
+    pub rear_bsd: f64,
+    pub rear_dia: f64,
+    pub rear_tire: f64,
+    pub rear_rim: f64,
+    pub rear_spokes: f64,
+    pub front_bsd: f64,
+    pub front_dia: f64,
+    pub front_tire: f64,
+    pub front_rim: f64,
+    pub front_spokes: f64,
+    pub front_rotor: f64,
+    pub rear_rotor: f64,
+    pub brakes: String,
+    pub saddle_mode: String,
+    pub saddle_height: f64,
+    pub saddle_x: f64,
+    pub saddle_y: f64,
+    pub saddle_shift: f64,
+    pub saddle_length: f64,
+    pub saddle_tilt: f64,
+    pub saddle_depth: f64,
+    pub post_dia: f64,
+    pub post_setback: f64,
+    pub post_length: f64,
+    pub crank: f64,
+    pub crank_angle: f64,
+    pub ring: f64,
+    pub sprocket: f64,
+    pub small_cog: f64,
+    pub big_cog: f64,
+    pub gear_count: f64,
+    pub drive: String,
+    pub chain_line: f64,
+    pub q_factor: f64,
+    pub pedal_width: f64,
+    pub pedal_stack: f64,
+    pub shoe_length: f64,
+    pub cleat: f64,
+    pub standover_at: f64,
+    pub height: f64,
+    pub inseam: f64,
+    pub torso: f64,
+    pub arm: f64,
+    pub shoulders: f64,
+    pub foot: f64,
+    pub femur: f64,
+    pub tibia: f64,
+    pub forearm: f64,
+    pub torso_angle: f64,
+    pub ankle_angle: f64,
+    pub hand_position: String,
+    pub rider_mass: f64,
+    pub bike_mass: f64,
+    pub front_mass: f64,
+    pub min_gap: f64,
+    pub bridge_c_s: f64,
+    pub bridge_s_s: f64,
+    pub bridge_dia: f64,
+    pub enable_c_s_bridge: bool,
+    pub enable_s_s_bridge: bool,
+    pub rear_rack: bool,
+    pub front_rack: bool,
+    pub fenders: bool,
+    pub bottle_dt: bool,
+    pub bottle_st: bool,
+    pub bottle_height: f64,
+    pub bottle_dia: f64,
+    pub bottle_dt_pos: f64,
+    pub bottle_st_pos: f64,
+    pub bottle_boss: f64,
+    pub rotor_offset: f64,
+}
+impl Default for Design {
+    fn default()->Self{serde_json::from_str(include_str!("defaults.json")).unwrap()}
+}
+
+#[derive(Clone,Debug,Serialize,Deserialize)]
+pub struct Bend {
+    #[serde(default)] pub straight:f64,
+    #[serde(default)] pub angle:f64,
+    #[serde(default)] pub roll:f64,
+    #[serde(default)] pub at:f64,
+    #[serde(default)] pub rise:f64,
+    #[serde(default)] pub side:f64,
+    pub radius:f64,
+}
+#[derive(Clone,Debug,Serialize,Deserialize)]
+pub struct Profile {
+    #[serde(default)] pub mode:String,
+    #[serde(default)] pub reverse:bool,
+    #[serde(default)] pub taper:f64,
+    pub label:String,
+    pub material:String,
+    pub h:f64,pub w:f64,pub h2:f64,pub w2:f64,
+    pub wall:f64,pub wa:f64,pub wb:f64,pub la:f64,pub lb:f64,
+    pub stock:f64,pub loss:f64,
+    pub bends:Vec<Bend>,
+}
+impl Profile{
+    pub fn height(&self,t:f64)->f64{lerp(self.h,self.h2,t.clamp(0.,1.))}
+    pub fn width(&self,t:f64)->f64{lerp(self.w,self.w2,t.clamp(0.,1.))}
+    pub fn gauge(&self,d:f64,l:f64)->f64{
+        if d<self.la{self.wa}else if d>l-self.lb{self.wb}else{self.wall}
+    }
+    pub fn density(&self)->f64{match self.material.as_str(){
+        "Titanium"=>0.00451,"Aluminium"=>0.00270,"Carbon"=>0.00155,"Stainless"=>0.00795,_=>0.00785
+    }}
+}
+impl Design{
+    pub fn validate(&self)->Result<(),String>{
+        let g=&self.g;
+        let data=serde_json::to_value(g).map_err(|e|e.to_string())?;
+        for (key,item) in data.as_object().unwrap(){
+            if item.is_null()||item.as_f64().is_some_and(|n|n.abs()>20000.){
+                return Err(format!("Check {key}. The value is outside the drawing range."))
+            }
+        }
+        if !(30.0..=115.0).contains(&g.head_angle)||!(30.0..=115.0).contains(&g.seat_angle){
+            return Err("Head and seat angles must be between 30° and 115°.".into())
+        }
+        if g.rear_dia<=g.rear_bsd||g.front_dia<=g.front_bsd||g.front_bsd<40.||g.rear_bsd<40.||g.front_tire<1.||g.rear_tire<1.{
+            return Err("The outside wheel diameter must exceed the bead seat diameter. Check both wheels.".into())
+        }
+        if g.fork_length<=0. ||g.fork_mode=="direct"&&g.fork_length<=g.rake.abs(){
+            return Err("Axle-to-crown length must exceed the fork offset.".into())
+        }
+        if g.crank<=0.||g.bb_width<10.||g.hub_width<30.||g.seat_length<15.||g.sprocket<5.||g.ring<5.||g.chain_pitch<=0.{
+            return Err("Check shell and hub widths, tube length and drivetrain dimensions.".into())
+        }
+        for id in ["tt","dt","st","ht","cs","ss","bb","brace","csL","ssL"]{
+            if id.ends_with('L')&&!self.tubes.contains_key(id){continue}
+            let t=self.tubes.get(id).ok_or_else(||format!("Missing profile for {id}"))?;
+            let small=t.h.min(t.h2).min(t.w).min(t.w2);
+            if small<2.||t.h.max(t.h2).max(t.w).max(t.w2)>300.||t.wall<=0.||t.wa<=0.||t.wb<=0.
+                ||2.*t.wall>=small||2.*t.wa>=t.h.min(t.w)||2.*t.wb>=t.h2.min(t.w2)
+                ||t.la<0.||t.lb<0.||t.loss<0.||t.stock<0.{
+                return Err(format!("{} needs positive diameters and a wall thinner than the radius.",t.label))
+            }
+            if t.bends.len()>3|| t.bends.iter().any(|b|(t.mode!="feed"&&(b.at<=0.||b.at>=100.))||b.straight<0.||b.straight>2500.||b.angle.abs()>165.||b.rise.abs()>600.||b.side.abs()>600.||b.radius<0.||b.radius>20000.){
+                return Err(format!("Check bend positions and radii for {}.",t.label))
+            }
+        }
+        Ok(())
+    }
+}
+#[derive(Debug,Clone,Serialize,Default)]
+pub struct Issue{
+    pub level:String, pub area:String, pub text:String
+}
+#[derive(Debug,Clone,Serialize)]
+pub struct FormedBend{
+    pub corner:V,pub start:V,pub end:V,pub center:V,pub radius:f64,pub turn:f64,pub run:f64,pub arc:f64,pub rotation:f64,
+}
+#[derive(Debug,Clone,Serialize)]
+pub struct Section{pub p:V,pub d:f64,pub h:f64,pub w:f64}
+#[derive(Debug,Clone,Serialize,Default)]
+pub struct Member{
+    pub id:String,pub a:V,pub b:V,pub chord:f64,pub length:f64,pub mass:f64,pub angle:f64,
+    pub bends:Vec<FormedBend>,pub stations:Vec<Section>,pub outlines:Vec<V>,pub plan:Vec<V>,
+    pub overrun:f64,pub trim_a:f64,pub trim_b:f64,pub blank:f64,pub a_angle:f64,pub b_angle:f64,
+    pub target_a:String,pub target_b:String,pub pattern_ok:bool,
+}
+impl Member{
+    pub fn start_dir(&self)->V{(self.stations[1].p-self.a).norm()}
+    pub fn end_dir(&self)->V{(self.b-self.stations[self.stations.len()-2].p).norm()}
+}
+#[derive(Serialize,Default,Debug)]
+pub struct Solved {
+    pub p:BTreeMap<String,V>, pub m:BTreeMap<String,f64>,pub tubes: BTreeMap<String, Member>,
+    pub issues:Vec<Issue>,
+}
+impl Solved{
+    pub fn pt(&mut self,k:&str,v:V){self.p.insert(k.into(),v);}
+    pub fn set(&mut self,k:&str,v:f64){self.m.insert(k.into(),v);}
+    pub fn issue(&mut self,level:&str,area:&str,text:impl Into<String>){self.issues.push(Issue{level:level.into(),area:area.into(),text:text.into()})}
+    pub fn warn(&mut self,area:&str,text:impl Into<String>){self.issue("warning",area,text)}
+    pub fn error(&mut self,area:&str,text:impl Into<String>){self.issue("error",area,text)}
+}
+

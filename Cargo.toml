@@ -1,0 +1,34 @@
+[package]
+name = "velodraft"
+version = "1.0.0"
+edition = "2024"
+description = "Velodraft — parametric bicycle design and workshop drawings"
+default-run = "velodraft"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+wry = { version = "0.58", optional = true }
+tao = { version = "0.38", optional = true }
+rfd = { version = "0.18", optional = true }
+tempfile = "3"
+roxmltree = "0.21"
+
+[build-dependencies]
+winresource = "0.1"
+
+[features]
+default = ["desktop"]
+desktop = ["dep:wry","dep:tao","dep:rfd"]
+
+[[bin]]
+name = "velodraft"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[profile.release]
+strip = true
+opt-level = 3
+codegen-units = 8
+
