@@ -3,6 +3,7 @@ import {checkProfile} from '../stock'
 const errorText=(error:unknown)=>error instanceof Error?error.message:String(error)
 import {PrintCtx,Sheet,C,head,foot,table,newSheet,pageMargin,note} from './draft'
 import {designReport,frameDefault,plotFrame,riderReport} from './frame'
+import {bossSheets} from './mounts'
 import {bridgeSheet} from './bridges'
 import {gapsReport} from './gaps'
 import {buildSheet,wheelReport} from './spec'
@@ -59,6 +60,7 @@ export function makePacket(ctx:Batch,opt:Layout):Sheet[]{
     else if(p.approximation)issues.push(['Estimate',shortName(id)+' · '+p.end,'Shaped section. Verify the modeled joint against an offcut.'])
   }
  }
+ group('Bottle and cargo bosses',bossSheets(ctx))
  series('Bridge placement',ids.filter(id=>id==='cbr'||id==='sbr'),i=>[bridgeSheet(ctx,i)])
  if(pack.stock)series('Stock profiles',ids,i=>[stockCard(ctx,i)])
  if(pack.records)series('Bender records',ids.filter(i=>profile(doc.design,i).bends.length>0),i=>[runCard(ctx,ctx.runs[i])])

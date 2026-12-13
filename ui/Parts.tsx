@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react'
 import {MoveDown,ChevronRight,ArrowRight,ArrowDownToLine,ArrowUpFromLine,ExternalLink,Ruler,ArrowLeftRight,Table2,ChevronsDownUp,Activity,Check,Scissors,BookMarked,CircleDot,Settings2,ArrowDown,TriangleAlert,SlidersHorizontal} from 'lucide-react'
+import {MountControls} from './Mounts'
 import {useV} from './studio'
 import {Num,Select,Segment,NumberBox,Button,IconButton,Hint,Section,Switch,Metric,Stat,ModalBox,fieldPairs,frontMethods} from './Controls'
 import {FamilySelect} from './Tubes'
@@ -91,10 +92,14 @@ function Seatpost(){
    <Num k="seatBore" label="Finished bore" min={0} help="Enter the nominal post size the seat tube accepts. Zero estimates bore from tube OD and wall."/>
    {g.seatBore<=0&&<Stat label="Tube ID estimate" n={m.nominalSeatBore} warn={m.nominalSeatBore<g.postDia-.05}/>}
    <Stat label="Straight depth" n={m.straightSeatDepth}/>
+   {m.bossStop!=null&&<>
+     <Stat label="First boss edge" n={m.bossStop} warn={m.bossStop<m.postInsertion+g.postAllowance}/>
+     <Jump part="Cargo">Check bosses</Jump>
+   </>}
    <Stat label="Inside tube" n={m.postInsertion} warn={minRoom<-.01}/>
    <Stat label="Past minimum" n={minRoom} warn={minRoom<-.01}/>
    <Stat label="Depth left" n={room} warn={room<-.01}/>
-   <Hint warning={!fit}>Depth uses the shallower of the measured stop and the modeled tube. Verify bosses, sleeve, cable path and bore.</Hint>
+   <Hint warning={!fit}>Depth stops at the first bend, cut, protruding boss or measured obstruction. Verify the sleeve, cable path and bore.</Hint>
    <Jump part="st">Edit seat tube & bends</Jump>
   </Section>
  </>
@@ -405,16 +410,7 @@ function Brakes(){
 function Cargo(){
  const v=useV(),{g,geo}=v
  return <>
-  <Section name="Bottles">
-   <Switch label="Down tube bottle" value={g.bottleDt} set={bottleDt=>geo({bottleDt})}/>
-   {g.bottleDt&&<Num k="bottleDtPos" label="First boss · DT" min={0}/>}
-   <Switch label="Seat tube bottle" value={g.bottleSt} set={bottleSt=>geo({bottleSt})}/>
-   {g.bottleSt&&<Num k="bottleStPos" label="First boss · ST" min={0}/>}
-   <Num k="bottleBoss" label="Boss spacing" min={1}/>
-   <Num k="bottleDia" label="Bottle diameter" min={20}/>
-   <Num k="bottleHeight" label="Overall height" min={70}/>
-   <Hint>Boss stations run along each tube centerline from the BB joint. The silhouette is an estimate. Check bosses against post depth, cage shape and tube butts.</Hint>
-  </Section>
+  <MountControls/>
   <Section name="Fenders">
    <Switch label="Show fenders" value={g.fenders} set={fenders=>geo({fenders})}/>
    {g.fenders&&<>

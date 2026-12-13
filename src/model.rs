@@ -5,6 +5,7 @@ use serde::{Serialize,Deserialize};
 #[derive(Debug,Clone,Deserialize,Serialize)]
 pub struct Design {
     pub g: Geometry,
+    #[serde(default)] pub mounts:Vec<crate::mounts::Mount>,
     pub tubes:BTreeMap<String,Profile>,
 }
 #[derive(Debug,Clone,Deserialize,Serialize)]
@@ -361,6 +362,7 @@ impl Profile{
 impl Design{
     pub fn validate(&self)->Result<(),String>{
         let g=&self.g;
+        crate::mounts::validate(self)?;
         let data=serde_json::to_value(g).map_err(|e|e.to_string())?;
         for (key,item) in data.as_object().unwrap(){
             if item.is_null()||item.as_f64().is_some_and(|n|n.abs()>20000.){
@@ -449,6 +451,7 @@ pub struct Solved {
     pub p:BTreeMap<String,V>, pub m:BTreeMap<String,f64>,pub tubes: BTreeMap<String, Member>,
     pub issues:Vec<Issue>,
     pub gaps:Vec<crate::clearance::Contact>,
+    pub mounts:Vec<crate::mounts::Plan>,
 }
 impl Solved{
     pub fn pt(&mut self,k:&str,v:V){self.p.insert(k.into(),v);}

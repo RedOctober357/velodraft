@@ -1,6 +1,7 @@
 import React,{memo} from 'react'
 import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
+import {MountDrawing} from './BossView'
 import {At,Line,Disc,Wheel,Drivetrain,RearGears,Bolt} from './RunningGear'
 
 export function tubePaint(k:Style,key:string){
@@ -172,21 +173,6 @@ function Cockpit({scene,cables}:{scene:Scene,cables:boolean}){
 function Extras({scene}:{scene:Scene}){
  const {s,doc}=scene,{p}=s,g=doc.design.g
  return <g>
-  {['dt','st'].map(id=>{
-   if(id==='dt'?!g.bottleDt:!g.bottleSt)return null
-   const a=along(s.tubes[id],id==='dt'?g.bottleDtPos:g.bottleStPos)
-   const d=s.tubes[id].angle,flip=id==='dt'?1:-1
-   return <At key={id} p={a} a={d}>
-    <g transform={`scale(1 ${flip})`}>
-      {[0,g.bottleBoss].map(x=><rect key={x} x={x-5} y="12" width="10" height="22" fill="#414c56"/>)}
-      <rect x="-44" y="28" width="147" height="4" fill="#334051"/>
-      <rect x="-41" y="33" width={Math.max(1,g.bottleHeight-26)} height={g.bottleDia} rx="13" fill="#cedbe3" stroke="#526570" strokeWidth="2"/>
-      <rect x={g.bottleHeight-68} y="41" width="16" height={g.bottleDia-16} rx="3" fill="#35465a"/>
-      <rect x={g.bottleHeight-55} y={33+g.bottleDia/2-7} width="14" height="14" fill="#34475b"/>
-      <path d="M-41 30 v75 l77 3 q38 -3 44 -54 l15 -25" fill="none" stroke="#385269" strokeWidth="5"/>
-    </g>
-   </At>
-  })}
   {(['front','rear'] as const).map(k=>{
     const front=k==='front',y=g[k+'Dia' as 'frontDia']/2
     const depth=front?g.frontFenderDepth:g.rearFenderDepth
@@ -234,6 +220,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    {g.enableCSBridge&&<Disc p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={k.accent}/>}
    {g.enableSSBridge&&<Disc p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={k.accent}/>}
    {tube('brace')}{tube('tt')}{tube('dt')}{tube('st')}{tube('ht')}
+   {layers.extras&&s.mounts.map((r,i)=>r.spec.enabled&&<MountDrawing key={i} plan={r} cargo={full}/>)} 
    {g.bbPresent&&<g {...part('bb')}>
     <Disc r={doc.design.tubes.bb.h/2} fill={ink?'#fff':tubePaint(k,'bb')} stroke={ink?line:shade(k.frame,-.34)} w={2.2}/>
     <Disc r={doc.design.tubes.bb.h/2-doc.design.tubes.bb.wall} stroke={ink?line:k.accent} w={2.4}/>

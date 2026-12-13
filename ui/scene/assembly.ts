@@ -50,6 +50,24 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
        shell.cylinder(start,seat,9.5,k.accent,12,11)
      }
    }
+   for(const row of s.mounts.filter(x=>x.spec.enabled&&use(x.spec.tube))){
+     const {spec:q,envelope:e}=row,cargo=e&&group==='bike'
+     for(const b of row.marks){
+       const tip=add(b.skin,mul(b.normal,Math.max(.35,q.height)))
+       shell.cylinder(add(b.skin,mul(b.normal,-1.5)),tip,q.diameter/2,color.steel,18)
+       if(cargo)shell.cylinder(tip,add(b.skin,mul(b.normal,q.lift+2)),q.diameter*.37,color.dark,12)
+     }
+     if(e&&cargo){
+       const at=(f:number)=>mid(e.start,e.end,f)
+       shell.cylinder(at(.022),at(.79),q.width*.5,'#C1D4E5',32)
+       shell.cylinder(at(.79),at(.88),q.width*.5,'#ABC3D7',32,q.width*.35)
+       shell.cylinder(at(.88),at(.948),q.width*.37,color.band,28)
+       shell.cylinder(at(.948),at(1),q.width*.12,color.steel,16)
+       for(const x of [.24,.47])shell.cylinder(at(x),at(x+.021),q.width*.51,color.dark,32)
+       const deck=(u:number)=>add(at(u),mul(e.normal,-q.width/2))
+       shell.cylinder(deck(0),deck(.75),3.3,color.dark,12)
+     }
+   }
    if(g.bbPresent&&drive&&hardware)crankset(shell,scene,crank)
    if(hardware)wheel(shell,scene,false,p.rear,identity,tires,drive,spokes)
  }

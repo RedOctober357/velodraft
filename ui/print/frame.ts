@@ -1,5 +1,6 @@
 import {Doc,Scene,G,V,Mark,Prefs,activeIds,tubeLabel,profile} from '../types'
 import {mid,add,sub,off,mul,xy,dist,rot,cos,sin,pt,vec,angle,unit,perp,polar,fmt,compact,fmtU,clamp,times,along,linePath} from '../math'
+import {transmission} from '../chain'
 import {markData,markLabel} from '../marks'
 import {Sheet,Box,C,newSheet,PrintCtx,pageMargin,head,foot,gauge,table,note,keyRow} from './draft'
 import {tile} from './tile'
@@ -14,6 +15,13 @@ export function extent(ctx:Scene,opt:FrameOptions){
  const {doc,s}=ctx,{p,m}=s,g=doc.design.g,all=visibleTubes(ctx,opt.view)
  const points=all.flatMap(id=>s.tubes[id].outlines.map(xy))
  points.push(p.bb,p.stTop,p.htTop,p.htBottom)
+ for(const r of s.mounts.filter(o=>o.spec.enabled&&all.includes(o.spec.tube))){
+    points.push(...r.marks.map(b=>add(b.skin,mul(b.normal,r.spec.height))))
+    if(r.envelope&&['bike','rider'].includes(opt.view)){
+       const e=r.envelope
+       for(const c of [e.start,e.end])points.push(add(c,mul(e.normal,e.width/2)),sub(c,mul(e.normal,e.width/2)))
+    }
+ }
  if(opt.view!=='triangle')points.push(off(p.rear,-25,-25),off(p.rear,30,25))
  if(opt.view==='bike'||opt.view==='rider'){
     for(const key of ['front','rear'] as const){
@@ -105,7 +113,12 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
     ring(p.rear,m.cogRadius,.18,soft)
     item(p.pedalL,p.pedal,full?.32:.55,C.dark)
     for(const key of ['pedal','pedalL'])item(off(p[key],-38,0),off(p[key],38,0),full?.32:.51,thin)
-    ;[1,-1].forEach(z=>item(off(p.rear,0,z*m.cogRadius),off(p.bb,0,z*m.ringRadius),.14,soft))
+    const drive=transmission(g,s)
+    strokes(drive.route.flat(),.14,soft,[],true)
+    if(drive.geared){
+       ring(drive.c1,drive.guideRadius,.19,thin);ring(drive.c2,drive.guideRadius,.19,thin)
+       strokes([p.rear,drive.c1,drive.c2],.35,thin)
+    }
    }
  }
  q.layer='TUBES'
@@ -116,6 +129,22 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
    const color=doc.style.paintTubes?.[id]||((doc.style.finish==='contrast'&&id==='ht'||doc.style.finish==='rear'&&['cs','ss'].includes(id)||doc.style.finish==='split'&&['ht','tt','ss'].includes(id))?doc.style.accent:doc.style.frame)
    strokes(t.outlines,full?.36:other?.22:.29,other?soft:edge,other?[3,2]:[],true,full||other?'':opt.paint?color:'#ebf2fa')
  }
+ q.layer='BOSSES'
+ for(const row of s.mounts){
+    const a=row.spec
+    if(!a.enabled||!ids.includes(a.tube)||row.holds.length)continue
+    for(const b of row.marks){
+       const h=mul(b.normal,a.height),w=mul(b.axis,a.diameter/2)
+       const l=sub(b.skin,w),r=add(b.skin,w)
+       strokes([l,add(l,h),add(r,h),r],.25,thin)
+       if(full||opt.centers)axis(b.skin,full?2.8:1.2)
+    }
+    if(bike&&row.envelope){
+       const e=row.envelope,n=mul(e.normal,e.width/2)
+       strokes([sub(e.start,n),sub(e.end,n),add(e.end,n),add(e.start,n)],.25,thin,[1.5,1],true)
+    }
+ }
+ q.layer='TUBES'
  if(ids.includes('bb')&&g.bbPresent){
     ring(p.bb,tubes.bb.h/2,.35,edge,full?'':C.paper)
     ring(p.bb,tubes.bb.h/2-tubes.bb.wall,.17,thin)

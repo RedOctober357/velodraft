@@ -215,6 +215,7 @@ function Recovery(){
 import {PhotoDialog} from './Photo'
 import {LibraryDialog} from './Library'
 import {WheelDialog} from './Wheels'
+import {MountDialog} from './Mounts'
 import {GearDialog} from './Gearing'
 import {TravelDialog} from './Suspension'
 import {BarDialog} from './BarFit'
@@ -229,6 +230,7 @@ export function Dialogs(){
   case 'photo':return <PhotoDialog/>
   case 'library':return <LibraryDialog/>
   case 'wheel':return <WheelDialog/>
+  case 'mounts':return <MountDialog/>
   case 'gears':return <GearDialog/>
   case 'sag':return <TravelDialog/>
   case 'bars':return <BarDialog/>

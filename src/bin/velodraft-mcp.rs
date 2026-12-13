@@ -12,7 +12,7 @@ fn tools()->Value{
     let choices=json!({"type":"object","description":"Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.","additionalProperties":{"type":"string"}});
     let patch=json!({"type":"object","additionalProperties":false,
         "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
-        "properties":{"g":{"type":"object"},"tubes":{"type":"object"},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
+        "properties":{"g":{"type":"object"},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
     let mut out=vec![];
     let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
         out.push(json!({"name":name,"description":desc,
@@ -25,9 +25,10 @@ fn tools()->Value{
     add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
     add("list_projects","List .velo and .bcad files inside the dedicated local AI projects folder.",json!({}),&[],true);
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
-    add("get_design","Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","style","notes","hardware","all"]},"tube":tube}),&[],true);
+    add("get_design","Inspect current inputs. g is the geometry and components. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","mounts","style","notes","hardware","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",json!({"keys":{"type":"array","items":s}}),&[],true);
+    add("boss_layout","Find valid whole-mm offsets for a boss row. Other rows and tube geometry stay fixed. Checks the current post and a side-view cargo envelope at the chosen target gap. Read measurements for all solved boss marks.",json!({"row":{"type":"integer","minimum":1,"maximum":24},"target":{"type":"number","minimum":0,"maximum":500}}),&["row"],true);
     add("fit_limits","Check signed distances on both stays. Returns the current closest points, a tire-width scan at one outside diameter and outer-ring sizes on the existing frame. Inputs in mm. Treat as a trial only. Check held stays and assumptions.",json!({"width":{"type":"number"},"diameter":{"type":"number"},"target":{"type":"number"},"chainLine":{"type":"number"}}),&[],true);
     add("travel_curve","Preview geometry through fork travel while holding the existing frame fixed. Optional fork and tire dimensions in mm. Uses direct axle-to-crown and axial travel and sag. Outputs sampled clearances and pitch on level ground. Read only.",json!({"ac":{"type":"number"},"rake":{"type":"number"},"travel":{"type":"number"},"sag":{"type":"number"},"crownDepth":{"type":"number"},"frontDia":{"type":"number"},"rearDia":{"type":"number"},"steps":{"type":"integer","minimum":1,"maximum":200}}),&[],true);
     add("compare_posts","Compare OneUp V3 sizes and 0, 10 or 20 mm travel shims against the current frame. Reports insertion limits and reasons. Supply diameter for a different nominal bore. No order or physical fit guarantee.",json!({"diameter":{"type":"number","enum":[27.2,30.9,31.6,34.9]}}),&[],true);
@@ -54,6 +55,7 @@ fn describe()->Value{
     "hubWidth":"rear dropout spacing. hub preset boost sets rear 148 and front 110."},
     "bridges":"g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
     "tubes":"tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. cbr and sbr are round stay bridges, end A drive and B non-drive. Set all four OD fields together. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
+    "mounts":"Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "bends":"Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions."})
 }
 fn compare(a:&Value,b:&Value)->Result<Value,String>{
@@ -127,6 +129,7 @@ impl State{
                 "tubes"=>if let Some(key)=a["tube"].as_str(){
                     Ok(json!({"tube":key,"profile":doc["design"]["tubes"].get(key).ok_or("Select an available tube.")?}))
                 }else{Ok(json!({"tubes":doc["design"]["tubes"]}))},
+                "mounts"=>Ok(json!({"mounts":solve_doc(doc)?.mounts.into_iter().map(|p|p.spec).collect::<Vec<_>>()})),
                 "style"=>Ok(json!({"style":doc["style"]})),
                 "hardware"=>Ok(json!({"hardware":doc["hardware"]})),
                 "notes"=>Ok(json!({"notes":doc["notes"]})),
@@ -150,8 +153,9 @@ impl State{
                     if !available(&s,&data.g,id){continue}
                     members[id]=json!({"a":t.a,"b":t.b,"chord":t.chord,"developed":t.length,"blank":if t.pattern_ok{Some(t.blank)}else{None},"mass":t.mass,"stock":t.stock_plan});
                 }
-                Ok(json!({"measurements":s.m,"points":s.p,"tubes":members,"issues":s.issues}))
+                Ok(json!({"measurements":s.m,"points":s.p,"tubes":members,"mounts":s.mounts,"issues":s.issues}))
             },
+            "boss_layout"=>velodraft::request("boss_layout",&json!({"design":doc["design"],"row":a["row"],"target":a["target"]})),
             "fit_limits"=>{
                 let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
                 velodraft::clearance::limits(&data,&solve_doc(doc)?,a)

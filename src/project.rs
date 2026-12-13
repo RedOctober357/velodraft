@@ -172,8 +172,8 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){
-        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"){
-            return Err(format!("Unknown group '{key}'. Use g, tubes, choices, name, notes, revision or style."))
+        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"){
+            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, choices, name, notes, revision or style."))
         }
     }
     let mut base=json!({"g":{},"tubes":{}});
@@ -236,6 +236,12 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
                 }
             }
         }
+    }
+    if let Some(mounts)=patch.get("mounts"){
+        if !mounts.is_array(){return Err("Supply a list of boss rows.".into())}
+        base["mounts"]=mounts.clone();
+        base["g"]["bottleDt"]=json!(false);
+        base["g"]["bottleSt"]=json!(false);
     }
     merge(&mut doc["design"],&base);
     for key in ["name","notes","revision"]{if let Some(value)=patch.get(key){doc[key]=value.clone();}}

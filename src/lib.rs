@@ -4,6 +4,7 @@ pub mod solve;
 pub mod clearance;
 pub mod form;
 pub mod bridges;
+pub mod mounts;
 pub mod stock;
 pub mod miter;
 pub mod bcad;
@@ -26,6 +27,12 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "update"=>project::update(&args["doc"],&args["patch"]),
         "read"=>project::parse_doc(args["text"].as_str().ok_or("Choose a project.")?,args["name"].as_str().unwrap_or("Imported")),
         "solve"=>Ok(json!(solve::solve(&design()?)?)),
+        "boss_layout"=>{
+            let d=design()?;
+            let s=solve::solve(&d)?;
+            let index=args["row"].as_u64().filter(|n|*n>0&&*n<=24).ok_or("Choose a boss row starting at 1.")?-1;
+            mounts::positions(&d,&s,index as usize,args["target"].as_f64().unwrap_or(d.g.min_gap))
+        },
         "fit_limits"=>{let d=design()?;let s=solve::solve(&d)?;clearance::limits(&d,&s,args)},
         "travel_curve"=>{let d=design()?;let s=solve::solve(&d)?;mtb::travel_curve(&d,&s,args)},
         "compare_posts"=>{let d=design()?;let s=solve::solve(&d)?;mtb::compare_posts(&d,&s,args["diameter"].as_f64().unwrap_or(d.g.post_dia))},

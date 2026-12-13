@@ -345,6 +345,34 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         }else{warnings.push("Resolve the primary dimensions before checking imported bends.".into())}
     }
     let hardware=json!({"dropout":src.get("StaticDropout"),"yoke":src.get("Yoke type"),"count":p.len()});
+    if full{
+        // Hidden placements remain available to the builder. They must
+        // not impose a post stop or put holes on the job sheet.
+        let visible=src.yes("Display WATERBOTTLES");
+        for (tube,word) in [("dt","DOWNTUBE"),("st","SEATTUBE"),("tt","TOPTUBE")]{
+            for i in 0..24{
+                let prefix=format!("bottle {word}{i} ");
+                let key=|q:&str|format!("{prefix}{q}");
+                if !p.contains_key(&key("X")){continue}
+                if design.mounts.len()>=24{warnings.push("Some bottle positions exceed the 24 row limit.".into());break}
+                let flip=src.idx(&key("flip"));
+                let reverse=matches!(flip,1|3);
+                let offset=n(&key("X"),200.);
+                let valid=(0.0..=10000.0).contains(&offset)&&(0..=3).contains(&flip);
+                let from_b=src.yes(&format!("BOTTLE_SWITCH_ENDS{word}{i}"));
+                let size=src.idx(&key("SIZE"));
+                let enabled=valid&&visible&&src.yes(&key("show"));
+                if !valid||from_b||reverse{warnings.push(format!("{tube} · Check boss reference and direction for row {}.",i+1));}
+                design.mounts.push(crate::mounts::Mount{
+                    tube:tube.into(),enabled,from_b,below:matches!(flip,2|3),reverse,offset:offset.clamp(0.,10000.),
+                    diameter:n("BOSS_D",9.).clamp(1.,100.),height:n("BOSS_T",2.).clamp(0.,100.),
+                    pitch:design.g.bottle_boss.clamp(1.,1000.),length:n(&key("WBL"),201.).clamp(1.,2000.),
+                    width:n(&key("WBD"),73.5).clamp(1.,500.),lift:n(&key("WBY"),14.).clamp(0.,500.),
+                    base:(30.+n(&key("WBX"),15.)).clamp(-500.,1000.),cargo:size!=6,..Default::default()
+                });
+            }
+        }
+    }
     Ok(Imported{design,version:src.get("Version").into(),warnings,style:Value::Object(style),hardware})
 }
 

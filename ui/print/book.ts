@@ -6,6 +6,7 @@ import {wrapPages} from './wraps'
 import {millCard} from './mill'
 import {runCard,stayTemplates,StayMode} from './stays'
 
+import {bossSheets} from './mounts'
 import {bridgeSheet} from './bridges'
 import {gapsReport} from './gaps'
 import {FrameOptions,designReport,fullFrame,frameDefault,riderReport} from './frame'
@@ -21,6 +22,7 @@ export const jobs={
  Clearance:'Stay clearance',
  Stays:'Stay drawings',
  Bridges:'Stay bridges',
+ Mounts:'Bottle & cargo bosses',
  Bends:'Bender record',
  Notching:'Mill setup sheets',
  Wrap:'Paper miter wraps',
@@ -59,6 +61,11 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Pack')return makePacket(ctx,opt)
  if(kind==='Stock')return ids.map(key=>stockCard(ctx,key))
  if(kind==='Cut')return [cutList(ctx)]
+ if(kind==='Mounts'){
+    const rows=bossSheets(ctx)
+    if(!rows.length)throw Error('Enable a row in Parts → Cargo before printing.')
+    return rows
+ }
  if(kind==='Bridges'){
     if(!ids.length)throw Error('Enable at least one bridge in Stays → Bridge.')
     return ids.map(i=>bridgeSheet(ctx,i))

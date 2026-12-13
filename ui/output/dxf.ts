@@ -3,7 +3,7 @@
 import {Scene,V,Pattern,activeIds,shortName,shopName,profile} from '../types'
 import {sector} from '../print/cone'
 import {localViews,receive,stripeWord,crossBridge,doubleWord} from '../shop'
-import {pt,off,dist,xy,fmt,compact} from '../math'
+import {pt,off,dist,xy,fmt,compact,add,sub,mul} from '../math'
 import {Sheet,C} from '../print/draft'
 
 type Path={kind:'poly',points:V[],closed:boolean}
@@ -136,6 +136,19 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
  if(!options.triangle){
   if(g.enableCSBridge)out.ring('BRIDGES',p.bridgeCS,doc.design.tubes.cbr.h/2)
   if(g.enableSSBridge)out.ring('BRIDGES',p.bridgeSS,doc.design.tubes.sbr.h/2)
+ }
+ for(const [k,row] of s.mounts.entries()){
+   const r=row.spec
+   if(!r.enabled)continue
+   const key=(row.holds.length?'HOLD_':'')+'BOSS_'+(k+1)+'_'+r.tube.toUpperCase(),c=row.holds.length?1:5
+   for(const b of row.marks){
+     out.cross(key,b.skin,2.5,c)
+     out.line(key+'_AXIS',b.skin,add(b.skin,mul(b.normal,r.height+6)),c)
+   }
+   if(row.envelope){
+      const e=row.envelope,n=mul(e.normal,e.width*.5),a=e.start,b=add(e.end,mul(e.axis,r.extract))
+      out.poly('CARGO_'+(k+1),[sub(a,n),sub(b,n),add(b,n),add(a,n)],true,8)
+   }
  }
  out.cross('ORIGIN',p.bb,8,1)
  if(options.wheels){

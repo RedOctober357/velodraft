@@ -35,6 +35,12 @@ async def run(exe):
                 g=(await call('get_design',group='g'))["g"]
                 assert g['hubWidth']==148 and g['frontHub']==110 and g['postTravel']==180
                 assert not start['issues']
+                await call('patch_design',patch={'mounts':[{'tube':'dt','offset':20,'cargo':False}]})
+                assert len((await call('get_design',group='mounts'))['mounts'])==1
+                assert len((await call('measurements'))['mounts'][0]['marks'])==2
+                assert (await call('boss_layout',row=1))['ranges']
+                await call('boss_layout',row=2,fail=True)
+                await call('patch_design',patch={'mounts':[]})
                 fit=await call("fit_limits",width=66,diameter=754,target=5)
                 assert len(fit["contacts"])==7 and fit["maxWidth"]>0 and fit["fixedFrame"]
                 await call("fit_limits",width=-5,fail=True)
