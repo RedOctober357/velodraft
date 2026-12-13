@@ -50,7 +50,7 @@ export function checklist(q:Sheet,ctx:Batch,ids:string[],pages:Sheet[],scope:str
    const ends=ctx.pats.filter(p=>p.id===id)
    const forms=stock.bends.length>0
    const stop=!t.form_ok||!t.pattern_ok||ends.some(p=>p.issue)||forms&&!!ctx.runs[id]?.error
-   const check=stop||!!checkProfile(stock,t)||ends.some(p=>p.approximation)||!!ctx.runs[id]?.stockWarning
+   const check=stop||!!checkProfile(stock,t)||ends.some(p=>p.approximation)||!!ctx.runs[id]?.stockWarning||!!ctx.runs[id]?.cropWarning
    if(check)flagged++
    const [a,b]=endNames(ctx,id),row=top+8+j*h,cy=row+h/2
    if(check||j%2===0)q.fill(m,row,w,h,check?'#FFF2E0':C.sheet)
@@ -68,7 +68,7 @@ export function checklist(q:Sheet,ctx:Batch,ids:string[],pages:Sheet[],scope:str
         q.text(x,cy+1.1,stop?'Hold':'—',2.95,stop?C.red:C.line,'bold','middle')
         continue
       }
-      const pg=op?find(id,op)[0]:undefined
+      const pg=op?find(id,op)[0]??(op==='mill'?find(id,'guide')[0]:undefined):undefined
       const d=Math.min(4.5,h-2)
       q.box(x-(pg?2.6:0)-d/2,cy-d/2,d,d,.27,C.muted,C.paper)
       if(pg){

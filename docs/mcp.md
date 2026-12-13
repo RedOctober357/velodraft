@@ -39,6 +39,11 @@ Try these prompts with the practice copies.
 - `save_copy` uses a new name. `export_guide` creates tracing geometry. Neither replaces an existing user project. Opening the original .bcad in an editor or enabling sharing is separate from distributing it.
 - The default model uses millimeters and degrees. Names, notes, design inputs and measurements can be sensitive. A private drawing can persist in a running client after sharing stops. End the client session when needed.
 
+## Matching the workshop
+
+- With `bend_schedule` inspect `provisional`, `stockWarning` and `cropWarning` before using any mark. For a joint datum, `lead` and `extra` include any extensions for tips. Compare to `requestedLead` and `requestedExtra`. Use `total`, `tipAFromEdge` and `tipBFromEdge` from the same result. A provisional record has no verified tip offsets.
+- `miter_setups` includes guide ID, allowable grip, local stock slopes and the split requirement. Check the end issue first. For `export_guide` request a split pair if the bore narrows and shorten the grip if needed. Match the raised ID and bands with the design. For the combined PDF and STL archive use Print packet in the editor.
+
 ## Tools
 
 | Task | Tool names |

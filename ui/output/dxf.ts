@@ -300,13 +300,15 @@ export function patternDxf(scene:Scene,pats:Pattern[],id:string,ends:'both'|'A'|
  for(const p of set){
   const first=p.end==='A'
   const X=(d:number)=>first?d:tube.length-d
-  const endX=X(p.hi+26)
-  // Use one sector for both ends of a full-length linear taper.
-  const slope=first?p.cone:-p.cone, r0=first?p.height/2:p.height/2-slope*tube.length
+  const endX=X(Math.min(p.hi+26,p.stock.run))
+  // Full cones share a single apex. A taper on just one end (or before
+  // a bend) must be developed about that joint, especially at B.
+  const local=p.stock.run<tube.length-1e-6
+  const slope=first||local?p.cone:-p.cone, r0=first||local?p.height/2:p.height/2-slope*tube.length
   const stamp=(u:number,d:number)=>{
    if(!slope)return pt(d,-u)
-   const v=sector(r0,slope,d,u/p.width)
-   return pt(v.x,-v.y-Math.PI*r0)
+   const v=sector(r0,slope,local?X(d):d,u/p.width)
+   return pt(local?X(v.x):v.x,-v.y-Math.PI*r0)
   }
   const rim=p.points.map(([u,d])=>stamp(u,X(d)))
   out.poly('CUT_'+p.end,rim,false,7)
@@ -316,13 +318,14 @@ export function patternDxf(scene:Scene,pats:Pattern[],id:string,ends:'both'|'A'|
   }
   if(slope)out.poly('DATUM',p.points.map(([u])=>stamp(u,X(0))),false,8)
   else out.line('DATUM',pt(X(0),5),pt(X(0),-p.width-5),8)
-  const label=p.end+' to '+receive(p.into)+(p.approximation?' / Verify shape':p.cone?' / Cone sector':'')
+  const label=p.end+' to '+receive(p.into)+(p.approximation?' / Flat estimate only':p.cone?local?' / Local sector':' / Cone sector':'')
   out.label('NOTES',pt(Math.min(X(p.lo),endX),8),label,3.2,8)
   out.label('NOTES',pt(Math.min(X(p.lo),endX),-p.width-8),'Single stripe / '+stripeWord(id),3.2,5)
  }
  if(a&&b){
-   out.line('DEVELOPED',pt(0,22),pt(tube.length*Math.hypot(1,a.cone),22),9)
-   out.label('NOTES',pt(0,26),(a.cone?'Axial spacing ':'Developed joint spacing ')+compact(tube.length,4)+' mm / A to B / Printed side out',4)
+   const local=set.some(p=>p.stock.run<tube.length-1e-6)
+   out.line('DEVELOPED',pt(0,22),pt(local?tube.length:tube.length*Math.hypot(1,a.cone),22),9)
+   out.label('NOTES',pt(0,26),(local?'Separate ends / Axial run ':a.cone?'Axial spacing ':'Developed joint spacing ')+compact(tube.length,4)+' mm / A to B / Printed side out',4)
  }
  return out
 }

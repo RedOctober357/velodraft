@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -153,6 +153,22 @@ try{
  await run('guide',async()=>{
   await click('Notching');await choose('Notch tube','dt');await wait(340);await click('3D guide')
   await click('Split pair');await p.locator('canvas').first().waitFor();await wait(500);await shot('guide')
+ })
+ await run('kit',async()=>{
+   await open('Tracing practice')
+   await click('Notching');await choose('Notch tube','ss')
+   await click('3D guide');await click('Sleeve');await p.getByTitle('Read raised ID').click()
+   await p.getByText('Flat back on the left · SSR A').waitFor()
+   await shot('raised')
+   await click('Guide kit')
+   await dialog.getByText(/2 guides · 2 STLs/).first().waitFor()
+   await shot('kit')
+ })
+ await run('allowance',async()=>{
+   await click('Export')
+   await choose('Drawing type','Cut')
+   await dialog.locator('.bookleaf').first().waitFor()
+   await wait(450);await shot('blank')
  })
  await run('jig',async()=>{
   await click('Fixture');await shot('jig')

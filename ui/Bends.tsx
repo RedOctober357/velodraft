@@ -6,7 +6,7 @@ import {useV} from './studio'
 import {linked} from './tooling'
 import {rpc} from './bridge'
 import {compact,clamp,fmt,len,sub,along} from './math'
-import {namePlane,plane,wrap,ang,dieDefault,dieInfo,markDescription,turnWords,bendOrder} from './shop'
+import {namePlane,plane,wrap,ang,dieDefault,dieInfo,blankAlert,extension,markDescription,turnWords,bendOrder} from './shop'
 
 export function BendEditor({id,active=0,choose=()=>{},bars=false}:{id:string,active?:number,choose?:(n:number)=>void,bars?:boolean}){
  const v=useV(),{prefs,doc,tube,setModal}=v,shop=prefs.shop,model=v.s.tubes[id]
@@ -99,6 +99,7 @@ export function FeedSettings(){
  <NumberBox label="Lead allowance" v={opt.lead} min={0} max={2000} set={lead=>set({lead})}/>
  <NumberBox label="Tail allowance" v={opt.extra} min={0} max={2000} set={extra=>set({extra})}/>
  <Select label="Die center at" value={String(shop.dieClock)} set={n=>setShop({dieClock:+n})} options={[['0','12 o’clock · above stock'],['90','3 o’clock · right'],['180','6 o’clock · below stock'],['270','9 o’clock · left']]}/>
+ {!opt.fromTips&&<small>Joint allowances are minimums. Blank edges extend to cover projecting tips. Allow extra stock for your tooling.</small>}
  <small>Look into the first end along the feed. Begin with the single reference stripe at the top. Each turn is relative to the previous setting with the die held fixed.</small>
  </>
 }
@@ -113,6 +114,8 @@ export function ScheduleTable({schedule:sc,active=0,choose=()=>{},quiet=false}:{
  return <div className={'runTable'+(quiet?' small':'')}>
    <div className="runTitle"><h3>Bender sequence</h3><span>{markDescription(sc)}</span><div className="grow"/><span className="badge">mm</span>
    {rows.length>0&&<Button icon={Box} kind="subtle" onClick={()=>{v.setSub(sc.id+'|'+Math.max(0,row));v.setModal('rehearse')}}>Rehearse bends</Button>}</div>
+   {blankAlert(sc)&&<Hint warning>{blankAlert(sc)}</Hint>}
+   {extension(sc)&&!sc.provisional&&<Hint>Blank extended to cover the tip. <b>{extension(sc)} mm</b> from the joint. Marks start at the blank edge. Add stock for holding and cleanup.</Hint>}
    {rows.length>0?<><div className="tscroll">
    <table className="table bendtable">
     <thead><tr><th>Order</th><th>Feed straight</th><th>Start mark</th><th>End mark</th><th>Turn stock</th><th>Bend</th><th>Radius</th><th>Arc</th></tr></thead>
@@ -125,8 +128,7 @@ export function ScheduleTable({schedule:sc,active=0,choose=()=>{},quiet=false}:{
    {focus?.die&&!focus.warn&&(focus.adjusted!==focus.turn||focus.mark!==focus.pointer)&&<Hint>Step {focus.i} · {focus.die.name} calibration. Set pointer to <b>{n(focus.pointer)} mm</b> and bend to <b>{n(focus.adjusted)}°</b> for a finished {fmt(focus.turn)}°.</Hint>}
    {rows.filter(r=>!r.warn&&r.review).map(r=><Hint warning key={r.i}>Bend {r.i} · {r.review}. Check on scrap before using the correction.</Hint>)}
    {rows.filter(r=>r.warn).map(r=><Hint warning key={r.i}>Bend {r.i} · {r.warn}. Use the design numbers above until corrected.</Hint>)}
-   </>:<Hint>Straight tube · no bends. Use {n(sc.total)} mm between your selected ends, including allowances.</Hint>}
-   {sc.stockWarning&&<Hint warning>The selected stock is short. Allow at least {n(sc.total)} mm of usable length.</Hint>}
+   </>:!sc.provisional&&<Hint>Straight tube · no bends. Blank length {n(sc.total)} mm including allowances.</Hint>}
   </div>
 }
 

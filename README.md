@@ -27,6 +27,7 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Switch between 90° square and 0° off square | Notching, then Angle reference |
 | Check orientation at a vertical mill | Notching, then Check orientation |
 | Get a template or tracing sleeve | Paper wrap or 3D guide |
+| Save labeled guides with their setup PDF | 3D guide → Guide kit, or Print packet → Tracing guides |
 | Enter die corrections and fixture zeros | Manage dies or My fixtures |
 | Print or export the current view | Ctrl+P |
 | Assemble one linked workshop PDF | Ctrl+Shift+P |
@@ -36,6 +37,10 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 ### At the bender
 
 Follow the blank from the dropout or the opposite end. The rehearsal separates the feed distance, the mark from your chosen datum, the turn of the stock and the finished bend angle.
+
+**Upgrading from RC1 through RC4?** Regenerate cut lists, bender records, strips and related packets. A finished miter can project past a joint datum. Earlier builds could start or end the blank too close to the joint when the corresponding allowance was smaller than the projection. Recheck the first bend if feeding from a projecting end.
+
+At **Joint datum**, lead and tail are minimum distances from each joint. Velodraft extends either end just enough to cover a projecting tip and updates every mark from that blank edge. If a 4.13 mm projection is already covered by 10 mm of lead, the lead stays at 10 mm. At **Longest miter tip**, the allowances start beyond the tips. Allow enough extra material for gripping, test cuts and finishing. The head tube and bottom bracket shell use finished lengths. A missing end contour can leave the schedule on hold.
 
 ![Bender rehearsal with the mark, turn direction and both stripe clocks](docs/images/bend.png)
 
@@ -49,7 +54,8 @@ Press **Ctrl+Shift+P** or select **Print packet**. The section list, tube select
 | Workshop records | Setup sheets plus a bench checklist, specifications, gearing, rider fit, gaps, installed stays and applicable fittings |
 | Stay bench | Rear triangle records and 1:1 drawings grouped by stay |
 | Mill and wraps | Saw list, mill drawings and full-length wraps where possible, with separate ends for other profiles |
-| Complete | Workshop records, stock and both arm checks, full-scale frame, wraps, strips and stay templates |
+| Tracing guides | Checklist, cut list, saws, guide cards and optional STL files by tube |
+| Complete | Workshop records, stock and both arm checks, guide cards, full-scale frame, wraps, strips and stay templates |
 
 1. Use **Tube sheets** to select the whole frame, a triangle, a stay pair or a single tube. Frame-wide reports remain complete. A Stay Slayer setup always includes its mate.
 2. Choose **By tube** to keep the drawings for each part together. Choose **By operation** to collect all bend sheets or all mill sheets together.
@@ -58,6 +64,18 @@ Press **Ctrl+Shift+P** or select **Print packet**. The section list, tube select
 5. Use **Save PDF** or **Open to print**. After skipping tiles, the saved packet recalculates ranges, checklist references, bookmarks and links. Use Actual size for templates and verify both axes on paper.
 
 ![A checklist with links to the correct bend and mill sheets for all four stays](docs/images/checklist.png)
+
+### Trace a notch with a printed guide
+
+Open **Tracing practice** from Ctrl+K to try both round and changing oval stays with synthetic dropout pads. Extract the sample **Tracing-practice.zip** for a complete example.
+
+1. In **Notching**, select the tube and end, then **3D guide**. Check **Read raised ID** with the flat back on the left. One band at the base marks A and two mark B. R and L on a stay identify drive and non-drive sides. Mark short grips under 20 mm by hand.
+2. For both ends, choose **Guide kit**. For a batch, press **Ctrl+Shift+P** and choose **Tracing guides** or include guides with any packet. Add the bender records and marking strips for the flat-back stations G-A and G-B where available.
+3. Check the grip length, wall and radial clearance. A grip can shorten before a bend or profile change. A taper that narrows behind the cut requires two halves. A held end has no STL. Check the review and the count before saving.
+4. **PDF + STLs (.zip)** includes Workshop.pdf, an index and one folder per eligible end with placement instructions and the matching solid or halves. **Save PDF** saves only the sheets. A single-sheet export includes guides on that sheet only.
+5. Print in millimeters at 100% with the flat back down. Check the fit on scrap. Match the single stripe and the pair of ribs to the end-on clock on the card, then check the flat-back distance from the indicated edge. Trace the inside lip and remove the guide. It is a marking tool only.
+
+![Reading a raised guide ID on a tapered seatstay](docs/images/raised.png)
 
 ### Try modern components
 

@@ -1,3 +1,6 @@
+import type {Doc,Pattern,GuideOptions,MeshFile} from './types'
+import {toBase64} from './bytes'
+export {toBase64,fromBase64} from './bytes'
 export type FileResult={path:string,source?:string,doc:import('./types').Doc}
 declare global {
  interface Window {
@@ -27,12 +30,9 @@ export async function rpc<T=unknown>(cmd:string,args:unknown={}):Promise<T>{
   catch(e){pending.delete(id);reject(e)}
  })
 }
-export function toBase64(bytes:Uint8Array){
- let str=''
- for(let i=0;i<bytes.length;i+=0x6000)str+=String.fromCharCode(...bytes.subarray(i,i+0x6000))
- return btoa(str)
+export function guideFiles(doc:Doc,p:Pattern,opt:GuideOptions){
+ return rpc<MeshFile[]>('guide',{design:doc.design,id:p.id,end:p.end,options:opt})
 }
-export const fromBase64=(base64:string)=>Uint8Array.from(atob(base64),v=>v.charCodeAt(0))
 export const errorText=(e:unknown)=>e instanceof Error?e.message:String(e)
 export const fileName=(base:string)=>base.replace(/[^\p{Letter}\p{Number}_ .()-]+/gu,'-').trim().slice(0,100)||"Bike"
 export function saveOutput(name:string,ext:string,data:Uint8Array|string,preview=false){

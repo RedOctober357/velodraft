@@ -1,14 +1,14 @@
 import React,{useState} from 'react'
 import {Check,Save,FolderPlus,Trash2} from 'lucide-react'
 import {Button,Switch,Select,IconButton,Segment} from './Controls'
-import {PackOptions,PackKey,packDefault,setupOnly,allRecords,stayJob,millJob,sectionDefaults} from './print/packet'
+import {PackOptions,PackKey,packDefault,setupOnly,allRecords,stayJob,millJob,guideJob,sectionDefaults} from './print/packet'
 import {useV} from './studio'
 import {scopeName,scopes,scopeIds} from './print/bench'
 import {activeIds} from './types'
 
 const groups:[string,[PackKey,string][]][]=[
  ['Drawing and parts',[['geometry','Frame geometry'],['spec','Build specification'],['wheels','Wheels and gearing'],['fit','Rider fit'],['gaps','Clearance report'],['arms','Both crank clearances']]],
- ['Workshop',[['tracker','Bench checklist'],['jig','Frame jig and tooling'],['cut','Tube cut list'],['saws','Hole saw list'],['mills','Mill setups'],['records','Bender records'],['slayer','Cobra Stay Slayer'],['rear','Installed stay pairs'],['hardware','Bosses, guides, reliefs and bridges'],['stock','Individual stock reports']]],
+ ['Workshop',[['tracker','Bench checklist'],['jig','Frame jig and tooling'],['cut','Tube cut list'],['saws','Hole saw list'],['mills','Mill setups'],['guides','3D tracing guides'],['records','Bender records'],['slayer','Cobra Stay Slayer'],['rear','Installed stay pairs'],['hardware','Bosses, guides, reliefs and bridges'],['stock','Individual stock reports']]],
  ['Full scale',[['frame','Frame layout · 1:1'],['wraps','Paper wraps · 1:1'],['strips','Bend marking strips · 1:1'],['layouts','All four stays · 1:1']]]
 ]
 const equal=(a:PackOptions,b:PackOptions)=>Object.keys(packDefault).every(k=>a[k as keyof PackOptions]===b[k as keyof PackOptions])
@@ -18,7 +18,7 @@ export function PacketPicker({pack,update}:{pack:PackOptions,update:(value:PackO
  const [naming,show]=useState(false),[name,type]=useState(''),[remove,confirm]=useState('')
  const trimmed=name.trim()
  const duplicate=presets.some(p=>p.name.toLocaleLowerCase()===trimmed.toLocaleLowerCase())
- const choices:Record<string,PackOptions>={setup:setupOnly,shop:packDefault,all:allRecords,stay:stayJob,mill:millJob}
+ const choices:Record<string,PackOptions>={setup:setupOnly,shop:packDefault,all:allRecords,stay:stayJob,mill:millJob,guide:guideJob}
  presets.forEach((p,i)=>choices['preset-'+i]={...packDefault,...p.sections})
  if(preset)choices.saved={...packDefault,...preset}
  const opts={...packDefault,...pack}
@@ -35,7 +35,7 @@ export function PacketPicker({pack,update}:{pack:PackOptions,update:(value:PackO
  }
  return <>
   <Select label="Packet preset" inline aria="Packet preset" value={key} set={k=>{if(choices[k]){update(choices[k]);show(false);confirm('')}}} options={[
-     ['setup','Setup sheets only'],['shop','Workshop records'],['stay','Stay bench'],['mill','Mill and wraps'],['all','Complete · with 1:1 templates'],
+     ['setup','Setup sheets only'],['shop','Workshop records'],['stay','Stay bench'],['mill','Mill and wraps'],['guide','Tracing guides'],['all','Complete · with 1:1 templates'],
      ...presets.map((p,i)=>['preset-'+i,p.name] as const),
      ...(preset?[['saved','My selection'] as const]:[]),...(key==='custom'?[['custom','Custom packet'] as const]:[])
   ]}/>

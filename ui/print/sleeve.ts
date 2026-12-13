@@ -6,7 +6,7 @@ import {pt,fmt} from '../math'
 import {crossBridge,doubleWord,stripeWord,finishedLength} from '../shop'
 export function continuous(pats:Pattern[],tube:TubeModel){
  const [a,b]=pats
- return pats.length===2&&!tube.bends.length&&pats.every(p=>!p.issue&&p.taper<.00001)&&Math.abs(a.width-b.width)<.0001&&
+ return pats.length===2&&!tube.bends.length&&pats.every(p=>!p.issue&&!p.cone&&!p.approximation&&p.taper<.00001)&&Math.abs(a.width-b.width)<.0001&&
     tube.length-a.hi-b.hi>2&&finishedLength(tube,pats)<157
 }
 export function comboWrap(pats:Pattern[],tube:TubeModel,name:string){

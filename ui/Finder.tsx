@@ -12,6 +12,9 @@ type Lesson=[string,string,string,string,Step,Step,Step,string]
 type Result={key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
+ blank:'minimum length tail allowances short stock rough cut list tip projecting past joint datum',
+ kit:'batch 3d print zip STL labels print tracing guide kits all tubes setup packet marking strips',
+ raised:'guide raised ID label embossed marks split grip template taper oval placement',
  forks:'fox 32 34 36 38 40 sl podium factory kashima gold rockshox pike zeb sid wren stanchion travel crown',
  arms:'crankset boots crank clearance sweep profile Q factor gx xx x0 eagle 70 90',
  drivePicker:'chain shifter chainring drivetrain wireless x0 cage derailleur axs di2 crank set',
@@ -52,6 +55,7 @@ const actions=(v:Studio)=>{
   'stay-pdf':['Stay PDF',()=>dialog('export','Stays')],'mill-a':['Check orientation',()=>notch('inspect')],'mill-b':['Check orientation',()=>notch('inspect')],clock:['Check orientation',()=>notch('inspect')],
   wrap:['Paper wrap',()=>notch('wrap')],guide:['3D guide',()=>notch('guide')],slider:['Sliding dropouts',()=>dialog('slider')],flange:['Dropout flange',()=>dialog('flange')],
   jig:['Fixture setup',()=>page('Fixture')],profiles:['My fixtures',()=>dialog('jigs')],
+  blank:['Tube cut list',()=>dialog('export','Cut')],raised:['3D guide',()=>notch('guide')],kit:['Guide kit',()=>dialog('export','Guides|all')],
   slayer:['Cobra Stay Slayer',()=>dialog('slayer')],saws:['Check saws',()=>notch('mill')],packet:['Workshop packet',()=>dialog('export','Pack')],backup:['Shop backups',()=>dialog('workshop')],codex:['Share with Codex',()=>dialog('share')]
  }
  const all:Result[]=[]
@@ -103,7 +107,7 @@ export function Finder(){
  const change=(q:string)=>{search(q);set(0)}
  useEffect(()=>{input.current?.focus()},[])
  useEffect(()=>{menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})},[index,normalized])
- const exercise=({slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
+ const exercise=({kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
  const files=v.state.exercises??['Pine Ridge 29','Slider practice']
  const practice=async(exercise:string)=>{
     try{const f=await rpc<FileResult>('practice',{exercise});v.launch(f)}catch(e){v.problem(e)}

@@ -58,22 +58,23 @@ export function stockArt(scene:Scene,id:string){
  q.text(134,56,'Blue · longest tip       /       Orange · deepest cut'+(crop?'       /       Gray · offcuts':''),2.95,C.muted,'plain','middle')
  return q
 }
-export function cutList(ctx:PrintCtx,only?:string[]){
+const tipOffset=(n:number)=>Math.abs(n)<.005?'0.00':fmt(Math.abs(n),2)+(n<0?' past':' inside')
+export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Schedule>},only?:string[]){
  const q=newSheet(ctx,'Cut list',true),m=pageMargin(ctx),w=q.w-m*2
  const all=activeIds(ctx.doc.design,ctx.s)
  const ids=only??all,subset=all.length!==ids.length
- const y=head(q,ctx,subset?'Tube cut list · selected tubes':'Tube cut list','A to B follows the marked tube. Tip length includes both contours. Add shop and workholding allowances separately.','mm   /   g')
+ const y=head(q,ctx,subset?'Tube cut list · selected tubes':'Tube cut list','Tip length is finished. Blank includes feed allowances and any tip extensions. HT and BB use finished lengths. Confirm extra stock for workholding.','mm   /   g')
  const rows=ids.map(id=>{
    const model=ctx.s.tubes[id],p=profile(ctx.doc.design,id)
    const [a,b]=endNames(ctx,id)
-   const n=checkProfile(p,model)
-   const valid=model.form_ok&&model.pattern_ok
+   const sc=ctx.runs[id],n=checkProfile(p,model)||(sc?.cropWarning?'Crop':sc?.stockWarning?'Short':sc?.error?'Review':'')
+   const valid=model.form_ok&&model.pattern_ok&&model.blank>0
    return [shortName(id),p.material,diameters(p),gageText(p),fmt(model.chord),model.form_ok?fmt(model.length,2):'Hold',
-    valid?fmt(model.trim_a,2):'—',valid?fmt(model.trim_b,2):'—',valid?fmt(model.blank,2):'Hold',
-    p.stock>0?fmt(p.stock-p.loss,1):'—',fmt(model.mass,0),n||'']
+    valid?tipOffset(model.trim_a):'—',valid?tipOffset(model.trim_b):'—',valid?fmt(model.blank,2):'Hold',
+    valid&&sc&&!sc.error&&!sc.provisional?fmt(sc.total,2):'Hold',p.stock>0?fmt(p.stock-p.loss,1):'—',fmt(model.mass,0),n||'']
  })
- let end=table(q,m,y,w,[['Tube',-17],['Material',-24],['OD · H × W',-44],['Walls',-34],['Chord',19],['Developed',23],['A trim',17],['B trim',17],['Tip length',23],['Usable',18],['Mass',15],['Check',-17]],rows,
- {warn:rows.flatMap((a,i)=>a.at(-1)?[i]:[]),accent:[8],size:3.05,h:7.8})
+ let end=table(q,m,y,w,[['Tube',-17],['Material',-24],['OD · H × W',-44],['Walls',-34],['Chord',19],['Developed',23],['A tip',23],['B tip',23],['Tip length',23],['Blank',21],['Usable',18],['Mass',15],['Check',-17]],rows,
+ {warn:rows.flatMap((a,i)=>a.at(-1)?[i]:[]),accent:[9],size:3.05,h:Math.min(7.8,(q.h-2*m-70)/(rows.length+1))})
  end+=6
  q.text(m,end+1,'End references',3.65,C.ink,'bold')
  q.text(m+w,end+1,subset?`Selected tube mass  ${fmt(ids.reduce((n,id)=>n+ctx.s.tubes[id].mass,0)/1000,3)} kg`:`Tube mass estimate  ${fmt(ctx.s.m.frameMass/1000,3)} kg`,3.5,C.navy,'bold','end')
@@ -87,7 +88,7 @@ export function cutList(ctx:PrintCtx,only?:string[]){
   end+=14
  }
  note(q,{x:m,y:end,w,h:22},'Before cutting',[
-  'Trim is measured inward from the modeled joint. A negative trim puts the longest point beyond the joint. Blank = developed length minus both trims.',
+  'Read A and B separately in mm. “Inside” points toward the other end. “Past” extends beyond the joint datum. Keep that material.',
   'Hold indicates a bend or contour conflict. Dropout ends without a flange use joint datums. Check all tabs and yokes. Usable stock excludes the stated loss.',
   'Tube mass uses the modeled profiles before notching and excludes dropouts, bosses, welds and paint. Verify butt positions on the actual stock.'
  ])
@@ -107,9 +108,9 @@ export function stockCard(ctx:PrintCtx,id:string){
  y+=art.h*k+7
  q.text(m,y,'Butts and transition lengths',3.9,C.ink,'bold')
  q.text(m+w,y,t.rawButts?'Measured from usable blank ends':'Measured from joint datums',2.92,C.muted,'plain','end')
- y=table(q,m,y+3,w,[['End',-26],['H × W',32],['Wall',17],['Butt',20],['Transition',23],['Trim',19],['Deep cut',22],['Retained',25]],[
-  ['A · '+a,formatOD(t.h,t.w),compact(t.wa,3),f(t.la),f(t.ta),n(tube.trim_a),n(p.deep_a),t.la>0?n(p.kept_a):'—'],
-  ['B · '+b,formatOD(t.h2,t.w2),compact(t.wb,3),f(t.lb),f(t.tb),n(tube.trim_b),n(p.deep_b),t.lb>0?n(p.kept_b):'—']
+ y=table(q,m,y+3,w,[['End',-26],['H × W',32],['Wall',17],['Butt',20],['Transition',23],['Tip offset',24],['Deep cut',22],['Retained',25]],[
+  ['A · '+a,formatOD(t.h,t.w),compact(t.wa,3),f(t.la),f(t.ta),ok?tipOffset(tube.trim_a):'Hold',n(p.deep_a),t.la>0?n(p.kept_a):'—'],
+  ['B · '+b,formatOD(t.h2,t.w2),compact(t.wb,3),f(t.lb),f(t.tb),ok?tipOffset(tube.trim_b):'Hold',n(p.deep_b),t.lb>0?n(p.kept_b):'—']
  ],{accent:[7],h:8})
  y+=7
  q.text(m,y,'Blank placement',3.85,C.ink,'bold')
@@ -125,7 +126,7 @@ export function stockCard(ctx:PrintCtx,id:string){
  note(q,{x:m,y,w,h:23},flag?'Review · '+flag:'Stock check',[
   'Retained is the distance from the deepest notch to the end of the full butt. A negative value means the cut enters thinner stock.',
   'Cropping starts at the first usable end. Add any extra material needed for workholding. Confirm taper, wall and joint geometry.',
-  'The section exaggerates wall thickness. Use the dimensioned wrap and bender sheets for marking.'
+  'Tip offset is in mm from the joint datum. “Inside” points toward the other end. “Past” extends beyond this joint.'
  ],!!flag)
  foot(q,ctx,'Velodraft   /   '+shortName(id)+'   /   Stock planning   /   Dimensions govern')
  return q

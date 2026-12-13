@@ -106,7 +106,7 @@ fn die(v:&Value)->Check{
     Ok(())
 }
 fn packet(v:&Value)->Check{
-    let sections="geometry spec wheels fit gaps arms jig cut tracker rear hardware slayer stock records saws mills wraps strips layouts frame";
+    let sections="geometry spec wheels fit gaps arms jig cut tracker rear hardware slayer stock records saws mills guides wraps strips layouts frame";
     fields(v,"packet selection",&format!("{sections} scope byTube longWraps"))?;
     if v.get("scope").is_some(){
         options(v,"scope","all main stays csPair ssPair tt dt st ht bb cs csL ss ssL brace cbr sbr")?;

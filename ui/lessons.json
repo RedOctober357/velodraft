@@ -312,9 +312,28 @@
         ],
         [
           "Check the total",
-          "Bend 2 ends at 348.14 mm. The remaining straight is 71.98 mm. This gives a developed blank length of 420.12 mm."
+          "Bend 2 ends at 348.14 mm. The 75.98 mm straight tail includes 4.00 mm to cover tip B. The blank is 424.12 mm."
         ],
-        "The 417.78 mm 3D chord is shorter than the path along the centerline. Use the marking table for the blank. Include your real lead, tail, trim and grip requirements."
+        "Pine Ridge 29 has a 417.78 mm chord and a 420.12 mm developed centerline. Mark the longer blank. Include extra lead and tail for your actual tooling and finishing."
+      ],
+      [
+        "blank",
+        "Check the blank before bending",
+        "Export  /  Tube cut list",
+        "Read the finished tip length and the blank with allowances separately. Match both to the chosen feed direction.",
+        [
+          "Set the reference",
+          "In Feed & datum, choose joint datum or longest miter tip. Set lead at the feed end and tail at the other end."
+        ],
+        [
+          "Check projecting tips",
+          "If a tip reaches beyond a joint datum, Velodraft extends that blank edge just enough to cover it. The bend record shows the actual allowances."
+        ],
+        [
+          "Leave room for tools",
+          "A minimum extension only covers the tip. Include extra stock for workholding, facing and cleanup. Check both butt positions."
+        ],
+        "Regenerate old strips and schedules. Start the ruler at the blank edge on the selected feed end. A hold means the cut length is unresolved."
       ],
       [
         "ss",
@@ -423,7 +442,7 @@
         "Reversing the feed keeps the physical A and B labels. Velodraft recomputes the approach from the other end.",
         [
           "Preserve the labels",
-          "Mark A and B on the same faces you used for the original drawing. Select From B before reading the first mark."
+          "Keep the original A and B marks. From B, the first start on Pine Ridge 29 is 75.98 mm including the automatic 4.00 mm lead."
         ],
         [
           "Change your viewpoint",
@@ -596,7 +615,7 @@
         "guide",
         "Print a tracing sleeve",
         "Notching  /  3D guide",
-        "The tracing rim follows the same contour as the wrap. Use a ring to test the bore before printing the whole guide.",
+        "The tracing rim follows the modeled tube. Use a ring to check the nominal bore before printing the whole guide.",
         [
           "Check the fit",
           "Choose the correct section. Radial clearance is per side. Print a test ring in millimeters at 100% and try it on the real stock."
@@ -610,6 +629,25 @@
           "One rib matches the single stripe, two match the double. One base band means A, two mean B. Position the back and trace the inside rim."
         ],
         "Remove the guide after tracing. Use it only for layout. Keep it clear of machines, cutters, clamping loads and heat. Verify the profile and trial fit on scrap."
+      ],
+      [
+        "raised",
+        "Read the ID on the printed guide",
+        "Notching  /  3D guide  /  Read raised ID",
+        "Open Tracing practice and select the drive seatstay. Read the code with the flat back on your left.",
+        [
+          "Match the tube",
+          "SSR A means seatstay, right or drive side, end A. SSL means the left stay. CS marks a chainstay. Both halves of a pair carry the same code."
+        ],
+        [
+          "Check the section",
+          "The bore changes with the local taper. Check stock height and width at the guide back. Fit split guides from the sides."
+        ],
+        [
+          "Watch the grip",
+          "Stop before a bend or profile change. The guide can offer a shorter grip. Label grips below 20 mm by hand."
+        ],
+        "The example has synthetic flanges. Confirm the profile, stripe and actual contact. A changing oval can only be approximated on flat paper."
       ]
     ]
   ],
@@ -734,6 +772,25 @@
           "Use the checklist button or a contents row. Blue page numbers take you to the individual setups. A sheet header returns to the cover."
         ],
         "Mark a box after checking the work. A dash means no modeled operation or sheet. Resolve holds separately. Skipping a tile updates the saved page references."
+      ],
+      [
+        "kit",
+        "Save a PDF with matching STLs",
+        "Print packet  /  Tracing guides",
+        "Use one ZIP to keep every label, placement sheet and printable part with the right frame revision.",
+        [
+          "Choose the tubes",
+          "For one tube, select Guide kit in the 3D guide view. For a batch, press Ctrl+Shift+P. Select Tracing guides or add 3D tracing guides to another packet."
+        ],
+        [
+          "Review the grip",
+          "Check the guide fit and the count of parts. The kit shortens excessive grips and splits narrowing bores. A held end has no STL."
+        ],
+        [
+          "Save the kit",
+          "Choose PDF + STLs (.zip). Extract it and open Workshop.pdf. Match each guide ID to its folder and placement notes."
+        ],
+        "Include bend marking strips in the same packet to get G-A and G-B marks for the flat backs. Read the green marks from the feed end printed on the ruler."
       ],
       [
         "backup",

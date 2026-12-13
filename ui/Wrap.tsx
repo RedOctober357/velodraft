@@ -9,18 +9,21 @@ import {Development} from './fullWrap'
 import {fullDrawing} from './print/fullWrap'
 import {registration} from './print/registration'
 import {wrapDrawing} from './print/wraps'
+import {atEnd,wrapIssue,wrapLand} from './endStock'
 import {SheetPreview} from './print/svg'
 import {shortName} from './types'
 export function WrapControls({cut}:{cut:CutView}){
- const {prefs}=useV(),p=cut.selected
+ const {prefs}=useV(),p=cut.selected,land=wrapLand(p),issue=wrapIssue(p),back=p.hi+land
  return <>
   <Section name={'End '+p.end+' · '+receive(p.into)}>
    <Stat label={p.cone?'Wrap at joint':'Circumference'} n={p.width} d={2}/>
-   {!!p.cone&&<><Stat label="Back diameter" n={p.height+2*p.cone*(p.hi+37)} d={2}/><Hint>This tube is tapered. The curved paper sector follows its changing diameter. Measure placement along the tube axis.</Hint></>}
+   {!!p.cone&&!issue&&<><Stat label="Back diameter" n={atEnd(p,back).h} d={2}/><Hint>This tube is tapered. The curved paper sector follows its changing diameter. Measure placement along the tube axis.</Hint></>}
    <Stat label="Notch depth" n={p.issue?'—':p.hi-p.lo} d={2}/>
-   {continuous(cut.pats,cut.tube)?<Stat label="One piece · tip length" n={finishedLength(cut.tube,cut.pats)} d={2}/>:<><Stat label="Back from joint" n={p.issue?'—':p.hi+37} d={2}/>
-   <Stat label="Back from tip" n={p.issue?'—':p.hi-p.lo+37} d={2}/></>}
-   {p.issue?<Hint warning>{p.issue}</Hint>:<Hint>Keep the printed side out. Align both blue edges at the single {stripeWord(p.id)} stripe and match the double mark to {doubleWord(p.id)}.</Hint>}
+   {continuous(cut.pats,cut.tube)?<Stat label="One piece · tip length" n={finishedLength(cut.tube,cut.pats)} d={2}/>:<><Stat label={back<0?'Back beyond joint':'Back from joint'} n={issue?'—':Math.abs(back)} d={2}/>
+   <Stat label="Back from tip" n={issue?'—':back-p.lo} d={2}/></>}
+   {!issue&&land<36.999&&<Hint>Back shortened to {fmt(land,2)} mm of grip to stay before the next bend or profile change.</Hint>}
+   {!issue&&p.approximation&&<Hint warning>Changing oval. The paper outline is approximate. The 3D guide follows both dimensions.</Hint>}
+   {issue?<Hint warning>{issue}</Hint>:<Hint>Keep the printed side out. Align both blue edges at the single {stripeWord(p.id)} stripe and match the double mark to {doubleWord(p.id)}.</Hint>}
   </Section>
   <Section name="Print check">
    <div className="rig"><Printer size={18}/><div><b>{prefs.print.paper} · actual size</b><small>Disable Fit, Scale to fit and Shrink</small></div></div>
@@ -52,7 +55,7 @@ export function Wrap({cut,dev}:{cut:CutView,dev:Development|null}){
  const [factor,zoom]=useState(1)
  const [id,set]=useState('')
  const selected=dev?.marks.find(p=>p.name===id)??dev?.marks.find(p=>Math.abs(Math.sin(p.cw*Math.PI/180))>.1)??dev?.marks[0]
- const good=pats.filter(p=>!p.issue)
+ const good=pats.filter(p=>!wrapIssue(p))
  const art=useMemo(()=>{
    if(!dev)return good.length?wrapDrawing(pats,tube,37,doc.name+' · '+shortName(p.id)):null
    const q=fullDrawing(dev,doc.name)
@@ -62,7 +65,7 @@ export function Wrap({cut,dev}:{cut:CutView,dev:Development|null}){
    }
    return q
  },[pats,tube,dev,doc.name,selected])
- if(!art)return <Hint warning>{p.issue}</Hint>
+ if(!art)return <Hint warning>{wrapIssue(p)}</Hint>
  return <>
    <div className={'shopcard flatwrap'+(dev?' longwrap':'')}>
     <div className="runTitle"><h3>{dev?'Full-length wrap':continuous(pats,tube)?'One-piece template':'Paper template'}</h3><span>Print 1:1 · screen preview to fit</span><span className="grow"/>
@@ -73,7 +76,7 @@ export function Wrap({cut,dev}:{cut:CutView,dev:Development|null}){
      <div style={{width:(factor*100)+'%',height:(factor*100)+'%'}}><SheetPreview sheet={art}/></div>
     </div>
    </div>
-   {pats.some(a=>a.issue)&&<Hint warning>Only valid ends are shown. Review the unavailable end in the inspector.</Hint>}
+   {pats.some(wrapIssue)&&<Hint warning>Only valid ends are shown. Review the unavailable end in the inspector.</Hint>}
    {dev?<FullKey d={dev} active={selected?.name} pick={set}/>:<div className="shopcard axisNote"><ArrowRightLeft size={17}/><span>Cut along the contour. The numbered end on the paper must point toward the matching joint on the bike.</span>
     {good.length===2&&<div className="axisRead">Finished tip to tip <b>{fmt(finishedLength(tube,pats),2)} mm</b></div>}</div>}
  </>

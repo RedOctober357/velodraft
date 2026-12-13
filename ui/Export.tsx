@@ -1,9 +1,12 @@
+import {wrapIssue} from './endStock'
+import {guideArchive} from './guideKit'
+import {kitSummary} from './print/guides'
 import React,{useMemo,useState,useEffect,useRef} from 'react'
 import {ChevronLeft,ChevronRight,FileDown,Printer,FileText,ScanLine,Download,Maximize2,Minimize2,ZoomIn,ZoomOut,Eye,AlertCircle,Settings2,ArrowUpRight,FileBox,FileSpreadsheet,Image,LayoutTemplate,ChevronDown,FolderOpen,Layers3,Check,LoaderCircle,Box,Paperclip,Focus,ArrowDownToLine,Save,ListOrdered,ClipboardCheck} from 'lucide-react'
 import {useV} from './studio'
 import {useShopCuts} from './Notching'
 import {useSchedule,FeedSettings} from './Bends'
-import {rpc,saveOutput,errorText} from './bridge'
+import {rpc,saveOutput,errorText,guideFiles} from './bridge'
 import {pdfFile} from './print/pdf'
 import {sheetSvg,SheetPreview} from './print/svg'
 import {produce,Layout,jobs,Job,eligible,Batch} from './print/book'
@@ -97,17 +100,17 @@ export function Export(){
  const pair=opt.pair??activePair
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
  const [missing,omit]=useState<{doc:Doc,layout:string,indexes:Set<number>}>()
- const usesTubes=['Strips','Bends','Stays','Notching','Stock','Wrap','Sleeve','Bridges'].includes(kind)
+ const usesTubes=['Strips','Bends','Stays','Notching','Guides','Stock','Wrap','Sleeve','Bridges'].includes(kind)
  const updateFrame=(partial:Partial<FrameOptions>)=>set({frame:{...frame,...partial}})
  const updatePack=(partial:Partial<PackOptions>)=>set({pack:{...pack,...partial}})
  const set=(p:Partial<Layout>)=>{change(old=>({...old,...p}));show(0);choose(false);if(p.kind)toggle(p.kind==='Full'||p.kind==='RearFull')}
  const paper=(p:Partial<Print>)=>v.pref({print:{...print,...p}})
  const options=eligible(ctx,kind)
  const multi:[string,string][]=kind==='Bridges'?[['all','All bridges']]:[...(kind==='Stays'?[['stays','Both drive-side stays']]:[['main','Front triangle']]) as [string,string][],['all',kind==='Stays'?'All four stays':'All tubes']]
- const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi]
+ const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi,...['Guides','Notching','Wrap'].includes(kind)?[['stays','Rear triangle'] as [string,string]]:[]]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
-   if((['Slayer','Pack','Wrap','Sleeve','Notching'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
+   if((['Slayer','Pack','Wrap','Sleeve','Notching','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Guides'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
    try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt,current])
  const index=Math.min(sheet,Math.max(0,pages.length-1))
@@ -119,15 +122,22 @@ export function Export(){
  const setSkip=(indexes:Set<number>)=>{choose(false);omit({doc,layout,indexes})}
  const selected=one&&pages.length>1?[pages[index]]:pages.filter((q,i)=>!skip.has(i))
  const review=kind==='Pack'?pages[0]?.review:undefined
- const save=async(preview=false)=>{
+ const kit=kitSummary(selected)
+ const withKit=kind==='Guides'||kind==='Pack'&&pack.guides
+ const save=async(preview=false,includeFiles=false)=>{
    if(busy||!selected.length)return
    work(preview?'Opening…':'Saving…')
    try{
-    const filing=kind==='Pack'?' Rev '+doc.revision+(pack.scope&&pack.scope!=='all'?' '+scopeName(pack.scope):''):''
-    const name=doc.name+filing+' '+jobs[kind]+(usesTubes&&tubeLabel[current]?' '+shortName(current):'')+(one&&pages.length>1?' sheet '+(index+1):skip.size?' selection':'')
+    const filing=kind==='Pack'?' Rev '+doc.revision+(pack.scope&&pack.scope!=='all'?' '+scopeName(pack.scope):''):kind==='Guides'?' Rev '+doc.revision:''
+    const name=doc.name+filing+' '+(kind==='Guides'?'Tracing guides':jobs[kind])+(usesTubes&&tubeLabel[current]?' '+shortName(current):'')+(one&&pages.length>1?' sheet '+(index+1):skip.size?' selection':'')
     const out=kind==='Pack'&&!one&&skip.size?makePacket(ctx,opt,skip):selected
     let path:string|null
-    if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(out,doc,jobs[kind]),preview)
+    if(includeFiles){
+      const pdf=await pdfFile(out,doc,jobs[kind])
+      const files=await guideArchive(doc,out,pdf,work,guideFiles)
+      path=await saveOutput(name+(kind==='Guides'?'':' and guides'),'zip',files)
+    }
+    else if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(out,doc,jobs[kind]),preview)
     else if(out.length===1)path=await saveOutput(name,'svg',sheetSvg(out[0]))
     else{
       const zip:Record<string,Uint8Array>={}
@@ -146,17 +156,18 @@ export function Export(){
   <span className="minor">{one&&pages.length>1?'Sheet '+(index+1)+' only':skip.size?selected.length+' of '+pages.length+' sheets':pages.length?pages.length+(pages.length===1?' sheet':' sheets'):''}{tiled?'  ·  Print at actual size':''}</span><div className="grow"/>
   <Button onClick={v.dismiss} disabled={!!busy}>Close</Button>
   <Button icon={Printer} onClick={()=>save(true)} disabled={!selected.length||!!busy}>Open to print</Button>
-  <Button icon={busy?LoaderCircle:Download} kind="primary" disabled={!selected.length||!!busy} onClick={()=>save()}>{busy||('Save '+(format==='pdf'?'PDF':selected.length>1?'SVGs (.zip)':'SVG'))}</Button>
+  {!!kit.count&&<Button icon={Box} kind="primary" disabled={!!busy} onClick={()=>save(false,true)}>PDF + STLs (.zip)</Button>}
+  <Button icon={busy?LoaderCircle:Download} kind={kit.count?undefined:'primary'} disabled={!selected.length||!!busy} onClick={()=>save()}>{busy||('Save '+(format==='pdf'?'PDF':selected.length>1?'SVGs (.zip)':'SVG'))}</Button>
  </>}>
   <div className="exportpane">
-   <div className="scroll">
+   <div className="scroll" inert={!!busy}>
     <OutputTabs {...tabs}/>
     {kind!=='Pack'&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack'})}>Workshop packet</Button>}
     {['Stays','Rear','RearFull','Bends','Strips','Slayer'].includes(kind)&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:stayJob})}>Stay bench packet</Button>}
-    {['Notching','Wrap','Sleeve'].includes(kind)&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:millJob})}>Mill and wraps packet</Button>}
+    {['Notching','Wrap','Sleeve','Guides'].includes(kind)&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:millJob})}>Mill and wraps packet</Button>}
     <Section name="Drawing">
      <Select value={kind} set={k=>set({kind:k as Job,id:pick(k as Job),frame:initialFrame(k as Job)})} options={jobOptions} aria="Drawing type"/>
-     {usesTubes&&<Select value={current||''} set={id=>set({id})} options={targets} aria="Tubes to print"/>}
+     {usesTubes&&!!options.length&&<Select value={current||''} set={id=>set({id})} options={targets} aria="Tubes to print"/>}
      {(kind==='Design'||kind==='Full')&&<>
        <Select label="View" inline value={frame.view} set={view=>updateFrame({view:view as FrameView})} options={[['bike','Bicycle'],['frame','Frame only'],['triangle','Main triangle'],['rider','With rider']]}/>
        <Switch label="Centerlines" value={frame.centers} set={centers=>updateFrame({centers})}/>
@@ -168,6 +179,20 @@ export function Export(){
      {review&&(review.holds+review.omitted>0)&&<button className="packetAlert" type="button" aria-label="Review packet holds" onClick={()=>{show(review.page);toggle(false)}}>
        <AlertCircle size={17}/><span><b>{review.summary}</b><small>Review before using these sheets</small></span><ChevronRight size={14}/>
      </button>}
+     {withKit&&<>
+       <Hint warning={!!kit.held||!!kit.adjusted}>
+         <b>{kit.count} guide{kit.count===1?'':'s'} · {kit.files} STL{kit.files===1?'':'s'}</b>
+         {kit.held?' · '+kit.held+' held.':''}{kit.adjusted?' · '+kit.adjusted+' adjusted.':''}
+         {kit.count?' Save the ZIP for the matching PDF and parts.':' Choose a sheet with an available guide.'}
+       </Hint>
+       <Section name="Tracing guide fit" open={kind==='Guides'}>
+        <NumberBox label="Guide grip" v={shop.guide.body} min={5} max={180} step={1} set={body=>v.setShop({guide:{...shop.guide,body}})}/>
+        <NumberBox label="Radial clearance" v={shop.guide.clearance} min={0} max={3} step={.05} digits={3} set={clearance=>v.setShop({guide:{...shop.guide,clearance}})}/>
+        <NumberBox label="Wall thickness" v={shop.guide.wall} min={.8} max={10} step={.2} set={wall=>v.setShop({guide:{...shop.guide,wall}})}/>
+        <Switch label="Split all guides" value={shop.guide.split} set={split=>v.setShop({guide:{...shop.guide,split}})}/>
+        <small>Uses your guide settings. Shortens the grip before bends or profile changes and splits narrowing bores. Cards show each adjustment. Test rings are separate in Notching.</small>
+       </Section>
+     </>}
      {kind==='Pack'&&<PacketPicker pack={pack} update={updatePack}/>}
      {kind==='Slayer'&&<Hint>Both pairs use the saved fixture dimensions. Includes dropout cuts when flanges are defined. Review each hold before setup.</Hint>}
      {kind==='Clearance'&&<Select label="Highlight" value={s.gaps.some(c=>gapKey(c)===opt.gap)?opt.gap!:'min'} set={gap=>set({gap})} options={[['min','Lowest clearance'],...s.gaps.map(c=>[gapKey(c),names(c.id)+' · '+hardware(ctx,c)] as [string,string])]}/>}
@@ -193,9 +218,9 @@ export function Export(){
      {(kind==='Wrap'||kind==='Sleeve')&&<Switch label="Full-length wrap" value={kind==='Sleeve'} set={full=>set({kind:full?'Sleeve':'Wrap',id:options.includes(current)?current:options[0],both:true})}/>}
      {kind==='Sleeve'&&<Hint>For straight, constant sections. Match the crosses before trimming. Measure the finished length from the longest tip at each end.</Hint>}
      {kind==='Wrap'&&endOptions.length>1&&<Segment label="End selection" value={opt.both?'both':opt.end} onChange={q=>set({both:q==='both',end:q==='B'?'B':'A'})} options={[['both','Both ends'],['A','A only'],['B','B only']]}/>}
-     {kind==='Wrap'&&pats?.some(p=>p.issue&&(id==='all'||p.id===current))&&<Hint warning>A joint needs review. Only verified ends can be printed.</Hint>}
+     {kind==='Wrap'&&pats?.some(p=>wrapIssue(p)&&(id==='all'||p.id===current))&&<Hint warning>A joint needs review. Only verified ends can be printed.</Hint>}
     </Section>
-    {['Stays','Strips','Bends'].includes(kind)&&<Section name="Feed & datum" open={false}><FeedSettings/></Section>}
+    {['Stays','Strips','Bends','Cut','Guides','Pack'].includes(kind)&&<Section name="Feed & datum" open={false}><FeedSettings/></Section>}
     <Section name="Output">
      {!!skip.size&&<Button icon={Layers3} onClick={()=>setSkip(new Set())}>Restore {skip.size} skipped</Button>}
      {pages.length>1&&<Switch label={'Only sheet '+(index+1)+' of '+pages.length} value={one} set={yes=>{choose(yes);if(yes){toggle(false);omit(undefined)}}}/>}

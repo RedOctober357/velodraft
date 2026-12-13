@@ -114,6 +114,31 @@ fn guides_have_oppositely_paired_edges_and_print_flat(){
                 for (a,b) in edges.keys(){assert!(edges.contains_key(&(*b,*a)));}
                 let binary=guide::stl(&mesh,"test");
                 assert_eq!(binary.len(),84+50*mesh.len());
+                // Slicers see f32 coordinates. Check the serialized part,
+                // including the raised ID on each half, for edge collapse.
+                let mut directed=std::collections::HashSet::new();
+                for tri in binary[84..].chunks_exact(50){
+                    let get=|k:usize|-> [u32;3]{
+                        [0,4,8].map(|j|{
+                            let i=12+k*12+j;
+                            let v=f32::from_le_bytes(tri[i..i+4].try_into().unwrap());
+                            assert!(v.is_finite());
+                            if v==0.{0}else{v.to_bits()}
+                        })
+                    };
+                    let (a,b,c)=(get(0),get(1),get(2));
+                    for (x,y) in [(a,b),(b,c),(c,a)]{
+                        assert_ne!(x,y);
+                        assert!(directed.insert((x,y)));
+                    }
+                }
+                for (x,y) in &directed{assert!(directed.contains(&(*y,*x)));}
+                let mut without_id=pattern.clone();
+                without_id.guide_id.clear();
+                assert!(guide::mesh(&without_id,&o,part).unwrap().len()<mesh.len());
+                for small in [guide::Options{body:19.99,..o.clone()},guide::Options{ring:true,..o.clone()}]{
+                    assert_eq!(guide::mesh(&without_id,&small,part).unwrap().len(),guide::mesh(&pattern,&small,part).unwrap().len());
+                }
             }
         }
     }

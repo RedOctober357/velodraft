@@ -15,6 +15,12 @@ Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
+UPGRADING FROM RC1 THROUGH RC4
+
+Regenerate old cut lists, bender sheets, strips and setup packets. Tips can
+extend beyond a joint. Check both blank edges and the first bend station.
+Allow extra stock for workholding, test cuts and finishing.
+
 SHOP CHECKS
 
 Use paper marked 1:1 at Actual size. Measure BOTH axes of the scale sheet.
@@ -32,6 +38,9 @@ Use Ctrl+B to browse designs and Ctrl+P to preview or save drawings.
 Press Ctrl+Shift+P for a single workshop PDF. Try Stay bench for four stays
 or Mill and wraps for a packet grouped by tube. Use Setup sheets only for
 a shorter batch of geometry, jig, bender and mill records.
+Try Tracing practice from Ctrl+K, then Ctrl+Shift+P > Tracing guides.
+Choose PDF + STLs (.zip) to get the sheets and labeled tracer parts together.
+The same example is in Samples > Tracing-practice.zip.
 Use Settings > Shop backups after calibrating your dies and fixture.
 Previous file versions and recovery data are in %LOCALAPPDATA%\Velodraft.
 This is a local desktop app. Windows 11 x64 and the Edge WebView2 runtime

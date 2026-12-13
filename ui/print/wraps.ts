@@ -10,11 +10,14 @@ import {pt,fmt,compact,linePath,times,cos,sin,off,clamp} from '../math'
 import {sawLine,receive,stripeWord,doubleWord,crossBridge,opposite,sideWord,finishedLength,validBlank} from '../shop'
 
 import {conePanel} from './cone'
+import {wrapLand,wrapIssue} from '../endStock'
 import {continuous,comboWrap} from './sleeve'
 export const tab=8
 const xDepth=(p:Pattern)=>p.hi-p.lo
 export function wrapPanel(p:Pattern,land=37,identity=''){
- if(p.issue)throw Error(p.end+' · '+p.issue)
+ const issue=wrapIssue(p)
+ if(issue)throw Error(p.end+' · '+issue)
+ land=wrapLand(p,land)
  if(p.cone)return conePanel(p,land,identity)
  const b=p.end==='B',cut=xDepth(p),width=cut+land
  const q=new Sheet(width,p.width+tab+24,p.end+' · '+receive(p.into))
@@ -65,8 +68,8 @@ export function wrapPanel(p:Pattern,land=37,identity=''){
  return q
 }
 export function wrapDrawing(pats:Pattern[],m:TubeModel,land=37,name=''){
- const good=pats.filter(p=>!p.issue)
- if(!good.length)throw Error(pats[0]?.issue||'No valid wrap exists for this tube.')
+ const good=pats.filter(p=>!wrapIssue(p))
+ if(!good.length)throw Error(pats[0]?wrapIssue(pats[0]):'No valid wrap exists for this tube.')
  const list=good.slice().sort((a,b)=>a.end.localeCompare(b.end))
  if(continuous(list,m))return comboWrap(list,m,name)
  const panels=list.map(p=>wrapPanel(p,land,name||shopName(p.id)))
@@ -101,16 +104,17 @@ export function wrapDrawing(pats:Pattern[],m:TubeModel,land=37,name=''){
    a+=gap
   }
  }
- const middle=m.length-list.reduce((s,p)=>s+p.hi+land,0)
+ const back=(p:Pattern)=>p.hi+wrapLand(p,land)
+ const middle=m.length-list.reduce((s,p)=>s+back(p),0)
  q.line(1,notes-3,width-1,notes-3,.25,C.line)
  q.text(2,notes+2,both?`${m.bends.length?'Developed distance':'Distance'} between back edges  ${fmt(middle,2)} mm`:'Place the back edge from the joint datum',3.5,C.ink,'bold','start',width-4)
  if(both&&middle<0)q.text(2,notes+7.8,'Short stock. Patterns overlap. Place and mark one end at a time.',2.95,C.red,'bold','start',width-4)
- else q.text(2,notes+7.8,list.map(p=>`${p.end}  ·  Back edge ${fmt(Math.abs(p.hi+land),2)} mm ${p.hi+land>=0?'in from':'beyond'} joint`).join('      /      '),3,C.navy,'mono','start',width-4)
+ else q.text(2,notes+7.8,list.map(p=>`${p.end}  ·  Back edge ${fmt(Math.abs(back(p)),2)} mm ${back(p)>=0?'in from':'beyond'} joint`).join('      /      '),3,C.navy,'mono','start',width-4)
  q.text(2,notes+13,'Printed side out. Match the single lines at the seam. Check both '+doubleWord(m.id)+' marks before taping.',3,C.ink,'plain','start',width-4)
  q.text(2,notes+18,list.some(p=>p.cone)?'Tapered sector. Match the seam. Take all stated distances along the tube axis.':'Cut the dark contour. Keep the tinted area. The gap on this sheet is compressed.',3,C.ink,'plain','start',width-4)
  const relief=list.find(p=>p.setups.length>1)
  q.text(2,notes+23,relief?'The colored part of the contour includes the '+receive(relief.setups[1].receiver).toLowerCase()+' relief.':'Test on the actual diameter and verify against the receiver before cutting stock.',3,relief?C.orange:C.muted,'plain','start',width-4)
- if(isApprox)q.text(2,notes+29,'Local section estimate for a shaped joint. Verify the fit manually.',3,C.orange,'bold','start',width-4)
+ if(isApprox)q.text(2,notes+29,'Changing oval. Flat outline is approximate. Check the fit with a shaped guide and actual stock.',3,C.orange,'bold','start',width-4)
  return q
 }
 export function wrapPages(ctx:PrintCtx,all:Pattern[],ids:string[],both=true,end='A'){
@@ -120,8 +124,8 @@ export function wrapPages(ctx:PrintCtx,all:Pattern[],ids:string[],both=true,end=
   const matching=subset.find(p=>p.end===end)??subset[0]
   const pair=both?subset:[matching]
   const full=wrapDrawing(pair,model,37,ctx.doc.name+' · '+shortName(id))
-  const caption=`${shopName(id)}  /  ${pair.filter(p=>!p.issue).map(p=>p.end+' to '+receive(p.into)).join('  ·  ')}`
-  const header=pair.some(p=>p.issue)?'Only one verified end. Review the other joint in Notching.':'Keep A on the left and B on the right. The printed side faces out.'
+  const caption=`${shopName(id)}  /  ${pair.filter(p=>!wrapIssue(p)).map(p=>p.end+' to '+receive(p.into)).join('  ·  ')}`
+  const header=pair.some(wrapIssue)?'Only one verified end. Review the other joint in Notching.':'Keep A on the left and B on the right. The printed side faces out.'
   return tile(full,ctx,caption,header+'    /    '+sawLine(pair))
  })
 }

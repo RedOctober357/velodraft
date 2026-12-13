@@ -25,8 +25,48 @@ pub struct Setup {
     pub receiver:String,pub angle:f64,pub tilt:f64,pub rise:bool,pub stripe:f64,pub drive:f64,
     pub offset:f64,pub along:f64,pub diameter:f64,pub shaped:bool,pub axis:V,pub direction:V,
 }
+/// Local stock envelope along the end axis, with distances measured from
+/// the joint datum into material. Radius rates are signed mm/mm. The first
+/// tangent or the next change in the tube profile ends the usable interval.
+#[derive(Serialize,Debug,Clone,Copy)]
+#[serde(rename_all="camelCase")]
+pub struct EndStock{
+    pub height_rate:f64,pub width_rate:f64,pub run:f64,
+}
+impl EndStock{
+    fn new(m:&Member,end_b:bool,straight:f64)->Self{
+        let section=|i:usize|&m.stations[if end_b{m.stations.len()-1-i}else{i}];
+        let base=section(0);
+        let mut result=Self{height_rate:0.,width_rate:0.,run:straight.max(0.)};
+        let mut last=0.;
+        // form::member includes the exact start and end of a taper. Walking
+        // these stations handles both a reversed profile and a curved stay
+        // whose final straight generator extends past a taper transition.
+        for i in 1..m.stations.len(){
+            let s=section(i);
+            let d=(base.d-s.d).abs();
+            if d<1e-7{continue}
+            if last==0.{
+                let slope=|delta:f64|if delta.abs()<1e-10{0.}else{delta/(2.*d)};
+                result.height_rate=slope(s.h-base.h);
+                result.width_rate=slope(s.w-base.w);
+            }else if (s.h-base.h-2.*d*result.height_rate).abs()>1e-6
+                ||(s.w-base.w-2.*d*result.width_rate).abs()>1e-6 {
+                result.run=result.run.min(last);
+                break
+            }
+            if d>=straight-1e-7{break}
+            last=d;
+        }
+        result
+    }
+    pub fn varying(self)->bool{self.height_rate!=0.||self.width_rate!=0.}
+    pub fn split(self)->bool{self.height_rate<0.||self.width_rate<0.}
+}
 #[derive(Serialize,Debug,Clone)]
 pub struct Pattern{
+    pub stock:EndStock,
+    #[serde(rename="guideId")] pub guide_id:String,
     #[serde(skip_serializing_if="Option::is_none")]
     pub trial:Option<saw::Trial>,
     #[serde(skip_serializing_if="Option::is_none")]
@@ -126,17 +166,10 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     let mut source=vec![];
     let mut edges=[0.;2];
 
-    // A straight round taper has generators tipped toward or away from
-    // the centerline. Cast on those generators, retaining axial distances
-    // for the blank, the paper sector and the tracing sleeve.
-    let cone=if m.bends.is_empty()&&m.length>1e-6{
-        let start=&m.stations[0];let finish=m.stations.last()?;
-        let k=(finish.h-start.h)/(2.*m.length);
-        if k.abs()>1e-9&&m.stations.iter().all(|s|(s.h-s.w).abs()<1e-6&&(s.h-start.h-2.*s.d*k).abs()<1e-6){
-            if end_b{-k}else{k}
-        }else{0.}
-    }else{0.};
-    let slant=1f64.hypot(cone);
+    let stock=EndStock::new(m,end_b,limit);
+    let kh=stock.height_rate;
+    let kw=stock.width_rate;
+    let cone=if (h-w).abs()<1e-7&&(kh-kw).abs()<1e-9{kh}else{0.};
     let (mut longest,mut shortest)=(0.,0.);
     let step=TAU/samples as f64;
     let speed=|a:f64|(h*a.sin()).hypot(w*a.cos());
@@ -144,7 +177,12 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
         let a=i as f64*step;
         if i>0{wrap+=step*(speed(a-step)+4.*speed(a-step/2.)+speed(a))/6.;}
         let p=end+normal*(a.cos()*h)+lateral*(a.sin()*w);
-        let ray=if cone==0.{dir}else{(dir+(normal*a.cos()+lateral*a.sin())*cone)/slant};
+        // The two semi-axes of a formed oval can change independently.
+        // Keep the parameter fixed along its generator. Intersections use
+        // unit rays, but all trim and registration dimensions remain axial.
+        let vector=dir+normal*(a.cos()*kh)+lateral*(a.sin()*kw);
+        let slant=1f64.hypot((a.cos()*kh).hypot(a.sin()*kw));
+        let ray=vector/slant;
         let mut hit=surf.hit(p,ray);
         let mut pass=0;
         if let Some((_,cutter))=&second {
@@ -170,7 +208,10 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
             }.into());
             0.
         };
-        if h+cone*d<=0.{issue=Some("The contour passes the apex of the taper. Check the joint.".into())}
+        if h+kh*d<=0.||w+kw*d<=0.{issue=Some("The contour passes the apex of the taper. Check the joint.".into())}
+        if d>stock.run+0.0001&&issue.is_none(){
+            issue=Some("The contour crosses a change in the stock profile. Check taper position and length before making a template.".into())
+        }
         if d>limit+0.0001{issue=Some("The cut enters a bend. This straight-end wrap would be invalid.".into())}
         // On an ellipse the polar angle of a point differs from its parameter.
         let physical=||(w*a.sin()).atan2(h*a.cos()).to_degrees().rem_euclid(360.);
@@ -195,16 +236,18 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     let tapered_len=if profile.taper>0.{profile.taper.min(available)}else{available};
     let taper=(profile.h-profile.h2).abs().max((profile.w-profile.w2).abs())/tapered_len.max(1e-5);
     let parallel=if taper<1e-8{m.length}else if end_b{available-tapered_len}else{profile.taper_start};
-    let approximation=cone==0.&&taper*(hi-parallel).max(0.)>0.01;
-    if issue.is_none()&&hood.is_some()&&lo< -0.0001&&cone==0.&&taper>1e-8&&profile.taper_start<0.0001{
-        issue=Some("The flange needs material before the start of a taper. Check the stock profile.".into())
+    // A changing oval is generally not developable. The physical rim and
+    // tracing guide follow the true axes. Its flat outline is an estimate.
+    let approximation=cone==0.&&stock.varying();
+    if issue.is_none()&&lo< -0.0001&&stock.varying()&&(hood.is_some()||stock.run<m.length-1e-6){
+        issue=Some("The cut needs material beyond the defined taper. Check the stock profile and joint position.".into())
     }
     if issue.is_none()&&hood.as_ref().is_some_and(|p|p.spec.draft){
         issue=Some("Draft flange. Confirm measurements in Stays → Joints → Dropout flange.".into())
     }
     // With a partial hit there is no valid diameter range for this joint.
     if issue.is_some(){for pass in &mut setups{pass.hole_saw=None}}
-    let mut p=Pattern{trial:None,hood,height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation};
+    let mut p=Pattern{guide_id:crate::guide::code(id,end_b),stock,trial:None,hood,height:2.*h,breadth:2.*w,straight:limit,cone,taper,parallel,source,setups,longest,shortest,id:id.into(),end:if end_b{"B"}else{"A"}.into(),into:into.into(),angle,width:wrap,lo,hi,points,issue,approximation};
     saw::fit(&mut p,edges,saws);
     Some(p)
 }

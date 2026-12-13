@@ -18,6 +18,7 @@ export const sheetSize=(pref:Print,landscape=false)=>{
 }
 export class Sheet{
  section?:string
+ guides?:import('./guides').GuidePlan[]
  review?:{count:number,holds:number,omitted:number,summary:string,page:number}
  tube?:string
  operation?:string

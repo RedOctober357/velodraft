@@ -1,5 +1,5 @@
 import {Scene,TubeModel,Schedule,Row,Shop,Pattern,Doc,profile,tubeLabel,shortName,V} from '../types'
-import {pair,stayEnd,stayOutline,dieInfo,bendOrder,stripeWord,turnWords,markDescription,localViews,lengthWords,sideWord} from '../shop'
+import {pair,stayEnd,stayOutline,dieInfo,bendOrder,stripeWord,turnWords,markDescription,extendedEnds,blankAlert,localViews,lengthWords,sideWord} from '../shop'
 import {tile,tilePlan} from './tile'
 import {C,Sheet,head,foot,table,note,newSheet,pageMargin,sheetSize,keyRow,PrintCtx} from './draft'
 import {sub,pt,off,along,clamp,dot,dist,len,mid,linePath,xy,unit,perp,angle,fmt,compact,clock,times,polar,add,mul} from '../math'
@@ -150,14 +150,14 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
  const m=pageMargin(ctx),r=q.w-m,w=r-m
  const start= head(q,ctx,q.name,`${markDescription(sc)}   /   ${t.material}   /   ${compact(t.h)} × ${compact(t.w)} to ${compact(t.h2)} × ${compact(t.w2)} mm`,'Bench record   /   mm')
  const f=(n:number)=>fmt(n,ctx.print.precision)
- summary(q,m,start,w,[['3D chord',f(sc.chord)],['Developed',f(sc.developed)],['Blank to mark',f(sc.total)],['Straight tail',f(sc.remaining)]])
+ summary(q,m,start,w,[['3D chord',f(sc.chord)],['Developed',f(sc.developed)],['Blank to mark',sc.provisional?'Hold':fmt(sc.total,2)],['Straight tail',f(sc.remaining)]])
  let y=start+23
  const art=isStay?layout(ctx,id,'both',sc.from==='B'):tubeElevation(ctx,id,sc.from==='B')
- const available=q.h-2*m-193
+ const available=q.h-2*m-202
  const scale=Math.max(.001,Math.min((w-2)/art.w,Math.max(22,available)/art.h))
  q.place(art,m+(w-art.w*scale)/2,y,scale)
  y+=art.h*scale+5
- q.text(m,y,'Mark the straight blank',3.65,C.ink,'bold')
+ q.text(m,y,sc.provisional?'HOLD   /   Provisional geometry only':'Mark from the '+sc.from+' blank edge',3.65,sc.provisional?C.red:C.ink,'bold','start',w*.6)
  q.text(r,y,'Reference sketch  /  dimensions govern',2.85,C.muted,'plain','end')
  y+=10
  const a=m+8,b=r-8,width=w-16
@@ -177,8 +177,8 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
   q.lines([pt(x,y),pt(pos,y-4.6),pt(end,y)],.17,C.blue)
   q.tag(pos,y-4.6,row.i,2.4,C.blue);last=pos
  }
- q.text(m,y+13.5,`Lead  ${f(sc.lead)} mm    /    Tail allowance  ${f(sc.extra)} mm`,3.0,C.muted)
- q.text(r,y+13.5,`Total  ${f(sc.total)} mm`,3.25,C.navy,'bold','end')
+ q.text(m,y+13.5,'Lead  '+fmt(sc.lead,2)+' mm    /    Tail  '+fmt(sc.extra,2)+' mm'+(extendedEnds(sc)?'    /    '+extendedEnds(sc)+' extended to cover tip':''),3.01,extendedEnds(sc)?C.navy:C.muted,'bold','start',w-40)
+ q.text(r,y+13.5,sc.provisional?'HOLD':'Total  '+fmt(sc.total,2)+' mm',3.25,sc.provisional?C.red:C.navy,'bold','end')
  y+=19
  if(rows.length){
    y=table(q,m,y,w,[['Step',11],['Straight',20],['Start',19],['End',19],['Turn stock',28],['Bend',17],['CLR',17],['Arc',16]],
@@ -202,7 +202,7 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
   'Use a test piece to confirm springback, take-up and minimum clamp length. Compare with the full-size layout.'
  ])
  y+=28
- if(sc.stockWarning){q.text(m,y,'Stock is shorter than this blank. Check allowances.',3.1,C.red,'bold');y+=6}
+ if(blankAlert(sc)){q.text(m,y,blankAlert(sc),3.1,C.red,'bold','start',w);y+=6}
  if(q.h-m-12-y>9){
   q.text(m,y+3.5,'Checked by',2.95,C.muted);q.line(m+21,y+4,m+w*.42,y+4,.2,C.line)
   q.text(m+w*.46,y+3.5,'Test result / correction',2.95,C.muted);q.line(m+w*.46+39,y+4,r,y+4,.2,C.line)

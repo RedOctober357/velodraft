@@ -8,15 +8,32 @@ pub fn schedule(m:&Member,t:&Profile,opts:&Value)->Result<Value,String>{
     let reverse=opts["reverse"].as_bool().unwrap_or(false);
     let die=opts["dieClock"].as_f64().unwrap_or(0.).rem_euclid(360.);
     let tips=opts["fromTips"].as_bool().unwrap_or(false);
-    let lead=opts["lead"].as_f64().unwrap_or(0.);
-    let extra=opts["extra"].as_f64().unwrap_or(0.);
+    // The two fixed shells have no feed stock. Use their finished widths.
+    let shell=matches!(m.id.as_str(),"bb"|"ht");
+    let lead=if shell{0.}else{opts["lead"].as_f64().unwrap_or(0.)};
+    let extra=if shell{0.}else{opts["extra"].as_f64().unwrap_or(0.)};
     if !(0.0..=2000.).contains(&lead)||!(0.0..=2000.).contains(&extra){return Err("Allowances must be between 0 and 2000 mm.".into())}
     if !m.form_ok{return Err("Resolve overlapping or missing bends before using this schedule.".into())}
     if tips&&!m.pattern_ok{return Err("An end has no verified wrap. Measure from the joint datum instead.".into())}
-    let trim=if !tips{0.}else if reverse{m.trim_b}else{m.trim_a};
-    let end_trim=if !tips{0.}else if reverse{m.trim_a}else{m.trim_b};
+    let (from_tip,to_tip)=if reverse{(m.trim_b,m.trim_a)}else{(m.trim_a,m.trim_b)};
+    let (trim,end_trim)=if tips{(from_tip,to_tip)}else{(0.,0.)};
+    // The joint center is a layout datum. A real blank must cover the
+    // finished tips at BOTH ends. A longer allowance already includes that
+    // material. Never double count it or change the saved shop preference.
+    let (requested_lead,requested_extra)=(lead,extra);
+    let extend=|allowance:f64,tip:f64|{
+        if tips||allowance+tip>=-1e-7{allowance}
+        else{(-tip*100.-1e-8).ceil()/100.}
+    };
+    let lead=extend(lead,from_tip);
+    let extra=extend(extra,to_tip);
     let offset=lead-trim;
-    let total=m.length+offset+extra-end_trim;
+    let tail=extra-end_trim;
+    let total=m.length+offset+tail;
+    let (tip_a,tip_b)=if reverse{(tail+to_tip,offset+from_tip)}else{(offset+from_tip,tail+to_tip)};
+    let provisional=!m.pattern_ok||m.blank<=0.;
+    let crop_warning=t.raw_butts&&!provisional&&
+        (tip_a>m.stock_plan.crop_a+1e-6||tip_b>m.stock_plan.crop_b+1e-6);
     let mut rows=vec![];let mut last=0.;
     let mut last_normal:Option<V>=None;
     // Follow a line on the unbent tube through each bend without twisting.
@@ -64,8 +81,10 @@ pub fn schedule(m:&Member,t:&Profile,opts:&Value)->Result<Value,String>{
     if total-last< -1e-4{return Err("The last bend runs past the cut.".into())}
     Ok(json!({"id":m.id,"from":if reverse{"B"}else{"A"},"to":if reverse{"A"}else{"B"},
         "developed":m.length,"chord":m.chord,"total":total,"reverse":reverse,"dieClock":die,"farEndRoll":far,"trim":trim,"endTrim":end_trim,
+        "requestedLead":requested_lead,"requestedExtra":requested_extra,"provisional":provisional,
+        "tipAFromEdge":(!provisional).then_some(tip_a),"tipBFromEdge":(!provisional).then_some(tip_b),"cropWarning":crop_warning,
         "lead":lead,"extra":extra,"fromTips":tips,"remaining":(total-last).max(0.),"rows":rows,
-        "stockWarning":t.stock>0.&&t.stock-t.loss<total}))
+        "stockWarning":t.stock>0.&&t.stock-t.loss<total-1e-6}))
 }
 pub fn schedules(d:&crate::model::Design,s:&crate::model::Solved,opts:&Value)->Value{
     let mut list=json!({});

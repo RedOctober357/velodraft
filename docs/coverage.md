@@ -40,11 +40,17 @@ The indexed single and double stripes are physical marks. Their clocks are read 
 
 The centerline bend record is authoritative for the modeled bends. It reports the feed since the previous bend, absolute start and finish stations, stock turn, arc radius and angle. Check all these against an offcut. A die preset must be selected to apply its corrections. A nominal radius is not a measured recovery curve.
 
+A joint is a layout datum. The leading and trailing blank allowances are minimums measured from that datum, extended independently to include the two longest miter tips. The extension rounds outward to 0.01 mm. In tip mode the specified allowances are added outside the tips. Reversing the feed swaps lead and tail roles. Swap the allowance inputs too when keeping the same physical blank. The head tube and bottom bracket shell retain their finished lengths. Review retained butt material and workholding separately. Regenerate blank records from RC1 through RC4.
+
 ## Printed and exported results
 
 The printer check, tiled frame, stay drawings, wraps and marking strips require actual size wherever marked 1:1. Match both axes, sheet IDs and overlap marks. A table or diagram without a 1:1 mark is for reference. DXF coordinates are in millimeters. STL tracing guides are dimensioned in millimeters. Verify scale on import. Use the tracer only to mark the tube, never as a cutting, welding or clamping fixture.
 
 A missing closed intersection, a rim on a bend, inadequate straight length or an invalid surface can prevent a template. A shaped receiver can require the developed contour even when a reference angle exists. Treat finite dropout pad estimates as drafts until measured. A slider trial holds the welds fixed. The fixed-loop length suggestion assumes zero slack and does not set belt tension.
+
+Tracing guides use the modeled local height and width slopes. Grip stops at the first bend, profile transition or other limit. The batch exporter shortens grips within the 5–180 mm range and splits any narrowing bore. A shorter available land is held. The flat pattern for a changing oval remains approximate. The local shaped guide uses the sampled surface. Check actual taper and clocking. Raised letters are included at grip lengths of 20 mm or more on the normal tracing meshes. Short grips and test rings have no letters. One and two base bands distinguish A and B.
+
+The optional ZIP contains the same PDF and selected guide files. Strip marks G-A and G-B locate guide backs on the developed blank from the same starting edge as the bend marks. Read the guide card for the end-specific distance. If a reliable opposite edge is unavailable, do not infer an absolute blank position from a valid local guide.
 
 ## Reading legacy drawings
 

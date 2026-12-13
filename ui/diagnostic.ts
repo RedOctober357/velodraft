@@ -1,6 +1,7 @@
 // Runs only for a hidden Windows test launch with an isolated data folder.
 // Exercise the real WebView-to-native bridge, renderer, file IO and exports.
-import {rpc,saveOutput,FileResult} from './bridge'
+import {guideArchive} from './guideKit'
+import {rpc,saveOutput,FileResult,guideFiles} from './bridge'
 import {Scene,firstPrefs,Doc,Pattern,Schedule} from './types'
 import {pdfFile} from './print/pdf'
 import {produce,Layout} from './print/book'
@@ -42,6 +43,10 @@ export async function diagnostic(opts:{hasExamples?:boolean,exercises?:string[],
  if(pages.length<29||!(s.m.reach===454))throw Error('Incomplete shop packet.')
  await saveOutput('Native check','pdf',await pdfFile(pages,next,'Native check'))
  await saveOutput('Native check','zip',csvSet(ctx))
+ const kit=produce(ctx,{...task,kind:'Guides',id:'tt'})
+ const data=await guideArchive(next,kit,await pdfFile(kit,next,'Guide kit'),()=>{},guideFiles)
+ if(data[0]!==80||data[1]!==75||data.byteLength<100000)throw Error('Empty guide kit')
+ await saveOutput('Guide kit','zip',data)
  const drawing=frameDxf(ctx,{centers:true,wheels:true,contacts:true,triangle:false})
  await saveOutput('Native check','dxf',drawing.file())
  const fits=await rpc<{gap:number,contacts:unknown[]}>('fit_limits',{design})
@@ -53,6 +58,6 @@ export async function diagnostic(opts:{hasExamples?:boolean,exercises?:string[],
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

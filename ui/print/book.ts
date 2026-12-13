@@ -6,6 +6,7 @@ import {fixtureSheet} from './fixture'
 import {wrapPages} from './wraps'
 import {fullWrapPages} from './fullWrap'
 import {millCard} from './mill'
+import {guideCard} from './guides'
 import {stripSheets} from './strips'
 import {runCard,stayTemplates,StayMode} from './stays'
 
@@ -40,6 +41,7 @@ export const jobs={
  Strips:'Blank marking strips · 1:1',
  Slayer:'Cobra Stay Slayer',
  Notching:'Mill setup sheets',
+ Guides:'Tracing guides · PDF + STL',
  Wrap:'Paper miter wraps',
  Sleeve:'Full-length tube wrap · 1:1',
  Fixture:'Fixture setup',
@@ -56,14 +58,14 @@ export function eligible(ctx:Batch,kind:Job){
  if(kind==='Stock')return all
  if(kind==='Bridges')return all.filter(i=>i==='cbr'||i==='sbr')
  if(kind==='Stays')return all.filter(i=>/^(cs|ss)/.test(i))
- if(kind==='Notching'||kind==='Wrap'||kind==='Sleeve')return all.filter(id=>ctx.pats.some(p=>p.id===id))
+ if(kind==='Notching'||kind==='Wrap'||kind==='Sleeve'||kind==='Guides')return all.filter(id=>ctx.pats.some(p=>p.id===id))
  return all.filter(id=>!['bb','ht','cbr','sbr'].includes(id))
 }
 export function gather(ctx:Batch,kind:Job,id:string){
  const group=eligible(ctx,kind)
  if(id==='all')return group
  if(id==='main')return group.filter(i=>['tt','dt','st','brace'].includes(i))
- if(id==='stays')return group.filter(i=>['cs','ss'].includes(i))
+ if(id==='stays')return group.filter(i=>kind==='Stays'?['cs','ss'].includes(i):['cs','ss','csL','ssL','cbr','sbr'].includes(i))
  return group.includes(id)?[id]:group.slice(0,1)
 }
 export function produce(ctx:Batch,opt:Layout):Sheet[]{
@@ -118,6 +120,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
     if(!ctx.pats.some(p=>p.id===id))throw Error('Select a single tube for the continuous wrap.')
     return fullWrapPages(ctx,ctx.pats,id)
  }
+ if(kind==='Guides')return ids.map(k=>guideCard(ctx,k))
  if(kind==='Notching')return ids.flatMap(k=>[millCard(ctx,ctx.pats,k),...opt.notch?wrapPages(ctx,ctx.pats,[k]):[]])
  return wrapPages(ctx,ctx.pats,ids,opt.both,opt.end)
 }

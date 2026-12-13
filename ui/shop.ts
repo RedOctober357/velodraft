@@ -1,3 +1,4 @@
+import {guideFit,outlineSize,stampLabel,fromBlank} from './endStock'
 import {toolCheck,savedDie} from './tooling'
 import {Bend,Row,Shop,Die,Doc,Scene,Tube,Schedule,V,TubeModel,tubeLabel,profile,GuideOptions,Pattern,Setup} from './types'
 import {fmt,delta,compact,dot,sub,len,pt,perp,xy,unit,mid,clock,along} from './math'
@@ -55,8 +56,21 @@ export function stayOutline(m:TubeModel,other:TubeModel,project:(v:V)=>V,side=fa
 export const pair=(id:string)=>id.endsWith('L')?id.slice(0,-1):id+'L'
 export const lengthWords=(s:Schedule)=>s.fromTips?'longest tip':'joint datum'
 export const titleCase=(s:string)=>s.slice(0,1).toUpperCase()+s.slice(1)
+export function extension(s:Schedule){
+ return [s.lead>s.requestedLead+1e-7?s.from+' lead '+fmt(s.lead,2):'',s.extra>s.requestedExtra+1e-7?s.to+' tail '+fmt(s.extra,2):''].filter(Boolean).join(' · ')
+}
+export function extendedEnds(s:Schedule){
+ return [s.lead>s.requestedLead+1e-7?s.from:'',s.extra>s.requestedExtra+1e-7?s.to:''].filter(Boolean).join(' + ')
+}
+export function blankAlert(s:Schedule){
+ if(s.error)return s.error
+ if(s.provisional)return 'HOLD · End contour unresolved. Planning only. Do not cut to this blank.'
+ if(s.cropWarning)return 'Blank extends beyond the positioned stock. Check both crops and butt locations.'
+ if(s.stockWarning)return 'Usable stock is too short for this blank.'
+ return ''
+}
 export function markDescription(s:Schedule){
- return 'From '+s.from+' '+lengthWords(s)+(s.lead>0?' + '+compact(s.lead)+' mm lead':'')+' toward '+s.to
+ return 'From '+s.from+' '+lengthWords(s)+(s.lead>0?' + '+compact(s.lead,2)+' mm lead':'')+' toward '+s.to
 }
 export const dieDefault=savedDie
 
@@ -158,16 +172,21 @@ export function cutView(scene:Scene,all:Pattern[],id:string,end:string):CutView|
 }
 
 
-export function guideNote(doc:Doc,p:Pattern,opt:GuideOptions){
+export function guideNote(doc:Doc,p:Pattern,opt:GuideOptions,sc?:Schedule){
+ const fit=guideFit(p,opt),edge=fromBlank(sc,p.end,fit.size)
  return [doc.name+' · '+tubeLabel[p.id]+' · '+p.end+' to '+receive(p.into),
    opt.ring?'':sawLine([p]),
    opt.ring?'':p.setups.map(s=>sawRange(s)).filter(Boolean).join(' / '),
    'Dimensions in mm. Put the flat back on the print bed. Keep original scale.',
-   'Tube '+compact(p.height)+' x '+compact(p.breadth)+', radial clearance '+compact(opt.clearance,3)+', wall '+compact(opt.wall)+'.',
+   'Nominal joint '+compact(p.height)+' x '+compact(p.breadth)+', radial clearance '+compact(opt.clearance,3)+', wall '+compact(opt.wall)+'.',
+   stampLabel(p,opt)?'Raised ID '+p.guideId+'. Read with the flat back on the left and the rim on the right.':opt.ring?'':'Short grip. Label this guide by hand before separating the parts.',
    'One lengthwise rib = '+stripeWord(p.id)+' stripe. Two ribs = '+doubleWord(p.id)+' stripe.',
    opt.ring?'Fit ring only. Check on an offcut of actual tube.':'End A has one base band. End B has two. The shaped rim faces the joint.',
-   opt.ring?'':`Put the flat back ${fmt(p.hi+opt.body,2)} mm from the joint datum into the stock (${fmt(p.hi-p.lo+opt.body,2)} mm behind the longest tip).`,
-   p.cone&&!opt.ring?'Tapered sleeve. Tube OD at back '+fmt(p.height+2*p.cone*(p.hi+opt.body),3)+' mm. Verify the part at this station.':'',
+   opt.ring?'':`Put the flat back ${fmt(Math.abs(fit.back),2)} mm ${fit.back<0?'beyond the joint':'into stock from the joint datum'} (${fmt(fit.size,2)} mm behind the longest tip).`,
+   opt.ring||!sc||edge===null?'':`On the ${fmt(sc.total,2)} mm planned blank, mark the flat back ${fmt(edge,2)} mm from the ${p.end} blank edge.`,
+   !opt.ring?'At flat back · stock '+outlineSize(fit.at)+' mm · bore '+outlineSize(fit.at,opt.clearance)+' mm. Verify at this station.':'',
+   fit.varies?(opt.ring?'Ring checks nominal section only. The stock varies.':'Tapered guide. Measure stations along the tube axis. Use a scrap test.'):'',
+   p.approximation&&!opt.ring?'Changing oval. The guide follows both radii. The flat wrap is approximate.':'',
    opt.split?'Align the two halves and secure together away from the trace.':'',
    opt.ring?'':'Trace the thin inside edge, remove the guide and test on scrap. Do not use it for cutting, clamping or welding.'
  ].filter(Boolean).join('\r\n')

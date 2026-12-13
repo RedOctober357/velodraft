@@ -3,6 +3,7 @@ import {fullWrapPages} from './fullWrap'
 import {checklist,scopeIds,scopeName,scopeContext} from './bench'
 import {shopName,shortName,profile,tubeLabel} from '../types'
 import {checkProfile} from '../stock'
+import {blankAlert,extension} from '../shop'
 import {PrintCtx,Sheet,C,head,foot,table,newSheet,pageMargin,note} from './draft'
 import {designReport,frameDefault,plotFrame,riderReport,fullFrame} from './frame'
 import {readyStays} from '../relief'
@@ -18,9 +19,11 @@ import {stackSheet} from './tooling'
 import {fixture} from '../jig'
 import {fixtureSheet} from './fixture'
 import {wrapPages} from './wraps'
+import {wrapIssue} from '../endStock'
 import {sawList} from './sawList'
 import {slayerSheet} from './slayer'
 import {millCard} from './mill'
+import {guideCard,planGuide} from './guides'
 import {stripSheets} from './strips'
 import {runCard,stayTemplates} from './stays'
 import type {Batch,Layout} from './book'
@@ -52,15 +55,16 @@ export function scaleTest(ctx:PrintCtx){
 }
 export const sectionDefaults={
  geometry:true,spec:true,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
- stock:false,records:true,saws:true,mills:true,wraps:false,strips:false,layouts:false,frame:false
+ stock:false,records:true,saws:true,mills:true,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
 export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
 export const setupOnly={...packDefault,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
-export const allRecords={...packDefault,arms:true,stock:true,wraps:true,strips:true,layouts:true,frame:true}
+export const allRecords={...packDefault,arms:true,stock:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
 export const stayJob={...setupOnly,scope:'stays',byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
 export const millJob={...setupOnly,jig:false,tracker:true,records:false,slayer:false,byTube:true,wraps:true,longWraps:true}
+export const guideJob={...setupOnly,geometry:false,jig:false,tracker:true,records:false,slayer:false,byTube:true,mills:false,guides:true}
 export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet[]{
  const pack={...packDefault,...opt.pack},{doc,s}=ctx
  const ids=scopeIds(ctx,pack.scope),groups:{title:string,pages:Sheet[]}[]=[]
@@ -92,14 +96,21 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  }
  if(pack.jig)group('Frame jig setup',[fixtureSheet(ctx)])
  if(pack.cut)group('Tube cut list',[cutList(ctx,ids)])
+ const extensions:string[]=[]
  for(const id of ids){
   const t=s.tubes[id],reason=checkProfile(profile(doc.design,id),t)
   if(reason)issues.push([t.form_ok&&t.pattern_ok?'Review':'HOLD',shortName(id),reason+' · Check the tube stock and contour before cutting.'])
+  const sc=ctx.runs[id]
+  if(sc&&!sc.error&&!sc.provisional&&(pack.cut||pack.guides||((pack.records||pack.strips)&&t.bends.length))){
+    if(blankAlert(sc))issues.push(['Review',shortName(id),blankAlert(sc)])
+    if(extension(sc))extensions.push(shortName(id)+' '+extension(sc)+' mm')
+  }
   for(const p of ctx.pats.filter(p=>p.id===id)){
     if(p.issue)issues.push(['HOLD',shortName(id)+' · '+p.end,p.issue])
-    else if(p.approximation)issues.push(['Estimate',shortName(id)+' · '+p.end,'Shaped section. Verify the modeled joint against an offcut.'])
+    else if(p.approximation)issues.push(['Estimate',shortName(id)+' · '+p.end,'Changing oval. Its flat wrap is approximate. Check the shaped guide against an offcut.'])
   }
  }
+ if(extensions.length)issues.push(['Review','Blank length','Extended to cover projecting tips. '+extensions.join(' / ')+'. Confirm extra stock for workholding and finishing.'])
  const rig=fixture(ctx,ctx.shop)
  if(pack.jig)for(const label of rig.warnings)issues.push(['Review','Fixture',label])
  if(pack.jig&&(rig.adapter||rig.j.raw||rig.j.left||rig.j.right||rig.j.bare))group('Fixture tooling',[stackSheet(ctx)])
@@ -124,12 +135,24 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.stock)series('Stock profiles',ids,i=>[stockCard(ctx,i)],'stock')
  if(pack.records)series('Bender records',bendIds,i=>[runCard(ctx,ctx.runs[i])],'bend')
  if(pack.mills)series('Mill setups',jointIds,i=>[millCard(ctx,ctx.pats,i)],'mill')
+ if(pack.guides)series('Tracing guides',jointIds,i=>{
+    const card=guideCard(ctx,i)
+    for(const g of card.guides||[]){
+       if(g.hold)issues.push(['Omitted',g.p.guideId,'Tracing STL · '+g.hold])
+       else if(g.changes.length)issues.push(['Review',g.p.guideId,'Tracing guide · '+g.changes.join(' · ')])
+    }
+    return [card]
+ },'guide')
  const afterSetup=groups.length
- if(pack.strips)series('Bend marking strips · 1:1',bendIds,i=>stripSheets(ctx,ctx.runs[i]),'strip')
+ if(pack.strips)series('Bend marking strips · 1:1',bendIds,i=>stripSheets(ctx,ctx.runs[i],pack.guides?ctx.pats.filter(p=>p.id===i).map(p=>planGuide(p,ctx.shop.guide,ctx.runs[i])):[]),'strip')
  if(pack.wraps)series(pack.longWraps?'Full and end wraps · 1:1':'Paper wraps · 1:1',jointIds,i=>{
     if(pack.longWraps&&!s.tubes[i].bends.length){
       try{return fullWrapPages(ctx,ctx.pats,i)}
       catch(error){issues.push(['End wraps',shortName(i),errorText(error)])}
+    }
+    const ends=ctx.pats.filter(p=>p.id===i)
+    if(ends.some(p=>!wrapIssue(p)))for(const p of ends){
+       if(!p.issue&&wrapIssue(p))issues.push(['Omitted',shortName(i)+' · '+p.end,'Paper wrap · '+wrapIssue(p)])
     }
     return wrapPages(ctx,ctx.pats,[i])
  },'wrap')

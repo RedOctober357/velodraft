@@ -105,7 +105,7 @@ export function Notching(){
    <div className="shopbar">
     <WorkReveal/>{id&&<h2>{tubeLabel[id]}</h2>}<div className="grow"/>
     <Segment value={tab} onChange={change} options={[['mill','Mill setup',Drill],['inspect','Check orientation',Eye],['wrap','Paper wrap',FileText],['guide','3D guide',Box]]}/>
-    <WorkPrint label={mode||tab==='inspect'?'Setup PDF':'Wrap PDF'} what={mode||tab==='inspect'?'Notching':dev?'Sleeve|'+id:'Wrap|'+id}/>
+    <WorkPrint label={mode||tab==='inspect'?'Setup PDF':tab==='guide'?'Guide kit':'Wrap PDF'} what={mode||tab==='inspect'?'Notching':tab==='guide'?'Guides|'+id:dev?'Sleeve|'+id:'Wrap|'+id}/>
    </div>
    <div className="shopdeck" key={id+tab}>
     {!all?<div className="pending">Calculating contours…</div>:!cut?<Hint>No tube ends meet a receiver in this frame. Add a tube with an intersecting end.</Hint>:mode?<Mill cut={cut}/>:tab==='inspect'?<Inspection cut={cut}/>:tab==='guide'?<Guide cut={cut}/>:<Wrap cut={cut} dev={dev??null}/>}

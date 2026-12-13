@@ -3,7 +3,7 @@ import {ArrowLeft,ArrowRight,Play,Pause,Printer,Check} from 'lucide-react'
 import {ModalBox,Button,IconButton,Select,Hint,Segment} from './Controls'
 import {useV} from './studio'
 import {Schedule,shopName,profile} from './types'
-import {dieInfo,wrap,turnWords,markDescription,stripeWord} from './shop'
+import {dieInfo,wrap,turnWords,markDescription,blankAlert,extension,stripeWord} from './shop'
 import {compact,fmt,clock,sin,cos,times,clamp,O} from './math'
 import {useSchedule} from './Bends'
 import {bendMesh,Stage} from './scene/forming'
@@ -139,7 +139,7 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
      {d.warn?<Hint warning>{d.warn}. Check die settings before use.</Hint>:extra?<Hint warning={!!d.review}>{d.review?d.review+' · ':''}<b>{d.die!.name}</b> · pointer {showNum(d.pointer,' mm')} · set {showNum(d.adjusted,'°')}.</Hint>:<small>{d.die?.name||'Design radius'} · no springback correction.</small>}
    </div>
   </div>
-  <div className="rStatus"><b>{markDescription(sc)} · {fmt(sc.total,2)} mm blank</b> {sc.stockWarning?'Stock is short. ':''}Ideal centerline only. {oval?'Confirm oval orientation. ':''}Check clamping, twist and recovery on scrap.</div>
+  <div className="rStatus"><b>{markDescription(sc)} · {sc.provisional?'Hold':fmt(sc.total,2)+' mm blank'}</b> {blankAlert(sc)||(extension(sc)?'Extended to tip · '+extension(sc)+' mm.':'')} Ideal centerline only. {oval?'Confirm oval orientation. ':''}Check clamping, twist and recovery on scrap.</div>
  </ModalBox>
 }
 

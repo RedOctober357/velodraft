@@ -32,6 +32,16 @@ for i,(bike,name) in enumerate(templates):
     file=call('new',bike=bike,name=name)
     file['style']['frame']=colors[i%len(colors)]
     file['notes']='Practice drawing. Save As before editing. Verify every dimension with actual parts before fabrication.'
+    if bike=='trail':
+        # Keep the worked example in the guide in sync with the actual blank.
+        for reverse in [False,True]:
+            plan=call('schedules',design=file['design'],options={'reverse':reverse})['cs']
+            assert not plan['provisional']
+            assert [round(plan[k],2) for k in ['chord','developed','total']]==[417.78,420.12,424.12]
+            assert round(plan['lead' if reverse else 'extra'],2)==4.
+            assert round(plan['rows'][0]['mark'],2)==(75.98 if reverse else 80.)
+            if not reverse:
+                assert round(plan['rows'][1]['finish'],2)==348.14 and round(plan['remaining'],2)==75.98
     if bike=='mixed':
         file['design']['tubes']['cs']['bends'][1]['radius']=170
         file['design']['tubes']['ss']['bends'][1]['radius']=130
@@ -76,4 +86,20 @@ for row in call('hood_trial',design=d)['results']:
 doc['notes']='Synthetic exercise with a custom 20 mm slot and four round test pads. These are invented training dimensions. Verify your own part separately. Open Stays, then Joints to try axle positions, surface checks and guides.'
 doc['style']['frame']='#247064'
 save(doc)
+practice=call('new',bike='trail',name='Tracing practice')
+model=call(design=practice['design'])
+pads=[]
+for id in ['cs','csL','ss','ssL']:
+    member=model['tubes'][id]
+    a=member['a'];b=member['bends'][0]['start']
+    pads.append(dict(id=id,x=a['x']-model['p']['rear']['x'],y=a['y']-model['p']['rear']['y'],
+        inner=abs(a['z'])-model['m']['hubOLD']/2-22,width=44,od=36,arc=130,thickness=2,
+        clock=math.degrees(math.atan2(b['y']-a['y'],b['x']-a['x']))))
+practice=call('update',doc=practice,patch={'hoods':pads})
+practice['notes']='Practice only. Synthetic 36 mm dropout pads. Press Ctrl+Shift+P and choose Tracing guides. Inspect the ID, guide grip and end-on clock. Use your own measured tube profiles and dropouts for fabrication.'
+for row in call('hood_trial',design=practice['design'])['results']:
+    p=row['pat']
+    assert not p['issue'] and p['stock']['heightRate']>0
+    assert bool(p['cone'])==p['id'].startswith('ss')
+save(practice)
 print(len(verified),'synthetic examples reopened and verified')

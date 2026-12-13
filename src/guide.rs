@@ -3,6 +3,8 @@
 //! SINGLE rib is the zero meridian. The DOUBLE rib marks the drive side.
 //! One raised band at the base identifies A, two identify B. The identification
 //! stays on the solid if files are renamed or a split pair gets separated.
+mod lettering;
+pub use lettering::code;
 use crate::{miter::Pattern,math::*};
 use serde::Deserialize;
 use std::f64::consts::TAU;
@@ -28,10 +30,12 @@ pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,Stri
         if options.body+pattern.hi>pattern.straight+0.001{
             return Err(format!("Only {:.1} mm of straight stock after this cut. Shorten the sleeve or move the bend.",pattern.straight-pattern.hi))
         }
-        if pattern.cone< -1e-8&&!options.split{
-            return Err("The large end of this taper blocks a closed sleeve. Select Split pair.".into())
+        if options.body+pattern.hi>pattern.stock.run+1e-6{
+            return Err(format!("The tube profile changes after {:.2} mm of grip. Shorten the guide or review the taper.",(pattern.stock.run-pattern.hi).max(0.)))
         }
-        if pattern.cone==0.&&pattern.taper*(options.body+pattern.hi-pattern.parallel).max(0.)>0.20{return Err("This end changes diameter. A fixed-bore sleeve would not register reliably. Use a parallel end portion.".into())}
+        if pattern.stock.split()&&!options.split{
+            return Err("The taper narrows behind this cut. Select Split pair to fit the guide from the sides.".into())
+        }
     }
     if !(0.0..=3.).contains(&options.clearance)||!(0.8..=10.).contains(&options.wall)||!(5.0..=180.).contains(&options.body){
         return Err("Check radial clearance (0–3 mm), wall (0.8–10 mm) and land (5–180 mm).".into())
@@ -41,22 +45,28 @@ pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,Stri
     let flip=if pattern.end=="B"{-1.}else{1.};
     let count=if options.split{n/2}else{n};
     // Split 45 degrees away from both indexing ribs. A true 180° arc can be
-    // applied radially. Each half has its own two closed planar end faces.
+    // applied radially. Each half has two matching closed seam faces.
     let start=if options.split{(n*7/8+part*count)%n}else{0};
+    let relief=if options.ring{0.}else{(options.wall*0.50).min(2.).min(options.body*0.20)};
+    let stamp=lettering::Stamp::new(pattern,options,n,part,relief);
     let section=|index:usize|{
         let i=index%n;
         let t=i as f64*TAU/n as f64;
-        let p=xy(flip*a*t.sin(),b*t.cos());
-        let v=xy(flip*t.sin()/a,t.cos()/b).norm();
+        // Sample the true local ellipse and offset it along its outward
+        // normal. Height and width can even have opposite taper signs.
+        let point=|z:f64,offset:f64|{
+            let d=if options.ring{0.}else{pattern.hi+options.body-z};
+            let w=a+pattern.stock.width_rate*d;
+            let h=b+pattern.stock.height_rate*d;
+            let u=flip*t.sin();let v=t.cos();
+            xy(w*u,h*v)+Z*z+xy(u/w,v/h).norm()*(options.clearance+offset)
+        };
         let h=if options.ring{9.}else{options.body+pattern.hi-pattern.points[i][1]};
         let r=a.min(b)+options.wall;
         let twin=(2.0/r).min(0.31);
         let ribs=rib(t,r).max(rib(t-TAU/4.-twin,r)).max(rib(t-TAU/4.+twin,r));
-        let slope=if options.ring{0.}else{pattern.cone};
-        let inner=p+v*(options.clearance+slope*(pattern.hi+options.body));
-        let outside=inner+v*(options.wall+ribs);
-        let relief=if options.ring{0.}else{(options.wall*0.50).min(2.).min(options.body*0.20)};
-        let mut pairs=vec![(inner,outside)];
+        let radial=options.wall+ribs;
+        let mut pairs=vec![(point(0.,0.),point(0.,radial))];
         if !options.ring{
             let num=if pattern.end=="B"{2}else{1};
             // No horizontal overhang. Both identification bands stay below
@@ -64,24 +74,40 @@ pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,Stri
             for band in 0..num{
                 let base=0.60+band as f64*1.90;
                 for (dz,gain) in [(0.,0.),(0.45,0.40),(0.80,0.40),(1.25,0.)]{
-                    let up=(Z-v*slope)*(base+dz);
-                    pairs.push((inner+up,outside+up+v*gain));
+                    pairs.push((point(base+dz,0.),point(base+dz,radial+gain)));
                 }
             }
         }
-        pairs.push((inner+(Z-v*slope)*h,outside+(Z-v*slope)*(h-relief)));
-        pairs
+        let marks=if let Some(ref id)=stamp{
+            pairs.push((point(id.top,0.),point(id.top,radial)));
+            id.rows(t,|z,extra|point(z,radial+extra))
+        }else{vec![]};
+        if !options.ring&&pattern.approximation{
+            // For a changing oval, normals rotate along each generator.
+            // Keep matching vertex counts across the variable-height rim.
+            let start=pairs.last().unwrap().0.z;
+            for j in 1..8{
+                let z=lerp(start,h-relief,j as f64/8.);
+                pairs.push((point(z,0.),point(z,radial)));
+            }
+        }
+        pairs.push((point(h,0.),point(h-relief,radial)));
+        (pairs,marks)
     };
     let mut tris=Vec::with_capacity(count*44+40);
-    let mut left=section(start);
+    let (mut left,mut mark_l)=section(start);
     for i in start..start+count{
-        let right=section(i+1);
+        let (right,mark_r)=section(i+1);
         let top=left.len()-1;
         quad(&mut tris,left[0].0,right[0].0,right[0].1,left[0].1);
         quad(&mut tris,left[top].1,right[top].1,right[top].0,left[top].0);
         for j in 0..top{
             let k=j+1;
-            quad(&mut tris,left[j].1,right[j].1,right[k].1,left[k].1);
+            if stamp.as_ref().is_some_and(|s|s.band==j){
+                lettering::join(&mut tris,&mark_l,&mark_r,left[j].1,right[j].1,right[k].1,left[k].1)
+            }else{
+                quad(&mut tris,left[j].1,right[j].1,right[k].1,left[k].1)
+            }
             quad(&mut tris,left[k].0,right[k].0,right[j].0,left[j].0);
             if options.split&&i==start{
                 quad(&mut tris,left[j].0,left[j].1,left[k].1,left[k].0);
@@ -90,7 +116,7 @@ pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,Stri
                 quad(&mut tris,right[j].0,right[k].0,right[k].1,right[j].1);
             }
         }
-        left=right;
+        left=right;mark_l=mark_r;
     }
     let vol:f64=tris.iter().map(|[p,q,r]|p.dot(q.cross(*r))/6.).sum();
     if vol<0. {for face in &mut tris{face.swap(1,2)}}

@@ -9,6 +9,8 @@ import {swapSheet} from '../ui/print/swap'
 import {packDefault,setupOnly,stayJob,millJob} from '../ui/print/packet'
 import {reliefDxf,fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
 import {guideNote} from '../ui/shop'
+import {guideArchive} from '../ui/guideKit'
+import {guideJob} from '../ui/print/packet'
 import {zipSync,strToU8} from 'fflate'
 function call(cmd,args){
  const r=JSON.parse(execFileSync('target/release/engine.exe',[],{windowsHide:true,input:JSON.stringify({cmd,args})+'\n',maxBuffer:32e6}))
@@ -38,6 +40,16 @@ async function build(){
  await pdf('Stay-bench',pages('Pack','all',{pack:stayJob}))
  await pdf('Mill-by-tube',pages('Pack','all',{pack:millJob}))
  await pdf('Design',[...pages('Design'),...pages('Spec'),...pages('Wheels'),...pages('Clearance')])
+ const training=call('read',{name:'Tracing practice.velo',text:await readFile(path.join(root,'Tracing practice.velo'),'utf8')})
+ const ts=training.design
+ const feed={reverse:true,lead:14,extra:18,fromTips:false}
+ const trainingCtx={...ctx,doc:training,shop:{...shop,schedule:feed},s:call('solve',{design:ts}),
+   ...call('shop_miters',{design:ts,saws:shop.saws,slayer:shop.slayer}),runs:call('schedules',{design:ts,options:feed})}
+ const kit=produce(trainingCtx,{kind:'Pack',id:'all',mode:'both',end:'A',both:true,record:true,onlyRecord:false,notch:false,
+   pack:{...guideJob,scope:'stays',records:true,slayer:true,strips:true}})
+ const packet=await pdfFile(kit,training,'Tapered stay exercise')
+ await save('Tracing-practice-Letter.pdf',packet)
+ await save('Tracing-practice.zip',await guideArchive(training,kit,packet,()=>{},async(doc,p,options)=>call('guide',{design:doc.design,id:p.id,end:p.end,options})))
  const cables=call('read',{name:'Cable practice.velo',text:await readFile(path.join(root,'Cable practice.velo'),'utf8')})
  const cableCtx={...ctx,doc:cables,s:call('solve',{design:cables.design})}
  const guides=['Fittings','Bands'].flatMap(kind=>produce(cableCtx,{kind,id:'all',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false}))
@@ -64,7 +76,7 @@ async function build(){
  const p=pats.find(x=>x.id==='dt'&&x.end==='A')
  const options={...shop.guide,split:true,ring:false}
  const files=call('guide',{design,id:p.id,end:p.end,options})
- const zip={'Placement.txt':strToU8(guideNote(doc,p,options))}
+ const zip={'Placement.txt':strToU8(guideNote(doc,p,options,runs[p.id]))}
  for(const f of files)zip[f.name+'.stl']=Buffer.from(f.base64,'base64')
  if(files.length!==2)throw Error('Missing guide half')
  await save('Down-tube-guide.zip',zipSync(zip,{level:4}))
@@ -88,6 +100,9 @@ async function build(){
    'Measure the horizontal AND vertical scales before using the tiled drawings.',
    'Use the marks to register the overlap. Never align the cut edges of the paper alone.',
    'The mill sheets and tracing sleeves are for layout. Confirm the stripes at both ends.',
+   'Tracing-practice uses synthetic dropout pads. See Tracing practice.velo and the matching PDF and ZIP.',
+   'The practice packet uses feed from B, joint datums, 14 mm lead and 18 mm tail. G-A and G-B locate guide backs.',
+   'Check the blank against both longest tips. Include extra material for your tooling. Regenerate earlier strips.',
    'The fit ring checks bore clearance only. For the split guide read Placement.txt in the ZIP.',
    'Load DXF in millimeters. A centerline or profile is not a machine toolpath.',
    'Use separate copies for revisions. Re-export from the actual design after making changes.'

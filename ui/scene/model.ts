@@ -113,7 +113,7 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
        const offset=p?p.points[Math.round((p.points.length-1)*i/n)][1]:0
        const sign=p?.end==='B'?-1:1
        const center=add(base.center,mul(base.axis,offset*sign))
-       const u=base.h/2+(p?.cone||0)*offset,v=base.b/2+(p?.cone||0)*offset
+       const u=base.h/2+(p?.stock.heightRate||0)*offset,v=base.b/2+(p?.stock.widthRate||0)*offset
        const face=add(center,add(mul(base.n,u*c),mul(base.w,v*s)))
        outer.push(face)
        if(inner){

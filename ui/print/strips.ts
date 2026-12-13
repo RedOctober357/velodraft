@@ -1,8 +1,9 @@
 // A narrow axial ruler for marking a blank *before* bending. Overlaps
 // reproduce the same coordinates. They do not add to the stock length.
+import type {GuidePlan} from './guides'
 import {C,Sheet,PrintCtx,sheetSize,head,foot,table,note} from './draft'
 import {Schedule,profile,shortName,shopName} from '../types'
-import {markDescription,dieInfo,turnWords,stripeWord} from '../shop'
+import {markDescription,extendedEnds,blankAlert,dieInfo,turnWords,stripeWord} from '../shop'
 import {clock,fmt,pt,compact,clamp} from '../math'
 
 export type Strip={from:number,to:number}
@@ -36,7 +37,7 @@ export function divideBlank(sc:Schedule,available:number){
  ranges.push({from:n>1?x-half:0,to:L})
  return ranges
 }
-function rule(q:Sheet,sc:Schedule,s:Strip,x:number,top:number,index:number,n:number){
+function rule(q:Sheet,sc:Schedule,s:Strip,x:number,top:number,index:number,n:number,marks:GuidePlan[]){
  const len=s.to-s.from,x1=x+len
  const first=!index,last=index===n-1,at=(d:number)=>x+d-s.from
  const h=25,base=top+6,y=base+12.5
@@ -63,13 +64,13 @@ function rule(q:Sheet,sc:Schedule,s:Strip,x:number,top:number,index:number,n:num
    q.line(a,base,a,base+b,.14,C.dark)
    q.line(a,base+h,a,base+h-b,.14,C.dark)
    if(d%25===0&&a-x>(first?8:18)&&x1-a>(last?8:18)){
-      const blocked=sc.rows.some(r=>Math.min(Math.abs(d-r.mark),Math.abs(d-r.finish))<6)
+      const blocked=sc.rows.some(r=>Math.min(Math.abs(d-r.mark),Math.abs(d-r.finish))<6)||marks.some(g=>Math.abs(d-g.station!)<10)
       if(!blocked)q.num(a,y-1.75,d,2.9,C.muted,'middle')
    }
  }
  // Keep the piece number on the strip when it is cut from the sheet.
  if(len>54){
-   const cx=Array.from({length:Math.max(1,Math.floor(len-48))},(_,i)=>x+24+i).find(z=>sc.rows.every(r=>Math.min(Math.abs(z-at(r.mark)),Math.abs(z-at(r.finish)))>11))
+   const cx=Array.from({length:Math.max(1,Math.floor(len-48))},(_,i)=>x+24+i).find(z=>sc.rows.every(r=>Math.min(Math.abs(z-at(r.mark)),Math.abs(z-at(r.finish)))>11)&&marks.every(g=>Math.abs(z-at(g.station!))>19))
    if(cx!==undefined)q.text(cx,y+6,`${shortName(sc.id)}   ${index+1}/${n}   ${sc.from}›${sc.to}`,2.45,C.navy,'bold','middle',21)
  }
  q.layer='TANGENT'
@@ -93,12 +94,27 @@ function rule(q:Sheet,sc:Schedule,s:Strip,x:number,top:number,index:number,n:num
     }
   }
  }
+ // The green back marks use the exact same allowance and feed-end
+ // coordinates as the guide cards. Repeat them in the join overlap.
+ q.layer='GUIDE_BACK'
+ for(const g of marks){
+    const d=g.station!
+    if(d<s.from-1e-6||d>s.to+1e-6)continue
+    const u=at(d),a=g.p.end===sc.from?-1:1
+    const label=clamp(u+6.5*a,x+5,x1-5)
+    q.line(u,base-.35,u,base+h+.35,.35,C.green,[2,.7,.38,.7])
+    q.lines([pt(u,base-.6),pt(u+1.3,base+1),pt(u,base+2.6),pt(u-1.3,base+1)],.2,C.green,[],true,C.green)
+    q.line(u,y,label,y,.25,C.green)
+    q.fill(label-4.4,y-2.2,8.8,4.4,C.green)
+    q.text(label,y+.96,'G-'+g.p.end,2.65,C.paper,'bold','middle')
+ }
  q.layer='LINEWORK'
  if(first){q.tag(x-4.5,y,sc.from,2.95,C.ink);q.line(x,base,x,base+h,.42,C.black)}
  if(last){q.tag(x1+4.5,y,sc.to,2.95,C.ink);q.line(x1,base,x1,base+h,.42,C.black)}
 }
-export function stripSheets(ctx:PrintCtx,sc:Schedule):Sheet[]{
- if(sc.error)throw Error(shopName(sc.id)+' · '+sc.error)
+export function stripSheets(ctx:PrintCtx,sc:Schedule,guides:GuidePlan[]=[]):Sheet[]{
+ const marks=guides.filter(g=>!g.hold&&g.station!==null)
+ if(sc.error||sc.provisional)throw Error(shopName(sc.id)+' · '+blankAlert(sc))
  const {shop,doc}=ctx,from=sc.from
  const t=profile(doc.design,sc.id)
  const settings=sc.rows.map(b=>({...b,...dieInfo(shop,t,b,ctx.s.tubes[sc.id],sc)}))
@@ -114,13 +130,13 @@ export function stripSheets(ctx:PrintCtx,sc:Schedule):Sheet[]{
    const title=shopName(sc.id)+' · Marking strips'
    const q=new Sheet(w,h,title+(total>1?' · '+(k+1):''))
    const n=(v:number)=>fmt(v,2)
-   let y=head(q,ctx,title,markDescription(sc)+'    /    Blank  '+n(sc.total)+' mm    /    Tail allowance  '+compact(sc.extra)+' mm    /    Die at '+clock(shop.dieClock)+' looking from '+from,'1:1    /    mm    /    '+(k+1)+' of '+total)
+   let y=head(q,ctx,title,markDescription(sc)+'    /    Blank  '+n(sc.total)+' mm    /    Tail allowance  '+compact(sc.extra,2)+' mm'+(extendedEnds(sc)?'    /    '+extendedEnds(sc)+' extended to cover tip':'')+'    /    Die at '+clock(shop.dieClock)+' looking from '+from,'1:1    /    mm    /    '+(k+1)+' of '+total)
    if(settings.length)y=table(q,m,y,inner,[['Step',12],['Feed',19],['Start',20],['End',20],['Turn stock',29],['Single',18],['Double',18],['CLR',18],['Bend',17],['Pointer',20],['Set angle',24]],settings.map(b=>[
       String(b.i),n(b.feed),n(b.mark),n(b.finish),turnWords(b.stockTurn,2),clock(b.stripeClock),clock(b.stripeClock+(from==='A'?90:-90)),compact(b.radius,3),n(b.turn)+'°',b.warn?'Check':n(b.pointer),b.warn?'Check':n(b.adjusted)+'°'
    ]),{h:rowHeight,accent:[2,4],size:3.16,warn:settings.flatMap((r,i)=>r.warn?[i]:[])})
    y+=3
    for(let i=k*per;i<Math.min(list.length,(k+1)*per);i++){
-      rule(q,sc,list[i],m+8,y,i,list.length)
+      rule(q,sc,list[i],m+8,y,i,list.length,marks)
       y+=33
    }
    if(settings.length&&h-m-40-y>32){
@@ -141,11 +157,12 @@ export function stripSheets(ctx:PrintCtx,sc:Schedule):Sheet[]{
         q.text(left+34,cy+7,'From '+from+'    /    D = die center',2.95,C.muted,'plain','start',wCell-37)
       }
    }
-   const warnings=[sc.stockWarning?'Stock is short.':'',settings.some(b=>b.warn||b.review)?'Check the die.':''].filter(Boolean).join(' ')
+   const warnings=[sc.cropWarning?'Review stock crops.':sc.stockWarning?'Stock is short.':'',settings.some(b=>b.warn||b.review)?'Check the die.':''].filter(Boolean).join(' ')
+   const backs=marks.length?'    /    Guide backs from '+from+' blank edge   '+marks.map(g=>'G-'+g.p.end+' '+n(g.station!)).join('   ·   ')+' mm':''
    const join=list.length===1?'Cut along the border.':'Overlap by '+overlap+' mm. Match both crosses at each J number.'
    const far=roll==='Hold'?'Keep the single stripe at '+sc.to+'.':'Looking into '+sc.to+', mark the '+stripeWord(sc.id)+' face '+roll+' from the carried stripe.'
    note(q,{x:m,y:h-m-40,w:inner,h:26},(warnings?warnings+'   /   ':'')+'Mark the straight blank   /   Solid = bend start   /   Dashed = bend end',[
-      join+' Check assembled length '+n(sc.total)+' mm. Line up zero with the '+from+' blank edge.',
+      join+' Check assembled length '+n(sc.total)+' mm. Line up zero with the '+from+' blank edge.'+backs,
       'Lay flat along the tube. Transfer marks. Start single stripe at 12. Turn as seen along the incoming straight from '+from+' toward '+sc.to+'.',
       far+' Verify both ends in the fixture. Check die and springback on scrap.'
    ],!!warnings)
