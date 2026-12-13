@@ -22,21 +22,25 @@ export function NewBike(){
  const [loading,setLoading]=useState(true)
  const [step,setStep]=useState('Layout')
  const [saved,selectSaved]=useState(-1)
- const [method,chooseMethod]=useState('stack')
+ // Capture the active solution at full precision before changing references.
+ const [pending,requestModes]=useState<Partial<G>>({})
+ const switchMode=(mode:Partial<G>)=>requestModes(old=>({...old,...mode}))
  const [twin,match]=useState(template.choices.front===template.choices.rear)
- const [ang,setAng]=useState(0)
+ const [ang,setAng]=useState<number>()
  const [useDies,withDies]=useState(!!prefs.shop.applyShop)
  const chosen=(k:keyof Choices)=>series(k==='front'||k==='rear'?'wheel':k).find(v=>v.id===choices[k])
  const change=(patch:Partial<G>)=>setGeo(prev=>({...prev,...patch}))
  const setBase=(id:string)=>{
    let bike=library.bikes.find(b=>b.id===id)!
-   setBike(id);selectSaved(-1);setChoices(bike.choices);setGeo({});chooseMethod('stack');setAng(0)
+   setBike(id);selectSaved(-1);setChoices(bike.choices);setGeo({});requestModes({});setAng(undefined)
    match(bike.choices.front===bike.choices.rear)
    if(!manualName)setName(bike.title)
  }
  const saveBase=(id:string)=>{
    const i=Number(id);if(i<0){setBase(bike);return}
-   selectSaved(i);setGeo({});setChoices({});chooseMethod(prefs.templates[i].design.g.frontMode)
+   selectSaved(i);setGeo({});setChoices({});requestModes({});setAng(undefined)
+   const g=prefs.templates[i].design.g
+   match(g.frontBsd===g.rearBsd&&g.frontTire===g.rearTire)
    if(!manualName)setName(prefs.templates[i].name+' copy')
  }
  const setChoice=(k:keyof Choices,id:string)=>{
@@ -48,7 +52,7 @@ export function NewBike(){
    if(k==='hub'){const {hubWidth,frontHub,frontAxle,rearAxle,...rest}=geo;setGeo(rest)}
  }
  const dial=(k:keyof Choices,label?:string)=><StandardSelect category={k} label={label??optionNames[k]} value={choices[k]} onPick={id=>setChoice(k,id)} custom="Keep template values"/>
- useEffect(()=>{
+ React.useLayoutEffect(()=>{
   let active=true
   setLoading(true)
   async function solve(){
@@ -59,30 +63,34 @@ export function NewBike(){
      const d=diam>32?38.1:34.9
      for(let key of ['h','h2','w','w2'] as const)seat[key]=d
    }
-   if(Object.keys(geo).length){
+   if(Object.keys(geo).length||ang!=null){
     const patch={...geo}
-    if(ang>0)patch.sag=ang/100*doc.design.g.travel
-    doc={...doc,design:{...doc.design,g:{...doc.design.g,...patch}}}
+    if(ang!=null&&doc.design.g.forkType==='suspension')patch.sag=ang/100*doc.design.g.travel
+    doc=await rpc<Doc>('update',{doc,patch:{g:patch}})
    }
    if(saved<0&&useDies)doc={...doc,design:applyShop(doc.design,prefs.shop)}
-   if(method!==doc.design.g.frontMode)doc=await rpc<Doc>('update',{doc,patch:{g:{frontMode:method}}})
+   if(Object.keys(pending).length){
+      const fields=await rpc<Partial<G>>('capture_modes',{doc,modes:pending})
+      if(active){change(fields);requestModes({})}
+      return
+   }
    const s=await rpc<Solution>('solve',{design:doc.design})
    if(active){preview({doc,s});setError('');setLoading(false)}
   }
-  solve().catch(e=>{if(active){setError(errorText(e));setLoading(false)}})
+  solve().catch(e=>{if(active){setError(errorText(e));setLoading(false);if(Object.keys(pending).length)requestModes({})}})
   return()=>{active=false}
- },[bike,name,saved,choices,geo,method,ang,useDies])
+ },[bike,name,saved,choices,geo,pending,ang,useDies])
  const create=()=>{
    if(!scene||error||loading)return
    const file={path:'',doc:{...scene.doc,name:name.trim()||template.title}}
    v.confirm(()=>void v.load(file,false).catch(v.problem))
  }
- const g=scene?.doc.design.g??v.g
+ const g={...(scene?.doc.design.g??v.g),...geo}
  const m=scene?.s.m
  const issues=scene?.s.issues??[]
  const dieSummary=saved<0&&scene?appliedNames(scene.doc.design,prefs.shop):[]
  const errors=issues.filter(i=>i.level==='error')
- const number=(key:keyof G,label:string,u='mm',val?:number)=><NumberBox v={val??g[key] as number} label={label} unit={u} set={n=>change({[key]:n})}/>
+ const number=(key:keyof G,label:string,u='mm',val?:number)=><NumberBox key={key+label} convert={prefs.unit} v={val??g[key] as number} label={label} unit={u} set={n=>change({[key]:n})}/>
  return <ModalBox title="New bike" wide extra="newBike" foot={<>
    <Button icon={FolderOpen} kind="quiet" onClick={()=>v.open()}>Open existing</Button>
    <div className="grow"/><Button kind="quiet" onClick={v.dismiss}>Cancel</Button>
@@ -112,7 +120,7 @@ export function NewBike(){
       {dial('hanger')}
       {dial('shell')}
       {dial('fork')}
-      {g.forkType==='suspension'&&<NumberBox label="Design sag" unit="%" v={ang||g.sag/g.travel*100} min={0} max={100} set={n=>{setAng(n);change({sag:g.travel*n/100})}}/>}
+      {g.forkType==='suspension'&&<NumberBox label="Design sag" unit="%" v={ang??(g.travel?g.sag/g.travel*100:0)} min={0} max={100} set={setAng}/>}
       {dial('headset')}
       {!!dieSummary.length&&<Switch label="Use my bending dies" value={useDies} set={withDies} sub={dieSummary.join(' · ')}/>}
     </>}
@@ -133,11 +141,18 @@ export function NewBike(){
       {m&&<Stat label="Seatpost insertion" n={m.postInsertion}/>}
     </>}
     {step==='Numbers'&&<>
-      <Select label="Start the editor with" options={frontMethods as [string,string][]} value={method} set={chooseMethod}/>
-      {number('reach','Reach','mm',geo.reach??(method==='stack'?g.reach:m?.reach))}
-      {number('stack','Stack','mm',geo.stack??(method==='stack'?g.stack:m?.stack))}
-      {number('headAngle','Head angle','°')}{number('seatAngle','Seat angle','°')}{number('seatLength','Seat tube')}{number('drop','BB drop')}{number('chainstay','Chainstay')}
-      <Hint>The preview uses reach and stack. Your chosen method takes over at the same solved dimensions.</Hint>
+      <Select label="Front geometry" options={frontMethods as [string,string][]} accent value={pending.frontMode??g.frontMode} set={frontMode=>switchMode({frontMode})}/>
+      {fieldPairs[g.frontMode].map(([k,label,u])=>number(k,label,u))}
+      {number('headAngle','Head angle','°')}{number('seatAngle','Seat angle','°')}
+      <div className="fieldpair"><label>Seat tube</label><Segment label="Seat tube measured to" value={g.seatMode} options={[['cc','C–C'],['ct','C–T']]} onChange={seatMode=>switchMode({seatMode})}/></div>
+      {number('seatLength',g.seatMode==='cc'?'Center to center':'Center to top')}
+      <Select label="Rear geometry" value={pending.rearMode??g.rearMode} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap','Tire gap to seat tube or BB'],['axle','Chainstay + axle to seat']]} set={rearMode=>switchMode({rearMode})}/>
+      {g.rearMode==='gap'?number('wheelGap','Wheel gap'):g.rearMode==='horizontal'?number('chainX','Horizontal rear'):number('chainstay','Chainstay')}
+      {g.rearMode==='axle'?number('axleToSeat','Axle to seat'):number('seatOffset','ST offset at BB')}
+      <div className="fieldpair"><label>BB reference</label><Segment label="Bottom bracket reference" value={g.bbMode} onChange={bbMode=>switchMode({bbMode})} options={[['drop','Drop'],['height','Height'],['pedal','Pedal']]}/></div>
+      {g.bbMode==='height'?number('bbHeight','BB height'):g.bbMode==='pedal'?number('pedalHeight','Pedal axis height'):number('drop','BB drop')}
+      <Hint>Switching references keeps this shape. The selected dimensions stay fixed as you change components.</Hint>
+      {(error||Object.keys(geo).length>0)&&<Button kind="quiet" icon={RefreshCcw} onClick={()=>{requestModes({});setGeo({});setAng(undefined)}}>Reset dimensions to selected parts</Button>}
     </>}
     </div>
    </div>

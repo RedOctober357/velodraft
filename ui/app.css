@@ -211,10 +211,12 @@ textarea.field{height:auto;resize:vertical;line-height:1.55}
 .newChecks p{font-size:12px}
 .newInputs,.compareRight,.compareLeft{display:flex;flex-direction:column;gap:14px;padding:19px 22px 24px;overflow-y:auto;scrollbar-width:thin;min-width:0}
 .configfields{display:flex;flex-direction:column;gap:11px}
-.newInputs .segments{position:sticky;top:-14px;z-index:1;box-shadow:0 -5px 0 5px white}
+.newInputs>.segments{position:sticky;top:-14px;z-index:1;box-shadow:0 -5px 0 5px white}
 .newInputs .selectwrap select{font-size:12.5px}
 .newInputs .selectfield{font-weight:535}
 .newInputs .segments button{padding:6px}
+.newInputs .fieldpair .segments{width:168px}
+.newInputs .configfields .fieldpair .segments button{padding-inline:5px}
 .compareGrid{grid-template-columns:40% 60%}
 .compareLeft{background:var(--paper)}
 .twoBikes{display:grid;grid-template-rows:1fr 1fr;gap:18px;min-height:380px;flex:1}

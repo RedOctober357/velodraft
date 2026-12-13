@@ -29,6 +29,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "component"=>library::apply(&args["doc"],args["category"].as_str().ok_or("Pick a category.")?,args["file"].as_str().ok_or("Pick a part.")?),
         "catalog"=>Ok(project::CATALOG.clone()),
         "new"=>project::new_bike(args),
+        "capture_modes"=>project::constraint_patch(&project::solve_doc(&args["doc"])?,&args["modes"]),
         "update"=>project::update(&args["doc"],&args["patch"]),
         "read"=>project::parse_doc(args["text"].as_str().ok_or("Choose a project.")?,args["name"].as_str().unwrap_or("Imported")),
         "solve"=>Ok(json!(solve::solve(&design()?)?)),
