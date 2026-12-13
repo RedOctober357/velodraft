@@ -3,7 +3,8 @@ import {solveDesign,rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
 import {compact} from './math'
-export type Modal='assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
+import {fileKey} from './bench'
+export type Modal='costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={hasGuide?:boolean,hasExamples?:boolean,exercises?:string[],collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={id:string,window:string,note:string,token:string,doc:Doc}
@@ -124,6 +125,15 @@ export function useStudio(state:Boot,first:Bundle){
      const now=ref.current
      const result=await rpc<string|null>('save',{path:as?'':now.path,doc:now.doc})
      if(!result)return false
+     // Keep a draft estimate attached when a new design gets its first
+     // filename. Saving a copy never replaces another project's records.
+     if(!now.path)updatePrefs(p=>{
+       const drafts=p.book?.drafts
+       if(!p.book||!drafts?.length)return p
+       const was=fileKey(now.doc),next=fileKey(now.doc,result)
+       if(drafts.some(r=>r.project===next)||!drafts.some(r=>r.project===was))return p
+       return {...p,book:{...p.book,drafts:drafts.map(r=>r.project===was?{...r,project:next}:r)}}
+     })
      saved.current=now.doc
      set({...now,path:result,source:undefined});addRecent(result);say('Saved '+now.doc.name,'ok')
      return true

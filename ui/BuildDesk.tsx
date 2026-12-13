@@ -1,15 +1,17 @@
 import React from 'react'
-import {GitCompare,Archive,Scale,Radius,LibraryBig} from 'lucide-react'
+import {GitCompare,Calculator,Archive,Scale,Radius,LibraryBig} from 'lucide-react'
 import {ModalBox,Button} from './Controls'
 import {useV} from './studio'
 import {Offcuts,ScaleLogView} from './Measurements'
 import {CompareBuilds} from './CompareBuilds'
+import {Costing} from './Costing'
 import './build.css'
 
 const tabs=[
  ['measure','Test bends',Radius,Offcuts],
  ['weigh','Scale log',Scale,ScaleLogView],
  ['assemblies','Compare builds',GitCompare,CompareBuilds],
+ ['costs','Estimate',Calculator,Costing],
 ] as const
 export function BuildDesk(){
  const v=useV(),active=tabs.find(([id])=>v.modal===id)??tabs[0]

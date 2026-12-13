@@ -222,8 +222,83 @@ fn calibrated(v:&Value)->Check{
     }
     Ok(())
 }
+fn minor(v:&Value,k:&str,limit:u64)->Result<u64,String>{
+    v[k].as_u64().filter(|&n|n<=limit).ok_or_else(||format!("Invalid estimate field {k}."))
+}
+fn estimate(v:&Value,frozen:Option<&Value>)->Check{
+    fields(v,"estimate","key project name revision basis date money mode stock scope percent waste rows title client shop terms privateNote")?;
+    for k in ["key","project","basis","date","name","revision","title","client","shop","terms","privateNote"]{
+        text(v,k,640,matches!(k,"key"|"project"|"basis"|"date"|"name"))?;
+    }
+    options(v,"money","USD CAD EUR GBP AUD NZD")?;
+    options(v,"mode","markup margin")?;
+    options(v,"scope","frame full")?;
+    options(v,"stock","purchased allocated")?;
+    let rate=minor(v,"percent",1000000)? as u128;
+    let waste=minor(v,"waste",10000)? as u128;
+    let mut ids=HashSet::new();
+    let mut total=0u128;
+    let mut stock=0u128;
+    let rows=v["rows"].as_array().ok_or("Missing estimate lines.")?;
+    if rows.is_empty(){return Err("Empty estimate.".into())}
+    for line in rows{
+        fields(line,"cost line","key identity group label unit qty rate source revision ref actualQty actualRate length allocated hold custom")?;
+        if !ids.insert(text(line,"key",256,true)?){return Err("Duplicate cost line.".into())}
+        text(line,"identity",300,true)?;
+        for k in ["source","label","revision","ref","hold"]{text(line,k,1000,false)?;}
+        options(line,"group","Stock Frame Components Labor Services Overhead")?;
+        options(line,"unit","each m h lot pair")?;
+        flags(line,"?custom")?;
+        for k in ["length","allocated","actualQty","actualRate"]{if !line[k].is_null(){minor(line,k,1000000000)?;}}
+        let qty=minor(line,"qty",1000000000)? as u128;
+        let active=v["scope"]=="full"||line["group"]!="Components";
+        if line["rate"].is_null(){
+            if frozen.is_some()&&active{return Err("Unpriced line in a frozen quote.".into())}
+            continue
+        }
+        let unit=minor(line,"rate",1000000000)? as u128;
+        if active{
+            let cost=(unit*qty+500)/1000;
+            total+=cost;
+            if line["group"]=="Stock"{stock+=cost}
+        }
+    }
+    if let Some(q)=frozen{
+        total+=(stock*waste+5000)/10000;
+        let price=if v["mode"]=="margin"{
+            if rate>=10000{return Err("Undefined target margin.".into())}
+            (total*10000+(10000-rate)/2)/(10000-rate)
+        }else{(total*(10000+rate)+5000)/10000};
+        let cap=9007199254740991;
+        if minor(q,"cost",cap)? as u128!=total||minor(q,"price",cap)? as u128!=price{
+            return Err("Frozen quote totals do not reconcile with the saved lines.".into())
+        }
+    }
+    Ok(())
+}
+fn costing(v:&Value)->Check{
+    if let Some(items)=v.get("drafts"){
+        let mut keys=HashSet::new();
+        for row in items.as_array().ok_or("Invalid estimate list.")?{
+            estimate(row,None)?;
+            if !keys.insert(text(row,"key",160,true)?){return Err("Duplicate estimate.".into())}
+        }
+    }
+    if let Some(items)=v.get("quotes"){
+        let mut keys=HashSet::new();
+        for q in items.as_array().ok_or("Invalid quote list.")?{
+            fields(q,"quote","key ref date record cost price")?;
+            if !keys.insert(text(q,"key",160,true)?){return Err("Duplicate quote.".into())}
+            text(q,"date",100,true)?;
+            text(q,"ref",80,true)?;
+            estimate(&q["record"],Some(q))?;
+        }
+    }
+    Ok(())
+}
 fn book(v:&Value)->Check{
-    fields(v,"workshop records","version bends scale calibrations")?;
+    fields(v,"workshop records","version bends scale calibrations drafts quotes")?;
+    costing(v)?;
     if v["version"]!=1{return Err("Unsupported workshop record version.".into())}
     let mut ids=HashSet::new();
     let mut samples=HashSet::new();

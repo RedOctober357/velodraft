@@ -56,3 +56,18 @@
 .benchCard .hint{margin:0}
 @media(max-width:1020px){.deskSplit{grid-template-columns:293px minmax(0,1fr)}.deskRail,.deskMain{padding:12px}.benchCard{padding:12px}.buildTabs{gap:10px;padding:0 12px}.benchTable :is(td,th){padding:7px}.buildDesk .modalFoot>small{display:none}}
 @media(max-width:760px){.deskSplit{display:flex;flex-direction:column;overflow:auto}.deskRail,.deskMain{overflow:visible;flex:none;border-right:0}.buildDesk .modalHead .overline{display:none}.buildDesk .modalFoot{padding:9px;gap:7px}.buildDesk .modalFoot .btn{font-size:12px;padding:6px 9px}.benchCard{gap:10px}}
+.costing .benchHead>label{font-size:12px}
+.costing .costNum{max-width:92px;min-width:68px;padding:7px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.costing .costNum.unset{border-color:color-mix(in srgb,var(--warning) 52%,var(--stroke));background:color-mix(in srgb,var(--warning) 4%,var(--base))}
+.costing .costNum:read-only{border-color:transparent;background:transparent}
+.costing .costTable{min-width:550px}
+.costing .costTable :is(th,td){padding:8px}
+.costTable td:first-child{width:42%;min-width:146px}
+.costTable td b{font-weight:620}
+.costTable .sourceField{border-radius:5px;margin-top:3px;padding:4px 6px;color:var(--muted);font-size:11.8px}
+.costTable button.linkBtn{margin-top:4px}
+.costTable .benchInput{font-size:12px}
+.costing .benchHead .selectfield{flex:0 1 auto}
+.costing .benchHead .selectfield .selectwrap{min-width:128px}
+.costing .deskMain>.benchHead>.segments{flex:none}
+.costing .benchCard p{overflow-wrap:anywhere}

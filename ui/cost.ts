@@ -1,0 +1,174 @@
+import type {Doc,Schedule,Scene} from './types'
+import {profile,shopName} from './types'
+import {fileKey,stamp,today,uid} from './bench'
+import {Plan,rackPlan,sectionText,StockRack} from './rack'
+import {compact} from './math'
+import {csv} from './output/tables'
+import {selectedPart,Family} from './partData'
+
+// Monetary amounts are integer cents. Quantity is in thousandths (including
+// mm when buying by the meter). Percentages use hundredths of a percent.
+// Round once per extension, once for waste, then once at the selling price.
+export type PriceMode='markup'|'margin'
+export const currencyCodes=['USD','CAD','EUR','GBP','AUD','NZD']
+export const groups=['Stock','Frame','Components','Labor','Services','Overhead'] as const
+export type Category=typeof groups[number]
+export const units=['each','m','h','lot','pair']
+export type CostLine={
+ key:string,identity:string,group:Category,label:string,unit:string,qty:number,rate:number|null,
+ source:string,revision:string,ref:string,actualQty:number|null,actualRate:number|null,
+ length?:number,allocated?:number,hold?:string,custom?:boolean
+}
+export type Estimate={
+ key:string,project:string,name:string,revision:string,basis:string,date:string,money:string,mode:PriceMode,
+ stock:'purchased'|'allocated',scope:'frame'|'full',percent:number,waste:number,rows:CostLine[],
+ title:string,client:string,shop:string,terms:string,privateNote:string
+}
+export type Quote={key:string,ref:string,date:string,record:Estimate,cost:number,price:number}
+export const formatCost=(n:number|null)=>n==null?'—':(n/100).toFixed(2)
+export const cash=(n:number|null,c:string)=>n==null?'—':c+' '+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+export const quantity=(n:number)=>compact(n/1000,3)
+export function numeric(text:string,digits:number,max=1e9){
+ const cleaned=text.trim().replace(',','.')
+ if(!cleaned)return null
+ if(!new RegExp('^(?:[0-9]+(?:[.][0-9]{0,'+digits+'})?|[.][0-9]{1,'+digits+'})$').test(cleaned))return NaN
+ const [a,b='']=cleaned.split('.')
+ const n=Number(a||0)*10**digits+Number(b.padEnd(digits,'0'))
+ return Number.isSafeInteger(n)&&n<=max?n:NaN
+}
+function extend(a:number,b:number,den:number):number|null{
+ if(![a,b,den].every(n=>Number.isSafeInteger(n)&&n>=0)||den<=0)return null
+ const n=Number((BigInt(a)*BigInt(b)*2n+BigInt(den))/(2n*BigInt(den)))
+ return Number.isSafeInteger(n)?n:null
+}
+export const charge=(cost:number,mode:PriceMode,pct:number)=>pct<0?null:mode==='margin'?extend(cost,10000,10000-pct):extend(cost,10000+pct,10000)
+export const scoped=(e:Estimate)=>e.rows.filter(l=>e.scope==='full'||l.group!=='Components')
+export const lineCost=(row:CostLine,actual=false)=>{
+ const qty=actual?row.actualQty:row.qty,rate=actual?(row.actualRate??row.rate):row.rate
+ if(actual&&qty===0)return 0
+ if(rate==null||qty==null)return null
+ return extend(qty,rate,1000)
+}
+export function costSummary(e:Estimate){
+ const lines=scoped(e),unpriced=lines.filter(l=>l.rate==null),unrecorded=lines.filter(l=>lineCost(l,true)==null)
+ const add=(a:CostLine[],actual=false)=>a.reduce((n,r)=>n+(lineCost(r,actual)??0),0)
+ const subtotal=add(lines),actual=add(lines,true),stock=add(lines.filter(l=>l.group==='Stock'))
+ const waste=extend(stock,e.waste,10000)
+ const overflow=lines.some(l=>l.rate!=null&&lineCost(l)===null)||!Number.isSafeInteger(subtotal)||!Number.isSafeInteger(actual)||waste==null
+ const cost=overflow?null:subtotal+waste
+ const price=cost==null||unpriced.length?null:charge(cost,e.mode,e.percent)
+ return {subtotal,actual,stock,waste,cost,price,overflow,unpriced,unrecorded,held:lines.filter(r=>r.hold),
+   margin:price!=null&&cost!=null&&price>0?(price-cost)/price*100:null,markup:price!=null&&cost!=null&&cost>0?(price-cost)/cost*100:null}
+}
+const family:Record<string,Family>={fork:'fork',headset:'headset',stem:'stem',bar:'bar',grips:'bar',
+   frontWheel:'front',frontTire:'front',rearWheel:'rear',rearTire:'rear',cranks:'crank',rings:'crank',bbUnit:'shell',
+   cassette:'gearing',chain:'gearing',rearMech:'gearing',frontMech:'gearing',shift:'gearing',
+   brakes:'brake',frontRotor:'brake',rearRotor:'brake',post:'post',remote:'post',dropouts:'hanger'}
+export function partKey(doc:Doc,slot:string){
+ const group=family[slot]
+ const id=group&&doc.hardware.choices?.[group]
+ const g=doc.design.g
+ const tuned:Record<string,unknown>={
+  post:[g.postDia,g.postType,g.postTravel,g.postLength,g.postShim],
+  cranks:[g.crank,g.spindle,g.crankMount,g.qFactor],rings:[g.ring,g.ring2,g.ring3,g.chainLine],
+  fork:[g.forkLength,g.forkMode,g.travel,g.rake,g.forkModel,g.forkTrim,g.forkHub,g.forkAxle],
+  frontTire:[g.frontBsd,g.frontTire,g.frontDia],rearTire:[g.rearBsd,g.rearTire,g.rearDia],
+  frontWheel:[g.frontBsd,g.frontHub,g.frontSpokes,g.frontRim,g.frontErd],rearWheel:[g.rearBsd,g.hubWidth,g.rearSpokes,g.rearRim,g.rearErd,g.freehub],
+  bar:[g.barStock,g.barWidth,g.barClamp,g.barRise],stem:[g.stem,g.stemClamp],cassette:[g.cassette,g.freehub],
+  rearRotor:[g.rearRotor,g.rearRotorMount],frontRotor:[g.frontRotor,g.frontRotorMount],bbUnit:[g.spindle,g.bbWidth],
+  chain:[g.drive,g.chainPitch,g.cassette,g.ring],saddle:[g.saddleDepth],dropouts:[g.hubWidth,g.sliderModel,g.rearAxle]
+ }
+ const name=group?selectedPart(doc,group).label:''
+ return {identity:stamp([slot,id,tuned[slot]]),ref:[id,name].filter(Boolean).join(' · ')}
+}
+export function emptyLine(group:Category,label:string,revision:string,key=uid(),source='Shop',unit='each',qty=1000):CostLine{
+ return {key,identity:key,group,label,revision,unit,qty,rate:null,source,ref:'',actualQty:null,actualRate:null}
+}
+const labor=['Design & setup','Stock prep','Forming','Notching','Fit & tack','Joining','Inspection & assembly']
+export function initialEstimate(doc:Doc,path:string|undefined):Estimate{
+ return {key:uid(),project:fileKey(doc,path),name:doc.name,revision:doc.revision,basis:'',date:today(),money:'USD',
+    mode:'markup',scope:'frame',percent:2500,waste:0,stock:'purchased',rows:[],title:'Custom bicycle frame',client:'',shop:'',terms:'',privateNote:''}
+}
+type CostContext=Scene&{runs:Record<string,Schedule>,rack?:StockRack}
+export const basis=(ctx:CostContext)=>stamp([ctx.doc.design,ctx.doc.hardware.choices,ctx.rack,
+ Object.entries(ctx.runs).map(([id,sc])=>[id,sc.cutLength,sc.total,sc.provisional]).sort()])
+const mm=(v:number)=>compact(v,2)+' mm'
+const lengthQ=(n:number)=>Math.max(0,Math.ceil(n-1e-7))
+export function makeLines(ctx:CostContext,plan:Plan=rackPlan(ctx)){
+ const {doc,s}=ctx,rev=doc.revision
+ const output:CostLine[]=[]
+ const stock=(key:string,description:string,ref:string,source:string,full:number,used:number,spec:unknown,hold?:string)=>{
+    const length=lengthQ(full),allocated=lengthQ(used)
+    output.push({...emptyLine('Stock',description,rev,key,source,'m',length),identity:stamp([key,spec]),ref,length,allocated,hold})
+ }
+ for(const bar of plan.bars){
+    const {lot,number}=bar
+    stock('bar.'+lot.key+'.'+number,lot.name+' #'+number,bar.parts.map(p=>shopName(p.item.id)).join(' + ')+' · '+mm(bar.left)+' offcut',
+      'Stock rack',lot.length,lot.length-bar.left,lot.key)
+ }
+ for(const r of plan.needs){
+    if(r.group)continue
+    const stockLot=r.source?.lot
+    const sc=ctx.runs[r.id],length=r.length||sc?.cutLength||s.tubes[r.id].length
+    const paid=stockLot?.length||r.t.stock||length
+    const held=r.blocked?'Unresolved drawing. Confirm the billable length.':paid+.001<length?'Purchased length is shorter than this blank.':
+      !stockLot&&!r.t.stock?'No purchased length recorded. Using blank length.':r.source?.proposal?'Rack proposal. Confirm stock.':''
+    const loss=stockLot?.loss??(r.t.stock?r.t.loss:0)
+    stock('tube.'+r.id,shopName(r.id),sectionText(r.t)+' · '+mm(length)+' blank',stockLot?.name??(r.t.spec||'Drawing'),paid,length+loss,
+       [sectionText(r.t),r.t.spec,stockLot?.key],held)
+ }
+ for(const i of s.weights.items){
+    if(i.key.startsWith('tube.')&&!['tube.bb','tube.ht'].includes(i.key))continue
+    if(i.key==='joining'||['frameExtra','extras'].includes(i.key)&&!i.grams)continue
+    const part=partKey(doc,i.key)
+    const tube=i.key.startsWith('tube.')?profile(doc.design,i.key.slice(5)):undefined
+    const group=i.frame?(i.key==='finish'?'Services':'Frame'):'Components'
+    const line=emptyLine(group,i.label,rev,i.key,tube?.spec||'Drawing')
+    output.push({...line,...part,...tube?{ref:sectionText(tube),identity:stamp([i.key,tube.spec,sectionText(tube)])}:{}})
+ }
+ for(const name of labor)output.push(emptyLine('Labor',name,rev,'labor.'+name,'Shop','h',0))
+ for(const [group,key,name] of [['Frame','consumables','Joining supplies'],['Services','outside','Subcontract work'],['Overhead','overhead','Shop overhead'],['Overhead','freight','Freight']] as const){
+    output.push(emptyLine(group,name,rev,key,'Shop','lot'))
+ }
+ return output
+}
+export function refresh(e:Estimate,ctx:CostContext):Estimate{
+ const before=new Map(e.rows.map(r=>[r.key,r]))
+ const next=makeLines(ctx).map(l=>{
+   const old=before.get(l.key)
+   const price=old?.identity===l.identity?old:undefined
+   const qty=l.group==='Stock'?(e.stock==='allocated'?l.allocated!:l.length!):price?.qty??l.qty
+   return {...l,qty,...price?{source:price.source,rate:price.rate,actualQty:price.actualQty,actualRate:price.actualRate}:{}}
+ })
+ return {...e,basis:basis(ctx),name:ctx.doc.name,revision:ctx.doc.revision,date:today(),
+   rows:[...next,...e.rows.filter(l=>l.custom)]}
+}
+export const stockMode=(e:Estimate,stock:Estimate['stock'])=>({...e,stock,rows:e.rows.map(l=>l.length!=null?{...l,qty:stock==='allocated'?l.allocated!:l.length}:l)})
+export function freeze(e:Estimate):Quote{
+ const {cost,price}=costSummary(e)
+ if(price==null||cost==null||!e.title.trim()||!e.date)throw Error('Resolve the missing prices or title before creating a quote.')
+ const id=uid()
+ return {record:structuredClone(e),cost,price,key:id,date:today(),ref:'Q-'+today().replaceAll('-','')+'-'+id.slice(-6).toUpperCase()}
+}
+
+export function estimateCsv(e:Estimate,q?:Quote){
+ const t=costSummary(e),price=q?q.price:t.price,cost=q?q.cost:t.cost
+ return csv({title:'Private estimate',columns:['Group','Item','Reference','Source','Design','Revision','Currency','Quantity','Unit','Rate','Estimated','Actual qty','Actual rate','Actual cost','Difference','Notes','Part ID','Record'],
+  rows:[...scoped(e).map(l=>{
+    const a=lineCost(l),b=lineCost(l,true)
+    return [l.group,l.label,l.ref,l.source,e.name,l.revision,e.money,l.qty/1000,l.unit,l.rate==null?null:l.rate/100,a==null?null:a/100,
+        l.actualQty==null?null:l.actualQty/1000,l.actualRate==null?null:l.actualRate/100,b==null?null:b/100,a==null||b==null?null:(b-a)/100,
+        l.hold,l.key,q?.ref??'Working estimate']
+  }),...[
+    ['Subtotal',t.subtotal],['Stock waste '+e.waste/100+'%',t.waste],['Cost',cost],['Sale',price],['Recorded actual',t.actual],
+  ].map(([key,c])=>['Summary',key,'',e.stock,e.name,e.revision,e.money,null,'',null,typeof c==='number'?c/100:null]),
+   ['Summary','Status',e.scope,e.mode,e.name,e.revision,e.money,e.percent/100,'%',null,null,null,null,null,null,t.unpriced.length+' unpriced · '+t.unrecorded.length+' actuals missing'],
+   ['Private','Shop notes',e.privateNote,'',e.name,e.revision,e.money]
+  ]})
+}
+// Only the fields in this view may be passed into the customer renderer.
+// Do not attach a packet, master document, private metadata or shop notes.
+export const publicQuote=(q:Quote)=>({
+ id:q.ref,date:q.date,money:q.record.money,price:q.price,revision:q.record.revision,scope:q.record.scope,
+ title:q.record.title,client:q.record.client,brand:q.record.shop,terms:q.record.terms
+})

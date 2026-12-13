@@ -1,7 +1,7 @@
 import type {Doc,Die,Prefs} from './types'
 
 // Opaque record IDs. These deliberately carry no file paths or client names.
-export const uid=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
+export const uid=():string=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
 export const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 
 // Stable across JSON key ordering, Rust float round trips and region settings.
@@ -36,7 +36,8 @@ export type ScaleLog={
  items:string[],note:string,retired?:string,estimate:number
 }
 export type Book={
- version:1,bends:BendLog[],scale:ScaleLog[],calibrations:Calibration[]
+ version:1,bends:BendLog[],scale:ScaleLog[],calibrations:Calibration[],
+ drafts?:import('./cost').Estimate[],quotes?:import('./cost').Quote[]
 }
 export const emptyBook:Book={version:1,bends:[],scale:[],calibrations:[]}
 export const journal=(p:Prefs)=>p.book??emptyBook

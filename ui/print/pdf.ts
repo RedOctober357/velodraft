@@ -63,7 +63,7 @@ export async function readPacketRecord(bytes:Uint8Array){
  }catch{throw Error('Could not verify this packet. Choose the original Velodraft PDF.')}
  throw Error('This PDF has no sheet codes. Save a full workshop packet in RC6 or newer to start comparing.')
 }
-export async function pdfFile(sheets:Sheet[],doc:Doc,title:string,record?:PacketRecord){
+export async function pdfFile(sheets:Sheet[],doc:Pick<Doc,'name'|'revision'>,title:string,record?:PacketRecord){
  if(!sheets.length)throw Error('No printable sheets were selected.')
  const pdf=await PDFDocument.create()
  if(record)pdf.catalog.set(packetKey,PDFHexString.fromText(JSON.stringify(await verifyRecord(record,sheets.length))))

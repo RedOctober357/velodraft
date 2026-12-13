@@ -295,7 +295,7 @@ import {Weights} from './Weights'
 export function Dialogs(){
  const v=useV()
  switch(v.modal){
-  case 'measure':case 'assemblies':case 'weigh':return <BuildDesk/>
+  case 'measure':case 'assemblies':case 'costs':case 'weigh':return <BuildDesk/>
   case 'photo':return <PhotoDialog/>
   case 'library':return <LibraryDialog/>
   case 'wheel':return <WheelDialog/>
