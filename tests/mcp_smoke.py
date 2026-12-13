@@ -227,6 +227,39 @@ async def run(exe):
                 suggestion=json.loads((shared/'a-1.proposal').read_text(encoding="utf-8"))
                 assert suggestion['doc']['design']['g']['reach']==base+7.5
                 assert json.loads(path.read_text(encoding="utf-8"))==doc
+                await call('suspension_report',fail=True)
+                born=await call('new_bike',layout='horst',bike='trail',name='Private linkage test')
+                assert 139<born['measurements']['rearTravel']<141
+                spec=await call('get_design',group='linkage')
+                b=spec['linkage']['points']['B']
+                assert 'R' not in spec['linkage']['points']
+                report=await call('suspension_report',samples=5,gears=True,readings=[{'at':16.5},{'axis':'travelPercent','at':30}])
+                assert len(report['gears'])==12 and len(report['rows'])==5
+                assert abs(report['readings'][0]['squat']-107.552)<0.01
+                assert abs(report['readings'][1]['travel']-report['travel']*0.3)<1e-6
+                assert report['gaps'][0]['value']>6
+                assert {'book','estimates','jobs','supplier'}.isdisjoint(report)
+                for tool,args in [('stay_slayer',{}),('fit_limits',{}),('miter_setups',{'tube':'cs'}),('travel_curve',{}),('preview_stay_tail',{'tube':'cs','tail':15})]:
+                    await call(tool,fail=True,**args)
+                pivot=await call('preview_pivot',point='B',to=[b[0]+3,b[1]])
+                chip=await call('preview_flip_chip',offset=[1.5,-3])
+                assert chip['checks']['maxDrift']<0.001
+                grid=await call('tune_linkage',point='B',goals={'travel':{'target':140,'tolerance':4}},steps=1,radius=3)
+                assert grid['attempts']==9 and grid['trials']
+                assert (await call('get_design',group='linkage'))==spec
+                preview=await call('preview_changes',patch=pivot['patch'],workshop=True)
+                assert preview['result']['measurements']['rearTravel']==pivot['after']['measurements']['rearTravel']
+                await call('patch_design',patch=pivot['patch'])
+                assert (await call('get_design',group='linkage'))['linkage']['points']['B'][0]==b[0]+3
+                await call('undo_change')
+                assert (await call('get_design',group='linkage'))==spec
+                await call('save_copy',file='suspension.velo')
+                await call('load_project',file='suspension.velo')
+                assert (await call('get_design',group='linkage'))==spec
+                await call('patch_design',patch={'linkage':None})
+                assert (await call('get_design',group='linkage'))['linkage'] is None
+                await call('undo_change')
+                assert (await call('get_design',group='linkage'))==spec
                 assert used=={t.name for t in listed.tools},(used,{t.name for t in listed.tools})
                 print('All tools tested. Save copy, geometry, undo, stale revision, duplicate and overwrite checks passed.')
 

@@ -4,6 +4,7 @@ use serde::{Serialize,Deserialize};
 
 #[derive(Debug,Clone,Deserialize,Serialize)]
 pub struct Design {
+    #[serde(default,skip_serializing_if="Option::is_none")] pub linkage:Option<crate::linkage::Assembly>,
     pub g: Geometry,
     #[serde(default,skip_serializing_if="BTreeMap::is_empty")] pub weights:BTreeMap<String,f64>,
     #[serde(default,skip_serializing_if="Vec::is_empty")] pub hoods:Vec<crate::hood::Hood>,
@@ -400,6 +401,7 @@ impl Design{
     pub fn validate(&self)->Result<(),String>{
         let g=&self.g;
         crate::weights::validate(&self.weights)?;
+        if let Some(assembly)=&self.linkage{assembly.validate()?;}
         crate::arms::validate(g)?;
         crate::mounts::validate(self)?;
         crate::routes::validate(self)?;

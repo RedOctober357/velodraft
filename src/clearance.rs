@@ -165,7 +165,7 @@ fn contact(m:&Member,e:Envelope<'_>,kind:&str,index:usize)->Contact{
 
 /// Radius of an unmeasured tooth envelope. Legacy profiles follow the
 /// saved drawing convention. Actual OD data always take priority.
-fn outside_radius(g:&crate::model::Geometry,teeth:f64)->f64{
+pub(crate) fn outside_radius(g:&crate::model::Geometry,teeth:f64)->f64{
     let pitch=g.chain_pitch/(2.*(PI/teeth).sin());
     if g.legacy_ring_profile{
         pitch+if g.drive=="belt"||teeth<16.{-1.}else{3.2+((teeth-24.)/28.).trunc()*0.08}

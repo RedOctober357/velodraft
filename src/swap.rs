@@ -83,7 +83,8 @@ pub fn preview(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
         options["ac"]=json!(u.hypot(r));
     }
     let path=mtb::travel_curve(d,s,&options)?;
-    let state=&path["sagged"];
+    // Suspended bikes store the front triangle at full extension.
+    let state=&path[if d.linkage.is_some(){"extended"}else{"sagged"}];
     let pitch=state["pitch"].as_f64().ok_or("No rolling position.")?;
     let rot=|p:V|rotate(p,Z,pitch.to_radians());
     let axle:V=serde_json::from_value(state["axle"].clone()).map_err(|_|"Cannot locate the new axle.")?;
@@ -155,6 +156,18 @@ pub fn preview(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
             "sag":path["sag"],"rake":path["rake"],"travel":travel,"crownDepth":path["crownDepth"]}));
     }
     patch["g"]=fields;
+    if let Some(a)=&d.linkage{
+        if moved{
+            let mut next=a.clone();
+            for p in next.points.values_mut(){*p=crate::linkage::pair(rot(crate::linkage::v(*p)))}
+            for p in [&mut next.hardware.hose_anchor,&mut next.hardware.hose_end]{*p=crate::linkage::pair(rot(crate::linkage::v(*p)))}
+            if a.center==crate::linkage::Center::Frame{
+                let cg=rot(xy(a.cg_x,a.cg_height-s.m["bbHeight"]));
+                next.cg_x=cg.x;next.cg_height=cg.y+state["bbHeight"].as_f64().ok_or("Missing BB location.")?;
+            }
+            patch["linkage"]=json!(next)
+        }
+    }
     let doc=project::new_doc("Swap trial",d);
     let next_doc=project::update(&doc,&patch)?;
     let next=project::solve_doc(&next_doc)?;

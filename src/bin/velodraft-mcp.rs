@@ -5,6 +5,8 @@ use serde_json::{json, Value};
 use velodraft::{project::*, storage::*, library, model::Design, miter, shop, guide, shop_tools};
 use base64::{Engine,engine::general_purpose::STANDARD};
 
+#[path="mcp/suspension.rs"]
+mod suspension;
 const INSTRUCTIONS:&str="Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.";
 fn tools()->Value{
     let s=json!({"type":"string"});
@@ -27,20 +29,21 @@ fn tools()->Value{
     }}});
     let patch=json!({"type":"object","additionalProperties":false,
         "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
-        "properties":{"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
+        "properties":{"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
     let mut out=vec![];
     let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
         out.push(json!({"name":name,"description":desc,
             "inputSchema":{"type":"object","additionalProperties":false,"properties":props,"required":required},
             "annotations":{"readOnlyHint":read,"destructiveHint":false,"openWorldHint":false}}))
     };
+    suspension::schemas(&mut add);
     add("list_standards","List built-in starter bikes and component presets. Request a category for full technical values.",json!({"category":{"type":"string","enum":["bikes","wheel","hub","shell","crank","fork","gearing","post","brake","headset","hanger","bar","stem"]}}),&[],true);
-    add("new_bike","Start a private bike using a template ID, optional component choices, then a patch. Replaces the server's working copy only.",json!({"bike":s,"name":s,"choices":choices,"patch":patch}),&[],false);
+    add("new_bike","Start a private bike using a template ID, optional component choices, then a patch. Replaces the server's working copy only.",json!({"bike":s,"layout":{"type":"string","enum":["hardtail","horst","direct","driven","twin","high","floating","six"]},"name":s,"choices":choices,"patch":patch}),&[],false);
     add("list_open_bikes","List Velodraft desktop windows currently sharing a bike with Codex.",json!({}),&[],true);
     add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
     add("list_projects","List .velo and .bcad files inside the dedicated local AI projects folder.",json!({}),&[],true);
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
-    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","reliefs","hoods","style","notes","hardware","all"]},"tube":tube}),&[],true);
+    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","reliefs","hoods","style","notes","hardware","linkage","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",json!({"keys":{"type":"array","items":s}}),&[],true);
     add("preview_reliefs","Preview circular reliefs in the leveled plan of each stay. Offset follows the chosen edge from dropout A or front joint B. Size is diameter unless widthMode uses chord width. Returns the complete reliefs patch. No structural or clearance credit.",json!({"add":reliefs}),&[],true);
@@ -87,6 +90,7 @@ fn tools()->Value{
 }
 fn describe()->Value{
     json!({"units":"mm, degrees, grams for frameMass (pre-cut tube estimate), bareFrameMass, componentMass and completeBikeMass. Coordinates from BB, X forward, Y up, Z right/drive.",
+    "linkage":"Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. No moving link machining templates.",
     "g":{"frontMode":{"stack":["reach","stack"],"front":["frontCenter","headLength"],"horizontal":["frontX","headLength"],"wheelbase":["frontCenter (used as wheelbase)","headLength"],"top":["topLength (effective)","topAngle"],"actual":["topLength (actual)","topAngle"],"bar":["barX","barY"],"hands":["handDistance","handAngle"],"triangle":["compartment","barDistance"]},
     "bbMode":{"drop":"drop","height":"bbHeight","pedal":"pedalHeight"},
     "rearMode":{"length":"chainstay","gap":"wheelGap","horizontal":"chainX","axle":"chainstay + axleToSeat"},
@@ -175,8 +179,15 @@ impl State{
 
 
 
+        if doc["design"]["linkage"].is_object()&&(
+           matches!(name,"preview_reliefs"|"preview_flange"|"stay_slayer"|"slider_range"|"fit_limits"|"travel_curve"|"frame_swap"|"preview_stay_joint"|"preview_stay_tail")
+           ||matches!(name,"preview_die_setup"|"bend_schedule"|"miter_setups"|"export_guide")&&velodraft::linkage::stay(a["tube"].as_str().unwrap_or(""))){
+            return Err(velodraft::linkage::REAR_HOLD.into())
+        }
         match name{
+            "suspension_report"|"preview_pivot"|"tune_linkage"|"preview_flip_chip"=>suspension::run(name,doc,a),
             "get_design"=>match a["group"].as_str().unwrap_or("all"){
+                "linkage"=>Ok(json!({"linkage":doc["design"]["linkage"],"rear":solve_doc(doc)?.p["rear"]})),
                 "g"=>Ok(json!({"g":doc["design"]["g"]})),
                 "weights"=>Ok(json!({"unit":"g","weights":doc["design"].get("weights").cloned().unwrap_or(json!({})),
                     "estimate":solve_doc(doc)?.weights,"note":"A weighed frame replaces the frame rows. Reference weights represent related builds. Check actual component weights. Excludes rider and cargo."})),

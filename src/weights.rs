@@ -32,6 +32,11 @@ pub const SLOTS: &[&str] = &[
     "joining",
     "finish",
     "frameExtra",
+    "linkStock",
+    "rockers",
+    "pivotHardware",
+    "shock",
+    "idler",
     "fork",
     "headset",
     "stem",
@@ -299,7 +304,21 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     if slider {
         add("inserts", "Inserts & bolts", hardware, guess(110., "Pair with adjusters and hanger"))
     }
-    if g.yoke {
+    if let Some(link) = &d.linkage {
+        use crate::linkage::hardware::{tube_mass,plate_mass,pivots};
+        if let Ok(p) = link.pose(s.p["rear"]) {
+            add("linkStock","Moving link stock",hardware,guess(tube_mass(link,&p,g.hub_width),
+                "Round sections between pivot centers · before coping or machining"));
+            let plates=plate_mass(link,&p);
+            if plates>0.{add("rockers","Rocker plates",hardware,guess(plates,"Paired aluminum plate envelopes with nominal bores"))}
+            add("pivotHardware","Pivots & shock hardware",hardware,
+                guess(pivots(link).len() as f64*38.+42.,"Allowance for bearing sets, spacers and eye hardware"));
+            add("shock","Rear shock","Suspension",guess(if link.hardware.piggy{580.}else{385.},
+                "Generic allowance · enter actual damper and spring together"));
+            if link.idler(){add("idler","Idler & mount","Drivetrain",guess(75.,"Generic allowance"))}
+        }
+    }
+    if g.yoke && d.linkage.is_none() {
         add(
             "yoke",
             "Chainstay yoke",

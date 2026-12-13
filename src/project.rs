@@ -14,7 +14,7 @@ pub fn style()->Value{
         "paintTubes":{},"bar":"#232832","saddle":"#232832","post":"#333a45","tape":"#252e39","silver":"#b2bfcb","spoke":"#77828d"})
 }
 pub fn new_doc(name:&str,design:&Design)->Value{
-    json!({"name":name,"version":1,"format":FORMAT,"revision":"A","design":design,"style":style(),"notes":"",
+    json!({"name":name,"version":if design.linkage.is_some(){2}else{1},"format":FORMAT,"revision":"A","design":design,"style":style(),"notes":"",
         "hardware":{},"drawing":{"marks":[],"overlay":null},"sourceWarnings":[]})
 }
 pub fn merge(v:&mut Value,changes:&Value){
@@ -97,6 +97,10 @@ pub fn new_bike(args:&Value)->Result<Value,String>{
     merge(&mut doc["design"],&standard_patch(&choices)?);
     doc["style"]["frame"]=bike["color"].clone();doc["style"]["fork"]=bike["color"].clone();
     doc["hardware"]=json!({"bike":id,"choices":choices});
+    if let Some(layout)=args.get("layout").filter(|v|!v.is_null()&&v.as_str()!=Some("hardtail")){
+        merge(&mut doc["design"]["g"],&json!({"rearMode":"horizontal","chainX":455.0,"bbMode":"drop","drop":12.0,"seatAngle":77.0}));
+        doc=update(&doc,&json!({"linkage":{"layout":layout}}))?;
+    }
     if let Some(changes)=args.get("patch"){doc=update(&doc,changes)?;}
     normalize(doc)
 }
@@ -114,7 +118,8 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || raw["version"]!=1{return Err("Select a Velodraft v1 project or a complete BikeCAD design.".into())}
+    if raw["format"]!=FORMAT || !(raw["version"]==1||raw["version"]==2){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["version"]==2&&!raw["design"]["linkage"].is_object(){return Err("Missing suspension assembly in the v2 drawing.".into())}
     if !raw["design"]["g"].is_object()|| !raw["design"]["tubes"].is_object(){return Err("The project is missing its frame data.".into())}
     let mut doc=new_doc("Untitled",&Design::default());
     merge(&mut doc,&raw);
@@ -144,6 +149,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if doc["name"].as_str().unwrap_or("").trim().is_empty(){return Err("Give this bike a name.".into())}
     let design:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|format!("Invalid design. {e}"))?;
     design.validate()?;
+    doc["version"]=json!(if design.linkage.is_some(){2}else{1});
     doc["design"]=json!(design);
     let defaults=style();
     for (k,sample) in defaults.as_object().unwrap(){
@@ -210,8 +216,8 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){
-        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"routes"|"reliefs"|"weights"){
-            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, reliefs, weights, hoods, choices, name, notes, revision or style."))
+        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"routes"|"reliefs"|"weights"|"linkage"){
+            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, reliefs, weights, linkage, hoods, choices, name, notes, revision or style."))
         }
     }
     let mut base=json!({"g":{},"tubes":{}});
@@ -303,10 +309,12 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
         base["g"]["bottleSt"]=json!(false);
     }
     merge(&mut doc["design"],&base);
+    if let Some(value)=patch.get("linkage"){crate::linkage::editing::merge_spec(&mut doc,value)?;}
     for key in ["name","notes","revision"]{if let Some(value)=patch.get(key){doc[key]=value.clone();}}
     if let Some(v)=patch.get("style"){copy_known(&mut doc["style"],v,&style())?;}
     let doc=normalize(doc)?;
-    solve_doc(&doc)?;
+    let result=solve_doc(&doc)?;
+    crate::linkage::editing::locked(previous,&doc,&result)?;
     Ok(doc)
 }
 
@@ -317,7 +325,8 @@ pub fn brief(doc:&Value)->Result<Value,String>{
     let s=solve_doc(doc)?;
     let g=&doc["design"]["g"];
     let mut rows=json!({});
-    for key in ["reach","stack","wheelbase","headLength","seatAngle","headAngle","seatCT","actualTop","topLength","chainstay","frontCenter","drop","bbHeight","trail","standover","frameMass","bareFrameMass","componentMass","completeBikeMass","wheelGap","chainstayGap","seatstayGap","frontGap","crankGap","ringGap","toeClearance","saddleDrop"]{
+    for key in ["reach","stack","wheelbase","headLength","seatAngle","headAngle","seatCT","actualTop","topLength","chainstay","frontCenter","drop","bbHeight","trail","standover","frameMass","bareFrameMass","componentMass","completeBikeMass","wheelGap","chainstayGap","seatstayGap","frontGap","crankGap","ringGap","toeClearance","saddleDrop","shockEye","shockStroke","rearTravel","rearSag","averageLeverage","progression"]{
+        if !s.m.contains_key(key){continue}
         if key.ends_with("Gap")&&(s.m[key]==999.||key=="frontGap"&&g["downPresent"]==false){rows[key]=Value::Null;continue}
         rows[key]=json!((s.m[key]*1000.).round()/1000.);
     }

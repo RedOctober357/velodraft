@@ -1,0 +1,116 @@
+use serde_json::{Value, json};
+use velodraft::{linkage, model::Design, project};
+
+pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
+    let point =
+        json!({"type":"string","enum":["A","B","C","D","E","F","R","G","H","J","I","M","N"]});
+    let pair = json!({"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}});
+    let probe = json!({"type":"object","additionalProperties":false,"required":["at"],"properties":{
+    "axis":{"enum":["shock","travel","shockPercent","travelPercent"]},"at":{"type":"number","minimum":0},"fork":{"type":"number","minimum":0}}});
+    add(
+        "suspension_report",
+        "Read an existing rear suspension study. Sample positions by shock compression. Match exact readings by shock or vertical travel, in mm or percent. Rear-center change, chain take-up and kickback differ. Air gaps use schematic hardware envelopes. A null value is unavailable. Never authorize a cut from this study.",
+        json!({"samples":{"type":"integer","minimum":2,"maximum":101},"readings":{"type":"array","maxItems":64,"items":probe},
+      "gears":{"type":"boolean"},"clearance":{"type":"boolean"}}),
+        &[],
+        true,
+    );
+    add(
+        "preview_pivot",
+        "Preview moving one top-out point to [X,Y] in mm from the BB. Honors point locks and snaps to locked lengths. R sets horizontal rear center and BB drop. Review the returned patch and issues before proposing a change.",
+        json!({"point":point,"to":pair}),
+        &["point", "to"],
+        true,
+    );
+    add(
+        "preview_flip_chip",
+        "Try an [X,Y] offset at frame shock eye E. Preserves eye length, physical links and front triangle. Returns a candidate patch and reverse offset. Cannot move a locked point.",
+        json!({"offset":pair}),
+        &["offset"],
+        true,
+    );
+    let goal = json!({"type":"object","additionalProperties":false,"required":["target","tolerance"],
+     "properties":{"target":{"type":"number"},"tolerance":{"type":"number","minimum":0.001}}});
+    let mut prop = json!({});
+    for k in [
+        "travel",
+        "progression",
+        "mean",
+        "squat",
+        "rise",
+        "kick",
+        "rearward",
+    ] {
+        prop[k] = goal.clone()
+    }
+    add(
+        "tune_linkage",
+        "Search one unlocked pivot over a local grid. Targets use mm, percentages, leverage ratio or crank degrees. Squat, rise and kick are evaluated at shock sag. Returns up to three reversible trial patches. Empty means no feasible sampled point. No edits.",
+        json!({"point":point,"goals":{"type":"object","additionalProperties":false,"minProperties":1,"properties":prop},
+         "radius":{"type":"number","minimum":0.1,"maximum":50},"axis":{"enum":["x","y","xy"]},
+         "minimum":{"type":"number","minimum":0,"maximum":150},"steps":{"type":"integer","minimum":1,"maximum":8}}),
+        &["point", "goals"],
+        true,
+    );
+}
+
+pub fn run(name: &str, doc: &Value, args: &Value) -> Result<Value, String> {
+    let d: Design = serde_json::from_value(doc["design"].clone()).map_err(|e| e.to_string())?;
+    let s = project::solve_doc(doc)?;
+    let a = linkage::setup(&d)?;
+    match name {
+        "suspension_report" => {
+            let n = if let Some(v) = args.get("samples") {
+                v.as_u64()
+                    .filter(|i| (2..=101).contains(i))
+                    .ok_or("Use 2 to 101 reported positions.")?
+            } else {
+                11
+            };
+            if args["readings"].as_array().is_some_and(|v| v.len() > 64) {
+                return Err("Use at most 64 exact probes.".into());
+            }
+            let mut opts = json!({"samples":n,"gears":args["gears"]==true,"clearance":args["clearance"]!=false});
+            if let Some(v) = args.get("readings") {
+                opts["readings"] = v.clone();
+            }
+            let mut out = linkage::sweep::report(&d, &s, &opts)?;
+            let convert = |v: &Value| {
+                json!({"shock":v["s"],"travel":v["travel"],"length":v["eye"],"axle":v["points"]["R"],"path":v["path"],
+              "leverage":v["lr"],"pathLeverage":v["pathLr"],"rearCenterChange":v["lengthChange"],"ic":v["ic"],
+              "squat":v["force"]["drive"]["squat"],"rise":v["force"]["rise"],"growth":v["force"]["drive"]["growth"],"kick":v["force"]["drive"]["kick"],
+              "wheelForce":v["force"]["wheelForce"],"springRateAtWheel":v["rate"],"fork":v["ground"]["fork"],"pitch":v["ground"]["pitch"],"bb":v["ground"]["bb"]})
+            };
+            for id in ["rows", "readings"] {
+                out[id] = Value::Array(out[id].as_array().unwrap().iter().map(convert).collect());
+            }
+            for id in ["sag", "travelSag"] {
+                out[id] = convert(&out[id]);
+            }
+            out["assumptions"] = json!({"cog":a.cog,"sagPercent":a.sag,"reference":a.reference,"fork":a.fork,"chain":a.chain,"hub":a.hub,
+          "brake":a.brake,"cgHeight":a.cg_height,"cgX":a.cg_x,"center":a.center,"spring":a.spring,"hardware":a.hardware.shock});
+            out["units"] = json!(
+                "mm from BB, +X forward, +Y up, degrees, percent, N and N/mm. Leverage uses vertical motion per mm compression. Gear values are [squat %, kick degrees]. Gaps are sampled screening estimates. No fabrication approval."
+            );
+            Ok(out)
+        }
+        "tune_linkage" => linkage::targets::search(&d, &s, args),
+        "preview_flip_chip" => linkage::editing::chip(doc, args),
+        "preview_pivot" => {
+            let patch = linkage::editing::move_point(&d, &s, args)?;
+            let after = project::update(doc, &patch)?;
+            let next: Design =
+                serde_json::from_value(after["design"].clone()).map_err(|e| e.to_string())?;
+            let detail = linkage::sweep::report(
+                &next,
+                &project::solve_doc(&after)?,
+                &json!({"gears":false,"rows":false}),
+            )?;
+            Ok(
+                json!({"patch":patch,"before":project::brief(doc)?,"after":project::brief(&after)?,
+        "tightest":detail["gaps"][0],"mountHolds":detail["hardware"]["holds"],"warnings":detail["warnings"]}),
+            )
+        }
+        _ => Err("Unknown suspension request.".into()),
+    }
+}

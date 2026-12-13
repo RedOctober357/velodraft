@@ -33,10 +33,28 @@ fn statistics(d:&Design,s:&Solved)->Result<Value,String>{
             }
         }
     }
+    if let Some(a)=&d.linkage{
+        let m=crate::linkage::motion::Mechanism::new(a,s.p["rear"])?;
+        for c in crate::linkage::clearance::evaluate(d,s,&m)?{
+            let kind=if c.check.starts_with("Tire /"){"tire"}else if c.check.starts_with("Ring /"){"ring"}
+               else if c.check.starts_with("Crank /"){"arm"}else if c.check.starts_with("Front tire /"){"front"}else{"linkage"};
+            if gaps[kind]["gap"].as_f64().is_none_or(|n|n>c.value){
+                gaps[kind]=json!({"id":format!("{} · {}",c.detail,c.side),"compression":if kind=="front"{c.fork}else{c.compression},"gap":c.value})
+            }
+        }
+    }
     let mut metrics=json!({});
     for key in ["headAngle","reach","stack","bbHeight","trail","chainstay","wheelbase","frontCenter","pedalGround",
          "postInsertion","postMargin","postMinimumMargin","postAvailable","dropperExtension","saddleX","saddleY","barX","barY"]{
         metrics[key]=json!(s.m.get(key));
+    }
+    if d.linkage.is_some(){
+        for (item,k) in [("headAngle","HeadAngle"),("reach","Reach"),("stack","Stack"),("trail","Trail"),("bbHeight","BbHeight"),("wheelbase","Wheelbase"),("pedalGround","PedalGround")]{
+            metrics[item]=json!(s.m[&format!("sagged{k}")]);
+        }
+        metrics["linkage"]=gaps["linkage"]["gap"].clone();
+        metrics["rearTravel"]=json!(s.m["rearTravel"]);
+        metrics["rearSag"]=json!(s.m["rearSag"]);
     }
     for key in ["tire","arm","ring","front"]{metrics[key]=gaps[key]["gap"].clone()}
     let w=&s.weights;
@@ -176,6 +194,10 @@ pub fn preview(doc:&Value,args:&Value)->Result<Value,String>{
     if solution.m["postMinimumMargin"]< -0.01||solution.m["postMargin"]< -0.01{holds.push("Check minimum insertion and depth for routing.".into())}
     if solution.m["postInsertion"]<=0.{holds.push("Seatpost does not enter the frame.".into())}
     if g.drive!="belt"&&g.drive!="none"&&proposed["gaps"]["ring"].is_null(){missing.push("No valid ring clearance was found.".into())}
+    if next.linkage.is_some(){
+        if proposed["metrics"]["linkage"].as_f64().is_some_and(|v|v< -1e-5){holds.push("Moving linkage interference.".into())}
+        missing.push("Suspension uses sampled envelopes. Confirm the mount stacks, travel and clearances in a mock-up.".into());
+    }
     if d.g.freehub!=g.freehub{missing.push("Freehub standard changes. Verify the driver body or replace the rear wheel.".into())}
     if d.g.spindle!=g.spindle{missing.push("Spindle size changes. Check the bottom bracket and spacers.".into())}
     for (k,label) in [("ring","Chainring"),("arm","Crank"),("tire","Rear tire"),("front","Front tire")]{

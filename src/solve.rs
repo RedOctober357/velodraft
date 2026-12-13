@@ -42,6 +42,13 @@ pub fn solve(data:&Design)->Result<Solved,String>{
 }
 pub fn with_parts(data:&Design,choices:&serde_json::Value)->Result<Solved,String>{
     data.validate()?;
+    // Suspension drawings have one unambiguous datum. The front triangle
+    // and both axles are dimensioned at top-out. Fork sag is a pose input.
+    let original=data;
+    let mut extended;
+    let data=if original.linkage.is_some()&&original.g.sag!=0.{
+        extended=original.clone();extended.g.sag=0.; &extended
+    }else{original};
     let g=&data.g;
     let mut out=Solved::default();
     let rr=g.rear_dia/2.;
@@ -298,7 +305,7 @@ pub fn with_parts(data:&Design,choices:&serde_json::Value)->Result<Solved,String
     }
     out.pt("stand",so);out.set("standover",height+so.y);
     out.set("standGap",g.inseam-height-so.y);
-    stays(data,&mut out);
+    if data.linkage.is_none(){stays(data,&mut out);}
     clearance(data,&mut out);
     drivetrain(data,&mut out);
     wheel_build(g,&mut out);
@@ -306,9 +313,10 @@ pub fn with_parts(data:&Design,choices:&serde_json::Value)->Result<Solved,String
     crate::stock::evaluate(data,&mut out);
     crate::mounts::evaluate(data,&mut out);
     crate::routes::evaluate(data,&mut out);
-    crate::relief::evaluate(data,&mut out);
+    if data.linkage.is_none(){crate::relief::evaluate(data,&mut out);}
     crate::mtb::evaluate(data,&mut out);
     fit(data,&mut out);
+    if let Some(a)=&original.linkage{crate::linkage::apply(original,a,&mut out)?;}
     let mass=out.tubes.values().filter(|t|!(t.id=="bb"&&!g.bb_present||t.id=="tt"&&!g.top_present||t.id=="dt"&&!g.down_present)).map(|t|t.mass).sum::<f64>();
     out.set("frameMass",mass); // Backwards-compatible, unnotched tube material only.
     let estimate=crate::weights::estimate(data,&out,choices);
@@ -387,7 +395,10 @@ pub(crate) fn rebuild_stays(data:&Design,out:&mut Solved){
 fn clearance(data:&Design,out:&mut Solved){
     let g=&data.g;
     let fr=out.p["front"];
-    crate::clearance::populate(data,out);
+    if data.linkage.is_some(){
+        // Hardtail stay, arm and tire checks have no rear tubes to measure.
+        for k in ["csGap","csLGap","ssGap","ssLGap","ringGap","crankGap","csArmGap","csLArmGap"]{out.set(k,999.);}
+    }else{crate::clearance::populate(data,out);}
     let ring_gap=out.m["ringGap"];
     let crank_gap=out.m["crankGap"];
     let q=g.q_factor/2.;

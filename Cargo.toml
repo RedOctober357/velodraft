@@ -7,7 +7,7 @@ default-run = "velodraft"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
 base64 = "0.22"
 wry = { version = "0.58", optional = true }
 tao = { version = "0.38", optional = true }
