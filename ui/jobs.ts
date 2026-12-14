@@ -183,7 +183,7 @@ export function jobSteps(ctx:Batch,method:Method){
      'Study minimum '+fmt(r.gaps[0]?.value,2)+' mm. Record the actual minimum and where it occurs.'],
      blocked.map(g=>g.check+' · '+g.side+' '+fmt(g.value,2)+' mm, needs '+fmt(g.minimum,1)+' mm.').join(' '))
    inspect('review','Record independent review',[r.warnings,r.setup.ring,r.setup.pitch,a.chain,a.cog,a.hub,a.brake,a.sag,a.center,a.cgX,a.cgHeight,a.reference,a.fork,a.spring,a.rate,a.preload,a.curve,a.idlerTeeth,a.under],[
-     'Record checks of load paths, fasteners, stops and independent geometry. The study supplies no moving-link cuts or structural approval.'])
+     'Record checks of load paths, fasteners, stops and independent geometry. Confirm each moving part independently before assembly.'])
  }
  return {ops,diagrams}
 }

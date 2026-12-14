@@ -95,7 +95,7 @@ function chart(book:Book,r:Report,id:Var,x:number,y:number,w:number,h:number){
 }
 export function motionSheets(ctx:PrintCtx,r:Report):Sheet[]{
  const a=ctx.doc.design.linkage!
- const b=new Book(ctx,'Suspension study',r.name+'  /  '+val(r.travel,2)+' mm rear travel  /  '+val(r.eye,2)+' x '+compact(r.stroke)+' mm shock  /  '+compact(r.setup.ring)+' x '+a.cog+' T','Study only   /   mm','Check by mock-up  /  Moving links have no cutting instructions')
+ const b=new Book(ctx,'Suspension study',r.name+'  /  '+val(r.travel,2)+' mm rear travel  /  '+val(r.eye,2)+' x '+compact(r.stroke)+' mm shock  /  '+compact(r.setup.ring)+' x '+a.cog+' T','Study only   /   mm',r.armTubes?.length?'Check on a mock-up  /  See arm records for blanks and ends':'Study only  /  Add round tubes under Suspension > Arms for end layouts')
  const k=a.hardware,h=r.hardware
  layout(b,r,a)
  b.heading('Pivot centers from BB  /  full extension')
@@ -169,6 +169,6 @@ export function motionSheets(ctx:PrintCtx,r:Report):Sheet[]{
  b.paragraph(`Tube ${compact(k.od)} OD x ${compact(k.wall)} wall, ${compact(k.density)} g/cm³. Rocker ${compact(k.rocker)} thick${k.plates?.enabled?', '+compact(k.plates.density)+' g/cm³':''}. Estimated tube ${val(h.tubeMass,0)} g, plates ${val(h.plateMass,0)} g. Flare at ${val(100*k.flareAt)}% from inboard. A pair shares a length, with +Z drive and −Z non-drive. Flares split into segments. Three edges form one plate.`)
  if(r.armTubes?.length)b.paragraph(r.armTubes.some(m=>m.developed==null)?'HOLD · An arm cannot be formed. Its control polygon is for layout only. Recheck mass and clearance after fixing the bends.':'Custom arm rows show each hand separately. Length runs between pivot axes along the tube. See Arms for stock, bend data, holds and trims.')
  b.table(['Link','Side','Part','Class','Run','Start Z','End Z'],[11,17,23,15,17,16,16],links,5.8,[0,1,2,3])
- b.paragraph('Use the measured parts for final design. No allowance is included for bosses, joint machining, welds or cut length. Verify the mechanism through full travel before fabricating any moving members.',C.orange)
+ b.paragraph('This table uses nominal centerlines. Check actual bosses, joints, welds, blank allowances and movement through full travel on the physical assembly.',C.orange)
  return b.pages
 }

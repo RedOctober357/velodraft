@@ -175,7 +175,7 @@ export function Fabrication(){
      {group.map(l=><button key={l.op.id} aria-pressed={line===l} data-op={l.op.id} data-state={l.state} onClick={()=>{stepId(l.op.id);partId(id)}}>
       <span>{l.op.title}</span><b>{stateName[l.state]}</b></button>)}
     </div>:page==='setup'&&<>
-      {id==='linkage'?<Hint>Log a physical motion mock-up and measured results. No cutter settings are generated for moving members.</Hint>:<>
+      {id==='linkage'?<Hint>Log a physical motion mock-up and measured results. See Suspension → Arms for individual tube mock-ups and end templates.</Hint>:<>
       <h3>End order · {shopName(id)}</h3>
       <Segment label="First end" value={method.orders[id]||'A'} options={[['A','A first'],['B','B first']]} onChange={end=>{
        const orders={...method.orders}
