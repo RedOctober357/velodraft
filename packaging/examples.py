@@ -13,7 +13,7 @@ verified=[]
 def save(doc,relief=False,held=False):
     result=call(design=doc['design'])
     if doc['design'].get('linkage'):
-        assert doc['version']==(4 if doc['name']=='Rocker practice' else 2) and result['motion']['arms']
+        assert doc['version']==({'Rocker practice':4,'Hardware practice':6}.get(doc['name'],2)) and result['motion']['arms']
         assert all(i['level']=='warning' and i['area']=='linkage' for i in result['issues']),result['issues']
     elif held:
         assert {i['area']for i in result['issues']if i.get('target')=='cut/B'}=={'cs','csL','ss','ssL'}
@@ -137,6 +137,13 @@ study=call('suspension',design=paired['design'],samples=5,gears=False)
 assert not study['hardware']['holds'] and len(study['hardware']['shockFit']['unknown'])==10
 assert len(study['hardware']['rockers'])==1 and study['gaps'][0]['value']>=6
 save(paired)
+fit=call('new',bike='trail',**json.loads((root/'packaging/hardware-practice.json').read_text('utf8')))
+fit['notes']='Illustrative measurements only. In Suspension > Rockers > Axles & shims, compare the 94 mm through grip at D with two 34.5 mm grips at C. The D bearing is a catalog example. Projection direction, neck OD, spacers, bolts and all readings are invented. Verify your parts.'
+fitted=call('suspension',design=fit['design'],samples=7,gears=False)
+assert not fitted['hardware']['holds'] and len(fitted['hardware']['rockers'])==1
+assert fitted['hardware']['rockers'][0]['holes'][0]['axle']['paths'][0]['grip']==94
+assert min(g['value'] for g in fitted['gaps'] if 'hardware' in g['check'])>12
+save(fit)
 ref=json.loads((root/'research/horst/reference/trail-29.json').read_text('utf8'))
 xy=ref['hard_points_mm']
 points={key:xy[field] for key,field in zip('ABCDEF',['main_pivot','horst_pivot','seatstay_rocker_pivot','rocker_pivot','shock_frame_mount','shock_rocker_mount'])}

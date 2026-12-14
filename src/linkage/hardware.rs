@@ -529,9 +529,22 @@ pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
                 "{k} is a trunnion. Confirm the threaded interface and permitted hardware."
             ))
         }
+        let grip = if trunnion {
+            None
+        } else if k == "F" && !plates.is_empty() {
+            plates.last().map(|p| {
+                p.holes.iter()
+                    .find(|q| q.id == "F")
+                    .and_then(|q| q.axle.as_ref())
+                    .and_then(|z| z.paths.first())
+                    .map_or(p.outer, |z| z.grip)
+            })
+        } else {
+            Some(gap + 2. * h.tab)
+        };
         eyes.push(
             json!({"eye":k,"gap":gap,"width":width,"spacer":t,"bolt":bolt,"trunnion":trunnion,
-        "grip":if trunnion{None}else if k=="F"&&!plates.is_empty(){plates.last().map(|p|p.outer)}else{Some(gap+2.*h.tab)},"residual":residual}),
+        "grip":grip,"residual":residual}),
         );
     }
     let piv = plates::joints(a);

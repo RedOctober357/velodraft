@@ -175,6 +175,8 @@ await forkJob()
 
 import {checkRockerSheets} from './rockerSheets'
 import {checkRaces} from './races'
+import {checkShims} from './shims'
+import {checkAxles} from './axles'
 import {checkPacketPrivacy} from './packetPrivacy'
 import {checkShockSheets} from './shockSheets'
 import {checkShockArt} from './shockArt'
@@ -296,6 +298,8 @@ async function rockerJobs(){
 await rockerJobs()
 await checkRockerSheets(call)
 await checkRaces(call)
+checkShims()
+await checkAxles(call)
 import {checkBoard} from './pivotBoard'
 checkBoard(call)
 import {checkTrace} from './trace'

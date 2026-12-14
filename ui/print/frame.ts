@@ -222,7 +222,10 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
         const j=visibleJoint(h,id,s.motion.rockers)
         const rad=id==='R'?g.rearAxle/2+9:id==='I'&&f.idler?Math.abs(f.idler)*g.chainPitch/(Math.PI*2):j.radius
         ring(loc,rad,.29,edge,full?'':C.paper)
-        if((f.pivots.includes(id)||id==='E'||id==='F')&&rad-j.bore>1)ring(loc,j.bore,.18,thin)
+        if(j.hardware){
+           if(rad-j.hardware.radius>.1)ring(loc,j.hardware.radius,.2,thin)
+           if(j.hardware.open)ring(loc,j.hardware.bore,.18,thin)
+        }else if((f.pivots.includes(id)||id==='E'||id==='F')&&rad-j.bore>1)ring(loc,j.bore,.18,thin)
         if(opt.centers)axis(loc)
       }
     }

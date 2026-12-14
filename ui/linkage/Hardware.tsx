@@ -216,7 +216,7 @@ export function Hardware(){
     <table className="motionTable"><thead><tr><th>Pivot</th><th>Bore × OD × width</th><th>Count</th><th>Bank</th><th>Inner gap</th><th>Outer span</th></tr></thead>
      <tbody>{h.pivots.map(q=><tr key={q.id}><td>{q.id}</td><td>{bdims(q.bearing)}</td><td>{q.count}</td><td>{val(q.bank,2)}</td><td>{val(q.inner,2)}</td><td>{val(q.outer,2)}</td></tr>)}</tbody></table>
     <small>Planning dimensions from bearing center planes. Verify seats, spacers, seals, shoulders and fasteners.</small>
-    {h.rockers.length>0&&<p>F grip spans the outside of the two plates. Check the stand-offs at the shock eye in Rockers.</p>}
+    {h.rockers.length>0&&<p>F grip spans both plates and any end caps. Check the stand-offs and measured stack in Rockers.</p>}
    </div>
    <div className="motionPaper">
     <h3>Link envelopes · {val(h.tubeMass,0)} g tubing · {val(h.plateMass,0)} g plates</h3>

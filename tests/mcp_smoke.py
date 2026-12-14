@@ -482,6 +482,14 @@ async def run(exe):
                 assert trial['bearingCount']==8 and not trial['holds'] and len(trial['plateGaps'])>=8
                 assert abs(trial['hardwareMass']['total']-195.36)<.0001
                 assert trial['hardwareMass']['scaledCount']==4
+                prepared={'plates':{'axles':{'D':{'drive':{'spacer':8.5,'shims':[0.5],'cap':2,'capOd':18},'bolt':{"diameter":15,"headOd":22,"headHeight":5,"length":104,"start":89,"end":102,"nutOd":21,"nutHeight":11,"inset":1,"depth":8,"bottom":10.5,"target":6}}}}}
+                fit=await call('rocker_study',hardware=prepared)
+                axle=fit['rockers'][0]['holes'][0]['axle']
+                assert axle['paths'][0]['grip']==94 and axle['paths'][0]['fit']['overlap']==7
+                assert axle['paths'][0]['measuredGrip']==94 and not axle['holds']
+                assert any(g['check']=='Tire / plate hardware' for g in fit['plateGaps'])
+                assert (await call('get_design',group='linkage'))==spec
+                await call('rocker_study',hardware={'plates':{'axles':{'D':{'drive':{'shims':[0.3]}}}}},fail=True)
                 ext={'plates':{},'banks':{'D':{'bearing':'6902-E-BO','count':2,'extension':{'inside':3,'outside':0}}}}
                 variant=await call('rocker_study',hardware=ext)
                 assert not variant['holds'] and variant['rockers'][0]['views'][0]['centers'][0]['pivotSpacer']==6

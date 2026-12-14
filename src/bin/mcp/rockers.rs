@@ -46,10 +46,26 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
     let window = json!({"type":["object","null"],"additionalProperties":false,
       "description":"Nominal through window. Minimum rim and seat web in mm, plus tangent corner radius. Null restores the solid plate. The motion sweep still checks the solid region.",
       "properties":{"rim":size(0.1,250.),"seatWeb":size(0.1,250.),"radius":size(0.5,200.)}});
+    let optional = |lo: f64, hi: f64| json!({"type":["number","null"],"minimum":lo,"maximum":hi});
+    let pack = json!({"type":"object","additionalProperties":false,
+      "description":"Measured spacer or F stand-off plus individual shim thicknesses. Null spacer is unmeasured and requires empty shims. Cap is an axial collar at the opposite ring face or an outer washer at F. Enter maximum contacting ODs.",
+      "properties":{"spacer":optional(0.,360.),"shims":{"type":"array","maxItems":16,"items":size(0.001,25.)},
+         "spacerOd":optional(1.,180.),"cap":size(0.,100.),"capOd":optional(1.,180.)}});
+    let mut other = pack.clone();
+    other["type"] = json!(["object", "null"]);
+    let bolt = json!({"type":["object","null"],"additionalProperties":false,
+      "description":"External receiver only. Measure length to tip, first usable thread start and last usable thread end from under head. Receiver inset, thread depth and optional blind bottom measured from its seat. Target is your overlap requirement. Supply all dimensions on first entry. Partial edits are allowed afterwards. Null clears.",
+      "properties":{"diameter":size(1.,80.),"headOd":size(1.,180.),"headHeight":size(0.1,120.),
+         "length":size(0.1,800.),"start":size(0.,800.),"end":size(0.1,800.),
+         "nutOd":size(1.,180.),"nutHeight":size(0.1,180.),"inset":size(0.,180.),"depth":size(0.01,180.),
+         "bottom":optional(0.01,180.),"target":optional(0.001,180.)}});
+    let axle = json!({"type":["object","null"],"additionalProperties":false,
+      "description":"One trial per plate hole. Empty object enables a spacer check. Null deletes it. Left omitted initially or set to null mirrors drive. Independent left is a complete pack. Use headOnDrive for through bolts only. Grams covers both sides together without bearings. Tolerance applies to each spacer separately.",
+      "properties":{"drive":pack,"left":other,"headOnDrive":{"type":"boolean"},"tolerance":size(0.,5.),"bolt":bolt,"grams":optional(0.01,5000.)}});
     let spec = json!({"type":["object","null"],"additionalProperties":false,
    "description":"Matched pairs. Enable with enabled true. D/G are frame bosses. C/H/J are moving lugs. F is the shock eye. Gap is inside to inside, land is radial and shift is positive toward drive. Density in g per cubic cm.",
    "properties":{"enabled":{"type":"boolean"},"gap":size(1.,360.),"secondGap":size(1.,360.),"edge":size(0.1,75.),
-     "minimumWeb":size(0.,100.),"density":size(0.1,25.),"seats":map("CDGHJ",seat),"window":window,"secondWindow":window}});
+     "minimumWeb":size(0.,100.),"density":size(0.1,25.),"seats":map("CDGHJ",seat),"axles":map("CDFGHJ",axle),"window":window,"secondWindow":window}});
     let hw = json!({"type":"object","minProperties":1,"additionalProperties":false,
    "description":"Optional trial patch to linkage.hardware only. Omit for the current design. rocker is stock thickness. offsets are positive [drive, non-drive] mm from center. Matched plates use two bearings per pivot.",
    "properties":{"plates":spec,"banks":map("ABCDGHJ",bank),"rocker":size(1.,45.),
@@ -58,7 +74,7 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
       "minimum":size(0.,100.),"od":size(4.,120.)}});
     add(
         "rocker_study",
-        "Inspect the current suspension pivots and optional paired plates. Supply hardware to preview a change without applying it. For a first Horst study try hardware.plates.enabled true. Returns a candidate patch, actual bearing banks, both faces per hand with any opening, bolt and spacer stacks, holds and sampled plate clearances. Check physical loads and fit. No fabrication approval.",
+        "Inspect the current suspension pivots and optional paired plates. Supply hardware to preview a change without applying it. For a first Horst study try hardware.plates.enabled true. Returns a candidate patch, actual bearing banks, both faces per hand with any opening, bolt and spacer stacks, optional plates.axles trials for external receivers, holds and sampled plate clearances. Check physical loads and fit. No fabrication approval.",
         json!({"hardware":hw}),
         &[],
         true,
@@ -334,7 +350,7 @@ pub fn study(doc: &Value, args: &Value) -> Result<Value, String> {
     };
     Ok(
         json!({"layout":a.layout,"preview":!patch.is_null(),"patch":patch,"saved":false,
-    "units":"mm, degrees and grams. Plate mass is for two plates. Opening area is per plate in square mm, saved grams per pair. Window webs follow the hole order. W1 onwards mark tangent arc centers in physical order, mirrored on a face flip. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside.",
+    "units":"mm, degrees and grams. Plate mass is for two plates. Opening area is per plate in square mm, saved grams per pair. Window webs follow the hole order. W1 onwards mark tangent arc centers in physical order, mirrored on a face flip. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside. Axle paths use signed Z from bike center, positive drive. Spacer residual above zero is short. Measured grip assumes the entered parts touch. Compare it with the required grip. Thread intervals are geometric only.",
     "orientation":"Place the first letter of the key at zero, the second to the right. Read +Y up on the selected face. Stack pairs are [drive, non-drive]. The section seen from behind puts drive on the right. Reverse pockets open on the other face. Negative spacer means interference.",
     "settings":a.hardware.plates,"bearingCount":h["bearings"],"hardwareMass":h["hardwareMass"],"pivots":h["pivots"],"shockEnds":h["eyes"],
     "rockers":pairs,"holds":h["holds"],"plateGaps":plate_gaps,"belowTarget":misses,

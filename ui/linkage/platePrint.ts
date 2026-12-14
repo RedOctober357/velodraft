@@ -6,6 +6,7 @@ import {tile} from '../print/tile'
 import {Report,Pair,val} from './model'
 import {Plate,Hole,Side,View,outerRim,windowRim,oriented,profileBounds,plateWidth,plateHeight,plateIssues,plateStock,partName,tagFor,
   sides,sideName,faceLabel,rightFace,usedFaces,stackColors,stackParts,bearingGroups,envelope,projectionLabel,reachLabel} from './plates'
+import {axlePage} from './axlePrint'
 import {fixtureHint,requirePlates,plateChecks} from './plateExchange'
 
 const dim=(d:number)=>compact(Math.abs(d)<.0000001?0:d,3)
@@ -290,7 +291,8 @@ function sectionPage(ctx:PrintCtx,p:Plate,r:Report){
   p.holes.some(h=>h.bearing?.extension)?'Mirror each ring. Inward = toward center. Proud = beyond plate. Inset = below plate. Spacers include projection.':
     'Reach is the distance from the plate face to the race. Pivot spacers include the reach on the support side.',
   'Eye spacers and stand-offs are separate. Side labels refer to the bike, even when you turn a plate over.',
-  'Axial dimensions are nominal. Spacer OD, support OD and fasteners are schematic. Confirm the real parts.',
+  p.holes.some(h=>h.axle)?'See the individual axle sheets for measured stacks and bolts. Unmeasured diameters are schematic.':
+    'Axial dimensions are nominal. Spacer OD, support OD and fasteners are schematic. Confirm the real parts.',
   'Check inner race access, seals, shoulders, bolt engagement, retention and clearance throughout travel.'
  ]
  lines.forEach((v,i)=>q.text(m,t+7.2+i*5.75,v,2.94,i===3?C.orange:C.muted,i===3?'bold':'plain','start',w))
@@ -324,7 +326,7 @@ function reviewPages(ctx:PrintCtx,r:Report){
  return b.pages
 }
 export function rockerSummary(ctx:PrintCtx,r:Report){
- return [...reviewPages(ctx,r),...requirePlates(r).flatMap(p=>[dimensionPage(ctx,p),...p.window?[openingPage(ctx,p)]:[],sectionPage(ctx,p,r)])]
+ return [...reviewPages(ctx,r),...requirePlates(r).flatMap(p=>[dimensionPage(ctx,p),...p.window?[openingPage(ctx,p)]:[],sectionPage(ctx,p,r),...p.holes.filter(h=>h.axle).map(h=>axlePage(ctx,p,h,sectionArt))])]
 }
 export function rockerSheets(ctx:PrintCtx,r:Report){
  return [...rockerSummary(ctx,r),...rockerFull(ctx,r)]

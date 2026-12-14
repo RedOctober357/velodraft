@@ -1,0 +1,118 @@
+{
+  "layout": "horst",
+  "name": "Hardware practice",
+  "patch": {
+    "style": {
+      "frame": "#f17542"
+    },
+    "linkage": {
+      "hardware": {
+        "plates": {
+          "gap": 76,
+          "seats": {
+            "D": {
+              "shift": 1.5
+            }
+          },
+          "axles": {
+            "D": {
+              "drive": {
+                "spacer": 4.2,
+                "spacerOd": 17.5,
+                "shims": [
+                  0.1,
+                  0.2
+                ],
+                "cap": 2,
+                "capOd": 17.5
+              },
+              "left": {
+                "spacer": 7.25,
+                "spacerOd": 17.5,
+                "shims": [
+                  0.25
+                ],
+                "cap": 2,
+                "capOd": 17.5
+              },
+              "bolt": {
+                "diameter": 15,
+                "headOd": 22,
+                "headHeight": 5,
+                "length": 104,
+                "start": 89,
+                "end": 102,
+                "nutOd": 21,
+                "nutHeight": 11,
+                "inset": 1,
+                "depth": 8,
+                "bottom": 10.5,
+                "target": 6
+              },
+              "grams": 39.5
+            },
+            "C": {
+              "drive": {
+                "spacer": 8,
+                "spacerOd": 17.5,
+                "shims": [
+                  0.5
+                ],
+                "cap": 2,
+                "capOd": 17.5
+              },
+              "bolt": {
+                "diameter": 15,
+                "headOd": 22,
+                "headHeight": 5,
+                "length": 44.5,
+                "start": 29.5,
+                "end": 42.5,
+                "nutOd": 21,
+                "nutHeight": 11,
+                "inset": 1,
+                "depth": 8,
+                "bottom": 10.5,
+                "target": 6
+              },
+              "grams": 32.3
+            },
+            "F": {
+              "drive": {
+                "spacer": 23,
+                "spacerOd": 13,
+                "cap": 1,
+                "capOd": 14
+              },
+              "bolt": {
+                "diameter": 8,
+                "headOd": 14,
+                "headHeight": 5,
+                "length": 104,
+                "start": 89,
+                "end": 102,
+                "nutOd": 14,
+                "nutHeight": 11,
+                "inset": 1,
+                "depth": 8,
+                "bottom": 10.5,
+                "target": 6
+              },
+              "grams": 27.9
+            }
+          }
+        },
+        "banks": {
+          "D": {
+            "bearing": "6902-E-BO",
+            "extension": {
+              "inside": 3,
+              "outside": 0,
+              "diameter": 18
+            }
+          }
+        }
+      }
+    }
+  }
+}

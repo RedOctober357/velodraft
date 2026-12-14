@@ -299,7 +299,8 @@ impl Member {
 
 impl Design {
     pub fn version(&self) -> u8 {
-        if self.linkage.as_ref().is_some_and(|a|a.hardware.banks.values().any(|b|b.extension.is_some())){
+        if self.linkage.as_ref().is_some_and(|a|a.hardware.banks.values().any(|b|b.extension.is_some()) ||
+            a.hardware.plates.as_ref().is_some_and(|p|!p.axles.is_empty())){
             6
         } else if self.linkage.as_ref().and_then(|a|a.hardware.plates.as_ref()).is_some_and(|s|s.window.is_some() || s.second_window.is_some()){
             5

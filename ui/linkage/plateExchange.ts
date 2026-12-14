@@ -130,3 +130,34 @@ export function rockerDxf(r:Report,centers=true){
  }
  return d
 }
+
+export function axleTable(ctx:Scene,r:Report):DataTable{
+ const rows:Cell[][]=[]
+ const columns=[
+  'Design','Revision','Pair','Pivot','Side','Pair status','Arrangement','Spacer or stand-off','Required mm',
+  'Measured base mm','Shim stack mm','Shim sum mm','Measured pack mm','Short positive mm','Tolerance +/- mm','Pack OD mm',
+  'Cap mm','Cap OD mm','Contact from center mm','Under cap from center mm','Proud positive mm',
+  'Path','Head Z mm','Receiver Z mm','Grip mm','Measured grip mm','Shank OD mm','Head OD mm','Head height mm',
+  'Under head length mm','First thread mm','Last thread mm','Receiver OD mm','Receiver height mm','Receiver inset mm',
+  'Usable receiver mm','Blind floor mm','Overlap target mm','Overlap mm','Shoulder room mm','Tail beyond receiver mm',
+  'To blind floor mm','Measured overlap mm','Measured shoulder room mm','Measured tail beyond receiver mm','Measured to blind floor mm',
+  'Set weight g (once)','Fit holds','Checks']
+ for(const p of r.hardware.rockers)for(const h of p.holes){
+   const a=h.axle
+   if(!a)continue
+   const t=a.spec
+   for(const [i,end] of a.ends.entries()){
+     const s=i===1&&t.left?t.left:t.drive
+     const path=a.paths[i],b=path&&t.bolt,f=path?.fit,g=path?.measuredFit
+     rows.push([ctx.doc.name,ctx.doc.revision,p.key,h.id,end.side,rockerStatus(p),a.split?'Two lug bolts':'One through bolt',
+      h.stack?'Spacer':'Stand-off',end.required,s.spacer,s.shims.map(n=>String(n)).join(' + '),end.measured?end.shims:null,
+      end.measured?end.spacer+end.shims:null,end.measured?end.residual:null,t.tolerance,s.spacerOd,
+      s.cap,s.capOd,end.face,end.capFace,end.capClearance,
+      path?.side??'Shared through bolt',path?.head,path?.receiver,path?.grip,path?.measuredGrip,
+      b?.diameter,b?.headOd,b?.headHeight,b?.length,b?.start,b?.end,b?.nutOd,b?.nutHeight,b?.inset,b?.depth,b?.bottom,b?.target,
+      f?.overlap,f?.shoulderRoom,f?.tail,f?.bottomRoom,g?.overlap,g?.shoulderRoom,g?.tail,g?.bottomRoom,
+      i===0?t.grams:null,plateIssues(p).join(' / '),a.notes.join(' / ')])
+   }
+ }
+ return {title:'Axles and shims',columns,rows}
+}

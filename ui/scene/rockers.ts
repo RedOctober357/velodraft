@@ -24,7 +24,7 @@ function flat(surface:V[],rings:V[][]){
  }
 }
 const plateColor='#405776'
-const palette={plate:plateColor,spacer:'#dd883f',support:'#8193a8',axle:color.aluminum,bearing:'#416b94',projection:'#16887d',eye:'#668f8a'}
+const palette={plate:plateColor,spacer:'#dd883f',support:'#8193a8',axle:color.aluminum,bearing:'#416b94',projection:'#16887d',cap:'#739d7e',head:'#566984',receiver:'#8878b4',floor:'#8878b4',shim:'#b8571e',eye:'#668f8a'}
 
 // Revolved steps use the same plate faces and axial limits as the section.
 // No material is left across a bore. Return before emitting any triangles
@@ -66,7 +66,13 @@ function layer(h:Hole,b:Block){
  if(!b.side)return 0
  if(b.kind==='bearing'||b.kind==='projection')return h.face==='outside'?4:2
  if(b.kind==='support')return h.stack?.join==='outboard'?6:0
- if(b.kind==='spacer'){
+ const out=h.stack?.join==='outboard'
+ if(b.kind==='cap')return out?1:5
+ if(b.kind==='head'||b.kind==='receiver'||b.kind==='floor'){
+    if(!h.axle?.split)return 6
+    return (b.kind==='head')===out?(out?0:-1):7
+ }
+ if(b.kind==='spacer'||b.kind==='shim'){
     if(!h.stack)return 1
     return h.stack.join==='outboard'?5:1
  }
@@ -78,7 +84,7 @@ export function rockerHardware(s:Shell,p:Plate,h:Hole,q:V,pitch=0,selected=false
    if(b.kind==='plate'||(pitch&&b.kind==='axle'))continue
    const a=b.z0+b.side*layer(h,b)*pitch,t=b.z1-b.z0,z=a+t/2
    const tone=palette[b.kind]
-   if(b.kind==='axle'){
+   if(b.r0===0){
      s.cylinder(off(q,0,0,a),off(q,0,0,a+t),b.r1,tone,36)
    }else if(b.kind==='bearing'){
      // Race/seal colors are visual guides only. The race split is not a

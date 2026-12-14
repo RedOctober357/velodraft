@@ -142,6 +142,14 @@ export function LinkageArt({scene,at,ink=false,diagram=false,outline=true,uid='r
       const j=visibleJoint(h,id,s.motion?.rockers)
       const eye=id==='E'||id==='F',rad=id==='R'?16:id==='I'?a.idlerTeeth*doc.design.g.chainPitch/Math.PI*.5:j.matched?j.radius:j.radius+(eye?0.5:2)
       const hole=id==='R'?doc.design.g.rearAxle/2:j.bore
+      if(j.hardware){
+        const face=j.hardware
+        return <g key={id} data-joint={id} data-fastener={face.head?'head':face.open?'nut':'blind'} transform={`translate(${p[id].join(' ')})`} stroke={edge} strokeWidth={1.15}>
+          <circle r={rad} fill={ink?'white':dark}/>
+          <circle r={face.radius} fill={ink?'white':diagram?(face.head?'#536780':'#82759b'):`url(#${uid}-bolt)`}/>
+          {face.open&&<circle r={face.bore} fill={ink?'white':dark}/>}
+        </g>
+      }
       const seat=j.matched?(hole+rad)*.5:Math.max(hole,rad-3.3)
       return <g key={id} data-joint={id} transform={`translate(${p[id].join(' ')})`} stroke={edge} strokeWidth={1.3} fill={ink?'white':dark}>
        <circle r={rad}/>{seat>hole+.65&&<circle r={seat} fill={ink?'white':render?`url(#${uid}-bolt)`:metal}/>}

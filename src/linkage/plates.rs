@@ -5,6 +5,7 @@ use super::*;
 use serde_json::Value;
 use std::sync::LazyLock;
 
+pub mod axle;
 pub mod races;
 
 pub static SOURCES: LazyLock<Value> = LazyLock::new(|| {
@@ -142,6 +143,8 @@ pub struct Setup {
     pub minimum_web: f64,
     pub density: f64,
     pub seats: BTreeMap<String, Seat>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub axles: BTreeMap<String, axle::Trial>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window: Option<window::WindowSpec>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -157,6 +160,7 @@ impl Default for Setup {
             minimum_web: 3.,
             density: 2.70,
             seats: BTreeMap::new(),
+            axles: BTreeMap::new(),
             window: None,
             second_window: None,
         }
@@ -238,6 +242,7 @@ pub fn validate(a: &Assembly) -> Result<()> {
         )?;
         w.validate()?;
     }
+    axle::validate(a.layout, s)?;
     for (tag, seat) in &s.seats {
         let k = sets(a.layout)
             .iter()
@@ -384,8 +389,19 @@ pub fn hardware_mass(a: &Assembly, piv: &[Joint]) -> HardwareMass {
         .map(|j| j.grams_each * j.count as f64)
         .sum::<f64>();
     let n = piv.len() as f64;
-    let pivots = n * 16.;
-    let eyes = 42.;
+    let mut pivots = n * 16.;
+    let mut eyes = 42.;
+    if let Some(s) = active(a) {
+        for (id, t) in &s.axles {
+            if let Some(g) = t.grams {
+                if id == "F" {
+                    eyes += g - 21.;
+                } else {
+                    pivots += g - 16.;
+                }
+            }
+        }
+    }
     let legacy =
         active(a).is_none() && a.hardware.banks.is_empty() && (bearings - n * 22.).abs() > 1e-8;
     let total = if legacy {
@@ -464,6 +480,8 @@ pub struct Hole {
     pub recess: f64,
     pub bearing: Option<Joint>,
     pub stack: Option<Stack>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub axle: Option<axle::Plan>,
 }
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -555,6 +573,7 @@ impl Plate {
                 recess: 0.,
                 bearing: None,
                 stack: None,
+                axle: None,
             };
         }
         let spec = s.seats.get(id).cloned().unwrap_or_default();
@@ -697,6 +716,7 @@ impl Plate {
             recess,
             bearing: Some(bearing),
             stack: Some(stack),
+            axle: None,
         }
     }
 }
@@ -727,7 +747,13 @@ pub fn reports(a: &Assembly, p: &Pose) -> Vec<Plate> {
             plate.low[1]=plate.low[1].min(q.y-rad);
             plate.high[0]=plate.high[0].max(q.x+rad);
             plate.high[1]=plate.high[1].max(q.y+rad);
-            let hole=plate.seat(a,s,k,p[k],q);
+            let mut hole=plate.seat(a,s,k,p[k],q);
+            if let Some(trial)=s.axles.get(KEYS[k]){
+                let plan=axle::plan(trial,&plate,&hole);
+                plate.fit_holds.extend(plan.holds.iter().cloned());
+                plate.warnings.extend(plan.notes.iter().cloned());
+                hole.axle=Some(plan);
+            }
             plate.holes.push(hole);
         }
         if local[1].len()<1e-6 || local[2].len()<1e-6{

@@ -326,7 +326,9 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
                 "Legacy allowance · set a pivot bearing in Rockers for a size-based estimate".into()
             }else{
                 let scaled=if mass.scaled_count>0{format!(" ({} scaled)",mass.scaled_count)}else{String::new()};
-                format!("{:.1} g bearings{} + {:.0} g axles and spacers + {:.0} g shock mounts",mass.bearings,scaled,mass.pivots,mass.eyes)
+                let count=plates::active(link).map_or(0,|s|s.axles.values().filter(|t|t.grams.is_some()).count());
+                let individual=if count>0{format!(" · {count} measured hardware set(s)")}else{String::new()};
+                format!("{:.1} g bearings{} + {:.1} g axles and spacers + {:.1} g shock mounts{}",mass.bearings,scaled,mass.pivots,mass.eyes,individual)
             };
             add("pivotHardware","Pivots & shock hardware",hardware,guess(mass.total,note));
             add("shock","Rear shock","Suspension",guess(if link.hardware.piggy || link.hardware.shock_fit.is_some(){580.}else{385.},

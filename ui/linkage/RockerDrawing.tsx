@@ -124,6 +124,6 @@ export function StackDrawing({plate:p,hole:h}:{plate:Plate,hole:Hole}){
    })}
    <text x={mid} y="193" fill="#364b63" textAnchor="middle" fontSize="12" fontWeight="580">{compact(p.gap)} mm inside</text>
   </svg>
-  <div className="rpLegend">{(['plate',h.stack?'bearing':'eye','spacer',...(h.bearing?.extension?['projection']:[]),...(h.stack?['support']:[])] as BlockKind[]).map(k=><span key={k}><i style={{backgroundColor:stackColors[k]}}/>{k==='support'?h.stack?.boss?'Boss':'Lug':k==='eye'?'Shock':k[0].toUpperCase()+k.slice(1)}</span>)}</div>
+  <div className="rpLegend">{(['plate',h.stack?'bearing':'eye','spacer',...(h.bearing?.extension?['projection']:[]),...(h.stack?['support']:[]),...(['cap','head','receiver','shim'] as BlockKind[]).filter(k=>blocks.some(b=>b.kind===k))] as BlockKind[]).map(k=><span key={k}><i style={{backgroundColor:stackColors[k]}}/>{k==='support'?h.stack?.boss?'Boss':'Lug':k==='eye'?'Shock':k[0].toUpperCase()+k.slice(1)}</span>)}</div>
  </div>
 }

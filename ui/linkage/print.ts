@@ -148,7 +148,7 @@ export function motionSheets(ctx:PrintCtx,r:Report):Sheet[]{
  else b.paragraph(`${k.shock} / body at ${k.bodyAtF?'F':'E'} / OD ${compact(k.bodyDia)} / length ${compact(k.bodyLen)} / shaft OD ${compact(k.shaftDia)} / collapsed ${val(h.bottom,2)} / room ${val(h.room,2)} after 20 mm eye allowance.`)
  if(!h.shockFit&&k.piggy)b.paragraph(`Reservoir OD ${compact(k.canDia)}, length ${compact(k.canLen)}, normal offset ${compact(k.canOffset)}, Z ${compact(k.canSide)}.`)
  b.table(['End','Type','Gap','Mount','Spacer each','Bolt OD','Grip','Residual'],[10,22,14,14,18,14,14,16],h.eyes.map(q=>[q.eye,q.trunnion?'Trunnion':'Through',...[q.gap,q.width,q.spacer,q.bolt,q.grip,q.residual].map(n=>val(n,2))]),6.5,[0,1])
- b.paragraph(`Tab thickness ${compact(k.tab)} mm. ${h.rockers.length?'F grip spans the plates, including stand-offs. E grip spans tabs and gap.':'Grip spans the tabs and gap.'} Verify engagement, threads, seals and spacer positions.`)
+ b.paragraph(`Tab thickness ${compact(k.tab)} mm. ${h.rockers.length?'F grip spans both plates and any end caps. E grip spans tabs and gap.':'Grip spans the tabs and gap.'} Verify engagement, threads, seals and spacer positions.`)
  b.heading(h.bearings+' bearings  /  ~ '+val(h.hardwareMass.bearings,1)+' g  /  nominal bore × outside diameter × '+(h.pivots.some(j=>j.extension)?'body/span':'width'))
  b.table(['ID','Family','Envelope','Qty','Bank','Drive Z','Other Z','Inside','Outside'],[9,17,29,10,13,16,16,16,17],h.pivots.map(q=>[q.id,partName(q),envelope(q),String(q.count),...[q.bank,q.drive,-q.left,q.inner,q.outer].map(n=>val(n,2))]),6.7,[0,1,2])
  for(const j of h.pivots)if(j.extension)

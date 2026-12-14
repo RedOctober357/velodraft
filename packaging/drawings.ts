@@ -8,7 +8,7 @@ import {rockerJob} from '../ui/print/packet'
 import {boardSheets} from '../ui/linkage/boardPrint'
 import {boardTable} from '../ui/linkage/board'
 import {rockerSheets} from '../ui/linkage/platePrint'
-import {rockerDxf,rockerTable,bearingTable,windowTable} from '../ui/linkage/plateExchange'
+import {rockerDxf,rockerTable,bearingTable,windowTable,axleTable} from '../ui/linkage/plateExchange'
 import {shockTable} from '../ui/linkage/shockPrint'
 import {csv} from '../ui/output/csv'
 import {armSheets} from '../ui/linkage/arm'
@@ -99,6 +99,14 @@ async function build(){
    await save('Open-rocker.dxf',rockerDxf(opened).file())
    await save('Open-rocker.csv',csv(rockerTable(ctxOpen,opened)))
    await save('Opening-corners.csv',csv(windowTable(ctxOpen,opened)))
+ }
+ {
+   const name='Hardware practice.velo',doc=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
+   const setup={...ctx,doc,s:solve(doc),motion:call('suspension',{design:doc.design})}
+   const pages=rockerSheets(setup,setup.motion),table=axleTable(setup,setup.motion)
+   if(doc.version!==6||setup.motion.hardware.holds.length||pages.length!==8||table.rows.length!==6)throw Error('Incomplete axle trial')
+   await save('Axle-practice-Letter.pdf',await pdfFile(pages,doc,'Hardware practice'))
+   await save('Axle-stacks.csv',csv(table))
  }
  const batch=async(name,pack)=>{
    const a=await record(ctx,pack)
@@ -228,6 +236,7 @@ async function build(){
    'Stay-reliefs matches Relief practice.velo. Compare the flat chord and curved edge span on page 2.',
    'Suspension-bench combines geometry, shop checks, pivots, the clearance study, shock dimensions and plate templates.',
    'Horst-board belongs to Horst practice. Print at 100%. Check both scale directions before joining the board.',
+   'Axle-practice and Axle-stacks show Hardware practice. All measurements are examples. Verify actual parts.',
    'Open-rocker and Opening-corners show Rocker practice with Through opening enabled. Check W labels by face.',
    'Rocker-practice is the smaller paired-plate set with separate DXF and coordinates. All sizes are nominal.',
    'Read the printed face and back labels. Verify the 100 x 50 mm gauge. Do not machine from these mock-ups.',

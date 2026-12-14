@@ -1,13 +1,14 @@
 import React,{useEffect,useState} from 'react'
 import {useV} from '../studio'
 import {plateDxfHold} from './plateExchange'
-import {AlertTriangle,Download,FileText,PenTool,ChevronRight,ArrowRight,Layers,BookOpen,CircleDot} from 'lucide-react'
+import {AlertTriangle,Download,FileText,PenTool,ChevronRight,ArrowRight,Layers,BookOpen,CircleDot,Nut} from 'lucide-react'
 import {rpc,errorText} from '../bridge'
 import {Button,Select,NumberBox,Segment,Hint,Switch} from '../Controls'
 import {compact} from '../math'
 import {useStudy} from './session'
 import {nodeName,Report,val,Pair} from './model'
 import {Section,Metric} from './Design'
+import {AxleDesk} from './AxleDesk'
 import {Pivots,BearingStudy,BankFields} from './Bearings'
 import {RockerModel} from './RockerModel'
 import {ShowRocker} from '../scene/rockers'
@@ -16,7 +17,7 @@ import {Plate,Hole,Seat,Join,Side,View,PlateSetup,WindowSpec,initialWindow,windo
 import {surveyedFamily} from '../../research/pivots'
 import './rockers.css'
 
-type Target='Plates'|'Bearings'|'Study'
+type Target='Plates'|'Bearings'|'Study'|'Axles'
 type FaceChoice={side:Side,view:View,set:number,focus:string}
 type SelectCode=(code?:string|null)=>void
 const mm=(n:number)=>val(Math.abs(n)<.000005?0:n,2,' mm')
@@ -44,21 +45,25 @@ export function Rockers(){
  const [code,size]=useState('6902')
  const [from,back]=useState<Target>('Bearings')
  const choose:SelectCode=c=>{size(c||'6902');back(page);open('Study')}
- const tab=single&&page==='Plates'?'Bearings':page
+ const tab=single&&(page==='Plates'||page==='Axles')?'Bearings':page
  const target=r.hardware.pivots.some(q=>q.id===id)?id:single?'A':'D'
- const options=[...(!single?[['Plates','Plate pair',Layers] as const]:[]),['Bearings','Pivot bearings',CircleDot] as const,['Study','Bearing study',BookOpen] as const]
+ const options=[...(!single?[['Plates','Plate pair',Layers] as const,['Axles','Axles & shims',Nut] as const]:[]),['Bearings','Pivot bearings',CircleDot] as const,['Study','Bearing study',BookOpen] as const]
  return <div className="rpDesk" data-testid="rockers">
   <div className="rpNav">
     <Segment<Target> value={tab} options={options} onChange={open} label="Rocker and bearing tools"/>
     <span>{single?'Direct swingarm · no separate rocker':tab==='Study'?'29 builds · 8 brands · 17 sizes':tab==='Plates'?'Two matching plates per rocker':'Dimensions in mm'}</span>
   </div>
-  {tab==='Plates'?<PlateDesk state={plate} save={patch=>orient(s=>({...s,...patch}))} pick={pick} browse={choose}/>:tab==='Study'?
+  {tab==='Axles'?<AxleDesk focus={plate.focus} pick={v=>{
+     const index=r.hardware.rockers.findIndex(p=>p.key.includes(v))
+     if(v!=='F')setId(v)
+     orient(state=>({...state,focus:v,set:Math.max(0,index)}))
+  }} back={()=>open('Plates')}/>:tab==='Plates'?<PlateDesk state={plate} save={patch=>orient(s=>({...s,...patch}))} pick={pick} browse={choose} axles={()=>open('Axles')}/>:tab==='Study'?
    <BearingStudy id={target} pick={pick} code={code} setCode={size} applied={()=>open(from==='Plates'&&!'CDGHJ'.includes(target)?'Bearings':from)}/>:
    <Pivots id={target} pick={pick} browse={choose}/>}
  </div>
 }
 
-function PlateDesk({state,save,pick,browse}:{state:FaceChoice,save:(part:Partial<FaceChoice>)=>void,pick:(v:string)=>void,browse:SelectCode}){
+function PlateDesk({state,save,pick,browse,axles}:{axles:()=>void,state:FaceChoice,save:(part:Partial<FaceChoice>)=>void,pick:(v:string)=>void,browse:SelectCode}){
  const study=useStudy(),{a,r,change,scene}=study
  const h=a.hardware,on=!!h.plates?.enabled
  const [preview,setPreview]=useState<{doc:typeof scene.doc,data?:Report,error?:string}>()
@@ -154,7 +159,8 @@ function PlateDesk({state,save,pick,browse}:{state:FaceChoice,save:(part:Partial
    <div className="motionPaper">
     <div className="rpSpread"><h3>Section {hole.id} · {nodeName(a,hole.id)}</h3><small>Looking forward from the rear</small></div>
     <StackDrawing plate={p} hole={hole}/>
-    <p className="rpNote">Axial dimensions shown to scale. Check radial spacer contact, seals, shoulder relief and retention against measured parts. Fastener lengths are unspecified.</p>
+    <p className="rpNote">Axial dimensions shown to scale. Check spacer contact, seals, shoulder relief and retention against measured parts. {hole.axle?.spec.bolt?'Bolt shown at the entered length.':'Fastener lengths are unspecified.'}</p>
+    {on&&<button className="rpLink" onClick={()=>{access(hole.id);axles()}}>Check spacers, shims and bolt <ArrowRight size={13}/></button>}
    </div>
    <div className="motionPaper rpCoords"><h3>Hole positions · {side} {view} face</h3>
     <p>Zero on {p.key[0]}. Point toward {p.key[1]} for positive X. Positive Y is up.</p>

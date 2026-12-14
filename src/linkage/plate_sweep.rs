@@ -4,6 +4,8 @@
 use super::*;
 #[path = "shock_sweep.rs"]
 pub(super) mod shock_sweep;
+#[path = "axle_sweep.rs"]
+mod axle_sweep;
 
 #[derive(Clone, Copy)]
 struct Solid<const N: usize = 3> {
@@ -54,6 +56,11 @@ impl<const N: usize> Solid<N> {
         std::array::from_fn(|i| (self.centers[i], self.centers[(i + 1) % N]))
     }
     fn flat(&self, a: V, b: V) -> Distance {
+        // Axially mounted hardware has a point core in the side plane.
+        let origin = self.centers[0];
+        if self.centers[1..].iter().all(|p| *p == origin) {
+            return skin(origin, origin.closest(a, b), 0., 0.);
+        }
         let mut best = skin(self.core(a), a, 0., 0.);
         pick(&mut best, skin(self.core(b), b, 0., 0.));
         if best.0 > 1e-9 {
@@ -269,7 +276,7 @@ fn bodies<'a>(
 
 /// Radial projection of the filled plate at the actual crank witness.
 /// Coordinates are distances from the BB and positive offsets on this side.
-pub(super) fn bands(a: &Assembly, p: &Pose) -> Vec<serde_json::Value> {
+pub(super) fn bands(a: &Assembly, p: &Pose, drive:bool) -> Vec<serde_json::Value> {
     let Some(spec) = plates::active(a) else {
         return vec![];
     };
@@ -278,6 +285,7 @@ pub(super) fn bands(a: &Assembly, p: &Pose) -> Vec<serde_json::Value> {
             let r = body.radial(O);
             serde_json::json!({"key":tag, "r0":r.low, "r1":r.high, "z0":body.lo,"z1":body.hi})
         })
+        .chain(axle_sweep::bands(a,p,drive))
         .collect()
 }
 
@@ -285,6 +293,7 @@ pub(super) fn sweep(cfg: &Fixture, scan: &mut Scan, a: &Assembly, bars: &[Bar], 
     let Some(spec) = plates::active(a) else {
         return;
     };
+    axle_sweep::sweep(cfg,scan,a,spec,bars,damper);
     let p = scan.pos.p;
     for (hand, sign) in [("Drive", 1.), ("Non-drive", -1.)] {
         let mut prior = None;

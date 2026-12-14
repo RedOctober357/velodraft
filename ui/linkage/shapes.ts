@@ -83,6 +83,14 @@ export function visibleJoint(h:Kit,id:string,plates?:Plate[]){
  const bolt=eye?(id==='E'?h.boltE:h.boltF):bearing.id
  if(hole){
    const dia=hole.face==='inside'?hole.through:hole.diameter
+   const path=hole.axle?.paths[0],part=hole.axle?.spec.bolt
+   if(path&&part){
+     // A drive-side observer sees the positive Z end of this path.
+     const head=path.head>path.receiver
+     const hardware={head,radius:(head?part.headOd:part.nutOd)/2,
+       open:!head&&part.bottom==null,bore:part.diameter/2}
+     return {radius:Math.max(dia/2,bolt/2,hardware.radius),bore:bolt/2,matched:true,hardware}
+   }
    return {radius:Math.max(dia,bolt)/2,bore:bolt/2,matched:true}
  }
  return {radius:eye?Math.max(10,bolt/2):bearing.od/2,bore:bolt/2,matched:false}

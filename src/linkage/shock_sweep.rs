@@ -82,7 +82,7 @@ impl<'a> Part<'a> {
         // distance to the padded triangular core and gap in Z. A crossing
         // reports an axial overlap, not material removal or cutter depth.
         let sign = if s.lo >= 0. { 1. } else { -1. };
-        let z = s.lo.abs().min(s.hi.abs());
+        let z = 0f64.clamp(s.lo, s.hi).abs();
         let normal = direction(b.end - b.start).perp();
         let (mut lo, mut hi) = (-b.radius, b.radius);
         let mut best = (f64::INFINITY, O, O);
@@ -208,6 +208,17 @@ pub(in crate::linkage::clearance) fn rear(
                 bar.side,
                 || format!("{name} · {}", bar.code),
                 item.capsule(bar),
+            );
+        }
+        // The simple capsule model is replaced, not supplemented, by
+        // these measured shock sections. Include all known external parts.
+        for piece in &cfg.hardware {
+            let solid = axle_sweep::cylinder(piece, &p);
+            scan.add(
+                if res { "Plate hardware / reservoir" } else { "Plate hardware / shock" },
+                if piece.part.side > 0 { "Drive" } else { "Non-drive" },
+                || format!("{}-{} · {name}", KEYS[piece.pivot], piece.part.kind),
+                item.plate(&solid),
             );
         }
         let band = item.bounds.radial(O);

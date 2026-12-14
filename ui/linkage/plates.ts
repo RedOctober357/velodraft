@@ -1,3 +1,4 @@
+import type {Trial,Plan} from './axles'
 import type {Pair,Study,Kit} from './model'
 import {bearingByCode,raceByCode} from '../../research/pivots'
 import {pinHull} from './hull'
@@ -11,11 +12,11 @@ export type Seat={face?:Face,land?:number,recess?:number,supportWidth?:number|nu
 export type WindowSpec={rim:number,seatWeb:number,radius:number}
 export type Opening={centers:Pair[],radius:number,edge:number,webs:number[],area:number,perimeter:number,saved:number}
 export const initialWindow:WindowSpec={rim:14,seatWeb:7,radius:7}
-export type PlateSetup={enabled:boolean,window?:WindowSpec|null,secondWindow?:WindowSpec|null,gap:number,secondGap:number,edge:number,minimumWeb:number,density:number,seats:Record<string,Seat>}
-export type HardwareChange=Partial<Omit<Kit,'plates'|'shockFit'>>&{plates?:Partial<PlateSetup>|null,shockFit?:Partial<import('./fit').ShockFit>|null}
+export type PlateSetup={enabled:boolean,axles?:Record<string,Trial|null>,window?:WindowSpec|null,secondWindow?:WindowSpec|null,gap:number,secondGap:number,edge:number,minimumWeb:number,density:number,seats:Record<string,Seat>}
+export type HardwareChange=Partial<Omit<Kit,'plates'|'shockFit'>>&{plates?:(Partial<Omit<PlateSetup,'axles'>>&{axles?:Record<string,Partial<Trial>|null>})|null,shockFit?:Partial<import('./fit').ShockFit>|null}
 export type Joint={id:string,code:string|null,bearing:Size,count:number,drive:number,left:number,bank:number,extension?:Extension,inner:number,outer:number,paired:boolean,gramsEach:number,massSource:'Enduro'|'entered'|'scaled'}
 export type Stack={boss:boolean,join:Join,supportWidth:number,shift:number,contact:Pair,spacer:Pair,free:Pair,raceIn:number,raceOut:number,reachIn:number,reachOut:number}
-export type Hole={id:string,local:Pair,world:Pair,through:number,diameter:number,edge:number,face:Face,land:number,depth:number,floor:number,recess:number,bearing:Joint|null,stack:Stack|null}
+export type Hole={id:string,axle?:Plan,local:Pair,world:Pair,through:number,diameter:number,edge:number,face:Face,land:number,depth:number,floor:number,recess:number,bearing:Joint|null,stack:Stack|null}
 export type Tie={ends:string,length:number,web:number}
 export type Eye={boss:number,spacer:number,occupied:number,residual:number,trunnion:boolean}
 export type Plate={
@@ -107,17 +108,32 @@ export function bearingAt(h:Kit,id:string):Size{
 
 // Dimensions are axial. Bearing races, supported lugs and spacer outside
 // diameters are illustrative unless a measured radial profile is supplied.
-export type BlockKind='plate'|'bearing'|'projection'|'support'|'spacer'|'eye'|'axle'
+export type BlockKind='plate'|'bearing'|'projection'|'support'|'spacer'|'eye'|'axle'|'cap'|'head'|'receiver'|'floor'|'shim'
 export type Block={z0:number,z1:number,r0:number,r1:number,kind:BlockKind,side:-1|0|1}
-export const stackColors:Record<BlockKind,string>={plate:'#d1dfeb',bearing:'#426891',projection:'#188379',support:'#8d9dad',spacer:'#f39759',eye:'#88bfb6',axle:'#e7ecf2'}
+export const stackColors:Record<BlockKind,string>={plate:'#d1dfeb',bearing:'#426891',projection:'#188379',support:'#8d9dad',spacer:'#f39759',eye:'#88bfb6',axle:'#e7ecf2',cap:'#699d7a',head:'#58677d',receiver:'#8470a9',floor:'#8470a9',shim:'#b8571e'}
 export function stackParts(p:Plate,h:Hole){
  const blocks:Block[]=[]
  const put=(kind:BlockKind,side:Block['side'],start:number,end:number,ri:number,ro:number)=>{
    if(end<=start||ro<=ri||ri<0)return
    blocks.push({z0:side===-1?-end:start,z1:side===-1?-start:end,r0:ri,r1:ro,kind,side})
  }
+ const trial=h.axle
+ const pack=(side:number)=>side===1?trial?.spec.drive:trial?.spec.left??trial?.spec.drive
  const real=h.stack,bore=(h.bearing?.bearing.id??h.through)/2
  const relief=Math.max(0,h.through/2),top=h.diameter/2,u=p.gap/2,v=p.outer/2
+ // Shims touch the support spacer at the ring. A short or long pack
+ // is shown at the design length and reported separately in the audit.
+ const spacer=(side:1|-1,start:number,end:number,rad:number,atStart:boolean)=>{
+   if(start>=end)return
+   const packSide=pack(side),measure=trial?.ends[side===1?0:1]
+   const od=packSide?.spacerOd
+   const ro=od&&od>2*bore?od/2:rad
+   if(measure?.measured&&Math.abs(measure.residual)<1e-7)for(const n of packSide?.shims??[]){
+      put('shim',side,atStart?start:end-n,atStart?start+n:end,bore,ro)
+      if(atStart)start+=n;else end-=n
+   }
+   if(end-start>1e-7)put('spacer',side,start,end,bore,ro)
+ }
  const r=bore+(real?Math.max(.25,Math.min(1.8,(Math.min(relief,top)-bore)*.72)):2)
  if(real?.boss)put('support',0,-real.contact[1],real.contact[0],bore,Math.max(r+2,top*.92))
  if(!real&&p.eye){
@@ -141,14 +157,29 @@ export function stackParts(p:Plate,h:Hole){
      const z=real.contact[j],gap=real.spacer[j]
      const out=real.join==='outboard',start=out?z:z-real.supportWidth
      if(!real.boss)put('support',sign,start,start+real.supportWidth,bore,Math.max(r+1.7,top*.94))
-     if(gap>0)put('spacer',sign,out?real.raceOut:z,out?z:real.raceIn,bore,r)
+     if(gap>0)spacer(sign,out?real.raceOut:z,out?z:real.raceIn,r,out)
    }else if(p.eye){
      const e=p.eye
      put('spacer',sign,e.occupied/2-e.spacer,e.occupied/2,bore,r)
-     put('spacer',sign,u-e.boss,u,bore,r+1)
+     spacer(sign,u-e.boss,u,r+1,false)
+   }
+ }
+ for(const a of trial?.parts??[]){
+   if(a.kind==='tip')continue // Exposed portion is already in the shaft.
+   const kind=a.kind==='shaft'?'axle':a.kind
+   const r0=a.bore/2,r1=a.od?a.od/2:r
+   if(a.z1-a.z0>1e-7&&r1>r0)blocks.push({kind,r0,r1,z0:a.z0,z1:a.z1,side:a.side})
+ }
+ const fastener=trial?.spec.bolt
+ if(trial&&fastener?.bottom!=null&&fastener.nutHeight-fastener.bottom>1e-7){
+   for(const path of trial.paths){
+     const sign=Math.sign(path.receiver-path.head)
+     const near=path.receiver+sign*fastener.bottom,far=path.receiver+sign*fastener.nutHeight
+     blocks.push({kind:'floor',side:path.receiver>0?1:-1,z0:Math.min(near,far),z1:Math.max(near,far),r0:0,r1:fastener.diameter/2})
    }
  }
  const reach=Math.max(v,...blocks.flatMap(b=>[Math.abs(b.z0),Math.abs(b.z1)]))
+ if(trial?.spec.bolt)return {blocks,reach}
  if(real&&!real.boss){
    for(const side of [-1,1] as const){
     const parts=blocks.filter(b=>b.side===side)

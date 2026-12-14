@@ -59,7 +59,7 @@ export function armMap(scene:Scene,item:ArmSweep,full:boolean){
  q.text(left,6,gap.side+' offset from center plane (mm)',3,C.navy,'bold')
  q.text(160,6,link+'   /   '+fmt(gap.value,2)+' mm at '+fmt(gap.compression,2)+' mm shock',3,col,'bold','end',82)
  q.text(left,89,'Crank envelope',2.9,C.blue,'bold')
- q.text(49,89,damper?link:(gap.check==='Crank / plates'?'Plate ':'Link ')+link,2.9,C.green,'bold','start',23)
+ q.text(49,89,damper||gap.check==='Crank / plate hardware'?link:(gap.check==='Crank / plates'?'Plate ':'Link ')+link,2.9,C.green,'bold','start',23)
  q.text(73,89,'Target '+compact(gap.minimum),2.9,C.orange,'bold')
  q.text(160,89,'BB radius (mm)',2.9,C.muted,'bold','end')
  return q

@@ -75,7 +75,7 @@ export function Pivots({id,pick,browse}:PivotsProps){
      <div className="rpWeightTotal">
       <div className="rpSpread"><b>Pivot and shock hardware</b><b>{val(mass.total,1)} g</b></div>
       {mass.legacy?<small>Shared setup keeps the original 38 g per pivot and 42 g for both shock mounts. Set a bearing, count or reading at one pivot to use the individual estimates.</small>:
-       <small>{val(mass.bearings,1)} g of bearings plus allowances of {mass.pivots} g for axles and spacers and {mass.eyes} g for both shock mounts. Plates and damper are separate.</small>}
+       <small>{val(mass.bearings,1)} g of bearings plus {val(mass.pivots,1)} g for axles and spacers and {val(mass.eyes,1)} g for both shock mounts. Unweighed positions use allowances. Plates and damper are separate.</small>}
       {override!=null&&<small>Weights uses your {val(override,1)} g entry for this group.</small>}
      </div>
     </div>

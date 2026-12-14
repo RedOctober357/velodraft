@@ -29,7 +29,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  const [art,draw]=useState<Art>(()=>v.model==='print'?{...firstArt,view:'line',lineFork:v.layer.fork,extras:v.layer.extras}:{...firstArt,cables:v.layer.cables})
  const change=(p:Partial<Art>)=>draw(a=>({...a,...p}))
  const image=useRef<SVGSVGElement>(null)
- const [busy,work]=useState(false),[table,view]=useState<TableName>(v.sub==='data|rockers'&&s.motion?.rockers?.length?'rockers':v.sub==='data|bearings'&&s.motion?'bearings':fork?'fork':v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
+ const [busy,work]=useState(false),[table,view]=useState<TableName>(v.sub==='data|axles'&&'axles' in tableTitles?'axles':v.sub==='data|rockers'&&s.motion?.rockers?.length?'rockers':v.sub==='data|bearings'&&s.motion?'bearings':fork?'fork':v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
  const [all,include]=useState(false)
  const [rearPair,setPair]=useState<StayPair>(rear?.pair??(v.stay.slice(0,2) as StayPair))
  const [station,setStation]=useState(rear?rear.station:v.probe[rearPair])

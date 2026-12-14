@@ -190,6 +190,7 @@ fn annulus(bar: &Bar, low: f64, high: f64, inner: f64, outer: f64, side: f64) ->
     best
 }
 struct Fixture {
+    hardware:Vec<plates::axle::Envelope>,
     frame: Vec<Bar>,
     post: Vec<Bar>,
     arms: Option<crate::arms::Pair>,
@@ -202,7 +203,7 @@ struct Fixture {
     ring_thick: f64,
 }
 impl Fixture {
-    fn new(d: &Design, s: &Solved) -> Self {
+    fn new(d: &Design, s: &Solved, m:&Mechanism) -> Self {
         let g = &d.g;
         let mut frame = Vec::new();
         for (id, name) in [
@@ -303,6 +304,7 @@ impl Fixture {
             }
         }
         Self {
+            hardware:plates::axle::envelopes(m.spec,&m.base),
             frame,
             post,
             arms,
@@ -599,7 +601,7 @@ fn both(cfg: &Fixture, m: &Mechanism, p: &State, rows: &mut Rows) {
     }
 }
 pub fn evaluate(d: &Design, s: &Solved, m: &Mechanism) -> Result<Vec<Gap>> {
-    let cfg = Fixture::new(d, s);
+    let cfg = Fixture::new(d, s, m);
     let mut rows = Rows::new();
     let low = m.at(0.)?;
     for i in 0..=60 {
@@ -723,14 +725,14 @@ pub fn component_checks(d: &Design, s: &mut Solved) -> Result<()> {
             );
         }
         let (key, drive) = match g.check.as_str() {
-            "Crank / links" | "Crank / plates" | "Crank / reservoir" | "Crank / shock" => {
+            "Crank / links" | "Crank / plate hardware" | "Crank / plates" | "Crank / reservoir" | "Crank / shock" => {
                 if g.side == "Drive" {
                     ("csArmGap", true)
                 } else {
                     ("csLArmGap", false)
                 }
             }
-            "Ring / links" | "Ring / plates" | "Ring / reservoir" | "Ring / shock" => ("ringGap", true),
+            "Ring / links" | "Ring / plate hardware" | "Ring / plates" | "Ring / reservoir" | "Ring / shock" => ("ringGap", true),
             _ => continue,
         };
         if g.value >= s.m[key] {
@@ -748,7 +750,7 @@ pub fn component_checks(d: &Design, s: &mut Solved) -> Result<()> {
                 if drive { "cs" } else { "csL" }.into(),
                 serde_json::json!({
                     "gap":g,"origin":p.source,"outline":if drive{&p.right}else{&p.left},"bars":bars,
-                    "plates":plate_sweep::bands(a,&instant.p),"shock":shock_sweep::bands(a,&instant.p)
+                    "plates":plate_sweep::bands(a,&instant.p,drive),"shock":shock_sweep::bands(a,&instant.p)
                 }),
             );
         }

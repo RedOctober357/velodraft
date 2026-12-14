@@ -1,0 +1,59 @@
+.motionColumns.axleDesk{grid-template-columns:clamp(249px,23%,326px) minmax(0,1fr);min-height:0;flex:1;height:auto}
+.axleDesk :is(.motionPaper,.axNav,.rpWarnings){width:100%;max-width:1120px;align-self:center}
+.axleDesk .motionSection>div>.segments{display:flex;width:100%;margin:7px 0}
+.axleDesk .motionSection>div>.segments button{flex:1}
+.axleDesk .motionSection .switchrow{margin-bottom:6px}
+.axleDesk .motionSidebar>.rpLink{margin-top:-6px}
+.axleDesk .motionPaper,.axleDesk .rpSavings{font-variant-numeric:tabular-nums}
+.axleDesk .motionPaper>small,.axleDesk .axGrip small,.axleDesk .axGrip span,.axleDesk .motionPaper p{color:var(--muted);font-size:12px}
+.axNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.axNav button{display:flex;gap:10px;align-items:center;padding:10px 13px;text-align:left;border:1px solid var(--stroke);background:var(--base);border-radius:10px}
+.axNav button[aria-pressed=true]{border-color:var(--rp-border);background:var(--rp-sel);color:var(--rp-highlight)}
+.axNav button:not([aria-pressed=true]):hover{border-color:var(--rp-link)}
+.axNav button[aria-pressed=true] .rpBadge{background:var(--rp-highlight);color:white}
+.axNav button b{font-size:13px;font-weight:610}
+.axNav button small{font-size:11.5px;margin-top:3px}
+.axleDesk .axState{font-size:11.5px;font-weight:600;background:var(--paper);padding:5px 9px;border-radius:6px}
+.axGrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:15px 0;margin-top:12px;border-block:1px solid var(--stroke)}
+.axGrip>div{display:flex;flex-direction:column;gap:4px}
+.axGrip>div+div{border-left:1px solid var(--stroke);padding-left:clamp(12px,1.7vw,30px)}
+.axGrip strong{font-size:20px;letter-spacing:-.02em;font-weight:600}
+.axleDesk .axGrip strong small{display:inline;font-weight:500}
+.axSection{max-width:808px;margin:9px auto}
+.axWelcome{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.axWelcome p{flex:1;min-width:240px}
+.axStart{max-width:620px;margin:30px auto}
+.axStart .btn{margin-top:15px}
+.axShims{display:grid;gap:7px;border:1px solid var(--stroke);border-radius:9px;padding:11px;background:var(--paper);margin-top:11px;font-size:12px;font-variant-numeric:tabular-nums}
+.axShims .btn{justify-content:center}
+.axChips,.axleActions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.axChips button{display:flex;align-items:center;gap:5px;background:var(--base);border:1px solid var(--stroke);border-radius:5px;font-size:12px;padding:4px 6px}
+.axShims summary{cursor:pointer;color:var(--rp-link);font-weight:600;margin-top:2px}
+.axShims details>*:not(summary){margin-top:8px;display:flex}
+.axShims .axStock{width:100%;border:1px solid var(--stroke);border-radius:6px;padding:7px;background:var(--base)}
+.axAction{padding:10px;border:1px solid var(--rp-border);border-radius:7px;background:var(--rp-sel)}
+.axAction small{margin-bottom:8px}
+.axScroll{overflow:auto;margin:9px 0}
+.axScroll .motionTable{min-width:512px;white-space:nowrap}
+.axScroll th,.axScroll td{text-align:right}
+.axScroll th:first-child,.axScroll td:first-child{text-align:left}
+.axBoltRead{display:grid;grid-template-columns:minmax(0,1fr) minmax(191px,26%);align-items:center;gap:13px;padding:15px 0}
+.axBoltRead dl{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:8px;font-size:12px}
+.axBoltRead dt{color:var(--muted)}
+.axBoltRead dd{text-align:right;font-weight:620}
+.axBoltChoice{margin-top:10px;padding-top:10px;border-top:1px solid var(--stroke);font-size:12px}
+.axleThreads{color:#2f465b;background:#f5f8fc;border:1px solid #e1e8f0;border-radius:9px}
+.axleThreads svg{width:100%;display:block;fill:currentColor;font-size:12px}
+.axleFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 13px;margin:14px 0}
+.axleFields label{min-width:0;display:grid;gap:5px;font-size:12px}
+.axleFields .well{width:100%;border:1px solid var(--stroke);padding:7px 10px;border-radius:7px;display:flex;align-items:center}
+.axleFields .well:focus-within{border-color:var(--rp-link)}
+.axleFields input{width:100%;min-width:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:550;background:none}
+.axleFields small{flex:none;margin-left:7px}
+.axleEntry .hint{margin:12px 0}
+.axleActions{gap:15px}
+.axGaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(284px,100%),1fr));gap:3px 20px;margin:10px 0}
+.axSweep .hint{margin:9px 0}
+@media(max-width:1180px){.axBoltRead{grid-template-columns:1fr}.axleFields{grid-template-columns:repeat(2,minmax(0,1fr))}.axNav button{padding:9px;gap:7px}.axNav button b{font-size:12px}}
+@media(max-width:980px){.motionColumns.axleDesk{grid-template-columns:224px minmax(0,1fr)}.axGrip strong{font-size:16px}.axNav button small{display:none}.axleDesk .axGrip small{font-size:11px}.rpNav .segments button{padding:4px 9px}}
+@media(max-width:790px){.axNav button{flex-direction:column;text-align:center}.axGrip{grid-template-columns:1fr}.axGrip>div,.axGrip>div+div{padding:4px 0;border:0;display:grid;grid-template-columns:1fr 1fr}.axGrip>div>small{display:none}.rpNav .segments button svg{display:none}}

@@ -75,6 +75,35 @@ pub fn merge_spec(doc: &mut Value, patch: &Value) -> Result<()> {
         }
     }
     project::merge(&mut out, patch);
+    // Null releases one trial without disturbing the other pivots.
+    if let Some(released) = patch["hardware"]["plates"]["axles"].as_object()
+        && let Some(items) = out["hardware"]["plates"]["axles"].as_object_mut()
+    {
+        for (id, v) in released {
+            if v.is_null() {
+                check(
+                    plates::sets(layout)
+                        .iter()
+                        .flatten()
+                        .any(|k| KEYS[*k] == id),
+                    &format!("No {id} axle on these plates."),
+                )?;
+                items.remove(id);
+            } else if v.get("grams").is_none()
+                && let Some(target) = items.get_mut(id)
+                && let Some(prior) = old["hardware"]["plates"]["axles"].get(id)
+                && let (Ok(a), Ok(b)) = (
+                    serde_json::from_value::<plates::axle::Trial>(prior.clone()),
+                    serde_json::from_value::<plates::axle::Trial>(target.clone()),
+                )
+                && a.grams.is_some()
+                && !a.same_parts(&b)
+                && let Some(map) = target.as_object_mut()
+            {
+                map.remove("grams");
+            }
+        }
+    }
     // An entered weight belongs to the selected part. Keep it for count
     // and position edits. Drop it when the effective size or family changes,
     // including a switch between shared values and a paired seat default.
@@ -108,7 +137,9 @@ pub fn merge_spec(doc: &mut Value, patch: &Value) -> Result<()> {
                     .and_then(|b| b.extension)
                     .map(|e| (e.span(), e.diameter))
             };
-            if (code, size) != (new_code, new_size) || (code.is_none() && ring(&before) != ring(&after)) {
+            if (code, size) != (new_code, new_size)
+                || (code.is_none() && ring(&before) != ring(&after))
+            {
                 if let Some(bank) = out["hardware"]["banks"][id].as_object_mut() {
                     bank.remove("gramsEach");
                 }
