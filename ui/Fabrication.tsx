@@ -81,9 +81,10 @@ function Changes({plan,live}:{plan:RevisionPlan,live:Preparation}){
 
 export function Fabrication(){
  const v=useV(),{doc,s,prefs,path}=v,book=journal(prefs),jobs=book.jobs||[],project=fileKey(doc,path)
- const [selected,select]=useState(jobs.find(j=>j.project===project)?.key||'')
+ const [startCosts]=useState(v.sub==='desk-jobCompare'?'compare':v.sub==='desk-jobCosts'?'actual':'')
+ const [selected,select]=useState(jobs.find(j=>j.project===project)?.key||(startCosts?jobs[0]?.key:'')||'')
  const job=jobs.find(j=>j.key===selected),prev=job&&lastSetup(job)
- const [pending,edit]=useState<Method>(),[part,partId]=useState(''),[step,stepId]=useState(''),[tab,go]=useState('work')
+ const [pending,edit]=useState<Method>(),[part,partId]=useState(''),[step,stepId]=useState(''),[tab,go]=useState(startCosts&&selected?'costs':'work')
  const [ref,setRef]=useState(''),[busy,work]=useState(false),[pin,setPin]=useState(true)
  const [data,show]=useState<{ctx:Batch,method:Method,live?:Preparation,plan?:RevisionPlan,error?:string,previous?:Edition}>()
  const cuts=useShopCuts(),runs=useSchedule(),other=!!job&&project!==job.project,unsaved=v.dirty||!path
@@ -156,7 +157,7 @@ export function Fabrication(){
  const invalid=!ref.trim()||jobs.some(j=>j.ref.toLowerCase()===ref.trim().toLowerCase())
  const page=other||tab==='history'&&job?'history':!current?'setup':tab
  const diagram=current&&line?live?.diagrams.get(line.op.id):undefined
- if(tab==='costs'&&job)return <JobCosts key={job.key} job={job} current={current} estimate={estimate} stale={stale} save={save}
+ if(tab==='costs'&&job)return <JobCosts compareFirst={startCosts==='compare'} key={job.key} job={job} current={current} estimate={estimate} stale={stale} save={save}
    close={()=>go(current?'work':other?'history':'setup')}/>
  return <div className="deskSplit fabrication">
   <aside className="deskRail">

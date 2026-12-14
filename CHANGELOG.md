@@ -5,6 +5,20 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.16 · Compare real shop costs, bending batches and finish weights
+
+2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.16) · [Source changes from v1.0.0-rc.15](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.15...v1.0.0-rc.16)
+
+- Build tools → Estimate → Rates keeps dated supplier prices and operation times. Preview selected changes by part specification, unit and currency. Keep paid rates and earlier quotes intact.
+- Fabrication → Job costs tracks quantities and labor against one saved bill. Enter hours and minutes, correct totals with history, save paid rates and compare two setups. Private CSVs separate time, price and stock differences.
+- Test bends → Repeatability compares release, springback, centerline radius and pointer offset on matching offcuts. Corrections now use one stock lot and measurement method. A separate check reading is still required.
+- Scale log → Compare finishes counts one result per serial. Check matched bare and finished readings, scale IDs and hardware. Review the median gain against the drawing’s allowance.
+- Five new lessons cover these workflows in Ctrl+K and Quick start.pdf. The drawing format and 53 MCP tools are unchanged.
+
+**At the bench**
+
+Keep private shop backups and internal CSVs separate from customer quotes. Back up your shop settings before upgrading. Use RC16 or later for backups containing the new records. Readings and costs do not certify a physical setup.
+
 ## v1.0.0-rc.15 · Print moving linkages and check a suspension curve against independent data
 
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.15) · [Source changes from v1.0.0-rc.14](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.14...v1.0.0-rc.15)

@@ -161,6 +161,15 @@ Previous file versions and recovery data are in %LOCALAPPDATA%\Velodraft.
 This is a local desktop app. Windows 11 x64 and the Edge WebView2 runtime
 are needed. No developer tools are needed for the packaged version.
 
+PRIVATE WORKSHOP HISTORY
+
+In Build tools, compare test batches by die, process and stock lot. Scale log
+can match bare and finished frames. Estimate > Rates saves supplier offers
+and operation times. Fabrication > Job costs keeps actual quantities by
+setup. Use Shop backups > Include private shop records to save this data.
+Use RC16 or later for backups containing the new records. Send customers
+only the reviewed customer PDF. The internal CSVs contain private data.
+
 OPTIONAL CODEX CONNECTION
 
 After the Velodraft MCP server is registered, start a fresh Codex session.

@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.15"
+    "version": "1.0.0-rc.16"
   },
   "inputs": {
     "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",

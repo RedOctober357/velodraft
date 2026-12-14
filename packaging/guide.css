@@ -29,14 +29,14 @@ h3 b{font-size:13px;display:flex;background:var(--blue);color:white;height:22px;
 .note .head{font-size:10.4px}
 .bench{background:#fff7e9;border-color:var(--amber)}
 .bench .head,.bench p{color:#704100}
-.toc header{margin-bottom:11px}
+.toc{padding-top:28px}.toc header{margin-bottom:7px}.toc footer{padding-top:9px}
 .toc-heading{display:flex;align-items:baseline;column-gap:20px}
 .toc-heading h1{font-size:29px}
 .toc-heading p{color:var(--grey);font-size:14px}
 .index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:26px;margin-top:2px}
-.index article{break-inside:avoid;margin-top:6px}
-.index h2{font-size:16px;font-weight:700;color:var(--blue);letter-spacing:-.36px;margin-bottom:5px}
-.index a{display:flex;gap:5px;min-height:17.4px;border-bottom:1px solid #dfe7f1;align-items:center;font-size:13px}
+.index article{break-inside:avoid;margin-top:5px}
+.index h2{font-size:15.5px;font-weight:700;color:var(--blue);letter-spacing:-.36px;margin-bottom:3px}
+.index a{display:flex;gap:5px;min-height:16.6px;line-height:1.17;border-bottom:1px solid #dfe7f1;align-items:center;font-size:13px}
 .index a b{font-size:13px;color:#566783;font-variant-numeric:tabular-nums;margin-left:auto;font-weight:550}
 .hero header{margin-bottom:0;border:0}
 .hero .logo{font-size:23px;gap:10px}.hero .logo svg{width:33px;height:33px}

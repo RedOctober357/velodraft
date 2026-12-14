@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.15"
+    "version": "1.0.0-rc.16"
   },
   "protocolVersion": "2025-11-25",
   "instructions": "Use new_bike, load_project or read_open_bike for design work. For anonymous packet checks, call packet_review directly. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",

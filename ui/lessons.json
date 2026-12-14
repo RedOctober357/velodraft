@@ -656,7 +656,7 @@
         "Group real readings by die, stock and bend plane. Preserve the raw observations even if a correction changes.",
         [
           "Identify the setup",
-          "Match the machine, groove, tube size, wall, material and orientation. Record the pointer mark and measured lead."
+          "Match the machine, groove, tube size, wall, material, stock lot and orientation. Measure the pointer mark and lead."
         ],
         [
           "Measure springback",
@@ -667,6 +667,25 @@
           "Choose Fresh check and record another bend. Compare the suggested feed and setting with your offcut before saving and linking."
         ],
         "Use the fit only within the observed range and with matching hardware. Retire questionable readings. The workshop backup includes this log."
+      ],
+      [
+        "repeats",
+        "Compare bends across stock lots",
+        "Build tools  /  Test bends  /  Repeatability",
+        "Compare repeated offcuts on one tool. A change between batches is easier to see when the machine inputs stay the same.",
+        [
+          "Identify each batch",
+          "Enter a stock lot and a consistent measurement method. Keep the material, wall, groove, plane and feed end fixed."
+        ],
+        [
+          "Repeat a setting",
+          "Keep the loaded angle and pointer mark identical. Record fresh results on two or more offcuts per lot. Use Repeat setup to recall the inputs."
+        ],
+        [
+          "Compare the spread",
+          "Choose a setting and reference lot. Switch between release, springback, CLR and mark minus lead. Review the raw readings in Setup CSV."
+        ],
+        "A single reading has no spread. Missing lot numbers stay separate from named lots. Only fit readings from the same lot and method inform a correction."
       ],
       [
         "tubeSections",
@@ -707,6 +726,25 @@
         "A complete frame weight replaces all frame estimates, including finish. The local log remains private when you share a bike file."
       ],
       [
+        "finishes",
+        "Compare finish weight",
+        "Build tools  /  Scale log  /  Compare finishes",
+        "Measure how much weight the finish added to several frames. Use one shop ID per physical frame.",
+        [
+          "Weigh bare metal",
+          "Enter the frame ID and scale ID. Check every item on the scale. Use the same scale and checklist after finishing."
+        ],
+        [
+          "Record the coating",
+          "Select Finished frame. Name the finish process and record the new reading. A lower finished weight needs investigation."
+        ],
+        [
+          "Review matched frames",
+          "Filter by design, process or scale. The median counts the latest finished reading per serial once. Compare the gain with the allowance at weigh-in."
+        ],
+        "Use Finish CSV for a private review. A reading from another frame cannot replace the open frame’s weight. Keep a record of the scale conditions."
+      ],
+      [
         "assemblies",
         "Compare complete builds",
         "Build tools  /  Compare builds",
@@ -745,6 +783,25 @@
         "Send only the customer PDF. The estimate CSV and the workshop backup include private information. Check all public text before sharing."
       ],
       [
+        "rates",
+        "Save prices and operation times",
+        "Build tools  /  Estimate  /  Rates",
+        "Keep supplier history separate from a live bill. Save a price, an operation time or both, then preview matching values on the next job.",
+        [
+          "Capture an offer",
+          "Choose Record rates. Pick starting values, an effective date and supplier. Enter prices per listed unit or times in decimal hours."
+        ],
+        [
+          "Keep the evidence",
+          "Select the visible rows to save. Record the invoice in the note. In History, click an item to compare offers from one supplier."
+        ],
+        [
+          "Review the next bill",
+          "Open Use rates. Check the spec, currency and units. Select rates and times independently. Review the proposed cost, then apply."
+        ],
+        "An older offer needs individual review. Custom items match by description, category and unit. Confirm the SKU. Rate history is private."
+      ],
+      [
         "traveler",
         "Track fabrication by part",
         "Build tools  /  Fabrication",
@@ -762,6 +819,44 @@
           "Compare changed steps and replacement sheets. Keep previous entries for reference. Print a part traveler for the bench."
         ],
         "Check both sides independently. An earlier completion on an old setup does not prove the current operation was performed."
+      ],
+      [
+        "jobCosts",
+        "Record actual shop costs",
+        "Build tools  /  Fabrication  /  Job costs",
+        "Track stock used and time spent on one physical frame. An estimate pinned to the saved setup provides the original quantities and rates.",
+        [
+          "Keep a baseline",
+          "Price the bill in Estimate, save the drawing and start a job with the estimate checked. An unpriced setup can accept one estimate later."
+        ],
+        [
+          "Record a running total",
+          "Select an item in Usage. Enter quantity, decimal hours or hours and minutes such as 2:15. Confirm the planned rate or enter the rate paid."
+        ],
+        [
+          "Check the overrun",
+          "Review Breakdown. It separates extra quantity or time, rate changes and the original stock allowance. Corrections stay in History."
+        ],
+        "Leave unknowns open. Use zero for unused items. Cost entries never sign off shop work. Private CSVs include supplier and receipt details."
+      ],
+      [
+        "jobCompare",
+        "Compare costs across jobs",
+        "Build tools  /  Fabrication  /  Job costs  /  Compare jobs",
+        "See which stock, operations and parts changed between two builds. Each job setup keeps its own measurements and costs.",
+        [
+          "Choose both setups",
+          "Pick a job and setup. Open Compare jobs and choose a reference with the same currency, stock accounting and scope."
+        ],
+        [
+          "Read differences",
+          "Changes are selected minus reference. Look for added stock, time and changed unit rates. Finish recording both setups to see total differences."
+        ],
+        [
+          "Check unmatched items",
+          "Review Unmatched for new or changed parts. Repeated custom labels remain separate. Export the comparison as a private CSV."
+        ],
+        "A new setup starts with no costs recorded. Earlier totals stay with the setup where they were recorded. Compare before combining quantities."
       ]
     ]
   ],

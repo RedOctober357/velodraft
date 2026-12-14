@@ -19,6 +19,10 @@ import {forkDxf,frameDxf} from './output/dxf'
 import {csvSet} from './output/tables'
 
 
+import {newJob,prepareJob,standardMethod} from './jobs'
+import {refresh,initialEstimate} from './cost'
+import {makeSample} from './rateHistory'
+import {jobAmounts,recordUsage,pinEstimate,readQuantity} from './jobCosts'
 import {revisionData,sheetChanges} from './revisions'
 import {revisionSheets} from './print/revision'
 import {packetProof,revisionPlan,packetLayout} from './print/changes'
@@ -58,6 +62,15 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const {pats,slayer}=await rpc<import('./slayer').ShopCuts>('shop_miters',{design,saws:shop.saws,slayer:shop.slayer})
  const runs=await rpc<Record<string,Schedule>>('schedules',{design,options:shop.schedule})
  const ctx={doc:next,s,prefs,shop,print:prefs.print,pats,runs,slayer}
+ const {setup}=await prepareJob(ctx,standardMethod)
+ const bill=refresh(initialEstimate(next,path),ctx)
+ const labor=bill.rows.find(r=>r.key==='labor.Notching')!
+ const paid=makeSample(labor,bill.money,bill.date,'actual',{rate:9500,hours:2250,source:'Example shop'},'Test receipt')
+ const opened=pinEstimate(newJob(next,path,'TEST-01',setup),bill,setup.key)
+ const logged=recordUsage(opened,setup.key,labor,{qty:readQuantity('2:15',true),rate:paid.rate,source:paid.source,note:'Sample only'})
+ const result=jobAmounts(logged,logged.editions[0])
+ if(result.recorded!==21375||result.actual!==null||logged.entries.length)throw Error('Private job costs failed.')
+ await rpc('check_workshop',{...backup,book:{version:1,jobs:[logged],rates:[paid],drafts:[bill],scale:[],bends:[],calibrations:[]}})
  const task:Layout={kind:'Pack',id:'all',mode:'both',end:'A',record:true,onlyRecord:false,both:true,notch:false,pack:{weights:true,passes:true,mills:true,fit:true,layouts:true,records:true,stock:true,wraps:true}}
  const pages=produce(ctx,task)
  if(pages.length<29||!(s.m.reach===454))throw Error('Incomplete shop packet.')
@@ -140,6 +153,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

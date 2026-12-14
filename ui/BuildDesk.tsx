@@ -18,6 +18,7 @@ const tabs=[
 export function BuildDesk(){
  const v=useV(),active=tabs.find(([id])=>v.modal===id)??tabs[0]
  const Tab=active[3]
+ React.useEffect(()=>{if(v.sub.startsWith('desk-'))v.setSub('')},[v.sub])
  return <ModalBox wide title="Build tools" tag={v.doc.name+'  /  Rev '+v.doc.revision} extra="buildDesk" foot={<>
    <Button icon={LibraryBig} onClick={()=>v.setModal('dies')}>Bending dies</Button>
    <Button icon={Archive} onClick={()=>v.setModal('workshop')}>Shop backups</Button>

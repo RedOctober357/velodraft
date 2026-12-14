@@ -25,7 +25,7 @@ export function ScaleLogView(){
  const [serial,setSerial]=useState(v.doc.name),[stage,choose]=useState<ScaleLog['stage']>('metal')
  const [date,day]=useState(today),[grams,weigh]=useState(0),[items,set]=useState<string[]>([]),[note,annotate]=useState('')
  const [all,showAll]=useState(false),[checked,accept]=useState(false)
- const [view,pick]=useState('serial'),[scale,device]=useState(''),[process,coat]=useState('')
+ const [view,pick]=useState(v.sub==='desk-finishes'?'finishes':'serial'),[scale,device]=useState(''),[process,coat]=useState('')
  const rows=book.scale.filter(s=>all||s.serial===serial.trim())
  const log=useMemo(()=>finishLog(book.scale),[book.scale])
  const latest=log.find(({f})=>f.serial===serial.trim()&&f.frame===frame)
@@ -151,7 +151,7 @@ export function Offcuts(){
  const [filled,init]=useState(false),[all,showAll]=useState(false)
  const [agreed,agree]=useState(false),[defaultOn,setDefault]=useState(false)
  const [fields,set]=useState(emptyReading)
- const [page,tab]=useState<'log'|'repeat'>('log')
+ const [page,tab]=useState<'log'|'repeat'>(v.sub==='desk-repeats'?'repeat':'log')
  const [key,assign]=useState(uid)
  const update=(p:Partial<Rig>)=>{select({...initial,rig:{...rig,...p}});agree(false);init(true)}
  const load=(id:string,n:number)=>{select(selection(v,id,n,runs[id]));init(true);agree(false)}

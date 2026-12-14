@@ -293,9 +293,33 @@ try{
    await click('Record offcut',dialog);await wait()
   }
   await shot('offcuts')
+  const fill=async(label,n)=>{const c=dialog.getByLabel(label,{exact:true});await c.fill(String(n));await c.blur()}
+  for(const [lot,values] of [['T-603',[12.3,12.4,12.35]],['T-712',[12,12.05,12.12]],['T-940',[12.24,12.16]]]){
+    await fill('Stock lot',lot)
+    for(const n of values){
+      await fill('Loaded angle',14);await fill('Released angle',n);await fill('Released CLR',115)
+      await click('Record offcut',dialog)
+    }
+  }
+  await click('Repeatability',dialog)
+  await choose('Reference lot','T-603',dialog)
+  await dialog.locator('.deskRail').evaluate(e=>e.scrollTop=0)
+  await shot('repeats')
   await click('Scale log',dialog)
   for(const n of [2100,2170]){await field('Scale reading',n,dialog);await click('Record weight',dialog);await wait()}
   await shot('scaleLog')
+  await fill('Scale ID','Bench scale A')
+  for(const [id,grams,finish] of [['PN-101',2110,82],['PN-102',2108,78],['PN-103',2100,88]]){
+     await fill('Frame serial or shop ID',id)
+     await choose('On the scale','metal',dialog)
+     await fill('Scale reading',grams);await click('Record weight',dialog)
+     await fill('Finish process','Powder and clear')
+     await fill('Scale reading',grams+finish);await click('Record weight',dialog)
+  }
+  await click('Compare finishes',dialog)
+  await choose('Finish type','=Powder and clear',dialog)
+  await dialog.locator('.deskRail').evaluate(e=>e.scrollTop=0)
+  await shot('finishes')
   await click('Compare builds',dialog)
   for(const [label,id] of [['Fork','lyrik150'],['Rear wheel','mx25'],['Seatpost','v3-31.6-150'],['Cranks','xxwide']]){
    await choose(label,id,dialog);await dialog.locator('[data-build-status]').waitFor()
@@ -311,6 +335,23 @@ try{
     const control=dialog.getByLabel(label,{exact:true});await control.fill(s);await control.blur()
   }
   await shot('costs')
+  // The practice quotes and readings here use generated values only.
+  await click('Rates',dialog)
+  const capture=dialog.getByTestId('rate-book')
+  await choose('Rate category','Labor',capture)
+  await field('Supplier for all selected','Ridge Frame Works',capture)
+  await field('Private note or invoice','Autumn practice',capture)
+  await field('Save rate for Notching',110,capture)
+  await field('Save hours for Notching',2.5,capture)
+  await click('Save 1 record',capture)
+  await click('Use rates',capture)
+  await capture.getByLabel('Use price for Notching',{exact:true}).check()
+  await capture.getByLabel('Use hours for Notching',{exact:true}).check()
+  await click('Notching',capture)
+  await shot('rates')
+  await click('Estimate',capture)
+  await field('Notching quantity',2,dialog)
+
   await click('Fabrication',dialog)
   const jobs=dialog.locator('.fabrication')
   await field('Job number','PINE-01',jobs)
@@ -319,6 +360,42 @@ try{
   await click('Start job',jobs)
   await jobs.locator('[data-op="dt.B"]').click()
   await shot('traveler')
+  const jc=dialog.locator('.jobCosts')
+  const expenses=async(time,rate)=>{
+    await click('Job costs',jobs)
+    await jc.locator('.jcInput').waitFor()
+    await choose('Show job costs','Labor',jc)
+    await jc.locator('.jcPick').filter({hasText:'Notching'}).click()
+    await field('Total hours',time,jc)
+    await jc.getByRole('checkbox',{name:/Use planned rate/}).uncheck()
+    await field('Rate per h (USD)',rate,jc)
+    await field('Operator or shop','Ridge Frame Works',jc)
+    await click('Record total',jc)
+    await choose('Show job costs','All',jc)
+    await jc.getByLabel('Select priced open items').check()
+    await click('Record as planned',jc);await jc.getByRole('button',{name:/Confirm .* totals/}).click()
+    await choose('Show job costs','Open',jc)
+    for(let i=0;i<30;i++){
+      const item=jc.locator('.jcPick').first()
+      if(!await item.count())break
+      await item.click()
+      await jc.getByRole('button',{name:/^Use [0-9]/}).first().click()
+      await click('Record total',jc)
+    }
+    await choose('Show job costs','Labor',jc)
+    await jc.locator('.jcPick').filter({hasText:'Notching'}).click()
+    await jc.getByText('All items recorded').waitFor()
+  }
+  await expenses('2:15',95)
+  await shot('jobCosts')
+  await click('Back to job',jc)
+  await click('New job',jobs)
+  await field('Job number','PINE-02',jobs)
+  await click('Start job',jobs)
+  await expenses('2:45',110)
+  await click('Compare jobs',jc)
+  await choose('Show compared items','Differences',jc)
+  await shot('jobCompare')
  })
  await run('suspension',async()=>{
   const studio=p.getByTestId('suspension')

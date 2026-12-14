@@ -216,9 +216,9 @@ function Comparison({a,b}:{a:JobAmounts,b:JobAmounts}){
  </>
 }
 
-export function JobCosts({job,current,estimate,stale,save,close}:{job:WorkOrder,current:boolean,estimate?:Estimate,stale:boolean,save:SaveJob,close:()=>void}){
+export function JobCosts({job,current,estimate,stale,save,close,compareFirst}:{compareFirst?:boolean,job:WorkOrder,current:boolean,estimate?:Estimate,stale:boolean,save:SaveJob,close:()=>void}){
  const v=useV(),book=journal(v.prefs),latest=lastSetup(job)
- const [version,pick]=useState(latest.key),[page,go]=useState<Page>('actual'),[item,choose]=useState('')
+ const [version,pick]=useState(latest.key),[page,go]=useState<Page>(compareFirst&&latest.estimate?'compare':'actual'),[item,choose]=useState('')
  const [ref,compare]=useState(''),[ask,confirm]=useState(false)
  const setup=job.editions.find(s=>s.key===version)??latest
  const a=useMemo(()=>setup.estimate?jobAmounts(job,setup):null,[job,setup])

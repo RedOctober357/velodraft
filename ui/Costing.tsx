@@ -16,7 +16,7 @@ import {keepActual,rateMatch} from './rateHistory'
 const publicTitle=(scope:string)=>scope==='full'?'Custom complete bicycle':'Custom bicycle frame'
 export function Costing(){
  const v=useV(),book=journal(v.prefs),{doc,s}=v,runs=useSchedule()
- const [historical,view]=useState(''),[page,show]=useState('estimate'),[group,filter]=useState('All')
+ const [historical,view]=useState(''),[page,show]=useState(v.sub==='desk-rates'?'rates':'estimate'),[group,filter]=useState('All')
  const [ask,confirm]=useState(''),[labor,setLabor]=useState<number|null>(null)
  const [code,currency]=useState(''),[busy,work]=useState(false)
  const key=fileKey(doc,v.path)
