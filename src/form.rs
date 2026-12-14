@@ -108,17 +108,9 @@ pub fn head_dia(g:&Geometry,t:&Profile,d:f64,l:f64)->f64{
     let outer=if d<l/2.{t.h}else{t.h2};
     lerp(outer,g.head_waist,((x-g.head_flat)/g.head_transition.max(0.01)).clamp(0.,1.))
 }
-pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Member{
-    with_corners(id,a,b,t,g,issues,None)
-}
-pub(crate) fn with_corners(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>,custom:Option<Vec<(V,f64)>>)->Member{
-    let chord=a.distance(b);
-    let mut ok=true;
-    let mut bad=|msg:&str|{
-        ok=false;
-        issues.push(Issue{target:Some("bend".into()),level:"error".into(),area:id.into(),text:format!("{}{} · {}",t.label,if id.ends_with('L'){" (left)"}else{""},msg)});
-    };
-    let (corners,draw_end,overrun)=match custom.map_or_else(||corners(id,a,b,t),|c|Ok((c,b,0.))){Ok(v)=>v,Err(msg)=>{bad(&msg);(vec![],b,0.)}};
+/// Shared tangent and circular centerline construction. Both stock
+/// profiles and moving arms pass their actual three-dimensional corners.
+pub(crate) fn form_bends(a:V,draw_end:V,corners:&[(V,f64)],extent:f64,bad:&mut dyn FnMut(&str))->(Vec<FormedBend>,f64,V){
     let mut bends=Vec::new();
     let mut d=0.;
     let mut cursor=a;
@@ -146,7 +138,7 @@ pub(crate) fn with_corners(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Ve
             bad(&format!("Bend {} overlaps a tangent or joint. Move the start or reduce the radius.",i+1));
             continue
         }
-        if 2.*radius<=t.extent(){
+        if 2.*radius<=extent{
             bad(&format!("Bend {} has no inside radius.",i+1));
         }
         d+=travel.max(0.);
@@ -157,6 +149,21 @@ pub(crate) fn with_corners(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Ve
         d+=arc;
         cursor=end;
     }
+    (bends,d,cursor)
+}
+
+pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Member{
+    with_corners(id,a,b,t,g,issues,None)
+}
+pub(crate) fn with_corners(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>,custom:Option<Vec<(V,f64)>>)->Member{
+    let chord=a.distance(b);
+    let mut ok=true;
+    let mut bad=|msg:&str|{
+        ok=false;
+        issues.push(Issue{target:Some("bend".into()),level:"error".into(),area:id.into(),text:format!("{}{} · {}",t.label,if id.ends_with('L'){" (left)"}else{""},msg)});
+    };
+    let (corners,draw_end,overrun)=match custom.map_or_else(||corners(id,a,b,t),|c|Ok((c,b,0.))){Ok(v)=>v,Err(msg)=>{bad(&msg);(vec![],b,0.)}};
+    let (mut bends,mut d,mut cursor)=form_bends(a,draw_end,&corners,t.extent(),&mut bad);
     if !ok {bends.clear();d=0.;cursor=a;}
     let last=if ok{draw_end}else{b};
     let length=d+cursor.distance(last);

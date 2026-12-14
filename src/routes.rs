@@ -38,6 +38,10 @@ impl Default for Cable {
     fn default()->Self{Self{pins:vec![],bow:100.,hidden:false,manual:false}}
 }
 
+pub fn other_arm(target:&str)->bool{
+    matches!(target,"ABL"|"ARL"|"AFL"|"AEL"|"RFL"|"BCL"|"BRL"|"CRL"|"JHL")
+}
+
 pub fn validate(d:&Design)->Result<(),String>{
     for (key,line) in &d.cables {
         if !matches!(key.as_str(),"frontBrake"|"brake"|"shift"|"dropper"|"power"){
@@ -47,7 +51,7 @@ pub fn validate(d:&Design)->Result<(),String>{
             return Err("Use 0–200% cockpit sweep and at most 64 sketch points per cable.".into())
         }
         for pin in &line.pins{
-            if !matches!(pin.target.as_str(),"free"|"fork"|"dt"|"st"|"ht"|"tt"|"cs"|"csL"|"ss"|"ssL"|"brace"|
+            if !other_arm(&pin.target)&&!matches!(pin.target.as_str(),"free"|"fork"|"dt"|"st"|"ht"|"tt"|"cs"|"csL"|"ss"|"ssL"|"brace"|
                 "AB"|"AR"|"AF"|"AE"|"RF"|"BC"|"BR"|"CR"|"JH"|"RM"|"MN"){
                 return Err(format!("Unknown cable attachment '{}'.",pin.target))
             }

@@ -42,6 +42,8 @@ pub struct Kit {
     pub banks: BTreeMap<String, plates::Bank>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plates: Option<plates::Setup>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub members: BTreeMap<String, members::PairSpec>,
     pub bridge: bool,
     pub bridge_at: f64,
     pub bridge_od: f64,
@@ -99,6 +101,7 @@ impl Default for Kit {
             bearing_count: 2,
             banks: BTreeMap::new(),
             plates: None,
+            members: BTreeMap::new(),
             bridge: false,
             bridge_at: 0.68,
             bridge_od: 16.,
@@ -289,6 +292,11 @@ pub fn bars(a: &Assembly, p: &Pose, hub: f64) -> Vec<Bar> {
                 }
             };
             let code = format!("{}{}", KEYS[i], KEYS[j]);
+            if class == "tube" && let Some(spec) = h.members.get(&code) {
+                let route = members::trace(a,p,hub,(i,j),side,spec.at(side));
+                route.add_bars(&code,part,side,&mut list);
+                return;
+            }
             let lower = matches!(code.as_str(), "AB" | "AR") && a.layout != Layout::Twin
                 || a.layout == Layout::Twin && code == "BR";
             let upper = match a.layout {
@@ -376,6 +384,15 @@ pub fn bars(a: &Assembly, p: &Pose, hub: f64) -> Vec<Bar> {
         };
         let pos = |side: usize| {
             let u = h.bridge_at;
+            let (key,at) = match a.layout {
+                Layout::Direct => ("RF",u),
+                Layout::Twin => ("CR",1.-u),
+                _ => ("BC",u),
+            };
+            if let Some(spec) = h.members.get(key) {
+                let ids = if a.layout == Layout::Twin {(j,i)} else {(i,j)};
+                return members::trace(a,p,hub,ids,side,spec.at(side)).at(at);
+            }
             let fraction = if i == R || i == B { 1. - u } else { u };
             let amplitude = if fraction < h.flare_at {
                 fraction / h.flare_at
@@ -463,8 +480,10 @@ pub fn tube_mass(a: &Assembly, p: &Pose, hub: f64) -> f64 {
         .iter()
         .filter(|s| s.class == "tube")
         .map(|s| {
-            let thickness = h.wall.min(s.radius);
-            PI * thickness * (2. * s.radius - thickness) * s.length * h.density / 1000.
+            let stock = h.members.get(&s.code).map(|pair| pair.at(usize::from(s.side=="Non-drive")));
+            let thickness = stock.and_then(|m|m.wall).unwrap_or(h.wall).min(s.radius);
+            let density = stock.and_then(|m|m.density).unwrap_or(h.density);
+            PI * thickness * (2. * s.radius - thickness) * s.length * density / 1000.
         })
         .sum()
 }
@@ -572,11 +591,18 @@ pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
     }
     let bars = bars(a, p, hub);
     let mut seen = BTreeSet::new();
+    let mut held = BTreeSet::new();
+    for row in members::study(a,p,hub,false) {
+        for why in row.holds {
+            holds.push(format!("{} {} · {}",row.code,row.side,why));
+        }
+    }
     for k in bars.iter().filter(|k| k.class == "tube" && k.code != "BRG") {
+        if !seen.insert((&k.code, k.side)) { continue; }
         let radius=|key:char|piv.iter().find(|j|j.id.starts_with(key)).map_or(h.bearing_od/2.,|b|b.bearing.od/2.);
         let required=k.code.chars().map(radius).sum::<f64>();
         let span=bars.iter().filter(|b|b.code==k.code&&b.side==k.side).map(|b|b.length).sum::<f64>();
-        if span <= required && seen.insert(&k.code) {
+        if span <= required && held.insert(&k.code) {
             holds.push(format!(
                 "{} pivot envelopes overlap. Check the bosses.",
                 k.code

@@ -118,7 +118,12 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !(raw["version"]==1||raw["version"]==2||raw["version"]==3||raw["version"]==4||raw["version"]==5||raw["version"]==6){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["format"]!=FORMAT || !(raw["version"]==1||raw["version"]==2||raw["version"]==3||raw["version"]==4||raw["version"]==5||raw["version"]==6||raw["version"]==7){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["version"]==7 && !raw["design"]["linkage"]["hardware"]["members"].as_object().is_some_and(|m|!m.is_empty())
+        && !raw["design"]["cables"].as_object().is_some_and(|c|c.values().any(|r|
+            r["pins"].as_array().is_some_and(|pins|pins.iter().any(|p|p["target"].as_str().is_some_and(crate::routes::other_arm))))) {
+        return Err("Missing moving arm data in the v7 drawing.".into())
+    }
     if raw["version"]==6 && !(
         raw["design"]["linkage"]["hardware"]["banks"].as_object().is_some_and(|m|m.values().any(|b|b["extension"].is_object())) ||
         raw["design"]["linkage"]["hardware"]["plates"]["axles"].as_object().is_some_and(|m|!m.is_empty())) {

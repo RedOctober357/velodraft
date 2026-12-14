@@ -13,15 +13,15 @@ pub(super) fn cylinder(piece: &Envelope, p: &Pose) -> Solid {
     }
 }
 
-pub(super) fn bands(a: &Assembly, p: &Pose, drive: bool) -> Vec<serde_json::Value> {
-    plates::axle::envelopes(a, p)
+pub(super) fn bands(a: &Assembly, p: &Pose, hub: f64, drive: bool) -> Vec<serde_json::Value> {
+    plates::axle::combined(a, p, hub)
         .iter()
         .filter(|e| e.part.side == if drive { 1 } else { -1 })
         .map(|q| {
             let c = cylinder(q, p);
             let band = c.radial(O);
             let (lo, hi) = if drive { (c.lo, c.hi) } else { (-c.hi, -c.lo) };
-            serde_json::json!({"key":format!("{}-{}",KEYS[q.pivot],q.part.kind),
+            serde_json::json!({"key":q.label(),
                 "r0":band.low,"r1":band.high,"z0":lo,"z1":hi})
         })
         .collect()
@@ -31,7 +31,7 @@ pub(super) fn sweep(
     cfg: &Fixture,
     scan: &mut Scan,
     a: &Assembly,
-    spec: &plates::Setup,
+    spec: Option<&plates::Setup>,
     bars: &[Bar],
     damper: &[Bar],
 ) {
@@ -41,24 +41,40 @@ pub(super) fn sweep(
         let sign = piece.part.side as f64;
         let hand = if sign > 0. { "Drive" } else { "Non-drive" };
         let id = KEYS[piece.pivot];
-        let desc = || format!("{id}-{}", piece.part.kind);
+        let desc = || piece.label();
+        let target = piece.member.is_some();
         scan.add(
-            "Tire / plate hardware",
+            if target {
+                "Tire / arm targets"
+            } else {
+                "Tire / plate hardware"
+            },
             hand,
             desc,
             body.hoop(p[R], cfg.bike.rear_radius, cfg.rear_tire),
         );
         for item in cfg.frame.iter().chain(cfg.post.iter()) {
             scan.add(
-                "Plate hardware / frame",
+                if target {
+                    "Arm target / frame"
+                } else {
+                    "Plate hardware / frame"
+                },
                 hand,
                 || format!("{} · {}", desc(), item.part),
                 body.capsule(item),
             );
         }
         for item in damper {
+            if target && matches!(piece.pivot, E | F) && item.code != "RES" {
+                continue;
+            }
             scan.add(
-                "Plate hardware / shock",
+                if target {
+                    "Arm target / shock"
+                } else {
+                    "Plate hardware / shock"
+                },
                 hand,
                 || format!("{} · {}", desc(), item.part),
                 body.capsule(item),
@@ -69,16 +85,26 @@ pub(super) fn sweep(
             .filter(|b| b.class != "plate" && (b.code == "BRG" || !b.code.contains(id)))
         {
             scan.add(
-                "Plate hardware / arm",
+                if target {
+                    "Arm target / arm"
+                } else {
+                    "Plate hardware / arm"
+                },
                 hand,
                 || format!("{} · {} {}", desc(), item.code, item.side),
                 body.capsule(item),
             );
         }
-        if a.layout == Layout::Six {
+        if (target || a.layout == Layout::Six)
+            && let Some(spec) = spec
+        {
             for (key, other) in bodies(a, spec, p, sign).filter(|(name, _)| !name.contains(id)) {
                 scan.add(
-                    "Hardware / other plate",
+                    if target {
+                        "Arm target / plate"
+                    } else {
+                        "Hardware / other plate"
+                    },
                     hand,
                     || format!("{} · {key}", desc()),
                     body.separation(&other),
@@ -87,9 +113,13 @@ pub(super) fn sweep(
         }
         for other in cfg.hardware[..i].iter().filter(|q| q.pivot != piece.pivot) {
             scan.add(
-                "Plate hardware / hardware",
+                if target {
+                    "Arm target / hardware"
+                } else {
+                    "Plate hardware / hardware"
+                },
                 hand,
-                || format!("{} · {}-{}", desc(), KEYS[other.pivot], other.part.kind),
+                || format!("{} · {}", desc(), other.label()),
                 body.separation(&cylinder(other, p)),
             );
         }
@@ -98,7 +128,11 @@ pub(super) fn sweep(
             for (index, (r, z)) in cfg.rings.iter().enumerate() {
                 let w = cfg.ring_thick.max(0.) / 2.;
                 scan.add(
-                    "Ring / plate hardware",
+                    if target {
+                        "Ring / arm targets"
+                    } else {
+                        "Ring / plate hardware"
+                    },
                     hand,
                     || format!("{} · ring {}", desc(), index + 1),
                     body.ring(&band, (r - 14.).max(0.), *r, z - w, z + w),
@@ -111,7 +145,11 @@ pub(super) fn sweep(
                 let lo = w[0][1].min(w[1][1]);
                 let hi = w[0][1].max(w[1][1]) + cfg.crank_thick.max(0.);
                 scan.add(
-                    "Crank / plate hardware",
+                    if target {
+                        "Crank / arm targets"
+                    } else {
+                        "Crank / plate hardware"
+                    },
                     hand,
                     || format!("{} · {} arm envelope", desc(), arms.source),
                     body.ring(&band, w[0][0], w[1][0], sign * lo, sign * hi),

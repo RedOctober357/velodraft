@@ -608,8 +608,29 @@ fn solids(t: &Trial, h: &Hole, ends: &[End; 2], paths: &[Path]) -> Vec<Part> {
 }
 
 pub(in crate::linkage) struct Envelope {
+    pub member: Option<&'static str>,
     pub pivot: usize,
     pub part: Part,
+}
+
+impl Envelope {
+    pub fn label(&self) -> String {
+        let id = KEYS[self.pivot];
+        self.member.map_or_else(
+            || format!("{id}-{}", self.part.kind),
+            |code| format!("{code}-{id}"),
+        )
+    }
+}
+
+pub(in crate::linkage) fn combined(a: &Assembly, p: &Pose, hub: f64) -> Vec<Envelope> {
+    let mut items = envelopes(a, p);
+    items.extend(members::targets(a, p, hub).into_iter().map(|b| Envelope {
+        member: Some(b.code),
+        pivot: b.pivot,
+        part: Part::new("target", b.side, b.low, b.high, Some(b.diameter), 0.),
+    }));
+    items
 }
 
 /// Construct once per sweep. Only external hardware is included. The
@@ -649,12 +670,20 @@ pub(in crate::linkage) fn envelopes(a: &Assembly, p: &Pose) -> Vec<Envelope> {
                     if z1 - z0 > EPS {
                         let sign = side as f64;
                         let part = Part::new(name, side, z0 * sign, z1 * sign, Some(od), bore(&h));
-                        items.push(Envelope { pivot, part });
+                        items.push(Envelope {
+                            pivot,
+                            part,
+                            member: None,
+                        });
                     }
                 }
                 for &part in &plan.parts {
                     if part.kind != "shaft" && part.od.is_some() {
-                        items.push(Envelope { pivot, part });
+                        items.push(Envelope {
+                            pivot,
+                            part,
+                            member: None,
+                        });
                     }
                 }
             }
@@ -680,7 +709,11 @@ pub(in crate::linkage) fn envelopes(a: &Assembly, p: &Pose) -> Vec<Envelope> {
                                 e.diameter,
                                 j.bearing.id,
                             );
-                            items.push(Envelope { pivot, part });
+                            items.push(Envelope {
+                                pivot,
+                                part,
+                                member: None,
+                            });
                         }
                     }
                 }

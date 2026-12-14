@@ -304,7 +304,7 @@ impl Fixture {
             }
         }
         Self {
-            hardware:plates::axle::envelopes(m.spec,&m.base),
+            hardware:plates::axle::combined(m.spec,&m.base,g.hub_width),
             frame,
             post,
             arms,
@@ -377,7 +377,15 @@ fn rear(cfg: &Fixture, m: &Mechanism, p: &State, rows: &mut Rows) {
         minimum: kit.minimum,
     };
     let tire_gap = |bar: &Bar| tire(bar.start, bar.end, bar.radius, r, rr, cfg.rear_tire);
-    let bars = hardware::bars(a, &p.p, cfg.hub);
+    let mut bars = hardware::bars(a, &p.p, cfg.hub);
+    if !kit.members.is_empty() {
+        // Enclose each true circular arc between rendered chord stations.
+        for bar in &mut bars {
+            if bar.length > bar.start.distance(bar.end)+1e-10 {
+                bar.radius += members::MAX_SAG;
+            }
+        }
+    }
     let mut damper = hardware::shock(a, &p.p);
     if kit.shock_fit.is_some() {
         shock_sweep::rear(cfg,&mut scan,a,&bars,&shock_sweep::parts(a,&p.p,&damper));
@@ -427,6 +435,12 @@ fn rear(cfg: &Fixture, m: &Mechanism, p: &State, rows: &mut Rows) {
         if bar.class=="plate"&&plates::active(a).is_some(){continue}
         let side = bar.side;
         let desc = || format!("{} · {}", bar.code, bar.part);
+        if kit.members.contains_key(&bar.code) {
+            for tube in cfg.frame.iter().chain(cfg.post.iter()) {
+                scan.add("Moving tube / frame", side, ||format!("{} · {}",bar.code,tube.part),
+                    segment(bar.start,bar.end,tube.start,tube.end,bar.radius,tube.radius));
+            }
+        }
         scan.add(
             if bar.code == "BRG" {
                 "Tire / bridge"
@@ -725,14 +739,14 @@ pub fn component_checks(d: &Design, s: &mut Solved) -> Result<()> {
             );
         }
         let (key, drive) = match g.check.as_str() {
-            "Crank / links" | "Crank / plate hardware" | "Crank / plates" | "Crank / reservoir" | "Crank / shock" => {
+            "Crank / links" | "Crank / arm targets" | "Crank / plate hardware" | "Crank / plates" | "Crank / reservoir" | "Crank / shock" => {
                 if g.side == "Drive" {
                     ("csArmGap", true)
                 } else {
                     ("csLArmGap", false)
                 }
             }
-            "Ring / links" | "Ring / plate hardware" | "Ring / plates" | "Ring / reservoir" | "Ring / shock" => ("ringGap", true),
+            "Ring / links" | "Ring / arm targets" | "Ring / plate hardware" | "Ring / plates" | "Ring / reservoir" | "Ring / shock" => ("ringGap", true),
             _ => continue,
         };
         if g.value >= s.m[key] {
@@ -750,7 +764,7 @@ pub fn component_checks(d: &Design, s: &mut Solved) -> Result<()> {
                 if drive { "cs" } else { "csL" }.into(),
                 serde_json::json!({
                     "gap":g,"origin":p.source,"outline":if drive{&p.right}else{&p.left},"bars":bars,
-                    "plates":plate_sweep::bands(a,&instant.p,drive),"shock":shock_sweep::bands(a,&instant.p)
+                    "plates":plate_sweep::bands(a,&instant.p,d.g.hub_width,drive),"shock":shock_sweep::bands(a,&instant.p)
                 }),
             );
         }

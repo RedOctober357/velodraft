@@ -276,24 +276,23 @@ fn bodies<'a>(
 
 /// Radial projection of the filled plate at the actual crank witness.
 /// Coordinates are distances from the BB and positive offsets on this side.
-pub(super) fn bands(a: &Assembly, p: &Pose, drive:bool) -> Vec<serde_json::Value> {
+pub(super) fn bands(a: &Assembly, p: &Pose, hub:f64, drive:bool) -> Vec<serde_json::Value> {
     let Some(spec) = plates::active(a) else {
-        return vec![];
+        return axle_sweep::bands(a,p,hub,drive);
     };
     bodies(a, spec, p, 1.)
         .map(|(tag, body)| {
             let r = body.radial(O);
             serde_json::json!({"key":tag, "r0":r.low, "r1":r.high, "z0":body.lo,"z1":body.hi})
         })
-        .chain(axle_sweep::bands(a,p,drive))
+        .chain(axle_sweep::bands(a,p,hub,drive))
         .collect()
 }
 
 pub(super) fn sweep(cfg: &Fixture, scan: &mut Scan, a: &Assembly, bars: &[Bar], damper: &[Bar]) {
-    let Some(spec) = plates::active(a) else {
-        return;
-    };
+    let spec = plates::active(a);
     axle_sweep::sweep(cfg,scan,a,spec,bars,damper);
+    let Some(spec) = spec else {return;};
     let p = scan.pos.p;
     for (hand, sign) in [("Drive", 1.), ("Non-drive", -1.)] {
         let mut prior = None;

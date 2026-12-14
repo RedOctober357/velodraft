@@ -75,6 +75,19 @@ pub fn merge_spec(doc: &mut Value, patch: &Value) -> Result<()> {
         }
     }
     project::merge(&mut out, patch);
+    // A moving member owns both sides of its trial. Removing one pair
+    // restores just those links to the simple layout.
+    if let Some(released) = patch["hardware"]["members"].as_object()
+        && let Some(items) = out["hardware"]["members"].as_object_mut()
+    {
+        for (id, v) in released {
+            if v.is_null() {
+                check(members::codes(layout).contains(&id.as_str()),
+                    &format!("No moving tube {id} on this layout."))?;
+                items.remove(id);
+            }
+        }
+    }
     // Null releases one trial without disturbing the other pivots.
     if let Some(released) = patch["hardware"]["plates"]["axles"].as_object()
         && let Some(items) = out["hardware"]["plates"]["axles"].as_object_mut()

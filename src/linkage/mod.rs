@@ -12,6 +12,7 @@ pub mod editing;
 pub mod forces;
 pub mod graph;
 pub mod hardware;
+pub mod members;
 pub mod motion;
 pub mod plates;
 pub mod shocks;
@@ -288,6 +289,7 @@ impl Assembly {
         }
         self.hardware.validate()?;
         plates::validate(self)?;
+        members::validate(self)?;
         Ok(())
     }
 }
@@ -436,11 +438,13 @@ pub fn frame(a: &Assembly, p: &Pose, hub: f64) -> serde_json::Value {
         .iter()
         .map(|k| KEYS[*k])
         .collect::<Vec<_>>();
-    serde_json::json!({"points":a.points_at(p),"pivots":pivots,
+    let mut data=serde_json::json!({"points":a.points_at(p),"pivots":pivots,
         "bars":hardware::bars(a,p,hub), "shock":hardware::shock(a,p),"reservoir":shocks::reservoir(a,p),
         "joints":plates::joints(a),
         "idler":if a.idler(){Some(if a.under{-(a.idler_teeth as f64)}else{a.idler_teeth as f64})}else{None},
-        "chain":a.chain!=Chain::None})
+        "chain":a.chain!=Chain::None});
+    if !a.hardware.members.is_empty() {data["targets"]=serde_json::json!(members::targets(a,p,hub));}
+    data
 }
 pub fn apply(d: &Design, a: &Assembly, s: &mut crate::model::Solved) -> Result<()> {
     let m = motion::Mechanism::new(a, s.p["rear"])?;

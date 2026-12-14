@@ -1,0 +1,125 @@
+{
+  "name": "Moving arm practice",
+  "layout": "horst",
+  "patch": {
+    "linkage": {
+      "hardware": {
+        "plates": {
+          "enabled": true,
+          "seats": {
+            "C": {
+              "supportWidth": 22
+            }
+          }
+        },
+        "members": {
+          "AB": {
+            "drive": {
+              "material": "Steel",
+              "lead": 24,
+              "tail": 15,
+              "dieClock": 90,
+              "od": 19,
+              "wall": 0.9,
+              "start": {
+                "target": {
+                  "diameter": 34,
+                  "width": 24,
+                  "center": 34
+                }
+              },
+              "finish": {
+                "shift": -15,
+                "target": {
+                  "diameter": 32,
+                  "width": 24
+                }
+              },
+              "bends": [
+                {
+                  "at": 25,
+                  "outward": 19,
+                  "rise": 4,
+                  "radius": 101.6
+                },
+                {
+                  "at": 65,
+                  "outward": 9,
+                  "rise": 10,
+                  "radius": 101.6
+                }
+              ]
+            },
+            "left": {
+              "material": "Steel",
+              "lead": 24,
+              "tail": 15,
+              "dieClock": 90,
+              "od": 19,
+              "wall": 0.9,
+              "start": {
+                "target": {
+                  "diameter": 34,
+                  "width": 24,
+                  "center": 34
+                }
+              },
+              "finish": {
+                "shift": -15,
+                "target": {
+                  "diameter": 32,
+                  "width": 24
+                }
+              },
+              "bends": [
+                {
+                  "at": 27,
+                  "outward": 20,
+                  "rise": 7,
+                  "radius": 101.6
+                },
+                {
+                  "at": 63,
+                  "outward": 12,
+                  "rise": 5,
+                  "radius": 101.6
+                }
+              ]
+            }
+          },
+          "BC": {
+            "drive": {
+              "material": "Steel",
+              "lead": 20,
+              "tail": 20,
+              "dieClock": 90,
+              "od": 16,
+              "wall": 0.8,
+              "start": {
+                "shift": 13,
+                "target": {
+                  "diameter": 30,
+                  "width": 22
+                }
+              },
+              "finish": {
+                "target": {
+                  "diameter": 30,
+                  "width": 22
+                }
+              },
+              "bends": [
+                {
+                  "at": 58,
+                  "outward": 7,
+                  "rise": -5,
+                  "radius": 88.9
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

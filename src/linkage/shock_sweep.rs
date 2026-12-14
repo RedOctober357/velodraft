@@ -213,11 +213,18 @@ pub(in crate::linkage::clearance) fn rear(
         // The simple capsule model is replaced, not supplemented, by
         // these measured shock sections. Include all known external parts.
         for piece in &cfg.hardware {
+            let target = piece.member.is_some();
+            if !res && target && matches!(piece.pivot,E|F) { continue }
             let solid = axle_sweep::cylinder(piece, &p);
             scan.add(
-                if res { "Plate hardware / reservoir" } else { "Plate hardware / shock" },
+                match (target,res) {
+                    (true,true) => "Arm target / reservoir",
+                    (true,false) => "Arm target / shock",
+                    (false,true) => "Plate hardware / reservoir",
+                    (false,false) => "Plate hardware / shock",
+                },
                 if piece.part.side > 0 { "Drive" } else { "Non-drive" },
-                || format!("{}-{} · {name}", KEYS[piece.pivot], piece.part.kind),
+                || format!("{} · {name}", piece.label()),
                 item.plate(&solid),
             );
         }
