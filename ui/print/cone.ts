@@ -4,7 +4,7 @@
 import {Pattern,shopName} from '../types'
 import {pt,fmt,off,mid} from '../math'
 import {Sheet,C} from './draft'
-import {receive,stripeWord,doubleWord} from '../shop'
+import {receive,wrapMark} from '../shop'
 
 export function sector(r0:number,k:number,d:number,fraction:number){
  const slant=Math.hypot(1,k),theta=(fraction-.5)*2*Math.PI
@@ -45,8 +45,8 @@ export function conePanel(p:Pattern,land=37,name=''){
  for(let i=1;i<cut.length;i++)if(p.source[i])q.lines([cut[i-1],cut[i]],.4,C.orange)
  q.layer='NOTES'
  q.text(w/2,5.1,p.end+'  /  '+receive(p.into).toUpperCase(),3,C.ink,'bold','middle',w-2)
- word(0,-2.2,'SINGLE  ·  '+stripeWord(p.id).toUpperCase(),C.blue,2.47)
- word(.25,-2.2,'DOUBLE  ·  '+doubleWord(p.id).toUpperCase(),C.orange,2.53)
+ word(0,-2.2,wrapMark(p.id),C.blue,2.47)
+ word(.25,-2.2,wrapMark(p.id,true),C.orange,2.53)
  if(h>65)word(.5,-5,name||shopName(p.id),C.muted,2.55)
  word(.5,1,p.end+'   /   KEEP',C.ink,3.9)
  if(h>58)word(.5,7,'TAPERED',C.blue,2.7)

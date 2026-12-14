@@ -195,8 +195,9 @@ fn rack(v:&Value)->Check{
     }
     Ok(())
 }
+const PACKET_SECTIONS:&str="geometry spec cables fork forkFull weights wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills passes contacts guides wraps strips layouts frame";
 fn packet(v:&Value)->Check{
-    let sections="geometry spec cables fork forkFull weights wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills passes contacts guides wraps strips layouts frame";
+    let sections=PACKET_SECTIONS;
     fields(v,"packet selection",&format!("{sections} scope byTube longWraps"))?;
     if v.get("scope").is_some(){
         options(v,"scope","all main stays csPair ssPair tt dt st ht bb cs csL ss ssL brace cbr sbr fork fb fbL fc fcL fs")?;

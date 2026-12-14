@@ -1,4 +1,4 @@
-import {Tube,Scene,Schedule,profile,activeIds,shopName} from './types'
+import {pairedStock,Tube,Scene,Schedule,profile,activeIds,shopName} from './types'
 import {commonCrop,endButts,variableOD,stateName} from './stockFit'
 import {formatOD,diameters} from './stock'
 import {compact} from './math'
@@ -61,7 +61,7 @@ export type Plan={needs:Requirement[],bars:Bar[],assigned:number,unmatched:numbe
 // the native schedule. Nothing in the project changes during review.
 export function positionLot(ctx:Use,r:Requirement,l:Lot){
  const {doc,s,runs}=ctx
- const linked=/^(cs|ss)L?$/.test(r.id)&&!doc.design.g.asymmetric
+ const linked=pairedStock(r.id,doc.design.g.asymmetric)
  const ids=linked?[r.id.slice(0,2),r.id.slice(0,2)+'L']:[r.id]
  if(!match(r.t,l)||validateLot(l))return
  const usable=l.length-l.loss
@@ -94,29 +94,40 @@ export function positionLot(ctx:Use,r:Requirement,l:Lot){
 const up=(mm:number)=>Math.ceil(mm*100-1e-6),down=(mm:number)=>Math.floor(mm*100+1e-6)
 const usable=(l:Lot)=>down(l.length-l.loss)
 type Choice={bars:number,total:number,prev?:Choice,lot?:Lot,subset?:number,number?:number}
-// Exact subset DP for the at most ten non-shell members of one bicycle.
+// Exact subset DP for the frame and a five-piece segmented fork.
 // Each physical length may be used once. With the same coverage prefer
 // fewer full lengths and then consume the smallest usable total.
 export function packUniform(needs:Requirement[],lots:Lot[],saw:number){
  const n=needs.length,top=(1<<n)-1,kerf=up(saw)
- if(!top)return []
- if(n>10)throw Error('Select at most ten frame tubes per profile.')
- const count=[0],length=[0]
+ if(!n||!lots.length)return []
+ if(n>15)throw Error('Select at most fifteen frame and fork tubes per profile.')
+ // Paired blades, crown tubes and stays often have identical cut lengths.
+ // For each length only consider coverage in reverse input order. The identities
+ // still matter on the cutting sheet, but interchanging equal pieces can
+ // never improve the material total.
+ const sizes=needs.map(r=>up(r.length)),after=sizes.map((s,i)=>sizes.indexOf(s,i+1))
+ const count=[0],length=[0],valid=[true]
  for(let j=1;j<=top;j++){
     const bit=j&-j,i=31-Math.clz32(bit)
     count[j]=count[j^bit]+1
-    length[j]=length[j^bit]+up(needs[i].length)
+    length[j]=length[j^bit]+sizes[i]
+    valid[j]=n<=10||valid[j^bit]&&(after[i]<0||!!(j&(1<<after[i])))
  }
  const dp:(Choice|undefined)[]=Array(top+1);dp[0]={bars:0,total:0}
- for(const lot of lots){
+ const inventory=[...lots].sort((a,b)=>usable(a)-usable(b))
+ const one=inventory.find(lot=>lot.qty>0&&usable(lot)>=length[top]+(n-1)*kerf)
+ if(one)dp[top]={bars:1,total:usable(one),prev:dp[0],lot:one,number:1,subset:top}
+ for(const lot of one?[]:inventory){
     const size=usable(lot)
+    const fits=sizes.reduce((bits,x,i)=>x<=size?bits|(1<<i):bits,0)
+    if(!fits)continue
     for(let number=1;number<=Math.min(n,lot.qty);number++){
        let improved=false
        for(let mask=top-1;mask>=0;mask--){
          const before=dp[mask];if(!before)continue
-         const free=top^mask
+         const free=(top^mask)&fits
          for(let add=free;add;add=(add-1)&free){
-            if(length[add]+(count[add]-1)*kerf>size)continue
+            if(!valid[mask|add]||length[add]+(count[add]-1)*kerf>size)continue
             const old=dp[mask|add],bars=before.bars+1,total=before.total+size
             if(old&&(bars>old.bars||bars===old.bars&&total>=old.total))continue
             improved=true;dp[mask|add]={bars,total,prev:before,lot,number,subset:add}
@@ -182,7 +193,7 @@ export function rackPlan(ctx:Use,selection?:string[]):Plan{
  const bySize=needs.filter(v=>!v.blocked&&v.single&&!v.assigned).sort((a,b)=>b.length-a.length)
  for(const r of bySize){
    if(r.source)continue
-   const linked=/^(cs|ss)L?$/.test(r.id)&&!doc.design.g.asymmetric
+   const linked=pairedStock(r.id,doc.design.g.asymmetric)
    const together=linked?bySize.filter(v=>v.id.slice(0,2)===r.id.slice(0,2)):[r]
    const lot=items.find(l=>l.qty-(used.get(l)||0)>=(linked?2:1)&&positionLot(ctx,r,l))
    if(lot){

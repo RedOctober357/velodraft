@@ -149,6 +149,8 @@ export function materialToAxis(p:Pattern,s:Setup,reference:'tip'|'joint'='tip'){
  if(Math.abs(displacement)<.005)return 'Axis at '+(reference==='tip'?'longest tip':'joint datum')
  return 'Axis '+fmt(Math.abs(displacement),2)+' mm '+(displacement<0?'outside':'inside')+' '+(reference==='tip'?'tip':'datum')
 }
+export const wrapMark=(id:string,paired=false)=>id.startsWith('fb')?paired?'JIG PAIR':'JIG SINGLE':
+ paired?'DOUBLE · '+doubleWord(id).toUpperCase():'SINGLE  ·  '+stripeWord(id).toUpperCase()
 export const bladeRib=(end:string)=>'Hold '+end+' nearest you, single on top. Pair on your '+(end==='A'?'right.':'left.')
 export function ribCheck(p:Pattern){
  if(p.id.startsWith('fb'))return bladeRib(p.end)

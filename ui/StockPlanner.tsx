@@ -3,7 +3,7 @@ import {ArrowLeft,ArrowUpRight,Check,ClipboardList,Copy,Cylinder,FileSpreadsheet
 import {useV} from './studio'
 import {useSchedule} from './Bends'
 import {ModalBox,Button,Segment,Hint,NumberBox,Stat,Select,Switch} from './Controls'
-import {shopName,shortName,Tube} from './types'
+import {pairedStock,shopName,shortName,Tube} from './types'
 import {fmt,compact} from './math'
 import {endNames} from './stock'
 import {cropRange,edgeText,endButts,planNote,variableOD} from './stockFit'
@@ -16,7 +16,7 @@ import './rack.css'
 type View='blanks'|'stock'|'cuts'
 const num=(m:number)=>fmt(m,2)
 const stockTitle=(l:Lot)=>l.name+' · '+compact(l.length,3)+' mm'
-const linked=(id:string,ctx:Use)=>/^(cs|ss)L?$/.test(id)&&!ctx.doc.design.g.asymmetric
+const linked=(id:string,ctx:Use)=>pairedStock(id,ctx.doc.design.g.asymmetric)
 const tone=(r:Requirement)=>r.blocked?'stop':r.group||r.message==='Fits'?'ok':r.message==='Try blank'?'try':'check'
 function Matrix({plan,current,select}:{plan:Plan,current:string,select:(id:string)=>void}){
  return <div className="rackMatrix">
@@ -34,7 +34,7 @@ function Detail({r,ctx,add,showCuts,plan}:{r:Requirement,ctx:Use,add:()=>void,sh
  const [a,b]=endNames(ctx,id)
  const edit=(fields:Partial<Tube>)=>v.tube(id,fields)
  const [choice,select]=useState('')
- const same=linked(id,ctx)
+ const same=linked(id,ctx),pairName=id.startsWith('fb')?'blades':id.startsWith('fc')?'crown tubes':'stays'
  const lots=ctx.rack!.items.filter(l=>l.qty>0&&match(t,l))
  const lot=lots.find(l=>l.key===choice)||lots.find(l=>l.key===r.source?.lot.key)||lots[0]
  const fit=lot&&positionLot(ctx,r,lot)
@@ -45,7 +45,7 @@ function Detail({r,ctx,add,showCuts,plan}:{r:Requirement,ctx:Use,add:()=>void,sh
  const waiting=!Object.keys(ctx.runs).length
  return <aside className="rackSide">
   <div className="row"><h3>{shopName(id)}</h3><span className="grow"/><Button icon={ArrowUpRight} onClick={open}>Edit tube</Button></div>
-  <p>A · {a} &nbsp;&nbsp; B · {b}{same?'   /   Shared by both stays':''}</p>
+  <p>A · {a} &nbsp;&nbsp; B · {b}{same?'   /   Shared by both '+pairName:''}</p>
   <div className="rackBrief"><span>Rough blank<b>{waiting?'…':r.blocked?'Hold':num(rackLength(r.length))+' mm'}</b></span><span>Feed from<b>{sc?.from||'—'}</b></span>
    <span>Tip to tip<b>{r.blocked?'—':num(model.blank)+' mm'}</b></span></div>
   {r.blocked&&!waiting&&<Hint warning>{planNote(t,model,sc)}</Hint>}
@@ -59,11 +59,11 @@ function Detail({r,ctx,add,showCuts,plan}:{r:Requirement,ctx:Use,add:()=>void,sh
     <Select label="Matching stock" value={lot.key} set={select} options={lots.map(l=>[l.key,stockTitle(l)] as const)}/>
     <small>{lot.qty} in rack · {compact(lot.length-lot.loss,3)} mm usable{endButts(lot)?' · A '+compact(lot.la)+' / B '+compact(lot.lb)+' mm full wall':''}</small>
     {!follows(t,lot)&&!waiting&&<>
-     {!enough?<Hint warning>Check the quantity for this job{same?' and the matching stay':''}.</Hint>:!fit?<Hint warning>The usable length, allowances and butt limits have no shared position. Check both ends.</Hint>:<>
+     {!enough?<Hint warning>Check the quantity for this job{same?' and its matching part':''}.</Hint>:!fit?<Hint warning>The usable length, allowances and butt limits have no shared position. Check both ends.</Hint>:<>
      <Stat label="Proposed A crop" n={fmt(fit.crop,3)}/>
      {(fit.a!=null||fit.b!=null)&&<small>Full wall left after notching · A {fit.a==null?'—':num(fit.a)} / B {fit.b==null?'—':num(fit.b)} mm</small>}
      <small>Replaces blank length, loss, measured butts, transitions and crop.{variableOD(lot)?' Confirm taper separately.':''}</small>
-     <Button kind="primary" icon={Check} onClick={()=>edit({...takeLot(lot),crop:fit.crop})}>{same?'Apply to both stays':'Apply measured blank'}</Button>
+     <Button kind="primary" icon={Check} onClick={()=>edit({...takeLot(lot),crop:fit.crop})}>{same?'Apply to both '+pairName:'Apply measured blank'}</Button>
      </>}
     </>}
     {follows(t,lot)&&<small>{enough?'Measurements match the drawing.':'Check quantity before cutting.'}</small>}
@@ -77,7 +77,7 @@ function Detail({r,ctx,add,showCuts,plan}:{r:Requirement,ctx:Use,add:()=>void,sh
    {endButts(t)&&<Switch label="Butts on raw stock" value={t.rawButts} set={rawButts=>edit({rawButts})} sub="Use lengths measured from the usable ends."/>}
    <NumberBox label="A to finished tip" v={t.crop} min={0} max={50000} digits={3} set={crop=>edit({crop})}/>
    {p&&!r.blocked&&<>
-    <Hint warning={p.status!=='ready'||!pair}>{p.balance!=null&&!pair?'Both stays share this crop. Check the other side or use independent stays.':planNote(t,model,sc)}</Hint>
+    <Hint warning={p.status!=='ready'||!pair}>{p.balance!=null&&!pair?'Both '+pairName+' share this crop. Check the other side.':planNote(t,model,sc)}</Hint>
     {pair&&<div className="rackTry">
       <Stat label="Allowed A crop" n={cropRange(pair)} u="mm"/>
       <Stat label="Proposed A crop" n={fmt(pair.balance,3)}/>

@@ -124,6 +124,11 @@ export function checkRack(call:(cmd:string,args:Record<string,unknown>)=>any){
       }
    }
  }
+ const combined=Array.from({length:15},(_,i)=>({...tt,id:String(i),length:250}))
+ const shared=packUniform(combined,[{...bar,length:1260,loss:0,qty:3}],2)
+ assert.equal(shared.length,3)
+ assert.equal(new Set(shared.flatMap(b=>b.parts.map(p=>p.item.id))).size,15)
+ assert.equal(packUniform(combined,[],2).length,0)
  const exact=[{...tt,length:10.0001},{...tt,length:12.001}]
  assert.equal(packUniform(exact,[{...bar,length:27.02999}],.001)[0].parts.length,1)
  assert.equal(packUniform(exact,[{...bar,length:27.03}],.001)[0].parts.length,2)

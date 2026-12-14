@@ -1,13 +1,14 @@
 // A is at the left and B at the right, with the printed side OUT. At the
-// single stripe u points along A->B and page-down crosses toward the drive
-// side. Both ends therefore have the same circumference coordinate and the
+// single stripe u points along A->B and page-down crosses toward the double
+// mark. Both ends therefore have the same circumference coordinate and the
 // same quarter stripe. Only the axial depth is reversed at B.
 import {Pattern,Scene,TubeModel,profile,tubeLabel,shortName} from '../types'
 import {shopName} from '../types'
 import {Sheet,C,PrintCtx,table,head,foot,note} from './draft'
 import {tile,tilePlan} from './tile'
 import {pt,fmt,compact,linePath,times,cos,sin,off,clamp} from '../math'
-import {sawLine,receive,stripeWord,doubleWord,crossBridge,opposite,sideWord,finishedLength,validBlank} from '../shop'
+import {referenceNames} from '../fullWrap'
+import {sawLine,receive,doubleWord,wrapMark,opposite,sideWord,finishedLength,validBlank} from '../shop'
 
 import {conePanel} from './cone'
 import {wrapLand,wrapIssue} from '../endStock'
@@ -52,9 +53,9 @@ export function wrapPanel(p:Pattern,land=37,identity=''){
  const base=y+p.width*.5
  const cap=`${p.end}   /   ${receive(p.into).toUpperCase()}`
  q.text(center,y-6.8,cap,3.1,C.ink,'bold','middle',labelW+Math.min(cut,4))
- q.text(center,y-2.2,`SINGLE  ·  ${stripeWord(p.id).toUpperCase()}`,2.55,C.blue,'bold','middle',labelW)
- q.text(center,drive-2.2,'DOUBLE · '+doubleWord(p.id).toUpperCase(),2.6,C.orange,'bold','middle',labelW)
- if(p.width>54)q.text(center,nondrive+4,crossBridge(p.id)?'REAR':'NON-DRIVE',2.55,C.muted,'bold','middle',labelW)
+ q.text(center,y-2.2,wrapMark(p.id),2.55,C.blue,'bold','middle',labelW)
+ q.text(center,drive-2.2,wrapMark(p.id,true),2.6,C.orange,'bold','middle',labelW)
+ if(p.width>54)q.text(center,nondrive+4,referenceNames(p.id)[3].toUpperCase(),2.55,C.muted,'bold','middle',labelW)
  q.fill(near+.5,base-Math.min(10,p.width*.18),far-near-1,Math.min(20,p.width*.36),C.sheet)
  if(p.width>56){
   q.text(center,base-5.2,identity||shopName(p.id),2.6,C.muted,'plain','middle',labelW)

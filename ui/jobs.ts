@@ -1,4 +1,5 @@
-import {Doc,Shop,Print,activeIds,shopName,profile} from './types'
+import {forkZero} from './fork/drawing'
+import {forkId,Doc,Shop,Print,activeIds,shopName,profile} from './types'
 import type {Batch,Layout} from './print/book'
 import {packDefault,makePacket} from './print/packet'
 import {PacketRecord,packetLayout,packetProof} from './print/changes'
@@ -24,7 +25,7 @@ export type Entry={key:string,at:string,edition:string,op:string,state:State,rea
 export type WorkOrder={key:string,ref:string,project:string,date:string,editions:Edition[],entries:Entry[]}
 export type BenchState=State|'todo'|'review'|'blocked'
 export const stateName:Record<BenchState,string>={active:'Started',done:'Done',hold:'Hold',rework:'Rework',todo:'To do',review:'Review',blocked:'Blocked'}
-export const tag=(job:WorkOrder,id:string)=>job.ref+'-'+(({cs:'CS-R',ss:'SS-R',csL:'CS-L',ssL:'SS-L'} as Record<string,string>)[id]||id.toUpperCase())
+export const tag=(job:WorkOrder,id:string)=>job.ref+'-'+(({cs:'CS-R',ss:'SS-R',csL:'CS-L',ssL:'SS-L',fb:'FB-R',fbL:'FB-L',fc:'FC-R',fcL:'FC-L'} as Record<string,string>)[id]||id.toUpperCase())
 export const lastSetup=(job:WorkOrder)=>job.editions[job.editions.length-1]
 export const newJob=(doc:Doc,path:string,ref:string,setup:Edition):WorkOrder=>({
  key:uid(),ref:ref.trim(),project:fileKey(doc,path),date:today(),editions:[setup],entries:[]
@@ -101,7 +102,7 @@ export function jobSteps(ctx:Batch,method:Method){
     })],markHold?[]:[
      axis,stripe,fmt(run.total,2)+' mm blank · '+markDescription(run),attachments.length?attachments.length+' fittings or reliefs · check marks on the setup sheets':''
    ],markHold)
-   if(!m.form_ok||bends.length&&!run?.rows.length)add('form','Form tube',bends,[],'Resolve the tube bends first.')
+   if(!m.form_ok||m.bends.length&&!run?.rows.length)add('form','Form tube',forkId(id)?m.bends:bends,[],'Resolve the tube bends first.')
    else for(const r of run?.rows??[]){
      const b=dieInfo(shop,t,r,m,run)
      const hold=b.warn||b.review
@@ -145,12 +146,13 @@ export function jobSteps(ctx:Batch,method:Method){
        diagrams.set(op.id,{row:r,prior:plan.rows[r.step-2]})
      }
    }
-   const jig=shop.jig
-   const mount=doc.design.linkage
+   const onFork=forkId(id),{g,forkBuild:f}=doc.design
+   const jig=onFork?[shop.forkJig||forkZero,s.m.forkAxial,s.m.forkAC,g.rake,g.forkHub,g.forkAxle,f?.kind,f?.dropout]:shop.jig
+   const mount=onFork?undefined:doc.design.linkage
    const support=mount?[mount.layout,mount.points,mount.hardware.offsets,mount.hardware.tab,mount.hardware.bearingOd]:undefined
-   add('fit','Dry fit',[m.a,m.b,m.bends,ends,jig,isStay?doc.design.g.hubWidth:null,...support?[support]:[]],['Confirm fixture settings, gaps and alignment against the jig page.'])
+   add('fit','Dry fit',[m.a,m.b,m.bends,ends,jig,isStay?doc.design.g.hubWidth:null,...support?[support]:[]],[onFork?'Confirm axle width, fork length and offset against the fork jig page.':'Confirm fixture settings, gaps and alignment against the jig page.'])
    add('tack','Tack',null,['Check fit and centerline before tacking.'])
-   add('join','Join',null,['Recheck alignment against the frame datums.'])
+   add('join','Join',null,[onFork?'Recheck alignment against the steerer and dummy axle.':'Recheck alignment against the frame datums.'])
    add('inspect','Final inspection',null,['Record the measured result and any follow-up.'])
  }
  const a=doc.design.linkage,r=ctx.motion

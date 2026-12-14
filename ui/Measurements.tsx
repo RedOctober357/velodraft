@@ -3,7 +3,7 @@ import {ClipboardPlus,Scale} from 'lucide-react'
 import {Button,Hint,Select,NumberBox,Segment} from './Controls'
 import {useV} from './studio'
 import {useSchedule} from './Bends'
-import {profile,shopName,Schedule,Die,Patch,Doc} from './types'
+import {pairedStock,profile,shopName,Schedule,Die,Patch,Doc} from './types'
 import {bendOrder,dieInfo} from './shop'
 import {savedDie} from './tooling'
 import {compact,fmt,signed} from './math'
@@ -93,7 +93,7 @@ function selection(v:ReturnType<typeof useV>,id:string,idx:number,sc?:Schedule,d
  const height=round(q.h),width=round(q.w)
  const stock=s.tubes[id]?.stock_plan
  const wall=!stock?t.wall:pos<stock.zone_a?t.wa:pos>s.tubes[id].length-stock.zone_b?t.wb:t.wall
- const form=die??savedDie(shop,id,idx)??shop.dies.find(d=>!d.window&&d.radius===bend?.radius)??shop.dies.find(d=>!d.window)
+ const form=die??shop.dies.find(d=>d.id===s.tubes[id]?.forkDies?.[idx])??savedDie(shop,id,idx)??shop.dies.find(d=>!d.window&&d.radius===bend?.radius)??shop.dies.find(d=>!d.window)
  const row=sc?.rows?.find(r=>r.index===idx)
  return {id,at:idx,rig:{machine:'Cobra TOOB Bender',die:form?.id??'',groove:'Ø'+compact(form?.diameter||height,3),
    nominal:form?.radius??bend?.radius??115,material:t.material,height,width,wall,clock:shop.dieClock,
@@ -109,10 +109,12 @@ function useOffcutPreview(id:string,at:number,die?:Die){
    if(!die)return
    let active=true
    const check=async()=>{
-     const t=profile(doc.design,id),b=bendOrder(t)[at]
+     const t=profile(doc.design,id),fork=id.startsWith('fb')?doc.design.forkBuild:undefined
+     const b=fork?s.tubes[id]?.bends[at]:bendOrder(t)[at]
      if(!b)throw Error('Add a bend to the drawing to check a profile.')
-     const key=id.endsWith('L')&&!v.g.asymmetric?id.slice(0,-1):id
-     const patch={tubes:{[key]:{bends:t.bends.map(e=>e===b?{...b,die:die.id,radius:die.radius}:e)}}}
+     const key=id.endsWith('L')&&pairedStock(id,v.g.asymmetric)?id.slice(0,-1):id
+     const patch:Patch=fork?{forkBuild:fork.lower&&at===0?{bendDie:die.id,bendRadius:die.radius}:{shoulderDie:die.id,radius:die.radius}}:
+       {tubes:{[key]:{bends:t.bends.map(e=>e===b?{...b,die:die.id,radius:die.radius}:e)}}}
      const changed=await rpc<Doc>('update',{doc,patch})
      const [trial,runs]=await Promise.all([solveDesign(changed),rpc<Record<string,Schedule>>('schedules',{design:changed.design,options:shop.schedule})])
      const sc=runs[id],row=sc?.rows?.find(r=>r.index===at)
@@ -120,9 +122,9 @@ function useOffcutPreview(id:string,at:number,die?:Die){
      const m=trial.tubes[id],tool=dieInfo({...shop,dies:[...shop.dies,die]},profile(changed.design,id),row,m,sc)
      const checks=trial.issues.filter(i=>i.level==='error'&&(!s.issues.some(orig=>orig.text===i.text&&orig.area===i.area)||i.area===id)).map(i=>i.text)
      if(!m.form_ok||!m.pattern_ok||sc.provisional)checks.push('Bend or cut geometry remains on hold.')
-     if(!v.g.asymmetric&&/^(cs|ss)/.test(id)){
+     if(pairedStock(id,v.g.asymmetric)){
         const other=id.endsWith('L')?key:id+'L',mirror=trial.tubes[other]
-        if(!mirror?.form_ok||!mirror.pattern_ok)checks.push('The other stay is held.')
+        if(!mirror?.form_ok||!mirror.pattern_ok)checks.push('The matching tube is held.')
      }
      if(active)save({token,error:tool.warn||undefined,patch,turn:row.turn,set:tool.adjusted,mark:row.mark,pointer:tool.pointer,
         before:b.radius,after:die.radius,checks,blank:m.blank,change:m.blank-s.tubes[id].blank})
@@ -136,7 +138,7 @@ const emptyReading=()=>({date:today(),loaded:0,released:0,radius:0,pointer:0,lea
 export function Offcuts(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,book=journal(prefs),runs=useSchedule()
  const dies=shop.dies.filter(d=>!d.window)
- const ids=['cs','csL','ss','ssL','dt','tt','st','brace'].filter(id=>s.tubes[id]?.bends.length)
+ const ids=['cs','csL','ss','ssL','dt','tt','st','brace','fb','fbL'].filter(id=>s.tubes[id]?.bends.length)
  const [initial,select]=useState(()=>selection(v,ids.includes(v.stay)?v.stay:ids[0]||'cs',0))
  const {id,at,rig}=initial
  const [filled,init]=useState(false),[all,showAll]=useState(false)
@@ -154,7 +156,7 @@ export function Offcuts(){
  const preview=useOffcutPreview(id,at,candidate)
  const row:BendLog={...rig,...fields,key:'',recorded:''}
  const invalid=badSample(row)||(!die?'Choose a saved die.':die.diameter&&Math.abs(die.diameter-rig.height)>.02&&Math.abs(die.diameter-rig.width)>.02?'Groove OD differs from both stock dimensions. Check this die.':'')
- const linked=/^(cs|ss)/.test(id)&&!v.g.asymmetric
+ const linked=pairedStock(id,v.g.asymmetric)
  const missing=!preview?.patch||!!preview.error||!!preview.checks?.length
  const record=()=>{
    if(invalid)return

@@ -65,7 +65,7 @@ function MillControls({cut}:{cut:CutView}){
  <Section name="Bridgeport setup">
    <div className="rig"><Crosshair size={18}/><div><b>Vertical spindle</b><small>Tube tilted in fixture or vise</small></div></div>
    <div className="rig"><Eye size={18}/><div><b>Saw left · free end right</b><small>Face the mill. Dashed marks face away.</small></div></div>
-   <div className="rig"><ScanLine size={18}/><div><b>Check both stripes</b><small>Use the end-on clock for each setup</small></div></div>
+   <div className="rig"><ScanLine size={18}/><div><b>Check both stripes</b><small>Match the single line and the pair</small></div></div>
  </Section>
  </>
 }

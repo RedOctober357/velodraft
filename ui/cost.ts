@@ -78,6 +78,11 @@ export function partKey(doc:Doc,slot:string){
   rearRotor:[g.rearRotor,g.rearRotorMount],frontRotor:[g.frontRotor,g.frontRotorMount],bbUnit:[g.spindle,g.bbWidth],
   chain:[g.drive,g.chainPitch,g.cassette,g.ring],saddle:[g.saddleDepth],dropouts:[g.hubWidth,g.sliderModel,g.rearAxle]
  }
+ const f=doc.design.forkBuild
+ if(slot==='fork'&&f){
+   const hardware=[f.kind,f.dropout,g.forkHub,g.forkAxle,f.outset,f.rise,f.shift,f.bossWidth,f.bossDiameter,f.span,f.insertion]
+   return {identity:stamp([slot,hardware]),ref:[f.dropout==='socket'?'Socket ends':'End barrels',f.kind==='socket'?'Socket crown':'',g.forkHub+' mm'].filter(Boolean).join(' · ')}
+ }
  const a=doc.design.linkage
  if(a&&['linkStock','rockers','shock','pivotHardware','idler'].includes(slot)){
   const k=a.hardware
@@ -137,7 +142,7 @@ export function makeLines(ctx:CostContext,plan:Plan=rackPlan(ctx)){
     const part=partKey(doc,i.key)
     const tube=i.key.startsWith('tube.')?profile(doc.design,i.key.slice(5)):undefined
     const group=i.frame?(i.key==='finish'?'Services':'Frame'):'Components'
-    const line=emptyLine(group,i.label,rev,i.key,tube?.spec||'Drawing')
+    const line=emptyLine(group,i.key==='fork'&&doc.design.forkBuild?'Fork hardware':i.label,rev,i.key,tube?.spec||'Drawing')
     output.push({...line,...part,...tube?{ref:sectionText(tube),identity:stamp([i.key,tube.spec,sectionText(tube)])}:{}})
  }
  for(const name of labor)output.push(emptyLine('Labor',name,rev,'labor.'+name,'Shop','h',0))

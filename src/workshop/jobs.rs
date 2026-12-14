@@ -4,7 +4,7 @@ use super::{check, estimate, fields, flags, options, range, text, Check};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 
-const TUBES: &str = "tt dt st ht bb cs csL ss ssL brace cbr sbr";
+const TUBES: &str = "tt dt st ht bb cs csL ss ssL brace cbr sbr fs fb fbL fc fcL";
 
 fn strings<'a>(a: &'a Value, max: usize, n: usize) -> Result<Vec<&'a str>, String> {
     let list = a
@@ -56,7 +56,7 @@ fn packet(v: &Value) -> Check {
     range(p, "margin", 5.0, 22.0)?;
     range(p, "overlap", 6.0, 30.0)?;
     let list = strings(&p["sections"], 64, 40)?;
-    let codes="geometry spec weights wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills passes contacts guides wraps strips layouts frame";
+    let codes = super::PACKET_SECTIONS;
     if list.is_empty()
         || list.iter().collect::<HashSet<_>>().len() != list.len()
         || list

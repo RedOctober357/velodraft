@@ -357,7 +357,7 @@ try{
    await shot('forkMarks')
    await click('Cut & bend',fork)
    await shot('forkBends')
-   await click('Miters',fork)
+   await click('Miters',fork.locator('.fbToolbar'))
    await p.locator('.forkRefs').waitFor()
    await shot('forkMill')
  })

@@ -3,7 +3,7 @@
 import {Pattern,TubeModel,shopName} from '../types'
 import {Sheet,C} from './draft'
 import {pt,fmt} from '../math'
-import {crossBridge,doubleWord,stripeWord,finishedLength} from '../shop'
+import {crossBridge,wrapMark,doubleWord,stripeWord,finishedLength} from '../shop'
 export function continuous(pats:Pattern[],tube:TubeModel){
  const [a,b]=pats
  return pats.length===2&&!tube.bends.length&&pats.every(p=>!p.issue&&!p.cone&&!p.approximation&&p.taper<.00001)&&Math.abs(a.width-b.width)<.0001&&
@@ -27,7 +27,7 @@ export function comboWrap(pats:Pattern[],tube:TubeModel,name:string){
  q.line(2,7,w-2,7,.19,C.soft)
  q.text(2,top-3,left,3.25,C.ink,'bold')
  q.text(w-2,top-3,right,3.25,C.ink,'bold','end')
- q.text(w/2,top-3,'Single  /  '+stripeWord(a.id),2.75,C.blue,'bold','middle')
+ q.text(w/2,top-3,a.id.startsWith('fb')?wrapMark(a.id):'Single  /  '+stripeWord(a.id),2.75,C.blue,'bold','middle')
  q.line(A[0].x,top,B[0].x,top,.38,C.blue)
  q.line(A[0].x,bottom,B[0].x,bottom,.38,C.blue,[2,1])
  const n=(A.length-1)/4
@@ -42,7 +42,7 @@ export function comboWrap(pats:Pattern[],tube:TubeModel,name:string){
   }else{
     q.text(mid,y+1,'A    B',3,C.ink,'bold','middle',x1-x0-1)
   }
-  if(x1-x0>18)q.text(mid,A[n].y-2,'DOUBLE · '+doubleWord(a.id).toUpperCase(),2.5,C.orange,'bold','middle',x1-x0-1)
+  if(x1-x0>18)q.text(mid,A[n].y-2,wrapMark(a.id,true),2.5,C.orange,'bold','middle',x1-x0-1)
  }
  if(x1-x0>6){
   q.fill(x0+1,bottom,x1-x0-2,7,C.sheet)

@@ -147,6 +147,13 @@ export function checkForkBuilder(call:(cmd:string,args:any)=>any){
    }
    const all=makePacket(ctx,{kind:'Pack',pack:{...forkJob,stock:true,contacts:true,guides:true}} as any)
    validateLinks(all)
+   const wrapSheets=all.filter(q=>q.operation==='wrap')
+   for(const id of new Set(forkPats.map(p=>p.id)))assert.ok(wrapSheets.some(q=>q.tube===id),kind+' / '+dropout+' / '+id+' missing wrap')
+   const wrapText=wrapSheets.map(q=>JSON.stringify(q.items)).join('')
+   if(wrapText){
+      assert.ok(!wrapText.includes('"NON-DRIVE"'),'Fork quarter mark labeled like a main tube')
+      if(forkPats.some(p=>p.id==='fb'))assert.ok(wrapText.includes('JIG PAIR'))
+   }
    assert.ok(!all.some(q=>q.tube&&!forkId(q.tube)))
    assert.equal(all.filter(q=>q.operation==='bend').length,tubes.fb.bends.length?2:0)
    const list=all.find(q=>q.name==='Bench checklist')!

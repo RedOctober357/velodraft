@@ -122,6 +122,39 @@ async function jobs(){
 }
 await jobs()
 
+async function forkJob(){
+ const d:Doc=call('new',{bike:'trail',patch:{forkBuild:{kind:'segmented',lower:true},g:{asymmetric:true}}})
+ const ctx=scene(d),method={orders:{fb:'B' as const,fcL:'B' as const},paired:false}
+ const {setup}=await prepareJob(ctx,method)
+ const job=newJob(d,'fork.velo','Example',setup)
+ const which=(id:string)=>setup.ops.find(o=>o.id===id)!
+ for(const id of ['fs','fb','fbL','fc','fcL'])assert.ok(which(id+'.fit'))
+ for(const id of ['fb','fbL'])assert.ok(which(id+'.bend1'))
+ assert.equal(tag(job,'fbL'),'Example-FB-L')
+ assert.equal(tag(job,'fc'),'Example-FC-R')
+ const estimate=refresh(initialEstimate(d,'fork.velo'),ctx)
+ assert.equal(estimate.rows.filter(l=>l.key==='fork'&&l.label==='Fork hardware').length,1)
+ assert.equal(estimate.rows.filter(l=>l.key.startsWith('tube.f')).length,5)
+ const backup={format:'velodraft.workshop',version:1,print:ctx.print,shop:ctx.shop,book:{version:1,jobs:[job],bends:[],scale:[],calibrations:[]}}
+ assert.ok(setup.record.layout!.sections.includes('fork'))
+ call('check_workshop',backup)
+ setup.record.layout!.sections.push('cables','forkFull')
+ call('check_workshop',backup)
+ const bad=structuredClone(backup)
+ bad.book.jobs[0].editions[0].record.layout!.sections.push('unknown' as never)
+ assert.throws(()=>call('check_workshop',bad),/packet layout/)
+ const forkJig={system:'cobra' as const,reference:'axial' as const,checked:true,lengthZero:2,offsetZero:-1}
+ const changed=jobSteps({...ctx,shop:{...ctx.shop,forkJig}},method)
+ const diffs=setupDiff(setup,{...setup,ops:changed.ops}).changed.map(o=>o.id)
+ assert.ok(diffs.includes('fbL.fit')&&diffs.includes('fs.fit')&&diffs.includes('fc.fit'))
+ assert.ok(diffs.every(id=>/^f.*\.(fit|tack|join|inspect)$/.test(id)),diffs.join(','))
+ const frame=jobSteps({...ctx,shop:{...ctx.shop,jig:{...ctx.shop.jig,diff:7}}},method)
+ const frameDiff=setupDiff(setup,{...setup,ops:frame.ops}).changed.map(o=>o.id)
+ assert.ok(frameDiff.includes('tt.fit')&&!frameDiff.includes('fb.fit'))
+ console.log('PASS Fork travelers · mirrored stock, pricing, job restoration, independent frame and fork jig changes')
+}
+await forkJob()
+
 import {frameDxf} from '../ui/output/dxf'
 import {unzipSync,strFromU8} from 'fflate'
 import {tableData,csvSet} from '../ui/output/tables'

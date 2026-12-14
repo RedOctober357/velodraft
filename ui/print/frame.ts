@@ -1,4 +1,4 @@
-import {Doc,Scene,G,V,Mark,Prefs,activeIds,tubeLabel,profile} from '../types'
+import {Doc,Scene,G,V,Mark,Prefs,pairedStock,activeIds,tubeLabel,profile} from '../types'
 import {mid,add,sub,off,mul,xy,dist,rot,cos,sin,pt,vec,angle,unit,perp,polar,fmt,compact,fmtU,clamp,times,along,linePath} from '../math'
 import {xyz} from '../linkage/model'
 import {cheeks,elevation,rim} from '../linkage/shapes'
@@ -227,7 +227,7 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
  }
  if(opt.centers){
     q.layer='CENTERS'
-    for(const id of ids.filter(k=>k!=='bb'&&(g.asymmetric||!k.endsWith('L')))){
+    for(const id of ids.filter(k=>k!=='bb'&&!(k.endsWith('L')&&pairedStock(k,g.asymmetric)))){
      strokes(s.tubes[id].stations.map(q=>q.p),.15,highlight,full?[10,2,2,2]:[2,.9])
     }
     for(const v of [p.bb,p.stTop,p.htTop,p.htBottom,p.ttA,p.ttB,p.dtB])axis(v)

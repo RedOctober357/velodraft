@@ -1,6 +1,6 @@
 import React,{useState} from 'react'
 import {Check,Plus,CopyPlus,Trash2,Star,CheckCircle2,LibraryBig,ChevronRight,Radius,Settings2} from 'lucide-react'
-import {Die,DieReading,Shop,shopName,tubeLabel,makerDie,profile,activeIds,shortName} from './types'
+import {Die,DieReading,Shop,shopName,tubeLabel,makerDie,pairedStock,profile,activeIds,shortName} from './types'
 import {IconButton,Button,NumberBox,Select,Segment,Hint,Switch,ModalBox} from './Controls'
 import {compact,fmt,parseField,signed,clamp,pt,linePath} from './math'
 import {cobra,grooves,cobraDie,fitCalibration,radiusFromArc,defaultKeys,savedDie} from './tooling'
@@ -113,11 +113,12 @@ function FromFrame({add,existing}:{add:(items:Die[])=>void,existing:Die[]}){
  const [keys,set]=useState<string[]>([])
  const groups=new Map<string,{die:Die,sources:string[]}>()
  for(const id of activeIds(doc.design,s)){
-   if(id.endsWith('L')&&!doc.design.g.asymmetric)continue
+   if(id.endsWith('L')&&pairedStock(id,doc.design.g.asymmetric))continue
    const t=profile(doc.design,id)
-   if(!t?.bends.length)continue
+   const bends=id==='fb'?s.tubes.fb.bends:bendOrder(t)
+   if(!bends.length)continue
    const od=!t.sections?.length&&[t.w,t.h2,t.w2].every(w=>Math.abs(w-t.h)<.001)?t.h:0
-   for(const [i,b] of bendOrder(t).entries()){
+   for(const [i,b] of bends.entries()){
       const name='R'+compact(b.radius,4)+' · '+t.material+(od?' · Ø'+compact(od,3):'')
       const v=groups.get(name)??{die:{...makerDie(name,b.radius,od,unique()),material:t.material},sources:[]}
       v.sources.push(shortName(id)+' #'+(i+1))

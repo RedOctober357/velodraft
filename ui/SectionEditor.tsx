@@ -4,7 +4,7 @@ import {Button,Hint,ModalBox,NumberBox,Select,IconButton} from './Controls'
 import {useV} from './studio'
 import {rpc,solveDesign,errorText} from './bridge'
 import {Cross,crossLoop,crossName,crossSize,reverseRows,stationCross,stockError,wallFlip} from './sections'
-import {Doc,Patch,Scene,StockStation,Tube,TubeModel,profile,shopName} from './types'
+import {Doc,Patch,Scene,StockStation,Tube,TubeModel,pairedStock,profile,shopName} from './types'
 import {endNames,gageText,strip} from './stock'
 import {compact,fmt,linePath,pt,clamp} from './math'
 import {references} from './customParts'
@@ -90,7 +90,7 @@ export function SourceInfo({t}:{t:Partial<Tube>}){
 export function SectionEditor({offer}:{offer?:TubeOffer}){
  const v=useV(),{doc,prefs}=v
  const id=offer?.tube||v.sub,t=profile(doc.design,id),m=v.s.tubes[id]
- const key=id.endsWith('L')&&(id==='fbL'||!v.g.asymmetric)?id.slice(0,2):id
+ const key=id.endsWith('L')&&pairedStock(id,v.g.asymmetric)?id.slice(0,2):id
  const ends=endNames(v.data,id),part=offer?checkedStock(offer):undefined
  const draft={...t,...part}
  const [length,setLength]=useState(draft.stock>draft.loss?draft.stock:Math.ceil(m.length+draft.loss))

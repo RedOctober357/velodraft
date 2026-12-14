@@ -232,7 +232,7 @@ function Bench({v}:{v:Studio}){
     {list.map(k=>{
       const a=v.s.tubes[k],p=a.stock_plan,ok=a.form_ok&&a.pattern_ok
       return <tr key={k}><td>{tubeLabel[k]}</td><td>{fmt(a.length,2)}</td><td>{ok?fmt(a.blank,2):'Hold'}</td><td>{ok?fmt(a.length-p.deep_a-p.deep_b,2):'Hold'}</td><td className={p.stock_ok?'':'fbWarn'}>{fmt(p.crop_b,2)}</td>
-       <td>{a.target_a||a.target_b?<button className="fbLink" onClick={()=>{v.setNotch(k);v.setEnd(a.target_a?'A':'B');v.go('Notching')}}>Miters <ArrowRight size={13}/></button>:<small>Square</small>}</td></tr>
+       <td>{a.target_a||a.target_b?<button className="fbLink" aria-label={'Miters for '+tubeLabel[k]} onClick={()=>{v.setNotch(k);v.setEnd(a.target_a?'A':'B');v.go('Notching')}}>Miters <ArrowRight size={13}/></button>:<small>Square</small>}</td></tr>
     })}</tbody></table></div>
     <div className="fbBenchHeading"><h3>Blade bends</h3>
     <Segment value={id} onChange={pick} label="Fork bend side" options={[['fb','Drive · R'],['fbL','Non-drive · L']]}/></div>

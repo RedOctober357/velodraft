@@ -1,4 +1,4 @@
-import {Placement,Schedule,Tube,TubeModel} from './types'
+import {pairedStock,Placement,Schedule,Tube,TubeModel} from './types'
 import {clamp,fmt} from './math'
 
 // Only the physical cut is rounded up. Retain the exact model for
@@ -10,7 +10,7 @@ export const roughLength=(sc:Schedule)=>sc.cutLength??(['ht','bb'].includes(sc.i
 export function commonCrop(runs:Record<string,Schedule>,id:string,asymmetric:boolean){
  const run=runs[id],p=run?.placement
  if(!p||p.balance==null)return
- const pair=/^(ss|cs)L?$/.test(id)&&!asymmetric
+ const pair=pairedStock(id,asymmetric)
  const mate=pair?runs[id.endsWith('L')?id.slice(0,-1):id+'L']?.placement:undefined
  if(pair&&(!mate||mate.balance==null))return
  const all=mate?[p,mate]:[p]
