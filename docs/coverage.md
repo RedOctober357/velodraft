@@ -16,7 +16,7 @@ Velodraft is a working design tool. It does not implement every BikeCAD feature.
 
 The side and 3D views follow sampled miter edges for supported tube ends. A held end stays square. A foreground part can hide the joint in an assembly. Use [Inspect cuts in 3D](drawing-studio.md#look-at-the-joint-from-both-sides) to reveal the reliefs. The views show the nominal finished edge. Check the wrap, cutter and any remaining handwork separately.
 
-[SVG decals](drawing-studio.md#add-your-own-down-tube-decal) accept a static subset up to 512 KiB on the down tube. The side view clips to the visible tube and the 3D preview wraps on the drive side. Use outlined text and expanded shapes. This is an appearance check. It does not calculate a transfer pattern or a paint mask.
+[SVG decals](drawing-studio.md#add-your-own-down-tube-decal) accept a static subset up to 512 KiB on the down tube. A separate [head badge](drawing-studio.md#apply-a-head-badge) accepts an outlined SVG, PNG, JPEG or WebP. It represents printed artwork on the surface. The side view clips to the visible tube and the 3D preview wraps on the drive side. Use outlined text and expanded shapes. This is an appearance check. It does not calculate a transfer pattern or a paint mask.
 
 ## Rear suspension
 

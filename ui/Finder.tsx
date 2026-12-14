@@ -13,6 +13,7 @@ type Result={key:string,title:string,category:string,label:string,alias:string,d
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
  familiar:'bikecad shortcuts bikecad pro bcad workflow new to velodraft coming from bike cad file open import where familiar',
+ badge:'headbadge head badge crest logo shield headtube head tube graphics art emblem stickers jpg jpeg png svg webp photo image upload',
  decal:'svg logo decal decals down tube downtube artwork graphics paint sticker import upload custom wordmark lettering branding design',
  armRehearse:'moving arm tube bend step rotation clock stripe direction bender preview',armLengths:'arm moving rough length tip stock diameter feed rough cut letters',
  armStock:'moving arms shared bar stock planner kerf fit raw supplier lot matching',armJob:'moving arms job traveler traveler templates operation sheets batch print order rework',
@@ -73,6 +74,7 @@ const actions=(v:Studio)=>{
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
   familiar:['Open file',()=>{v.dismiss();void v.open()}],
+  badge:['Open head badge',()=>{panel('Finish');v.setSub('find-badge')}],
   decal:['Open decals',()=>{panel('Finish');v.setSub('find-decal')}],
   armRehearse:['Open arms',()=>{page('Suspension');v.setSub('suspension-members')}],
   armLengths:['Tube lengths',()=>dialog('lengths','BC-N')],

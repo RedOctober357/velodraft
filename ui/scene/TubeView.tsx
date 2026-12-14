@@ -27,7 +27,7 @@ export function TubeView({scene,id,patterns,texture,exit}:{scene:Scene,id:string
  const parts=useMemo(()=>{
    const shell=new Shell()
    const tone=id.startsWith('f')?doc.style.fork:tubePaint(doc.style,id)
-   member(shell,scene,id,{tone,patterns:patterns?.filter(q=>q.id===id),fitted:true,decal:id==='dt'?texture:undefined})
+   member(shell,scene,id,{tone,patterns:patterns?.filter(q=>q.id===id),fitted:true,decal:id==='dt'||id==='ht'?texture:undefined})
    if(joint&&receiver&&p){
       // Show every pass at the end, including the relief at the shell.
       for(const name of new Set(p.setups.map(r=>r.receiver))){

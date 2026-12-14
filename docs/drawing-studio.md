@@ -56,6 +56,19 @@ For scale checks, the importer uses the [CSS absolute length conversions](https:
 
 The visible area is clipped by the tube. The 3D preview shows the drive side. Check the physical wrap and its seam on the real tube before ordering transfers. This feature creates an illustration, without a production transfer pattern.
 
+## Apply a head badge
+
+Try **Ctrl+K → headbadge** or **Finish → Decals → Head badge**. Choose **Import head badge** and open [Samples / Crest.svg](../packaging/Crest.svg). The supplied example measures 34 × 44 mm and can be used with the Ridge down tube logo.
+
+![Flat artwork and the front of the curved head tube](images/badge.png)
+
+1. Choose **Front**, **Drive** or **Left** for the outward face. **Front** puts the badge on the forward edge of the tube. The drive-side drawing shows only the visible half. **Left** hides it from that side view.
+2. Set **Badge width** or **Badge height** in mm. Set **Center from top** along the head tube and **Badge rotation** in degrees. The center keeps its relative position if you change the head tube length. **Center and straighten** restores halfway and zero rotation.
+3. Use **Inspect badge in 3D** for an unobstructed view of that face. Drag to see the curved edges. **Show whole frame** brings the rest of the bike back. Check the fit with the bearings, welds and cables in place.
+4. Try **Hide** to keep a copy without showing it. Remove or replace a badge independently of the down tube logo. A color illustration includes the visible artwork. Line drawings omit both.
+
+Use an outlined SVG for sharp edges and the **One color** option. The editor also accepts a local PNG, JPEG or WebP up to 12 MiB. Use a transparent PNG for an irregular silhouette. The app saves a scaled PNG in the project, at most 1,200 pixels on the long side. Keep the original separately. This is a surface graphic. Raised metal, mounting holes and fasteners need separate drawings.
+
 ## Try a logo through MCP
 
 With an RC19 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
@@ -80,3 +93,20 @@ Read `downTubeDecal` in the result. This example has a 230 × 23 mm artboard cen
 - Send `{"patch":{"style":{"decalMode":"text"}}}` to keep the art while displaying text.
 - Send `{"patch":{"style":{"decalSvg":null}}}` to remove the art. A failed preview makes no change.
 - The stored `decalArt` is structured data. Send `decalSvg` for an import. Avoid copying the full artwork into chat or a public log.
+
+For a head badge, use `preview_changes` with the separate `badgeSvg` field. This example sets the front face and derives the size from the physical SVG dimensions.
+
+```json
+{
+  "patch": {
+    "style": {
+      "badgeSvg": "<svg viewBox='0 0 17 22' width='34mm' height='44mm'><path fill='#fff2b0' d='M0 0H17V14L8.5 22L0 14Z'/></svg>",
+      "badgeFace": "front",
+      "badgeAt": 50,
+      "badgeAngle": 0
+    }
+  }
+}
+```
+
+Read `headBadge`. The `badgeAt` value is percent from the top. The desktop shows the corresponding distance in mm. `badgeFace` takes `front`, `drive` or `left`. `badgeHeight` in mm overrides the file size. Use `badgeMode` of `original`, `ink` or `off`. Null `badgeSvg` clears only the badge. Use the desktop for photo imports.

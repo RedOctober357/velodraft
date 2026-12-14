@@ -126,11 +126,15 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
  const highA=a?.hi??atA,lowB=tube.length-(b?.hi??tube.length-atB)
  if(atB-atA<.0001||highA>=lowB)return
  const step=360/n
- const style=scene.doc.style,art=style.decalArt
+ const style=scene.doc.style,badge=id==='ht',art=badge?style.badgeArt:style.decalArt
+ const height=badge?style.badgeHeight:style.decalHeight,turn=badge?style.badgeAngle:style.decalAngle
+ // HT runs bottom to top. In front view, drive is on the viewer's left.
+ // Wrap the chosen half of the section, with the seam outside the artwork.
+ const startIndex=!badge||style.badgeFace==='drive'?0:style.badgeFace==='left'?n/2:n/4
  const transfer=options.decal&&art?{
-    shell:new Shell(),uv:[] as number[],texture:options.decal,center:tube.length*style.decalOffset/100,
-    h:style.decalHeight,w:style.decalHeight*art.view[2]/art.view[3],
-    c:cos(style.decalAngle),s:sin(style.decalAngle)
+    shell:new Shell(),uv:[] as number[],texture:options.decal,
+    center:tube.length*(badge?100-style.badgeAt:style.decalOffset)/100,
+    h:height,w:height*art.view[2]/art.view[3],c:cos(turn),s:sin(turn)
  }:null
  const create=(d:number,p?:Pattern|Rim,endB=false)=>{
     const base=section(tube,d)
@@ -139,7 +143,7 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
     for(let i=0;i<n;i++){
        const {face,center,box,c,s,u,v,distance}=skinPoint(base,p,endB,i,n)
        outer.push(face)
-       if(transfer&&i<=n/2){
+       if(transfer){
           radius.push(sub(face,center))
           run.push(d+distance-transfer.center)
           across.push(i?across[i-1]+dist(radius[i-1],radius[i]):0)
@@ -155,11 +159,16 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
          }
        }
     }
-    // Zero lies on the drive-facing generator. Measure around the actual
-    // section, not across its chord. This follows tapers and bent down tubes.
-    if(transfer)for(let i=0;i<=n/2;i++){
-       const x=run[i],y=across[n/4]-across[i],{c,s,w,h}=transfer
-       uv.push([.5+(x*c+y*s)/w,.5-(y*c-x*s)/h])
+    if(transfer){
+       // Keep a separate UV for the last vertex when the selected face
+       // crosses the end of a ring. Use actual arc lengths on each station.
+       across[n]=across[n-1]+dist(radius[n-1],radius[0])
+       run[n]=run[0]
+       for(let i=startIndex;i<=startIndex+n/2;i++){
+          const arc=across[i]-across[startIndex+n/4]
+          const x=badge?arc:run[i],y=badge?run[i]:-arc,{c,s,w,h}=transfer
+          uv[i]=[.5+(x*c+y*s)/w,.5-(y*c-x*s)/h]
+       }
     }
     return options.move?{outer:outer.map(options.move),inside:inside.map(options.move),uv}:{outer,inside,uv}
  }
@@ -194,10 +203,10 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
    const band=marks.some(([x,y])=>inside>x&&inside<y)
    if(transfer){
       for(let i=0;i<n;i++){
-         const j=(i+1)%n,near=i<n/2
+         const j=(i+1)%n,near=i>=startIndex&&i<startIndex+n/2
          const target=near?transfer.shell:shell
          target.quad(tone,old.outer[i],old.outer[j],next.outer[j],next.outer[i])
-         if(near)transfer.uv.push(...old.uv[i],...old.uv[j],...next.uv[j],...next.uv[j],...next.uv[i],...old.uv[i])
+         if(near)transfer.uv.push(...old.uv[i],...old.uv[i+1],...next.uv[i+1],...next.uv[i+1],...next.uv[i],...old.uv[i])
       }
    }else shell.join(old.outer,next.outer,i=>{const c=stripe(i);return band&&c===tone?color.band:c})
    if(inner)shell.join(next.inside,old.inside,color.inside)

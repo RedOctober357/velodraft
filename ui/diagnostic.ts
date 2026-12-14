@@ -42,6 +42,9 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const doc=await rpc<Doc>('new',{bike:'trail',name:'Workshop check'})
  doc.style.decalArt=await rpc<Decal>('import_decal',{name:'Test.svg',text:'<svg viewBox="0 0 30 10"><path fill="#efefef" d="M0 0H20L0 10Z"/></svg>'})
  doc.style.decalMode='original'
+ doc.style.badgeArt=await rpc<Decal>('import_decal',{name:'Crest.svg',text:'<svg width="34mm" height="44mm" viewBox="0 0 34 44"><rect width="34" height="44" fill="#33cc33"/></svg>'})
+ doc.style.badgeMode='original'
+ doc.style.badgeHeight=44
  const path=await rpc<string>('save',{doc,path:''})
  const read=await rpc<FileResult>('open',{target:path})
  const current=read.doc
@@ -50,7 +53,8 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  await rpc('save',{doc:next,path})
  const repeat=await rpc<FileResult>('open',{target:path})
  const decal=repeat.doc.style.decalArt?.root.children[0].attrs.fill==='#efefef'&&repeat.doc.style.decalMode==='original'
- if(!decal)throw Error('SVG decal changed across a save.')
+ const badge=repeat.doc.style.badgeArt?.name==='Crest.svg'&&repeat.doc.style.badgeMode==='original'&&repeat.doc.style.badgeHeight===44
+ if(!decal||!badge)throw Error('Artwork changed across a save.')
  if(repeat.doc.revision!=='B'||repeat.doc.design.g.reach!==454)throw Error('Second revision mismatch.')
  const versions=await rpc<{id:string,legacy:boolean}[]>('previousList',{path})
  if(versions.length!==1||versions[0].legacy)throw Error('Missing prior file.')
@@ -210,6 +214,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
      return n+Number(skin.a.length===73)+Number(skin.b.length===73)
  },0)
  if(fittedEnds<7)throw Error('Frame miter previews missing.')
- return {fittedEnds,decal,armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {fittedEnds,decal,badge,armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

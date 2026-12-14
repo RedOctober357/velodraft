@@ -534,7 +534,81 @@ pub fn import(args: &Value) -> Result<Value, String> {
     check(&art)?;
     Ok(json!(art))
 }
+// Photos are decoded, scaled and re-encoded as PNG in the editor before
+// they enter a project. The renderer never follows an arbitrary image URI.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Picture<'a> {
+    name: &'a str,
+    view: [u32; 4],
+    png: &'a str,
+}
+fn verify_picture(art: &Value) -> Result<(), String> {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    const MSG: &str = "Check the embedded badge image. Import a PNG, JPEG or WebP again.";
+    let pic = Picture::deserialize(art).map_err(|_| MSG)?;
+    let [x, y, w, h] = pic.view;
+    if x != 0
+        || y != 0
+        || !(1..=1200).contains(&w)
+        || !(1..=1200).contains(&h)
+        || pic.name.len() > 240
+        || pic.name.contains(['/', '\\'])
+        || pic.name.chars().any(char::is_control)
+        || pic.png.len() > 1024 * 1024
+    {
+        return Err(MSG.into());
+    }
+    let bytes = STANDARD.decode(pic.png).map_err(|_| MSG)?;
+    if bytes.len() < 45
+        || !bytes.starts_with(b"\x89PNG\r\n\x1A\n\0\0\0\rIHDR")
+        || bytes[16..20] != w.to_be_bytes()
+        || bytes[20..24] != h.to_be_bytes()
+        || !bytes.ends_with(b"IEND\xaeB\x60\x82")
+    {
+        return Err(MSG.into());
+    }
+    Ok(())
+}
+
+fn verify_badge(style: &Value) -> Result<(), String> {
+    if !matches!(
+        style["badgeFace"].as_str(),
+        Some("front" | "drive" | "left")
+    ) || !matches!(
+        style["badgeMode"].as_str(),
+        Some("off" | "original" | "ink")
+    ) || !style["badgeHeight"]
+        .as_f64()
+        .is_some_and(|n| (0.1..=200.).contains(&n))
+        || !style["badgeAt"]
+            .as_f64()
+            .is_some_and(|n| (0.0..=100.).contains(&n))
+        || !style["badgeAngle"]
+            .as_f64()
+            .is_some_and(|n| (-180.0..=180.).contains(&n))
+    {
+        return Err("Check head badge size, face, angle and position.".into());
+    }
+    let art = &style["badgeArt"];
+    if art.is_null() {
+        if style["badgeMode"] != "off" {
+            return Err("The head badge is missing.".into());
+        }
+        return Ok(());
+    }
+    if art.get("png").is_some() {
+        if style["badgeMode"] == "ink" {
+            return Err("Use an outlined SVG to recolor the badge.".into());
+        }
+        return verify_picture(art);
+    }
+    let item: Art =
+        serde_json::from_value(art.clone()).map_err(|_| "Check the stored head badge.")?;
+    check(&item)
+}
 pub fn verify(style: &Value) -> Result<(), String> {
+    verify_badge(style)?;
     if !matches!(
         style["decalMode"].as_str(),
         Some("text" | "original" | "ink")
@@ -684,6 +758,32 @@ mod tests {
         assert!(read("<svg width='200' height='10'><path d='M0 0Z'/><polygon points='0,0 30,1 28,8'/></svg>").is_ok());
     }
 
+    #[test]
+    fn badge_and_decal_are_independent_and_use_the_same_validation() {
+        let svg =
+            r#"<svg width="28mm" height="4cm" viewBox="0 0 7 10"><path d="M0 0H7V5L3 10Z"/></svg>"#;
+        let doc=new_bike(&json!({"patch":{"style":{"decalSvg":svg,"badgeSvg":svg,"badgeFace":"left","badgeAt":32,"badgeAngle":9}}})).unwrap();
+        let restored = project::parse_doc(&doc.to_string(), "test").unwrap();
+        assert_eq!(restored["style"], doc["style"]);
+        assert!((restored["style"]["badgeHeight"].as_f64().unwrap() - 40.).abs() < 1e-7);
+        let off = project::update(&restored, &json!({"style":{"badgeSvg":null}})).unwrap();
+        assert_eq!(off["style"]["badgeMode"], "off");
+        assert!(off["style"]["badgeArt"].is_null());
+        assert_eq!(off["style"]["decalArt"], doc["style"]["decalArt"]);
+        for bad in [
+            json!({"badgeSvg": "<svg width='20' height='20'><script/></svg>"}),
+            json!({"badgeArt":{"view":[0,0,20,20],"name":"photo","png":"bad"}}),
+            json!({"badgeAt":101}),
+            json!({"badgeMode":"text"}),
+            json!({"badgeFace":"outside"}),
+            json!({"badgeAngle":-222}),
+        ] {
+            assert!(project::update(&doc, &json!({"style":bad})).is_err());
+        }
+        let mut tampered = restored;
+        tampered["style"]["badgeArt"]["root"]["attrs"]["onclick"] = json!("bad");
+        assert!(project::normalize(tampered).is_err());
+    }
     #[test]
     fn reject_dynamic_files_and_unbounded_artwork() {
         for raw in [

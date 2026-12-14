@@ -609,7 +609,7 @@ Writes new STL files in AI projects. Verify `files`, `raisedId`, `stock` and the
 {"patch":{"g":{"seatLength":425}},"workshop":true,"tube":"tt"}
 ```
 
-Read `changed` and `result`. With `workshop` enabled inspect `workshop.holds`, `orientationChanges`, `miters` and `blanks`. This seat-length trial differs from the separate reach example below. For [SVG artwork](drawing-studio.md#try-a-logo-through-mcp), supply `patch.style.decalSvg` as text and check `downTubeDecal` for size, position, mode and tube presence. Read `fileHeightMm` for a recognized physical size. An explicit `decalHeight` overrides it. Null `decalSvg` removes the art. Use `decalMode` set to `text` to keep the artwork hidden.
+Read `changed` and `result`. With `workshop` enabled inspect `workshop.holds`, `orientationChanges`, `miters` and `blanks`. This seat-length trial differs from the separate reach example below. For [SVG artwork](drawing-studio.md#try-a-logo-through-mcp), supply `patch.style.decalSvg` as text and check `downTubeDecal` for size, position, mode and tube presence. Read `fileHeightMm` for a recognized physical size. An explicit `decalHeight` overrides it. Null `decalSvg` removes the art. Use `decalMode` set to `text` to keep the artwork hidden. To work on the [head badge](drawing-studio.md#apply-a-head-badge), send `badgeSvg` and check `headBadge` in the response.
 
 ### patch_design
 

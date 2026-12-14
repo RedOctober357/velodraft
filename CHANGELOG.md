@@ -10,7 +10,7 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.19) · [Source changes from v1.0.0-rc.18](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.18...v1.0.0-rc.19)
 
 - Open Tubes → Inspect cuts in 3D. Turn either end, then show its receiver. The side view, illustration, frame drawings and DXF now use the solved contours at fitted joints.
-- Import a down tube SVG under Finish → Decals. Scale in millimeters, place it from the BB, choose its colors and inspect it on the drive side in 3D. Try Samples / Ridge.svg.
+- Import a down tube SVG under Finish → Decals. Scale in millimeters, place it from the BB, choose its colors and inspect it on the drive side in 3D. Try Samples / Ridge.svg. Add a separate head badge from Crest.svg or a PNG, JPEG or WebP and check it from the front.
 - Press Ctrl+K and choose BikeCAD shortcuts for direct routes to geometry, stay bends, wrap templates, fixture readings and prints.
 - In Moving arm practice rehearse the turn at each bend and check both stripes. Tube lengths, Stock planner, Estimate and the measurements tool now include each moving tube.
 - Start a fabrication job by hand and choose the first end independently of the raw measuring edge. Print the current arm job, stock layout, travelers, templates and guide cards together. Rework warnings repeat on the affected sheets.

@@ -4,9 +4,9 @@ Design a bicycle, check how the parts fit and take the same measurements to the 
 
 **[Download RC19 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-1.0.0-rc.19-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-Quick-Start-RC19.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
-**[Start here](docs/README.md)** · [101 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+**[Start here](docs/README.md)** · [102 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-**New in RC19** · [Find familiar BikeCAD tools, inspect a miter in 3D and import a down tube SVG](docs/drawing-studio.md). Try **Ctrl+K → BikeCAD shortcuts** or **Finish → Decals → Down tube** with the included [Ridge.svg](packaging/Ridge.svg).
+**New in RC19** · [Find familiar BikeCAD tools, inspect a miter in 3D and add a down tube logo or head badge](docs/drawing-studio.md). Try **Ctrl+K → BikeCAD shortcuts** or **Finish → Decals → Down tube** with the included [Ridge.svg](packaging/Ridge.svg).
 
 ![Fitted edges at the seat tube, head tube and bottom bracket](docs/images/joints-detail.png)
 
@@ -44,6 +44,7 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Compare a shifted boss with measured spacers, bolts and receivers | [Suspension → Rockers → Axles & shims](docs/axle-trials.md) |
 | Draw two matching plates, choose bearings and check spacers | [Suspension → Rockers](docs/rockers.md) |
 | Check a miter with and without the receiving tube | [Tubes → Inspect cuts in 3D → A or B](docs/drawing-studio.md#look-at-the-joint-from-both-sides) |
+| Fit a separate SVG, PNG, JPEG or WebP head badge | [Finish → Decals → Head badge → Inspect badge in 3D](docs/drawing-studio.md#apply-a-head-badge) |
 | Put a logo on the down tube | [Finish → Decals → Down tube → Import SVG decal](docs/drawing-studio.md#add-your-own-down-tube-decal) |
 | Print a job with both hands and stock cuts | [Build tools → Fabrication → Print → All arms PDF](docs/arm-work.md) |
 | Compare both moving tubes and trace the ends | Suspension → Arms → Bender, Ends & wraps, Guides and Lengths |
@@ -150,6 +151,10 @@ The [arm sheets](docs/moving-arms.md) cover round tubes against measured transve
 **Parts → Seatpost** sets the seat clamp separately from the dropper seal. Clamp depth extends below the tube rim and clamp lip extends above it. Enter the outside diameter of the band without the bolt. Zero estimates it. In RC10 and earlier, **Seat tube → Collar OD** changed the stem. Older drawings keep that stem value. Check **Parts → Cockpit → Stem collar OD** if you used the old field.
 
 [See the seat clamp](docs/images/collar.png) · [Check the 3D view](docs/images/collar-3d.png) · [See a line drawing](docs/images/line-drawing.png)
+
+Try [Crest.svg](packaging/Crest.svg) under **Finish → Decals → Head badge**. The example measures 34 × 44 mm. Use **Inspect badge in 3D** for the front view.
+
+![Crest on a tapered head tube with its own size and center controls](docs/images/badge.png)
 
 For an outlined logo, open **Finish → Decals → Down tube**. Import [Ridge.svg](packaging/Ridge.svg) or a static SVG of your own. Try **SVG colors**, **One color** and **Text**. [See the sizing and export steps](docs/drawing-studio.md).
 

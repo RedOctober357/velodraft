@@ -67,7 +67,7 @@ These are independent previews. A change to a fork, headset or tire can move dep
 | `routes` | Complete fitting list. Use `preview_fittings` for an addition and review the result, including post insertion. |
 | `reliefs` | Complete list of stay layout marks. Start with `preview_reliefs`. Clearance and mass use uncut stays. |
 | `hoods` | Complete list of dropout flanges. `preview_flange` creates a draft for inspection. Check both sides and the fixed datum on a slider. |
-| `style` | Appearance fields from `get_design` group `style`. For an [SVG preview](drawing-studio.md#try-a-logo-through-mcp), pass SVG text to `decalSvg`. Use `decalHeight` in mm, `decalOffset` from BB in percent, `decalAngle` in degrees and `decalMode` of `original`, `ink` or `text`. Null `decalSvg` removes the art. |
+| `style` | Appearance fields from `get_design` group `style`. For an [SVG preview](drawing-studio.md#try-a-logo-through-mcp), pass SVG text to `decalSvg`. Use `decalHeight` in mm, `decalOffset` from BB in percent, `decalAngle` in degrees and `decalMode` of `original`, `ink` or `text`. Null `decalSvg` removes the art. For a separate head badge use `badgeSvg`, `badgeFace`, `badgeHeight`, `badgeAt` as percent from top, `badgeAngle` and `badgeMode`. [Front placement](drawing-studio.md#apply-a-head-badge). |
 
 Use the groups directly inside `patch`. `hardware` is readable separately. There is no patch group called `design` or `hardware`. **Arrays replace every item**, including the list of bends, fitting rows and measured crank profiles. Read the complete array and preserve unrelated items. An empty array clears the list. When a preview tool supplies `patch`, pass its contents as the value of the next call’s `patch` key.
 

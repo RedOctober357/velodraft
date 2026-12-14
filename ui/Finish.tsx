@@ -4,6 +4,7 @@ import {useV} from './studio'
 import {Style,Doc,tubeLabel,activeIds} from './types'
 import {Button,IconButton,Section,NumberBox,Stat,Select,Segment,Switch,Hint} from './Controls'
 import {DecalControls} from './DecalControls'
+import {HeadBadge} from './HeadBadge'
 import {hasLogo} from './Decal'
 import {tubePaint} from './paint'
 import {compact,fmt} from './math'
@@ -53,8 +54,8 @@ export function Finish(){
  const decal=useRef<HTMLDivElement>(null)
  const [decalVisit,openDecal]=useState(0)
  useEffect(()=>{
-    if(v.sub!=='find-decal')return
-    where('dt');openDecal(n=>n+1);v.setSub('')
+    if(v.sub!=='find-decal'&&v.sub!=='find-badge')return
+    where(v.sub==='find-badge'?'ht':'dt');openDecal(n=>n+1);v.setSub('')
     requestAnimationFrame(()=>decal.current?.scrollIntoView({block:'start'}))
  },[v.sub])
  const group='Color scheme',saved=v.prefs.parts.filter(p=>p.category===group),key=name.trim(),exists=saved.find(p=>p.name===key)
@@ -72,8 +73,8 @@ export function Finish(){
   <Section name="Paint schemes">
    <div className="colorpalettes">{samples.map(([n,frame,accent,ink,fork,sidewall,finish])=>
     <button key={n} className={k.frame===frame&&k.accent===accent?'hot':''} aria-label={n} title={n} onClick={()=>set({frame,accent,ink,fork,sidewall,finish,paintTubes:{},stripeColor:ink})}><i style={{background:`linear-gradient(116deg,${frame} 0% 60%,${accent} 60% 85%,${ink} 85%)`}}/>{k.frame===frame&&k.accent===accent&&<Check size={12}/>}</button>)}</div>
-   {saved.length>0&&<Select label="My colors" value="" options={[['','Select a scheme…'],...saved.map((p,i)=>[String(i),p.name] as const)]} set={n=>{if(n!=='')set({decalArt:null,decalMode:'text',decalHeight:22,...saved[+n].patch.style})}}/>}
-   <Select label="Pattern" inline value={k.finish} options={[['solid','Solid'],['contrast','Head badge'],['rear','Rear stays'],['split','Split'],['fade','Fade']]} set={finish=>set({finish})}/>
+   {saved.length>0&&<Select label="My colors" value="" options={[['','Select a scheme…'],...saved.map((p,i)=>[String(i),p.name] as const)]} set={n=>{if(n!=='')set({badgeArt:null,badgeMode:'off',badgeHeight:34,badgeAngle:0,badgeAt:50,badgeFace:'front',decalArt:null,decalMode:'text',decalHeight:22,...saved[+n].patch.style})}}/>}
+   <Select label="Pattern" inline value={k.finish} options={[['solid','Solid'],['contrast','Head tube'],['rear','Rear stays'],['split','Split'],['fade','Fade']]} set={finish=>set({finish})}/>
    {k.finish==='fade'&&<NumberBox label="Fade position" v={k.fadeAt} set={fadeAt=>set({fadeAt})} unit="%" min={0} max={100}/>}
    <ColorField label="Frame" color={k.frame} change={frame=>set({frame})}/>
    <ColorField label="Accent" color={k.accent} change={accent=>set({accent})}/>
@@ -82,8 +83,8 @@ export function Finish(){
    {v.model!=='bike'&&<Button icon={Eye} onClick={()=>v.setModel('bike')}>Review complete bike</Button>}
   </Section>
   <div ref={decal} className="decalGroup"><Section key={decalVisit} name="Decals">
-   <Segment label="Decal tube" value={mark} onChange={where} options={[['dt','Down tube'],['tt','Top tube']]}/>
-   {mark==='dt'?<>
+   <Segment label="Decal tube" value={mark} onChange={where} options={[['dt','Down tube'],['tt','Top tube'],['ht','Head badge']]}/>
+   {mark==='ht'?<HeadBadge/>:mark==='dt'?<>
     <DecalControls/>
     <NumberBox v={k.decalOffset} label="From BB" unit="%" min={0} max={100} set={decalOffset=>set({decalOffset})}/>
     {!hasLogo(k)&&<NumberBox v={k.decalWidth} label="Width" unit="%" min={20} max={400} set={decalWidth=>set({decalWidth})}/>}
@@ -93,7 +94,7 @@ export function Finish(){
     <NumberBox label="Letter size" v={k.topSize} min={1} max={100} set={topSize=>set({topSize})}/>
     <NumberBox label="From seat" v={k.topAt} min={0} max={100} unit="%" set={topAt=>set({topAt})}/>
    </>}
-   {(mark!=='dt'||!hasLogo(k))&&<Select label="Type style" inline value={k.decalStyle} set={decalStyle=>set({decalStyle})} options={[['italic','Slanted'],['bold','Heavy'],['spaced','Spaced'],['light','Light']]}/>}
+   {mark!=='ht'&&(mark!=='dt'||!hasLogo(k))&&<Select label="Type style" inline value={k.decalStyle} set={decalStyle=>set({decalStyle})} options={[['italic','Slanted'],['bold','Heavy'],['spaced','Spaced'],['light','Light']]}/>}
    <Select label="Seat band" inline value={k.stripeType} set={stripeType=>set({stripeType})} options={[['double','Double'],['single','Single'],['none','None']]}/>
    {k.stripeType!=='none'&&<>
     <NumberBox v={k.stripeWidth} label="Band width" min={1} max={300} set={stripeWidth=>set({stripeWidth})}/>

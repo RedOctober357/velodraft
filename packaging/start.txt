@@ -21,7 +21,9 @@ Press Ctrl+K and type BikeCAD for ten shortcuts on your current design.
 In Tubes choose Inspect cuts in 3D. Select A or B. Try Show receiver.
 In Finish > Decals > Down tube choose Import SVG decal. Try Samples >
 Ridge.svg. Switch between SVG colors, One color and Text. For your own
-logo, convert text to outlines first. See Quick start.pdf pages 102-103.
+logo, convert text to outlines first. See Quick start.pdf pages 102-104.
+Use Head badge for a separate SVG, PNG, JPEG or WebP mark. Try Crest.svg
+from Samples, then Inspect badge in 3D to see the front of the tube.
 
 SUSPENSION MOCK-UPS
 

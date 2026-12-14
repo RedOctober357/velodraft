@@ -7,12 +7,12 @@
 | Install the app or update an older version | [First five minutes](#first-five-minutes) |
 | Design my own rigid fork | [Crown, blades, Cobra jig and workshop sheets](custom-forks.md) |
 | Find a BikeCAD tool or check the end of a tube | [Task shortcuts and 3D joint inspection](drawing-studio.md) |
-| Put a logo on the frame | [Down tube SVG](drawing-studio.md#add-your-own-down-tube-decal) · [Practice artwork](../packaging/Ridge.svg) |
+| Put a logo on the frame | [Down tube SVG](drawing-studio.md#add-your-own-down-tube-decal) · [Head badge](drawing-studio.md#apply-a-head-badge) · [Practice artwork](../packaging/Ridge.svg) |
 | See tube lengths or model supplier stock | [Length table and measured section profiles](stock-profiles.md) |
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [101 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [102 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
 | Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
@@ -47,7 +47,7 @@
 | [Suspension](suspension.md) | Seven editable layouts, motion plots, independent readings, gear sweeps, brake and idler options, mounting stacks, gaps, flip chips, targets and study sheets | New designs, `get_design` group `linkage`, motion reports, exact readings, pivot and chip previews, bounded search and reviewed patches. |
 | [Build tools](framebuilders-guide.md#chapter-5) | Test bends, scale readings, whole builds, private estimating, frozen quotes and fabrication records | `compare_build` for part changes. The private record book and physical work status are local to the editor. |
 | [Shop comparisons](shop-data.md) | Lot repeatability, finish weight, supplier history, operation times and estimated versus actual costs by job setup | Review a CSV only if the builder shares it. The workshop log stays local. |
-| [Drawings and finish](drawing-studio.md) | Fitted edges, 3D cut inspection with receiver, embedded down tube SVG in full color and 3D | `preview_changes` and `patch_design` take `style.decalSvg` as text. Inspect placement on the desktop. |
+| [Drawings and finish](drawing-studio.md) | Fitted edges, 3D cut inspection with receiver, separate down tube SVG and head badge in full color and 3D | `preview_changes` and `patch_design` take `style.decalSvg` or `style.badgeSvg` as text. Inspect placement on the desktop. |
 | [Moving arm jobs](arm-work.md) | Feed rehearsal, lengths, shared bar cuts, estimating and private travelers with first joint per hand | `measurements` gives `movingTubes` including rough cut, stock number and holds. The job and rack stay on the desktop. |
 | [Moving tubes](moving-arms.md) | Independent hands, tangent bends, saw setup, true rims, tracing guides, layouts, sweep, prints and CAD | `arm_study` previews both sides. `export_arm_guide` writes a new STL or split pair for a committed design. |
 | [Suspension checks](suspension.md#build-a-pivot-board) | Printable moving cards, measurement deltas, CSV comparison, exported graphs and NormCalc reference | `pivot_board` and `check_graph` use numerical inputs. The desktop handles images and paper. |
@@ -86,6 +86,7 @@ Find the bike under **Example designs** and matching output under **Samples**. M
 | Moving arm practice | `Moving-arms-Letter.pdf`, `Moving-arms-A4.pdf`, `Moving-arms.dxf`, `Moving-arms.csv` | Four round tubes, six bends and eight joint profiles |
 | Moving arm practice | `Moving-arm-guides.zip` and `Moving-arm-packet-Letter.pdf` | Split guides with placement cards and the complete 37-page bench example |
 | Moving arm practice | `Moving-arm-job-Letter.pdf`, `Moving-arm-job-A4.pdf` and `Moving-arm-stock.csv` | Two shared bars, four work records, 12 full-size sheets and an independent first joint per hand |
+| Any bike | `Crest.svg` | Apply an independent front-facing head badge and inspect its placement |
 | Any bike with a down tube | `Ridge.svg` | Try original or single-color artwork in the side and 3D views |
 | Hardware practice | `Axle-practice-Letter.pdf`, `Axle-stacks.csv` | Each spacer, contact face, grip and thread interval |
 | Rocker practice, Through opening on | `Open-rocker-Letter.pdf`, `Open-rocker.dxf`, `Open-rocker.csv`, `Opening-corners.csv` | Appearance, paper patterns, centers and tangent arcs |

@@ -6,6 +6,8 @@ import {fmt,compact,pt,clamp,mid,add,mul,sub,len,unit,O,cos,sin,vec} from './mat
 import {useV} from './studio'
 import {TubeView} from './scene/TubeView'
 import {useTransfer} from './scene/Transfer'
+import {section,axisCamera} from './scene/model'
+import {hasBadge} from './Decal'
 import {Viewer} from './scene/Viewer'
 import {usePatterns} from './Notching'
 import {motionScene} from './linkage/model'
@@ -32,37 +34,52 @@ export function Spatial(){
  },[v.sub,active])
  const pats=usePatterns()
  const {texture,failed,source}=useTransfer(doc.style)
+ const badge=useTransfer(doc.style,true)
+ const [framed,showBadge]=useState(v.sub==='badge-view')
+ React.useEffect(()=>{
+   if(v.sub==='badge-view'){showBadge(true);choose('frame');look('front');mark(false);v.setSub('');v.fit()}
+   else if(v.panel!=='Finish'||!hasBadge(doc.style))showBadge(false)
+ },[v.sub,v.panel,hasBadge(doc.style)])
  const scene=useMemo(()=>motionScene(v.data,v.sim),[v.data,v.sim])
  const travel=clamp(sag??(v.s.motion?v.sim==='bottomOut'?g.travel:v.sim==='unloaded'?0:g.sag:g.sag),0,g.travel)
  const current=useMemo<Show>(()=>({group,tires,drive,spokes,labels,angle,travel,crank:crank??g.crankAngle,active}),[group,tires,drive,spokes,labels,angle,travel,crank,g.crankAngle,active])
  const opt=useDeferredValue(current)
- const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt,texture),[scene,pats,opt,texture])
+ const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt,texture,badge.texture,framed),[scene,pats,opt,texture,badge.texture,framed])
  const selection=ids.includes(active)?scene.s.tubes[active]:undefined
  const center=selection?mid(selection.a,selection.b):O
  const point=active.startsWith('f')?steer(scene,opt.travel,opt.angle).move(center):center
  const focus=close&&selection?{point,span:Math.max(125,selection.length*1.5)}:undefined
- const cam=useMemo(()=>viewCamera(parts,pose,focus),[parts,pose,close,active])
+ const cam=useMemo(()=>{
+    if(framed&&hasBadge(doc.style)){
+       const tube=scene.s.tubes.ht,base=section(tube,tube.length*(100-doc.style.badgeAt)/100)
+       const front=doc.style.badgeFace==='front'?mul(base.n,-1):mul(base.w,doc.style.badgeFace==='left'?-1:1)
+       const span=Math.max(base.h*2.2,tube.length*1.65,doc.style.badgeHeight*2)
+       return viewCamera(parts,axisCamera(front,base.axis),{point:mid(tube.a,tube.b),span})
+    }
+    return viewCamera(parts,pose,focus)
+ },[parts,pose,close,active,framed,doc.style])
  const markers=frameMarks(scene,{...opt,active:selection?active:''})
- const reset=()=>{turn(0);compress(undefined);rotate(undefined);mark(false);detail(false);v.fit()}
+ const reset=()=>{showBadge(false);turn(0);compress(undefined);rotate(undefined);mark(false);detail(false);v.fit()}
  const side=()=>{v.setView('side');v.fit()}
  const preview=opt.angle!==0||sag!==undefined||crank!==undefined
  const hasFront=group!=='rear'&&group!=='frame',hasRear=group!=='front'&&group!=='frame'
- if(solo&&active&&s.tubes[active])return <div className="spatial" data-ui={v.prefs.theme}>{source}<TubeView key={active} scene={scene} id={active} patterns={pats} texture={texture} exit={()=>{isolate(false);choose('frame');detail(false)}}/></div>
+ if(solo&&active&&s.tubes[active])return <div className="spatial" data-ui={v.prefs.theme}>{source}{badge.source}<TubeView key={active} scene={scene} id={active} patterns={pats} texture={active==='ht'?badge.texture:texture} exit={()=>{isolate(false);choose('frame');detail(false)}}/></div>
  return <div className="spatial" data-ui={v.prefs.theme}>
-  {source}
+  {source}{badge.source}
   <div className="viewRow">
    {v.collapsed&&<IconButton title="Open inspector" icon={PanelLeftOpen} onClick={()=>v.setCollapsed(false)}/>}
    <Button icon={ArrowLeft} kind="subtle" onClick={side}>2D drawing</Button>
-   <Segment label="Frame view" options={orientations} value={pose} onChange={q=>{look(q);if(q===pose)v.fit()}}/>
+   <Segment label="Frame view" options={orientations} value={framed?(doc.style.badgeFace==='left'?'other':doc.style.badgeFace):pose} onChange={q=>{showBadge(false);look(q);if(q===pose)v.fit()}}/>
    <div className="grow"/>
-   <div className="viewSel"><Select aria="Assembly" value={group} set={k=>{choose(k as Group);detail(false)}} options={preset}/></div>
+   {!framed&&<div className="viewSel"><Select aria="Assembly" value={group} set={k=>{showBadge(false);choose(k as Group);detail(false)}} options={preset}/></div>}
    <IconButton title="Inspection settings" icon={Settings2} active={tools} onClick={()=>config(!tools)}/>
   </div>
   <div className="modelViewport">
-   <Viewer parts={parts} camera={cam} orientation={pose+group+v.zoomReset+String(close)+active} label="Frame inspection" markers={markers} onRotate={mark}/>
-   <div className="viewStamp"><Box size={16}/>{rotated?'Free orbit':directions[pose]}{(preview||!pats)&&<b>{pats?'Preview':'Updating cuts'}</b>}</div>
+   <Viewer parts={parts} camera={cam} orientation={pose+group+v.zoomReset+String(close)+active+(framed?doc.style.badgeFace:'')} label="Frame inspection" markers={markers} onRotate={mark}/>
+   <div className="viewStamp"><Box size={16}/>{rotated?'Free orbit':framed?'Head badge · '+doc.style.badgeFace:directions[pose]}{(preview||!pats)&&<b>{pats?'Preview':'Updating cuts'}</b>}</div>
    <div className="viewFlags">
-    {failed&&<button onClick={()=>v.inspect('Finish')}><TriangleAlert size={14}/>Check decal in Finish</button>}
+    {framed&&<button onClick={()=>{showBadge(false);look('orbit');mark(false);v.fit()}}><Focus size={15}/>Show whole frame</button>}
+    {(failed||badge.failed)&&<button onClick={()=>v.inspect('Finish')}><TriangleAlert size={14}/>Check decal in Finish</button>}
     {invalid.length>0&&<button onClick={()=>v.setModal('issues')}><TriangleAlert size={14}/>{invalid.length} unresolved · check bends and cuts</button>}
     {selection&&<button onClick={()=>detail(!close)}><Focus size={15}/>{close?'Show all':'Focus '+shopName(active)}</button>}
     {selection&&<button onClick={()=>isolate(true)}><Box size={15}/>Tube only</button>}

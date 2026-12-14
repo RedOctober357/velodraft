@@ -11,7 +11,8 @@ import {MountDrawing} from './BossView'
 import {At,Line,Disc,Wheel,Drivetrain,RearGears,Bolt} from './RunningGear'
 
 import {tubePaint} from './paint'
-import {Logo,hasLogo} from './Decal'
+import {Logo,hasLogo,hasBadge} from './Decal'
+import {SideBadge} from './Badge'
 import {fittedSide,sideOrder} from './scene/side'
 function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id:string,mark:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
  const a=xy(t.a),b=xy(t.b),d=angle(sub(b,a)),v=unit(perp(sub(b,a))),av=mid(a,b)
@@ -22,7 +23,7 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id
  const ink=mode==='print', fade=mark.finish==='fade'&&!mark.paintTubes?.[t.id]&&!ink
  const metallic=t.bends.length===0&&!ink&&mark.surface!=='flat'
  const shades=mark.surface==='gloss'?[-.43,-.2,.05,.5,.02,-.23]:mark.surface==='matte'?[-.16,-.05,.01,.09,.01,-.09]:[-.32,-.1,.015,.2,.025,-.13]
- const logo=t.id==='dt'&&hasLogo(mark)
+ const logo=t.id==='dt'&&hasLogo(mark),badge=t.id==='ht'&&hasBadge(mark)
  const top=t.id==='tt',emblem=top?mark.topLabel:t.id==='dt'&&!logo?mark.wordmark:'',fs=top?mark.topSize:mark.decalSize
  const z=t.length*(top?mark.topAt:mark.decalOffset)/100, decal=xy(along(t,z))
  const tilt=angle(sub(xy(along(t,z+1)),xy(along(t,z-1))))+(top?0:mark.decalAngle)
@@ -44,9 +45,10 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id
   <path d={outline} strokeLinejoin="round" fill={ink?'white':painted} stroke={selected?'#1764e4':ink?'#38475a':shade(c,-.32)} strokeWidth={selected?3.5:1.5}/>
   {fade&&metallic&&<path d={outline} fill={`url(#${id}-sheen)`}/>}
   {!ink&&!metallic&&<path d={linePath(skin.top)} stroke={shade(c,.28)} strokeWidth={1.6} fill="none"/>}
-  {!ink&&mode==='bike'&&(!!emblem||logo||t.id==='st')&&<>
+  {!ink&&mode==='bike'&&(!!emblem||logo||badge||t.id==='st')&&<>
    <defs><clipPath id={id+'-clip'}><path d={outline}/></clipPath></defs>
    <g clipPath={`url(#${id}-clip)`}>
+    {badge&&<SideBadge t={t} k={mark} id={id+'-badge'}/>}
     {logo&&<At p={decal} a={tilt}><Logo id={id} style={mark}/></At>}
     {emblem&&<At p={decal} a={tilt}>
      <g transform={`scale(${top?1:mark.decalWidth/100} -1) skewX(${mark.decalStyle==='italic'?-11:0})`}>

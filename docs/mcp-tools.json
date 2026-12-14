@@ -2948,7 +2948,7 @@
                 "type": "array"
               },
               "style": {
-                "description": "Partial finish settings. Optional decalSvg takes static SVG text up to 512 KiB with outlined paths, never a URL or file path. Null removes the decal. decalMode is original, ink or text. decalHeight is mm. decalOffset is percent from the BB. decalAngle is degrees.",
+                "description": "Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees.",
                 "type": "object"
               },
               "tubes": {
@@ -4474,7 +4474,7 @@
                 "type": "array"
               },
               "style": {
-                "description": "Partial finish settings. Optional decalSvg takes static SVG text up to 512 KiB with outlined paths, never a URL or file path. Null removes the decal. decalMode is original, ink or text. decalHeight is mm. decalOffset is percent from the BB. decalAngle is degrees.",
+                "description": "Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees.",
                 "type": "object"
               },
               "tubes": {
@@ -5255,7 +5255,7 @@
                 "type": "array"
               },
               "style": {
-                "description": "Partial finish settings. Optional decalSvg takes static SVG text up to 512 KiB with outlined paths, never a URL or file path. Null removes the decal. decalMode is original, ink or text. decalHeight is mm. decalOffset is percent from the BB. decalAngle is degrees.",
+                "description": "Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees.",
                 "type": "object"
               },
               "tubes": {

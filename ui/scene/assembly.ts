@@ -45,7 +45,7 @@ function plate(shell:Shell,face:Cheek,tone:string){
  }
 }
 
-export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture){
+export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badge?:Texture,badgeFocus=false){
  const {s,doc}=scene,k=doc.style,g=doc.design.g
  const {p,m}=s
  const {group,tires,drive,spokes,travel,angle,crank,active}=opt
@@ -53,7 +53,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture){
  const rear=group==='rear',nose=group==='front'
  const body=group==='bike'||group==='rolling'
  const hardware=group!=='frame'
- const use=(id:string)=>id.startsWith('f')?body||nose:nose?['dt','tt','ht'].includes(id):rear?['cs','ss','csL','ssL','bb','st','sbr','cbr'].includes(id):true
+ const use=(id:string)=>badgeFocus?id==='ht':id.startsWith('f')?body||nose:nose?['dt','tt','ht'].includes(id):rear?['cs','ss','csL','ssL','bb','st','sbr','cbr'].includes(id):true
  const ids=activeIds(doc.design,s).filter(use)
  const invalid:string[]=[]
  const front=steer(scene,travel,angle)
@@ -62,8 +62,9 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture){
    if(!tube.form_ok||!tube.pattern_ok)invalid.push(shopName(id))
    const short=nose&&id!=='ht'&&!id.startsWith('f'),trim=short?Math.max(0,tube.length-135):0
    const patterns=pats.filter(p=>p.id===id&&!p.issue&&(!short||p.end==='B'))
-   member(shell,scene,id,{tone,patterns,fitted:true,decal:id==='dt'?decal:undefined,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
+   member(shell,scene,id,{tone,patterns,fitted:true,decal:id==='dt'?decal:id==='ht'?badge:undefined,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
  }
+ if(badgeFocus)return {parts:shell.parts(),invalid,ids}
  if(!nose){
    for(const pat of pats)if(pat.hood)flangeMesh(shell,pat.hood,pat.issue?'#d88727':k.accent)
    const frame=s.pose||s.motion?.unloaded,h=doc.design.linkage?.hardware

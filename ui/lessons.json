@@ -1959,7 +1959,7 @@
         "Try Samples / Ridge.svg or your own outlined SVG. The artwork travels with the design. Switching back to Text restores the wordmark.",
         [
           "Choose your file",
-          "Use Import SVG decal. Use a static SVG up to 512 KB with a viewBox or fixed dimensions. Outline text and expand linked objects."
+          "Choose Import SVG decal. Supply a static SVG up to 512 KB with a viewBox or fixed dimensions. Outline text and expand linked objects."
         ],
         [
           "Set the size",
@@ -1970,6 +1970,25 @@
           "Keep SVG colors or use One color to match Lettering. Check the drive side in 3D. Use Export → Image for a color PNG or SVG."
         ],
         "The tube clips the artwork. The line drawing leaves decoration out. Check the decal against the actual curved surface before making a transfer."
+      ],
+      [
+        "badge",
+        "Apply a head badge",
+        "Finish  /  Decals  /  Head badge",
+        "Start with the Ridge logo on the down tube. Choose Head badge and import Samples / Crest.svg to add a separate mark to the head tube.",
+        [
+          "Start at the front",
+          "The sample measures 34 × 44 mm. Set Center from top in millimeters. The relative position follows any later change in head tube length."
+        ],
+        [
+          "Check the wrap",
+          "Inspect badge in 3D looks straight at it. Drag to check both edges. Show whole frame brings the rest of the bike into view."
+        ],
+        [
+          "Try a photo",
+          "Replace head badge also accepts a PNG, JPEG or WebP. Use a transparent PNG to keep the frame color visible. One color needs an outlined SVG."
+        ],
+        "The side drawing shows the visible portion of the badge. This models a decal. Allow for curvature and check an actual badge separately."
       ]
     ]
   ]

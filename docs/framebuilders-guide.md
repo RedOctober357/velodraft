@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-Quick-Start-RC19.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 101 lessons follow the Windows RC19 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 102 lessons follow the Windows RC19 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -18,7 +18,7 @@ These 101 lessons follow the Windows RC19 guide. Page numbers refer to **Quick s
 | [Rear ends and fixtures](#chapter-8) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) · [Set independent X and Y](#topic-levelxy) | 61–65 |
 | [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) | 66–76 |
 | [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Shape a moving tube](#topic-movingarms) · [Mark and turn the stock](#topic-armbends) · [Check the straight at the saw](#topic-armends) · [Place both tracing guides](#topic-armguides) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) · [Rehearse the arm bends](#topic-armrehearse) · [Read one length for each side](#topic-armlengths) · [Share a bar between moving arms](#topic-armstock) · [Keep each arm with its job](#topic-armjob) | 77–101 |
-| [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) | 102–103 |
+| [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) | 102–104 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -1599,12 +1599,26 @@ Press Ctrl+K, then choose BikeCAD shortcuts. The right side takes you to the sam
 
 Try Samples / Ridge.svg or your own outlined SVG. The artwork travels with the design. Switching back to Text restores the wordmark.
 
-1. **Choose your file** — Use Import SVG decal. Use a static SVG up to 512 KB with a viewBox or fixed dimensions. Outline text and expand linked objects.
+1. **Choose your file** — Choose Import SVG decal. Supply a static SVG up to 512 KB with a viewBox or fixed dimensions. Outline text and expand linked objects.
 2. **Set the size** — Type a width or height in millimeters. The other dimension follows. File size restores matching physical dimensions. From BB sets the center. Rotate adjusts the angle.
 3. **Choose a finish** — Keep SVG colors or use One color to match Lettering. Check the drive side in 3D. Use Export → Image for a color PNG or SVG.
 
 ![Import a down tube logo](images/decal.png)
 
 > **Remember** — The tube clips the artwork. The line drawing leaves decoration out. Check the decal against the actual curved surface before making a transfer.
+
+<a name="topic-badge"></a>
+
+### Apply a head badge
+
+**Finish → Decals → Head badge** · PDF p. 104 · [Contents](#contents)
+
+Start with the Ridge logo on the down tube. Choose Head badge and import Samples / Crest.svg to add a separate mark to the head tube.
+
+1. **Start at the front** — The sample measures 34 × 44 mm. Set Center from top in millimeters. The relative position follows any later change in head tube length.
+2. **Check the wrap** — Inspect badge in 3D looks straight at it. Drag to check both edges. Show whole frame brings the rest of the bike into view.
+3. **Try a photo** — Replace head badge also accepts a PNG, JPEG or WebP. Use a transparent PNG to keep the frame color visible. One color needs an outlined SVG.
+
+> **Remember** — The side drawing shows the visible portion of the badge. This models a decal. Allow for curvature and check an actual badge separately.
 
 Continue with [connecting Codex](mcp.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).

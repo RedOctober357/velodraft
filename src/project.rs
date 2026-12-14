@@ -10,6 +10,7 @@ pub fn style()->Value{
     json!({"frame":"#e46532","accent":"#253441","fork":"#e46532","tire":"#232832","sidewall":"#be9061",
         "rim":"#252e39","ink":"#fff7e8","wordmark":"STRATO","finish":"solid","decalSize":22,"decalOffset":50,
         "surface":"satin","stripeColor":"#f7f3df","stripeAt":71,"stripeWidth":8,"stripeType":"double",
+        "badgeArt":null,"badgeHeight":34,"badgeMode":"off","badgeAngle":0,"badgeAt":50,"badgeFace":"front",
         "decalArt":null,"decalHeight":22,"decalMode":"text","decalAngle":0,"decalWidth":100,"decalStyle":"italic","topLabel":"","topSize":12,"topAt":65,"fadeAt":50,
         "paintTubes":{},"bar":"#232832","saddle":"#232832","post":"#333a45","tape":"#252e39","silver":"#b2bfcb","spoke":"#77828d"})
 }
@@ -372,16 +373,21 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     for key in ["name","notes","revision"]{if let Some(value)=patch.get(key){doc[key]=value.clone();}}
     if let Some(v)=patch.get("style"){
         let mut fields=v.clone();
-        if let Some(svg)=fields.as_object_mut().and_then(|m|m.remove("decalSvg")){
-            if fields.get("decalArt").is_some(){return Err("Use decalSvg alone to supply the artwork.".into())}
-            let (art,mode)=if svg.is_null(){(Value::Null,"text")}else{
-                (crate::decal::import(&json!({"text":svg,"name":"Decal.svg"}))?,"original")
-            };
-            if fields.get("decalHeight").is_none() && let Some(h)=art.get("fileHeight"){
-                fields["decalHeight"]=h.clone();
+        for (key,dest,size,display,off,name) in [
+            ("decalSvg","decalArt","decalHeight","decalMode","text","Decal.svg"),
+            ("badgeSvg","badgeArt","badgeHeight","badgeMode","off","Badge.svg"),
+        ]{
+            if let Some(svg)=fields.as_object_mut().and_then(|m|m.remove(key)){
+                if fields.get(dest).is_some(){return Err(format!("Use {key} alone to supply the artwork."))}
+                let (art,mode)=if svg.is_null(){(Value::Null,off)}else{
+                    (crate::decal::import(&json!({"text":svg,"name":name}))?,"original")
+                };
+                if fields.get(size).is_none() && let Some(h)=art.get("fileHeight"){
+                    fields[size]=h.clone();
+                }
+                fields[dest]=art;
+                if fields.get(display).is_none(){fields[display]=json!(mode)}
             }
-            fields["decalArt"]=art;
-            if fields.get("decalMode").is_none(){fields["decalMode"]=json!(mode)}
         }
         copy_known(&mut doc["style"],&fields,&style())?;
     }

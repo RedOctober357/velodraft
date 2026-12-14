@@ -127,6 +127,14 @@ async def run(exe):
                 assert abs(proof['widthMm']-240)<1e-7 and abs(proof['fileHeightMm']-20)<1e-7
                 scaled=(await call('preview_changes',patch={'style':{**dims, 'decalHeight':15}}))['downTubeDecal']
                 assert abs(scaled['widthMm']-180)<1e-7 and abs(scaled['fileHeightMm']-20)<1e-7
+                badge={'badgeSvg':'<svg width="34mm" height="44mm" viewBox="0 0 17 22"><rect width="17" height="22"/></svg>','badgeAt':42}
+                stamp=(await call('preview_changes',patch={'style':badge}))['headBadge']
+                assert abs(stamp['widthMm']-34)<1e-7 and stamp['fromTopPercent']==42 and stamp['face']=='front'
+                await call('patch_design',patch={'style':badge})
+                applied=(await call('get_design',group='style'))['style']
+                assert applied['decalArt']==art['decalArt'] and applied['badgeArt']['name']=='Badge.svg'
+                assert (await call('preview_changes',patch={'style':{'badgeSvg':None}}))['headBadge']['mode']=='off'
+                await call('undo_change')
                 assert (await call('get_design',group='style'))['style']==art
                 await call('undo_change')
                 assert (await call('get_design',group='style'))['style']==style

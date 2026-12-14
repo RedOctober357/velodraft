@@ -178,6 +178,8 @@ For an existing bike, call `measurements` without a key filter. Under `movingTub
 
 Read the [example arguments and import limits](drawing-studio.md#try-a-logo-through-mcp). Only use artwork supplied or approved by the builder. A client that can read the SVG sends its contents as `patch.style.decalSvg`. Check `preview_changes.downTubeDecal` for dimensions and placement. A null import clears the artwork. `decalMode` set to `text` preserves it while showing the wordmark. Never send the local file path as the SVG. Use the reviewed patch on the private copy only when requested. Check the result in the desktop app before using an image externally.
 
+For a separate [head badge](drawing-studio.md#apply-a-head-badge), send `patch.style.badgeSvg` and read `headBadge`. Use `badgeAt` for the percentage from the top and `badgeFace` for front, drive or left. Leave the down tube fields untouched.
+
 ### Check a measured pivot stack
 
 > Start a private trail Horst four-bar. Show me the two D spacers and explain the difference between the seat depth and inner ring span. Test a 0.6 mm shortage on drive. Keep the original unchanged.

@@ -84,7 +84,7 @@ Read `orientationChanges` and `holds` first. Changed blanks include nominal star
 | Review components and tube profiles | `component_fields`, `preview_custom_component`, `propose_custom_component`, `preview_tube_profile`, `propose_tube_profile` |
 | Compare whole builds | `compare_build` |
 | Study rear suspension | `suspension_report`, `preview_pivot`, `preview_flip_chip`, `tune_linkage` |
-| [Preview a supplied SVG](drawing-studio.md#try-a-logo-through-mcp) | `get_design` group `style`, `preview_changes` with `patch.style.decalSvg`, then `patch_design` for an approved edit |
+| [Preview a supplied SVG](drawing-studio.md#try-a-logo-through-mcp) | `get_design` group `style`, `preview_changes` with `patch.style.decalSvg` or `patch.style.badgeSvg`, then `patch_design` for an approved edit |
 | [Read moving tube lengths](arm-work.md#read-the-same-lengths-through-mcp) | `measurements` without `keys` includes stock numbers, raw end, blank and rough cut by hand |
 | [Compare moving tubes](moving-arms.md) | `arm_study` and `export_arm_guide` for STL files |
 | Try [rocker plates and shock positions](rockers.md) | `pivot_bearings`, `rocker_study`, `shock_fit` |

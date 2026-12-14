@@ -158,6 +158,127 @@ try{
     await fileSize.waitFor()
     await dimensions(240,20)
  })
+ await run('Head badge · own artwork, physical size, projection, PNG, undo, 3D and both color exports',async()=>{
+    const {PNG}=await import('pngjs')
+    await click('Finish')
+    await value('Choose down tube SVG').setInputFiles('packaging/Ridge.svg')
+    const down=p.locator('#design-svg [data-decal="vector"]')
+    await down.waitFor()
+    await p.keyboard.press('Control+k')
+    await value('Search tools and instructions').fill('headbadge')
+    await p.keyboard.press('Enter')
+    const picker=p.waitForEvent('filechooser')
+    await click('Import head badge')
+    await (await picker).setFiles('packaging/Crest.svg')
+    const side=p.locator('#design-svg [data-badge-side="front"]')
+    await side.waitFor()
+    assert.equal(await side.locator('[data-badge="vector"]').count(),1)
+    assert.equal(await down.count(),1)
+    assert.equal(+await value('Badge width').inputValue(),34)
+    assert.equal(+await value('Badge height').inputValue(),44)
+    await set('Center from top',55)
+    await set('Badge rotation',8)
+    await click('One color')
+    await click('SVG colors')
+    await click('Center and straighten')
+    const faces=p.getByRole('group',{name:'Badge faces'})
+    await click('Left',faces);await side.waitFor({state:'detached'})
+    await click('Drive',faces);await p.locator('#design-svg [data-badge-side="drive"]').waitFor()
+    await click('Front',faces);await side.waitFor()
+    await click('Inspect badge in 3D')
+    await p.getByRole('button',{name:'Show whole frame'}).waitFor()
+    await wait(700)
+    await ui.shot('badge-front')
+    await click('Show whole frame')
+    await click('2D drawing')
+    const file=value('Choose head badge file')
+    await file.setInputFiles({name:'bad.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg viewBox="0 0 8 8"><script/></svg>')})
+    await p.getByRole('alert').waitFor()
+    assert.equal(await side.locator('[data-badge="vector"]').count(),1)
+    const pic=new PNG({width:24,height:36})
+    for(let i=0;i<pic.data.length;i+=4){pic.data[i+1]=255;pic.data[i+3]=255}
+    await file.setInputFiles({name:'test.png',mimeType:'image/png',buffer:PNG.sync.write(pic)})
+    await side.locator('[data-badge="picture"]').waitFor({state:'attached'})
+    await set('Badge height',42)
+    assert.equal(+await value('Badge width').inputValue(),28)
+    const saved=await save()
+    assert.equal(saved.style.badgeArt.name,'test.png')
+    assert.equal(saved.style.decalArt.name,'Ridge.svg')
+    assert.equal(saved.style.badgeAt,50)
+    assert.equal(saved.style.badgeAngle,0)
+    assert.ok(saved.style.badgeArt.png.startsWith('iVBOR'))
+    const corrupted=structuredClone(saved)
+    corrupted.style.badgeArt.view[2]++
+    await assert.rejects(call('read',{name:'Invalid',text:JSON.stringify(corrupted)}))
+    await click('Remove head badge');await side.waitFor({state:'detached'})
+    assert.equal(await down.count(),1)
+    await p.keyboard.press('Control+z');await side.waitFor()
+    memory.launch={doc:await call('read',{name:'Practice',text:JSON.stringify(saved)}),path:'Badge.velo'}
+    await ui.load();await side.waitFor()
+    await click('Export')
+    await click('Image',p.getByRole('group',{name:'Export category'}))
+    await choose('Width','2400')
+    const image=PNG.sync.read(await output('Save PNG'))
+    let green=0
+    for(let i=0;i<image.data.length;i+=4)if(image.data[i+1]>175&&image.data[i]<90&&image.data[i+2]<90)green++
+    assert.ok(green>7,'front-facing badge was not projected into PNG, pixels '+green)
+    await click('SVG')
+    const svg=(await output('Save SVG')).toString()
+    assert.match(svg,/data-badge-side="front"/)
+    assert.match(svg,/data:image\/png;base64,iVBOR/)
+    assert.match(svg,/data-decal="vector"/)
+    assert.doesNotMatch(svg,/test\.png|Ridge\.svg|<script/)
+    await click('Line drawing',dialog)
+    assert.doesNotMatch((await output('Save SVG')).toString(),/data-decal|data-badge|data:image\/png/)
+ })
+ await run('Head badge · front is upright with correct left and right on both renderers',async()=>{
+   const {PNG}=await import('pngjs')
+   const canvas=p.getByLabel('Frame inspection',{exact:true})
+   for(const fallback of [false,true]){
+      if(fallback){
+        await ui.load()
+        await p.evaluate(()=>{
+          const get=HTMLCanvasElement.prototype.getContext
+          HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl'?null:get.call(this,type,...args)}
+        })
+      }
+      await click('Finish')
+      await click('Head badge')
+      const svg='<svg viewBox="0 0 30 40"><rect x="0" y="0" width="12" height="12" fill="#00ff00"/><rect x="18" y="28" width="12" height="12" fill="#0000ff"/></svg>'
+      await value('Choose head badge file').setInputFiles({name:'direction.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)})
+      await p.locator('#design-svg [data-badge-side]').waitFor()
+      await click('Inspect badge in 3D')
+      await p.getByRole('button',{name:'Show whole frame'}).waitFor()
+      const aligned=async()=>{
+        const frame=await canvas.evaluate(c=>c.toDataURL().split(',')[1])
+        const {width,height,data}=PNG.sync.read(Buffer.from(frame,'base64'))
+        let left=0,right=0
+        for(let i=0;i<data.length;i+=4){
+           const x=(i/4)%width,y=Math.floor(i/4/width)
+           if(x<width/2&&y<height/2&&data[i+1]>100&&data[i]<65&&data[i+2]<65)left++
+           if(x>width/2&&y>height/2&&data[i+2]>100&&data[i]<65&&data[i+1]<65)right++
+        }
+        return left>90&&right>90
+      }
+      await poll(aligned,'front badge orientation with software fallback '+fallback)
+      for(const suffix of ['png','jpeg','webp']){
+         const data=await p.evaluate(type=>{
+           const bitmap=document.createElement('canvas')
+           bitmap.width=60;bitmap.height=80
+           const ctx=bitmap.getContext('2d')
+           ctx.fillStyle='#00ff00';ctx.fillRect(0,0,24,24)
+           ctx.fillStyle='#0000ff';ctx.fillRect(36,56,24,24)
+           return bitmap.toDataURL(type,.96).split(',')[1]
+         },'image/'+suffix)
+         await value('Choose head badge file').setInputFiles({name:'badge.'+suffix,mimeType:'image/'+suffix,buffer:Buffer.from(data,'base64')})
+         await p.locator('.badgePlate b').filter({hasText:'badge.'+suffix}).waitFor()
+         await p.locator('[aria-hidden] [data-badge="picture"]').first().waitFor({state:'attached'})
+         await wait(200)
+         await poll(aligned,'raster badge '+suffix+' with software fallback '+fallback)
+      }
+      await click('2D drawing')
+   }
+ })
  await run('Finished tube · inspect both miters, receiver and held end, return to notching',async()=>{
    const top=p.locator('#design-svg [data-part="tt"]')
    const frame=p.locator('#design-svg')

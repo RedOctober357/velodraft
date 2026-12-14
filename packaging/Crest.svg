@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="34mm" height="44mm" viewBox="0 0 170 220">
+ <title>Ridge crest · practice head badge</title>
+ <defs>
+  <linearGradient id="rim" x1="0" y1="0" x2="0.65" y2="1">
+   <stop stop-color="#ffe3a2" offset="0"/>
+   <stop stop-color="#df8938" offset=".48"/>
+   <stop stop-color="#ffde8a" offset=".8"/>
+   <stop stop-color="#bb7138" offset="1"/>
+  </linearGradient>
+ </defs>
+ <path d="M85 0Q146 0 170 32L163 126Q162 181 85 220Q8 181 7 126L0 32Q24 0 85 0Z" fill="#132736"/>
+ <path d="M85 8Q139 8 162 35L155 125Q153 176 85 211Q17 176 15 125L8 35Q31 8 85 8Z" fill="none" stroke="url(#rim)" stroke-width="6"/>
+ <circle cx="101" cy="73" r="32" fill="#f89544"/>
+ <path fill="#142c3d" d="M19 106L70 47L96 81L109 69L151 112V128H19Z"/>
+ <path fill="#fff1d1" d="M19 119L70 54L97 89L110 77L151 121L149 132L108 96L97 109L70 79L59 98L52 94L21 133Z"/>
+ <path d="M28 147Q55 119 83 138T142 135M35 158Q57 137 83 154T133 151M50 171Q64 159 85 171T117 169" fill="none" stroke="url(#rim)" stroke-width="6" stroke-linecap="round"/>
+ <path fill="#fff1d1" d="M85 21L89 31L100 34L89 37L85 47L81 37L70 34L81 31Z"/>
+</svg>
