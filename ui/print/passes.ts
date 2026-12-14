@@ -49,7 +49,7 @@ export function passDrawing(t:Pass,w=174,h=66,off=true){
  const split=w*.66,r=Math.min(h*.30,w*.097)
  if(t.manual){note(q,{x:2,y:3,w:w-4,h:19},passTitle(t),[t.check],true);return q}
  q.text(2,4.8,'OPERATOR VIEW   /   Spindle at left',3,C.muted,'bold','start',split-4)
- q.text(w-2,4.8,'LOOK INTO '+p.end,3,C.muted,'bold','end',w-split-4)
+ q.text(w-2,4.8,'FROM '+p.end+' TOWARD '+(p.end==='A'?'B':'A'),3,C.muted,'bold','end',w-split-4)
  q.line(split,8,split,h-2,.22,C.soft)
  millSide(q,1,9,split-6,h-21,p,s)
  const ink=t.flip?C.orange:C.navy

@@ -96,7 +96,7 @@ export function PassOrder(){
       <div className="passKey"><b>Mark the installed position</b>
        <span><i className="stripe single"/>Single on the {stripeWord(id)} face</span>
        <span><i className="stripe double"/>Double toward {doubleWord(id)}</span>
-       <p>Look into the named end. CW is clockwise. The triangle marks a longest tip.</p>
+       <p>From the saw toward the stock, 3 faces you, 6 faces the table and 9 faces away. Triangles mark long tips.</p>
        {plan.bent&&<p>Mark each straight separately. No roll is inferred through bends.</p>}
        <p>Confirm the full mill sheet and actual stock. Check fit on an offcut.</p>
       </div>

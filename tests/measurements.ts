@@ -24,6 +24,8 @@ import {transmission,loopLength,pitchRadius} from '../ui/chain'
 import {Shell} from '../ui/scene/model'
 import {crankset} from '../ui/scene/parts'
 
+import {checkSawProjection} from './sawProjection'
+checkSawProjection(call)
 checkDrawing(call)
 checkSeatCollars(call)
 checkPrinters(call)

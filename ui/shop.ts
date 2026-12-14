@@ -137,7 +137,7 @@ export function receiverOffset(s:Setup){
 export function faceCue(n:number){
  const u=wrap(n)
  if(u<5||u>355)return 'On top'
- if(Math.abs(u-180)<5)return 'Underneath'
+ if(Math.abs(u-180)<5)return 'Toward table'
  return u<180?'Toward you':'Away from you'
 }
 export const clockAt=(a:number)=>clock(a)+'  /  '+ang(a)+'°'

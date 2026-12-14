@@ -1,0 +1,15 @@
+.setupCard .stockDirection{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.35;color:var(--muted);flex:1 0 100%;flex-wrap:wrap}
+.setupCard .stockDirection b{color:var(--ink)}
+.setupCard .stockDirection span{color:var(--blue);font-weight:610}
+.setupCard .mill-art{padding:0;aspect-ratio:326/202;cursor:zoom-in;background:none;border:0;position:relative}
+.setupCard .mill-art .sheetArt{width:100%;height:100%}
+.setupCard .mill-art svg>rect:first-of-type{fill:none}
+.setupCard .mill-art[aria-pressed=true]{cursor:zoom-out}
+.setupCard .viewClock{font-size:11px;color:#285788;border:1px solid #bdcde2;border-radius:6px;padding:5px 8px;background:white}
+.setupCard .viewClock:hover{background:#edf3fc}
+.setupCard .clockPanel>b{text-align:center}
+.setupCard .operatorMarks{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;gap:8px}
+.setupCard .operatorMarks span{display:flex;align-items:center;gap:6px}
+.setupCard .operatorMarks strong{color:var(--ink);font-size:13px;line-height:1.3}
+.setupCard .operatorMarks b{color:var(--muted);font-size:11.5px}
+.setupCard .stripe.lip{width:0;height:0;border-bottom:8px solid var(--ink);border-left:5px solid transparent;border-right:5px solid transparent}

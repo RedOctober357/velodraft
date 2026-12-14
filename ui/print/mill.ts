@@ -1,3 +1,5 @@
+import {spindleDrawing} from './spindle'
+import {finishedTips} from '../sawProjection'
 import {sawRange,sawSize,sawNote,hasCutter} from '../shop'
 import {C,Sheet,PrintCtx,newSheet,head,foot,pageMargin,note,keyRow} from './draft'
 import {Pattern,Setup,TubeModel,V,shortName,tubeLabel,profile} from '../types'
@@ -26,32 +28,13 @@ export function endClock(q:Sheet,x:number,y:number,r:number,p:Pattern,s:Setup){
  ray(s.stripe,.45,1,C.blue,1.08)
  ray(s.drive-5.5,.45,1,C.orange,.65)
  ray(s.drive+5.5,.45,1,C.orange,.65)
- const tip=tipAngle(p,s)
- if(!p.issue)q.lines([at(tip,.41),at(tip-16,.23),at(tip+16,.23)],0,'',[],true,C.ink)
+ if(!p.issue)for(const tip of finishedTips(p,s))q.lines([at(tip,.41),at(tip-16,.23),at(tip+16,.23)],0,'',[],true,C.ink)
  q.text(x,y+1,p.end,3.2,C.ink,'bold','middle')
 }
 export function millSide(q:Sheet,x:number,y:number,w:number,h:number,p:Pattern,s:Setup){
- const dir=(s.rise?-1:1)*s.tilt,dy=sin(dir)
- const length=Math.min(w-16,(h-13)/Math.max(.02,Math.abs(dy)))
- const base=pt(x+9,y+h/2-dy*length*.47+1.5)
- const table=(d:number,n:number)=>polar(polar(base,dir,d),dir+90,n)
- const baseX=base.x,baseY=base.y
- q.line(baseX,y,baseX,y+h,.2,C.line,[2,1,.5,1])
- q.line(baseX,baseY,x+w-1,baseY,.22,C.line,[2,1])
- q.fill(baseX-4,y,8,3,C.dark)
- q.fill(baseX-1.5,y+3,3,Math.max(1,baseY-y-9),C.muted)
- q.box(baseX-3.6,baseY-6,7.2,12,.28,C.ink,C.soft)
- for(let i=0;i<4;i++)q.line(baseX-3.3,baseY+5-2.5*i,baseX+3.3,baseY+3-2.5*i,.37,C.muted)
- q.lines([table(2.5,-2.4),table(length,-2.4),table(length,2.4),table(2.5,2.4),table(3.8,0)],.35,C.blue,[],true,C.pale)
- q.lines([base,table(length+1,0)],.22,C.blue,[2,1,.5,1])
- const span=length*.47
- q.lines([table(span,-1),table(span,4),table(span+length*.21,4),table(span+length*.21,-1)],.2,C.ink,[],true,C.muted)
- q.lines([table(span-1,4.6),table(span+length*.21+1,4.6)],.8,C.dark)
- q.arrow(table(length*.7,-3.9),table(length,-3.9),C.blue,.46,2.4)
- q.circle(baseX,baseY,.7,.23,C.ink,C.paper)
- q.text(baseX-5.6,baseY+1,p.end,3,C.ink,'bold','middle')
- const b=table(length,0)
- q.tag(b.x+3.6,b.y,opposite(p.end),2.55)
+ const diagram=spindleDrawing(p,s,false)
+ const k=Math.min(w/diagram.w,h/diagram.h)
+ q.place(diagram,x+(w-k*diagram.w)/2,y+(h-k*diagram.h)/2,k)
 }
 function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:number,h:number){
  if(p.issue){contactPanel(q,x,y,w,h,p);return}
@@ -86,15 +69,15 @@ function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:n
  millSide(q,x+2,center-height/2-1,x1-x-4,height-1,p,s)
  endClock(q,(x1+x2)/2,center-1,radius,p,s)
  q.text((x1+x)/2,top+usable-1.2,'Spindle left · stock right',2.62,C.muted,'plain','middle',w*.29)
- q.text((x1+x2)/2,top+usable-1.2,'Look into '+p.end,2.62,C.muted,'plain','middle')
+ q.text((x1+x2)/2,top+usable-1.2,'From '+p.end+' toward '+opposite(p.end),2.62,C.muted,'plain','middle')
  const extra=sawRange(s)
  const count=extra?8:7,row=Math.min(6.55,(usable-1)/count),first=center-row*(count-1)/2+1
  const data:[[string,string],...[string,string][]]=[
   [off?'Included':'Off square',angleValue(s,!off)],
   ['Hole saw',sawSize(p,s)],
-  ['Single stripe',clock(s.stripe)+'  /  '+ang(s.stripe,2)+'°'],
-  ['Double stripe',clock(s.drive)+'  /  '+ang(s.drive,2)+'°'],
-  ['Long tip',p.issue?'Hold':clock(tipAngle(p,s))+'  /  '+ang(tipAngle(p,s),1)+'°']
+  ['Single stripe',faceCue(s.stripe)+' · '+clock(s.stripe)+' · '+ang(s.stripe,2)+'°'],
+  ['Double stripe',faceCue(s.drive)+' · '+clock(s.drive)+' · '+ang(s.drive,2)+'°'],
+  [finishedTips(p,s).length>1?'Long tips':'Long tip',p.issue?'Hold':finishedTips(p,s).map(a=>clock(a)).join(' / ')||'Even rim']
  ]
  data.forEach(([k,t],j)=>keyRow(q,left,first+row*j,right-left,k,t,j===2?C.blue:j===3?C.orange:C.ink))
  q.text(left,first+5*row,receiverOffset(s),2.96,C.muted,'plain','start',right-left)
@@ -109,7 +92,7 @@ export function millCard(ctx:PrintCtx,all:Pattern[],id:string,from:'A'|'B'='A'){
  const passes=pats.flatMap(p=>p.issue?[{p,i:0}]:p.setups.map((s,i)=>({p,i})))
  if(!passes.length)throw Error('This tube does not have a notched end.')
  const ok=pats.every(p=>!p.issue)&&tube.form_ok
- const label=`Vertical spindle   /   Single stripe on the ${stripeWord(id)} face   /   Double stripe toward ${doubleWord(id)}   /   Schematic`
+ const label=`Vertical spindle   /   Single stripe on the ${stripeWord(id)} face   /   Double stripe toward ${doubleWord(id)}   /   Local cut view`
  const y=head(q,ctx,shopName(id)+'  /  Mill setups',label,'Bridgeport   /   mm')
  const desc=pats.length>1?'Tip to tip':'Cut to opposite datum'
  summary(q,m,y,w,[['Joint length',tube.form_ok?fmt(tube.length,2):'HOLD'],[desc,ok?fmt(finishedLength(tube,pats),2):'HOLD'],['Tube A · H × W',compact(t.h)+' × '+compact(t.w)],['Tube B · H × W',compact(t.h2)+' × '+compact(t.w2)]],15)
@@ -119,7 +102,7 @@ export function millCard(ctx:PrintCtx,all:Pattern[],id:string,from:'A'|'B'='A'){
  const tip=ok?swapInstruction(pats,!!tube.bends.length):'HOLD. An end is unverified. Resolve the indicated joint before cutting.'
  const endTip=ok&&pats.length===2&&!tube.bends.length&&pats.every(p=>p.setups.every(s=>hasCutter(p,s)))?`Selected axes, ${pats[0].end} first pass to ${pats[1].end}   /   ${fmt(tube.length-pats[0].setups[0].along-pats[1].setups[0].along,2)} mm`:'Check both end marks before each operation. Test on an offcut first.'
  note(q,{x:m,y:Math.min(after+3,start+count*(h+3)+1),w,h:22},ok?adv+'   /   Reference the straight section in the vise':'Inspection only   /   Resolve the held end before setting the vise',[
-  tip,ok?'The clock reads clockwise from 12 as seen looking into the cut end. The small triangle marks a longest tip.':'Held ends show a rim check with the single stripe at 12. Do not use this clock to set the vise.',endTip],!ok)
+  tip,ok?'From saw toward stock, 12 is top, 3 faces you, 6 faces the table and 9 faces away. Triangles mark the longest tips.':'Held ends show a rim check with the single stripe at 12. Do not use this clock to set the vise.',endTip],!ok)
  foot(q,ctx,'Velodraft    /    Mill setup    /    '+shortName(id)+'    /    Check both stripes')
  return q
 }
