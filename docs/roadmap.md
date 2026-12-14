@@ -2,7 +2,7 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-**RC14, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
+**RC15, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
 | Phase | Where to try it | What has been checked |
 | --- | --- | --- |
@@ -12,6 +12,10 @@
 | [4](#4-estimate-build-cost) | Build tools → Estimate | Pricing, offcuts, missing rates, margin, frozen totals and customer export |
 | [5](#5-track-fabrication) | Build tools → Fabrication | Reopening, mill order, independent parts, setup changes and reprints |
 | [6](#6-design-full-suspension) | Suspension | Seven mechanisms, analytic and public references, hardware, sweeps, PDF, CSV, DXF and AI |
+
+## RC15 suspension comparisons
+
+Try the [moving paper board](suspension.md#build-a-pivot-board), [paired rocker openings](rockers.md#add-a-through-opening) and [graph comparison](suspension.md#read-an-exported-graph). The [NormCalc exercises](linkage-design.md#normcalc-cross-check) compare two synthetic designs in both directions under matched force assumptions. The two new read-only tools use coordinates and numerical results. Physical fit, strength and direct X3 confirmation are open.
 
 ## RC14 suspension and print additions
 
@@ -57,7 +61,7 @@ A [job](framebuilders-guide.md#topic-traveler) starts from a saved drawing. Prin
 
 Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the stroke and compare the result with independent readings. The example in **Horst reference** uses a permitted public dataset. Direct Linkage X3 agreement and physical validation are outstanding. The moving components are design studies with no machining templates.
 
-**Next** — Validate a scratch design in X3 under matched assumptions. Compare measured wheel paths, leverages, spring response and clearance on a physical prototype. Add a pivot board for comparing the moving bodies with the actual bench layout. Check pocket depth, spacer width and holder access on physical samples. Native X3 project import is deferred.
+**Next** — Validate a scratch design in X3 under matched assumptions. Compare measured wheel paths, leverages, spring response and clearance on a physical prototype. Check the pivot board on a physical printer and compare its pin centers with the actual bench layout. Check pocket depth, spacer width and holder access on physical samples. Native X3 project import is deferred.
 
 ## What carries across releases
 

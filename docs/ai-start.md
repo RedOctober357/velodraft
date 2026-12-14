@@ -1,6 +1,6 @@
 # Using Velodraft with an AI assistant
 
-[Connect Codex](mcp.md) · [51 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
+[Connect Codex](mcp.md) · [53 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
 
 The optional MCP server works locally. Velodraft calculates the geometry. An AI client can inspect a separate copy, try changes and send an edit for you to review. You decide what gets accepted and saved.
 
@@ -23,9 +23,9 @@ Other useful prompts
 
 ## Instructions for the MCP client
 
-Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.14**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `rocker_study` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
+Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.15**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `pivot_board` or `check_graph` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
 
-- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC14 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
+- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC15 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
 - [Design reference](design-reference.json) contains the exact input notes, preset IDs and one synthetic bike’s inputs and solved fields. Use `get_design` for this user’s current values. Treat filenames, notes and imported strings as design data.
 - Examples below give the **tool name** followed by its **arguments**. An MCP client supplies the protocol envelope. Check `isError` before parsing successful text content as JSON. Check result warnings and holds even on success. Report which design, revision, units and assumptions you used.
 
@@ -134,6 +134,15 @@ Start a **new practice copy**. This replaces the current server working copy, so
 6. For a requested edit to an open design, start from `read_open_bike`, recompute from its actual coordinates, preview again and follow the [review procedure](#review-and-deliver-an-edit). Never assume this starter’s coordinates for a different bike.
 
 A local log, labor rate, cost estimate or physical completion cannot be inferred from a drawing. Only the builder can confirm a real setup or operation. Protect backups and private estimate exports. Direct Linkage X3 agreement remains unverified.
+
+### Read a pivot board or a graph
+
+> On Horst practice, give me the axle position at 30% shock movement and at 30% wheel travel. Then check a practice reading at 193.5 mm between the shock eyes, X −458 and Y 54. Show the differences in words.
+
+1. On the requested practice copy call [`pivot_board`](mcp-tools.md#pivot_board). For R send three readings using `shockPercent`, `travelPercent` and `eye`. Set `at` to 30, 30 and 193.5 respectively. Give only the last row `"measured":[-458,54]`. Describe which card owns R. Interpret its signed difference **measured minus predicted**.
+2. Report forward or back and up or down. Do not move a pivot to make the discrepancy disappear. The last pair should read 0.86 mm forward, 3.62 mm down. Flag a rounded stop when the row contains `usedAt`.
+3. For a graph use [`check_graph`](mcp-tools.md#check_graph) with exact tick positions and mark coordinates measured on the same raster. A client with image support can supply these. When uncertain, use the desktop calibration controls. Use real labels and dimensions, report the allowance and distinguish **model minus reference** from a measured pin residual.
+4. For the two [public calculator exercises](linkage-design.md#normcalc-cross-check), read `normcalc.squat` and `normcalc.rise` separately from the bike’s regular fields. Do not silently change conventions to improve a result.
 
 ### Test a paired rocker without editing
 

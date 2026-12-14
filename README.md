@@ -2,11 +2,11 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download RC14 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.14/Velodraft-1.0.0-rc.14-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.14/Velodraft-Quick-Start-RC14.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+**[Download RC15 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Velodraft-1.0.0-rc.15-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Velodraft-Quick-Start-RC15.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
 **[Start here](docs/README.md)** · [74 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 51 tools, tested examples and design inputs.
+**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 53 tools, tested examples and design inputs.
 
 **[Build a unicrown fork](docs/custom-forks.md)** · [Cable routing](docs/cable-routing.md) · [Tube lengths and shapes](docs/stock-profiles.md) · [Frame fixtures](docs/fixture-systems.md)
 
@@ -86,13 +86,17 @@ Choose **Cable routing**. Select a run and drag or add points. A sketch point ca
 
 ### Start a rear suspension design
 
+Try the [moving paper model](docs/suspension.md#build-a-pivot-board). **Horst practice → Suspension → Pivot board** shows which pins move together. Print [the Letter board](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Horst-board-Letter.pdf) at actual size, compare a measured axle position and save the differences. In **Check data**, [trace an image](docs/suspension.md#read-an-exported-graph) or open a CSV. The [independent comparisons](docs/linkage-design.md#normcalc-cross-check) now include anti-rise.
+
+![Horst paper links and gauge](docs/images/pivotBoard.png)
+
 For the **Rocker practice** bike, open **Suspension → Rockers** to see a pair of matching plates, check both sides of each bearing and compare spacers. Try **Hardware → Compare shocks** for four positions of the same shock. Use the [walkthrough](docs/rockers.md), [bearing study PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.14/Pivot-bearings.pdf) or [sample rocker sheets](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.14/Rocker-practice-Letter.pdf). The paper templates and DXF show nominal mock-up geometry. Establish fits, loads, retention and fatigue limits independently.
 
 ![Drive and non-drive rocker plates with the chosen bearing stack](docs/images/rockerStack.png)
 
 The [RC13 comparison worksheets](docs/suspension.md#record-an-x3-comparison-for-horst-practice) include a local readings table and fillable Letter and A4 sheets. Use them with the original **Horst practice** drawing before trying your own pivots.
 
-Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require at least version 3 and RC13 or newer. Projects with plate settings, bearing overrides or a shock drawing need version 4 and RC14 or newer.
+Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require at least version 3 and RC13 or newer. Projects with plate settings, bearing overrides or a shock drawing need version 4 and RC14 or newer. A [through opening](docs/rockers.md#add-a-through-opening) retained in either rocker needs version 5 and RC15 or newer.
 
 ![Horst four-bar editor with a draggable pivot, stroke control and pinned comparison tools](docs/images/linkage.png)
 

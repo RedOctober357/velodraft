@@ -363,6 +363,8 @@ try{
     await wait(110)
   }
   await trace.getByTestId('graph-results').locator('tbody tr').nth(4).waitFor()
+  await trace.getByRole('switch',{name:/Show model curve/}).click()
+  await pad.locator('[data-model]').first().waitFor()
   await pad.evaluate(e=>e.scrollIntoView({block:'center'}))
   await shot('traceGraph')
   await study('Rocker practice')

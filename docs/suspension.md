@@ -40,7 +40,7 @@ Stroke,55
 - E and F set the actual eye spacing. Changing the eye-to-eye field moves E along the eye axis. Lock EF to retain the distance when placing one eye.
 - R belongs to the frame geometry. Moving it sets horizontal rear center and BB drop. Recheck the entire bike after a move.
 - Choose **Preview coordinates** and inspect the numbers, full-bike preview and warnings. **Pin current & apply** records the entire trial as one change. Ctrl+Z reverses it.
-- The pin is a working reference for this view. Save a separate project if you want to keep a design. Classic hardtails use version 1 and linkage projects need version 2 or later. A [custom fork](custom-forks.md) or [measured tube sections](stock-profiles.md) on either bike require at least version 3 and RC13 or newer. A matched pair specification, bearing override or shock drawing increases that to version 4 and RC14 or newer. Restoring a hardtail brings back its stored stay specifications. Recheck their fit and the joint holds against any frame changes.
+- The pin is a working reference for this view. Save a separate project if you want to keep a design. Classic hardtails use version 1 and linkage projects need version 2 or later. A [custom fork](custom-forks.md) or [measured tube sections](stock-profiles.md) on either bike require at least version 3 and RC13 or newer. A matched pair specification, bearing override or shock drawing increases that to version 4 and RC14 or newer. A retained rocker opening requires version 5 and RC15 or newer. Restoring a hardtail brings back its stored stay specifications. Recheck their fit and the joint holds against any frame changes.
 
 ## Compare curves
 
@@ -81,6 +81,37 @@ Use **Rocker practice** to try [a matched rocker pair](rockers.md). Choose the d
 4. **Targets.** Try a bounded move on one unlocked point. Read the achieved values and rejected trials. Check eye length and clearance before applying. A flip chip repositions E and adjusts the pose while retaining the eye distance. Record the reverse offset. A nearby search can miss a feasible solution outside its grid.
 5. **Build tools → Fabrication.** Use the linkage mock-up entries to record actual pivot datums, mount stack, sweep and independent review. An edit can flag earlier steps. A simulated sweep cannot record physical completion.
 
+## Build a pivot board
+
+[Letter board and paper pieces](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Horst-board-Letter.pdf) · [Pin positions](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Horst-board.csv) · [MCP example](mcp-tools.md#pivot_board)
+
+Open **Horst practice → Suspension → Pivot board**. Run the slider and stop at **Sag**. The model keeps the front triangle fixed. It shows how each rigid piece rotates and which joints it shares. Select a piece and choose **Paper piece** to read its individual pin layout. Those local coordinates use its first pin as zero and the second pointing right. The entire assembly uses the BB as zero.
+
+![Horst pivot board with the rear axle and three rigid bodies](images/pivotBoard.png)
+
+### Make the model
+
+1. Choose **Board PDF**. The whole set includes the assembly key, fixed grid, rigid pieces and an eye-to-eye gauge. Reprint individual groups as needed. For a larger job include the pivot board in the print packet.
+2. Print at 100% or actual size. Use a ruler on the 100 mm scale and check the 50 mm grid in both directions. Join the fixed tiles using their registration marks. Recheck the longer pin distances across seams. A good single tile does not rule out a bad join.
+3. Keep the printed sides toward you. In this example A, D and E are fixed. Pivot AB around A. The axle belongs on the rigid **BCR** card with the Horst pin B and seatstay pivot C. Attach the **DCF** rocker to D, join C and read the shock gauge between E and F. Other layouts have their own cards. A floating shock has two moving eyes.
+4. Start at full extension and compare the paper axle to the top-out mark. Move slowly to the indicated eye lengths for sag and bottom-out. Check both moving points and assembly direction if the card crosses to a different branch. Loose holes, print shrinkage or a torn card can affect measurements. These pieces represent kinematics. They omit stock profiles, bearing fits and real clearance.
+
+### Record measured points
+
+Use **Check a pin**. Eye is the actual eye-to-eye distance. Shock is shortening from full extension. Travel is vertical axle rise with the front triangle fixed. Measure X and Y from the BB with positive forward and up. On Horst practice try this **synthetic** table with **Paste table**.
+
+```csv
+Point,Axis,At,X,Y
+R,shock,0,-455,12
+R,eye,193.5,-458,54
+```
+
+The second reading lies 0.86 mm forward and 3.62 mm down from the predicted point, a 3.72 mm separation. Here the difference is **measurement minus prediction**. Compare it with the clicked pin and the entered eye length. The model uses the exact end stop if the two-decimal printed position rounds just beyond it. A genuinely out-of-range reading is rejected.
+
+![A measured axle compared with the solved position at 193.5 mm between the eyes](images/pivotMeasure.png)
+
+Save the readings CSV before leaving the board or editing the design. The temporary list holds up to 64 rows and can read its own CSV. **Pin CSV** is a separate export of the model. A measurement changes neither the drawing nor a job record.
+
 ## Compare Linkage X3 or independent readings
 
 ### Record an X3 comparison for Horst practice
@@ -98,13 +129,35 @@ These supplemental files match the **unchanged desktop Horst practice** starter.
 
 Open **Horst reference** and choose **Suspension → Check data**. This example uses the [public reference fixture](../research/horst/reference/NOTICE.txt) and deliberately shows physical conflicts with the host frame. Its geometry differs from Horst practice. Do not build it.
 
-1. Choose **Shock · mm** and **BB to axle Δ** for the growth channel. Open `Samples/Horst-reference.csv` in a text editor, copy its contents including the header and paste. Click **Compare readings**. Expect **201 rows, 1,608 readings, 0 to review** against this rounded example.
+1. Choose **Shock · mm** and **BB to axle Δ** for the growth channel. Use **Open CSV** to select `Samples/Horst-reference.csv` or paste its contents including the header. Click **Compare readings**. Expect **201 rows, 1,608 readings, 0 to review** against this rounded example.
 2. For your own design, match pivot ownership, axes, full-extension coordinates, wheel sizes, fork position, gear, idler, center of mass, ground and brake conventions. Record a few readings in X3 where available. Use the [cross-check procedure](linkage-design.md#cross-check-procedure). Native Linkage project import is unavailable.
 3. Choose shock or **vertical** wheel travel in mm or percent. Use a header for a subset, such as `at,travel,dx,lr,squat,rise` when matching by shock. Enter up to 512 rows. Leave unavailable cells blank. A `fork` column in mm fixes front compression for each row.
 4. Pick the definition of growth used by the source. Verify the recognized channels and units. A difference is Velodraft minus reference. Percentage differences are in **percentage points**. The thresholds help find discrepancies. They are numerical comparison limits only.
 5. Save **Differences CSV** before leaving the tab. **Load self-check** exercises the comparison using the current solver. The supplied independent example has no anti-rise column. Agreement with X3 and with a physical mock-up is still unverified.
 
 ![Matched Horst reference values, comparison position and selected growth definition](images/checkData.png)
+
+### Read an exported graph
+
+[BikeChecker’s edition guide](https://www.bikechecker.com/details.php) lists graph export to BMP and JPG in Personal and numerical export in Professional. Check the license for your intended use. No Linkage project, installation or sign-in is needed for this exercise.
+
+1. In **Horst practice → Suspension → Check data**, select **Trace a graph → Practice graph**. The blue curve is a synthetic exercise, independent of the orange Horst prediction. Its horizontal axis is **shock compression in percent**. Its vertical axis is **vertical leverage**.
+2. Select two labeled X values, then two labeled Y values. For the practice picture the values are 0 and 100, then 2.0 and 3.2. Click the matching vertical grid lines, then the horizontal ones. The bottom-left corner works twice. Use widely separated ticks on straight linear axes. A tilted photo, perspective error or a log scale invalidates that calibration.
+3. Move the magnifier along the blue curve to 50%. The exact practice value is 2.600×. Use the arrow keys for one pixel, Shift with an arrow for a tenth, then Enter to mark. Enable **Show model curve** and check the difference against the dashed orange curve. Different sample positions may give different results.
+4. Set a realistic pixel allowance for the line thickness. The check varies the two calibration clicks and the traced point on each axis. It evaluates the model at the central X and both range limits. **Close** means the central difference meets the numerical threshold. **Pixel limit** means these samples reach the threshold. **Review** means none do. Look for a clipped span at top-out or bottom-out. A local peak can occur between samples.
+5. Save **Graph CSV** before leaving. Use the numeric data for the final check when you can. Match gearing, brake attachment, mass reference and horizontal measure before interpreting any discrepancy.
+
+![Practice graph, four calibration marks, orange prediction and sampled readings](images/traceGraph.png)
+
+For your own graph, open a local PNG, JPEG or uncompressed 24/32-bit Windows BMP, or paste a screenshot. The size limits are 16 MB, 24 million pixels and 64–10,000 pixels per side. Up to 128 points are evaluated per graph. Neither the picture nor a path is saved to the bike, sent to the server or included in CSV. The [MCP example](mcp-tools.md#check_graph) accepts tick and mark coordinates only.
+
+### Check a public force table
+
+For a [NormCalc comparison](linkage-design.md#normcalc-cross-check), set **Force reference → NormCalc · rear contact**. Only anti-squat and anti-rise in Check data change. This option assumes the fork is extended, both wheel radii agree, the chain runs directly, the brake belongs to the axle carrier and the mass height is referenced to the rear contact. Check the actual ring and cog. Unsupported combinations show a message. Keep the default **Bike settings** for other comparisons.
+
+Open a CSV, TSV or plain text export up to 4 MB, or paste a table. UTF-8 and UTF-16 with a byte order mark are supported. Use **Clear** before replacing the text. Choose the same axis as the file and compare. Each chart gives the signed peak by magnitude and the mean absolute difference for the values that could be calculated. Its shaded band is the review threshold for that channel. Select a card to filter the details. Missing calculated values still count for review. Saved comparison CSVs label the alternate force convention.
+
+The two [public calculator](https://normcalc.com/en/calculators/full-suspension-kinematics) exercises give 201 positions in total. They include an independent anti-rise column. A match on those inputs says nothing about an untested gear, a different suspension layout or a physical frame.
 
 ## Print or export
 
@@ -113,9 +166,9 @@ Open **Horst reference** and choose **Suspension → Check data**. This example 
 | Suspension → PDF | Full-extension, sag and bottom-out diagram, pivot table, reference settings, plots, paired geometry, gaps and hardware |
 | Print packet → Suspension study & sweep | Include the study with frame, fixture and eligible front triangle drawings. Add both crank clearances separately. |
 | Suspension → CSV | 401 shock positions with motion, selected gear, available gear traces and settings |
-| Export → Data → Bundle all | Includes `curves.csv` and `pivots.csv`, link stock segments and closest locations |
+| Export → Data → Bundle all | Includes `curves.csv`, `pivots.csv`, `board.csv`, an optional `openings.csv`, link stock segments and closest locations |
 | Export → CAD → Frame with linkage | Side layout in mm at full extension. Pivot crosses are center marks. No bore diameter or cutting allowance is implied. |
 
 Bike coordinates and [fixture coordinates](fixture-systems.md) share the BB origin and use positive forward and up. The jig table follows the selected fixture axes before corrections. R1 reads positive **backward** on an X/Y tower or along the arm on a Type 2. Use the fixture page for the actual scale settings and check any custom stop or adapter separately.
 
-**Planning limits** — Mount supports in the drawing are schematic. Round link and tire envelopes, bearing spans, shock dimensions, hose chords and mass estimates cannot verify the complete physical assembly. Review motion, end stops, clearances, load paths, welds, fasteners and fatigue independently. RC14 omits moving-link machining, strength certification and full-bike 3D export.
+**Planning limits** — Mount supports in the drawing are schematic. Round link and tire envelopes, bearing spans, shock dimensions, hose chords and mass estimates cannot verify the complete physical assembly. Review motion, end stops, clearances, load paths, welds, fasteners and fatigue independently. RC15 omits moving-link machining, strength certification and full-bike 3D export.

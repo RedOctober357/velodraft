@@ -160,7 +160,17 @@ For bulk coordinates preview this patch on the unmodified Horst starter.
 
 If R must also move, the same patch can include `"g":{"rearMode":"horizontal","chainX":455,"bbMode":"drop","drop":12}` for an axle at [−455,12]. Any dimension changes must satisfy the frame’s active constraints and locks. Keep the patch returned by the solver for pivot and chip previews. A full report and hardware checks are still required after a trial.
 
-A rear assembly needs at least version 2. Custom forks or measured sections need at least version 3. A retained plate specification, a per-pivot bearing selection or a shock drawing raises this to version 4 (RC14 or newer). Older projects keep the lowest applicable version. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)
+A rear assembly needs at least version 2. Custom forks or measured sections need at least version 3. A retained plate specification, a per-pivot bearing selection or a shock drawing raises this to version 4 (RC14 or newer). A saved through opening, even on a disabled pair, needs version 5 (RC15 or newer). Older projects keep the lowest applicable version. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)
+
+### Through openings in paired plates
+
+On a **Rocker practice** copy, pass this to `preview_changes`. For a read-only hardware trial use the contents of `hardware` in [`rocker_study`](mcp-tools.md#rocker_study). Inspect each corner and hold before proposing anything. A saved opening requires project version 5.
+
+```json
+{"patch":{"linkage":{"hardware":{"plates":{"window":{"rim":14,"seatWeb":7,"radius":7}}}}}}
+```
+
+Dimensions in mm specify the outside rim, clearance from the seat or through hole, and corner radius. Set `window` to `null` to go back to solid. A six-bar can set `secondWindow` independently. See the [opening exercise](rockers.md#add-a-through-opening). These values do not prescribe strength or fit.
 
 ### Matched plates and shock projections
 

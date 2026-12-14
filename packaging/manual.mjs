@@ -12,7 +12,12 @@ try{
  const pic=async k=>'<figure><img alt="'+k+'" src="data:image/png;base64,'+(await readFile(path.join(tmp,k+'.png'))).toString('base64')+'"></figure>'
  const style=await readFile('packaging/guide.css','utf8')
  const logo=(await readFile('ui/brand.svg','utf8')).replaceAll('id="b"','id="vb"').replace('#b)','#vb)')
- const font=(await readFile('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')).toString('base64')
+ // Static faces keep the text searchable and avoid inverted Type 3 font
+ // boxes emitted by some Chromium builds when flattening variable fonts.
+ const fonts=(await Promise.all([400,500,600,700].map(async weight=>{
+    const file=await readFile('node_modules/@fontsource/inter/files/inter-latin-'+weight+'-normal.woff2')
+    return '@font-face{font-family:Guide;src:url(data:font/woff2;base64,'+file.toString('base64')+') format("woff2");font-weight:'+weight+'}'
+ }))).join('')
  const head=(label,k)=>'<header><a href="#home" class="logo">'+logo.replaceAll('vb','vb'+k)+'Velodraft</a><div class="tag">'+label+'</div></header>'
  const num=n=>String(n).padStart(2,'0')
  const count=2+chapters.reduce((n,[,rows])=>n+rows.length,0)
@@ -32,10 +37,10 @@ try{
   }
   toc.push(block+'</article>')
  }
- const contents='<section class="toc" id="toc">'+head('Quick start  /  Windows',2)+'<h1>Find a workflow</h1><p class="lead">Select any topic. Choose Contents at the bottom of a page to come back here.</p><div class="index"><div>'+toc.slice(0,3).join('')+'</div><div>'+toc.slice(3,7).join('')+'</div><div>'+toc.slice(7).join('')+'</div></div>'+foot(2,'home')+'</section>'
+ const contents='<section class="toc" id="toc">'+head('Quick start  /  Windows',2)+'<div class="toc-heading"><h1>Find a workflow</h1><p>Choose a topic. Use Contents at the foot of any page to return here.</p></div><div class="index"><div>'+toc.slice(0,3).join('')+'</div><div>'+toc.slice(3,7).join('')+'</div><div>'+toc.slice(7).join('')+'</div></div>'+foot(2,'home')+'</section>'
  const cover='<section class="hero" id="home">'+head('Windows  /  Version 1.0',1)+'<div class="opening"><div><div class="intro">Quick start</div><h1>Framebuilder’s<br>guide</h1><p>Design a frame, compare a suspension layout and bring the right setup sheets to the bench.</p><a href="#toc" class="go">Browse the guide &nbsp; ›</a></div>'+
   await pic('home')+'</div><div class="steps"><div><b>01 &nbsp; Open Velodraft</b><p>Extract the entire zip. Open the Velodraft folder and double-click Velodraft.exe. The MCP file is for Codex.</p></div><div><b>02 &nbsp; Start with the example</b><p>Press Ctrl+O. In Example designs choose Pine Ridge 29.velo. Press Ctrl+Shift+S to save your own copy.</p></div><div><b>03 &nbsp; Check the setup</b><p>Use the Samples folder for practice. Verify dimensions, scale, materials, fit and tooling before committing stock.</p></div></div>'+foot(1)+'</section>'
- await p.setContent('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Velodraft · Framebuilder’s guide</title><style>@font-face{font-family:Guide;src:url(data:font/woff2;base64,'+font+') format("woff2");font-weight:100 900}'+style+'</style></head><body>'+cover+contents+topics+'</body></html>')
+ await p.setContent('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Velodraft · Framebuilder’s guide</title> <style>'+fonts+style+'</style></head><body>'+cover+contents+topics+'</body></html>')
  await p.emulateMedia({media:'print'})
  const metrics=await p.evaluate(async()=>{
   await document.fonts.ready

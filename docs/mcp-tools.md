@@ -1,10 +1,10 @@
-# RC14 MCP tool directory
+# RC15 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect Codex](mcp.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. RC14 advertises 51 tools. Of these, 40 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. RC15 advertises 53 tools. Of these, 42 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -14,7 +14,7 @@ The installed server’s `tools/list` is authoritative. RC14 advertises 51 tools
 | Find inputs and parts | [`list_standards`](#list_standards) · [`describe_inputs`](#describe_inputs) · [`get_design`](#get_design) · [`measurements`](#measurements) · [`find_components`](#find_components) · [`apply_component`](#apply_component) |
 | Review a sourced part | [`component_fields`](#component_fields) · [`preview_custom_component`](#preview_custom_component) · [`propose_custom_component`](#propose_custom_component) · [`preview_tube_profile`](#preview_tube_profile) · [`propose_tube_profile`](#propose_tube_profile) |
 | Check parts and fit | [`compare_build`](#compare_build) · [`compare_posts`](#compare_posts) · [`saddle_trial`](#saddle_trial) · [`fit_limits`](#fit_limits) · [`frame_swap`](#frame_swap) · [`travel_curve`](#travel_curve) · [`slider_range`](#slider_range) |
-| Design rear suspension | [`suspension_report`](#suspension_report) · [`preview_pivot`](#preview_pivot) · [`preview_flip_chip`](#preview_flip_chip) · [`tune_linkage`](#tune_linkage) |
+| Design rear suspension | [`suspension_report`](#suspension_report) · [`pivot_board`](#pivot_board) · [`check_graph`](#check_graph) · [`preview_pivot`](#preview_pivot) · [`preview_flip_chip`](#preview_flip_chip) · [`tune_linkage`](#tune_linkage) |
 | Check suspension hardware | [`pivot_bearings`](#pivot_bearings) · [`rocker_study`](#rocker_study) · [`shock_fit`](#shock_fit) |
 | Review a print preview | [`packet_review`](#packet_review) |
 | Place fittings and reliefs | [`preview_fittings`](#preview_fittings) · [`boss_layout`](#boss_layout) · [`preview_reliefs`](#preview_reliefs) |
@@ -310,7 +310,7 @@ Position is measured rearward from the forward stop. Inspect `hold`, `invalid`, 
 
 ## Design rear suspension
 
-Start these four examples with a **fresh** `new_bike` call using `{"bike":"trail","layout":"horst"}` or an existing suspension study. Use `get_design` with `{"group":"linkage"}` before a trial. The examples are read-only. [Try the workflow](ai-start.md#design-a-horst-four-bar).
+Start these six examples with a **fresh** `new_bike` call using `{"bike":"trail","layout":"horst"}` or an existing suspension study. Use `get_design` with `{"group":"linkage"}` before a trial. The examples are read-only. [Try the workflow](ai-start.md#design-a-horst-four-bar).
 
 ### suspension_report
 
@@ -321,6 +321,32 @@ Start these four examples with a **fresh** `new_bike` call using `{"bike":"trail
 ```
 
 The report gives up to 101 sampled rows and 64 exact readings. Axes are `shock`, `shockPercent`, `travel` and `travelPercent`. Travel is vertical in frame coordinates. Supply `fork` in mm for a reading only if it was independently measured. The component sweep uses its own grid. Review `warnings`, `hardware.holds` and each gap against its own `minimum`. Null means unavailable.
+
+Use `"normcalc":true` for the [separate public force reference](linkage-design.md#normcalc-cross-check). Each sampled row, exact reading and sag position gains `normcalc.squat` and `normcalc.rise` for the selected gear. Leave the regular `squat` and `rise` fields for the design’s own settings. Use matching tire radii, a fully extended fork, direct chain, carrier brake and a supported mechanism.
+
+### pivot_board
+
+**Read only** · [Directory](#directory)
+
+```json
+{"readings":[{"point":"R","axis":"shockPercent","at":30},{"point":"F","axis":"eye","at":210,"measured":[-27,358]}]}
+```
+
+Call with `{}` to see `board.fixed`, the pin IDs and local centers on each rigid card, and three solved poses. A card uses its first pin as zero and its second pin toward positive X. The [board as a whole](suspension.md#build-a-pivot-board) uses BB origin with forward and up positive. Use the latter system for optional measured coordinates in mm.
+
+Supply up to 64 readings. The five axes are `eye` (absolute eye-to-eye mm), `shock` (compression mm), `shockPercent`, `travel` (vertical rear mm) and `travelPercent`. In `checks` inspect the expected point, eye length, travel and shock movement. With a measured pair, differences are measured minus expected. `usedAt` marks a rounded limit read back from the paper gauge. Actual out-of-range inputs are rejected.
+
+### check_graph
+
+**Read only** · [Directory](#directory)
+
+```json
+{"axis":"shockPercent","channel":"lr","xTicks":[[110,0],[1110,100]],"yTicks":[[455,2],[65,3.2]],"points":[[610,260]],"pixels":1}
+```
+
+Use pixel coordinates measured in the original image. Origin is top left. Each tick is `[pixel,value]` on its own axis. Marks are `[pixelX,pixelY]`. Give two ticks per axis and 1–128 marks, with a 0.5–5 pixel uncertainty per click. No file, title, URL or picture data is accepted. The example is the [synthetic practice graph](suspension.md#read-an-exported-graph). It reads 2.600× at 50% shock movement, versus about 2.526× from Horst practice.
+
+For each mark inspect the model coordinate `at`, observed `given`, predicted `calc`, signed `delta` (model minus reference), `range`, `edge` and `status`. The interval comes from three evaluations under the pixel allowance. A turning point might lie between samples. Review any point marked outside the ticks, outside the model or unavailable. Use `"normcalc":true` only for a matching comparison. This affects the two force percentage channels.
 
 ### preview_pivot
 
@@ -372,7 +398,7 @@ No drawing is required. Filter the local [bearing study](../research/pivots/READ
 {"hardware":{"plates":{"enabled":true,"gap":76,"seats":{"D":{"supportWidth":58,"shift":2}}},"rocker":8,"banks":{"C":{"bearing":"3802"},"D":{"bearing":"6902"}}}}
 ```
 
-Start with the Horst practice layout. With `{}` inspect the existing design. With `hardware` inspect a trial and use `patch` for an optional `preview_changes` call. Read `holds`, `belowTarget`, `plateGaps` and each pair’s `templateStatus`. Pick a side and face in `views` before using a center. Stack values are drive first, then non-drive. A negative spacer is an overlap. The trial above shifts the frame support 2 mm toward drive. See [plate coordinates and checks](rockers.md).
+Start with the Horst practice layout. With `{}` inspect the existing design. With `hardware` inspect a trial and use `patch` for an optional `preview_changes` call. Read `holds`, `belowTarget`, `plateGaps` and each pair’s `templateStatus`. Pick a side and face in `views` before using a center. Stack values are drive first, then non-drive. A negative spacer is an overlap. The trial above shifts the frame support 2 mm toward drive. See [plate coordinates and checks](rockers.md). To try the paired opening, include `"window":{"rim":14,"seatWeb":7,"radius":7}` in `hardware.plates` and inspect `views[].windowCenters`. Match each W label to the chosen side and face.
 
 ### shock_fit
 

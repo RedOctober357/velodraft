@@ -1,6 +1,6 @@
 # Coverage and workshop checks
 
-[RC14 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[RC15 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
 
@@ -15,6 +15,10 @@ Velodraft is a working design tool. It does not implement every BikeCAD feature.
 ## Rear suspension
 
 Start with **Horst practice** or choose a layout in **New bike**. The seven [linkage studies](suspension.md) cover pivot entry, travel, gearing, brake response, spring rate, sampled clearances, hardware and coordinate exports. The solver flags limits such as a toggle or short stroke. Read the completion status before comparing two travel curves. A separate Horst reference checks the solver against independent data. Its parts and frame can conflict.
+
+The [pivot board](suspension.md#build-a-pivot-board) uses flat cards, fixed centers and an eye-length gauge. Pin measurements compare a mock-up with a prediction. The [graph tool](suspension.md#read-an-exported-graph) samples a straight-axis image. Use a numerical export where possible. Two [independent force tables](linkage-design.md#normcalc-cross-check) include anti-rise under matched assumptions. Direct X3 agreement and physical measurements are outstanding.
+
+**Rocker practice** can include a rounded [through opening](rockers.md#add-a-through-opening). The mass and patterns include the opening. The motion screen conservatively checks the uncut outer envelope.
 
 **Rocker practice** adds [bearing seats, spacers and shock positions](rockers.md). Check the actual parts against the [bearing study](../research/pivots/README.md) and [shock drawings](../research/shocks/README.md). The pair outline, face-specific hole centers and plate section describe nominal mock-up geometry. The sweep treats each plate as solid. A hole in a plate does not give clearance credit to another component. Standoffs and bearing retainers require a separate physical review.
 

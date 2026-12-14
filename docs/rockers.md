@@ -33,6 +33,22 @@ These are nominal diameters. An 8 mm plate with a 7 mm deep seat leaves a 1 mm f
 
 On the complete bike, BB coordinates are X forward and Y up at full extension. For comparison D is (−47, 271), C is (−208, 303) and F is (−28, 359) mm. The local plate table uses its own origin and angle. Recheck the values after moving a pivot or applying a different chip.
 
+## Add a through opening
+
+[Letter example](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Open-rocker-Letter.pdf) · [DXF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Open-rocker.dxf) · [Seat and center coordinates](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Open-rocker.csv) · [Corner centers](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Opening-corners.csv)
+
+Start with **Rocker practice → Suspension → Rockers**. Enable **Through opening** on the matched pair. The opening goes all the way through both plates. A bearing pocket still has its own depth and face. A six-bar can use an independent opening on its other pair.
+
+![Matched rocker with an opening, seat clearances and local corner labels](images/rockerWindow.png)
+
+- Set the minimum outside rim, the material to retain around every seat or hole, and the inside corner radius. The defaults are **14, 7 and 7 mm** for this exercise. They describe nominal geometry only.
+- Check each seat independently. Select a W label to read the arc center. Follow the label when changing sides or faces. Read its X and Y in the selected local coordinate system. Reflections change the Y direction and the order around the outline.
+- Verify the silhouette and the remaining material in the 3D and exploded views. The estimate deducts the rounded area from **each** plate. The moving clearance check keeps the outer solid envelope, so it can still flag an object that might enter the opening.
+- The extra PDF sheet lists arc centers for both hands. Verify gauges before using the final full-size sheets. The nominal DXF uses a separate `_WINDOW_THROUGH` layer and true circular arcs. The corner table repeats area, perimeter and pair savings on its rows. Count the savings only once per pair.
+- If the cut cannot fit, review the hold and the solid-stock fallback. Resolve all holds before using full-size sheets or CAD. Confirm bearing fit, assembly access, structure and fatigue separately.
+
+A design that retains an opening, even on an inactive pair, needs **RC15 or newer**. Save a copy before changing an older project.
+
 ## Check the stack from behind
 
 ![Section through the pivot showing the drive and non-drive spaces](images/rockerSection.png)
