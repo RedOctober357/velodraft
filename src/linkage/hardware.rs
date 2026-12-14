@@ -36,6 +36,10 @@ pub struct Kit {
     pub bearing_id: f64,
     pub bearing_width: f64,
     pub bearing_count: u32,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub banks: BTreeMap<String, plates::Bank>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plates: Option<plates::Setup>,
     pub bridge: bool,
     pub bridge_at: f64,
     pub bridge_od: f64,
@@ -90,6 +94,8 @@ impl Default for Kit {
             bearing_id: 12.,
             bearing_width: 6.,
             bearing_count: 2,
+            banks: BTreeMap::new(),
+            plates: None,
             bridge: false,
             bridge_at: 0.68,
             bridge_od: 16.,
@@ -232,11 +238,46 @@ pub fn bars(a: &Assembly, p: &Pose, hub: f64) -> Vec<Bar> {
         let pt = |i| across(a, p, i, hub, side);
         let mut link = |i: usize, j: usize, part: &str, class: &'static str| {
             let radius = if class == "plate" {
-                (h.bearing_od * 0.5 + 3.).max(9.)
+                if let Some(s) = plates::active(a) {
+                    let ids = plates::sets(a.layout)
+                        .iter()
+                        .find(|v| v.contains(&i))
+                        .expect("plate edge");
+                    plates::radius(a, ids, s)
+                } else {
+                    let r = |k| {
+                        if k == F {
+                            h.bolt_f
+                        } else {
+                            plates::selection(a, k).1.od
+                        }
+                    };
+                    let d = if h.banks.is_empty() {
+                        h.bearing_od
+                    } else {
+                        plates::sets(a.layout)
+                            .iter()
+                            .find(|ids| ids.contains(&i))
+                            .unwrap()
+                            .iter()
+                            .map(|k| r(*k))
+                            .fold(0., f64::max)
+                    };
+                    (d * 0.5 + 3.).max(9.)
+                }
             } else if class == "ear" {
                 h.tab * 0.65
             } else {
                 h.od * 0.5
+            };
+            let pt = |k| {
+                if class == "plate"
+                    && let Some((_, gap)) = plates::assembly(a, k)
+                {
+                    p[k] + Z * ((gap + h.rocker) / 2. * if side == 0 { 1. } else { -1. })
+                } else {
+                    pt(k)
+                }
             };
             let code = format!("{}{}", KEYS[i], KEYS[j]);
             let lower = matches!(code.as_str(), "AB" | "AR") && a.layout != Layout::Twin
@@ -420,23 +461,37 @@ pub fn plate_mass(a: &Assembly, p: &Pose) -> f64 {
         return 0.;
     }
     let h = &a.hardware;
-    let triangle = |x: V, y: V, z: V| {
-        let radius = h.bearing_od / 2. + 3.;
+    if let Some(setup)=plates::active(a) {
+        // Keep the unbored blank in the weight estimate on any geometry
+        // hold. A partially specified pair must not vanish from the frame.
+        return plates::reports(a,p).iter().map(|p|p.mass.unwrap_or(
+            p.area*p.thickness*2.*setup.density/1000.)).sum();
+    }
+    plates::sets(a.layout).iter().map(|ids|{
+        let [x,y,z]=ids.map(|i|p[i]);
+        let radii=ids.map(|i|if h.banks.is_empty(){h.bearing_od/2.}
+            else if i==F{h.bolt_f/2.}else{plates::selection(a,i).1.od/2.});
+        let radius=radii.into_iter().fold(0.,f64::max)+3.;
         let area = 0.5 * cross(y - x, z - x).abs()
             + (x.distance(y) + y.distance(z) + z.distance(x)) * radius
-            + PI * (radius * radius - 3. * (h.bearing_od / 2.).powi(2));
+            + PI * (radius * radius - radii.iter().map(|r|r*r).sum::<f64>());
         area.max(0.) * h.rocker * 2. * 2.70 / 1000.
-    };
-    if a.layout == Layout::Six {
-        triangle(p[C], p[D], p[J]) + triangle(p[G], p[H], p[F])
-    } else {
-        triangle(p[C], p[D], p[F])
-    }
+    }).sum()
 }
 pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
     let h = &a.hardware;
     let mut holds = vec![];
     let mut eyes = vec![];
+    let plates = plates::reports(a, p);
+    for plate in &plates {
+        holds.extend(
+            plate
+                .cut_holds
+                .iter()
+                .chain(plate.fit_holds.iter())
+                .map(|q| format!("{} · {q}", plate.key)),
+        )
+    }
     let bottom = p[E].distance(p[F]) - a.stroke;
     let room = bottom - h.body_len - 20.;
     if room < 0. {
@@ -463,25 +518,21 @@ pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
         }
         eyes.push(
             json!({"eye":k,"gap":gap,"width":width,"spacer":t,"bolt":bolt,"trunnion":trunnion,
-        "grip":if trunnion{None}else{Some(gap+2.*h.tab)},"residual":residual}),
+        "grip":if trunnion{None}else if k=="F"&&!plates.is_empty(){plates.last().map(|p|p.outer)}else{Some(gap+2.*h.tab)},"residual":residual}),
         );
     }
-    let mut piv = vec![];
-    for i in pivots(a) {
-        let tag = KEYS[i];
-        let sides = h.offsets[tag];
-        let planes = sides.iter().sum::<f64>();
-        let bank = h.bearing_width * h.bearing_count as f64 / 2.;
-        if planes <= bank {
-            holds.push(format!("{tag} has no room between bearing banks."))
+    let piv = plates::joints(a);
+    let count = piv.iter().map(|j| j.count).sum::<u32>();
+    for bank in &piv {
+        if bank.inner <= 0. {
+            holds.push(format!("{} has no room between bearing banks.", bank.id))
         }
-        if h.bearing_count % 2 != 0 {
+        if bank.count % 2 != 0 {
             holds.push(format!(
-                "{tag} needs an even count for two equal bearing banks."
+                "{} needs an even count for two equal bearing banks.",
+                bank.id
             ))
         }
-        piv.push(json!({"id":tag,"drive":sides[0],"left":sides[1],"inner":planes-bank,"outer":planes+bank,
-        "count":h.bearing_count,"bank":bank}));
     }
     if h.bridge && a.layout.axle_arm() && a.layout != Layout::Direct {
         holds.push("Bridge spans pushrods. Confirm the intended body and motion.".into())
@@ -489,7 +540,10 @@ pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
     let bars = bars(a, p, hub);
     let mut seen = BTreeSet::new();
     for k in bars.iter().filter(|k| k.class == "tube" && k.code != "BRG") {
-        if k.length <= h.bearing_od && seen.insert(&k.code) {
+        let radius=|key:char|piv.iter().find(|j|j.id.starts_with(key)).map_or(h.bearing_od/2.,|b|b.bearing.od/2.);
+        let required=k.code.chars().map(radius).sum::<f64>();
+        let span=bars.iter().filter(|b|b.code==k.code&&b.side==k.side).map(|b|b.length).sum::<f64>();
+        if span <= required && seen.insert(&k.code) {
             holds.push(format!(
                 "{} pivot envelopes overlap. Check the bosses.",
                 k.code
@@ -497,5 +551,5 @@ pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
         }
     }
     json!({"eyes":eyes,"pivots":piv,"holds":holds,"bars":bars,"bottom":bottom,"room":room,
-    "bearings":pivots(a).len()*h.bearing_count as usize,"tubeMass":tube_mass(a,p,hub),"plateMass":plate_mass(a,p)})
+    "bearings":count,"rockers":plates,"tubeMass":tube_mass(a,p,hub),"plateMass":plate_mass(a,p)})
 }

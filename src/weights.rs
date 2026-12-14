@@ -311,7 +311,15 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
             add("linkStock","Moving link stock",hardware,guess(tube_mass(link,&p,g.hub_width),
                 "Round sections between pivot centers · before coping or machining"));
             let plates=plate_mass(link,&p);
-            if plates>0.{add("rockers","Rocker plates",hardware,guess(plates,"Paired aluminum plate envelopes with nominal bores"))}
+            if plates>0.{
+                let note=if let Some(spec)=crate::linkage::plates::active(link){
+                    let held=crate::linkage::plates::reports(link,&p).iter().any(|q|q.mass.is_none());
+                    if held{r.held.push("Rocker plates".into())}
+                    format!("Matched plates · {:.2} g/cm³ · {}",spec.density,
+                        if held{"solid outline for any held pair"}else{"nominal stepped seats and bolt holes"})
+                }else{"Paired aluminum plate envelopes with nominal bores".into()};
+                add("rockers","Rocker plates",hardware,guess(plates,note))
+            }
             add("pivotHardware","Pivots & shock hardware",hardware,
                 guess(pivots(link).len() as f64*38.+42.,"Allowance for bearing sets, spacers and eye hardware"));
             add("shock","Rear shock","Suspension",guess(if link.hardware.piggy{580.}else{385.},
