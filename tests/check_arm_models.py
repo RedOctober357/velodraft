@@ -9,6 +9,7 @@ import argparse
 import csv
 import io
 import math
+import struct
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -147,11 +148,76 @@ def check(rows, pdf, cad):
     print(f"PASS {points} paper edge samples, 8 end wraps, 6 indexed bends, 4 raw blanks and both DXF projections")
 
 
+def guide_check(rows, data, packet):
+    """Reconstruct the sample's eight STL rims using the CSV mill frames."""
+    with ZipFile(io.BytesIO(data)) as archive:
+        names = archive.namelist()
+        require(len(names) == len(set(names)) == 26, "Expected eight split guide folders")
+        cards = PdfReader(io.BytesIO(archive.read("Workshop.pdf")))
+        require(len(cards.pages) == 4, "One card per tube")
+        combined = [page.extract_text() for page in packet.pages]
+        for j, row in enumerate(r for r in rows if r["Record"] == "End"):
+            code, hand, joint = row["Arm"], row["Hand"], row["End at saw"]
+            finish = row["Index"] == "2"
+            position = "Finish" if finish else "Start"
+            label = code+("N" if hand == "Non-drive" else "D")+" "+joint
+            folder = "Arm-"+label.replace(" ", "-")
+            prefix = f"Guides/{folder}/"
+            note = archive.read(prefix+"Placement.txt").decode("utf8")
+            page = cards.pages[j//2].extract_text()
+            r, big = float(row["OD mm"])/2, float(row["Saw OD mm"])/2
+            back = float(row["Root from axis mm"])+30
+            raw = float(row["Lead mm"])+(float(row["Developed mm"])-back if finish else back)
+            stamp = "Raised ID "+label
+            mark = f"{raw:.2f}".rstrip("0").rstrip(".")+" mm from"
+            require(stamp in note and stamp in page and mark in page and mark in note, "Stock references")
+            require(sum(stamp in p and mark in p for p in combined) == 1, "Packet placement")
+            require(("Two" if finish else "One")+" base band" in note, "Start / finish bands")
+            angles = [math.radians(float(row[k+" CW deg"])) for k in ("Single", "Double")]
+            tilt = math.radians(float(row["Off square deg"]))
+            if row["Direction"] == "Straight drops right":
+                tilt = -tilt
+            rim = {}
+            for part in ("datum", "reverse"):
+                blob = archive.read(prefix+folder+"-"+part+".stl")
+                title = f"Arm-{code}-{hand}-{position}-{joint}-tracing-guide-{part} | mm"
+                require(title.encode() in blob[:80], "Handed STL title")
+                require(84+50*int.from_bytes(blob[80:84], "little") == len(blob), "Binary triangle count")
+                edges = set()
+                vertices = set()
+                for tri in struct.iter_unpack("<12fH", blob[84:]):
+                    a, b, c = tri[3:6], tri[6:9], tri[9:12]
+                    for p, q in ((a,b), (b,c), (c,a)):
+                        require(p != q and (p, q) not in edges, "Manifold guide triangles")
+                        edges.add((p, q))
+                    vertices.update((a, b, c))
+                require(all((q, p) in edges for p, q in edges), "Closed guide half")
+                require(min(p[2] for p in vertices) == 0, "Flat guide base")
+                for x, y, z in vertices:
+                    if abs(math.hypot(x, y)-r-.25) > .00001:
+                        continue
+                    angle = math.atan2(-x if finish else x, y)
+                    key = round(math.degrees(angle)*2) % 720
+                    rim[key] = max(z, rim.get(key, 0))
+            require(len(rim) == 720, "Complete bore")
+            for key, z in rim.items():
+                phi = math.radians(key/2)
+                a, b = r*math.cos(phi), r*math.sin(phi)
+                up = math.cos(angles[0])*a+math.cos(angles[1])*b
+                fore = math.sin(angles[0])*a+math.sin(angles[1])*b
+                axial = (back-z)*math.cos(tilt)-up*math.sin(tilt)
+                close(math.hypot(axial, fore), big, "Guide projects onto saw", .00002)
+    print("PASS 16 closed STL halves, 5760 rim samples, raw marks, bands, cards and combined packet")
+
+
 def check_source(read):
     rows = list(csv.DictReader(read("Moving-arms.csv").decode("utf-8-sig").splitlines()))
-    pdf = PdfReader(io.BytesIO(read("Moving-arms-Letter.pdf")))
     cad = ezdxf.read(io.StringIO(read("Moving-arms.dxf").decode("cp1252"), newline=None))
-    check(rows, pdf, cad)
+    for paper in ("Letter", "A4"):
+        pdf = PdfReader(io.BytesIO(read("Moving-arms-"+paper+".pdf")))
+        check(rows, pdf, cad)
+    packet = PdfReader(io.BytesIO(read("Moving-arm-packet-Letter.pdf")))
+    guide_check(rows, read("Moving-arm-guides.zip"), packet)
 
 
 if __name__ == "__main__":

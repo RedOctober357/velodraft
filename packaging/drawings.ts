@@ -12,6 +12,8 @@ import {rockerDxf,rockerTable,bearingTable,windowTable,axleTable} from '../ui/li
 import {shockTable} from '../ui/linkage/shockPrint'
 import {csv} from '../ui/output/csv'
 import {armSheets} from '../ui/linkage/arm'
+import {movingSheets} from '../ui/linkage/memberPrint'
+import {memberTable,memberDxf} from '../ui/linkage/memberExchange'
 import {motionCsv} from '../ui/linkage/compare'
 import {firstPrefs} from '../ui/types'
 import {passSheet} from '../ui/print/passes'
@@ -107,6 +109,28 @@ async function build(){
    if(doc.version!==6||setup.motion.hardware.holds.length||pages.length!==8||table.rows.length!==6)throw Error('Incomplete axle trial')
    await save('Axle-practice-Letter.pdf',await pdfFile(pages,doc,'Hardware practice'))
    await save('Axle-stacks.csv',csv(table))
+ }
+ {
+   const name='Moving arm practice.velo',doc=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
+   const design=doc.design,parts=call('shop_miters',{design,saws:shop.saws,slayer:shop.slayer})
+   const motion=call('suspension',{design}),guide={...shop.guide,body:30,clearance:.25,split:true,ring:false}
+   const setup={...ctx,doc,shop:{...shop,guide},s:solve(doc),motion,pats:parts.pats,slayer:parts.slayer,runs:call('schedules',{design,options:shop.schedule})}
+   const table=memberTable(setup,motion),cards=movingSheets(setup,motion,'guides')
+   if(doc.version!==7||cards.length!==4||cards.flatMap(q=>q.armGuides??[]).some(g=>g.hold)||
+      !motion.armTubes.every(m=>m.wrapReady)||table.rows.some(row=>row.length!==table.columns.length))throw Error('Check moving arm trial')
+   for(const paper of ['Letter','A4']){
+     const pages=movingSheets({...setup,print:{...setup.print,paper}},motion)
+     if(pages.length!==16)throw Error('Missing arm sheets on '+paper)
+     await save('Moving-arms-'+paper+'.pdf',await pdfFile(pages,doc,'Moving arm practice'))
+   }
+   const set=await record(setup,{...rockerJob,movingGuides:true})
+   if(set.pages.filter(q=>q.armGuides?.length).length!==4)throw Error('Missing tracing cards in suspension packet')
+   await save('Moving-arm-packet-Letter.pdf',await pdfFile(set.pages,doc,'Moving arm packet',set.record))
+   await save('Moving-arms.csv',csv(table,8))
+   await save('Moving-arms.dxf',memberDxf(motion).file())
+   const pdf=await pdfFile(cards,doc,'Moving arm tracing guides')
+   await save('Moving-arm-guides.zip',await guideArchive(doc,cards,pdf,()=>{},async()=>{throw Error('Unexpected frame guide')},
+     async(d,q)=>call('arm_guide',{design:d.design,...q})))
  }
  const batch=async(name,pack)=>{
    const a=await record(ctx,pack)
@@ -236,6 +260,9 @@ async function build(){
    'Stay-reliefs matches Relief practice.velo. Compare the flat chord and curved edge span on page 2.',
    'Suspension-bench combines geometry, shop checks, pivots, the clearance study, shock dimensions and plate templates.',
    'Horst-board belongs to Horst practice. Print at 100%. Check both scale directions before joining the board.',
+   'Moving-arms layouts show all four tubes and eight end wraps for Moving arm practice.',
+   'Use Moving-arm-packet for the full bench set or Moving-arm-guides for split STL guides with placement cards.',
+   'Guide backs measure from raw stock before bending. Verify 1:1 gauges. Fit on scrap. Remove guides before cutting.',
    'Axle-practice and Axle-stacks show Hardware practice. All measurements are examples. Verify actual parts.',
    'Open-rocker and Opening-corners show Rocker practice with Through opening enabled. Check W labels by face.',
    'Rocker-practice is the smaller paired-plate set with separate DXF and coordinates. All sizes are nominal.',

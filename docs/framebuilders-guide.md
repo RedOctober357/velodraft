@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Velodraft-Quick-Start-RC17.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Velodraft-Quick-Start-RC18.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 91 lessons follow the Windows RC17 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 95 lessons follow the Windows RC18 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -17,7 +17,7 @@ These 91 lessons follow the Windows RC17 guide. Page numbers refer to **Quick st
 | [Notching and tracing](#chapter-7) | [Locate both stays together](#topic-slayer) · [Choose a hole saw](#topic-saws) · [Read the setup from the vise](#topic-operator) · [Mark the near end first](#topic-mill-a) · [Turn the top tube end for end](#topic-mill-b) · [Check each pass before changing ends](#topic-passes) · [Check a relief pass](#topic-clock) · [Wrap a paper contour](#topic-wrap) · [Print a tracing sleeve](#topic-guide) · [Read the ID on the printed guide](#topic-raised) | 51–60 |
 | [Rear ends and fixtures](#chapter-8) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) · [Set independent X and Y](#topic-levelxy) | 61–65 |
 | [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) | 66–76 |
-| [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) | 77–93 |
+| [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Shape a moving tube](#topic-movingarms) · [Mark and turn the stock](#topic-armbends) · [Check the straight at the saw](#topic-armends) · [Place both tracing guides](#topic-armguides) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) | 77–97 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -1346,11 +1346,75 @@ Open Hardware practice. Choose D and scroll to Thread overlap. Grip runs from un
 
 > **Remember** — The target is an example. Confirm thread type, usable engagement, retention, preload and loads independently. This model assumes an external receiver.
 
+<a name="topic-movingarms"></a>
+
+### Shape a moving tube
+
+**Suspension → Arms → Shape** · PDF p. 88 · [Contents](#contents)
+
+Open Moving arm practice. AB joins the main and Horst pivots. BC carries the axle. Both reach B on separate pieces.
+
+1. **Compare sides** — Choose AB and Overlay other side. Drag a numbered point in Side to change rise. Use the other view for outward distance.
+2. **Watch the hand** — Independent sides keeps the drive and non-drive bends separate. Leave it on in AB. With shared inputs, edits affect both sides.
+3. **Compare lengths** — Choose Lengths. The original drive tube follows a 390.04 mm path. The blank adds 24 mm at A and 15 mm at B for 429.04 mm total.
+
+![Shape a moving tube](images/movingArms.png)
+
+> **Remember** — Use Undo after a trial move. Check Clearances through travel. Round tubes and housings are nominal shapes. Verify the assembly on a mock-up.
+
+<a name="topic-armbends"></a>
+
+### Mark and turn the stock
+
+**Suspension → Arms → Bender** · PDF p. 89 · [Contents](#contents)
+
+Open Moving arm practice. Choose AB, Drive and Bender. Mark the A edge on your blank. Keep that edge for every measurement.
+
+1. **Find the marks** — From raw A, mark 110.76 and 272.68 mm. Feed for the second bend is 135.93 mm from the end of bend one. Use one method at a time.
+2. **Read the turn** — Start with the single stripe on top. Sight from A toward B. Turn 179.41° counterclockwise for bend one. Turn 88.48° clockwise from there for bend two.
+3. **Check the other hand** — Switch to Non-drive. The second turn is 19.83° counterclockwise. Follow that side’s marks. Print the separate strips in Arm PDF.
+
+![Mark and turn the stock](images/armBends.png)
+
+> **Remember** — These are nominal bends. Match material, wall, diameter and die. Calibrate the pointer and stop on scrap. Check clamp room and any previous bends.
+
+<a name="topic-armends"></a>
+
+### Check the straight at the saw
+
+**Suspension → Arms → Ends & wraps** · PDF p. 90 · [Contents](#contents)
+
+Open Moving arm practice. Choose AB, Drive and 3D check. In At mill the saw is on the left. The blue arrow follows the straight in the vise.
+
+1. **Start at A** — With the 34 mm saw, the single stripe faces Away. The double is on Top. Check the 75.64° included angle against 14.36° off square.
+2. **Swap to B** — The 32 mm saw takes the opposite end. The single stripe faces You. The double stays on Top. The local straight rises 0.40° to the right even as the far tip dips.
+3. **Check the rim** — Hide the saw to see the cut. Compare From saw and On bike. Double-click after rotating to recover the selected view. Return to At mill before setup.
+
+![Check the straight at the saw](images/armEnds.png)
+
+> **Remember** — Use the local straight and both stripes. Verify actual saw diameter, setup, travel and vise clearance. The drawing cannot check your machine.
+
+<a name="topic-armguides"></a>
+
+### Place both tracing guides
+
+**Suspension → Arms → Guides** · PDF p. 91 · [Contents](#contents)
+
+Open Moving arm practice. Choose AB, Drive and Guides. Set 30 mm grip and 0.25 mm radial clearance. Choose Place on tube.
+
+1. **Keep one zero** — Mark the flat backs 73.98 and 367.97 mm from raw A before bending. Use the B end selector for the second mark. Never reverse the ruler.
+2. **Identify the part** — ABD means AB drive. ABN means AB non-drive. The final letter names the joint. One band marks the start and two mark the finish.
+3. **Try a fit** — Check a test ring on scrap. Print the split guides at actual size. Line up both ribs with the stripes and the back with its mark. Trace the inside lip.
+
+![Place both tracing guides](images/armGuides.png)
+
+> **Remember** — Remove the guide before cutting. Each kit has its own placement cards. Recheck the marks if you change the grip, stock, path or end dimensions.
+
 <a name="topic-pivotboard"></a>
 
 ### Assemble a pivot board
 
-**Suspension → Pivot board → Board PDF** · PDF p. 88 · [Contents](#contents)
+**Suspension → Pivot board → Board PDF** · PDF p. 92 · [Contents](#contents)
 
 Open Horst practice. The fixed board uses the bottom bracket as zero. Paper pieces show which pins move as a group.
 
@@ -1366,7 +1430,7 @@ Open Horst practice. The fixed board uses the bottom bracket as zero. Paper piec
 
 ### Compare a measured pin
 
-**Suspension → Pivot board → Check a pin** · PDF p. 89 · [Contents](#contents)
+**Suspension → Pivot board → Check a pin** · PDF p. 93 · [Contents](#contents)
 
 Use the BB as zero with forward and up positive. On Horst practice choose Sag, inspect R, then choose Check a pin.
 
@@ -1382,7 +1446,7 @@ Use the BB as zero with forward and up positive. On Horst practice choose Sag, i
 
 ### Look up a pivot bearing
 
-**Suspension → Rockers → Bearing study** · PDF p. 90 · [Contents](#contents)
+**Suspension → Rockers → Bearing study** · PDF p. 94 · [Contents](#contents)
 
 Open Rocker practice. Pick a pivot and search the offline service drawings and frame specifications by brand, bearing code or dimensions.
 
@@ -1398,7 +1462,7 @@ Open Rocker practice. Pick a pivot and search the offline service drawings and f
 
 ### Try a pivot or flip chip
 
-**Suspension → Targets** · PDF p. 91 · [Contents](#contents)
+**Suspension → Targets** · PDF p. 95 · [Contents](#contents)
 
 Compare small, bounded changes with a pinned baseline. Keep the original drawing available while you inspect each result.
 
@@ -1414,7 +1478,7 @@ Compare small, bounded changes with a pinned baseline. Keep the original drawing
 
 ### Check independent readings
 
-**Suspension → Check data** · PDF p. 92 · [Contents](#contents)
+**Suspension → Check data** · PDF p. 96 · [Contents](#contents)
 
 Compare measured points or a matching Linkage X3 design. Try Horst reference with Samples / Horst-reference.csv first.
 
@@ -1430,7 +1494,7 @@ Compare measured points or a matching Linkage X3 design. Try Horst reference wit
 
 ### Trace an exported graph
 
-**Suspension → Check data → Trace a graph** · PDF p. 93 · [Contents](#contents)
+**Suspension → Check data → Trace a graph** · PDF p. 97 · [Contents](#contents)
 
 On Horst practice start with Practice graph. For your own reference, open a local PNG, JPEG or BMP, or paste a screenshot. Use straight linear axes.
 

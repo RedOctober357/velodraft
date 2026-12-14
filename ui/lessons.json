@@ -1663,6 +1663,82 @@
         "The target is an example. Confirm thread type, usable engagement, retention, preload and loads independently. This model assumes an external receiver."
       ],
       [
+        "movingArms",
+        "Shape a moving tube",
+        "Suspension  /  Arms  /  Shape",
+        "Open Moving arm practice. AB joins the main and Horst pivots. BC carries the axle. Both reach B on separate pieces.",
+        [
+          "Compare sides",
+          "Choose AB and Overlay other side. Drag a numbered point in Side to change rise. Use the other view for outward distance."
+        ],
+        [
+          "Watch the hand",
+          "Independent sides keeps the drive and non-drive bends separate. Leave it on in AB. With shared inputs, edits affect both sides."
+        ],
+        [
+          "Compare lengths",
+          "Choose Lengths. The original drive tube follows a 390.04 mm path. The blank adds 24 mm at A and 15 mm at B for 429.04 mm total."
+        ],
+        "Use Undo after a trial move. Check Clearances through travel. Round tubes and housings are nominal shapes. Verify the assembly on a mock-up."
+      ],
+      [
+        "armBends",
+        "Mark and turn the stock",
+        "Suspension  /  Arms  /  Bender",
+        "Open Moving arm practice. Choose AB, Drive and Bender. Mark the A edge on your blank. Keep that edge for every measurement.",
+        [
+          "Find the marks",
+          "From raw A, mark 110.76 and 272.68 mm. Feed for the second bend is 135.93 mm from the end of bend one. Use one method at a time."
+        ],
+        [
+          "Read the turn",
+          "Start with the single stripe on top. Sight from A toward B. Turn 179.41° counterclockwise for bend one. Turn 88.48° clockwise from there for bend two."
+        ],
+        [
+          "Check the other hand",
+          "Switch to Non-drive. The second turn is 19.83° counterclockwise. Follow that side’s marks. Print the separate strips in Arm PDF."
+        ],
+        "These are nominal bends. Match material, wall, diameter and die. Calibrate the pointer and stop on scrap. Check clamp room and any previous bends."
+      ],
+      [
+        "armEnds",
+        "Check the straight at the saw",
+        "Suspension  /  Arms  /  Ends & wraps",
+        "Open Moving arm practice. Choose AB, Drive and 3D check. In At mill the saw is on the left. The blue arrow follows the straight in the vise.",
+        [
+          "Start at A",
+          "With the 34 mm saw, the single stripe faces Away. The double is on Top. Check the 75.64° included angle against 14.36° off square."
+        ],
+        [
+          "Swap to B",
+          "The 32 mm saw takes the opposite end. The single stripe faces You. The double stays on Top. The local straight rises 0.40° to the right even as the far tip dips."
+        ],
+        [
+          "Check the rim",
+          "Hide the saw to see the cut. Compare From saw and On bike. Double-click after rotating to recover the selected view. Return to At mill before setup."
+        ],
+        "Use the local straight and both stripes. Verify actual saw diameter, setup, travel and vise clearance. The drawing cannot check your machine."
+      ],
+      [
+        "armGuides",
+        "Place both tracing guides",
+        "Suspension  /  Arms  /  Guides",
+        "Open Moving arm practice. Choose AB, Drive and Guides. Set 30 mm grip and 0.25 mm radial clearance. Choose Place on tube.",
+        [
+          "Keep one zero",
+          "Mark the flat backs 73.98 and 367.97 mm from raw A before bending. Use the B end selector for the second mark. Never reverse the ruler."
+        ],
+        [
+          "Identify the part",
+          "ABD means AB drive. ABN means AB non-drive. The final letter names the joint. One band marks the start and two mark the finish."
+        ],
+        [
+          "Try a fit",
+          "Check a test ring on scrap. Print the split guides at actual size. Line up both ribs with the stripes and the back with its mark. Trace the inside lip."
+        ],
+        "Remove the guide before cutting. Each kit has its own placement cards. Recheck the marks if you change the grip, stock, path or end dimensions."
+      ],
+      [
         "pivotBoard",
         "Assemble a pivot board",
         "Suspension  /  Pivot board  /  Board PDF",

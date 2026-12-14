@@ -6,6 +6,11 @@ import {passes,assess} from './passPlan'
 import releases from './releases.json'
 import practice from '../packaging/hardware-practice.json'
 import {guideArchive} from './guideKit'
+import armPractice from '../packaging/arm-practice.json'
+import {movingSheets} from './linkage/memberPrint'
+import {memberDxf} from './linkage/memberExchange'
+import {armGuidePlan,checkArmGuide} from './linkage/memberGuidePlan'
+import {movingGuide} from './bridge'
 import {solveDesign,rpc,saveOutput,FileResult,guideFiles} from './bridge'
 import {Scene,firstPrefs,Doc,Pattern,Schedule} from './types'
 import {pdfFile} from './print/pdf'
@@ -153,6 +158,16 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  // Four standard sheets plus three axle records and one clearance review.
  if(axlePages.length!==8||!axlePages.some(q=>q.name==='Rocker review 1')||
     !['D','C','F'].every(k=>axlePages.some(q=>q.name==='Rocker DCF · axle '+k)))throw Error('Missing axle or clearance sheet.')
+ const bent=await rpc<Doc>('new',{bike:'trail',...armPractice})
+ const armsFile=await rpc<FileResult>('open',{target:await rpc<string>('save',{doc:bent,path:''})})
+ const arms=await solveLinkage(armsFile.doc,{samples:21,gears:false})
+ const armPages=movingSheets({...mock,doc:armsFile.doc,s:await solveDesign(armsFile.doc)},arms)
+ const arm=arms.armTubes?.[0]
+ if(armsFile.doc.version!==7||arms.armTubes?.length!==4||!arm?.wrapReady||armPages.length!==16||
+    Math.abs((arm.blank||0)-429.040685)>.00001||!memberDxf(arms).file().includes('AB'))throw Error('Moving tube layout check failed.')
+ const trialGuide=armGuidePlan(arm,1,{...firstPrefs.shop.guide,split:true,body:30,ring:false})
+ const armGuide=checkArmGuide(trialGuide,await movingGuide(armsFile.doc,trialGuide.query))
+ if(armGuide.files.length!==2||armGuide.joint!=='B'||armGuide.bands!==2)throw Error('Moving tube guide check failed.')
  const fork=await rpc<Doc>('new',{bike:'trail',name:'Fork self check',patch:{forkBuild:{kind:'unicrown',dropout:'barrel',lower:true}}})
  const landed=await solveDesign(fork),inputs=fork.design
  const blades={...ctx,doc:fork,s:landed,pats:await rpc<Pattern[]>('patterns',{design:inputs}),runs:await rpc<Record<string,Schedule>>('schedules',{design:inputs,options:shop.schedule})}
@@ -167,6 +182,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

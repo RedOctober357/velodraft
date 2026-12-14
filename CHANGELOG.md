@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.18 · Design and check both sides of a moving rear end
+
+2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.18) · [Source changes from v1.0.0-rc.17](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.17...v1.0.0-rc.18)
+
+- Open Moving arm practice from Ctrl+K. In Suspension → Arms shape round tubes at each pivot. Compare both sides, drag bends in two views and check different paths through travel.
+- Read bend starts, stock turns and lengths from one raw edge. Check each hole saw against its target and swap ends in 3D. The arrow follows the straight in the vise.
+- Print layouts, marking strips and wraps in Arm PDF or the suspension packet. Export DXF, CSV and a tracing kit with marked STL halves and placement cards. Four new lessons use the same example.
+- The arm_study and export_arm_guide MCP tools read tube dimensions, check proposed shapes and produce labeled tracing guides. Cable anchors follow each arm independently.
+
+**At the bench**
+
+Save a new copy. Custom moving tubes and non-drive arm cable anchors need RC18 or later. The supplied examples are for mock-ups. Verify the printed scale, bends, joints and physical assembly independently.
+
 ## v1.0.0-rc.17 · Check extended bearings, pivot spacers and axle hardware
 
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.17) · [Source changes from v1.0.0-rc.16](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.16...v1.0.0-rc.17)

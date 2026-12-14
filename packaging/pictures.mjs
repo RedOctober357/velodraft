@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice','Horst practice','Rocker practice','Hardware practice','Horst reference','Section practice','Unicrown practice']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice','Horst practice','Rocker practice','Hardware practice','Moving arm practice','Horst reference','Section practice','Unicrown practice']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -478,6 +478,21 @@ try{
   await shot('axleFit')
   await axle.evaluate(e=>e.scrollIntoView({block:'center'}))
   await shot('threadFit')
+  await study('Moving arm practice')
+  await click('Arms',studio)
+  const armDesk=studio.getByTestId('moving-arms')
+  await click('Overlay other side',armDesk)
+  await shot('movingArms')
+  await click('Bender',armDesk)
+  await shot('armBends')
+  await click('Ends & wraps',armDesk)
+  await click('3D check',armDesk)
+  await click('Swap to B',armDesk)
+  await wait(500)
+  await shot('armEnds')
+  await click('Guides',armDesk)
+  await click('Place on tube',armDesk)
+  await shot('armGuides')
   await study('Horst reference')
   await click('Check data',studio)
   await choose('Growth channel','center',studio)

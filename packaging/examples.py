@@ -13,7 +13,7 @@ verified=[]
 def save(doc,relief=False,held=False):
     result=call(design=doc['design'])
     if doc['design'].get('linkage'):
-        assert doc['version']==({'Rocker practice':4,'Hardware practice':6}.get(doc['name'],2)) and result['motion']['arms']
+        assert doc['version']==({'Rocker practice':4,'Hardware practice':6,'Moving arm practice':7}.get(doc['name'],2)) and result['motion']['arms']
         assert all(i['level']=='warning' and i['area']=='linkage' for i in result['issues']),result['issues']
     elif held:
         assert {i['area']for i in result['issues']if i.get('target')=='cut/B'}=={'cs','csL','ss','ssL'}
@@ -153,6 +153,16 @@ for kind,part,expected in (
     assert all(g['status']==('Review' if part=='F-stand-off' else 'Sampled') for g in checks)
 assert not any(g['value']<0 for g in fitted['gaps'] if 'hardware' in g['check'])
 save(fit)
+moving=call('new',bike='trail',**json.loads((root/'packaging/arm-practice.json').read_text('utf8')))
+moving['style']['frame']='#ef6a30'
+moving['notes']='Invented setup for a mock-up. In Suspension > Arms, compare the AB drive and non-drive bends, then the two B joints on different moving bodies. Match the stripes at the saw. Print at actual size. The pivot pieces and stock are examples. Check tooling, through-travel clearances and the real assembly independently.'
+report=call('suspension',design=moving['design'])
+tubes=report['armTubes']
+assert abs(report['travel']-139.864972)<.001 and len(tubes)==4 and all(q['wrapReady'] for q in tubes)
+assert sum(len(q['bends']) for q in tubes)==6
+assert abs(tubes[0]['developed']-390.040685)<1e-5 and abs(tubes[0]['blank']-429.040685)<1e-5
+assert all(g['value']>=0 for g in report['gaps'])
+save(moving)
 ref=json.loads((root/'research/horst/reference/trail-29.json').read_text('utf8'))
 xy=ref['hard_points_mm']
 points={key:xy[field] for key,field in zip('ABCDEF',['main_pivot','horst_pivot','seatstay_rocker_pivot','rocker_pivot','shock_frame_mount','shock_rocker_mount'])}

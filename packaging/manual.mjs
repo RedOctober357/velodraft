@@ -37,7 +37,16 @@ try{
   }
   toc.push(block+'</article>')
  }
- const contents='<section class="toc" id="toc">'+head('Quick start  /  Windows',2)+'<div class="toc-heading"><h1>Find a workflow</h1><p>Choose a topic. Use Contents at the foot of any page to return here.</p></div><div class="index"><div>'+toc.slice(0,3).join('')+'</div><div>'+toc.slice(3,7).join('')+'</div><div>'+toc.slice(7).join('')+'</div></div>'+foot(2,'home')+'</section>'
+ // Balance whole chapters across three columns, keeping the page order.
+ // The heading with its margins is about 1.7 lesson rows.
+ const weight=list=>list.reduce((n,[,rows])=>n+rows.length+1.7,0)
+ const parts=(list,a,b)=>[list.slice(0,a),list.slice(a,b),list.slice(b)]
+ let best=Infinity,columns=[]
+ for(let a=1;a<toc.length-1;a++)for(let b=a+1;b<toc.length;b++){
+   const tallest=Math.max(...parts(chapters,a,b).map(weight))
+   if(tallest<best){best=tallest;columns=parts(toc,a,b)}
+ }
+ const contents='<section class="toc" id="toc">'+head('Quick start  /  Windows',2)+'<div class="toc-heading"><h1>Find a workflow</h1><p>Choose a topic. Use Contents at the foot of any page to return here.</p></div><div class="index">'+columns.map(column=>'<div>'+column.join('')+'</div>').join('')+'</div>'+foot(2,'home')+'</section>'
  const cover='<section class="hero" id="home">'+head('Windows  /  Version 1.0',1)+'<div class="opening"><div><div class="intro">Quick start</div><h1>Framebuilder’s<br>guide</h1><p>Design a frame, compare a suspension layout and bring the right setup sheets to the bench.</p><a href="#toc" class="go">Browse the guide &nbsp; ›</a></div>'+
   await pic('home')+'</div><div class="steps"><div><b>01 &nbsp; Open Velodraft</b><p>Extract the entire zip. Open the Velodraft folder and double-click Velodraft.exe. The MCP file is for Codex.</p></div><div><b>02 &nbsp; Start with the example</b><p>Press Ctrl+O. In Example designs choose Pine Ridge 29.velo. Press Ctrl+Shift+S to save your own copy.</p></div><div><b>03 &nbsp; Check the setup</b><p>Use the Samples folder for practice. Verify dimensions, scale, materials, fit and tooling before committing stock.</p></div></div>'+foot(1)+'</section>'
  await p.setContent('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Velodraft · Framebuilder’s guide</title> <style>'+fonts+style+'</style></head><body>'+cover+contents+topics+'</body></html>')
