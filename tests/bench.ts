@@ -165,6 +165,7 @@ async function forkJob(){
 }
 await forkJob()
 
+import {checkRockerSheets} from './rockerSheets'
 import {frameDxf} from '../ui/output/dxf'
 import {unzipSync,strFromU8} from 'fflate'
 import {tableData,csvSet} from '../ui/output/tables'
@@ -193,7 +194,8 @@ async function linkage(){
    const cad=frameDxf(ctx,{wheels:true,centers:true,contacts:true,triangle:false})
    assert.match(cad.file(),/SHOCK_EF/)
    const zip=unzipSync(csvSet(ctx))
-   assert.equal(Object.keys(zip).length,16)
+   assert.equal(Object.keys(zip).length,17)
+   assert.match(strFromU8(zip['bearings.csv']),/Bank center drive Z mm/)
    const curves=strFromU8(zip['curves.csv'])
    assert.equal(curves.replace(/^\uFEFF/,''),motionCsv({r,a:d.design.linkage!,scene:ctx}).replace(/^\uFEFF/,''))
    const pivots=strFromU8(zip['pivots.csv']).split(/\r?\n/)
@@ -278,6 +280,7 @@ async function rockerJobs(){
  console.log('PASS Individual bearing sizes in BOM, matched-plate cost dependencies, inspection records and backup')
 }
 await rockerJobs()
+await checkRockerSheets(call)
 
 // Independent public example through the exact same coordinate and data entry as the app.
 function referenceCase(){

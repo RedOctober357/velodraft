@@ -1,5 +1,7 @@
 import React,{useEffect,useState} from 'react'
-import {AlertTriangle,ChevronRight,ArrowRight,Layers,BookOpen,CircleDot} from 'lucide-react'
+import {useV} from '../studio'
+import {plateDxfHold} from './plateExchange'
+import {AlertTriangle,Download,FileText,PenTool,ChevronRight,ArrowRight,Layers,BookOpen,CircleDot} from 'lucide-react'
 import {rpc,errorText} from '../bridge'
 import {Button,Select,NumberBox,Segment,Hint,Switch} from '../Controls'
 import {compact} from '../math'
@@ -18,6 +20,18 @@ type FaceChoice={side:Side,view:View,set:number,focus:string}
 type SelectCode=(code?:string|null)=>void
 const mm=(n:number)=>val(Math.abs(n)<.000005?0:n,2,' mm')
 const direction=(v:number,axis:'x'|'y')=>Math.abs(v)<.00001?'Datum':val(Math.abs(v),2)+(axis==='x'?v>0?' right':' left':v>0?' up':' down')
+
+export function RockerOutputs(){
+ const v=useV(),{busy,r}=useStudy()
+ const open=(where:string)=>{v.setSub(where);v.setModal('export')}
+ const reason=plateDxfHold(r)
+ if(!r.hardware.rockers.length)return <Button icon={Download} disabled={busy} onClick={()=>open('data|bearings')}>Bearing CSV</Button>
+ return <>
+   <Button disabled={busy} title="Rocker hole coordinates and stacks" icon={Download} onClick={()=>open('data|rockers')}>CSV</Button>
+   <Button disabled={busy||!!reason} title={reason||'Rocker contours, pockets and holes'} icon={PenTool} onClick={()=>open('cad|rockers')}>DXF</Button>
+   <Button disabled={busy} title="Rocker references and full-size templates" icon={FileText} onClick={()=>open('Rockers')} kind="primary">Plate PDF</Button>
+ </>
+}
 
 export function Rockers(){
  const {a,r}=useStudy()

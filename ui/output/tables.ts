@@ -15,6 +15,7 @@ import {clock,fmt} from '../math'
 import {strToU8,zipSync} from 'fflate'
 
 import {csv,Cell,DataTable} from './csv'
+import {bearingTable,rockerTable} from '../linkage/plateExchange'
 import {motionCsv} from '../linkage/compare'
 import {nodeName,xyz as atCenter} from '../linkage/model'
 export {csv,type DataTable} from './csv'
@@ -22,8 +23,9 @@ export const tableTitles={
  geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',weights:'Estimated weight',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',reliefs:'Stay reliefs',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
 }
-export type TableName=keyof typeof tableTitles|'fork'
-export const titlesFor=(ctx:Batch)=>({...tableTitles,...ctx.doc.design.forkBuild?{fork:'Fork layout'}:{}})
+export type TableName=keyof typeof tableTitles|'fork'|'bearings'|'rockers'
+export const titlesFor=(ctx:Batch)=>({...tableTitles,...ctx.doc.design.forkBuild?{fork:'Fork layout'}:{},
+  ...ctx.s.motion?{bearings:'Pivot bearings'}:{},...ctx.s.motion?.rockers?.length?{rockers:'Rocker plates'}:{}})
 const dimensions:[string,string,string?][]=[
  ['reach','Reach'],['stack','Stack'],['headAngle','Head angle','deg'],['headLength','Head tube length'],
  ['seatAngle','Seat angle','deg'],['seatCT','Seat tube C-T'],['seatCC','Seat tube C-C'],['topLength','Effective top tube'],
@@ -38,6 +40,8 @@ const dimensions:[string,string,string?][]=[
 export function tableData(b:Batch,name:TableName):DataTable{
  const {doc,s,shop}=b,ids=activeIds(doc.design,s),{g}=doc.design
  const table=(columns:string[],rows:Cell[][])=>({title:titlesFor(b)[name]!,columns:['Design','Revision',...columns],rows:rows.map(a=>[doc.name,doc.revision,...a])})
+ if(name==='bearings')return bearingTable(b)
+ if(name==='rockers')return b.motion?rockerTable(b,b.motion):table([],[])
  if(name==='fork'){
    const f=doc.design.forkBuild
    if(!f)throw Error('Create a fork build to export its layout.')

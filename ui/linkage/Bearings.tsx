@@ -39,7 +39,7 @@ export function BankFields({q,browse}:{q:Joint,browse:()=>void}){
 type PivotsProps={id:string,pick:(id:string)=>void,browse:(code?:string|null)=>void}
 export function Pivots({id,pick,browse}:PivotsProps){
  const {a,r,show}=useStudy(),h=r.hardware,q=h.pivots.find(j=>j.id===id)??h.pivots[0]
- const k=a.hardware,{change}=useStudy()
+ const k=a.hardware,{change}=useStudy(),v=useV()
  return <div className="rpPivots motionColumns">
   <div className="motionSidebar">
    <Section title={q.id+' · '+nodeName(a,q.id)}>
@@ -54,7 +54,8 @@ export function Pivots({id,pick,browse}:PivotsProps){
   </div>
   <div className="motionScroll">
     <div className="motionPaper">
-     <div className="rpSpread"><h2>Pivot bearings</h2><strong>{h.bearings} total</strong></div>
+     <div className="rpSpread"><h2>Pivot bearings</h2><strong>{h.bearings} total</strong>
+     {h.rockers.length>0&&<Button onClick={()=>{v.setSub('data|bearings');v.setModal('export')}}>Bearing CSV</Button>}</div>
      <p>Select a pivot to change its bearing. All distances in millimeters.</p>
      <div className="rpJointList">{h.pivots.map(j=><button key={j.id} aria-pressed={q.id===j.id} onClick={()=>pick(j.id)}>
       <b className="rpBadge">{j.id}</b>

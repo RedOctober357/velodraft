@@ -70,16 +70,19 @@ export function scaleTest(ctx:PrintCtx,landscape=false,profile?:string){
 }
 import {armSheets} from '../linkage/arm'
 import {motionSheets} from '../linkage/print'
+import {rockerFull,rockerSummary} from '../linkage/platePrint'
+import {plateIssues} from '../linkage/plates'
 import {notices} from '../linkage/model'
 export const sectionDefaults={
- geometry:true,spec:true,cables:false,fork:true,forkFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
+ geometry:true,spec:true,cables:false,fork:true,forkFull:false,rockers:true,rockerFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
  stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
 export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
-export const setupOnly={...packDefault,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
-export const allRecords={...packDefault,forkFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const setupOnly={...packDefault,rockers:false,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
+export const allRecords={...packDefault,forkFull:true,rockerFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const rockerJob={...setupOnly,geometry:true,tracker:false,fork:false,jig:true,cut:false,saws:false,slayer:false,records:false,mills:false,gaps:true,arms:true,rockers:true,rockerFull:true}
 export const forkJob={...setupOnly,scope:'fork',geometry:false,byTube:true,tracker:true,jig:false,fork:true,forkFull:true,slayer:false,strips:true,wraps:true,passes:true}
 export const stayJob={...setupOnly,scope:'stays',byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
 export const millJob={...setupOnly,jig:false,tracker:true,records:false,slayer:false,byTube:true,wraps:true,longWraps:true}
@@ -111,7 +114,17 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(doc.design.linkage&&pack.gaps){
     if(!ctx.motion)throw Error('The suspension study must finish before the packet can be prepared.')
     group('Suspension study',motionSheets(ctx,ctx.motion))
-    for(const warning of notices(ctx.motion))issues.push(['Review','Suspension',warning])
+    for(const warning of notices(ctx.motion))if(!ctx.motion.hardware.rockers.some(p=>plateIssues(p).some(msg=>warning===p.key+' · '+msg)))issues.push(['Review','Suspension',warning])
+ }
+ const withPlates=!!s.motion?.rockers?.length
+ if(withPlates&&(pack.rockers||pack.rockerFull||pack.gaps)){
+   if(!ctx.motion&&(pack.rockers||pack.rockerFull))throw Error('Wait for the suspension study before preparing the rocker sheets.')
+   for(const p of s.motion!.rockers!){
+     const holds=plateIssues(p)
+     for(const msg of holds)issues.push(['HOLD',p.key+' plates',msg])
+     if(pack.rockerFull&&holds.length)issues.push(['Omitted',p.key+' templates','Resolve the rocker holds before printing full size.'])
+   }
+   if(pack.rockers||pack.rockerFull&&s.motion!.rockers!.some(p=>plateIssues(p).length))group('Rocker dimensions',rockerSummary(ctx,ctx.motion!))
  }
  if(doc.design.linkage&&pack.arms)group('Crank sweep',armSheets(ctx))
  if(!doc.design.linkage&&(pack.gaps||pack.arms)){
@@ -202,6 +215,10 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.layouts)series('Stay reliefs · 1:1',readyStays(local),id=>reliefTiles(ctx,id),'relief')
  const full=groups.splice(afterSetup)
  const work=pack.byTube?groups.splice(first):[]
+ if(withPlates&&pack.rockerFull){
+    try{group('Rocker templates · 1:1',rockerFull(ctx,ctx.motion!))}
+    catch(error){issues.push(['Omitted','Rocker templates',errorText(error)])}
+ }
  if(withFork&&pack.forkFull){
     try{group('Fork templates · 1:1',forkFull(ctx))}
     catch(error){issues.push(['Omitted','Fork templates',errorText(error)])}

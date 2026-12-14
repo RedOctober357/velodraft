@@ -1,0 +1,111 @@
+import type {Report} from './model'
+import {Scene} from '../types'
+import {compact,pt} from '../math'
+import {Drawing} from '../output/dxf'
+import type {DataTable,Cell} from '../output/csv'
+import {Plate,Side,View,plateIssues,sideName,outerRim,oriented,profileBounds,rightFace,sides,partName,tagFor,plateWidth,plateHeight,usedFaces} from './plates'
+
+export const rockerStatus=(p:Plate)=>plateIssues(p).length?'HOLD':'Mock-up only'
+export function requirePlates(r:Report){
+ const list=r.hardware.rockers
+ if(!list.length)throw Error('Enable matched plates in Suspension → Rockers.')
+ return list
+}
+export function plateDxfHold(r:Report){
+ const bad=r.hardware.rockers.find(p=>plateIssues(p).length)
+ return bad?'Hold at '+bad.key+' · '+plateIssues(bad)[0]:''
+}
+export const plateChecks=(r:Report)=>r.gaps.filter(g=>/plate/i.test(g.check)&&g.value<g.minimum)
+export function fixtureHint(p:Plate,side:Side,view:View){
+ const y=oriented(p.holes[2].local,side,view)[1]
+ return `${p.key[0]} = zero   /   ${p.key[1]} right   /   ${p.key[2]} ${Math.abs(y)<.00001?'on datum':y<0?'below':'above'}`
+}
+
+export function bearingTable(ctx:Scene):DataTable{
+ const joints=ctx.s.motion?.unloaded.joints||[]
+ const plates=ctx.s.motion?.rockers||[]
+ return {title:'Pivot bearings',columns:['Design','Revision','Pivot','Family','Total qty','Bore mm','OD mm','Width mm','Plate pair','Bank width per side mm','Bank center drive Z mm','Bank center non-drive Z mm','Inner gap mm','Outside span mm','Purpose'],
+  rows:joints.map(j=>[ctx.doc.name,ctx.doc.revision,j.id,j.code?partName(j):ctx.doc.design.linkage?.hardware.banks?.[j.id]?.bearing?'Custom':'Shared',j.count,j.bearing.id,j.bearing.od,j.bearing.width,
+    plates.find(p=>p.key.includes(j.id))?.key||'',j.bank,j.drive,-j.left,j.inner,j.outer,'Nominal dimensions only. Verify actual part and retention.'])}
+}
+
+// One row for each physical hole. Two coordinate columns describe the same
+// cut after a flip. No duplicated stock or bearing quantities on mixed faces.
+export function rockerTable(ctx:Scene,r:Report):DataTable{
+ const rows:Cell[][]=[]
+ const checks=plateChecks(r).map(g=>g.check+' '+g.side+' '+compact(g.value,3)+' mm').join(' / ')
+ for(const p of requirePlates(r))for(const side of sides){
+    const s=side==='drive'?0:1
+    for(const h of p.holes){
+       const inward=oriented(h.local,side,'inside'),outward=oriented(h.local,side,'outside')
+       const x=h.stack,b=h.bearing?.bearing
+       const spacer=x?.spacer[s]??p.eye?.boss
+       rows.push([ctx.doc.name,ctx.doc.revision,p.key,sideName(side),h.id,rockerStatus(p),
+         p.key[0],p.key[1],...inward,...outward,...h.world,h.through>0?h.through:null,h.face,
+         h.face==='through'?null:h.diameter,h.depth||null,h.face==='through'?null:h.floor,h.land||null,h.recess,
+         tagFor(h),b?.id,b?.od,b?.width,x?.boss?'Frame boss':x?'Lug':'Shock eye',x?.join||'inboard',x?.supportWidth,
+         x?.reachIn,x?.reachOut,x?.free[s],x&&spacer!=null&&spacer>=0?spacer:null,!x&&spacer!=null&&spacer>=0?spacer:null,
+         !x?p.eye?.spacer:null,spacer!=null&&spacer<0?-spacer:null,p.gap,p.outer,p.thickness,p.radius,h.edge,
+         plateWidth(p),plateHeight(p),p.mass===null?null:p.mass/2,plateIssues(p).join(' / '),p.warnings.join(' / '),checks])
+    }
+ }
+ return {title:'Rocker plates',columns:['Design','Revision','Pair','Plate side','Hole','Status','XY zero','X points toward',
+     'Inside face X mm','Inside face Y mm','Outside face X mm','Outside face Y mm','Bike top-out X mm','Bike top-out Y mm',
+     'Through diameter mm','Pocket face','Pocket diameter mm','Depth mm','Floor mm','Radial land mm','Recess mm','Part','Bearing bore mm','Bearing OD mm','Bearing width mm',
+     'Support','Mount side','Support width mm','Reach from inside mm','Reach from outside mm','Support clearance mm','Pivot spacer mm','Eye stand-off mm','Eye spacer mm','Overlap mm',
+     'Pair gap mm','Pair outside mm','Stock thickness mm','Corner radius mm','Edge margin mm','Envelope X mm','Envelope Y mm','Single plate g (repeated)','Holds','Warnings','Below-target plate gaps'],rows}
+}
+
+// A side appears exactly once. A separate BACK layer describes a seat
+// that opens away from the drawing. All entities share this view, so two
+// sets of tooling coordinates are never overlaid in the same drawing.
+export function rockerDxf(r:Report,centers=true){
+ const plates=requirePlates(r),held=plateDxfHold(r)
+ if(held)throw Error(held)
+ const d=new Drawing('Rocker plates','One contour per physical plate · mm · nominal mock-up. Separate through and pocket layers. BACK opens on the reverse.')
+ let top=0
+ const checks=plateChecks(r)
+ for(const p of plates){
+   const view=rightFace(p),w=Math.max(plateWidth(p),182)
+   let x=0
+   for(const side of sides){
+     const b=profileBounds(p,side,view)
+     const tag=p.key+'_'+(side==='drive'?'DS':'NDS')+'_'+view.toUpperCase()
+     const map=([a,c]:number[])=>pt(x+(w-plateWidth(p))/2+a-b.left,top+c-b.top)
+     const arcs=outerRim(p,side,view)
+     d.rounded(tag+'_PROFILE',arcs.flatMap(c=>[
+       {p:map(c.a),bulge:Math.tan(c.sweep/4)},{p:map(c.b),bulge:0}
+     ]),arcs.flatMap(c=>{
+       const n=Math.max(1,Math.ceil(45*c.sweep))
+       return Array.from({length:n+1},(_,i)=>{
+         const t=c.start+c.sweep*i/n
+         return map([c.center[0]+c.r*Math.cos(t),c.center[1]+c.r*Math.sin(t)])
+       })
+     }))
+     const notes=tag+'_NOTES'
+     d.label(notes,pt(x,top+13),p.key+' / '+sideName(side)+' / '+view+' face up / '+compact(p.thickness,3)+' mm stock',4.5,7)
+     d.label(notes,pt(x,top+5),fixtureHint(p,side,view)+'   /   R '+compact(p.radius,3),3.6,5)
+     let y=top-plateHeight(p)-10
+     for(const h of p.holes){
+       const point=map(oriented(h.local,side,view))
+       d.ring(tag+'_THROUGH',point,h.through/2)
+       const pocket=h.face!=='through',back=pocket&&h.face!==view
+       if(pocket){
+         const suffix=(back?'_BACK_':'_FACE_')+h.id+'_'+h.face.toUpperCase()+'_DEPTH_'+compact(h.depth,5).replace('.','P')+'MM'
+         d.ring(tag+suffix,point,h.diameter/2,back?1:5)
+       }
+       if(centers)d.cross(tag+'_CENTERS',point,Math.min(4,h.through*.23),3)
+       let label=h.id+' / '+compact(h.through,4)+' through'
+       if(pocket)label+=' / '+(back?'BACK ':'')+h.face+' '+compact(h.diameter,4)+' x '+compact(h.depth,4)+' deep'
+       d.label(notes,pt(x,y),label,3.7,back?1:7)
+       y-=7
+     }
+     if(usedFaces(p).length>1){d.label(notes,pt(x,y),'BACK = reverse pocket. See both faces in PDF.',3.4,1);y-=7}
+     d.label(notes,pt(x,y),'Mock-up only / mm / nominal bores / verify fits',3.45,8)
+     if(checks.length)d.label(notes,pt(x,y-7),'Review '+checks.length+' plate clearances before use.',3.45,1)
+     x+=w+34
+   }
+   top-=plateHeight(p)+88
+ }
+ return d
+}

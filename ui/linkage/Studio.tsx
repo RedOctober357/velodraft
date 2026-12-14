@@ -12,7 +12,7 @@ import {LayoutDesk} from './Design'
 import {CoordinateEditor} from './Coordinates'
 import {Curves} from './Curves'
 import {Hardware,Clearances} from './Hardware'
-import {Rockers} from './Rockers'
+import {RockerOutputs,Rockers} from './Rockers'
 import {Targets} from './Targets'
 import {CheckData} from './Check'
 import {motionCsv} from './compare'
@@ -105,9 +105,11 @@ export function Linkage(){
       {t==='Clearances'&&held(r).length>0&&<i>{held(r).length}</i>}
       {t==='Hardware'&&r.hardware.holds.length>0&&<i>{r.hardware.holds.length}</i>}</button>)}</div>
     <div className="grow"/>
+    {tab==='Rockers'?<RockerOutputs/>:<>
     <Button className="motionPin" disabled={busy} onClick={()=>compare(pin?undefined:current)} icon={pin?PinOff:Pin} title={pin?'Clear reference curves':'Freeze this layout for comparison while editing'}>{pin?'Unpin':'Pin'}</Button>
     <Button icon={Download} disabled={busy} onClick={()=>save(false)} title="Save full suspension curves as CSV">CSV</Button>
     <Button icon={FileText} disabled={busy} onClick={()=>save(true)} title="Save suspension study as PDF" kind="primary">PDF</Button>
+    </>}
   </div>
   <div className="motionStats">{[
     ['Wheel travel',val(r.travel),'mm'],['Shock',compact(r.eye,1)+' × '+compact(r.stroke),'mm'],

@@ -10,20 +10,25 @@ import {pt,off,dist,xy,fmt,compact,add,sub,mul} from '../math'
 import {forkAxes,forkBounds,envelope} from '../fork/drawing'
 import {Sheet,C} from '../print/draft'
 
-type Path={kind:'poly',points:V[],closed:boolean}
+type Path={kind:'poly',points:V[],closed:boolean,arcs?:{p:V,bulge:number}[]}
 type Ring={kind:'circle',p:V,r:number}
 type Label={kind:'label',p:V,value:string,size:number}
 type Entity=(Path|Ring|Label)&{layer:string,color:number}
 const n=(a:number)=>{if(!Number.isFinite(a))throw Error('Non-finite coordinate. Check the design.');return Number(a.toFixed(7))}
 const text=(a:string)=>a.replace(/[\n\t\r]/g,' ').replace(/[^\x20-\x7E]/g,x=>'\\U+'+x.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')).slice(0,230)
 const swatches:Record<number,string>={1:C.red,2:C.orange,3:C.green,4:'#19888C',5:C.blue,6:'#975190',7:C.ink,8:C.muted,9:C.line}
-class Drawing{
+export class Drawing{
  entities:Entity[]=[]
  constructor(public name:string,public info:string){}
  poly(layer:string,points:V[],closed=false,color=7){
    const clean=points.filter((p,i)=>!i||dist(xy(p),xy(points[i-1]))>1e-6)
    if(closed&&clean.length&&dist(xy(clean[0]),xy(clean.at(-1)!))<1e-6)clean.pop()
    if(clean.length>1)this.entities.push({kind:'poly',layer,points:clean,closed,color})
+ }
+ // A single closed polyline with true circular bulges. Only the thumbnail
+ // uses samples. Each bulge belongs to the segment leaving its vertex.
+ rounded(layer:string,arcs:{p:V,bulge:number}[],preview:V[],color=7){
+   this.entities.push({kind:'poly',layer,points:preview,arcs,closed:true,color})
  }
  line(layer:string,a:V,b:V,color=7){this.poly(layer,[a,b],false,color)}
  cross(layer:string,p:V,r=3,color=6){
@@ -102,7 +107,10 @@ class Drawing{
    end();section('ENTITIES')
    for(const a of this.entities){
     if(a.kind==='poly'){
-     if(a.points.length===2&&!a.closed){
+     if(a.arcs){
+       entity('LWPOLYLINE',a.layer);add(100,'AcDbPolyline',90,a.arcs.length,70,1)
+       for(const {p,bulge} of a.arcs)add(10,n(p.x),20,n(p.y),42,Number(bulge.toFixed(13)))
+     }else if(a.points.length===2&&!a.closed){
        entity('LINE',a.layer);add(100,'AcDbLine');pos(10,a.points[0]);pos(11,a.points[1])
      }else{
        entity('LWPOLYLINE',a.layer);add(100,'AcDbPolyline',90,a.points.length,70,a.closed?1:0)

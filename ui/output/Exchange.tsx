@@ -9,6 +9,7 @@ import {shopName,activeIds,shortName} from '../types'
 import {fmt,compact,clamp} from '../math'
 import {StayPair,trialStation,stationMax} from '../rear'
 import {forkDxf,reliefDxf,fittingDxf,frameDxf,stayDxf,patternDxf,rearDxf,fullWrapDxf} from './dxf'
+import {rockerDxf} from '../linkage/plateExchange'
 import {tableData,csv,csvSet,titlesFor,TableName} from './tables'
 import {Art,firstArt,Artwork,artworkFile} from './Artwork'
 export type OutputType='paper'|'cad'|'data'|'image'
@@ -21,17 +22,18 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  const tableTitles=titlesFor(ctx),fork=!!doc.design.forkBuild&&v.page==='Fork builder'
  const [forkView,chooseView]=useState<'both'|'side'|'front'>('both')
  const cadOptions:[string,string][]=[['frame',s.motion?'Frame with linkage':'Frame side view']]
+ if(s.motion?.rockers?.length)cadOptions.push(['rockers','Rocker plates'])
  if(doc.design.forkBuild)cadOptions.push(['fork','Custom fork'])
  if(!s.motion)cadOptions.push(['stay','Stay projections'],['reliefs','Stay reliefs'],['rear','Installed pair · top'],['section','Rear cross section'])
  cadOptions.push(['bands','Cable fitting bands'],['pattern','Notch contours'],['sleeve','Full-length tube wrap'])
  const [art,draw]=useState<Art>(()=>v.model==='print'?{...firstArt,view:'line',lineFork:v.layer.fork,extras:v.layer.extras}:{...firstArt,cables:v.layer.cables})
  const change=(p:Partial<Art>)=>draw(a=>({...a,...p}))
  const image=useRef<SVGSVGElement>(null)
- const [busy,work]=useState(false),[table,view]=useState<TableName>(fork?'fork':v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
+ const [busy,work]=useState(false),[table,view]=useState<TableName>(v.sub==='data|rockers'&&s.motion?.rockers?.length?'rockers':v.sub==='data|bearings'&&s.motion?'bearings':fork?'fork':v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
  const [all,include]=useState(false)
  const [rearPair,setPair]=useState<StayPair>(rear?.pair??(v.stay.slice(0,2) as StayPair))
  const [station,setStation]=useState(rear?rear.station:v.probe[rearPair])
- const [task,choose]=useState(fork?'fork':v.sub.startsWith('Sleeve')?'sleeve':rear?'rear':v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
+ const [task,choose]=useState(v.sub==='cad|rockers'&&s.motion?.rockers?.length?'rockers':fork?'fork':v.sub.startsWith('Sleeve')?'sleeve':rear?'rear':v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
  const [stay,selectStay]=useState(v.stay),[tube,selectTube]=useState(v.notch)
  const [end,pick]=useState<'both'|'A'|'B'>('both')
  const [scale,zoom]=useState(1)
@@ -43,7 +45,8 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  const {draft,sheet,issue}=useMemo(()=>{
   if(!cad)return {}
   try{
-    const draft=task==='fork'?forkDxf(ctx,forkView,layers.centers):task==='reliefs'?reliefDxf(ctx):task==='bands'?fittingDxf(ctx):task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):task==='sleeve'?fullWrapDxf(ctx,ctx.pats,key):patternDxf(ctx,ctx.pats,key,actual)
+    if(task==='rockers'&&!ctx.motion)throw Error('Wait for the suspension study to finish.')
+    const draft=task==='rockers'?rockerDxf(ctx.motion!,layers.centers):task==='fork'?forkDxf(ctx,forkView,layers.centers):task==='reliefs'?reliefDxf(ctx):task==='bands'?fittingDxf(ctx):task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):task==='sleeve'?fullWrapDxf(ctx,ctx.pats,key):patternDxf(ctx,ctx.pats,key,actual)
     return {draft,sheet:draft.preview()}
   }catch(e){return {issue:errorText(e)}}
  },[ctx,cad,task,forkView,key,side,actual,layers,rearPair,station])
@@ -71,7 +74,10 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
     <OutputTabs {...tabs}/>
     {cad?<Section name="CAD drawing" icon={PenTool}>
      <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={cadOptions}/>
-     {task==='fork'?<>
+     {task==='rockers'?<>
+       <Switch label="Center marks" value={layers.centers} set={centers=>update({...layers,centers})}/>
+       <Hint>Closed profiles and through holes in mm. Each pocket layer names its face and depth. BACK opens on the reverse. Use the printed face coordinates to check orientation. Verify fits before machining.</Hint>
+      </>:task==='fork'?<>
        <Segment label="Fork projections" value={forkView} onChange={q=>{chooseView(q);zoom(1)}} options={[['both','Both'],['side','Side'],['front','Front']]}/>
        <Switch label="Centerlines & tangents" value={layers.centers} set={centers=>update({...layers,centers})}/>
        <Hint>The front and side projections show the jig layout. Use the local bend sheets to check the actual bend planes and the notch layers for cutting.</Hint>
@@ -95,7 +101,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
        {task==='sleeve'?<Hint>Matches the continuous paper template. Only CUT_A and CUT_B are end contours. Check all center marks against the hardware.</Hint>:<Hint>Unrolled contour at the outer surface, viewed from outside. Each end is on its own layer. No kerf or tool compensation.</Hint>}
       </>}
      {draft&&<><Stat label="Layers" u="" n={String(new Set(draft.entities.map(e=>e.layer)).size)}/><Hint>{draft.info}</Hint></>}
-     <Hint>Model space in millimeters. Review sampled curves, datums and fit before using the drawing.</Hint>
+     {task!=='rockers'&&<Hint>Model space in millimeters. Review sampled curves, datums and fit before using the drawing.</Hint>}
     </Section>:data?<Section name="Shop data" icon={Spreadsheet}>
      <Select aria="Table" value={table} set={k=>view(k as TableName)} options={Object.entries(s.motion?{...tableTitles,rear:'Linkage segments',clearance:'Suspension sweep'}:tableTitles)}/>
      <Switch label={`Bundle all ${(Object.keys(tableTitles).length+(s.motion?2:0))} tables`} value={all} set={include}/>

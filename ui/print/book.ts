@@ -26,6 +26,7 @@ import {buildSheet,wheelReport} from './spec'
 import {weightSheet} from './weights'
 import {cableSheets} from './cables'
 import {makePacket,scaleTest,PackOptions} from './packet'
+import {rockerSheets,rockerSummary} from '../linkage/platePrint'
 import {forkFull,forkSheets} from '../fork/print'
 import {motionSheets} from '../linkage/print'
 export const jobs={
@@ -38,6 +39,7 @@ export const jobs={
  Wheels:'Wheels & gearing',
  Clearance:'Stay clearance',
  Suspension:'Suspension study',
+ Rockers:'Rocker plates & templates',
  Stays:'Stay drawings',
  Rear:'Installed stay pair',
  RearFull:'Installed top view · 1:1',
@@ -65,7 +67,7 @@ export const jobs={
  Scale:'Printer scale check'
 }
 export type Job=keyof typeof jobs
-export type Layout={tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
+export type Layout={rockerFull?:boolean,tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
 export type Batch=PrintCtx&{motion?:import("../linkage/model").Report,pairedJob?:boolean,orders?:Record<string,'A'|'B'>,rack?:import('../rack').StockRack,slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
@@ -94,6 +96,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Weights')return [weightSheet(ctx)]
  if(kind==='Fit')return [riderReport(ctx)]
  if(kind==='Wheels')return [wheelReport(ctx)]
+ if(kind==='Rockers')return ctx.motion?(opt.rockerFull===false?rockerSummary:rockerSheets)(ctx,ctx.motion):[]
  if(kind==='Suspension')return ctx.motion?motionSheets(ctx,ctx.motion):[]
  if(kind==='Clearance')return [gapsReport(ctx,opt.gap)]
  if(kind==='Scale')return [scaleTest(ctx)]
