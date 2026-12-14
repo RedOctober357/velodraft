@@ -12,6 +12,7 @@ pub mod forces;
 pub mod hardware;
 pub mod motion;
 pub mod plates;
+pub mod shocks;
 pub mod sweep;
 pub mod targets;
 
@@ -433,7 +434,7 @@ pub fn frame(a: &Assembly, p: &Pose, hub: f64) -> serde_json::Value {
         .map(|k| KEYS[*k])
         .collect::<Vec<_>>();
     serde_json::json!({"points":a.points_at(p),"pivots":pivots,
-        "bars":hardware::bars(a,p,hub), "shock":hardware::shock(a,p),
+        "bars":hardware::bars(a,p,hub), "shock":hardware::shock(a,p),"reservoir":shocks::reservoir(a,p),
         "joints":plates::joints(a),
         "idler":if a.idler(){Some(if a.under{-(a.idler_teeth as f64)}else{a.idler_teeth as f64})}else{None},
         "chain":a.chain!=Chain::None})

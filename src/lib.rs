@@ -45,6 +45,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         return Err(linkage::REAR_HOLD.into())
     }
     match cmd {
+        "shock_fit"=>{let d=design()?;let s=solve::solve(&d)?;linkage::shocks::compare(&d,&s,true)},
         "suspension"=>{let d=design()?;let s=solve::solve(&d)?;linkage::sweep::report(&d,&s,args)},
         "tune_linkage"=>{let d=design()?;let s=solve::solve(&d)?;linkage::targets::search(&d,&s,args)},
         "flip_chip"=>linkage::editing::chip(&args["doc"],args),

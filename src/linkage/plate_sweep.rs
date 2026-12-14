@@ -1,11 +1,13 @@
-//! Distance to a solid flat rocker. In XY this is the convex hull of
-//! three equal disks. Its axial interval is constant over the whole face.
+//! Distances to flat rockers and shock envelopes. Extrude a convex polygon
+//! padded by a disk across a fixed axial interval.
 //! We treat the plate as unbroken even over the nominal holes.
 use super::*;
+#[path = "shock_sweep.rs"]
+pub(super) mod shock_sweep;
 
 #[derive(Clone, Copy)]
-struct Solid {
-    centers: [V; 3],
+struct Solid<const N: usize = 3> {
+    centers: [V; N],
     radius: f64,
     lo: f64,
     hi: f64,
@@ -20,22 +22,26 @@ fn extend(c: V, to: V, r: f64) -> V {
     }
 }
 
-impl Solid {
-    // Closest point on the unpadded triangle (or segment if collinear).
+impl<const N: usize> Solid<N> {
+    // Closest point on the core polygon (or segment if collinear).
     fn core(&self, q: V) -> V {
-        let [a, b, c] = self.centers;
+        let a = self.centers[0];
+        let b = self.centers[1];
+        let c = self.centers[2];
         let orient = cross(b - a, c - a);
+        let edges = self.edges();
         if orient.abs() > 1e-9
-            && cross(b - a, q - a) * orient >= 0.
-            && cross(c - b, q - b) * orient >= 0.
-            && cross(a - c, q - c) * orient >= 0.
+            && edges
+                .iter()
+                .all(|&(u, v)| cross(v - u, q - u) * orient >= 0.)
         {
             return q;
         }
         let mut hit = q.closest(a, b);
-        for v in [q.closest(b, c), q.closest(c, a)] {
-            if (v - q).dot(v - q) < (hit - q).dot(hit - q) {
-                hit = v
+        for &(u, v) in &edges[1..] {
+            let other = q.closest(u, v);
+            if (other - q).dot(other - q) < (hit - q).dot(hit - q) {
+                hit = other
             }
         }
         hit
@@ -44,9 +50,8 @@ impl Solid {
         let p = q.side();
         extend(self.core(p), p, self.radius) + Z * q.z.clamp(self.lo, self.hi)
     }
-    fn edges(&self) -> [(V, V); 3] {
-        let [a, b, c] = self.centers;
-        [(a, b), (b, c), (c, a)]
+    fn edges(&self) -> [(V, V); N] {
+        std::array::from_fn(|i| (self.centers[i], self.centers[(i + 1) % N]))
     }
     fn flat(&self, a: V, b: V) -> Distance {
         let mut best = skin(self.core(a), a, 0., 0.);
@@ -156,7 +161,7 @@ impl Solid {
             y,
         )
     }
-    fn separation(&self, other: &Self) -> Distance {
+    fn separation<const M: usize>(&self, other: &Solid<M>) -> Distance {
         let (mut z, mut w) = interval(self.lo, self.hi, other.lo, other.hi);
         let mut best = (f64::INFINITY, O, O);
         for (a, b) in other.edges() {
@@ -181,6 +186,9 @@ impl Solid {
                 x = extend(p, q, self.radius);
                 y = x;
             }
+        }
+        if d > 1e-9 && (d - self.radius - other.radius).abs() < 1e-10 && z == w {
+            return (0., x + Z * z, y + Z * w);
         }
         if z == w && x == y {
             (z, w) = penetration(self.lo, self.hi, other.lo, other.hi);

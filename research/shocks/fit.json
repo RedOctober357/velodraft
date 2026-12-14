@@ -1,0 +1,368 @@
+{
+  "references": [
+    {
+      "id": "fox-x2-cross",
+      "maker": "FOX",
+      "family": "FLOAT X2",
+      "years": "2026–27",
+      "variant": "Transverse",
+      "style": "reverse",
+      "trunnion": false,
+      "source": "https://tech.ridefox.com/bike/spec-sheets/3095/2026-2027-float-x2-user-specifications",
+      "sheet": "https://tech.ridefox.com/img/help/page3095-COQF/2026FX2TR.jpg",
+      "widths": [
+        32.7,
+        35.2
+      ],
+      "drawing": {
+        "start": 0.5,
+        "end": 63.1,
+        "reach": 64.5
+      },
+      "trial": {
+        "drive": 35.2,
+        "other": 35.2,
+        "first": 12,
+        "last": 34,
+        "diameter": 55,
+        "length": 92,
+        "shaft": 26,
+        "boss": 48,
+        "back": 0,
+        "neck": 34
+      },
+      "note": "Use the named projection. The two lateral reaches are not assigned to bike sides. The larger is used twice until measured. Check air sleeve size and position from the opposite eye."
+    },
+    {
+      "id": "fox-x2-trunnion",
+      "maker": "FOX",
+      "family": "FLOAT X2",
+      "years": "2026–27",
+      "variant": "Transverse",
+      "style": "reverse",
+      "trunnion": true,
+      "source": "https://tech.ridefox.com/bike/spec-sheets/3095/2026-2027-float-x2-user-specifications",
+      "sheet": "https://tech.ridefox.com/img/help/page3095-COQF/2026FX2TRT.jpg",
+      "widths": [
+        32.7,
+        35.2
+      ],
+      "drawing": {
+        "start": -24.5,
+        "end": 38.1,
+        "reach": 64.5
+      },
+      "trial": {
+        "drive": 35.2,
+        "other": 35.2,
+        "first": 12,
+        "last": 18,
+        "diameter": 55,
+        "length": 92,
+        "shaft": 26,
+        "boss": 48,
+        "back": 20,
+        "neck": 15
+      },
+      "note": "Use the named projection. The two lateral reaches are not assigned to bike sides. The larger is used twice until measured. Drawing specifies M10 × 1. Confirm mount width, bolts and thread engagement. Check air sleeve size and position from the opposite eye."
+    },
+    {
+      "id": "fox-x2-parallel",
+      "maker": "FOX",
+      "family": "FLOAT X2",
+      "years": "2026–27",
+      "variant": "Parallel",
+      "style": "reverse",
+      "trunnion": false,
+      "source": "https://tech.ridefox.com/bike/spec-sheets/3095/2026-2027-float-x2-user-specifications",
+      "sheet": "https://tech.ridefox.com/img/help/page3095-COQF/2026FX2PR.jpg",
+      "widths": [
+        24.8,
+        27.7
+      ],
+      "drawing": {
+        "start": 0.5,
+        "end": 95.7,
+        "reach": 65.3
+      },
+      "trial": {
+        "drive": 27.7,
+        "other": 27.7,
+        "first": 12,
+        "last": 34,
+        "diameter": 55,
+        "length": 92,
+        "shaft": 26,
+        "boss": 48,
+        "back": 0,
+        "neck": 34
+      },
+      "note": "Use the named projection. The two lateral reaches are not assigned to bike sides. The larger is used twice until measured. Check air sleeve size and position from the opposite eye."
+    },
+    {
+      "id": "fox-dhx2-cross",
+      "maker": "FOX",
+      "family": "DHX2",
+      "years": "2026–27",
+      "variant": "Transverse",
+      "style": "coil",
+      "trunnion": false,
+      "source": "https://tech.ridefox.com/bike/spec-sheets/3096/2026-2027-dhx2-user-specifications",
+      "sheet": "https://tech.ridefox.com/img/help/page3096-E4UQ/2026DHX21.jpg",
+      "widths": [
+        32.7,
+        35.2
+      ],
+      "drawing": {
+        "start": 0.5,
+        "end": 63.1,
+        "reach": 64.5
+      },
+      "trial": {
+        "drive": 35.2,
+        "other": 35.2,
+        "first": 46,
+        "last": 28,
+        "diameter": 60,
+        "length": 45,
+        "shaft": 26,
+        "boss": 48,
+        "back": 0,
+        "neck": 34,
+        "collar": 52,
+        "face": 21.2
+      },
+      "note": "Use the named projection. The two lateral reaches are not assigned to bike sides. The larger is used twice until measured. Spring seats, OD and minimum compressed stack depend on the spring."
+    },
+    {
+      "id": "fox-dhx2-trunnion",
+      "maker": "FOX",
+      "family": "DHX2",
+      "years": "2026–27",
+      "variant": "Transverse",
+      "style": "coil",
+      "trunnion": true,
+      "source": "https://tech.ridefox.com/bike/spec-sheets/3096/2026-2027-dhx2-user-specifications",
+      "sheet": "https://tech.ridefox.com/img/help/page3096-E4UQ/2026DHX22.jpg",
+      "widths": [
+        32.7,
+        35.2
+      ],
+      "drawing": {
+        "start": -24.5,
+        "end": 38.1,
+        "reach": 64.5
+      },
+      "trial": {
+        "drive": 35.2,
+        "other": 35.2,
+        "first": 21,
+        "last": 28,
+        "diameter": 60,
+        "length": 45,
+        "shaft": 26,
+        "boss": 48,
+        "back": 20,
+        "neck": 15,
+        "collar": 52,
+        "face": 21.2
+      },
+      "note": "Use the named projection. The two lateral reaches are not assigned to bike sides. The larger is used twice until measured. Drawing specifies M10 × 1. Confirm mount width, bolts and thread engagement. Spring seats, OD and minimum compressed stack depend on the spring."
+    },
+    {
+      "id": "fox-dhx2-parallel",
+      "maker": "FOX",
+      "family": "DHX2",
+      "years": "2026–27",
+      "variant": "Parallel",
+      "style": "coil",
+      "trunnion": false,
+      "source": "https://tech.ridefox.com/bike/spec-sheets/3096/2026-2027-dhx2-user-specifications",
+      "sheet": "https://tech.ridefox.com/img/help/page3096-E4UQ/2026DHX23.jpg",
+      "widths": [
+        24.8,
+        27.7
+      ],
+      "drawing": {
+        "start": 0.5,
+        "end": 95.7,
+        "reach": 65.3
+      },
+      "trial": {
+        "drive": 27.7,
+        "other": 27.7,
+        "first": 46,
+        "last": 28,
+        "diameter": 60,
+        "length": 45,
+        "shaft": 26,
+        "boss": 48,
+        "back": 0,
+        "neck": 34,
+        "collar": 52,
+        "face": 21.2
+      },
+      "note": "Use the named projection. The two lateral reaches are not assigned to bike sides. The larger is used twice until measured. Spring seats, OD and minimum compressed stack depend on the spring."
+    },
+    {
+      "id": "rs-air-standard",
+      "maker": "RockShox",
+      "family": "Super Deluxe Ultimate",
+      "years": "",
+      "variant": "P air can",
+      "style": "air",
+      "trunnion": false,
+      "source": "https://www.sram.com/globalassets/publicsites/service-articles/rear-shock-fitment/2d-shock-fitment-drawing.pdf",
+      "sheet": "https://www.sram.com/globalassets/publicsites/service-articles/rear-shock-fitment/2d-shock-fitment-drawing.pdf",
+      "widths": [],
+      "drawing": {
+        "start": -3.5,
+        "end": 101.95,
+        "reach": 58.5
+      },
+      "trial": {
+        "drive": 30,
+        "other": 30,
+        "first": 12,
+        "last": 12,
+        "diameter": 52.1,
+        "length": 104,
+        "shaft": 22
+      },
+      "note": "Fitment PDF. Year and reservoir width are unspecified. End includes the 6.1 mm adjuster. Ø52 can and 26.05 mm underside reach. Using Ø52.1 for the body is a screening estimate. Check the full sleeve length."
+    },
+    {
+      "id": "rs-air-trunnion",
+      "maker": "RockShox",
+      "family": "Super Deluxe Ultimate",
+      "years": "",
+      "variant": "P air can",
+      "style": "air",
+      "trunnion": true,
+      "source": "https://www.sram.com/globalassets/publicsites/service-articles/rear-shock-fitment/2d-shock-fitment-drawing.pdf",
+      "sheet": "https://www.sram.com/globalassets/publicsites/service-articles/rear-shock-fitment/2d-shock-fitment-drawing.pdf",
+      "widths": [],
+      "drawing": {
+        "start": -28.5,
+        "end": 76.95,
+        "reach": 58.5,
+        "first": -17.5,
+        "diameter": 52
+      },
+      "trial": {
+        "drive": 30,
+        "other": 30,
+        "last": 12,
+        "length": 100,
+        "shaft": 22
+      },
+      "note": "Fitment PDF. Year and reservoir width are unspecified. End includes the 6.1 mm adjuster. Uses the largest labelled air can diameter along its length. Verify the head, full sleeve length and adjusters."
+    },
+    {
+      "id": "rs-coil-standard",
+      "maker": "RockShox",
+      "family": "Super Deluxe Coil Ultimate",
+      "years": "",
+      "variant": "Coil",
+      "style": "coil",
+      "trunnion": false,
+      "source": "https://www.sram.com/globalassets/publicsites/service-articles/rear-shock-fitment/2d-shock-fitment-drawing.pdf",
+      "sheet": "https://www.sram.com/globalassets/publicsites/service-articles/rear-shock-fitment/2d-shock-fitment-drawing.pdf",
+      "widths": [],
+      "drawing": {
+        "start": -11.39,
+        "end": 94.06,
+        "reach": 63,
+        "first": 44.05,
+        "last": 27.95,
+        "diameter": 60,
+        "collar": 52,
+        "face": 21.2
+      },
+      "trial": {
+        "drive": 30,
+        "other": 30,
+        "length": 45,
+        "shaft": 30,
+        "boss": 53.66,
+        "back": 0,
+        "neck": 44.05
+      },
+      "note": "Fitment PDF. Year and reservoir width are unspecified. End includes the 6.1 mm adjuster. Ø60 envelope includes mud and misalignment. Check seat locations and the minimum compressed stack for this spring. Head OD is an estimate."
+    },
+    {
+      "id": "rs-coil-trunnion",
+      "maker": "RockShox",
+      "family": "Super Deluxe Coil Ultimate",
+      "years": "",
+      "variant": "Coil",
+      "style": "coil",
+      "trunnion": true,
+      "source": "https://www.sram.com/globalassets/publicsites/service-articles/rear-shock-fitment/2d-shock-fitment-drawing.pdf",
+      "sheet": "https://www.sram.com/globalassets/publicsites/service-articles/rear-shock-fitment/2d-shock-fitment-drawing.pdf",
+      "widths": [],
+      "drawing": {
+        "start": -36.39,
+        "end": 69.06,
+        "reach": 63,
+        "first": 19.05,
+        "last": 27.95,
+        "diameter": 60,
+        "back": 20.02,
+        "collar": 52,
+        "face": 21.2
+      },
+      "trial": {
+        "drive": 30,
+        "other": 30,
+        "length": 45,
+        "shaft": 30,
+        "boss": 53.66,
+        "neck": 19.05
+      },
+      "note": "Fitment PDF. Year and reservoir width are unspecified. End includes the 6.1 mm adjuster. Ø60 envelope includes mud and misalignment. Check seat locations and the minimum compressed stack for this spring. Head OD is an estimate."
+    }
+  ],
+  "metric": [
+    {
+      "eye": 190,
+      "trunnion": 165,
+      "strokes": [
+        37.5,
+        40,
+        42.5,
+        45
+      ]
+    },
+    {
+      "eye": 210,
+      "trunnion": 185,
+      "strokes": [
+        47.5,
+        50,
+        52.5,
+        55
+      ]
+    },
+    {
+      "eye": 230,
+      "trunnion": 205,
+      "strokes": [
+        57.5,
+        60,
+        62.5,
+        65
+      ]
+    },
+    {
+      "eye": 250,
+      "trunnion": 225,
+      "strokes": [
+        67.5,
+        70,
+        72.5,
+        75
+      ]
+    }
+  ]
+}

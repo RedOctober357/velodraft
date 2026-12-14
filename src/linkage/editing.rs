@@ -48,6 +48,15 @@ pub fn merge_spec(doc: &mut Value, patch: &Value) -> Result<()> {
     } else {
         old.clone()
     };
+    // Measurements are unique to a particular projection. Keep the roll
+    // when changing references, only carry explicitly supplied overrides.
+    let next = &patch["hardware"]["shockFit"];
+    if next.get("reference").is_some()
+        && next["reference"] != out["hardware"]["shockFit"]["reference"]
+        && let Some(fit) = out["hardware"]["shockFit"].as_object_mut()
+    {
+        fit.remove("measures");
+    }
     project::merge(&mut out, patch);
     // An entered weight belongs to the selected part. Keep it for count
     // and position edits. Drop it when the effective size or family changes,

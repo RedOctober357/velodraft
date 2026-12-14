@@ -29,6 +29,7 @@ pub struct Gap {
 }
 #[path="plate_sweep.rs"]
 mod plate_sweep;
+use plate_sweep::shock_sweep;
 type Distance = (f64, V, V);
 fn pick(best: &mut Distance, d: Distance) {
     if best.0 > d.0 {
@@ -375,7 +376,11 @@ fn rear(cfg: &Fixture, m: &Mechanism, p: &State, rows: &mut Rows) {
     };
     let tire_gap = |bar: &Bar| tire(bar.start, bar.end, bar.radius, r, rr, cfg.rear_tire);
     let bars = hardware::bars(a, &p.p, cfg.hub);
-    let damper = hardware::shock(a, &p.p);
+    let mut damper = hardware::shock(a, &p.p);
+    if kit.shock_fit.is_some() {
+        shock_sweep::rear(cfg,&mut scan,a,&bars,&shock_sweep::parts(a,&p.p,&damper));
+        damper.clear();
+    }
     for tube in cfg.frame.iter().chain(cfg.post.iter()) {
         let what = match tube.code.as_str() {
             "st" => "Tire / seat tube",
@@ -568,9 +573,14 @@ fn both(cfg: &Fixture, m: &Mechanism, p: &State, rows: &mut Rows) {
     );
     // Sweep each front position independently of rear sag.
     let objects = hardware::shock(m.spec, &p.p);
+    let parts = shock_sweep::parts(m.spec,&p.p,&objects);
     for i in 0..=12 {
         let frac = i as f64 / 12.;
         scan.fork = cfg.bike.fork_travel * frac;
+        if !parts.is_empty() {
+            shock_sweep::front(cfg,&mut scan,&parts,x.lerp(end,frac));
+            continue;
+        }
         for obj in &objects {
             scan.add(
                 "Front tire / shock",
@@ -713,14 +723,14 @@ pub fn component_checks(d: &Design, s: &mut Solved) -> Result<()> {
             );
         }
         let (key, drive) = match g.check.as_str() {
-            "Crank / links" | "Crank / plates" => {
+            "Crank / links" | "Crank / plates" | "Crank / reservoir" | "Crank / shock" => {
                 if g.side == "Drive" {
                     ("csArmGap", true)
                 } else {
                     ("csLArmGap", false)
                 }
             }
-            "Ring / links" | "Ring / plates" => ("ringGap", true),
+            "Ring / links" | "Ring / plates" | "Ring / reservoir" | "Ring / shock" => ("ringGap", true),
             _ => continue,
         };
         if g.value >= s.m[key] {
@@ -738,12 +748,18 @@ pub fn component_checks(d: &Design, s: &mut Solved) -> Result<()> {
                 if drive { "cs" } else { "csL" }.into(),
                 serde_json::json!({
                     "gap":g,"origin":p.source,"outline":if drive{&p.right}else{&p.left},"bars":bars,
-                    "plates":plate_sweep::bands(a,&instant.p)
+                    "plates":plate_sweep::bands(a,&instant.p),"shock":shock_sweep::bands(a,&instant.p)
                 }),
             );
         }
     }
     let kit = hardware::report(a, &m.base, d.g.hub_width);
+    if kit["shockFit"]["listed"] == false {
+        s.flag("warning", "linkage", "shock-size", "This eye-to-eye length, stroke and mount combination is absent from the RockShox fitment table. Verify the exact model.");
+    }
+    if let Some(keys) = kit["shockFit"]["unknown"].as_array().filter(|v|!v.is_empty()) {
+        s.flag("warning","linkage","shock-measure",format!("Shock fit uses {} trial dimensions. Measure them and confirm the mounting hardware before relying on gaps.",keys.len()));
+    }
     for hold in kit["holds"]
         .as_array()
         .into_iter()

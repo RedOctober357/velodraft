@@ -1,10 +1,12 @@
 use super::*;
 // All hardware is a user-editable planning envelope in millimeters.
-// These dimensions are deliberately generic.
+// Drawing-specific dimensions are opt-in, with separate measured overrides.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Kit {
     pub shock: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shock_fit: Option<shocks::Fit>,
     pub trunnion: bool,
     pub body_at_f: bool,
     pub body_dia: f64,
@@ -54,6 +56,7 @@ impl Default for Kit {
     fn default() -> Self {
         Self {
             shock: "Generic shock".into(),
+            shock_fit: None,
             trunnion: false,
             body_at_f: false,
             body_dia: 52.,
@@ -109,7 +112,13 @@ impl Default for Kit {
     }
 }
 impl Kit {
+    pub fn trunnion(&self) -> bool {
+        self.shock_fit.as_ref().and_then(|f| f.spec()).map_or(self.trunnion, |r| r.trunnion)
+    }
     pub fn validate(&self) -> Result<()> {
+        if let Some(fit) = &self.shock_fit {
+            fit.validate()?;
+        }
         check(
             !self.shock.trim().is_empty()
                 && self.shock.len() <= 150
@@ -389,6 +398,9 @@ pub fn bars(a: &Assembly, p: &Pose, hub: f64) -> Vec<Bar> {
     list
 }
 pub fn shock(a: &Assembly, p: &Pose) -> Vec<Bar> {
+    if let Some(bars) = shocks::bars(a, p) {
+        return bars;
+    }
     let h = &a.hardware;
     let (x, y) = if h.body_at_f {
         (p[F], p[E])
@@ -493,10 +505,11 @@ pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
         )
     }
     let bottom = p[E].distance(p[F]) - a.stroke;
-    let room = bottom - h.body_len - 20.;
+    let shock_fit = h.shock_fit.as_ref().and_then(|q| q.report(p[E].distance(p[F]), a.stroke));
+    let room = shock_fit.as_ref().and_then(|q|q["room"].as_f64()).unwrap_or(bottom - h.body_len - 20.);
     if room < 0. {
         holds.push(format!(
-            "Shock body exceeds collapsed room by {:.2} mm including eye allowances.",
+            "Shock stack exceeds collapsed room by {:.2} mm including end allowances.",
             -room
         ))
     }
@@ -504,7 +517,7 @@ pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
         ("E", h.gap_e, h.width_e, h.spacer_e, h.bolt_e),
         ("F", h.gap_f, h.width_f, h.spacer_f, h.bolt_f),
     ] {
-        let trunnion = h.trunnion && (h.body_at_f == (k == "F"));
+        let trunnion = h.trunnion() && (h.body_at_f == (k == "F"));
         let residual = gap - width - 2. * t;
         if residual.abs() > 0.01 {
             holds.push(format!(
@@ -550,6 +563,6 @@ pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
             ))
         }
     }
-    json!({"eyes":eyes,"pivots":piv,"holds":holds,"bars":bars,"bottom":bottom,"room":room,
+    json!({"eyes":eyes,"pivots":piv,"holds":holds,"bars":bars,"bottom":bottom,"room":room,"shockFit":shock_fit,
     "bearings":count,"hardwareMass":plates::hardware_mass(a,&piv),"rockers":plates,"tubeMass":tube_mass(a,p,hub),"plateMass":plate_mass(a,p)})
 }

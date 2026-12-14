@@ -329,7 +329,7 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
                 format!("{:.1} g bearings{} + {:.0} g axles and spacers + {:.0} g shock mounts",mass.bearings,scaled,mass.pivots,mass.eyes)
             };
             add("pivotHardware","Pivots & shock hardware",hardware,guess(mass.total,note));
-            add("shock","Rear shock","Suspension",guess(if link.hardware.piggy{580.}else{385.},
+            add("shock","Rear shock","Suspension",guess(if link.hardware.piggy || link.hardware.shock_fit.is_some(){580.}else{385.},
                 "Generic allowance · enter actual damper and spring together"));
             if link.idler(){add("idler","Idler & mount","Drivetrain",guess(75.,"Generic allowance"))}
         }

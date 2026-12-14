@@ -277,7 +277,7 @@ impl Desktop{
             }
             "openBearingSource"=>{
                 let url=a["url"].as_str().ok_or("Select a bearing reference.")?;
-                if !velodraft::linkage::plates::approved_url(url){return Err("Unknown bearing reference.".into())}
+                if !velodraft::linkage::plates::approved_url(url) && !velodraft::linkage::shocks::approved_url(url){return Err("Unknown suspension reference.".into())}
                 if !self.test{Command::new("explorer.exe").arg(url).spawn().map_err(explain)?;}
             }
             "openReference"=>{

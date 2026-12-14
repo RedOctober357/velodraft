@@ -479,7 +479,7 @@ impl Plate {
         let id = KEYS[k];
         let t = self.thickness;
         if k == F {
-            let trunnion = h.trunnion && h.body_at_f;
+            let trunnion = h.trunnion() && h.body_at_f;
             let boss = (self.gap - h.gap_f) / 2.;
             let occupied = h.width_f + 2. * h.spacer_f;
             let residual = h.gap_f - occupied;

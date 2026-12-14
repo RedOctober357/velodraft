@@ -119,9 +119,10 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
     if raw["format"]!=FORMAT || !(raw["version"]==1||raw["version"]==2||raw["version"]==3||raw["version"]==4){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
-    if raw["version"]==4 && !(raw["design"]["linkage"]["hardware"]["plates"].is_object() ||
+    if raw["version"]==4 && !(raw["design"]["linkage"]["hardware"]["shockFit"].is_object() ||
+        raw["design"]["linkage"]["hardware"]["plates"].is_object() ||
         raw["design"]["linkage"]["hardware"]["banks"].as_object().is_some_and(|m|!m.is_empty())) {
-        return Err("Missing pivot or rocker data in the v4 drawing.".into())
+        return Err("Missing pivot, rocker or shock fit data in the v4 drawing.".into())
     }
     if raw["version"]==2&&!raw["design"]["linkage"].is_object(){return Err("Missing suspension assembly in the v2 drawing.".into())}
     if !raw["design"]["g"].is_object()|| !raw["design"]["tubes"].is_object(){return Err("The project is missing its frame data.".into())}
