@@ -96,6 +96,25 @@ pub struct Pattern{
     /// Signed change in radius per axial millimeter toward the free stock.
     pub cone:f64,
 }
+/// One generator per 2.5° plus the closing sample. Keep the solver's
+/// signed depths, radius slopes and exact axis convention at both ends.
+/// A held end deliberately has no visual cut to mistake for a usable rim.
+#[derive(Serialize, Debug, Clone)]
+pub struct Rim {
+    stock: EndStock,
+    hi: f64,
+    depths: Vec<f64>,
+}
+impl Rim {
+    fn solved(pattern: &Option<Pattern>) -> Option<Self> {
+        let p = pattern.as_ref().filter(|p| p.issue.is_none())?;
+        Some(Self {
+            stock: p.stock,
+            hi: p.hi,
+            depths: p.points.iter().step_by(5).map(|v| v[1]).collect(),
+        })
+    }
+}
 #[derive(Default)]
 struct Contacted {first:Option<Frame>,non_circular:bool,min:f64,max:f64}
 impl Contacted {
@@ -361,6 +380,13 @@ pub fn lengths(data:&Design,out:&mut Solved){
         if crate::fork::member(id)&&m.stock_plan.deep_a+m.stock_plan.deep_b>=m.length-1e-6{
             m.pattern_ok=false;
             out.issues.push(Issue{level:"error".into(),area:id.into(),target:Some("fork".into()),text:format!("{} · the two cut envelopes overlap. Review the fork dimensions.",prof.label)});
+        }
+        if m.stock_plan.deep_a+m.stock_plan.deep_b<m.length-1e-6 {
+            m.rim_a=Rim::solved(&a);
+            m.rim_b=Rim::solved(&b);
+        } else {
+            m.rim_a=None;
+            m.rim_b=None;
         }
         m.cut_mass=crate::weights::cut_mass(prof,m,a.as_ref(),b.as_ref());
         let short=prof.stock>0.&&prof.stock-prof.loss<m.blank;

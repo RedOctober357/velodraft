@@ -1,4 +1,5 @@
 import {execFileSync} from 'node:child_process'
+import {checkFittedSide} from './fittedSide'
 import {checkDrawing} from './drawing'
 import {checkSeatCollars} from './seatCollar'
 import {checkPrinters} from './printers'
@@ -33,6 +34,7 @@ checkSections(call)
 checkSawProjection(call)
 checkRockerSolid(call)
 checkDrawing(call)
+checkFittedSide(call)
 checkSeatCollars(call)
 checkPrinters(call)
 checkRack(call)

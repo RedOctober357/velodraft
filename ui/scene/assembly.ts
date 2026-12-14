@@ -59,10 +59,10 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
  const front=steer(scene,travel,angle)
  for(const id of ids){
    const tube=s.tubes[id],tone=active===id?'#137AF5':tube.form_ok?(id.startsWith('f')?k.fork:tubePaint(k,id)):'#DE8135'
-   if(!tube.form_ok)invalid.push(shopName(id))
+   if(!tube.form_ok||!tube.pattern_ok)invalid.push(shopName(id))
    const short=nose&&id!=='ht'&&!id.startsWith('f'),trim=short?Math.max(0,tube.length-135):0
    const patterns=pats.filter(p=>p.id===id&&!p.issue&&(!short||p.end==='B'))
-   member(shell,scene,id,{tone,patterns,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
+   member(shell,scene,id,{tone,patterns,fitted:true,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
  }
  if(!nose){
    for(const pat of pats)if(pat.hood)flangeMesh(shell,pat.hood,pat.issue?'#d88727':k.accent)

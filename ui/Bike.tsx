@@ -11,11 +11,13 @@ import {MountDrawing} from './BossView'
 import {At,Line,Disc,Wheel,Drivetrain,RearGears,Bolt} from './RunningGear'
 
 import {tubePaint} from './paint'
+import {fittedSide,sideOrder} from './scene/side'
 function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id:string,mark:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
  const a=xy(t.a),b=xy(t.b),d=angle(sub(b,a)),v=unit(perp(sub(b,a))),av=mid(a,b)
  const height=Math.max(1,(t.stations[0].h+t.stations.at(-1)!.h)/2)
  const l=add(av,mul(v,-height*.5)),r=add(av,mul(v,height*.5))
- const outline=linePath(t.outlines,true)
+ const skin=fittedSide(t)
+ const outline=linePath(skin.outline,true)
  const ink=mode==='print', fade=mark.finish==='fade'&&!mark.paintTubes?.[t.id]&&!ink
  const metallic=t.bends.length===0&&!ink&&mark.surface!=='flat'
  const shades=mark.surface==='gloss'?[-.43,-.2,.05,.5,.02,-.23]:mark.surface==='matte'?[-.16,-.05,.01,.09,.01,-.09]:[-.32,-.1,.015,.2,.025,-.13]
@@ -24,7 +26,7 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id
  const tilt=angle(sub(xy(along(t,z+1)),xy(along(t,z-1))))+(top?0:mark.decalAngle)
  const stripe=t.length*mark.stripeAt/100,sw=mark.stripeWidth
  const painted=fade?`url(#${id}-fade)`:metallic?`url(#${id})`:c
- return <g onClick={onPick?ev=>{ev.stopPropagation();onPick(t.id)}:undefined} className={onPick?'tubeSelectable':undefined} data-part={t.id} >
+ return <g onClick={onPick?ev=>{ev.stopPropagation();onPick(t.id)}:undefined} className={onPick?'tubeSelectable':undefined} data-part={t.id} data-fitted={(skin.a.length?'A':'')+(skin.b.length?'B':'')||undefined}>
   {metallic&&<defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1={l.x} y1={l.y} x2={r.x} y2={r.y}>
    {shades.map((f,i)=><stop key={i} offset={[0,.19,.55,.77,.89,1][i]} stopColor={shade(c,f)}/>)}
   </linearGradient></defs>}
@@ -39,7 +41,7 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id
   {selected&&<path d={outline} stroke="#3582fb" strokeOpacity=".27" strokeWidth="18" fill="none"/>}
   <path d={outline} strokeLinejoin="round" fill={ink?'white':painted} stroke={selected?'#1764e4':ink?'#38475a':shade(c,-.32)} strokeWidth={selected?3.5:1.5}/>
   {fade&&metallic&&<path d={outline} fill={`url(#${id}-sheen)`}/>}
-  {!ink&&!metallic&&<path d={linePath(t.outlines.slice(0,t.stations.length))} stroke={shade(c,.28)} strokeWidth={1.6} fill="none"/>}
+  {!ink&&!metallic&&<path d={linePath(skin.top)} stroke={shade(c,.28)} strokeWidth={1.6} fill="none"/>}
   {!ink&&mode==='bike'&&(!!emblem||t.id==='st')&&<>
    <defs><clipPath id={id+'-clip'}><path d={outline}/></clipPath></defs>
    <g clipPath={`url(#${id}-clip)`}>
@@ -53,6 +55,12 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id
      {mark.stripeType==='double'&&<rect x={sw} y={-height*2} width={sw*.4} height={height*4} fill={mark.stripeColor}/>}
     </At>}
    </g></>}
+  {(['A','B'] as const).map(end=>{
+    const b=end==='B',n=t.stations.length
+    if(b?!t.target_b||t.rimB:!t.target_a||t.rimA)return null
+    const edge=[t.outlines[b?n-1:0],t.outlines[b?n:2*n-1]]
+    return <path key={end} data-held-end={end} d={linePath(edge)} stroke={ink?'#38475a':'#B04A12'} strokeWidth={ink?2:3} strokeDasharray="4 2"><title>End {end} · Unresolved cut. Check Notching.</title></path>
+  })}
   {onPick&&<path d={linePath(t.stations.map(v=>v.p))} stroke="transparent" strokeWidth={Math.max(36,height)} fill="none"/>}
  </g>
 }
@@ -272,11 +280,10 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
   {collar&&<g {...part('post')}><Saddle scene={scene} c={collar}/></g>}
   {layers.frame&&<>
    {g.asymmetric&&<g opacity=".55">{tube('ssL')}{tube('csL')}</g>}
-   {tube('cs')}{tube('ss')}
+   {sideOrder(g).slice(2).map(tube)}
    {!s.motion&&g.yoke&&(ink?<At p={p.csB} a={angle(sub(O,p.csB))}><rect x={-15.5} y={-15.5} width={dist(xy(p.csB),O)+31} height={31} rx={15.5} fill="white" stroke="#38475a" strokeWidth={1.5}/></At>:<Line a={p.csB} b={O} w={31} c={k.accent}/>)}
    {!s.motion&&g.enableCSBridge&&<Disc p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
    {!s.motion&&g.enableSSBridge&&<Disc p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
-   {tube('brace')}{tube('tt')}{tube('dt')}{tube('st')}{tube('ht')}
    {layers.extras&&s.routes.map((r,i)=>r.spec.enabled&&<FittingDrawing key={i} p={r} ink={ink}/>)}
    {layers.extras&&s.mounts.map((r,i)=>r.spec.enabled&&<MountDrawing key={i} plan={r} cargo={full} ink={ink}/>)}
    {g.bbPresent&&<g {...part('bb')}>

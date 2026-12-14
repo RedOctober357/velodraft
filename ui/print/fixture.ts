@@ -1,6 +1,7 @@
 import {cheeks,elevation,rim,pairFor,openingPath} from '../linkage/shapes'
 import {PrintCtx,C,Sheet,head,foot,pageMargin,newSheet,note,table,keyRow} from './draft'
 import {Scene,V,activeIds,TubeModel,tubeLabel} from '../types'
+import {fittedSide,sideOrder} from '../scene/side'
 import {fixture,jigNumber,withDir,Reading,fixtureOffsets} from '../jig'
 import {pt,add,mid,mul,off,sub,unit,perp,dist,polar,len,angle,linePath,cos,sin,times,clamp,fmt,compact,signed} from '../math'
 
@@ -42,9 +43,10 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
    q.lines([v,b],1.75,C.line,[3,1.25])
    q.text(mid(v,b).x,mid(v,b).y-4,'YOKE',2.8,C.muted,'bold','middle')
  }
- for(const id of ids.sort((u,v)=>u==='ht'?1:v==='ht'?-1:0)){
+ const order=sideOrder(g,side)
+ for(const id of ids.sort((u,v)=>order.indexOf(u)-order.indexOf(v))){
   const t=s.tubes[id]
-  q.lines(t.outlines.map(P),.38,C.dark,[],true,id==='ht'?C.pale:'#E5ECF3')
+  q.lines(fittedSide(t,side).outline.map(P),.38,C.dark,[],true,id==='ht'?C.pale:'#E5ECF3')
   q.lines(t.stations.map(n=>P(n.p)),.17,C.muted,[3,1,.5,1])
  }
  const shell=Math.max(3.6,doc.design.tubes.bb.h*k/2)

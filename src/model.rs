@@ -509,6 +509,12 @@ fn zero_flat(n:&f64)->bool{*n==0.}
 pub struct Member{
     #[serde(rename="stockOrigin",skip_serializing_if="Option::is_none")] pub stock_origin:Option<f64>,
     pub stock_plan:crate::stock::Plan,
+    // Small, solved end profiles for the drawing and assembly. Blank,
+    // clearance and pattern operations still use their original inputs.
+    #[serde(rename="rimA",skip_serializing_if="Option::is_none")]
+    pub rim_a:Option<crate::miter::Rim>,
+    #[serde(rename="rimB",skip_serializing_if="Option::is_none")]
+    pub rim_b:Option<crate::miter::Rim>,
     #[serde(skip)] pub cut_mass:f64,
     #[serde(rename="forkAngle",skip_serializing_if="zero_flat")] pub fork_angle:f64,
     #[serde(rename="forkDies",skip_serializing_if="Vec::is_empty")] pub fork_dies:Vec<String>,

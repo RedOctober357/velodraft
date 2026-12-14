@@ -5,6 +5,7 @@ import {borders,visibleRim} from '../linkage/members'
 import {cheeks,elevation,rim,visibleJoint,pairFor,openingPath} from '../linkage/shapes'
 import {supports} from '../linkage/supports'
 import {envelope} from '../fork/drawing'
+import {sideOrder,fittedSide} from '../scene/side'
 import {seatCollar} from '../seatCollar'
 import {transmission} from '../chain'
 import {markData,markLabel} from '../marks'
@@ -101,7 +102,7 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
      for(const id of ['fs','fc','fb']){
        const t=s.tubes[id];if(!t)continue
        if(id==='fc'&&dist(xy(t.a),xy(t.b))<.5)ring(t.a,t.stations[0].h/2,.24,edge,face)
-       else strokes(envelope(ctx,t,xy),full?.3:.22,edge,[],true,face)
+       else strokes(fittedSide({...t,outlines:envelope(ctx,t,xy)}).outline,full?.3:.22,edge,[],true,face)
      }
      if(build.dropout==='socket')strokes([s.tubes.fb.a,p.front],full?.25:Math.max(k*12,.35),edge)
      if(build.kind==='socket')strokes([p.crown,add(p.crown,mul(tangent,-g.crownDepth))],full?.25:Math.max(.5,k*g.crownRace),edge)
@@ -142,12 +143,12 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
    }
  }
  q.layer='TUBES'
- for(const id of ['ssL','csL','cs','ss','brace','tt','dt','st','ht']){
+ for(const id of sideOrder(g)){
    if(!ids.includes(id))continue
    const t=s.tubes[id],other=id.endsWith('L')
    if(other&&!g.asymmetric)continue
    const color=doc.style.paintTubes?.[id]||((doc.style.finish==='contrast'&&id==='ht'||doc.style.finish==='rear'&&['cs','ss'].includes(id)||doc.style.finish==='split'&&['ht','tt','ss'].includes(id))?doc.style.accent:doc.style.frame)
-   strokes(t.outlines,full?.36:other?.22:.29,other?soft:edge,other?[3,2]:[],true,full||other?'':opt.paint?color:'#ebf2fa')
+   strokes(fittedSide(t).outline,full?.36:other?.22:.29,other?soft:edge,other?[3,2]:[],true,full||other?'':opt.paint?color:'#ebf2fa')
  }
  if(bike){
    // Hardware overlays the tube only on assembled views. Keep the bare

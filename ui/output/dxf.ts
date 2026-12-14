@@ -198,9 +198,10 @@ export function fittingDxf(scene:Scene){
  if(!x)throw Error('No eligible round, straight sections for 1:1 bands.')
  return out
 }
+import {fittedSide} from '../scene/side'
 export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,contacts:boolean,triangle:boolean}){
  const {doc,s}=scene,{p,tubes}=s,{g}=doc.design
- const out=new Drawing('Frame layout',s.motion?'Full extension. BB at 0,0. X forward and Y up in mm. Suspension axes and pivot centers for layout only.':'BB at 0,0. X forward, Y up. Side projection in mm at design sag. Lines terminate at joint datums.')
+ const out=new Drawing('Frame layout',s.motion?'Full extension. BB at 0,0. X forward and Y up in mm. Suspension axes and pivot centers for layout only.':'BB at 0,0. X forward, Y up. Side projection in mm at design sag. Axes reach datums. Resolved skins show the visible cut. Check individual wraps.')
  const ids=activeIds(doc.design,s).filter(k=>!crossBridge(k)&&(k.startsWith('f')?options.wheels&&!options.triangle&&!k.endsWith('L'):!options.triangle||!/^(cs|ss)/.test(k)))
  for(const id of ids){
    const t=tubes[id],key=id.toUpperCase()
@@ -210,7 +211,7 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
     out.ring('BB',p.bb,b.h/2);out.ring('BB',p.bb,b.h/2-b.wall);continue
    }
    if(id==='fc'&&dist(xy(t.a),xy(t.b))<.001)out.ring(key+'_SKIN',t.a,t.stations[0].h/2)
-   else out.poly(key+'_SKIN',id.startsWith('f')?envelope(scene,t,xy):t.outlines,true)
+   else out.poly(key+'_SKIN',fittedSide(id.startsWith('f')?{...t,outlines:envelope(scene,t,xy)}:t).outline,true)
    if(options.centers){
      out.poly(key+'_AXIS',t.stations.map(a=>a.p),false,5)
      for(const a of [t.a,t.b])out.cross('JOINTS',a,3,6)

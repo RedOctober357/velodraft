@@ -52,7 +52,7 @@ export function Spatial(){
    <Viewer parts={parts} camera={cam} orientation={pose+group+v.zoomReset+String(close)+active} label="Frame inspection" markers={markers} onRotate={mark}/>
    <div className="viewStamp"><Box size={16}/>{rotated?'Free orbit':directions[pose]}{(preview||!pats)&&<b>{pats?'Preview':'Updating cuts'}</b>}</div>
    <div className="viewFlags">
-    {invalid.length>0&&<button onClick={()=>v.setModal('issues')}><TriangleAlert size={14}/>{invalid.length} unresolved · check shape</button>}
+    {invalid.length>0&&<button onClick={()=>v.setModal('issues')}><TriangleAlert size={14}/>{invalid.length} unresolved · check bends and cuts</button>}
     {selection&&<button onClick={()=>detail(!close)}><Focus size={15}/>{close?'Show all':'Focus '+shopName(active)}</button>}
     {selection&&v.s.tubes[active]?.target_b&&<button onClick={()=>{v.setNotch(active);v.go('Notching')}}><ScanLine size={15}/>Notching</button>}
    </div>

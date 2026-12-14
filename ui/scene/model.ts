@@ -1,7 +1,7 @@
 // Coordinates, mill angles and section planes come from the Rust solver.
 // The shell is a visual model. Contours on the outside skin are sampled
 // from the same pattern used for the paper and STL tracing guides.
-import {Pattern,Setup,TubeModel,V,Scene,profile} from '../types'
+import {Pattern,Rim,Setup,TubeModel,V,Scene,profile} from '../types'
 import {crossPoint,formed,mixCross} from '../sections'
 import {gauge} from '../stock'
 import {crossBridge} from '../shop'
@@ -95,35 +95,42 @@ export function section(tube:TubeModel,at:number){
  const shape=mixCross(a,b,t)
  return {at,center,axis,n,w,h:shape.h,b:shape.w,shape}
 }
+// Axis always follows raw A → B. Depth is positive into the tube, while
+// both radial planes keep the same sense when the active end changes.
+export function skinPoint(base:ReturnType<typeof section>,edge:Pattern|Rim|undefined,endB:boolean,i:number,n:number){
+ const angle=i*360/n,c=cos(angle),s=sin(angle)
+ const offset=!edge?0:'depths' in edge?edge.depths[Math.round(i*(edge.depths.length-1)/n)]:edge.points[Math.round(i*(edge.points.length-1)/n)][1]
+ const distance=endB?-offset:offset
+ const center=add(base.center,mul(base.axis,distance))
+ const u=base.h/2+(edge?.stock.heightRate||0)*offset,v=base.b/2+(edge?.stock.widthRate||0)*offset
+ const box=formed(base.shape)
+ const [x,y]=box?crossPoint(base.shape,c,s):[u*c,v*s]
+ const face=add(center,add(mul(base.n,x),mul(base.w,y)))
+ return {face,center,box,c,s,u,v,distance}
+}
 export function member(shell:Shell,scene:Scene,id:string,options:{
-  move?:(p:V)=>V,patterns?:Pattern[],tone?:string,mark?:boolean,low?:boolean,wall?:boolean,start?:number,end?:number
+  move?:(p:V)=>V,patterns?:Pattern[],fitted?:boolean,tone?:string,mark?:boolean,low?:boolean,wall?:boolean,start?:number,end?:number
 }={}){
  const tube=scene.s.tubes[id]
  const t=profile(scene.doc.design,id)
- const {a,b}=ends(tube,options.patterns||[])
+ const cuts=ends(tube,options.patterns||[])
+ const a=cuts.a??(options.fitted&&!options.start?tube.rimA:undefined)
+ const b=cuts.b??(options.fitted&&options.end===undefined?tube.rimB:undefined)
  const tone=options.tone||color.aluminum
  const atA=options.start??0,atB=options.end??tube.length
  const inner=options.wall!==false
- const n=tube.stations.some(formed)?(options.low?64:240):(options.low?36:180)
+ const n=tube.stations.some(formed)?(options.low?144:240):(options.low?72:180)
  const highA=a?.hi??atA,lowB=tube.length-(b?.hi??tube.length-atB)
  if(atB-atA<.0001||highA>=lowB)return
  const step=360/n
- const radial=Array.from({length:n},(_,i)=>[cos(i*step),sin(i*step)])
- const create=(d:number,p?:Pattern)=>{
+ const create=(d:number,p?:Pattern|Rim,endB=false)=>{
     const base=section(tube,d)
     const outer:V[]=[],inside:V[]=[]
     for(let i=0;i<n;i++){
-       const [c,s]=radial[i]
-       const offset=p?p.points[Math.round((p.points.length-1)*i/n)][1]:0
-       const sign=p?.end==='B'?-1:1
-       const center=add(base.center,mul(base.axis,offset*sign))
-       const u=base.h/2+(p?.stock.heightRate||0)*offset,v=base.b/2+(p?.stock.widthRate||0)*offset
-       const box=formed(base.shape)
-       const [x,y]=box?crossPoint(base.shape,c,s):[u*c,v*s]
-       const face=add(center,add(mul(base.n,x),mul(base.w,y)))
+       const {face,center,box,c,s,u,v,distance}=skinPoint(base,p,endB,i,n)
        outer.push(face)
        if(inner){
-         const g=gauge(t,tube,d+offset*sign)
+         const g=gauge(t,tube,d+distance)
          if(box){
             const [x,y]=crossPoint(base.shape,c,s,g)
             inside.push(add(center,add(mul(base.n,x),mul(base.w,y))))
@@ -135,7 +142,7 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
     }
     return options.move?{outer:outer.map(options.move),inside:inside.map(options.move)}:{outer,inside}
  }
- const start=create(atA,a),finish=create(atB,b)
+ const start=create(atA,a),finish=create(atB,b,true)
  if(inner){shell.join(start.inside,start.outer,color.edge);shell.join(finish.outer,finish.inside,color.edge)}
  const all:number[]=[]
  let previous=highA
