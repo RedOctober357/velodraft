@@ -15,6 +15,19 @@ Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
+SUSPENSION MOCK-UPS
+
+Open Rocker practice from Ctrl+K. In Suspension > Rockers inspect the two
+matching plates. Compare bearing sizes in Bearing study. Review the axle,
+spacers and faces before printing. In Hardware > Compare shocks try all
+four positions and replace the trial measurements with your own values.
+The full study, rocker mock-ups and frame survey are in Samples.
+
+Projects with a measured shock projection, individual bearings or paired
+plates need RC14 or later. Keep an older copy for previous versions.
+These are nominal layouts. Verify motion and actual parts on a mock-up.
+Check fits, loads, alignment, frame flex and hardware independently.
+
 CUSTOM RIGID FORKS
 
 Open Unicrown practice. Press 9 for Fork builder. The two bent blades

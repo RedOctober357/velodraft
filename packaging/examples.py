@@ -13,7 +13,7 @@ verified=[]
 def save(doc,relief=False,held=False):
     result=call(design=doc['design'])
     if doc['design'].get('linkage'):
-        assert doc['version']==2 and result['motion']['arms']
+        assert doc['version']==(4 if doc['name']=='Rocker practice' else 2) and result['motion']['arms']
         assert all(i['level']=='warning' and i['area']=='linkage' for i in result['issues']),result['issues']
     elif held:
         assert {i['area']for i in result['issues']if i.get('target')=='cut/B'}=={'cs','csL','ss','ssL'}
@@ -128,6 +128,15 @@ horst['notes']='Open Suspension. Drag B on the dropout side of the chainstay, in
 hr=call('suspension',design=horst['design'],samples=3,gears=False)
 assert not hr['hardware']['holds'] and hr['gaps'][0]['value']>10 and abs(hr['travel']-139.865)<0.01
 save(horst)
+paired=call('new',bike='trail',name='Rocker practice',layout='horst',patch={'linkage':{'hardware':{
+    'plates':{'gap':76},'banks':{'C':{'bearing':'3802'},'D':{'bearing':'6902'}},
+    'shockFit':{'reference':'fox-x2-cross'}}}})
+paired['notes']='Synthetic mock-up. Open Suspension > Rockers. Compare D and C bearing seats, check both spacers and print the face pair. In Hardware try all four shock positions. Replace the trial dimensions before relying on any clearance.'
+paired['style']['frame']='#f17542'
+study=call('suspension',design=paired['design'],samples=5,gears=False)
+assert not study['hardware']['holds'] and len(study['hardware']['shockFit']['unknown'])==10
+assert len(study['hardware']['rockers'])==1 and study['gaps'][0]['value']>=6
+save(paired)
 ref=json.loads((root/'research/horst/reference/trail-29.json').read_text('utf8'))
 xy=ref['hard_points_mm']
 points={key:xy[field] for key,field in zip('ABCDEF',['main_pivot','horst_pivot','seatstay_rocker_pivot','rocker_pivot','shock_frame_mount','shock_rocker_mount'])}

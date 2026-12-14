@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Quick-Start-RC13.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.14/Velodraft-Quick-Start-RC14.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 74 lessons follow the Windows RC13 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 79 lessons follow the Windows RC14 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -16,8 +16,8 @@ These 74 lessons follow the Windows RC13 guide. Page numbers refer to **Quick st
 | [Bender rehearsal and printing](#chapter-6) | [Rehearse each turn](#topic-bend) · [Feed from the opposite end](#topic-feed) · [Lay out a stay relief](#topic-relief) · [Print the stay at true size](#topic-stay-pdf) | 42–45 |
 | [Notching and tracing](#chapter-7) | [Locate both stays together](#topic-slayer) · [Choose a hole saw](#topic-saws) · [Read the setup from the vise](#topic-operator) · [Mark the near end first](#topic-mill-a) · [Turn the top tube end for end](#topic-mill-b) · [Check each pass before changing ends](#topic-passes) · [Check a relief pass](#topic-clock) · [Wrap a paper contour](#topic-wrap) · [Print a tracing sleeve](#topic-guide) · [Read the ID on the printed guide](#topic-raised) | 46–55 |
 | [Rear ends and fixtures](#chapter-8) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) · [Set independent X and Y](#topic-levelxy) | 56–60 |
-| [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) | 61–70 |
-| [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) | 71–76 |
+| [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) | 61–71 |
+| [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Check spacers on both sides](#topic-rockerstack) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) | 72–81 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -936,11 +936,27 @@ Give the frame a name and revision. Press Ctrl+Shift+P to combine the selected d
 
 > **Remember** — Open the Setup, Workshop, Stay-bench or Mill-by-tube sample PDF to compare the options. Print 1:1 sheets at Actual size. Check the scale in both directions.
 
+<a name="topic-packetcheck"></a>
+
+### Check a packet before printing
+
+**Print & export → Workshop packet → Packet check** · PDF p. 62 · [Contents](#contents)
+
+Review the actual pages and printer settings. Start with Rocker practice, then choose the Suspension bench packet.
+
+1. **Confirm the range** — Check each included section, skipped tiles and the orientation of each full-size sheet. Print a gauge for each orientation you intend to use.
+2. **Resolve holds** — Jump to the relevant page. Omitted templates are intentional when dimensions conflict. Correct the underlying setup before printing again.
+3. **Ask for a second look** — Optional. Select Share checks with AI, then ask Codex to run packet_review. Changing or closing the preview ends this temporary share.
+
+![Check a packet before printing](images/packetCheck.png)
+
+> **Remember** — Only checklist codes, sheet ranges and printer status are shared. AI cannot measure the printer, sign off a build or mark shop work complete.
+
 <a name="topic-checklist"></a>
 
 ### Print by tube or operation
 
-**Print packet → Stay bench** · PDF p. 62 · [Contents](#contents)
+**Print packet → Stay bench** · PDF p. 63 · [Contents](#contents)
 
 Make one packet for the rear triangle, a pair of stays or a single tube. The checklist follows the sheets you choose.
 
@@ -956,7 +972,7 @@ Make one packet for the rear triangle, a pair of stays or a single tube. The che
 
 ### Reprint changed sheets
 
-**Print packet → Reprint changes** · PDF p. 63 · [Contents](#contents)
+**Print packet → Reprint changes** · PDF p. 64 · [Contents](#contents)
 
 Start with an RC6 or newer workshop PDF. The short code above each title lets you check pages already at the bench.
 
@@ -970,7 +986,7 @@ Start with an RC6 or newer workshop PDF. The short code above each title lets yo
 
 ### Printer profiles
 
-**Print & export → Printer profiles** · PDF p. 64 · [Contents](#contents)
+**Print & export → Printer profiles** · PDF p. 65 · [Contents](#contents)
 
 Save a paper setup and find out how far a small printing error could move a mark on a long blank.
 
@@ -984,7 +1000,7 @@ Save a paper setup and find out how far a small printing error could move a mark
 
 ### Save a PDF with matching STLs
 
-**Print packet → Tracing guides** · PDF p. 65 · [Contents](#contents)
+**Print packet → Tracing guides** · PDF p. 66 · [Contents](#contents)
 
 Use one ZIP to keep every label, placement sheet and printable part with the right frame revision.
 
@@ -998,7 +1014,7 @@ Use one ZIP to keep every label, placement sheet and printable part with the rig
 
 ### Back up the shop setup
 
-**Settings → Shop backups** · PDF p. 66 · [Contents](#contents)
+**Settings → Shop backups** · PDF p. 67 · [Contents](#contents)
 
 Back up dies, corrections, jig profiles, packet presets and print settings after calibration. Keep a dated copy outside the machine.
 
@@ -1012,7 +1028,7 @@ Back up dies, corrections, jig profiles, packet presets and print settings after
 
 ### Ask Codex for a trial
 
-**Share with Codex → Share this design** · PDF p. 67 · [Contents](#contents)
+**Share with Codex → Share this design** · PDF p. 68 · [Contents](#contents)
 
 The Velodraft connection lets Codex read dimensions and propose changes to a local working copy.
 
@@ -1026,7 +1042,7 @@ The Velodraft connection lets Codex read dimensions and propose changes to a loc
 
 ### Review a sourced component
 
-**Share with Codex → Review proposed changes** · PDF p. 68 · [Contents](#contents)
+**Share with Codex → Review proposed changes** · PDF p. 69 · [Contents](#contents)
 
 Share a copy and name an exact part and variant. Ask the AI for a custom component preview and the manufacturer's source.
 
@@ -1042,7 +1058,7 @@ Share a copy and name an exact part and variant. Ask the AI for a custom compone
 
 ### Estimate frame and bike weight
 
-**Overview → Estimated weight → View breakdown** · PDF p. 69 · [Contents](#contents)
+**Overview → Estimated weight → View breakdown** · PDF p. 70 · [Contents](#contents)
 
 Read the bare frame and complete build in kilograms and pounds. Each item in the breakdown uses grams.
 
@@ -1058,7 +1074,7 @@ Read the bare frame and complete build in kilograms and pounds. Each item in the
 
 ### Review a supplier tube drawing
 
-**Share with Codex → Review tube profile** · PDF p. 70 · [Contents](#contents)
+**Share with Codex → Review tube profile** · PDF p. 71 · [Contents](#contents)
 
 Ask a PDF-aware assistant to open the product page and check the exact drawing. Only transcribed dimensions go to the local MCP tool.
 
@@ -1078,7 +1094,7 @@ Ask a PDF-aware assistant to open the product page and check the exact drawing. 
 
 ### Design rear suspension
 
-**New bike → Rear suspension → Horst four-bar** · PDF p. 71 · [Contents](#contents)
+**New bike → Rear suspension → Horst four-bar** · PDF p. 72 · [Contents](#contents)
 
 Start a new mechanism or choose Suspension on an existing frame. The seven layouts share the same BB origin at full extension.
 
@@ -1094,7 +1110,7 @@ Start a new mechanism or choose Suspension on an existing frame. The seven layou
 
 ### Read the suspension curves
 
-**Suspension → Curves** · PDF p. 72 · [Contents](#contents)
+**Suspension → Curves** · PDF p. 73 · [Contents](#contents)
 
 Match the gear, center of mass, chain path, freehub, fork and brake reference before comparing anti-squat or anti-rise.
 
@@ -1110,7 +1126,7 @@ Match the gear, center of mass, chain path, freehub, fork and brake reference be
 
 ### Find the tightest moving gap
 
-**Suspension → Clearances** · PDF p. 73 · [Contents](#contents)
+**Suspension → Clearances** · PDF p. 74 · [Contents](#contents)
 
 Check both sides through the stroke. A collision can occur between top-out, sag and bottom-out.
 
@@ -1126,7 +1142,7 @@ Check both sides through the stroke. A collision can occur between top-out, sag 
 
 ### Plan shock and pivot hardware
 
-**Suspension → Hardware** · PDF p. 74 · [Contents](#contents)
+**Suspension → Hardware** · PDF p. 75 · [Contents](#contents)
 
 Use the actual shock and bearing dimensions to check the mounting stack. Record center distances separately from physical link lengths.
 
@@ -1138,11 +1154,75 @@ Use the actual shock and bearing dimensions to check the mounting stack. Record 
 
 > **Remember** — Jig coordinates are measured from the BB before scale offsets. Pivot marks in CAD are layout references. Independently verify fasteners, structure and tooling.
 
+<a name="topic-shockfit"></a>
+
+### Compare four shock positions
+
+**Suspension → Hardware → Compare shocks** · PDF p. 76 · [Contents](#contents)
+
+Open Rocker practice. Choose a projection and compare which part comes closest to the moving assembly in each position.
+
+1. **Read the drawing** — E and F are the mounts. The reservoir starts at the chosen end. The 180° roll reverses the reservoir direction and swaps the two lateral reaches.
+2. **Measure the unit** — Blue values use published dimensions. Orange means a trial value. Enter both reaches at the initial roll. Verify the spring stack or the sleeve length on the actual part.
+3. **Inspect the result** — Select a card, choose Use this setup and open its minimum gap. Switch to 3D to inspect the reservoir box. The eye length, stroke and force curve stay unchanged.
+
+![Compare four shock positions](images/shockFit.png)
+
+> **Remember** — The sweep uses simplified solids. Confirm hardware, controls, spring, tire and frame clearance on a physical mock-up throughout travel.
+
+<a name="topic-rockerpair"></a>
+
+### Draw matching rocker plates
+
+**Suspension → Rockers → Plate pair** · PDF p. 77 · [Contents](#contents)
+
+Open Rocker practice for a paired Horst layout. On your own linkage choose Use matched plates after reviewing the proposed layout.
+
+1. **Set the pair** — Set thickness, inside gap, edge allowance and minimum web. Each plate carries one bearing at D and C. F is the driven shock mount.
+2. **Choose a face** — Read the side and face together. Place D at zero and point toward C. Turn the plate over and the height of F changes sign. Check all three center distances.
+3. **Print a mock-up** — Choose Plate PDF. Read the packet checks and verify the printed scale before transferring centers. DXF uses nominal profile, through and pocket layers.
+
+![Draw matching rocker plates](images/rockerPair.png)
+
+> **Remember** — Use RC14 or later to reopen. Holds can suppress full-size patterns and DXF. Confirm fits, bearing retention, hardware, load paths and fatigue independently.
+
+<a name="topic-rockerstack"></a>
+
+### Check spacers on both sides
+
+**Suspension → Rockers → Plate pair** · PDF p. 78 · [Contents](#contents)
+
+On Rocker practice choose D for the frame pivot, C for the moving arm or F for the shock eye. Read each section across the bike.
+
+1. **Compare both sides** — At D the example has a 76 mm gap and a 58 mm boss. The two clearances are 9 mm each. A 2 mm shift toward drive changes them to 7 and 11.
+2. **Check the faces** — Verify the opening face of every pocket. Review through bore, land, remaining floor and recess. Resolve an overlap by changing the fit.
+3. **Inspect the assembly** — Choose Plate in 3D, Assembled or Exploded. In Clearances review the closest pose for each face, especially with a second rocker.
+
+![Check spacers on both sides](images/rockerStack.png)
+
+> **Remember** — Exploded distances are visual. Read the numerical section for the actual stack. Measure the specific bearing, seals, spacers and retention system.
+
+<a name="topic-bearingstudy"></a>
+
+### Look up a pivot bearing
+
+**Suspension → Rockers → Bearing study** · PDF p. 79 · [Contents](#contents)
+
+Open Rocker practice. Pick a pivot and search the offline service drawings and frame specifications by brand, bearing code or dimensions.
+
+1. **Read the evidence** — Compare the number of builds with distinct parts lists. A repeated kit may cover multiple frames. Use the source links to check the exact location and seal suffix.
+2. **Set one pivot** — Choose a family with verified dimensions or enter the measured ID, OD and width. Check the total count. Reference-only variants need their exact drawing.
+3. **Review the result** — Open Pivot bearings to check both banks and the weight estimate. Replace estimates with measured grams per bearing. Export Bearing CSV from the data tables.
+
+![Look up a pivot bearing](images/bearingStudy.png)
+
+> **Remember** — A common size is a starting point. Counts do not establish load capacity or specify the brand on your bike. Check fits, sealing, alignment and loads.
+
 <a name="topic-tuning"></a>
 
 ### Try a pivot or flip chip
 
-**Suspension → Targets** · PDF p. 75 · [Contents](#contents)
+**Suspension → Targets** · PDF p. 80 · [Contents](#contents)
 
 Compare small, bounded changes with a pinned baseline. Keep the original drawing available while you inspect each result.
 
@@ -1158,7 +1238,7 @@ Compare small, bounded changes with a pinned baseline. Keep the original drawing
 
 ### Check independent readings
 
-**Suspension → Check data** · PDF p. 76 · [Contents](#contents)
+**Suspension → Check data** · PDF p. 81 · [Contents](#contents)
 
 Compare measured points or a matching Linkage X3 design. Try Horst reference with Samples / Horst-reference.csv first.
 

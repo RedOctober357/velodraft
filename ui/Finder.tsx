@@ -27,7 +27,7 @@ const aliases:Record<string,string>={
  changes:'reprint compare reference old pdf job ID binder badge save changes list previous revision',
  pairs:'pair review drive left right bridge end cut held receiver',offcuts:'test bend calibration springback measured clr pointer cobra offcut',scaleLog:'finish paint scale weight log',assemblies:'parts builds comparison forks fixed welds variants',
  costs:'job estimate price pricing labor labour bill of materials quote margin',traveler:'job traveler traveller status progress rework hold work order fabrication',
- linkage:'horst four bar single pivot twin floating six bar suspension',response:'leverage anti squat rise pedal kickback growth progression forces',shockKit:'trunnion shock bearings spacer mounting kit linkage hardware fitment reservoir head can size clearance fox float x2 dhx2 rockshox super deluxe',movingGaps:'moving clearance sweep',tuning:'target optimization flip chip',checkData:'linkage x3 reference data validate curves',
+ rockerPair:'plates rocker pocket paired side drawing bore floor',rockerStack:'rocker stack spacer exploded lateral thickness boss shift fit',bearingStudy:'enduro bearings pivots service kits catalog frames 6902 3802 yeti santa cruz links',shockFit:'mount shock fit float x2 super deluxe coil trunnion piggyback reservoir compare projections',packetCheck:'share checks ai checklist privacy pages missing printer gauge',linkage:'horst four bar single pivot twin floating six bar suspension',response:'leverage anti squat rise pedal kickback growth progression forces',shockKit:'trunnion shock bearings spacer mounting kit linkage hardware fitment reservoir head can size clearance fox float x2 dhx2 rockshox super deluxe',movingGaps:'moving clearance sweep',tuning:'target optimization flip chip',checkData:'linkage x3 reference data validate curves',
  printers:'calibration print measure 1:1 actual size paper margin tile overlap scale test',
  rack:'tube rack inventory butt limits balance offcuts measure blank stock position',
  barCuts:'shared bar layout allocation cutting order saw width kerf remnant',
@@ -80,6 +80,11 @@ const actions=(v:Studio)=>{
   scaleLog:['Scale log',()=>dialog('weigh')], assemblies:['Compare builds',()=>dialog('assemblies')],
   costs:['Estimate',()=>dialog('costs')], traveler:['Fabrication',()=>dialog('traveler')],
   linkage:['Edit suspension',()=>page('Suspension')], response:['Show curves',()=>{page('Suspension');v.setSub('suspension-curves')}],
+  shockFit:['Compare shocks',()=>{page('Suspension');v.setSub('suspension-fit')}],
+  rockerPair:['Open rockers',()=>{page('Suspension');v.setSub('suspension-rockers')}],
+  rockerStack:['Open rockers',()=>{page('Suspension');v.setSub('suspension-rockers')}],
+  bearingStudy:['Open rockers',()=>{page('Suspension');v.setSub('suspension-rockers')}],
+  packetCheck:['Workshop packet',()=>dialog('export','Pack')],
   shockKit:['Plan mounts',()=>{page('Suspension');v.setSub('suspension-hardware')}],
   movingGaps:['Show sweep',()=>{page('Suspension');v.setSub('suspension-sweep')}],
   tuning:['Try a pivot',()=>{page('Suspension');v.setSub('suspension-targets')}],
@@ -158,7 +163,7 @@ export function Finder(){
  const change=(q:string)=>{search(q);set(0)}
  useEffect(()=>{input.current?.focus()},[])
  useEffect(()=>{menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})},[index,normalized])
- const exercise=({forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
+ const exercise=({shockFit:'Rocker practice',rockerPair:'Rocker practice',rockerStack:'Rocker practice',bearingStudy:'Rocker practice',packetCheck:'Rocker practice',forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
  const files=v.state.exercises??['Pine Ridge 29','Slider practice']
  const practice=async(exercise:string)=>{
     try{const f=await rpc<FileResult>('practice',{exercise});v.launch(f)}catch(e){v.problem(e)}

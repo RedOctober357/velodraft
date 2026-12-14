@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice','Horst practice','Horst reference','Section practice','Unicrown practice']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice','Horst practice','Rocker practice','Horst reference','Section practice','Unicrown practice']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -336,6 +336,19 @@ try{
   await click('Targets',studio);await field('Steps per side',1,studio);await click('Find candidates',studio)
   await studio.getByTestId('trial').waitFor()
   await shot('tuning')
+  await study('Rocker practice')
+  await click('Hardware',studio);await click('Compare shocks',studio)
+  await studio.locator('.sfGrid').waitFor();await shot('shockFit')
+  await click('Rockers',studio)
+  const rocker=studio.getByTestId('rockers')
+  await rocker.locator('svg.rpFace').waitFor();await shot('rockerPair')
+  await click('Plate in 3D',rocker);await click('Exploded',rocker);await wait(850);await shot('rockerStack')
+  await click('Bearing study',rocker)
+  await rocker.getByLabel('Filter bearing families').fill('Yeti');await shot('bearingStudy')
+  await click('Plate PDF',studio);await dialog.waitFor()
+  await click('Suspension bench packet',dialog);await click('Packet check',dialog)
+  await dialog.getByTestId('packet-check').waitFor();await shot('packetCheck')
+  await esc()
   await study('Horst reference')
   await click('Check data',studio)
   await choose('Growth channel','center',studio)

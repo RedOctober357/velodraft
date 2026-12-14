@@ -15,7 +15,7 @@ fn extension(path:&Path)->String{
 fn beside_app(name:&str)->Option<PathBuf>{
     std::env::current_exe().ok()?.parent().map(|dir|dir.join(name))
 }
-const PRACTICE:[&str;12]=["Pine Ridge 29","Slider practice","Cable practice","Full wrap practice","Relief practice","Tracing practice","Stock practice","Joint practice","Horst practice","Horst reference","Section practice","Unicrown practice"];
+const PRACTICE:[&str;13]=["Pine Ridge 29","Slider practice","Cable practice","Full wrap practice","Relief practice","Tracing practice","Stock practice","Joint practice","Horst practice","Rocker practice","Horst reference","Section practice","Unicrown practice"];
 fn practice(name:&str)->Option<PathBuf>{
     if !PRACTICE.contains(&name){return None}
     beside_app("Example designs").map(|p|p.join(format!("{name}.velo"))).filter(|p|p.is_file()&&!p.is_symlink())
@@ -276,7 +276,7 @@ impl Desktop{
                 if !self.test{Command::new("explorer.exe").arg("https://github.com/RedOctober357/velodraft/releases").spawn().map_err(explain)?;}
             }
             "openBearingSource"=>{
-                let url=a["url"].as_str().ok_or("Select a bearing reference.")?;
+                let url=a["url"].as_str().ok_or("Select a suspension reference.")?;
                 if !velodraft::linkage::plates::approved_url(url) && !velodraft::linkage::shocks::approved_url(url){return Err("Unknown suspension reference.".into())}
                 if !self.test{Command::new("explorer.exe").arg(url).spawn().map_err(explain)?;}
             }

@@ -10,6 +10,9 @@ import {Scene,firstPrefs,Doc,Pattern,Schedule} from './types'
 import {pdfFile} from './print/pdf'
 import {produce,Layout} from './print/book'
 import {forkJob} from './print/packet'
+import {rockerSheets} from './linkage/platePrint'
+import {rockerDxf} from './linkage/plateExchange'
+import type {Orientations} from './linkage/fit'
 import {packetSummary} from './print/packetChecks'
 import {forkDxf,frameDxf} from './output/dxf'
 import {csvSet} from './output/tables'
@@ -105,6 +108,14 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const savedStudy=await rpc<string>('save',{doc:edit,path:''})
  const back=await rpc<FileResult>('open',{target:savedStudy})
  if(back.doc.design.linkage?.points.B[0]!==-422||back.doc.version!==2)throw Error('Linkage file check failed.')
+ const rock=await rpc<Doc>('update',{doc:study,patch:{linkage:{hardware:{plates:{},shockFit:{reference:'fox-x2-cross'}}}}})
+ const detail=await solveLinkage(rock,{samples:21,gears:false}),mock={s:await solveDesign(rock),doc:rock,shop:firstPrefs.shop,print:firstPrefs.print}
+ const plateCards=rockerSheets(mock,detail)
+ const mounts=await rpc<Orientations>('shock_fit',{design:rock.design})
+ if(rock.version!==4||plateCards.length<4||!rockerDxf(detail).file().includes('_PROFILE')||detail.hardware.rockers.length!==1||mounts.positions.length!==4||mounts.positions[3].reservoir.status!=='Overlap')throw Error('Rocker or reservoir comparison failed.')
+ const working=await rpc<string>('save',{doc:rock,path:''})
+ const loaded=await rpc<FileResult>('open',{target:working})
+ if(loaded.doc.version!==4||loaded.doc.design.linkage?.hardware.shockFit?.reference!=='fox-x2-cross')throw Error('Rocker file check failed.')
  const fork=await rpc<Doc>('new',{bike:'trail',name:'Fork self check',patch:{forkBuild:{kind:'unicrown',dropout:'barrel',lower:true}}})
  const landed=await solveDesign(fork),inputs=fork.design
  const blades={...ctx,doc:fork,s:landed,pats:await rpc<Pattern[]>('patterns',{design:inputs}),runs:await rpc<Record<string,Schedule>>('schedules',{design:inputs,options:shop.schedule})}
@@ -119,6 +130,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

@@ -5,6 +5,21 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.14 · Lay out paired rockers and compare real shock projections
+
+2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.14) · [Source changes from v1.0.0-rc.13](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.13...v1.0.0-rc.14)
+
+- Open Rocker practice from Ctrl+K. In Suspension → Rockers, draw two matching plates with one bearing in each plate at the rocker pivots. Review both faces, the assembled pair and the exploded stack. Set inside gap, support width, shoulder, bearing face, recess, thickness and edge allowance.
+- Search 29 frame configurations from eight brands. The bearing study separates repeated service kits, exact dimensions and supplier evidence. Set a different bearing and mass at each pivot and check both spacers.
+- Hardware → Compare shocks previews ten FOX and RockShox projections in four positions. Enter trial dimensions, inspect the moving reservoir box and check the gap at its closest sampled pose. Corrected the animation at the driven end and shaft length through travel.
+- Plate PDF prints dimension sheets, a scale gauge and full-size face templates. The Suspension bench packet includes the frame, jig, motion, hardware and plate sheets. Export nominal contours, pockets, through holes and a separate coordinate table. Resolve holds before printing templates or exporting plate DXF.
+- Select Packet check to compare the included ranges, missing sheets and printer setup. You can share the anonymous checklist with AI separately from the bike. Changing the preview ends this temporary share.
+- The 51 MCP tools include pivot_bearings, rocker_study, shock_fit and packet_review. The five new guide lessons use Rocker practice.
+
+**At the bench**
+
+Individual pivot banks, matched plates and drawing-based shock envelopes use project version 4. Keep an older copy for earlier releases. Treat plate sheets and DXF as nominal mock-ups. Check scale, hardware, fit and full travel independently. Structural checks, physical validation and comparisons with Linkage X3 remain open.
+
 ## v1.0.0-rc.13 · Build rigid forks, lay out cable runs and check both ends at the mill
 
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.13) · [Source changes from v1.0.0-rc.12](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.12...v1.0.0-rc.13)

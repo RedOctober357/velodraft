@@ -4,6 +4,11 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import path from 'node:path'
 import {pdfFile} from '../ui/print/pdf'
 import {motionSheets} from '../ui/linkage/print'
+import {rockerJob} from '../ui/print/packet'
+import {rockerSheets} from '../ui/linkage/platePrint'
+import {rockerDxf,rockerTable,bearingTable} from '../ui/linkage/plateExchange'
+import {shockTable} from '../ui/linkage/shockPrint'
+import {csv} from '../ui/output/csv'
 import {armSheets} from '../ui/linkage/arm'
 import {motionCsv} from '../ui/linkage/compare'
 import {firstPrefs} from '../ui/types'
@@ -65,6 +70,21 @@ async function build(){
  const record=async(c,pack)=>{
    const full=produce(c,{kind:'Pack',id:'all',mode:'both',end:'A',both:true,record:true,onlyRecord:false,notch:false,pack})
    return packetProof(full,c.doc,scopeName(pack.scope),packetLayout(pack,c.print))
+ }
+ {
+   const name='Rocker practice.velo',source=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
+   const d=source.design,parts=call('shop_miters',{design:d,saws:shop.saws,slayer:shop.slayer})
+   const trial={...ctx,doc:source,s:solve(source),motion:call('suspension',{design:d}),pats:parts.pats,slayer:parts.slayer,runs:call('schedules',{design:d,options:shop.schedule})}
+   const r=trial.motion
+   if(source.version!==4||r.hardware.holds.length||r.hardware.rockers[0].key!=='DCF')throw Error('Check rocker practice design')
+   const plate=rockerSheets(trial,r),set=await record(trial,rockerJob)
+   if(plate.length<4||set.pages.length<12)throw Error('Missing paired sheets')
+   await save('Rocker-practice-Letter.pdf',await pdfFile(plate,source,'Rocker practice'))
+   await save('Suspension-bench-Letter.pdf',await pdfFile(set.pages,source,'Suspension bench',set.record))
+   await save('Rocker-practice.dxf',rockerDxf(r).file())
+   await save('Rocker-practice.csv',csv(rockerTable(trial,r)))
+   await save('Bearing-banks.csv',csv(bearingTable(trial)))
+   await save('Shock-fit.csv',csv(shockTable(trial,r)))
  }
  const batch=async(name,pack)=>{
    const a=await record(ctx,pack)
@@ -192,6 +212,10 @@ async function build(){
    'Stay Slayer uses example fixture dimensions. Measure the actual setup and rebuild the packet.',
    'Fork-and-wheel-trial is a mixed-wheel comparison with a 150 mm fork.',
    'Stay-reliefs matches Relief practice.velo. Compare the flat chord and curved edge span on page 2.',
+   'Suspension-bench combines geometry, shop checks, pivots, the clearance study, shock dimensions and plate templates.',
+   'Rocker-practice is the smaller paired-plate set with separate DXF and coordinates. All sizes are nominal.',
+   'Read the printed face and back labels. Verify the 100 x 50 mm gauge. Do not machine from these mock-ups.',
+   'Bearing-banks and Shock-fit belong to Rocker practice. Pivot-bearings is the separate frame survey and PDF.',
    'Unicrown-practice is the fork packet with a matching DXF. Use the true planes for bend checks and separate mill cards for each side.',
    'Section-practice shows a chainstay changing from square to oval to round. Reference the usable ends before bending.',
    'Fixture-independent uses level axes from BB zero. Verify fixture-specific scales and tooling separately.',

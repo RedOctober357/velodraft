@@ -1164,6 +1164,25 @@
         "Open the Setup, Workshop, Stay-bench or Mill-by-tube sample PDF to compare the options. Print 1:1 sheets at Actual size. Check the scale in both directions."
       ],
       [
+        "packetCheck",
+        "Check a packet before printing",
+        "Print & export  /  Workshop packet  /  Packet check",
+        "Review the actual pages and printer settings. Start with Rocker practice, then choose the Suspension bench packet.",
+        [
+          "Confirm the range",
+          "Check each included section, skipped tiles and the orientation of each full-size sheet. Print a gauge for each orientation you intend to use."
+        ],
+        [
+          "Resolve holds",
+          "Jump to the relevant page. Omitted templates are intentional when dimensions conflict. Correct the underlying setup before printing again."
+        ],
+        [
+          "Ask for a second look",
+          "Optional. Select Share checks with AI, then ask Codex to run packet_review. Changing or closing the preview ends this temporary share."
+        ],
+        "Only checklist codes, sheet ranges and printer status are shared. AI cannot measure the printer, sign off a build or mark shop work complete."
+      ],
+      [
         "checklist",
         "Print by tube or operation",
         "Print packet  /  Stay bench",
@@ -1414,6 +1433,82 @@
           "Use PDF for the pivot table, loads, limiting gaps and stock plan. The two column pairs use level ground and a vertical head tube."
         ],
         "Jig coordinates are measured from the BB before scale offsets. Pivot marks in CAD are layout references. Independently verify fasteners, structure and tooling."
+      ],
+      [
+        "shockFit",
+        "Compare four shock positions",
+        "Suspension  /  Hardware  /  Compare shocks",
+        "Open Rocker practice. Choose a projection and compare which part comes closest to the moving assembly in each position.",
+        [
+          "Read the drawing",
+          "E and F are the mounts. The reservoir starts at the chosen end. The 180° roll reverses the reservoir direction and swaps the two lateral reaches."
+        ],
+        [
+          "Measure the unit",
+          "Blue values use published dimensions. Orange means a trial value. Enter both reaches at the initial roll. Verify the spring stack or the sleeve length on the actual part."
+        ],
+        [
+          "Inspect the result",
+          "Select a card, choose Use this setup and open its minimum gap. Switch to 3D to inspect the reservoir box. The eye length, stroke and force curve stay unchanged."
+        ],
+        "The sweep uses simplified solids. Confirm hardware, controls, spring, tire and frame clearance on a physical mock-up throughout travel."
+      ],
+      [
+        "rockerPair",
+        "Draw matching rocker plates",
+        "Suspension  /  Rockers  /  Plate pair",
+        "Open Rocker practice for a paired Horst layout. On your own linkage choose Use matched plates after reviewing the proposed layout.",
+        [
+          "Set the pair",
+          "Set thickness, inside gap, edge allowance and minimum web. Each plate carries one bearing at D and C. F is the driven shock mount."
+        ],
+        [
+          "Choose a face",
+          "Read the side and face together. Place D at zero and point toward C. Turn the plate over and the height of F changes sign. Check all three center distances."
+        ],
+        [
+          "Print a mock-up",
+          "Choose Plate PDF. Read the packet checks and verify the printed scale before transferring centers. DXF uses nominal profile, through and pocket layers."
+        ],
+        "Use RC14 or later to reopen. Holds can suppress full-size patterns and DXF. Confirm fits, bearing retention, hardware, load paths and fatigue independently."
+      ],
+      [
+        "rockerStack",
+        "Check spacers on both sides",
+        "Suspension  /  Rockers  /  Plate pair",
+        "On Rocker practice choose D for the frame pivot, C for the moving arm or F for the shock eye. Read each section across the bike.",
+        [
+          "Compare both sides",
+          "At D the example has a 76 mm gap and a 58 mm boss. The two clearances are 9 mm each. A 2 mm shift toward drive changes them to 7 and 11."
+        ],
+        [
+          "Check the faces",
+          "Verify the opening face of every pocket. Review through bore, land, remaining floor and recess. Resolve an overlap by changing the fit."
+        ],
+        [
+          "Inspect the assembly",
+          "Choose Plate in 3D, Assembled or Exploded. In Clearances review the closest pose for each face, especially with a second rocker."
+        ],
+        "Exploded distances are visual. Read the numerical section for the actual stack. Measure the specific bearing, seals, spacers and retention system."
+      ],
+      [
+        "bearingStudy",
+        "Look up a pivot bearing",
+        "Suspension  /  Rockers  /  Bearing study",
+        "Open Rocker practice. Pick a pivot and search the offline service drawings and frame specifications by brand, bearing code or dimensions.",
+        [
+          "Read the evidence",
+          "Compare the number of builds with distinct parts lists. A repeated kit may cover multiple frames. Use the source links to check the exact location and seal suffix."
+        ],
+        [
+          "Set one pivot",
+          "Choose a family with verified dimensions or enter the measured ID, OD and width. Check the total count. Reference-only variants need their exact drawing."
+        ],
+        [
+          "Review the result",
+          "Open Pivot bearings to check both banks and the weight estimate. Replace estimates with measured grams per bearing. Export Bearing CSV from the data tables."
+        ],
+        "A common size is a starting point. Counts do not establish load capacity or specify the brand on your bike. Check fits, sealing, alignment and loads."
       ],
       [
         "tuning",
