@@ -7,6 +7,8 @@ use base64::{Engine,engine::general_purpose::STANDARD};
 
 #[path="mcp/suspension.rs"]
 mod suspension;
+#[path="mcp/components.rs"]
+mod components;
 const INSTRUCTIONS:&str="Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.";
 fn tools()->Value{
     let s=json!({"type":"string"});
@@ -49,6 +51,7 @@ fn tools()->Value{
             "annotations":{"readOnlyHint":read,"destructiveHint":false,"openWorldHint":false}}))
     };
     suspension::schemas(&mut add);
+    components::schemas(&mut add);
     add("list_standards","List built-in starter bikes and component presets. Request a category for full technical values.",json!({"category":{"type":"string","enum":["bikes","wheel","hub","shell","crank","fork","gearing","post","brake","headset","hanger","bar","stem"]}}),&[],true);
     add("new_bike","Start a private bike using a template ID, optional component choices, then a patch. Replaces the server's working copy only.",json!({"bike":s,"layout":{"type":"string","enum":["hardtail","horst","direct","driven","twin","high","floating","six"]},"name":s,"choices":choices,"patch":patch}),&[],false);
     add("list_open_bikes","List Velodraft desktop windows currently sharing a bike with Codex.",json!({}),&[],true);
@@ -112,6 +115,7 @@ fn describe()->Value{
     "bridges":"g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
     "tubes":"tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. cbr and sbr are round stay bridges, end A drive and B non-drive. Set all four OD fields together. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
     "hoods":"Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
+    "customComponents":"Research a specific part and variant with an external search tool. Use component_fields, then preview_custom_component with just the confirmed values and source. Do not invent unavailable dimensions. Check retained fields. For desktop library review start with read_open_bike then send the previewId to propose_custom_component. This does not apply or save anything automatically.",
     "weights":"Use get_design group weights for installed keys and automatic estimates. Patch individual items in grams. Null restores automatic. Zero excludes an item. Positive frame replaces all frame entries including paint, fittings and dropouts. Complete includes pedals by default, excludes rider and cargo. Overrides stay with their slots across preset changes. g.bikeMass in kg is separate for rider fit.",
     "reliefs":"Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "arms":"g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
@@ -141,15 +145,17 @@ fn compare(a:&Value,b:&Value,args:&Value,live:Option<&(String,String)>)->Result<
 
 #[derive(Default)]
 struct State{
+    component:Option<components::Preview>,
     doc:Option<Value>,base:Option<Value>,history:Vec<Value>,live:Option<(String,String)>
 }
 impl State{
     fn start(&mut self,doc:Value,live:Option<(String,String)>)->Result<Value,String>{
         let v=brief(&doc)?;
-        self.history.clear();self.live=live;self.base=Some(doc.clone());self.doc=Some(doc);Ok(v)
+        self.component=None;self.history.clear();self.live=live;self.base=Some(doc.clone());self.doc=Some(doc);Ok(v)
     }
     fn put(&mut self,doc:Value)->Result<Value,String>{
         let result=brief(&doc)?;
+        self.component=None;
         if self.history.len()>=40{self.history.remove(0);}
         if let Some(old)=self.doc.replace(doc){self.history.push(old)}
         Ok(result)
@@ -295,10 +301,28 @@ impl State{
                 let after=update(doc,&patch)?;
                 Ok(json!({"patch":patch,"result":brief(&after)?,"mirrored":!data.g.asymmetric}))
             }
+            "component_fields"=>components::fields(doc,a),
+            "preview_custom_component"=>{
+                self.component=None;
+                let (preview,mut result)=components::preview(doc,a)?;
+                result["comparison"]=compare(doc,&preview.doc,&json!({}),self.live.as_ref())?;
+                self.component=Some(preview);
+                Ok(result)
+            }
+            "propose_custom_component"=>{
+                let (window,token)=self.live.as_ref().ok_or("Use read_open_bike before previewing a reusable component.")?;
+                if self.base.as_ref()!=Some(doc){return Err("Private edits are pending. Read the open bike again before previewing a component.".into())}
+                let id=arg("previewId")?;
+                let draft=self.component.as_ref().filter(|p|p.id==id).ok_or("Preview the current component first. A previous preview has expired.")?;
+                let result=propose_component(window,token,&draft.doc,&draft.component)?;
+                self.component=None;
+                Ok(result)
+            }
             "patch_design"=>self.put(update(doc,&a["patch"])?),
             "preview_changes"=>compare(doc,&update(doc,&a["patch"])?,a,self.live.as_ref()),
             "compare_design"=>if let Some(file)=a["file"].as_str(){compare(&read_doc(&workspace_doc(file)?)?,doc,a,self.live.as_ref())}else{compare(self.base.as_ref().unwrap(),doc,a,self.live.as_ref())},
             "undo_change"=>{
+                self.component=None;
                 let next=self.history.pop().ok_or("No previous edit in this working copy.")?;
                 let v=brief(&next)?;self.doc=Some(next);Ok(v)
             }

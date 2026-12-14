@@ -129,6 +129,27 @@
   "find_components": {
     "category": "STEM"
   },
+  "component_fields": {
+    "group": "headset"
+  },
+  "preview_custom_component": {
+    "group": "headset",
+    "name": "Cane Creek Hellbender 70 Slam",
+    "partNumber": "BAA2160K",
+    "basis": "manufacturer",
+    "source": "https://www.canecreek.com/products/hellbender-70-slam",
+    "notes": "ZS44/28.6 | ZS56/40. Confirm lower stack separately.",
+    "values": {
+      "upperStack": 2,
+      "upperBore": 44,
+      "lowerBore": 56,
+      "steerer": 28.6,
+      "crownRace": 40
+    }
+  },
+  "propose_custom_component": {
+    "previewId": "<previewId from preview_custom_component>"
+  },
   "apply_component": {
     "category": "STEM",
     "file": "<file from find_components>"

@@ -3,6 +3,7 @@ import {Cylinder,ArrowRight,Route,ScanLine,Printer,Box,Save,SlidersHorizontal,Bo
 import {NumberBox,Num,StandardSelect,Stat,Section,Select,Hint,Switch,Button,IconButton,Segment,Metric,ModalBox} from './Controls'
 import {Tube,TubeModel,activeIds,tubeLabel,profile,shortName,Prefs,Patch,Standard} from './types'
 import {seatCollar} from './seatCollar'
+import {customTitle} from './customParts'
 import {selectedPart} from './partData'
 import {roughLength,commonCrop,cropRange,edgeText,planNote,stateName} from './stockFit'
 import {BendEditor,useSchedule} from './Bends'
@@ -25,10 +26,11 @@ export function useTube(){
 }
 export function FamilySelect({category,label,small=false}:{category:Exclude<Standard,'wheel'>|'front'|'rear',label?:string,small?:boolean}){
  const v=useV()
+ const custom=customTitle(v.doc,category)
  const {id:choice,fields,changed}=selectedPart(v.doc,category)
  const pick=(id:string)=>v.patch({choices:{[category]:id}})
- return <div className="familyselect"><StandardSelect category={category} value={choice} label={label} live small={small} onPick={pick}/>
-  {changed&&choice&&<div className="presetedit"><span title={fields.join(', ')}>Edited · {fields.length} {fields.length===1?'field':'fields'}</span><button onClick={()=>pick(choice)}>Restore preset</button></div>}
+ return <div className="familyselect"><StandardSelect category={category} value={custom?undefined:choice} custom={custom||undefined} label={label} live small={small} onPick={pick}/>
+  {!custom&&changed&&choice&&<div className="presetedit"><span title={fields.join(', ')}>Edited · {fields.length} {fields.length===1?'field':'fields'}</span><button onClick={()=>pick(choice)}>Restore preset</button></div>}
  </div>
 }
 function TNum({k,label,help,min=0,max=20000,step,digits=3}:{k:TubeKey,label:string,help?:string,min?:number,max?:number,step?:number,digits?:number}){

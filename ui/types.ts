@@ -29,7 +29,7 @@ export type Style={frame:string,accent:string,fork:string,ink:string,wordmark:st
 export type Mark={id:string,kind:'length'|'h'|'v'|'angle'|'note'|'line'|'circle',a:V,b:V,c?:V,pa?:string,pb?:string,pc?:string,offset:number,text:string,color:string}
 export type Overlay={src:string,x:number,y:number,width:number,height:number,opacity:number,angle:number,visible:boolean}
 export type Drawing={marks:Mark[],overlay:Overlay|null}
-export type Doc={format:'velodraft',version:1|2,name:string,revision:string,design:Design,notes:string,style:Style,drawing:Drawing,hardware:{sourcePost?:string,bike?:string,bikecad?:string,dropout?:string,choices?:Record<string,string>,installed?:Record<string,string>},sourceWarnings:string[]}
+export type Doc={format:'velodraft',version:1|2,name:string,revision:string,design:Design,notes:string,style:Style,drawing:Drawing,hardware:{components?:Record<string,import('./customParts').CustomPart>,sourcePost?:string,bike?:string,bikecad?:string,dropout?:string,choices?:Record<string,string>,installed?:Record<string,string>},sourceWarnings:string[]}
 export type Endpoints={a:V,b:V}
 export type Section={p:V,d:number,h:number,w:number}
 export type Formed={corner:V,start:V,end:V,center:V,radius:number,turn:number,run:number,arc:number,rotation:number}
@@ -78,7 +78,7 @@ export type Saws={mode:'metric'|'inch'|'minimum'|'midpoint'|'rack',rack:number[]
 export type Shop={slayer?:import('./slayer').SlayerOptions,saws?:Saws,jigs?:Jig[],applyShop?:boolean,dieClock:number,dies:Die[],chosen:Record<string,string>,jig:Jig,angle:'included'|'off',guide:GuideOptions,schedule:ScheduleOpt}
 export type Print={paper:'Letter'|'A4'|'A3'|'Tabloid'|'Roll',margin:number,overlap:number,scale:number,precision:number,stamp:string}
 export type RiderPreset={name:string,fields:Partial<G>}
-export type Prefs={book?:import('./bench').Book,printers?:import('./printers').Printers,stockRack?:import('./rack').StockRack,compactRail?:boolean,packetPresets?:{name:string,sections:import('./print/packet').PackOptions}[],packet?:import('./print/packet').PackOptions,starred?:string[],snap:boolean,gridSnap:number,markColor:string,riders:RiderPreset[],shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
+export type Prefs={book?:import('./bench').Book,printers?:import('./printers').Printers,stockRack?:import('./rack').StockRack,compactRail?:boolean,packetPresets?:{name:string,sections:import('./print/packet').PackOptions}[],packet?:import('./print/packet').PackOptions,starred?:string[],snap:boolean,gridSnap:number,markColor:string,riders:RiderPreset[],shop:Shop,print:Print,unit:Unit,digits:number,layers:Layers,dims:DimKey[],parts:{name:string,category:string,patch:Patch,component?:import('./customParts').CustomPart}[],templates:Doc[],theme:'light'|'dark',recent?:string[]}
 export const library=catalog
 export const references=sources
 export const series=(key:string):Preset[]=>(catalog as unknown as Record<string,Preset[]>)[key]||[]

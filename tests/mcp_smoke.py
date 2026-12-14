@@ -206,6 +206,42 @@ async def run(exe):
                 publish('old')
                 assert len((await call("list_open_bikes"))['windows'])==1
                 await call("read_open_bike")
+                fields=await call('component_fields',group='headset')
+                assert fields['current']['lowerStack']==doc['design']['g']['lowerStack']
+                assert set(fields['current'])=={'steerer','crownRace','upperStack','lowerStack','upperBore','lowerBore'}
+                part={"group":"headset","name":"Cane Creek Hellbender 70 Slam","partNumber":"BAA2160K","basis":"manufacturer","source":"https://www.canecreek.com/products/hellbender-70-slam","notes":"ZS44/28.6 | ZS56/40. Confirm lower stack separately.","values":{"upperStack":2,"upperBore":44,"lowerBore":56,"steerer":28.6,"crownRace":40}}
+                for bad in [{'values':{'reach':1}}, {'values':{'lowerBore':-7}}, {'values':{'upperStack':None}}, {'source':'javascript:alert(1)'}, {'name':''}, {'grams':-2}]:
+                    await call('preview_custom_component',fail=True,**(part|bad))
+                for group in json.loads(Path('src/component_fields.json').read_text(encoding='utf-8')):
+                    info=await call('component_fields',group=group)
+                    assert all(v is not None for v in info['current'].values()),group
+                    await call('preview_custom_component',group=group,name='Bench test',source='Sample',basis='measured',values=info['current'])
+                trial=await call('preview_custom_component',**part,grams=99)
+                assert trial['component']['patch']['weights']=={'headset':99}
+                fresh=await call('preview_custom_component',**part)
+                assert fresh['retained']=={'lowerStack':fields['current']['lowerStack']}
+                assert not fresh['applied'] and not fresh['saved'] and not fresh['tubeProfilesChanged']
+                assert 'lowerStack' not in fresh['component']['patch']['g']
+                assert (await call('get_design',group='g'))['g']==doc['design']['g']
+                await call('propose_custom_component',previewId=trial['previewId'],fail=True)
+                publish('stale')
+                await call('propose_custom_component',previewId=fresh['previewId'],fail=True)
+                publish('old')
+                await call('read_open_bike')
+                trial=await call('preview_custom_component',**part)
+                await call('patch_design',patch=patch)
+                await call('undo_change')
+                await call('propose_custom_component',previewId=trial['previewId'],fail=True)
+                trial=await call('preview_custom_component',**part)
+                answer=await call('propose_custom_component',previewId=trial['previewId'])
+                assert answer['status']=='waiting for review' and not answer['saved']
+                offer=shared/'a-1.proposal'
+                suggestion=json.loads(offer.read_text(encoding='utf-8'))
+                assert suggestion['component']==trial['component']==suggestion['doc']['hardware']['components']['headset']
+                assert suggestion['doc']['design']['tubes']==doc['design']['tubes']
+                assert suggestion['doc']['design']['g']['upperStack']==2
+                await call('propose_custom_component',previewId=trial['previewId'],fail=True)
+                offer.unlink()
                 exposed=await call('list_tooling')
                 assert exposed['source']=='Shared workshop' and 'note' not in exposed['dies'][0]
                 linked=await call('preview_die_setup',tube='cs',useDefaults=True)

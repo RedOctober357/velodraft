@@ -40,7 +40,7 @@ export function collectPart(doc:Doc,group:CustomGroup,m:Record<string,number>):P
    if(group==='Bottle layout')return {mounts:doc.design.mounts||[],g:values}
    return {g:values,...(keys.length?{tubes:Object.fromEntries(keys.filter(k=>tubes[k]).map(k=>[k,tubes[k]]))}:{})}
 }
-export type LibraryRow={type:'installed'|'custom'|'catalog'|'template',label:string,key:string,category:string,target?:Family,patch?:Patch,part?:Part,doc?:Doc,source?:string,starter?:string,index?:number}
+export type LibraryRow={component?:import('./customParts').CustomPart,type:'installed'|'custom'|'catalog'|'template',label:string,key:string,category:string,target?:Family,patch?:Patch,part?:Part,doc?:Doc,source?:string,starter?:string,index?:number}
 export const builtIn:LibraryRow[]=[
  ...Object.entries(titles).flatMap(([name,title])=>series(name==='front'||name==='rear'?'wheel':name).map(item=>({
     type:'catalog' as const,category:title,label:item.title,key:'preset/'+name+'/'+item.id,target:name as Family,patch:{choices:{[name]:item.id}},source:item.source
@@ -49,7 +49,7 @@ export const builtIn:LibraryRow[]=[
 ]
 export function libraryRows(parts:Part[],prefs:Prefs):LibraryRow[]{
  return [
-  ...prefs.parts.map((p,i)=>({type:'custom' as const,label:p.name,key:'user/'+p.category+'/'+p.name,category:p.category,patch:p.patch,index:i})),
+  ...prefs.parts.map((p,i)=>({type:'custom' as const,label:p.name,key:'user/'+p.category+'/'+p.name,category:p.category,patch:p.patch,component:p.component,index:i})),
   ...prefs.templates.map((doc,i)=>({type:'template' as const,label:doc.name,key:'template/'+i,category:'Saved bikes',doc,index:i})),
   ...builtIn,
   ...parts.map(p=>({type:'installed' as const,label:p.name,key:'installed/'+p.category+'/'+p.file,category:p.title,part:p})),
@@ -57,6 +57,6 @@ export function libraryRows(parts:Part[],prefs:Prefs):LibraryRow[]{
 }
 export const plain=(q:string)=>q.toLowerCase().normalize('NFKC').replace(/[×*]/g,'x').replace(/[^a-z0-9\u0080-\uffff]/g,'')
 export const matchLibrary=(row:LibraryRow,tokens:string[])=>{
- const hay=plain(row.category+row.label+(row.part?.category||''))
+ const hay=plain(row.category+row.label+(row.part?.category||'')+(row.component?.partNumber||'')+(row.component?.name||''))
  return tokens.every(n=>hay.includes(n))
 }

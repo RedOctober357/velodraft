@@ -110,13 +110,20 @@ pub fn sessions()->Vec<Value>{
     list
 }
 pub fn propose(id:&str,token:&str,doc:&Value,note:&str)->Result<Value,String>{
+    offer(id,token,doc,note,None)
+}
+pub fn propose_component(id:&str,token:&str,doc:&Value,item:&Value)->Result<Value,String>{
+    offer(id,token,doc,"Review the source and dimensions before adding the component.",Some(item))
+}
+fn offer(id:&str,token:&str,doc:&Value,note:&str,item:Option<&Value>)->Result<Value,String>{
     if note.is_empty()||note.len()>1200{return Err("Summarize the proposed changes in 1–1200 characters.".into())}
     let v=session(id)?;
     if v["token"]!=token{return Err("The drawing has changed since it was read. Reload it and reapply the intended changes.".into())}
-    if v["doc"]==*doc{return Err("This revision is already open. Make a change first.".into())}
+    if item.is_none()&&v["doc"]==*doc{return Err("This revision is already open. Make a change first.".into())}
     solve_doc(doc)?;
     let uid=unique();
-    let payload=json!({"id":uid,"window":id,"token":token,"doc":doc,"note":note});
+    let mut payload=json!({"id":uid,"window":id,"token":token,"doc":doc,"note":note});
+    if let Some(item)=item{payload["component"]=item.clone();}
     save_json(&pending(id)?,&payload,false).map_err(|e|if pending(id).is_ok_and(|p|p.exists()){
         "A proposal is waiting for review. The user can accept or dismiss it in Velodraft.".to_string()
     }else{e})?;

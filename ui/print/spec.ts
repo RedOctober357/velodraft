@@ -2,6 +2,7 @@ import {Doc,G,V,Prefs,Scene,Pattern,Schedule,Tube,activeIds,tubeLabel,shortName,
 import {fmt,compact,pt,clamp,mid,signed,cos,sin,angle,off,rot,dist,mul,sub,add,xy} from '../math'
 import {PrintCtx,Sheet,C,head,foot,gauge,note,table,pageMargin,newSheet,Box} from './draft'
 import {block,cardRow} from './frame'
+import {customTitle} from '../customParts'
 import {selectedPart,Family,titles,cogList,gearData,rings} from '../partData'
 import {seatCollar} from '../seatCollar'
 import {weightText} from '../weightData'
@@ -11,14 +12,14 @@ import {checks} from '../fitMath'
 export type SpecEntry={part:string,name:string,detail:string}
 export function buildSpec(ctx:Scene){
  const {doc,s}=ctx,{g,tubes}=doc.design,m=s.m,legacy=doc.hardware.installed||{}
- const label=(k:Family,match='',fallback='Custom')=>legacy[match]|| (selectedPart(doc,k).part?selectedPart(doc,k).label:fallback)
+ const label=(k:Family,match='',fallback='Custom')=>customTitle(doc,k)||legacy[match]|| (selectedPart(doc,k).part?selectedPart(doc,k).label:fallback)
  const c=(n:number)=>compact(n)
  const wheel=(end:'front'|'rear')=>`${c(g[`${end}Tire`])}–${c(g[`${end}Bsd`])} · OD ${c(g[`${end}Dia`])} · inner ${c(g[`${end}RimWidth`])}`
  const rows:SpecEntry[]=[]
  const push=(part:string,name:string,detail:string)=>rows.push({part,name,detail})
  push('Front wheel',label('front','WHEELS'),wheel('front'))
  push('Rear wheel',label('rear','WHEELS'),wheel('rear'))
- push('Hubs',label('hub'),`F ${c(g.frontAxle)} × ${c(g.frontHub)}   /   R ${c(g.rearAxle)} × ${c(g.hubWidth)}`)
+ push('Hubs',[customTitle(doc,'frontHub'),customTitle(doc,'rearHub')].filter(Boolean).join(' / ')||label('hub'),`F ${c(g.frontAxle)} × ${c(g.frontHub)}   /   R ${c(g.rearAxle)} × ${c(g.hubWidth)}`)
  push('Dropouts',label('hanger','REARDROPOUTS',g.hanger),`${g.dropoutType} · ${g.hanger} · thread pitch ${c(g.axleThread)}`)
  if(doc.design.linkage){
    const a=doc.design.linkage,k=a.hardware
@@ -32,8 +33,8 @@ export function buildSpec(ctx:Scene){
  push('Handlebar',label('bar','HANDLEBAR',g.barStyle),g.barStyle==='drop'?`Width ${c(g.barWidth)} · reach ${c(g.barReach)} · drop ${c(g.barDrop)}`:`Width ${c(g.barWidth)} · rise ${c(g.barRise)} · ${c(g.barSweep)}° back / ${c(g.barUpsweep)}° up`)
  push('Seatpost',label('post','SEATPOST',g.postType),`Ø${c(g.postDia)} × ${c(g.postLength)} · ${g.postType==='dropper'?c(g.postTravel)+' travel / '+c(g.postShim)+' shim':c(g.postSetback)+' setback'}`)
  const band=seatCollar(ctx)
- if(band.h>0)push('Seat collar',band.undersized?'Check OD · estimated':g.seatCollarDia?'Custom':'Estimated OD',`Outer Ø${c(band.diameter)} · depth ${c(band.depth)} · lip ${c(band.lip)}`)
- push('Saddle',legacy.SADDLE||'Custom',`Length ${c(g.saddleLength)} · depth ${c(g.saddleDepth)} · tilt ${c(g.saddleTilt)}°`)
+ if(band.h>0)push('Seat collar',band.undersized?'Check OD · estimated':customTitle(doc,'clamp')||(g.seatCollarDia?'Custom':'Estimated OD'),`Outer Ø${c(band.diameter)} · depth ${c(band.depth)} · lip ${c(band.lip)}`)
+ push('Saddle',customTitle(doc,'saddle')||legacy.SADDLE||'Custom',`Length ${c(g.saddleLength)} · depth ${c(g.saddleDepth)} · tilt ${c(g.saddleTilt)}°`)
  if(g.bbPresent){
    push('BB shell',label('shell','',g.bbStandard),`Width ${c(g.bbWidth)} · OD ${c(tubes.bb.h)} · wall ${c(tubes.bb.wall)}`)
    push('Cranks',label('crank','CRANKS',g.crankMount),`${c(g.crank)} · Q ${c(g.qFactor)} · spindle Ø${c(g.spindle)} · ${c(g.crankBolts)} bolt`)

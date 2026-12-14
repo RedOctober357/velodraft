@@ -7,6 +7,8 @@ import {fmt,compact,signed,fmtU} from './math'
 import {partGroups,collectPart,CustomGroup,LibraryRow,libraryRows,plain,matchLibrary,builtIn} from './presets'
 import {selectedPart,titles,Family} from './partData'
 import {inputDiff,metricsList,metricUnit} from './Dialogs'
+import {applyComponent,customTitle} from './customParts'
+import {ComponentInfo} from './ComponentReview'
 import {MiniBike} from './Canvas'
 import {solveDesign,rpc,errorText} from './bridge'
 
@@ -59,7 +61,7 @@ export function Library(){
   <Section name="Current parts" open={false}>
    {(Object.keys(titles) as Family[]).map(k=>{
     const item=selectedPart(doc,k)
-    return <button className="fittedPart" key={k} onClick={()=>show('cat/'+titles[k])}><span>{titles[k]}</span><b>{item.label}</b><ChevronRight size={14}/></button>
+    return <button className="fittedPart" key={k} onClick={()=>show('cat/'+titles[k])}><span>{titles[k]}</span><b>{customTitle(doc,k)||item.label}</b><ChevronRight size={14}/></button>
    })}
    {Object.entries(doc.hardware.installed||{}).map(([category,value])=><div className="fittedPart" key={category}><span>{category}</span><b>{value}</b></div>)}
   </Section>
@@ -96,6 +98,7 @@ export function LibraryDialog(){
      if(item.doc)next=await rpc<Doc>('read',{text:JSON.stringify(item.doc),name:item.label})
      else if(item.starter)next=await rpc<Doc>('new',{bike:item.starter,name:item.label})
      else if(item.part)next=await rpc<Doc>('component',{doc,category:item.part.category,file:item.part.file})
+     else if(item.component)next=await applyComponent(doc,item.component)
      else next=await rpc<Doc>('update',{doc,patch:item.patch})
      if(!live)return
      const s=await solveDesign(next)
@@ -148,6 +151,7 @@ export function LibraryDialog(){
       <div className="libbike dotgrid">
        <MiniBike scene={proposed} uid="proposedLibrary"/>
       </div>
+      {selected.component&&<ComponentInfo part={selected.component} doc={doc} compact/>}
       {selected.type==='installed'&&!bike&&<Hint>Reads compatible fields from the local file. The preview lists the values that will change. Some shape and appearance settings may be unavailable.</Hint>}
       {bike&&<Hint>This is a complete bike. Start a separate copy to edit it.</Hint>}
       {selected.category==='Tube stock'&&<Hint>Applies to its original tube. To use this stock elsewhere choose it in the Tubes panel.</Hint>}

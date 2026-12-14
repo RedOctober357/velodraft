@@ -225,6 +225,13 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
         base=standard_patch(choices)?;
         if doc["hardware"]["choices"].is_null(){doc["hardware"]["choices"]=json!({});}
         merge(&mut doc["hardware"]["choices"],choices);
+        if let Some(parts)=doc["hardware"]["components"].as_object_mut(){
+            for key in choices.as_object().unwrap().keys(){
+                parts.remove(key);
+                if key=="wheel"{parts.remove("front");parts.remove("rear");}
+                if key=="hub"{parts.remove("frontHub");parts.remove("rearHub");}
+            }
+        }
         if let Some(items)=doc["hardware"]["installed"].as_object_mut(){
             for (preset,installed) in [("fork","FORK"),("front","WHEELS"),("rear","WHEELS"),("post","SEATPOST"),("headset","HEADSET"),("headset","HEADTUBE"),("stem","STEM"),("crank","CRANKS"),("bar","HANDLEBAR"),("brake","REARBRAKE"),("brake","FRONTBRAKE"),("brake","FRONTDISCBRAKE"),("brake","REARDISCBRAKE"),("gearing","SPROCKETS")]{
                 if choices.get(preset).is_some(){items.remove(installed);}
