@@ -124,6 +124,37 @@ fn horst_paper_carrier_and_plate_use_one_reference() {
 }
 
 #[test]
+fn rounded_gauge_stops_keep_the_entered_value() {
+    let rear = xy(-445., 12.);
+    let mut a = preset(Layout::Horst, rear);
+    a.stroke = 54.997;
+    let m = Mechanism::new(&a, rear).unwrap();
+    let check =
+        |axis: &str, x: f64| study(&m, &json!({"readings":[{"point":"R","axis":axis,"at":x}]}));
+    let report = check("shock", 55.).unwrap();
+    let end = &report["checks"][0];
+    assert_eq!(end["at"], 55.);
+    assert_eq!(end["usedAt"], 54.997);
+    assert_eq!(end["expected"], report["poses"][2]["points"]["R"]);
+    assert_eq!(
+        check("eye", 155.).unwrap()["checks"][0]["expected"],
+        end["expected"]
+    );
+    for x in [54.9971, 54.998, 55.00001, 55.003] {
+        assert!(check("shock", x).is_err());
+    }
+    for x in [0., 54.994, 54.997] {
+        assert!(
+            check("shock", x).unwrap()["checks"][0]
+                .get("usedAt")
+                .is_none()
+        );
+    }
+    assert!(check("shockPercent", 100.001).is_err());
+    assert!(check("shock", -0.000000001).is_err());
+}
+
+#[test]
 fn board_rejects_foreign_points_invalid_measurements_and_unreachable_stroke() {
     let rear = xy(-445., 12.);
     let a = preset(Layout::Horst, rear);

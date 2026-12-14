@@ -6,7 +6,7 @@ export {pinHull,span} from './hull'
 import {pt} from '../math'
 import {arc,tau} from '../print/circleArc'
 export type PinReading={point:string,axis:Axis|'eye',at:number,measured?:Pair}
-export type PinResult=PinReading&{expected:Pair,shock:number,travel:number,length:number,delta?:Pair,distance?:number}
+export type PinResult=PinReading&{usedAt?:number,expected:Pair,shock:number,travel:number,length:number,delta?:Pair,distance?:number}
 export const boardStops=(r:Report)=>[
  {name:'Extension',row:r.rows[0],code:'1',color:C.navy},
  {name:'Shock sag',row:r.sag,code:'2',color:C.orange},
@@ -81,6 +81,6 @@ export function boardTable(r:Report):DataTable{
  return {title:'Pivot board',columns,rows}
 }
 export function readingTable(rows:PinResult[]):DataTable{
- return {title:'Pivot readings',columns:['Point','Axis','At','Shock mm','Eye mm','Wheel rise mm','Expected X','Expected Y','Measured X','Measured Y','Delta X','Delta Y','Distance mm'],
-   rows:rows.map(t=>[t.point,t.axis,t.at,t.shock,t.length,t.travel,...t.expected,t.measured?.[0],t.measured?.[1],t.delta?.[0],t.delta?.[1],t.distance])}
+ return {title:'Pivot readings',columns:['Point','Axis','At','Shock mm','Eye mm','Wheel rise mm','Expected X','Expected Y','Measured X','Measured Y','Delta X','Delta Y','Distance mm','Exact endpoint if adjusted'],
+   rows:rows.map(t=>[t.point,t.axis,t.at,t.shock,t.length,t.travel,...t.expected,t.measured?.[0],t.measured?.[1],t.delta?.[0],t.delta?.[1],t.distance,t.usedAt])}
 }

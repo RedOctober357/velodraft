@@ -205,6 +205,7 @@ function PinChecks({point,select,close}:{point:string,select:(s:string)=>void,cl
    {err&&<div role="alert" className="flagged">{err}</div>}
    </fieldset>
    {latest?.delta&&<div ref={resultBox} className="pbResult" role="status"><div className="pbBetween"><b>{latest.point} · Difference</b><strong>{val(latest.distance,2)} mm</strong></div>
+     {latest.usedAt!=null&&Math.abs(latest.usedAt-latest.at)>1e-8&&<p>Rounded gauge limit · used {val(latest.usedAt,5)} mm</p>}
      <p>At {val(latest.length,2)} mm eye</p><p>Expected X {val(latest.expected[0],2)} · Y {val(latest.expected[1],2)}</p>
      <span>X {dir(latest.delta[0],'forward','back')}</span><span>Y {dir(latest.delta[1],'up','down')}</span>
    </div>}

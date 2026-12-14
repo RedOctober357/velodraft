@@ -99,6 +99,33 @@ impl Board {
     }
 }
 
+// Only an exact two-decimal stop on a gauge or a CSV can stand in for
+// an endpoint outside the stroke. Never round an interior observation.
+// Fused subtraction matches positive toFixed(2) even at decimal ties.
+fn gauge_reading(x: f64, lo: f64, hi: f64) -> Result<f64> {
+    check(
+        x.is_finite() && x >= 0.,
+        "Enter a nonnegative gauge reading.",
+    )?;
+    if (lo..=hi).contains(&x) {
+        return Ok(x);
+    }
+    let value = x.clamp(lo, hi);
+    let floor = (value * 100.).floor();
+    let label = (floor
+        + if value.mul_add(100., -floor) >= 0.5 {
+            1.
+        } else {
+            0.
+        })
+        / 100.;
+    check(
+        x == label || (x - value).abs() <= 1e-8,
+        "Position lies outside the modeled range for this gauge.",
+    )?;
+    Ok(value)
+}
+
 // Supplying readings is optional. Coordinates stay in the frame reference,
 // including with paired fork travel or the level-ground force convention.
 pub fn study(m: &Mechanism, args: &Value) -> Result<Value> {
@@ -129,12 +156,20 @@ pub fn study(m: &Mechanism, args: &Value) -> Result<Value> {
                 .into_iter()
                 .find(|i| KEYS[*i] == n)
                 .ok_or("Choose a point on the current linkage.")?;
-            let value = item["at"]
+            let input = item["at"]
                 .as_f64()
                 .ok_or("Enter the position for the pivot reading.")?;
             let axis = item["axis"]
                 .as_str()
                 .ok_or("Specify the axis of the pivot reading.")?;
+            let (low, high) = match axis {
+                "shock" => (0., m.stroke),
+                "travel" => (0., end.travel),
+                "shockPercent" | "travelPercent" => (0., 100.),
+                "eye" => (m.eye - m.stroke, m.eye),
+                _ => return Err("Use eye distance, shock compression or vertical travel.".into()),
+            };
+            let value = gauge_reading(input, low, high)?;
             let q = match axis {
                 "shock" => m.at(value)?,
                 "travel" => m.by_travel(value)?,
@@ -143,8 +178,11 @@ pub fn study(m: &Mechanism, args: &Value) -> Result<Value> {
                 "eye" => m.at(m.eye - value)?,
                 _ => return Err("Use eye distance, shock compression or vertical travel.".into()),
             };
-            let mut result = json!({"axis":axis,"at":value,"point":n,"shock":q.compression,
+            let mut result = json!({"axis":axis,"at":input,"point":n,"shock":q.compression,
                 "length":q.eye,"travel":q.travel,"expected":pair(q.p[i])});
+            if value != input {
+                result["usedAt"] = json!(value)
+            }
             if let Some(t) = item.get("measured") {
                 let xy: Pair = serde_json::from_value(t.clone())
                     .map_err(|_| "Enter a measured pair [X,Y] in mm.")?;
@@ -162,7 +200,7 @@ pub fn study(m: &Mechanism, args: &Value) -> Result<Value> {
     }
     Ok(
         json!({"layout":m.spec.layout,"board":board,"poses":poses,"checks":checks,
-     "basis":"BB at [0,0], X forward, Y up, mm. Keep the front triangle fixed. Sag is percent shock compression. Delta = measured minus expected.",
+     "basis":"BB at [0,0], X forward, Y up, mm. Keep the front triangle fixed. Sag is percent shock compression. Delta = measured minus expected. At retains the entered gauge setting. When a rounded end label falls just outside stroke, usedAt reports the exact stop.",
      "alignment":"Use the printed side. On each card the first pin is zero and the next is to its right. Keep all other pins on that card rigid. E to F is the variable eye distance.",
      "scope":"Planar paper model only. Check physical clearances, mounting and hardware separately."}),
     )

@@ -25,8 +25,8 @@ export function readPin(r:Report,point:string,axis:Ref,at:string,x:string,y:stri
  // terminal position. Only normalize the exact rounded end label.
  const fix=(n:number)=>n===Number(low.toFixed(2))&&n<low?low:n===Number(high.toFixed(2))&&n>high?high:n
  const value=fix(position)
- if(!Number.isFinite(value)||value<low-.00000001||value>high+.00000001)throw Error('Choose a reading from '+low.toFixed(2)+' to '+high.toFixed(2)+(axis.endsWith('Percent')?'%.':' mm.'))
- return {point,axis,at:Math.min(high,Math.max(low,value)),measured:[u,v]}
+ if(!Number.isFinite(value)||position<0||value<low-.00000001||value>high+.00000001)throw Error('Choose a reading from '+low.toFixed(2)+' to '+high.toFixed(2)+(axis.endsWith('Percent')?'%.':' mm.'))
+ return {point,axis,at:position,measured:[u,v]}
 }
 export function pastePins(r:Report,text:string){
  if(text.length>64000)throw Error('Paste up to 64 readings.')
