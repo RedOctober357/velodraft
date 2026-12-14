@@ -5,6 +5,20 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.19 · Inspect fitted joints and plan each moving tube
+
+2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.19) · [Source changes from v1.0.0-rc.18](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.18...v1.0.0-rc.19)
+
+- Open Tubes → Inspect cuts in 3D. Turn either end, then show its receiver. The side view, illustration, frame drawings and DXF now use the solved contours at fitted joints.
+- Import a down tube SVG under Finish → Decals. Scale in millimeters, place it from the BB, choose its colors and inspect it on the drive side in 3D. Try Samples / Ridge.svg.
+- Press Ctrl+K and choose BikeCAD shortcuts for direct routes to geometry, stay bends, wrap templates, fixture readings and prints.
+- In Moving arm practice rehearse the turn at each bend and check both stripes. Tube lengths, Stock planner, Estimate and the measurements tool now include each moving tube.
+- Start a fabrication job by hand and choose the first end independently of the raw measuring edge. Print the current arm job, stock layout, travelers, templates and guide cards together. Rework warnings repeat on the affected sheets.
+
+**At the bench**
+
+Use RC19 for embedded artwork, arm work records and moving-tube supplier numbers. A supplier number needs project version 8. Save a new copy. Reprint stock and job pages for your current setup. A held joint stays square in the preview. Verify the printed scale and physical mock-up before cutting.
+
 ## v1.0.0-rc.18 · Design and check both sides of a moving rear end
 
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.18) · [Source changes from v1.0.0-rc.17](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.17...v1.0.0-rc.18)
