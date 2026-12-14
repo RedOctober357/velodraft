@@ -9,6 +9,7 @@
       "hub": "boost"
     }
   },
+  "packet_review": {},
   "list_open_bikes": {},
   "read_open_bike": {
     "window": "<window from list_open_bikes>"

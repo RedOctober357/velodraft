@@ -21,6 +21,7 @@ export class Sheet{
  heading?:{stamp:number,revision:number}
  section?:string
  guides?:import('./guides').GuidePlan[]
+ checks?:import('./packetChecks').CheckRef[]
  review?:{count:number,holds:number,omitted:number,summary:string,page:number}
  tube?:string
  operation?:string

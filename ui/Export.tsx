@@ -1,6 +1,7 @@
 import {PrinterProfiles} from './PrinterProfiles'
 import {directionsFor,printerState} from './printers'
 import {PacketChanges} from './PacketChanges'
+import {PacketCheck} from './PacketCheck'
 import {PacketProof,PacketRecord,packetProof,packetLayout,copyLayout} from './print/changes'
 import {rememberPacket} from './packetHistory'
 import {History} from 'lucide-react'
@@ -208,6 +209,8 @@ export function Export(){
     <OutputTabs {...tabs}/>
     {kind==='Pack'&&<Button icon={History} className="packetJump" disabled={!proof||one||!!skip.size} onClick={()=>compare(true)}>Reprint changes</Button>}
     {kind==='Pack'&&(one||!!skip.size||proofIssue)&&<small className="reprintTip">{proofIssue?'Sheet codes unavailable. '+proofIssue:'Use all sheets and tiles to compare a packet.'}</small>}
+    {kind==='Pack'&&<PacketCheck pages={pages} scope={pack.scope||'all'} print={print} printers={prefs.printers}
+       one={one?index:undefined} skip={skip} sharingBike={v.sharing} go={n=>{show(n);toggle(false)}}/>}
     {kind!=='Pack'&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack'})}>Workshop packet</Button>}
     {['Stays','Rear','RearFull','Bends','Strips','Slayer'].includes(kind)&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:stayJob})}>Stay bench packet</Button>}
     {['Notching','Wrap','Sleeve','Guides'].includes(kind)&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:millJob})}>Mill and wraps packet</Button>}

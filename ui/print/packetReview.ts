@@ -1,5 +1,6 @@
 import {PrintCtx,C,Sheet,head,foot,newSheet,note,pageMargin} from './draft'
-export type Check=[string,string,string]
+import {labelFor,type Status,type Topic} from './packetChecks'
+export type Check=[Status,string,string,Topic?,string?,string?]
 type Row={status:string,area:string,lines:string[],height:number,number:number}
 const stripe=7.8
 const lineGap=4.5
@@ -19,8 +20,9 @@ function linesOf(note:string,width:number){
 }
 export function prepareReview(ctx:PrintCtx,q:Sheet,list:Sheet[],issues:Check[],sectionCount:number){
  const m=pageMargin(ctx),w=q.w-2*m,label=Math.max(24,Math.min(38,w*.16)),indent=label+21
- const unique=[...new Map(issues.map(i=>[JSON.stringify(i),i])).values()]
+ const unique=[...new Map(issues.map(i=>[JSON.stringify(i.slice(0,3)),i])).values()]
  unique.sort((a,b)=>statusOrder.indexOf(a[0])-statusOrder.indexOf(b[0]))
+ const refs=q.checks=unique.map(([status,area,,topic,part,end])=>({status,page:1,...labelFor(status,area,topic,part,end)}))
  const count=unique.length,holds=unique.filter(i=>i[0]==='HOLD').length,omitted=unique.filter(i=>i[0]==='Omitted').length
  const summary=[holds?holds+' hold'+(holds===1?'':'s'):'',omitted?omitted+' omitted':'',count>holds+omitted?(count-holds-omitted)+' to review':''].filter(Boolean).join('  ·  ')
  const items:Row[]=unique.flatMap(([status,area,text],i)=>{
@@ -35,6 +37,8 @@ export function prepareReview(ctx:PrintCtx,q:Sheet,list:Sheet[],issues:Check[],s
  })
  const draw=(page:Sheet,y:number,rows:Row[])=>{
    page.fill(m,y,w,stripe,C.dark)
+   const pageNumber=page===q?1:list.length+1
+   for(const row of rows)if(row.status!=='More')refs[row.number-1].page=pageNumber
    const l=m+2,r=l+21,t=l+indent
    for(const [x,title] of [[l,'Status'],[r,'Area'],[t,'What to check']] as const)page.text(x,y+5,title,2.9,C.paper,'bold')
    y+=stripe

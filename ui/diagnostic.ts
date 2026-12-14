@@ -10,6 +10,7 @@ import {Scene,firstPrefs,Doc,Pattern,Schedule} from './types'
 import {pdfFile} from './print/pdf'
 import {produce,Layout} from './print/book'
 import {forkJob} from './print/packet'
+import {packetSummary} from './print/packetChecks'
 import {forkDxf,frameDxf} from './output/dxf'
 import {csvSet} from './output/tables'
 
@@ -56,6 +57,14 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const task:Layout={kind:'Pack',id:'all',mode:'both',end:'A',record:true,onlyRecord:false,both:true,notch:false,pack:{weights:true,passes:true,mills:true,fit:true,layouts:true,records:true,stock:true,wraps:true}}
  const pages=produce(ctx,task)
  if(pages.length<29||!(s.m.reach===454))throw Error('Incomplete shop packet.')
+ const preview=packetSummary({pages,print:ctx.print,scope:'all',skip:new Set()})
+ const lease=await rpc<{ticket:string}>('packetShare',{manifest:preview})
+ if(!lease.ticket||JSON.stringify(preview).includes(next.name))throw Error('Packet privacy check failed.')
+ await rpc('packetRenew',lease)
+ await rpc('packetStop',lease)
+ let expired=false
+ try{await rpc('packetRenew',lease)}catch{expired=true}
+ if(!expired)throw Error('Revoked packet checks still active.')
  const sequence=passes(s.tubes.dt,pats,false)
  const last=sequence.rows.at(-1)
  if(!last||!last.flip||last.roll!==0||sequence.rows[1].roll!==90||

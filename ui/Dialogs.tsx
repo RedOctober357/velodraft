@@ -140,7 +140,7 @@ function Checks(){
  const {doc,s,g,m}=v
  const go=(area:string,target='')=>{
    v.dismiss()
-   if(area==='linkage'){v.go(target==='suspension-sweep'?'Clearance':'Suspension');if(target==='suspension-hardware')v.setSub(target);return}
+   if(area==='linkage'){v.go(target==='suspension-sweep'||target==='suspension-overlap'?'Clearance':'Suspension');if(target==='suspension-hardware')v.setSub(target);return}
    if(target.startsWith('cut/')){
      v.setNotch(area);v.setEnd(target.endsWith('/A')?'A':'B')
      v.go('Notching');v.setSub('find-notch/mill');return

@@ -1,4 +1,5 @@
 import {Check,prepareReview} from './packetReview'
+import {directionsFor} from '../printers'
 import {fullWrapPages} from './fullWrap'
 import {checklist,scopeIds,scopeName,scopeContext} from './bench'
 import {shopName,shortName,profile,tubeLabel} from '../types'
@@ -42,7 +43,7 @@ export function scaleTest(ctx:PrintCtx,landscape=false,profile?:string){
  const q=newSheet(ctx,profile==null?'Scale check':'Scale check · '+axis,landscape),m=pageMargin(ctx),w=q.w-m*2
  const label=profile==null?q.name:q.name+(profile?'   /   '+profile:'')
  const y=head(q,ctx,label,'Print at Actual size or 100%. Disable resizing and borderless enlargement. Record the page width X and height Y of the square.','1:1   /   '+(ctx.print.paper==='Roll'?'A3 roll test':ctx.print.paper)+'   /   mm')
- const x=q.w/2-50,top=(y+q.h-m-37-100)/2
+ const x=q.w/2-50,top=(y+q.h-m-35-100)/2
  q.box(x,top,100,100,.2,C.black)
  for(let i=0;i<=100;i++){
    const a=i%10===0?4:i%5===0?2:1
@@ -72,7 +73,7 @@ import {armSheets} from '../linkage/arm'
 import {motionSheets} from '../linkage/print'
 import {rockerFull,rockerSummary} from '../linkage/platePrint'
 import {plateIssues} from '../linkage/plates'
-import {notices} from '../linkage/model'
+import {held,val} from '../linkage/model'
 export const sectionDefaults={
  geometry:true,spec:true,cables:false,fork:true,forkFull:false,rockers:true,rockerFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
  stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
@@ -94,7 +95,14 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  const scoped=pack.scope!=='all',local=scoped?scopeContext(ctx,ids):ctx
  const hasPair=(prefix:string)=>ids.includes(prefix)||ids.includes(prefix+'L')
  const forkOnly=pack.scope==='fork'&&!pack.geometry&&!pack.spec&&!pack.fit&&!pack.gaps&&!pack.jig&&!pack.frame
- const issues:Check[]=s.issues.filter(a=>!forkOnly||a.area==='fork'||ids.includes(a.area)||a.area==='ht'||a.area==='headset'||a.area==='front').filter(a=>!a.target?.startsWith('cut/')&&(!pack.gaps||!a.target?.startsWith('suspension-'))).map(a=>[a.level==='error'?'HOLD':'Review',tubeLabel[a.area]?shortName(a.area):a.area,a.text])
+ const plateChecks=!!s.motion?.rockers?.length&&(pack.rockers||pack.rockerFull||pack.gaps)
+ const isPlate=(msg:string)=>s.motion?.rockers?.some(p=>plateIssues(p).some(v=>msg===p.key+' · '+v))
+ const issues:Check[]=s.issues.filter(a=>!forkOnly||a.area==='fork'||ids.includes(a.area)||a.area==='ht'||a.area==='headset'||a.area==='front')
+   .filter(a=>!a.target?.startsWith('cut/')&&(!pack.gaps||!a.target?.startsWith('suspension-'))&&!(plateChecks&&a.target==='suspension-hardware'&&isPlate(a.text)))
+   .map(a=>[a.level==='error'||a.target==='suspension-hardware'||a.target==='suspension-overlap'?'HOLD':'Review',tubeLabel[a.area]?shortName(a.area):a.area,a.text,
+     a.target==='suspension-hardware'?isPlate(a.text)?'plates':'shock':
+      a.target==='suspension-overlap'?'overlap':a.target==='suspension-sweep'?'clearance':
+      a.area==='fork'?'fork':a.area==='linkage'?'suspension':undefined,a.area])
  for(const warning of new Set(doc.sourceWarnings||[]))issues.push(['Import','Source',warning])
  const group=(title:string,list:Sheet[])=>{if(list.length)groups.push({title,pages:list})}
  const series=(title:string,list:string[],make:(i:string)=>Sheet[],operation='')=>group(title,list.flatMap(i=>{
@@ -114,15 +122,22 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(doc.design.linkage&&pack.gaps){
     if(!ctx.motion)throw Error('The suspension study must finish before the packet can be prepared.')
     group('Suspension study',motionSheets(ctx,ctx.motion))
-    for(const warning of notices(ctx.motion))if(!ctx.motion.hardware.rockers.some(p=>plateIssues(p).some(msg=>warning===p.key+' · '+msg)))issues.push(['Review','Suspension',warning])
+    for(const warning of ctx.motion.warnings)issues.push(['Review','Suspension',warning,'suspension','linkage'])
+    for(const msg of ctx.motion.hardware.holds)if(!isPlate(msg))issues.push(['HOLD','Suspension',msg,'shock','linkage'])
+    for(const g of held(ctx.motion)){
+      const overlap=g.value<0
+      const where=val(g.compression,2)+' mm shock and '+val(g.fork,2)+' mm fork'
+      const msg=`${g.check} · ${g.side} · ${val(g.value,2)} mm (need ${val(g.minimum,1)} mm) at ${where}.`
+      issues.push([overlap?'HOLD':'Review','Suspension',msg,overlap?'overlap':'clearance','linkage'])
+    }
  }
  const withPlates=!!s.motion?.rockers?.length
  if(withPlates&&(pack.rockers||pack.rockerFull||pack.gaps)){
    if(!ctx.motion&&(pack.rockers||pack.rockerFull))throw Error('Wait for the suspension study before preparing the rocker sheets.')
    for(const p of s.motion!.rockers!){
      const holds=plateIssues(p)
-     for(const msg of holds)issues.push(['HOLD',p.key+' plates',msg])
-     if(pack.rockerFull&&holds.length)issues.push(['Omitted',p.key+' templates','Resolve the rocker holds before printing full size.'])
+     for(const msg of holds)issues.push(['HOLD',p.key+' plates',msg,'plates'])
+     if(pack.rockerFull&&holds.length)issues.push(['Omitted',p.key+' templates','Resolve the rocker holds before printing full size.','plateTemplates'])
    }
    if(pack.rockers||pack.rockerFull&&s.motion!.rockers!.some(p=>plateIssues(p).length))group('Rocker dimensions',rockerSummary(ctx,ctx.motion!))
  }
@@ -151,14 +166,14 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  const extensions:string[]=[]
  for(const id of ids){
   const t=s.tubes[id],reason=checkProfile(profile(doc.design,id),t)
-  if(reason)issues.push([t.form_ok&&t.pattern_ok?'Review':'HOLD',shortName(id),reason+' · Check the tube stock and contour before cutting.'])
+  if(reason)issues.push([t.form_ok&&t.pattern_ok?'Review':'HOLD',shortName(id),reason+' · Check the tube stock and contour before cutting.','profile'])
   const sc=ctx.runs[id]
   if(sc&&!sc.error&&!sc.provisional&&(pack.cut||pack.stock||pack.rack||pack.guides||((pack.records||pack.strips)&&t.bends.length))){
-    if(blankAlert(sc))issues.push(['Review',shortName(id),blankAlert(sc)])
+    if(blankAlert(sc))issues.push(['Review',shortName(id),blankAlert(sc),'stock'])
     if(extension(sc))extensions.push(shortName(id)+' '+extension(sc)+' mm')
   }
   for(const p of ctx.pats.filter(p=>p.id===id)){
-    if(p.issue)issues.push(['HOLD',shortName(id)+' · '+p.end,p.issue])
+    if(p.issue)issues.push(['HOLD',shortName(id)+' · '+p.end,p.issue,'contour'])
     else if(p.approximation)issues.push(['Estimate',shortName(id)+' · '+p.end,'Changing oval. Its flat wrap is approximate. Check the shaped guide against an offcut.'])
   }
  }
@@ -173,9 +188,9 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  }
  if(pack.slayer&&ctx.slayer){
     group('Stay Slayer · paired setups',ctx.slayer.filter(p=>hasPair(p.pair)).flatMap(p=>{
-        for(const issue of p.holds)issues.push(['HOLD',p.pair.toUpperCase()+' pair',issue])
+        for(const issue of p.holds)issues.push(['HOLD',p.pair.toUpperCase()+' pair',issue,'slayer'])
         const tips=p.sides.some(t=>t.tip)
-        if(tips)for(const issue of p.tipHolds)issues.push(['HOLD',p.pair.toUpperCase()+' · A',issue])
+        if(tips)for(const issue of p.tipHolds)issues.push(['HOLD',p.pair.toUpperCase()+' · A',issue,'slayer'])
         if(p.preview)issues.push(['Review','Stay Slayer','Confirm fixture measurements before using a paired setup.'])
         return [slayerSheet(ctx,p),...tips?[slayerSheet(ctx,p,true)]:[]]
     }))
@@ -193,8 +208,8 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.guides)series('Tracing guides',jointIds,i=>{
     const card=guideCard(ctx,i)
     for(const g of card.guides||[]){
-       if(g.hold)issues.push(['Omitted',g.p.guideId,'Tracing STL · '+g.hold])
-       else if(g.changes.length)issues.push(['Review',g.p.guideId,'Tracing guide · '+g.changes.join(' · ')])
+       if(g.hold)issues.push(['Omitted',g.p.guideId,'Tracing STL · '+g.hold,'guide',g.p.id,g.p.end])
+       else if(g.changes.length)issues.push(['Review',g.p.guideId,'Tracing guide · '+g.changes.join(' · '),'guide',g.p.id,g.p.end])
     }
     return [card]
  },'guide')
@@ -207,7 +222,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
     }
     const ends=ctx.pats.filter(p=>p.id===i)
     if(ends.some(p=>!wrapIssue(p)))for(const p of ends){
-       if(!p.issue&&wrapIssue(p))issues.push(['Omitted',shortName(i)+' · '+p.end,'Paper wrap · '+wrapIssue(p)])
+       if(!p.issue&&wrapIssue(p))issues.push(['Omitted',shortName(i)+' · '+p.end,'Paper wrap · '+wrapIssue(p),'wrap'])
     }
     return wrapPages(ctx,ctx.pats,[i])
  },'wrap')
@@ -228,13 +243,18 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
    catch(error){issues.push(['Omitted','Frame layout',errorText(error)])}
  }
  if(pack.wraps)group('Fitting bands',fittingBands(local))
- if(full.length||groups.length>(pack.byTube?first:afterSetup)){
-   groups.splice(pack.byTube?first:afterSetup,0,{title:'Printer check',pages:[scaleTest(ctx)]})
- }
  if(pack.byTube){
     const sets=[...work,...full].flatMap(set=>set.pages)
     for(const id of ids)group(shopName(id),sets.filter(q=>q.tube===id))
  }else groups.push(...full)
+ // A driver can scale the same paper differently in landscape and portrait.
+ // Choose gauges from the unfiltered set, keeping tile indices stable when
+ // a partial reprint omits the last tile of a particular orientation.
+ const tests=directionsFor(groups.flatMap(g=>g.pages))
+ if(tests.length){
+   const pages=tests.map(d=>scaleTest(ctx,d==='landscape',''))
+   groups.splice(pack.byTube?first:afterSetup,0,{title:'Printer check',pages})
+ }
  if(!groups.length)throw Error('Choose at least one available section for your packet.')
  const q=newSheet(ctx,'Workshop packet'),m=pageMargin(ctx),w=q.w-m*2
  const list:Sheet[]=[q]

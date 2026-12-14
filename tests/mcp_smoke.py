@@ -24,6 +24,44 @@ async def run(exe):
                     assert bool(result.isError)==fail,(name,result.content[0].text[:200])
                     if fail:return result.content[0].text
                     return json.loads(result.content[0].text)
+                # No project is loaded. Verify that the packet-only exchange is
+                # independent from live design sharing and rejects free text.
+                assert next(t for t in listed.tools if t.name=='packet_review').annotations.readOnlyHint
+                await call('packet_review',fail=True)
+                previews=root/'Packet checks'
+                previews.mkdir(exist_ok=True)
+                ticket='1234-123456789012abcd'
+                f=previews/(ticket+'.review')
+                fixture=dict(version=1,mode='partial',paper='Letter',scope='stays',
+                      portrait='recorded',landscape='different',
+                      checks=[dict(page=1,status='HOLD',topic='contour',part='ssL',end='B')],
+                      blocks=[dict(first=1,last=1,section='contents',scale='reference',orientation='portrait',included=True),
+                              dict(first=2,last=2,section='printer',scale='gauge',orientation='portrait',included=True),
+                              dict(first=3,last=5,section='wrap',part='cs',scale='actual',orientation='portrait',included=False),
+                              dict(first=6,last=8,section='strip',part='ssL',scale='actual',orientation='landscape',included=True)])
+                f.write_text(json.dumps(fixture),encoding='utf8')
+                assert (await call('list_open_bikes'))['windows']==[]
+                v=await call('packet_review')
+                assert v['previewSheets']==8 and v['outputSheets']==5 and v['status']=='HOLD'
+                assert v['checks'][0]['part']=='Non-drive seatstay' and v['ticket']==ticket
+                assert v['sections'][2]['output'] is None and v['sections'][3]['output']==[3,5]
+                assert v['printer']['landscape']=='different' and v['printer']['actualSizeSheets']==3
+                assert v['printer']['missingTestOrientations']==['landscape']
+                vs=await call('packet_review',ticket=ticket,limit=1,offset=1)
+                assert vs['nextOffset']==2 and len(vs['sections'])==1 and not vs['checks']
+                for args in ({'ticket':'../other'},{'limit':0},{'offset':-1}):
+                    await call('packet_review',fail=True,**args)
+                from mcp.shared.exceptions import McpError
+                for args in ({'complete':True},{'file':'test.velo'}):
+                    try:
+                        await call('packet_review',**args)
+                        raise AssertionError('packet checks must never accept paths or completion')
+                    except McpError as e:
+                        assert 'property names' in str(e)
+                f.write_text(json.dumps({**fixture,'private':'Confidential 377'}),encoding='utf8')
+                assert 'Confidential' not in await call('packet_review',ticket=ticket,fail=True)
+                f.unlink()
+                await call('packet_review',fail=True)
                 catalog=await call('pivot_bearings')
                 assert catalog['scope']=={'builds':29,'inventories':15}
                 assert len(catalog['families'])==17 and sum(x['preset'] for x in catalog['families'])==13
@@ -275,7 +313,6 @@ async def run(exe):
                 for change in [dict(units='in'),dict(stock=360),dict(basis='manufacturer',source='file:///tmp/anything'),
                               dict(sections=tube['sections'][::-1]),dict(tube='bb')]:
                     await call('preview_tube_profile',fail=True,**(tube|change))
-                from mcp.shared.exceptions import McpError
                 try:
                     await call('preview_tube_profile',**tube,bends=[])
                     raise AssertionError('profile proposals must never accept bend changes')

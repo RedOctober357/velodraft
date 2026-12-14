@@ -705,7 +705,7 @@ pub fn component_checks(d: &Design, s: &mut Solved) -> Result<()> {
             s.flag(
                 "warning",
                 "linkage",
-                "suspension-sweep",
+                if g.value < 0. { "suspension-overlap" } else { "suspension-sweep" },
                 format!(
                     "{} · {} · {}. {:.2} mm, target {:.2} mm at {:.2} mm shock and {:.2} mm fork.",
                     g.check, g.side, g.detail, g.value, g.minimum, g.compression, g.fork

@@ -39,6 +39,10 @@ Check the initialized server version and `tools/list`. These examples target **1
 
 A new start replaces the private drawing, baseline, undo history and any live target in that server process. Avoid switching mid-task. Loading a saved copy breaks the connection to the original window. Multiple windows require a clear choice. If sharing changes, obtain a fresh snapshot. The optional file area is `%LOCALAPPDATA%\Velodraft\AI projects`. Access it through the sharing dialog. Keep the originals in their project folders.
 
+### Check a print preview privately
+
+For a print-only review, skip the design tools. Have the builder open **Workshop packet → Packet check → Share checks with AI**. Call `packet_review` with `{}` and use the returned ticket to keep later pages tied to that preview. This leaves the private design and undo history intact. Report holds and omissions before counts. See [packet review](packet-review.md) for permissions, pagination, skipped tiles and print orientation.
+
 ### A reproducible trial
 
 Use a fresh session for this example. No shared window is needed.

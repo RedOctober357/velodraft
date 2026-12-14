@@ -45,6 +45,7 @@ fn set_extension(mut path:PathBuf,ext:&str)->Result<PathBuf,String>{
 }
 pub struct Desktop{
     pub live:WindowShare,
+    checks:velodraft::packet_review::Lease,
     pub test:bool,
     pub ready:bool,
     pub exit:bool,
@@ -65,7 +66,7 @@ impl Desktop{
         let live=WindowShare::default();
         let draft=data_dir().join("Drafts").join(format!("{}.json",live.id));
         let folder=read_json(&data_dir().join("design-folder.json")).ok().and_then(|v|v.as_str().map(PathBuf::from));
-        Self{live,test,projects:Collection::default(),folder,ready:false,exit:false,known:HashMap::new(),recent,last_dir,launch,draft,keep_draft:false}
+        Self{live,test,checks:Default::default(),projects:Collection::default(),folder,ready:false,exit:false,known:HashMap::new(),recent,last_dir,launch,draft,keep_draft:false}
     }
     pub fn browse(&mut self,path:PathBuf)->Result<Value,String>{
         self.projects.begin(path.clone())?;
@@ -115,7 +116,7 @@ impl Desktop{
     fn remove_draft(&self){
         if self.draft.is_file(){let _=fs::remove_file(&self.draft);}
     }
-    pub fn finish(&self){self.live.stop();if !self.keep_draft{self.remove_draft();}}
+    pub fn finish(&mut self){self.checks.close();self.live.stop();if !self.keep_draft{self.remove_draft();}}
     fn save(&mut self,args:&Value,window:&Window)->Result<Value,String>{
         let doc=normalize(args["doc"].clone())?;
         solve_doc(&doc)?;
@@ -294,6 +295,9 @@ impl Desktop{
                 }
             }
             "prefs"=>{if a["prefs"].is_object(){save_json(&data.join("settings.json"),&a["prefs"],true)?;}}
+            "packetShare"=>return self.checks.publish(&a["manifest"]),
+            "packetRenew"=>self.checks.renew(a["ticket"].as_str().unwrap_or_default())?,
+            "packetStop"=>self.checks.revoke(a["ticket"].as_str().unwrap_or_default()),
             "share"=>return self.live.publish(&a["doc"],&a["shop"]),
             "shareOff"=>self.live.stop(),
             "poll"=>return self.live.poll(),

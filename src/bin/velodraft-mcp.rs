@@ -13,7 +13,7 @@ mod suspension;
 mod components;
 #[path="mcp/tubes.rs"]
 mod tube_profiles;
-const INSTRUCTIONS:&str="Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.";
+const INSTRUCTIONS:&str="Use new_bike, load_project or read_open_bike for design work. For anonymous packet checks, call packet_review directly. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.";
 fn tools()->Value{
     let s=json!({"type":"string"});
     let tube=json!({"type":"string","enum":["tt","dt","st","ht","bb","cs","csL","ss","ssL","brace","cbr","sbr","fs","fb","fbL","fc","fcL"]});
@@ -56,6 +56,8 @@ fn tools()->Value{
     };
     suspension::schemas(&mut add);
     rockers::schemas(&mut add);
+    add("packet_review","Read only the anonymous checklist for an active Workshop packet preview. In Print & export open Workshop packet → Packet check → Share checks with AI. No bike or file access required. Handles omitted pages, excluded tiles, hold locations and printer check status. If multiple previews are active choose the ticket. Page through both lists with nextOffset. Never mark a physical operation complete.",
+      json!({"ticket":{"type":"string","pattern":"^[a-fA-F0-9]{1,8}-[a-fA-F0-9]{12,32}$"},"offset":{"type":"integer","minimum":0,"maximum":6000},"limit":{"type":"integer","minimum":1,"maximum":100}}),&[],true);
     components::schemas(&mut add);
     tube_profiles::schemas(&mut add);
     add("list_standards","List built-in starter bikes and component presets. Request a category for full technical values.",json!({"category":{"type":"string","enum":["bikes","wheel","hub","shell","crank","fork","gearing","post","brake","headset","hanger","bar","stem"]}}),&[],true);
@@ -184,6 +186,7 @@ impl State{
                     o[k]=json!(rows.as_array().unwrap().iter().map(|r|json!({"id":r["id"],"title":r["title"]})).collect::<Vec<_>>());
                 }return Ok(o)
             }
+            "packet_review"=>return velodraft::packet_review::review(a),
             "pivot_bearings"=>return rockers::search(a),
             "list_tooling"=>return shop_tools::source(self.live.as_ref()),
             "describe_inputs"=>return Ok(describe()),

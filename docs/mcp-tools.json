@@ -5,7 +5,7 @@
     "version": "1.0.0-rc.13"
   },
   "protocolVersion": "2025-11-25",
-  "instructions": "Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
+  "instructions": "Use new_bike, load_project or read_open_bike for design work. For anonymous packet checks, call packet_review directly. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
   "tools": [
     {
       "name": "suspension_report",
@@ -637,6 +637,36 @@
               }
             },
             "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "packet_review",
+      "description": "Read only the anonymous checklist for an active Workshop packet preview. In Print & export open Workshop packet → Packet check → Share checks with AI. No bike or file access required. Handles omitted pages, excluded tiles, hold locations and printer check status. If multiple previews are active choose the ticket. Page through both lists with nextOffset. Never mark a physical operation complete.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "maximum": 6000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ticket": {
+            "pattern": "^[a-fA-F0-9]{1,8}-[a-fA-F0-9]{12,32}$",
+            "type": "string"
           }
         },
         "required": [],
