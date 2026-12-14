@@ -160,4 +160,18 @@ For bulk coordinates preview this patch on the unmodified Horst starter.
 
 If R must also move, the same patch can include `"g":{"rearMode":"horizontal","chainX":455,"bbMode":"drop","drop":12}` for an axle at [−455,12]. Any dimension changes must satisfy the frame’s active constraints and locks. Keep the patch returned by the solver for pivot and chip previews. A full report and hardware checks are still required after a trial.
 
-A rear assembly needs at least version 2. Custom fork or measured-section files use version 3, with or without rear suspension. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)
+A rear assembly needs at least version 2. Custom forks or measured sections need at least version 3. A retained plate specification, a per-pivot bearing selection or a shock drawing raises this to version 4 (RC14 or newer). Older projects keep the lowest applicable version. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)
+
+### Matched plates and shock projections
+
+Start from the Horst practice layout. This `preview_changes` example activates the [rocker pair](rockers.md) and the [transverse shock study](../research/shocks/README.md). Merge only the requested fields. Read `get_design` for the existing linkage first. Only use `new_bike` if you intend to replace the active server copy.
+
+```json
+{"patch":{"linkage":{"hardware":{"rocker":8,"plates":{"enabled":true,"gap":76,"seats":{"D":{"supportWidth":58,"shift":2}}},"banks":{"C":{"bearing":"3802"},"D":{"bearing":"6902"}},"shockFit":{"reference":"fox-x2-cross","flipped":false},"bodyAtF":false}}}}
+```
+
+- `linkage.hardware.rocker` is one plate thickness in mm. `plates.gap` and `secondGap` are clear inside spacings for the primary and secondary pairs. `edge` sets the stock outside the largest seat radius. `minimumWeb` checks stock between openings. `density` is g/cm³. Use `enabled:false` to retain a dormant pair or `plates:null` to remove it.
+- `plates.seats` is keyed by D/G frame supports and C/H/J arm ends. Use `face` of `inside`, `outside` or `through`, radial `land`, axial `recess`, `supportWidth` and `shift` toward drive. An arm end can `join` inboard or outboard. `offsets` are distances from center in [drive, non-drive] order. Confirm lug faces on each side. F uses its own shock mount and width.
+- `banks` is keyed by the layout’s A/B/C/D/G/H/J pivot letters. Specify a `bearing` by supported code or an object such as `{"id":15,"od":28,"width":7}`. `count` is the joint total. A bearing seat in each plate needs two. `gramsEach` is one measured unit. Changing the part clears a stale reading. Use `null` on a field to restore its default. [Surveyed codes and exclusions](../research/pivots/README.md)
+- `shockFit.reference` selects the drawing. `bodyAtF` chooses the mount end and `shockFit.flipped` rolls it 180°. `shockFit.measures` accepts measured dimensions keyed by the drawing. For example `{"drive":32.7,"other":35.2}` gives the reaches from center in the initial roll. Change one to `null` to clear it. A different drawing clears previous measurements. `shockFit:null` restores the generic shock. Keep the original force law, eye spacing and stroke unless explicitly changing them.
+- [Check suspension hardware](mcp-tools.md#check-suspension-hardware) gives dedicated previews. Check both the local trial and full `suspension_report`. Inspect the desktop drawing before using its paper outputs.

@@ -2,7 +2,7 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-**RC13, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
+**RC14, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
 | Phase | Where to try it | What has been checked |
 | --- | --- | --- |
@@ -12,6 +12,10 @@
 | [4](#4-estimate-build-cost) | Build tools → Estimate | Pricing, offcuts, missing rates, margin, frozen totals and customer export |
 | [5](#5-track-fabrication) | Build tools → Fabrication | Reopening, mill order, independent parts, setup changes and reprints |
 | [6](#6-design-full-suspension) | Suspension | Seven mechanisms, analytic and public references, hardware, sweeps, PDF, CSV, DXF and AI |
+
+## RC14 suspension and print additions
+
+[Rocker practice](rockers.md) covers a pair of side plates with bearings in the plates, the stack on each side, full-size mock-up sheets, nominal CAD outlines and a sweep with the shock. Compare the [frame bearing study](../research/pivots/README.md) and [shock drawing evidence](../research/shocks/README.md). [Packet check](packet-review.md) lists omissions, holds and scale checks and can share the selected preview with an assistant.
 
 ## RC13 workshop additions
 
@@ -47,13 +51,13 @@ The [offcut log](framebuilders-guide.md#topic-offcuts) keeps observations with t
 
 A [job](framebuilders-guide.md#topic-traveler) starts from a saved drawing. Print a part traveler with the physical end order and setup. Record observations, holds, rework and actual completion. Revisions identify affected steps and replacement pages while preserving earlier entries.
 
-**Next** — Walk through both mill orders, both sides and a setup change on scrap with an actual shop fixture. Consider a read-only AI packet review that excludes prices and customer data. An AI client should never mark physical work done from the drawing.
+**Next** — Walk through both mill orders, both sides and a setup change on scrap with an actual shop fixture. Check a revised mock-up against its printed packet. An AI client should never mark physical work done from the drawing.
 
 ## 6. Design full suspension
 
 Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the stroke and compare the result with independent readings. The example in **Horst reference** uses a permitted public dataset. Direct Linkage X3 agreement and physical validation are outstanding. The moving components are design studies with no machining templates.
 
-**Next** — Validate a scratch design in X3 under matched assumptions. Compare measured wheel paths, leverages, spring response and clearance on a physical prototype. Add hardware detail from verified drawings, then reassess manufacturing outputs. Native X3 project import is deferred.
+**Next** — Validate a scratch design in X3 under matched assumptions. Compare measured wheel paths, leverages, spring response and clearance on a physical prototype. Add a pivot board for comparing the moving bodies with the actual bench layout. Check pocket depth, spacer width and holder access on physical samples. Native X3 project import is deferred.
 
 ## What carries across releases
 

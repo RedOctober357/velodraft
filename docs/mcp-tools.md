@@ -1,10 +1,10 @@
-# RC13 MCP tool directory
+# RC14 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect Codex](mcp.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. RC13 advertises 47 tools. Of these, 36 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. RC14 advertises 51 tools. Of these, 40 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -15,6 +15,8 @@ The installed server’s `tools/list` is authoritative. RC13 advertises 47 tools
 | Review a sourced part | [`component_fields`](#component_fields) · [`preview_custom_component`](#preview_custom_component) · [`propose_custom_component`](#propose_custom_component) · [`preview_tube_profile`](#preview_tube_profile) · [`propose_tube_profile`](#propose_tube_profile) |
 | Check parts and fit | [`compare_build`](#compare_build) · [`compare_posts`](#compare_posts) · [`saddle_trial`](#saddle_trial) · [`fit_limits`](#fit_limits) · [`frame_swap`](#frame_swap) · [`travel_curve`](#travel_curve) · [`slider_range`](#slider_range) |
 | Design rear suspension | [`suspension_report`](#suspension_report) · [`preview_pivot`](#preview_pivot) · [`preview_flip_chip`](#preview_flip_chip) · [`tune_linkage`](#tune_linkage) |
+| Check suspension hardware | [`pivot_bearings`](#pivot_bearings) · [`rocker_study`](#rocker_study) · [`shock_fit`](#shock_fit) |
+| Review a print preview | [`packet_review`](#packet_review) |
 | Place fittings and reliefs | [`preview_fittings`](#preview_fittings) · [`boss_layout`](#boss_layout) · [`preview_reliefs`](#preview_reliefs) |
 | Lay out stays and tooling | [`list_tooling`](#list_tooling) · [`fixture_setup`](#fixture_setup) · [`fork_setup`](#fork_setup) · [`preview_die_setup`](#preview_die_setup) · [`bend_schedule`](#bend_schedule) · [`preview_stay_joint`](#preview_stay_joint) · [`preview_stay_tail`](#preview_stay_tail) · [`preview_flange`](#preview_flange) · [`stay_slayer`](#stay_slayer) |
 | Read notches and create guides | [`miter_setups`](#miter_setups) · [`export_guide`](#export_guide) |
@@ -349,6 +351,50 @@ Try an X and Y offset in mm at the frame shock eye. Review the rotated pose, `ch
 ```
 
 This is a bounded grid search around one unlocked pivot. Goals use vertical travel, mean leverage, progression, maximum rearward movement, or squat, rise and kick at shock sag. Check the attempt counts, rejected gaps, candidate distances and holds. An empty trial list means no sampled point qualified.
+
+## Check suspension hardware
+
+### pivot_bearings
+
+**Read only** · [Directory](#directory)
+
+```json
+{"brand":"Yeti","model":"SB140","zone":"upper","sources":true}
+```
+
+No drawing is required. Filter the local [bearing study](../research/pivots/README.md) by brand, model, zone, code or dimensions. `scope` is the denominator before size filters. `builds` counts models and materials, `inventories` collapses repeated combinations of sizes and quantities. Ask for `sources` to inspect placements and distinguish an explicit service part from a general supplier relationship. Confirm the exact part, variant and width. Only families marked `preset` can be used by code.
+
+### rocker_study
+
+**Read only** · [Directory](#directory)
+
+```json
+{"hardware":{"plates":{"enabled":true,"gap":76,"seats":{"D":{"supportWidth":58,"shift":2}}},"rocker":8,"banks":{"C":{"bearing":"3802"},"D":{"bearing":"6902"}}}}
+```
+
+Start with the Horst practice layout. With `{}` inspect the existing design. With `hardware` inspect a trial and use `patch` for an optional `preview_changes` call. Read `holds`, `belowTarget`, `plateGaps` and each pair’s `templateStatus`. Pick a side and face in `views` before using a center. Stack values are drive first, then non-drive. A negative spacer is an overlap. The trial above shifts the frame support 2 mm toward drive. See [plate coordinates and checks](rockers.md).
+
+### shock_fit
+
+**Read only** · [Directory](#directory)
+
+```json
+{"reference":"fox-x2-cross"}
+```
+
+Call with `{}` before opening a drawing to list [shock references and datums](../research/shocks/README.md). With a suspension design, supply an ID or `current` for an active drawing. Optional `measures` override individual values. Compare the four `positions` by head E/F and `flipped`. Check `holds`, `eyes`, `reservoir`, `body` and `otherReviews` before using a position’s `patch`. A positive gap may still miss its target. Use the measured hardware and check the physical assembly.
+
+## Review a print preview
+
+### packet_review
+
+**Read only** · [Directory](#directory)
+
+```json
+{}
+```
+
+The builder opens **Workshop packet → Packet check → Share checks with AI**. This grants access to a limited report for the current preview. No drawing is required. Match the `ticket` if more than one report is shared. Keep the same ticket while paging with `offset` and `limit`. Report holds, excluded tiles, missing templates, preview and output page numbers and scale checks. Refresh after a change. See [privacy, fields and limits](packet-review.md).
 
 ## Place fittings and reliefs
 

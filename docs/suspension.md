@@ -40,7 +40,7 @@ Stroke,55
 - E and F set the actual eye spacing. Changing the eye-to-eye field moves E along the eye axis. Lock EF to retain the distance when placing one eye.
 - R belongs to the frame geometry. Moving it sets horizontal rear center and BB drop. Recheck the entire bike after a move.
 - Choose **Preview coordinates** and inspect the numbers, full-bike preview and warnings. **Pin current & apply** records the entire trial as one change. Ctrl+Z reverses it.
-- The pin is a working reference for this view. Save a separate project if you want to keep a design. Classic hardtails use version 1 and linkage projects need version 2 or later. A [custom fork](custom-forks.md) or [measured tube sections](stock-profiles.md) on either bike require version 3 and RC13 or newer. Restoring a hardtail brings back its stored stay specifications. Recheck their fit and the joint holds against any frame changes.
+- The pin is a working reference for this view. Save a separate project if you want to keep a design. Classic hardtails use version 1 and linkage projects need version 2 or later. A [custom fork](custom-forks.md) or [measured tube sections](stock-profiles.md) on either bike require at least version 3 and RC13 or newer. A matched pair specification, bearing override or shock drawing increases that to version 4 and RC14 or newer. Restoring a hardtail brings back its stored stay specifications. Recheck their fit and the joint holds against any frame changes.
 
 ## Compare curves
 
@@ -72,6 +72,8 @@ These are calculated values for the unchanged trail starter. Its force calculati
 ## Check real hardware
 
 ![The 3D witness view marks the surfaces at the closest sampled position](images/movingGaps.png)
+
+Use **Rocker practice** to try [a matched rocker pair](rockers.md). Choose the drive or non-drive side and which face is up before reading coordinates. Use the section for mounting gaps. Choose **Compare shocks** to test the head at E and F with either roll. Check holds, measured dimensions and nearby components on the complete bike. See the [shock drawing references](../research/shocks/README.md).
 
 1. **Hardware.** Enter shock body dimensions, body end, shaft, reservoir and offsets. Check each mount’s type, bushing width, gap, spacers and fasteners. Review bearing banks, drive and non-drive offsets, link stock, flare and bridge assumptions. Check the gap again after each change.
 2. **Clearances.** Select a pair. Read the side, shock compression, fork compression, wheel travel and closest points. Switch to 3D and look along the two marked surfaces. The default sweep starts with 61 rear positions, includes separate front checks and refines near minima. A sampled minimum can miss an interference.
@@ -116,4 +118,4 @@ Open **Horst reference** and choose **Suspension → Check data**. This example 
 
 Bike coordinates and [fixture coordinates](fixture-systems.md) share the BB origin and use positive forward and up. The jig table follows the selected fixture axes before corrections. R1 reads positive **backward** on an X/Y tower or along the arm on a Type 2. Use the fixture page for the actual scale settings and check any custom stop or adapter separately.
 
-**Planning limits** — Mount supports in the drawing are schematic. Round link and tire envelopes, bearing spans, shock dimensions, hose chords and mass estimates cannot verify the complete physical assembly. Review motion, end stops, clearances, load paths, welds, fasteners and fatigue independently. RC13 omits moving-link machining, strength certification and full-bike 3D export.
+**Planning limits** — Mount supports in the drawing are schematic. Round link and tire envelopes, bearing spans, shock dimensions, hose chords and mass estimates cannot verify the complete physical assembly. Review motion, end stops, clearances, load paths, welds, fasteners and fatigue independently. RC14 omits moving-link machining, strength certification and full-bike 3D export.

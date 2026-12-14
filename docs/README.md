@@ -1,6 +1,6 @@
 # Velodraft documentation
 
-**Windows x64 · 1.0.0-rc.13** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-1.0.0-rc.13-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Quick-Start-RC13.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.0.0-rc.14** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.14/Velodraft-1.0.0-rc.14-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.14/Velodraft-Quick-Start-RC14.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
@@ -10,11 +10,13 @@
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [74 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [79 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
 | Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
+| Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |
+| Check one print set | [Packet review and AI sharing](packet-review.md) |
 | Design a moving rear end | [Suspension walkthrough](suspension.md) · [Compare independent readings](suspension.md#compare-linkage-x3-or-independent-readings) |
 | Review a stay issue, quote or work order | [Review pair](framebuilders-guide.md#topic-pairs) · [Build tools](framebuilders-guide.md#chapter-5) |
 | See what comes next | [Release status and next checks](roadmap.md) · [What shipped when](../CHANGELOG.md) |
@@ -38,6 +40,8 @@
 | Create and import | [Starting dimensions](framebuilders-guide.md#topic-new), mixed wheels, 32-inch options, supported .bcad imports, .velo projects, folder search and workshop review with **Ctrl+B** | New bike, shared snapshot or a file in AI projects. No general folder scan. |
 | [Suspension](suspension.md) | Seven editable layouts, motion plots, independent readings, gear sweeps, brake and idler options, mounting stacks, gaps, flip chips, targets and study sheets | New designs, `get_design` group `linkage`, motion reports, exact readings, pivot and chip previews, bounded search and reviewed patches. |
 | [Build tools](framebuilders-guide.md#chapter-5) | Test bends, scale readings, whole builds, private estimating, frozen quotes and fabrication records | `compare_build` for part changes. The private record book and physical work status are local to the editor. |
+| [Suspension hardware](rockers.md) | Matched plate pairs, bearing survey and measured banks, spacer sections, shock fitting trials, full-size paper mock-ups and nominal CAD profiles | `rocker_study`, `pivot_bearings`, `shock_fit` and reviewed `linkage.hardware` patches. |
+| [Packet checks](packet-review.md) | Jump to issues, review skipped tiles and scale readings, share the limited report for this preview | `packet_review` with an independent ticket. |
 | Geometry and fit | Nine front constraint pairs, rear length and gap, BB references, [fork and wheel swaps](framebuilders-guide.md#topic-forks), sag, 3D inspection, fit and clearance studies | Read inputs and solved points, preview changes, study tire limits, fork travel, slider positions and fixed-frame swaps. |
 | Parts | [OneUp V3](framebuilders-guide.md#topic-post), [bars and cuts](framebuilders-guide.md#topic-bars), FOX Factory gold stanchions, 8-bolt cranks, chainline and boots, wireless and wired [drivetrains](framebuilders-guide.md#topic-drivepicker) | Look up presets, try choices, compare posts and saddle position, inspect compatible local library items. |
 | [Estimated weight](framebuilders-guide.md#topic-weights) | Compare bare frame, components and complete build, enter weighed grams, print a weight sheet or save CSV | Read item sources, preview component overrides and inspect changes to either total. |
@@ -87,7 +91,8 @@ Use **Slider practice** in the editor to try the [sliding dropout exercise](fram
 
 - Save open work and exit the old app. Keep project files outside the extracted program folder. Back up projects and [shop settings](framebuilders-guide.md#topic-backup) separately. Extract the new version into its own folder, then open a copy of a familiar bike. Check **Settings → What’s new**.
 - Local settings, previous saves, recovery data and AI projects live under `%LOCALAPPDATA%\Velodraft`. A workshop backup is separate from your project drawings. It can include measured stock and setup history, customer and supplier text, prices, quotes and work logs with packet records. Keep it private. If using MCP, check that the registered path points to the intended server and start a fresh session.
-- **Custom forks and measured sections** use version 3 and require RC13 or newer. Other rear suspension designs use version 2 and require RC12 or newer. Other hardtails use version 1. Keep a copy before conversion and retain the original when testing an import.
+- **Plate settings, bearing overrides and shock drawings** require version 4 and RC14 or newer.
+- **Custom forks and measured sections** use at least version 3 and require RC13 or newer. Other rear suspension designs use version 2 and require RC12 or newer. Other hardtails use version 1. Keep a copy before conversion and retain the original when testing an import.
 - **RC1–RC4 users** should regenerate cut lists, bender records, strips and affected packets. Earlier allowances could miss a projecting tip. [See the reprint warning](../CHANGELOG.md).
 - For a held joint, check the [joint inspection](../README.md#resolve-a-held-stay-joint) before assuming a tool or printer problem. For a missing component or import detail see [legacy drawing coverage](coverage.md#reading-legacy-drawings).
 
