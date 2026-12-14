@@ -1,6 +1,6 @@
 # Velodraft with Codex
 
-[RC12 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [41-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
+[RC13 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [47-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
 
 The optional server uses standard input and output. It uses the same geometry engine as the editor. There is no HTTP service. The Windows application and the server need to run as the same Windows account for sharing.
 
@@ -16,7 +16,7 @@ codex mcp get velodraft
 
 Use a fresh Codex session after registration. Keep the executable at the registered location. If the entry is already in use by another server, inspect it before changing the configuration. [Codex MCP reference](https://developers.openai.com/codex/mcp/)
 
-For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh RC12 connection should identify version `1.0.0-rc.12` and return 41 tools including `stay_slayer` and `miter_setups` with `firstEnd`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
+For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh RC13 connection should identify version `1.0.0-rc.13` and return 47 tools including `stay_slayer` and `miter_setups` with `firstEnd`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
 
 For a first read-only test, ask the client to call `list_standards` with `{"category":"hub"}` and confirm Boost is listed. Then ask for `list_open_bikes`. An empty window list is expected until sharing is on. The [AI guide](ai-start.md) includes a complete example without a desktop window.
 
@@ -35,6 +35,14 @@ Try these prompts with the practice copies.
 - “Show the top tube setup at both ends with square at 90 degrees. Give the free-end direction, both stripe clocks and any limits on the receiver.”
 - “Preview 5 mm more reach. Hold stack, check the front-center, and show a change table. Submit a proposal after the checks.”
 - “Use the active shop profile to review the fixture readings and die assignments. Do not change the drawing.”
+
+## Reusable components, tube drawings and forks
+
+Start with an unchanged `read_open_bike` snapshot. Use [the component workflow](ai-start.md#add-a-part-from-a-source) for a specific part and [the supplier workflow](ai-start.md#read-a-supplier-drawing) for a tube. The AI client reads any external web page or PDF. Velodraft receives fields, dimensions and a source label. It does not fetch that URL. Do not include private access links, credentials or sensitive notes in a reusable preset.
+
+Previewing creates a review token. A proposal sends the exact preview back to the same shared revision. A pending proposal never silently installs a preset. Choose **Save to library**, **Apply once** or **Save & apply** in Velodraft. Review any unfilled fields before transferring a part to a different bike.
+
+For a fork built from tubing, use [fork_setup](mcp-tools.md#fork_setup) on a copy. Select `fb` and `fbL` separately for cuts. For an independent fixture, see [fixture_setup](fixture-systems.md). Workshop settings must be shared explicitly to use local zero corrections.
 
 ## Suspension and build records
 
@@ -73,11 +81,12 @@ Read `orientationChanges` and `holds` first. Changed blanks include nominal star
 | --- | --- |
 | Select a working copy | `list_open_bikes`, `read_open_bike`, `list_projects`, `load_project`, `new_bike` |
 | Inspect standards and inputs | `list_standards`, `find_components`, `describe_inputs`, `get_design`, `measurements` |
+| Review components and tube profiles | `component_fields`, `preview_custom_component`, `propose_custom_component`, `preview_tube_profile`, `propose_tube_profile` |
 | Compare whole builds | `compare_build` |
 | Study rear suspension | `suspension_report`, `preview_pivot`, `preview_flip_chip`, `tune_linkage` |
 | Evaluate fit | `compare_posts`, `saddle_trial`, `fit_limits`, `travel_curve`, `frame_swap`, `slider_range`, `boss_layout`, `preview_fittings`, `preview_reliefs` |
 | Plan fabrication | `preview_stay_joint`, `preview_stay_tail`, `bend_schedule`, `preview_flange`, `stay_slayer`, `miter_setups`, `export_guide` |
-| Read shop settings | `list_tooling`, `fixture_setup`, `preview_die_setup` |
+| Read shop settings | `list_tooling`, `fixture_setup`, `fork_setup`, `preview_die_setup` |
 | Review and edit | `preview_changes`, `patch_design`, `apply_component`, `compare_design`, `undo_change` |
 | Deliver an edit | `propose_changes`, `save_copy` |
 
@@ -87,4 +96,4 @@ Use `tools/list` for the installed schemas. Check solver warnings, missing surfa
 
 For the pinned Stay Slayer and actual dropouts on a dummy axle, start with `stay_slayer` and `{"pinned":true,"rod":false}`. Enter the dimensions of the actual fixture. Check the reference, pivot, sides and holds for each pair. [See the workshop exercise](framebuilders-guide.md#topic-slayer).
 
-For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [RC12 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.
+For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [RC13 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.

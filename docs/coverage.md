@@ -1,6 +1,6 @@
 # Coverage and workshop checks
 
-[RC12 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[RC13 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
 
@@ -17,6 +17,14 @@ Velodraft is a working design tool. It does not implement every BikeCAD feature.
 Start with **Horst practice** or choose a layout in **New bike**. The seven [linkage studies](suspension.md) cover pivot entry, travel, gearing, brake response, spring rate, sampled clearances, hardware and coordinate exports. The solver flags limits such as a toggle or short stroke. Read the completion status before comparing two travel curves. A separate Horst reference checks the solver against independent data. Its parts and frame can conflict.
 
 A moving rear assembly changes the applicable drawings. Fixed-stay cut lengths and miters cannot describe these links. Use the study sheets for mockup and verify joint paths, shock clearance, both crank sides, brake hose travel, bearing and fastener access with real hardware. This release does not produce machining drawings for moving links or assess strength or fatigue.
+
+## Custom rigid forks and cable sketches
+
+The [fork builder](custom-forks.md) models two mirrored blades, a steerer and either unicrown miters, segmented crown tubes or measured socket seats. A rake bend can be combined with a unicrown shoulder bend. Crown tubes share stock. Blade stock is also shared even if the rear stays are independent. Local upper and lower tangents determine the angle of each miter. Orthographic projections can shorten oblique features. Use the bend-plane views and developed schedule to locate a bend.
+
+Measured fork stock, component masses, jig zeros, caliper and brake mounts, actual sockets, hood shapes, rim and spoke envelopes and material suitability remain workshop checks. The tire model uses a round cross section. Verify the real opening through the crown and with the wheel turned. The fixture page gives targets until a calibration is checked in this shop. The [frame fixture](fixture-systems.md) has independent references.
+
+The [cable editor](cable-routing.md) follows attachment points in a two-dimensional projection. Steering, compound bends, required service loops, slack for travel, fittings and strain relief need a physical check. Sketch points are independent of hardware. The routing sheet is unsuitable for ordering or cutting hose to a final length.
 
 ## Component assumptions
 
@@ -52,6 +60,10 @@ The A crop runs from the usable end to the finished longest tip. The rough blank
 A nonzero stock length on the drawing reserves a dedicated length for planning. An identical measured rack entry is counted first. Each shaped or butted tube uses one piece. Matching uses the material, density setting, stock ID, both end sections and nominal gauges. Confirm the actual lot and each measurement. A taper warning requires an independent check against the real tube. An incompatible or unavailable stock length cannot supply a shared cut.
 
 Shared cuts require a positive kerf and constant section. The planner compares possible subsets per physical bar and maximizes the number of blanks, then covered length. Ties favor fewer bars and less stock. For shared cuts it rounds lengths and kerf up to hundredths of a millimeter and usable length down. The final separating cut is included before counting the remnant. Read the physical A and B positions from one end. Review the feed letter separately. This is one job at a time. A filtered packet can reuse stock shown in another packet. No amounts are reserved across jobs or automatically deducted. The head tube and bottom bracket shell have separate stock reports.
+
+The [section editor](stock-profiles.md) uses 2–32 developed stations from the usable A edge. The outer profile changes continuously between the given dimensions. Shape changes can place the cut across a transition. Inspect the local section and the resulting hold or approximation. The wall schedule is separate. Enter the outside radius for square and rectangular stock. Verify unmeasured forming, twist and corner thinning on the physical part.
+
+The tube length table uses the longest and deepest rim points independently of which side they fall on. Stripe distances give local checks. Use the rough blank and allowances for stock planning.
 
 ## Comparing saved designs
 
@@ -90,6 +102,8 @@ A negative gap blocks the edit. A small positive gap below the design target req
 ## Tube orientation
 
 A and B identify physical ends. Changing the feed direction leaves those labels in place. For both stays, A is the rear dropout. For a conventional top tube A meets the seat tube and B meets the head tube. For a down tube A meets the BB region.
+
+The operator setup projects the selected cylindrical saw against the local stock contour with its actual tilt and offset. A tapered receiver can still require filing. The preview cannot predict tool runout, workholding or the shape of a hand-finished joint. Select the illustration to withdraw the saw. At the end view, **Top**, **You**, **Table** and **Away** refer to the mill. The blue single and orange pair must agree with the indicated cut end. On fork blades, mark both ends installed and follow the separate transfer instruction.
 
 The indexed single and double stripes are physical marks. Their clocks are read looking into the cut end toward the stock. The operator view places the cutter on the left and stock on the right. At 90° included the stock is square, and the off-square reading is 0°. Follow the stated free-end direction independently of either angle. A second receiver at one end can require a new setup before turning the stock end for end.
 

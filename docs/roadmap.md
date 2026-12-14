@@ -2,7 +2,7 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-**RC12, December 13, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
+**RC13, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
 | Phase | Where to try it | What has been checked |
 | --- | --- | --- |
@@ -12,6 +12,12 @@
 | [4](#4-estimate-build-cost) | Build tools → Estimate | Pricing, offcuts, missing rates, margin, frozen totals and customer export |
 | [5](#5-track-fabrication) | Build tools → Fabrication | Reopening, mill order, independent parts, setup changes and reprints |
 | [6](#6-design-full-suspension) | Suspension | Seven mechanisms, analytic and public references, hardware, sweeps, PDF, CSV, DXF and AI |
+
+## RC13 workshop additions
+
+The [fork builder](custom-forks.md), [cable editor](cable-routing.md), [independent frame fixtures](fixture-systems.md), [formed tube profiles and length summary](stock-profiles.md) and [sourced component review](ai-start.md#add-a-part-from-a-source) are available. The same release adds an operator view that projects the actual selected cutter across the stock. The six priorities below describe the earlier build and suspension work.
+
+**Next** — Compare the fork sheet against a measured assembly and fixture. Exercise additional real supplier drawings. Check cable slack on a moving mock-up and compare the independent fixture readings to the physical tooling. The input dimensions, fixture zeros and physical shop results must be established separately.
 
 ## 1. Review both stays
 

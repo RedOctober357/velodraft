@@ -1,6 +1,6 @@
 # Design a rear suspension in Velodraft
 
-[Start here](README.md) · [Practice lessons](framebuilders-guide.md#chapter-9) · [Engineering references](linkage-design.md) · [AI workflow](ai-start.md#design-a-horst-four-bar) · [Coverage](coverage.md)
+[Start here](README.md) · [Practice lessons](framebuilders-guide.md#chapter-10) · [Engineering references](linkage-design.md) · [AI workflow](ai-start.md#design-a-horst-four-bar) · [Coverage](coverage.md)
 
 **First exercise** — Open **Horst practice** from the Example designs folder. Save your own copy. Open **Suspension**, click **Pin**, select B near the rear dropout, and change X from −423 to −420 mm. At **Sag**, inspect the axle, the plot overlays and the minimum gaps on both sides. Undo once to return B to its original position.
 
@@ -40,7 +40,7 @@ Stroke,55
 - E and F set the actual eye spacing. Changing the eye-to-eye field moves E along the eye axis. Lock EF to retain the distance when placing one eye.
 - R belongs to the frame geometry. Moving it sets horizontal rear center and BB drop. Recheck the entire bike after a move.
 - Choose **Preview coordinates** and inspect the numbers, full-bike preview and warnings. **Pin current & apply** records the entire trial as one change. Ctrl+Z reverses it.
-- The pin is a working reference for this view. Save a separate project if you want to keep a design. Hardtails remain version 1. Projects with linkage use version 2 and require RC12 or newer. Restoring a hardtail brings back its stored stay specifications. Recheck their fit and the joint holds against any frame changes.
+- The pin is a working reference for this view. Save a separate project if you want to keep a design. Classic hardtails use version 1 and linkage projects need version 2 or later. A [custom fork](custom-forks.md) or [measured tube sections](stock-profiles.md) on either bike require version 3 and RC13 or newer. Restoring a hardtail brings back its stored stay specifications. Recheck their fit and the joint holds against any frame changes.
 
 ## Compare curves
 
@@ -83,7 +83,7 @@ These are calculated values for the unchanged trail starter. Its force calculati
 
 ### Record an X3 comparison for Horst practice
 
-[Interactive offline worksheet](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Horst-check-RC12.html) · [Fillable Letter PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Horst-check-RC12-Letter.pdf) · [Fillable A4 PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Horst-check-RC12-A4.pdf)
+[Interactive offline worksheet](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Horst-check-RC13.html) · [Fillable Letter PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Horst-check-RC13-Letter.pdf) · [Fillable A4 PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Horst-check-RC13-A4.pdf)
 
 These supplemental files match the **unchanged desktop Horst practice** starter. The browser experiment uses different pivot locations and a different mass height. If you edited the bike, take its actual coordinates and settings from its own study sheets.
 
@@ -116,4 +116,4 @@ Open **Horst reference** and choose **Suspension → Check data**. This example 
 
 Bike coordinates and [fixture coordinates](fixture-systems.md) share the BB origin and use positive forward and up. The jig table follows the selected fixture axes before corrections. R1 reads positive **backward** on an X/Y tower or along the arm on a Type 2. Use the fixture page for the actual scale settings and check any custom stop or adapter separately.
 
-**Planning limits** — Mount supports in the drawing are schematic. Round link and tire envelopes, bearing spans, shock dimensions, hose chords and mass estimates cannot verify the complete physical assembly. Review motion, end stops, clearances, load paths, welds, fasteners and fatigue independently. RC12 omits moving-link machining, strength certification and full-bike 3D export.
+**Planning limits** — Mount supports in the drawing are schematic. Round link and tire envelopes, bearing spans, shock dimensions, hose chords and mass estimates cannot verify the complete physical assembly. Review motion, end stops, clearances, load paths, welds, fasteners and fatigue independently. RC13 omits moving-link machining, strength certification and full-bike 3D export.

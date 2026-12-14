@@ -1,4 +1,4 @@
-// Build the RC12 desktop comparison card. Run from the repository root.
+// Build the RC13 desktop comparison card. Run from the repository root.
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {existsSync} from 'node:fs'
@@ -7,11 +7,11 @@ import {chromium} from 'playwright-core'
 import {PDFDocument,StandardFonts,TextAlignment,rgb} from 'pdf-lib'
 
 const dir=resolve(process.argv[3]||'dist')
-const name='Velodraft-Horst-check-RC12'
-if(!process.argv[2])throw Error('Pass the original RC12 Samples/Horst-curves.csv and an output directory.')
+const name='Velodraft-Horst-check-RC13'
+if(!process.argv[2])throw Error('Pass the original RC13 Samples/Horst-curves.csv and an output directory.')
 const src=await readFile(process.argv[2])
 if(createHash('sha256').update(src).digest('hex')!=='9fbb3acf98b9dd86f49c02c3463455b7d382fc52816b99f8a4e55307ea2a3b12'){
-  throw Error('Use the unmodified Horst-curves.csv in the RC12 release. Other bikes have different positions.')
+  throw Error('Use the unmodified Horst-curves.csv in the RC13 release. Other bikes have different positions.')
 }
 const [head,...rows]=src.toString('utf8').trim().split('\r\n').map(line=>line.replaceAll('"','').split(','))
 const read=(i,key)=>Number(rows[i][head.indexOf(key)])
@@ -81,7 +81,7 @@ try{
    }
    form.updateFieldAppearances(type)
    sheet.setSize(w,h)
-   doc.setTitle('Velodraft RC12 · Horst practice · X3 check sheet')
+   doc.setTitle('Velodraft RC13 · Horst practice · X3 check sheet')
    doc.setAuthor('Velodraft')
    doc.setCreator('Velodraft')
    doc.setProducer('Velodraft')

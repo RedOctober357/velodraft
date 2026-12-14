@@ -2,13 +2,15 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download RC12 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-1.0.0-rc.12-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Quick-Start-RC12.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+**[Download RC13 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-1.0.0-rc.13-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Quick-Start-RC13.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
-**[Start here](docs/README.md)** · [62 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+**[Start here](docs/README.md)** · [74 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 41 tools, tested examples and design inputs.
+**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 47 tools, tested examples and design inputs.
 
-**[Design a Horst four-bar](docs/suspension.md)** · [Follow a build in the shop](docs/framebuilders-guide.md#chapter-4) · [Check an independent example](docs/suspension.md#compare-linkage-x3-or-independent-readings)
+**[Build a unicrown fork](docs/custom-forks.md)** · [Cable routing](docs/cable-routing.md) · [Tube lengths and shapes](docs/stock-profiles.md) · [Frame fixtures](docs/fixture-systems.md)
+
+**[Design a Horst four-bar](docs/suspension.md)** · [Follow a build in the shop](docs/framebuilders-guide.md#chapter-5) · [Check an independent example](docs/suspension.md#compare-linkage-x3-or-independent-readings)
 
 ![Pine Ridge 29 practice design with editable geometry and setup dimensions](docs/images/home.png)
 
@@ -34,6 +36,11 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Price a build or track a tube through the shop | Build tools → Estimate or Fabrication |
 | Compare the frame and full build on the scale | Overview → Estimated weight → View breakdown |
 | Save clean vector outlines | Line drawing → Export → Image → SVG |
+| Lay out a rigid fork | Fork builder (9) → Layout, Stock and Jig |
+| Place hose guides on the bike | Cable routing (8) → Pick a run → Click a tube |
+| See all tube lengths together | Tubes, Stays or Notching → Tube lengths |
+| Fit square, rectangular, oval or tapered stock | Tubes → Section editor |
+| Set independent rear axle and head support coordinates | Fixture → Fixture system |
 | Adjust the seat clamp | Parts → Seatpost → Collar OD, Clamp depth and Clamp lip |
 | Set wheel sizes, spacing and driving dimensions | New bike, then Geometry |
 | Import an individual BikeCAD drawing | Ctrl+O or drop a .bcad on the window |
@@ -60,11 +67,25 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Spot a change to the end in the vise | Compare → Workshop → Miters |
 | See what changed between app versions | Settings → What’s new |
 
+### Build a custom fork
+
+Open **Unicrown practice** or press **9** on a copy of your bike. Compare the crown and axle in the front and side views. Set blade spacing, the included angle at the steerer, the upper and lower dies, the end seats or barrels and the steerer cut. Choose **Jig** for a Cobra Creator or custom fixture. Check both rulers with a known fork. The initial sheet gives targets for parallel length, direct axle to crown and offset.
+
+![Custom rigid fork with the front and side sections and dimensions](docs/images/forkBuild.png)
+
+The [fork walkthrough](docs/custom-forks.md) covers unicrown, segmented and socket styles. Compare the [example workshop PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Unicrown-practice-Letter.pdf) and [DXF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Unicrown-practice.dxf). At the mill, confirm **which end is at the saw**, **where the free end points** and **where both stripes go**. A bend turn and a joint angle describe different operations.
+
+![Blade end A and B in the vertical spindle fixture](docs/images/forkMill.png)
+
+### Sketch the hoses and cables
+
+Choose **Cable routing**. Select a run and drag or add points. A sketch point can follow a member. A guide or port also goes on the physical fitting schedule. Cables start hidden on the main drawing. Use **Show cables on bike** when you want to see them. The [routing sheets](docs/cable-routing.md) list projected paths. Allow separately for steering, travel and lateral routing.
+
 ### Start a rear suspension design
 
-The [RC12 comparison worksheets](docs/suspension.md#record-an-x3-comparison-for-horst-practice) include a local readings table and fillable Letter and A4 sheets. Use them with the original **Horst practice** drawing before trying your own pivots.
+The [RC13 comparison worksheets](docs/suspension.md#record-an-x3-comparison-for-horst-practice) include a local readings table and fillable Letter and A4 sheets. Use them with the original **Horst practice** drawing before trying your own pivots.
 
-Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Suspension drawings use version 2 and require RC12 or newer. Hardtails still use version 1.
+Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require version 3 and RC13 or newer.
 
 ![Horst four-bar editor with a draggable pivot, stroke control and pinned comparison tools](docs/images/linkage.png)
 
@@ -75,7 +96,7 @@ Moving links have no cutting sheets. The stock, supports and clearances are plan
 ### Follow a build in the shop
 
 1. Open **Joint practice**. Use [Review pair](docs/framebuilders-guide.md#topic-pairs) to inspect both chainstays, compare a trial and print the before and after sheet.
-2. Open [Build tools](docs/framebuilders-guide.md#chapter-4). Record offcuts and scale readings. Use **Compare builds** to choose between hardware sets without committing the first trial.
+2. Open [Build tools](docs/framebuilders-guide.md#chapter-5). Record offcuts and scale readings. Use **Compare builds** to choose between hardware sets without committing the first trial.
 3. Use **Estimate** to price the frame or complete build. Freeze the quote for a revision. Review the customer PDF before sharing. The estimate CSV and shop backups contain private information.
 4. Save the design and open **Fabrication**. Select the part and first end, start the job and check each operation on the physical piece. A change in the setup can bring steps back for review.
 
@@ -114,6 +135,10 @@ Follow the blank from the dropout or the opposite end. The rehearsal separates t
 At **Joint datum**, lead and tail are minimum distances from each joint. Velodraft extends either end just enough to cover a projecting tip and updates every mark from that blank edge. If a 4.13 mm projection is already covered by 10 mm of lead, the lead stays at 10 mm. At **Longest miter tip**, the allowances start beyond the tips. Allow enough extra material for gripping, test cuts and finishing. The head tube and bottom bracket shell use finished lengths. A missing end contour can leave the schedule on hold.
 
 ![Bender rehearsal with the mark, turn direction and both stripe clocks](docs/images/bend.png)
+
+### Read tube lengths and profiles
+
+**Tube lengths** in Tubes, Stays and Notching puts the chord, developed length, tip-to-tip, miter-to-miter and rough blank in one place. Select a row for the end diagram. For a supplier’s drawing open **Section practice** and use **Tubes → Section editor**. The [profile guide](docs/stock-profiles.md) covers section positions, square and oval ends, taper, wall transitions and AI review of a dimension table.
 
 ### Plan the tubing
 
@@ -195,7 +220,13 @@ Choose **Compare stay options**. In this practice design, moving the attachment 
 
 A proposal can move a shared attachment and optionally reposition bends. The default search uses a 0.5 mm step, a 32 mm range and a 20 mm minimum straight inside B after trimming. Change those settings to match the job. Verify both ends, actual tooling and gap targets. Only **Apply** changes the design. One undo restores it. Recheck the other joints and regenerate affected shop paperwork.
 
+### Choose the frame fixture axes
+
+Select **Fixture → Fixture system**. The Creator rotates the bike to a vertical head axis. Independent X/Y systems keep the BB at zero and locate the rear axle and head support separately. [Read the conventions](docs/fixture-systems.md) for the Anvil, Arctos, Pithy, Sputnik, Engin and Benchmark options, including how to set your own contact faces and offsets.
+
 ### At the mill
+
+Use the illustrated setup to see how the selected saw diameter, tube size, axial angle and offset affect the cut. Click to hide the saw. With the cutter on your left, the end view uses **Top**, **You**, **Table** and **Away**. Dashed marks face away from you. Select **Show clock** for numeric clock positions.
 
 Try **Pine Ridge 29 → Notching → Down tube → Pass order**. The left list keeps both A passes together. Look into the named end for the clock and stand on the operator side for the tilt. The drawing puts the vertical spindle on the left.
 
@@ -272,6 +303,8 @@ The packager uses locked release dependencies, remaps local compiler paths, prod
 Update the package version and lockfiles for each new build. Add a new entry to `ui/releases.json` with its release date in UTC, changes and a bench note. Run `node packaging/history.mjs --write` and commit the generated `CHANGELOG.md`. Run the same command without `--write` to verify it. The app's offline history and portable changelog use the same data. The Windows packaging check compares the packaged app version to the newest entry.
 
 ### Keeping the manual and AI reference current
+
+After updating `ui/lessons.json`, run `node packaging/guide-index.mjs --write` to synchronize the GitHub guide. Check the captured images and run `node packaging/guide-index.mjs` to verify the lesson count, picture paths and anchors.
 
 1. Check [the feature map](docs/README.md#feature-map), [coverage](docs/coverage.md), [roadmap](docs/roadmap.md), release links and [AI index](llms.txt) against the new build. Move shipped ideas out of the proposed list.
 2. Match [the online lessons](docs/framebuilders-guide.md) to the order in `ui/lessons.json`, the packaged guide pages and the sample filenames. Compare the [preset index](docs/standards.md) with `list_standards`.

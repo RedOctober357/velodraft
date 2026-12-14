@@ -2,20 +2,20 @@
 
 [Build order](../../docs/roadmap.md) · [Calculation notes, assumptions and X3 checks](../../docs/linkage-design.md) · [Self-contained HTML](../../docs/downloads/Velodraft-Horst-study.html)
 
-**Original offline research study.** For editable bike projects and MCP use the [RC12 desktop workflow](../../docs/suspension.md). On GitHub, open the HTML link, use **Download raw file** and open the saved HTML in a current browser. It works offline. The included design is a fictional test fixture. RC11 project files, the installed MCP server and X3 are not used.
+**Original offline research study.** For editable bike projects and MCP use the [RC13 desktop workflow](../../docs/suspension.md). On GitHub, open the HTML link, use **Download raw file** and open the saved HTML in a current browser. It works offline. The included design is a fictional test fixture. RC11 project files, the installed MCP server and X3 are not used.
 
 ![The study showing a chain-driven anti-squat curve and an editable Horst four-bar](../../docs/images/horst-study.png)
 
 ## New desktop comparison worksheets
 
-For **Horst practice.velo** in the Windows release, use the [separate RC12 worksheets](../../docs/suspension.md#record-an-x3-comparison-for-horst-practice). The calculations on those sheets use the full bike in the desktop example. The interactive sheet has independent shock and wheel tables and sends only entered rows to the clipboard or a CSV file. The PDFs provide a printable form with 35 fields for each paper size. The worksheets are separate release assets.
+For **Horst practice.velo** in the Windows release, use the [separate RC13 worksheets](../../docs/suspension.md#record-an-x3-comparison-for-horst-practice). The calculations on those sheets use the full bike in the desktop example. The interactive sheet has independent shock and wheel tables and sends only entered rows to the clipboard or a CSV file. The PDFs provide a printable form with 35 fields for each paper size. The worksheets are separate release assets.
 
-To rebuild from the repository root, extract the [RC12 ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-1.0.0-rc.12-Windows-x64.zip) into `.test-output/RC12` and run the following with the normal development dependencies.
+To rebuild from the repository root, extract the [RC13 ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-1.0.0-rc.13-Windows-x64.zip) into `.test-output/RC13` and run the following with the normal development dependencies.
 
 ```powershell
 npm run build
 cargo build --locked --no-default-features --bin engine
-node research/horst/checksheet.mjs .test-output/RC12/Velodraft/Samples/Horst-curves.csv .test-output/worksheets
+node research/horst/checksheet.mjs .test-output/RC13/Velodraft/Samples/Horst-curves.csv .test-output/worksheets
 node research/horst/checksheet.test.mjs .test-output/worksheets
 ```
 

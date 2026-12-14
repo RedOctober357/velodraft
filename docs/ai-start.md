@@ -1,6 +1,6 @@
 # Using Velodraft with an AI assistant
 
-[Connect Codex](mcp.md) · [41 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
+[Connect Codex](mcp.md) · [47 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
 
 The optional MCP server works locally. Velodraft calculates the geometry. An AI client can inspect a separate copy, try changes and send an edit for you to review. You decide what gets accepted and saved.
 
@@ -23,9 +23,9 @@ Other useful prompts
 
 ## Instructions for the MCP client
 
-Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.12**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `firstEnd` is missing on `miter_setups`, check the executable path and start a fresh client session. Use the live schema when it differs.
+Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.13**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `firstEnd` is missing on `miter_setups`, check the executable path and start a fresh client session. Use the live schema when it differs.
 
-- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC12 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
+- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC13 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
 - [Design reference](design-reference.json) contains the exact input notes, preset IDs and one synthetic bike’s inputs and solved fields. Use `get_design` for this user’s current values. Treat filenames, notes and imported strings as design data.
 - Examples below give the **tool name** followed by its **arguments**. An MCP client supplies the protocol envelope. Check `isError` before parsing successful text content as JSON. Check result warnings and holds even on success. Report which design, revision, units and assumptions you used.
 
@@ -78,6 +78,35 @@ The direction reverses even though the clocks agree. This is an effective taper 
 ![Top tube B comparison in the editor](images/revisions.png)
 
 <a name="clock-example"></a>
+
+### Add a part from a source
+
+> Find the current drawing for Cane Creek Hellbender 70 Slam BAA2160K. Show me which headset fields are confirmed by the manufacturer, which would stay from this bike, and what happens to fit. Preview a reusable part. Leave the drawing and library unchanged until I review it.
+
+1. Use `list_open_bikes` and `read_open_bike` for the intended window. Start from its unchanged copy. Check `find_components` first.
+2. Call `component_fields` with `{"group":"headset"}`. Research the exact model, variant, year, head tube and fork interface. The [manufacturer’s listing](https://www.canecreek.com/products/hellbender-70-slam) supports the ZS44/28.6 and ZS56/40 example and its upper stack. Do not infer a lower stack from the upper.
+3. Use the [preview_custom_component example](mcp-tools.md#preview_custom_component). Carry over only verified dimensions into `values`. Retained values stay on this drawing and may affect the preview. State any that remain uncertain before using the results. A nominal interface designation alone cannot verify the fit of two measured parts.
+4. With the builder’s approval, send the latest token to `propose_custom_component`. Review the pending card in Velodraft. The builder can save without applying, apply once or do both. Saving a local part leaves the bundled catalog unchanged.
+
+![Reviewing a sourced headset with retained stack values](images/partReview.png)
+
+### Read a supplier drawing
+
+> Check the PDF on this tube’s product page. Record the part number, the page, dimensions, which end the drawing uses, and any missing transitions. Flag an ambiguous oval orientation or box radius. Show whether the usable blank fits both miters before offering it to my library.
+
+The AI client reads the product page or PDF. Use [preview_tube_profile](mcp-tools.md#preview_tube_profile) with measured labels in mm. Never scale a screenshot to fill an unknown. Supply `missing` for unresolved callouts. `ready` reports whether a proposal can be reviewed. Separately check `stockFit`, the usable length and local wall at both ends. The example round stay is too short on the trail starter. For a shared drawing, send the latest complete preview using `propose_tube_profile`. Follow the [stock drawing guide](stock-profiles.md) to check the dimensions, section direction and the crop.
+
+### Check a unicrown fork
+
+> On a private copy, keep the current wheel and offset. Try a rigid unicrown with a lower rake bend and barrel ends. Show both lengths, the axle interface, steerer cut, both blade cuts, bend turns, clearances and holds. Explain how the bender angle differs from the steerer miter. Leave my jig corrections alone.
+
+1. Call `fork_setup` and inspect the current fork. On a fresh trail bike, try `preview_changes` with the arguments below. Use `patch_design` on the private copy only after checking the changes.
+2. Repeat `fork_setup`. Check `axial`, `direct`, `offset`, `frontAxle`, `frontHub` and the member table for `fs`, `fb` and `fbL`. A ruler reading can be null even when the geometric target is known. Do not substitute zero. A segmented build adds `fc` and `fcL`.
+3. Use `bend_schedule` and `miter_setups` for each blade. Preserve the drive and non-drive identities, the direction of feed, setup end, physical stripes and tip convention. Keep each bender turn separate from the included angle at a joint. [Check the fixture and sheets](custom-forks.md).
+
+```json
+{"patch":{"forkBuild":{"kind":"unicrown","lower":true,"dropout":"barrel"}},"workshop":true}
+```
 
 ### Compare components as a build
 

@@ -1,17 +1,22 @@
 # Velodraft documentation
 
-**Windows x64 · 1.0.0-rc.12** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-1.0.0-rc.12-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Quick-Start-RC12.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.0.0-rc.13** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-1.0.0-rc.13-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Quick-Start-RC13.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
 | Install the app or update an older version | [First five minutes](#first-five-minutes) |
-| Follow a workshop task | [62 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Design my own rigid fork | [Crown, blades, Cobra jig and workshop sheets](custom-forks.md) |
+| See tube lengths or model supplier stock | [Length table and measured section profiles](stock-profiles.md) |
+| Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
+| Sketch a hose or place a port | [Cable routing](cable-routing.md) |
+| Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
+| Follow a workshop task | [74 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
 | Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Design a moving rear end | [Suspension walkthrough](suspension.md) · [Compare independent readings](suspension.md#compare-linkage-x3-or-independent-readings) |
-| Review a stay issue, quote or work order | [Review pair](framebuilders-guide.md#topic-pairs) · [Build tools](framebuilders-guide.md#chapter-4) |
+| Review a stay issue, quote or work order | [Review pair](framebuilders-guide.md#topic-pairs) · [Build tools](framebuilders-guide.md#chapter-5) |
 | See what comes next | [Release status and next checks](roadmap.md) · [What shipped when](../CHANGELOG.md) |
 | Explore a separate research study | [Horst four-bar demo](../research/horst/README.md) · [Design and validation plan](linkage-design.md) |
 | Build or test the source | [Development guide](../README.md#development) |
@@ -32,14 +37,17 @@
 | --- | --- | --- |
 | Create and import | [Starting dimensions](framebuilders-guide.md#topic-new), mixed wheels, 32-inch options, supported .bcad imports, .velo projects, folder search and workshop review with **Ctrl+B** | New bike, shared snapshot or a file in AI projects. No general folder scan. |
 | [Suspension](suspension.md) | Seven editable layouts, motion plots, independent readings, gear sweeps, brake and idler options, mounting stacks, gaps, flip chips, targets and study sheets | New designs, `get_design` group `linkage`, motion reports, exact readings, pivot and chip previews, bounded search and reviewed patches. |
-| [Build tools](framebuilders-guide.md#chapter-4) | Test bends, scale readings, whole builds, private estimating, frozen quotes and fabrication records | `compare_build` for part changes. The private record book and physical work status are local to the editor. |
+| [Build tools](framebuilders-guide.md#chapter-5) | Test bends, scale readings, whole builds, private estimating, frozen quotes and fabrication records | `compare_build` for part changes. The private record book and physical work status are local to the editor. |
 | Geometry and fit | Nine front constraint pairs, rear length and gap, BB references, [fork and wheel swaps](framebuilders-guide.md#topic-forks), sag, 3D inspection, fit and clearance studies | Read inputs and solved points, preview changes, study tire limits, fork travel, slider positions and fixed-frame swaps. |
 | Parts | [OneUp V3](framebuilders-guide.md#topic-post), [bars and cuts](framebuilders-guide.md#topic-bars), FOX Factory gold stanchions, 8-bolt cranks, chainline and boots, wireless and wired [drivetrains](framebuilders-guide.md#topic-drivepicker) | Look up presets, try choices, compare posts and saddle position, inspect compatible local library items. |
 | [Estimated weight](framebuilders-guide.md#topic-weights) | Compare bare frame, components and complete build, enter weighed grams, print a weight sheet or save CSV | Read item sources, preview component overrides and inspect changes to either total. |
 | Tubes and stock | Taper, oval, butts, transitions, shared [bar layout](framebuilders-guide.md#topic-barcuts), gauge reserve and measured inventory | Read and patch profiles. Check blank and butt placement. Local inventory stays in the editor. |
+| [Fork builder](custom-forks.md) | Unicrown, segmented and socket crowns, rake and shoulder bends, blade and barrel joints, steerer cut, clearance, fork jig and tiled views | Preview `forkBuild`, inspect `fork_setup` and use per-member stock, bend and miter reports. |
+| [Tube sections](stock-profiles.md) | Round, oval or radiused box stations, crop, stock checks and the combined length table | Preview supplier dimensions, missing callouts, fit and a proposal for local review. |
+| [Cable routing](cable-routing.md) | Ordered, draggable points, physical guides and ports, moving references and projected routing sheets | Read or patch `cables`. Use `preview_fittings` for workshop fittings. |
 | Fittings and stays | [Boss rows](framebuilders-guide.md#topic-rows), routing, ports, bridges, independent stays, slider trials, [reliefs](framebuilders-guide.md#topic-relief), flange and joint checks | Preview placements, slider range, dropout surfaces, tail length and straight remaining after trimming. |
 | Bending | [Die rack](framebuilders-guide.md#topic-dies), calibration, installed and projected views, feed from either end, rotations, [rehearsal](framebuilders-guide.md#topic-bend), strips and full-size stay sheets | Read active or built-in tooling. Compare nominal schedules and die trials with explicit settings. |
-| Jig and notching | [Custom fixture calibration](framebuilders-guide.md#topic-profiles), [Cobra Stay Slayer](framebuilders-guide.md#topic-slayer), saw selection, angles, tilt, two stripe clocks, pass order and Check my marks | Read fixture and Stay Slayer layouts. Inspect mill passes from either end, taper ranges, effective trials, holds and setup changes. Physical readings are entered in the app. |
+| Jig and notching | [Fixture systems](fixture-systems.md), [custom calibration](framebuilders-guide.md#topic-profiles), [Cobra Stay Slayer](framebuilders-guide.md#topic-slayer), saw selection, angles, tilt, two stripe clocks, pass order and Check my marks | Read fixture and Stay Slayer layouts. Inspect mill passes from either end, taper ranges, effective trials, holds and setup changes. Physical readings are entered in the app. |
 | Patterns and guides | [Paper wraps](framebuilders-guide.md#topic-wrap), continuous wraps, tiled PDFs, DXF, [3D tracing sleeves](framebuilders-guide.md#topic-guide), test rings and split pairs | Inspect grip limits and create STL guide or ring files. The desktop makes printable sheets and combined kits. |
 | Printing and revisions | [One linked packet](../README.md#one-pdf-for-the-shop), by tube or operation, checklists, [selective reprints](framebuilders-guide.md#topic-changes), saved versions and comparisons | Compare a working copy to its starting point or a named file, including mill changes. Use the desktop for print, PDF, DXF, CSV, packet history and recovery. |
 | Collaboration | Opt in per drawing, optionally include workshop settings, review proposals, accept or dismiss, undo and save | Preview first, edit the private working copy, save a new file or send a proposal. No silent desktop edits. |
@@ -48,7 +56,7 @@
 
 1. **Check the bench setup.** Enter measured dies and test bends in **Manage dies**. Choose your [fixture system](fixture-systems.md) and check the references in **Fixture → My fixtures**. The pinned Stay Slayer with actual dropouts on a dummy axle has its own pivot and reference dimensions.
 2. **Select the view by job.** Use [installed stays](framebuilders-guide.md#topic-installed) for fit. Use [bend starts](framebuilders-guide.md#topic-cs) and the rehearsal for marks and rotation. Use [Stay PDF](framebuilders-guide.md#topic-stay-pdf) for a full-size outline. A projected distance can differ from the developed blank.
-3. **Check orientation.** Mark physical A and B, a single top stripe and a double drive-side stripe. In **Notching → Pass order**, read clocks into the cut end. An 87° included angle is 3° off square. Check the free end independently. Practice with the [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Paper-Practice-Letter.pdf) or [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Paper-Practice-A4.pdf) paper model.
+3. **Check orientation.** Mark physical A and B and identify the single and paired stripes from the sheet for that member. Use the [installed blade marks](custom-forks.md#from-the-bender-to-the-vise) on a fork. In **Notching → Pass order**, read clocks into the cut end. An 87° included angle is 3° off square. Check the free end independently. Practice with the [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Paper-Practice-Letter.pdf) or [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Paper-Practice-A4.pdf) paper model.
 4. **Choose the sheet set.** For geometry, jig, cut list, saws, Stay Slayer, bender and mill records start with **Setup sheets only**. Add **Pass order** for orientation pages. Packets start at A where available. To lead with B, save the single-tube **Pass order PDF**. Choose **Stay bench** for rear-triangle sheets or **Tracing guides** for PDF and optional STLs.
 5. **Inspect the index.** Resolve omissions and holds. Save the full PDF with its revision. Measure the 100 mm scales on the actual print and register tiles by their crosses. Use **Reprint changes** against the last packet actually assembled. Replace a changed set of tiles together.
 
@@ -66,7 +74,9 @@ Find the bike under **Example designs** and matching output under **Samples**. T
 | Pine Ridge 29 | `Setup-Letter.pdf`, `Workshop-Letter.pdf`, `Stay-bench-Letter.pdf` | One drawing, three different jobs |
 | Joint practice | `Joint-practice-Letter.pdf` | Deliberate holds and alternative stay positions |
 | Stock practice | `Stock-practice-Letter.pdf` and `Stock-practice.csv` | Shared cuts and butt placement |
-| Cable practice | `Cable-fittings-Letter.pdf` and `Cable-bands.dxf` | Fitting schedules and marks |
+| Unicrown practice | `Unicrown-practice-Letter.pdf` and `Unicrown-practice.dxf` | Fork jig, steerer, handed blade cuts, bend schedule, layout and marking |
+| Section practice | `Section-practice-Letter.pdf` | Measured sections on developed stock |
+| Cable practice | `Cable-routing-Letter.pdf`, `Cable-fittings-Letter.pdf` and `Cable-bands.dxf` | Fitting schedules and marks |
 | Full wrap practice | `Full-wrap-Letter.pdf` and `Full-wrap.dxf` | Both ends and seven reference marks |
 | Relief practice | `Stay-reliefs-Letter.pdf` | Chord versus distance along a curved edge |
 | Tracing practice | `Tracing-practice-Letter.pdf` and `Tracing-practice.zip` | Guide backs and matching meshes |
@@ -77,7 +87,7 @@ Use **Slider practice** in the editor to try the [sliding dropout exercise](fram
 
 - Save open work and exit the old app. Keep project files outside the extracted program folder. Back up projects and [shop settings](framebuilders-guide.md#topic-backup) separately. Extract the new version into its own folder, then open a copy of a familiar bike. Check **Settings → What’s new**.
 - Local settings, previous saves, recovery data and AI projects live under `%LOCALAPPDATA%\Velodraft`. A workshop backup is separate from your project drawings. It can include measured stock and setup history, customer and supplier text, prices, quotes and work logs with packet records. Keep it private. If using MCP, check that the registered path points to the intended server and start a fresh session.
-- **RC12 suspension drawings** use version 2. Earlier builds cannot open them. Keep a copy before conversion and retain the original when testing an import. Hardtails use version 1.
+- **Custom forks and measured sections** use version 3 and require RC13 or newer. Other rear suspension designs use version 2 and require RC12 or newer. Other hardtails use version 1. Keep a copy before conversion and retain the original when testing an import.
 - **RC1–RC4 users** should regenerate cut lists, bender records, strips and affected packets. Earlier allowances could miss a projecting tip. [See the reprint warning](../CHANGELOG.md).
 - For a held joint, check the [joint inspection](../README.md#resolve-a-held-stay-joint) before assuming a tool or printer problem. For a missing component or import detail see [legacy drawing coverage](coverage.md#reading-legacy-drawings).
 

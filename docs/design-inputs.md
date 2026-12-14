@@ -1,6 +1,6 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [RC12 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [RC13 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
@@ -62,6 +62,8 @@ These are independent previews. A change to a fork, headset or tire can move dep
 | `tubes` | Map of tube IDs to profile changes. Inspect the profile with `get_design`. |
 | `weights` | Partial map of item keys to grams. Zero excludes an item. Use null to remove a saved entry. |
 | `mounts` | Complete list of bottle or cargo rows. Use `boss_layout` with a one-based row number. |
+| `forkBuild` | Partial [fork assembly](custom-forks.md). Start with `{"kind":"unicrown"}`, `{"kind":"segmented"}` or `{"kind":"socket"}`. Set to `null` to return to a simple rigid fork. |
+| `cables` | Partial map of [routing sketches](cable-routing.md). Set one service to `null` to clear its sketch. Its pins are independent of physical fittings. |
 | `routes` | Complete fitting list. Use `preview_fittings` for an addition and review the result, including post insertion. |
 | `reliefs` | Complete list of stay layout marks. Start with `preview_reliefs`. Clearance and mass use uncut stays. |
 | `hoods` | Complete list of dropout flanges. `preview_flange` creates a draft for inspection. Check both sides and the fixed datum on a slider. |
@@ -74,6 +76,9 @@ Use the groups directly inside `patch`. `hardware` is readable separately. There
 | ID | End A | End B |
 | --- | --- | --- |
 | `tt` | Seat tube | Head tube |
+| `fs` | Lower steerer end | Top of steerer |
+| `fb` and `fbL` | Right and left fork ends | Steerer miter, blade cap or inserted tip |
+| `fc` and `fcL` | Steerer | Right and left blades on a segmented fork |
 | `dt` | Bottom bracket | Head tube |
 | `st` | Bottom bracket | Seat tube top |
 | `ht` | Lower | Upper |
@@ -96,6 +101,14 @@ Use the groups directly inside `patch`. `hardware` is readable separately. There
 ```
 
 This changes the **top tube stock**. The saw at the joint follows the **receiving** surface. A straight round 35 mm seat tube calls for a nominal 35 mm cut where the top tube meets it. For a taper read the contact range, trial saw and expected hand finishing in `miter_setups`.
+
+### Formed stock and rigid forks
+
+A profile’s `sections` give developed stock stations in mm. Use `at`, `shape`, `h`, `w` and the outside `radius` for a box. The first station is zero. The last is `stock - loss`. Rows run from usable A to B and `crop` ends at the first finished tip. An outside taper and a change of wall thickness are separate inputs. [Review the stock drawing](stock-profiles.md) before changing the crop, transitions or which end faces the receiver.
+
+Use `forkBuild.kind` and dimensions from `get_design` with `group: "forkBuild"`. The front wheel uses `g.frontAxle` and `g.frontHub`. Catalog constraints `g.forkAxle` and `g.forkHub` clear on conversion. `g.forkMode` is `axial` for length parallel to the steering axis or `direct` for the diagonal. `g.rake` is perpendicular offset. In a [fork jig](custom-forks.md#match-a-cobra-or-custom-fixture) these two length conventions have independent meanings. Do not add fork sag twice.
+
+Patch `tubes.fb` to change both blades and `tubes.fc` to change both segmented crown tubes. Inspect `fbL` and `fcL` separately on the way to the mill. Changing `g.asymmetric` affects the rear stays only. Use `forkBuild` for shoulder and rake bends, including the die IDs. The upper steerer diameter comes from `g.steerer`. Use `fork_setup` for the assembled coordinates, steerer cut, stock, clearances and fixture. Full examples appear in [the AI guide](ai-start.md#check-a-unicrown-fork).
 
 ### Weights and collars
 
@@ -147,4 +160,4 @@ For bulk coordinates preview this patch on the unmodified Horst starter.
 
 If R must also move, the same patch can include `"g":{"rearMode":"horizontal","chainX":455,"bbMode":"drop","drop":12}` for an axle at [−455,12]. Any dimension changes must satisfy the frame’s active constraints and locks. Keep the patch returned by the solver for pivot and chip previews. A full report and hardware checks are still required after a trial.
 
-An assembly switches the file to version 2. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)
+A rear assembly needs at least version 2. Custom fork or measured-section files use version 3, with or without rear suspension. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)

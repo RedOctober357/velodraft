@@ -1,6 +1,6 @@
 # Velodraft
 
-> Local Windows frame design and workshop planning. This index covers v1.0.0-rc.12. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
+> Local Windows frame design and workshop planning. This index covers v1.0.0-rc.13. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
 
 ## Start here
 
@@ -15,21 +15,30 @@
 2. Check get_design, describe_inputs, measurements, import notes and issues. Use mm and degrees. Use get_design group weights for item estimates, references and entered values. bareFrameMass, componentMass and completeBikeMass are grams. frameMass covers unnotched tubes only. g.bikeMass is an independent fit input in kg. Origin is the BB, X forward, Y up, Z drive. Check the active constraint modes. Keep physical tube ends fixed when changing feed.
 3. Preview proposed patches with preview_changes. Arrays replace all rows. Inspect issues, holds and orientation changes. Only apply intended edits to the private copy. Compare before delivery. A stale shared window needs a fresh read and a new preview.
 4. propose_changes submits a pending desktop review. The builder accepts and saves. save_copy and export_guide create new files in AI projects. Print packets, paper templates, PDF, DXF and CSV are desktop workflows.
-5. For bending, use list_tooling and check the settings source. Look along the feed. For miters, look into the selected cut end. Report both stripe clocks, free-end tilt and angle reference. Treat held or provisional data as unresolved. Never invent cutter settings for a profile-only step.
+5. For bending, use list_tooling and check the settings source. Look along the feed. For miters, look into the selected cut end. Name the physical end at the cutter and the free-end direction. Give both stripe positions in operator terms (Top, You, Table, Away), optionally with clocks. State the angle reference. Treat held or provisional data as unresolved. Never invent cutter settings for a profile-only step.
 
 6. For rear suspension use new_bike with layout horst, get_design group linkage and suspension_report. Pivot moves, flip chips and bounded searches return previews. Match shock versus wheel travel, chain growth conventions, gear, freehub, fork, mass and brake mounting. Verify the full stroke independently. Moving members have no machining outputs.
 7. Use compare_build for whole builds. Resolve old measured weights, missing checks and holds explicitly. Shop logs, fabrication events, prices and quote records remain local to the editor.
 
+8. For a specific part, check find_components and component_fields. Research the exact SKU in the client. Include only sourced values in preview_custom_component. Distinguish retained dimensions from verified fields. From an unchanged read_open_bike snapshot send the latest previewId to propose_custom_component for human review.
+9. For supplier tubing, read the drawing in the client. Use preview_tube_profile with physical source end, stock stations and wall schedule in mm. Report missing details explicitly. Check stockFit and remaining length separately from ready. A complete preview can be sent with propose_tube_profile. The local server does not fetch links or parse PDFs.
+10. For a fabricated fork, inspect get_design group forkBuild and fork_setup. Check both lengths and the axle interface. Read fb/fbL, fs and, for segmented forks, fc/fcL. Blade A is at the axle. Treat a null ruler reading as unverified. Use fixture_setup for the frame. For routing, cables holds sketch paths and routes holds physical fittings.
+
 ## Reference files
 
-- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 41 RC12 tools, effects and response fields.
+- [Fork assembly and jig](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/custom-forks.md) explains references, holds, directions and printing.
+- [Measured tube profiles](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/stock-profiles.md) explains stock direction, source review, taper and lengths.
+- [Fixture systems](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/fixture-systems.md) explains independent BB-relative X/Y and calibrated Creator datums.
+- [Cable routing](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/cable-routing.md) distinguishes the sketch from the fitting schedule.
+
+- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 47 RC13 tools, effects and response fields.
 - [MCP input schemas](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.json) is a snapshot of the packaged server.
 - [Example arguments](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-examples.json) maps each tool to an independent example. Substitute local file and window IDs. Do not execute the file as a batch.
 - [Design inputs](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-inputs.md) covers geometry modes, tube ends, arrays and angle conventions.
 - [Example field dictionary](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-reference.json) contains input notes, IDs and an example trail frame with solved measurements and points.
 - [Standards](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/standards.md) lists 12 starter designs and 323 component choices.
 - [Preset values](https://raw.githubusercontent.com/RedOctober357/velodraft/main/src/catalog.json) and [component references](https://raw.githubusercontent.com/RedOctober357/velodraft/main/src/sources.json) document the shipped data.
-- [Workshop lessons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/framebuilders-guide.md) covers the 62 lessons in the illustrated guide.
+- [Workshop lessons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/framebuilders-guide.md) covers the 74 lessons in the illustrated guide.
 - [Changelog](https://raw.githubusercontent.com/RedOctober357/velodraft/main/CHANGELOG.md) records shipped features and reprint warnings.
 - [Rear suspension](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/suspension.md) covers seven layouts, curve definitions, hardware, the independent fixture and desktop exports.
 - [Validation notes](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/linkage-design.md) covers the numerical evidence and X3 comparison procedure. Direct X3 agreement and physical verification remain outstanding.

@@ -7,7 +7,7 @@ import {PDFDocument} from 'pdf-lib'
 import {renderer} from '../../tests/renderer.mjs'
 
 const dir=resolve(process.argv[2]||'dist')
-const base=join(dir,'Velodraft-Horst-check-RC12')
+const base=join(dir,'Velodraft-Horst-check-RC13')
 for(const [paper,width,height] of [['Letter',612,792],['A4',595,842]]){
  const doc=await PDFDocument.load(await readFile(base+'-'+paper+'.pdf'))
  assert.equal(doc.getPageCount(),1)

@@ -1,10 +1,10 @@
-# RC12 MCP tool directory
+# RC13 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect Codex](mcp.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
-Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Only the two angle-bracket strings are placeholders.
+Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. RC12 advertises 41 tools. Of these, 32 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. RC13 advertises 47 tools. Of these, 36 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -12,10 +12,11 @@ The installed server’s `tools/list` is authoritative. RC12 advertises 41 tools
 | --- | --- |
 | Choose the drawing | [`list_open_bikes`](#list_open_bikes) · [`read_open_bike`](#read_open_bike) · [`list_projects`](#list_projects) · [`load_project`](#load_project) · [`new_bike`](#new_bike) |
 | Find inputs and parts | [`list_standards`](#list_standards) · [`describe_inputs`](#describe_inputs) · [`get_design`](#get_design) · [`measurements`](#measurements) · [`find_components`](#find_components) · [`apply_component`](#apply_component) |
+| Review a sourced part | [`component_fields`](#component_fields) · [`preview_custom_component`](#preview_custom_component) · [`propose_custom_component`](#propose_custom_component) · [`preview_tube_profile`](#preview_tube_profile) · [`propose_tube_profile`](#propose_tube_profile) |
 | Check parts and fit | [`compare_build`](#compare_build) · [`compare_posts`](#compare_posts) · [`saddle_trial`](#saddle_trial) · [`fit_limits`](#fit_limits) · [`frame_swap`](#frame_swap) · [`travel_curve`](#travel_curve) · [`slider_range`](#slider_range) |
 | Design rear suspension | [`suspension_report`](#suspension_report) · [`preview_pivot`](#preview_pivot) · [`preview_flip_chip`](#preview_flip_chip) · [`tune_linkage`](#tune_linkage) |
 | Place fittings and reliefs | [`preview_fittings`](#preview_fittings) · [`boss_layout`](#boss_layout) · [`preview_reliefs`](#preview_reliefs) |
-| Lay out stays and tooling | [`list_tooling`](#list_tooling) · [`fixture_setup`](#fixture_setup) · [`preview_die_setup`](#preview_die_setup) · [`bend_schedule`](#bend_schedule) · [`preview_stay_joint`](#preview_stay_joint) · [`preview_stay_tail`](#preview_stay_tail) · [`preview_flange`](#preview_flange) · [`stay_slayer`](#stay_slayer) |
+| Lay out stays and tooling | [`list_tooling`](#list_tooling) · [`fixture_setup`](#fixture_setup) · [`fork_setup`](#fork_setup) · [`preview_die_setup`](#preview_die_setup) · [`bend_schedule`](#bend_schedule) · [`preview_stay_joint`](#preview_stay_joint) · [`preview_stay_tail`](#preview_stay_tail) · [`preview_flange`](#preview_flange) · [`stay_slayer`](#stay_slayer) |
 | Read notches and create guides | [`miter_setups`](#miter_setups) · [`export_guide`](#export_guide) |
 | Edit and deliver | [`preview_changes`](#preview_changes) · [`patch_design`](#patch_design) · [`compare_design`](#compare_design) · [`undo_change`](#undo_change) · [`save_copy`](#save_copy) · [`propose_changes`](#propose_changes) |
 
@@ -101,7 +102,7 @@ Use the returned `g` map to select driving fields. Read `bends`, `tubes` and the
 {"group":"tubes","tube":"cs"}
 ```
 
-A single tube returns `profile` and `tube`. Use `group` alone for a collection. Inspect `g` for active constraints, `hardware` for recorded parts and `weights` for the frame and complete bike breakdown. [Input map](design-inputs.md)
+Read `cables` for the route sketch, `routes` for physical fittings and `forkBuild` for custom fork geometry. A single tube returns `profile` and `tube`. Use `group` alone for a collection. Inspect `g` for active constraints, `hardware` for recorded parts and `weights` for the frame and complete bike breakdown. [Input map](design-inputs.md)
 
 ### measurements
 
@@ -132,6 +133,106 @@ An optional local library is needed. Inspect `count` and `parts`. Empty results 
 ```
 
 Use the exact category and filename from `find_components`. This immediately edits the private copy. There is no file preview tool. Try an authorized change on a practice copy, compare, then undo if needed.
+
+## Review a sourced part
+
+### component_fields
+
+**Read only** · [Directory](#directory)
+
+```json
+{"group":"headset"}
+```
+
+Inspect allowed dimension names and current values. The component groups are `bar`, `brake`, `clamp`, `crank`, `fork`, `front`, `frontHub`, `gearing`, `headset`, `post`, `rear`, `rearHub`, `saddle` and `stem`. Use the assistant’s browser or the builder’s measurements to identify the exact variant.
+
+### preview_custom_component
+
+**Read only** · [Directory](#directory)
+
+```json
+{
+  "group": "headset",
+  "name": "Cane Creek Hellbender 70 Slam",
+  "partNumber": "BAA2160K",
+  "basis": "manufacturer",
+  "source": "https://www.canecreek.com/products/hellbender-70-slam",
+  "notes": "ZS44/28.6 | ZS56/40. Confirm lower stack separately.",
+  "values": {
+    "upperStack": 2,
+    "upperBore": 44,
+    "lowerBore": 56,
+    "steerer": 28.6,
+    "crownRace": 40
+  }
+}
+```
+
+Use the [exact headset listing](https://www.canecreek.com/products/hellbender-70-slam). Enter confirmed dimensions only. The 2 mm upper stack in this example does not specify the lower stack. Inspect `fields`, `retained`, the solved comparison and the proposed preset. Retained dimensions come from this bike and stay out of the reusable preset. No local preset or drawing is changed.
+
+### propose_custom_component
+
+**Send a proposal** · [Directory](#directory)
+
+```json
+{"previewId":"<previewId from preview_custom_component>"}
+```
+
+Use the latest token following `read_open_bike` on an unchanged shared drawing. The builder reviews source, dimensions and geometry, then chooses whether to save a local preset, apply to this bike, do both or dismiss.
+
+### preview_tube_profile
+
+**Read only** · [Directory](#directory)
+
+```json
+{
+  "tube": "cs",
+  "name": "Columbus Zona · round stay",
+  "partNumber": "ZONI14TO410",
+  "source": "https://www.framebuilding.com/acrobat%20files/COLUMBUS%20TUBES%202015.pdf#page=9",
+  "page": "9 · Chain stays",
+  "basis": "estimate",
+  "units": "mm",
+  "from": "B",
+  "material": "Steel",
+  "stock": 410,
+  "wallType": "uniform",
+  "wall": 0.7,
+  "notes": "The catalog lists 0.7 mm before tapering. A uniform finished wall is an estimate. Verify it on the part. The narrow end faces the dropout.",
+  "sections": [
+    {
+      "at": 0,
+      "shape": "round",
+      "h": 22.2,
+      "w": 22.2
+    },
+    {
+      "at": 110,
+      "shape": "round",
+      "h": 22.2,
+      "w": 22.2
+    },
+    {
+      "at": 410,
+      "shape": "round",
+      "h": 12.5,
+      "w": 12.5
+    }
+  ]
+}
+```
+
+The assistant reads the PDF first. See the [source drawing and assumptions](stock-profiles.md#a-useful-incomplete-drawing). Supply usable length and dimensions in mm. `from` identifies the source’s zero end. `crop` is always from A. Use `missing` for unconfirmed dimensions. Incomplete inputs give no preview ID. Inspect `stockFit` even with `ready: true`. Existing bends are retained. The target may be `tt`, `dt`, `st`, `brace`, `cs`, `csL`, `ss`, `ssL` or `fb`. For a private copy, inspect `tubeProfile.patch` with `preview_changes`.
+
+### propose_tube_profile
+
+**Send a proposal** · [Directory](#directory)
+
+```json
+{"previewId":"<previewId from preview_tube_profile>"}
+```
+
+Send only a complete preview to the same unchanged shared drawing. Inspect both stock ends, wall assumptions, fit, crop and source with the builder before any local application. Re-read and preview again if the drawing changed.
 
 ## Check parts and fit
 
@@ -302,6 +403,18 @@ Inspect `source` before assuming a custom shop. Review `dies`, `chosen`, `jig`, 
 ```
 
 Check `source`, `warnings`, `orientation`, `axle`, `shell` and `face` alongside the H1 through S2 `readings`. Check the fixture zeros, limits, inserts and adapters on the actual jig.
+
+Omit `system` to use the active workshop’s fixture corrections. Specify `creator`, `anvil`, `anvil2`, `arctos`, `benchmark`, `engin`, `level`, `pithy` or `sputnik` for a zeroed preview. `face`, `extension` and `normal` describe the head support. Read the reported axes before copying a value. [Fixture conventions](fixture-systems.md)
+
+### fork_setup
+
+**Read only** · [Directory](#directory)
+
+```json
+{}
+```
+
+Returns parallel length (`axial`), diagonal (`direct`), offset, axle, race seat and geometry checks. On a simple fork, `custom` is false and `start` suggests a conversion patch. After a custom build, `members` includes A/B references, bend geometry, chord, developed length, tip-to-tip, between-roots and hold flags. Omit `reference` for the shared shop. Request `axial` or `direct` to preview that reference independently. A null ruler reading is unverified. [Fork fixture guide](custom-forks.md#match-a-cobra-or-custom-fixture)
 
 ### preview_die_setup
 
