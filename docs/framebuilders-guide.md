@@ -1599,8 +1599,8 @@ Press Ctrl+K, then choose BikeCAD shortcuts. The right side takes you to the sam
 
 Try Samples / Ridge.svg or your own outlined SVG. The artwork travels with the design. Switching back to Text restores the wordmark.
 
-1. **Choose your file** — Use Import SVG decal. Supply a static SVG up to 512 KB with a viewBox or pixel size. Convert lettering to paths and expand linked objects first.
-2. **Set the size** — Type a width or height in millimeters. The other dimension follows. From BB sets the center along the tube. Rotate to adjust the reading angle.
+1. **Choose your file** — Use Import SVG decal. Use a static SVG up to 512 KB with a viewBox or fixed dimensions. Outline text and expand linked objects.
+2. **Set the size** — Type a width or height in millimeters. The other dimension follows. File size restores matching physical dimensions. From BB sets the center. Rotate adjusts the angle.
 3. **Choose a finish** — Keep SVG colors or use One color to match Lettering. Check the drive side in 3D. Use Export → Image for a color PNG or SVG.
 
 ![Import a down tube logo](images/decal.png)

@@ -1,6 +1,7 @@
 //! Turn local SVG artwork into a small, static drawing. Never put the input
 //! XML, event handlers, resources, CSS or arbitrary element names into a page.
 //! The project reader applies the same rules to a saved drawing.
+mod outline;
 use roxmltree::Node;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -19,6 +20,12 @@ type Attrs = BTreeMap<String, String>;
 struct Art {
     name: String,
     view: [f64; 4],
+    #[serde(
+        rename = "fileHeight",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    file_height: Option<f64>,
     root: Shape,
 }
 #[derive(Serialize, Deserialize)]
@@ -157,11 +164,8 @@ impl Limits {
                 "defs" | "clipPath" | "linearGradient" | "radialGradient"
             );
         let clipping = clipping || tag == "clipPath";
-        if graphic(tag) && !hidden {
-            if tag == "path" && !s.attrs.contains_key("d") {
-                return Err("An SVG path is empty.".into());
-            }
-            self.visible = true;
+        if graphic(tag) {
+            self.visible |= outline::drawn(s)? && !hidden;
         }
         for (k, v) in &s.attrs {
             self.bytes += k.len() + v.len();
@@ -197,6 +201,9 @@ fn check(art: &Art) -> Result<(), String> {
         || art.name.chars().any(char::is_control)
     {
         return Err("Use a short SVG file name.".into());
+    }
+    if art.file_height.is_some_and(|h| !(0.1..=200.).contains(&h)) {
+        return Err("Check the SVG file height.".into());
     }
     if art.root.tag != "g"
         || !art.view.iter().all(|v| v.is_finite() && v.abs() <= 1e8)
@@ -258,7 +265,7 @@ fn declarations(css: &str) -> Result<Attrs, String> {
             ) {
                 attrs.insert(k.to_string(), v.trim().to_string());
             }
-        } else if !k.starts_with("-inkscape-") {
+        } else if !outline::typography(k) {
             return Err(format!("Expand the SVG style {k} first."));
         }
     }
@@ -293,11 +300,20 @@ fn classes(doc: &roxmltree::Document) -> Result<ClassRules, String> {
     Ok(rules)
 }
 
-fn shape(
-    n: Node,
+struct Input<'a, 'xml> {
+    rules: ClassRules,
+    gradients: BTreeMap<&'a str, Node<'a, 'xml>>,
+}
+struct Budget {
+    bytes: usize,
+    nodes: usize,
+}
+
+fn shape<'a, 'xml>(
+    n: Node<'a, 'xml>,
     level: usize,
-    rules: &ClassRules,
-    left: &mut usize,
+    resources: &Input<'a, 'xml>,
+    left: &mut Budget,
 ) -> Result<Option<Shape>, String> {
     if level > MAX_DEPTH {
         return Err("Reduce nested SVG groups.".into());
@@ -319,8 +335,25 @@ fn shape(
         _ => return Err(SIMPLE.into()),
     };
     let mut attrs = Attrs::new();
+    let mut template = None;
     for attr in n.attributes() {
         let k = attr.name();
+        // A local gradient can refer to a set of stops elsewhere in the
+        // same SVG. Copy only static stops and geometry, never the link.
+        if k == "href"
+            && matches!(tag, "linearGradient" | "radialGradient")
+            && matches!(
+                attr.namespace(),
+                None | Some("http://www.w3.org/1999/xlink")
+            )
+            && template.is_none()
+            && let Some(id) = attr.value().strip_prefix('#').filter(|v| token(v))
+            && let Some(&base) = resources.gradients.get(id)
+            && !base.attributes().any(|a| a.name() == "href")
+        {
+            template = Some(base);
+            continue;
+        }
         if k == "href" || k.to_ascii_lowercase().starts_with("on") {
             return Err("Use a static SVG without links or event handlers.".into());
         }
@@ -356,6 +389,7 @@ fn shape(
                 | "isolation"
         ) || k.starts_with("aria-")
             || k.starts_with("data-")
+            || outline::typography(k)
         {
             continue;
         }
@@ -366,7 +400,7 @@ fn shape(
     }
     if let Some(value) = n.attribute("class") {
         let groups: BTreeSet<_> = value.split_ascii_whitespace().collect();
-        for (k, style) in rules {
+        for (k, style) in &resources.rules {
             if groups.contains(k.as_str()) {
                 attrs.extend(style.clone())
             }
@@ -378,15 +412,59 @@ fn shape(
     if attrs.remove("display").as_deref() == Some("none") {
         return Ok(None);
     }
+    if let Some(base) = template {
+        for k in [
+            "gradientUnits",
+            "gradientTransform",
+            "spreadMethod",
+            "x1",
+            "y1",
+            "x2",
+            "y2",
+            "cx",
+            "cy",
+            "r",
+            "fx",
+            "fy",
+            "fr",
+        ] {
+            if let Some(value) = base.attribute(k) {
+                attrs
+                    .entry(k.to_owned())
+                    .or_insert_with(|| value.trim().to_owned());
+            }
+        }
+    }
+    outline::normalize(&mut attrs);
+    left.nodes = left
+        .nodes
+        .checked_sub(1)
+        .ok_or("Simplify the SVG groups and paths first.")?;
     for (k, v) in &attrs {
-        *left = left
+        left.bytes = left
+            .bytes
             .checked_sub(k.len() + v.len())
             .ok_or("Reduce the SVG to 512 KB or less.")?;
     }
     let mut children = vec![];
     for child in n.children().filter(|n| n.is_element()) {
-        if let Some(item) = shape(child, level + 1, rules, left)? {
+        if let Some(item) = shape(child, level + 1, resources, left)? {
             children.push(item);
+        }
+    }
+    if let Some(base) = template
+        && !children.iter().any(|q| q.tag == "stop")
+    {
+        for stop in base.children().filter(|s| s.has_tag_name("stop")) {
+            if stop.children().any(|c| c.is_element()) {
+                return Err(SIMPLE.into());
+            }
+            if let Some(child) = shape(stop, level + 1, resources, left)? {
+                children.push(child)
+            }
+        }
+        if children.is_empty() {
+            return Err("Include color stops in the referenced gradient.".into());
         }
     }
     Ok(Some(Shape {
@@ -404,8 +482,9 @@ pub fn import(args: &Value) -> Result<Value, String> {
     if xml.contains("<!ENTITY") || xml.contains("<?xml-stylesheet") {
         return Err(SIMPLE.into());
     }
+    let xml = outline::source(xml)?;
     let doc = roxmltree::Document::parse_with_options(
-        xml,
+        &xml,
         roxmltree::ParsingOptions {
             allow_dtd: false,
             nodes_limit: 8192,
@@ -428,16 +507,28 @@ pub fn import(args: &Value) -> Result<Value, String> {
     } else {
         let size = |k| {
             svg.attribute(k)
-                .and_then(|v| v.trim().trim_end_matches("px").parse::<f64>().ok())
-                .ok_or("Include a viewBox or explicit pixel dimensions in the SVG.")
+                .and_then(outline::pixels)
+                .ok_or("Include a viewBox or explicit SVG dimensions in px, mm, cm, in, pt or pc.")
         };
         [0., 0., size("width")?, size("height")?]
     };
-    let mut left = BYTES;
-    let root = shape(svg, 0, &classes(&doc)?, &mut left)?.ok_or(SIMPLE)?;
+    let resources = Input {
+        rules: classes(&doc)?,
+        gradients: doc
+            .descendants()
+            .filter(|q| q.has_tag_name("linearGradient") || q.has_tag_name("radialGradient"))
+            .filter_map(|q| q.attribute("id").map(|id| (id, q)))
+            .collect(),
+    };
+    let mut left = Budget {
+        bytes: BYTES,
+        nodes: NODES,
+    };
+    let root = shape(svg, 0, &resources, &mut left)?.ok_or(SIMPLE)?;
     let art = Art {
         name: args["name"].as_str().unwrap_or("Decal.svg").to_string(),
         view,
+        file_height: outline::file_height(svg, view),
         root,
     };
     check(&art)?;
@@ -498,6 +589,101 @@ mod tests {
         invalid["style"]["decalArt"]["root"]["children"][0]["attrs"]["onload"] = json!("bad");
         assert!(project::normalize(invalid).is_err());
     }
+    #[test]
+    fn outlined_text_and_absolute_units_from_vector_editors() {
+        let art = read(r##"<?xml version="1.0"?>
+          <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+          "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+          <svg xmlns="http://www.w3.org/2000/svg" width="254mm" height="1in">
+            <style>.word { font: normal 16px Example; letter-spacing: 2px; fill:#ffe74e; }</style>
+            <g font-size="18" style="font-family:Example; -inkscape-font-specification:Example; line-height:1.1">
+             <path class="word" d="M10-20A5.5.3-4 110-.1L22.5 12z"/>
+             <rect width="2.54cm" height="6pc" rx="2pt"/>
+            </g>
+          </svg>"##).unwrap();
+        let view = &art["view"];
+        assert!((view[2].as_f64().unwrap() - 960.).abs() < 1e-8);
+        assert_eq!(view[3], 96.);
+        let pieces = &art["root"]["children"][0]["children"];
+        assert_eq!(pieces[0]["attrs"]["fill"], "#ffe74e");
+        assert_eq!(pieces[1]["attrs"]["height"], "96");
+        assert!(
+            (pieces[1]["attrs"]["width"]
+                .as_str()
+                .unwrap()
+                .parse::<f64>()
+                .unwrap()
+                - 96.)
+                .abs()
+                < 1e-8
+        );
+        assert!(!art.to_string().contains("font"));
+        assert!(!art.to_string().contains("Example"));
+    }
+
+    #[test]
+    fn drawing_scale_is_preserved_only_when_physical_and_consistent() {
+        let xml = r#"<svg width="240mm" height="2cm" viewBox="0 0 120 10"><rect width="120" height="10"/></svg>"#;
+        let doc = new_bike(&json!({"patch":{"style":{"decalSvg":xml}}})).unwrap();
+        assert!((doc["style"]["decalHeight"].as_f64().unwrap() - 20.).abs() < 1e-8);
+        let resized =
+            project::update(&doc, &json!({"style":{"decalSvg":xml,"decalHeight":17}})).unwrap();
+        assert_eq!(resized["style"]["decalHeight"], 17);
+        assert!((resized["style"]["decalArt"]["fileHeight"].as_f64().unwrap() - 20.).abs() < 1e-8);
+        for temp in [
+            xml.replace("240mm", "24mm"),
+            xml.replace("2cm", "20px"),
+            xml.replace("240mm", "4800mm").replace("2cm", "40cm"),
+        ] {
+            assert!(read(&temp).unwrap().get("fileHeight").is_none());
+        }
+    }
+
+    #[test]
+    fn gradient_stops_are_copied_once_without_retaining_a_link() {
+        let art = read(
+            r##"<svg viewBox="0 0 120 16" xmlns:xlink="http://www.w3.org/1999/xlink">
+            <defs>
+              <linearGradient id="shade" xlink:href="#warm" x2="90%"/>
+              <linearGradient id="warm" x2="95%" y1="10%">
+                <stop offset="0%" stop-color="#ff0000"/>
+                <stop offset="100%" stop-color="#eeeeee"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="16" style="fill:url('#shade')"/>
+          </svg>"##,
+        )
+        .unwrap();
+        let g = &art["root"]["children"][0]["children"][0];
+        assert_eq!(g["children"][1]["attrs"]["stop-color"], "#eeeeee");
+        assert_eq!(g["attrs"]["y1"], "10%");
+        assert_eq!(g["attrs"]["x2"], "90%");
+        assert_eq!(art["root"]["children"][1]["attrs"]["fill"], "url(#shade)");
+        assert!(!art.to_string().contains("href"));
+    }
+
+    #[test]
+    fn reject_incomplete_path_data_and_blank_artboards() {
+        for raw in [
+            r#"<path d="M00"/>"#,
+            r#"<path d="M0 0z"/>"#,
+            r#"<path d="M2 5 L1 2 C6 7"/>"#,
+            r#"<polygon points="1,2 3,4 5"/>"#,
+            r#"<circle r="0"/>"#,
+            r#"<rect width="0" height="4"/>"#,
+            r#"<linearGradient id="a" href="remote"/><circle r="1"/>"#,
+            r##"<linearGradient id="a" href="#a"/><circle r="1"/>"##,
+            r##"<linearGradient id="a" href="#b"/><linearGradient id="b" href="#a"/><circle r="1"/>"##,
+        ] {
+            assert!(
+                read(&format!(r#"<svg viewBox="0 0 120 10">{raw}</svg>"#)).is_err(),
+                "{raw}"
+            );
+        }
+        assert!(read("<svg width='100%' height='4cm'><circle r='3'/></svg>").is_err());
+        assert!(read("<svg width='200' height='10'><path d='M0 0Z'/><polygon points='0,0 30,1 28,8'/></svg>").is_ok());
+    }
+
     #[test]
     fn reject_dynamic_files_and_unbounded_artwork() {
         for raw in [

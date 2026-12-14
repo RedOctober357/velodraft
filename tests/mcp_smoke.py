@@ -121,6 +121,13 @@ async def run(exe):
                 await call('patch_design',patch={'style':{'decalSvg':'<svg viewBox="0 0 1 1"><script/></svg>'}},fail=True)
                 assert (await call('get_design',group='style'))['style']==art
                 assert (await call('preview_changes',patch={'style':{'decalSvg':None}}))['downTubeDecal']['widthMm'] is None
+                await call('patch_design',patch={'style':{'decalSvg':'<svg viewBox="0 0 80 8"><path d="M11"/></svg>'}},fail=True)
+                dims={'decalSvg':'<svg width="240mm" height="20mm" viewBox="0 0 120 10"><path font-size="13" d="M0 0L50 0L50 10Z"/></svg>'}
+                proof=(await call('preview_changes',patch={'style':dims}))['downTubeDecal']
+                assert abs(proof['widthMm']-240)<1e-7 and abs(proof['fileHeightMm']-20)<1e-7
+                scaled=(await call('preview_changes',patch={'style':{**dims, 'decalHeight':15}}))['downTubeDecal']
+                assert abs(scaled['widthMm']-180)<1e-7 and abs(scaled['fileHeightMm']-20)<1e-7
+                assert (await call('get_design',group='style'))['style']==art
                 await call('undo_change')
                 assert (await call('get_design',group='style'))['style']==style
                 weights=await call('get_design',group='weights')

@@ -377,6 +377,9 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
             let (art,mode)=if svg.is_null(){(Value::Null,"text")}else{
                 (crate::decal::import(&json!({"text":svg,"name":"Decal.svg"}))?,"original")
             };
+            if fields.get("decalHeight").is_none() && let Some(h)=art.get("fileHeight"){
+                fields["decalHeight"]=h.clone();
+            }
             fields["decalArt"]=art;
             if fields.get("decalMode").is_none(){fields["decalMode"]=json!(mode)}
         }

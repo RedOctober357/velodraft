@@ -283,6 +283,8 @@
 .reprintEmpty>svg{width:32px;height:32px;color:var(--blue);stroke-width:1.65}
 .reprintEmpty h3{font-size:19px;letter-spacing:-.035em}
 .reprintEmpty p{max-width:365px;color:var(--muted);font-size:13px;line-height:1.6}
+.decalSize{display:flex;align-items:baseline;justify-content:space-between;gap:2px 8px;flex-wrap:wrap}
+.decalSize button:disabled{color:var(--muted);cursor:default;text-decoration:none}
 .decalBadge{display:flex;align-items:center;gap:8px;min-width:0}
 .decalBadge svg{flex:0 0 82px;width:82px;height:42px;border-radius:7px;padding:5px}
 .decalBadge span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink);font-size:12px}

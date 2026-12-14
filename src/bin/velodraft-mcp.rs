@@ -163,7 +163,7 @@ fn compare(a:&Value,b:&Value,args:&Value,live:Option<&(String,String)>)->Result<
         let h=finish["decalHeight"].as_f64().unwrap_or(0.);
         let width=board[2].as_f64().zip(board[3].as_f64()).map(|(w,k)|h*w/k);
         result["downTubeDecal"]=json!({"mode":finish["decalMode"],"artChanged":a["style"]["decalArt"]!=finish["decalArt"],
-            "widthMm":width,"heightMm":width.map(|_|h),"fromBbPercent":finish["decalOffset"],
+            "widthMm":width,"heightMm":width.map(|_|h),"fileHeightMm":finish["decalArt"]["fileHeight"],"fromBbPercent":finish["decalOffset"],
             "rotationDeg":finish["decalAngle"],"ink":finish["ink"],"tubeInstalled":b["design"]["g"]["downPresent"],
             "check":"Artboard dimensions. Check clipping and appearance under Finish."});
     }

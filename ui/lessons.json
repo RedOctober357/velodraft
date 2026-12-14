@@ -1959,11 +1959,11 @@
         "Try Samples / Ridge.svg or your own outlined SVG. The artwork travels with the design. Switching back to Text restores the wordmark.",
         [
           "Choose your file",
-          "Use Import SVG decal. Supply a static SVG up to 512 KB with a viewBox or pixel size. Convert lettering to paths and expand linked objects first."
+          "Use Import SVG decal. Use a static SVG up to 512 KB with a viewBox or fixed dimensions. Outline text and expand linked objects."
         ],
         [
           "Set the size",
-          "Type a width or height in millimeters. The other dimension follows. From BB sets the center along the tube. Rotate to adjust the reading angle."
+          "Type a width or height in millimeters. The other dimension follows. File size restores matching physical dimensions. From BB sets the center. Rotate adjusts the angle."
         ],
         [
           "Choose a finish",

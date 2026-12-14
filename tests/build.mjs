@@ -59,7 +59,9 @@ try{
     const go=dialog.locator('.familiarTools')
     assert.equal(await go.locator('button').count(),10)
     await go.getByRole('button',{name:/Down tube decal/}).click()
-    await file.setInputFiles('packaging/Ridge.svg')
+    const chooser=p.waitForEvent('filechooser')
+    await click('Import SVG decal')
+    await (await chooser).setFiles('packaging/Ridge.svg')
     await art.waitFor()
     assert.equal(await art.locator('path').count(),7)
     assert.equal(await art.locator('linearGradient').count(),1)
@@ -79,6 +81,7 @@ try{
     }
     await rejected('<svg viewBox="0 0 10 5"><image href="data:foo"/></svg>')
     await rejected('<svg viewBox="0 0 10 5"><text>Unsupported</text></svg>')
+    await rejected('<svg viewBox="0 0 10 5"><path d="M0 0L5"/></svg>')
     const saved=await save()
     assert.ok(!JSON.stringify(saved).includes('linked.svg'))
     assert.equal(saved.style.decalArt.name,'Ridge.svg')
@@ -114,6 +117,46 @@ try{
     await p.keyboard.press('Enter')
     await click('Text');await value('Wordmark').waitFor()
     assert.equal(await value('Wordmark').inputValue(),'STRATO')
+ })
+ await run('Decal import · mm files, shared gradient, outlined type and original dimensions',async()=>{
+    await p.keyboard.press('Control+k')
+    await value('Search tools and instructions').fill('downtube svg')
+    await p.keyboard.press('Enter')
+    const file=value('Choose down tube SVG')
+    const art=p.locator('#design-svg [data-decal="vector"]')
+    const example=`<svg xmlns="http://www.w3.org/2000/svg" width="240mm" height="2cm" viewBox="0 0 120 10">
+      <defs><linearGradient id="color"><stop offset="0%" stop-color="#55bbee"/><stop offset="100%" stop-color="#ffe699"/></linearGradient>
+      <linearGradient id="stripe" href="#color" x2="98%"/></defs>
+      <g style="font-size:12px;font-family:Example;letter-spacing:0.1px;fill:url('#stripe')"><path d="M0 0H120L115 10H0Z"/></g>
+    </svg>`
+    const picking=p.waitForEvent('filechooser')
+    await click('Import SVG decal')
+    await (await picking).setFiles({name:'Outline.svg',mimeType:'image/svg+xml',buffer:Buffer.from(example)})
+    await art.waitFor()
+    const dimensions=async(w,h)=>{
+      await poll(async()=>Math.abs(+await value('Logo height').inputValue()-h)<.005&&Math.abs(+await value('Logo width').inputValue()-w)<.005,'logo scale')
+    }
+    await dimensions(240,20)
+    assert.equal(await art.locator('linearGradient').count(),2)
+    assert.equal(await art.locator('stop').count(),4)
+    assert.equal(await art.locator('[href]').count(),0)
+    const fileSize=p.getByRole('button',{name:'File size · 240 × 20 mm',exact:true})
+    assert.ok(await fileSize.isDisabled())
+    await click('Auto size')
+    await poll(()=>fileSize.isEnabled(),'auto sized the artwork')
+    await set('Logo width',225)
+    await dimensions(225,18.75)
+    await fileSize.click()
+    await dimensions(240,20)
+    const saved=await save()
+    assert.ok(Math.abs(saved.style.decalArt.fileHeight-20)<1e-8)
+    assert.doesNotMatch(JSON.stringify(saved.style.decalArt),/font-family|href|Example/)
+    await file.setInputFiles('packaging/Ridge.svg')
+    await poll(async()=>await art.locator('path').count()===7,'replace logo')
+    assert.equal(await fileSize.count(),0)
+    await p.keyboard.press('Control+z')
+    await fileSize.waitFor()
+    await dimensions(240,20)
  })
  await run('Finished tube · inspect both miters, receiver and held end, return to notching',async()=>{
    const top=p.locator('#design-svg [data-part="tt"]')

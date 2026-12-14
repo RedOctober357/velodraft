@@ -2,7 +2,7 @@ import React from 'react'
 import type {Style} from './types'
 
 type Shape={tag:string,attrs:Record<string,string>,children:Shape[]}
-export type Decal={name:string,view:[number,number,number,number],root:Shape}
+export type Decal={name:string,fileHeight?:number,view:[number,number,number,number],root:Shape}
 const tags=new Set('g defs path line polygon polyline circle ellipse rect linearGradient radialGradient clipPath stop'.split(' '))
 const attrs=new Set('id d points transform x x1 x2 y y1 y2 cx cy fx fy r rx ry fr width height fill stroke opacity color stop-color stop-opacity offset gradientUnits gradientTransform clipPathUnits clip-path spreadMethod fill-rule clip-rule stroke-width stroke-linecap stroke-linejoin stroke-opacity fill-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit'.split(' '))
 const paint=new Set(['fill','stroke','stop-color','color'])

@@ -44,9 +44,15 @@ The fitted edge represents the **finished** profile. A saw pass can leave extra 
 
 ![The same artwork on the drive side in the 3D preview](images/decal-3d.png)
 
+### Keep the size in your file
+
+If the SVG specifies physical width and height, for example **240 mm × 20 mm**, and the artboard has the same proportions, the preview starts at that size. **Auto size** scales it for the down tube. Click **File size** to restore the original. File size is available for heights from 0.1 to 200 mm when the proportions agree within 0.1%. For a pixel-only canvas, set a measured width or height directly.
+
 ### If the logo will not import
 
-Export a plain, static SVG up to **512 KiB**. Include a positive-size `viewBox` or explicit pixel dimensions. Convert text to paths, expand symbols and linked copies, and remove embedded images, links, scripts and live effects. Simple paths, geometric shapes, groups, fills, strokes, basic gradients and clip paths work. Reduce complex files to at most 2,048 elements and 20 levels of nesting. If you see a different result from your graphics editor, expand the appearance into simple colored paths. An unsuccessful replacement leaves the existing logo in the drawing.
+Export a plain, static SVG up to **512 KiB**. Include a positive-size `viewBox` or fixed dimensions in px, mm, cm, in, pt or pc. Convert text to paths, expand symbols and linked copies, and remove embedded images, links, scripts and live effects. Simple paths, geometric shapes, groups, fills, strokes, basic gradients and clip paths work. A gradient can reuse a single local definition with color stops. Reduce complex files to at most 2,048 elements and 20 levels of nesting. If you see a different result from your graphics editor, expand the appearance into simple colored paths. An unsuccessful replacement leaves the existing logo in the drawing.
+
+For scale checks, the importer uses the [CSS absolute length conversions](https://www.w3.org/TR/css-values-4/#absolute-lengths), including 96 px per inch for a file without a viewBox. It checks path segments with [svgtypes](https://docs.rs/svgtypes/0.16.2/svgtypes/struct.PathParser.html) and expands one level of [local gradient references](https://www.w3.org/TR/SVG2/pservers.html#PaintServerTemplates) before saving.
 
 The visible area is clipped by the tube. The 3D preview shows the drive side. Check the physical wrap and its seam on the real tube before ordering transfers. This feature creates an illustration, without a production transfer pattern.
 
@@ -68,7 +74,7 @@ With an RC19 private copy open, send `preview_changes` the following arguments. 
 }
 ```
 
-Read `downTubeDecal` in the result. This example has a 230 × 23 mm artboard centered 52% from the BB. Check `tubeInstalled` and the placement message. Use `patch_design` with the reviewed patch to change the private copy, then use the [normal delivery workflow](ai-start.md#instructions-for-the-mcp-client). Inspect the rendering in the desktop app.
+Read `downTubeDecal` in the result. This example has a 230 × 23 mm artboard centered 52% from the BB. If available, `fileHeightMm` is the original physical height. An explicit `decalHeight` overrides it. Check `tubeInstalled` and the placement message. Use `patch_design` with the reviewed patch to change the private copy, then use the [normal delivery workflow](ai-start.md#instructions-for-the-mcp-client). Inspect the rendering in the desktop app.
 
 - `decalMode` takes `original`, `ink` or `text`. Importing new art defaults to `original`. Use `ink` with the lettering color to recolor.
 - Send `{"patch":{"style":{"decalMode":"text"}}}` to keep the art while displaying text.

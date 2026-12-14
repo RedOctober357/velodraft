@@ -4,7 +4,7 @@ import {rpc,errorText} from './bridge'
 import {useV} from './studio'
 import {Button,IconButton,Hint,NumberBox,Segment} from './Controls'
 import {Decal,hasLogo,Logo} from './Decal'
-import {clamp,cos,sin} from './math'
+import {clamp,compact,cos,sin} from './math'
 import {sectionAt} from './sections'
 import {tubePaint} from './paint'
 
@@ -24,7 +24,7 @@ export function DecalControls(){
      if(f.size>524288)throw Error('Choose an SVG no larger than 512 KB.')
      const decalArt=await rpc<Decal>('import_decal',{name:f.name,text:await f.text()})
      const [, ,w,h]=decalArt.view
-     await v.patch({style:{decalArt,decalMode:'original',decalHeight:height(w/h)}},true,doc)
+     await v.patch({style:{decalArt,decalMode:'original',decalHeight:decalArt.fileHeight??height(w/h)}},true,doc)
      v.setModel('bike')
    }catch(e){report(errorText(e))}
    finally{lock(false)}
@@ -45,6 +45,11 @@ export function DecalControls(){
    {error&&<div role="alert"><Hint warning>{error}</Hint></div>}
    {show?<><NumberBox label="Logo width" v={k.decalHeight*ratio} min={.1*ratio} max={200*ratio} set={x=>v.paint({decalHeight:clamp(x/ratio,.1,200)})}/>
     <NumberBox label="Logo height" v={k.decalHeight} min={.1} max={200} set={decalHeight=>v.paint({decalHeight})}/>
+    {art?.fileHeight!=null&&<div className="decalSize">
+       <button type="button" className="rpLink" disabled={Math.abs(k.decalHeight-art.fileHeight)<.00001}
+           onClick={()=>v.paint({decalHeight:art.fileHeight!})}>File size · {compact(art.fileHeight*ratio,2)} × {compact(art.fileHeight,2)} mm</button>
+       <button type="button" className="rpLink" onClick={()=>v.paint({decalHeight:height(ratio)})}>Auto size</button>
+    </div>}
     <Hint>Width and height scale together. {k.decalMode==='ink'?'Uses the Lettering color. ':''}Saved in this bike and its color illustrations.</Hint>
     {(!fits||long/2>Math.min(center,t.length-center))&&<Hint warning>Some artwork may be clipped. Check size and position on the bike.</Hint>}
    </>:<>
