@@ -737,7 +737,8 @@ pub fn component_checks(d: &Design, s: &mut Solved) -> Result<()> {
             arms.insert(
                 if drive { "cs" } else { "csL" }.into(),
                 serde_json::json!({
-                    "gap":g,"origin":p.source,"outline":if drive{&p.right}else{&p.left},"bars":bars
+                    "gap":g,"origin":p.source,"outline":if drive{&p.right}else{&p.left},"bars":bars,
+                    "plates":plate_sweep::bands(a,&instant.p)
                 }),
             );
         }

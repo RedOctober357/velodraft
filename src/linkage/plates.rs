@@ -9,6 +9,19 @@ pub static SOURCES: LazyLock<Value> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../research/pivots/survey.json")).expect("pivot catalog")
 });
 
+/// The desktop may open only exact HTTPS links from the bundled reference.
+pub fn approved_url(url:&str)->bool{
+    fn matches(value:&Value,url:&str)->bool{
+        match value{
+            Value::Object(map)=>map.values().any(|v|matches(v,url)),
+            Value::Array(list)=>list.iter().any(|v|matches(v,url)),
+            Value::String(s)=>s==url,
+            _=>false
+        }
+    }
+    url.starts_with("https://") && matches(&SOURCES,url)
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Size {

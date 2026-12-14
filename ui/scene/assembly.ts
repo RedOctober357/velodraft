@@ -1,4 +1,6 @@
 import {Cheek,cheeks,linkPaint,rim} from '../linkage/shapes'
+import {boredPlate,rockerHardware} from './rockers'
+import {bearingAt} from '../linkage/plates'
 import {supports} from '../linkage/supports'
 import {xyz} from '../linkage/model'
 import {V,Pattern,TubeModel,Scene,activeIds,shopName} from '../types'
@@ -72,8 +74,17 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
          if(dist(foot,end)>.1)shell.cylinder(foot,end,m.width*.74,k.frame,16,m.width*.57)
        }
      }
-     const faces=cheeks(frame,h)
-     for(const face of faces)plate(shell,face,face.ear?tubePaint(k,'ss'):'#35445b')
+     const faces=cheeks(frame,h),rockers=s.motion?.rockers||[]
+     const matched=new Set(rockers.flatMap(p=>p.holes.map(h=>h.id)))
+     for(const face of faces){
+       const pair=rockers.find(p=>!face.ear&&p.holes.every(h=>face.id.includes(h.id)))
+       if(pair&&boredPlate(shell,face,pair))continue
+       if(pair&&!invalid.includes(pair.key))invalid.push(pair.key)
+       plate(shell,face,pair?'#de8135':face.ear?tubePaint(k,'ss'):'#35445b')
+     }
+     for(const pair of rockers)if(!invalid.includes(pair.key)){
+       for(const hole of pair.holes)rockerHardware(shell,pair,hole,xyz(frame.points[hole.id]))
+     }
      const pieces=[...frame.bars,...frame.shock]
      for(let i=0;i<pieces.length;i++){
        const b=pieces[i],next=pieces[i+1]
@@ -89,18 +100,21 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
      const p=frame.points
      shell.cylinder(xyz(p.E),xyz(p.F),Math.min(7.5,h.shaftDia/2),color.dark,20)
      for(const id of frame.pivots){
-       const [a,b]=h.offsets[id],q=xyz(p[id])
-       const pad=Math.max(h.bearingWidth*h.bearingCount/4,h.od/2,...faces.filter(f=>f.id.includes(id)).map(f=>f.thickness/2))
+       if(matched.has(id))continue
+       const joint=frame.joints?.find(j=>j.id===id),bearing=joint?.bearing||bearingAt(h,id)
+       const [a,b]=joint?[joint.drive,joint.left]:h.offsets[id],q=xyz(p[id])
+       const pad=Math.max(joint?joint.bank/2:bearing.width*h.bearingCount/4,h.od/2,...faces.filter(f=>f.id.includes(id)).map(f=>f.thickness/2))
        for(const z of [a,-b]){
-         annulus(shell,q,h.bearingOd/2+2,h.bearingId/2,z,2*pad+1.4,color.dark,identity,32)
-         annulus(shell,q,h.bearingOd/2-1,h.bearingId/2,z+Math.sign(z)*(pad+1),1.1,color.steel,identity,32)
+         annulus(shell,q,bearing.od/2+2,bearing.id/2,z,2*pad+1.4,color.dark,identity,32)
+         annulus(shell,q,bearing.od/2-1,bearing.id/2,z+Math.sign(z)*(pad+1),1.1,color.steel,identity,32)
        }
        // The two outboard banks are not a cross-brace through the wheel.
        // Only fixed frame pivots have a shared symbolic shaft here.
-       if(['A','D','G'].includes(id))shell.cylinder(off(q,0,0,-b-pad-2),off(q,0,0,a+pad+2),h.bearingId/2,color.band,16)
-       else for(const z of [a,-b])shell.cylinder(off(q,0,0,z-pad-2),off(q,0,0,z+pad+2),h.bearingId/2,color.band,16)
+       if(['A','D','G'].includes(id))shell.cylinder(off(q,0,0,-b-pad-2),off(q,0,0,a+pad+2),bearing.id/2,color.band,16)
+       else for(const z of [a,-b])shell.cylinder(off(q,0,0,z-pad-2),off(q,0,0,z+pad+2),bearing.id/2,color.band,16)
      }
      for(const id of ['E','F'] as const){
+       if(matched.has(id))continue
        const q=xyz(p[id]),gap=h[id==='E'?'gapE':'gapF']/2
        const [a,b]=id==='F'?h.offsets.F:[gap+h.tab/2,gap+h.tab/2]
        const pad=id==='F'&&faces.some(f=>f.id.includes(id))?h.rocker/2:h.tab/2
@@ -164,8 +178,8 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
  }
  return {parts:shell.parts(),invalid,ids}
 }
-export function viewCamera(parts:Chunk[],pose:Viewpoint,focus?:{point:V,span:number}):Camera{
- const basis=viewBasis(pose)
+export function viewCamera(parts:Chunk[],pose:Viewpoint|Basis,focus?:{point:V,span:number}):Camera{
+ const basis=typeof pose==='string'?viewBasis(pose):pose
  if(focus)return {basis,origin:focus.point,width:focus.span,height:focus.span*.73,depth:4800}
  let x1=Infinity,y1=Infinity,z1=Infinity,x2=-Infinity,y2=-Infinity,z2=-Infinity
  const [a,b,c]=basis

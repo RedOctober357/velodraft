@@ -274,6 +274,11 @@ impl Desktop{
             "openReleases"=>{
                 if !self.test{Command::new("explorer.exe").arg("https://github.com/RedOctober357/velodraft/releases").spawn().map_err(explain)?;}
             }
+            "openBearingSource"=>{
+                let url=a["url"].as_str().ok_or("Select a bearing reference.")?;
+                if !velodraft::linkage::plates::approved_url(url){return Err("Unknown bearing reference.".into())}
+                if !self.test{Command::new("explorer.exe").arg(url).spawn().map_err(explain)?;}
+            }
             "openReference"=>{
                 let refs:Value=serde_json::from_str(include_str!("sources.json")).unwrap();
                 let key=a["key"].as_str().ok_or("Select a reference.")?;

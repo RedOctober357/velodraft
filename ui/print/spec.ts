@@ -8,6 +8,7 @@ import {seatCollar} from '../seatCollar'
 import {weightText} from '../weightData'
 import {controlName} from '../driveParts'
 import {forkFinish} from '../forkParts'
+import {bearingGroups,bdims,partName} from '../linkage/plates'
 import {checks} from '../fitMath'
 export type SpecEntry={part:string,name:string,detail:string}
 export function buildSpec(ctx:Scene){
@@ -25,7 +26,11 @@ export function buildSpec(ctx:Scene){
    const a=doc.design.linkage,k=a.hardware
    push('Suspension',a.layout+' · '+fmt(m.rearTravel)+' mm rear',fmt(a.sag)+'% shock sag · '+fmt(m.averageLeverage,3)+' mean leverage')
    push('Shock',k.shock,fmt(m.shockEye)+' x '+fmt(a.stroke)+' · '+(k.trunnion?'Trunnion at '+(k.bodyAtF?'F':'E'):'Through-bolt')+' · '+fmt(k.widthE)+' / '+fmt(k.widthF)+' wide')
-   push('Pivots',k.bearingCount+' bearings / pivot',k.bearingId+' x '+k.bearingOd+' x '+k.bearingWidth+' mm · check stacks on suspension sheet')
+   const joints=s.motion?.unloaded.joints||[],families=bearingGroups(joints)
+   const summary=families.map(v=>v.count+' × '+(v.joint.code?partName(v.joint):bdims(v.joint.bearing)+' mm')).join(' · ')
+   push('Pivots',joints.reduce((n,j)=>n+j.count,0)+' bearings · '+joints.length+' pivots',summary.length<49?summary:families.length+' sizes · see suspension sheet for each pivot')
+   const plates=s.motion?.rockers||[]
+   if(plates.length)push('Rockers',2*plates.length+' plates · '+c(k.rocker)+' mm',plates.map(p=>p.key+' gap '+c(p.gap)+' mm').join('  /  '))
  }
  push('Fork',doc.design.forkBuild?'Custom '+(doc.design.forkBuild.kind==='socket'?'socket crown':doc.design.forkBuild.kind):label('fork','FORK'),`A–C ${fmt(m.forkAC)} · axial ${fmt(m.forkAxial)} · offset ${c(g.rake)} · ${g.forkType==='suspension'?c(g.travel)+' travel / '+c(g.sag)+' sag · '+forkFinish(g):'rigid'}`)
  push('Headset',label('headset','HEADSET',g.headset),`Stacks ${c(g.upperStack)} / ${c(g.lowerStack)} · crown seat Ø${c(g.crownRace)}`)

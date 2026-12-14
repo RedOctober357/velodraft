@@ -3,7 +3,7 @@ import {pt,fmt,compact,mid,clamp} from '../math'
 import {Sheet,C,PrintCtx} from '../print/draft'
 import {Report} from '../print/report'
 import type {Bar,Gap,Pair} from './model'
-export type ArmSweep={bars:Bar[],outline:Pair[],origin:string,gap:Gap}
+export type ArmSweep={plates?:{key:string,r0:number,r1:number,z0:number,z1:number}[],bars:Bar[],outline:Pair[],origin:string,gap:Gap}
 
 export function armMap(scene:Scene,item:ArmSweep,full:boolean){
  const {bars,outline,gap}=item,g=scene.doc.design.g
@@ -33,7 +33,12 @@ export function armMap(scene:Scene,item:ArmSweep,full:boolean){
  }
  art.lines(outline.map(([r,z])=>pt(X(r),Y(z))),.55,C.blue)
  const link=gap.detail.split(' ')[0]
+ for(const p of item.plates||[]){
+   const selected=p.key===link
+   art.box(X(p.r0),Y(p.z1),k*(p.r1-p.r0),k*(p.z1-p.z0),.24,selected?C.green:C.muted,selected?'#9BD5CB':C.soft)
+ }
  for(const bar of bars){
+   if(item.plates?.length&&bar.class==='plate')continue
    if(bar.side!==gap.side&&bar.side!=='Both')continue
    const ps=Array.from({length:37},(_,i)=>map(mid(bar.start,bar.end,i/36)))
    const rad=bar.class==='plate'?scene.doc.design.linkage!.hardware.rocker/2:bar.radius
@@ -48,7 +53,7 @@ export function armMap(scene:Scene,item:ArmSweep,full:boolean){
  q.text(left,6,gap.side+' offset from center plane (mm)',3,C.navy,'bold')
  q.text(160,6,link+'   /   '+fmt(gap.value,2)+' mm at '+fmt(gap.compression,2)+' mm shock',3,col,'bold','end',82)
  q.text(left,89,'Crank envelope',2.9,C.blue,'bold')
- q.text(49,89,'Link '+link,2.9,C.green,'bold')
+ q.text(49,89,(gap.check==='Crank / plates'?'Plate ':'Link ')+link,2.9,C.green,'bold')
  q.text(73,89,'Target '+compact(gap.minimum),2.9,C.orange,'bold')
  q.text(160,89,'BB radius (mm)',2.9,C.muted,'bold','end')
  return q

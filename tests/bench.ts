@@ -1,6 +1,8 @@
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {Doc,firstPrefs} from '../ui/types'
+import {partKey} from '../ui/cost'
+import {buildSpec} from '../ui/print/spec'
 import {newLot} from '../ui/rack'
 import {costSummary,charge,numeric,initialEstimate,refresh,estimateCsv,freeze,publicQuote,lineCost,stockMode,emptyLine} from '../ui/cost'
 const call=(cmd:string,args:Record<string,unknown>)=>{
@@ -250,6 +252,32 @@ async function linkage(){
  console.log('PASS Suspension · 7 layouts / '+pages+' paper layouts, jig datums, DXF centers, data bundle, review dependencies and workshop backup')
 }
 await linkage()
+
+async function rockerJobs(){
+ const doc:Doc=call('new',{bike:'trail',layout:'horst',patch:{linkage:{hardware:{plates:{}}}}})
+ const ctx=suspended(doc)
+ const {setup}=await prepareJob(ctx,standardMethod)
+ const row=buildSpec(ctx).find(v=>v.part==='Pivots')!
+ assert.ok(row.name.includes('8 bearings'))
+ assert.match(row.detail,/3802.*6902/)
+ const find=(code:string)=>setup.ops.find(o=>o.id==='linkage.'+code)!
+ assert.ok(find('plate.DCF').details.some(t=>t.includes('164.15')))
+ assert.match(find('stack').details.join(' '),/2 × 3802 \(C\)/)
+ const backup={format:'velodraft.workshop',version:1,print:ctx.print,shop:ctx.shop,book:{version:1,jobs:[newJob(doc,'mock.velo','Mock',setup)],bends:[],scale:[],calibrations:[]}}
+ call('check_workshop',backup)
+ for(const id of ['C','A']){
+   const change=call('update',{doc,patch:{linkage:{hardware:{banks:{[id]:{bearing:'6802'}}}}}})
+   const next=suspended(change)
+   const ops=jobSteps(next,standardMethod).ops.filter(o=>o.tube==='linkage')
+   assert.deepEqual(ops.filter(o=>o.hash!==setup.ops.find(x=>x.id===o.id)?.hash).map(o=>o.id),
+     [...id==='C'?['linkage.plate.DCF']:[],'linkage.stack','linkage.sweep','linkage.review'])
+   for(const [slot,expected] of [['rockers',id==='C'],['pivotHardware',true],['shock',false],['linkStock',false]] as const){
+     assert.equal(partKey(doc,slot).identity!==partKey(change,slot).identity,expected,slot+' / '+id)
+   }
+ }
+ console.log('PASS Individual bearing sizes in BOM, matched-plate cost dependencies, inspection records and backup')
+}
+await rockerJobs()
 
 // Independent public example through the exact same coordinate and data entry as the app.
 function referenceCase(){

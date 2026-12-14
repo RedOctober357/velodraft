@@ -1,3 +1,4 @@
+import {bearingList,plateIssues,plateStock} from './linkage/plates'
 import {forkZero} from './fork/drawing'
 import {forkId,Doc,Shop,Print,activeIds,shopName,profile} from './types'
 import type {Batch,Layout} from './print/book'
@@ -149,7 +150,7 @@ export function jobSteps(ctx:Batch,method:Method){
    const onFork=forkId(id),{g,forkBuild:f}=doc.design
    const jig=onFork?[shop.forkJig||forkZero,s.m.forkAxial,s.m.forkAC,g.rake,g.frontHub,g.frontAxle,f?.kind,f?.dropout]:shop.jig
    const mount=onFork?undefined:doc.design.linkage
-   const support=mount?[mount.layout,mount.points,mount.hardware.offsets,mount.hardware.tab,mount.hardware.bearingOd]:undefined
+   const support=mount?[mount.layout,mount.points,mount.hardware.offsets,mount.hardware.tab,mount.hardware.bearingOd,...mount.hardware.banks||mount.hardware.plates?.enabled?[mount.hardware.banks,mount.hardware.rocker,mount.hardware.plates]:[]]:undefined
    add('fit','Dry fit',[m.a,m.b,m.bends,ends,jig,isStay?doc.design.g.hubWidth:null,...support?[support]:[]],[onFork?'Confirm axle width, fork length and offset against the fork jig page.':'Confirm fixture settings, gaps and alignment against the jig page.'])
    add('tack','Tack',null,['Check fit and centerline before tacking.'])
    add('join','Join',null,[onFork?'Recheck alignment against the steerer and dummy axle.':'Recheck alignment against the frame datums.'])
@@ -166,9 +167,13 @@ export function jobSteps(ctx:Batch,method:Method){
    inspect('pivots','Confirm pivot datums',[r.setup.points,r.members,k.offsets,r.setup.hub,doc.design.g.headAngle,shop.jig],[
      r.name+' · BB origin at full extension. Record measured centers from a physical mock-up.',
      'Top-out spacing '+fmt(r.setup.hub,2)+' mm · check both pivot planes and the actual axle carrier.'])
+   for(const p of h.rockers)inspect('plate.'+p.key,'Check '+p.key+' plate pair',[p],[
+     'Two matching plates · envelope '+plateStock(p)+' mm each. Check face labels and pocket directions.',
+     'Measure '+p.ties.map(t=>t.ends+' '+fmt(t.length,2)).join(', ')+' mm. Check '+fmt(p.gap,2)+' mm between plates.',
+     'Record actual bores, floors and axial clearance on both sides. Confirm bearing retention and fits separately.'],plateIssues(p).join(' '))
    inspect('stack','Check mounts & bearings',[h.eyes,h.pivots,k,r.stroke],[
      k.shock+' · '+fmt(r.eye,2)+' × '+fmt(r.stroke,2)+' mm. Verify the body, mounts and spacers.',
-     h.bearings+' bearings · '+k.bearingId+' × '+k.bearingOd+' × '+k.bearingWidth+' mm. Check actual shoulders and engagement.'],h.holds.join(' '))
+     h.bearings+' bearings · '+bearingList(h.pivots)+'. Check actual shoulders and engagement.'],h.holds.join(' '))
    const blocked=r.gaps.filter(q=>q.value<q.minimum)
    inspect('sweep','Verify physical sweep',[r.gaps,r.bike,r.travel],[
      'Remove load and check the mock-up through full travel. Inspect both sides, steering, cranks, tire, saddle and hoses.',

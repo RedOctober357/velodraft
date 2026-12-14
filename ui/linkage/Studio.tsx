@@ -12,6 +12,7 @@ import {LayoutDesk} from './Design'
 import {CoordinateEditor} from './Coordinates'
 import {Curves} from './Curves'
 import {Hardware,Clearances} from './Hardware'
+import {Rockers} from './Rockers'
 import {Targets} from './Targets'
 import {CheckData} from './Check'
 import {motionCsv} from './compare'
@@ -58,7 +59,7 @@ export function Linkage(){
  const seek=(x:number)=>{play(false);set(clamp(x,0,100))}
  const show=(t:Tab)=>{open(t);coordinates(false);play(false)}
  useEffect(()=>{
-   const target:Record<string,Tab>={'suspension-sweep':'Clearances','suspension-hardware':'Hardware','suspension-curves':'Curves','suspension-targets':'Targets','suspension-readings':'Check data'}
+   const target:Record<string,Tab>={'suspension-rockers':'Rockers','suspension-sweep':'Clearances','suspension-hardware':'Hardware','suspension-curves':'Curves','suspension-targets':'Targets','suspension-readings':'Check data'}
    if(target[v.sub]){
     show(target[v.sub]);chooser(false);v.setSub('suspension-layout')
    }
@@ -117,7 +118,7 @@ export function Linkage(){
   </div>
   {v.failure&&<div className="motionAlert" role="alert"><AlertTriangle size={14}/>{v.failure}<button onClick={()=>v.setFailure('')}>Dismiss</button></div>}
   <div className={'motionBody'+(busy?' working':'')} inert={busy}>
-   {tab==='Layout'?(enter?<CoordinateEditor back={()=>coordinates(false)}/>:<LayoutDesk edit={()=>{play(false);coordinates(true)}}/>):tab==='Curves'?<Curves/>:tab==='Hardware'?<Hardware/>:tab==='Clearances'?<Clearances/>:tab==='Targets'?<Targets/>:<CheckData/>}
+   {tab==='Layout'?(enter?<CoordinateEditor back={()=>coordinates(false)}/>:<LayoutDesk edit={()=>{play(false);coordinates(true)}}/>):tab==='Curves'?<Curves/>:tab==='Hardware'?<Hardware/>:tab==='Clearances'?<Clearances/>:tab==='Rockers'?<Rockers key={current.a.layout}/>:tab==='Targets'?<Targets/>:<CheckData/>}
   </div>
   {!enter&&['Layout','Curves','Hardware'].includes(tab)&&<Playback/>}
   <div className="motionFoot">

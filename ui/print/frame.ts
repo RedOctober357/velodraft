@@ -1,7 +1,7 @@
 import {Doc,Scene,G,V,Mark,Prefs,pairedStock,activeIds,tubeLabel,profile} from '../types'
 import {mid,add,sub,off,mul,xy,dist,rot,cos,sin,pt,vec,angle,unit,perp,polar,fmt,compact,fmtU,clamp,times,along,linePath} from '../math'
 import {xyz} from '../linkage/model'
-import {cheeks,elevation,rim} from '../linkage/shapes'
+import {cheeks,elevation,rim,visibleJoint} from '../linkage/shapes'
 import {supports} from '../linkage/supports'
 import {envelope} from '../fork/drawing'
 import {seatCollar} from '../seatCollar'
@@ -216,7 +216,10 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
       }
       for(const [id,point] of Object.entries(f.points)){
         const loc=xyz(point)
-        ring(loc,id==='E'||id==='F'?10:h.bearingOd/2,.29,edge,full?'':C.paper)
+        const j=visibleJoint(h,id,s.motion.rockers)
+        const rad=id==='R'?g.rearAxle/2+9:id==='I'&&f.idler?Math.abs(f.idler)*g.chainPitch/(Math.PI*2):j.radius
+        ring(loc,rad,.29,edge,full?'':C.paper)
+        if((f.pivots.includes(id)||id==='E'||id==='F')&&rad-j.bore>1)ring(loc,j.bore,.18,thin)
         if(opt.centers)axis(loc)
       }
     }

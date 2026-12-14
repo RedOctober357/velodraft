@@ -1,6 +1,6 @@
 import {supports} from './supports'
 import React from 'react'
-import {Cheek,cheeks,rim,linkPaint,elevation} from './shapes'
+import {Cheek,cheeks,rim,linkPaint,elevation,visibleJoint} from './shapes'
 import {tubePaint} from '../paint'
 import type {Scene,V} from '../types'
 import {linePath,add,sub,times,vec,dist,angle,unit,mul,shade,rot,xy} from '../math'
@@ -52,10 +52,10 @@ export function LinkageArt({scene,at,ink=false,diagram=false,uid='rear-motion'}:
    return <g key={id} data-rocker={ear?undefined:id} data-ear={ear?id:undefined}>
      <path d={linePath(rim(centers,radius),true)} fill={plateFill} stroke={ink?edge:ear?shade(c,-.4):'#142235'} strokeWidth={ink?1.5:1.6}/>
      {render&&<path d={linePath(rim(centers,radius-1.7),true)} stroke="#fff" strokeOpacity={.24} strokeWidth={1} fill="none"/>}
-     {render&&!ear&&<path d={linePath(rim(centers,Math.max(3,radius-8)),true)} fill={`url(#${uid}-relief)`} stroke="#172436" strokeWidth={1.2}/>}
+     {render&&!ear&&!s.motion?.rockers?.length&&<path d={linePath(rim(centers,Math.max(3,radius-8)),true)} fill={`url(#${uid}-relief)`} stroke="#172436" strokeWidth={1.2}/>}
    </g>
  }
- const e=xyz(p.E),t=xyz(p.F),r=h.bearingOd/2
+ const e=xyz(p.E),t=xyz(p.F)
  const disks=[...new Set([...f.pivots,'E','F','R',...(p.I?['I']:[]),...(p.M?['M','N']:[])])]
  return <g data-motion={a.layout} strokeLinejoin="round">
    {render&&<defs>
@@ -82,11 +82,12 @@ export function LinkageArt({scene,at,ink=false,diagram=false,uid='rear-motion'}:
    {runs.filter(b=>b.side!=='Non-drive').map(bar)}
    {faces.map(plate)}
    {disks.map(id=>{
-      const eye=id==='E'||id==='F',rad=eye?10.5:id==='R'?16:id==='I'?a.idlerTeeth*doc.design.g.chainPitch/Math.PI*.5:r+2
-      const hole=eye?(id==='E'?h.boltE:h.boltF)/2:id==='R'?doc.design.g.rearAxle/2:h.bearingId/2
-      const seat=Math.max(hole,rad-3.3)
+      const j=visibleJoint(h,id,s.motion?.rockers)
+      const eye=id==='E'||id==='F',rad=id==='R'?16:id==='I'?a.idlerTeeth*doc.design.g.chainPitch/Math.PI*.5:j.matched?j.radius:j.radius+(eye?0.5:2)
+      const hole=id==='R'?doc.design.g.rearAxle/2:j.bore
+      const seat=j.matched?(hole+rad)*.5:Math.max(hole,rad-3.3)
       return <g key={id} data-joint={id} transform={`translate(${p[id].join(' ')})`} stroke={edge} strokeWidth={1.3} fill={ink?'white':dark}>
-       <circle r={rad}/><circle r={seat} fill={ink?'white':render?`url(#${uid}-bolt)`:metal}/>
+       <circle r={rad}/>{seat>hole+.65&&<circle r={seat} fill={ink?'white':render?`url(#${uid}-bolt)`:metal}/>}
        <circle r={hole} fill={ink?'white':edge}/>
        {render?<path d={linePath(times(6).map(i=>vec(i*60+30,hole*.57)),true)} fill="#8293a7" stroke="#09131f" strokeWidth={1}/>:!ink&&<circle r={hole*.57} fill="#a4afba"/>}
       </g>

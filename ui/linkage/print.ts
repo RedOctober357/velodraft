@@ -3,6 +3,7 @@ import {PrintCtx,C,Sheet} from '../print/draft'
 import {pt,compact,fmt} from '../math'
 import {fixture} from '../jig'
 import {Row,Study,Report,Assembly,Pair,nodeName,val,held,xyz} from './model'
+import {bdims,partName} from './plates'
 import {extent,tone,channels,Var} from './Plot'
 
 function layout(book:Book,r:Report,a:Assembly){
@@ -129,12 +130,14 @@ export function motionSheets(ctx:PrintCtx,r:Report):Sheet[]{
  b.paragraph(`${k.shock} / body at ${k.bodyAtF?'F':'E'} / OD ${compact(k.bodyDia)} / length ${compact(k.bodyLen)} / shaft OD ${compact(k.shaftDia)} / collapsed ${val(h.bottom,2)} / room ${val(h.room,2)} after 20 mm eye allowance.`)
  if(k.piggy)b.paragraph(`Reservoir OD ${compact(k.canDia)}, length ${compact(k.canLen)}, normal offset ${compact(k.canOffset)}, Z ${compact(k.canSide)}.`)
  b.table(['End','Type','Gap','Mount','Spacer each','Bolt OD','Grip','Residual'],[10,22,14,14,18,14,14,16],h.eyes.map(q=>[q.eye,q.trunnion?'Trunnion':'Through',...[q.gap,q.width,q.spacer,q.bolt,q.grip,q.residual].map(n=>val(n,2))]),6.5,[0,1])
- b.paragraph(`Tab thickness ${compact(k.tab)} mm. Grip spans the tabs and gap. Verify engagement, threads, seals and spacer positions.`)
- b.heading(h.bearings+' bearings  /  '+[k.bearingId,k.bearingOd,k.bearingWidth].map(n=>compact(n)).join(' x ')+' mm')
- b.table(['Pivot','Quantity','Bank','Drive Z','Other Z','Inner gap','Outer span'],[13,16,12,16,16,17,17],h.pivots.map(q=>[q.id,String(q.count),...[q.bank,q.drive,-q.left,q.inner,q.outer].map(n=>val(n,2))]))
+ b.paragraph(`Tab thickness ${compact(k.tab)} mm. ${h.rockers.length?'F grip spans the plates, including stand-offs. E grip spans tabs and gap.':'Grip spans the tabs and gap.'} Verify engagement, threads, seals and spacer positions.`)
+ b.heading(h.bearings+' bearings  /  nominal bore × outside diameter × width')
+ b.table(['ID','Family','Envelope','Qty','Bank','Drive Z','Other Z','Inside','Outside'],[9,17,29,10,13,16,16,16,17],h.pivots.map(q=>[q.id,partName(q),bdims(q.bearing),String(q.count),...[q.bank,q.drive,-q.left,q.inner,q.outer].map(n=>val(n,2))]),6.7,[0,1,2])
+ b.paragraph('Bank is the nominal bearing width per side. Inside and outside are measured between race faces. Z gives the center of each bank.')
+ for(const p of h.rockers)b.paragraph(`${p.key}  /  2 × ${compact(p.thickness)} mm plates, ${compact(p.gap)} mm between plates, ${compact(p.outer)} mm overall. See the rocker sheets for face orientation, pocket depths and spacers.`)
  for(const issue of h.holds)b.paragraph(issue,C.red)
  b.heading('Link stock  /  planning dimensions')
- b.paragraph(`Tube ${compact(k.od)} OD x ${compact(k.wall)} wall, rocker ${compact(k.rocker)} thick, ${compact(k.density)} g/cm³. Estimated tube ${val(h.tubeMass,0)} g, plates ${val(h.plateMass,0)} g. Flare at ${val(100*k.flareAt)}% from inboard. Lateral changes split the centerline into segments. Plate edges belong to one plate per side.`)
+ b.paragraph(`Tube ${compact(k.od)} OD x ${compact(k.wall)} wall, ${compact(k.density)} g/cm³. Rocker ${compact(k.rocker)} thick${k.plates?.enabled?', '+compact(k.plates.density)+' g/cm³':''}. Estimated tube ${val(h.tubeMass,0)} g, plates ${val(h.plateMass,0)} g. Flare at ${val(100*k.flareAt)}% from inboard. Lateral changes split the centerline into segments. Plate edges belong to one plate per side.`)
  b.table(['Link','Side','Part','Class','Segment','Start Z','End Z'],[11,17,23,15,17,16,16],h.bars.map(q=>[q.code,q.side,q.part,q.class,val(q.length,2),val(q.start.z,2),val(q.end.z,2)]),5.8,[0,1,2,3])
  b.paragraph('Use the measured parts for final design. No allowance is included for bosses, joint machining, welds or cut length. Verify the mechanism through full travel before fabricating any moving members.',C.orange)
  return b.pages

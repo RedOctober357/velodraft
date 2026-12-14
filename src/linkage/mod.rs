@@ -446,6 +446,7 @@ pub fn apply(d: &Design, a: &Assembly, s: &mut crate::model::Solved) -> Result<(
     let sag = m.at(a.stroke * a.sag / 100.)?;
     let bike = forces::Bike::from(d, s);
     s.motion = Some(serde_json::json!({
+        "rockers":plates::reports(a,&first.p),
         "unloaded":frame(a,&first.p,d.g.hub_width),
         "sagged":frame(a,&sag.p,d.g.hub_width),
         "bottomOut":frame(a,&end.p,d.g.hub_width)

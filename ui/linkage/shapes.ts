@@ -1,3 +1,4 @@
+import {bearingAt,Plate} from './plates'
 import type {Style,V} from '../types'
 import {angle,dist,dot,len,off,sub,xy} from '../math'
 import type {Bar,Frame,Kit} from './model'
@@ -24,7 +25,7 @@ export function cheeks(f:Frame,h:Kit){
      if(!centers.every(Boolean))continue
      // The ear's tab thickness is lateral. Its drawing spans the two
      // bosses, with a separate in-plane width.
-     const radius=ear?Math.max(h.bearingOd/2+1,edges[0].radius):edges[0].radius
+     const radius=ear?Math.max(bearingAt(h,'B').od/2+1,edges[0].radius):edges[0].radius
      out.push({id,side,centers,radius,thickness:ear?h.tab:h.rocker,ear})
    }
  }
@@ -34,7 +35,7 @@ export function cheeks(f:Frame,h:Kit){
 // Convex rim around two or three centers. Use the same ordered outline
 // for the 2D fill, the paper outline and the sides of the 3D plate.
 // All Z changes occur along a straight span between the two bosses.
-export function rim(centers:V[],radius:number){
+export function rim(centers:V[],radius:number,step=9){
  const pts=centers.filter((v,i)=>centers.slice(0,i).every(a=>dist(xy(v),xy(a))>1e-7))
  if(pts.length===3){
    const u=sub(pts[1],pts[0]),v=sub(pts[2],pts[0])
@@ -49,7 +50,7 @@ export function rim(centers:V[],radius:number){
    const a=pts[(i+pts.length-1)%pts.length],b=pts[i],c=pts[(i+1)%pts.length]
    const start=angle(sub(b,a))-90
    const span=pts.length===1?360:pts.length===2?180:(angle(sub(c,b))-90-start+360)%360
-   const n=Math.max(1,Math.ceil(span/9))
+   const n=Math.max(1,Math.ceil(span/step))
    for(let j=0;j<=n;j++){
      if(j===n&&pts.length===1)break
      const t=(start+span*j/n)*Math.PI/180
@@ -57,6 +58,21 @@ export function rim(centers:V[],radius:number){
    }
  }
  return outline
+}
+
+// Outer side of the drive plate. The opening facing the viewer can be
+// smaller than a race pressed from the far side. Keep the bolt bore
+// distinct so the side elevation agrees with the section and plate print.
+export function visibleJoint(h:Kit,id:string,plates?:Plate[]){
+ const hole=plates?.flatMap(p=>p.holes).find(x=>x.id===id)
+ const bearing=bearingAt(h,id)
+ const eye=id==='E'||id==='F'
+ const bolt=eye?(id==='E'?h.boltE:h.boltF):bearing.id
+ if(hole){
+   const dia=hole.face==='inside'?hole.through:hole.diameter
+   return {radius:Math.max(dia,bolt)/2,bore:bolt/2,matched:true}
+ }
+ return {radius:eye?Math.max(10,bolt/2):bearing.od/2,bore:bolt/2,matched:false}
 }
 
 // A side flare is split into two measured lengths in space. If both

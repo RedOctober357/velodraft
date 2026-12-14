@@ -24,12 +24,14 @@ import {transmission,loopLength,pitchRadius} from '../ui/chain'
 import {Shell} from '../ui/scene/model'
 import {crankset} from '../ui/scene/parts'
 
+import {checkRockerSolid} from './rockerSolid'
 import {checkSawProjection} from './sawProjection'
 import {checkSections} from './sectionProfiles'
 import {checkForkBuilder} from './forkBuilder'
 checkForkBuilder(call)
 checkSections(call)
 checkSawProjection(call)
+checkRockerSolid(call)
 checkDrawing(call)
 checkSeatCollars(call)
 checkPrinters(call)

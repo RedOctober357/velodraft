@@ -234,6 +234,45 @@ impl Radial {
     }
 }
 
+fn bodies<'a>(
+    a: &'a Assembly,
+    spec: &'a plates::Setup,
+    p: &'a Pose,
+    sign: f64,
+) -> impl Iterator<Item = (&'static str, Solid)> + 'a {
+    plates::sets(a.layout).iter().map(move |&ids| {
+        let (tag, gap) = if ids[0] == G {
+            ("GHF", spec.second_gap)
+        } else if ids[2] == J {
+            ("DCJ", spec.gap)
+        } else {
+            ("DCF", spec.gap)
+        };
+        let z = sign * (gap + a.hardware.rocker) / 2.;
+        let body = Solid {
+            centers: ids.map(|i| p[i].side()),
+            radius: plates::radius(a, &ids, spec),
+            lo: z - a.hardware.rocker / 2.,
+            hi: z + a.hardware.rocker / 2.,
+        };
+        (tag, body)
+    })
+}
+
+/// Radial projection of the filled plate at the actual crank witness.
+/// Coordinates are distances from the BB and positive offsets on this side.
+pub(super) fn bands(a: &Assembly, p: &Pose) -> Vec<serde_json::Value> {
+    let Some(spec) = plates::active(a) else {
+        return vec![];
+    };
+    bodies(a, spec, p, 1.)
+        .map(|(tag, body)| {
+            let r = body.radial(O);
+            serde_json::json!({"key":tag, "r0":r.low, "r1":r.high, "z0":body.lo,"z1":body.hi})
+        })
+        .collect()
+}
+
 pub(super) fn sweep(cfg: &Fixture, scan: &mut Scan, a: &Assembly, bars: &[Bar], damper: &[Bar]) {
     let Some(spec) = plates::active(a) else {
         return;
@@ -241,21 +280,7 @@ pub(super) fn sweep(cfg: &Fixture, scan: &mut Scan, a: &Assembly, bars: &[Bar], 
     let p = scan.pos.p;
     for (hand, sign) in [("Drive", 1.), ("Non-drive", -1.)] {
         let mut prior = None;
-        for &ids in plates::sets(a.layout) {
-            let (tag, gap) = if ids[0] == G {
-                ("GHF", spec.second_gap)
-            } else if ids[2] == J {
-                ("DCJ", spec.gap)
-            } else {
-                ("DCF", spec.gap)
-            };
-            let z = sign * (gap + a.hardware.rocker) / 2.;
-            let body = Solid {
-                centers: ids.map(|i| p[i].side()),
-                radius: plates::radius(a, &ids, spec),
-                lo: z - a.hardware.rocker / 2.,
-                hi: z + a.hardware.rocker / 2.,
-            };
+        for (tag, body) in bodies(a, spec, &p, sign) {
             if let Some(first) = prior.as_ref() {
                 scan.add(
                     "Plate / plate",

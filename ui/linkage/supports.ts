@@ -1,5 +1,6 @@
 import {add,sub,mid,xy,dist,unit,dot,perp,mul,clamp,pt} from '../math'
 import type {Scene,V} from '../types'
+import {bearingAt} from './plates'
 import {Frame,xyz} from './model'
 
 // Symbolic fixed supports. The nearest tube centerline is only a drawing
@@ -19,10 +20,11 @@ export function supports({doc,s}:Scene,f:Frame){
        if(left<d){anchor=q;d=left;tube=key}
      }
    }
-   const n=perp(unit(sub(eye,anchor))),width=id==='E'?10:Math.max(11,k.bearingOd*.5+1)
+   const n=perp(unit(sub(eye,anchor))),width=id==='E'?10:Math.max(11,bearingAt(k,id).od*.5+1)
+   const boss=s.motion?.rockers?.flatMap(p=>p.holes).find(h=>h.id===id)?.stack
    const root=width+clamp(d*.2,3,18)
    const outline=[add(anchor,mul(n,root)),add(eye,mul(n,width)),sub(eye,mul(n,width)),sub(anchor,mul(n,root))]
-   const planes=id==='E'?[k.gapE/2+k.tab/2,-k.gapE/2-k.tab/2]:id==='N'?[k.hoseSide]:id==='I'?[doc.design.g.chainLine]:[k.offsets[id][0],-k.offsets[id][1]]
+   const planes=id==='E'?[k.gapE/2+k.tab/2,-k.gapE/2-k.tab/2]:id==='N'?[k.hoseSide]:id==='I'?[doc.design.g.chainLine]:boss?.boss?[boss.shift+boss.supportWidth*.32,boss.shift-boss.supportWidth*.32]:[k.offsets[id][0],-k.offsets[id][1]]
    return {id,anchor,eye,tube,planes,width,outline,d}
  })
 }

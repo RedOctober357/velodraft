@@ -3,6 +3,7 @@ import {Button,Hint,Switch,Segment,NumberBox,Select} from '../Controls'
 import {mid,compact,angle} from '../math'
 import {Gap,Kit,val,xyz,Pair,held} from './model'
 import {useStudy} from './session'
+import {bdims} from './plates'
 import {Section,Metric,ShockControls} from './Design'
 import {Diagram} from './Diagram'
 import {Viewer} from '../scene/Viewer'
@@ -10,7 +11,7 @@ import {assembly,viewCamera,Viewpoint} from '../scene/assembly'
 import {frameAt} from './Art'
 import {Plot} from './Plot'
 
-type Scalar={[K in keyof Kit]:Kit[K] extends number?K:never}[keyof Kit]
+type Scalar={[K in keyof Kit]-?:Kit[K] extends number?K:never}[keyof Kit]
 function Dim({id,label,min=0,max=500,unit='mm',step=1}:{id:Scalar,label:string,min?:number,max?:number,unit?:string,step?:number}){
  const {a,change}=useStudy(),percent=id==='bridgeAt'||id==='flareAt'
  return <NumberBox label={label} v={a.hardware[id]*(percent?100:1)} min={min} max={max} unit={percent?'%':unit} step={step}
@@ -42,7 +43,8 @@ function Structure(){
  </Section>
  <Section title="Joint planes">
   <div className="motionPair pairhead"><span>From CL</span><b>Drive</b><b>Non-drive</b></div>
-  {Object.keys(h.offsets).filter(key=>r.setup.points[key]).map(key=><PairInput key={key} id="offsets" station={key}/>)}
+  {Object.keys(h.offsets).filter(key=>r.setup.points[key]&&(!h.plates?.enabled||!"DGF".includes(key))).map(key=><PairInput key={key} id="offsets" station={key}/>)}
+  {h.plates?.enabled&&<small>Matched plates control D, G and F. C, J and H locate the connected arms.</small>}
   <small>Plane offsets in mm from frame center. R follows the hub. The centerline of the shock stays in the frame plane.</small>
  </Section>
  <Section title="Rear hose" closed={!h.hose}>
@@ -84,10 +86,10 @@ function ShockKit(){
     <Dim label={id+' · bolt OD'} id={`bolt${id}`} min={2} max={50}/>
    </div>)}
   </Section>
-  <Section title="Pivot bearings">
+  <Section title="Shared bearings">
    <Dim label="Bearing ID" id="bearingId" min={2} max={80}/><Dim label="Bearing OD" id="bearingOd" min={5} max={130}/>
    <Dim label="Bearing width" id="bearingWidth" min={1} max={75}/><Dim label="Per pivot" id="bearingCount" min={1} max={8} unit="pcs"/>
-   <small>Same bearing at each listed pivot. A symmetric bank is assumed on each side.</small>
+   <small>Defaults for pivots with no override. Set the individual sizes in Rockers.</small>
   </Section>
  </>
 }
@@ -198,10 +200,12 @@ export function Hardware(){
     <small>Grip spans tabs and gap on through-bolts. Verify threads and engagement with the hardware supplier.</small>
    </div>
    <div className="motionPaper">
-    <h3>{h.bearings} bearings · {k.bearingId} × {k.bearingOd} × {k.bearingWidth} mm</h3>
-    <table className="motionTable"><thead><tr><th>Pivot</th><th>Count</th><th>Bank</th><th>Inner gap</th><th>Outer span</th></tr></thead>
-     <tbody>{h.pivots.map(q=><tr key={q.id}><td>{q.id}</td><td>{q.count}</td><td>{val(q.bank,2)}</td><td>{val(q.inner,2)}</td><td>{val(q.outer,2)}</td></tr>)}</tbody></table>
+    <div className="rpSpread"><h3>{h.bearings} bearings</h3>
+    <Button onClick={()=>show('Rockers')}>{a.layout==='direct'?'Edit pivot':'Rockers & bearings'}</Button></div>
+    <table className="motionTable"><thead><tr><th>Pivot</th><th>Bore × OD × width</th><th>Count</th><th>Bank</th><th>Inner gap</th><th>Outer span</th></tr></thead>
+     <tbody>{h.pivots.map(q=><tr key={q.id}><td>{q.id}</td><td>{bdims(q.bearing)}</td><td>{q.count}</td><td>{val(q.bank,2)}</td><td>{val(q.inner,2)}</td><td>{val(q.outer,2)}</td></tr>)}</tbody></table>
     <small>Planning dimensions from bearing center planes. Verify seats, spacers, seals, shoulders and fasteners.</small>
+    {h.rockers.length>0&&<p>F grip spans the outside of the two plates. Check the stand-offs at the shock eye in Rockers.</p>}
    </div>
    <div className="motionPaper">
     <h3>Link envelopes · {val(h.tubeMass,0)} g tubing · {val(h.plateMass,0)} g plates</h3>
