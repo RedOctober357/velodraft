@@ -1,3 +1,4 @@
+import {Cheek,cheeks,linkPaint,rim} from '../linkage/shapes'
 import {supports} from '../linkage/supports'
 import {xyz} from '../linkage/model'
 import {V,Pattern,TubeModel,Scene,activeIds,shopName} from '../types'
@@ -5,7 +6,7 @@ import {add,sub,mul,len,pt,mid,unit,off,dist,cos,sin,clamp,O,fmt,compact} from '
 import {asBuilt,X,Y,Z,axisCamera,Shell,member,transform,turn,Basis,fromBasis,color} from './model'
 import {flangeMesh} from './flange'
 import {wheel,fork,controls,steer,identity,crankset,annulus} from './parts'
-import {tubePaint} from '../Bike'
+import {tubePaint} from '../paint'
 import type {Camera,Marker} from './Viewer'
 import type {Chunk} from './render'
 
@@ -20,6 +21,25 @@ export const viewBasis=(pose:Viewpoint):Basis=>({
 })[pose]
 export type Group='bike'|'frame'|'rear'|'rolling'|'front'
 export type Show={group:Group,tires:boolean,drive:boolean,spokes:boolean,travel:number,angle:number,crank:number,active:string,labels:boolean}
+// Join both faces of the rounded plate, including the change in lateral
+// offset between bosses. The small chamfer and bolt caps are visual cues.
+function plate(shell:Shell,face:Cheek,tone:string){
+ const {centers,radius,thickness}=face
+ const flat=thickness/2,lip=Math.min(1,flat*.28,radius*.13)
+ const ring=(r:number,z:number)=>rim(centers,r).map(q=>off(q,0,0,z))
+ const bottom=ring(radius-lip,-flat),low=ring(radius,-flat+lip)
+ const top=ring(radius-lip,flat),high=ring(radius,flat-lip)
+ shell.join(bottom,low,tone)
+ shell.join(low,high,tone)
+ shell.join(high,top,tone)
+ const center=mul(centers.reduce(add),1/centers.length)
+ for(let i=0;i<top.length;i++){
+   const j=(i+1)%top.length
+   shell.tri(tone,off(center,0,0,flat),top[i],top[j])
+   shell.tri(tone,off(center,0,0,-flat),bottom[j],bottom[i])
+ }
+}
+
 export function assembly(scene:Scene,pats:Pattern[],opt:Show){
  const {s,doc}=scene,k=doc.style,g=doc.design.g
  const {p,m}=s
@@ -51,20 +71,32 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
          if(dist(foot,end)>.1)shell.cylinder(foot,end,m.width*.74,k.frame,16,m.width*.57)
        }
      }
+     const faces=cheeks(frame,h)
+     for(const face of faces)plate(shell,face,face.ear?tubePaint(k,'ss'):'#35445b')
      for(const b of [...frame.bars,...frame.shock]){
-       const paint=b.class==='body'?b.code==='ROD'?'#c69957':color.dark:b.class==='plate'?color.dark:k.frame
-       if(b.length>.01)shell.cylinder(b.start,b.end,b.class==='plate'?Math.min(b.radius,h.rocker*.75):b.radius,paint,20)
+       if(b.class==='plate'||b.class==='ear')continue
+       const tone=b.class==='body'?b.code==='ROD'?'#c69957':color.dark:linkPaint(k,b)
+       if(b.length>.01)shell.cylinder(b.start,b.end,b.radius,tone,20)
      }
+     if(h.piggy&&frame.shock[2])shell.cylinder(frame.shock[0].start,frame.shock[2].start,6.5,color.dark,16)
      const p=frame.points
+     shell.cylinder(xyz(p.E),xyz(p.F),Math.min(7.5,h.shaftDia/2),color.dark,20)
      for(const id of frame.pivots){
-       const [a,b]=h.offsets[id],q=xyz(p[id]),pad=h.bearingWidth*h.bearingCount/4
-       for(const z of [a,-b])annulus(shell,q,h.bearingOd/2+2,h.bearingId/2,z,pad*2,k.accent,identity,32)
-       shell.cylinder(off(q,0,0,-b-pad-1),off(q,0,0,a+pad+1),h.bearingId/2,color.steel,16)
+       const [a,b]=h.offsets[id],q=xyz(p[id])
+       const pad=Math.max(h.bearingWidth*h.bearingCount/4,...faces.filter(f=>f.id.includes(id)).map(f=>f.thickness/2))
+       for(const z of [a,-b]){
+         annulus(shell,q,h.bearingOd/2+2,h.bearingId/2,z,2*pad+1.4,color.dark,identity,32)
+         annulus(shell,q,h.bearingOd/2-1,h.bearingId/2,z+Math.sign(z)*(pad+1),1.1,color.steel,identity,32)
+       }
+       shell.cylinder(off(q,0,0,-b-pad-2),off(q,0,0,a+pad+2),h.bearingId/2,color.band,16)
      }
      for(const id of ['E','F'] as const){
        const q=xyz(p[id]),gap=h[id==='E'?'gapE':'gapF']/2
+       const [a,b]=id==='F'?h.offsets.F:[gap+h.tab/2,gap+h.tab/2]
+       const pad=id==='F'&&faces.some(f=>f.id.includes(id))?h.rocker/2:h.tab/2
        shell.cylinder(off(q,0,0,-gap),off(q,0,0,gap),10,color.band,20)
-       shell.cylinder(off(q,0,0,-gap-h.tab),off(q,0,0,gap+h.tab),h[id==='E'?'boltE':'boltF']/2,color.steel,12)
+       for(const z of [a,-b])annulus(shell,q,10,h[id==='E'?'boltE':'boltF']/2,z,pad*2+1.5,color.dark,identity,24)
+       shell.cylinder(off(q,0,0,-b-pad-1.5),off(q,0,0,a+pad+1.5),h[id==='E'?'boltE':'boltF']/2,color.steel,12)
      }
      for(const z of [-1,1])annulus(shell,xyz(p.R),g.rearAxle/2+9,g.rearAxle/2,z*(g.hubWidth/2+3),6,k.accent,identity,40)
      if(frame.idler)annulus(shell,xyz(p.I),Math.abs(frame.idler)*g.chainPitch/(Math.PI*2),6,g.chainLine,7,color.dark,identity,32)

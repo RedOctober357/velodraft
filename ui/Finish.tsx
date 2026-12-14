@@ -3,7 +3,7 @@ import {Check,BookmarkPlus,ChevronDown,ChevronUp,Eye,Brush,Copy,Paintbrush,Rotat
 import {useV} from './studio'
 import {Style,Doc,tubeLabel,activeIds} from './types'
 import {Button,IconButton,Section,NumberBox,Stat,Select,Segment,Switch,Hint} from './Controls'
-import {tubePaint} from './Bike'
+import {tubePaint} from './paint'
 import {compact,fmt} from './math'
 
 const samples=[

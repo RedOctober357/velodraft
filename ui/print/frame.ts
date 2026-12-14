@@ -1,6 +1,7 @@
 import {Doc,Scene,G,V,Mark,Prefs,activeIds,tubeLabel,profile} from '../types'
 import {mid,add,sub,off,mul,xy,dist,rot,cos,sin,pt,vec,angle,unit,perp,polar,fmt,compact,fmtU,clamp,times,along,linePath} from '../math'
 import {xyz} from '../linkage/model'
+import {cheeks,elevation,rim} from '../linkage/shapes'
 import {supports} from '../linkage/supports'
 import {seatCollar} from '../seatCollar'
 import {transmission} from '../chain'
@@ -187,12 +188,16 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
       q.layer='SUSPENSION'
       const f=s.motion.unloaded,h=doc.design.linkage.hardware
       for(const m of supports(ctx,f))if(m.d>.01)strokes(m.outline,.19,thin,[1,.7],true)
-      for(const b of [...f.bars,...f.shock]){
-        if(b.side==='Non-drive'&&!b.part.startsWith('Brake'))continue
+      for(const b of [...f.shock,...elevation(f)]){
         const u=xy(b.start),v=xy(b.end),n=mul(perp(unit(sub(v,u))),b.radius)
         if(dist(u,v)<.01)ring(u,b.radius,.25,thin)
         else strokes([add(u,n),add(v,n),sub(v,n),sub(u,n)],.24,b.class==='body'?C.blue:edge,[],true)
         if(opt.centers)item(u,v,.17,highlight,[2,1])
+      }
+      for(const face of cheeks(f,h)){
+        if(face.side!=='Drive')continue
+        strokes(rim(face.centers,face.radius).map(xy),.24,edge,[],true)
+        if(opt.centers)strokes(face.centers.map(xy),.17,highlight,[2,1],!face.ear)
       }
       for(const [id,point] of Object.entries(f.points)){
         const loc=xyz(point)

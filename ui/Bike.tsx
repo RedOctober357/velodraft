@@ -10,10 +10,7 @@ import {ForkArt,ForkOutline,rigidProfile} from './ForkArt'
 import {MountDrawing} from './BossView'
 import {At,Line,Disc,Wheel,Drivetrain,RearGears,Bolt} from './RunningGear'
 
-export function tubePaint(k:Style,key:string){
- const id=key.slice(0,2)==='cs'?'cs':key.slice(0,2)==='ss'?'ss':key
- return k.paintTubes?.[id]||((k.finish==='contrast'&&id==='ht'||k.finish==='rear'&&['cs','ss'].includes(id)||k.finish==='split'&&['tt','ht','ss'].includes(id))?k.accent:k.frame)
-}
+import {tubePaint} from './paint'
 function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id:string,mark:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
  const a=xy(t.a),b=xy(t.b),d=angle(sub(b,a)),v=unit(perp(sub(b,a))),av=mid(a,b)
  const height=Math.max(1,(t.stations[0].h+t.stations.at(-1)!.h)/2)
