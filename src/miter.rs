@@ -153,7 +153,7 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
 }
 pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize,saws:&Value)->Option<Pattern>{
     let m=sol.tubes.get(id)?;
-    let (a,b)=targets(&data.g,id);
+    let (a,b)=if crate::fork::member(id){crate::fork::targets(data,id)}else{targets(&data.g,id)};
     let mut hood=if !end_b{crate::hood::Report::new(data,sol,id)}else{None};
     let into=if hood.is_some(){"hood"}else if end_b{b}else{a};
     if into.is_empty(){return None}
@@ -162,12 +162,13 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     let tube_dir=if end_b{m.end_dir()}else{m.start_dir()};
     let dir=if end_b{-tube_dir}else{tube_dir};
     let s=if end_b{m.stations.last()?}else{m.stations.first()?};
-    let surf=if let Some(ref pad)=hood{Receiver::cylinder(pad.center,pad.spec.od)}else{Receiver::new(target?,end)};
+    let barrel=data.fork_build.as_ref().filter(|_|into=="forkBoss");
+    let surf=if let Some(f)=barrel{Receiver::cylinder(end,f.boss_diameter)}else if let Some(ref pad)=hood{Receiver::cylinder(pad.center,pad.spec.od)}else{Receiver::new(target?,end)};
     let axis=surf.local.axis;
     let angle=dir.angle_to(axis).min(dir.angle_to(-axis));
     // On transverse bridges use the projected top and forward faces.
     let bridge=crate::bridges::is_bridge(id);
-    let normal=if bridge{
+    let normal=if let Some(mark)=crate::fork::stripe(id,tube_dir,data.g.head_angle){mark}else if bridge{
         let up=xy(0.,1.);
         (up-tube_dir*up.dot(tube_dir)).norm()
     }else{tube_dir.perp().norm()};
@@ -222,6 +223,19 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
             if i==0{edges[0]=2.*found.frame.r}
             if i*2==samples{edges[1]=2.*found.frame.r}
             if pass==0{primary.add(found)}else{relief.add(found)}
+            if let Some(f)=barrel{
+                let z=(p+ray*found.d).z*end.z.signum()-data.g.front_hub/2.;
+                margin=margin.min(z.min(f.boss_width-z));
+                if margin< -1e-5{
+                    cause=Cause::Face;
+                    issue=Some("Blade cut runs off the dropout barrel. Check the width and blade offset from the hub face.".into());
+                }
+            }
+            if into=="fs"{
+                let depth=(sol.p["crown"]-p-ray*found.d).dot(up(data.g.head_angle));
+                margin=margin.min(depth.min(data.fork_build.as_ref()?.tail-depth));
+                if depth< -1e-5{cause=Cause::Face;issue=Some("Joint reaches above the crown race. Lower the joint or revise the tube size.".into());}
+            }
             if let Some(t)=face_target{
                 let along=(p+ray*found.d-t.a).dot(t.start_dir());
                 margin=margin.min(along.min(t.length-along));
@@ -255,6 +269,12 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
         lo=lo.min(d);hi=hi.max(d);
         if i<samples{flags.push(cause)}
         points.push([wrap,d]);
+    }
+    if barrel.is_some_and(|f|f.boss_diameter<=data.g.front_axle){
+        issue=Some("The dropout barrel must be larger than the axle bore.".into());
+    }
+    if crate::fork::member(id)&&issue.is_none()&&m.stock_plan.deep_a+m.stock_plan.deep_b>=m.length-1e-6{
+        issue=Some("The two cut envelopes overlap. Increase separation or reduce receiver sizes.".into());
     }
     let mut setups=vec![primary.setting(surf.local,dir,normal,lateral,end,into)];
     if let Some(ref mut pad)=hood{
@@ -311,7 +331,7 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     Some(p)
 }
 pub fn lengths(data:&Design,out:&mut Solved){
-    for id in ["st","dt","tt","cs","ss","csL","ssL","brace","cbr","sbr"]{
+    for id in ["st","dt","tt","cs","ss","csL","ssL","brace","cbr","sbr","fb","fbL","fc","fcL","fs"]{
         if !out.tubes.contains_key(id){continue;}
         let a=pattern(data,out,id,false,720);
         let b=pattern(data,out,id,true,720);
@@ -320,6 +340,7 @@ pub fn lengths(data:&Design,out:&mut Solved){
                 let name=match id{
                     "tt"=>"Top tube","dt"=>"Down tube","st"=>"Seat tube","cs"=>"Chainstay · drive",
                     "csL"=>"Chainstay · non-drive","ss"=>"Seatstay · drive","ssL"=>"Seatstay · non-drive",
+                    "fb"=>"Fork blade · drive","fbL"=>"Fork blade · non-drive","fc"=>"Crown tube · drive","fcL"=>"Crown tube · non-drive",
                     "cbr"=>"Chainstay bridge","sbr"=>"Seatstay bridge",_=>"Brace"
                 };
                 let part=if p.hood.is_some(){"flange"}else{"miter"};
@@ -337,6 +358,10 @@ pub fn lengths(data:&Design,out:&mut Solved){
         m.stock_plan.deep_a=a.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|v|v.hi);
         m.stock_plan.deep_b=b.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|v|v.hi);
         let prof=if id.ends_with('L')&&!data.g.asymmetric{&data.tubes[&id[..2]]}else{data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]])};
+        if crate::fork::member(id)&&m.stock_plan.deep_a+m.stock_plan.deep_b>=m.length-1e-6{
+            m.pattern_ok=false;
+            out.issues.push(Issue{level:"error".into(),area:id.into(),target:Some("fork".into()),text:format!("{} · the two cut envelopes overlap. Review the fork dimensions.",prof.label)});
+        }
         m.cut_mass=crate::weights::cut_mass(prof,m,a.as_ref(),b.as_ref());
         let short=prof.stock>0.&&prof.stock-prof.loss<m.blank;
         if short{out.warn(id,format!("{} · stock is shorter than the calculated blank.",prof.label));}

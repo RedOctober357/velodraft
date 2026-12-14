@@ -158,7 +158,7 @@ pub fn read(data: &Design, sol: &Solved, id: &str, args: &Value) -> Result<Value
             else { json!({"profileOnly":true,"receiver":s.receiver,"holeSaw":s.hole_saw,"shaped":true}) }
         }).collect();
         let instructions: Vec<_> = p.setups.iter().filter(|s| ok && tool(p,s).is_some()).map(|s| {
-            let side = if crate::bridges::is_bridge(id) { "front" } else { "drive" };
+            let side = if crate::bridges::is_bridge(id)||id=="fcL" { "front" } else if id=="fc"{"rear"}else if crate::fork::member(id){"the local quarter-turn mark on the fork drawing"}else { "drive" };
             let part = if bent { "local straight" } else { "free end" };
             format!("Stock right, {part} {}. {:.2} degrees off square, {:.2} included. Single stripe {:.1} degrees CW from 12, double {:.1} toward {side}.",
                     tilt(s),s.tilt.abs(),s.angle.abs(),s.stripe,s.drive)

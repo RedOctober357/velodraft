@@ -4,6 +4,7 @@ use serde::{Serialize,Deserialize};
 
 #[derive(Debug,Clone,Deserialize,Serialize)]
 pub struct Design {
+    #[serde(default,rename="forkBuild",skip_serializing_if="Option::is_none")] pub fork_build:Option<crate::fork::Fork>,
     #[serde(default,skip_serializing_if="Option::is_none")] pub linkage:Option<crate::linkage::Assembly>,
     pub g: Geometry,
     #[serde(default,skip_serializing_if="BTreeMap::is_empty")] pub weights:BTreeMap<String,f64>,
@@ -460,7 +461,12 @@ impl Design{
         if g.crank<=0.||g.bb_width<10.||g.hub_width<30.||g.seat_length<15.||g.sprocket<5.||g.ring<5.||g.chain_pitch<=0.||!(0.1..=100.).contains(&g.drive_width){
             return Err("Check shell and hub widths, tube length and drivetrain dimensions.".into())
         }
-        for id in ["tt","dt","st","ht","cs","ss","bb","brace","csL","ssL","cbr","sbr"]{
+        if let Some(f)=&self.fork_build{f.validate(self)?;}
+        if self.tubes.keys().any(|id|crate::fork::member(id)&&(self.fork_build.is_none()||id.ends_with('L'))){
+            return Err("Fork stock needs an active fork build with mirrored blades.".into())
+        }
+        for id in ["tt","dt","st","ht","cs","ss","bb","brace","csL","ssL","cbr","sbr","fs","fb","fc"]{
+            if crate::fork::member(id)&&self.fork_build.is_none(){continue}
             if id.ends_with('L')&&!self.tubes.contains_key(id){continue}
             let t=self.tubes.get(id).ok_or_else(||format!("Missing profile for {id}"))?;
             if matches!(id,"cbr"|"sbr") && (!t.bends.is_empty()||[t.h2,t.w,t.w2].iter().any(|v|(*v-t.h).abs()>1e-7)){
@@ -504,6 +510,8 @@ pub struct Member{
     #[serde(rename="stockOrigin",skip_serializing_if="Option::is_none")] pub stock_origin:Option<f64>,
     pub stock_plan:crate::stock::Plan,
     #[serde(skip)] pub cut_mass:f64,
+    #[serde(skip)] pub fork_angle:f64,
+    #[serde(rename="forkDies",skip_serializing_if="Vec::is_empty")] pub fork_dies:Vec<String>,
     pub id:String,pub a:V,pub b:V,pub chord:f64,pub length:f64,pub mass:f64,pub angle:f64,
     pub bends:Vec<FormedBend>,pub stations:Vec<Section>,pub outlines:Vec<V>,pub plan:Vec<V>,
     pub overrun:f64,pub trim_a:f64,pub trim_b:f64,pub blank:f64,pub a_angle:f64,pub b_angle:f64,

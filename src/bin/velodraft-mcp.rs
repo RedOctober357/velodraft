@@ -14,7 +14,7 @@ mod tube_profiles;
 const INSTRUCTIONS:&str="Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.";
 fn tools()->Value{
     let s=json!({"type":"string"});
-    let tube=json!({"type":"string","enum":["tt","dt","st","ht","bb","cs","csL","ss","ssL","brace","cbr","sbr"]});
+    let tube=json!({"type":"string","enum":["tt","dt","st","ht","bb","cs","csL","ss","ssL","brace","cbr","sbr","fs","fb","fbL","fc","fcL"]});
     let choices=json!({"type":"object","description":"Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.","additionalProperties":{"type":"string"}});
     let pad=json!({"type":"object","additionalProperties":false,"properties":{
         "id":{"type":"string","enum":["cs","csL","ss","ssL"]},"od":{"type":"number"},"width":{"type":"number"},"inner":{"type":"number"},
@@ -45,7 +45,7 @@ fn tools()->Value{
         "properties":{"frontBrake":line,"brake":line,"shift":line,"dropper":line,"power":line}});
     let patch=json!({"type":"object","additionalProperties":false,
         "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
-        "properties":{"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"cables":cables,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
+        "properties":{"forkBuild":{"type":["object","null"],"description":"Custom rigid fork. Set kind to unicrown, segmented or socket. Empty object starts a unicrown at the drawn length. Null removes fabrication. Use fork_setup for inputs, measures and warnings."},"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"cables":cables,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
     let mut out=vec![];
     let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
         out.push(json!({"name":name,"description":desc,
@@ -61,7 +61,7 @@ fn tools()->Value{
     add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
     add("list_projects","List .velo and .bcad files inside the dedicated local AI projects folder.",json!({}),&[],true);
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
-    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","cables","reliefs","hoods","style","notes","hardware","linkage","all"]},"tube":tube}),&[],true);
+    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","cables","reliefs","hoods","style","notes","hardware","linkage","forkBuild","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return solved measurements, coordinates, fabrication estimates and issues. Omit keys for tube lengths. Chord is joint-to-joint straight line. Developed follows bends. TipToTip and miterToMiter span longest and deepest edges along the tube. A single notch uses rootToEnd. Empty receivers use end datums. Request bend_schedule for rough stock with allowances.",json!({"keys":{"type":"array","items":s}}),&[],true);
     add("preview_reliefs","Preview circular reliefs in the leveled plan of each stay. Offset follows the chosen edge from dropout A or front joint B. Size is diameter unless widthMode uses chord width. Returns the complete reliefs patch. No structural or clearance credit.",json!({"add":reliefs}),&[],true);
@@ -95,6 +95,7 @@ fn tools()->Value{
     add("find_components","Search locally installed BikeCAD component presets by category or substring.",json!({"query":s,"category":s}),&[],true);
     add("apply_component","Apply one installed part returned by find_components to the private copy. Full-bike replacements are excluded.",json!({"category":s,"file":s}),&["category","file"],false);
     add("list_tooling","List available die IDs, calibration and the active fixture. Built-in defaults apply unless the open bike is explicitly sharing its workshop. Read only.",json!({}),&[],true);
+    add("fork_setup","Inspect fork geometry, Cobra or generic jig readings, tip coordinates, mirrored blades, steerer cut, stock holds and clearances. Omit reference for the shared workshop. Supply axial or direct for an uncalibrated comparison. Call before starting a custom rigid fork for an example.",json!({"reference":{"type":"string","enum":["axial","direct"]}}),&[],true);
     add("fixture_setup","Omit system for the active workshop with its corrections and tooling. Specify a system to preview zeroed reference scales. Creator rotates the frame. Level systems locate head and rear independently from the BB. Anvil2 uses rear arm length and angle. Extension goes toward the fork, normal forward perpendicular to the steerer. Inspect source and warnings.",json!({
         "system":{"type":"string","enum":velodraft::workshop::FIXTURES.as_object().unwrap().keys().collect::<Vec<_>>()},
         "face":{"enum":["bottom","middle","top"]},"extension":{"type":"number","minimum":-500,"maximum":500},"normal":{"type":"number","minimum":-500,"maximum":500}}),&[],true);
@@ -110,6 +111,7 @@ fn tools()->Value{
 }
 fn describe()->Value{
     json!({"units":"mm, degrees, grams for frameMass (pre-cut tube estimate), bareFrameMass, componentMass and completeBikeMass. Coordinates from BB, X forward, Y up, Z right/drive.",
+    "forkBuild":"Read fork_setup. Preview patch {forkBuild:{kind:unicrown}}. g.forkMode axial is parallel to steerer, direct is axle to race diagonal. g.rake is perpendicular offset. g.frontHub is spacing. Use tubes.fb for both blades A dropout to B crown. fbL is the non-drive member. fs steerer A bottom B top. fc and fcL segmented crown A steerer B blade. Null forkBuild removes custom stock. Do not infer scale zero.",
     "linkage":"Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. No moving link machining templates.",
     "g":{"frontMode":{"stack":["reach","stack"],"front":["frontCenter","headLength"],"horizontal":["frontX","headLength"],"wheelbase":["frontCenter (used as wheelbase)","headLength"],"top":["topLength (effective)","topAngle"],"actual":["topLength (actual)","topAngle"],"bar":["barX","barY"],"hands":["handDistance","handAngle"],"triangle":["compartment","barDistance"]},
     "bbMode":{"drop":"drop","height":"bbHeight","pedal":"pedalHeight"},
@@ -213,12 +215,13 @@ impl State{
         match name{
             "suspension_report"|"preview_pivot"|"tune_linkage"|"preview_flip_chip"=>suspension::run(name,doc,a),
             "get_design"=>match a["group"].as_str().unwrap_or("all"){
+                "forkBuild"=>Ok(json!({"forkBuild":doc["design"]["forkBuild"],"stock":{"fb":doc["design"]["tubes"]["fb"],"fs":doc["design"]["tubes"]["fs"],"fc":doc["design"]["tubes"]["fc"]}})),
                 "linkage"=>Ok(json!({"linkage":doc["design"]["linkage"],"rear":solve_doc(doc)?.p["rear"]})),
                 "g"=>Ok(json!({"g":doc["design"]["g"]})),
                 "weights"=>Ok(json!({"unit":"g","weights":doc["design"].get("weights").cloned().unwrap_or(json!({})),
                     "estimate":solve_doc(doc)?.weights,"note":"A weighed frame replaces the frame rows. Reference weights represent related builds. Check actual component weights. Excludes rider and cargo."})),
                 "tubes"=>if let Some(key)=a["tube"].as_str(){
-                    Ok(json!({"tube":key,"profile":doc["design"]["tubes"].get(key).ok_or("Select an available tube.")?}))
+                    Ok(json!({"tube":key,"profile":doc["design"]["tubes"].get(if matches!(key,"fbL"|"fcL"){&key[..2]}else{key}).ok_or("Select an available tube.")?}))
                 }else{Ok(json!({"tubes":doc["design"]["tubes"]}))},
                 "hoods"=>Ok(json!({"hoods":doc["design"].get("hoods").cloned().unwrap_or(json!([]))})),
                 "reliefs"=>Ok(json!({"reliefs":doc["design"].get("reliefs").cloned().unwrap_or(json!([]))})),
@@ -260,6 +263,18 @@ impl State{
                        "cutDepthA":(valid&&ma).then_some(t.stock_plan.deep_a-t.trim_a),"cutDepthB":(valid&&mb).then_some(t.stock_plan.deep_b-t.trim_b)});
                 }
                 Ok(json!({"measurements":values,"points":s.p,"tubes":members,"mounts":s.mounts,"routes":s.routes,"reliefs":s.reliefs,"issues":s.issues}))
+            },
+            "fork_setup"=>{
+                let mut settings=shop_tools::source(self.live.as_ref())?;
+                if let Some(r)=a.get("reference"){
+                    settings["forkJig"]=json!(velodraft::fork::Jig::default());
+                    settings["forkJig"]["system"]=json!("generic");
+                    settings["forkJig"]["reference"]=r.clone();
+                    settings["source"]=json!("Temporary uncalibrated comparison");
+                }
+                let d:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                let mut ret=velodraft::fork::report(&d,&solve_doc(doc)?,&settings["forkJig"])?;
+                ret["source"]=settings["source"].clone();Ok(ret)
             },
             "fixture_setup"=>shop_tools::fixture_preview(doc,&shop_tools::source(self.live.as_ref())?,a),
             "preview_die_setup"=>shop_tools::preview(doc,&shop_tools::source(self.live.as_ref())?,a),

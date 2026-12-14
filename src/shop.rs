@@ -52,8 +52,9 @@ pub fn schedule(m:&Member,t:&Profile,opts:&Value)->Result<Value,String>{
         let end=if reverse{b.start}else{b.end};
         let dir=(b.corner-start).norm();
         let normal=(b.center-start).norm();
-        if dir.perp().len()<1e-7{return Err("A transverse tangent has no top stripe reference.".into())}
-        let datum=dir.perp().norm()*sign;
+        let mark=crate::fork::stripe(&m.id,dir*sign,m.fork_angle);
+        if mark.is_none()&&dir.perp().len()<1e-7{return Err("A transverse tangent has no top stripe reference.".into())}
+        let datum=mark.unwrap_or_else(||dir.perp().norm()*sign);
         let line=stripe.unwrap_or(datum);
         let blank_clock=phase(dir,line,normal).rem_euclid(360.);
         let stripe_clock=(die-blank_clock).rem_euclid(360.);
@@ -61,8 +62,9 @@ pub fn schedule(m:&Member,t:&Profile,opts:&Value)->Result<Value,String>{
         let carried=crate::form::rotate(line,dir.cross(normal).norm(),b.turn.to_radians());
         stripe=Some(carried);
         if i+1==m.bends.len(){
-            if out.perp().len()<1e-7{return Err("The far end is transverse. Check stripe orientation in the fixture.".into())}
-            far=phase(-out,carried,out.perp().norm()*sign);
+            let last=crate::fork::stripe(&m.id,out*sign,m.fork_angle);
+            if last.is_none()&&out.perp().len()<1e-7{return Err("The far end is transverse. Check stripe orientation in the fixture.".into())}
+            far=phase(-out,carried,last.unwrap_or_else(||out.perp().norm()*sign));
         }
         let clock=phase(dir,datum,normal).rem_euclid(360.);
         let rotation=last_normal.map_or(0.,|prev|phase(dir,prev,normal));

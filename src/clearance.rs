@@ -120,15 +120,25 @@ impl Section {
 }
 #[derive(Clone,Copy)]
 struct Candidate {d:f64,phi:f64,gap:f64}
+pub(crate) fn front_contact(m:&Member,g:&crate::model::Geometry,axle:V)->Contact{
+    let e=Envelope{outline:&[],axis:axle,tire:true,low:g.front_dia/2.-g.front_tire,
+      high:g.front_dia/2.,face:0.,sign:1.,thickness:g.front_tire,measured:false};
+    let lo=m.trim_a.clamp(0.,m.length);
+    let hi=(m.length-m.trim_b).clamp(lo,m.length);
+    surface_contact(m,e,"frontTire",0,lo,hi)
+}
 fn contact(m:&Member,e:Envelope<'_>,kind:&str,index:usize)->Contact{
+    surface_contact(m,e,kind,index,0.,m.length)
+}
+fn surface_contact(m:&Member,e:Envelope<'_>,kind:&str,index:usize,lo:f64,hi:f64)->Contact{
     const SAMPLES:usize=32;
     let mut best=Candidate{d:0.,phi:0.,gap:f64::INFINITY};
     let step=TAU/SAMPLES as f64;
     let angles:[(f64,f64);SAMPLES]=std::array::from_fn(|i|(i as f64*step).sin_cos());
     // Use a bounding circle large enough for every corner of a formed section.
     for st in &m.stations{
-        if e.closest(st.p).0-st.cross().bound()>best.gap+0.1{continue}
-        let section=Section::at(m,st.d);
+        if st.d>=lo&&st.d<=hi&&e.closest(st.p).0-st.cross().bound()>best.gap+0.1{continue}
+        let section=Section::at(m,st.d.clamp(lo,hi));
         for (j,(s,c)) in angles.iter().copied().enumerate(){
             let gap=e.closest(section.surface(s,c)).0;
             if gap<best.gap{best=Candidate{d:st.d,phi:j as f64*step,gap}}
@@ -140,7 +150,7 @@ fn contact(m:&Member,e:Envelope<'_>,kind:&str,index:usize)->Contact{
     for _ in 0..38{
         let initial=best;
         for dd in [-ds,0.,ds]{
-            let section=Section::at(m,initial.d+dd);
+            let section=Section::at(m,(initial.d+dd).clamp(lo,hi));
             for delta in [-da,0.,da]{
                 let phi=initial.phi+delta;
                 let (s,c)=phi.sin_cos();

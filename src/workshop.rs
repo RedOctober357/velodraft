@@ -393,7 +393,7 @@ pub fn check(v:&Value)->Check{
     if !p["precision"].as_u64().is_some_and(|n|n<=4){return Err("Check drawing precision.".into())}
     text(p,"stamp",80,false)?;
     let s=&v["shop"];
-    fields(s,"shop settings","jigMemory jigs applyShop dieClock dies chosen jig angle guide schedule saws slayer")?;
+    fields(s,"shop settings","forkJig jigMemory jigs applyShop dieClock dies chosen jig angle guide schedule saws slayer")?;
     flags(s,"?applyShop")?;
     crate::slayer::read(&s["slayer"])?;
     if let Some(c)=s.get("saws"){
@@ -418,6 +418,7 @@ pub fn check(v:&Value)->Check{
     flags(a,"reverse fromTips")?;
     ranges(a,"lead extra",0.,2000.)?;
     check_jig(&s["jig"])?;
+    if let Some(jig)=s.get("forkJig"){crate::fork::Jig::read(jig)?;}
     if let Some(saved)=s.get("jigMemory"){
         for (key,setup) in saved.as_object().ok_or("Invalid stored fixture settings.")?{
             check_jig(setup)?;
@@ -438,7 +439,7 @@ pub fn check(v:&Value)->Check{
         if ["skip","__proto__","constructor","prototype"].contains(&id)||!ids.insert(id){return Err("Duplicate or reserved die identifier.".into())}
     }
     let refs=&s["chosen"];
-    fields(refs,"default dies","all cs cs2 cs3 ss ss2 ss3 tt tt2 tt3 dt dt2 dt3 st st2 st3 brace brace2 brace3")?;
+    fields(refs,"default dies","all fb fb2 fb3 cs cs2 cs3 ss ss2 ss3 tt tt2 tt3 dt dt2 dt3 st st2 st3 brace brace2 brace3")?;
     for (k,r) in refs.as_object().unwrap(){
         let id=r.as_str().ok_or("Invalid die assignment.")?;
         if !(id.is_empty()||id=="skip"||ids.contains(id)){return Err(format!("Missing default die for {k}."))}

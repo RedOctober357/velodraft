@@ -15,13 +15,13 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
     add("preview_tube_profile",
         "Review a supplier drawing, linked PDF or measured stock in mm. The AI must read the source and check the exact SKU. Give source distances in increasing order from the named physical end. H is height in side view, W across the bike. Box requires outside corner radius. Include both ends. List unreadable or unspecified details in missing for a blocked review. Existing bends stay with the frame. No writes.",
         json!({
-            "tube":{"type":"string","enum":["tt","dt","st","brace","cs","csL","ss","ssL"]},
+            "tube":{"type":"string","enum":["tt","dt","st","brace","cs","csL","ss","ssL","fb"]},
             "name":{"type":"string","maxLength":100},"partNumber":{"type":"string","maxLength":90},
             "basis":{"type":"string","enum":["manufacturer","measured","estimate"]},
             "source":{"type":"string","maxLength":500,"description":"HTTPS manufacturer drawing / listing or measurement reference."},
             "page":{"type":"string","maxLength":48},"notes":{"type":"string","maxLength":600},
             "units":{"type":"string","enum":["mm"]},
-            "from":{"type":"string","enum":["A","B"],"description":"Physical end at the source's station zero. Stays A dropout. TT A seat tube. DT and ST A bottom bracket. Brace A seat tube."},
+            "from":{"type":"string","enum":["A","B"],"description":"Physical end at the source's station zero. Stays and fork blades A dropout. TT A seat tube. DT and ST A bottom bracket. Brace A seat tube."},
             "material":{"type":"string","enum":["Steel","Stainless","Titanium","Aluminium","Carbon"]},
             "stock":{"type":"number","exclusiveMinimum":0,"maximum":50000,"description":"Usable stock length before cropping, mm."},
             "crop":{"type":"number","minimum":0,"description":"From usable stock A to the longest finished A tip, always measured from A. Omit to preview zero."},
@@ -78,9 +78,9 @@ pub fn preview(doc: &Value, args: &Value) -> Result<(Option<Preview>, Value), St
     let id = a.tube.as_str();
     if !matches!(
         id,
-        "tt" | "dt" | "st" | "brace" | "cs" | "ss" | "csL" | "ssL"
+        "tt" | "dt" | "st" | "brace" | "cs" | "ss" | "csL" | "ssL" | "fb"
     ) {
-        return Err("Choose a main tube, brace or stay.".into());
+        return Err("Choose a main tube, brace, stay or custom fork blade.".into());
     }
     if a.units != "mm" {
         return Err("Convert all dimensions to mm and set units to mm.".into());

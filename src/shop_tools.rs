@@ -14,7 +14,8 @@ pub fn shared(shop:&Value)->Result<Value,String>{
     for d in s["dies"].as_array_mut().unwrap(){
         d.as_object_mut().unwrap().remove("note");
     }
-    Ok(json!({"dieClock":s["dieClock"],"dies":s["dies"],"chosen":s["chosen"],"jig":s["jig"],"schedule":s["schedule"],"angle":s["angle"]}))
+    let jig=s.get("forkJig").cloned().unwrap_or_else(||json!(crate::fork::Jig::default()));
+    Ok(json!({"forkJig":jig,"dieClock":s["dieClock"],"dies":s["dies"],"chosen":s["chosen"],"jig":s["jig"],"schedule":s["schedule"],"angle":s["angle"]}))
 }
 
 pub fn source(live:Option<&(String,String)>)->Result<Value,String>{
@@ -98,13 +99,16 @@ fn adjusted(d:&Value,t:&Profile,m:&Member,run:&Value,row:&Value)->Value{
 
 pub fn preview(doc:&Value,s:&Value,a:&Value)->Result<Value,String>{
     let id=a["tube"].as_str().ok_or("Choose a tube.")?;
-    if !matches!(id,"tt"|"st"|"dt"|"cs"|"ss"|"csL"|"ssL"|"brace"){return Err("Select a bendable frame tube.".into())}
+    if !matches!(id,"tt"|"st"|"dt"|"cs"|"ss"|"csL"|"ssL"|"brace"|"fb"|"fbL"){return Err("Select a bendable frame or fork tube.".into())}
     let mut design:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
-    let key=if design.g.asymmetric{id}else{id.trim_end_matches('L')};
+    let key=if design.g.asymmetric&&!crate::fork::member(id){id}else{id.trim_end_matches('L')};
+    let fork=design.fork_build.as_ref().filter(|_|key=="fb");
+    let mut picked=fork.map(|f|f.dies()).unwrap_or_default();
+    let mut fork_patch=json!({});
     let profile=design.tubes.get_mut(key).ok_or("Missing tube profile.")?;
-    let mut order=(0..profile.bends.len()).collect::<Vec<_>>();
+    let mut order=(0..profile.bends.len().max(picked.len())).collect::<Vec<_>>();
     if order.is_empty(){return Err("This tube has no bends.".into())}
-    if profile.mode!="feed"{order.sort_by(|i,j|profile.bends[*i].at.total_cmp(&profile.bends[*j].at))}
+    if fork.is_none()&&profile.mode!="feed"{order.sort_by(|i,j|profile.bends[*i].at.total_cmp(&profile.bends[*j].at))}
     let choices=a["dies"].as_array();
     if choices.is_some_and(|list|list.len()!=order.len()){return Err(format!("Provide {} die IDs ordered from A. Use an empty string to leave a bend unchanged.",order.len()))}
     for (i,index) in order.iter().enumerate(){
@@ -113,12 +117,19 @@ pub fn preview(doc:&Value,s:&Value,a:&Value)->Result<Value,String>{
             if name.is_empty(){None}else{Some(find(s,name).ok_or("Unknown die. Use list_tooling for IDs.")?)}
         }else if a["useDefaults"]==true{linked(s,key,i)}else{None};
         if let Some(d)=assigned{
+            if let Some(f)=fork{
+                let lower=f.lower&&i==0;
+                fork_patch[if lower{"bendDie"}else{"shoulderDie"}]=d["id"].clone();
+                fork_patch[if lower{"bendRadius"}else{"radius"}]=d["radius"].clone();
+                picked[i]=d["id"].as_str().unwrap().to_owned();
+                continue
+            }
             let b=&mut profile.bends[*index];
             b.die=d["id"].as_str().unwrap().into();
             b.radius=n(d,"radius");
         }
     }
-    let patch=json!({"tubes":{(key):{"bends":profile.bends}}});
+    let patch=if fork.is_some(){json!({"forkBuild":fork_patch})}else{json!({"tubes":{(key):{"bends":profile.bends}}})};
     let next=update(doc,&patch)?;
     let solution=solve_doc(&next)?;
     let design:Design=serde_json::from_value(next["design"].clone()).map_err(|e|e.to_string())?;
@@ -135,7 +146,7 @@ pub fn preview(doc:&Value,s:&Value,a:&Value)->Result<Value,String>{
     let mut rows=run["rows"].as_array().unwrap().clone();
     for row in &mut rows {
         let index=row["index"].as_u64().unwrap() as usize;
-        let die_id=&t.bends[order[index]].die;
+        let die_id=if fork.is_some(){&picked[index]}else{&t.bends[order[index]].die};
         row["machine"]=if die_id.is_empty(){json!({"status":"Unlinked. Use the design values without calibration."})}
             else if let Some(d)=find(s,die_id){adjusted(d,t,m,&run,row)}
             else{json!({"warnings":["Linked die unavailable. Check workshop sharing."],"die":die_id})};

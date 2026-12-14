@@ -109,13 +109,16 @@ pub fn head_dia(g:&Geometry,t:&Profile,d:f64,l:f64)->f64{
     lerp(outer,g.head_waist,((x-g.head_flat)/g.head_transition.max(0.01)).clamp(0.,1.))
 }
 pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Member{
+    with_corners(id,a,b,t,g,issues,None)
+}
+pub(crate) fn with_corners(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>,custom:Option<Vec<(V,f64)>>)->Member{
     let chord=a.distance(b);
     let mut ok=true;
     let mut bad=|msg:&str|{
         ok=false;
         issues.push(Issue{target:Some("bend".into()),level:"error".into(),area:id.into(),text:format!("{}{} · {}",t.label,if id.ends_with('L'){" (left)"}else{""},msg)});
     };
-    let (corners,draw_end,overrun)=match corners(id,a,b,t){Ok(v)=>v,Err(msg)=>{bad(&msg);(vec![],b,0.)}};
+    let (corners,draw_end,overrun)=match custom.map_or_else(||corners(id,a,b,t),|c|Ok((c,b,0.))){Ok(v)=>v,Err(msg)=>{bad(&msg);(vec![],b,0.)}};
     let mut bends=Vec::new();
     let mut d=0.;
     let mut cursor=a;

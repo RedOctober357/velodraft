@@ -208,9 +208,9 @@ impl Profile {
         }
         if !matches!(
             id,
-            "tt" | "dt" | "st" | "brace" | "cs" | "ss" | "csL" | "ssL"
+            "tt" | "dt" | "st" | "brace" | "cs" | "ss" | "csL" | "ssL" | "fb"
         ) {
-            return Err("Use measured sections on a main tube, brace or stay.".into());
+            return Err("Use measured sections on a main tube, brace, stay or fork blade.".into());
         }
         if let Some(r) = &self.section_ref {
             r.validate()?
@@ -299,7 +299,7 @@ impl Member {
 
 impl Design {
     pub fn version(&self) -> u8 {
-        if self.tubes.values().any(|t| !t.sections.is_empty()) {
+        if self.fork_build.is_some() || self.tubes.values().any(|t| !t.sections.is_empty()) {
             3
         } else if self.linkage.is_some() {
             2
@@ -322,7 +322,7 @@ pub(crate) fn solve(data: &Design, choices: &serde_json::Value) -> Result<Solved
         let solved = crate::solve::pass(&frame, choices)?;
         let mut error = 0.0_f64;
         for (id, m) in &solved.tubes {
-            let mirror = id.ends_with('L') && !data.g.asymmetric;
+            let mirror = id.ends_with('L') && (!data.g.asymmetric||crate::fork::member(id));
             let key = if mirror { &id[..2] } else { id.as_str() };
             let Some(t) = frame.tubes.get_mut(key).filter(|t| !t.sections.is_empty()) else {
                 continue;

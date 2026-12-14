@@ -350,7 +350,9 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
 
     let settings = serde_json::to_value(g).unwrap_or_default();
     let steering = "Steering";
-    add("fork", "Fork", steering, fork(g, mtb));
+    if let Some(grams)=s.m.get("forkBuildMass"){
+        add("fork","Custom rigid fork",steering,guess(*grams, if s.m["forkHeld"]>0.{"Some cuts held · uncut stock and entered hardware"}else{"Cut tubing + entered dropout pair and socket crown"}));
+    }else{ add("fork", "Fork", steering, fork(g, mtb)); }
     add(
         "headset",
         "Headset & spacers",

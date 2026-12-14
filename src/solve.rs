@@ -313,15 +313,17 @@ pub(crate) fn pass(data:&Design,choices:&serde_json::Value)->Result<Solved,Strin
     clearance(data,&mut out);
     drivetrain(data,&mut out);
     wheel_build(g,&mut out);
+    crate::fork::build(data,&mut out)?;
     miter::lengths(data,&mut out);
     crate::stock::evaluate(data,&mut out);
+    crate::fork::finish(data,&mut out);
     crate::mounts::evaluate(data,&mut out);
     crate::routes::evaluate(data,&mut out);
     if data.linkage.is_none(){crate::relief::evaluate(data,&mut out);}
     crate::mtb::evaluate(data,&mut out);
     fit(data,&mut out);
     if let Some(a)=&original.linkage{crate::linkage::apply(original,a,&mut out)?;}
-    let mass=out.tubes.values().filter(|t|!(t.id=="bb"&&!g.bb_present||t.id=="tt"&&!g.top_present||t.id=="dt"&&!g.down_present)).map(|t|t.mass).sum::<f64>();
+    let mass=out.tubes.values().filter(|t|!crate::fork::member(&t.id)&&!(t.id=="bb"&&!g.bb_present||t.id=="tt"&&!g.top_present||t.id=="dt"&&!g.down_present)).map(|t|t.mass).sum::<f64>();
     out.set("frameMass",mass); // Backwards-compatible, unnotched tube material only.
     let estimate=crate::weights::estimate(data,&out,choices);
     out.set("bareFrameMass",estimate.frame);
@@ -429,7 +431,7 @@ fn clearance(data:&Design,out:&mut Solved){
         ("st","Rear tire to seat tube",seat,"clearance",true),
         ("bb","Rear tire to BB shell",shell,"clearance",g.bb_present),
         ("dt","Front tire to down tube at full compression",compressed,"fork",g.down_present),
-        ("fork","Tire to crown at full compression",tire_to_crown,"fork",true),
+        ("fork","Tire to crown at full compression",tire_to_crown,"fork",data.fork_build.is_none()),
         ("cs","Chainring to right chainstay",ring_gap,"ringGap",g.bb_present),
         ("cs","Cranks to stays",crank_gap,"armGap",g.bb_present)
     ]{

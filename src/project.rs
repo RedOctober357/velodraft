@@ -217,8 +217,8 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){
-        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"routes"|"cables"|"reliefs"|"weights"|"linkage"){
-            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, cables, reliefs, weights, linkage, hoods, choices, name, notes, revision or style."))
+        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"routes"|"cables"|"reliefs"|"weights"|"linkage"|"forkBuild"){
+            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, cables, reliefs, weights, linkage, forkBuild, hoods, choices, name, notes, revision or style."))
         }
     }
     let mut base=json!({"g":{},"tubes":{}});
@@ -272,9 +272,10 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
             }
         }
     }
+    crate::fork::edit(&mut doc,&mut base,patch)?;
     if let Some(tubes)=patch.get("tubes"){
         for (id,t) in tubes.as_object().ok_or("Specify tube IDs.")?{
-            if !matches!(id.as_str(),"tt"|"dt"|"st"|"ht"|"bb"|"cs"|"ss"|"csL"|"ssL"|"brace"|"sbr"|"cbr"){return Err(format!("Unknown tube {id}."))}
+            if !(matches!(id.as_str(),"tt"|"dt"|"st"|"ht"|"bb"|"cs"|"ss"|"csL"|"ssL"|"brace"|"sbr"|"cbr")||doc["design"]["forkBuild"].is_object()&&matches!(id.as_str(),"fb"|"fc"|"fs")){return Err(format!("Unknown tube {id}."))}
             if id.ends_with('L') && base["g"]["asymmetric"]!=true && (base["g"]["asymmetric"]==false || doc["design"]["g"]["asymmetric"]!=true){return Err("Set g.asymmetric to true to edit the left stay.".into())}
             if doc["design"]["tubes"][id].is_null(){doc["design"]["tubes"][id]=doc["design"]["tubes"][&id[..2]].clone();}
             if base["tubes"][id].is_null(){base["tubes"][id]=json!({});}
@@ -344,6 +345,7 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
         base["g"]["bottleSt"]=json!(false);
     }
     merge(&mut doc["design"],&base);
+    crate::fork::sync(&mut doc,patch)?;
     if let Some(value)=patch.get("linkage"){crate::linkage::editing::merge_spec(&mut doc,value)?;}
     for key in ["name","notes","revision"]{if let Some(value)=patch.get(key){doc[key]=value.clone();}}
     if let Some(v)=patch.get("style"){copy_known(&mut doc["style"],v,&style())?;}
