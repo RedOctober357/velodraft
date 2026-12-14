@@ -247,6 +247,8 @@ function Fork(){
  const percent=g.travel>0?g.sag/g.travel*100:0
  return <>
   <Section name="Fork dimensions">
+   <Button icon={SlidersHorizontal} kind="primary" onClick={()=>v.go('Fork builder')}>{v.doc.design.forkBuild?'Open custom fork':'Build a custom fork'}</Button>
+   {v.doc.design.forkBuild&&<Hint>Custom {v.doc.design.forkBuild.kind} fork. Selecting a catalog fork replaces the build. Undo restores it.</Hint>}
    <Button icon={SlidersHorizontal} onClick={()=>v.setModal('forks')}>Compare suspension forks</Button>
    <FamilySelect category="fork"/>
    {susp&&<Select label="Stanchion finish" value={g.forkTrim||'Black'} set={forkTrim=>geo({forkTrim})} options={trimOptions(g)}/>}
@@ -255,7 +257,7 @@ function Fork(){
    <Select label="Length reference" value={g.forkMode} options={[['direct','Axle to crown · direct'],['axial','Parallel to steerer']]} set={forkMode=>geo({forkMode,forkLength:forkMode==='direct'?m.forkAC:m.forkAxial})}/>
    <Num k="forkLength" label="Unloaded length" min={1}/>
    <Num k="rake" label="Offset"/>
-   <Num k="crownDepth" label="Crown depth" min={0}/>
+   {(!v.doc.design.forkBuild||v.doc.design.forkBuild.kind==='socket')&&<Num k="crownDepth" label="Crown depth" min={0}/>}
    {susp&&<Num k="stanchion" label="Stanchion OD" min={1}/>}
    <Stat label="Axle to crown" n={m.forkAC}/>
    <Stat label="Axial height" n={m.forkAxial}/>

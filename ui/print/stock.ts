@@ -91,15 +91,17 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
  {warn:rows.flatMap((a,i)=>a.at(-1)?[i]:[]),accent:[10],size:3.05,h:Math.min(7.8,(q.h-2*m-70)/(rows.length+1))})
  end+=6
  q.text(m,end+1,'End references',3.65,C.ink,'bold')
- q.text(m+w,end+1,subset?`Selected tube mass  ${fmt(ids.reduce((n,id)=>n+ctx.s.tubes[id].mass,0)/1000,3)} kg`:`Tube mass estimate  ${fmt(ctx.s.m.frameMass/1000,3)} kg`,3.5,C.navy,'bold','end')
+ q.text(m+w,end+1,subset||ids.includes('fb')?`Selected tube mass  ${fmt(ids.reduce((n,id)=>n+ctx.s.tubes[id].mass,0)/1000,3)} kg`:`Tube mass estimate  ${fmt(ctx.s.m.frameMass/1000,3)} kg`,3.5,C.navy,'bold','end')
  end+=5
- const lines:string[]=[
+ const forkLine='Fork   Blades run from axle ends to crown. Crown tubes run from steerer to blade. Steerer runs from base to stem end.'
+ const lines:string[]=ids.every(k=>k.startsWith('f'))?[forkLine,'Right is the drive side. Read the lettered ends before turning either blade. Use the jig sheet to locate the crown.']:[
  'TT   Seat to head      /      DT   BB to head      /      ST   BB to collar      /      HT   Lower to upper      /      BB   Non-drive to drive',
- 'CS   Dropout to BB or yoke      /      SS   Dropout to seat cluster or TT      /      Cross brace   ST to DT      /      Bridges   Drive to left'
+ 'CS   Dropout to BB or yoke      /      SS   Dropout to seat cluster or TT      /      Cross brace   ST to DT      /      Bridges   Drive to left',
+ ...ids.includes('fb')?[forkLine]:[]
  ]
- if(q.h-m-end>49){
+ if(q.h-m-end>49+(lines.length-2)*5.5){
   lines.forEach((l,i)=>q.text(m,end+3+i*5.5,l,3.03,C.muted,'plain','start',w))
-  end+=14
+  end+=3+lines.length*5.5
  }
  note(q,{x:m,y:end,w,h:22},'Before cutting',[
   'Read A and B separately in mm. “Inside” points toward the other end. “Past” extends beyond the joint datum. Keep that material.',

@@ -94,8 +94,8 @@ export function PassOrder(){
         {r.manual?<em>Check contour</em>:<em className={r.flip?'reversed':''}>{labelAt(r)}{r.flip?' · Reverses':''}</em>}</div>
       </button>)}</div>
       <div className="passKey"><b>Mark the installed position</b>
-       <span><i className="stripe single"/>Single on the {stripeWord(id)} face</span>
-       <span><i className="stripe double"/>Double toward {doubleWord(id)}</span>
+       <span><i className="stripe single"/>{id.startsWith('fb')?'Use the jig marks':`Single on the ${stripeWord(id)} face`}</span>
+       <span><i className="stripe double"/>{id.startsWith('fb')?'Pair at each end':`Double toward ${doubleWord(id)}`}</span>
        <p>From the saw toward the stock, 3 faces you, 6 faces the table and 9 faces away. Triangles mark long tips.</p>
        {plan.bent&&<p>Mark each straight separately. No roll is inferred through bends.</p>}
        <p>Confirm the full mill sheet and actual stock. Check fit on an offcut.</p>

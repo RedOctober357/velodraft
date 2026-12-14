@@ -194,6 +194,7 @@
   },
   "list_tooling": {},
   "fixture_setup": {},
+  "fork_setup": {},
   "preview_die_setup": {
     "tube": "csL",
     "dies": [

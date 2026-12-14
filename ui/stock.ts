@@ -3,6 +3,12 @@ import {crossSize,stationCross} from './sections'
 import {fmt,compact} from './math'
 import {stayEnd,sideWord} from './shop'
 export function endNames(scene:Scene,id:string){
+ if(id.startsWith('fb')){
+  const f=scene.doc.design.forkBuild
+  return [f?.dropout==='barrel'?'Axle barrel':'Fork end',f?.kind==='unicrown'?'Steerer':f?.kind==='socket'?'Crown socket':'Blade cap']
+ }
+ if(id.startsWith('fc'))return ['Steerer','Blade']
+ if(id==='fs')return ['Lower end','Stem end']
  return ({
   tt:['Seat tube','Head tube'],dt:['BB shell','Head tube'],st:['BB shell','Seat collar'],ht:['Lower','Upper'],
   bb:['Non-drive','Drive'],brace:['Seat tube','Down tube'],cbr:['Drive stay','Left stay'],sbr:['Drive stay','Left stay']

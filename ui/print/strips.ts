@@ -4,6 +4,7 @@ import {roughLength} from '../stockFit'
 import type {GuidePlan} from './guides'
 import {C,Sheet,PrintCtx,sheetSize,head,foot,table,note} from './draft'
 import {Schedule,profile,shortName,shopName} from '../types'
+import {carryLine} from '../fork/marks'
 import {markDescription,extendedEnds,blankAlert,dieInfo,turnWords,stripeWord} from '../shop'
 import {clock,fmt,pt,compact,clamp} from '../math'
 
@@ -161,7 +162,7 @@ export function stripSheets(ctx:PrintCtx,sc:Schedule,guides:GuidePlan[]=[]):Shee
    const warnings=[sc.placement&&['move','reserve','overlap'].includes(sc.placement.status)?'Check blank position.':sc.cropWarning?'Review stock crops.':sc.stockWarning?'Stock is short.':'',settings.some(b=>b.warn||b.review)?'Check the die.':''].filter(Boolean).join(' ')
    const backs=marks.length?'    /    Guide backs from '+from+' blank edge   '+marks.map(g=>'G-'+g.p.end+' '+n(g.station!)).join('   ·   ')+' mm':''
    const join=list.length===1?'Cut along the border.':'Overlap by '+overlap+' mm. Match both crosses at each J number.'
-   const far=roll==='Hold'?'Keep the single stripe at '+sc.to+'.':'Looking into '+sc.to+', mark the '+stripeWord(sc.id)+' face '+roll+' from the carried stripe.'
+   const far=sc.id.startsWith('fb')?carryLine(sc):roll==='Hold'?'Keep the single stripe at '+sc.to+'.':'Looking into '+sc.to+', mark the '+stripeWord(sc.id)+' face '+roll+' from the carried stripe.'
    note(q,{x:m,y:h-m-40,w:inner,h:26},(warnings?warnings+'   /   ':'')+'Mark the straight blank   /   Solid = bend start   /   Dashed = bend end',[
       join+' Check assembled length '+n(roughLength(sc))+' mm. Line up zero with the '+from+' blank edge.'+backs,
       'Lay flat along the tube. Transfer marks. Start single stripe at 12. Turn as seen along the incoming straight from '+from+' toward '+sc.to+'.',

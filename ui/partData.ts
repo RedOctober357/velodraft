@@ -14,7 +14,7 @@ export function selectedPart(doc:Doc,category:Family){
      for(const [prop,value] of Object.entries(attr))if(JSON.stringify(value)!==JSON.stringify((doc.design.tubes[key] as any)?.[prop]))fields.push(key+'.'+prop)
    }
  }
- return {id,part,fields,changed:!!fields.length,label:part?part.title+(fields.length?' · edited':''):'Custom'}
+ return {id,part,fields,changed:!!fields.length,label:category==='fork'&&doc.design.forkBuild?'Custom '+(doc.design.forkBuild.kind==='socket'?'socket crown':doc.design.forkBuild.kind):part?part.title+(fields.length?' · edited':''):'Custom'}
 }
 export const partTabs=['Cockpit','Seatpost','Saddle','Drivetrain','Dropouts','Fork','Headset','Brakes','Cargo','Cable guides','Weight'] as const
 export function currentTab(topic:string){return (partTabs as readonly string[]).includes(topic)?topic:'Cockpit'}

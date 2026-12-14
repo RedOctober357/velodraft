@@ -60,6 +60,7 @@
       "lb": 0,
       "material": "Steel",
       "stock": 650,
+      "crop": 20,
       "loss": 0,
       "bends": [],
       "mode": "points",
@@ -79,6 +80,7 @@
       "lb": 0,
       "material": "Steel",
       "stock": 130,
+      "crop": 25,
       "loss": 0,
       "bends": [],
       "mode": "points"

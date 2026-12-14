@@ -3,6 +3,7 @@ import {mid,add,sub,off,mul,xy,dist,rot,cos,sin,pt,vec,angle,unit,perp,polar,fmt
 import {xyz} from '../linkage/model'
 import {cheeks,elevation,rim} from '../linkage/shapes'
 import {supports} from '../linkage/supports'
+import {envelope} from '../fork/drawing'
 import {seatCollar} from '../seatCollar'
 import {transmission} from '../chain'
 import {markData,markLabel} from '../marks'
@@ -14,7 +15,7 @@ export type FrameOptions={view:FrameView,centers:boolean,dimensions:boolean,mark
 export const frameDefault:FrameOptions={view:'bike',centers:false,dimensions:true,markup:true,grid:false,paint:false}
 export const frameNames:Record<FrameView,string>={frame:'Frame layout',triangle:'Main triangle',bike:'Bicycle geometry',rider:'Rider position'}
 export const placeXY=(x:number,y:number,k:number)=>(p:V)=>pt(x+p.x*k,y-p.y*k)
-export const visibleTubes=(ctx:Scene,view:FrameView)=>activeIds(ctx.doc.design,ctx.s).filter(id=>view!=='triangle'||!['ss','ssL','cs','csL'].includes(id))
+export const visibleTubes=(ctx:Scene,view:FrameView)=>activeIds(ctx.doc.design,ctx.s).filter(id=>id.startsWith('f')?view==='bike'||view==='rider':view!=='triangle'||!['ss','ssL','cs','csL'].includes(id))
 export function extent(ctx:Scene,opt:FrameOptions){
  const {doc,s}=ctx,{p,m}=s,g=doc.design.g,all=visibleTubes(ctx,opt.view)
  const points=all.flatMap(id=>s.tubes[id].outlines.map(xy))
@@ -93,10 +94,24 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
    q.layer='FORK'
    const tangent=vec(180-g.headAngle),base=off(p.front,-g.rake*sin(g.headAngle),-g.rake*cos(g.headAngle))
    const fork=[p.steerTop,p.crown,mid(p.crown,base,.77),p.front]
-   if(!full)strokes(fork,Math.max(.54,22*k),C.dark)
-   strokes(fork,full?.3:.22,edge)
+   const build=doc.design.forkBuild
+   if(build&&s.tubes.fb){
+     const face=full?'':opt.paint?doc.style.fork:C.sheet
+     for(const id of ['fs','fc','fb']){
+       const t=s.tubes[id];if(!t)continue
+       if(id==='fc'&&dist(xy(t.a),xy(t.b))<.5)ring(t.a,t.stations[0].h/2,.24,edge,face)
+       else strokes(envelope(ctx,t,xy),full?.3:.22,edge,[],true,face)
+     }
+     if(build.dropout==='socket')strokes([s.tubes.fb.a,p.front],full?.25:Math.max(k*12,.35),edge)
+     if(build.kind==='socket')strokes([p.crown,add(p.crown,mul(tangent,-g.crownDepth))],full?.25:Math.max(.5,k*g.crownRace),edge)
+     ring(p.front,build.dropout==='barrel'?build.bossDiameter/2:13.5,.25,edge,face)
+     ring(p.front,g.frontAxle/2,.25,edge,C.paper)
+   }else{
+     if(!full)strokes(fork,Math.max(.54,22*k),C.dark)
+     strokes(fork,full?.3:.22,edge)
+   }
    if(opt.centers||opt.dimensions)item(off(p.steerTop,tangent.x*25,tangent.y*25),p.trail,.16,soft,[3,1.5])
-   if(full){
+   if(full&&!build){
       const normal=vec(90-g.headAngle,g.stanchion/2)
       for(const d of [normal,mul(normal,-1)])strokes([add(p.crown,d),add(mid(p.crown,base,.77),d),p.front],.18,C.muted,[6,2])
    }

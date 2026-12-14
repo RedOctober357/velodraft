@@ -1,6 +1,7 @@
 import {Setup,Scene,Pattern,V,TubeModel,shopName} from '../types'
 import {pt,add,mul,dot,unit,sub,len,clamp,mid,along,dist,O,cos,sin} from '../math'
 import {CutView,receive,tipAngle} from '../shop'
+import {annulus} from './parts'
 import {flangeMesh} from './flange'
 import {Basis,millBasis,transform,asBuilt,endBasis,turn,section,Shell,member,color,fromBasis} from './model'
 import type {Camera,Marker} from './Viewer'
@@ -50,6 +51,12 @@ export function inspection(scene:Scene,cut:CutView,s:Setup,pose:Pose,show:boolea
      const list=pose==='bike'?hit.setups:[s]
      for(const j of list){
         if(j.receiver==='hood'&&hit.hood){flangeMesh(shell,hit.hood,color.receiver);continue}
+        const f=scene.doc.design.forkBuild
+        if(j.receiver==='forkBoss'&&f?.dropout==='barrel'){
+          const {g}=scene.doc.design,side=m.id==='fbL'?-1:1
+          annulus(shell,scene.s.p.front,f.bossDiameter/2,g.frontAxle/2,side*(g.frontHub+f.bossWidth)/2,f.bossWidth,color.receiver)
+          continue
+        }
         const id=j.receiver,v=scene.s.tubes[id]
         if(!v)continue
         const center=closest(target,v),span=Math.max(2.3*hit.height,2*j.diameter,40)

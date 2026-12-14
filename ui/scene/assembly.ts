@@ -48,15 +48,16 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
  const rear=group==='rear',nose=group==='front'
  const body=group==='bike'||group==='rolling'
  const hardware=group!=='frame'
- const use=(id:string)=>nose?['dt','tt','ht'].includes(id):rear?['cs','ss','csL','ssL','bb','st','sbr','cbr'].includes(id):true
+ const use=(id:string)=>id.startsWith('f')?body||nose:nose?['dt','tt','ht'].includes(id):rear?['cs','ss','csL','ssL','bb','st','sbr','cbr'].includes(id):true
  const ids=activeIds(doc.design,s).filter(use)
  const invalid:string[]=[]
+ const front=steer(scene,travel,angle)
  for(const id of ids){
-   const tube=s.tubes[id],tone=active===id?'#137AF5':tube.form_ok?tubePaint(k,id):'#DE8135'
+   const tube=s.tubes[id],tone=active===id?'#137AF5':tube.form_ok?(id.startsWith('f')?k.fork:tubePaint(k,id)):'#DE8135'
    if(!tube.form_ok)invalid.push(shopName(id))
-   const short=nose&&id!=='ht',trim=short?Math.max(0,tube.length-135):0
+   const short=nose&&id!=='ht'&&!id.startsWith('f'),trim=short?Math.max(0,tube.length-135):0
    const patterns=pats.filter(p=>p.id===id&&!p.issue&&(!short||p.end==='B'))
-   member(shell,scene,id,{tone,patterns,low:true,start:trim,wall:true})
+   member(shell,scene,id,{tone,patterns,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
  }
  if(!nose){
    for(const pat of pats)if(pat.hood)flangeMesh(shell,pat.hood,pat.issue?'#d88727':k.accent)
@@ -156,7 +157,6 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
    if(g.bbPresent&&drive&&hardware)crankset(shell,scene,crank)
    if(hardware)wheel(shell,scene,false,p.rear,identity,tires,drive,spokes)
  }
- const front=steer(scene,travel,angle)
  if(body||nose){
    wheel(shell,scene,true,front.front,front.move,tires,drive,spokes)
    fork(shell,scene,travel,angle)
@@ -186,7 +186,8 @@ export function frameMarks(scene:Scene,opt:Show):Marker[]{
  if(!labels)return []
  if(s.tubes[active]){
    const t=s.tubes[active]
-   return [{at:t.a,text:'A',dy:32,dx:-12},{at:t.b,text:'B',dy:-32,dx:12}]
+   const move=active.startsWith('f')?steer(scene,travel,angle).move:identity
+   return [{at:move(t.a),text:'A',dy:32,dx:-12},{at:move(t.b),text:'B',dy:-32,dx:12}]
  }
  const list:Marker[]=[]
  if(group!=='front'){

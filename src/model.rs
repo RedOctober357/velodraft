@@ -510,7 +510,7 @@ pub struct Member{
     #[serde(rename="stockOrigin",skip_serializing_if="Option::is_none")] pub stock_origin:Option<f64>,
     pub stock_plan:crate::stock::Plan,
     #[serde(skip)] pub cut_mass:f64,
-    #[serde(skip)] pub fork_angle:f64,
+    #[serde(rename="forkAngle",skip_serializing_if="zero_flat")] pub fork_angle:f64,
     #[serde(rename="forkDies",skip_serializing_if="Vec::is_empty")] pub fork_dies:Vec<String>,
     pub id:String,pub a:V,pub b:V,pub chord:f64,pub length:f64,pub mass:f64,pub angle:f64,
     pub bends:Vec<FormedBend>,pub stations:Vec<Section>,pub outlines:Vec<V>,pub plan:Vec<V>,

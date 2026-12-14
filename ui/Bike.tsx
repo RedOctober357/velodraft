@@ -5,6 +5,7 @@ import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shad
 import {seatCollar,SeatCollar} from './seatCollar'
 import {Brake,CableArt} from './cables/Art'
 import {FittingDrawing} from './FittingView'
+import {envelope} from './fork/drawing'
 import {ForkArt,ForkOutline,rigidProfile} from './ForkArt'
 import {MountDrawing} from './BossView'
 import {At,Line,Disc,Wheel,Drivetrain,RearGears,Bolt} from './RunningGear'
@@ -71,6 +72,25 @@ function RearHanger({g,k,ink}:{g:G,k:Style,ink:boolean}){
 }
 function Fork({scene,front,uid,mode,brake}:{scene:Scene,front:V,uid:string,mode:ViewMode,brake:boolean}){
  const {s,doc}=scene,{p}=s,g=doc.design.g,k=doc.style
+ const f=doc.design.forkBuild
+ if(f&&s.tubes.fb){
+   const ink=mode==='print',tone=ink?'#38475a':shade(k.fork,-.4),fill=ink?'white':k.fork
+   const t=s.tubes.fb,at=xy(t.a),r=f.dropout==='barrel'?f.bossDiameter/2:13.5
+   return <g data-custom-fork={f.kind}>
+      {['fs','fc','fb'].map(id=>{
+        const member=s.tubes[id]
+        if(!member)return null
+        if(id==='fc'&&dist(xy(member.a),xy(member.b))<.5)return <Disc key={id} p={xy(member.a)} r={member.stations[0].h/2} fill={fill} stroke={tone} w={1.4}/>
+        const data={...member,outlines:envelope(scene,member,xy)}
+        return <TubeSurface key={id} t={data} c={id==='fs'?'#333e48':k.fork} id={uid+'-fork-'+id} mark={k} mode={mode}/>
+      })}
+      {f.kind==='socket'&&<At p={p.crown} a={-g.headAngle}><rect x="0" y={-g.crownRace*.64} width={g.crownDepth} height={g.crownRace*1.28} rx={4} fill={fill} stroke={tone} strokeWidth={1.5}/></At>}
+      <Line a={p.htBottom} b={p.crown} w={g.crownRace+4} c={ink?'white':k.accent}/>
+      {f.dropout==='socket'&&<><Line a={at} b={front} w={16} c={tone}/><Line a={at} b={front} w={13} c={fill}/></>}
+      <Disc p={front} r={r} stroke={tone} fill={fill} w={1.6}/>
+      <Disc p={front} r={g.frontAxle/2} stroke={ink?tone:'#242933'} fill={ink?'white':'#505e6d'} w={1.4}/>
+   </g>
+ }
  const c=k.fork,offset=g.rake,d=-g.headAngle
  const local=rot(sub(front,p.crown),-d),l=local.x
  if(mode==='print')return <At p={p.crown} a={d}><ForkOutline g={g} l={l} offset={local.y} steer={dist(p.crown,p.steerTop)} stack={s.m.headLength+g.upperStack+g.lowerStack}/></At>
@@ -229,7 +249,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
  const collar=full&&layers.cockpit?seatCollar(scene):null
  const front=frontOverride||p.front
  const drive=full&&layers.drive&&g.bbPresent
- const ids=activeIds(doc.design,s)
+ const ids=activeIds(doc.design,s).filter(k=>!k.startsWith('f')||layers.fork)
  const line='#607695'
  const crankSolution=crank==null?s:{...s,p:{...p,pedal:vec(crank,g.crank),pedalL:vec(crank+180,g.crank)}}
  const part=(key:string)=>pick?{onClick:(e:React.MouseEvent)=>{e.stopPropagation();pick(key)},className:'tubeSelectable','data-part':key}:{}

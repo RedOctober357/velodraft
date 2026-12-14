@@ -8,8 +8,8 @@ import {SheetPreview} from '../print/svg'
 import {shopName,activeIds,shortName} from '../types'
 import {fmt,compact,clamp} from '../math'
 import {StayPair,trialStation,stationMax} from '../rear'
-import {reliefDxf,fittingDxf,frameDxf,stayDxf,patternDxf,rearDxf,fullWrapDxf} from './dxf'
-import {tableData,csv,csvSet,tableTitles,TableName} from './tables'
+import {forkDxf,reliefDxf,fittingDxf,frameDxf,stayDxf,patternDxf,rearDxf,fullWrapDxf} from './dxf'
+import {tableData,csv,csvSet,titlesFor,TableName} from './tables'
 import {Art,firstArt,Artwork,artworkFile} from './Artwork'
 export type OutputType='paper'|'cad'|'data'|'image'
 export type Tabs={choice:OutputType,change:(name:OutputType)=>void}
@@ -18,14 +18,20 @@ export function OutputTabs({choice,change}:Tabs){
 }
 export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolean,rear?:{pair:StayPair,station?:number}}){
  const v=useV(),{doc,s}=ctx,kind=tabs.choice,cad=kind==='cad',data=kind==='data'
+ const tableTitles=titlesFor(ctx),fork=!!doc.design.forkBuild&&v.page==='Fork builder'
+ const [forkView,chooseView]=useState<'both'|'side'|'front'>('both')
+ const cadOptions:[string,string][]=[['frame',s.motion?'Frame with linkage':'Frame side view']]
+ if(doc.design.forkBuild)cadOptions.push(['fork','Custom fork'])
+ if(!s.motion)cadOptions.push(['stay','Stay projections'],['reliefs','Stay reliefs'],['rear','Installed pair · top'],['section','Rear cross section'])
+ cadOptions.push(['bands','Cable fitting bands'],['pattern','Notch contours'],['sleeve','Full-length tube wrap'])
  const [art,draw]=useState<Art>(()=>v.model==='print'?{...firstArt,view:'line',lineFork:v.layer.fork,extras:v.layer.extras}:{...firstArt,cables:v.layer.cables})
  const change=(p:Partial<Art>)=>draw(a=>({...a,...p}))
  const image=useRef<SVGSVGElement>(null)
- const [busy,work]=useState(false),[table,view]=useState<TableName>(v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
+ const [busy,work]=useState(false),[table,view]=useState<TableName>(fork?'fork':v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
  const [all,include]=useState(false)
  const [rearPair,setPair]=useState<StayPair>(rear?.pair??(v.stay.slice(0,2) as StayPair))
  const [station,setStation]=useState(rear?rear.station:v.probe[rearPair])
- const [task,choose]=useState(v.sub.startsWith('Sleeve')?'sleeve':rear?'rear':v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
+ const [task,choose]=useState(fork?'fork':v.sub.startsWith('Sleeve')?'sleeve':rear?'rear':v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
  const [stay,selectStay]=useState(v.stay),[tube,selectTube]=useState(v.notch)
  const [end,pick]=useState<'both'|'A'|'B'>('both')
  const [scale,zoom]=useState(1)
@@ -37,10 +43,10 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  const {draft,sheet,issue}=useMemo(()=>{
   if(!cad)return {}
   try{
-    const draft=task==='reliefs'?reliefDxf(ctx):task==='bands'?fittingDxf(ctx):task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):task==='sleeve'?fullWrapDxf(ctx,ctx.pats,key):patternDxf(ctx,ctx.pats,key,actual)
+    const draft=task==='fork'?forkDxf(ctx,forkView,layers.centers):task==='reliefs'?reliefDxf(ctx):task==='bands'?fittingDxf(ctx):task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):task==='sleeve'?fullWrapDxf(ctx,ctx.pats,key):patternDxf(ctx,ctx.pats,key,actual)
     return {draft,sheet:draft.preview()}
   }catch(e){return {issue:errorText(e)}}
- },[ctx,cad,task,key,side,actual,layers,rearPair,station])
+ },[ctx,cad,task,forkView,key,side,actual,layers,rearPair,station])
  const tab=useMemo(()=>data&&ready?tableData(ctx,table):undefined,[data,ready,ctx,table])
  const ext=cad?'dxf':data?all?'zip':'csv':art.format
  const save=async()=>{
@@ -64,8 +70,12 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
    <div className="scroll">
     <OutputTabs {...tabs}/>
     {cad?<Section name="CAD drawing" icon={PenTool}>
-     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={s.motion?[['frame','Frame with linkage'],['bands','Cable fitting bands'],['pattern','Notch contours'],['sleeve','Full-length tube wrap']]:[['frame','Frame side view'],['stay','Stay projections'],['reliefs','Stay reliefs'],['bands','Cable fitting bands'],['rear','Installed pair · top'],['section','Rear cross section'],['pattern','Notch contours'],['sleeve','Full-length tube wrap']]}/>
-     {task==='reliefs'?<Hint warning={s.reliefs.some(r=>r.spec.enabled&&r.holds.length>0)}>Each outline is a leveled projection. Red curves are reliefs. Blue crosses are edge marks. Stays with holds are omitted.</Hint>:task==='bands'?<Hint>Includes bands for enabled fittings on straight, round sections. Check the fitting schedule for holds.</Hint>:task==='frame'?<>
+     <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={cadOptions}/>
+     {task==='fork'?<>
+       <Segment label="Fork projections" value={forkView} onChange={q=>{chooseView(q);zoom(1)}} options={[['both','Both'],['side','Side'],['front','Front']]}/>
+       <Switch label="Centerlines & tangents" value={layers.centers} set={centers=>update({...layers,centers})}/>
+       <Hint>The front and side projections show the jig layout. Use the local bend sheets to check the actual bend planes and the notch layers for cutting.</Hint>
+      </>:task==='reliefs'?<Hint warning={s.reliefs.some(r=>r.spec.enabled&&r.holds.length>0)}>Each outline is a leveled projection. Red curves are reliefs. Blue crosses are edge marks. Stays with holds are omitted.</Hint>:task==='bands'?<Hint>Includes bands for enabled fittings on straight, round sections. Check the fitting schedule for holds.</Hint>:task==='frame'?<>
        <Switch label="Centerlines & tangents" value={layers.centers} set={centers=>update({...layers,centers})}/>
        <Switch label="Main triangle only" value={layers.triangle} set={triangle=>update({...layers,triangle,wheels:!triangle,contacts:!triangle})}/>
        <Switch label="Wheel & fork references" value={layers.wheels} set={wheels=>update({...layers,wheels})}/>
@@ -91,6 +101,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
      <Switch label={`Bundle all ${(Object.keys(tableTitles).length+(s.motion?2:0))} tables`} value={all} set={include}/>
      {all&&s.motion&&<Hint>Includes curves.csv and pivots.csv with BB-relative bike and jig coordinates at full extension.</Hint>}
      <Hint>Each CSV opens in a spreadsheet. Dimensions are in mm and angles are in degrees unless the column name specifies other units.</Hint>
+     {table==='fork'&&<Hint>Relative to the crown race seat. Measure down the steerer and forward across it. Drive is the rider’s right. Readings include checked local zeros.</Hint>}
      {table==='rear'&&<Hint>Paired stays at 10 mm intervals and selected feature positions. X starts at the rear axle. Centerline distances start at the individual dropout joints. Blank dimensions indicate no section or a hold.</Hint>}
      {table==='mounts'&&<Hint>Only enabled rows are included. Offsets from A and B follow the tube. XYZ identifies the center on its outer skin.</Hint>}
      {table==='mill'&&<Hint>Face the cut end to read clocks. Place the spindle on the left and the free end on the right. Use the setup sheet to confirm both stripes.</Hint>}

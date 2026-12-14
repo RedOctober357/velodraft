@@ -244,7 +244,7 @@ fn refuses_invalid_joints_and_preserves_changing_stock() {
         let t = &s.tubes[id];
         close(t.stations[0].h, 23.);
         close(t.stations[0].w, 19.);
-        close(t.stock_origin.unwrap(), -t.trim_a);
+        close(t.stock_origin.unwrap(), 20. - t.trim_a);
     }
 }
 #[test]
@@ -276,4 +276,68 @@ fn transverse_crowns_and_die_links() {
     assert_eq!(trial["schedule"]["rows"][0]["machine"]["die"], die);
     assert!(trial["schedule"]["rows"][1]["stockTurn"].is_number());
     assert_eq!(doc["design"]["forkBuild"]["bendRadius"], 152.4);
+}
+
+#[test]
+fn fork_stock_covers_datums_and_flags_a_misplaced_blank() {
+    for kind in ["unicrown", "segmented", "socket"] {
+        let doc = build(kind, "barrel");
+        let d = data(&doc);
+        let s = solve_doc(&doc).unwrap();
+        for (id, t) in s.tubes.iter().filter(|(id, _)| fork::member(id)) {
+            let stock = &d.tubes[id.trim_end_matches('L')];
+            for reverse in [true, false] {
+                let plan = shop::schedule(t, stock, &json!({"reverse":reverse})).unwrap();
+                let pos = &plan["placement"];
+                assert!(
+                    pos["status"] == "ready" || pos["status"] == "taper",
+                    "{kind} {id} {pos}"
+                );
+                assert!(
+                    pos["roughA"].as_f64().unwrap() >= 0. && pos["roughB"].as_f64().unwrap() >= 0.
+                );
+            }
+        }
+        for (patch, expected) in [(json!({"crop":0}), "move"), (json!({"stock":255}), "short")] {
+            let alt = update(&doc, &json!({"tubes":{"fb":patch}})).unwrap();
+            let q = solve_doc(&alt).unwrap();
+            for id in ["fb", "fbL"] {
+                let plan =
+                    shop::schedule(&q.tubes[id], &data(&alt).tubes["fb"], &json!({})).unwrap();
+                assert_eq!(plan["placement"]["status"], expected, "{kind} {id}");
+            }
+        }
+    }
+}
+
+#[test]
+fn steerer_angles_and_actual_remaining_stock_use_spatial_tangents() {
+    for kind in ["unicrown", "segmented"] {
+        for lead in [-7., 0., 6.] {
+            let d = update(
+                &build(kind, "socket"),
+                &json!({"forkBuild":{"lead":lead,"drop":14,"lower":true}}),
+            )
+            .unwrap();
+            let s = solve_doc(&d).unwrap();
+            let leg = &s.tubes[if kind == "unicrown" { "fb" } else { "fc" }];
+            let up = up(data(&d).g.head_angle);
+            let v = s.p["forkSeat"] - s.p["fbShoulder"];
+            close(s.m["forkSteererAngle"], v.angle_to(up));
+            close(s.m["forkSteererRun"], v.len());
+            assert!(s.m["forkJointStraight"] > 0.);
+            let available = if kind == "unicrown" {
+                let last = leg.bends.last().unwrap();
+                leg.b.distance(last.end) - leg.stock_plan.deep_b
+            } else {
+                leg.length - leg.stock_plan.deep_a - leg.stock_plan.deep_b
+            };
+            close(available, s.m["forkJointStraight"]);
+            let plain = fork::report(&data(&d), &s, &Value::Null).unwrap();
+            assert_eq!(
+                plain["measurements"]["forkSteererAngle"],
+                s.m["forkSteererAngle"]
+            );
+        }
+    }
 }

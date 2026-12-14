@@ -84,7 +84,7 @@ export function guideCard(ctx:Batch,id:string){
  q.tube=id
  q.operation='guide'
  const m=pageMargin(ctx),w=q.w-m*2
- const y=head(q,ctx,q.name,'Hold the single '+stripeWord(id)+' rib at 12. Double marks face '+doubleWord(id)+'. These clocks show the guide before tilting or rolling at the mill.','Reference   /   mm')
+ const y=head(q,ctx,q.name,id.startsWith('fb')?'Single rib on top. Pair on your right with A nearest you, left with B nearest you. Match both to the local jig marks.':'Hold the single '+stripeWord(id)+' rib at 12. Double marks face '+doubleWord(id)+'. These clocks show the guide before tilting or rolling at the mill.','Reference   /   mm')
  const t=ctx.s.tubes[id]
  const pair=list.length===2&&list.every(g=>!g.hold)
  const delta=pair?t.length-list.reduce((s,g)=>s+g.fit.back,0):0

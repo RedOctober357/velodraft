@@ -86,7 +86,7 @@ export function jobSteps(ctx:Batch,method:Method){
    }
    const alert=run?blankAlert(run):'No stock schedule for this tube.'
    const {bends,mode,reverse,...raw}=t
-   const stripe='Single on '+stripeWord(id)+' face · double toward '+doubleWord(id)
+   const stripe=id.startsWith('fb')?'Jig marks · with single on top, pair right at A and left at B':'Single on '+stripeWord(id)+' face · double toward '+doubleWord(id)
    const axis='A · '+ends[0]+'   /   B · '+ends[1]
    add('identify','Identify stock',raw,[t.spec||t.label||shopName(id),t.material+' · A '+fmt(t.h,2)+' × '+fmt(t.w,2)+' mm · B '+fmt(t.h2,2)+' × '+fmt(t.w2,2)+' mm',axis])
    const attachments=[...s.mounts,...s.routes,...s.reliefs].filter(a=>a.spec.enabled&&a.spec.tube===id)

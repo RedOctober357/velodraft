@@ -320,6 +320,371 @@
       }
     },
     {
+      "name": "component_fields",
+      "description": "Return the allowed dimension keys and current values for a custom part. Use the exact product variant and reliable sources. The client researches the part. This offline tool does not look it up.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "enum": [
+              "bar",
+              "brake",
+              "clamp",
+              "crank",
+              "fork",
+              "front",
+              "frontHub",
+              "gearing",
+              "headset",
+              "post",
+              "rear",
+              "rearHub",
+              "saddle",
+              "stem"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "group"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_custom_component",
+      "description": "Preview one reusable component. Supply only sourced fields from component_fields, with a reference and optional SKU. Missing fields stay on the bike and are excluded from the preset. No frame tubes change. Returns a previewId for propose_custom_component.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "enum": [
+              "manufacturer",
+              "measured",
+              "estimate"
+            ],
+            "type": "string"
+          },
+          "grams": {
+            "exclusiveMinimum": 0,
+            "maximum": 100000,
+            "type": "number"
+          },
+          "group": {
+            "enum": [
+              "bar",
+              "brake",
+              "clamp",
+              "crank",
+              "fork",
+              "front",
+              "frontHub",
+              "gearing",
+              "headset",
+              "post",
+              "rear",
+              "rearHub",
+              "saddle",
+              "stem"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 110,
+            "minLength": 1,
+            "type": "string"
+          },
+          "notes": {
+            "description": "Mark variant, covers, assumptions and missing measurements for review.",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "partNumber": {
+            "maxLength": 90,
+            "type": "string"
+          },
+          "source": {
+            "description": "Manufacturer HTTPS page, measurement record or explanation of the estimate. Displayed as plain text.",
+            "maxLength": 640,
+            "minLength": 1,
+            "type": "string"
+          },
+          "values": {
+            "description": "Only g keys listed by component_fields, in mm, degrees or the listed setting type.",
+            "minProperties": 1,
+            "type": "object"
+          }
+        },
+        "required": [
+          "group",
+          "name",
+          "basis",
+          "source",
+          "values"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "propose_custom_component",
+      "description": "Send the exact latest component preview for manual review in its shared Velodraft window. The user can save a local preset without changing the bike, apply once, or do both. Requires read_open_bike followed by preview_custom_component, with no private edits.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "previewId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "previewId"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_tube_profile",
+      "description": "Review a supplier drawing, linked PDF or measured stock in mm. The AI must read the source and check the exact SKU. Give source distances in increasing order from the named physical end. H is height in side view, W across the bike. Box requires outside corner radius. Include both ends. List unreadable or unspecified details in missing for a blocked review. Existing bends stay with the frame. No writes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "enum": [
+              "manufacturer",
+              "measured",
+              "estimate"
+            ],
+            "type": "string"
+          },
+          "crop": {
+            "description": "From usable stock A to the longest finished A tip, always measured from A. Omit to preview zero.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "endButt": {
+            "additionalProperties": false,
+            "properties": {
+              "length": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "transition": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "wall": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "wall",
+              "length",
+              "transition"
+            ],
+            "type": "object"
+          },
+          "from": {
+            "description": "Physical end at the source's station zero. Stays and fork blades A dropout. TT A seat tube. DT and ST A bottom bracket. Brace A seat tube.",
+            "enum": [
+              "A",
+              "B"
+            ],
+            "type": "string"
+          },
+          "material": {
+            "enum": [
+              "Steel",
+              "Stainless",
+              "Titanium",
+              "Aluminium",
+              "Carbon"
+            ],
+            "type": "string"
+          },
+          "missing": {
+            "description": "Unconfirmed callouts including oval location, corner radius, orientation or wall. An incomplete drawing never gets a previewId.",
+            "items": {
+              "maxLength": 180,
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 600,
+            "type": "string"
+          },
+          "page": {
+            "maxLength": 48,
+            "type": "string"
+          },
+          "partNumber": {
+            "maxLength": 90,
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "h": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "radius": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "shape": {
+                  "enum": [
+                    "round",
+                    "oval",
+                    "box"
+                  ],
+                  "type": "string"
+                },
+                "w": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "at",
+                "h",
+                "w",
+                "shape"
+              ],
+              "type": "object"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "source": {
+            "description": "HTTPS manufacturer drawing / listing or measurement reference.",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "startButt": {
+            "additionalProperties": false,
+            "properties": {
+              "length": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "transition": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "wall": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "wall",
+              "length",
+              "transition"
+            ],
+            "type": "object"
+          },
+          "stock": {
+            "description": "Usable stock length before cropping, mm.",
+            "exclusiveMinimum": 0,
+            "maximum": 50000,
+            "type": "number"
+          },
+          "tube": {
+            "enum": [
+              "tt",
+              "dt",
+              "st",
+              "brace",
+              "cs",
+              "csL",
+              "ss",
+              "ssL",
+              "fb"
+            ],
+            "type": "string"
+          },
+          "units": {
+            "enum": [
+              "mm"
+            ],
+            "type": "string"
+          },
+          "wall": {
+            "description": "Main wall in mm. Omit if unknown and report in missing.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "wallType": {
+            "enum": [
+              "uniform",
+              "butted"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tube",
+          "name",
+          "source",
+          "basis",
+          "units"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "propose_tube_profile",
+      "description": "Send the latest complete tube preview to the shared desktop window. Requires read_open_bike and an unchanged drawing. The builder chooses to save a local profile, apply it, both or neither.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "previewId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "previewId"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "list_standards",
       "description": "List built-in starter bikes and component presets. Request a category for full technical values.",
       "inputSchema": {
@@ -389,12 +754,446 @@
             "additionalProperties": false,
             "description": "Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
             "properties": {
+              "cables": {
+                "additionalProperties": false,
+                "description": "Replace named cable runs only. Null restores automatic. Sketch pins do not add fittings. See get_design group cables.",
+                "properties": {
+                  "brake": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "dropper": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "frontBrake": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "power": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "shift": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
               "choices": {
                 "additionalProperties": {
                   "type": "string"
                 },
                 "description": "Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.",
                 "type": "object"
+              },
+              "forkBuild": {
+                "description": "Custom rigid fork. Set kind to unicrown, segmented or socket. Empty object starts a unicrown at the drawn length. Null removes fabrication. Use fork_setup for inputs, measures and warnings.",
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "g": {
                 "type": "object"
@@ -559,6 +1358,11 @@
                       "minimum": 0,
                       "type": "number"
                     },
+                    "order": {
+                      "maximum": 65535,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "service": {
                       "enum": [
                         "brake",
@@ -709,12 +1513,14 @@
               "weights",
               "mounts",
               "routes",
+              "cables",
               "reliefs",
               "hoods",
               "style",
               "notes",
               "hardware",
               "linkage",
+              "forkBuild",
               "all"
             ],
             "type": "string"
@@ -732,7 +1538,12 @@
               "ssL",
               "brace",
               "cbr",
-              "sbr"
+              "sbr",
+              "fs",
+              "fb",
+              "fbL",
+              "fc",
+              "fcL"
             ],
             "type": "string"
           }
@@ -763,7 +1574,7 @@
     },
     {
       "name": "measurements",
-      "description": "Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",
+      "description": "Return solved measurements, coordinates, fabrication estimates and issues. Omit keys for tube lengths. Chord is joint-to-joint straight line. Developed follows bends. TipToTip and miterToMiter span longest and deepest edges along the tube. A single notch uses rootToEnd. Empty receivers use end datums. Request bend_schedule for rough stock with allowances.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -884,6 +1695,11 @@
                 "offset": {
                   "minimum": 0,
                   "type": "number"
+                },
+                "order": {
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
                 },
                 "service": {
                   "enum": [
@@ -1418,12 +2234,446 @@
             "additionalProperties": false,
             "description": "Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
             "properties": {
+              "cables": {
+                "additionalProperties": false,
+                "description": "Replace named cable runs only. Null restores automatic. Sketch pins do not add fittings. See get_design group cables.",
+                "properties": {
+                  "brake": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "dropper": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "frontBrake": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "power": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "shift": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
               "choices": {
                 "additionalProperties": {
                   "type": "string"
                 },
                 "description": "Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.",
                 "type": "object"
+              },
+              "forkBuild": {
+                "description": "Custom rigid fork. Set kind to unicrown, segmented or socket. Empty object starts a unicrown at the drawn length. Null removes fabrication. Use fork_setup for inputs, measures and warnings.",
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "g": {
                 "type": "object"
@@ -1587,6 +2837,11 @@
                     "offset": {
                       "minimum": 0,
                       "type": "number"
+                    },
+                    "order": {
+                      "maximum": 65535,
+                      "minimum": 0,
+                      "type": "integer"
                     },
                     "service": {
                       "enum": [
@@ -1679,7 +2934,12 @@
               "ssL",
               "brace",
               "cbr",
-              "sbr"
+              "sbr",
+              "fs",
+              "fb",
+              "fbL",
+              "fc",
+              "fcL"
             ],
             "type": "string"
           },
@@ -1709,12 +2969,446 @@
             "additionalProperties": false,
             "description": "Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
             "properties": {
+              "cables": {
+                "additionalProperties": false,
+                "description": "Replace named cable runs only. Null restores automatic. Sketch pins do not add fittings. See get_design group cables.",
+                "properties": {
+                  "brake": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "dropper": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "frontBrake": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "power": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "shift": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bow": {
+                        "maximum": 200,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "manual": {
+                        "type": "boolean"
+                      },
+                      "pins": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "at": {
+                              "maximum": 1,
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "offset": {
+                              "maximum": 500,
+                              "minimum": -500,
+                              "type": "number"
+                            },
+                            "order": {
+                              "maximum": 65535,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "port": {
+                              "type": "boolean"
+                            },
+                            "target": {
+                              "enum": [
+                                "free",
+                                "fork",
+                                "dt",
+                                "st",
+                                "ht",
+                                "tt",
+                                "cs",
+                                "csL",
+                                "ss",
+                                "ssL",
+                                "brace",
+                                "AB",
+                                "AR",
+                                "AF",
+                                "AE",
+                                "RF",
+                                "BC",
+                                "BR",
+                                "CR",
+                                "JH",
+                                "RM",
+                                "MN"
+                              ]
+                            },
+                            "x": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            },
+                            "y": {
+                              "maximum": 10000,
+                              "minimum": -10000,
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
               "choices": {
                 "additionalProperties": {
                   "type": "string"
                 },
                 "description": "Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.",
                 "type": "object"
+              },
+              "forkBuild": {
+                "description": "Custom rigid fork. Set kind to unicrown, segmented or socket. Empty object starts a unicrown at the drawn length. Null removes fabrication. Use fork_setup for inputs, measures and warnings.",
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "g": {
                 "type": "object"
@@ -1878,6 +3572,11 @@
                     "offset": {
                       "minimum": 0,
                       "type": "number"
+                    },
+                    "order": {
+                      "maximum": 65535,
+                      "minimum": 0,
+                      "type": "integer"
                     },
                     "service": {
                       "enum": [
@@ -1991,7 +3690,12 @@
               "ssL",
               "brace",
               "cbr",
-              "sbr"
+              "sbr",
+              "fs",
+              "fb",
+              "fbL",
+              "fc",
+              "fcL"
             ],
             "type": "string"
           },
@@ -2087,11 +3791,66 @@
       }
     },
     {
-      "name": "fixture_setup",
-      "description": "Return H1 through S2 readings for this bike with the active corrections, fixture limits, BB adapters and axle inserts. Inspect source and warnings.",
+      "name": "fork_setup",
+      "description": "Inspect fork geometry, Cobra or generic jig readings, tip coordinates, mirrored blades, steerer cut, stock holds and clearances. Omit reference for the shared workshop. Supply axial or direct for an uncalibrated comparison. Call before starting a custom rigid fork for an example.",
       "inputSchema": {
         "additionalProperties": false,
-        "properties": {},
+        "properties": {
+          "reference": {
+            "enum": [
+              "axial",
+              "direct"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "fixture_setup",
+      "description": "Omit system for the active workshop with its corrections and tooling. Specify a system to preview zeroed reference scales. Creator rotates the frame. Level systems locate head and rear independently from the BB. Anvil2 uses rear arm length and angle. Extension goes toward the fork, normal forward perpendicular to the steerer. Inspect source and warnings.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "extension": {
+            "maximum": 500,
+            "minimum": -500,
+            "type": "number"
+          },
+          "face": {
+            "enum": [
+              "bottom",
+              "middle",
+              "top"
+            ]
+          },
+          "normal": {
+            "maximum": 500,
+            "minimum": -500,
+            "type": "number"
+          },
+          "system": {
+            "enum": [
+              "anvil",
+              "anvil2",
+              "arctos",
+              "benchmark",
+              "creator",
+              "engin",
+              "level",
+              "pithy",
+              "sputnik"
+            ],
+            "type": "string"
+          }
+        },
         "required": [],
         "type": "object"
       },
@@ -2153,7 +3912,12 @@
               "ssL",
               "brace",
               "cbr",
-              "sbr"
+              "sbr",
+              "fs",
+              "fb",
+              "fbL",
+              "fc",
+              "fcL"
             ],
             "type": "string"
           },
@@ -2213,7 +3977,12 @@
               "ssL",
               "brace",
               "cbr",
-              "sbr"
+              "sbr",
+              "fs",
+              "fb",
+              "fbL",
+              "fc",
+              "fcL"
             ],
             "type": "string"
           }
@@ -2399,7 +4168,12 @@
               "ssL",
               "brace",
               "cbr",
-              "sbr"
+              "sbr",
+              "fs",
+              "fb",
+              "fbL",
+              "fc",
+              "fcL"
             ],
             "type": "string"
           }
@@ -2453,7 +4227,12 @@
               "ssL",
               "brace",
               "cbr",
-              "sbr"
+              "sbr",
+              "fs",
+              "fb",
+              "fbL",
+              "fc",
+              "fcL"
             ],
             "type": "string"
           },

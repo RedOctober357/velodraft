@@ -73,7 +73,7 @@ export function appliedNames(design:Design,shop:Shop){
  })
 }
 export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule,clock?:number){
- if(m&&m.bends.length!==t.bends.length)return 'Check skipped bend'
+ if(m&&m.bends.length!==(m.forkDies||t.bends).length)return 'Check skipped bend'
  if(Math.abs(die.radius-row.radius)>.001)return 'Die radius changed'
  if(die.material!=='Any'&&die.material!==t.material)return 'Different material'
  const bend=m?.bends[row.index]

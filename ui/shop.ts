@@ -17,7 +17,7 @@ export function bendOrder(t:Tube){
  return t.mode==='feed'?t.bends:[...t.bends].sort((a,b)=>a.at-b.at)
 }
 export function dieInfo(shop:Shop,t:Tube,row:Row,m?:TubeModel,run?:Schedule){
- const bend=bendOrder(t)[row.index]
+ const bend=m?.forkDies?{die:m.forkDies[row.index]}:bendOrder(t)[row.index]
  const die=bend?.die&&shop.dies.find(d=>d.id===bend.die)
  const warn=bend?.die&&!die?'Die unavailable here':!die?'':toolCheck(die,t,row,m,run,shop.dieClock)
  const use=die&&!warn?die:undefined
@@ -79,17 +79,17 @@ export const dieDefault=savedDie
 
 
 
-export const sideWord=(id:string)=>id.endsWith('L')?'Left':id==='ss'||id==='cs'?'Drive':''
+export const sideWord=(id:string)=>id.endsWith('L')?'Left':id==='ss'||id==='cs'||id==='fb'||id==='fc'?'Drive':''
 export const crossBridge=(id:string)=>id==='cbr'||id==='sbr'
-export const doubleWord=(id:string)=>crossBridge(id)?'front':'drive'
-export const receive=(id:string)=>({hood:'Dropout flange',csL:'Left CS',ssL:'Left SS',tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Drive CS',ss:'Drive SS',brace:'Brace'} as Record<string,string>)[id]||id
+export const doubleWord=(id:string)=>id==='fc'?'rear':id==='fcL'||crossBridge(id)?'front':id.startsWith('fb')?'pair':'drive'
+export const receive=(id:string)=>({fs:'Steerer',fb:'Right blade',fbL:'Left blade',forkBoss:'Fork end barrel',hood:'Dropout flange',csL:'Left CS',ssL:'Left SS',tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Drive CS',ss:'Drive SS',brace:'Brace'} as Record<string,string>)[id]||id
 export const opposite=(end:string)=>end==='A'?'B':'A'
 export function tiltWords(s:Setup){
  return Math.abs(s.tilt)<.005?'Level':s.rise?'Free end up':'Free end down'
 }
 export const angleLabel=(off:boolean)=>off?'off square':'included'
 export const angleValue=(s:Setup,off:boolean)=>fmt(Math.abs(off?s.tilt:s.angle),2)+'°'
-export const stripeWord=(id:string)=>id==='st'?'rear':'upper'
+export const stripeWord=(id:string)=>id.startsWith('fc')?'steerer-up':id.startsWith('fb')?'blade':id==='st'?'rear':'upper'
 export function cutterSize(mm:number){
  const inch=Math.round(mm/25.4*16),den=inch%8===0?2:inch%4===0?4:inch%2===0?8:16
  const whole=Math.floor(inch/16),top=(inch%16)/(16/den)
@@ -149,7 +149,9 @@ export function materialToAxis(p:Pattern,s:Setup,reference:'tip'|'joint'='tip'){
  if(Math.abs(displacement)<.005)return 'Axis at '+(reference==='tip'?'longest tip':'joint datum')
  return 'Axis '+fmt(Math.abs(displacement),2)+' mm '+(displacement<0?'outside':'inside')+' '+(reference==='tip'?'tip':'datum')
 }
+export const bladeRib=(end:string)=>'Hold '+end+' nearest you, single on top. Pair on your '+(end==='A'?'right.':'left.')
 export function ribCheck(p:Pattern){
+ if(p.id.startsWith('fb'))return bladeRib(p.end)
  return 'Single stripe on '+stripeWord(p.id)+' face. Double stripe toward '+doubleWord(p.id)+'.'
 }
 export function reversal(p:Pattern,q:Pattern){
@@ -186,7 +188,7 @@ export function guideNote(doc:Doc,p:Pattern,opt:GuideOptions,sc?:Schedule){
    'Dimensions in mm. Put the flat back on the print bed. Keep original scale.',
    'Nominal joint '+compact(p.height)+' x '+compact(p.breadth)+', radial clearance '+compact(opt.clearance,3)+', wall '+compact(opt.wall)+'.',
    stampLabel(p,opt)?'Raised ID '+p.guideId+'. Read with the flat back on the left and the rim on the right.':opt.ring?'':'Short grip. Label this guide by hand before separating the parts.',
-   'One lengthwise rib = '+stripeWord(p.id)+' stripe. Two ribs = '+doubleWord(p.id)+' stripe.',
+   p.id.startsWith('fb')?'Align ribs with the jig marks. '+bladeRib(p.end):'One lengthwise rib = '+stripeWord(p.id)+' stripe. Two ribs = '+doubleWord(p.id)+' stripe.',
    opt.ring?'Fit ring only. Check on an offcut of actual tube.':'End A has one base band. End B has two. The shaped rim faces the joint.',
    opt.ring?'':`Put the flat back ${fmt(Math.abs(fit.back),2)} mm ${fit.back<0?'beyond the joint':'into stock from the joint datum'} (${fmt(fit.size,2)} mm behind the longest tip).`,
    opt.ring||!sc||edge===null?'':`On the ${fmt(roughLength(sc),2)} mm planned blank, mark the flat back ${fmt(edge,2)} mm from the ${p.end} blank edge.`,

@@ -35,6 +35,15 @@ export function collectPart(doc:Doc,group:CustomGroup,m:Record<string,number>):P
    if(group==='Color scheme')return {style:{...doc.style}}
    if(group==='Fit coordinates')return {g:{saddleMode:'xy',saddleX:m.saddleX,saddleY:m.saddleY,frontMode:'bar',barX:m.barX,barY:m.barY}}
    const values=Object.fromEntries(customGroups[group].split(' ').map(k=>[k,g[k as keyof G]]))
+   if(group==='Fork'){
+     const f=doc.design.forkBuild
+     if(!f)return {g:values,forkBuild:null}
+     // Length, race and hub interfaces belong to this fork. The upper
+     // bearing stack, stem, spacers and local jig zeros stay with the bike.
+     const both={...values,frontAxle:g.frontAxle,frontHub:g.frontHub,steerer:g.steerer,crownRace:g.crownRace}
+     const stock=Object.fromEntries(['fs','fb','fc'].map(k=>[k,{...tubes[k],sections:tubes[k].sections||[],sectionRef:tubes[k].sectionRef||null}]))
+     return {g:both,forkBuild:{...f},tubes:stock}
+   }
    const keys=({'Stay bridges':['cbr','sbr'],'Main tubes':['tt','dt','ht','st'],'Stay set':['cs','ss',...(g.asymmetric?['csL','ssL']:[])],Shell:['bb'],Headset:['ht']} as Record<string,string[]>)[group]||[]
    if(group==='Dropout pair')return {g:values,hoods:doc.design.hoods?.map(h=>({...h,draft:true}))||[]}
    if(group==='Bottle layout')return {mounts:doc.design.mounts||[],g:values}

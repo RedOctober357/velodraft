@@ -1,6 +1,7 @@
 import {Pattern,shopName,shortName} from '../types'
 import {Pass,PassList,passes,actionAt,labelAt,tagAt,clockPair,End} from '../passPlan'
 import {clock} from '../math'
+import {markLine} from '../fork/marks'
 import {sawNote,sawRange,sawSize,angleValue,tipAngle,stripeWord,doubleWord,materialToAxis,receiverOffset} from '../shop'
 import {Sheet,C,PrintCtx,Box,newSheet,head,foot,note,pageMargin} from './draft'
 import {millSide,endClock} from './mill'
@@ -62,7 +63,7 @@ export function passDrawing(t:Pass,w=174,h=66,off=true){
 export function passSheet(ctx:PrintCtx,pats:Pattern[],id:string,from:End='A'){
  const t=ctx.s.tubes[id],plan=passes(t,pats,!!t.bends.length,from)
  const q=newSheet(ctx,'Pass order · '+shopName(id)),m=pageMargin(ctx),w=q.w-2*m
- const y=head(q,ctx,'Pass order   /   '+shopName(id)+(plan.ends.length>1&&!plan.holds.length?'   /   '+plan.from+' first':''),'Vertical spindle at left   /   Stock at right   /   Single mark on '+stripeWord(id)+' face   /   Double toward '+doubleWord(id)+' side','Orientation   /   mm')
+ const y=head(q,ctx,'Pass order   /   '+shopName(id)+(plan.ends.length>1&&!plan.holds.length?'   /   '+plan.from+' first':''),id.startsWith('f')?markLine(ctx,id):'Vertical spindle at left   /   Stock at right   /   Single mark on '+stripeWord(id)+' face   /   Double toward '+doubleWord(id)+' side','Orientation   /   mm')
  passBanner(q,m,y,w,plan)
  const rest=q.h-m-44
  if(plan.holds.length){

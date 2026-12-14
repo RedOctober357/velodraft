@@ -58,7 +58,7 @@ export function comboWrap(pats:Pattern[],tube:TubeModel,name:string){
  q.dim(pt(start,bottom+8),pt(start+run,bottom+8),7,fmt(run,2)+' mm',C.ink,3,true)
  q.text(w/2,bottom+21,'Tip to tip  '+fmt(run,2)+' mm     /     Circumference  '+fmt(a.width,2)+' mm',3.3,C.navy,'mono','middle',w-4)
  q.text(w/2,bottom+27,'Keep the blue area. Wrap with the print out. Match the blue seam and align both end letters.',3,C.ink,'plain','middle',w-4)
- q.text(w/2,bottom+33,'Single stripe toward '+stripeWord(a.id)+' face. Double stripe toward '+doubleWord(a.id)+'. The gap between the contours is actual size.',3,C.ink,'plain','middle',w-4)
+ q.text(w/2,bottom+33,a.id.startsWith('fb')?'Match both marks. With A nearest you, single on top, pair on your right. The gap is actual size.':'Single stripe toward '+stripeWord(a.id)+' face. Double stripe toward '+doubleWord(a.id)+'. The gap between the contours is actual size.',3,C.ink,'plain','middle',w-4)
  q.text(w/2,bottom+39,pats.some(p=>p.approximation)?'Local cross-section estimate. Confirm the shape and fit of both ends on scrap.':'Verify the circumference, finished length and fit at both ends on scrap.',3,C.orange,'bold','middle',w-4)
  return q
 }

@@ -50,7 +50,7 @@ function suggested(scene:Scene,front:V,key:CableKey,rails:Rails,electrical:boole
    const along=rot(sub(front,s.p.crown),g.headAngle),l=along.x
    const leg=forkLeg(g,l),susp=g.forkType==='suspension'
    const f=susp?clamp((leg.wiper+24)/Math.max(l,1),.26,.78):.4
-   const edge=(u:number)=>susp?leg.line-leg.r+3-along.y*u:-12-along.y*u*.33
+   const edge=(u:number)=>doc.design.forkBuild?-rails.fork.radius(u):susp?leg.line-leg.r+3-along.y*u:-12-along.y*u*.33
    return [pin('fork',f,edge(f)),...f<.64?[pin('fork',.73,edge(.73))]:[]]
  }
  const route:Pin[]=[]

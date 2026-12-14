@@ -2,6 +2,8 @@ import {SheetPreview} from './print/svg'
 import {spindleDrawing} from './print/spindle'
 import {patternCross,crossLoop,formed} from './sections'
 import {stripePosition,finishedTips,tipLabels} from './sawProjection'
+import {markingCard} from './fork/marks'
+import {useSchedule} from './Bends'
 import {endNames} from './stock'
 import './mill.css'
 import {HeldEnd} from './Rim'
@@ -109,6 +111,19 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
   </>}
  </section>
 }
+function ForkReference({cut}:{cut:CutView}){
+ const v=useV(),id=cut.tube.id,run=useSchedule()[id],bent=!!cut.tube.bends.length
+ return <div className="shopcard stockcard">
+   <div className="forkRefs">
+    <div><h3>Mark on the jig</h3>
+      <p>Steerer vertical. Up is toward the stem, rear faces the frame. Drive is the rider’s right.</p>
+      <p>Hold the named end nearest you with the single on top to check the pair. Use the cards below for mill settings.</p>
+    </div>
+    <SheetPreview className="fbMark" sheet={markingCard(v.data,id,run)}/>
+   </div>
+   <div className="swaptext"><ArrowRightLeft size={16}/><span>{swapInstruction(cut.pats,bent)}</span></div>
+ </div>
+}
 function ReferenceStock({cut}:{cut:CutView}){
  const {pats,tube}=cut,v=useV(),t=profile(v.doc.design,tube.id)
  const a=pats.find(p=>p.end==='A'),b=pats.find(p=>p.end==='B')
@@ -141,7 +156,7 @@ export function Mill({cut}:{cut:CutView}){
  const axial=pats.map(p=>p.setups[pass[p.end]||0]||p.setups[0])
  const distance=tube.length-axial.reduce((total,s)=>total+s.along,0)
  return <>
-  <ReferenceStock cut={cut}/>
+  {tube.id.startsWith('f')?<ForkReference cut={cut}/>:<ReferenceStock cut={cut}/>}
   <div className={'cutpair'+(pats.length===1?' solo':'')}>
    {pats.map(p=><SetupCard key={p.end} p={p} pass={pass[p.end]&&pass[p.end]<p.setups.length?pass[p.end]:0} setPass={i=>show({...pass,[p.end]:i})}/>)}
   </div>

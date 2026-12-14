@@ -26,6 +26,8 @@ import {crankset} from '../ui/scene/parts'
 
 import {checkSawProjection} from './sawProjection'
 import {checkSections} from './sectionProfiles'
+import {checkForkBuilder} from './forkBuilder'
+checkForkBuilder(call)
 checkSections(call)
 checkSawProjection(call)
 checkDrawing(call)

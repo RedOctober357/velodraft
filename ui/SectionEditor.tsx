@@ -17,7 +17,7 @@ const stockKeys=['sections','sectionRef','stock','loss','crop','spec','wall','wa
 export function checkedStock(item:TubeOffer){
  const map=item?.patch?.tubes
  if(!map||item.group!=='tube'||Object.keys(item.patch).length!==1||Object.keys(map).length!==1||
-    !['tt','dt','st','brace','cs','csL','ss','ssL'].includes(item.tube))return
+    !['tt','dt','st','brace','cs','csL','ss','ssL','fb'].includes(item.tube))return
  const stock=map[item.tube]
  if(!stock?.sectionRef||!Array.isArray(stock.sections)||stock.sections.length<2||
     Object.keys(stock).some(k=>!stockKeys.includes(k))||stockKeys.some(k=>!(k in stock)))return
@@ -90,7 +90,7 @@ export function SourceInfo({t}:{t:Partial<Tube>}){
 export function SectionEditor({offer}:{offer?:TubeOffer}){
  const v=useV(),{doc,prefs}=v
  const id=offer?.tube||v.sub,t=profile(doc.design,id),m=v.s.tubes[id]
- const key=id.endsWith('L')&&!v.g.asymmetric?id.slice(0,2):id
+ const key=id.endsWith('L')&&(id==='fbL'||!v.g.asymmetric)?id.slice(0,2):id
  const ends=endNames(v.data,id),part=offer?checkedStock(offer):undefined
  const draft={...t,...part}
  const [length,setLength]=useState(draft.stock>draft.loss?draft.stock:Math.ceil(m.length+draft.loss))

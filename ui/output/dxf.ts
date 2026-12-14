@@ -7,6 +7,7 @@ import {sector} from '../print/cone'
 import {develop} from '../fullWrap'
 import {localViews,receive,stripeWord,crossBridge,doubleWord} from '../shop'
 import {pt,off,dist,xy,fmt,compact,add,sub,mul} from '../math'
+import {forkAxes,forkBounds,envelope} from '../fork/drawing'
 import {Sheet,C} from '../print/draft'
 
 type Path={kind:'poly',points:V[],closed:boolean}
@@ -178,7 +179,7 @@ export function fittingDxf(scene:Scene){
 export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,contacts:boolean,triangle:boolean}){
  const {doc,s}=scene,{p,tubes}=s,{g}=doc.design
  const out=new Drawing('Frame layout',s.motion?'Full extension. BB at 0,0. X forward and Y up in mm. Suspension axes and pivot centers for layout only.':'BB at 0,0. X forward, Y up. Side projection in mm at design sag. Lines terminate at joint datums.')
- const ids=activeIds(doc.design,s).filter(k=>!crossBridge(k)&&(!options.triangle||!/^cs|^ss/.test(k)))
+ const ids=activeIds(doc.design,s).filter(k=>!crossBridge(k)&&(k.startsWith('f')?options.wheels&&!options.triangle&&!k.endsWith('L'):!options.triangle||!/^(cs|ss)/.test(k)))
  for(const id of ids){
    const t=tubes[id],key=id.toUpperCase()
    if(!t.form_ok)throw Error(shopName(id)+' has unresolved bends. Check the tube before exporting its profile.')
@@ -186,7 +187,8 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
     const b=profile(doc.design,id)
     out.ring('BB',p.bb,b.h/2);out.ring('BB',p.bb,b.h/2-b.wall);continue
    }
-   out.poly(key+'_SKIN',t.outlines,true)
+   if(id==='fc'&&dist(xy(t.a),xy(t.b))<.001)out.ring(key+'_SKIN',t.a,t.stations[0].h/2)
+   else out.poly(key+'_SKIN',id.startsWith('f')?envelope(scene,t,xy):t.outlines,true)
    if(options.centers){
      out.poly(key+'_AXIS',t.stations.map(a=>a.p),false,5)
      for(const a of [t.a,t.b])out.cross('JOINTS',a,3,6)
@@ -399,4 +401,62 @@ export function rearDxf(ctx:Scene,pair:StayPair,station:number|undefined,slice:b
    o.poly('SHELL',[pt(a,w),pt(b,w),pt(b,-w),pt(a,-w)],true,7)
  }
  return o
+}
+
+/** A fork jig has its own datum, separate from the BB. Both views share the
+ * crown race Y zero. The front view's X zero is labeled when views are paired. */
+export function forkDxf(scene:Scene,view:'both'|'front'|'side'='both',centers=true){
+ const {s,doc}=scene,{m,p,tubes}=s,{g,forkBuild:f}=doc.design
+ if(!f)throw Error('Create a fork build first.')
+ const ids=activeIds(doc.design,s).filter(k=>k.startsWith('f'))
+ if(ids.some(k=>!tubes[k].form_ok||!tubes[k].pattern_ok))throw Error('Resolve held fork bends and contours before DXF export.')
+ const ax=forkAxes(scene),sMax=forkBounds(scene,'side').maxX,fMin=forkBounds(scene,'front').minX
+ const sep=view==='both'?Math.ceil((sMax-fMin+72)/10)*10:0
+ const out=new Drawing('Fork '+(view==='both'?'projections':view),view==='both'?'Race seat at (0, 0) for the drive side and ('+sep+', 0) for the front. Y up, drive on the left in front view. Projected tubes run to the joint datums.':'Origin at the race seat. Y up. '+(view==='front'?'Drive on the left.':'Forward to the right.')+' Projected tubes run to the joint datums.')
+ const a=m.forkAxial
+ for(const name of (['side','front'] as const)){
+   if(view!=='both'&&view!==name)continue
+   const front=name==='front',origin=front?sep:0,pre=front?'FRONT_':'SIDE_'
+   const project=(v:V)=>{const p=ax[name](v);return pt(origin+p.x,-p.y)}
+   const A=project(p.front)
+   const line=(k:string,v:V,w:V,c=5)=>out.line(pre+k,v,w,c)
+   const box=(k:string,x:number,y:number,left:number,right:number,h:number)=>out.poly(pre+k,[pt(x-left,y-h),pt(x+right,y-h),pt(x+right,y+h),pt(x-left,y+h)],true)
+   if(centers){
+     line('REFERENCE',pt(origin,m.steererAboveRace+6),pt(origin,-a-25),8)
+     line('OFFSET',pt(origin,-a),A,5)
+     out.cross(pre+'AXLE',A,6,5)
+   }
+   line('RACE',pt(origin-g.crownRace/2-5,0),pt(origin+g.crownRace/2+5,0))
+   if(f.kind==='socket'){
+     const mouth=project(p.fbMouth),leg=tubes.fb.stations.at(-1)!
+     const r=front?Math.abs(mouth.x-origin)+leg.w/2:Math.max(tubes.fs.stations[0].h/2+2,Math.abs(f.lead)+leg.h/2)
+     box('SOCKET_REF',origin,-g.crownDepth/2,r,r,g.crownDepth/2)
+   }
+   for(const id of ids){
+     if(!front&&id.endsWith('L'))continue
+     const t=tubes[id],key=pre+id.toUpperCase(),x=project(t.a),z=project(t.b)
+     if(id.startsWith('fc')&&dist(x,z)<.001)out.ring(key+'_SKIN',x,t.stations[0].h/2)
+     else out.poly(key+'_SKIN',envelope(scene,t,project),true)
+     if(id.startsWith('fb')&&f.dropout==='socket')line('END_REF',x,pt(front?x.x:A.x,-a),8)
+     if(centers){
+       out.poly(key+'_AXIS',t.stations.map(st=>project(st.p)),false,5)
+       for(const point of [x,z])out.cross(pre+'JOINT',point,3)
+       for(const b of t.bends){
+         out.poly(key+'_BEND',[b.start,b.corner,b.end].map(project),false,4)
+         for(const v of [b.start,b.end])out.cross(key+'_TANGENT',project(v),2.6,3)
+       }
+       if(id.startsWith('fb')&&f.kind==='socket')out.cross(pre+'MOUTH',project(p[id+'Mouth']),4,2)
+     }
+   }
+   const r=f.dropout==='barrel'?f.bossDiameter/2:13.5,width=f.dropout==='barrel'?f.bossWidth:Math.max(8,f.outset+6)
+   if(front){
+     box('AXLE',origin,-a,g.frontHub/2,g.frontHub/2,g.frontAxle/2)
+     for(const side of [-1,1])box('END_REF',origin+side*(g.frontHub+width)/2,-a,width/2,width/2,r)
+   }else{
+     out.ring(pre+'END_REF',A,r);out.ring(pre+'AXLE',A,g.frontAxle/2)
+   }
+   out.label('NOTES',pt(origin-26,m.steererAboveRace+16),front?'Front   /   R on left':'Drive side   /   forward >',5,5)
+   out.label('NOTES',pt(origin-28,-a-Math.max(r,20)-20),front?'Hub  '+compact(g.frontHub)+' mm':'Parallel  '+fmt(a,2)+'   /   offset  '+compact(g.rake),4)
+ }
+ return out
 }

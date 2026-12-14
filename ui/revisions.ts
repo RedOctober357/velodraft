@@ -77,6 +77,14 @@ function readings(ctx:Batch){
       mm(put,(code==='DS'?'Drive':'Non-drive')+' spoke',m[side+'AdjustedSpoke'+code])
    }
  }
+ if(doc.design.forkBuild){
+    const f=doc.design.forkBuild,geo=group('Geometry','Custom fork')
+    geo('Crown',f.kind);geo('End fitting',f.dropout)
+    for(const [key,label] of Object.entries({forkAxial:'Parallel length',forkAC:'Direct length',forkSeatSpan:'Blade centers A',forkShoulderSpan:'Shoulder centers',steererAboveRace:'Steerer above race',steererCut:'Steerer cut',forkOpening:'Opening'}))mm(geo,label,m[key])
+    mm(group('Clearance','Custom fork'),'Front tire to fork',m.forkTireGap,m.forkTireGap<g.minGap)
+    const jig=group('Fixture','Fork jig')
+    for(const [,,kind,key,val] of tableData(ctx,'fork').rows)if(kind==='Dimension'&&typeof key==='string'&&key.startsWith('Jig')&&typeof val==='number')mm(jig,key,val)
+ }
  const weight=group('Components','Estimated weight')
  weight('Bare frame',s.weights.frame,'g')
  weight('Complete bike',s.weights.complete,'g')
@@ -160,7 +168,7 @@ function readings(ctx:Batch){
        }
      }
    }
-   if(!t.bends.length)continue
+   if(!model.bends.length)continue
    const bends=group('Bends','',id)
    bends('Layout',!ready?'Hold':run.rows.length+' bend'+(run.rows.length===1?'':'s'),'',!ready)
    if(!ready)continue

@@ -8,7 +8,7 @@ import {NumberBox,Stat,Button,Section,Switch,Hint,Segment,Metric} from './Contro
 import {WorkPrint} from './Stays'
 import {ClockFace} from './Mill'
 import {useV} from './studio'
-import {guideNote,CutView,doubleWord,receive,sideWord,tipAngle,turnWords,stripeWord,ang,passName} from './shop'
+import {bladeRib,guideNote,CutView,doubleWord,receive,sideWord,tipAngle,turnWords,stripeWord,ang,passName} from './shop'
 import {fmt,compact,clamp,clock} from './math'
 import {GuideView} from './GuideView'
 import {useSchedule} from './Bends'
@@ -84,7 +84,7 @@ export function Guide({cut}:{cut:CutView}){
     <Metric name="Raised ID" value={!files||opt.ring?'—':stampLabel(p,opt)||'Label by hand'} unit=""/></div>
   </div>
   {!opt.ring&&!error&&<div className="guideSteps">
-    <div className="shopcard"><h3><b>1</b>Identify & align</h3><p>{stampLabel(p,opt)?<><strong>{p.guideId}</strong> · </>:'Mark by hand. '}{p.end==='A'?'One base band.':'Two base bands.'} Match the single rib to the {stripeWord(p.id)} mark and the double rib to {doubleWord(p.id)}.</p></div>
+    <div className="shopcard"><h3><b>1</b>Identify & align</h3><p>{stampLabel(p,opt)?<><strong>{p.guideId}</strong> · </>:'Mark by hand. '}{p.end==='A'?'One base band.':'Two base bands.'} {p.id.startsWith('fb')?'Match the jig marks. '+bladeRib(p.end):`Match the single rib to the ${stripeWord(p.id)} mark and the double rib to ${doubleWord(p.id)}.`}</p></div>
     <div className="shopcard"><h3><b>2</b>Locate the back</h3><p>Flat back <strong>{fmt(Math.abs(fit.back),2)} mm</strong> {fit.back<0?'beyond the joint':'into the tube from the joint'}, or <strong>{fmt(fit.size,2)} mm</strong> behind the finished longest tip.{edge!==null&&<> On the {fmt(roughLength(sc),2)} mm blank, mark <strong>{fmt(edge,2)} mm from {p.end}</strong>.</>}</p></div>
     <div className="shopcard"><h3><b>3</b>Trace & remove</h3><p>Shaped rim faces the joint. Trace the thin inside lip with a fine marker. Remove before machining.</p></div>
   </div>}

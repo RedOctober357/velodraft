@@ -326,8 +326,9 @@ pub(crate) fn build(d: &Design, out: &mut Solved) -> Result<(), String> {
             }
             Kind::Segmented => {
                 // Crown tubes run inboard at A to outboard at B.
-                let t =
+                let mut t =
                     crate::form::build(tube, joint, shoulder, &d.tubes["fc"], g, &mut out.issues);
+                t.fork_angle = g.head_angle;
                 out.tubes.insert(tube.into(), t);
                 shoulder + (shoulder - prev).norm() * f.cap
             }

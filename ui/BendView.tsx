@@ -4,6 +4,7 @@ import {ArrowLeft,ArrowRight,Play,Pause,Printer,Check} from 'lucide-react'
 import {ModalBox,Button,IconButton,Select,Hint,Segment} from './Controls'
 import {useV} from './studio'
 import {Schedule,shopName,profile} from './types'
+import {carryLine} from './fork/marks'
 import {dieInfo,wrap,turnWords,markDescription,blankAlert,extension,stripeWord} from './shop'
 import {compact,fmt,clock,sin,cos,times,clamp,O} from './math'
 import {useSchedule} from './Bends'
@@ -74,7 +75,7 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
  const rot=d.stockTurn,side=Math.abs(rot)<.05?'Keep this position':Math.abs(rot)>=179.95?'Either direction':rot>0?'Clockwise':'Counterclockwise'
  const extra=d.die&&!d.warn&&(Math.abs(d.adjusted-r.turn)>.00001||Math.abs(d.pointer-r.mark)>.00001)
  const oval=t.h!==t.w||t.h2!==t.w2||!!t.sections?.some(q=>q.shape!=='round')
- const finalRoll=Math.abs(sc.farEndRoll)<.05?'Keep the carried stripe.':'Mark the '+stripeWord(sc.id)+' face '+turnWords(sc.farEndRoll,2)+' from the carried stripe.'
+ const finalRoll=sc.id.startsWith('fb')?carryLine(sc):Math.abs(sc.farEndRoll)<.05?'Keep the carried stripe.':'Mark the '+stripeWord(sc.id)+' face '+turnWords(sc.farEndRoll,2)+' from the carried stripe.'
  const showMark=view!=='from',main=shopName(sc.id)
  const atEnd=(i:number)=>{if(i>=sc.rows.length){dismiss();return}step(i)}
  return <ModalBox title="Bender rehearsal" tag="Workshop   /   Straight blank to finished bend" extra="bendLab" foot={<>

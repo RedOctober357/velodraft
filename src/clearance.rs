@@ -113,7 +113,7 @@ impl Section {
             tangent=axis.cross(local).norm();
             break
         }
-        let up=if tangent.side().len()<1e-9{xy(0.,1.)}else{tangent.perp().norm()};
+        let up=crate::fork::stripe(&m.id,tangent,m.fork_angle).unwrap_or_else(||if tangent.side().len()<1e-9{xy(0.,1.)}else{tangent.perp().norm()});
         Self{d,center,tangent,up,across:tangent.cross(up).norm(),h,w,cross:a.cross().mix(b.cross(),fraction)}
     }
     fn surface(self,s:f64,c:f64)->V{let (x,y)=self.cross.point(c,s);self.center+self.up*x+self.across*y}

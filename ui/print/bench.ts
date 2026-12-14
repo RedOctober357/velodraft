@@ -4,12 +4,12 @@ import {endNames,checkProfile} from '../stock'
 import {C,Sheet,head,foot,note,pageMargin} from './draft'
 import type {Batch} from './book'
 
-export const scopes:Record<string,string>={all:'All tubes',main:'Front triangle',stays:'Rear triangle',csPair:'Chainstay pair',ssPair:'Seatstay pair'}
+export const scopes:Record<string,string>={all:'All tubes',fork:'Fork only',main:'Front triangle',stays:'Rear triangle',csPair:'Chainstay pair',ssPair:'Seatstay pair'}
 export const scopeName=(scope:string)=>scopes[scope]||shopName(scope)||'Unavailable tube'
 export function scopeIds(ctx:Scene,scope='all'){
  const ids=activeIds(ctx.doc.design,ctx.s)
  const rear=['cs','csL','ss','ssL','cbr','sbr']
- return ids.filter(id=>scope==='all'||(scope==='stays'?rear.includes(id):scope==='main'?!rear.includes(id):
+ return ids.filter(id=>scope==='all'||(scope==='stays'?rear.includes(id):scope==='fork'?id.startsWith('f'):scope==='main'?!rear.includes(id)&&!id.startsWith('f'):
     scope==='csPair'?['cs','csL'].includes(id):scope==='ssPair'?['ss','ssL'].includes(id):id===scope))
 }
 // Keep the original marking numbers. Filtering rows out of the lists would
@@ -49,7 +49,7 @@ export function checklist(q:Sheet,ctx:Batch,ids:string[],pages:Sheet[],scope:str
  for(const [j,id] of ids.entries()){
    const t=ctx.s.tubes[id],stock=profile(ctx.doc.design,id)
    const ends=ctx.pats.filter(p=>p.id===id)
-   const forms=stock.bends.length>0
+   const forms=t.bends.length>0
    const stop=!t.form_ok||!t.pattern_ok||ends.some(p=>p.issue)||forms&&!!ctx.runs[id]?.error
    const check=stop||!!checkProfile(stock,t)||ends.some(p=>p.approximation)||needsMove(ctx.runs[id]?.placement)||!!ctx.runs[id]?.stockWarning||!!ctx.runs[id]?.cropWarning
    if(check)flagged++

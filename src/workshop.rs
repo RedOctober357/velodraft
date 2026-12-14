@@ -196,10 +196,10 @@ fn rack(v:&Value)->Check{
     Ok(())
 }
 fn packet(v:&Value)->Check{
-    let sections="geometry spec cables weights wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills passes contacts guides wraps strips layouts frame";
+    let sections="geometry spec cables fork forkFull weights wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills passes contacts guides wraps strips layouts frame";
     fields(v,"packet selection",&format!("{sections} scope byTube longWraps"))?;
     if v.get("scope").is_some(){
-        options(v,"scope","all main stays csPair ssPair tt dt st ht bb cs csL ss ssL brace cbr sbr")?;
+        options(v,"scope","all main stays csPair ssPair tt dt st ht bb cs csL ss ssL brace cbr sbr fork fb fbL fc fcL fs")?;
     }
     for (k,item) in v.as_object().unwrap() {
         if k!="scope"&&!item.is_boolean(){return Err("Check packet switches.".into())}

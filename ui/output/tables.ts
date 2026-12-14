@@ -5,6 +5,8 @@ import {profile,activeIds,shopName,shortName} from '../types'
 import {buildSpec} from '../print/spec'
 import {hardware,condition} from '../print/gaps'
 import {fixture} from '../jig'
+import {forkAxes,readings,kindNames} from '../fork/drawing'
+import {forkReference} from '../fork/marks'
 import {tubeLengths} from '../lengths'
 import {roughLength,commonCrop,stateName} from '../stockFit'
 import {endNames,checkProfile} from '../stock'
@@ -20,7 +22,8 @@ export const tableTitles={
  geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',weights:'Estimated weight',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',reliefs:'Stay reliefs',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
 }
-export type TableName=keyof typeof tableTitles
+export type TableName=keyof typeof tableTitles|'fork'
+export const titlesFor=(ctx:Batch)=>({...tableTitles,...ctx.doc.design.forkBuild?{fork:'Fork layout'}:{}})
 const dimensions:[string,string,string?][]=[
  ['reach','Reach'],['stack','Stack'],['headAngle','Head angle','deg'],['headLength','Head tube length'],
  ['seatAngle','Seat angle','deg'],['seatCT','Seat tube C-T'],['seatCC','Seat tube C-C'],['topLength','Effective top tube'],
@@ -34,7 +37,42 @@ const dimensions:[string,string,string?][]=[
 ]
 export function tableData(b:Batch,name:TableName):DataTable{
  const {doc,s,shop}=b,ids=activeIds(doc.design,s),{g}=doc.design
- const table=(columns:string[],rows:Cell[][])=>({title:tableTitles[name],columns:['Design','Revision',...columns],rows:rows.map(a=>[doc.name,doc.revision,...a])})
+ const table=(columns:string[],rows:Cell[][])=>({title:titlesFor(b)[name]!,columns:['Design','Revision',...columns],rows:rows.map(a=>[doc.name,doc.revision,...a])})
+ if(name==='fork'){
+   const f=doc.design.forkBuild
+   if(!f)throw Error('Create a fork build to export its layout.')
+   const {coords}=forkAxes(b),{j,length,offset}=readings(b,b.shop),{p,m}=s,rows:Cell[][]=[]
+   const entry=(label:string,n:Cell,note='',unit='mm')=>rows.push(['Dimension',label,n,unit,null,null,null,note])
+   const point=(id:string,label:string,q:typeof p.front,note='')=>{
+     const v=coords(q)
+     rows.push([id,label,null,'mm',v.y,v.x,v.z,note])
+   }
+   entry('Style',kindNames[f.kind],'Race seat origin. Drive is rider right.','')
+   for(const [label,n] of [['Parallel length',m.forkAxial],['Direct axle to crown',m.forkAC],['Offset',g.rake],['Hub width',g.frontHub],['Axle diameter',g.frontAxle],
+     ['Crown race diameter',g.crownRace],['Steerer cut',m.steererCut],['Steerer above race',m.steererAboveRace],['Blade centers at A',m.forkSeatSpan],['Shoulder centers',f.span],['Tire gap estimate',m.forkTireGap]] as const)entry(label,n)
+   for(const [key,label] of Object.entries({forkLegSide:'Main blade inclination in side view',forkLegSplay:'Main blade outward splay',forkSteererAngle:'Included angle at steerer'}))if(Number.isFinite(m[key]))entry(label,m[key],'','deg')
+   if(Number.isFinite(m.forkJointStraight))entry('Upper straight after cuts',m.forkJointStraight)
+   entry('Estimated fork mass',m.forkBuildMass,'Includes entered hardware','g')
+   entry('Jig length reading',length,j.checked?j.reference+' target plus local zero':'Check jig zero')
+   entry('Jig offset reading',offset,j.checked?'Offset plus local zero':'Check jig zero')
+   point('Fork','Axle',p.front);point('Fork','Crown race',p.crown)
+   for(const id of ids.filter(i=>i.startsWith('f'))){
+     const t=s.tubes[id],name=shopName(id),end=endNames(b,id)
+     const marks=(e:'A'|'B')=>{
+       if(id==='fs')return ''
+       const r=forkReference(b,id,e)
+       return 'Single '+r.label+' / pair '+r.paired
+     }
+     point(name,'A / '+end[0],t.a,marks('A'))
+     for(const [i,bend] of t.bends.entries()){
+       for(const k of ['start','corner','end'] as const)point(name,'Bend '+(i+1)+' / '+k,bend[k],'From A. CLR '+bend.radius+' mm')
+     }
+     if(id.startsWith('fb')&&f.kind==='socket')point(name,'Mouth',p[id+'Mouth'])
+     point(name,'B / '+end[1],t.b,marks('B'))
+   }
+   for(const i of s.issues.filter(i=>i.area==='fork'||ids.includes(i.area)&&i.area.startsWith('f')))rows.push(['Check',i.area,null,'',null,null,null,(i.level==='error'?'HOLD / ':'Review / ')+i.text])
+   return table(['Group','Name','Value','Unit','Below race mm','Forward mm','Drive mm','Reference'],rows)
+ }
  if(name==='weights'){
    const w=s.weights
    return table(['Type','Group','Item','Key','Weight g','Weight kg','Weight lb','Basis','Automatic g','Details'],[
@@ -128,14 +166,14 @@ export function tableData(b:Batch,name:TableName):DataTable{
    const rows:Cell[][]=[]
    for(const id of ids){
     const sc=b.runs[id],t=profile(doc.design,id)
-    if(!t.bends.length)continue
+    if(!s.tubes[id].bends.length)continue
     if(!sc||sc.error){rows.push([shopName(id),sc?.error||'Missing schedule',...Array(19).fill(null)]);continue}
     for(const r of sc.rows){
      const d=dieInfo(shop,t,r,b.s.tubes[id],sc)
      rows.push([shopName(id),[blankAlert(sc),d.warn||d.review,extension(sc)?'Extended to tip · '+extension(sc)+' mm':''].filter(Boolean).join(' / '),markDescription(sc),r.i,r.feed,r.mark,r.finish,r.arc,r.radius,r.turn,wrap(r.clock),d.rotation,d.die?.name,d.warn?null:d.pointer,d.warn?null:d.adjusted,sc.provisional?null:sc.total,sc.remaining,shop.dieClock,r.blankClock,d.stripeClock,sc.farEndRoll])
     }
    }
-   return table(['Tube','Review','Feed direction','Bend','Straight mm','Mark mm','Finish mm','Arc mm','CLR mm','Target deg','Bend plane deg','Turn stock looking from feed end','Die','Pointer mm','Set angle deg','Stock with allowances mm','Tail mm','Die center deg CW','Bend direction from flat stripe deg CW','Stripe from 12 after turn deg CW','Upper mark from carried stripe looking into far end deg CW'],rows)
+   return table(['Tube','Review','Feed direction','Bend','Straight mm','Mark mm','Finish mm','Arc mm','CLR mm','Target deg','Bend plane deg','Turn stock looking from feed end','Die','Pointer mm','Set angle deg','Stock with allowances mm','Tail mm','Die center deg CW','Bend direction from flat stripe deg CW','Stripe from 12 after turn deg CW','Single mark from carried stripe with far end nearest viewer deg CW'],rows)
  }
  if(name==='mill'){
    const columns=['Tube','Cut end on left','Review','Pass','Receiver OD mm','Included deg','Off square deg','Free end on right','Single stripe face','Single clock viewed into cut','Single deg CW','Double stripe face','Double clock viewed into cut','Double deg CW','Cutter offset','Along tube','Hole saw mm','Contact min mm','Contact max mm','Edge midpoint mm','Taper axis setback included mm','Estimated filing along tube mm','Peak filing clock','Notes']
@@ -151,8 +189,8 @@ export function tableData(b:Batch,name:TableName):DataTable{
         return
       }
       rows.push([shopName(p.id),p.end,p.approximation?'Verify shaped section':'',passName(p,i),
-       a.shaped?'Profile cut':a.diameter,Math.abs(a.angle),Math.abs(a.tilt),tiltWords(a),stripeWord(p.id),
-       clock(a.stripe),wrap(a.stripe),doubleWord(p.id),clock(a.drive),wrap(a.drive),receiverOffset(a),materialToAxis(p,a),
+       a.shaped?'Profile cut':a.diameter,Math.abs(a.angle),Math.abs(a.tilt),tiltWords(a),p.id.startsWith('f')?forkReference(b,p.id,p.end).label:stripeWord(p.id),
+       clock(a.stripe),wrap(a.stripe),p.id.startsWith('f')?forkReference(b,p.id,p.end).paired:doubleWord(p.id),clock(a.drive),wrap(a.drive),receiverOffset(a),materialToAxis(p,a),
        a.holeSaw?.kind==='exact'?a.holeSaw.diameter:p.trial?.diameter,a.holeSaw?.kind==='taper'?a.holeSaw.min:null,
        a.holeSaw?.kind==='taper'?a.holeSaw.max:null,p.trial?.midpoint,p.trial?.diameter?p.trial.backoff:null,
        p.trial?.diameter?p.trial.maxFile:null,p.trial?.diameter?filePeaks(p.trial.fileClock):null,sawNote(p,a)])
@@ -177,7 +215,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
 }
 export function csvSet(b:Batch){
  const files:Record<string,Uint8Array>={}
- for(const name of Object.keys(tableTitles) as TableName[])files[name+'.csv']=strToU8(csv(tableData(b,name)))
+ for(const name of Object.keys(titlesFor(b)) as TableName[])files[name+'.csv']=strToU8(csv(tableData(b,name)))
  if(b.doc.design.linkage){
    if(!b.motion)throw Error('Wait for the suspension study to finish.')
    const r=b.motion,a=b.doc.design.linkage,jig=fixture(b,b.shop)

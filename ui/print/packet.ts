@@ -12,6 +12,8 @@ import {readyStays} from '../relief'
 import {reliefRecords,reliefTiles} from './reliefs'
 import {rearSheets} from './rear'
 import {fittingLayout,fittingBands} from './fittings'
+import {forkView} from '../fork/drawing'
+import {forkSheets,forkFull} from '../fork/print'
 import {cableSheets} from './cables'
 import {bossSheets} from './mounts'
 import {bridgeSheet} from './bridges'
@@ -70,14 +72,15 @@ import {armSheets} from '../linkage/arm'
 import {motionSheets} from '../linkage/print'
 import {notices} from '../linkage/model'
 export const sectionDefaults={
- geometry:true,spec:true,cables:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
+ geometry:true,spec:true,cables:false,fork:true,forkFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
  stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
 export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
 export const setupOnly={...packDefault,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
-export const allRecords={...packDefault,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const allRecords={...packDefault,forkFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const forkJob={...setupOnly,scope:'fork',geometry:false,byTube:true,tracker:true,jig:false,fork:true,forkFull:true,slayer:false,strips:true,wraps:true,passes:true}
 export const stayJob={...setupOnly,scope:'stays',byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
 export const millJob={...setupOnly,jig:false,tracker:true,records:false,slayer:false,byTube:true,wraps:true,longWraps:true}
 export const guideJob={...setupOnly,geometry:false,jig:false,tracker:true,records:false,slayer:false,byTube:true,mills:false,guides:true}
@@ -87,7 +90,8 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(!ids.length)throw Error(scopeName(pack.scope)+' is unavailable on this bike. Choose another set of tubes.')
  const scoped=pack.scope!=='all',local=scoped?scopeContext(ctx,ids):ctx
  const hasPair=(prefix:string)=>ids.includes(prefix)||ids.includes(prefix+'L')
- const issues:Check[]=s.issues.filter(a=>!a.target?.startsWith('cut/')&&(!pack.gaps||!a.target?.startsWith('suspension-'))).map(a=>[a.level==='error'?'HOLD':'Review',tubeLabel[a.area]?shortName(a.area):a.area,a.text])
+ const forkOnly=pack.scope==='fork'&&!pack.geometry&&!pack.spec&&!pack.fit&&!pack.gaps&&!pack.jig&&!pack.frame
+ const issues:Check[]=s.issues.filter(a=>!forkOnly||a.area==='fork'||ids.includes(a.area)||a.area==='ht'||a.area==='headset'||a.area==='front').filter(a=>!a.target?.startsWith('cut/')&&(!pack.gaps||!a.target?.startsWith('suspension-'))).map(a=>[a.level==='error'?'HOLD':'Review',tubeLabel[a.area]?shortName(a.area):a.area,a.text])
  for(const warning of new Set(doc.sourceWarnings||[]))issues.push(['Import','Source',warning])
  const group=(title:string,list:Sheet[])=>{if(list.length)groups.push({title,pages:list})}
  const series=(title:string,list:string[],make:(i:string)=>Sheet[],operation='')=>group(title,list.flatMap(i=>{
@@ -118,6 +122,8 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
       return page
     }))
  }
+ const withFork=!!doc.design.forkBuild&&ids.some(i=>i.startsWith('f'))
+ if(withFork&&pack.fork)group('Fork setup',forkSheets(ctx))
  if(pack.jig)group('Frame jig setup',[fixtureSheet(ctx)])
  if(pack.cut)group('Tube cut list',[cutList(ctx,ids)])
  if(pack.rack){
@@ -163,7 +169,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  }
  const jointIds=ids.filter(i=>ctx.pats.some(p=>p.id===i))
  const millIds=ctx.pairedJob?jointIds.filter(id=>!ctx.slayer?.some(p=>id===p.pair||id===p.pair+'L')):jointIds
- const bendIds=ids.filter(i=>profile(doc.design,i).bends.length>0)
+ const bendIds=ids.filter(i=>s.tubes[i].bends.length>0)
  if(pack.saws&&jointIds.length)group('Hole saw list',sawList(ctx,ids))
  const first=groups.length
  if(pack.stock)series('Stock profiles',ids,i=>stockPages(ctx,i),'stock')
@@ -196,6 +202,10 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.layouts)series('Stay reliefs · 1:1',readyStays(local),id=>reliefTiles(ctx,id),'relief')
  const full=groups.splice(afterSetup)
  const work=pack.byTube?groups.splice(first):[]
+ if(withFork&&pack.forkFull){
+    try{group('Fork templates · 1:1',forkFull(ctx))}
+    catch(error){issues.push(['Omitted','Fork templates',errorText(error)])}
+ }
  if(pack.frame){
    try{group('Frame layout · 1:1',fullFrame(ctx,{...frameDefault,view:'frame',dimensions:false,centers:true,markup:false}))}
    catch(error){issues.push(['Omitted','Frame layout',errorText(error)])}
@@ -229,11 +239,15 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
   list.push(...kept)
  }
  if(tracker)checklist(tracker,ctx,ids,list,pack.scope,omitted>0)
- const y=head(q,ctx,scoped?q.name+' · '+scopeName(pack.scope):q.name,omitted?'Partial set · '+omitted+' tiles skipped. Match tile labels to the map before assembly. Only 1:1 sheets are actual size.':scoped?'Selected tube sheets only. Frame reports and warnings cover the bike. Stay fixtures use both sides. Print 1:1 at actual size.':'Reference drawings and bench records   /   Only sheets marked 1:1 are actual size.',list.length+' sheets')
+ const y=head(q,ctx,scoped?q.name+' · '+scopeName(pack.scope):q.name,omitted?'Partial set · '+omitted+' tiles skipped. Match tile labels to the map before assembly. Only 1:1 sheets are actual size.':pack.scope==='fork'?'Steerer and mirrored fork legs   /   A starts at the dropout on a blade and at the steerer on a crown tube.':scoped?'Selected tube sheets only. Frame reports and warnings cover the bike. Stay fixtures use both sides. Print 1:1 at actual size.':'Reference drawings and bench records   /   Only sheets marked 1:1 are actual size.',list.length+' sheets')
  const available=q.h-m-37-y-4-review.space
  const rowH=Math.min(8.1,(available-28)/(rows.length+1))
  const height=available-rowH*(rows.length+1)
- plotFrame(q,ctx,{...frameDefault,paint:true,dimensions:false,markup:false},{x:m,y,w,h:height})
+ if(forkOnly){
+   const k=Math.max(1,72/height),a=forkView(ctx,'front',w*k*.5,height*k,{dimensions:false}),b=forkView(ctx,'side',w*k*.5,height*k,{dimensions:false})
+   q.place(a,m,y,1/k);q.place(b,m+w/2,y,1/k)
+   q.line(m+w*.5,y+4,m+w*.5,y+height-4,.21,C.soft)
+ }else plotFrame(q,ctx,{...frameDefault,paint:true,dimensions:false,markup:false},{x:m,y,w,h:height})
  const contentsEnd=table(q,m,y+height+3,w,[['Contents · select a section',-127],['Sheets',29],['Pages',36]],rows,{h:rowH,size:Math.min(3.1,.53*rowH),accent:[2],warn:review.count&&!inline?[0]:[]})
  for(const [i,row] of rows.entries())q.links.push({rect:{x:m,y:y+height+3+rowH*(i+1),w,h:rowH},index:parseInt(row[2],10)-1,title:row[0]})
  if(inline)review.draw(contentsEnd+3)

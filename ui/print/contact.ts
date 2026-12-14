@@ -30,7 +30,7 @@ export function focusOn(p:EndCheck){
  const part=p.coverage?.sectors.slice().sort((a,b)=>b.rim-a.rim)[0]
  return part?advice[part.cause]:p.issue?.startsWith('Fix this tube')?'Resolve the bend layout before checking the cut.':p.issue?'Check the joint settings and the actual parts before proceeding.':'Check fit on the actual receiver. A closed outline only checks the modeled surfaces.'
 }
-export const clockKey=(p:EndCheck)=>'Single '+stripeWord(p.id)+' stripe at 12. Double '+doubleWord(p.id)+' stripe at '+(p.end==='B'?'9':'3')+'.'
+export const clockKey=(p:EndCheck)=>p.id.startsWith('fb')?'Hold '+p.end+' nearest you. Single on top, pair on your '+(p.end==='B'?'left.':'right.'):'Single '+stripeWord(p.id)+' stripe at 12. Double '+doubleWord(p.id)+' stripe at '+(p.end==='B'?'9':'3')+'.'
 export function rimClock(p:EndCheck){
  const q=new Sheet(80,80,'Look into end '+p.end+' · '+missed(p))
  const size=Math.max(p.height,p.breadth),h=24*p.height/size,w=24*p.breadth/size

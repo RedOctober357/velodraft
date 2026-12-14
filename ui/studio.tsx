@@ -69,17 +69,17 @@ export function useStudio(state:Boot,first:Bundle){
    const previous=ref.current.doc
    if(expected&&previous!==expected)throw Error('The drawing changed. Check the proposal again before applying it.')
    let next:Doc
-   if(values.linkage!==undefined||previous.design.linkage&&values.g||values.weights||values.choices||values.hoods||values.reliefs||values.cables||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
+   if(values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.choices||values.hoods||values.reliefs||values.cables||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})
    }else{
     const {g,style,...rest}=values
     next={...previous,...rest,design:{...previous.design,g:{...previous.design.g,...g}},style:{...previous.style,...style}}
    }
-   if(values.linkage!==undefined||values.weights||values.g||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
+   if(values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
  })
  const geo=(v:Partial<G>,record=true)=>patch({g:v},record)
- const tube=(key:string,v:Partial<Tube>)=>patch({tubes:{[key.endsWith('L')&&!g.asymmetric?key.slice(0,2):key]:v}})
+ const tube=(key:string,v:Partial<Tube>)=>patch({tubes:{[key.endsWith('L')&&(key.startsWith('f')||!g.asymmetric)?key.slice(0,2):key]:v}})
  const paint=(v:Partial<Style>,record=true)=>patch({style:v},record)
  const undo=()=>action(()=>{const prev=before.current.pop();if(!prev)return;after.current.push(ref.current);set({...ref.current,doc:prev.doc,s:prev.s})})
  const redo=()=>action(()=>{const next=after.current.pop();if(!next)return;before.current.push(ref.current);set({...ref.current,doc:next.doc,s:next.s})})
@@ -94,6 +94,7 @@ export function useStudio(state:Boot,first:Bundle){
  }
  const inspect=(which:Panel)=>{if(page!=='Design')go('Design');if(which==='Finish')setView('side');if(which==='Drawing'){setLoaded(undefined);setView('side')}setPanel(which);setCollapsed(false);setTool('select')}
  const pick=(part:string)=>{
+    if(ref.current.doc.design.forkBuild&&['fork','fb','fbL','fs','fc','fcL'].includes(part)){go('Fork builder');return}
     if(part==='linkage'){go('Suspension');return}
     if(part==='rear'||part==='front'){inspect('Wheels');setTopic(part==='front'?'Front':'Rear')}
     else if(['drive','bar','post','dropout','fork'].includes(part)){
@@ -196,7 +197,7 @@ export function useStudio(state:Boot,first:Bundle){
       if(e.key==='g')layers({grid:!layer.grid})
       if(e.key==='m'){setLoaded(undefined);layers({annotations:true});setTool('length')}
       if(e.key==='?')setModal('help')
-      if('12345678'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit','Clearance','Suspension','Cable routing'] as Page[])[Number(e.key)-1])
+      if('123456789'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit','Clearance','Suspension','Cable routing','Fork builder'] as Page[])[Number(e.key)-1])
     }
    }
    const dropped=(e:Event)=>{const data=(e as CustomEvent).detail; if(data.error)problem(data.error);else if(data.collection){setSub('projects-'+data.id);setModal('projects')}else launch(data)}

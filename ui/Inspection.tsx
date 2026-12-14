@@ -93,8 +93,8 @@ export function Inspection({cut}:{cut:CutView}){
      <div className="poseLabel"><Eye size={15}/>{caption}</div>
     </div>
     <div className="inspectKey">
-     <span><i className="stripe single"/> Single · {stripeWord(tube.id)}{mill&&!turned&&<b className="faceCue">{faceCue(s.stripe)}</b>}</span>
-     <span><i className="stripe double"/> Double · {doubleWord(tube.id)}{mill&&!turned&&<b className="faceCue pair">{faceCue(s.drive)}</b>}</span>
+     <span><i className="stripe single"/> Single · {tube.id.startsWith('fb')?'one line':stripeWord(tube.id)}{mill&&!turned&&<b className="faceCue">{faceCue(s.stripe)}</b>}</span>
+     <span><i className="stripe double"/> Double · {tube.id.startsWith('fb')?'two lines':doubleWord(tube.id)}{mill&&!turned&&<b className="faceCue pair">{faceCue(s.drive)}</b>}</span>
      <span className="grow"/>
      {tube.length-pats.reduce((u,q)=>u+Math.max(0,q.hi),0)>12&&<><span>1 band at A</span><span>2 bands at B</span></>}
     </div>

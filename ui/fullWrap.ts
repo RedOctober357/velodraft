@@ -86,4 +86,4 @@ export function develop(scene:Scene,pats:Pattern[],id:string):Development{
 export function tryFull(scene:Scene,pats:Pattern[],id:string){
  try{return {dev:develop(scene,pats,id),issue:''}}catch(e){return {dev:null,issue:e instanceof Error?e.message:String(e)}}
 }
-export const referenceNames=(id:string)=>[stripeWord(id),doubleWord(id),id==='st'?'front':'lower',id==='cbr'||id==='sbr'?'rear':'non-drive']
+export const referenceNames=(id:string)=>id.startsWith('fb')?['single','pair','opp. single','opp. pair']:id.startsWith('fc')?['steerer-up',doubleWord(id),'down',id==='fc'?'front':'rear']:[stripeWord(id),doubleWord(id),id==='st'?'front':'lower',id==='cbr'||id==='sbr'?'rear':'non-drive']

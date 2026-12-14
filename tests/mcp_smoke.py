@@ -319,6 +319,34 @@ async def run(exe):
                 assert suggestion['doc']['design']['g']['reach']==base+7.5
                 assert json.loads(path.read_text(encoding="utf-8"))==doc
                 await call('suspension_report',fail=True)
+                # Private fixture study. Never modify the shared workshop.
+                await call('new_bike',bike='trail',name='Fork study')
+                base_fork=await call('fork_setup')
+                assert not base_fork['custom'] and base_fork['lengthReading'] is None
+                fork_patch={'forkBuild':{'kind':'unicrown','lower':True,'dropout':'barrel'}}
+                await call('preview_changes',patch=fork_patch)
+                assert (await call('get_design',group='forkBuild'))['forkBuild'] is None
+                await call('patch_design',patch=fork_patch)
+                info=await call('fork_setup')
+                assert set(info['members'])=={'fs','fb','fbL'}
+                assert abs(info['direct']**2-info['offset']**2-info['axial']**2)<1e-5
+                assert info['members']['fb']['bReceiver']=='fs'
+                assert info['members']['fb']['aReceiver']=='forkBoss'
+                assert abs(info['members']['fb']['a']['drive']+info['members']['fbL']['a']['drive'])<1e-5
+                diagonal=await call('fork_setup',reference='direct')
+                assert diagonal['jig']['reference']=='direct' and diagonal['lengthReading'] is None
+                assert (await call('fork_setup'))==info
+                assert (await call('get_design',group='forkBuild'))['stock']['fb']['h']==22.2
+                for side in ['fb','fbL']:
+                    assert len((await call('miter_setups',tube=side))['ends'])==2
+                    plan=await call('bend_schedule',tube=side,reverse=True)
+                    assert len(plan['rows'])==2 and plan['from']=='B'
+                await call('patch_design',patch={'forkBuild':{'kind':'segmented'}})
+                assert (await call('fork_setup'))['members']['fcL']['bReceiver']=='fbL'
+                await call('patch_design',patch={'forkBuild':None})
+                assert not (await call('fork_setup'))['custom']
+                await call('undo_change')
+                assert (await call('fork_setup'))['custom']
                 born=await call('new_bike',layout='horst',bike='trail',name='Private linkage test')
                 assert 139<born['measurements']['rearTravel']<141
                 spec=await call('get_design',group='linkage')

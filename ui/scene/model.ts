@@ -89,12 +89,14 @@ export function section(tube:TubeModel,at:number){
  const u=unit(sub(b.p,a.p))
  const center=add(mid(a.p,b.p,t),mul(u,at-clamp(at,a.d,b.d)))
  const axis=unit(mid(tubeDir(tube,i-1),tubeDir(tube,i),t))
- const n=faceNormal(tube.id,axis),w=cross(axis,n)
+ const n=tube.forkAngle&&tube.id.startsWith('fc')?unit(reject(pt(-cos(tube.forkAngle),sin(tube.forkAngle)),axis)):
+    tube.forkAngle&&tube.id.startsWith('fb')&&len(perp(axis))<1e-7?pt(-sin(tube.forkAngle),-cos(tube.forkAngle)):faceNormal(tube.id,axis)
+ const w=cross(axis,n)
  const shape=mixCross(a,b,t)
  return {at,center,axis,n,w,h:shape.h,b:shape.w,shape}
 }
 export function member(shell:Shell,scene:Scene,id:string,options:{
-  patterns?:Pattern[],tone?:string,mark?:boolean,low?:boolean,wall?:boolean,start?:number,end?:number
+  move?:(p:V)=>V,patterns?:Pattern[],tone?:string,mark?:boolean,low?:boolean,wall?:boolean,start?:number,end?:number
 }={}){
  const tube=scene.s.tubes[id]
  const t=profile(scene.doc.design,id)
@@ -131,7 +133,7 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
          }
        }
     }
-    return {outer,inside}
+    return options.move?{outer:outer.map(options.move),inside:inside.map(options.move)}:{outer,inside}
  }
  const start=create(atA,a),finish=create(atB,b)
  if(inner){shell.join(start.inside,start.outer,color.edge);shell.join(finish.outer,finish.inside,color.edge)}

@@ -20,9 +20,10 @@ const partHint:Partial<Record<CustomGroup,string>>={
  'Fit coordinates':'Restores saddle and bar X + Y from the BB. This sets both frame constraints and may change the seat angle, reach and stack.',
  'Dropout pair':'Stores both mounting patterns and axle thread. Hub spacing and stays remain separate.'
 }
-function SaveCustom(){
+const forkHint='Includes the blade and steerer stock, dies, fork length, offset, axle, hub spacing and race seat. The steerer cut follows the receiving bike’s headset, stem and spacers.'
+export function SaveCustom({single}:{single?:CustomGroup}){
  const v=useV(),{doc,prefs,m}=v
- const [group,select]=useState<CustomGroup>('Crankset'),[name,edit]=useState(''),[confirm,ask]=useState(false)
+ const [group,select]=useState<CustomGroup>(single||'Crankset'),[name,edit]=useState(''),[confirm,ask]=useState(false)
  const key=name.trim()
  const existing=prefs.parts.find(p=>p.category===group&&p.name===key)
  const save=()=>{
@@ -34,8 +35,9 @@ function SaveCustom(){
   edit('');ask(false)
  }
  return <>
-  <Select label="Save current" value={group} set={n=>{select(n as CustomGroup);ask(false)}} options={partGroups}/>
+  {!single&&<Select label="Save current" value={group} set={n=>{select(n as CustomGroup);ask(false)}} options={partGroups}/>}
   <label className="fitname"><span>Preset name</span><input value={name} onChange={e=>{edit(e.target.value);ask(false)}} maxLength={110} placeholder="Name your setup"/></label>
+  {group==='Fork'&&doc.design.forkBuild&&<Hint>{forkHint}</Hint>}
   {partHint[group]&&<Hint>{partHint[group]}</Hint>}
   <Button onClick={save} disabled={!key} icon={BookmarkPlus}>{existing?confirm?'Confirm replacement':'Update preset':'Save preset'}</Button>
  </>
@@ -73,7 +75,7 @@ function nameEdit(key:string){
 }
 export function LibraryDialog(){
  const v=useV(),{sub,prefs,parts,doc}=v
- const [source,filter]=useState(sub.startsWith('cat/')?'catalog':sub||'all'),[category,group]=useState(sub.startsWith('cat/')?sub.slice(4):'all')
+ const [source,filter]=useState(sub==='forkPresets'?'custom':sub.startsWith('cat/')?'catalog':sub||'all'),[category,group]=useState(sub==='forkPresets'?'Fork':sub.startsWith('cat/')?sub.slice(4):'all')
  const [term,query]=useState(''),[key,pick]=useState(''),[show,tab]=useState('inputs'),[confirm,ask]=useState('')
  const [proposed,propose]=useState<Scene>(),[error,fail]=useState(''),[resolved,accept]=useState('')
  const all=useMemo(()=>libraryRows(parts,prefs),[parts,prefs.parts,prefs.templates])
@@ -154,6 +156,8 @@ export function LibraryDialog(){
       {selected.component&&<ComponentInfo part={selected.component} doc={doc} compact/>}
       {selected.type==='installed'&&!bike&&<Hint>Reads compatible fields from the local file. The preview lists the values that will change. Some shape and appearance settings may be unavailable.</Hint>}
       {bike&&<Hint>This is a complete bike. Start a separate copy to edit it.</Hint>}
+      {selected.patch?.forkBuild&&<Hint>{forkHint}</Hint>}
+      {doc.design.forkBuild&&!proposed.doc.design.forkBuild&&!bike&&<Hint warning>Applying this selection will remove your custom fork build. Undo restores it.</Hint>}
       {selected.category==='Tube stock'&&<Hint>Applies to its original tube. To use this stock elsewhere choose it in the Tubes panel.</Hint>}
       <Segment value={show} options={[['inputs','Inputs · '+changes.length],['measure','Dimensions · '+metrics.length],['issues','Checks · '+proposed.s.issues.length]]} onChange={tab}/>
       {show==='issues'?<div className="stack">{proposed.s.issues.length?proposed.s.issues.map((i,j)=><Hint key={j} warning>{i.text}</Hint>):<Hint>No geometry conflicts detected. Verify part compatibility separately.</Hint>}</div>:<div className="libtable">

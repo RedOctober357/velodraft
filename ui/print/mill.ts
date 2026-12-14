@@ -86,6 +86,7 @@ function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:n
  if(extra)q.text(left,first+7*row,extra+(p.trial?.diameter?'  ·  Mid '+fmt(p.trial.midpoint,2):''),2.9,C.blue,'bold','start',right-left)
  if(message)q.text(x+3,y+h-2.8,message,2.8,caution?C.orange:C.blue,'bold','start',w-6)
 }
+import {markLine} from '../fork/marks'
 export function millCard(ctx:PrintCtx,all:Pattern[],id:string,from:'A'|'B'='A'){
  const q=newSheet(ctx,'Mill · '+shopName(id)),m=pageMargin(ctx),w=q.w-2*m
  const pats=all.filter(p=>p.id===id).sort((a,b)=>a.end===b.end?0:a.end===from?-1:1)
@@ -93,7 +94,7 @@ export function millCard(ctx:PrintCtx,all:Pattern[],id:string,from:'A'|'B'='A'){
  const passes=pats.flatMap(p=>p.issue?[{p,i:0}]:p.setups.map((s,i)=>({p,i})))
  if(!passes.length)throw Error('This tube does not have a notched end.')
  const ok=pats.every(p=>!p.issue)&&tube.form_ok
- const label=`Vertical spindle   /   Single stripe on the ${stripeWord(id)} face   /   Double stripe toward ${doubleWord(id)}   /   Local cut view`
+ const label=id.startsWith('f')?markLine(ctx,id):`Vertical spindle   /   Single stripe on the ${stripeWord(id)} face   /   Double stripe toward ${doubleWord(id)}   /   Local cut view`
  const y=head(q,ctx,shopName(id)+'  /  Mill setups',label,'Bridgeport   /   mm')
  const desc=pats.length>1?'Tip to tip':'Cut to opposite datum'
  summary(q,m,y,w,[['Joint length',tube.form_ok?fmt(tube.length,2):'HOLD'],[desc,ok?fmt(finishedLength(tube,pats),2):'HOLD'],['Joint A · H × W',compact(a.h)+' × '+compact(a.w)],['Joint B · H × W',compact(b.h)+' × '+compact(b.w)]],15)

@@ -281,6 +281,28 @@ export function steer(scene:Scene,travel:number,angle:number){
 export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
  const {g}=scene.doc.design,k=scene.doc.style,{p,m}=scene.s
  const {front,move,tangent}=steer(scene,travel,angle)
+ const f=scene.doc.design.forkBuild
+ if(f&&scene.s.tubes.fb){
+    // The solved skins, including their miters, are drawn in assembly.ts.
+    for(const sign of [-1,1]){
+      const leg=scene.s.tubes[sign>0?'fb':'fbL']
+      const barrel=f.dropout==='barrel',width=barrel?f.bossWidth:Math.max(8,f.outset+6)
+      annulus(shell,front,barrel?f.bossDiameter/2:13.5,g.frontAxle/2,(g.frontHub/2+width/2)*sign,width,k.fork,move,48)
+      if(!barrel){
+        const base=off(front,0,0,leg.a.z)
+        shell.cylinder(move(axis(base,unit(sub(leg.a,base)),Math.min(11,dist(leg.a,base)*.6))),move(leg.a),8,k.fork)
+      }
+      if(f.kind==='socket'){
+        const seat=leg.b,mouth=p[leg.id+'Mouth'],r=leg.stations.at(-1)!.h/2+2
+        shell.cylinder(move(seat),move(mouth),r,k.fork)
+        const axisSeat=axis(p.crown,tangent,-g.crownDepth/2)
+        shell.cylinder(move(axisSeat),move(seat),Math.min(g.crownDepth*.49,r+3),k.fork)
+      }
+    }
+    shell.cylinder(p.crown,p.htBottom,g.crownRace*.55,k.accent)
+    shell.cylinder(p.htTop,p.stemBase,g.steerer*.66,k.accent)
+    return
+ }
  const half=(g.forkHub||g.frontHub)/2+8
  const upper=axis(p.crown,tangent,-g.crownDepth/2)
  shell.cylinder(move(p.crown),move(p.steerTop),g.steerer/2,k.silver)

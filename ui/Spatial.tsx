@@ -7,6 +7,7 @@ import {useV} from './studio'
 import {Viewer} from './scene/Viewer'
 import {usePatterns} from './Notching'
 import {motionScene} from './linkage/model'
+import {steer} from './scene/parts'
 import {assembly,frameMarks,viewCamera,Viewpoint,Group,Show} from './scene/assembly'
 
 const preset:readonly (readonly [Group,string])[]=[['bike','Complete bike'],['rolling','Wheels & frame'],['frame','Bare frame'],['rear','Rear end'],['front','Front end']]
@@ -28,8 +29,10 @@ export function Spatial(){
  const current=useMemo<Show>(()=>({group,tires,drive,spokes,labels,angle,travel,crank:crank??g.crankAngle,active}),[group,tires,drive,spokes,labels,angle,travel,crank,g.crankAngle,active])
  const opt=useDeferredValue(current)
  const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt),[scene,pats,opt])
- const selection=ids.includes(active)?s.tubes[active]:undefined
- const focus=close&&selection?{point:mid(selection.a,selection.b),span:Math.max(125,selection.length*1.5)}:undefined
+ const selection=ids.includes(active)?scene.s.tubes[active]:undefined
+ const center=selection?mid(selection.a,selection.b):O
+ const point=active.startsWith('f')?steer(scene,opt.travel,opt.angle).move(center):center
+ const focus=close&&selection?{point,span:Math.max(125,selection.length*1.5)}:undefined
  const cam=useMemo(()=>viewCamera(parts,pose,focus),[parts,pose,close,active])
  const markers=frameMarks(scene,{...opt,active:selection?active:''})
  const reset=()=>{turn(0);compress(undefined);rotate(undefined);mark(false);detail(false);v.fit()}
@@ -74,7 +77,7 @@ export function Spatial(){
     <span>{group==='frame'?'Tube centerlines, profiles and notches':'Preview only · component positions reset on exit'}</span>
     <span className="grow"/><button onClick={()=>v.go('Clearance')}>Check clearance <ChevronRight size={15}/></button>
   </div>
-  {info&&<div className="spatialAbout">The frame uses solved dimensions and available notch outlines. Dropouts, yokes, fork legs, grips, saddle, hub bodies, cassette, chain path and cranks are schematic. Cuts on hold are shown square. Movements hold the frame fixed. Check rear travel in Suspension or hardtail gaps in Clearance before making parts.</div>}
+  {info&&<div className="spatialAbout">The frame uses solved dimensions and available notch outlines. {doc.design.forkBuild?'The fork blades follow the solved bends. Dropouts, yokes, crown hardware,':'Dropouts, yokes, fork legs,'} grips, saddle, hub bodies, cassette, chain path and cranks are schematic. Cuts on hold are shown square. Movements hold the frame fixed. Check rear travel in Suspension or hardtail gaps in Clearance before making parts.</div>}
  </div>
 }
 

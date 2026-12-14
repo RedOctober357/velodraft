@@ -1,0 +1,90 @@
+.forkStudio,.fbStart{display:flex;min-width:0;min-height:0;flex:1;container-type:inline-size;background:var(--paper);font-variant-numeric:tabular-nums}
+.fbStart{overflow:auto;padding:clamp(18px,3vw,58px);gap:clamp(18px,3vw,54px);align-items:safe center;justify-content:center}
+.fbIntro{display:flex;flex-direction:column;gap:13px;width:clamp(340px,34cqw,445px);align-items:stretch}
+.fbIntro h1{font-size:clamp(22px,2.4cqw,35px);line-height:1.12;letter-spacing:-1.1px;overflow-wrap:anywhere}
+.fbIntro p{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:6px}
+.fbKicker,.fbLink{display:flex;align-items:center;gap:5px;color:var(--brand,#b34319);font-size:12.5px;font-weight:570}
+.fbLink:hover{text-decoration:underline}
+.fbPick{display:grid;grid-template-columns:minmax(0,1fr) 19px;text-align:left;gap:4px;padding:14px 16px;border-radius:13px;border:1px solid var(--stroke);background:var(--base)}
+.fbPick b{font-size:14px;justify-self:start}
+.fbPick span{grid-column:1;color:var(--muted);line-height:1.4;font-size:12.5px}
+.fbPick svg{grid-column:2;grid-row:1/3;color:#ca4815}
+.fbPick:hover{background:var(--hover)}
+.fbPick.selected{border-color:#e78259;background:color-mix(in srgb,#ef6d26 7%,var(--base))}
+.fbActions,.fbIntroValues,.fbBenchHeading{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.fbActions .btn{flex:1}
+.fbIntroValues{justify-content:space-between;margin:5px 0;color:var(--muted);font-size:12px}
+.fbIntroValues b,.fbSummary b{display:block;color:var(--ink);font-size:16px;margin-top:5px;letter-spacing:-.35px}
+.fbStartPreview,.fbBoard,.fbSummary{background:var(--base);border:1px solid var(--stroke);border-radius:16px;box-shadow:0 1px 3px #11192909;overflow:hidden}
+.fbStartPreview{flex:1;max-width:880px;height:clamp(390px,89%,770px);display:flex;flex-direction:column;justify-content:center;min-width:0;align-items:stretch;text-align:center}
+.fbPanel{display:flex;flex-direction:column;width:clamp(285px,22cqw,344px);min-height:0;border-right:1px solid var(--stroke)}
+.fbTabs{padding:12px 13px 4px}
+.fbScroll{padding:9px 11px 36px 13px;scrollbar-width:thin;overscroll-behavior:contain;min-height:0;overflow:auto;flex:1}
+.fbScroll>.btn,.fbScroll>.hint{margin:8px 0;width:100%}
+.fbAxles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.fbAxles button{border:1px solid var(--stroke);border-radius:7px;font-size:12px;padding:6px;background:var(--paper)}
+.fbAxles button.sel{border-color:#d4693f;color:var(--ink);font-weight:600}
+.fbMain{display:flex;flex-direction:column;gap:11px;flex:1;padding:12px 15px;min-width:0}
+.fbToolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fbToolbar h2{font-size:19px;letter-spacing:-.58px;margin-left:7px}
+.fbToolbar small{font-weight:470;letter-spacing:0;font-size:13px;color:var(--muted);margin-left:5px}
+.fbBoard{flex:1;display:flex;flex-direction:column;min-height:0}
+.fbModes{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;border-bottom:1px solid var(--stroke)}
+.fbModes .segments{width:min(82%,420px)}
+.fbModes .switchrow{width:auto;gap:12px}
+.fbPictures{display:grid;flex:1;grid-template-columns:1fr 1fr;min-height:0;background:white;color:#19283d}
+.fbPictures figure{display:flex;min-height:0;flex-direction:column;min-width:0;gap:3px;padding:0 9px 9px;overflow:hidden}
+.fbPictures figure+figure{border-left:1px solid #e5e8ee}
+.fbPictures figcaption{margin:17px 11px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-weight:600;font-size:13px;letter-spacing:-.12px}
+.fbPictures figcaption small,.fbBench h3 small{color:#627389;font-size:11.6px;font-weight:450;letter-spacing:0}
+.fbPictures .sheetArt{flex:1;width:100%;height:100%;min-height:0;display:flex}
+.fbPictures .sheetArt svg{display:block;width:100%;height:100%;filter:none;box-shadow:none}
+.fbSub,.fbAlert{border-top:1px solid var(--stroke);padding:10px 16px;font-size:12px;line-height:1.4;color:var(--muted);text-align:center}
+.fbAlert{display:flex;align-items:center;text-align:left;gap:8px;flex-wrap:wrap;color:#903704;background:#fff2e6}
+.fbAlert span{flex:1}
+.fbSummary{display:grid;grid-template-columns:repeat(6,1fr);padding:14px 2px}
+.fbSummary>div{border-left:1px solid var(--stroke);padding:0 clamp(9px,1.3cqw,23px);color:var(--muted);font-size:12px}
+.fbSummary>div:first-child{border:0}
+.fbSummary b{font-size:clamp(14px,1.38cqw,21px)}
+.fbSummary small{font-size:11px;letter-spacing:0;font-weight:480;color:var(--muted)}
+.fbSummary .fbWarn b,.fbWarn{color:#c64018}
+.fbBench{padding:20px 22px;flex:1;overflow:auto}
+.fbBench h3{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.fbTable{overflow:auto;margin:13px 0 21px;border-radius:11px;border:1px solid var(--stroke)}
+.fbTable table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:13px}
+.fbTable th{color:var(--muted);background:var(--paper);font-weight:570;font-size:12px}
+.fbTable th,.fbTable td{padding:11px 13px}
+.fbTable th:first-child,.fbTable td:first-child{text-align:left}
+.fbTable td{border-top:1px solid var(--stroke)}
+.fbTable .fbLink{margin-left:auto}
+.fbBenchHeading{justify-content:space-between;margin-top:25px;margin-bottom:10px}
+.fbBenchHeading .segments{max-width:240px}
+.fbBenchHeading h3{margin:0}
+.fbBench .fbActions{margin-bottom:12px}
+.fbMarkNote{margin:16px 0;color:var(--muted);font-size:13px;line-height:1.55}
+.fbBench .fbMark{max-width:840px;margin:15px 0;height:auto}
+.fbMark svg{width:100%;height:auto;display:block}
+.forkRefs{display:flex;gap:22px;align-items:center;justify-content:center;padding:17px;flex-wrap:wrap}
+.forkRefs>div:first-child{flex:1;min-width:min(100%,235px);max-width:510px}
+.forkRefs h3{font-size:14px;margin:0}
+.forkRefs p{font-size:12.5px;color:var(--muted);line-height:1.48;margin-top:8px}
+.forkRefs .fbMark{flex:2;min-width:min(100%,510px);max-width:760px;height:auto}
+@container(max-width:1050px){
+ .fbToolbar h2,.fbToolbar .btn svg{display:none}
+ .fbSummary small{display:none}
+ .fbSummary>div{padding:0 7px;font-size:11px}
+ .fbModes{padding:9px}
+ .fbModes .segments button{font-size:11px}
+ .fbPanel{width:265px}
+ .fbMain{padding:9px;gap:8px}
+ .fbPictures figcaption{margin:13px 4px 0}
+}
+@container(max-width:780px){
+ .fbSummary{grid-template-columns:repeat(3,1fr);gap:7px 0;padding:9px 2px}
+ .fbSummary b{margin-top:1px}
+ .fbStartPreview .fbPictures{grid-template-columns:1fr}
+ .fbStartPreview figure+figure{display:none}
+ .fbToolbar .btn{padding:5px 8px;font-size:11px}
+ .fbModes .segments{width:100%}
+ .fbModes .switchrow span{display:none}
+}

@@ -15,6 +15,41 @@ pub(super) fn evaluate(d: &Design, f: &Fork, s: &mut Solved) {
         }
     };
     let axle = s.p["front"];
+    // The two straight tangents either meet at a virtual shoulder or
+    // terminate inside a lug. Report the actual axis angle in 3D, plus
+    // the separately projected side and front inclinations of the leg.
+    let upper = s.p["fbShoulder"];
+    let leg = &s.tubes["fb"];
+    let lower = if f.lower && leg.form_ok {
+        leg.bends.first().map(|b| b.corner).unwrap_or(leg.a)
+    } else {
+        leg.a
+    };
+    let delta = lower - upper;
+    let rise = -delta.dot(up(g.head_angle));
+    let side = delta.dot(forward(g.head_angle)).atan2(rise).to_degrees();
+    let front = delta.z.atan2(rise).to_degrees();
+    if leg.form_ok {
+        s.set("forkLegSide", side);
+        s.set("forkLegSplay", front);
+    }
+    if f.kind != Kind::Socket {
+        let span = (f.span / 2.).hypot(f.lead);
+        s.set("forkSteererAngle", span.atan2(f.drop).to_degrees());
+        s.set("forkSteererRun", span.hypot(f.drop));
+        let key = if f.kind == Kind::Unicrown { "fb" } else { "fc" };
+        let stock = &s.tubes[key];
+        if stock.form_ok && stock.pattern_ok {
+            let room = stock.length
+                - stock.stock_plan.deep_b
+                - stock
+                    .bends
+                    .last()
+                    .map(|b| b.run + b.arc)
+                    .unwrap_or(stock.stock_plan.deep_a);
+            s.set("forkJointStraight", room);
+        }
+    }
     let mut lowest = f64::INFINITY;
     for (id, key) in [
         ("fs", "forkSteererGap"),
@@ -85,11 +120,14 @@ pub(super) fn evaluate(d: &Design, f: &Fork, s: &mut Solved) {
     if g.steerer > g.upper_bore || t.h > g.lower_bore {
         s.warn("fork","Steerer OD exceeds the corresponding headset bore. Verify the bearings and any external cups.")
     }
-    if f.gap > g.collar + f.above || f.gap >= g.collar {
+    if f.gap >= g.collar + f.above {
         s.error(
             "fork",
             "Check the steerer cut. The stem clamp has insufficient overlap.",
         )
+    }
+    if f.gap > f.above && f.gap < g.collar + f.above {
+        s.warn("fork","Steerer ends within the stem clamp. Check minimum engagement and top clamp bolt coverage with the stem maker.")
     }
     if f.gap <= 0. {
         s.warn(

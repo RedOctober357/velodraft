@@ -26,6 +26,7 @@ import {buildSheet,wheelReport} from './spec'
 import {weightSheet} from './weights'
 import {cableSheets} from './cables'
 import {makePacket,scaleTest,PackOptions} from './packet'
+import {forkFull,forkSheets} from '../fork/print'
 import {motionSheets} from '../linkage/print'
 export const jobs={
  Design:'Design drawing',
@@ -54,6 +55,8 @@ export const jobs={
  Guides:'Tracing guides · PDF + STL',
  Wrap:'Paper miter wraps',
  Sleeve:'Full-length tube wrap · 1:1',
+ Fork:'Fork jig & cutting list',
+ ForkFull:'Fork templates · 1:1',
  Fixture:'Fixture setup',
  Tooling:'Fixture tooling',
  Cut:'Tube cut list',
@@ -71,17 +74,20 @@ export function eligible(ctx:Batch,kind:Job){
  if(kind==='Bridges')return all.filter(i=>i==='cbr'||i==='sbr')
  if(kind==='Stays')return all.filter(i=>/^(cs|ss)/.test(i))
  if(kind==='Contacts'||kind==='Notching'||kind==='Wrap'||kind==='Sleeve'||kind==='Guides')return all.filter(id=>ctx.pats.some(p=>p.id===id))
- return all.filter(id=>!['bb','ht','cbr','sbr'].includes(id))
+ return all.filter(id=>!['bb','ht','cbr','sbr','fs','fc','fcL'].includes(id))
 }
 export function gather(ctx:Batch,kind:Job,id:string){
  const group=eligible(ctx,kind)
  if(id==='all')return group
+ if(id==='fork')return group.filter(i=>i.startsWith('f'))
  if(id==='main')return group.filter(i=>['tt','dt','st','brace'].includes(i))
  if(id==='stays')return group.filter(i=>kind==='Stays'?['cs','ss'].includes(i):['cs','ss','csL','ssL','cbr','sbr'].includes(i))
  return group.includes(id)?[id]:group.slice(0,1)
 }
 export function produce(ctx:Batch,opt:Layout):Sheet[]{
  const {kind,id,mode}=opt,ids=gather(ctx,kind,id)
+ if(kind==='Fork')return forkSheets(ctx)
+ if(kind==='ForkFull')return forkFull(ctx)
  if(kind==='Design')return [designReport(ctx,opt.frame??frameDefault)]
  if(kind==='Full')return fullFrame(ctx,opt.frame??frameDefault)
  if(kind==='Spec')return [buildSheet(ctx)]

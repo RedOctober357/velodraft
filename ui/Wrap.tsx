@@ -2,7 +2,7 @@ import React,{useMemo,useState} from 'react'
 import {Copy,Printer,ScanLine,ArrowRightLeft,ZoomIn,ZoomOut,Maximize2,MoveHorizontal,Eye,AlertTriangle,ChevronDown,ChevronRight,Check,RotateCcw} from 'lucide-react'
 import {Button,Hint,Metric,NumberBox,Segment,Section,Select,Stat,Switch,IconButton} from './Controls'
 import {useV} from './studio'
-import {CutView,angleLabel,passName,receive,stripeWord,doubleWord,opposite,tipAngle,ang,finishedLength} from './shop'
+import {bladeRib,CutView,angleLabel,passName,receive,stripeWord,doubleWord,opposite,tipAngle,ang,finishedLength} from './shop'
 import {fmt,compact,clamp,clock} from './math'
 import {continuous} from './print/sleeve'
 import {Development} from './fullWrap'
@@ -23,7 +23,7 @@ export function WrapControls({cut}:{cut:CutView}){
    <Stat label="Back from tip" n={issue?'—':back-p.lo} d={2}/></>}
    {!issue&&land<36.999&&<Hint>Back shortened to {fmt(land,2)} mm of grip to stay before the next bend or profile change.</Hint>}
    {!issue&&p.approximation&&<Hint warning>Changing oval. The paper outline is approximate. The 3D guide follows both dimensions.</Hint>}
-   {issue?<Hint warning>{issue}</Hint>:<Hint>Keep the printed side out. Align both blue edges at the single {stripeWord(p.id)} stripe and match the double mark to {doubleWord(p.id)}.</Hint>}
+   {issue?<Hint warning>{issue}</Hint>:<Hint>Keep the printed side out. {p.id.startsWith('fb')?'Align both blue edges at the single stripe. '+bladeRib(p.end):`Align both blue edges at the single ${stripeWord(p.id)} stripe and match the double mark to ${doubleWord(p.id)}.`}</Hint>}
   </Section>
   <Section name="Print check">
    <div className="rig"><Printer size={18}/><div><b>{prefs.print.paper} · actual size</b><small>Disable Fit, Scale to fit and Shrink</small></div></div>

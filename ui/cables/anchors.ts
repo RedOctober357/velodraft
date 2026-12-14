@@ -42,19 +42,18 @@ export function fittingCenter({spec:f,mark:m}:FittingPlan){
  return m?xy(f.kind==='guide'?add(m.skin,mul(m.ray,f.width/2)):m.skin):null
 }
 
+function railRadius(t:import('../types').TubeModel,d:number){
+ const j=t.stations.findIndex(x=>x.d>=d),i=j<0?t.stations.length-1:Math.max(1,j)
+ const a=t.stations[i-1],b=t.stations[i]
+ return (a.h+(b.h-a.h)*clamp((d-a.d)/Math.max(.0001,b.d-a.d),0,1))/2
+}
 export function targets(scene:Scene,front:V):Rails{
  const {s,doc}=scene,out:Rails={}
  for(const id of activeIds(doc.design,s)){
-   if(['bb','cbr','sbr'].includes(id))continue
+   if(id.startsWith('f')||['bb','cbr','sbr'].includes(id))continue
    const t=s.tubes[id]
    if(t.length<=.01||t.stations.length<2)continue
-   const radius=(u:number)=>{
-     const d=u*t.length
-     let j=t.stations.findIndex(q=>q.d>=d)
-     if(j<0)j=t.stations.length-1
-     const a=t.stations[Math.max(0,j-1)],b=t.stations[j]
-     return (a.h+(b.h-a.h)*clamp((d-a.d)/Math.max(.0001,b.d-a.d),0,1))/2
-   }
+   const radius=(u:number)=>railRadius(t,u*t.length)
    out[id]={id,name:shopName(id),length:t.length,physical:id!=='ht',stations:t.stations,position:u=>xy(along(t,t.length*u)),radius}
  }
  const line=(id:string,name:string,a:V,b:V,r:number)=>{
@@ -62,7 +61,12 @@ export function targets(scene:Scene,front:V):Rails{
    if(l<.01)return
    out[id]={id,name,length:l,physical:false,stations:[{d:0,p:a},{d:l,p:b}],position:u=>mid(xy(a),xy(b),u),radius:()=>r}
  }
- line('fork','Fork',s.p.crown,front,19)
+ const blade=s.tubes.fbL
+ if(doc.design.forkBuild&&blade){
+   out.fork={id:'fork',name:'Fork · left blade',physical:false,length:blade.length,
+    stations:[...blade.stations].reverse().map(q=>({p:xy(q.p),d:blade.length-q.d})),
+    position:u=>xy(along(blade,(1-u)*blade.length)),radius:u=>railRadius(blade,(1-u)*blade.length)}
+ }else line('fork','Fork',s.p.crown,front,19)
  const f=s.pose||s.motion?.unloaded
  if(f)for(const b of f.bars){
    if(b.class==='plate'||b.code==='BRG'||out[b.code])continue

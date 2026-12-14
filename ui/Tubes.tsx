@@ -1,7 +1,7 @@
 import React,{useState,useMemo,useEffect} from 'react'
 import {Cylinder,ArrowRight,Route,ScanLine,Printer,Box,Save,SlidersHorizontal,BookOpen,Ruler,Check,Settings2,ChevronDown,ArrowRightLeft,Plus,Trash2,BookmarkPlus,FlipHorizontal2,Download,Crosshair,Info,Eye,RotateCw,ClipboardList,ChevronUp} from 'lucide-react'
 import {NumberBox,Num,StandardSelect,Stat,Section,Select,Hint,Switch,Button,IconButton,Segment,Metric,ModalBox} from './Controls'
-import {Tube,TubeModel,activeIds,tubeLabel,profile,shortName,Prefs,Patch,Standard} from './types'
+import {Tube,TubeModel,forkId,activeIds,tubeLabel,profile,shortName,Prefs,Patch,Standard} from './types'
 import {SectionBadge} from './SectionEditor'
 import {crossSize,stationCross,crossName} from './sections'
 import {LengthLink} from './TubeLengths'
@@ -55,7 +55,7 @@ function OD(){
  const [a,b]=endNames(v.data,id),bb=id==='bb',ht=id==='ht'
  const [lock,setLock]=useState(t.h===t.w&&t.h2===t.w2)
  const [same,unify]=useState(t.h===t.h2&&t.w===t.w2)
- const bridge=id==='sbr'||id==='cbr',round=bb||ht||bridge||lock,match=bb||bridge||same
+ const bridge=id==='sbr'||id==='cbr',crown=id.startsWith('fc'),round=bb||ht||bridge||crown||lock,match=bb||bridge||crown||same
  const setDiameter=(side:string,number:number,wide=false)=>{
    const d:Partial<Tube>={}
    if(side==='A'||match){if(!wide)d.h=number;if(round||wide)d.w=number}
@@ -72,13 +72,13 @@ function OD(){
   </>
  }
  return <Section name="Outside profile">
-  {!bb&&!ht&&!bridge&&<Button icon={SlidersHorizontal} kind={t.sections?.length?'subtle':''} onClick={()=>{v.setSub(id);v.setModal('sections')}}>{t.sections?.length?'Edit '+t.sections.length+' sections':'Section editor'}</Button>}
+  {!bb&&!ht&&!bridge&&!crown&&<Button icon={SlidersHorizontal} kind={t.sections?.length?'subtle':''} onClick={()=>{v.setSub(id);v.setModal('sections')}}>{t.sections?.length?'Edit '+t.sections.length+' sections':'Section editor'}</Button>}
   {t.sections?.length?<>{t.sections.map((row,n)=><div key={n} className="profileTiny">
     <SectionBadge row={row}/><span>{compact(row.at,3)} mm</span><b title={crossName(stationCross(row))}>{crossSize(stationCross(row))}</b></div>)}
    <small>From usable A · H × W in mm{t.sectionRef?' · '+t.sectionRef.name+(t.sectionRef.edited?' (edited)':''):''}</small>
   </>:<>
-  {!bb&&!ht&&!bridge&&<Segment label="Section shape" value={round?'round':'oval'} onChange={e=>{setLock(e==='round');if(e==='round')edit({w:t.h,w2:t.h2})}} options={[['round','Round'],['oval','Oval']]}/>}
-  {!bb&&!bridge&&<Switch label="Same size at both ends" value={match} set={n=>{unify(n);if(n)edit({w2:t.w,h2:t.h})}}/>}
+  {!bb&&!ht&&!bridge&&!crown&&<Segment label="Section shape" value={round?'round':'oval'} onChange={e=>{setLock(e==='round');if(e==='round')edit({w:t.h,w2:t.h2})}} options={[['round','Round'],['oval','Oval']]}/>}
+  {!bb&&!bridge&&!crown&&<Switch label="Same size at both ends" value={match} set={n=>{unify(n);if(n)edit({w2:t.w,h2:t.h})}}/>}
   {diameter('A')}
   {!match&&diameter('B')}
   {ht&&<Select label="Head profile" inline value={g.headProfile} set={headProfile=>v.geo({headProfile})} options={[['taper','Straight / taper'],['butted','Relieved center']]}/>}
@@ -196,9 +196,9 @@ function SavedShapes(){
  </Section>
 }
 export function Tubes(){
- const {v,id,t,m,items,stay}=useTube()
+ const {v,id,t,m,items,stay,edit}=useTube()
  const [tab,change]=useState('Profile'),[index,pick]=useState(0)
- const canBend=!['ht','bb','cbr','sbr'].includes(id)
+ const canBend=!forkId(id)&&!['ht','bb','cbr','sbr'].includes(id)
  const panel=tab==='Bends'&&!canBend?'Profile':tab
  const openStay=()=>{v.setStay(id);v.go('Stays')}
  const g=v.g
@@ -206,17 +206,25 @@ export function Tubes(){
   <div className="pinControls">
    <Select value={id} aria="Tube to edit" set={part=>{v.setId(part);pick(0)}} options={items.map(k=>[k,tubeLabel[k]+(k==='cs'||k==='ss'?' · drive':'')] as const)}/>
    <LengthLink id={id} summary/>
+   {forkId(id)&&<><Button icon={Route} kind="subtle" onClick={()=>v.go('Fork builder')}>Open fork builder</Button>
+   {id!=='fs'&&<Hint>Both sides use the same stock. End A is {id.startsWith('fb')?'at the dropout':'at the steerer'}.</Hint>}</>}
   </div>
   <div className="subtabs compactTabs">{['Profile','Walls','Stock',...canBend?['Bends']:[]].map(k=><button key={k} className={k===panel?'active':''} onClick={()=>change(k)}>{k}</button>)}</div>
   <div key={id+panel}>
-   {panel==='Profile'?<OD/>:panel==='Walls'?<Walls/>:panel==='Stock'?<Stock/>:
+   {panel==='Profile'&&id==='fs'?<Section name="Steerer stock">
+     <NumberBox label="Base OD" v={t.h} set={h=>edit({h,w:h})} min={10} convert={v.prefs.unit}/>
+     <Num k="steerer" label="Top OD" min={10}/>
+     {t.h!==t.h2&&<TNum label="Taper above race" k="taper" min={1}/>}
+     <Select label="Material" inline value={t.material} set={material=>edit({material,customDensity:0})} options={['Steel','Stainless','Titanium','Aluminium','Custom']}/>
+     <Hint>The taper starts at the race. Adjust the steerer extension and top cap in Fork builder.</Hint>
+    </Section>:panel==='Profile'?<OD/>:panel==='Walls'?<Walls/>:panel==='Stock'?<Stock/>:
     <Section name="Centerline bends">
      {stay&&<Button icon={Route} kind="subtle" onClick={openStay}>Full stay layout</Button>}
      <BendEditor id={id} active={index} choose={pick}/>
      <WorkPrint what="Bends" label="Bender record"/>
     </Section>}
    {v.s.issues.filter(i=>(i.area===id||stay&&i.area===id.slice(0,2))&&!(i.level==='error'&&panel==='Bends')).map((i,j)=><div key={j} className="issueinset"><Hint warning>{i.text}</Hint></div>)}
-   <SavedShapes/>
+   {id!=='fs'&&<SavedShapes/>}
    <Section name="Frame members" open={false}>
     <Switch label="Top tube" value={g.topPresent} set={topPresent=>v.geo({topPresent})}/>
     <Switch label="Down tube" value={g.downPresent} set={downPresent=>v.geo({downPresent})}/>

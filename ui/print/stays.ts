@@ -141,6 +141,8 @@ export function summary(q:Sheet,x:number,y:number,width:number,items:[string,str
 
 
 // Bench sheet with all stage marks taken from a single reference end.
+import {bendSketch} from '../fork/bends'
+import {carryLine} from '../fork/marks'
 // Run lengths, angles, and corrections are never taken from a projection.
 export function runCard(ctx:PrintCtx,sc:Schedule){
  const {doc,shop}=ctx,id=sc.id
@@ -153,7 +155,7 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
  const f=(n:number)=>fmt(n,ctx.print.precision)
  summary(q,m,start,w,[['3D chord',f(sc.chord)],['Developed',f(sc.developed)],['Blank to mark',sc.provisional?'Hold':fmt(roughLength(sc),2)],['Straight tail',f(sc.remaining)]])
  let y=start+23
- const art=isStay?layout(ctx,id,'both',sc.from==='B'):tubeElevation(ctx,id,sc.from==='B')
+ const art=isStay?layout(ctx,id,'both',sc.from==='B'):id.startsWith('fb')&&tube.bends.length?bendSketch(tube,sc.reverse):tubeElevation(ctx,id,sc.from==='B')
  const available=q.h-2*m-202
  const scale=Math.max(.001,Math.min((w-2)/art.w,Math.max(22,available)/art.h))
  q.place(art,m+(w-art.w*scale)/2,y,scale)
@@ -199,7 +201,7 @@ export function runCard(ctx:PrintCtx,sc:Schedule){
  note(q,{x:m,y,w,h:23},`Look from ${sc.from} toward ${sc.to}   /   Start stripe up   /   Fixed die center at ${clockName}`,[
   'Mark starts and ends from the same edge. Straight is the feed after the previous arc. CLR is centerline radius.',
   'Turn the stock as seen from the starting end. CW is clockwise. CCW is counterclockwise. Flip is a half turn.',
-  Math.abs(sc.farEndRoll)>=.05?`At ${sc.to}, look into ${sc.to} and mark the ${stripeWord(id)} face ${turnWords(sc.farEndRoll,2)} from the carried stripe. Check on scrap.`:
+  id.startsWith('fb')?carryLine(sc):Math.abs(sc.farEndRoll)>=.05?`At ${sc.to}, look into ${sc.to} and mark the ${stripeWord(id)} face ${turnWords(sc.farEndRoll,2)} from the carried stripe. Check on scrap.`:
   'Use a test piece to confirm springback, take-up and minimum clamp length. Compare with the full-size layout.'
  ])
  y+=28
