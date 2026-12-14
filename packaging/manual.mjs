@@ -25,26 +25,41 @@ try{
  const label=([k,title],page)=>'<a href="#'+k+'"><span>'+title+'</span><b>'+num(page)+'</b></a>'
  let page=2,toc=[],topics=''
  for(let [c,rows] of chapters){
-  let block='<article><h2>'+c+'</h2>'
+  const links=[]
   for(let row of rows){
    const [k,title,route,lead,a,b,d,note]=row
    const bench=[2,3,4,5,6,7].includes(toc.length)
-   block+=label(row,++page)
+   links.push(label(row,++page))
    const steps=[a,b,d].map(([h,desc],i)=>'<div><h3><b>'+(i+1)+'</b>'+h+'</h3><p>'+desc+'</p></div>').join('')
    topics+='<section id="'+k+'">'+head(c,page)+'<div class="path">'+route+'</div><h1>'+title+'</h1><p class="lead">'+lead+'</p>'+
     '<div class="pair">'+await pic(k)+'<div class="numbers">'+steps+'</div></div>'+
     '<div class="note '+(bench?'bench':'')+'"><span class="head">'+(bench?'Bench check':'Remember')+'</span><p>'+note+'</p></div>'+foot(page)+'</section>'
   }
-  toc.push(block+'</article>')
+  toc.push({title:c,links})
  }
- // Balance whole chapters across three columns, keeping the page order.
- // The heading with its margins is about 1.7 lesson rows.
- const weight=list=>list.reduce((n,[,rows])=>n+rows.length+1.7,0)
- const parts=(list,a,b)=>[list.slice(0,a),list.slice(a,b),list.slice(b)]
+ // Keep the guide's page numbers and type size stable as chapters grow.
+ // Prefer intact chapters. A long chapter may continue in the next column
+ // if at least three links stay together on each side of the break.
+ const rows=toc.flatMap(({title,links})=>links.map((link,i)=>({title,link,i,n:links.length})))
+ const starts=[0]
+ for(let j=1;j<rows.length;j++)if(!rows[j].i||rows[j].i>=3&&rows[j].n-rows[j].i>=3)starts.push(j)
+ const weight=col=>col.length+1.7*col.filter((row,i)=>!i||!row.i).length
  let best=Infinity,columns=[]
- for(let a=1;a<toc.length-1;a++)for(let b=a+1;b<toc.length;b++){
-   const tallest=Math.max(...parts(chapters,a,b).map(weight))
-   if(tallest<best){best=tallest;columns=parts(toc,a,b)}
+ for(const a of starts)for(const b of starts){
+   if(!a||b<=a||rows[b].title===rows[a].title)continue
+   const cols=[rows.slice(0,a),rows.slice(a,b),rows.slice(b)]
+   const heights=cols.map(weight)
+   const score=Math.max(...heights)+.6*(Number(!!rows[a].i)+Number(!!rows[b].i))
+   if(score>=best)continue
+   best=score
+   columns=cols.map(col=>{
+     const result=[]
+     for(const {title,i,link} of col){
+       if(!result.length||!i)result.push('<article><h2>'+title+(i?' · continued':'')+'</h2>')
+       result[result.length-1]+=link
+     }
+     return result.map(s=>s+'</article>')
+   })
  }
  const contents='<section class="toc" id="toc">'+head('Quick start  /  Windows',2)+'<div class="toc-heading"><h1>Find a workflow</h1><p>Choose a topic. Use Contents at the foot of any page to return here.</p></div><div class="index">'+columns.map(column=>'<div>'+column.join('')+'</div>').join('')+'</div>'+foot(2,'home')+'</section>'
  const cover='<section class="hero" id="home">'+head('Windows  /  Version 1.0',1)+'<div class="opening"><div><div class="intro">Quick start</div><h1>Framebuilder’s<br>guide</h1><p>Design a frame, compare a suspension layout and bring the right setup sheets to the bench.</p><a href="#toc" class="go">Browse the guide &nbsp; ›</a></div>'+
