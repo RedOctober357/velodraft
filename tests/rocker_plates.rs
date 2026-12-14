@@ -401,3 +401,129 @@ fn six_bar_stack_clearance_does_not_replace_a_full_sweep() {
         }
     }
 }
+
+#[test]
+fn mirrored_extensions_change_contact_planes_never_the_pockets() {
+    let base = setup();
+    let outside = patch(
+        &base,
+        json!({"banks":{
+          "D":{"bearing":"6902-E-BO","extension":{"inside":0,"outside":3},"gramsEach":18.2},
+          "C":{"bearing":{"id":15,"od":24,"width":7},"extension":{"inside":0,"outside":3,"diameter":17}}
+        }}),
+    );
+    assert_eq!(outside["version"], 6);
+    assert_eq!(outside, normalize(outside.clone()).unwrap());
+    let p = &report(&outside)[0];
+    let d = at(p, D);
+    let z = d.stack.as_ref().unwrap();
+    close(d.depth, 7.);
+    close(d.floor, 1.);
+    close(z.reach_out, -2.);
+    close(z.race_out, 48.);
+    close(z.race_in, 38.);
+    assert_eq!(z.spacer, [9.; 2]);
+    close(d.bearing.as_ref().unwrap().outer, 96.);
+    assert_eq!(at(p, C).stack.as_ref().unwrap().spacer, [5.5; 2]);
+    assert_eq!(p.fit_holds.len(), 1);
+    assert!(p.fit_holds[0].contains("Measure"));
+    let flip = patch(
+        &outside,
+        json!({"banks":{"D":{"extension":{"outside":0,"inside":3}}}}),
+    );
+    let other = &report(&flip)[0];
+    let j = at(other, D).bearing.as_ref().unwrap();
+    close(j.grams_each, 18.2);
+    assert_eq!(j.mass_source, "entered");
+    close(j.inner, 70.);
+    close(j.outer, 90.);
+    close(j.drive, 41.5);
+    let v = at(other, D).stack.as_ref().unwrap();
+    assert_eq!(v.spacer, [6.; 2]);
+    assert_eq!(v.free, [9.; 2]);
+    close(v.reach_in, -3.);
+    assert!(other.fit_holds.is_empty());
+    close(other.volume.unwrap(), report(&base)[0].volume.unwrap());
+    let outside_seat = patch(
+        &flip,
+        json!({"plates":{"seats":{"D":{"face":"outside","shift":1}}},"banks":{"D":{"extension":{"diameter":25}}}}),
+    );
+    assert!(report(&outside_seat)[0].fit_holds[0].contains("relief"));
+    let ok = patch(
+        &outside_seat,
+        json!({"banks":{"D":{"extension":{"diameter":18}}}}),
+    );
+    let plate = &report(&ok)[0];
+    assert!(plate.fit_holds.is_empty());
+    assert_eq!(at(plate, D).stack.as_ref().unwrap().spacer, [6., 8.]);
+    let too_wide = patch(&ok, json!({"plates":{"seats":{"D":{"supportWidth":71}}}}));
+    assert!(
+        report(&too_wide)[0]
+            .fit_holds
+            .iter()
+            .any(|x| x.contains("negative spacer"))
+    );
+    let reset = patch(
+        &flip,
+        json!({"banks":{"D":{"bearing":"6902"},"C":{"bearing":null}}}),
+    );
+    assert_eq!(reset["version"], 4);
+    let plain = plates::joint(&config(&reset), D);
+    assert_eq!(plain.mass_source, "Enduro");
+    assert!(plain.extension.is_none());
+    assert_eq!(
+        at(&report(&reset)[0], D).stack.as_ref().unwrap().spacer,
+        [9.; 2]
+    );
+}
+
+#[test]
+fn extended_catalog_is_distinct_from_frame_survey_and_requires_orientation() {
+    let base = setup();
+    let all = &*plates::races::PRODUCTS;
+    assert_eq!(all.len(), 13);
+    let mut names = std::collections::BTreeSet::new();
+    for b in all {
+        assert!(names.insert(&b.code));
+        assert!(plates::approved_url(&b.source));
+        assert!(!plates::approved_url(&format!("{}?other", b.source)));
+        assert!(!plates::can_apply(&b.code));
+        assert!(b.id < b.od && b.width < b.span && b.grams_each > 0.);
+        let n = b.span - b.width;
+        for inside in [0., 0.3 * n, n] {
+            let doc = patch(
+                &base,
+                json!({"rocker":12,"banks":{"D":{"bearing":b.code,"count":2,
+                "extension":{"inside":inside,"outside":n-inside,"diameter":b.id+1.}}}}),
+            );
+            let p = &report(&doc)[0];
+            let j = at(p, D).bearing.as_ref().unwrap();
+            assert_eq!(p.fit_holds.is_empty(), b.inner_confirmed, "{}", b.code);
+            close(j.grams_each, b.grams_each);
+            close(j.bearing.width, b.width);
+            close(j.outer - j.inner, 2. * b.span);
+            close(at(p, D).depth, b.width);
+            assert_eq!(j.mass_source, "Enduro");
+        }
+    }
+    for bad in [
+        json!({"bearing":"6902-E"}),
+        json!({"bearing":"6902-E","extension":{"inside":3}}),
+        json!({"bearing":"6902-E","extension":{"inside":-1,"outside":4}}),
+        json!({"bearing":"6902-E","extension":{"inside":0,"outside":2}}),
+        json!({"bearing":"6902-E","extension":{"inside":0,"outside":3,"diameter":28}}),
+        json!({"bearing":"6902-E","extension":{"inside":0,"outside":3,"diameter":15}}),
+        json!({"bearing":"6902-E","extension":{"inside":0,"outside":3},"count":4}),
+        json!({"bearing":"6902","extension":{"inside":1,"outside":0}}),
+        json!({"bearing":{"id":15,"od":28,"width":7},"extension":{"inside":0,"outside":0}}),
+        json!({"extension":{"inside":1,"outside":0}}),
+    ] {
+        assert!(
+            update(&base, &json!({"linkage":{"hardware":{"banks":{"D":bad}}}})).is_err(),
+            "{bad}"
+        );
+    }
+    let mut stray = base.clone();
+    stray["version"] = json!(6);
+    assert!(normalize(stray).is_err());
+}

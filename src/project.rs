@@ -118,7 +118,10 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !(raw["version"]==1||raw["version"]==2||raw["version"]==3||raw["version"]==4||raw["version"]==5){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["format"]!=FORMAT || !(raw["version"]==1||raw["version"]==2||raw["version"]==3||raw["version"]==4||raw["version"]==5||raw["version"]==6){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["version"]==6 && !raw["design"]["linkage"]["hardware"]["banks"].as_object().is_some_and(|m|m.values().any(|b|b["extension"].is_object())) {
+        return Err("Missing inner race projections in the v6 drawing.".into())
+    }
     if raw["version"]==5 && !["window","secondWindow"].iter().any(|key|raw["design"]["linkage"]["hardware"]["plates"][*key].is_object()){
         return Err("Missing rocker opening in the v5 drawing.".into())
     }

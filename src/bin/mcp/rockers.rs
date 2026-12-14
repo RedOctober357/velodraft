@@ -24,15 +24,18 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
     let limits = json!({"id":size(2.,80.),"od":size(5.,130.),"width":size(1.,75.)});
     add(
         "pivot_bearings",
-        "Search the offline pivot bearing study before or after opening a design. Brand and model are substrings, code is an exact family. Dimensions in mm. Zone upper includes rocker hardware. Returns prevalence, dimensions and supplier evidence, never an engineering recommendation. Enable sources for frame-level citations.",
+        "Search the offline pivot bearing study before or after opening a design. Brand and model are substrings, code is an exact family. Dimensions in mm. Zone upper includes rocker hardware. Returns prevalence, dimensions and supplier evidence, never an engineering recommendation. Enable sources for frame-level citations. Set extended true for a separate Enduro product list, filtered by part code or family, id, od and body width or span. The product list makes no frame assignments.",
         json!({"brand":text,"model":text,"zone":{"type":"string","enum":ZONES},"code":text,
-         "id":limits["id"],"od":limits["od"],"width":limits["width"],"sources":{"type":"boolean"}}),
+         "id":limits["id"],"od":limits["od"],"width":limits["width"],"sources":{"type":"boolean"},"extended":{"type":"boolean"}}),
         &[],
         true,
     );
     let bank = json!({"type":"object","additionalProperties":false,
    "properties":{"bearing":{"oneOf":[{"type":"string","enum":plates::available_presets()},
       {"type":"object","additionalProperties":false,"required":["id","od","width"],"properties":limits},{"type":"null"}]},
+      "extension":{"type":["object","null"],"additionalProperties":false,"required":["inside","outside"],
+       "description":"Mirrored inner race projection in mm beyond each outer ring face. Inside faces the bicycle center. Enter both projections explicitly for an extended preset. Optional diameter is the projecting ring OD. Count two per pivot. Null clears measured extension.",
+       "properties":{"inside":size(0.,50.),"outside":size(0.,50.),"diameter":{"type":["number","null"],"minimum":2,"maximum":130}}},
       "gramsEach":{"type":["number","null"],"minimum":0.01,"maximum":5000,"description":"Measured mass of one bearing. Null restores the catalog or scaled estimate. A different part resets the reading."},
       "count":{"type":["integer","null"],"minimum":1,"maximum":8}}});
     let seat = json!({"type":"object","additionalProperties":false,"properties":{
@@ -191,6 +194,30 @@ pub fn search(args: &Value) -> Result<Value, String> {
      "evidence":{"part":"Enduro on the service parts list","model":"Enduro named on the model specification","platform":"Brand listed by Enduro only, frame supplier unconfirmed","listed":"No supplier confirmed"},
      "manufacturerReference":SOURCES["references"]["supplier"]
     });
+    if let Some(extra) = args.get("extended")
+        && extra.as_bool().ok_or("extended must be true or false.")?
+    {
+        let variants: Vec<_> = plates::races::PRODUCTS
+            .iter()
+            .filter(|v| {
+                let family = v.code.split('-').next().unwrap().trim_start_matches("DR");
+                let matches = |key: &str, value: f64| {
+                    args[key].as_f64().is_none_or(|q| (q - value).abs() < 1e-6)
+                };
+                (code.is_empty()
+                    || code == norm(&v.code)
+                    || code == norm(&v.part)
+                    || code == norm(family))
+                    && matches("id", v.id)
+                    && matches("od", v.od)
+                    && (matches("width", v.width) || matches("width", v.span))
+            })
+            .collect();
+        response["extended"] = json!({
+            "parts":variants,
+            "note":"Separate supplier examples, independent of frame, brand and zone. Width is the seat body. Span is total. Confirm the projecting ring, installed direction and projection OD on the actual part. Set bearing to the code, count to 2 and extension.inside + extension.outside to span minus width. If innerConfirmed is false, verify which ring projects and use a measured bearing before clearing fit."
+        });
+    }
     if sources {
         let mut refs = vec![];
         for (g, frames, uses, _) in groups {

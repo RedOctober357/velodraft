@@ -115,3 +115,13 @@
  .rpNav .segments button{padding:5px 8px}
  .rpNav>span{display:none}
 }
+
+.rpRingForm,.rpRingStart{display:grid;gap:6px;min-width:0;margin:9px 0}
+.rpRingStart:has(b),.rpRingForm{background:var(--paper);border:1px solid var(--line);padding:10px;border-radius:9px}
+.rpRingForm{gap:9px}
+.rpRingForm>*{min-width:0;max-width:100%}
+.rpRingForm>svg,.rpRingStart>svg{width:100%;max-height:83px}
+.rpRingForm small,.rpRingStart small{margin:0}
+.rpRingTrial{display:grid;gap:4px;font-size:12px;border-left:3px solid #188379;padding:2px 0 2px 8px}
+.rpRingTrial span{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.rpRingTrial span b{font-variant-numeric:tabular-nums}

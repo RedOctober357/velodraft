@@ -4,8 +4,8 @@ import {C,Sheet,PrintCtx,head,foot,newSheet,table,pageMargin,Box} from '../print
 import {Report as Book} from '../print/report'
 import {tile} from '../print/tile'
 import {Report,Pair,val} from './model'
-import {Plate,Hole,Side,View,outerRim,windowRim,oriented,profileBounds,plateWidth,plateHeight,plateIssues,plateStock,bdims,partName,tagFor,
-  sides,sideName,faceLabel,rightFace,usedFaces,stackColors,stackParts,bearingGroups} from './plates'
+import {Plate,Hole,Side,View,outerRim,windowRim,oriented,profileBounds,plateWidth,plateHeight,plateIssues,plateStock,partName,tagFor,
+  sides,sideName,faceLabel,rightFace,usedFaces,stackColors,stackParts,bearingGroups,envelope,projectionLabel,reachLabel} from './plates'
 import {fixtureHint,requirePlates,plateChecks} from './plateExchange'
 
 const dim=(d:number)=>compact(Math.abs(d)<.0000001?0:d,3)
@@ -249,15 +249,21 @@ function sectionPage(ctx:PrintCtx,p:Plate,r:Report){
      q.text(m+(j?3:col-3),t+row-5.2,n<0?clearance(n):key+mm(n),2.97,n<0?C.red:C.orange,'bold',j?'start':'end',col*.47-3)
    }
    q.tag(start+2.9,t+5.95,h.id,2.86,C.navy)
-   const name=h.bearing?tagFor(h)+'   /   '+bdims(h.bearing.bearing)+' mm':e?.trunnion?'Trunnion · review interface':'Eye bolt   /   '+diameter(h.through)+' mm'
+   const name=h.bearing?tagFor(h)+'   /   '+envelope(h.bearing)+' mm':e?.trunnion?'Trunnion · review interface':'Eye bolt   /   '+diameter(h.through)+' mm'
    q.text(start+8,t+7.1,name,3.44,C.ink,'bold','start',w-col-15)
    const put=(j:number,title:string,value:string,bad=false)=>line(q,start,t+8+(row-12)*j/5,w-col-6,title,value,bad?C.red:C.ink)
    if(x){
      put(1,x.boss?'Frame boss':'Support lug',mm(x.supportWidth)+(x.boss?'':' each'))
      const offset=x.shift===0?'Centered':mm(Math.abs(x.shift))+' to '+(x.shift>0?'drive':'non-drive')
      put(2,x.boss?'Shift':'Position',x.boss?offset:x.join==='outboard'?'Outside plates':'Between plates')
-     put(3,'Reach, in / out',dim(x.reachIn)+' / '+mm(x.reachOut),x.reachIn<0||x.reachOut<0)
-     put(4,'Race span',mm(h.bearing!.outer))
+     const ext=h.bearing?.extension
+     if(ext){
+       put(3,'Projection',projectionLabel(ext))
+       put(4,'Contact, in / out',reachLabel(x.reachIn)+' / '+reachLabel(x.reachOut))
+     }else{
+       put(3,'Reach, in / out',dim(x.reachIn)+' / '+mm(x.reachOut))
+       put(4,'Race span',mm(h.bearing!.outer))
+     }
      put(5,'Support gap L / R',dim(x.free[1])+' / '+mm(x.free[0]),Math.min(...x.free)<0)
    }else if(e){
      put(1,'Mount width',mm(e.occupied-2*e.spacer))
@@ -270,17 +276,19 @@ function sectionPage(ctx:PrintCtx,p:Plate,r:Report){
  let t=y+row*3
  q.text(m,t+4.3,'Bearing list   /   complete linkage',3.52,C.ink,'bold','start',w*.6)
  q.text(m+w,t+4.3,r.hardware.bearings+' total   /   ~ '+val(r.hardware.hardwareMass.bearings,1)+' g   /   count once',3,C.navy,'bold','end',w*.39)
- t=table(q,m,t+7,w,[['Family',-21],['ID × OD × width',-42],['Pivot locations',-41],['Quantity',17],['Est. g',17]],
-    parts.map(({joint:j,count,positions,grams})=>[j.code?partName(j):'Dimensions',bdims(j.bearing),positions.join('  /  '),String(count),val(grams,1)]),{h:6.5})
+ t=table(q,m,t+7,w,[['Family',-21],[parts.some(g=>g.joint.extension)?'ID × OD × body/span':'ID × OD × width',-42],['Pivot locations',-41],['Quantity',17],['Est. g',17]],
+    parts.map(({joint:j,count,positions,grams})=>[j.code?partName(j):'Dimensions',envelope(j),positions.join('  /  '),String(count),val(grams,1)]),{h:6.5})
  t+=6.1
  const key:[string,string][]=[['Plate',stackColors.plate],['Bearing',stackColors.bearing],['Spacer',stackColors.spacer],['Boss or lug',stackColors.support],['Eye',stackColors.eye],['Axle',stackColors.axle]]
+ if(p.holes.some(h=>h.bearing?.extension))key.splice(2,0,['Projection',stackColors.projection])
  for(const [i,[name,tone]] of key.entries()){
    const x=m+w*i/key.length
    q.box(x,t-2.55,3.2,3.2,.12,C.muted,tone)
    q.text(x+5,t,name,2.8,C.ink,'plain','start',w/key.length-6)
  }
  const lines=[
-  'Reach is the distance from the plate face to the race. Pivot spacers include the reach on the support side.',
+  p.holes.some(h=>h.bearing?.extension)?'Mirror each ring. Inward = toward center. Proud = beyond plate. Inset = below plate. Spacers include projection.':
+    'Reach is the distance from the plate face to the race. Pivot spacers include the reach on the support side.',
   'Eye spacers and stand-offs are separate. Side labels refer to the bike, even when you turn a plate over.',
   'Axial dimensions are nominal. Spacer OD, support OD and fasteners are schematic. Confirm the real parts.',
   'Check inner race access, seals, shoulders, bolt engagement, retention and clearance throughout travel.'

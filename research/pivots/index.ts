@@ -1,5 +1,12 @@
 // Sourced suspension bearing records. Dimensions describe the bearing envelope only.
 import survey from './survey.json'
+import races from './races.json'
+
+export {races}
+export type ExtendedRace=typeof races[number]
+export const raceByCode=new Map(races.map(r=>[r.code,r]))
+// Supplier examples and actual build counts must stay separate.
+export const surveyedFamily=(code?:string|null)=>code&&raceByCode.has(code)?code.split('-')[0].replace(/^DR/,''):code
 
 export {survey}
 export type Bearing = typeof survey.bearings[number]

@@ -12,7 +12,8 @@ import {Pivots,BearingStudy,BankFields} from './Bearings'
 import {RockerModel} from './RockerModel'
 import {ShowRocker} from '../scene/rockers'
 import {FaceDrawing,StackDrawing} from './RockerDrawing'
-import {Plate,Hole,Seat,Join,Side,View,PlateSetup,WindowSpec,initialWindow,windowRim,HardwareChange,tagFor,plateTitle,plateStock,plateIssues,zoneGaps,oriented,rightFace} from './plates'
+import {Plate,Hole,Seat,Join,Side,View,PlateSetup,WindowSpec,initialWindow,windowRim,HardwareChange,tagFor,plateTitle,plateStock,plateIssues,zoneGaps,oriented,rightFace,reachLabel} from './plates'
+import {surveyedFamily} from '../../research/pivots'
 import './rockers.css'
 
 type Target='Plates'|'Bearings'|'Study'
@@ -248,7 +249,7 @@ function RockerStation({h,p,browse}:{h:Hole,p:Plate,browse:SelectCode}){
  </Section>
  return <>
   <Section title={id+' · '+nodeName(a,id)}>
-   <BankFields q={h.bearing} browse={()=>browse(h.bearing?.code)}/>
+   <BankFields q={h.bearing} browse={()=>browse(surveyedFamily(h.bearing?.code))}/>
   </Section>
   <Section title="Bearing seat">
    <Select label="Pocket opens on" value={h.face} options={[[ 'inside','Inside · toward bike'],['outside','Outside · away from bike'],['through','Through · centered']]} set={face=>seat({face:face as Hole['face']})}/>
@@ -272,9 +273,9 @@ function RockerStation({h,p,browse}:{h:Hole,p:Plate,browse:SelectCode}){
      <NumberBox label="Non-drive from center" v={k.offsets[id][1]} min={0} max={250} set={v=>shift(1,v)}/>
     </>}
     {x.spacer.map((n,i)=><Metric key={i} label={(i?'Non-drive':'Drive')+(n<0?' overlap':' spacer')} value={mm(Math.abs(n))} bad={n<0}/>)}
-    <Metric label="Inside reach" value={mm(x.reachIn)} bad={x.reachIn<0}/>
-    <Metric label="Outside reach" value={mm(x.reachOut)} bad={x.reachOut<0}/>
-    <small>Reach measures from each plate face to the bearing. The support spacer includes the reach on its side.</small>
+    <Metric label="Inside contact" value={reachLabel(x.reachIn)}/>
+    <Metric label="Outside contact" value={reachLabel(x.reachOut)}/>
+    <small>Inset means below the plate face. Proud means the inner ring extends past it. Spacers already account for both.</small>
   </Section>
  </>
 }

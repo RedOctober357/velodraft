@@ -89,7 +89,14 @@ async def run(exe):
                 assert (await call('pivot_bearings',model='sb140',code='398'))['families'][0]['preset'] is False
                 assert (await call('pivot_bearings',model='steezl'))['sources'][0]['frames'][0]['evidence']=='part'
                 assert len((await call('pivot_bearings',id=15,od=24,width=5))['families'])==1
-                for args in [{'od':-7},{'brand':True},{'zone':'hub'},{'sources':'yes'}]:
+                assert 'extended' not in catalog
+                extended=await call('pivot_bearings',extended=True)
+                assert len(extended['extended']['parts'])==13 and extended['families']==catalog['families']
+                variants=await call('pivot_bearings',extended=True,code='6902',width=10)
+                assert len(variants['extended']['parts'])==3
+                bo=(await call('pivot_bearings',extended=True,code='6902-E-BO'))['extended']['parts']
+                assert len(bo)==1 and bo[0]['span']==10 and bo[0]['width']==7 and bo[0]['innerConfirmed']
+                for args in [{'od':-7},{'brand':True},{'zone':'hub'},{'sources':'yes'},{'extended':'yes'}]:
                     await call('pivot_bearings',fail=True,**args)
                 await call('rocker_study',fail=True)
                 assert (await call('list_projects'))['files']==[]
@@ -475,6 +482,12 @@ async def run(exe):
                 assert trial['bearingCount']==8 and not trial['holds'] and len(trial['plateGaps'])>=8
                 assert abs(trial['hardwareMass']['total']-195.36)<.0001
                 assert trial['hardwareMass']['scaledCount']==4
+                ext={'plates':{},'banks':{'D':{'bearing':'6902-E-BO','count':2,'extension':{'inside':3,'outside':0}}}}
+                variant=await call('rocker_study',hardware=ext)
+                assert not variant['holds'] and variant['rockers'][0]['views'][0]['centers'][0]['pivotSpacer']==6
+                assert variant['pivots'][3]['extension']['inside']==3 and variant['pivots'][3]['outer']==90
+                assert (await call('get_design',group='linkage'))==spec
+                await call('rocker_study',hardware={'banks':{'D':{'bearing':'6902-E-BO'}}},fail=True)
                 weighed=await call('rocker_study',hardware={'plates':{},'banks':{'D':{'gramsEach':16.2}}})
                 assert abs(weighed['hardwareMass']['bearings']-97.42)<.0001
                 assert weighed['pivots'][3]['massSource']=='entered'

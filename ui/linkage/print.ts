@@ -5,7 +5,7 @@ import {PrintCtx,C,Sheet} from '../print/draft'
 import {pt,compact,fmt} from '../math'
 import {fixture} from '../jig'
 import {Bar,Row,Study,Report,Assembly,Pair,nodeName,val,held,xyz} from './model'
-import {bdims,partName} from './plates'
+import {envelope,partName,projectionLabel} from './plates'
 import {extent,tone,channels,Var} from './Plot'
 
 // A pair can share one line only when the entire 3D segment reflects
@@ -149,8 +149,10 @@ export function motionSheets(ctx:PrintCtx,r:Report):Sheet[]{
  if(!h.shockFit&&k.piggy)b.paragraph(`Reservoir OD ${compact(k.canDia)}, length ${compact(k.canLen)}, normal offset ${compact(k.canOffset)}, Z ${compact(k.canSide)}.`)
  b.table(['End','Type','Gap','Mount','Spacer each','Bolt OD','Grip','Residual'],[10,22,14,14,18,14,14,16],h.eyes.map(q=>[q.eye,q.trunnion?'Trunnion':'Through',...[q.gap,q.width,q.spacer,q.bolt,q.grip,q.residual].map(n=>val(n,2))]),6.5,[0,1])
  b.paragraph(`Tab thickness ${compact(k.tab)} mm. ${h.rockers.length?'F grip spans the plates, including stand-offs. E grip spans tabs and gap.':'Grip spans the tabs and gap.'} Verify engagement, threads, seals and spacer positions.`)
- b.heading(h.bearings+' bearings  /  ~ '+val(h.hardwareMass.bearings,1)+' g  /  nominal bore × outside diameter × width')
- b.table(['ID','Family','Envelope','Qty','Bank','Drive Z','Other Z','Inside','Outside'],[9,17,29,10,13,16,16,16,17],h.pivots.map(q=>[q.id,partName(q),bdims(q.bearing),String(q.count),...[q.bank,q.drive,-q.left,q.inner,q.outer].map(n=>val(n,2))]),6.7,[0,1,2])
+ b.heading(h.bearings+' bearings  /  ~ '+val(h.hardwareMass.bearings,1)+' g  /  nominal bore × outside diameter × '+(h.pivots.some(j=>j.extension)?'body/span':'width'))
+ b.table(['ID','Family','Envelope','Qty','Bank','Drive Z','Other Z','Inside','Outside'],[9,17,29,10,13,16,16,16,17],h.pivots.map(q=>[q.id,partName(q),envelope(q),String(q.count),...[q.bank,q.drive,-q.left,q.inner,q.outer].map(n=>val(n,2))]),6.7,[0,1,2])
+ for(const j of h.pivots)if(j.extension)
+    b.paragraph(j.id+'   /   '+partName(j)+'   /   Inner ring mm   /   '+projectionLabel(j.extension)+'   /   Mirror toward and away from bike center.')
  b.paragraph('Bank is the nominal bearing width per side. Inside and outside are measured between race faces. Z gives the center of each bank.')
  for(const p of h.rockers)b.paragraph(`${p.key}  /  2 × ${compact(p.thickness)} mm plates, ${compact(p.gap)} mm between plates, ${compact(p.outer)} mm overall. See the rocker sheets for face orientation, pocket depths and spacers.`)
  for(const issue of h.holds)b.paragraph(issue,C.red)

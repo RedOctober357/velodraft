@@ -57,6 +57,23 @@ pub fn merge_spec(doc: &mut Value, patch: &Value) -> Result<()> {
     {
         fit.remove("measures");
     }
+    // Never copy a part-specific projection or neck diameter to a
+    // replacement. An extended preset must supply its orientation when
+    // first chosen. A patch to the same part may flip just the two faces.
+    if let Some(edits) = patch["hardware"]["banks"].as_object() {
+        for (id, edit) in edits {
+            if let Some(choice) = edit.get("bearing")
+                && let Some(bank) = out["hardware"]["banks"][id].as_object_mut()
+            {
+                let prior = bank.get("bearing").cloned().unwrap_or(Value::Null);
+                let mut next = prior.clone();
+                project::merge(&mut next, choice);
+                if prior != next {
+                    bank.remove("extension");
+                }
+            }
+        }
+    }
     project::merge(&mut out, patch);
     // An entered weight belongs to the selected part. Keep it for count
     // and position edits. Drop it when the effective size or family changes,
@@ -82,7 +99,16 @@ pub fn merge_spec(doc: &mut Value, patch: &Value) -> Result<()> {
             }
             let (code, size, _) = plates::selection(&before, k);
             let (new_code, new_size, _) = plates::selection(&after, k);
-            if (code, size) != (new_code, new_size) {
+            // Neither a flip nor measuring a named part's projecting
+            // ring changes that part. Custom parts are identified by size.
+            let ring = |a: &Assembly| {
+                a.hardware
+                    .banks
+                    .get(id)
+                    .and_then(|b| b.extension)
+                    .map(|e| (e.span(), e.diameter))
+            };
+            if (code, size) != (new_code, new_size) || (code.is_none() && ring(&before) != ring(&after)) {
                 if let Some(bank) = out["hardware"]["banks"][id].as_object_mut() {
                     bank.remove("gramsEach");
                 }

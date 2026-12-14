@@ -5,12 +5,18 @@ use super::*;
 use serde_json::Value;
 use std::sync::LazyLock;
 
+pub mod races;
+
 pub static SOURCES: LazyLock<Value> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../research/pivots/survey.json")).expect("pivot catalog")
 });
 
 pub fn available_presets() -> Vec<&'static str> {
-    CATALOG.keys().map(|s| s.as_str()).collect()
+    CATALOG
+        .keys()
+        .map(|s| s.as_str())
+        .chain(races::PRODUCTS.iter().map(|b| b.code.as_str()))
+        .collect()
 }
 pub fn can_apply(code: &str) -> bool {
     CATALOG.contains_key(code)
@@ -26,7 +32,8 @@ pub fn approved_url(url: &str) -> bool {
             _ => false,
         }
     }
-    url.starts_with("https://") && matches(&SOURCES, url)
+    url.starts_with("https://")
+        && (matches(&SOURCES, url) || races::PRODUCTS.iter().any(|b| b.source == url))
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
@@ -48,6 +55,8 @@ pub enum Choice {
 pub struct Bank {
     pub bearing: Option<Choice>,
     pub count: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub extension: Option<races::Extension>,
     #[serde(rename = "gramsEach", skip_serializing_if = "Option::is_none")]
     pub grams_each: Option<f64>,
 }
@@ -184,8 +193,8 @@ pub fn validate(a: &Assembly) -> Result<()> {
         if let Some(choice) = &bank.bearing {
             match choice {
                 Choice::Catalog(code) => check(
-                    CATALOG.contains_key(code),
-                    "Use an available equal-width bearing preset or enter measured bore, OD and width.",
+                    races::product(code).is_some(),
+                    "Use an available bearing preset or enter measured bore, OD and width.",
                 )?,
                 Choice::Custom(b) => {
                     validate_number(b.id, 2., 80., "bearing bore")?;
@@ -195,6 +204,7 @@ pub fn validate(a: &Assembly) -> Result<()> {
                 }
             }
         }
+        races::validate(a, i, bank)?;
         if let Some(g) = bank.grams_each {
             validate_number(g, 0.01, 5000., "grams per bearing")?;
         }
@@ -222,7 +232,10 @@ pub fn validate(a: &Assembly) -> Result<()> {
         w.validate()?;
     }
     if let Some(w) = s.second_window {
-        check(a.layout == Layout::Six, "A second rocker opening needs a six-bar layout.")?;
+        check(
+            a.layout == Layout::Six,
+            "A second rocker opening needs a six-bar layout.",
+        )?;
         w.validate()?;
     }
     for (tag, seat) in &s.seats {
@@ -274,14 +287,11 @@ pub fn selection(a: &Assembly, k: usize) -> (Option<&str>, Size, u32) {
         }),
         _ => None,
     };
-    let size = code
-        .and_then(|k| CATALOG.get(k))
-        .map(|v| v.0)
-        .unwrap_or(Size {
-            id: h.bearing_id,
-            od: h.bearing_od,
-            width: h.bearing_width,
-        });
+    let size = code.and_then(races::product).map(|v| v.0).unwrap_or(Size {
+        id: h.bearing_id,
+        od: h.bearing_od,
+        width: h.bearing_width,
+    });
     (code, size, n)
 }
 
@@ -294,7 +304,11 @@ pub struct Joint {
     pub count: u32,
     pub drive: f64,
     pub left: f64,
+    /// Combined outer-ring width on one side. The next two dimensions
+    /// refer to the inner-ring contact faces, including any projections.
     pub bank: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub extension: Option<races::Extension>,
     pub inner: f64,
     pub outer: f64,
     pub paired: bool,
@@ -306,15 +320,19 @@ pub fn joint(a: &Assembly, k: usize) -> Joint {
     let bank = bearing.width * count as f64 / 2.;
     let id = KEYS[k];
     let h = &a.hardware;
+    let extension = h.banks.get(id).and_then(|b| b.extension);
+    let e = extension.unwrap_or_default();
     let (grams_each, mass_source) = if let Some(g) = h.banks.get(id).and_then(|b| b.grams_each) {
         (g, "entered")
-    } else if let Some((_, g)) = code.and_then(|code| CATALOG.get(code)) {
-        (*g, "Enduro")
+    } else if let Some((_, g)) = code.and_then(races::product) {
+        (g, "Enduro")
     } else {
         // Unidentified bearings use the original allowance split into 11 g
         // per 12 x 24 x 6 bearing and 16 g of other parts per pivot. This is
         // only a volume-scaled placeholder, never a claim about the brand.
-        let volume = (bearing.od.powi(2) - bearing.id.powi(2)) * bearing.width;
+        let volume = (bearing.od.powi(2) - bearing.id.powi(2)) * bearing.width
+            + e.diameter
+                .map_or(0., |d| (d.powi(2) - bearing.id.powi(2)) * e.span());
         (11. * volume / ((24. * 24. - 12. * 12.) * 6.), "scaled")
     };
     let plate = assembly(a, k);
@@ -333,8 +351,9 @@ pub fn joint(a: &Assembly, k: usize) -> Joint {
         drive,
         left,
         bank,
-        inner: drive + left - bank,
-        outer: drive + left + bank,
+        extension,
+        inner: drive + left - bank - 2. * e.inside,
+        outer: drive + left + bank + 2. * e.outside,
         paired: plate.is_some(),
         grams_each,
         mass_source,
@@ -582,10 +601,22 @@ impl Plate {
             self.warnings.push(format!("{id} uses angular contact. Confirm the opposed contact directions and preload with the supplier."))
         }
         let u = self.gap / 2.;
-        let reach_in = spec.start(t, w);
-        let reach_out = t - reach_in - w;
+        let (holds, notes) = races::checks(&bearing, face, through);
+        self.fit_holds.extend(holds);
+        self.warnings.extend(notes);
+        let projection = bearing.extension.unwrap_or_default();
+        let start = spec.start(t, w);
+        // Positive reach is recessed, negative reach is proud. Only the
+        // outer ring sets the pocket and the thickness of the shoulder.
+        let reach_in = start - projection.inside;
+        let reach_out = t - start - w - projection.outside;
         let race_in = u + reach_in;
-        let race_out = race_in + w;
+        let race_out = u + start + w + projection.outside;
+        if race_in <= EPS {
+            self.fit_holds.push(format!(
+                "{id} inner rings meet or overlap at the bike centerline."
+            ));
+        }
         let boss = k == D || k == G;
         let join = spec.join.unwrap_or(if boss || k == J {
             Join::Inboard

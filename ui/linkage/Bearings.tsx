@@ -6,8 +6,9 @@ import {useV} from '../studio'
 import {useStudy} from './session'
 import {Section,Metric} from './Design'
 import {nodeName,val} from './model'
-import {Bank,Joint,Size,bdims,partName,autoBank} from './plates'
-import {bearingByCode,dimensions,sample,upper,flatPresets,kinds,areas,evidence,title,survey} from '../../research/pivots'
+import {RaceEditor} from './RaceEditor'
+import {Bank,Joint,Size,bdims,partName,autoBank,envelope} from './plates'
+import {bearingByCode,raceByCode,surveyedFamily,dimensions,sample,upper,flatPresets,kinds,areas,evidence,title,survey} from '../../research/pivots'
 
 export function Citation({url,children}:{url:string,children:React.ReactNode}){
  const {problem}=useV()
@@ -17,24 +18,27 @@ export function BankFields({q,browse}:{q:Joint,browse:()=>void}){
  const {a,change}=useStudy(),k=a.hardware,id=q.id
  const bank=k.banks?.[id],b=bank?.bearing
  const update=(at:Bank)=>change({hardware:{banks:{[id]:at}}})
- const measure=(key:keyof Size,v:number)=>update({bearing:{...q.bearing,[key]:v}})
+ const measure=(key:keyof Size,v:number)=>update({bearing:{...q.bearing,[key]:v},...q.extension?{extension:q.extension}:{}})
  const selected=!b?'':typeof b==='string'?b:'measured'
  const example=q.code&&bearingByCode.get(q.code)
+ const special=q.code&&raceByCode.get(q.code)
  return <div className="rpBank">
-   <Select label="Bearing family" value={selected} set={v=>update({bearing:v==='measured'?{...q.bearing}:v||null})}
-    options={[[ '',q.paired?'Plate default · '+autoBank(id):'Shared · '+bdims({id:k.bearingId,od:k.bearingOd,width:k.bearingWidth})],...flatPresets.map(s=>[s.code,s.code+' · '+dimensions(s)] as const),['measured','Custom dimensions']]}/>
+   <Select label="Bearing family" value={selected} set={v=>update({bearing:v==='measured'?{...q.bearing}:v||null,extension:v==='measured'?q.extension??null:null})}
+    options={[[ '',q.paired?'Plate default · '+autoBank(id):'Shared · '+bdims({id:k.bearingId,od:k.bearingOd,width:k.bearingWidth})],...flatPresets.map(s=>[s.code,s.code+' · '+dimensions(s)] as const),...special?[[special.code,special.part] as const]:[],['measured','Custom dimensions']]}/>
    {selected==='measured'?<>
     <NumberBox label="Bearing bore" v={q.bearing.id} min={2} max={80} set={v=>measure('id',v)}/>
     <NumberBox label="Outside diameter" v={q.bearing.od} min={5} max={130} set={v=>measure('od',v)}/>
     <NumberBox label="Bearing width" v={q.bearing.width} min={1} max={75} set={v=>measure('width',v)}/>
-   </>:<div className="rpSize"><b>{bdims(q.bearing)} mm</b><small>Bore × OD × width</small></div>}
-   {q.paired?<Metric label="Bearings" value="1 per plate"/>:<>
+   </>:<div className="rpSize"><b>{envelope(q)} mm</b><small>Bore × OD × {q.extension?'body / span':'width'}</small></div>}
+   <RaceEditor key={JSON.stringify([id,q.bearing,q.code,q.extension])} q={q} update={update}/>
+   {q.paired||q.extension?<Metric label="Bearings" value={q.paired?'1 per plate':'1 per side'}/>:<>
      <NumberBox label="Total at pivot" unit="pcs" min={1} max={8} v={q.count} step={1} set={v=>update({count:Math.round(v)})}/>
      {bank?.count!=null&&<button className="rpLink" onClick={()=>update({count:null})}>Reset to {k.bearingCount} per pivot</button>}
    </>}
    <NumberBox label="Weight each" unit="g" v={q.gramsEach} min={.01} max={5000} step={.1} set={gramsEach=>update({gramsEach})}/>
    {q.massSource==='entered'?<button className="rpLink" onClick={()=>update({gramsEach:null})}>Clear measured weight</button>:
     <small>{q.massSource==='Enduro'?'Enduro part weight':'Estimate scaled from 11 g at 12 × 24 × 6 mm'}. Enter the measured weight of one bearing.</small>}
+   {special&&<div className="rpSource"><Citation url={special.source}>Enduro · {special.part}</Citation>{!special.innerConfirmed&&<small>Verify which ring projects. Choose Custom dimensions for a confirmed bearing.</small>}</div>}
    {example&&<div className="rpSource"><Citation url={example.source}>Enduro · {title(example)}</Citation><small>{example.note}</small></div>}
    <button className="rpLink" onClick={browse}>Compare sizes &amp; frame examples <ArrowRight size={13}/></button>
  </div>
@@ -47,7 +51,7 @@ export function Pivots({id,pick,browse}:PivotsProps){
  return <div className="rpPivots motionColumns">
   <div className="motionSidebar">
    <Section title={q.id+' · '+nodeName(a,q.id)}>
-    <BankFields q={q} browse={()=>browse(q.code)}/>
+    <BankFields q={q} browse={()=>browse(surveyedFamily(q.code))}/>
    </Section>
    <Section title="Shared values" closed>
     {(['bearingId','bearingOd','bearingWidth','bearingCount'] as const).map((key,i)=>
@@ -64,7 +68,7 @@ export function Pivots({id,pick,browse}:PivotsProps){
      <div className="rpJointList">{h.pivots.map(j=><button key={j.id} aria-pressed={q.id===j.id} onClick={()=>pick(j.id)}>
       <b className="rpBadge">{j.id}</b>
       <span><b>{nodeName(a,j.id)}</b><small>{j.paired?'One per plate':k.banks?.[j.id]?.bearing?'Individual size':'Shared size'}</small></span>
-      <span><b>{j.code?partName(j):k.banks?.[j.id]?.bearing?'Custom':'Shared'}</b><small>{bdims(j.bearing)} mm</small></span>
+      <span><b>{j.code?partName(j):k.banks?.[j.id]?.bearing?'Custom':'Shared'}</b><small>{envelope(j)} mm</small></span>
       <span className="rpWeight"><b>{j.count} × {val(j.gramsEach,2)} g</b><small>{j.massSource==='Enduro'?'Catalog':j.massSource==='entered'?'Measured':'Estimated'}</small></span>
       <span className="rpWeight"><b>{val(j.count*j.gramsEach,1)} g</b><small>Total</small></span>
      </button>)}</div>
@@ -81,7 +85,7 @@ export function Pivots({id,pick,browse}:PivotsProps){
       <thead><tr><th>Pivot</th><th>Drive</th><th>Non-drive</th><th>Per side</th><th>Inside gap</th><th>Overall</th></tr></thead>
       <tbody>{h.pivots.map(j=><tr key={j.id}><td>{j.id}</td>{[j.drive,j.left,j.bank,j.inner,j.outer].map((n,i)=><td key={i} className={n<0?'flagged':''}>{val(n,2)}</td>)}</tr>)}</tbody>
      </table>
-     <small>Drive and non-drive are center distances to each bearing bank. Per side is total bearing width on that side. Check the spacer and shoulder details on the plate.</small>
+     <small>Drive and non-drive are center distances to each bearing bank. Per side is the combined body width. Inside gap and overall include projecting inner rings. Check both shoulders on the plate.</small>
      {h.holds.map((msg,i)=><Hint key={i} warning>{msg}</Hint>)}
     </div>
     <div className="rpSpread"><Button onClick={()=>show('Hardware')}>Shock hardware</Button><Button onClick={()=>show('Clearances')}>Position the pivots across the frame</Button></div>
@@ -120,7 +124,7 @@ export function BearingStudy({id,pick,code,setCode,applied}:Omit<PivotsProps,'br
  const available=b&&flatPresets.includes(b)
  const apply=()=>{
    if(!available)return
-   change({hardware:{banks:{[q.id]:{bearing:b.code}}}})
+   change({hardware:{banks:{[q.id]:{bearing:b.code,extension:null}}}})
    applied()
  }
  return <div className="rpCatalog">

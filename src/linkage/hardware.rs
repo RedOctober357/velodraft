@@ -537,6 +537,13 @@ pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
     let piv = plates::joints(a);
     let count = piv.iter().map(|j| j.count).sum::<u32>();
     for bank in &piv {
+        if !bank.paired && bank.extension.is_some() {
+            holds.extend(plates::races::checks(bank, plates::Face::Through,bank.bearing.od).0);
+            let inside=bank.bank/2.+bank.extension.unwrap().inside;
+            if bank.drive.min(bank.left)<inside && bank.inner>0. {
+                holds.push(format!("{} inner race crosses the bike centerline. Verify the offset.", bank.id));
+            }
+        }
         if bank.inner <= 0. {
             holds.push(format!("{} has no room between bearing banks.", bank.id))
         }

@@ -1,10 +1,10 @@
 import type {Report} from './model'
-import {bearingByCode} from '../../research/pivots'
+import {bearingByCode,raceByCode} from '../../research/pivots'
 import {Scene} from '../types'
 import {compact,pt} from '../math'
 import {Drawing} from '../output/dxf'
 import type {DataTable,Cell} from '../output/csv'
-import {Plate,Side,View,plateIssues,sideName,outerRim,windowRim,oriented,profileBounds,rightFace,sides,partName,tagFor,plateWidth,plateHeight,usedFaces} from './plates'
+import {Plate,Side,View,plateIssues,sideName,outerRim,windowRim,oriented,profileBounds,rightFace,sides,partName,ringSpan,tagFor,plateWidth,plateHeight,usedFaces} from './plates'
 
 export const rockerStatus=(p:Plate)=>plateIssues(p).length?'HOLD':'Mock-up only'
 export function requirePlates(r:Report){
@@ -22,12 +22,16 @@ export function fixtureHint(p:Plate,side:Side,view:View){
  return `${p.key[0]} = zero   /   ${p.key[1]} right   /   ${p.key[2]} ${Math.abs(y)<.00001?'on datum':y<0?'below':'above'}`
 }
 
+const projectionColumns=['Body + projections mm','Projection toward center mm','Projection away from center mm','Projecting ring OD mm']
+type Pivot=Report['hardware']['pivots'][number]
+const projectionCells=(j?:Pivot|null)=>j?[ringSpan(j),j.extension?.inside??0,j.extension?.outside??0,j.extension?.diameter]:[null,null,null,null]
 export function bearingTable(ctx:Scene):DataTable{
  const joints=ctx.s.motion?.unloaded.joints||[]
- const plates=ctx.s.motion?.rockers||[]
- return {title:'Pivot bearings',columns:['Design','Revision','Pivot','Family','Total qty','Bore mm','OD mm','Width mm','Plate pair','Bank width per side mm','Bank center drive Z mm','Bank center non-drive Z mm','Inner gap mm','Outside span mm','Purpose','Weight per bearing g','All bearings at pivot g','Weight source','Reference variant','Reference URL'],
+ const plates=ctx.s.motion?.rockers||[],extra=joints.some(j=>j.extension)
+ return {title:'Pivot bearings',columns:['Design','Revision','Pivot','Family','Total qty','Bore mm','OD mm','Width mm','Plate pair','Bank width per side mm','Bank center drive Z mm','Bank center non-drive Z mm','Inner gap mm','Outside span mm','Purpose','Weight per bearing g','All bearings at pivot g','Weight source','Reference variant','Reference URL',...extra?projectionColumns:[]],
   rows:joints.map(j=>[ctx.doc.name,ctx.doc.revision,j.id,j.code?partName(j):ctx.doc.design.linkage?.hardware.banks?.[j.id]?.bearing?'Custom':'Shared',j.count,j.bearing.id,j.bearing.od,j.bearing.width,
-    plates.find(p=>p.key.includes(j.id))?.key||'',j.bank,j.drive,-j.left,j.inner,j.outer,'Nominal dimensions only. Verify actual part and retention.',j.gramsEach,j.gramsEach*j.count,j.massSource,j.code?bearingByCode.get(j.code)?.variant??'':'',j.code?bearingByCode.get(j.code)?.source??'':''])}
+    plates.find(p=>p.key.includes(j.id))?.key||'',j.bank,j.drive,-j.left,j.inner,j.outer,'Nominal dimensions only. Verify actual part and retention.',j.gramsEach,j.gramsEach*j.count,j.massSource,j.code?bearingByCode.get(j.code)?.variant??raceByCode.get(j.code)?.part??'':'',j.code?(bearingByCode.get(j.code)??raceByCode.get(j.code))?.source??'':'',
+    ...extra?projectionCells(j):[]])}
 }
 
 // One row for each physical hole. Two coordinate columns describe the same
@@ -35,6 +39,7 @@ export function bearingTable(ctx:Scene):DataTable{
 export function rockerTable(ctx:Scene,r:Report):DataTable{
  const rows:Cell[][]=[]
  const openings=r.hardware.rockers.some(p=>p.window)
+ const extended=r.hardware.rockers.some(p=>p.holes.some(h=>h.bearing?.extension))
  const checks=plateChecks(r).map(g=>g.check+' '+g.side+' '+compact(g.value,3)+' mm').join(' / ')
  for(const p of requirePlates(r))for(const side of sides){
     const s=side==='drive'?0:1
@@ -49,14 +54,15 @@ export function rockerTable(ctx:Scene,r:Report):DataTable{
          x?.reachIn,x?.reachOut,x?.free[s],x&&spacer!=null&&spacer>=0?spacer:null,!x&&spacer!=null&&spacer>=0?spacer:null,
          !x?p.eye?.spacer:null,spacer!=null&&spacer<0?-spacer:null,p.gap,p.outer,p.thickness,p.radius,h.edge,
          plateWidth(p),plateHeight(p),p.mass===null?null:p.mass/2,plateIssues(p).join(' / '),p.warnings.join(' / '),checks,
-         ...openings?[p.window?.radius,p.window?.edge,p.window?.webs[p.holes.indexOf(h)],p.window?.saved]:[]])
+         ...openings?[p.window?.radius,p.window?.edge,p.window?.webs[p.holes.indexOf(h)],p.window?.saved]:[],
+         ...extended?projectionCells(h.bearing):[]])
     }
  }
  return {title:'Rocker plates',columns:['Design','Revision','Pair','Plate side','Hole','Status','XY zero','X points toward',
      'Inside face X mm','Inside face Y mm','Outside face X mm','Outside face Y mm','Bike top-out X mm','Bike top-out Y mm',
      'Through diameter mm','Pocket face','Pocket diameter mm','Depth mm','Floor mm','Radial land mm','Recess mm','Part','Bearing bore mm','Bearing OD mm','Bearing width mm',
      'Support','Mount side','Support width mm','Reach from inside mm','Reach from outside mm','Support clearance mm','Pivot spacer mm','Eye stand-off mm','Eye spacer mm','Overlap mm',
-     'Pair gap mm','Pair outside mm','Stock thickness mm','Corner radius mm','Edge margin mm','Envelope X mm','Envelope Y mm','Single plate g (repeated)','Holds','Warnings','Below-target plate gaps',...openings?['Window R mm','Window rim mm','Web to window mm','Pair savings g (repeated)']:[]],rows}
+     'Pair gap mm','Pair outside mm','Stock thickness mm','Corner radius mm','Edge margin mm','Envelope X mm','Envelope Y mm','Single plate g (repeated)','Holds','Warnings','Below-target plate gaps',...openings?['Window R mm','Window rim mm','Web to window mm','Pair savings g (repeated)']:[],...extended?projectionColumns:[]],rows}
 }
 
 // One row per physical arc per side, seen from the same face as the

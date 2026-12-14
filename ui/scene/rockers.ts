@@ -24,7 +24,7 @@ function flat(surface:V[],rings:V[][]){
  }
 }
 const plateColor='#405776'
-const palette={plate:plateColor,spacer:'#dd883f',support:'#8193a8',axle:color.aluminum,bearing:'#416b94',eye:'#668f8a'}
+const palette={plate:plateColor,spacer:'#dd883f',support:'#8193a8',axle:color.aluminum,bearing:'#416b94',projection:'#16887d',eye:'#668f8a'}
 
 // Revolved steps use the same plate faces and axial limits as the section.
 // No material is left across a bore. Return before emitting any triangles
@@ -64,7 +64,7 @@ export function boredPlate(s:Shell,face:Cheek,p:Plate,apart=0,tone=plateColor){
 // stays between its inner and outer seats, including mixed-face setups.
 function layer(h:Hole,b:Block){
  if(!b.side)return 0
- if(b.kind==='bearing')return h.face==='outside'?4:2
+ if(b.kind==='bearing'||b.kind==='projection')return h.face==='outside'?4:2
  if(b.kind==='support')return h.stack?.join==='outboard'?6:0
  if(b.kind==='spacer'){
     if(!h.stack)return 1

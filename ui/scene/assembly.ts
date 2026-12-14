@@ -111,6 +111,20 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
        const joint=frame.joints?.find(j=>j.id===id),bearing=joint?.bearing||bearingAt(h,id)
        const [a,b]=joint?[joint.drive,joint.left]:h.offsets[id],q=xyz(p[id])
        const pad=Math.max(joint?joint.bank/2:bearing.width*h.bearingCount/4,h.od/2,...faces.filter(f=>f.id.includes(id)).map(f=>f.thickness/2))
+       if(joint?.extension){
+         const e=joint.extension,neck=e.diameter?e.diameter/2:(bearing.id+(bearing.od-bearing.id)*.28)/2
+         const half=bearing.width/2,reach=Math.max(pad,half+e.inside,half+e.outside)
+         for(const sign of [1,-1]){
+           const z=sign===1?a:-b
+           annulus(shell,q,bearing.od/2+2,bearing.od/2,z,2*pad,color.dark,identity,32)
+           annulus(shell,q,bearing.od/2,bearing.id/2,z,bearing.width,color.steel,identity,32)
+           for(const [dir,length] of [[1,e.outside],[-1,e.inside]])if(length>0)
+             annulus(shell,q,neck,bearing.id/2,z+sign*dir*(half+length/2),length,'#16887d',identity,32)
+           if(!['A','D','G'].includes(id))shell.cylinder(off(q,0,0,z-reach-2),off(q,0,0,z+reach+2),bearing.id/2,color.band,16)
+         }
+         if(['A','D','G'].includes(id))shell.cylinder(off(q,0,0,-b-reach-2),off(q,0,0,a+reach+2),bearing.id/2,color.band,16)
+         continue
+       }
        for(const z of [a,-b]){
          annulus(shell,q,bearing.od/2+2,bearing.id/2,z,2*pad+1.4,color.dark,identity,32)
          annulus(shell,q,bearing.od/2-1,bearing.id/2,z+Math.sign(z)*(pad+1),1.1,color.steel,identity,32)

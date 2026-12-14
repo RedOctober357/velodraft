@@ -1,0 +1,145 @@
+[
+  {
+    "code": "6902-E",
+    "part": "6902 LLU MAX-E",
+    "id": 15,
+    "od": 28,
+    "width": 7,
+    "span": 10,
+    "gramsEach": 17.5,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/products/6902-llu-max-e"
+  },
+  {
+    "code": "6902-E-BO",
+    "part": "6902 LLU MAX-E BO",
+    "id": 15,
+    "od": 28,
+    "width": 7,
+    "span": 10,
+    "gramsEach": 17.5,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/products/6902-llu-max-e-bo"
+  },
+  {
+    "code": "6902-E-BOSL",
+    "part": "6902 LLU MAX-E BOSL",
+    "id": 15,
+    "od": 28,
+    "width": 7,
+    "span": 10,
+    "gramsEach": 15.85,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/products/6902-llu-max-e-bosl"
+  },
+  {
+    "code": "6901-E",
+    "part": "6901 LLU MAX-E",
+    "id": 12,
+    "od": 24,
+    "width": 6,
+    "span": 9,
+    "gramsEach": 10.88,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/products/bb-6901-llu-max-e"
+  },
+  {
+    "code": "6903-E",
+    "part": "6903 LLU MAX-E",
+    "id": 17,
+    "od": 30,
+    "width": 7,
+    "span": 10,
+    "gramsEach": 19,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/products/6903-llu-max-e"
+  },
+  {
+    "code": "6900-E",
+    "part": "6900 LLU MAX-E",
+    "id": 10,
+    "od": 22,
+    "width": 6,
+    "span": 9,
+    "gramsEach": 10,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/products/6900-llu-max-e"
+  },
+  {
+    "code": "6900-E-BO",
+    "part": "6900 LLU MAX-E BO",
+    "id": 10,
+    "od": 22,
+    "width": 6,
+    "span": 9,
+    "gramsEach": 10,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/products/6900-llu-max-e-bo"
+  },
+  {
+    "code": "6800-E",
+    "part": "6800 LLU MAX-E",
+    "id": 10,
+    "od": 19,
+    "width": 5,
+    "span": 8,
+    "gramsEach": 5.06,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/products/6800-llu-max-e"
+  },
+  {
+    "code": "6802-E-BO",
+    "part": "6802 LLU MAX-E BO",
+    "id": 15,
+    "od": 24,
+    "width": 5,
+    "span": 7,
+    "gramsEach": 6.83,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/products/6802-llu-max-e-bo"
+  },
+  {
+    "code": "3802-E",
+    "part": "3802 LLU MAX-E",
+    "id": 15,
+    "od": 24,
+    "width": 7,
+    "span": 10,
+    "gramsEach": 10.51,
+    "innerConfirmed": false,
+    "source": "https://cycling.endurobearings.com/products/3802-llu-max-e"
+  },
+  {
+    "code": "3802-E-BO",
+    "part": "3802 LLU MAX-E BO",
+    "id": 15,
+    "od": 24,
+    "width": 7,
+    "span": 10,
+    "gramsEach": 10.96,
+    "innerConfirmed": false,
+    "source": "https://cycling.endurobearings.com/products/3802-llu-max-e-bo"
+  },
+  {
+    "code": "398-E",
+    "part": "398 LLU MAX-E",
+    "id": 8,
+    "od": 19,
+    "width": 10,
+    "span": 11,
+    "gramsEach": 7.12,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/en-ca/products/398-llu-max-e"
+  },
+  {
+    "code": "DR10177-E",
+    "part": "DR 10177 2RS MAX",
+    "id": 10,
+    "od": 17,
+    "width": 6,
+    "span": 7,
+    "gramsEach": 5.45,
+    "innerConfirmed": true,
+    "source": "https://cycling.endurobearings.com/products/dr-10177-2rs-max"
+  }
+]

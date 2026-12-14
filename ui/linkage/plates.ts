@@ -1,18 +1,19 @@
 import type {Pair,Study,Kit} from './model'
-import {bearingByCode} from '../../research/pivots'
+import {bearingByCode,raceByCode} from '../../research/pivots'
 import {pinHull} from './hull'
 import {compact} from '../math'
 export type Face='inside'|'outside'|'through'
 export type Join='inboard'|'outboard'
 export type Size={id:number,od:number,width:number}
-export type Bank={bearing?:string|Size|null,count?:number|null,gramsEach?:number|null}
+export type Extension={inside:number,outside:number,diameter?:number|null}
+export type Bank={bearing?:string|Size|null,count?:number|null,gramsEach?:number|null,extension?:Extension|null}
 export type Seat={face?:Face,land?:number,recess?:number,supportWidth?:number|null,shift?:number,join?:Join|null}
 export type WindowSpec={rim:number,seatWeb:number,radius:number}
 export type Opening={centers:Pair[],radius:number,edge:number,webs:number[],area:number,perimeter:number,saved:number}
 export const initialWindow:WindowSpec={rim:14,seatWeb:7,radius:7}
 export type PlateSetup={enabled:boolean,window?:WindowSpec|null,secondWindow?:WindowSpec|null,gap:number,secondGap:number,edge:number,minimumWeb:number,density:number,seats:Record<string,Seat>}
 export type HardwareChange=Partial<Omit<Kit,'plates'|'shockFit'>>&{plates?:Partial<PlateSetup>|null,shockFit?:Partial<import('./fit').ShockFit>|null}
-export type Joint={id:string,code:string|null,bearing:Size,count:number,drive:number,left:number,bank:number,inner:number,outer:number,paired:boolean,gramsEach:number,massSource:'Enduro'|'entered'|'scaled'}
+export type Joint={id:string,code:string|null,bearing:Size,count:number,drive:number,left:number,bank:number,extension?:Extension,inner:number,outer:number,paired:boolean,gramsEach:number,massSource:'Enduro'|'entered'|'scaled'}
 export type Stack={boss:boolean,join:Join,supportWidth:number,shift:number,contact:Pair,spacer:Pair,free:Pair,raceIn:number,raceOut:number,reachIn:number,reachOut:number}
 export type Hole={id:string,local:Pair,world:Pair,through:number,diameter:number,edge:number,face:Face,land:number,depth:number,floor:number,recess:number,bearing:Joint|null,stack:Stack|null}
 export type Tie={ends:string,length:number,web:number}
@@ -25,11 +26,17 @@ export type Side='drive'|'non-drive'
 export type View='inside'|'outside'
 export const bdims=(b:Size)=>[b.id,b.od,b.width].map(n=>compact(n,3)).join(' × ')
 export const partName=(j:Joint)=>j.code?(bearingByCode.get(j.code)?.variant.startsWith('DR ')?'DR ':'')+j.code:'Custom'
-export const codeName=(j:Joint)=>partName(j)+' · '+bdims(j.bearing)
+export const ringSpan=(j:Joint)=>j.bearing.width+(j.extension?.inside??0)+(j.extension?.outside??0)
+export const envelope=(j:Joint)=>bdims(j.bearing)+(j.extension?'/'+compact(ringSpan(j),3):'')
+export const codeName=(j:Joint)=>partName(j)+' · '+envelope(j)
+export const reachLabel=(n:number)=>Math.abs(n)<1e-7?'Flush':compact(Math.abs(n),3)+' mm '+(n>0?'inset':'proud')
+export const projectionLabel=(e:Extension)=>compact(e.inside,3)+' inward · '+compact(e.outside,3)+' outward · '+(e.diameter?'Ø'+compact(e.diameter,3):'OD unknown')
 export function bearingGroups(joints:Joint[]){
  const groups=new Map<string,{joint:Joint,count:number,grams:number,positions:string[]}>()
  for(const j of joints){
-   const key=JSON.stringify([j.code,j.bearing.id,j.bearing.od,j.bearing.width])
+   const e=j.extension
+   const extra=e?[...([e.inside,e.outside].sort((a,b)=>a-b)),e.diameter]:[]
+   const key=JSON.stringify([j.code,j.bearing.id,j.bearing.od,j.bearing.width,...extra])
    const row=groups.get(key)??{joint:j,count:0,grams:0,positions:[] as string[]}
    row.count+=j.count
    row.grams+=j.count*j.gramsEach
@@ -39,7 +46,7 @@ export function bearingGroups(joints:Joint[]){
  return [...groups.values()]
 }
 export const bearingList=(joints:Joint[])=>bearingGroups(joints).map(({joint:j,count,positions})=>
-  count+' × '+(j.code?partName(j):bdims(j.bearing)+' mm')+' ('+positions.join('/')+')').join(' · ')
+  count+' × '+(j.code?partName(j):envelope(j)+' mm')+' ('+positions.join('/')+')').join(' · ')
 export const plateTitle=(p:Plate)=>p.key==='DCJ'?'Main rocker':p.key==='GHF'?'Shock rocker':'Rocker'
 export const plateIssues=(p:Plate)=>[...p.cutHolds,...p.fitHolds]
 export const plateWidth=(p:Plate)=>p.high[0]-p.low[0]
@@ -94,15 +101,15 @@ export const autoBank=(id:string)=>['D','G'].includes(id)?'6902':id==='J'?'6901'
 export const plateJoint=(k:Kit,id:string)=>k.plates?.enabled&&'CDGHJ'.includes(id)
 export function bearingAt(h:Kit,id:string):Size{
  const sel=h.banks?.[id]?.bearing??(plateJoint(h,id)?autoBank(id):null)
- const b=typeof sel==='string'?bearingByCode.get(sel):sel
+ const b=typeof sel==='string'?bearingByCode.get(sel)??raceByCode.get(sel):sel
  return b||{id:h.bearingId,od:h.bearingOd,width:h.bearingWidth}
 }
 
 // Dimensions are axial. Bearing races, supported lugs and spacer outside
 // diameters are illustrative unless a measured radial profile is supplied.
-export type BlockKind='plate'|'bearing'|'support'|'spacer'|'eye'|'axle'
+export type BlockKind='plate'|'bearing'|'projection'|'support'|'spacer'|'eye'|'axle'
 export type Block={z0:number,z1:number,r0:number,r1:number,kind:BlockKind,side:-1|0|1}
-export const stackColors:Record<BlockKind,string>={plate:'#d1dfeb',bearing:'#426891',support:'#8d9dad',spacer:'#f39759',eye:'#88bfb6',axle:'#e7ecf2'}
+export const stackColors:Record<BlockKind,string>={plate:'#d1dfeb',bearing:'#426891',projection:'#188379',support:'#8d9dad',spacer:'#f39759',eye:'#88bfb6',axle:'#e7ecf2'}
 export function stackParts(p:Plate,h:Hole){
  const blocks:Block[]=[]
  const put=(kind:BlockKind,side:Block['side'],start:number,end:number,ri:number,ro:number)=>{
@@ -124,7 +131,13 @@ export function stackParts(p:Plate,h:Hole){
    put('plate',sign,u,a,relief,top)
    put('plate',sign,b,v,relief,top)
    if(real){
-     put('bearing',sign,real.raceIn,real.raceOut,bore,top)
+     const e=h.bearing?.extension,inner=real.raceIn+(e?.inside??0),outer=real.raceOut-(e?.outside??0)
+     put('bearing',sign,inner,outer,bore,top)
+     if(e){
+       const neck=e.diameter?e.diameter/2:bore+(top-bore)*.28
+       if(e.inside)put('projection',sign,real.raceIn,inner,bore,neck)
+       if(e.outside)put('projection',sign,outer,real.raceOut,bore,neck)
+     }
      const z=real.contact[j],gap=real.spacer[j]
      const out=real.join==='outboard',start=out?z:z-real.supportWidth
      if(!real.boss)put('support',sign,start,start+real.supportWidth,bore,Math.max(r+1.7,top*.94))
