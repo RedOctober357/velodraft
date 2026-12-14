@@ -12,6 +12,10 @@ args=args.parse_args()
 
 def run(*command,env=None):
     subprocess.run(list(map(str,command)),check=True,cwd=root,env=env)
+def verify_examples(folder):
+    names=json.loads((root/'packaging/example-files.json').read_text('utf8'))
+    assert len(set(names))==len(names) and sorted(p.stem for p in folder.glob('*.velo'))==sorted(names), 'Check the example inventory before capturing the guide.'
+
 def verify(folder):
     for f in folder.rglob('*'):
         if f.is_symlink() or not (f.is_dir() or f.is_file()):
@@ -25,7 +29,7 @@ def verify(folder):
             if any(word.encode(enc) in data for enc in ['utf-8','utf-16le']):
                 raise ValueError(f'Local path embedded in {f.name}. Check release flags.')
         if not data:raise ValueError(f)
-    assert len(list((folder/'Example designs').glob('*.velo')))==25
+    verify_examples(folder/'Example designs')
     assert len(list((folder/'Samples').glob('*.pdf')))>=7
     assert {f.name for f in folder.rglob('*.exe')}=={'Velodraft.exe','velodraft-mcp.exe'}
     assert (folder/'Quick start.pdf').stat().st_size>1_000_000
@@ -76,6 +80,7 @@ def release(scratch,dest):
     shutil.copyfile(root/'packaging'/'start.txt',folder/'START HERE.txt')
     run('node','packaging/history.mjs','--portable',folder/'Changelog.txt')
     run(py,'packaging/examples.py',examples)
+    verify_examples(examples)
     run(py,'packaging/notices.py',folder/'Third-party notices.txt')
     run('node','packaging/samples.mjs',examples,folder/'Samples')
     run('node','research/pivots/study.mjs',folder/'Samples'/'Pivot-bearings.pdf')
