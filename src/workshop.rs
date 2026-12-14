@@ -42,8 +42,15 @@ fn flags(v:&Value,keys:&str)->Check{
     }
     Ok(())
 }
-fn jig(v:&Value)->Check{
-    fields(v,"fixture","mirror name range adapter shim measured face htx hty dax day seat diff raw bare left right")?;
+pub static FIXTURES:LazyLock<Value>=LazyLock::new(||serde_json::from_str(include_str!("fixtures.json")).unwrap());
+pub fn check_jig(v:&Value)->Check{
+    if let Some(system)=v.get("system"){
+        if !system.as_str().is_some_and(|s|FIXTURES.get(s).is_some()){return Err("Unknown fixture system.".into())}
+    }
+    ranges(v,"?headAngle ?seatAngle ?armAngle",-90.,90.)?;
+    ranges(v,"?arm",-2000.,2000.)?;
+    ranges(v,"?extension ?normal",-500.,500.)?;
+    fields(v,"fixture","system headAngle seatAngle arm armAngle extension normal mirror name range adapter shim measured face htx hty dax day seat diff raw bare left right")?;
     flags(v,"bare ?mirror")?;
     text(v,"name",100,false)?;
     options(v,"face","bottom middle top")?;
@@ -54,7 +61,7 @@ fn jig(v:&Value)->Check{
     ranges(v,"?shim",0.01,50.)?;
     ranges(v,"left right",0.,200.)?;
     if let Some(r)=v.get("range") {
-        fields(r,"scale ranges","htx hty dax day seat diff")?;
+        fields(r,"scale ranges","htx hty dax day seat diff headAngle seatAngle arm armAngle")?;
         for limit in r.as_object().unwrap().values(){
             fields(limit,"scale limits","lo hi")?;
             ranges(limit,"?lo ?hi",-100000.,100000.)?;
@@ -375,7 +382,7 @@ pub fn check(v:&Value)->Check{
     if !p["precision"].as_u64().is_some_and(|n|n<=4){return Err("Check drawing precision.".into())}
     text(p,"stamp",80,false)?;
     let s=&v["shop"];
-    fields(s,"shop settings","jigs applyShop dieClock dies chosen jig angle guide schedule saws slayer")?;
+    fields(s,"shop settings","jigMemory jigs applyShop dieClock dies chosen jig angle guide schedule saws slayer")?;
     flags(s,"?applyShop")?;
     crate::slayer::read(&s["slayer"])?;
     if let Some(c)=s.get("saws"){
@@ -399,11 +406,17 @@ pub fn check(v:&Value)->Check{
     if a.get("reserve").is_some(){range(a,"reserve",0.,500.)?;}
     flags(a,"reverse fromTips")?;
     ranges(a,"lead extra",0.,2000.)?;
-    jig(&s["jig"])?;
+    check_jig(&s["jig"])?;
+    if let Some(saved)=s.get("jigMemory"){
+        for (key,setup) in saved.as_object().ok_or("Invalid stored fixture settings.")?{
+            check_jig(setup)?;
+            if key!=setup["system"].as_str().unwrap_or("creator"){return Err("Mismatched fixture setup.".into())}
+        }
+    }
     if let Some(list)=s.get("jigs"){
         let mut names=HashSet::new();
         for j in list.as_array().ok_or("Missing fixture list.")?{
-            jig(j)?;
+            check_jig(j)?;
             if !names.insert(text(j,"name",100,true)?){return Err("Duplicate fixture name.".into())}
         }
     }

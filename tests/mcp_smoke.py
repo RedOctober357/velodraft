@@ -251,6 +251,15 @@ async def run(exe):
                 active=await call('fixture_setup')
                 assert active['orientation']=='Drive side in' and active['shell']['shimsPerSide']==1
                 assert active['warnings'][0].startswith('H1')
+                assert active['system']=='creator'
+                for family in ('arctos','anvil','pithy','level','sputnik','engin','benchmark'):
+                    rig=await call('fixture_setup',system=family)
+                    assert rig['axes']=='Level X/Y' and rig['readings'][0]['correction']==0
+                    assert rig['readings'][3]['reading']==-rig['points']['rear'][0]
+                    assert rig['readings'][4]['reference']==rig['points']['rear'][1]
+                arm=await call('fixture_setup',system='anvil2',normal=3,extension=7)
+                assert arm['readings'][4]['unit']=='deg'
+                assert (await call('fixture_setup'))==active
                 assert abs(active['readings'][0]['reading']-active['readings'][0]['reference']-5)<1e-7
                 await call("patch_design",patch=patch)
                 publish('new')

@@ -10,6 +10,7 @@ pub fn shared(shop:&Value)->Result<Value,String>{
     let s=&mut v["shop"];
     // Only the selected fixture, die settings and schedule are needed.
     s.as_object_mut().unwrap().remove("jigs");
+    s.as_object_mut().unwrap().remove("jigMemory");
     for d in s["dies"].as_array_mut().unwrap(){
         d.as_object_mut().unwrap().remove("note");
     }
@@ -145,29 +146,68 @@ pub fn preview(doc:&Value,s:&Value,a:&Value)->Result<Value,String>{
         "note":"Preview only. Machine readings require offcut verification. Stock turns are clockwise positive as seen into the feed end."}))
 }
 
+/// Read either the active, calibrated fixture or a temporary, uncalibrated
+/// reference. A different coordinate system never inherits shop corrections.
+pub fn fixture_preview(doc:&Value,shop:&Value,options:&Value)->Result<Value,String>{
+    let mut next=shop.clone();
+    if let Some(key)=options.get("system"){
+        let system=key.as_str().ok_or("Specify a fixture system.")?;
+        let style=workshop::FIXTURES.get(system).ok_or("Unknown fixture system.")?;
+        next["jig"]=workshop::BASE["shop"]["jig"].clone();
+        next["jig"]["system"]=key.clone();
+        if let Some(limits)=style.get("limits"){next["jig"]["range"]=limits.clone();}
+        next["source"]=json!("Temporary reference. Scale corrections and tooling are zero. Omit system for the active fixture.");
+    }
+    for key in ["face","extension","normal"]{
+        if let Some(v)=options.get(key){next["jig"][key]=v.clone();}
+    }
+    workshop::check_jig(&next["jig"])?;
+    fixture(doc,&next)
+}
+
 pub fn fixture(doc:&Value,s:&Value)->Result<Value,String>{
     let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
-    let m=solve_doc(doc)?.m;
+    let solution=solve_doc(doc)?;
+    let (m,p)=(&solution.m,&solution.p);
     let g=&data.g;
     let j=&s["jig"];
-    let rise=match j["face"].as_str(){Some("top")=>m["headLength"],Some("middle")=>m["headLength"]/2.,_=>0.};
+    let system=j["system"].as_str().unwrap_or("creator");
+    let style=workshop::FIXTURES.get(system).ok_or("Unknown fixture system.")?;
+    let vertical=style["mode"]=="head";
+    let arm=style["mode"]=="arm";
+    let face=match j["face"].as_str(){Some("top")=>m["headLength"],Some("middle")=>m["headLength"]/2.,_=>0.};
+    let height=face-n(j,"extension");
+    let normal=n(j,"normal");
+    let (hx,hy,rx,ry)=if vertical{
+        (m["htx"]+normal,m["hty"]+height,m["dax"],m["day"])
+    }else{
+        let q=p["htBottom"]+crate::math::up(g.head_angle)*height+crate::math::forward(g.head_angle)*normal;
+        (q.x,q.y,p["rear"].x,p["rear"].y)
+    };
+    let mut refs=vec![("htx","H1",hx,"Forward","Back"),("hty","H2",hy,"Up","Down")];
+    if !vertical{refs.push(("headAngle","H3",m["headAngle"],"From level","Reverse"));}
+    if arm{
+        refs.push(("arm","R1",rx.hypot(ry),"Back","Forward"));
+        refs.push(("armAngle","R2",ry.atan2(-rx).to_degrees(),"Up","Down"));
+    }else{
+        refs.push(("dax","R1",-rx,"Back","Forward"));
+        refs.push(("day","R2",ry,"Up","Down"));
+    }
+    refs.push(if vertical{("diff","S1",m["staDiff"],"To head","To rear")}else{("seatAngle","S1",m["seatAngle"],"From level","Reverse")});
+    refs.push(("seat","S2",m["jigSeatOffset"],"Forward","Back"));
     let mut rows=vec![];
     let mut warnings=vec![];
-    for (key,code,raw,pos,neg) in [
-        ("htx","H1",m["htx"],"Forward","Back"),
-        ("hty","H2",m["hty"]+rise,"Up","Down"),
-        ("dax","R1",-m["dax"],"Back","Forward"),
-        ("day","R2",m["day"],"Up","Down"),
-        ("diff","S1",m["staDiff"],"To head","To rear"),
-        ("seat","S2",m["jigSeatOffset"],"Forward","Back")
-    ]{
+    for (key,code,raw,pos,neg) in refs{
         let value=raw+n(j,key);
         let r=&j["range"][key];
         if r["lo"].as_f64().is_some_and(|lo|value<lo-1e-6)||r["hi"].as_f64().is_some_and(|hi|value>hi+1e-6){
             warnings.push(format!("{code} outside scale range"))
         }
         rows.push(json!({"key":key,"code":code,"reference":raw,"correction":n(j,key),"reading":value.abs(),
-          "direction":if value.abs()<0.005{"Zero"}else if value>0.{pos}else{neg},"unit":if key=="diff"{"deg"}else{"mm"}}));
+          "direction":if value.abs()<0.005{"Zero"}else if value>0.{pos}else{neg},"unit":if key=="diff"||key.ends_with("Angle"){"deg"}else{"mm"}}));
+    }
+    if let Some(max)=style["maxHead"].as_f64(){
+        if m["headLength"]>max+1e-6{warnings.push(format!("Head tube exceeds {max} mm cone spacing"));}
     }
     let blank=if n(j,"raw")>0.{n(j,"raw")}else{g.bb_width};
     let allowance=(blank-g.bb_width)/2.;
@@ -188,7 +228,9 @@ pub fn fixture(doc:&Value,s:&Value)->Result<Value,String>{
         if d-shim*count.unwrap() as f64>0.0001{warnings.push("Exact spacer stack needs another thickness".into())}
     }
     Ok(json!({"source":s["source"],"jig":j["name"],"orientation":if j["mirror"]==true{"Drive side in"}else{"Drive side out"},
-      "face":j["face"],"readings":rows,"shell":{"blank":blank,"allowancePerSide":allowance,"spacerPerSide":spacer,"shim":shim,"shimsPerSide":count},
+      "system":system,"fixture":style["name"],"reference":style["hint"],"axes":if vertical{"Head axis vertical"}else{"Level X/Y"},
+      "points":{"unit":"mm","origin":"BB center, +X forward, +Y up. R1 reads back or along the arm.","head":[hx,hy],"rear":[rx,ry],"diagonal":(hx-rx).hypot(hy-ry)},
+      "extension":n(j,"extension"),"normal":n(j,"normal"),"face":j["face"],"readings":rows,"shell":{"blank":blank,"allowancePerSide":allowance,"spacerPerSide":spacer,"shim":shim,"shimsPerSide":count},
       "axle":{"bare":bare,"opening":opening,"nonDrive":left,"drive":right,"span":left+right,"midpointZ":(right-left)/2.},
       "warnings":warnings}))
 }

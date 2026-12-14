@@ -234,6 +234,8 @@ function readings(ctx:Batch){
    put('Scale check',r.warning,'',true)
  }
  const jig=group('Fixture')
+ jig('Axes',f.axes)
+ jig('System',f.style.name)
  mm(jig,'Rear opening',f.opening)
  mm(jig,'Adapter span',f.span)
  mm(jig,'Head to axle',f.diagonal)

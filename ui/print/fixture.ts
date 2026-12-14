@@ -1,3 +1,4 @@
+import {cheeks,elevation,rim} from '../linkage/shapes'
 import {PrintCtx,C,Sheet,head,foot,pageMargin,newSheet,note,table,keyRow} from './draft'
 import {Scene,V,activeIds,TubeModel,tubeLabel} from '../types'
 import {fixture,jigNumber,withDir,Reading,fixtureOffsets} from '../jig'
@@ -5,12 +6,12 @@ import {pt,add,mid,mul,off,sub,unit,perp,dist,polar,len,angle,linePath,cos,sin,t
 
 export function fixtureDrawing(scene:PrintCtx,labels=true){
  const {doc,s}=scene,g=doc.design.g,p=s.p,m=s.m
- const {proj,head,axle,origin,upper,lower,jigWord,rows,read}=fixture(scene,scene.shop)
+ const {vertical,arm,axes,face,proj,head,axle,origin,upper,lower,jigWord,rows,read}=fixture(scene,scene.shop)
  const q=new Sheet(262,126,'Fixture layout')
  const side=scene.shop.jig.mirror?-1:1
  const hidden=side===1?['bb','csL','ssL']:['bb','cs','ss']
  const ids=activeIds(doc.design,s).filter(id=>!hidden.includes(id))
- const ext=[...ids.flatMap(k=>s.tubes[k].outlines.map(proj)),axle,head,origin]
+ const ext=[...ids.flatMap(k=>s.tubes[k].outlines.map(proj)),axle,head,origin,upper,lower]
  const lx=Math.min(...ext.map(p=>p.x)),rx=Math.max(...ext.map(p=>p.x))
  const by=Math.min(...ext.map(p=>p.y)),ty=Math.max(...ext.map(p=>p.y))
  const k=Math.min((q.w-66)/(rx-lx),(q.h-37)/(ty-by))
@@ -27,10 +28,13 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
  q.fill(8,b.y-3.2,q.w-16,6.4,C.sheet)
  q.line(8,b.y-3.2,q.w-8,b.y-3.2,.25,C.grid)
  q.line(8,b.y+3.2,q.w-8,b.y+3.2,.25,C.grid)
- rail(a.x-3,Math.min(a.y,b.y)-10,6,Math.abs(a.y-b.y)+12)
- rail(h.x-3,Math.min(up.y,bot.y,b.y)-9,6,Math.max(up.y,bot.y,b.y)-Math.min(up.y,bot.y,b.y)+11)
+ if(!arm)rail(a.x-3,Math.min(a.y,b.y)-10,6,Math.abs(a.y-b.y)+12)
+ else q.lines([b,a],5,C.sheet)
+ const headTop=vertical?Math.min(up.y,h.y,b.y):Math.min(h.y,b.y)
+ rail(h.x-3,headTop-5,6,Math.max(h.y,b.y)-headTop+8)
+ if(!vertical)q.lines([polar(bot,angle(sub(bot,up)),5),polar(up,angle(sub(up,bot)),5)],6,C.sheet)
  q.lines([off(a,0,-9),pt(a.x,b.y)],.2,C.line,[3,1,.5,1])
- q.lines([pt(h.x,up.y-9),pt(h.x,b.y)],.2,C.line,[3,1,.5,1])
+ q.lines([pt(h.x,headTop-6),pt(h.x,b.y)],.2,C.line,[3,1,.5,1])
  q.line(9,b.y,q.w-9,b.y,.19,C.line,[3,1.5,.5,1.5])
  q.layer='FRAME'
  if(!s.motion&&g.yoke&&(side===1||!g.yokeDs)){
@@ -51,9 +55,13 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
  q.circle(a.x,a.y,3.1,.48,C.dark,C.paper)
  if(s.motion){
    const f=s.motion.unloaded
-   for(const arm of [...f.bars,...f.shock]){
+   for(const arm of [...elevation(f),...f.shock]){
     if(arm.side===(side===1?'Non-drive':'Drive'))continue
     q.lines([P(arm.start),P(arm.end)],arm.class==='body'?1.55:.72,arm.class==='body'?C.navy:C.dark)
+   }
+   for(const plate of cheeks(f,doc.design.linkage!.hardware)){
+     if(plate.side!==(side===1?'Drive':'Non-drive'))continue
+     q.lines(rim(plate.centers,plate.radius).map(P),.34,C.navy,[],true,C.pale)
    }
    for(const [id,[x,y]] of Object.entries(f.points)){
     if(id==='R')continue
@@ -66,8 +74,10 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
  }
  for(const h0 of [up,bot]){
   const sign=h0===up?-1:1
-  q.lines([off(h0,-2,0),off(h0,-4,3*sign),off(h0,4,3*sign),off(h0,2,0)],.24,C.navy,[],true,C.pale)
+  const d=unit(sub(bot,up)),n=perp(d)
+  q.lines([[-2,0],[-4,3],[4,3],[2,0]].map(([x,y])=>add(h0,add(mul(n,x),mul(d,y*sign)))),.24,C.navy,[],true,C.pale)
  }
+ if(dist(map(face),h)>.04)q.lines([map(face),h],.48,C.orange,[1,.6])
  for(const [n,r] of [[a,4.5],[h,6],[b,shell+1.6]] as const){
   q.cross(n.x,n.y,r,C.blue);q.circle(n.x,n.y,.73,0,'',C.blue)
  }
@@ -75,9 +85,23 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
  q.layer='REFERENCE'
  if(labels){
    const target=(key:Reading['key'])=>read(key).code+'  '+jigNumber(read(key).ref)
-   q.dim(pt(a.x,b.y),b,(low-b.y)*side,target('dax'),C.blue,3.35)
+   if(arm){
+     q.dim(a,b,(low-Math.max(a.y,b.y))*side,target('arm'),C.blue,3.35)
+     const r=pt(a.x-19*side,Math.min(a.y,b.y)-5)
+     q.lines([off(a,-4*side,0),off(r,0,1.6)],.2,C.blue)
+     q.text(r.x,r.y,'R2 '+withDir(read('armAngle'),false),3.25,C.blue,'bold','middle')
+   }else q.dim(pt(a.x,b.y),b,(low-b.y)*side,target('dax'),C.blue,3.35)
    q.dim(b,pt(h.x,b.y),(low-b.y)*side,target('htx'),C.blue,3.35)
-   q.dim(pt(a.x,b.y),a,-17*side*Math.sign(b.y-a.y||1),target('day'),C.blue,3.35)
+   if(!arm){
+     if(Math.abs(a.y-b.y)>26)q.dim(pt(a.x,b.y),a,-17*side*Math.sign(b.y-a.y||1),target('day'),C.blue,3.35)
+     else{
+       const pos=pt(a.x-17*side,b.y)
+       q.line(pos.x,b.y,pos.x,a.y,.25,C.blue)
+       q.line(pos.x-3,b.y,pos.x+3,b.y,.25,C.blue)
+       q.line(pos.x-3,a.y,a.x-4*side,a.y,.19,C.blue,[1,.75])
+       q.text(pos.x,Math.min(a.y,b.y)-5,target('day'),3.2,C.blue,'mono','middle')
+     }
+   }
    q.dim(pt(h.x,b.y),h,17*side*Math.sign(b.y-h.y||1),target('hty'),C.blue,3.35)
    q.text(a.x,Math.max(4,Math.min(a.y-11,b.y-6)),'REAR AXLE',2.96,C.muted,'bold','middle')
    q.text(h.x+10*side,Math.max(5,up.y-7),'HEAD',2.96,C.muted,'bold','middle')
@@ -86,6 +110,7 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
    const facing=m.staDiff>=0?-side:side
    const length=dist(base,top)
    const end=add(top,mul(dir,6))
+   if(vertical){
    q.line(base.x,b.y,base.x,end.y,.22,C.orange,[2,1.2])
    q.lines([base,end],.28,C.orange)
    const radius=Math.max(9,length*.82)
@@ -94,16 +119,29 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
    q.lines([polar(base,-90+side*m.staDiff*.5,radius),pt(textX,textY+3)],.21,C.orange)
    q.fill(textX-21,textY-4.3,42,7,C.paper)
    q.text(textX,textY,`S1  ${jigNumber(m.staDiff)}° ${m.staDiff<0?'rear':'to head'}`,3.35,C.orange,'bold','middle',40)
-   q.text(q.w/2,q.h-2,(side<0?'Drive side in':'Drive side out')+'    /    BB zero    /    Head axis vertical    /    mm    /    '+jigWord,2.85,C.muted,'plain','middle')
+   }else{
+     const corner=(start:V,degrees:number,id:string,radius:number)=>{
+       const startAngle=side>0?-180:0
+       q.lines([off(start,-side*(radius+6),0),start],.24,C.orange,[2,1])
+       q.lines(times(39).map(i=>polar(start,startAngle+side*degrees*i/38,radius)),.33,C.orange)
+       const center=polar(start,startAngle+side*degrees*.52,radius+13)
+       q.fill(center.x-12,center.y-3,24,5,C.paper)
+       q.text(center.x,center.y+1,id+'  '+jigNumber(degrees)+'°',3.18,C.orange,'bold','middle')
+     }
+     q.lines([base,end],.28,C.orange)
+     corner(base,m.seatAngle,'S1',19)
+     corner(bot,m.headAngle,'H3',14)
+   }
+   q.text(q.w/2,q.h-2,(side<0?'Drive side in':'Drive side out')+'    /    BB zero    /    '+axes+'    /    mm    /    '+jigWord,2.85,C.muted,'plain','middle')
  }
  return q
 }
 export function fixtureSheet(ctx:PrintCtx){
  const q=newSheet(ctx,'Fixture settings'),m=pageMargin(ctx),w=q.w-2*m
- const {rows,read,jigWord,diagonal,opening,span,nds,ds,raw,shell,allowance,j,orientation,warnings}=fixture(ctx,ctx.shop)
+ const {style,axes,arm,rows,read,jigWord,diagonal,opening,span,nds,ds,raw,shell,allowance,j,orientation,warnings}=fixture(ctx,ctx.shop)
  const g=ctx.doc.design.g
- const y0=head(q,ctx,'Fixture setup',`${orientation}    /    BB center is zero. Read head height at the ${jigWord.toLowerCase()}. Positive rear position goes back.`,'Head axis vertical   /   mm')
- const art=fixtureDrawing(ctx),scale=Math.min(w/art.w,(q.h-2*m-161)/art.h)
+ const y0=head(q,ctx,'Fixture setup',style.name+'   /   '+orientation+'   /   BB zero   /   '+jigWord+(arm?'   /   Rear arm':'   /   Rear X back'),axes+'   /   mm')
+ const art=fixtureDrawing(ctx),scale=Math.min(w/art.w,(q.h-2*m-161-8*(rows.length-6))/art.h)
  q.place(art,m+(w-art.w*scale)/2,y0,scale)
  let y=y0+art.h*scale+3
  q.text(m,y,'Scale settings',3.65,C.ink,'bold')
@@ -121,7 +159,7 @@ export function fixtureSheet(ctx:PrintCtx){
  }
  y+=40
  const mark=warnings.length?warnings.join(' · '):raw?`Bare opening reference ${compact(ctx.s.m.bareFrameMin)} to ${compact(ctx.s.m.bareFrameMax)} mm. Confirm the actual dropout and tool stack.`:'Check the actual dropout and tool stack. Verify center plane and axle alignment before tacking.'
- note(q,{x:m,y,w,h:17},fixtureOffsets(ctx,ctx.shop)?'Custom corrections are included in the right column.':'No fixture corrections applied.',[mark,(j.name?j.name+'    /    ':'')+'Measure the diagonal independently. Dimensions are centerline references.'],!!warnings.length)
+ note(q,{x:m,y,w,h:17},fixtureOffsets(ctx,ctx.shop)?'Custom corrections are included in the right column.':'No fixture corrections applied.',[mark,(j.name?j.name+'    /    ':'')+(j.extension||j.normal?'Tool offset in mm   /   toward fork '+signed(j.extension||0,2)+'   /   across '+signed(j.normal||0,2):'Measure the diagonal independently. Dimensions are centerline references.')],!!warnings.length)
  foot(q,ctx,'Velodraft    /    Fixture setup    /    Verify the fixture calibration')
  return q
 }

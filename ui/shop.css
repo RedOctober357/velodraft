@@ -1005,3 +1005,17 @@ tr.hot .gearbar div{background:#175ed4}
 .bookleaf{position:relative}
 .bookleaf .packetLink{display:block;position:absolute;z-index:2;cursor:pointer;background:transparent;border:none;padding:0}
 .bookleaf .packetLink:is(:hover,:focus-visible){outline:1.5px solid var(--blue);background:rgba(81,123,191,.09)}
+
+.fixture .scalereads{container-type:inline-size}
+.jiggrid.levelJig{grid-template-columns:repeat(4,minmax(0,1fr))}
+.levelJig .jigitem{padding:10px;gap:7px;border:0;border-right:1px solid var(--soft);border-bottom:1px solid var(--soft)}
+.levelJig .jigitem b{font-size:15px}
+.levelJig .jigitem .letter{color:var(--blue);background:var(--tint)}
+.levelJig .jigitem:nth-child(n+5) .letter{color:var(--warning);background:var(--surface)}
+.levelJig .jigCheck{display:flex;align-items:center;pointer-events:none}
+.levelJig .jigCheck .letter{display:grid;place-items:center;color:var(--success)!important}
+@container(max-width:810px){
+ .jiggrid.levelJig{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .levelJig .jigitem{padding:5px 10px}
+ .levelJig .jigitem small{font-size:10px}
+}

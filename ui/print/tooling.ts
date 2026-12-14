@@ -65,7 +65,7 @@ export function stackDrawing(ctx:PrintCtx){
  row(162,103,'Spacer stack',adapter?fmt(spacer,3)+' mm':'—',93,spacer<0?C.red:C.orange)
  const value=!adapter?'Set the width printed on your adapter.':spacer<0?'Adapter is narrower than starting shell.':count+' × '+compact(shim,3)+' mm'+(balance>.0001?' + '+compact(balance,4)+' mm remaining':'')
  q.text(162,111,value,3.15,spacer<0||balance>.0001?C.red:C.navy,'bold','start',93)
- q.text(162,117,'Creator stack = (adapter − blank) ÷ 2',3,C.muted,'plain','start',93)
+ q.text(162,117,'Spacer per side = (adapter − blank) ÷ 2',3,C.muted,'plain','start',93)
  return q
 }
 

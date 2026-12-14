@@ -92,7 +92,9 @@ fn tools()->Value{
     add("find_components","Search locally installed BikeCAD component presets by category or substring.",json!({"query":s,"category":s}),&[],true);
     add("apply_component","Apply one installed part returned by find_components to the private copy. Full-bike replacements are excluded.",json!({"category":s,"file":s}),&["category","file"],false);
     add("list_tooling","List available die IDs, calibration and the active fixture. Built-in defaults apply unless the open bike is explicitly sharing its workshop. Read only.",json!({}),&[],true);
-    add("fixture_setup","Return H1 through S2 readings for this bike with the active corrections, fixture limits, BB adapters and axle inserts. Inspect source and warnings.",json!({}),&[],true);
+    add("fixture_setup","Omit system for the active workshop with its corrections and tooling. Specify a system to preview zeroed reference scales. Creator rotates the frame. Level systems locate head and rear independently from the BB. Anvil2 uses rear arm length and angle. Extension goes toward the fork, normal forward perpendicular to the steerer. Inspect source and warnings.",json!({
+        "system":{"type":"string","enum":velodraft::workshop::FIXTURES.as_object().unwrap().keys().collect::<Vec<_>>()},
+        "face":{"enum":["bottom","middle","top"]},"extension":{"type":"number","minimum":-500,"maximum":500},"normal":{"type":"number","minimum":-500,"maximum":500}}),&[],true);
     add("preview_die_setup","Preview dies, linked shop corrections and resulting clearances. Provide die IDs in A-to-B order, or useDefaults to try saved assignments. Omit both for current links. No changes until you apply the returned patch.",json!({"tube":tube,"dies":{"type":"array","maxItems":3,"items":s},"useDefaults":{"type":"boolean"},"reverse":{"type":"boolean"},"lead":{"type":"number","minimum":0,"maximum":2000},"extra":{"type":"number","minimum":0,"maximum":2000},"fromTips":{"type":"boolean"},"reserve":{"type":"number","minimum":0,"maximum":500},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
     add("bend_schedule","Get bend starts on flat stock, straight feeds, clocking and rotation. Give dieClock in degrees clockwise from 12, looking from the feed end. Lead and extra are minimum allowances in mm from the selected datum. With fromTips false the blank extends to cover both tips. Use actual lead and extra. Total is exact, cutLength rounds rough stock up to 0.01 mm. Placement checks butt retention with optional minimum reserve in mm. Shell lengths are fixed. Do not cut provisional records.",json!({"tube":tube,"reverse":{"type":"boolean"},"lead":{"type":"number"},"extra":{"type":"number"},"fromTips":{"type":"boolean"},"reserve":{"type":"number","minimum":0,"maximum":500},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
     add("preview_flange","Check the finite width and arc of a stay dropout pad. X along the fixed body, Y above. Inner edge measured outward from hub face. Clock is the arc midpoint in degrees CCW from forward. Returns a draft patch for review.",json!({"pad":pad,"mirror":{"type":"boolean"}}),&["pad"],true);
@@ -248,7 +250,7 @@ impl State{
                 }
                 Ok(json!({"measurements":values,"points":s.p,"tubes":members,"mounts":s.mounts,"routes":s.routes,"reliefs":s.reliefs,"issues":s.issues}))
             },
-            "fixture_setup"=>shop_tools::fixture(doc,&shop_tools::source(self.live.as_ref())?),
+            "fixture_setup"=>shop_tools::fixture_preview(doc,&shop_tools::source(self.live.as_ref())?,a),
             "preview_die_setup"=>shop_tools::preview(doc,&shop_tools::source(self.live.as_ref())?,a),
             "preview_reliefs"=>{
                 let mut d:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;

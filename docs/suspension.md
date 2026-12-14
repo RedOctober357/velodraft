@@ -114,6 +114,6 @@ Open **Horst reference** and choose **Suspension → Check data**. This example 
 | Export → Data → Bundle all | Includes `curves.csv` and `pivots.csv`, link stock segments and closest locations |
 | Export → CAD → Frame with linkage | Side layout in mm at full extension. Pivot crosses are center marks. No bore diameter or cutting allowance is implied. |
 
-Bike coordinates and head-vertical jig coordinates share the BB origin and use positive forward and up. The jig table gives raw geometry before scale corrections. The fixture’s R1 reading is positive **backward**. Use the fixture page for the actual scale settings and check any custom stop or adapter separately.
+Bike coordinates and [fixture coordinates](fixture-systems.md) share the BB origin and use positive forward and up. The jig table follows the selected fixture axes before corrections. R1 reads positive **backward** on an X/Y tower or along the arm on a Type 2. Use the fixture page for the actual scale settings and check any custom stop or adapter separately.
 
 **Planning limits** — Mount supports in the drawing are schematic. Round link and tire envelopes, bearing spans, shock dimensions, hose chords and mass estimates cannot verify the complete physical assembly. Review motion, end stops, clearances, load paths, welds, fasteners and fatigue independently. RC12 omits moving-link machining, strength certification and full-bike 3D export.

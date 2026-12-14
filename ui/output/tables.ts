@@ -159,8 +159,8 @@ export function tableData(b:Batch,name:TableName):DataTable{
  }
  if(name==='fixture'){
   const f=fixture(b,shop)
-  return table(['Head reference','Head datum','Step','Setting','Nominal','Nominal direction','Correction','Positive correction toward','Reading','Direction','Unit','Orientation','Profile','Scale minimum signed','Scale maximum signed','Check'],
-   f.rows.map(a=>[f.jigWord,shop.jig.face,a.code,a.title,Math.abs(a.ref),a.rawDir,a.adjust,a.positive,Math.abs(a.read),a.dir,a.unit,f.orientation,f.j.name,f.j.range?.[a.key]?.lo,f.j.range?.[a.key]?.hi,a.warning]))
+  return table(['Head reference','Head datum','Step','Setting','Nominal','Nominal direction','Correction','Positive correction toward','Reading','Direction','Unit','Orientation','Profile','Scale minimum signed','Scale maximum signed','Check','System','Axes','Along steerer','Across steerer'],
+   f.rows.map(a=>[f.jigWord,shop.jig.face,a.code,a.title,Math.abs(a.ref),a.rawDir,a.adjust,a.positive,Math.abs(a.read),a.dir,a.unit,f.orientation,f.j.name,f.j.range?.[a.key]?.lo,f.j.range?.[a.key]?.hi,a.warning,f.style.name,f.axes,f.j.extension||0,f.j.normal||0]))
  }
  return table(['Status','Area','Description'],[
    ...s.issues.map(a=>[a.level,a.area,a.text]),
@@ -178,7 +178,7 @@ export function csvSet(b:Batch){
  if(b.doc.design.linkage){
    if(!b.motion)throw Error('Wait for the suspension study to finish.')
    const r=b.motion,a=b.doc.design.linkage,jig=fixture(b,b.shop)
-   files['pivots.csv']=strToU8(csv({title:'Full extension',columns:['Design','Revision','ID','Joint','Body','Bike X mm','Bike Y mm','Head vertical X mm','Head vertical Y mm','Origin','Axes','Scale offsets','Locked'],
+   files['pivots.csv']=strToU8(csv({title:'Full extension',columns:['Design','Revision','ID','Joint','Body','Bike X mm','Bike Y mm',jig.vertical?'Head vertical X mm':'Level jig X mm',jig.vertical?'Head vertical Y mm':'Level jig Y mm','Origin','Axes','Scale offsets','Locked'],
     rows:r.nodes.map(({id,body})=>{
      const q=r.setup.points[id],p=jig.proj(atCenter(q))
      return [b.doc.name,b.doc.revision,id,nodeName(a,id),body,...q,p.x,p.y,'BB at full extension','X forward Y up','None',a.locks.includes(id)?'Yes':'No']

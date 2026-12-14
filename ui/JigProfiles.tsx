@@ -2,7 +2,7 @@ import React,{useState} from 'react'
 import {Bookmark,Check,ChevronsRight,Plus,RotateCcw,Trash2} from 'lucide-react'
 import {Button,ModalBox,Select,Hint,IconButton} from './Controls'
 import {useV} from './studio'
-import {fixture,withDir} from './jig'
+import {fixture,withDir,switchFixture} from './jig'
 import {Jig,firstPrefs} from './types'
 import {compact,fmt,signed,parseField} from './math'
 
@@ -30,7 +30,7 @@ export function JigProfiles(){
    const base=record.base===undefined?r.ref:num('base')
    const adj=reading==null?r.adjust:reading-(base??NaN)
    const error=![reading,lo,hi,base].every(n=>n==null||Number.isFinite(n)&&Math.abs(n)<1e5)||!Number.isFinite(adj)?
-      'Check the reference and reading.':Math.abs(adj)>(r.key==='diff'?90:2000)?'Correction outside adjustment range.':
+      'Check the reference and reading.':Math.abs(adj)>(r.unit==='°'?90:2000)?'Correction outside adjustment range.':
       lo!=null&&hi!=null&&lo>hi?'Minimum exceeds maximum.':''
    if(error)errors.push(r.code+' · '+error)
    else{
@@ -61,7 +61,7 @@ export function JigProfiles(){
    if(remember&&!name.trim()){v.say('Name the fixture profile.','error');return}
    const named={...j,name:remember?name.trim():start.name}
    const updated=remember?[named,...list.filter(p=>p.name!==named.name)]:list
-   v.setShop({jig:named,jigs:updated});v.dismiss()
+   v.setShop({...switchFixture(shop,named),jigs:updated});v.dismiss()
  }
  const existing=list.find(t=>t.name===name.trim())
  const drop=()=>{
@@ -79,7 +79,7 @@ export function JigProfiles(){
      <Select label="Start with" value={String(active)} options={[[ '-1','Current setup'],['-2','Factory zero'],...list.map((q,i)=>[String(i),q.name!] as const)]} set={v=>choose(+v)}/>
      {active>=0&&<Button kind="danger" icon={Trash2} onClick={drop}>{confirm?'Confirm removal':'Remove'}</Button>}
      <label className="fieldLabel">Profile name<input className="field" aria-label="Fixture profile name" value={name} onChange={e=>title(e.target.value)} maxLength={42}/></label>
-     <div className="profileDatum"><span>{f.orientation} · {f.jigWord}</span><small>{start.bare?'Bare faces':'Hub contacts'} · Inserts {compact(start.left)} / {compact(start.right)} mm</small></div>
+     <div className="profileDatum"><b>{f.style.name}</b><span>{f.orientation} · {f.jigWord}</span><small>{start.bare?'Bare faces':'Hub contacts'} · Inserts {compact(start.left)} / {compact(start.right)} mm</small></div>
    </div>
    <div className="profileIntro">
      <h3>Match a known frame</h3>

@@ -3,8 +3,8 @@ import {ArrowUp,ArrowRight,ArrowLeft,ArrowDown,ChevronRight,ChevronDown,SlidersH
 import {useV} from './studio'
 import {NumberBox,Num,Select,IconButton,Button,Stat,Section,Switch,Hint,Segment,Metric} from './Controls'
 import {WorkHeader,WorkReveal,WorkPrint} from './Stays'
-import {Jig,Scene,profile} from './types'
-import {fixture,Reading,Adjustment,isUDH,withDir,jigNumber,fixtureOffsets} from './jig'
+import {Jig,JigStyle,Scene,profile} from './types'
+import {fixture,Reading,Adjustment,isUDH,withDir,jigNumber,fixtureOffsets,fixtureOptions,roundTrip} from './jig'
 import {fmt,compact,clamp,signed} from './math'
 import {stackDrawing} from './print/tooling'
 import {fixtureDrawing} from './print/fixture'
@@ -12,14 +12,16 @@ import {SheetPreview} from './print/svg'
 
 function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)=>void,tab:string,show:(t:string)=>void}){
  const v=useV(),{g,m,prefs}=v,shop=prefs.shop
- const {j,rows,read,axle,head,jigWord,shell,allowance,opening,nds,ds,span,raw,adapter,spacer,shim,count,balance,warnings,postAtZero}=fixture(v.data,shop)
+ const {j,system,style,vertical,arm,rows,read,axle,head,jigWord,shell,allowance,opening,nds,ds,span,raw,adapter,spacer,shim,count,balance,warnings,postAtZero}=fixture(v.data,shop)
  const update=(values:Partial<Jig>)=>v.setShop({jig:{...j,...values}})
- const current=read(edit)
+ const current=read(edit)||rows[0]
+ const degree=current.unit==='°'
  const [reset,ask]=useState(false)
  const source=(key:string)=>{v.setSub(key);v.setModal('sources')}
  return <aside className="inspector shopcol">
   <WorkHeader title="Frame fixture"/>
   <div className="pinControls">
+   <Select aria="Fixture system" value={system} options={fixtureOptions} set={key=>{v.setShop(roundTrip(shop,key as JigStyle));set('htx');ask(false);show('setup')}}/>
    <Segment label="Fixture orientation" value={j.mirror?'in':'out'} options={[[ 'out','Drive side out'],['in','Drive side in']]} onChange={a=>update({mirror:a==='in'})}/>
    <Select aria="Fixture reference" value={j.face} set={face=>update({face:face as Jig['face']})} options={[['bottom','Head tube · bottom face'],['middle','Head tube · midpoint'],['top','Head tube · top face']]}/>
   </div>
@@ -27,14 +29,17 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
   <div className="scroll" key={tab}>
   {!!warnings.length&&<div className="jigWarnings">{warnings.map((w,i)=><Hint warning key={i}>{w}</Hint>)}</div>}
   {tab==='setup'?<>
-   <Section name="Creator-style layout">
+   <Section name={style.name}>
     <div className="rig"><LocateFixed size={18}/><div><b>Zero at the bottom bracket</b><small>Origin at shell center</small></div></div>
-    <div className="rig"><ArrowUp size={18}/><div><b>Set the head axis vertical</b><small>{jigWord} is the height datum</small></div></div>
-    <Hint>The drawing shows design distances. Custom corrections appear only in the fixture readings.</Hint>
+    <div className="rig"><ArrowUp size={18}/><div><b>{vertical?'Set the head axis vertical':'Keep the fixture axes level'}</b><small>{jigWord}{j.extension||j.normal?' with tool offset':' is the head datum'}</small></div></div>
+    <Hint>{style.hint}</Hint>
+    <small>The drawing shows uncorrected distances. Match the readings to your jig before use. Each system remembers its own settings.</small>
     <Button icon={SlidersHorizontal} onClick={()=>show('cal')}>Calibrate my jig</Button>
    </Section>
    <Section name="Independent checks">
     {v.s.motion&&<Hint>Rear datum at full extension. Use the suspension study to locate the pivots.</Hint>}
+    {arm&&<><Stat label="Rear X back" n={-axle.x} d={2}/><Stat label="Rear Y up" n={axle.y} d={2}/></>}
+    {!vertical&&<><Stat label="Head bottom X" n={m.headBottomX} d={2}/><Stat label="Head bottom Y" n={m.headBottomY} d={2}/></>}
     <Stat label="BB to rear axle" n={m.chainstay} d={2}/>
     <Stat label="BB to lower head" n={Math.hypot(m.htx,m.hty)} d={2}/>
     <Stat label="Rear to head datum" n={Math.hypot(head.x-axle.x,head.y-axle.y)} d={2}/>
@@ -47,21 +52,27 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
     <Stat label="Post axis" n={m.seatAngle} u="°" d={2}/>
     <Stat label="BB shell width" n={g.bbWidth}/>
     <Stat label="Rear hub" n={g.hubWidth}/>
-    <button className="textlink" onClick={()=>source('creator')}>Creator resources <ExternalLink size={13}/></button>
+    {vertical&&<button className="textlink" onClick={()=>source('creator')}>Creator resources <ExternalLink size={13}/></button>}
    </Section>
   </>:tab==='cal'?<>
    <Section name="Scale zero">
-    <Select aria="Choose jig scale" value={edit} set={k=>set(k as Adjustment)} options={rows.map(r=>[r.key,r.code+' · '+r.title] as const)}/>
+    <Select aria="Choose jig scale" value={current.key} set={k=>set(k as Adjustment)} options={rows.map(r=>[r.key,r.code+' · '+r.title] as const)}/>
     <div className="datumSample"><small>Design reference</small><b>{withDir(current,false)}</b></div>
-    <NumberBox key={edit} label="Add correction" v={current.adjust} unit={current.unit} set={n=>update({[edit]:n})} min={edit==='diff'?-90:-2000} max={edit==='diff'?90:2000} step={.1}/>
+    <NumberBox key={system+current.key} label="Add correction" v={current.adjust} unit={current.unit} set={n=>update({[current.key]:n})} min={degree?-90:-2000} max={degree?90:2000} step={.1}/>
     <div className="datumSample result"><small>Set on fixture</small><b>{withDir(current)}</b></div>
     <Hint>Positive goes {current.positive.toLowerCase()}. Negative goes {current.negative.toLowerCase()}. Enter the difference between the scale and a known reference. This changes the reading only.</Hint>
     <Button icon={Ruler} onClick={()=>v.setModal('jigs')}>Match a known frame</Button>
-    <Button icon={RotateCcw} onClick={()=>update({[edit]:0})}>Clear this correction</Button>
+    <Button icon={RotateCcw} onClick={()=>update({[current.key]:0})}>Clear this correction</Button>
+   </Section>
+   <Section name="Head support">
+    <NumberBox label="Along steerer" v={j.extension||0} min={-500} max={500} set={extension=>update({extension})}/>
+    <NumberBox label="Across steerer" v={j.normal||0} min={-500} max={500} set={normal=>update({normal})}/>
+    <Hint>Start at the selected face center. Positive along points toward the fork. Positive across points forward at 90° to the steerer. Both offsets rotate with the head assembly. Check the scale zeros after changing the support.</Hint>
+    <Button kind="quiet" onClick={()=>update({extension:0,normal:0})}>Use face center</Button>
    </Section>
    <Section name="Saved on this PC">
     <small>Offsets apply to every design opened here. Recheck after moving stops, changing cones or changing the height reference.</small>
-    <Button kind={reset?'danger':''} onClick={()=>{if(reset)update({htx:0,hty:0,dax:0,day:0,diff:0,seat:0});ask(!reset)}}>{reset?'Confirm reset of all six scales':'Clear all corrections'}</Button>
+    <Button kind={reset?'danger':''} onClick={()=>{if(reset)update({htx:0,hty:0,dax:0,day:0,diff:0,seat:0,headAngle:0,seatAngle:0,arm:0,armAngle:0});ask(!reset)}}>{reset?'Confirm reset of all scales':'Clear all corrections'}</Button>
    </Section>
   </>:<>
    <Section name="Bottom bracket">
@@ -71,14 +82,14 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
     {allowance<0&&<Hint warning>Blank is narrower than the finished shell.</Hint>}
     <small>Assumes the shell is centered and both faces will be machined equally.</small>
    </Section>
-   <Section name="Creator adapter">
+   <Section name={vertical?'Creator adapter':'Shell adapter'}>
     <NumberBox label="Named width" v={adapter} set={adapter=>update({adapter})} min={0} max={500}/>
     {adapter>0?<>
       <NumberBox label="Spacer thickness" v={shim} set={shim=>update({shim})} min={.01} max={50} digits={3}/>
       <Stat label="Stack under adapter" n={spacer} warn={spacer<0} d={3}/>
       {spacer>=0&&<Hint warning={balance>.0001}>{count+' × '+compact(shim,3)+' mm'}{balance>.0001?' plus '+compact(balance,4)+' mm still needed.':' gives the required stack.'} Check adapter seating on the actual shell.</Hint>}
       <small>Half the difference between named adapter width and starting shell width. Facing allowance is separate.</small>
-    </>:<small>Enter the marked width if your jig uses Creator-style BB adapters. Set 0 to omit this check.</small>}
+    </>:<small>Enter the marked width for a symmetric shell adapter. Set 0 to omit this check.</small>}
    </Section>
    <Section name="Rear axle stack">
     <Stat label="Hub OLD" n={g.hubWidth}/>
@@ -100,29 +111,31 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
 export function Fixture(){
  const v=useV(),{prefs,s}=v
  const [tab,show]=useState('setup'),[edit,set]=useState<Adjustment>('htx')
- const {j,rows,read,head,diagonal,opening,span,nds,ds,raw,orientation,warnings}=fixture(v.data,prefs.shop)
+ const {j,style,axes,vertical,rows,read,head,diagonal,opening,span,nds,ds,raw,orientation,warnings}=fixture(v.data,prefs.shop)
  const count=fixtureOffsets(v.data,prefs.shop)
+ const gridRows=vertical?rows:[rows[0],rows[1],rows[3],rows[4],rows[2],rows[5],rows[6]]
  const tools=tab==='tools'
  const art=useMemo(()=>(tools?stackDrawing:fixtureDrawing)({...v.data,shop:prefs.shop,print:prefs.print}),[v.data,prefs.shop,prefs.print,tools])
  return <>
   {!v.collapsed&&<FixtureControls edit={edit} set={set} tab={tab} show={show}/>}
   <div className="shopspace fixture">
-   <div className="shopbar"><WorkReveal/><h2>Fixture layout<span className="sep">/</span><span className="minor">Head axis vertical</span></h2>
+   <div className="shopbar"><WorkReveal/><h2>Fixture layout<span className="sep">/</span><span className="minor">{axes}</span></h2>
     <div className="grow"/><Button icon={Bookmark} onClick={()=>v.setModal('jigs')}>My fixtures</Button>
     <Button icon={SlidersHorizontal} onClick={()=>{v.setCollapsed(false);show('cal')}}>{count?count+' corrected':'Scale offsets'}</Button>
     <WorkPrint what={tools?'Tooling':'Fixture'} label={tools?'Tooling PDF':'Setup PDF'}/>
    </div>
    <div className="shopdeck">
     <section className="shopcard jigview">
-     <div className="runTitle"><h3>{tools?'Tool stack':'Design datums'}</h3><span>{tools?'Seen from rear':orientation} · {j.name||'BB center'}</span><span className="grow"/><span>Rear to head <b>{fmt(diagonal,2)} mm</b></span></div>
+     <div className="runTitle"><h3>{tools?'Tool stack':'Design datums'}</h3><span>{tools?'Seen from rear':orientation} · {j.name||style.name}</span><span className="grow"/>{vertical?<span>Rear to head <b>{fmt(diagonal,2)} mm</b></span>:<span>BB center at <b>0, 0</b></span>}</div>
      <div className="drawingstretch"><SheetPreview sheet={art}/></div>
     </section>
     <section className="shopcard scalereads">
      <div className="runTitle"><h3>Set on fixture</h3><span>{count?'Custom corrections included':'No corrections applied'}</span><span className="grow"/><span className="badge">mm / °</span></div>
-     <div className="jiggrid">{rows.map(r=><button className={'jigitem '+(r.warning?'limit ':'' )+(tab==='cal'&&r.key===edit?'picked':'')} key={r.key} onClick={()=>{set(r.key);show('cal');v.setCollapsed(false)}}>
+     <div className={'jiggrid'+(vertical?'':' levelJig')}>{gridRows.map(r=><button className={'jigitem '+(r.warning?'limit ':'' )+(tab==='cal'&&r.key===edit?'picked':'')} key={r.key} onClick={()=>{set(r.key);show('cal');v.setCollapsed(false)}}>
       <span className="letter">{r.code}</span><span>{r.title}<small>{r.warning?r.warning+' · ':''}{r.dir}{Math.abs(r.adjust)>.001?'  ·  '+signed(r.adjust,2):''}</small></span>
       <b>{jigNumber(r.read)}{r.unit==='°'?'°':''}</b>
-     </button>)}</div>
+     </button>)}
+     {!vertical&&<div className="jigitem jigCheck"><span className="letter"><Check size={12}/></span><span>Diagonal<small>Rear to head</small></span><b>{fmt(diagonal,2)}</b></div>}</div>
     </section>
     <section className="shopcard axisNote"><Crosshair size={17}/><span>Rear tool span <b>{fmt(span,2)} mm</b> · {j.bare?'bare dropout':'hub contact'} faces</span><div className="grow"/>
      <span>Left {fmt(nds,2)} · Drive {fmt(ds,2)}</span><button className="textlink" onClick={()=>{v.setCollapsed(false);show('tools')}}>Tooling <ChevronRight size={14}/></button></section>

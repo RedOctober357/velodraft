@@ -83,7 +83,7 @@ export function motionSheets(ctx:PrintCtx,r:Report):Sheet[]{
    const [x,y]=r.setup.points[id],j=jig.proj(pt(x,y))
    return [id,nodeName(a,id),body,...[x,y,j.x,j.y].map(q=>val(q,3)),a.locks.includes(id)?'Yes':'']
  }),6.15,[0,1,2])
- b.paragraph('Both sets use +X forward, +Y up. Bike axes follow level ground. Jig axes hold the head tube vertical, '+jig.orientation.toLowerCase()+'. These are BB-relative centers before scale corrections. The R1 rear scale reads positive back.')
+ b.paragraph('Both sets use +X forward, +Y up. Bike axes follow level ground. Jig uses '+jig.axes.toLowerCase()+', '+jig.orientation.toLowerCase()+'. Centers use BB zero before corrections. '+(jig.arm?'R1 reads the actual rear arm length.':'The R1 rear scale reads positive back.'))
  b.paragraph('Check the axle centers, pivot supports and shock mounts in a physical mock-up. Tubing, bearings, welds, stops and load paths require independent review.',C.orange)
  b.next()
  b.heading('Response through the stroke')

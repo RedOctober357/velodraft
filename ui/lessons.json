@@ -910,10 +910,10 @@
         "jig",
         "Set the fixture references",
         "Fixture  /  Setup",
-        "The frame rotates so the steering axis is vertical. Read the design references first and then the fixture readings.",
+        "Choose the fixture system first. Cobra uses a vertical head axis. Level fixtures give separate rear and head positions from BB zero.",
         [
           "Choose the viewing side",
-          "Set Drive side out or Drive side in to match the jig. Verify which way each axis increases. Identify the chosen height datum."
+          "Check the viewing side, scale signs and head support. For a rear arm, use actual length and angle. For X/Y, use the horizontal length and height."
         ],
         [
           "Check the tool stack",

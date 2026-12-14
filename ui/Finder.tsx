@@ -43,7 +43,7 @@ const aliases:Record<string,string>={
  'mill-b':'flip upside down reversed other end miter mitre turn head tube top tube spindle',clock:'bb seat tube relief second pass notch end view cut clock rotation down tube',
  wrap:'notch miter paper template taped wrap print cutout continuous full length both ends one piece strip',guide:'stl 3d print tracing guide notch miter collar fit ring template sleeve',
  slider:'axle dropouts dso 22 sliding slot paragon tension single speed gear belt',flange:'round hood flange pad ends dropout seatstay',
- jig:'jig creator cobra axis readings axle center tooling spacer adapter',profiles:'fixture calibration custom jig scale offset custom zero',
+ jig:'jig creator cobra independent level xy anvil arctos sputnik pithy engin benchmark axis readings axle center tooling spacer adapter',profiles:'fixture calibration custom jig scale offset custom zero',
  slayer:'cobra stay slayer chainstay seatstay notch bridgeport axle rod pointer offset plate kurt vise grabber spacer pin',saws:'taper effective angle hole saw cutter stock rack file diameter',packet:'workshop packet all reports print book mass batch combined setup ctrl shift p',backup:'backup restore transfer setup shop equipment settings',codex:'ai mcp server proposal share codex chatgpt'
 }
 const actions=(v:Studio)=>{
