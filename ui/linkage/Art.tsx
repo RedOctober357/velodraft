@@ -20,8 +20,12 @@ export function frameAt(base:Frame,p:Points,kit:Kit):Frame{
  })
  const a=xyz(p[kit.bodyAtF?'F':'E']),b=xyz(p[kit.bodyAtF?'E':'F'])
  const u=unit(sub(b,a)),point=(n:number)=>add(a,mul(u,n))
- const tail=point(Math.min(dist(a,b)-8,kit.bodyLen+12))
- const shock=base.shock.map(k=>k.code==='RES'?{...k,start:map(k.start,'E','F'),end:map(k.end,'E','F')}:k.code==='CAN'?{...k,start:point(12),end:tail}:{...k,start:tail,end:point(dist(a,b)-10)})
+ const tail=point(Math.max(0,Math.min(dist(a,b)-8,kit.bodyLen+12)))
+ const onBody=(v:V)=>kit.bodyAtF?map(v,'F','E'):map(v,'E','F')
+ const shock=base.shock.map(k=>{
+   const [start,end]=k.code==='RES'?[onBody(k.start),onBody(k.end)]:k.code==='CAN'?[point(12),tail]:[tail,point(dist(a,b)-10)]
+   return {...k,start,end,length:dist(start,end)}
+ })
  return {...base,bars,shock,points:p}
 }
 

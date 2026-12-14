@@ -167,6 +167,7 @@ await forkJob()
 
 import {checkRockerSheets} from './rockerSheets'
 import {checkPacketPrivacy} from './packetPrivacy'
+import {checkShockArt} from './shockArt'
 import {frameDxf} from '../ui/output/dxf'
 import {unzipSync,strFromU8} from 'fflate'
 import {tableData,csvSet} from '../ui/output/tables'
@@ -283,6 +284,7 @@ async function rockerJobs(){
 await rockerJobs()
 await checkRockerSheets(call)
 checkPacketPrivacy(call)
+checkShockArt(call)
 
 // Independent public example through the exact same coordinate and data entry as the app.
 function referenceCase(){
