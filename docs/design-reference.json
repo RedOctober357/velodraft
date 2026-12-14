@@ -69,7 +69,7 @@
       "seatMode": "cc or ct controls interpretation of seatLength"
     },
     "hoods": "Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
-    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Search offline sources with pivot_bearings. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Use hardware.banks to specify bearing and count at a pivot. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
+    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Use shock_fit to list shock projection IDs or pass a reference to compare mounting positions. Check trial dimensions before preview_changes. Search offline sources with pivot_bearings. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Use hardware.banks to specify bearing and count at a pivot. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
     "mounts": "Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "reliefs": "Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "routes": "Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. Use service bottle only with kind boss. For rows, repeat with the required pitch and use (360 - clock) mod 360 for opposite stays. ST ports and bosses reduce available post insertion unless flush is measured.",
@@ -3377,6 +3377,429 @@
       "y": 12.0,
       "z": 0.0
     },
+    "shockPreview": {
+      "current": {
+        "bodyAtF": false,
+        "flipped": null,
+        "reference": null
+      },
+      "eye": 210.0,
+      "fit": {
+        "flipped": false,
+        "listed": null,
+        "room": 17.0,
+        "span": 62.6,
+        "spec": {
+          "drawing": {
+            "end": 63.1,
+            "reach": 64.5,
+            "start": 0.5
+          },
+          "family": "FLOAT X2",
+          "id": "fox-x2-cross",
+          "maker": "FOX",
+          "note": "Use the named projection. The two lateral reaches are not assigned to bike sides. The larger is used twice until measured. Check air sleeve size and position from the opposite eye.",
+          "sheet": "https://tech.ridefox.com/img/help/page3095-COQF/2026FX2TR.jpg",
+          "source": "https://tech.ridefox.com/bike/spec-sheets/3095/2026-2027-float-x2-user-specifications",
+          "style": "reverse",
+          "trial": {
+            "back": 0.0,
+            "boss": 48.0,
+            "diameter": 55.0,
+            "drive": 35.2,
+            "first": 12.0,
+            "last": 34.0,
+            "length": 92.0,
+            "neck": 34.0,
+            "other": 35.2,
+            "shaft": 26.0
+          },
+          "trunnion": false,
+          "variant": "Transverse",
+          "widths": [
+            32.7,
+            35.2
+          ],
+          "years": "2026–27"
+        },
+        "unknown": [
+          "back",
+          "boss",
+          "diameter",
+          "drive",
+          "first",
+          "last",
+          "length",
+          "neck",
+          "other",
+          "shaft"
+        ],
+        "values": {
+          "back": 0.0,
+          "boss": 48.0,
+          "diameter": 55.0,
+          "drive": 35.2,
+          "end": 63.1,
+          "first": 12.0,
+          "last": 34.0,
+          "length": 92.0,
+          "neck": 34.0,
+          "other": 35.2,
+          "reach": 64.5,
+          "shaft": 26.0,
+          "start": 0.5
+        },
+        "width": 70.4
+      },
+      "layout": "horst",
+      "minimum": 6.0,
+      "positions": [
+        {
+          "body": {
+            "check": "Shock / frame",
+            "compression": 0.0,
+            "detail": "Air sleeve · Seat tube",
+            "end": {
+              "x": -57.63259007371038,
+              "y": 327.20660384790733,
+              "z": 0.0
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Center",
+            "start": {
+              "x": -39.66272427608875,
+              "y": 331.35527423793235,
+              "z": 0.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 18.442547079771874
+          },
+          "bodyAtF": false,
+          "eyes": [
+            {
+              "bolt": 8.0,
+              "eye": "E",
+              "gap": 30.0,
+              "grip": 40.0,
+              "residual": 0.0,
+              "spacer": 0.0,
+              "trunnion": false,
+              "width": 30.0
+            },
+            {
+              "bolt": 8.0,
+              "eye": "F",
+              "gap": 30.0,
+              "grip": 40.0,
+              "residual": 0.0,
+              "spacer": 0.0,
+              "trunnion": false,
+              "width": 30.0
+            }
+          ],
+          "flipped": false,
+          "gap": 18.442547079771874,
+          "head": "E",
+          "holds": [],
+          "limiting": "Shock / frame",
+          "otherReviews": 0,
+          "patch": {
+            "linkage": {
+              "hardware": {
+                "bodyAtF": false,
+                "shockFit": {
+                  "flipped": false,
+                  "measures": {},
+                  "reference": "fox-x2-cross"
+                }
+              }
+            }
+          },
+          "reservoir": {
+            "check": "Reservoir / frame",
+            "compression": 55.0,
+            "detail": "Reservoir box · Down tube",
+            "end": {
+              "x": 143.68969318801234,
+              "y": 181.68272453065063,
+              "z": 0.0
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Center",
+            "start": {
+              "x": 116.38458366126518,
+              "y": 207.1962053827289,
+              "z": 0.0
+            },
+            "status": "Sampled",
+            "travel": 139.86497211887854,
+            "value": 37.369863679936316
+          }
+        },
+        {
+          "body": {
+            "check": "Shock / frame",
+            "compression": 0.0,
+            "detail": "Air sleeve · Seat tube",
+            "end": {
+              "x": -57.63259007371038,
+              "y": 327.20660384790733,
+              "z": 0.0
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Center",
+            "start": {
+              "x": -39.66272427608875,
+              "y": 331.35527423793235,
+              "z": 0.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 18.442547079771874
+          },
+          "bodyAtF": false,
+          "eyes": [
+            {
+              "bolt": 8.0,
+              "eye": "E",
+              "gap": 30.0,
+              "grip": 40.0,
+              "residual": 0.0,
+              "spacer": 0.0,
+              "trunnion": false,
+              "width": 30.0
+            },
+            {
+              "bolt": 8.0,
+              "eye": "F",
+              "gap": 30.0,
+              "grip": 40.0,
+              "residual": 0.0,
+              "spacer": 0.0,
+              "trunnion": false,
+              "width": 30.0
+            }
+          ],
+          "flipped": true,
+          "gap": 18.442547079771874,
+          "head": "E",
+          "holds": [],
+          "limiting": "Shock / frame",
+          "otherReviews": 0,
+          "patch": {
+            "linkage": {
+              "hardware": {
+                "bodyAtF": false,
+                "shockFit": {
+                  "flipped": true,
+                  "measures": {},
+                  "reference": "fox-x2-cross"
+                }
+              }
+            }
+          },
+          "reservoir": {
+            "check": "Reservoir / frame",
+            "compression": 55.0,
+            "detail": "Reservoir box · Down tube",
+            "end": {
+              "x": 187.16860003409195,
+              "y": 228.2148429984737,
+              "z": 0.0
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Center",
+            "start": {
+              "x": 167.33625360918523,
+              "y": 246.7458871705539,
+              "z": 0.0
+            },
+            "status": "Sampled",
+            "travel": 139.86497211887854,
+            "value": 27.142615253970998
+          }
+        },
+        {
+          "body": {
+            "check": "Shock / frame",
+            "compression": 0.0,
+            "detail": "Shock head · Top tube",
+            "end": {
+              "x": -16.358221652942746,
+              "y": 388.62902338531745,
+              "z": 0.0
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Center",
+            "start": {
+              "x": -10.605854993952693,
+              "y": 375.53613375334754,
+              "z": 0.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 14.30082099371941
+          },
+          "bodyAtF": true,
+          "eyes": [
+            {
+              "bolt": 8.0,
+              "eye": "E",
+              "gap": 30.0,
+              "grip": 40.0,
+              "residual": 0.0,
+              "spacer": 0.0,
+              "trunnion": false,
+              "width": 30.0
+            },
+            {
+              "bolt": 8.0,
+              "eye": "F",
+              "gap": 30.0,
+              "grip": 40.0,
+              "residual": 0.0,
+              "spacer": 0.0,
+              "trunnion": false,
+              "width": 30.0
+            }
+          ],
+          "flipped": false,
+          "gap": -14.586778322182587,
+          "head": "F",
+          "holds": [],
+          "limiting": "Reservoir / links",
+          "otherReviews": 0,
+          "patch": {
+            "linkage": {
+              "hardware": {
+                "bodyAtF": true,
+                "shockFit": {
+                  "flipped": false,
+                  "measures": {},
+                  "reference": "fox-x2-cross"
+                }
+              }
+            }
+          },
+          "reservoir": {
+            "check": "Reservoir / links",
+            "compression": 0.0,
+            "detail": "Reservoir box · DF",
+            "end": {
+              "x": -13.397269462825953,
+              "y": 355.5591413097486,
+              "z": 22.06253846688196
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -27.655497213471925,
+              "y": 358.63762197904066,
+              "z": 22.06253846688196
+            },
+            "status": "Overlap",
+            "travel": 0.0,
+            "value": -14.586778322182587
+          }
+        },
+        {
+          "body": {
+            "check": "Shock / frame",
+            "compression": 0.0,
+            "detail": "Shock head · Top tube",
+            "end": {
+              "x": -16.358221652942746,
+              "y": 388.62902338531745,
+              "z": 0.0
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Center",
+            "start": {
+              "x": -10.605854993952693,
+              "y": 375.53613375334754,
+              "z": 0.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 14.30082099371941
+          },
+          "bodyAtF": true,
+          "eyes": [
+            {
+              "bolt": 8.0,
+              "eye": "E",
+              "gap": 30.0,
+              "grip": 40.0,
+              "residual": 0.0,
+              "spacer": 0.0,
+              "trunnion": false,
+              "width": 30.0
+            },
+            {
+              "bolt": 8.0,
+              "eye": "F",
+              "gap": 30.0,
+              "grip": 40.0,
+              "residual": 0.0,
+              "spacer": 0.0,
+              "trunnion": false,
+              "width": 30.0
+            }
+          ],
+          "flipped": true,
+          "gap": -17.45,
+          "head": "F",
+          "holds": [],
+          "limiting": "Reservoir / frame",
+          "otherReviews": 0,
+          "patch": {
+            "linkage": {
+              "hardware": {
+                "bodyAtF": true,
+                "shockFit": {
+                  "flipped": true,
+                  "measures": {},
+                  "reference": "fox-x2-cross"
+                }
+              }
+            }
+          },
+          "reservoir": {
+            "check": "Reservoir / frame",
+            "compression": 0.0,
+            "detail": "Reservoir box · Seat tube",
+            "end": {
+              "x": -72.873558152189,
+              "y": 315.6500590094502,
+              "z": 17.45
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Center",
+            "start": {
+              "x": -72.873558152189,
+              "y": 315.6500590094502,
+              "z": 0.0
+            },
+            "status": "Overlap",
+            "travel": 0.0,
+            "value": -17.45
+          }
+        }
+      ],
+      "preview": true,
+      "saved": false,
+      "scope": "Sampled geometry only. Reservoir box, flat-ended bodies, ring and crank bounds. Confirm actual sizes, rolling orientation, adjusters, hardware, flex, debris and access through full travel. All positions retain the same eye spacing, gaps, stroke and force law.",
+      "stroke": 55.0
+    },
     "pairedPreview": {
       "bearingCount": 8,
       "belowTarget": 0,
@@ -5432,6 +5855,7 @@
         "plateMass": 577.9294253585086,
         "rockers": [],
         "room": 31.0,
+        "shockFit": null,
         "tubeMass": 549.4188165875903
       },
       "layout": "horst",

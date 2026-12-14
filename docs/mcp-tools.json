@@ -649,6 +649,167 @@
       }
     },
     {
+      "name": "shock_fit",
+      "description": "List ten offline FOX and RockShox drawing projections without opening a bike. Supply a reference ID, or current on a suspension bike with a projection, to compare E and F with both rolls. Optional initial-roll measurements in mm. Returns trial fields, holds, closest gaps and a candidate patch per position. No writes, no SKU guarantee and no fit approval.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "measures": {
+            "additionalProperties": false,
+            "description": "Overrides by field. Use keys from the selected projection only. Null restores a drawing or trial value. drive and other are positive reaches at initial roll. Changing projection clears measurements.",
+            "properties": {
+              "back": {
+                "maximum": 200.0,
+                "minimum": 0.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "boss": {
+                "maximum": 160.0,
+                "minimum": 1.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "collar": {
+                "maximum": 160.0,
+                "minimum": 1.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "diameter": {
+                "maximum": 160.0,
+                "minimum": 1.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "drive": {
+                "maximum": 160.0,
+                "minimum": 1.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "end": {
+                "maximum": 400.0,
+                "minimum": -100.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "face": {
+                "maximum": 200.0,
+                "minimum": 0.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "first": {
+                "maximum": 300.0,
+                "minimum": -100.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "last": {
+                "maximum": 200.0,
+                "minimum": 0.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "length": {
+                "maximum": 550.0,
+                "minimum": 1.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "neck": {
+                "maximum": 160.0,
+                "minimum": 1.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "other": {
+                "maximum": 160.0,
+                "minimum": 1.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reach": {
+                "maximum": 250.0,
+                "minimum": 1.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "shaft": {
+                "maximum": 160.0,
+                "minimum": 1.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "start": {
+                "maximum": 300.0,
+                "minimum": -200.0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "reference": {
+            "default": "list",
+            "enum": [
+              "list",
+              "current",
+              "fox-x2-cross",
+              "fox-x2-trunnion",
+              "fox-x2-parallel",
+              "fox-dhx2-cross",
+              "fox-dhx2-trunnion",
+              "fox-dhx2-parallel",
+              "rs-air-standard",
+              "rs-air-trunnion",
+              "rs-coil-standard",
+              "rs-coil-trunnion"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "packet_review",
       "description": "Read only the anonymous checklist for an active Workshop packet preview. In Print & export open Workshop packet → Packet check → Share checks with AI. No bike or file access required. Handles omitted pages, excluded tiles, hold locations and printer check status. If multiple previews are active choose the ticket. Page through both lists with nextOffset. Never mark a physical operation complete.",
       "inputSchema": {
@@ -1615,7 +1776,7 @@
                 "type": "array"
               },
               "linkage": {
-                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
                 "type": [
                   "object",
                   "null"
@@ -3095,7 +3256,7 @@
                 "type": "array"
               },
               "linkage": {
-                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
                 "type": [
                   "object",
                   "null"
@@ -3830,7 +3991,7 @@
                 "type": "array"
               },
               "linkage": {
-                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
                 "type": [
                   "object",
                   "null"

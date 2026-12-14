@@ -62,6 +62,13 @@ async def run(exe):
                 assert 'Confidential' not in await call('packet_review',ticket=ticket,fail=True)
                 f.unlink()
                 await call('packet_review',fail=True)
+                sources=await call('shock_fit')
+                assert len(sources['references'])==10 and len(sources['rockShoxSizes'])==4
+                assert next(t for t in listed.tools if t.name=='shock_fit').annotations.readOnlyHint
+                assert sources['references'][0]['widths']==[32.7,35.2]
+                await call('shock_fit',fail=True,reference='current')
+                await call('shock_fit',fail=True,reference='fox-x2-cross')
+                await call('shock_fit',fail=True,measures={'shaft':12})
                 catalog=await call('pivot_bearings')
                 assert catalog['scope']=={'builds':29,'inventories':15}
                 assert len(catalog['families'])==17 and sum(x['preset'] for x in catalog['families'])==13
@@ -409,6 +416,24 @@ async def run(exe):
                 b=spec['linkage']['points']['B']
                 assert 'R' not in spec['linkage']['points']
                 setup={'plates':{'enabled':True,'seats':{'D':{'shift':2}}},'banks':{'C':{'bearing':'6802'}}}
+                await call('shock_fit',fail=True,reference='current')
+                await call('shock_fit',fail=True,reference='fox-x2-cross',measures={'collar':22})
+                comparison=await call('shock_fit',reference='fox-x2-cross',measures={'drive':32.7,'other':35.2})
+                assert comparison['preview'] and not comparison['saved'] and len(comparison['positions'])==4
+                assert 'drive' not in comparison['fit']['unknown'] and 'length' in comparison['fit']['unknown']
+                assert comparison['positions'][3]['reservoir']['status']=='Overlap'
+                assert await call('get_design',group='linkage')==spec
+                candidate=comparison['positions'][1]['patch']
+                await call('preview_changes',patch=candidate)
+                await call('patch_design',patch=candidate)
+                again=await call('shock_fit',reference='current',measures={'drive':None})
+                assert again['current']['flipped'] and 'drive' in again['fit']['unknown']
+                assert not (await call('shock_fit',reference='rs-coil-trunnion'))['fit']['listed']
+                active=await call('suspension_report',samples=3)
+                assert active['assumptions']['hardware']=='fox-x2-cross'
+                assert active['hardware']['shockFit']['values']['drive']==32.7
+                await call('undo_change')
+                assert await call('get_design',group='linkage')==spec
                 assert not (await call('rocker_study'))['rockers']
                 for hw in [{'plates':{'seats':{'F':{}}}},{'banks':{'A':{'bearing':'398'}}},{'other':{}},
                            {'banks':{'A':{'bearing':{'id':15,'od':12,'width':6}}}},{'plates':{'bad':1}}]:
@@ -479,6 +504,8 @@ async def run(exe):
                 pair=await call('rocker_study',hardware={'plates':{}})
                 assert [p['key'] for p in pair['rockers']]==['DCJ','GHF'] and pair['holds']
                 await call('new_bike',layout='direct',bike='trail')
+                single=await call('shock_fit',reference='rs-coil-standard')
+                assert single['layout']=='direct' and single['fit']['listed'] and len(single['positions'])==4
                 assert not (await call('rocker_study'))['rockers']
                 await call('rocker_study',hardware={'plates':{}},fail=True)
                 assert used=={t.name for t in listed.tools},(used,{t.name for t in listed.tools})

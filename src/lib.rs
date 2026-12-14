@@ -38,7 +38,9 @@ use model::Design;
 use serde_json::{Value,json};
 
 pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
-    let design=||serde_json::from_value::<Design>(args["design"].clone()).map_err(|e|format!("Invalid project. {e}"));
+    // The unoptimized Windows dispatcher otherwise reserves a full
+    // Design for every arm of this match, including unused commands.
+    let design=||serde_json::from_value::<Box<Design>>(args["design"].clone()).map_err(|e|format!("Invalid project. {e}"));
     let moving=args["design"]["linkage"].is_object()||args["doc"]["design"]["linkage"].is_object();
     if moving&&(matches!(cmd,"hood_trial"|"slider_range"|"fit_limits"|"stay_trials"|"fit_tail"|"frame_swap"|"travel_curve")
         ||matches!(cmd,"convert"|"miter_setups"|"guide")&&linkage::stay(args.get("id").or_else(||args.get("tube")).and_then(Value::as_str).unwrap_or(""))){
@@ -71,17 +73,17 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
             let index=args["row"].as_u64().filter(|n|*n>0&&*n<=24).ok_or("Choose a boss row starting at 1.")?-1;
             mounts::positions(&d,&s,index as usize,args["target"].as_f64().unwrap_or(d.g.min_gap))
         },
-        "hood_trial"=>hood::preview(&design()?),
+        "hood_trial"=>hood::preview(&*design()?),
         "slider_range"=>{let d=design()?;let s=solve::solve(&d)?;slider::preview(&d,&s,args)},
         "fit_limits"=>{let d=design()?;let s=solve::solve(&d)?;clearance::limits(&d,&s,args)},
         "build_trial"=>build_trial::preview(&args["doc"],args),
         "frame_swap"=>{let d=design()?;let s=solve::solve(&d)?;swap::preview(&d,&s,args)},
         "travel_curve"=>{let d=design()?;let s=solve::solve(&d)?;mtb::travel_curve(&d,&s,args)},
-        "saddle_trial"=>saddle::trial(&design()?,args),
+        "saddle_trial"=>saddle::trial(&*design()?,args),
         "compare_posts"=>{let d=design()?;let s=solve::solve(&d)?;mtb::compare_posts(&d,&s,args["diameter"].as_f64().unwrap_or(d.g.post_dia))},
-        "stay_trials"=>joint_fit::preview(&design()?,args),
-        "fit_tail"=>Ok(json!(form::fit_tail(&design()?,args["id"].as_str().ok_or("Pick a stay.")?,args["tail"].as_f64().ok_or("Choose the straight after the last bend.")?)?)),
-        "convert"=>Ok(json!(form::convert(&design()?,args["id"].as_str().ok_or("Pick a tube.")?,args["mode"]=="feed")?)),
+        "stay_trials"=>joint_fit::preview(&*design()?,args),
+        "fit_tail"=>Ok(json!(form::fit_tail(&*design()?,args["id"].as_str().ok_or("Pick a stay.")?,args["tail"].as_f64().ok_or("Choose the straight after the last bend.")?)?)),
+        "convert"=>Ok(json!(form::convert(&*design()?,args["id"].as_str().ok_or("Pick a tube.")?,args["mode"]=="feed")?)),
         "fork_setup"=>{let d=design()?;let s=solve::solve(&d)?;fork::report(&d,&s,&args["jig"])},
         "schedules"=>{let data=design()?;let s=solve::solve(&data)?; Ok(shop::schedules(&data,&s,&args["options"]))},
         "miter_setups"=>{
@@ -105,7 +107,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         }
         "bcad"=>{
             let text=args["text"].as_str().ok_or("Missing source file.")?;
-            let got=bcad::read(text,if args["design"].is_null(){None}else{Some(design()? )})?;
+            let got=bcad::read(text,if args["design"].is_null(){None}else{Some(*design()?)})?;
             Ok(json!(got))
         }
         "default"=>Ok(json!(Design::default())),

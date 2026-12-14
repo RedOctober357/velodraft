@@ -280,6 +280,9 @@
     "zone": "upper",
     "sources": true
   },
+  "shock_fit": {
+    "reference": "fox-x2-cross"
+  },
   "rocker_study": {
     "hardware": {
       "plates": {

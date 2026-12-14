@@ -88,7 +88,7 @@ pub fn run(name: &str, doc: &Value, args: &Value) -> Result<Value, String> {
                 out[id] = convert(&out[id]);
             }
             out["assumptions"] = json!({"cog":a.cog,"sagPercent":a.sag,"reference":a.reference,"fork":a.fork,"chain":a.chain,"hub":a.hub,
-          "brake":a.brake,"cgHeight":a.cg_height,"cgX":a.cg_x,"center":a.center,"spring":a.spring,"hardware":a.hardware.shock});
+          "brake":a.brake,"cgHeight":a.cg_height,"cgX":a.cg_x,"center":a.center,"spring":a.spring,"hardware":a.hardware.shock_fit.as_ref().map_or(a.hardware.shock.as_str(),|f|&f.reference)});
             out["units"] = json!(
                 "mm from BB, +X forward, +Y up, degrees, percent, N and N/mm. Leverage uses vertical motion per mm compression. Gear values are [squat %, kick degrees]. Gaps are sampled screening estimates. No fabrication approval."
             );
