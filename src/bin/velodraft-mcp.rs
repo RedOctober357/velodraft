@@ -9,6 +9,8 @@ use base64::{Engine,engine::general_purpose::STANDARD};
 mod suspension;
 #[path="mcp/components.rs"]
 mod components;
+#[path="mcp/tubes.rs"]
+mod tube_profiles;
 const INSTRUCTIONS:&str="Use new_bike, load_project or read_open_bike first. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.";
 fn tools()->Value{
     let s=json!({"type":"string"});
@@ -52,6 +54,7 @@ fn tools()->Value{
     };
     suspension::schemas(&mut add);
     components::schemas(&mut add);
+    tube_profiles::schemas(&mut add);
     add("list_standards","List built-in starter bikes and component presets. Request a category for full technical values.",json!({"category":{"type":"string","enum":["bikes","wheel","hub","shell","crank","fork","gearing","post","brake","headset","hanger","bar","stem"]}}),&[],true);
     add("new_bike","Start a private bike using a template ID, optional component choices, then a patch. Replaces the server's working copy only.",json!({"bike":s,"layout":{"type":"string","enum":["hardtail","horst","direct","driven","twin","high","floating","six"]},"name":s,"choices":choices,"patch":patch}),&[],false);
     add("list_open_bikes","List Velodraft desktop windows currently sharing a bike with Codex.",json!({}),&[],true);
@@ -117,6 +120,7 @@ fn describe()->Value{
     "bridges":"g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
     "tubes":"tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. cbr and sbr are round stay bridges, end A drive and B non-drive. Set all four OD fields together. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
     "hoods":"Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
+    "tubeDrawings":"Read the exact drawing using a PDF-aware client. Send only dimensions, page and source to preview_tube_profile, in mm from the named physical end. Include all intermediate section locations, h in the side plane and w across the frame. Report missing callouts instead of guessing. Butts follow source order. Crop always references A. Inspect the result, then propose_tube_profile for a human decision. No downloads or automatic library changes.",
     "customComponents":"Research a specific part and variant with an external search tool. Use component_fields, then preview_custom_component with just the confirmed values and source. Do not invent unavailable dimensions. Check retained fields. For desktop library review start with read_open_bike then send the previewId to propose_custom_component. This does not apply or save anything automatically.",
     "weights":"Use get_design group weights for installed keys and automatic estimates. Patch individual items in grams. Null restores automatic. Zero excludes an item. Positive frame replaces all frame entries including paint, fittings and dropouts. Complete includes pedals by default, excludes rider and cargo. Overrides stay with their slots across preset changes. g.bikeMass in kg is separate for rider fit.",
     "reliefs":"Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
@@ -203,7 +207,7 @@ impl State{
 
         if doc["design"]["linkage"].is_object()&&(
            matches!(name,"preview_reliefs"|"preview_flange"|"stay_slayer"|"slider_range"|"fit_limits"|"travel_curve"|"frame_swap"|"preview_stay_joint"|"preview_stay_tail")
-           ||matches!(name,"preview_die_setup"|"bend_schedule"|"miter_setups"|"export_guide")&&velodraft::linkage::stay(a["tube"].as_str().unwrap_or(""))){
+           ||matches!(name,"preview_die_setup"|"bend_schedule"|"miter_setups"|"export_guide"|"preview_tube_profile")&&velodraft::linkage::stay(a["tube"].as_str().unwrap_or(""))){
             return Err(velodraft::linkage::REAR_HOLD.into())
         }
         match name{
@@ -318,11 +322,23 @@ impl State{
                 self.component=Some(preview);
                 Ok(result)
             }
-            "propose_custom_component"=>{
+            "preview_tube_profile"=>{
+                self.component=None;
+                let (preview,mut result)=tube_profiles::preview(doc,a)?;
+                if let Some(p)=preview{
+                    result["comparison"]=compare(doc,&p.doc,&json!({}),self.live.as_ref())?;
+                    self.component=Some(p);
+                }
+                Ok(result)
+            }
+            "propose_custom_component"|"propose_tube_profile"=>{
                 let (window,token)=self.live.as_ref().ok_or("Use read_open_bike before previewing a reusable component.")?;
                 if self.base.as_ref()!=Some(doc){return Err("Private edits are pending. Read the open bike again before previewing a component.".into())}
                 let id=arg("previewId")?;
                 let draft=self.component.as_ref().filter(|p|p.id==id).ok_or("Preview the current component first. A previous preview has expired.")?;
+                if (draft.component["group"]=="tube")!=(name=="propose_tube_profile"){
+                    return Err("Choose the proposal tool matching the preview.".into())
+                }
                 let result=propose_component(window,token,&draft.doc,&draft.component)?;
                 self.component=None;
                 Ok(result)

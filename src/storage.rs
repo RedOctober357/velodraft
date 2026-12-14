@@ -113,7 +113,7 @@ pub fn propose(id:&str,token:&str,doc:&Value,note:&str)->Result<Value,String>{
     offer(id,token,doc,note,None)
 }
 pub fn propose_component(id:&str,token:&str,doc:&Value,item:&Value)->Result<Value,String>{
-    offer(id,token,doc,"Review the source and dimensions before adding the component.",Some(item))
+    offer(id,token,doc,if item["group"]=="tube"{"Check the drawing, stock ends, sections and wall before using this tube."}else{"Review the source and dimensions before adding the component."},Some(item))
 }
 fn offer(id:&str,token:&str,doc:&Value,note:&str,item:Option<&Value>)->Result<Value,String>{
     if note.is_empty()||note.len()>1200{return Err("Summarize the proposed changes in 1–1200 characters.".into())}
@@ -123,7 +123,7 @@ fn offer(id:&str,token:&str,doc:&Value,note:&str,item:Option<&Value>)->Result<Va
     solve_doc(doc)?;
     let uid=unique();
     let mut payload=json!({"id":uid,"window":id,"token":token,"doc":doc,"note":note});
-    if let Some(item)=item{payload["component"]=item.clone();}
+    if let Some(item)=item{payload[if item["group"]=="tube"{"tubeProfile"}else{"component"}]=item.clone();}
     save_json(&pending(id)?,&payload,false).map_err(|e|if pending(id).is_ok_and(|p|p.exists()){
         "A proposal is waiting for review. The user can accept or dismiss it in Velodraft.".to_string()
     }else{e})?;

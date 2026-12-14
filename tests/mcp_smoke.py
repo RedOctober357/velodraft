@@ -248,6 +248,46 @@ async def run(exe):
                 assert suggestion['doc']['design']['g']['upperStack']==2
                 await call('propose_custom_component',previewId=trial['previewId'],fail=True)
                 offer.unlink()
+                tube=json.loads(Path('docs/mcp-examples.json').read_text(encoding='utf-8'))['preview_tube_profile']
+                partial=tube|{'partNumber':'ZONI14OV410','missing':['Position and orientation of the 17 × 26 oval']}
+                blocked=await call('preview_tube_profile',**partial)
+                assert not blocked['ready'] and 'previewId' not in blocked and blocked['missing']==partial['missing']
+                incomplete=tube|{'sections':[tube['sections'][0],{'at':410,'shape':'box','h':18,'w':15}]}
+                assert 'radius' in (await call('preview_tube_profile',**incomplete))['missing'][0]
+                for change in [dict(units='in'),dict(stock=360),dict(basis='manufacturer',source='file:///tmp/anything'),
+                              dict(sections=tube['sections'][::-1]),dict(tube='bb')]:
+                    await call('preview_tube_profile',fail=True,**(tube|change))
+                from mcp.shared.exceptions import McpError
+                try:
+                    await call('preview_tube_profile',**tube,bends=[])
+                    raise AssertionError('profile proposals must never accept bend changes')
+                except McpError as e:
+                    assert 'property names' in str(e)
+                test=tube|dict(wallType='butted',startButt=dict(length=70,transition=22,wall=1),endButt=dict(length=44,transition=16,wall=.9))
+                rev=await call('preview_tube_profile',**test)
+                dims=rev['tubeProfile']['patch']['tubes']['cs']
+                assert [dims[k] for k in ['la','lb','ta','tb','wa','wb']]==[44,70,16,22,.9,1]
+                await call('preview_tube_profile',**partial)
+                await call('propose_tube_profile',previewId=rev['previewId'],fail=True)
+                preview=await call('preview_tube_profile',**tube)
+                assert not preview['applied'] and preview['reversedFromSource']
+                assert preview['ready'] and not preview['saved'] and preview['cropDefaulted']
+                assert not offer.exists() and (await call('get_design',group='tubes'))['tubes']==doc['design']['tubes']
+                await call('propose_custom_component',previewId=preview['previewId'],fail=True)
+                publish('stale')
+                await call('propose_tube_profile',previewId=preview['previewId'],fail=True)
+                publish('old')
+                answer=await call('propose_tube_profile',previewId=preview['previewId'])
+                assert answer['status']=='waiting for review' and not answer['saved']
+                proposal=json.loads(offer.read_text(encoding='utf-8'))
+                assert proposal['tubeProfile']==preview['tubeProfile'] and 'component' not in proposal
+                installed=proposal['doc']['design']['tubes']['cs']
+                assert [r['at'] for r in installed['sections']]==[0,300,410]
+                assert installed['h']==12.5 and installed['w2']==22.2 and installed['sectionRef']['from']=='B'
+                assert installed['bends']==doc['design']['tubes']['cs']['bends']
+                assert proposal['doc']['version']==3
+                offer.unlink()
+                await call('propose_tube_profile',previewId=preview['previewId'],fail=True)
                 exposed=await call('list_tooling')
                 assert exposed['source']=='Shared workshop' and 'note' not in exposed['dies'][0]
                 linked=await call('preview_die_setup',tube='cs',useDefaults=True)

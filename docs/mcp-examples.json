@@ -132,6 +132,44 @@
   "component_fields": {
     "group": "headset"
   },
+  "preview_tube_profile": {
+    "tube": "cs",
+    "name": "Columbus Zona · round stay",
+    "partNumber": "ZONI14TO410",
+    "source": "https://www.framebuilding.com/acrobat%20files/COLUMBUS%20TUBES%202015.pdf#page=9",
+    "page": "9 · Chain stays",
+    "basis": "estimate",
+    "units": "mm",
+    "from": "B",
+    "material": "Steel",
+    "stock": 410,
+    "wallType": "uniform",
+    "wall": 0.7,
+    "notes": "The catalog lists 0.7 mm before tapering. A uniform finished wall is an estimate. Verify it on the part. The narrow end faces the dropout.",
+    "sections": [
+      {
+        "at": 0,
+        "shape": "round",
+        "h": 22.2,
+        "w": 22.2
+      },
+      {
+        "at": 110,
+        "shape": "round",
+        "h": 22.2,
+        "w": 22.2
+      },
+      {
+        "at": 410,
+        "shape": "round",
+        "h": 12.5,
+        "w": 12.5
+      }
+    ]
+  },
+  "propose_tube_profile": {
+    "previewId": "<previewId from preview_tube_profile>"
+  },
   "preview_custom_component": {
     "group": "headset",
     "name": "Cane Creek Hellbender 70 Slam",
