@@ -2,9 +2,11 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download RC15 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Velodraft-1.0.0-rc.15-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Velodraft-Quick-Start-RC15.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+**[Download RC16 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.16/Velodraft-1.0.0-rc.16-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.16/Velodraft-Quick-Start-RC16.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
-**[Start here](docs/README.md)** · [74 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+**[Start here](docs/README.md)** · [88 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+
+**New in RC16** · [Compare offcut batches, finish weights and job costs](docs/shop-data.md). Review a supplier offer before using it on another build. Earlier setups and quotes keep their own values.
 
 **Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 53 tools, tested examples and design inputs.
 
@@ -34,9 +36,10 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Review a packet with an AI assistant | [Workshop packet → Packet check](docs/packet-review.md) |
 | Compare leverage, axle path, anti-squat and anti-rise | Suspension → Curves, then Check data |
 | Review both rear stays, both ends and the bridge | Stays → Joints → Review pair |
-| Check bender corrections and measured weights | Build tools → Test bends or Scale log |
+| Compare repeated bends or finish gains | [Test bends → Repeatability or Scale log → Compare finishes](docs/shop-data.md) |
 | Compare component choices and save a variant | Build tools → Compare builds |
-| Price a build or track a tube through the shop | Build tools → Estimate or Fabrication |
+| Reuse a supplier offer and compare prices | [Build tools → Estimate → Rates](docs/shop-data.md#keep-a-rate-book) |
+| Track labor and stock against the saved bill | [Build tools → Fabrication → Job costs](docs/shop-data.md#record-actual-usage) |
 | Compare the frame and full build on the scale | Overview → Estimated weight → View breakdown |
 | Save clean vector outlines | Line drawing → Export → Image → SVG |
 | Lay out a rigid fork | Fork builder (9) → Layout, Stock and Jig |

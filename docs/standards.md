@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Design inputs](design-inputs.md) · [Source dimensions](../src/catalog.json) · [References](../src/sources.json)
 
-RC15 ships 12 starting designs and 323 component choices. This index uses the IDs reported by `list_standards`. The names describe presets. Check the actual year, size, interface and dimensions against your parts. See [component assumptions](coverage.md#component-assumptions). The [bearing survey](../research/pivots/README.md) and [shock projections](../research/shocks/README.md) are separate references. Use `pivot_bearings` and `shock_fit` to list those options.
+RC16 ships 12 starting designs and 323 component choices. This index uses the IDs reported by `list_standards`. The names describe presets. Check the actual year, size, interface and dimensions against your parts. See [component assumptions](coverage.md#component-assumptions). The [bearing survey](../research/pivots/README.md) and [shock projections](../research/shocks/README.md) are separate references. Use `pivot_bearings` and `shock_fit` to list those options.
 
 In the desktop app start in **New bike** or change parts under **Design → Parts**. With MCP, call `list_standards` with `{}` for all names, then supply a category such as `{"category":"fork"}` for values. On an existing welded frame use `frame_swap` to evaluate fork and wheel changes.
 

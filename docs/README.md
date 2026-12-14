@@ -1,6 +1,6 @@
 # Velodraft documentation
 
-**Windows x64 · 1.0.0-rc.15** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Velodraft-1.0.0-rc.15-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Velodraft-Quick-Start-RC15.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.0.0-rc.16** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.16/Velodraft-1.0.0-rc.16-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.16/Velodraft-Quick-Start-RC16.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
@@ -10,7 +10,7 @@
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [83 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [88 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
 | Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
@@ -41,6 +41,7 @@
 | Create and import | [Starting dimensions](framebuilders-guide.md#topic-new), mixed wheels, 32-inch options, supported .bcad imports, .velo projects, folder search and workshop review with **Ctrl+B** | New bike, shared snapshot or a file in AI projects. No general folder scan. |
 | [Suspension](suspension.md) | Seven editable layouts, motion plots, independent readings, gear sweeps, brake and idler options, mounting stacks, gaps, flip chips, targets and study sheets | New designs, `get_design` group `linkage`, motion reports, exact readings, pivot and chip previews, bounded search and reviewed patches. |
 | [Build tools](framebuilders-guide.md#chapter-5) | Test bends, scale readings, whole builds, private estimating, frozen quotes and fabrication records | `compare_build` for part changes. The private record book and physical work status are local to the editor. |
+| [Shop comparisons](shop-data.md) | Lot repeatability, finish weight, supplier history, operation times and estimated versus actual costs by job setup | Review a CSV only if the builder shares it. The workshop log stays local. |
 | [Suspension checks](suspension.md#build-a-pivot-board) | Printable moving cards, measurement deltas, CSV comparison, exported graphs and NormCalc reference | `pivot_board` and `check_graph` use numerical inputs. The desktop handles images and paper. |
 | [Suspension hardware](rockers.md) | Matched plate pairs, bearing survey and measured banks, spacer sections, shock fitting trials, full-size paper mock-ups and nominal CAD profiles | `rocker_study`, `pivot_bearings`, `shock_fit` and reviewed `linkage.hardware` patches. |
 | [Packet checks](packet-review.md) | Jump to issues, review skipped tiles and scale readings, share the limited report for this preview | `packet_review` with an independent ticket. |
@@ -95,6 +96,7 @@ Use **Slider practice** in the editor to try the [sliding dropout exercise](fram
 
 - Save open work and exit the old app. Keep project files outside the extracted program folder. Back up projects and [shop settings](framebuilders-guide.md#topic-backup) separately. Extract the new version into its own folder, then open a copy of a familiar bike. Check **Settings → What’s new**.
 - Local settings, previous saves, recovery data and AI projects live under `%LOCALAPPDATA%\Velodraft`. A workshop backup is separate from your project drawings. It can include measured stock and setup history, customer and supplier text, prices, quotes and work logs with packet records. Keep it private. If using MCP, check that the registered path points to the intended server and start a fresh session.
+- **Workshop comparisons** need RC16 or newer for backups with lot numbers, scale IDs, supplier rates or actual job costs. Older drawings use the same format as before.
 - **Rocker through openings** need version 5 and RC15 or newer. Keep the solid project separately if you use older builds.
 - **Plate settings, bearing overrides and shock drawings** require version 4 and RC14 or newer.
 - **Custom forks and measured sections** use at least version 3 and require RC13 or newer. Other rear suspension designs use version 2 and require RC12 or newer. Other hardtails use version 1. Keep a copy before conversion and retain the original when testing an import.

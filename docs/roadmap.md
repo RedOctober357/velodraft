@@ -2,16 +2,20 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-**RC15, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
+**RC16, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
 | Phase | Where to try it | What has been checked |
 | --- | --- | --- |
 | [1](#1-review-both-stays) | Stays → Joints → Review pair | Reversible pair trials, independent sides and held outputs |
-| [2](#2-record-shop-measurements) | Build tools → Test bends or Scale log | Matching setup, withheld check, retirement, finish pairs and backup |
+| [2](#2-record-shop-measurements) | Build tools → Test bends or Scale log | Matched offcuts, lot variation, withheld check, retirement, finish gains and backup |
 | [3](#3-compare-component-builds) | Build tools → Compare builds | Fixed mounts, sag, a mixed wheel trial, incompatible 32-inch swap and undo |
-| [4](#4-estimate-build-cost) | Build tools → Estimate | Pricing, offcuts, missing rates, margin, frozen totals and customer export |
-| [5](#5-track-fabrication) | Build tools → Fabrication | Reopening, mill order, independent parts, setup changes and reprints |
+| [4](#4-estimate-build-cost) | Build tools → Estimate | Supplier history, labor time, waste, missing rates, frozen totals and customer export |
+| [5](#5-track-fabrication) | Build tools → Fabrication | Actual costs and hours, correction history, mill order, independent parts, setup changes and reprints |
 | [6](#6-design-full-suspension) | Suspension | Seven mechanisms, analytic and public references, hardware, sweeps, PDF, CSV, DXF and AI |
+
+## RC16 workshop comparisons
+
+[The workshop guide](shop-data.md) covers named lots and repeatability, scale and finish comparisons, supplier price history, operation times and actual costs by saved setup. Use separate job numbers and matching units. Private records are included only when the builder selects that group in the workshop backup.
 
 ## RC15 suspension comparisons
 
@@ -37,7 +41,7 @@ Open [Joint practice](framebuilders-guide.md#topic-pairs) to see each side, the 
 
 The [offcut log](framebuilders-guide.md#topic-offcuts) keeps observations with the machine, die and stock details. A separate check bend and a builder confirmation precede using a fitted setting. The [scale log](framebuilders-guide.md#topic-scalelog) compares bare and finished readings with matching hardware. Workshop backups can include these private records.
 
-**Next** — Recheck repeated offcuts on specific tooling, assess repeatability between batches and compare the finish allowance with independently weighed frames. Keep raw observations intact.
+**Next** — Validate the new batch and finish comparisons against measured offcuts and independently weighed frames. Keep raw observations intact.
 
 ## 3. Compare component builds
 
@@ -49,7 +53,7 @@ The [offcut log](framebuilders-guide.md#topic-offcuts) keeps observations with t
 
 [Estimate](framebuilders-guide.md#topic-costs) distinguishes entire purchased lengths and allocated stock. Enter rates, purchased parts, time, offcuts, outside work and allowances. Zero is deliberate. A blank price needs attention. For 800.00 in costs, 25% markup gives 1,000.00 and a 25% target margin gives 1,066.67. Freeze a customer quote for that revision. The internal export and backup contain private information.
 
-**Next** — Compare estimated and actual quantities on consecutive shop jobs. Consider a supplier price history and reusable operation times that preserve the previous quote.
+**Next** — Check the job comparison against real receipts and logged hours. Evaluate material receipts with multiple purchased units, returned stock and additional expenses after the estimate was pinned.
 
 ## 5. Track fabrication
 
@@ -72,7 +76,7 @@ Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the str
 
 ## Other candidates
 
-Keep a read-only AI packet review, more verified mountain bike hardware, broader import reporting and additional guide-fit checks on the backlog. Integrate them with the relevant milestone when possible. Full-bike 3D export and machine control remain outside this plan.
+[Read-only packet review](packet-review.md) is available with a separate sharing ticket. More verified mountain bike hardware, broader import reporting and additional guide-fit checks remain on the backlog. Integrate them with the relevant milestone when possible. Full-bike 3D export and machine control remain outside this plan.
 
 ## Reporting a gap
 

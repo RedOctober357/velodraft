@@ -1,6 +1,6 @@
 # Coverage and workshop checks
 
-[RC15 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[RC16 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
 
@@ -89,7 +89,7 @@ The **Mill and wraps** preset attempts a continuous wrap on straight, constant-s
 
 Named packet presets and the remembered selection travel in shop backups together with the die library, fixture and print settings. A nonempty tube rack and named printer profiles travel with the backup. Older transfers without those groups keep the local records. A backup that predates packet support leaves local presets in place. A newer backup replaces them after review. It excludes bike files and the project library.
 
-**Include private shop records** adds bend trials, scale readings, offcut calibrations, estimates, quotes and job history. Leave it off for a settings-only transfer. Restoring a backup with these records replaces the local set after review and saves the previous set locally. A backup without this group leaves the local records in place. Keep shop backups private even when this option is off because settings can include notes. Share the reviewed customer PDF for a quote.
+**Include private shop records** adds bend trials, scale readings, offcut calibrations, estimates, quotes, supplier history, recorded operation times, job costs and work history. [Compare shop results](shop-data.md) describes the grouping and rounding rules. New record fields need RC16 or newer. Leave it off for a settings-only transfer. Restoring a backup with these records replaces the local set after review and saves the previous set locally. A backup without this group leaves the local records in place. Keep shop backups private even when this option is off because settings can include notes. Share the reviewed customer PDF for a quote.
 
 Each printer profile records prior measurements by orientation, paper, margin and tile overlap. A page setting change needs fresh readings. Optional diagonal checks compare the 100 mm square to 141.42 mm. Estimated drift assumes a uniform scale along each axis. The app does not change the PDF geometry, select a Windows device or validate its physical output. Use a new test when changing device, driver, viewer, tray or stock. Verify the gauge on the actual sheets, especially custom roll pages.
 
