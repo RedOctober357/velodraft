@@ -1,6 +1,7 @@
 import {Scene,V,Tube,TubeModel,profile,tubeLabel,shortName,activeIds} from '../types'
 import {shopName} from '../types'
 import {fmt,compact,pt,clamp,mid,times} from '../math'
+import {tubeLengths} from '../lengths'
 import {roughLength,commonCrop,cropRange,edgeText,needsMove,planNote,stateName} from '../stockFit'
 import {endNames,gauge,checkProfile,formatOD,diameters,gageText} from '../stock'
 import {PrintCtx,Sheet,C,head,foot,newSheet,pageMargin,note,keyRow,table} from './draft'
@@ -71,18 +72,19 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
  const q=newSheet(ctx,'Cut list',true),m=pageMargin(ctx),w=q.w-m*2
  const all=activeIds(ctx.doc.design,ctx.s)
  const ids=only??all,subset=all.length!==ids.length
- const y=head(q,ctx,subset?'Tube cut list · selected tubes':'Tube cut list','Tip length is finished. Blanks include allowances and projecting tips, rounded up to 0.01 mm. HT and BB use finished lengths. Confirm extra stock for workholding.','mm   /   g')
+ const y=head(q,ctx,subset?'Tube cut list · selected tubes':'Tube cut list','Tips and miters span the longest and deepest edges. A single cut uses the opposite end. Rough includes allowances, rounded up to 0.01 mm. HT and BB use finished lengths.','mm   /   g')
  const rows=ids.map(id=>{
    const model=ctx.s.tubes[id],p=profile(ctx.doc.design,id)
    const [a,b]=endNames(ctx,id)
+   const dims=tubeLengths(ctx,id,ctx.runs[id])
    const sc=ctx.runs[id],n=checkProfile(p,model)||(sc?.stockWarning?'Short':sc?.cropWarning?'Crop':needsMove(sc?.placement)?'Shift':sc?.error?'Review':'')
    const valid=model.form_ok&&model.pattern_ok&&model.blank>0
    return [shortName(id),p.material,diameters(p),gageText(p),fmt(model.chord),model.form_ok?fmt(model.length,2):'Hold',
     valid?tipOffset(model.trim_a):'—',valid?tipOffset(model.trim_b):'—',valid?fmt(model.blank,2):'Hold',
-    valid&&sc&&!sc.error&&!sc.provisional?fmt(roughLength(sc),2):'Hold',p.stock>0?fmt(p.stock-p.loss,1):'—',fmt(model.mass,0),n||'']
+    dims.count?(dims.span==null?'Hold':fmt(dims.span,2)):'—',valid&&sc&&!sc.error&&!sc.provisional?fmt(roughLength(sc),2):'Hold',p.stock>0?fmt(p.stock-p.loss,1):'—',fmt(model.mass,0),n||(dims.datum?'Datum':'')]
  })
- let end=table(q,m,y,w,[['Tube',-17],['Material',-24],['OD · H × W',-44],['Walls',-34],['Chord',19],['Developed',23],['A tip',23],['B tip',23],['Tip length',23],['Blank',21],['Usable',18],['Mass',15],['Check',-17]],rows,
- {warn:rows.flatMap((a,i)=>a.at(-1)?[i]:[]),accent:[9],size:3.05,h:Math.min(7.8,(q.h-2*m-70)/(rows.length+1))})
+ let end=table(q,m,y,w,[['Tube',-17],['Material',-24],['OD · H × W',-44],['Walls',-34],['Chord',19],['Developed',23],['A tip',23],['B tip',23],['Tip to tip',23],['Miters',21],['Rough',21],['Usable',18],['Mass',15],['Check',-17]],rows,
+ {warn:rows.flatMap((a,i)=>a.at(-1)?[i]:[]),accent:[10],size:3.05,h:Math.min(7.8,(q.h-2*m-70)/(rows.length+1))})
  end+=6
  q.text(m,end+1,'End references',3.65,C.ink,'bold')
  q.text(m+w,end+1,subset?`Selected tube mass  ${fmt(ids.reduce((n,id)=>n+ctx.s.tubes[id].mass,0)/1000,3)} kg`:`Tube mass estimate  ${fmt(ctx.s.m.frameMass/1000,3)} kg`,3.5,C.navy,'bold','end')
@@ -97,7 +99,7 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
  }
  note(q,{x:m,y:end,w,h:22},'Before cutting',[
   'Read A and B separately in mm. “Inside” points toward the other end. “Past” extends beyond the joint datum. Keep that material.',
-  'Hold indicates a bend or contour conflict. Dropout ends without a flange use joint datums. Check all tabs and yokes. Usable stock excludes the stated loss.',
+  'Hold indicates a bend or contour conflict. Datum uses an unmodeled end. Check dropouts, tabs and yokes. Usable stock excludes the stated loss.',
   'Tube mass uses the modeled profiles before notching and excludes dropouts, bosses, welds and paint. Verify butt positions on the actual stock.'
  ])
  foot(q,ctx,'Velodraft   /   Cut list   /   Review flagged rows before use')

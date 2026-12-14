@@ -5,6 +5,7 @@ import {RearView} from './RearView'
 import {BridgeBoard,BridgeControls} from './Bridges'
 import {useV} from './studio'
 import {IconButton,Section,Select,Switch,Num,Hint,Metric,Button,NumberBox,Stat,Segment} from './Controls'
+import {LengthLink} from './TubeLengths'
 import {BendEditor,FeedSettings,useSchedule,ScheduleTable} from './Bends'
 import {Schedule,TubeModel,Doc,profile,Scene,V,Shop,Row,tubeLabel} from './types'
 import {clamp,unit,xy,sub,fmt,compact,perp,pt,off,dot,linePath,along,times,mid,len,mul,add,cos,sin,angle,signed} from './math'
@@ -69,6 +70,7 @@ function StayControls({active,choose,tab,set}:{active:number,choose:(n:number)=>
  <div className="pinControls">
   <Segment value={id.slice(0,2)} onChange={s=>{setStay(s+(left?'L':''));choose(0)}} options={[['cs','Chainstays'],['ss','Seatstays']]}/>
   {tab!=='bridge'&&<Select value={left?'L':'R'} inline label="Side" set={c=>setStay(id.slice(0,2)+(c==='L'?'L':''))} options={[['R','Right · drive'],['L','Left · non-drive']]}/>}
+  {tab!=='bridge'&&<LengthLink id={id}/>}
  </div>
  <div className="subtabs">{[['bends','Bends'],['joints','Joints'],['bridge','Bridge'],['feed','Bender']].map(([k,name])=><button key={k} className={tab===k?'active':''} onClick={()=>set(k)}>{name}</button>)}</div>
  <div className="scroll" key={id+tab}>

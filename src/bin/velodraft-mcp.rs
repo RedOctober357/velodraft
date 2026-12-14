@@ -60,7 +60,7 @@ fn tools()->Value{
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
     add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","cables","reliefs","hoods","style","notes","hardware","linkage","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
-    add("measurements","Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",json!({"keys":{"type":"array","items":s}}),&[],true);
+    add("measurements","Return solved measurements, coordinates, fabrication estimates and issues. Omit keys for tube lengths. Chord is joint-to-joint straight line. Developed follows bends. TipToTip and miterToMiter span longest and deepest edges along the tube. A single notch uses rootToEnd. Empty receivers use end datums. Request bend_schedule for rough stock with allowances.",json!({"keys":{"type":"array","items":s}}),&[],true);
     add("preview_reliefs","Preview circular reliefs in the leveled plan of each stay. Offset follows the chosen edge from dropout A or front joint B. Size is diameter unless widthMode uses chord width. Returns the complete reliefs patch. No structural or clearance credit.",json!({"add":reliefs}),&[],true);
     add("preview_fittings","Preview fitting positions and optional additions. Developed offsets in mm from end B by default. Clockwise from the single stripe looking into A. Includes center and surface coordinates, post stops, blank clocks and layout holds. Returns a complete routes patch.",json!({"add":fittings}),&[],true);
     add("boss_layout","Find valid whole-mm offsets for a boss row. Other rows and tube geometry stay fixed. Checks the current post and a side-view cargo envelope at the chosen target gap. Read measurements for all solved boss marks.",json!({"row":{"type":"integer","minimum":1,"maximum":24},"target":{"type":"number","minimum":0,"maximum":500}}),&["row"],true);
@@ -246,7 +246,14 @@ impl State{
                 let data:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
                 for (id,t) in &s.tubes{
                     if !available(&s,&data.g,id){continue}
-                    members[id]=json!({"a":t.a,"b":t.b,"chord":t.chord,"developed":t.length,"blank":if t.pattern_ok{Some(t.blank)}else{None},"mass":t.mass,"stock":t.stock_plan});
+                    let valid=t.form_ok&&t.pattern_ok&&t.blank>0.;
+                    let ma=!t.target_a.is_empty();
+                    let mb=!t.target_b.is_empty();
+                    let roots=t.length-t.stock_plan.deep_a-t.stock_plan.deep_b;
+                    members[id]=json!({"a":t.a,"b":t.b,"chord":t.chord,"developed":t.form_ok.then_some(t.length),"blank":valid.then_some(t.blank),"mass":t.mass,"stock":t.stock_plan,
+                       "tipToTip":valid.then_some(t.blank),"miterToMiter":(valid&&ma&&mb&&roots>=0.).then_some(roots),
+                       "rootToEnd":(valid&&ma!=mb&&roots>=0.).then_some(roots),"receiverA":t.target_a,"receiverB":t.target_b,
+                       "cutDepthA":(valid&&ma).then_some(t.stock_plan.deep_a-t.trim_a),"cutDepthB":(valid&&mb).then_some(t.stock_plan.deep_b-t.trim_b)});
                 }
                 Ok(json!({"measurements":values,"points":s.p,"tubes":members,"mounts":s.mounts,"routes":s.routes,"reliefs":s.reliefs,"issues":s.issues}))
             },

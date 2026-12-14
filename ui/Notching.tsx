@@ -10,6 +10,7 @@ import {passName,materialToAxis,tipAngle,cutView,sideWord,receive,opposite,angle
 import {HeldEnd,isStay} from './Rim'
 import {Inspection} from './Inspection'
 import {SawControls} from './HoleSaws'
+import {LengthLink} from './TubeLengths'
 import {Mill,ClockFace} from './Mill'
 import {Wrap,WrapControls,FullWrapControls} from './Wrap'
 import {tryFull} from './fullWrap'
@@ -88,6 +89,7 @@ export function Notching(){
     {cut&&<>
     <Section name="Tube">
      <Select aria="Notch tube" value={id} set={pick} options={list.map(i=>[i,tubeLabel[i]+(i==='cs'||i==='ss'?' · drive':'')] as const)}/>
+     <LengthLink id={id}/>
      {!mode&&!dev&&<PickEnd cut={cut}/>}
      {(mode||tab==='inspect')&&<Button icon={ArrowRightLeft} onClick={()=>{v.setNotch(id);v.setModal('passes')}}>Pass order</Button>}
      {isStay(id)&&<Button icon={ScanLine} kind="subtle" onClick={()=>{v.setStay(id);v.setModal('jointFit')}}>Compare stay options</Button>}

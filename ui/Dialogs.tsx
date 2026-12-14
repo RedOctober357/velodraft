@@ -3,6 +3,7 @@ import {History,Bot,ArrowRight,Check,Info,Settings,ChevronRight,ClipboardCheck,B
 import {Doc,firstPrefs,Prefs,Scene,Solution,G,references,Unit,DimKey,Drawing,GuideOptions,Shop} from './types'
 import {fmt,compact,signed} from './math'
 import {Button,IconButton,ModalBox,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
+import {TubeLengths} from './TubeLengths'
 import {ComponentReview} from './ComponentReview'
 import {DrivePicker} from './DrivePicker'
 import {ArmSetup} from './ArmSetup'
@@ -326,6 +327,7 @@ export function Dialogs(){
   case 'jigs':return <JigProfiles/>
   case 'dies':return <Dies/>
   case 'new':return <NewBike/>
+  case 'lengths':return <TubeLengths/>
   case 'proposal':return v.proposal?.component?<ComponentReview key={v.proposal.id} part={v.proposal.component}/>:<Compare proposal/>
   case 'compare':return <Compare/>
   case 'issues':return <Checks/>

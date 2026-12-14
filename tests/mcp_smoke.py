@@ -46,6 +46,12 @@ async def run(exe):
                 assert (await call('measurements',keys=['bareFrameMass']))['values']['bareFrameMass']==2140
                 await call('patch_design',patch={'weights':{'frame':None,'pedals':None}})
                 assert (await call('get_design',group='weights'))==weights
+                lengths=(await call('measurements'))['tubes']
+                dt=lengths['dt']
+                assert dt['miterToMiter']<dt['tipToTip']<=dt['developed']
+                assert abs(dt['tipToTip']-dt['miterToMiter']-dt['cutDepthA']-dt['cutDepthB'])<1e-6
+                assert lengths['cs']['miterToMiter'] is None and lengths['cs']['rootToEnd'] is not None
+                assert lengths['bb']['tipToTip']==73 and lengths['bb']['miterToMiter'] is None
                 mill=(await call('miter_setups',tube='dt'))['passOrder']
                 assert not mill['holds'] and [r['code'] for r in mill['steps']]==['A1','A2','B']
                 bb,relief,head=mill['steps']

@@ -2,6 +2,7 @@ import React,{useState,useMemo,useEffect} from 'react'
 import {Cylinder,ArrowRight,Route,ScanLine,Printer,Box,Save,SlidersHorizontal,BookOpen,Ruler,Check,Settings2,ChevronDown,ArrowRightLeft,Plus,Trash2,BookmarkPlus,FlipHorizontal2,Download,Crosshair,Info,Eye,RotateCw,ClipboardList,ChevronUp} from 'lucide-react'
 import {NumberBox,Num,StandardSelect,Stat,Section,Select,Hint,Switch,Button,IconButton,Segment,Metric,ModalBox} from './Controls'
 import {Tube,TubeModel,activeIds,tubeLabel,profile,shortName,Prefs,Patch,Standard} from './types'
+import {LengthLink} from './TubeLengths'
 import {seatCollar} from './seatCollar'
 import {customTitle} from './customParts'
 import {selectedPart} from './partData'
@@ -196,7 +197,7 @@ export function Tubes(){
  return <>
   <div className="pinControls">
    <Select value={id} aria="Tube to edit" set={part=>{v.setId(part);pick(0)}} options={items.map(k=>[k,tubeLabel[k]+(k==='cs'||k==='ss'?' · drive':'')] as const)}/>
-   <div className="tubeinfo"><span>{t.material} · {fmt(m.mass,0)} g</span><b>{fmt(m.length,2)} mm</b></div>
+   <LengthLink id={id} summary/>
   </div>
   <div className="subtabs compactTabs">{['Profile','Walls','Stock',...canBend?['Bends']:[]].map(k=><button key={k} className={k===panel?'active':''} onClick={()=>change(k)}>{k}</button>)}</div>
   <div key={id+panel}>

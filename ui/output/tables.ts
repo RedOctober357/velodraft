@@ -5,6 +5,7 @@ import {profile,activeIds,shopName,shortName} from '../types'
 import {buildSpec} from '../print/spec'
 import {hardware,condition} from '../print/gaps'
 import {fixture} from '../jig'
+import {tubeLengths} from '../lengths'
 import {roughLength,commonCrop,stateName} from '../stockFit'
 import {endNames,checkProfile} from '../stock'
 import {hasCutter,filePeaks,sawNote,dieInfo,ang,wrap,passName,markDescription,blankAlert,extension,tiltWords,receiverOffset,materialToAxis,stripeWord,doubleWord,turnWords} from '../shop'
@@ -106,9 +107,10 @@ export function tableData(b:Batch,name:TableName):DataTable{
  }
  if(name==='clearance')return table(['Stay','Against','Status','Gap mm','Target mm','Station from A mm','X mm','Y mm','Z mm','Inboard face Z mm','Inner radius mm','Outer radius mm','Arm basis','Arm radius / inner distance mm'],s.gaps.map(c=>[shopName(c.id),hardware(b,c),condition(b,c),c.valid?c.gap:null,g.minGap,c.valid?c.station:null,c.valid?c.center.x:null,c.valid?c.center.y:null,c.valid?c.center.z:null,c.kind==='tire'?null:c.face,c.low,c.high,c.origin||'',c.outline?.map(p=>p.join('/')).join(' | ')||'']))
  if(name==='stock'){
-   return table(['Tube','A','B','Material','Stock ID','A height mm','A width mm','B height mm','B width mm','A wall mm','Center wall mm','B wall mm','Chord mm','Developed mm','A trim mm','B trim mm','Tip length mm','Usable mm','Crop A mm','Crop B mm','Estimated mass g','Review','Blank with allowances mm','Feed end','Lead mm','Tail allowance mm','A tip from A edge mm','B tip from B edge mm','A tip vs joint','B tip vs joint','Stock placement','Material before A blank mm','Material after B blank mm','Min A crop mm','Max A crop mm','Proposed A crop mm','Requested full butt mm','A full butt retained mm','B full butt retained mm','Rough cut mm'],
+   return table(['Tube','A','B','Material','Stock ID','A height mm','A width mm','B height mm','B width mm','A wall mm','Center wall mm','B wall mm','Chord mm','Developed mm','A trim mm','B trim mm','Tip length mm','Usable mm','Crop A mm','Crop B mm','Estimated mass g','Review','Blank with allowances mm','Feed end','Lead mm','Tail allowance mm','A tip from A edge mm','B tip from B edge mm','A tip vs joint','B tip vs joint','Stock placement','Material before A blank mm','Material after B blank mm','Min A crop mm','Max A crop mm','Proposed A crop mm','Requested full butt mm','A full butt retained mm','B full butt retained mm','Rough cut mm','Miter to miter or root to end mm','A cut depth mm','B cut depth mm','End reference'],
    ids.map(id=>{
     const m=s.tubes[id],t=profile(doc.design,id),a=m.stock_plan,valid=m.form_ok&&m.pattern_ok&&m.blank>0
+    const dims=tubeLengths(b,id,b.runs[id])
     const sc=b.runs[id],ready=valid&&sc&&!sc.error&&!sc.provisional
     const pos=ready?sc.placement:null,bounds=commonCrop(b.runs,id,doc.design.g.asymmetric)
     const where=(n:number)=>!valid?'':Math.abs(n)<1e-7?'At joint':n>0?'Inside':'Past'
@@ -118,7 +120,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
      ready?sc.total:null,ready&&!['bb','ht'].includes(id)?sc.from:null,ready?sc.lead:null,ready?sc.extra:null,
      ready?sc.tipAFromEdge:null,ready?sc.tipBFromEdge:null,where(m.trim_a),where(m.trim_b),
      pos?pos.balance!=null&&!bounds?'Check pair':stateName(pos):null,t.stock?pos?.roughA:null,t.stock?pos?.roughB:null,bounds?.lo,bounds?.hi,bounds?.balance,
-     pos?.margin,t.stock?pos?.retainedA:null,t.stock?pos?.retainedB:null,ready?roughLength(sc):null]
+     pos?.margin,t.stock?pos?.retainedA:null,t.stock?pos?.retainedB:null,ready?roughLength(sc):null,dims.count?dims.span:null,dims.a,dims.b,dims.datum?'Joint datum':dims.fixed?'Shell':dims.count===1?'Root to end':'Root to root']
    }))
  }
  if(name==='bends'){
