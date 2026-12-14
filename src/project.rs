@@ -14,7 +14,7 @@ pub fn style()->Value{
         "paintTubes":{},"bar":"#232832","saddle":"#232832","post":"#333a45","tape":"#252e39","silver":"#b2bfcb","spoke":"#77828d"})
 }
 pub fn new_doc(name:&str,design:&Design)->Value{
-    json!({"name":name,"version":if design.linkage.is_some(){2}else{1},"format":FORMAT,"revision":"A","design":design,"style":style(),"notes":"",
+    json!({"name":name,"version":design.version(),"format":FORMAT,"revision":"A","design":design,"style":style(),"notes":"",
         "hardware":{},"drawing":{"marks":[],"overlay":null},"sourceWarnings":[]})
 }
 pub fn merge(v:&mut Value,changes:&Value){
@@ -118,7 +118,7 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !(raw["version"]==1||raw["version"]==2){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["format"]!=FORMAT || !(raw["version"]==1||raw["version"]==2||raw["version"]==3){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
     if raw["version"]==2&&!raw["design"]["linkage"].is_object(){return Err("Missing suspension assembly in the v2 drawing.".into())}
     if !raw["design"]["g"].is_object()|| !raw["design"]["tubes"].is_object(){return Err("The project is missing its frame data.".into())}
     let mut doc=new_doc("Untitled",&Design::default());
@@ -147,9 +147,10 @@ pub fn normalize(raw:Value)->Result<Value,String>{
         if s.len()>if key=="notes"{65536}else{256}{return Err(format!("Please shorten {key}."))}
     }
     if doc["name"].as_str().unwrap_or("").trim().is_empty(){return Err("Give this bike a name.".into())}
-    let design:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|format!("Invalid design. {e}"))?;
+    let mut design:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|format!("Invalid design. {e}"))?;
+    for profile in design.tubes.values_mut(){profile.sync_sections();}
     design.validate()?;
-    doc["version"]=json!(if design.linkage.is_some(){2}else{1});
+    doc["version"]=json!(design.version());
     doc["design"]=json!(design);
     let defaults=style();
     for (k,sample) in defaults.as_object().unwrap(){
@@ -277,7 +278,19 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
             if id.ends_with('L') && base["g"]["asymmetric"]!=true && (base["g"]["asymmetric"]==false || doc["design"]["g"]["asymmetric"]!=true){return Err("Set g.asymmetric to true to edit the left stay.".into())}
             if doc["design"]["tubes"][id].is_null(){doc["design"]["tubes"][id]=doc["design"]["tubes"][&id[..2]].clone();}
             if base["tubes"][id].is_null(){base["tubes"][id]=json!({});}
-            let fields=json!(&Design::default().tubes["cs"]);
+            let mut fields=json!(&Design::default().tubes["cs"]);
+            fields["sections"]=json!([]);
+            fields["sectionRef"]=Value::Null;
+            if doc["design"]["tubes"][id]["sections"].is_array()&&t.get("sections").is_none()&&["h","w","h2","w2","taper","taperStart"].iter().any(|k|t.get(*k).is_some()){
+                return Err("Edit the section list, or clear sections before changing the simple taper.".into())
+            }
+            if t["sections"].as_array().is_some_and(Vec::is_empty){base["tubes"][id]["sectionRef"]=Value::Null;}
+            if t.get("sectionRef").is_none()&&doc["design"]["tubes"][id]["sectionRef"].is_object()&&
+                ["sections","stock","loss","material","spec","wa","wb","wall","la","lb","ta","tb","rawButts"].iter().any(|k|t.get(*k).is_some_and(|v|*v!=doc["design"]["tubes"][id][*k]))&&
+                t["sections"].as_array().is_none_or(|r|!r.is_empty()){
+                base["tubes"][id]["sectionRef"]=doc["design"]["tubes"][id]["sectionRef"].clone();
+                base["tubes"][id]["sectionRef"]["edited"]=json!(true);
+            }
             copy_known(&mut base["tubes"][id],t,&fields)?;
             if let Some(bends)=t.get("bends"){
                 for b in bends.as_array().ok_or("Bends must be an array.")?{

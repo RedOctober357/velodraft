@@ -76,10 +76,9 @@ fn adjusted(d:&Value,t:&Profile,m:&Member,run:&Value,row:&Value)->Value{
         }
     }
     let width=if window.is_object(){n(window,"width")}else{diameter};
-    if diameter>0.&&[start,end].iter().any(|at|{
-        let u=t.progress(*at,m.length);
-        (t.height(u)-diameter).abs()>0.02||(t.width(u)-width).abs()>0.02
-    }){warnings.push("Check OD at bend")}
+    let sections=||[m.section_at(start),m.section_at(end)].into_iter().chain(m.stations.iter().filter(|s|s.d>start&&s.d<end).map(|s|s.cross()));
+    if sections().any(|s|s.formed()){warnings.push("Check rectangular stock against the die")}
+    if diameter>0.&&sections().any(|s|(s.h-diameter).abs()>0.02||(s.w-width).abs()>0.02){warnings.push("Check OD at bend")}
     let a=m.stock_plan.zone_a;
     let z=m.length-m.stock_plan.zone_b;
     if wall>0.&&(start<a&&(wall-t.wa).abs()>0.01||end>z&&(wall-t.wb).abs()>0.01||

@@ -42,6 +42,10 @@ pub fn solve(data:&Design)->Result<Solved,String>{
 }
 pub fn with_parts(data:&Design,choices:&serde_json::Value)->Result<Solved,String>{
     data.validate()?;
+    if data.version()==3{return crate::sections::solve(data,choices)}
+    pass(data,choices)
+}
+pub(crate) fn pass(data:&Design,choices:&serde_json::Value)->Result<Solved,String>{
     // Suspension drawings have one unambiguous datum. The front triangle
     // and both axles are dimensioned at top-out. Fork sag is a pose input.
     let original=data;
@@ -346,7 +350,8 @@ pub(crate) fn rebuild_stays(data:&Design,out:&mut Solved){
     let station=if g.ss_mount=="joint"{tt-u*g.ss_drop}else{top-u*g.ss_drop};
     let tube=&data.tubes["st"];
     let z=g.ss_root;
-    let r=tube.height((station-out.p["seatOrigin"]).dot(u)/out.m["seatCT"])/2.;
+    let at=(station-out.p["seatOrigin"]).dot(u);
+    let r=if tube.sections.is_empty(){tube.height(at/out.m["seatCT"])}else{out.tubes["st"].section_at(at).h}/2.;
     let root=match g.ss_mount.as_str(){
         "topTube"=>{
             let axis=(out.p["ttB"]-tt).norm();

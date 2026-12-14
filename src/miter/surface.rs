@@ -5,15 +5,25 @@ use crate::{math::*,model::*};
 
 #[derive(Clone,Copy,Debug)]
 pub(super) struct Frame {
-    pub origin:V,pub axis:V,pub n:V,pub w:V,pub r:f64,pub s:f64,
+    pub origin:V,pub axis:V,pub n:V,pub w:V,pub r:f64,pub s:f64,pub flat_h:f64,pub flat_w:f64,
 }
 impl Frame {
     fn new(origin:V,axis:V,h:f64,w:f64)->Frame{
         let n=if axis.side().len()<1e-8{xy(1.,0.)}else{axis.perp().norm()};
-        Frame{origin,axis,n,w:axis.cross(n).norm(),r:h*0.5,s:w*0.5}
+        Frame{origin,axis,n,w:axis.cross(n).norm(),r:h*0.5,s:w*0.5,flat_h:0.,flat_w:0.}
     }
+    fn flats(mut self,h:f64,w:f64)->Self{self.flat_h=h;self.flat_w=w;self}
+    pub fn formed(self)->bool{self.flat_h>1e-8||self.flat_w>1e-8}
     fn local(self,p:V)->V{xy(p.dot(self.n)/self.r,p.dot(self.w)/self.s)}
     fn residual(self,p:V)->f64{
+        if self.formed(){
+            let v=p-self.origin;
+            let (h,w)=(v.dot(self.n),v.dot(self.w));
+            let d=h.hypot(w);
+            if d<1e-12{return -1.}
+            let s=crate::sections::Cross{h:2.*self.r,w:2.*self.s,flat_h:self.flat_h,flat_w:self.flat_w};
+            return d/s.edge(h/d,w/d).0-1.
+        }
         let q=self.local(p-self.origin);
         q.dot(q)-1.
     }
@@ -39,7 +49,7 @@ impl Span{
         }else{
             (self.a.origin.lerp(self.b.origin,t),self.a.axis)
         };
-        Frame::new(origin,axis,2.*lerp(self.a.r,self.b.r,t),2.*lerp(self.a.s,self.b.s,t))
+        Frame::new(origin,axis,2.*lerp(self.a.r,self.b.r,t),2.*lerp(self.a.s,self.b.s,t)).flats(lerp(self.a.flat_h,self.b.flat_h,t),lerp(self.a.flat_w,self.b.flat_w,t))
     }
     fn nearest(self,p:V)->Frame{
         let t=if let Some(c)=self.arc{
@@ -123,7 +133,7 @@ impl Span{
         Some(Hit{d:t,frame:self.nearest(p+d*t),curved:self.arc.is_some()})
     }
     fn hit(self,p:V,d:V)->Option<Hit>{
-        if self.arc.is_none()&&(self.a.r*self.b.s-self.b.r*self.a.s).abs()<1e-8{
+        if self.arc.is_none()&&!self.a.formed()&&!self.b.formed()&&(self.a.r*self.b.s-self.b.r*self.a.s).abs()<1e-8{
             self.frustum(p,d)
         }else{self.numeric(p,d)}
     }
@@ -151,14 +161,15 @@ impl Receiver{
             let a=&st[i];let next=&st[i+1];
             let bend=m.bends.iter().find(|b|a.d>=b.run-1e-7&&next.d<=b.run+b.arc+1e-7);
             let slope=|v:&Section|xy(v.h-a.h,v.w-a.w)/(v.d-a.d).max(1e-9);
-            let ds=slope(next);
+            let flats=|v:&Section|xy(v.flat_h-a.flat_h,v.flat_w-a.flat_w)/(v.d-a.d).max(1e-9);
+            let ds=slope(next);let df=flats(next);
             let mut j=i+1;
             while j+1<st.len(){
                 let q=&st[j+1];
                 if let Some(b)=bend{
                     if q.d>b.run+b.arc+1e-7||(q.d-a.d)/b.radius>0.14{break}
                 }else if m.bends.iter().any(|b|b.run>=a.d-1e-7&&q.d>b.run+1e-7){break}
-                if slope(q).distance(ds)>1e-8{break}
+                if slope(q).distance(ds)>1e-8||flats(q).distance(df)>1e-8{break}
                 j+=1;
             }
             let b=&st[j];
@@ -178,7 +189,9 @@ impl Receiver{
                 let axis=(b.p-a.p).norm();
                 (Frame::new(a.p,axis,a.h,a.w),Frame::new(b.p,axis,b.h,b.w),None)
             };
-            let r=first.r.max(first.s).max(last.r).max(last.s);
+            let first=first.flats(a.flat_h,a.flat_w);
+            let last=last.flats(b.flat_h,b.flat_w);
+            let r=a.cross().bound().max(b.cross().bound());
             let mut part=Span{a:first,b:last,arc,len,mid:O,bound:r+len*0.5+0.00001};
             part.mid=part.frame(0.5).origin;
             let near=part.nearest(end);

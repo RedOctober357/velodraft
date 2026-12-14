@@ -25,6 +25,9 @@ fn rib(delta:f64,r:f64)->f64{(1.-(torad(delta).abs()*r-0.42).max(0.)/0.8).clamp(
 pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,String>{
     let n=pattern.points.len()-1;
     if n<32||!n.is_multiple_of(8){return Err("Guide resolution must be divisible by eight.".into())}
+    if pattern.stock.formed()&&(pattern.stock.run<1e-6||((pattern.height/2.-pattern.stock.flat_h)-(pattern.breadth/2.-pattern.stock.flat_w)).abs()>1e-6) {
+        return Err("Use a guide only on a constant rectangular end section.".into())
+    }
     if !options.ring{
         if let Some(issue)=&pattern.issue{return Err(issue.clone())}
         if options.body+pattern.hi>pattern.straight+0.001{
@@ -59,6 +62,11 @@ pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,Stri
             let w=a+pattern.stock.width_rate*d;
             let h=b+pattern.stock.height_rate*d;
             let u=flip*t.sin();let v=t.cos();
+            if pattern.stock.formed(){
+                let extra=options.clearance+offset;
+                let (height,width)=pattern.stock.cross(2.*(h+extra),2.*(w+extra)).point(v,u);
+                return xy(width,height)+Z*z
+            }
             xy(w*u,h*v)+Z*z+xy(u/w,v/h).norm()*(options.clearance+offset)
         };
         let h=if options.ring{9.}else{options.body+pattern.hi-pattern.points[i][1]};

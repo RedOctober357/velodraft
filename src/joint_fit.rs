@@ -177,6 +177,13 @@ impl Search<'_>{
         let mut results=vec![];
         let mut scratch=Solved{p:self.base.p.clone(),m:self.base.m.clone(),tubes:self.base.tubes.clone(),..Default::default()};
         let mut d=self.data.clone();
+        // Keep the current physical stock placement during the fast sweep.
+        // candidate() re-solves both tip datums before reporting any result.
+        for (id,m) in &self.base.tubes{
+            let Some(origin)=m.stock_origin else{continue};
+            let key=if id.ends_with('L')&&!d.g.asymmetric{&id[..2]}else{id};
+            if let Some(t)=d.tubes.get_mut(key){t.origins[usize::from(id.ends_with('L'))]=origin;}
+        }
         let mut tried=0;
         let attached=self.attached(&d,self.id);
         let already=attached&&self.fits(&d,self.base,true,720)&&current["meetsGap"]==true;

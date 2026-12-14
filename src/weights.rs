@@ -129,6 +129,7 @@ pub fn cut_mass(t: &Profile, m: &Member, a: Option<&Pattern>, b: Option<&Pattern
         let area = |d: f64| {
             let x = along(d);
             let wall = t.gauge_at(if t.raw_butts { x } else { x.clamp(0., m.length) }, m.length, za, zb);
+            if p.stock.formed(){return p.stock.cross(p.height,p.breadth).wall_area(wall)*t.density()}
             let diameter = (p.height + p.breadth) / 2. + rate * d;
             PI * wall * (diameter - wall).max(0.) * t.density()
         };

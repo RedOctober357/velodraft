@@ -35,12 +35,13 @@ pub struct Setup {
 #[serde(rename_all="camelCase")]
 pub struct EndStock{
     pub height_rate:f64,pub width_rate:f64,pub run:f64,
+    pub flat_h:f64,pub flat_w:f64,
 }
 impl EndStock{
     fn new(m:&Member,end_b:bool,straight:f64)->Self{
         let section=|i:usize|&m.stations[if end_b{m.stations.len()-1-i}else{i}];
         let base=section(0);
-        let mut result=Self{height_rate:0.,width_rate:0.,run:straight.max(0.)};
+        let mut result=Self{height_rate:0.,width_rate:0.,run:straight.max(0.),flat_h:base.flat_h,flat_w:base.flat_w};
         let mut last=0.;
         // form::member includes the exact start and end of a taper. Walking
         // these stations handles both a reversed profile and a curved stay
@@ -49,6 +50,11 @@ impl EndStock{
             let s=section(i);
             let d=(base.d-s.d).abs();
             if d<1e-7{continue}
+            if (base.formed()||s.formed())&&((s.flat_h-base.flat_h).abs()>1e-8||(s.flat_w-base.flat_w).abs()>1e-8
+                ||(s.h-base.h).abs()>1e-8||(s.w-base.w).abs()>1e-8){
+                result.run=last;
+                break
+            }
             if last==0.{
                 let slope=|delta:f64|if delta.abs()<1e-10{0.}else{delta/(2.*d)};
                 result.height_rate=slope(s.h-base.h);
@@ -62,6 +68,10 @@ impl EndStock{
             last=d;
         }
         result
+    }
+    pub fn formed(self)->bool{self.flat_h>1e-8||self.flat_w>1e-8}
+    pub fn cross(self,h:f64,w:f64)->crate::sections::Cross{
+        crate::sections::Cross{h,w,flat_h:self.flat_h,flat_w:self.flat_w}
     }
     pub fn varying(self)->bool{self.height_rate!=0.||self.width_rate!=0.}
     pub fn split(self)->bool{self.height_rate<0.||self.width_rate<0.}
@@ -95,7 +105,7 @@ impl Contacted {
         self.min=self.min.min(2.*f.r);
         self.max=self.max.max(2.*f.r);
         let first=self.first.get_or_insert(f);
-        self.non_circular|=hit.curved||(f.r-f.s).abs()>1e-7||
+        self.non_circular|=hit.curved||f.formed()||(f.r-f.s).abs()>1e-7||
              first.axis.distance(f.axis)>0.00001||(first.origin-f.origin).cross(first.axis).len()>0.001;
     }
     fn setting(&self,fallback:Frame,dir:V,normal:V,lateral:V,end:V,key:&str)->Setup{
@@ -186,8 +196,10 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     let speed=|a:f64|(h*a.sin()).hypot(w*a.cos());
     for i in 0..=samples{
         let a=i as f64*step;
-        if i>0{wrap+=step*(speed(a-step)+4.*speed(a-step/2.)+speed(a))/6.;}
-        let p=end+normal*(a.cos()*h)+lateral*(a.sin()*w);
+        if stock.formed(){wrap=s.cross().perimeter_at(if i==samples{TAU}else{a})}
+        else if i>0{wrap+=step*(speed(a-step)+4.*speed(a-step/2.)+speed(a))/6.;}
+        let (y,z)=s.cross().point(a.cos(),a.sin());
+        let p=end+normal*y+lateral*z;
         // The two semi-axes of a formed oval can change independently.
         // Keep the parameter fixed along its generator. Intersections use
         // unit rays, but all trim and registration dimensions remain axial.
@@ -258,8 +270,8 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     let profile=if id.ends_with('L')&&!data.g.asymmetric{&data.tubes[&id[..2]]}else{data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]])};
     let available=(m.length-profile.taper_start).max(0.0001);
     let tapered_len=if profile.taper>0.{profile.taper.min(available)}else{available};
-    let taper=(profile.h-profile.h2).abs().max((profile.w-profile.w2).abs())/tapered_len.max(1e-5);
-    let parallel=if taper<1e-8{m.length}else if end_b{available-tapered_len}else{profile.taper_start};
+    let taper=if m.stock_origin.is_some(){2.*kh.abs().max(kw.abs())}else{(profile.h-profile.h2).abs().max((profile.w-profile.w2).abs())/tapered_len.max(1e-5)};
+    let parallel=if m.stock_origin.is_some(){if taper<1e-8{stock.run}else{0.}}else if taper<1e-8{m.length}else if end_b{available-tapered_len}else{profile.taper_start};
     // A changing oval is generally not developable. The physical rim and
     // tracing guide follow the true axes. Its flat outline is an estimate.
     let approximation=cone==0.&&stock.varying();
@@ -270,9 +282,27 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
         issue=Some("Draft flange. Confirm measurements in Stays → Joints → Dropout flange.".into())
     }
     if into=="tt"&&!data.g.top_present{issue=Some("The top tube is absent. Choose an installed receiver for the seatstays.".into())}
+    if m.stock_origin.is_some()&&(
+        stock.run<1e-6||(stock.formed()&&((h-stock.flat_h)-(w-stock.flat_w)).abs()>1e-6)){
+        issue=Some("The end cut reaches a formed transition. Leave a constant section across the cut.".into())
+    }
+    if let Some(origin)=m.stock_origin{
+        // A tip extending past the axis must also stay on the same slope.
+        let from=if end_b{origin+m.length}else{origin};
+        let sign=if end_b{-1.}else{1.};
+        let invalid=|d:f64|{
+            let q=profile.stock_section(from+sign*d);
+            (q.h-2.*(h+d*kh)).abs()>1e-5||(q.w-2.*(w+d*kw)).abs()>1e-5||
+                (q.flat_h-stock.flat_h).abs()>1e-6||(q.flat_w-stock.flat_w).abs()>1e-6
+        };
+        if issue.is_none()&&lo<0.&&(invalid(lo)||profile.sections.iter().any(|v|{
+            let d=sign*(v.at-from);
+            d>lo&&d<0.&&invalid(d)
+        })){issue=Some("The projecting tip crosses a section change. Check the crop and joint position.".into())}
+    }
     // With a partial hit there is no valid diameter range for this joint.
     if issue.is_some(){for pass in &mut setups{pass.hole_saw=None}}
-    let coverage=if (into!="tt"||data.g.top_present)&&issue.is_some()&&m.form_ok&&target.is_none_or(|m|m.form_ok){
+    let coverage=if !stock.formed()&&(into!="tt"||data.g.top_present)&&issue.is_some()&&m.form_ok&&target.is_none_or(|m|m.form_ok){
         contact::report(&flags,h,w,end_b)
     }else{None};
     let face_margin=if issue.is_none(){hood.as_ref().map(|h|h.edge).or_else(||margin.is_finite().then_some(margin))}else{None};

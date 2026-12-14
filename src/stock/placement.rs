@@ -41,7 +41,7 @@ pub fn placement(m:&Member, t:&Profile, tip_a:f64, tip_b:f64, margin:f64)->Place
     let room=spare-a-b;
     let crop_b=spare-t.crop;
     let has_butts=t.la>0.||t.lb>0.||t.ta>0.||t.tb>0.;
-    let variable=(t.h-t.h2).abs()>1e-6||(t.w-t.w2).abs()>1e-6;
+    let variable=!t.sections.is_empty()||(t.h-t.h2).abs()>1e-6||(t.w-t.w2).abs()>1e-6;
     // With raw butt lengths, moving the cut toward B spends A wall and
     // gains an equal amount at B. The minimum of the two reserves is
     // maximal at their intersection, clipped by the blank edge limits.

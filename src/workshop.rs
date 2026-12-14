@@ -161,7 +161,7 @@ fn rack(v:&Value)->Check{
     if list.len()>100{return Err("Keep up to 100 lots in the tube rack.".into())}
     let mut keys=HashSet::new();
     for l in list{
-        fields(l,"tube lot","key name material spec customDensity h w h2 w2 wall wa wb la lb ta tb length loss qty")?;
+        fields(l,"tube lot","key name material spec customDensity h w h2 w2 wall wa wb la lb ta tb length loss qty sections")?;
         if !keys.insert(text(l,"key",80,true)?){return Err("Duplicate tube lot.".into())}
         text(l,"name",100,true)?;
         text(l,"material",48,true)?;
@@ -175,6 +175,17 @@ fn rack(v:&Value)->Check{
         let size=x("length")-x("loss");
         if size<=0.||x("la")+x("lb")+x("ta")+x("tb")>size+1e-6{
             return Err("Butts and transitions must fit in the usable length.".into())
+        }
+        if let Some(rows)=l.get("sections"){
+            let mut t=crate::model::Design::default().tubes["tt"].clone();
+            t.stock=x("length");t.loss=x("loss");t.wall=x("wall");t.wa=x("wa");t.wb=x("wb");
+            t.taper=0.;t.taper_start=0.;
+            t.sections=serde_json::from_value(rows.clone()).map_err(|_|"Check the measured sections on this lot.")?;
+            t.validate_sections("tt")?;
+            t.sync_sections();
+            if [t.h-x("h"),t.w-x("w"),t.h2-x("h2"),t.w2-x("w2")].iter().any(|d|d.abs()>1e-7){
+                return Err("The rack dimensions must match the end sections.".into())
+            }
         }
         let a=x("h").min(x("w"));
         let b=x("h2").min(x("w2"));

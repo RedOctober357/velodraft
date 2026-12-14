@@ -358,6 +358,9 @@ pub struct Bend {
 }
 #[derive(Clone,Debug,Serialize,Deserialize)]
 pub struct Profile {
+    #[serde(default,skip_serializing_if="Vec::is_empty")] pub sections:Vec<crate::sections::Station>,
+    #[serde(default,rename="sectionRef",skip_serializing_if="Option::is_none")] pub section_ref:Option<crate::sections::Reference>,
+    #[serde(skip)] pub origins:[f64;2],
     #[serde(default)] pub spec:String,
     #[serde(default,rename="customDensity")] pub custom_density:f64,
     #[serde(default)] pub ta:f64,
@@ -463,6 +466,7 @@ impl Design{
             if matches!(id,"cbr"|"sbr") && (!t.bends.is_empty()||[t.h2,t.w,t.w2].iter().any(|v|(*v-t.h).abs()>1e-7)){
                 return Err("A stay bridge needs straight, round, constant-diameter stock.".into());
             }
+            t.validate_sections(id)?;
             let small=t.h.min(t.h2).min(t.w).min(t.w2);
             if small<2.||t.h.max(t.h2).max(t.w).max(t.w2)>300.||t.wall<=0.||t.wa<=0.||t.wb<=0.
                 ||2.*t.wall>=small||2.*t.wa>=t.h.min(t.w)||2.*t.wb>=t.h2.min(t.w2)
@@ -489,9 +493,15 @@ pub struct FormedBend{
     pub corner:V,pub start:V,pub end:V,pub center:V,pub radius:f64,pub turn:f64,pub run:f64,pub arc:f64,pub rotation:f64,
 }
 #[derive(Debug,Clone,Serialize)]
-pub struct Section{pub p:V,pub d:f64,pub h:f64,pub w:f64}
+pub struct Section{
+    pub p:V,pub d:f64,pub h:f64,pub w:f64,
+    #[serde(rename="flatH",skip_serializing_if="zero_flat")] pub flat_h:f64,
+    #[serde(rename="flatW",skip_serializing_if="zero_flat")] pub flat_w:f64,
+}
+fn zero_flat(n:&f64)->bool{*n==0.}
 #[derive(Debug,Clone,Serialize,Default)]
 pub struct Member{
+    #[serde(rename="stockOrigin",skip_serializing_if="Option::is_none")] pub stock_origin:Option<f64>,
     pub stock_plan:crate::stock::Plan,
     #[serde(skip)] pub cut_mass:f64,
     pub id:String,pub a:V,pub b:V,pub chord:f64,pub length:f64,pub mass:f64,pub angle:f64,

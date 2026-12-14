@@ -49,10 +49,10 @@ pub(super) fn fit(p:&mut Pattern,edges:[f64;2],saws:&Value){
         diameter:None,backoff:0.,max_file:0.,file_clock:0.,reason:None,
     };
     let n=p.points.len()-1;
-    if upper<=0.||lower<=0.||!n.is_multiple_of(2)||p.approximation||p.cone!=0.
+    if p.stock.formed()||upper<=0.||lower<=0.||!n.is_multiple_of(2)||p.approximation||p.cone!=0.
         ||s.offset.abs()>1e-6||s.direction.z.abs()>1e-7||s.axis.z.abs()>1e-7
         ||s.stripe.min(360.-s.stripe)>1e-5||!single{
-        t.reason=Some("Use the finished contour. The saw approximation needs a centered straight end with a constant section.".into());
+        t.reason=Some("Use the finished contour. The saw approximation needs a centered straight end with a constant round or oval section.".into());
         p.trial=Some(t);return
     }
     let Some(diameter)=choose(midpoint,min,p.breadth,saws) else{

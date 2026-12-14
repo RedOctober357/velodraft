@@ -90,7 +90,7 @@ impl Envelope<'_> {
 
 #[derive(Clone,Copy)]
 struct Section {
-    d:f64,center:V,tangent:V,up:V,across:V,h:f64,w:f64
+    d:f64,center:V,tangent:V,up:V,across:V,h:f64,w:f64,cross:crate::sections::Cross
 }
 impl Section {
     fn at(m:&Member,d:f64)->Self{
@@ -114,9 +114,9 @@ impl Section {
             break
         }
         let up=if tangent.side().len()<1e-9{xy(0.,1.)}else{tangent.perp().norm()};
-        Self{d,center,tangent,up,across:tangent.cross(up).norm(),h,w}
+        Self{d,center,tangent,up,across:tangent.cross(up).norm(),h,w,cross:a.cross().mix(b.cross(),fraction)}
     }
-    fn surface(self,s:f64,c:f64)->V{self.center+self.up*(self.h/2.*c)+self.across*(self.w/2.*s)}
+    fn surface(self,s:f64,c:f64)->V{let (x,y)=self.cross.point(c,s);self.center+self.up*x+self.across*y}
 }
 #[derive(Clone,Copy)]
 struct Candidate {d:f64,phi:f64,gap:f64}
@@ -125,10 +125,9 @@ fn contact(m:&Member,e:Envelope<'_>,kind:&str,index:usize)->Contact{
     let mut best=Candidate{d:0.,phi:0.,gap:f64::INFINITY};
     let step=TAU/SAMPLES as f64;
     let angles:[(f64,f64);SAMPLES]=std::array::from_fn(|i|(i as f64*step).sin_cos());
-    // A distance field is 1-Lipschitz. Stations farther than the larger
-    // semi-axis plus the best gap cannot give a closer point on that ellipse.
+    // Use a bounding circle large enough for every corner of a formed section.
     for st in &m.stations{
-        if e.closest(st.p).0-st.h.max(st.w)*0.5>best.gap+0.1{continue}
+        if e.closest(st.p).0-st.cross().bound()>best.gap+0.1{continue}
         let section=Section::at(m,st.d);
         for (j,(s,c)) in angles.iter().copied().enumerate(){
             let gap=e.closest(section.surface(s,c)).0;

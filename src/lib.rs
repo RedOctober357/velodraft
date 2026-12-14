@@ -5,6 +5,7 @@ pub mod solve;
 pub mod joint_fit;
 pub mod clearance;
 pub mod form;
+pub mod sections;
 pub mod bridges;
 pub mod mounts;
 pub mod arms;

@@ -3,9 +3,8 @@
 //! Miter length, feed length and retained thick wall are different quantities.
 mod placement;
 pub use placement::{placement,Placement};
-use crate::{model::*,math::*};
+use crate::model::*;
 use serde::Serialize;
-use std::f64::consts::PI;
 #[derive(Default,Debug,Serialize,Clone)]
 pub struct Plan{
  pub deep_a:f64,pub deep_b:f64,
@@ -60,9 +59,9 @@ pub fn evaluate(data:&Design,out:&mut Solved){
             if range[0]<lo||range[1]>hi||range[1]<=range[0]{continue}
             let d=(range[0]+range[1])/2.;
             let ratio=(d-lo)/(hi-lo);
-            let mean=lerp(pair[0].h+pair[0].w,pair[1].h+pair[1].w,ratio)/2.;
+            let section=pair[0].cross().mix(pair[1].cross(),ratio);
             let wall=t.gauge_at(d,m.length,a,b);
-            mass+=PI*wall*(mean-wall)*t.density()*(range[1]-range[0]);
+            mass+=section.wall_area(wall)*t.density()*(range[1]-range[0]);
         }
     }
     m.mass=mass;

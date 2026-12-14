@@ -143,7 +143,7 @@ pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Mem
             bad(&format!("Bend {} overlaps a tangent or joint. Move the start or reduce the radius.",i+1));
             continue
         }
-        if 2.*radius<=t.h.max(t.h2).max(t.w).max(t.w2){
+        if 2.*radius<=t.extent(){
             bad(&format!("Bend {} has no inside radius.",i+1));
         }
         d+=travel.max(0.);
@@ -186,7 +186,10 @@ pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Mem
     if seq.len()<2{seq.push((b,length));}
     // Exact profile transitions keep the side silhouette, intersections and
     // DXF vertices independent of the nominal station spacing.
-    let mut steps=vec![t.taper_start,t.taper_start+t.taper];
+    let stock_origin=(!t.sections.is_empty()).then_some(t.origins[usize::from(id.ends_with('L'))]);
+    let mut steps=if let Some(origin)=stock_origin{
+        t.sections[1..t.sections.len()-1].iter().map(|v|v.at-origin).collect()
+    }else{vec![t.taper_start,t.taper_start+t.taper]};
     if id=="ht"&&g.head_profile=="butted" {
         let d=g.head_flat;
         let b=d+g.head_transition;
@@ -209,15 +212,16 @@ pub fn build(id:&str,a:V,b:V,t:&Profile,g:&Geometry,issues:&mut Vec<Issue>)->Mem
         let f=t.progress(*run,length);
         let h=if id=="ht"{head_dia(g,t,*run,length)}else{t.height(f)};
         let w=if id=="ht"{h}else{t.width(f)};
+        let sec=stock_origin.map_or_else(||crate::sections::Cross::ellipse(h,w),|origin|t.stock_section(origin+run));
         let gauge=t.gauge((run+prev)/2.,length);
-        mass+=PI*gauge*((h+w)/2.-gauge)*t.density()*(run-prev);
-        stations.push(Section{p:*p,d:*run,h,w});
+        mass+=sec.wall_area(gauge)*t.density()*(run-prev);
+        stations.push(Section{p:*p,d:*run,h:sec.h,w:sec.w,flat_h:sec.flat_h,flat_w:sec.flat_w});
         prev=*run;
     }
     let plane=(b-a).side().norm();
     let outlines=outline(&stations,|s|(s.p.side(),s.h));
     let plan=outline(&stations,|s|(xy((s.p-a).dot(plane),s.p.z),s.w));
-    Member{id:id.into(),a,b,chord,length,angle:(b-a).angle(),mass,stations,outlines,plan,bends,overrun,form_ok:ok&&overrun<=1e-5,pattern_ok:ok&&overrun<=1e-5,blank:length,..Default::default()}
+    Member{stock_origin,id:id.into(),a,b,chord,length,angle:(b-a).angle(),mass,stations,outlines,plan,bends,overrun,form_ok:ok&&overrun<=1e-5,pattern_ok:ok&&overrun<=1e-5,blank:length,..Default::default()}
 }
 fn outline(stations:&[Section],project:impl Fn(&Section)->(V,f64))->Vec<V>{
     let mut upper=vec![];let mut lower=vec![];

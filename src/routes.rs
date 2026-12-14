@@ -169,7 +169,7 @@ fn place(d:&Design,s:&Solved,spec:Fitting)->Placement{
     let section=|n:f64|{
         let (k,w,_,_)=location(m,&proj,n,false);
         let (l,r)=(&m.stations[k-1],&m.stations[k]);
-        (lerp(l.h,r.h,w),lerp(l.w,r.w,w))
+        l.cross().mix(r.cross(),w)
     };
     let (l,r)=(&m.stations[j-1],&m.stations[j]);
     let (h,w)=(lerp(l.h,r.h,t),lerp(l.w,r.w,t));
@@ -180,9 +180,10 @@ fn place(d:&Design,s:&Solved,spec:Fitting)->Placement{
     let high=axis.perp().norm();
     let radial=rotate(high,axis,f.clock.to_radians());
     let cross=axis.cross(high);
-    let scale=0.5/(cos(f.clock)/h).hypot(sin(f.clock)/w);
+    let cut=l.cross().mix(r.cross(),t);
+    let (scale,nh,nw)=cut.edge(cos(f.clock),sin(f.clock));
     let skin=center+radial*scale;
-    let normal=(high*(cos(f.clock)/(h*h))+cross*(sin(f.clock)/(w*w))).norm();
+    let normal=(high*nh+cross*nw).norm();
     let profile=if f.tube.ends_with('L')&&!d.g.asymmetric{&d.tubes[&f.tube[..2]]}else{&d.tubes[&f.tube]};
     let wall=profile.gauge_at(a,m.length,m.stock_plan.zone_a,m.stock_plan.zone_b);
     let half=f.length*0.5;
@@ -199,9 +200,9 @@ fn place(d:&Design,s:&Solved,spec:Fitting)->Placement{
     }
     if f.tube=="st"&&f.kind!="guide"&&!f.flush{p.stop=Some((b-half).max(0.))}
     let ext=room.min((half+8.).max(12.)).max(0.);
-    let round=|(u,v):(f64,f64)|(u-h).abs().max((v-h).abs())<0.001;
-    if !round((h,w))||!round(section(a-ext))||!round(section(a+ext))||
-        m.stations.iter().any(|r|(r.d-a).abs()<=ext&&!round((r.h,r.w))){
+    let round=|s:crate::sections::Cross|!s.formed()&&(s.h-h).abs().max((s.w-h).abs())<0.001;
+    if !round(cut)||!round(section(a-ext))||!round(section(a+ext))||
+        m.stations.iter().any(|r|(r.d-a).abs()<=ext&&!round(r.cross())){
         p.wrap_issue="A paper band needs a round, constant diameter. Verify the clock on the formed tube.".into();
     }else if ext<half+1.{
         p.wrap_issue="Too close to a bend or cut for a flat band.".into();

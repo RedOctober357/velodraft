@@ -214,7 +214,7 @@ impl Fixture {
                 continue;
             }
             let member = &s.tubes[id];
-            let size = |a: &crate::model::Section| a.h.max(a.w) / 2.;
+            let size = |a: &crate::model::Section| a.cross().bound();
             let st = &member.stations;
             let mut i = 0;
             while i + 1 < st.len() {
