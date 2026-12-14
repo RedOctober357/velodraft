@@ -1,0 +1,41 @@
+# Pivot bearings in 29 mountain bike configurations
+
+**14 December 2026** · [Source inventory](survey.csv) · [Structured data](survey.json) · [Suspension workflow](../../docs/suspension.md)
+
+## What I would compare for a paired Horst rocker
+
+For a first layout, try **6902 at the frame pivot D** and **3802 at the upper stay joint C**. Each side plate then has one 28 mm and one 24 mm seat. Both example bearings have a 15 mm bore and 7 mm width. The driven shock eye F is a separate attachment. This is a dimensional exercise. Select the bearing type, actual axle, seats, load rating, retention and tolerances from the design requirements and supplier drawings.
+
+- A **6901** measures 12 × 24 × 6 mm. It shares an OD with the 15 × 24 × 7 mm **3802** and 15 × 24 × 5 mm **6802**. Recheck the inner race support, shoulder depth, spacers and shaft whenever one changes. [6901](https://cycling.endurobearings.com/products/6901-llu-max) · [3802](https://cycling.endurobearings.com/products/3802-llu-max) · [6802](https://cycling.endurobearings.com/products/6802-llu-max)
+- [Yeti SB140 MY26](https://yeticycles.com/cms/media/aNVLK55xUNkB1Gv1_MY26_OwnersManual_SB140_9.22.25.pdf#page=19) lists four 3802s for the link, two 398s at the shock extender and a separate pair of MR17287s for Switch Infinity V2. On the [LTe MY27](https://yeticycles.com/cms/media/Nmzb2Zg0DQsH5cF3_MY27_OwnersManual_LTe_09.03.26.pdf#page=27), 3802s appear in the upper link, switch link **and** seatstays. The two upper rocker sides of the [160E](https://yeticycles.com/cms/media/13005289-4c6b-484c-ad73-1ce338184fef_2024_OwnersManual_160E_EP801.pdf#page=20) each carry a 6901, 6903 and 3802.
+- [Santa Cruz Hightower 4](https://www.santacruzbicycles.com/pages/product-support/hightower-4-my25) and [Bronson 5](https://www.santacruzbicycles.com/pages/product-support/bronson-5-my25) separate 6900-2RS and 6902-2RS Max upper bearings from 6902-1ZR lower bearings. A greaseable assembly may need a specific seal arrangement. Compare the [Enduro single-seal example](https://cycling.endurobearings.com/products/6901-1zs-max) without equating 1ZS to 1ZR.
+- The [Druid V2](https://forbiddenbike.com/wp-content/uploads/2024/11/ForbiddenBikeCo_DruidV2_TechSpecs_V1.2.pdf#page=2) and [Dreadnought V2](https://forbiddenbike.com/wp-content/uploads/2024/04/ForbiddenBikeCo_DreadnoughtV2_TechSpecs.pdf#page=2) use the same bearing counts. Their tables put the 6904 pair in different groups. Both list four 6901s at the Horst pivot, plus two more at the trunnion.
+- Three explicitly named rocker pivot examples span a wide range. [REEB](https://reebcycles.com/products/steezl-bearing-kit) specifies a directional 7903, [RAAW](https://raawmtb.com/en-gb/pages/madonna-v3) a 6002, and [Deviate](https://cdn.shopify.com/s/files/1/0934/8084/5645/files/Deviate-Claymore-Owners-Manual-V11.pdf#page=7) a 6808. Do not generalize REEB’s seal direction to other bearings.
+
+## Counts
+
+| Family | Bore × OD × width (mm) | Builds out of 29 | Distinct lists out of 15 | Brands out of 8 | Upper assemblies out of 25 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 6902 | 15 × 28 × 7 | 15 | 8 | 6 | 6 |
+| 3802 | 15 × 24 × 7 | 13 | 5 | 3 | 11 |
+| 6900 | 10 × 22 × 6 | 11 | 6 | 4 | 6 |
+| 6901 | 12 × 24 × 6 | 9 | 5 | 2 | 6 |
+| 6903 | 17 × 30 × 7 | 8 | 5 | 3 | 3 |
+| 6802 | 15 × 24 × 5 | 5 | 3 | 2 | 0 |
+
+The sample deliberately focuses on Yeti and Santa Cruz. It also includes Forbidden, Transition, REEB, RAAW, Deviate and Atherton. Sources include current service kits and model years through early MY27 manuals. Different material variants count separately when their lists differ. These are observations from public specifications, with no sales weighting or market-share inference.
+
+Each size counts once per configuration, no matter how many bearings it takes. Combine matching sets of codes and quantities for the distinct-list count. That collapses 16 sets of source records to 15 inventories. Keep the placement and suffixes in individual rows. For the upper assembly counts, use only makers’ named link or rocker groups, which may also include a trunnion or extender. Four Transition inventories remain unassigned. Ten of the eleven upper assemblies with a 3802 are from Yeti. The upper assemblies reduce to twelve different lists when counted on their own. The sample includes specified pivot, trunnion and extender bearings and excludes idlers, bushings, wheel bearings and shock eyelet upgrades.
+
+## What counts as an Enduro identification
+
+1. **Named service parts.** [REEB Steezl](https://reebcycles.com/products/steezl-bearing-kit), [SST](https://reebcycles.com/products/sst-bearing-kit) and [Deviate Claymore](https://cdn.shopify.com/s/files/1/0934/8084/5645/files/Deviate-Claymore-Owners-Manual-V11.pdf#page=7) give part-level evidence. A service kit describes a replacement option.
+2. **Model specification.** [Forbidden Druid V2](https://forbiddenbike.com/bikes/druid/), [Dreadnought V2](https://forbiddenbike.com/bikes/dreadnought/) and the two [Patrol](https://www.transitionbikes.com/Bikes_Patrol.cfm) material variants have model-level Enduro Max claims. Confirm production version before ordering.
+3. **Manufacturer relationship.** [Enduro](https://cycling.endurobearings.com/pages/enduro-innovations) names Yeti, Santa Cruz and Atherton among its customers. Seventeen records have only this level of evidence. The exact factory SKU for any given pivot is unresolved.
+4. **Supplier unspecified.** Five records retain only the source designation. A MAX marking alone does not identify a supplier. For example, [Knolly](https://knollybikes.com/products/bearing-kit-enduro-gen-5-6-frames) labels its product an upgrade and excludes specific pushlink parts.
+
+The dimensional lookup uses Enduro examples plus RAAW’s 6906 specification. A code may have radial, angular, extended, flanged or single-seal variants. [Pivot’s Switchblade schematic](https://portal.pivotcycles.com/portalimages/TechSpec/Small%20Parts%20Schematic_SWBV6_13_11_23.pdf) differentiates extended and standard 6902s. Preserve split widths such as 10/11 mm in the data. The [608 page](https://cycling.endurobearings.com/products/608-llu-max) has inconsistent bore text, so the sample records the heading’s 8 mm bore using the [SKF size reference](https://www.skf.com/id/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-608-2RSH) and [distributor listing](https://www.wychbearings.co.uk/608-llu-max_enduro_bearing.html) and leaves it out of automated selection.
+
+## Rebuild
+
+Run `node research/pivots/study.mjs --check` for the count and CSV checks. Add `--write` after editing `survey.json`. Run `node research/pivots/study.mjs` to make a six-page Letter PDF at `dist/Pivot bearings.pdf`. The generator uses a local headless Chromium and checks page bounds. The CSV expands each placement for every listed configuration, retains both source URLs where available, and stores widths in separate columns. The reference ships no third-party drawings.

@@ -1,0 +1,458 @@
+{
+  "date": "2026-12-14",
+  "units": "mm",
+  "references": {
+    "supplier": "https://cycling.endurobearings.com/pages/enduro-innovations",
+    "manuals": "https://yeticycles.com/en-us/manuals",
+    "variants": "https://portal.pivotcycles.com/portalimages/TechSpec/Small%20Parts%20Schematic_SWBV6_13_11_23.pdf",
+    "upgrade": "https://knollybikes.com/products/bearing-kit-enduro-gen-5-6-frames",
+    "grease": "https://cycling.endurobearings.com/products/6901-1zs-max"
+  },
+  "bearings": [
+    {
+      "code": "6902",
+      "id": 15,
+      "od": 28,
+      "width": 7,
+      "span": 7,
+      "variant": "LLU MAX",
+      "kind": "radial",
+      "note": "Common link envelope. Check seal and grease path on the exact assembly.",
+      "source": "https://cycling.endurobearings.com/products/6902-llu-max"
+    },
+    {
+      "code": "3802",
+      "id": 15,
+      "od": 24,
+      "width": 7,
+      "span": 7,
+      "variant": "LLU MAX",
+      "kind": "double",
+      "note": "Two rows in the Enduro example. Same bore and OD as 6802 with 2 mm more width.",
+      "source": "https://cycling.endurobearings.com/products/3802-llu-max"
+    },
+    {
+      "code": "6901",
+      "id": 12,
+      "od": 24,
+      "width": 6,
+      "span": 6,
+      "variant": "LLU MAX",
+      "kind": "radial",
+      "note": "Compact option. Same OD as 3802 with a smaller bore and 1 mm less width.",
+      "source": "https://cycling.endurobearings.com/products/6901-llu-max"
+    },
+    {
+      "code": "6903",
+      "id": 17,
+      "od": 30,
+      "width": 7,
+      "span": 7,
+      "variant": "LLU MAX",
+      "kind": "radial",
+      "note": "Same envelope as 7903. Check the bearing type and load path.",
+      "source": "https://cycling.endurobearings.com/products/6903-llu-max"
+    },
+    {
+      "code": "6802",
+      "id": 15,
+      "od": 24,
+      "width": 5,
+      "span": 5,
+      "variant": "LLU MAX",
+      "kind": "radial",
+      "note": "Allow for a different stack from 3802 even with the same 15 mm axle.",
+      "source": "https://cycling.endurobearings.com/products/6802-llu-max"
+    },
+    {
+      "code": "6900",
+      "id": 10,
+      "od": 22,
+      "width": 6,
+      "span": 6,
+      "variant": "LLU MAX",
+      "kind": "radial",
+      "note": "Used in some upper links and trunnion assemblies. Check which joint.",
+      "source": "https://cycling.endurobearings.com/products/6900-llu-max"
+    },
+    {
+      "code": "6002",
+      "id": 15,
+      "od": 32,
+      "width": 9,
+      "span": 9,
+      "variant": "LLU MAX",
+      "kind": "radial",
+      "note": "15 mm bore alongside a larger 32 mm seat. See the RAAW rocker.",
+      "source": "https://cycling.endurobearings.com/collections/suspension-bearings/products/6002-llu-max"
+    },
+    {
+      "code": "6904",
+      "id": 20,
+      "od": 37,
+      "width": 9,
+      "span": 9,
+      "variant": "LLU MAX",
+      "kind": "radial",
+      "note": "20 mm bore. Check room around the larger seat.",
+      "source": "https://cycling.endurobearings.com/products/6904-llu-max"
+    },
+    {
+      "code": "6800",
+      "id": 10,
+      "od": 19,
+      "width": 5,
+      "span": 5,
+      "variant": "LLU MAX",
+      "kind": "radial",
+      "note": "Small 10 mm bore link example. See the ASR.",
+      "source": "https://cycling.endurobearings.com/products/6800-llu-max"
+    },
+    {
+      "code": "MR17287",
+      "id": 17,
+      "od": 28,
+      "width": 7,
+      "span": 7,
+      "variant": "LLU MAX BO",
+      "kind": "radial",
+      "note": "17 mm bore in a 28 mm seat. Check the black-oxide variant and series.",
+      "source": "https://cycling.endurobearings.com/collections/suspension-bearings/products/mr-17287-llu-max-bo"
+    },
+    {
+      "code": "608",
+      "id": 8,
+      "od": 22,
+      "width": 7,
+      "span": 7,
+      "variant": "LLU MAX",
+      "kind": "radial",
+      "note": "The Enduro heading and the page body disagree. SKF and the distributor support 8 × 22 × 7. Verify the actual part.",
+      "verify": "https://www.skf.com/id/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-608-2RSH",
+      "alternate": "https://www.wychbearings.co.uk/608-llu-max_enduro_bearing.html",
+      "source": "https://cycling.endurobearings.com/products/608-llu-max"
+    },
+    {
+      "code": "7903",
+      "id": 17,
+      "od": 30,
+      "width": 7,
+      "span": 7,
+      "variant": "2RS MAX",
+      "kind": "angular",
+      "note": "Single-row angular contact. Opposed installation and preload depend on the assembly.",
+      "source": "https://cycling.endurobearings.com/products/7903-2rs-max"
+    },
+    {
+      "code": "6808",
+      "id": 40,
+      "od": 52,
+      "width": 7,
+      "span": 7,
+      "variant": "LLU MAX",
+      "kind": "radial",
+      "note": "Large hollow-pivot example. Recheck plate width and surrounding tubes.",
+      "source": "https://cycling.endurobearings.com/en-ca/products/6808-llu-max"
+    },
+    {
+      "code": "11197",
+      "id": 11,
+      "od": 19,
+      "width": 7,
+      "span": 7,
+      "variant": "DR LLU MAX BO",
+      "kind": "double",
+      "note": "Double-row timing link example. Verify exact part and axial faces.",
+      "source": "https://cycling.endurobearings.com/products/dr11197llumaxbo"
+    },
+    {
+      "code": "6906",
+      "id": 30,
+      "od": 47,
+      "width": 9,
+      "span": 9,
+      "variant": "2RS1",
+      "kind": "reference",
+      "note": "RAAW main pivot. Manufacturer designation and dimensions only.",
+      "source": "https://raawmtb.com/en-gb/pages/madonna-v3"
+    },
+    {
+      "code": "398",
+      "id": 8,
+      "od": 19,
+      "width": 10,
+      "span": 11,
+      "variant": "LLU MAX-E",
+      "kind": "special",
+      "note": "10/11 mm extended race. Confirm which face projects. Keep out of a flat stack.",
+      "source": "https://cycling.endurobearings.com/en-ca/products/398-llu-max-e"
+    },
+    {
+      "code": "10177",
+      "id": 10,
+      "od": 17,
+      "width": 6,
+      "span": 7,
+      "variant": "DR 2RS MAX",
+      "kind": "special",
+      "note": "6/7 mm double-row trunnion example. Check the race projection and washers.",
+      "source": "https://cycling.endurobearings.com/products/dr-10177-2rs-max"
+    }
+  ],
+  "groups": [
+    {
+      "key": "sb",
+      "brand": "Yeti",
+      "note": "Includes the link, shock extender and Switch Infinity V2. V1 differs. Count the extender once.",
+      "location": "Kits 200020435 and 200020445.",
+      "frames": [
+        { "model": "SB120 MY27", "evidence": "platform", "url": "https://yeticycles.com/cms/media/nTI64HGsJ1ZBEXt-_MY27_OwnersManual_SB120_09.03.26.pdf#page=19" },
+        { "model": "SB135 MY26 · V2", "evidence": "platform", "url": "https://yeticycles.com/cms/media/aNVLa55xUNkB1Gv4_MY26_OwnersManual_SB135_09.22.25.pdf#page=19" },
+        { "model": "SB140 MY26", "evidence": "platform", "url": "https://yeticycles.com/cms/media/aNVLK55xUNkB1Gv1_MY26_OwnersManual_SB140_9.22.25.pdf#page=19" },
+        { "model": "SB160 MY26", "evidence": "platform", "url": "https://yeticycles.com/cms/media/aNVK_p5xUNkB1Gvs_MY26_OwnersManual_SB160_9.22.25.pdf#page=19" },
+        { "model": "SB165 MY24", "evidence": "platform", "url": "https://yeticycles.com/cms/media/ZhasWDjCgu4jzuwn_2024_OwnersManual_SB165_vF.pdf#page=19" }
+      ],
+      "uses": [
+        { "zone": "upper", "position": "Link", "code": "3802", "qty": 4, "spec": "2RS" },
+        { "zone": "shock", "position": "Shock extender", "code": "398", "qty": 2, "spec": "MAX DBL · 10/11" },
+        { "zone": "lower", "position": "Switch Infinity V2", "code": "MR17287", "qty": 2, "spec": "LLU MAX BO" }
+      ]
+    },
+    {
+      "key": "y-six",
+      "brand": "Yeti",
+      "note": "Each upper side takes two 3802s and one 6901. The seatstays bring the 3802 total to ten.",
+      "location": "See each subassembly in the parts list.",
+      "frames": [
+        { "model": "LT MY27", "evidence": "platform", "url": "https://yeticycles.com/cms/media/WmuOBio1d0pwRmmk_MY27_OwnersManual_LT_09.03.26.pdf#page=22" },
+        { "model": "MT MY27", "evidence": "platform", "url": "https://yeticycles.com/cms/media/1nwU3-RSw_c_DxY7_MY27_OwnersManual_MT_08.24.26.pdf#page=22" },
+        { "model": "LTe MY27", "evidence": "platform", "url": "https://yeticycles.com/cms/media/Nmzb2Zg0DQsH5cF3_MY27_OwnersManual_LTe_09.03.26.pdf#page=27" },
+        { "model": "MTe MY27", "evidence": "platform", "url": "https://yeticycles.com/cms/media/nFulJCvzb_MLa8sb_MY27_OwnersManual_MTe_09.03.26.pdf#page=28" }
+      ],
+      "uses": [
+        { "zone": "upper", "position": "Upper link", "code": "3802", "qty": 4, "spec": "2RS" },
+        { "zone": "upper", "position": "Upper link", "code": "6901", "qty": 2, "spec": "2RS" },
+        { "zone": "rear", "position": "Seatstay", "code": "3802", "qty": 2, "spec": "2RS" },
+        { "zone": "lower", "position": "Switch link", "code": "3802", "qty": 4, "spec": "2RS" },
+        { "zone": "coupler", "position": "Timing links", "code": "11197", "qty": 4, "spec": "LLU MAX BO" }
+      ]
+    },
+    {
+      "key": "y-160",
+      "brand": "Yeti",
+      "note": "The two sides each carry three different bearing sizes. The remaining 3802 pair appears separately as item 4.31.",
+      "location": "Parts list 4.1–4.5 and 4.31. Compare the exploded view on p. 19 and kit 200020404 on p. 22.",
+      "frames": [
+        { "model": "160E EP801 MY24", "evidence": "platform", "url": "https://yeticycles.com/cms/media/13005289-4c6b-484c-ad73-1ce338184fef_2024_OwnersManual_160E_EP801.pdf#page=20" }
+      ],
+      "uses": [
+        { "zone": "upper", "position": "Rocker", "code": "6901", "qty": 2, "spec": "2RS" },
+        { "zone": "upper", "position": "Rocker", "code": "6903", "qty": 2, "spec": "2RS" },
+        { "zone": "upper", "position": "Rocker", "code": "3802", "qty": 2, "spec": "2RS" },
+        { "zone": "lower", "position": "Switch link", "code": "6902", "qty": 4, "spec": "2RS" },
+        { "zone": "coupler", "position": "Timing links", "code": "11197", "qty": 4, "spec": "LLU MAX BO" },
+        { "zone": "other", "position": "Item 4.31", "code": "3802", "qty": 2, "spec": "2RS" }
+      ]
+    },
+    {
+      "key": "asr",
+      "brand": "Yeti",
+      "note": "The 6800s sit in the link. The 6901 pair is a separate main-pivot item. The distinct extender kit is excluded.",
+      "location": "Parts 3.1.2 and 3.22. See the main-pivot assembly and kit 200020475.",
+      "frames": [
+        { "model": "ASR MY27", "evidence": "platform", "url": "https://yeticycles.com/cms/media/MStwvVjHMRSu_rbL_MY27_OwnersManual_ASR_9.03.26.pdf#page=16" }
+      ],
+      "uses": [
+        { "zone": "upper", "position": "Link", "code": "6800", "qty": 4, "spec": "LLU MAX" },
+        { "zone": "main", "position": "Main pivot", "code": "6901", "qty": 2, "spec": "2RS" }
+      ]
+    },
+    {
+      "key": "vpp",
+      "brand": "Santa Cruz",
+      "note": "Same bearing list across four bikes. Keep upper and lower 6902 variants distinct.",
+      "location": "Upper and lower link tables. Parts 11-12681, 11-12218 and 11-17708. Shock eyelet rollers excluded.",
+      "frames": [
+        { "model": "Hightower 4 MY25", "evidence": "platform", "url": "https://www.santacruzbicycles.com/pages/product-support/hightower-4-my25" },
+        { "model": "Bronson 5 MY25", "evidence": "platform", "url": "https://www.santacruzbicycles.com/pages/product-support/bronson-5-my25" },
+        { "model": "Megatower 2 MY25", "evidence": "platform", "url": "https://www.santacruzbicycles.com/en-eu/pages/product-support/megatower-2-my25" },
+        { "model": "Nomad 6 MY25", "evidence": "platform", "url": "https://www.santacruzbicycles.com/en-eu/pages/product-support/nomad-6-my25" }
+      ],
+      "uses": [
+        { "zone": "upper", "position": "Upper link", "code": "6900", "qty": 2, "spec": "2RS" },
+        { "zone": "upper", "position": "Upper link", "code": "6902", "qty": 2, "spec": "2RS Max" },
+        { "zone": "lower", "position": "Lower link", "code": "6902", "qty": 4, "spec": "1ZR" }
+      ]
+    },
+    {
+      "key": "vala",
+      "brand": "Santa Cruz",
+      "note": "Aluminum tables only. Carbon omits a quantity in one diagram.",
+      "location": "Aluminum linkage F and I, rear triangle F and front triangle A. Parts 11-12681, 11-12218 and 11-27485.",
+      "frames": [
+        { "model": "Vala 1 Alloy MY26", "evidence": "platform", "url": "https://www.santacruzbicycles.com/en-eu/pages/product-support/vala-1-my-26" }
+      ],
+      "uses": [
+        { "zone": "upper", "position": "Linkage hardware", "code": "6900", "qty": 2, "spec": "2RS" },
+        { "zone": "upper", "position": "Linkage hardware", "code": "6902", "qty": 2, "spec": "2RS Max" },
+        { "zone": "rear", "position": "Rear triangle", "code": "6802", "qty": 4, "spec": "2RS" },
+        { "zone": "other", "position": "Front triangle", "code": "6902", "qty": 4, "spec": "2RS Max" }
+      ]
+    },
+    {
+      "key": "forbidden",
+      "brand": "Forbidden",
+      "note": "The technical sheet groups both larger bearings under rocker link. The Horst pivot and trunnion share the 6901 size. Excludes the idler.",
+      "location": "Technical specifications v1.2. The Druid V2 build sheet names Enduro Max.",
+      "frames": [
+        { "model": "Druid V2", "evidence": "model", "url": "https://forbiddenbike.com/wp-content/uploads/2024/11/ForbiddenBikeCo_DruidV2_TechSpecs_V1.2.pdf#page=2", "support": "https://forbiddenbike.com/bikes/druid/" }
+      ],
+      "uses": [
+        { "zone": "main", "position": "Main pivot", "code": "6902", "qty": 2, "spec": "Max" },
+        { "zone": "upper", "position": "Rocker link", "code": "6904", "qty": 2, "spec": "Max" },
+        { "zone": "upper", "position": "Rocker link", "code": "6903", "qty": 2, "spec": "Max" },
+        { "zone": "horst", "position": "Horst pivot", "code": "6901", "qty": 4, "spec": "Max" },
+        { "zone": "shock", "position": "Trunnion", "code": "6901", "qty": 2, "spec": "Max" }
+      ]
+    },
+    {
+      "key": "dreadnought",
+      "brand": "Forbidden",
+      "note": "The manufacturer groups the 6904s with the main pivot on this version. Keep this separate from Druid V2. Idler excluded.",
+      "location": "Technical specifications. The Dreadnought V2 build sheet names Enduro Max.",
+      "frames": [
+        { "model": "Dreadnought V2", "evidence": "model", "url": "https://forbiddenbike.com/wp-content/uploads/2024/04/ForbiddenBikeCo_DreadnoughtV2_TechSpecs.pdf#page=2", "support": "https://forbiddenbike.com/bikes/dreadnought/" }
+      ],
+      "uses": [
+        { "zone": "main", "position": "Main pivot", "code": "6902", "qty": 2, "spec": "Max" },
+        { "zone": "main", "position": "Main pivot", "code": "6904", "qty": 2, "spec": "Max" },
+        { "zone": "upper", "position": "Linkage pivot", "code": "6903", "qty": 2, "spec": "Max" },
+        { "zone": "horst", "position": "Horst pivot", "code": "6901", "qty": 4, "spec": "Max" },
+        { "zone": "shock", "position": "Trunnion", "code": "6901", "qty": 2, "spec": "Max" }
+      ]
+    },
+    {
+      "key": "druid-e",
+      "brand": "Forbidden",
+      "note": "The electric model changes the rocker and main bearing sizes. Front triangle stays separate. Both idler bearings excluded.",
+      "location": "Technical specifications dated November 2025.",
+      "frames": [
+        { "model": "Druid E", "evidence": "listed", "url": "https://forbiddenbike.com/wp-content/uploads/2026/02/ForbiddenBikeCo_DruidE_TechSpecs_20251126.pdf#page=2" }
+      ],
+      "uses": [
+        { "zone": "main", "position": "Main pivot", "code": "6903", "qty": 2, "spec": "MAX" },
+        { "zone": "other", "position": "Front triangle", "code": "6903", "qty": 2, "spec": "MAX" },
+        { "zone": "upper", "position": "Rocker link", "code": "6901", "qty": 2, "spec": "MAX" },
+        { "zone": "horst", "position": "Horst pivot", "code": "6901", "qty": 4, "spec": "MAX" }
+      ]
+    },
+    {
+      "key": "raaw",
+      "brand": "RAAW",
+      "note": "RAAW lists OD first. Dimensions here are in bore, OD, width order. The eight 6902s are left together because the table does not split them by pivot.",
+      "location": "Technical specifications under bearings. Check the generation before using a replacement kit.",
+      "frames": [
+        { "model": "Madonna V3", "evidence": "listed", "url": "https://raawmtb.com/en-gb/pages/madonna-v3" },
+        { "model": "Jibb V2", "evidence": "listed", "url": "https://raawmtb.com/en-ch/pages/jibb-v2" }
+      ],
+      "uses": [
+        { "zone": "main", "position": "Main pivot", "code": "6906", "qty": 2, "spec": "2RS1" },
+        { "zone": "upper", "position": "Rocker pivot", "code": "6002", "qty": 2, "spec": "2RS1" },
+        { "zone": "other", "position": "Other pivots", "code": "6902", "qty": 8, "spec": "2RS1" }
+      ]
+    },
+    {
+      "key": "steezl",
+      "brand": "REEB",
+      "note": "The kit specifies the black seal facing out on the 7903. This direction belongs to this setup only. The trunnion has a different width convention.",
+      "location": "Model-specific bearing kit. REEB names Enduro at each position.",
+      "frames": [
+        { "model": "Steezl", "evidence": "part", "url": "https://reebcycles.com/products/steezl-bearing-kit" }
+      ],
+      "uses": [
+        { "zone": "main", "position": "Main pivot", "code": "7903", "qty": 2, "spec": "2RS MAX" },
+        { "zone": "upper", "position": "Rocker pivot", "code": "7903", "qty": 2, "spec": "2RS MAX" },
+        { "zone": "rear", "position": "Seatstay", "code": "6900", "qty": 2, "spec": "LLU MAX" },
+        { "zone": "rear", "position": "Chainstay", "code": "6900", "qty": 2, "spec": "LLU MAX" },
+        { "zone": "shock", "position": "Trunnion", "code": "10177", "qty": 2, "spec": "DR 2RS Max" }
+      ]
+    },
+    {
+      "key": "sst",
+      "brand": "REEB",
+      "note": "The SST kit also specifies black seals facing out on the 7903. Check the washer revision for this frame. Verify the 608 listing against the part.",
+      "location": "Model-specific bearing kit. REEB names Enduro at each position.",
+      "frames": [
+        { "model": "SST", "evidence": "part", "url": "https://reebcycles.com/products/sst-bearing-kit" }
+      ],
+      "uses": [
+        { "zone": "main", "position": "Main pivot", "code": "7903", "qty": 2, "spec": "2RS MAX" },
+        { "zone": "upper", "position": "Rocker pivot", "code": "7903", "qty": 2, "spec": "2RS MAX" },
+        { "zone": "rear", "position": "Seatstay", "code": "608", "qty": 2, "spec": "LLU MAX" },
+        { "zone": "shock", "position": "Trunnion", "code": "10177", "qty": 2, "spec": "DR 2RS Max" }
+      ]
+    },
+    {
+      "key": "deviate",
+      "brand": "Deviate",
+      "note": "The rocker assembly table includes the extender and associated links. Its three 3802s are not all at the rocker pivot. Idlers excluded.",
+      "location": "Printed pp. 9, 11 and 13. The service kit groups seven 3802s. The manual locates them and names Enduro.",
+      "frames": [
+        { "model": "Claymore v1.8", "evidence": "part", "url": "https://cdn.shopify.com/s/files/1/0934/8084/5645/files/Deviate-Claymore-Owners-Manual-V11.pdf#page=7", "support": "https://store.deviatecycles.com/products/highlander-bearing-kit" }
+      ],
+      "uses": [
+        { "zone": "main", "position": "Front triangle", "code": "3802", "qty": 2, "spec": "LLU MAX" },
+        { "zone": "rear", "position": "Rear triangle", "code": "3802", "qty": 2, "spec": "LLU MAX" },
+        { "zone": "upper", "position": "Rocker pivot", "code": "6808", "qty": 2, "spec": "LLU MAX" },
+        { "zone": "upper", "position": "Rocker assembly incl. extender", "code": "3802", "qty": 3, "spec": "LLU MAX" }
+      ]
+    },
+    {
+      "key": "atherton",
+      "brand": "Atherton",
+      "note": "Rocker and lower link counts come from separate diagrams. The 6900s are in the rocker assembly at the shock mount.",
+      "location": "Lower linkage p. 7 and rocker p. 8. Parts 013.1051 and 013.1052.",
+      "frames": [
+        { "model": "S.150 · 2024 manual", "evidence": "platform", "url": "https://www.athertonbikes.com/media/wysiwyg/MKT_117.UM.A_S.150_21.11.2024.pdf#page=8" }
+      ],
+      "uses": [
+        { "zone": "lower", "position": "Lower linkage", "code": "6902", "qty": 4, "spec": "LLU MAX" },
+        { "zone": "upper", "position": "Rocker", "code": "6902", "qty": 4, "spec": "LLU MAX" },
+        { "zone": "upper", "position": "Rocker at shock", "code": "6900", "qty": 2, "spec": "LLU MAX" }
+      ]
+    },
+    {
+      "key": "alloy",
+      "brand": "Transition",
+      "note": "Alloy uses four 6802s and two 3802s. Use the total inventory. Rows 17 and 22 sit beside rocker and seatstay kits respectively.",
+      "location": "Frame specifications and replacement rows 5, 12, 17, 22 and 27. Trunnion A.",
+      "frames": [
+        { "model": "Sentinel V3 Alloy 2024–26", "evidence": "listed", "url": "https://www.transitionbikes.com/Product-Support-By-Model-Version-Details/Sentinel-Alloy/126", "support": "https://www.transitionbikes.com/Bikes_Sentinel.cfm" },
+        { "model": "Patrol Alloy 2021–25", "evidence": "model", "url": "https://www.transitionbikes.com/Product-Support-By-Model-Version-Details/Patrol-Alloy/28", "support": "https://www.transitionbikes.com/Bikes_Patrol.cfm" }
+      ],
+      "uses": [
+        { "zone": "other", "position": "Item 5", "code": "6903", "qty": 2, "spec": "008.25947" },
+        { "zone": "other", "position": "Item 12", "code": "6802", "qty": 4, "spec": "008.25948" },
+        { "zone": "other", "position": "Item 17", "code": "6902", "qty": 2, "spec": "008.25949" },
+        { "zone": "other", "position": "Item 22", "code": "3802", "qty": 2, "spec": "008.25951" },
+        { "zone": "other", "position": "Item 27", "code": "6900", "qty": 2, "spec": "008.25950" }
+      ]
+    },
+    {
+      "key": "carbon",
+      "brand": "Transition",
+      "note": "Carbon omits the 3802 pair. The Patrol support page also repeats an alloy tally. Use the explicit carbon specification and six 6802s on row 12. Check the material column.",
+      "location": "Carbon material breakdown in Specifications. Confirm by serial number. Trunnion B on Patrol.",
+      "frames": [
+        { "model": "Sentinel V3 Carbon", "evidence": "listed", "url": "https://www.transitionbikes.com/Bikes_Sentinel.cfm" },
+        { "model": "Patrol Carbon 2022–25", "evidence": "model", "url": "https://www.transitionbikes.com/Product-Support-By-Model-Version-Details/Patrol-Carbon/119", "support": "https://www.transitionbikes.com/Bikes_Patrol.cfm" }
+      ],
+      "uses": [
+        { "zone": "other", "position": "Frame total", "code": "6903", "qty": 2, "spec": "" },
+        { "zone": "other", "position": "Frame total", "code": "6802", "qty": 6, "spec": "" },
+        { "zone": "other", "position": "Frame total", "code": "6902", "qty": 2, "spec": "" },
+        { "zone": "other", "position": "Frame total", "code": "6900", "qty": 2, "spec": "" }
+      ]
+    }
+  ]
+}
