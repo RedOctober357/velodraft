@@ -619,3 +619,116 @@ fn single_pivot_closed_form_compression_and_return() {
     assert!((end.travel - 450. * 16f64.to_radians().sin()).abs() < 1e-7);
     assert!((m.arc(a.stroke).unwrap() - 450. * 16f64.to_radians()).abs() < 1e-6);
 }
+
+// Independent graphical construction. Read just the pose and the bike
+// dimensions. Do not use the solver's velocities, chain tangents, calculated
+// contact points or instant centers to construct the reference.
+#[test]
+fn percentages_match_geometric_construction_on_seven_layouts() {
+    use velodraft::math::V;
+    let intersection = |a: V, b: V, c: V, d: V| {
+        let den = (b - a).cross(d - c).z;
+        assert!(den.abs() > 1e-10);
+        a + (b - a) * ((c - a).cross(d - c).z / den)
+    };
+    let mut bike = benchmark();
+    let rear = xy(-445., 12.);
+    bike.front_radius = 379.;
+    bike.rear_radius = 352.;
+    bike.front.y = 39.;
+    let mut n = 0u32;
+    let (mut max_rise, mut max_squat) = (0.0f64, 0.0f64);
+    for layout in LAYOUTS {
+        for brake in [Brake::Carrier, Brake::Arm] {
+            for reference in [Reference::Level, Reference::Fixed] {
+                for center in [Center::Constant, Center::Frame] {
+                    let mut a = preset(layout, rear);
+                    a.brake = brake;
+                    a.center = center;
+                    a.reference = reference;
+                    let m = Mechanism::new(&a, rear).unwrap();
+                    let actual = Forces::new(&a, bike, &m.base).unwrap();
+                    for k in 0..=100 {
+                        let pct = k as f64 / 100.;
+                        let row = m.at(a.stroke * pct).unwrap();
+                        let points = row.p;
+                        let axle = points[R];
+                        // IC of a four-bar coupler is the intersection of its
+                        // two grounded link lines. An axle on an arm pivots at A.
+                        let ic = if matches!(layout, Layout::Direct | Layout::Driven | Layout::High)
+                        {
+                            points[A]
+                        } else {
+                            intersection(points[A], points[B], points[D], points[C])
+                        };
+                        let brake_ic = if brake == Brake::Arm {
+                            intersection(axle, ic, points[N], points[M])
+                        } else {
+                            ic
+                        };
+                        let fork = 96. * pct;
+                        let front = bike.front
+                            + xy(-bike.head.to_radians().cos(), bike.head.to_radians().sin())
+                                * fork;
+                        let g = bike.ground(axle, fork).unwrap();
+                        // Find the common lower tangent from the radius difference.
+                        let delta = front - axle;
+                        let pitch = if reference == Reference::Fixed {
+                            0.
+                        } else {
+                            delta.y.atan2(delta.x)
+                                - ((bike.front_radius - bike.rear_radius) / delta.len()).asin()
+                        };
+                        let y = xy(-pitch.sin(), pitch.cos());
+                        let back = axle - y * bike.rear_radius;
+                        let ahead = front - y * bike.front_radius;
+                        let cg = xy(a.cg_x, rear.y - bike.rear_radius + a.cg_height);
+                        let height = if center == Center::Frame {
+                            (cg - ahead).dot(y)
+                        } else {
+                            a.cg_height
+                        };
+                        let project = |through: V| {
+                            let at_front = intersection(back, through, ahead, ahead + y);
+                            (at_front - ahead).dot(y) * 100. / height
+                        };
+                        let expected_rise = project(brake_ic);
+                        let radius =
+                            |teeth: f64| bike.pitch / 2. / (std::f64::consts::PI / teeth).sin();
+                        let (other, other_radius) = if layout == Layout::High {
+                            (points[I], radius(a.idler_teeth as f64))
+                        } else {
+                            (xy(0., 0.), radius(bike.ring))
+                        };
+                        for cog in [10, 21, 52] {
+                            // Common upper tangent using the cog center distance
+                            // and the pitch radius difference.
+                            let rc = radius(cog as f64);
+                            let span = other - axle;
+                            let axis = span.norm();
+                            let h = (rc - other_radius) / span.len();
+                            let normal = axis * h + xy(-axis.y, axis.x) * (1. - h * h).sqrt();
+                            let drive = intersection(
+                                axle,
+                                ic,
+                                axle + normal * rc,
+                                other + normal * other_radius,
+                            );
+                            let expected_squat = project(drive);
+                            let calc = actual.compute(&row, &g, cog).unwrap();
+                            let e_rise = (calc.rise.unwrap() - expected_rise).abs();
+                            let e_squat =
+                                (calc.drive.unwrap().squat.unwrap() - expected_squat).abs();
+                            assert!(e_rise<1e-6&&e_squat<1e-6,"{layout:?} / {brake:?} / {k} / {cog} / rise {e_rise} / squat {e_squat}");
+                            max_rise = max_rise.max(e_rise);
+                            max_squat = max_squat.max(e_squat);
+                            n += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(n, 7 * 2 * 2 * 2 * 101 * 3);
+    println!("{n} cases, max error in percentage points: anti-rise {max_rise:e}, anti-squat {max_squat:e}");
+}

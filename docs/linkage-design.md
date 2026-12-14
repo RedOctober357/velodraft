@@ -2,11 +2,11 @@
 
 [Build order](roadmap.md) · [Study files and checks](../research/horst/README.md) · [Current app coverage](coverage.md)
 
-**Status · Windows RC12.** Use the [desktop walkthrough](suspension.md) for the editor, study sheets and full-bike examples. Use the [MCP workflow](ai-start.md#design-a-horst-four-bar) for read-only analysis and reversible edits. This page also preserves the assumptions and evidence from the [original browser study](../research/horst/README.md). Its example geometry differs from the Horst practice desktop starter.
+**Status · Windows RC13.** Use the [desktop walkthrough](suspension.md) for the editor, study sheets and full-bike examples. Use the [MCP workflow](ai-start.md#design-a-horst-four-bar) for read-only analysis and reversible edits. This page also preserves the assumptions and evidence from the [original browser study](../research/horst/README.md). Its example geometry differs from the Horst practice desktop starter.
 
 ## Desktop implementation
 
-| Phase | In RC12 | Verification and boundary |
+| Phase | In RC13 | Verification and boundary |
 | --- | --- | --- |
 | S1 · Editor | Optional version 2 linkage, lettered pivots, coordinate table, drag, point and length locks, UI undo, layout change and hardtail recovery | Round-trip saved copies, reject impossible moves, recover the original after a whole-table edit. Hardtails still use version 1. |
 | S2 · Motion | Shared Rust position and velocity solver, top-out, sag, paired poses, vertical and path leverage, axle path, instant center, travel playback and pinned curves | Closed-form single pivot through compression and return. Check closure, branch continuity, singularities, independent differences and the 201-row fixture below. |
@@ -74,6 +74,14 @@ For the center-of-mass scale used here, see the construction diagrams in [US 201
 Run `python tests/check_horst_export.py "path/to/Horst-curves.csv"` with the **Horst practice** export or pass the portable ZIP. The [standalone calculation](../tests/check_horst_export.py) intersects the extended lower arm and rocker to find the carrier’s instant center. It projects the brake reaction through that point. For pedaling, it constructs the upper chain tangent from the two tooth counts and pitch. The calculation uses printed coordinates and setup values and shares no Rust solver code.
 
 This checks 401 stroke positions and 12 gears, including 401 brake values and 4,812 gearing values. Each absolute numerical difference must be at most 0.00001 in the quantity’s units, with percentages compared in percentage points. These are internal consistency checks on a digital export. They cannot establish agreement with X3 or account for flex, movement at the bearings or tire deflection.
+
+### Cross-check both percentages from drawn lines
+
+Run `cargo test --locked --no-default-features --test suspension percentages_match -- --nocapture`. The test in [suspension.rs](../tests/suspension.rs) shares the solved pivot positions with the production calculation. It reconstructs the percentages independently of the solver’s velocities, contact points, chain tangents and instant centers.
+
+For an axle on a swingarm, take the main pivot as its center. For a four-bar carrier, extend the lines through A–B and D–C to their intersection. With a floating brake arm, intersect the axle-to-center line with the line of the brake anchor. Project from the rear contact through the brake center to the front contact vertical for anti-rise. For anti-squat, construct the common upper tangent of the cog and driving pitch circles and intersect it with the axle-to-center line. Project through that intersection instead. Normalize both heights using the defined mass reference.
+
+Seven mechanisms × 101 stroke positions × two brake mounts × two reference directions × two mass conventions × three gears give **16,968 cases**. The example uses unequal tire radii and moves the fork over 96 mm. Each difference must be below 0.000001 percentage point. This is an internal mathematical cross-check. Direct comparison with X3 and physical validation remain separate.
 
 ### Compare the separate public example
 
