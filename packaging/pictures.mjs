@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice','Horst practice','Horst reference','Section practice']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice','Horst practice','Horst reference','Section practice','Unicrown practice']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -344,6 +344,22 @@ try{
   await studio.getByTestId('deltas').waitFor()
   if(!/201 rows · 1608 readings · 0 to review/.test(await studio.innerText()))throw Error('Horst practice comparison failed')
   await shot('checkData')
+ })
+ await run('fork',async()=>{
+   await open('Unicrown practice')
+   await click('Fork builder')
+   const fork=p.getByTestId('fork-builder')
+   await fork.waitFor()
+   await shot('forkBuild')
+   await click('Jig',fork);await click('Crown',fork)
+   await shot('forkJig')
+   await click('Marks',fork);await click('Stock',fork)
+   await shot('forkMarks')
+   await click('Cut & bend',fork)
+   await shot('forkBends')
+   await click('Miters',fork)
+   await p.locator('.forkRefs').waitFor()
+   await shot('forkMill')
  })
  await run('rc13',async()=>{
    await click('Parts');await choose('Component group','Cockpit')

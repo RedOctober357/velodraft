@@ -198,4 +198,10 @@ sections['notes']='Synthetic stock exercise. Open Tubes > Chainstay > Edit 6 sec
 sections['style']['frame']='#326458'
 assert sections['version']==3
 save(sections)
+fork=call('new',bike='trail',name='Unicrown practice',patch={'forkBuild':{'kind':'unicrown','lower':True,'dropout':'barrel'},'style':{'fork':'#dd5b25'}})
+fork['notes']='Synthetic practice fork. Open Fork builder. Compare the parallel and direct lengths. Check the marks, both blade rolls and the steerer miter. Use the Fork packet and check the 100 mm square before using any 1:1 drawing. Verify stock, brake mounts, workholding, joints and structural design independently.'
+assert fork['version']==3
+report=call('fork_setup',design=fork['design'])
+assert report['custom'] and report['lengthReading'] is None and len(report['members']['fb']['bends'])==2
+save(fork)
 print(len(verified),'synthetic examples reopened and verified')

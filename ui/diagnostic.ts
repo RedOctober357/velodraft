@@ -9,7 +9,8 @@ import {solveDesign,rpc,saveOutput,FileResult,guideFiles} from './bridge'
 import {Scene,firstPrefs,Doc,Pattern,Schedule} from './types'
 import {pdfFile} from './print/pdf'
 import {produce,Layout} from './print/book'
-import {frameDxf} from './output/dxf'
+import {forkJob} from './print/packet'
+import {forkDxf,frameDxf} from './output/dxf'
 import {csvSet} from './output/tables'
 
 
@@ -95,12 +96,20 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const savedStudy=await rpc<string>('save',{doc:edit,path:''})
  const back=await rpc<FileResult>('open',{target:savedStudy})
  if(back.doc.design.linkage?.points.B[0]!==-422||back.doc.version!==2)throw Error('Linkage file check failed.')
+ const fork=await rpc<Doc>('new',{bike:'trail',name:'Fork self check',patch:{forkBuild:{kind:'unicrown',dropout:'barrel',lower:true}}})
+ const landed=await solveDesign(fork),inputs=fork.design
+ const blades={...ctx,doc:fork,s:landed,pats:await rpc<Pattern[]>('patterns',{design:inputs}),runs:await rpc<Record<string,Schedule>>('schedules',{design:inputs,options:shop.schedule})}
+ const checks=produce(blades,{...task,pack:forkJob})
+ if(fork.version!==3||!checks.some(q=>q.name==='Fork marking key')||checks.filter(q=>q.operation==='bend').length!==2||!forkDxf(blades).file().includes('FRONT_FBL_SKIN'))throw Error('Missing fork layout or blade sheets.')
+ const serialized=await rpc<string>('save',{doc:fork,path:''})
+ const copy=await rpc<FileResult>('open',{target:serialized})
+ if(copy.doc.version!==3||copy.doc.design.forkBuild?.kind!=='unicrown')throw Error('Custom fork file check failed.')
  let examples=0
  if(opts.hasExamples)for(const exercise of opts.exercises??[]){
    const file=await rpc<FileResult>('practice',{exercise})
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

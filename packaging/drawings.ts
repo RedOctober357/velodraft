@@ -16,8 +16,8 @@ import {produce} from '../ui/print/book'
 import {packetLayout,packetProof,revisionPlan} from '../ui/print/changes'
 import {scopeName} from '../ui/print/bench'
 import {swapSheet} from '../ui/print/swap'
-import {packDefault,setupOnly,stayJob,millJob} from '../ui/print/packet'
-import {reliefDxf,fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
+import {packDefault,setupOnly,stayJob,millJob,forkJob} from '../ui/print/packet'
+import {forkDxf,reliefDxf,fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
 import {scaleTest} from '../ui/print/packet'
 import {rackSheets} from '../ui/print/rack'
 import {stockCard,stockPages,cutList} from '../ui/print/stock'
@@ -70,6 +70,15 @@ async function build(){
    const a=await record(ctx,pack)
    await save(name+'-Letter.pdf',await pdfFile(a.pages,doc,name,a.record))
    return a.record
+ }
+ {
+   const name='Unicrown practice.velo',source=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
+   const design=source.design,setup={...ctx,doc:source,s:solve(source),runs:call('schedules',{design,options:shop.schedule}),
+     ...call('shop_miters',{design,saws:shop.saws,slayer:shop.slayer})}
+   const output=await record(setup,forkJob)
+   if(output.pages.length<20||!output.pages.some(q=>q.name==='Fork joints')||output.pages.filter(q=>q.operation==='bend').length!==2)throw Error('Incomplete fork worksheet')
+   await save('Unicrown-practice-Letter.pdf',await pdfFile(output.pages,source,'Fork bench',output.record))
+   await save('Unicrown-practice.dxf',forkDxf(setup).file())
  }
  const base=await batch('Workshop',packDefault)
  {
@@ -183,6 +192,7 @@ async function build(){
    'Stay Slayer uses example fixture dimensions. Measure the actual setup and rebuild the packet.',
    'Fork-and-wheel-trial is a mixed-wheel comparison with a 150 mm fork.',
    'Stay-reliefs matches Relief practice.velo. Compare the flat chord and curved edge span on page 2.',
+   'Unicrown-practice is the fork packet with a matching DXF. Use the true planes for bend checks and separate mill cards for each side.',
    'Section-practice shows a chainstay changing from square to oval to round. Reference the usable ends before bending.',
    'Fixture-independent uses level axes from BB zero. Verify fixture-specific scales and tooling separately.',
    'Cable-routing is a projected path only. Check steering, suspension travel and slack on the bike.',

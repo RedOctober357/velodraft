@@ -247,6 +247,13 @@ function Bench({v}:{v:Studio}){
 }
 export function ForkStudio(){
  const v=useV(),f=v.doc.design.forkBuild,[mode,setMode]=useState<Focus|'bench'|'marks'>('assembly'),[tab,setTab]=useState<typeof tabs[number]>('Layout'),[tire,show]=useState(true)
+ useEffect(()=>{
+   if(!f||!v.sub.startsWith('find-fork/'))return
+   const k=v.sub.split('/')[1]
+   setTab(k==='jig'?'Jig':'Layout')
+   setMode(k==='bench'||k==='marks'?k:'crown')
+   v.setSub('')
+ },[!!f,v.sub])
  if(!f)return <Begin v={v}/>
  const {m,s,g}=v,alerts=issues(v.data),rec=s.tubes.fb,canMiter=Object.keys(s.tubes).some(k=>k.startsWith('f')&&(s.tubes[k].target_a||s.tubes[k].target_b))
  const open=()=>{const key=f.kind==='segmented'?'fc':'fb';v.setNotch(key);v.setEnd(key==='fb'&&f.kind==='unicrown'?'B':'A');v.go('Notching')}

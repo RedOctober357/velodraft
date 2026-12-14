@@ -25,7 +25,7 @@ def verify(folder):
             if any(word.encode(enc) in data for enc in ['utf-8','utf-16le']):
                 raise ValueError(f'Local path embedded in {f.name}. Check release flags.')
         if not data:raise ValueError(f)
-    assert len(list((folder/'Example designs').glob('*.velo')))==22
+    assert len(list((folder/'Example designs').glob('*.velo')))==23
     assert len(list((folder/'Samples').glob('*.pdf')))>=7
     assert {f.name for f in folder.rglob('*.exe')}=={'Velodraft.exe','velodraft-mcp.exe'}
     assert (folder/'Quick start.pdf').stat().st_size>1_000_000
@@ -45,12 +45,13 @@ def check_archive(zip_path,scratch):
     print('Extracted package',test)
     assert test['result']=='ready' and test['data']['testReach']==454
     assert abs(test['data']['motionTravel']-139.865)<0.01 and test['data']['motionPages']>=5
-    assert test['data']['manual'] and test['data']['examples']==11 and test['data']['guideKitBytes']>100000
+    assert test['data']['manual'] and test['data']['examples']==12 and test['data']['forkPages']>=20 and test['data']['guideKitBytes']>100000
     history=json.loads((root/'ui'/'releases.json').read_text('utf8'))
     assert test['data']['version']==history[0]['version'] and test['data']['releases']==len(history)
     assert history[0]['version'] in (app/'Changelog.txt').read_text('utf8')
     assert test['data']['paperCodes']==test['data']['pages']
     assert test['data']['previous']=='A' and test['data']['comparison']>1 and test['data']['changes']>0
+    assert (app/'Samples'/'Unicrown-practice-Letter.pdf').is_file() and (app/'Samples'/'Unicrown-practice.dxf').is_file()
     assert (app/'Samples'/'Revision-practice.csv').is_file() and (app/'Samples'/'Revision-practice-Letter.pdf').is_file()
     if args.mcp_python:
         run(args.mcp_python.resolve(),'tests/mcp_smoke.py',app/'velodraft-mcp.exe')

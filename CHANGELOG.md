@@ -5,6 +5,22 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.13 · Build rigid forks, lay out cable runs and check both ends at the mill
+
+2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.13) · [Source changes from v1.0.0-rc.12](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.12...v1.0.0-rc.13)
+
+- Press 9 for Fork builder. Design a unicrown, segmented or socket-crown fork, reuse it on another bike, and check the tire and steerer cut. The fork packet includes jig targets, blade records, marking keys, mill setups, wraps and 1:1 bend planes. Export both projections as DXF.
+- Cable routing has its own workspace. Add and drag attachment points, follow moving members, and print a guide map. Cable paths start hidden on the main drawing. Turn them on in Layers. The suspension drawing now shows rocker plates and the paired pivot hardware.
+- Tube lengths puts tip to tip, root to root, developed length, chord and rough stock together. Measured sections describe round, oval and rectangular tubing with corner radii, transitions and stock placement.
+- Mill diagrams use the selected saw diameter, offset and tilt. Hide the cutter to review the cut. Follow Top, You, Table and Away, with optional clock readings.
+- Choose a head-vertical Creator or an independent, level fixture with the BB at zero. Use separate rear axle and head tube references and save your measured corrections.
+- The MCP server has 47 tools. Review proposed components and tube profiles with their sources, request a fixture or fork setup and check changes before applying them.
+- Try Unicrown practice and Section practice. The illustrated guide includes 12 new lessons, including the shared front constraint in Cockpit, Geometry and Fit.
+
+**At the bench**
+
+Custom forks and measured tube sections use project version 3. Save a copy before upgrading and use RC13 or newer for those files. Check jig zeros and the printed scale, measure the actual components, and review all holds. Layouts and clearance estimates do not validate structural strength.
+
 ## v1.0.0-rc.12 · Design rear suspension and track a build from trial to fabrication
 
 2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.12) · [Source changes from v1.0.0-rc.11](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.11...v1.0.0-rc.12)

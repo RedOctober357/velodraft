@@ -15,6 +15,21 @@ Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
+CUSTOM RIGID FORKS
+
+Open Unicrown practice. Press 9 for Fork builder. The two bent blades
+meet the steerer. Try the segmented and socket crown options under Layout.
+Compare parallel length and direct axle to crown. Check the reference and
+both scale zeros with a measured fork under Jig. Marks shows how to tell
+the two ends apart before using each setup. Save a reusable fork under Stock.
+
+Fork packet collects the setup, close-ups, cut list, blade bend records,
+end wraps, mill setups and tiled templates. Open Samples to compare the
+Unicrown-practice PDF and DXF. Confirm both dimensions of the printer test.
+Use RC13 or later for custom fork files. These examples are for learning.
+Check the material, workholding, actual joints, clearances, brake mounting
+and structural design independently before fabrication.
+
 TUBES, ROUTING AND FIXTURES
 
 Open Section practice and choose Tubes > Chainstay > Edit 6 sections.

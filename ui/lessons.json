@@ -528,6 +528,87 @@
     ]
   ],
   [
+    "Custom rigid forks",
+    [
+      [
+        "forkBuild",
+        "Build a unicrown fork",
+        "Fork builder  /  Layout",
+        "Open Unicrown practice. On your own bike, press 9 to preview a rigid fork between the current axle and crown.",
+        [
+          "Choose construction",
+          "Unicrown blades meet the steerer. Segmented forks have separate crown tubes. For a socket crown, measure the seats and insertion."
+        ],
+        [
+          "Set the upper joint",
+          "Measure down from the crown race. Set the shoulder centers and drop or enter the included angle at the steerer. Lead moves both shoulders forward."
+        ],
+        [
+          "Match the fork ends",
+          "Choose a seated tip or a round barrel. Confirm spacing, axle, hub faces and tire size. Zoom in with Crown and Fork ends."
+        ],
+        "On a hardtail the conversion uses the fork at design sag. Suspension frames use full extension. Verify the crown seat and tire with the actual parts."
+      ],
+      [
+        "forkJig",
+        "Set the fork jig",
+        "Fork builder  /  Jig",
+        "Parallel length runs along the steering axis from the crown race to the axle plane. Direct axle to crown is the diagonal. Offset is perpendicular.",
+        [
+          "Pick a reference",
+          "Choose the Cobra Creator or a custom jig. Check which length the ruler measures. The two targets describe the same fork."
+        ],
+        [
+          "Check both zeros",
+          "Seat a measured fork. Under Use a known fork, enter its known dimensions and your ruler readings. Calculate corrections and verify them before selecting Checked on my jig."
+        ],
+        [
+          "Print the jig sheet",
+          "Confirm the hub spacing and both length targets. Check the steerer cut against the actual bearing stack, spacers, stem and top cap gap."
+        ],
+        "Readings include the local corrections only after you confirm them. Changing reference clears the check. Verify the wheel is centered."
+      ],
+      [
+        "forkBends",
+        "Lay out both blades",
+        "Fork builder  /  Cut & bend",
+        "The stock settings apply to both sides. Each leg has its own bender record. The practice fork has a lower rake bend and a separate shoulder bend.",
+        [
+          "Enter the stock",
+          "Open Stock to set the taper, wall and profile. Change the material or enter measured sections. Save the fork as a preset to reuse the layout."
+        ],
+        [
+          "Define the bends",
+          "Set the shoulder die or radius. For a lower bend, enter its tangent intersection from A. Check your measured radius and the straight left after cutting."
+        ],
+        [
+          "Read each record",
+          "Select Drive or Non-drive. Mark each start from the printed blank edge. View stock turns from the feed end. Compare each bend to its own 1:1 plane."
+        ],
+        "A side projection can hide a large bend. Verify take-up, springback, grip, remaining stock and both blade orientations before cutting."
+      ],
+      [
+        "forkMarks",
+        "Match blade marks to the vise",
+        "Fork builder  /  Marks",
+        "Label the left and right legs. A is at the fork end, B at the crown. On a separate crown tube A is at the steerer and B at the blade.",
+        [
+          "Find the installed marks",
+          "Stand the steerer upright. Rear faces the frame. At each local straight use the indicated direction. Check the new single mark after bending."
+        ],
+        [
+          "Check the pair",
+          "Hold the named end nearest you and put the single on top. At A the pair belongs on your right. At B it belongs on your left."
+        ],
+        [
+          "Use the mill card",
+          "Select Miters. The saw is on the left. Match both stripes and check the tilt and cutter. Fork packet groups both legs with wraps and full-size templates."
+        ],
+        "The marking rings identify the stripes. The mill card shows the actual roll. Check the printed scale, joint fit and setup on spare material."
+      ]
+    ]
+  ],
+  [
     "Build tools",
     [
       [

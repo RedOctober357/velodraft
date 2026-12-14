@@ -13,6 +13,8 @@ type Result={key:string,title:string,category:string,label:string,alias:string,d
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
  frontFit:'why front constraint cockpit hands reach stack bar height',
+ forkBuild:'unicrown fork blade steerer segmented custom rake drop crown fork ends',forkJig:'cobra creator fork fixture jig parallel fork axle crown offset',
+ forkBends:'rake bend left right fork dies toob bender shoulder',forkMarks:'mill notching fork blade roll drive straight stripes rotate vise',
  routeSketch:'route brake hose cables shifter routing sketch guide click attach drag',
  tubeTable:'compare tube lengths miter to miter long tips across notches rough stock cut',
  tubeSections:'section editor tubing shapes profile station table rectangular taper square end corner radius oval round',
@@ -61,10 +63,14 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  forkBuild:['Fork builder',()=>page('Fork builder')],
+  forkJig:['Fork jig',()=>{page('Fork builder');v.setSub('find-fork/jig')}],
+  forkBends:['Blade records',()=>{page('Fork builder');v.setSub('find-fork/bench')}],
+  forkMarks:['Mark the pair',()=>{page('Fork builder');v.setSub('find-fork/marks')}],
   frontFit:['Cockpit',()=>{panel('Parts');v.setTopic('Cockpit')}],routeSketch:['Route cables',()=>page('Cable routing')],
   tubeSections:['Section editor',()=>{
     const pick=v.page==='Stays'?v.stay:v.page==='Notching'?v.notch:v.id
-    const id=(['tt','dt','st','brace','cs','ss','csL','ssL'].includes(pick)&&v.s.tubes[pick])?pick:'st'
+    const id=(['tt','dt','st','brace','cs','ss','csL','ssL','fb','fbL'].includes(pick)&&v.s.tubes[pick])?pick:'st'
     dialog('sections',id)
   }],
   tubeTable:['View lengths',()=>dialog('lengths',v.page==='Notching'?v.notch:v.page==='Stays'?v.stay:v.id)],
@@ -152,7 +158,7 @@ export function Finder(){
  const change=(q:string)=>{search(q);set(0)}
  useEffect(()=>{input.current?.focus()},[])
  useEffect(()=>{menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})},[index,normalized])
- const exercise=({tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
+ const exercise=({forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
  const files=v.state.exercises??['Pine Ridge 29','Slider practice']
  const practice=async(exercise:string)=>{
     try{const f=await rpc<FileResult>('practice',{exercise});v.launch(f)}catch(e){v.problem(e)}
