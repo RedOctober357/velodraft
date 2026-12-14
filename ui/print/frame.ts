@@ -1,6 +1,7 @@
 import {Doc,Scene,G,V,Mark,Prefs,pairedStock,activeIds,tubeLabel,profile} from '../types'
 import {mid,add,sub,off,mul,xy,dist,rot,cos,sin,pt,vec,angle,unit,perp,polar,fmt,compact,fmtU,clamp,times,along,linePath} from '../math'
 import {xyz} from '../linkage/model'
+import {borders,visibleRim} from '../linkage/members'
 import {cheeks,elevation,rim,visibleJoint,pairFor,openingPath} from '../linkage/shapes'
 import {supports} from '../linkage/supports'
 import {envelope} from '../fork/drawing'
@@ -204,11 +205,11 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
       const f=s.motion.unloaded,h=doc.design.linkage.hardware
       for(const m of supports(ctx,f))if(m.d>.01)strokes(m.outline,.19,thin,[1,.7],true)
       if(f.reservoir)strokes(f.reservoir.corners.map(xy),.24,C.orange,[1.4,.65],true)
-      for(const b of [...f.shock,...elevation(f)]){
-        const u=xy(b.start),v=xy(b.end),n=mul(perp(unit(sub(v,u))),b.radius)
-        if(dist(u,v)<.01)ring(u,b.radius,.25,thin)
-        else strokes([add(u,n),add(v,n),sub(v,n),sub(u,n)],.24,b.class==='body'?C.blue:edge,[],true)
-        if(opt.centers)item(u,v,.17,highlight,[2,1])
+      for(const b of elevation({...f,bars:[...f.shock,...f.bars]})){
+        const [a,z]=borders(b.chain,b.radius)
+        if(!a)ring(xy(b.start),b.radius,.25,thin)
+        else strokes([...z,...a.reverse()],.24,b.class==='body'?C.blue:edge,[],true)
+        if(opt.centers&&a)strokes(b.chain.map(xy),.17,highlight,[2,1])
       }
       for(const face of cheeks(f,h)){
         if(face.side!=='Drive')continue
@@ -220,7 +221,7 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
       for(const [id,point] of Object.entries(f.points)){
         const loc=xyz(point)
         const j=visibleJoint(h,id,s.motion.rockers)
-        const rad=id==='R'?g.rearAxle/2+9:id==='I'&&f.idler?Math.abs(f.idler)*g.chainPitch/(Math.PI*2):j.radius
+        const rad=visibleRim(f.targets,id,id==='R'?g.rearAxle/2+9:id==='I'&&f.idler?Math.abs(f.idler)*g.chainPitch/(Math.PI*2):j.radius)
         ring(loc,rad,.29,edge,full?'':C.paper)
         if(j.hardware){
            if(rad-j.hardware.radius>.1)ring(loc,j.hardware.radius,.2,thin)

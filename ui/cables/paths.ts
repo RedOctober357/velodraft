@@ -66,14 +66,15 @@ function suggested(scene:Scene,front:V,key:CableKey,rails:Rails,electrical:boole
  if(key==='dropper')return route
  if(key==='brake'&&hoseEnds(scene).length)return route
  if(key==='brake'&&g.brakes==='rim'){
-   const stay=rails.ssL||rails.ss||rails.BC||rails.CR||rails.RF
-   if(stay)route.push(pin(stay.id,stay.id==='CR'?.12:.88,0,true))
+   const stay=rails.ssL||rails.ss||rails.BCL||rails.BC||rails.CRL||rails.CR||rails.RFL||rails.RF
+   if(stay)route.push(pin(stay.id,stay.id.startsWith('CR')?.12:.88,0,true))
    return route
  }
  // Left and right leave from their own stay or the moving lower member.
- const arm=(key==='brake'?rails.csL:rails.cs)||rails.AR||(doc.design.linkage?.layout==='twin'?rails.BR:rails.AB)
+ const code=rails.AR?'AR':doc.design.linkage?.layout==='twin'?'BR':'AB'
+ const arm=(key==='brake'?rails.csL||rails[code+'L']:rails.cs)||rails[code]
  if(arm){
-   const endAtRear=['AR','AB','BR'].includes(arm.id)
+   const endAtRear=['AR','AB','BR'].includes(arm.id.slice(0,2))
    const f=clamp((key==='brake'?142:96)/arm.length,.12,.43)
    if(s.motion){
      // Do not draw an internal line across a moving joint. Leave the fixed

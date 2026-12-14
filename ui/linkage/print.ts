@@ -1,3 +1,4 @@
+import {tubeRuns} from './members'
 import {shockPage} from './shockPrint'
 import {modelName,headAt} from './fit'
 import {Report as Book} from '../print/report'
@@ -10,15 +11,19 @@ import {extent,tone,channels,Var} from './Plot'
 
 // A pair can share one line only when the entire 3D segment reflects
 // across the center plane. Match once so repeated bends retain their rows.
-export function memberRows(bars:Bar[]){
+export function memberRows(pieces:Bar[],arms:Report['armTubes']=[]){
+ const custom=new Set(arms.map(m=>m.code))
+ const bars=custom.size?tubeRuns(pieces).flatMap(b=>custom.has(b.code)?[b]:pieces.filter(piece=>piece.code===b.code&&piece.side===b.side)):pieces
  const taken=new Set<number>()
  return bars.flatMap((q,i)=>{
   if(taken.has(i))return []
   const mirror=(a:Bar['start'],b:Bar['start'])=>Math.hypot(a.x-b.x,a.y-b.y,a.z+b.z)<1e-7
-  const other=q.side==='Drive'?bars.findIndex((x,j)=>!taken.has(j)&&x.side==='Non-drive'&&x.code===q.code&&x.class===q.class&&x.part===q.part&&x.radius===q.radius&&mirror(x.start,q.start)&&mirror(x.end,q.end)):-1
+  const other=q.side==='Drive'&&!custom.has(q.code)?bars.findIndex((x,j)=>!taken.has(j)&&x.side==='Non-drive'&&x.code===q.code&&x.class===q.class&&x.part===q.part&&x.radius===q.radius&&mirror(x.start,q.start)&&mirror(x.end,q.end)):-1
   if(other>=0)taken.add(other)
   const z=(n:number)=>other>=0?'±'+val(Math.abs(n),2):val(n,2)
-  return [[q.code,other>=0?'Pair':q.side,q.part,q.class,val(q.length,2),z(q.start.z),z(q.end.z)]]
+  const arm=arms.find(m=>m.code===q.code&&m.side===q.side)
+  const run=arm?(arm.developed==null?'HOLD':val(arm.developed,2)):val(q.length,2)
+  return [[q.code,other>=0?'Pair':q.side,q.part,q.class,run,z(q.start.z),z(q.end.z)]]
  })
 }
 function layout(book:Book,r:Report,a:Assembly){
@@ -156,13 +161,14 @@ export function motionSheets(ctx:PrintCtx,r:Report):Sheet[]{
  b.paragraph('Bank is the nominal bearing width per side. Inside and outside are measured between race faces. Z gives the center of each bank.')
  for(const p of h.rockers)b.paragraph(`${p.key}  /  2 × ${compact(p.thickness)} mm plates, ${compact(p.gap)} mm between plates, ${compact(p.outer)} mm overall. See the rocker sheets for face orientation, pocket depths and spacers.`)
  for(const issue of h.holds)b.paragraph(issue,C.red)
- const links=memberRows(h.bars)
+ const links=memberRows(h.bars,r.armTubes)
  const need=8+21+5.8*(links.length+1)+3+11
  if(need<=b.q.h-b.m*2-36)b.ensure(need)
  else b.ensure(48)
  b.heading('Link stock  /  planning dimensions')
  b.paragraph(`Tube ${compact(k.od)} OD x ${compact(k.wall)} wall, ${compact(k.density)} g/cm³. Rocker ${compact(k.rocker)} thick${k.plates?.enabled?', '+compact(k.plates.density)+' g/cm³':''}. Estimated tube ${val(h.tubeMass,0)} g, plates ${val(h.plateMass,0)} g. Flare at ${val(100*k.flareAt)}% from inboard. A pair shares a length, with +Z drive and −Z non-drive. Flares split into segments. Three edges form one plate.`)
- b.table(['Link','Side','Part','Class','Segment','Start Z','End Z'],[11,17,23,15,17,16,16],links,5.8,[0,1,2,3])
+ if(r.armTubes?.length)b.paragraph(r.armTubes.some(m=>m.developed==null)?'HOLD · An arm cannot be formed. Its control polygon is for layout only. Recheck mass and clearance after fixing the bends.':'Custom arm rows show each hand separately. Length runs between pivot axes along the tube. See Arms for stock, bend data, holds and trims.')
+ b.table(['Link','Side','Part','Class','Run','Start Z','End Z'],[11,17,23,15,17,16,16],links,5.8,[0,1,2,3])
  b.paragraph('Use the measured parts for final design. No allowance is included for bosses, joint machining, welds or cut length. Verify the mechanism through full travel before fabricating any moving members.',C.orange)
  return b.pages
 }

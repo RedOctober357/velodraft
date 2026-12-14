@@ -99,6 +99,7 @@ async def run(exe):
                 for args in [{'od':-7},{'brand':True},{'zone':'hub'},{'sources':'yes'},{'extended':'yes'}]:
                     await call('pivot_bearings',fail=True,**args)
                 await call('rocker_study',fail=True)
+                await call('arm_study',fail=True)
                 assert (await call('list_projects'))['files']==[]
                 assert (await call('list_open_bikes'))['windows']==[]
                 await call("read_open_bike",fail=True)
@@ -394,6 +395,7 @@ async def run(exe):
                 assert json.loads(path.read_text(encoding="utf-8"))==doc
                 await call('suspension_report',fail=True)
                 await call('rocker_study',hardware={'plates':{}},fail=True)
+                await call('arm_study',members={'AB':{}},fail=True)
                 # Private fixture study. Never modify the shared workshop.
                 await call('new_bike',bike='trail',name='Fork study')
                 base_fork=await call('fork_setup')
@@ -471,6 +473,51 @@ async def run(exe):
                 active=await call('suspension_report',samples=3)
                 assert active['assumptions']['hardware']=='fox-x2-cross'
                 assert active['hardware']['shockFit']['values']['drive']==32.7
+                await call('undo_change')
+                assert await call('get_design',group='linkage')==spec
+                assert next(t for t in listed.tools if t.name=='arm_study').annotations.readOnlyHint
+                assert not next(t for t in listed.tools if t.name=='export_arm_guide').annotations.readOnlyHint
+                arms=await call('arm_study')
+                assert arms['available']==['AB','BC'] and arms['armTubes']==[]
+                request=json.loads((Path(__file__).resolve().parents[1]/'packaging/arm-practice.json').read_text('utf8'))
+                sample_arms=request['patch']['linkage']['hardware']['members']
+                for bad in [{'members':{}},{'members':{'JH':{}}},{'arm':'X'},{'side':'left'},{'detail':'no'},{'detail':True},
+                            {'members':{'AB':{'drive':{'bends':[{'at':20,'radius':0}]}}}},{'members':{'AB':{'x':2}}},
+                            {'arm':'AB','joint':'C','side':'non-drive'}]:
+                    await call('arm_study',fail=True,**bad)
+                preview=await call('arm_study',members=sample_arms)
+                assert not preview['saved'] and preview['preview'] and len(preview['armTubes'])==4
+                assert not preview['holds'] and all(m['wrapReady'] for m in preview['armTubes'])
+                d,n=preview['armTubes'][:2]
+                assert 'path' not in d and 'wrap' not in n['cuts'][0]['contact']
+                assert abs(d['blank']-429.040685)<1e-5 and abs(d['bends'][1]['stockTurn']-88.48177)<1e-4
+                assert d['bends'][1]['turnDirection']=='Clockwise' and n['bends'][1]['turnDirection']=='Counterclockwise'
+                assert d['cuts'][0]['localStraight']=='Rises to the right' and d['cuts'][0]['contact']['diameter']==34
+                detail=dict(arm='BC',side='non-drive',joint='C')
+                one=(await call('arm_study',members=sample_arms,detail=True,**detail))['armTubes']
+                assert len(one)==1 and len(one[0]['path'])>2 and 'wrap' not in one[0]['cuts'][0]['contact']
+                assert len(one[0]['cuts'][1]['contact']['wrap'])>=361
+                await call('export_arm_guide',fail=True,**detail)
+                assert await call('get_design',group='linkage')==spec
+                await call('preview_changes',patch=preview['patch'])
+                await call('patch_design',patch=preview['patch'])
+                assert (await call('suspension_report',samples=3))['armTubes']==preview['armTubes']
+                assert len((await call('arm_study',members={'AB':None}))['armTubes'])==2
+                held=await call('arm_study',members={'AB':{'drive':{'start':{'target':{'width':2}}}}})
+                assert held['holds'] and not held['armTubes'][0]['wrapReady']
+                for bad in [dict(arm='../AB'),dict(side='None'),dict(joint='A'),dict(body=180),dict(wall=.5),dict(split='yes')]:
+                    await call('export_arm_guide',fail=True,**(detail|bad))
+                split=await call('export_arm_guide',split=True,**detail)
+                second=await call('export_arm_guide',split=True,**detail)
+                assert len(split['files'])==2 and split['raisedId']=='BCN C' and split['bands']==2 and split['bore']==16.5
+                assert set(split['files']).isdisjoint(second['files'])
+                for file in split['files']:
+                    out=Path(file)
+                    assert out.is_relative_to(root) and out.suffix=='.stl' and 'BC-Non-drive-Finish-C' in out.name
+                    mesh=out.read_bytes()
+                    assert len(mesh)==84+50*int.from_bytes(mesh[80:84],'little')
+                ring=await call('export_arm_guide',**detail,ring=True)
+                assert len(ring['files'])==1 and ring['backFromRawStart'] is None and ring['height']==9
                 await call('undo_change')
                 assert await call('get_design',group='linkage')==spec
                 assert not (await call('rocker_study'))['rockers']

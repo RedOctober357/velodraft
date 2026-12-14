@@ -9,6 +9,7 @@ import {shopName,activeIds,shortName} from '../types'
 import {fmt,compact,clamp} from '../math'
 import {StayPair,trialStation,stationMax} from '../rear'
 import {forkDxf,reliefDxf,fittingDxf,frameDxf,stayDxf,patternDxf,rearDxf,fullWrapDxf} from './dxf'
+import {memberDxf} from '../linkage/memberExchange'
 import {rockerDxf} from '../linkage/plateExchange'
 import {tableData,csv,csvSet,titlesFor,TableName} from './tables'
 import {Art,firstArt,Artwork,artworkFile} from './Artwork'
@@ -22,6 +23,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  const tableTitles=titlesFor(ctx),fork=!!doc.design.forkBuild&&v.page==='Fork builder'
  const [forkView,chooseView]=useState<'both'|'side'|'front'>('both')
  const cadOptions:[string,string][]=[['frame',s.motion?'Frame with linkage':'Frame side view']]
+ if(doc.design.linkage?.hardware.members)cadOptions.push(['moving','Moving arm layouts'])
  if(s.motion?.rockers?.length)cadOptions.push(['rockers','Rocker plates'])
  if(doc.design.forkBuild)cadOptions.push(['fork','Custom fork'])
  if(!s.motion)cadOptions.push(['stay','Stay projections'],['reliefs','Stay reliefs'],['rear','Installed pair · top'],['section','Rear cross section'])
@@ -29,11 +31,11 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  const [art,draw]=useState<Art>(()=>v.model==='print'?{...firstArt,view:'line',lineFork:v.layer.fork,extras:v.layer.extras}:{...firstArt,cables:v.layer.cables})
  const change=(p:Partial<Art>)=>draw(a=>({...a,...p}))
  const image=useRef<SVGSVGElement>(null)
- const [busy,work]=useState(false),[table,view]=useState<TableName>(v.sub==='data|axles'&&'axles' in tableTitles?'axles':v.sub==='data|rockers'&&s.motion?.rockers?.length?'rockers':v.sub==='data|bearings'&&s.motion?'bearings':fork?'fork':v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
+ const [busy,work]=useState(false),[table,view]=useState<TableName>(v.sub==='data|moving'&&'moving' in tableTitles?'moving':v.sub==='data|axles'&&'axles' in tableTitles?'axles':v.sub==='data|rockers'&&s.motion?.rockers?.length?'rockers':v.sub==='data|bearings'&&s.motion?'bearings':fork?'fork':v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
  const [all,include]=useState(false)
  const [rearPair,setPair]=useState<StayPair>(rear?.pair??(v.stay.slice(0,2) as StayPair))
  const [station,setStation]=useState(rear?rear.station:v.probe[rearPair])
- const [task,choose]=useState(v.sub==='cad|rockers'&&s.motion?.rockers?.length?'rockers':fork?'fork':v.sub.startsWith('Sleeve')?'sleeve':rear?'rear':v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
+ const [task,choose]=useState(v.sub==='cad|moving'&&doc.design.linkage?.hardware.members?'moving':v.sub==='cad|rockers'&&s.motion?.rockers?.length?'rockers':fork?'fork':v.sub.startsWith('Sleeve')?'sleeve':rear?'rear':v.page==='Notching'?'pattern':v.page==='Stays'?'stay':'frame')
  const [stay,selectStay]=useState(v.stay),[tube,selectTube]=useState(v.notch)
  const [end,pick]=useState<'both'|'A'|'B'>('both')
  const [scale,zoom]=useState(1)
@@ -45,8 +47,8 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  const {draft,sheet,issue}=useMemo(()=>{
   if(!cad)return {}
   try{
-    if(task==='rockers'&&!ctx.motion)throw Error('Wait for the suspension study to finish.')
-    const draft=task==='rockers'?rockerDxf(ctx.motion!,layers.centers):task==='fork'?forkDxf(ctx,forkView,layers.centers):task==='reliefs'?reliefDxf(ctx):task==='bands'?fittingDxf(ctx):task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):task==='sleeve'?fullWrapDxf(ctx,ctx.pats,key):patternDxf(ctx,ctx.pats,key,actual)
+    if((task==='rockers'||task==='moving')&&!ctx.motion)throw Error('Wait for the suspension study to finish.')
+    const draft=task==='moving'?memberDxf(ctx.motion!,layers.centers):task==='rockers'?rockerDxf(ctx.motion!,layers.centers):task==='fork'?forkDxf(ctx,forkView,layers.centers):task==='reliefs'?reliefDxf(ctx):task==='bands'?fittingDxf(ctx):task==='rear'||task==='section'?rearDxf(ctx,rearPair,station,task==='section',layers.wheels):task==='frame'?frameDxf(ctx,layers):task==='stay'?stayDxf(ctx,side):task==='sleeve'?fullWrapDxf(ctx,ctx.pats,key):patternDxf(ctx,ctx.pats,key,actual)
     return {draft,sheet:draft.preview()}
   }catch(e){return {issue:errorText(e)}}
  },[ctx,cad,task,forkView,key,side,actual,layers,rearPair,station])
@@ -74,7 +76,10 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
     <OutputTabs {...tabs}/>
     {cad?<Section name="CAD drawing" icon={PenTool}>
      <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={cadOptions}/>
-     {task==='rockers'?<>
+     {task==='moving'?<>
+        <Switch label="Axes & tangents" value={layers.centers} set={centers=>update({...layers,centers})}/>
+        <Hint>Two projections per hand in millimeters. D is drive, N is non-drive. Use the axis and contact layers to check the layout. For the developed cut lines, use the arm wraps.</Hint>
+      </>:task==='rockers'?<>
        <Switch label="Center marks" value={layers.centers} set={centers=>update({...layers,centers})}/>
        <Hint>Closed profiles and through holes in mm. WINDOW_THROUGH marks an optional opening. Each pocket layer names its face and depth. BACK opens on the reverse. Use the printed face coordinates to check orientation. Verify fits before machining.</Hint>
       </>:task==='fork'?<>

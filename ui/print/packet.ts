@@ -73,19 +73,23 @@ import {armSheets} from '../linkage/arm'
 import {motionSheets} from '../linkage/print'
 import {boardTemplates,boardInstructions} from '../linkage/boardPrint'
 import {paperWarnings} from '../linkage/board'
+import {movingGuideCard} from '../linkage/memberGuidePlan'
+import {memberRecord,memberTemplates} from '../linkage/memberPrint'
+import {pairName} from '../linkage/members'
+import {profileCheck} from '../linkage/memberShop'
 import {rockerFull,rockerSummary} from '../linkage/platePrint'
 import {plateIssues} from '../linkage/plates'
 import {held,val} from '../linkage/model'
 export const sectionDefaults={
- geometry:true,spec:true,cables:false,fork:true,forkFull:false,pivotBoard:false,rockers:true,rockerFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
+ geometry:true,spec:true,cables:false,fork:true,forkFull:false,pivotBoard:false,moving:true,movingGuides:false,movingFull:false,movingMarks:false,movingWraps:false,rockers:true,rockerFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
  stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
 export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
-export const setupOnly={...packDefault,rockers:false,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
-export const allRecords={...packDefault,forkFull:true,pivotBoard:true,rockerFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
-export const rockerJob={...setupOnly,geometry:true,tracker:false,fork:false,jig:true,cut:false,saws:false,slayer:false,records:false,mills:false,gaps:true,arms:true,rockers:true,rockerFull:true}
+export const setupOnly={...packDefault,rockers:false,moving:false,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
+export const allRecords={...packDefault,forkFull:true,pivotBoard:true,movingFull:true,movingMarks:true,movingWraps:true,movingGuides:true,rockerFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const rockerJob={...setupOnly,geometry:true,tracker:false,fork:false,jig:true,cut:false,saws:false,slayer:false,records:false,mills:false,gaps:true,arms:true,rockers:true,rockerFull:true,moving:true,movingFull:true,movingMarks:true,movingWraps:true}
 export const forkJob={...setupOnly,scope:'fork',geometry:false,byTube:true,tracker:true,jig:false,fork:true,forkFull:true,slayer:false,strips:true,wraps:true,passes:true}
 export const stayJob={...setupOnly,scope:'stays',byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
 export const millJob={...setupOnly,jig:false,tracker:true,records:false,slayer:false,byTube:true,wraps:true,longWraps:true}
@@ -97,12 +101,16 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  const scoped=pack.scope!=='all',local=scoped?scopeContext(ctx,ids):ctx
  const hasPair=(prefix:string)=>ids.includes(prefix)||ids.includes(prefix+'L')
  const forkOnly=pack.scope==='fork'&&!pack.geometry&&!pack.spec&&!pack.fit&&!pack.gaps&&!pack.jig&&!pack.frame
+ const withMoving=!!doc.design.linkage?.hardware.members&&(pack.moving||pack.movingFull||pack.movingMarks||pack.movingWraps||pack.movingGuides)
+ if(withMoving&&!ctx.motion?.armTubes?.length)throw Error('Wait for the moving arm study before preparing these pages.')
+ const moving=withMoving?ctx.motion!.armTubes!:[]
+ const armNote=(message:string)=>/^([A-Z]{2}) (Drive|Non-drive) · /.test(message)
  const plateChecks=!!s.motion?.rockers?.length&&(pack.rockers||pack.rockerFull||pack.gaps)
  const isPlate=(msg:string)=>s.motion?.rockers?.some(p=>plateIssues(p).some(v=>msg===p.key+' · '+v))
  const issues:Check[]=s.issues.filter(a=>!forkOnly||a.area==='fork'||ids.includes(a.area)||a.area==='ht'||a.area==='headset'||a.area==='front')
-   .filter(a=>!a.target?.startsWith('cut/')&&(!pack.gaps||!a.target?.startsWith('suspension-'))&&!(plateChecks&&a.target==='suspension-hardware'&&isPlate(a.text)))
+   .filter(a=>!a.target?.startsWith('cut/')&&(!pack.gaps||!a.target?.startsWith('suspension-'))&&!(withMoving&&a.target==='suspension-hardware'&&armNote(a.text))&&!(plateChecks&&a.target==='suspension-hardware'&&isPlate(a.text)))
    .map(a=>[a.level==='error'||a.target==='suspension-hardware'||a.target==='suspension-overlap'?'HOLD':'Review',tubeLabel[a.area]?shortName(a.area):a.area,a.text,
-     a.target==='suspension-hardware'?isPlate(a.text)?'plates':'shock':
+     a.target==='suspension-hardware'?armNote(a.text)?'moving':isPlate(a.text)?'plates':'shock':
       a.target==='suspension-overlap'?'overlap':a.target==='suspension-sweep'?'clearance':
       a.area==='fork'?'fork':a.area==='linkage'?'suspension':undefined,a.area])
  for(const warning of new Set(doc.sourceWarnings||[]))issues.push(['Import','Source',warning])
@@ -125,7 +133,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
     if(!ctx.motion)throw Error('The suspension study must finish before the packet can be prepared.')
     group('Suspension study',motionSheets(ctx,ctx.motion))
     for(const warning of ctx.motion.warnings)issues.push(['Review','Suspension',warning,'suspension','linkage'])
-    for(const msg of ctx.motion.hardware.holds)if(!isPlate(msg))issues.push(['HOLD','Suspension',msg,'shock','linkage'])
+    for(const msg of ctx.motion.hardware.holds)if(!isPlate(msg)&&!(withMoving&&armNote(msg)))issues.push(['HOLD','Suspension',msg,armNote(msg)?'moving':'shock','linkage'])
     for(const g of held(ctx.motion)){
       const overlap=g.value<0
       const where=val(g.compression,2)+' mm shock and '+val(g.fork,2)+' mm fork'
@@ -148,6 +156,21 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
      if(pack.rockerFull&&holds.length)issues.push(['Omitted',p.key+' templates','Resolve the rocker holds before printing full size.','plateTemplates'])
    }
    if(pack.rockers||pack.rockerFull&&s.motion!.rockers!.some(p=>plateIssues(p).length))group('Rocker dimensions',rockerSummary(ctx,ctx.motion!))
+ }
+ for(const m of moving){
+   for(const hold of m.holds)issues.push(['HOLD',pairName(m),hold,'moving','linkage'])
+   for(const issue of profileCheck(ctx.shop,m))issues.push(['Review',pairName(m),issue,'moving','linkage'])
+   if(pack.movingWraps&&!m.wrapReady)issues.push(['Omitted',pairName(m)+' wraps',m.missing.length?'Measure the targets at '+m.missing.join(' and ')+'.':'Clear this arm’s holds.','movingSheets','linkage'])
+   if((pack.movingFull||pack.movingMarks)&&m.developed==null)issues.push(['Omitted',pairName(m)+' layout','Correct the bend stations and radii.','movingSheets','linkage'])
+ }
+ if(moving.length&&pack.moving)group('Moving arm records',moving.flatMap(m=>memberRecord(ctx,ctx.motion!,m)))
+ if(moving.length&&pack.movingGuides){
+    const guides=moving.map(m=>movingGuideCard(ctx,m))
+    for(const q of guides)for(const g of q.armGuides??[]){
+       if(g.hold)issues.push(['Omitted',g.id,'Arm tracing STL · '+g.hold,'guide','linkage'])
+       else if(g.changes.length)issues.push(['Review',g.id,g.changes.join(' · '),'guide','linkage'])
+    }
+    group('Arm guide placement',guides)
  }
  if(doc.design.linkage&&pack.arms)group('Crank sweep',armSheets(ctx))
  if(!doc.design.linkage&&(pack.gaps||pack.arms)){
@@ -241,6 +264,13 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(withBoard){
     try{group('Pivot board · 1:1',boardTemplates(ctx,ctx.motion!))}
     catch(error){issues.push(['Omitted','Pivot board',errorText(error),'boardSheets','linkage'])}
+ }
+ for(const [on,mode,label] of [[pack.movingFull&&pack.movingMarks,'pair','Arm layouts and strips'],[pack.movingFull&&!pack.movingMarks,'layout','Arm layouts'],[pack.movingMarks&&!pack.movingFull,'marks','Arm bend strips'],[pack.movingWraps,'wrap','Arm wraps']] as const){
+   if(!on||!moving.length)continue
+   const pages:Sheet[]=[]
+   for(const m of moving)try{pages.push(...memberTemplates(ctx,m,mode))}
+   catch(error){issues.push(['Omitted',pairName(m)+' '+label,errorText(error),'movingSheets','linkage'])}
+   group(label+' · 1:1',pages)
  }
  if(withPlates&&pack.rockerFull){
     try{group('Rocker templates · 1:1',rockerFull(ctx,ctx.motion!))}

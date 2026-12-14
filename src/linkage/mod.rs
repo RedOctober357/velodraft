@@ -459,6 +459,13 @@ pub fn apply(d: &Design, a: &Assembly, s: &mut crate::model::Solved) -> Result<(
         "sagged":frame(a,&sag.p,d.g.hub_width),
         "bottomOut":frame(a,&end.p,d.g.hub_width)
     }));
+    // One reference skin per hand. The viewer carries it rigidly to each
+    // pose, including the witness at the minimum swept gap.
+    if !a.hardware.members.is_empty() {
+        if let Some(solution) = &mut s.motion {
+            solution["armTubes"] = serde_json::json!(members::study(a, &first.p, d.g.hub_width, false));
+        }
+    }
     for i in a.nodes() {
         s.pt(&format!("link{}", KEYS[i]), first.p[i])
     }

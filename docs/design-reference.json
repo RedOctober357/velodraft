@@ -8,7 +8,7 @@
     "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
     "bends": "Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions.",
     "bridges": "g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
-    "cables": "Side-view cable sketches. Read group cables and routes before editing. Replace complete named runs, null restores automatic. frontBrake, brake (rear), shift, dropper, power (user endpoints). pins are drawing-only, up to 64 per run. target free uses BB-relative x,y in mm. Tube, fork crown-to-axle or moving bar code uses at 0-1 from A and signed left-normal offset in mm. port flips inside/outside in the drawing only. order interleaves pins with guides/ports of this service, starting at 1. manual true suppresses suggested waypoints. bow 0-200 percent, default 100. hidden omits one run on the bike. The global cable layer is off by default. These are projections, not hose cut lengths or clearance checks.",
+    "cables": "Side-view cable sketches. Read group cables and routes before editing. Replace complete named runs, null restores automatic. frontBrake, brake (rear), shift, dropper, power (user endpoints). pins are drawing-only, up to 64 per run. target free uses BB-relative x,y in mm. Tube, fork crown-to-axle or moving bar code uses at 0-1 from A and signed left-normal offset in mm. For moving tubes use AB for drive, ABL for non-drive and similarly for other codes. Station follows developed length. port flips inside/outside in the drawing only. order interleaves pins with guides/ports of this service, starting at 1. manual true suppresses suggested waypoints. bow 0-200 percent, default 100. hidden omits one run on the bike. The global cable layer is off by default. These are projections, not hose cut lengths or clearance checks.",
     "customComponents": "Research a specific part and variant with an external search tool. Use component_fields, then preview_custom_component with just the confirmed values and source. Do not invent unavailable dimensions. Check retained fields. For desktop library review start with read_open_bike then send the previewId to propose_custom_component. This does not apply or save anything automatically.",
     "forkBuild": "Read fork_setup. Preview patch {forkBuild:{kind:unicrown}}. g.forkMode axial is parallel to steerer, direct is axle to race diagonal. g.rake is perpendicular offset. g.frontHub is spacing. Use tubes.fb for both blades A dropout to B crown. fbL is the non-drive member. fs steerer A bottom B top. fc and fcL segmented crown A steerer B blade. Null forkBuild removes custom stock. Do not infer scale zero.",
     "g": {
@@ -69,7 +69,7 @@
       "seatMode": "cc or ct controls interpretation of seatLength"
     },
     "hoods": "Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
-    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Use shock_fit to list shock projection IDs or pass a reference to compare mounting positions. Check trial dimensions before preview_changes. Search offline sources with pivot_bearings. Set extended true for extended race examples. Set hardware.banks by pivot with bearing code, count 2 and extension inside, outside and measured diameter. Confirm projection direction first. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Optional plates.window and six-bar plates.secondWindow use rim, seatWeb and radius in mm. Null restores solid stock. Use hardware.banks to specify bearing and count at a pivot. Use check_graph with numeric chart ticks and pixel points to compare a linear graph. Use pivot_board for fixed anchors, rigid card centers and checks of measured pivot XY. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
+    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Use shock_fit to list shock projection IDs or pass a reference to compare mounting positions. Check trial dimensions before preview_changes. Search offline sources with pivot_bearings. Set extended true for extended race examples. Set hardware.banks by pivot with bearing code, count 2 and extension inside, outside and measured diameter. Confirm projection direction first. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Optional plates.window and six-bar plates.secondWindow use rim, seatWeb and radius in mm. Null restores solid stock. Use hardware.banks to specify bearing and count at a pivot. Use check_graph with numeric chart ticks and pixel points to compare a linear graph. Use pivot_board for fixed anchors, rigid card centers and checks of measured pivot XY. Nominal paper and DXF mock-ups in the desktop only. Use arm_study to inspect or try linkage.hardware.members by code. Each pair has drive stock and optional independent left stock. Add measured transverse target diameter and width at start and finish. Use export_arm_guide with the actual joint letter on the private design. Moving arms use separate cuts from fixed stays.",
     "mounts": "Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "reliefs": "Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "routes": "Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. Use service bottle only with kind boss. For rows, repeat with the required pitch and use (360 - clock) mod 360 for opposite stays. ST ports and bosses reduce available post insertion unless flush is measured.",
@@ -4494,6 +4494,316 @@
         }
       ],
       "units": "mm, degrees and grams. Plate mass is for two plates. Opening area is per plate in square mm, saved grams per pair. Window webs follow the hole order. W1 onwards mark tangent arc centers in physical order, mirrored on a face flip. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside. Axle paths use signed Z from bike center, positive drive. Spacer residual above zero is short. Measured grip assumes the entered parts touch. Compare it with the required grip. Thread intervals are geometric only."
+    },
+    "armPreview": {
+      "armTubes": [
+        {
+          "bends": [
+            {
+              "die": "",
+              "endMark": 136.74552315792295,
+              "feed": 110.76352075986713,
+              "geometry": {
+                "arc": 25.98200239805581,
+                "radius": 101.6,
+                "turn": 14.652156306175018
+              },
+              "mark": 110.76352075986713,
+              "ordinal": 1,
+              "plane": -90.58510775417682,
+              "stockTurn": -179.41489224582318,
+              "straight": 86.76352075986713,
+              "stripeClock": 180.58510775417682,
+              "turnDirection": "Counterclockwise"
+            },
+            {
+              "die": "",
+              "endMark": 284.11722624264087,
+              "feed": 135.93245316811118,
+              "geometry": {
+                "arc": 11.439249916606727,
+                "radius": 101.6,
+                "turn": 6.450991545442366
+              },
+              "mark": 272.6779763260341,
+              "ordinal": 2,
+              "plane": -179.0668819880056,
+              "stockTurn": 88.48177423382879,
+              "straight": 135.93245316811118,
+              "stripeClock": 269.0668819880056,
+              "turnDirection": "Clockwise"
+            }
+          ],
+          "blank": 429.04068522786775,
+          "centerTrim": 356.4924030529175,
+          "chord": 387.18858454246816,
+          "code": "AB",
+          "cuts": [
+            {
+              "contact": {
+                "axisTrim": 17.54788978387247,
+                "beforeBend": 66.78436737684504,
+                "center": 34.0,
+                "diameter": 34.0,
+                "inner": 24.54450852730497,
+                "innerRoom": 2.54450852730497,
+                "outer": 44.15685593280949,
+                "outerRoom": 1.843144067190508,
+                "root": 19.979153383022098,
+                "tip": 14.097872179871686,
+                "width": 24.0
+              },
+              "doubleClock": 0.0,
+              "holds": [],
+              "included": 75.64483170105001,
+              "joint": "A",
+              "localStraight": "Rises to the right",
+              "rise": true,
+              "singleClock": 270.0,
+              "straight": 86.76352075986713,
+              "tilt": 14.355168298949991
+            },
+            {
+              "contact": {
+                "axisTrim": 16.00039239107782,
+                "beforeBend": 113.85653302271788,
+                "center": 53.0,
+                "diameter": 32.0,
+                "inner": 43.61182355915534,
+                "innerRoom": 2.61182355915534,
+                "outer": 62.61228952356025,
+                "outerRoom": 2.38771047643975,
+                "root": 16.06692596250901,
+                "tip": 12.874393189583731,
+                "width": 24.0
+              },
+              "doubleClock": 0.021042621288176067,
+              "holds": [],
+              "included": 89.59873363013594,
+              "joint": "B",
+              "localStraight": "Rises to the right",
+              "rise": true,
+              "singleClock": 90.02104262128817,
+              "straight": 129.9234589852269,
+              "tilt": 0.40126636986406083
+            }
+          ],
+          "density": 7.85,
+          "developed": 390.04068522786775,
+          "dieClock": 90.0,
+          "grams": 156.6933351725766,
+          "holds": [],
+          "issues": [
+            "Custom radius. Confirm the actual die and bend allowances."
+          ],
+          "lead": 24.0,
+          "material": "Steel",
+          "missing": [],
+          "od": 19.0,
+          "projected": 386.50485119853283,
+          "remaining": 144.9234589852269,
+          "rootSpan": 353.99460588233666,
+          "shared": true,
+          "side": "Drive",
+          "tail": 15.0,
+          "tipSpan": 363.06841985841237,
+          "wall": 0.9,
+          "wrapReady": true
+        },
+        {
+          "bends": [
+            {
+              "die": "",
+              "endMark": 136.74552315792295,
+              "feed": 110.76352075986713,
+              "geometry": {
+                "arc": 25.98200239805581,
+                "radius": 101.6,
+                "turn": 14.652156306175018
+              },
+              "mark": 110.76352075986713,
+              "ordinal": 1,
+              "plane": 90.58510775417682,
+              "stockTurn": -0.5851077541768177,
+              "straight": 86.76352075986713,
+              "stripeClock": 359.4148922458232,
+              "turnDirection": "Counterclockwise"
+            },
+            {
+              "die": "",
+              "endMark": 284.11722624264087,
+              "feed": 135.93245316811118,
+              "geometry": {
+                "arc": 11.439249916606727,
+                "radius": 101.6,
+                "turn": 6.450991545442366
+              },
+              "mark": 272.6779763260341,
+              "ordinal": 2,
+              "plane": 179.0668819880056,
+              "stockTurn": -88.48177423382879,
+              "straight": 135.93245316811118,
+              "stripeClock": 270.9331180119944,
+              "turnDirection": "Counterclockwise"
+            }
+          ],
+          "blank": 429.04068522786775,
+          "centerTrim": 356.4924030529175,
+          "chord": 387.18858454246816,
+          "code": "AB",
+          "cuts": [
+            {
+              "contact": {
+                "axisTrim": 17.54788978387247,
+                "beforeBend": 66.78436737684504,
+                "center": 34.0,
+                "diameter": 34.0,
+                "inner": 24.54450852730497,
+                "innerRoom": 2.54450852730497,
+                "outer": 44.15685593280949,
+                "outerRoom": 1.843144067190508,
+                "root": 19.979153383022098,
+                "tip": 14.097872179871686,
+                "width": 24.0
+              },
+              "doubleClock": 0.0,
+              "holds": [],
+              "included": 75.64483170105001,
+              "joint": "A",
+              "localStraight": "Drops to the right",
+              "rise": false,
+              "singleClock": 270.0,
+              "straight": 86.76352075986713,
+              "tilt": 14.355168298949991
+            },
+            {
+              "contact": {
+                "axisTrim": 16.00039239107782,
+                "beforeBend": 113.85653302271788,
+                "center": 53.0,
+                "diameter": 32.0,
+                "inner": 43.61182355915534,
+                "innerRoom": 2.61182355915534,
+                "outer": 62.61228952356025,
+                "outerRoom": 2.38771047643975,
+                "root": 16.06692596250901,
+                "tip": 12.874393189583731,
+                "width": 24.0
+              },
+              "doubleClock": 359.9789573787118,
+              "holds": [],
+              "included": 89.59873363013594,
+              "joint": "B",
+              "localStraight": "Drops to the right",
+              "rise": false,
+              "singleClock": 89.97895737871183,
+              "straight": 129.9234589852269,
+              "tilt": 0.40126636986406083
+            }
+          ],
+          "density": 7.85,
+          "developed": 390.04068522786775,
+          "dieClock": 90.0,
+          "grams": 156.6933351725766,
+          "holds": [],
+          "issues": [
+            "Custom radius. Confirm the actual die and bend allowances."
+          ],
+          "lead": 24.0,
+          "material": "Steel",
+          "missing": [],
+          "od": 19.0,
+          "projected": 386.50485119853283,
+          "remaining": 144.9234589852269,
+          "rootSpan": 353.99460588233666,
+          "shared": true,
+          "side": "Non-drive",
+          "tail": 15.0,
+          "tipSpan": 363.06841985841237,
+          "wall": 0.9,
+          "wrapReady": true
+        }
+      ],
+      "available": [
+        "AB",
+        "BC"
+      ],
+      "belowTarget": [],
+      "holds": [],
+      "layout": "horst",
+      "next": "Use members with drive for each code, including both measured target diameters and widths for wraps. Inspect holds, missing targets, bend fit and all gaps. This is nominal mock-up geometry. Call preview_changes with the patch before changing the private design. Use export_arm_guide only after review.",
+      "orientation": "Start is the first letter. For each notch put that cut under the vertical spindle, stock to the right and drive up. Follow localStraight for the straight beside the saw. The other tip may bend the opposite way. From the cut end 12 is spindle, 3 toward you, 6 toward the vise table, 9 away. Stripe clocks are clockwise degrees from 12. Wrap pairs are [arc from single toward double, axial distance from this joint into stock].",
+      "patch": {
+        "linkage": {
+          "hardware": {
+            "members": {
+              "AB": {
+                "drive": {
+                  "bends": [
+                    {
+                      "at": 25,
+                      "outward": 19,
+                      "radius": 101.6,
+                      "rise": 4
+                    },
+                    {
+                      "at": 65,
+                      "outward": 9,
+                      "radius": 101.6,
+                      "rise": 10
+                    }
+                  ],
+                  "dieClock": 90,
+                  "finish": {
+                    "shift": -15,
+                    "target": {
+                      "diameter": 32,
+                      "width": 24
+                    }
+                  },
+                  "lead": 24,
+                  "material": "Steel",
+                  "od": 19,
+                  "start": {
+                    "target": {
+                      "center": 34,
+                      "diameter": 34,
+                      "width": 24
+                    }
+                  },
+                  "tail": 15,
+                  "wall": 0.9
+                }
+              }
+            }
+          }
+        }
+      },
+      "preview": true,
+      "saved": false,
+      "tightest": {
+        "check": "Ring / arm targets",
+        "compression": 0.0,
+        "detail": "AB-A · ring 1",
+        "end": {
+          "x": -32.870752474411425,
+          "y": 43.8276699658819,
+          "z": 53.0
+        },
+        "fork": 0.0,
+        "minimum": 6.0,
+        "side": "Drive",
+        "start": {
+          "x": -32.870752474411425,
+          "y": 43.827669965881896,
+          "z": 46.0
+        },
+        "status": "Sampled",
+        "travel": 0.0,
+        "value": 7.0
+      },
+      "units": "mm, degrees, grams before end cuts. Top-out BB origin, X forward, Y up, Z drive. Developed follows the centerline between pivot axes. Marks follow the raw blank from its start. Positive stockTurn is clockwise looking from start along the feed. Use stockTurn to index a fixed die. Geometry turn is bend angle, rotation is a plane change. No springback correction.",
+      "warnings": []
     },
     "board": {
       "alignment": "Use the printed side. On each card the first pin is zero and the next is to its right. Keep all other pins on that card rigid. E to F is the variable eye distance.",

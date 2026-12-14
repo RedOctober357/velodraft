@@ -25,9 +25,10 @@ export const tableTitles={
  geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',weights:'Estimated weight',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',reliefs:'Stay reliefs',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
 }
-export type TableName=keyof typeof tableTitles|'fork'|'board'|'bearings'|'rockers'|'openings'|'shock'|'axles'
+import {memberTable} from '../linkage/memberExchange'
+export type TableName=keyof typeof tableTitles|'fork'|'board'|'bearings'|'rockers'|'openings'|'shock'|'axles'|'moving'
 export const titlesFor=(ctx:Batch)=>({...tableTitles,...ctx.doc.design.forkBuild?{fork:'Fork layout'}:{},
-  ...ctx.doc.design.linkage?.hardware.shockFit?{shock:'Shock fit'}:{},...ctx.s.motion?{bearings:'Pivot bearings',board:'Pivot board'}:{},...ctx.s.motion?.rockers?.length?{rockers:'Rocker plates'}:{},
+  ...ctx.doc.design.linkage?.hardware.members?{moving:'Moving arms'}:{},...ctx.doc.design.linkage?.hardware.shockFit?{shock:'Shock fit'}:{},...ctx.s.motion?{bearings:'Pivot bearings',board:'Pivot board'}:{},...ctx.s.motion?.rockers?.length?{rockers:'Rocker plates'}:{},
   ...ctx.s.motion?.rockers?.some(p=>p.holes.some(h=>h.axle))?{axles:'Axles and shims'}:{},
   ...ctx.s.motion?.rockers?.some(p=>p.window)?{openings:'Rocker openings'}:{}})
 const dimensions:[string,string,string?][]=[
@@ -53,6 +54,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
    if(!b.motion?.hardware.shockFit)throw Error('Choose a shock projection and wait for the suspension study.')
    return shockTable(b,b.motion)
  }
+ if(name==='moving')return memberTable(b,b.motion)
  if(name==='axles')return b.motion?axleTable(b,b.motion):table([],[])
  if(name==='openings')return b.motion?windowTable(b,b.motion):table([],[])
  if(name==='rockers')return b.motion?rockerTable(b,b.motion):table([],[])

@@ -294,6 +294,57 @@
       {"point":"F","axis":"eye","at":210,"measured":[-27,358]}
     ]
   },
+  "arm_study": {
+    "members": {
+      "AB": {
+        "drive": {
+          "material": "Steel",
+          "lead": 24,
+          "tail": 15,
+          "dieClock": 90,
+          "od": 19,
+          "wall": 0.9,
+          "start": {
+            "target": {
+              "diameter": 34,
+              "width": 24,
+              "center": 34
+            }
+          },
+          "finish": {
+            "shift": -15,
+            "target": {
+              "diameter": 32,
+              "width": 24
+            }
+          },
+          "bends": [
+            {
+              "at": 25,
+              "outward": 19,
+              "rise": 4,
+              "radius": 101.6
+            },
+            {
+              "at": 65,
+              "outward": 9,
+              "rise": 10,
+              "radius": 101.6
+            }
+          ]
+        }
+      }
+    }
+  },
+  "export_arm_guide": {
+    "arm": "AB",
+    "side": "drive",
+    "joint": "B",
+    "split": true,
+    "body": 30,
+    "wall": 2.4,
+    "clearance": 0.25
+  },
   "rocker_study": {
     "hardware": {
       "plates": {

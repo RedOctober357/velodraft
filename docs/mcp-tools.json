@@ -1130,6 +1130,498 @@
       }
     },
     {
+      "name": "arm_study",
+      "description": "Inspect custom moving tubes or try a members patch by arm code. Call with no arguments to list available codes. Returns lengths, bend turns, support widths, spindle directions, holds and clearance misses. Set arm and side for one tube and detail true for 3D stations. Add joint for its wrap points. No changes or cut approval.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "enum": [
+              "AB",
+              "BC",
+              "AR",
+              "RF",
+              "AF",
+              "BR",
+              "CR",
+              "AE",
+              "JH"
+            ],
+            "type": "string"
+          },
+          "detail": {
+            "type": "boolean"
+          },
+          "joint": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "E",
+              "F",
+              "R",
+              "H",
+              "J"
+            ],
+            "type": "string"
+          },
+          "members": {
+            "additionalProperties": {
+              "additionalProperties": false,
+              "description": "Drive inputs are shared by default. Supply independent left inputs in full when first separating non-drive. Null left returns to sharing. Null pair restores the basic arm.",
+              "properties": {
+                "drive": {
+                  "additionalProperties": false,
+                  "description": "Round stock. Lead and tail extend past pivot axes. Die clock clockwise from top facing feed. Material is a label. Density g/cm3. Null OD, wall or density follows hardware. Supply the whole bends array.",
+                  "properties": {
+                    "bends": {
+                      "items": {
+                        "additionalProperties": false,
+                        "description": "Intersection of extended tangents. Increasing at in percent along projected pivot line. Rise is positive to the left of directed line in side view. Outward is positive on either side. Radius is centerline, die is a reference only.",
+                        "properties": {
+                          "at": {
+                            "maximum": 99.99,
+                            "minimum": 0.01,
+                            "type": "number"
+                          },
+                          "die": {
+                            "maxLength": 150,
+                            "type": "string"
+                          },
+                          "outward": {
+                            "maximum": 300.0,
+                            "minimum": -300.0,
+                            "type": "number"
+                          },
+                          "radius": {
+                            "maximum": 5000.0,
+                            "minimum": 1.0,
+                            "type": "number"
+                          },
+                          "rise": {
+                            "maximum": 300.0,
+                            "minimum": -300.0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "radius"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 6,
+                      "type": "array"
+                    },
+                    "density": {
+                      "maximum": 30.0,
+                      "minimum": 0.1,
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "dieClock": {
+                      "maximum": 360.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
+                    "finish": {
+                      "additionalProperties": false,
+                      "description": "Shift only this tube end outward from its pivot plane. Target is the measured transverse barrel, never the bearing. Center is outward from frame CL. Null center follows the tube end. Null target removes this cut.",
+                      "properties": {
+                        "shift": {
+                          "maximum": 250.0,
+                          "minimum": -250.0,
+                          "type": "number"
+                        },
+                        "target": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "center": {
+                              "maximum": 500.0,
+                              "minimum": 0.0,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "diameter": {
+                              "maximum": 250.0,
+                              "minimum": 3.0,
+                              "type": "number"
+                            },
+                            "width": {
+                              "maximum": 500.0,
+                              "minimum": 1.0,
+                              "type": "number"
+                            }
+                          },
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "lead": {
+                      "maximum": 2000.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
+                    "material": {
+                      "maxLength": 90,
+                      "type": "string"
+                    },
+                    "od": {
+                      "maximum": 120.0,
+                      "minimum": 4.0,
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "start": {
+                      "additionalProperties": false,
+                      "description": "Shift only this tube end outward from its pivot plane. Target is the measured transverse barrel, never the bearing. Center is outward from frame CL. Null center follows the tube end. Null target removes this cut.",
+                      "properties": {
+                        "shift": {
+                          "maximum": 250.0,
+                          "minimum": -250.0,
+                          "type": "number"
+                        },
+                        "target": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "center": {
+                              "maximum": 500.0,
+                              "minimum": 0.0,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "diameter": {
+                              "maximum": 250.0,
+                              "minimum": 3.0,
+                              "type": "number"
+                            },
+                            "width": {
+                              "maximum": 500.0,
+                              "minimum": 1.0,
+                              "type": "number"
+                            }
+                          },
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "tail": {
+                      "maximum": 2000.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
+                    "wall": {
+                      "maximum": 20.0,
+                      "minimum": 0.1,
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "left": {
+                  "additionalProperties": false,
+                  "description": "Round stock. Lead and tail extend past pivot axes. Die clock clockwise from top facing feed. Material is a label. Density g/cm3. Null OD, wall or density follows hardware. Supply the whole bends array.",
+                  "properties": {
+                    "bends": {
+                      "items": {
+                        "additionalProperties": false,
+                        "description": "Intersection of extended tangents. Increasing at in percent along projected pivot line. Rise is positive to the left of directed line in side view. Outward is positive on either side. Radius is centerline, die is a reference only.",
+                        "properties": {
+                          "at": {
+                            "maximum": 99.99,
+                            "minimum": 0.01,
+                            "type": "number"
+                          },
+                          "die": {
+                            "maxLength": 150,
+                            "type": "string"
+                          },
+                          "outward": {
+                            "maximum": 300.0,
+                            "minimum": -300.0,
+                            "type": "number"
+                          },
+                          "radius": {
+                            "maximum": 5000.0,
+                            "minimum": 1.0,
+                            "type": "number"
+                          },
+                          "rise": {
+                            "maximum": 300.0,
+                            "minimum": -300.0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "radius"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 6,
+                      "type": "array"
+                    },
+                    "density": {
+                      "maximum": 30.0,
+                      "minimum": 0.1,
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "dieClock": {
+                      "maximum": 360.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
+                    "finish": {
+                      "additionalProperties": false,
+                      "description": "Shift only this tube end outward from its pivot plane. Target is the measured transverse barrel, never the bearing. Center is outward from frame CL. Null center follows the tube end. Null target removes this cut.",
+                      "properties": {
+                        "shift": {
+                          "maximum": 250.0,
+                          "minimum": -250.0,
+                          "type": "number"
+                        },
+                        "target": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "center": {
+                              "maximum": 500.0,
+                              "minimum": 0.0,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "diameter": {
+                              "maximum": 250.0,
+                              "minimum": 3.0,
+                              "type": "number"
+                            },
+                            "width": {
+                              "maximum": 500.0,
+                              "minimum": 1.0,
+                              "type": "number"
+                            }
+                          },
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "lead": {
+                      "maximum": 2000.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
+                    "material": {
+                      "maxLength": 90,
+                      "type": "string"
+                    },
+                    "od": {
+                      "maximum": 120.0,
+                      "minimum": 4.0,
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "start": {
+                      "additionalProperties": false,
+                      "description": "Shift only this tube end outward from its pivot plane. Target is the measured transverse barrel, never the bearing. Center is outward from frame CL. Null center follows the tube end. Null target removes this cut.",
+                      "properties": {
+                        "shift": {
+                          "maximum": 250.0,
+                          "minimum": -250.0,
+                          "type": "number"
+                        },
+                        "target": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "center": {
+                              "maximum": 500.0,
+                              "minimum": 0.0,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "diameter": {
+                              "maximum": 250.0,
+                              "minimum": 3.0,
+                              "type": "number"
+                            },
+                            "width": {
+                              "maximum": 500.0,
+                              "minimum": 1.0,
+                              "type": "number"
+                            }
+                          },
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "tail": {
+                      "maximum": 2000.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
+                    "wall": {
+                      "maximum": 20.0,
+                      "minimum": 0.1,
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "minProperties": 1,
+            "propertyNames": {
+              "enum": [
+                "AB",
+                "BC",
+                "AR",
+                "RF",
+                "AF",
+                "BR",
+                "CR",
+                "AE",
+                "JH"
+              ]
+            },
+            "type": "object"
+          },
+          "side": {
+            "enum": [
+              "drive",
+              "non-drive"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "export_arm_guide",
+      "description": "Write a new moving-arm tracing guide STL, split pair or bore test ring in AI projects. Specify the actual pivot letter on an active arm. Check arm_study first. Uses the current private design, never an uncommitted trial. Clearance is radial, body is grip after the deepest root. Trace on scrap only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "enum": [
+              "AB",
+              "BC",
+              "AR",
+              "RF",
+              "AF",
+              "BR",
+              "CR",
+              "AE",
+              "JH"
+            ],
+            "type": "string"
+          },
+          "body": {
+            "maximum": 180.0,
+            "minimum": 5.0,
+            "type": "number"
+          },
+          "clearance": {
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "joint": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "E",
+              "F",
+              "R",
+              "H",
+              "J"
+            ],
+            "type": "string"
+          },
+          "ring": {
+            "type": "boolean"
+          },
+          "side": {
+            "enum": [
+              "drive",
+              "non-drive"
+            ],
+            "type": "string"
+          },
+          "split": {
+            "type": "boolean"
+          },
+          "wall": {
+            "maximum": 10.0,
+            "minimum": 0.8,
+            "type": "number"
+          }
+        },
+        "required": [
+          "arm",
+          "side",
+          "joint"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "shock_fit",
       "description": "List ten offline FOX and RockShox drawing projections without opening a bike. Supply a reference ID, or current on a suspension bike with a projection, to compare E and F with both rolls. Optional initial-roll measurements in mm. Returns trial fields, holds, closest gaps and a candidate patch per position. No writes, no SKU guarantee and no fit approval.",
       "inputSchema": {
@@ -1818,7 +2310,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -1902,7 +2403,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -1986,7 +2496,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -2070,7 +2589,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -2154,7 +2682,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -2257,7 +2794,7 @@
                 "type": "array"
               },
               "linkage": {
-                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Use arm_study for hardware.members. Null restores the hardtail.",
                 "type": [
                   "object",
                   "null"
@@ -3298,7 +3835,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -3382,7 +3928,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -3466,7 +4021,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -3550,7 +4114,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -3634,7 +4207,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -3737,7 +4319,7 @@
                 "type": "array"
               },
               "linkage": {
-                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Use arm_study for hardware.members. Null restores the hardtail.",
                 "type": [
                   "object",
                   "null"
@@ -4033,7 +4615,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -4117,7 +4708,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -4201,7 +4801,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -4285,7 +4894,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -4369,7 +4987,16 @@
                                 "CR",
                                 "JH",
                                 "RM",
-                                "MN"
+                                "MN",
+                                "ABL",
+                                "ARL",
+                                "AFL",
+                                "AEL",
+                                "RFL",
+                                "BCL",
+                                "BRL",
+                                "CRL",
+                                "JHL"
                               ]
                             },
                             "x": {
@@ -4472,7 +5099,7 @@
                 "type": "array"
               },
               "linkage": {
-                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Use arm_study for hardware.members. Null restores the hardtail.",
                 "type": [
                   "object",
                   "null"

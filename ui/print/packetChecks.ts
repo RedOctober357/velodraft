@@ -21,6 +21,7 @@ export const partCode=(s?:string):Part|undefined=>s&&Object.hasOwn(codes.parts,s
 const operations=new Set(['mill','passes','bend','stock','contact','guide','strip','art','wrap','relief','bridge'])
 const titles:Record<string,SectionCode>={
  'Review before use':'review','Bench checklist':'tracker','Frame geometry':'geometry','Estimated weight':'weights',
+ 'Moving arm records':'moving','Arm guide placement':'movingGuides','Arm layouts · 1:1':'movingFull','Arm layouts and strips · 1:1':'movingPair','Arm bend strips · 1:1':'movingMarks','Arm wraps · 1:1':'movingWraps',
  'Cable routing':'cables','Suspension study':'suspension','Pivot coordinates':'board','Pivot board · 1:1':'boardSheets','Rocker dimensions':'rockers','Crank sweep':'arms','Clearance':'gaps',
  'Fork setup':'fork','Frame jig setup':'jig','Tube cut list':'cut','Stock planner':'rack','Fixture tooling':'tooling',
  'Installed stay pairs':'rear','Bosses, guides and stay reliefs':'hardware','Stay Slayer · paired setups':'slayer',

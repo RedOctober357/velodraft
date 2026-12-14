@@ -29,6 +29,8 @@ pub struct Gap {
 }
 #[path="plate_sweep.rs"]
 mod plate_sweep;
+#[path="tube_sweep.rs"]
+mod tube_sweep;
 use plate_sweep::shock_sweep;
 type Distance = (f64, V, V);
 fn pick(best: &mut Distance, d: Distance) {
@@ -191,6 +193,7 @@ fn annulus(bar: &Bar, low: f64, high: f64, inner: f64, outer: f64, side: f64) ->
 }
 struct Fixture {
     hardware:Vec<plates::axle::Envelope>,
+    trims:Vec<tube_sweep::Limits>,
     frame: Vec<Bar>,
     post: Vec<Bar>,
     arms: Option<crate::arms::Pair>,
@@ -305,6 +308,7 @@ impl Fixture {
         }
         Self {
             hardware:plates::axle::combined(m.spec,&m.base,g.hub_width),
+            trims:tube_sweep::limits(m,g.hub_width),
             frame,
             post,
             arms,
@@ -428,6 +432,7 @@ fn rear(cfg: &Fixture, m: &Mechanism, p: &State, rows: &mut Rows) {
             tire_gap(part),
         );
     }
+    tube_sweep::sweep(cfg,&mut scan,a,&bars);
     plate_sweep::sweep(cfg,&mut scan,a,&bars,&damper);
     for bar in &bars {
         // Matched rockers have a true solid-face sweep, including the

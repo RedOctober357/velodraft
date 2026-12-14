@@ -55,9 +55,8 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
  q.circle(a.x,a.y,3.1,.48,C.dark,C.paper)
  if(s.motion){
    const f=s.motion.unloaded
-   for(const arm of [...elevation(f),...f.shock]){
-    if(arm.side===(side===1?'Non-drive':'Drive'))continue
-    q.lines([P(arm.start),P(arm.end)],arm.class==='body'?1.55:.72,arm.class==='body'?C.navy:C.dark)
+   for(const arm of elevation({...f,bars:[...f.bars,...f.shock]},side)){
+    q.lines(arm.chain.map(P),arm.class==='body'?1.55:.72,arm.class==='body'?C.navy:C.dark)
    }
    for(const plate of cheeks(f,doc.design.linkage!.hardware)){
      if(plate.side!==(side===1?'Drive':'Non-drive'))continue

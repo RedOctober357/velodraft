@@ -1,5 +1,6 @@
 import {activeIds,CableKey,FittingPlan,Pin,Scene,shopName,V} from '../types'
 import {add,along,angle,clamp,dist,dot,len,mid,mul,perp,pt,rot,sub,unit,xy} from '../math'
+import {tubeRuns} from '../linkage/members'
 import {xyz} from '../linkage/model'
 
 export const pin=(target:string,at=0,offset=0,port=false):Pin=>({target,at,offset,x:0,y:0,port,order:0})
@@ -68,9 +69,30 @@ export function targets(scene:Scene,front:V):Rails{
     position:u=>xy(along(blade,(1-u)*blade.length)),radius:u=>railRadius(blade,(1-u)*blade.length)}
  }else line('fork','Fork',s.p.crown,front,19)
  const f=s.pose||s.motion?.unloaded
- if(f)for(const b of f.bars){
-   if(b.class==='plate'||b.code==='BRG'||out[b.code])continue
-   line(b.code,b.part+' · '+b.code,xyz(f.points[b.code[0]]),xyz(f.points[b.code[1]]),b.radius)
+ if(f)for(const b of tubeRuns(f.bars)){
+   if(b.class==='plate'||b.code==='BRG')continue
+   const custom=doc.design.linkage?.hardware.members?.[b.code]
+   const other=b.side==='Non-drive'&&b.class==='tube'
+   const id=b.code+(other?'L':''),name=b.part+' · '+b.code
+   if(out[id])continue
+   if(!custom){
+     if(!other||Object.values(doc.design.cables??{}).some(c=>c.pins.some(p=>p.target===id)))
+       line(id,name+(other?' · non-drive':''),xyz(f.points[b.code[0]]),xyz(f.points[b.code[1]]),b.radius)
+     continue
+   }
+   // A moving tube pin uses its own hand and material station. Project
+   // onto the sampled centerline after the mechanism has moved.
+   const d=b.length
+   const stations=b.chain.map((p,i)=>({p:xy(p),d:b.runs[i]}))
+   if(d<.01)continue
+   const position=(t:number)=>{
+     const at=clamp(t,0,1)*d
+     const i=stations.findIndex((v,k)=>k>0&&v.d>=at)
+     if(i<1)return stations.at(-1)!.p
+     const a=stations[i-1],b=stations[i]
+     return mid(a.p,b.p,(at-a.d)/Math.max(b.d-a.d,1e-9))
+   }
+   out[id]={id,name:name+' · '+b.side,length:d,physical:false,stations,position,radius:()=>b.radius}
  }
  return out
 }

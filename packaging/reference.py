@@ -54,7 +54,7 @@ async def run(client):
     await call('compare_build',**examples['compare_build'])
     await call('new_bike',bike='trail',layout='horst')
     study=await call('get_design',group='linkage')
-    for name in ['pivot_bearings','shock_fit','rocker_study','pivot_board','check_graph','suspension_report','preview_pivot','preview_flip_chip','tune_linkage']:
+    for name in ['pivot_bearings','shock_fit','rocker_study','arm_study','pivot_board','check_graph','suspension_report','preview_pivot','preview_flip_chip','tune_linkage']:
         result=await call(name,**examples[name])
         if name=='pivot_bearings':
             assert result['families'][0]['family']['code']=='3802'
@@ -64,6 +64,10 @@ async def run(client):
         if name=='rocker_study':
             assert result['rockers'][0]['key']=='DCF' and not result['holds']
             study['pairedPreview']=result
+        if name=='arm_study':
+            assert len(result['armTubes'])==2 and not result['holds']
+            assert result['armTubes'][0]['wrapReady'] and result['armTubes'][0]['shared']
+            study['armPreview']=result
         if name=='pivot_board':
             assert len(result['checks'])==2 and result['board']['fixed']==['A','D','E']
             study['board']=result
@@ -86,6 +90,12 @@ async def run(client):
     extra=await call('pivot_bearings',extended=True,code='6902')
     parts=extra['extended']['parts']
     assert len(parts)==3 and any(b['code']=='6902-E-BO' and b['span']==10 and b['width']==7 for b in parts)
+    assert (await call('get_design',group='linkage'))['linkage']==study['linkage']
+    await call('patch_design',patch=study['armPreview']['patch'])
+    guide=await call('export_arm_guide',**examples['export_arm_guide'])
+    assert len(guide['files'])==2 and guide['raisedId']=='ABD B'
+    assert all(Path(file).is_file() for file in guide['files'])
+    await call('undo_change')
     assert (await call('get_design',group='linkage'))['linkage']==study['linkage']
     study['create']={'bike':'trail','layout':'horst'}
     ref=dict(server=out['server'],inputs=fields,standards=standards,example=example,horst=study)

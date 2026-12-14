@@ -7,7 +7,7 @@ import {sector} from '../print/cone'
 import {develop} from '../fullWrap'
 import {localViews,receive,stripeWord,crossBridge,doubleWord} from '../shop'
 import {pt,off,dist,xy,fmt,compact,add,sub,mul} from '../math'
-import {cheeks,pairFor,plateTransform} from '../linkage/shapes'
+import {cheeks,elevation,pairFor,plateTransform} from '../linkage/shapes'
 import {Corner,outerRim,windowRim} from '../linkage/plates'
 import {forkAxes,forkBounds,envelope} from '../fork/drawing'
 import {Sheet,C} from '../print/draft'
@@ -220,6 +220,9 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
  if(!options.triangle&&s.motion){
   const f=s.motion.unloaded
   for(const v of f.bars)if(v.side==='Drive'||v.part.startsWith('Brake'))out.line('LINK_'+v.code,xy(v.start),xy(v.end),3)
+  for(const b of elevation(f))if(b.side==='Non-drive'&&doc.design.linkage?.hardware.members?.[b.code])
+     out.poly('LINK_'+b.code+'_ND',b.chain.map(xy),false,5)
+  for(const t of f.targets??[])out.ring('TARGET_'+t.code+'_'+t.joint+(t.side<0?'_ND':'_D'),pt(...f.points[t.joint]),t.diameter/2,8)
   if(s.motion.rockers?.length)for(const face of cheeks(f,doc.design.linkage!.hardware)){
     if(face.side!=='Drive')continue
     const plate=pairFor(face,s.motion.rockers)

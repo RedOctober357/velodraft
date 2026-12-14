@@ -24,10 +24,11 @@ export function planGuide(p:Pattern,settings:GuideOptions,sc?:Schedule):GuidePla
  const station=edge===null||!sc?null:sc.from===p.end?edge:sc.total-edge
  return {p,opt,hold,changes,fit,sc,edge,station}
 }
-export const includedGuides=(sheets:Sheet[])=>sheets.flatMap(q=>q.guides??[]).filter(g=>!g.hold)
+const plans=(sheets:Sheet[])=>sheets.flatMap(q=>[...(q.guides??[]),...(q.armGuides??[])])
+export const includedGuides=(sheets:Sheet[])=>plans(sheets).filter(g=>!g.hold)
 export function kitSummary(sheets:Sheet[]){
- const all=sheets.flatMap(q=>q.guides??[]),list=includedGuides(sheets)
- return {count:list.length,files:list.reduce((n,g)=>n+(g.opt.split?2:1),0),held:all.length-list.length,adjusted:list.filter(g=>g.changes.length).length}
+ const all=plans(sheets),list=includedGuides(sheets)
+ return {count:list.length,files:list.reduce((n,g)=>n+(('opt' in g?g.opt:g.query.options).split?2:1),0),held:all.length-list.length,adjusted:list.filter(g=>g.changes.length).length}
 }
 
 function guideRow(q:Sheet,g:GuidePlan|undefined,key:'A'|'B',x:number,y:number,w:number,h:number){

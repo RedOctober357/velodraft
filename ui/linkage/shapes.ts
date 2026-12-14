@@ -1,3 +1,4 @@
+import {tubeRuns} from './members'
 import {bearingAt,Plate} from './plates'
 import type {Style,V} from '../types'
 import {angle,dist,dot,len,off,sub,xy} from '../math'
@@ -96,23 +97,23 @@ export function visibleJoint(h:Kit,id:string,plates?:Plate[]){
  return {radius:eye?Math.max(10,bolt/2):bearing.od/2,bore:bolt/2,matched:false}
 }
 
-// A side flare is split into two measured lengths in space. If both
-// spans project to a single straight tube, it has no joint in elevation.
-export function elevation(f:Frame){
- const runs:Bar[]=[]
- for(const b of f.bars){
-   if(b.class==='plate'||b.class==='ear'||b.side==='Non-drive'&&!b.part.startsWith('Brake'))continue
-   const last=runs.at(-1)
-   if(last&&last.side===b.side&&last.code===b.code&&last.radius===b.radius&&dist(last.end,b.start)<1e-6){
-     const a=xy(sub(last.end,last.start)),v=xy(sub(b.end,b.start))
-     if(dot(a,v)>0&&Math.abs(a.x*v.y-a.y*v.x)<1e-6*Math.max(1,len(a)*len(v))){
-       runs[runs.length-1]={...last,end:b.end,length:last.length+b.length}
-       continue
-     }
-   }
-   runs.push(b)
+// Retain the far tube when its projected profile differs. A fixture
+// drawing requests a single hand, even for coincident elevations.
+export function elevation(f:Frame,side?:number){
+ const runs=tubeRuns(f.bars.filter(b=>b.class!=='plate'&&b.class!=='ear'))
+ for(const run of runs){
+   const d=xy(sub(run.end,run.start)),l=len(d)
+   if(l>.0001&&run.chain.length>2&&run.chain.every(p=>{
+     const v=xy(sub(p,run.start)),n=dot(d,v)
+     return n>=-1e-6&&n<=l*l+1e-6&&Math.abs(d.x*v.y-d.y*v.x)<1e-6*l
+   })){run.chain=[run.start,run.end];run.runs=[0,run.length]}
  }
- return runs
+ return runs.filter(b=>{
+    if(side)return b.side!==(side>0?'Non-drive':'Drive')
+    if(b.side!=='Non-drive'||b.part.startsWith('Brake'))return true
+    return !runs.some(r=>r.side==='Drive'&&r.code===b.code&&r.radius===b.radius&&r.chain.length===b.chain.length
+       &&r.chain.every((v,i)=>dist(xy(v),xy(b.chain[i]))<1e-5))
+ })
 }
 
 export const linkPaint=(k:Style,b:Bar)=>{

@@ -2,6 +2,7 @@ import {local,projection,winding} from './fit'
 import type {Reservoir} from './fit'
 import {supports} from './supports'
 import React from 'react'
+import {borders,visibleRim,Run} from './members'
 import {Cheek,cheeks,rim,openingPath,pairFor,linkPaint,elevation,visibleJoint} from './shapes'
 import {tubePaint} from '../paint'
 import type {Scene,V} from '../types'
@@ -85,12 +86,24 @@ export function LinkageArt({scene,at,ink=false,diagram=false,outline=true,uid='r
  const frame=k.frame,dark='#25334a',metal='#73869b',edge=ink?'#374c67':'#142136',render=!ink&&!diagram
  const runs=elevation(f),faces=cheeks(f,h).filter(v=>v.side==='Drive')
  const color=(b:Bar)=>diagram?b.part.startsWith('Brake')?'#a066ce':['AB','AR','AE'].includes(b.code)?'#ed6b35':'#069e95':linkPaint(k,b)
- const bar=(b:Bar,j:number)=>{
+ const bar=(b:Bar|Run,j:number)=>{
    const {start,end,radius:r}=b
    const q=xy(start),v=sub(xy(end),q),len=dist(q,xy(end)),id=uid+'-'+j
    const body=b.class==='body'
    const c=body?b.code==='ROD'?'#b79c65':'#354459':color(b)
    const border=ink?edge:shade(c,-.32),fill=ink?'white':diagram?c:`url(#${id})`
+   if('chain' in b&&b.chain.length>2){
+     const d=linePath(b.chain)
+     return <g key={id} data-member={b.code} data-hand={b.side} fill="none" strokeLinecap="round">
+       <path d={d} stroke={border} strokeWidth={r*2+(ink?1.4:1.2)}/>
+       <path d={d} stroke={ink?'white':diagram?c:shade(c,-.19)} strokeWidth={Math.max(.1,r*2-(ink?1.4:1.2))}/>
+       {render&&[[-.02,.67,0],[.17,.43,.10],[.29,.22,.18],[.34,.105,.23]].map(([shift,width,light],i)=>{
+         const edges=borders(b.chain,r*Math.abs(shift))
+         const offset=edges[shift>0?1:0]
+         return offset&&<path key={i} d={linePath(offset)} stroke={shade(c,light)} strokeWidth={r*2*width}/>
+       })}
+     </g>
+   }
    return <g key={id} data-member={b.code} transform={`translate(${q.x} ${q.y}) rotate(${angle(v)})`}>
     {render&&<defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">{[-.4,-.14,.2,.03,-.22].map((m,i)=><stop key={i} offset={i/4} stopColor={shade(c,m)}/>)}</linearGradient></defs>}
     {body?<><rect x={0} y={-r} width={len} height={r*2} rx={Math.min(4,len/3)} stroke={border} fill={fill} strokeWidth={1.3}/>
@@ -140,7 +153,7 @@ export function LinkageArt({scene,at,ink=false,diagram=false,outline=true,uid='r
    {faces.map(plate)}
    {disks.map(id=>{
       const j=visibleJoint(h,id,s.motion?.rockers)
-      const eye=id==='E'||id==='F',rad=id==='R'?16:id==='I'?a.idlerTeeth*doc.design.g.chainPitch/Math.PI*.5:j.matched?j.radius:j.radius+(eye?0.5:2)
+      const eye=id==='E'||id==='F',rad=visibleRim(f.targets,id,id==='R'?16:id==='I'?a.idlerTeeth*doc.design.g.chainPitch/Math.PI*.5:j.matched?j.radius:j.radius+(eye?0.5:2))
       const hole=id==='R'?doc.design.g.rearAxle/2:j.bore
       if(j.hardware){
         const face=j.hardware

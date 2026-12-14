@@ -225,7 +225,7 @@ pub fn report(d: &Design, s: &Solved, args: &Value) -> Result<Value> {
     "nodes":a.nodes().iter().map(|i|json!({"id":KEYS[*i],"body":a.body(*i)})).collect::<Vec<_>>(),
     "warnings":warnings,"hardware":kit,"gaps":gaps,"gears":gears,"readings":readings});
     if !a.hardware.members.is_empty() {
-        summary["armTubes"]=json!(members::study(a,&m.base,d.g.hub_width,true));
+        summary["armTubes"]=json!(members::study(a,&m.base,d.g.hub_width,args["wraps"]!=false));
     }
     if args["frames"] == true {
         // Keep the witnesses at the actual minima, independent of the chart sampling grid.

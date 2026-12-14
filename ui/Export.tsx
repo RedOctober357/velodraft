@@ -6,6 +6,7 @@ import {PacketProof,PacketRecord,packetProof,packetLayout,copyLayout} from './pr
 import {rememberPacket} from './packetHistory'
 import {History} from 'lucide-react'
 import {wrapIssue} from './endStock'
+import {movingGuide} from './bridge'
 import {guideArchive} from './guideKit'
 import {kitSummary} from './print/guides'
 import React,{useMemo,useState,useEffect,useRef} from 'react'
@@ -95,14 +96,14 @@ import {usePacketMotion} from './linkage/useReport'
 export function Export(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,print=prefs.print
  const cuts=useShopCuts(),pats=cuts?.pats,runs=useSchedule()
- const [category,selectCategory]=useState<OutputType>(v.sub==='image'||v.sub==='cad'||v.sub==='data'?v.sub:v.sub.startsWith('data|')?'data':v.sub==='cad|rockers'?'cad':'paper')
+ const [category,selectCategory]=useState<OutputType>(v.sub==='image'||v.sub==='cad'||v.sub==='data'?v.sub:v.sub.startsWith('data|')?'data':v.sub.startsWith('cad|')?'cad':'paper')
  const [requested,tubePick,expectedId]=(v.sub==='Fork builder'?'Fork':v.sub==='Cable routing'?'Cables':v.sub).split('|')
- const allowed=(kind:string)=>kind==='Rockers'?!!s.motion?.rockers?.length:kind==='Fork'||kind==='ForkFull'?!!doc.design.forkBuild:s.motion?!['Clearance','Rear','RearFull','Stays','Reliefs','Slayer','Bridges'].includes(kind):kind!=='Suspension'&&kind!=='Board'
+ const allowed=(kind:string)=>kind==='Arms'?!!doc.design.linkage?.hardware.members:kind==='Rockers'?!!s.motion?.rockers?.length:kind==='Fork'||kind==='ForkFull'?!!doc.design.forkBuild:s.motion?!['Clearance','Rear','RearFull','Stays','Reliefs','Slayer','Bridges'].includes(kind):kind!=='Suspension'&&kind!=='Board'
  const {motion,error:motionError}=usePacketMotion(doc,true)
  const first=(Object.keys(jobs).includes(requested)&&allowed(requested)?requested:'Design') as Job
  const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
  const activePair=v.stay.slice(0,2) as StayPair
- const [opt,change]=useState<Layout>({kind:first,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:first==='Pack'&&tubePick==='rockers'?rockerJob:first==='Pack'&&tubePick==='fork'?forkJob:first==='Pack'&&tubePick==='stay'?stayJob:first==='Pack'&&tubePick==='mill'?millJob:{...packDefault,...prefs.packet},id:first==='Pack'?v.notch:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
+ const [opt,change]=useState<Layout>({kind:first,armMode:first==='Arms'&&tubePick==='guides'?'guides':undefined,armPick:first==='Arms'?expectedId:undefined,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:first==='Pack'&&tubePick==='rockers'?rockerJob:first==='Pack'&&tubePick==='fork'?forkJob:first==='Pack'&&tubePick==='stay'?stayJob:first==='Pack'&&tubePick==='mill'?millJob:{...packDefault,...prefs.packet},id:first==='Pack'?v.notch:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  // Saving a named preset changes preferences without changing any sheets.
  const ctx=useMemo<Batch>(()=>({...v.data,shop,print,motion,rack:prefs.stockRack,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,motion,prefs.stockRack,pats,runs,cuts])
@@ -120,7 +121,7 @@ export function Export(){
  const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi,...options.some(k=>k.startsWith('f'))&&kind!=='Sleeve'?[['fork','Fork only'] as [string,string]]:[],...!s.motion&&['Guides','Notching','Contacts','Wrap'].includes(kind)?[['stays','Rear triangle'] as [string,string]]:[]]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
-   if(s.motion&&!motion&&(kind==='Suspension'||kind==='Board'||kind==='Rockers'||kind==='Pack'&&(pack.pivotBoard||pack.gaps!==false||s.motion.rockers?.length&&(pack.rockers!==false||pack.rockerFull))))return {pages:[],error:motionError||''}
+   if(s.motion&&!motion&&(kind==='Suspension'||kind==='Board'||kind==='Rockers'||kind==='Arms'||kind==='Pack'&&(doc.design.linkage?.hardware.members&&(pack.moving!==false||pack.movingFull||pack.movingWraps||pack.movingMarks||pack.movingGuides)||pack.pivotBoard||pack.gaps!==false||s.motion.rockers?.length&&(pack.rockers!==false||pack.rockerFull))))return {pages:[],error:motionError||''}
    if((['Slayer','Pack','Wrap','Sleeve','Notching','Contacts','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Stock','Rack','Guides','Fork'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
    try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt,current,motionError])
@@ -150,7 +151,7 @@ export function Export(){
  const selected=one&&pages.length>1?[pages[index]]:pages.filter((q,i)=>!skip.has(i))
  const review=kind==='Pack'?pages[0]?.review:undefined
  const kit=kitSummary(selected)
- const withKit=kind==='Guides'||kind==='Pack'&&pack.guides
+ const withKit=kind==='Guides'||kind==='Arms'&&opt.armMode==='guides'||kind==='Pack'&&(pack.guides||pack.movingGuides)
  const save=async(preview=false,includeFiles=false)=>{
    if(busy||!selected.length)return
    work(preview?'Opening…':'Saving…')
@@ -164,7 +165,7 @@ export function Export(){
     let path:string|null
     if(includeFiles){
       const pdf=await pdfFile(out,doc,jobs[kind],record)
-      const files=await guideArchive(doc,out,pdf,work,guideFiles)
+      const files=await guideArchive(doc,out,pdf,work,guideFiles,movingGuide)
       path=await saveOutput(name+(kind==='Guides'?'':' and guides'),'zip',files)
     }
     else if(preview||format==='pdf')path=await saveOutput(name,'pdf',await pdfFile(out,doc,jobs[kind],record),preview)
@@ -241,6 +242,12 @@ export function Export(){
         <Switch label="Split all guides" value={shop.guide.split} set={split=>v.setShop({guide:{...shop.guide,split}})}/>
         <small>Uses your guide settings. Shortens the grip before bends or profile changes and splits narrowing bores. Cards show each adjustment. Test rings are separate in Notching.</small>
        </Section>
+     </>}
+     {kind==='Arms'&&<>
+       <Select label="Arm sheets" value={opt.armMode??'all'} options={[['all','Records + all 1:1 sheets'],['record','Records only'],['layout','Shape layouts · 1:1'],['marks','Bend strips · 1:1'],['wrap','End wraps · 1:1'],['guides','Tracing guides · PDF + STL']]} set={value=>set({armMode:value as Layout['armMode']})}/>
+       <Select label="Which tubes" value={opt.armPick??'all'} options={([['all','All custom arms'],...Object.keys(doc.design.linkage?.hardware.members??{}).flatMap(k=>[[k,k+' · pair'],[k+'-D',k+' · drive'],[k+'-N',k+' · non-drive']])]) as [string,string][]} set={armPick=>set({armPick})}/>
+       <Hint>Mark from the first pivot toward the second. Keep that order on both wraps. Resolve any hold before using a cut line.</Hint>
+       <Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:rockerJob})}>Add to suspension packet</Button>
      </>}
      {kind==='Board'&&<>
        <Select label="Pivot board sheets" value={opt.boardSet||'all'} options={[['all','Board, cards & guide'],['frame','Board & guide'],['cards','Cards, gauge & guide'],['list','Coordinates only']]} set={boardSet=>set({boardSet:boardSet as Layout['boardSet']})}/>

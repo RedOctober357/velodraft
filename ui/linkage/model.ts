@@ -14,6 +14,7 @@ export type Pair=[number,number]
 export type Points=Record<string,Pair>
 export type Maybe=number|null|undefined
 export type Kit={
+ members?:Record<string,import('./members').PairSpec>,
  banks?:Record<string,Bank>,plates?:PlateSetup,
  shockFit?:ShockFit,shock:string,bodyAtF:boolean,bodyDia:number,bodyLen:number,shaftDia:number,piggy:boolean,canDia:number,canLen:number,canOffset:number,canSide:number,
  trunnion:boolean,tab:number,boltE:number,boltF:number,gapE:number,gapF:number,widthE:number,widthF:number,spacerE:number,spacerF:number,
@@ -27,7 +28,7 @@ export type Assembly={
 }
 export type Edit=Partial<Omit<Assembly,'hardware'>>&{hardware?:HardwareChange}
 export type Bar={part:string,code:string,side:string,class:string,start:V,end:V,length:number,radius:number}
-export type Frame={reservoir?:Reservoir|null,joints?:Joint[],points:Points,pivots:string[],bars:Bar[],shock:Bar[],idler:number|null,chain:boolean,front?:Pair}
+export type Frame={targets?:import('./members').Target[],reservoir?:Reservoir|null,joints?:Joint[],points:Points,pivots:string[],bars:Bar[],shock:Bar[],idler:number|null,chain:boolean,front?:Pair}
 export type Pose='unloaded'|'sagged'|'bottomOut'
 export type Ground={bb:number,pedal:number,fork:number,head:number,seat:number,pitch:number,reach:number,stack:number,trail:number,wheelbase:number,front:Pair}
 export type Row={
@@ -40,6 +41,7 @@ export type Gap={check:string,compression:number,detail:string,start:V,end:V,sid
 export type LinkCard={key:string,name:string,pins:string[],centers:Points}
 export type PivotBoard={fixed:string[],cards:LinkCard[]}
 export type Report={
+ armTubes?:import('./members').Arm[],
  board:PivotBoard,
  layout:Layout,name:string,nodes:{id:string,body:string}[],members:{id:string,length:number}[],warnings:string[],
  eye:number,stroke:number,mean:number,start:number,end:number,path:number,travel:number,progression:number,rearward:number,rearwardAt:number,

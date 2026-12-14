@@ -300,6 +300,8 @@ await checkRockerSheets(call)
 await checkRaces(call)
 checkShims()
 await checkAxles(call)
+import {checkMovingArms} from './movingArms'
+await checkMovingArms(call)
 import {checkBoard} from './pivotBoard'
 checkBoard(call)
 import {checkTrace} from './trace'

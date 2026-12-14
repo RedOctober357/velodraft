@@ -8,6 +8,7 @@ use crate::{
     model::FormedBend,
 };
 use hardware::{Bar, across};
+pub mod collars;
 mod cuts;
 mod pages;
 pub use pages::{Member, study};

@@ -35,6 +35,7 @@ export async function rpc<T=unknown>(cmd:string,args:unknown={}):Promise<T>{
   catch(e){pending.delete(id);reject(e)}
  })
 }
+export const movingGuide:import('./linkage/memberGuidePlan').MakeArmGuide=(doc,query)=>rpc('arm_guide',{design:doc.design,...query})
 export function guideFiles(doc:Doc,p:Pattern,opt:GuideOptions){
  return rpc<MeshFile[]>('guide',{design:doc.design,id:p.id,end:p.end,options:opt})
 }

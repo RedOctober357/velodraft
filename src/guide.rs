@@ -132,7 +132,7 @@ pub fn mesh(pattern:&Pattern,options:&Options,part:usize)->Result<Vec<Face>,Stri
 }
 pub fn stl(faces:&[Face],label:&str)->Vec<u8>{
     let mut bytes=vec![0u8;80];
-    let double=if label.starts_with("cbr-")||label.starts_with("sbr-"){"front"}else{"drive"};
+    let double=if label.starts_with("cbr-")||label.starts_with("sbr-"){"front"}else if label.starts_with("Arm-"){"stripe"}else{"drive"};
     let header=format!("Velodraft | {label} | mm | 1 datum, 2 {double}");
     let size=header.len().min(80);
     bytes[..size].copy_from_slice(&header.as_bytes()[..size]);
@@ -145,10 +145,13 @@ pub fn stl(faces:&[Face],label:&str)->Vec<u8>{
     bytes
 }
 pub fn files(pattern:&Pattern,options:&Options)->Result<Value,String>{
+    for_end(pattern,options,&format!("{}-{}",pattern.id,pattern.end))
+}
+pub(crate) fn for_end(pattern:&Pattern,options:&Options,prefix:&str)->Result<Value,String>{
     let mut out=vec![];
     for part in 0..if options.split{2}else{1}{
         let tris=mesh(pattern,options,part)?;
-        let name=format!("{}-{}-{}{}",&pattern.id,pattern.end,if options.ring{"test-ring"}else{"tracing-guide"},if options.split{if part==0{"-datum"}else{"-reverse"}}else{""});
+        let name=format!("{}-{}{}",prefix,if options.ring{"test-ring"}else{"tracing-guide"},if options.split{if part==0{"-datum"}else{"-reverse"}}else{""});
         let bytes=stl(&tris,&name);
         out.push(json!({"name":name,"triangles":tris.len(),"base64":STANDARD.encode(bytes)}))
     }

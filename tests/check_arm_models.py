@@ -1,0 +1,165 @@
+"""Read physical units from the synthetic paired-arm exports.
+
+Run with the portable package or its Samples folder. Check the actual
+PDF curves against the raw blank and the outside of each cylinder,
+including their direction when wrapped on the opposite end. Compare
+the projected contacts with the separate DXF drawing.
+"""
+import argparse
+import csv
+import io
+import math
+from pathlib import Path
+from zipfile import ZipFile
+
+import ezdxf
+from pypdf import PdfReader
+from check_paper_models import Tile, minus, require
+
+
+def close(a, b, label, eps=0.002):
+    require(abs(a-b) <= eps, f"{label}: {a} versus {b}")
+
+
+def check(rows, pdf, cad):
+    arms = [r for r in rows if r["Record"] == "Tube"]
+    require(len(arms) == 4 and len(pdf.pages) == 16, "Expect four 4-page records")
+    require(len(rows) == 18, "Tube, bend, and end records")
+    geom = {}
+    for entity in cad.modelspace():
+        geom.setdefault(entity.dxf.layer, []).append(entity)
+    points = 0
+    for index, arm in enumerate(arms):
+        name, side = arm["Arm"], arm["Hand"]
+        key = name+("_D" if side == "Drive" else "_N")
+        pair = [r for r in rows if r["Arm"] == name and r["Hand"] == side]
+        cuts = [r for r in pair if r["Record"] == "End"]
+        bends = [r for r in pair if r["Record"] == "Bend"]
+        require(len(cuts) == 2 and len(bends) == (2 if name == "AB" else 1), "Unexpected member")
+        require(arm["Status"] == "Mock-up", "Two finite targets required")
+        header = pdf.pages[index*4].extract_text()
+        require(name in header and side in header, "Handed mill card")
+        sheets = [Tile(pdf.pages[index*4+j]) for j in (1, 2)]
+        wraps = Tile(pdf.pages[index*4+3])
+        lead = float(arm["Lead mm"])
+        radius = float(arm["OD mm"])/2
+        length = float(arm["Developed mm"])
+        total = float(arm["Blank mm"])
+        close(total, length+lead+float(arm["Tail mm"]), "Extensions")
+        seen = set()
+        for sheet in sheets:
+            pivots = sheet.marks(2)
+            require(len(pivots) == 4, "Four projected axes")
+            for i, pivot in enumerate(pivots):
+                if sheet.visible(pivot):
+                    seen.add(("axis", i))
+            close(math.dist(*pivots[:2]), float(arm["Pivot line mm"]), "Projected spacing")
+            close(math.dist(*pivots[2:]), float(arm["3D chord mm"]), "Lateral spacing")
+            close(pivots[3][1]-pivots[2][1], abs(float(cuts[1]["Pivot Z"]))-abs(
+                float(cuts[0]["Pivot Z"])), "Lateral orientation")
+            strip, = [p for p in sheet.paths if len(p) == 4 and abs(p[1][0]-p[0][0]-total) < .002]
+            x, y = strip[0]
+            for i, v in enumerate(strip):
+                if sheet.visible(v):
+                    seen.add(("corner", i))
+            def line(dx, start, end):
+                return any(len(p) == 2 and math.dist((x+dx, y+start), p[0]) < .002 and
+                           math.dist((x+dx, y+end), p[1]) < .002 for p in sheet.paths)
+            for j, at in enumerate((lead, lead+length)):
+                require(line(at, 2, -16), "Pivot axis on raw stock")
+                if sheet.visible((x+at, y)):
+                    seen.add(("line", j))
+            for j, bend in enumerate(bends):
+                start = float(bend["Start from raw mm"])
+                end = float(bend["End from raw mm"])
+                require(line(start, 3, -15) and line(end, 1, -14), "Printed arc interval")
+                close(end-start, math.radians(float(bend["Finished turn deg"]))*float(bend["CLR mm"]),
+                      "Arc length from printed marks")
+                for h, dx in enumerate([start, end]):
+                    if sheet.visible((x+dx, y)):
+                        seen.add(("bend", j, h))
+            bands = [p for p in sheet.paths if len(p) > 300]
+            require(len(bands) == 4, "Profile contacts")
+            for j, view in enumerate(["SIDE", "OUT"]):
+                base = key+"_"+view
+                axis, = geom[base+"_CENTER"]
+                centerline = axis.get_points("xy")
+                for k in (0, 1):
+                    delta = minus(centerline[-k], centerline[0])
+                    offset = minus(pivots[j*2+k], pivots[j*2])
+                    close(math.dist(delta, offset), 0., "DXF centerline displacement")
+                    face = base+"_"+name[k]
+                    if view == "SIDE":
+                        boss, = geom[face+"_FACE"]
+                        close(2*boss.dxf.radius, float(cuts[k]["Saw OD mm"]), "Support diameter")
+                    edge, = geom[face+"_CONTACT"]
+                    outline = bands[j*2+k]
+                    # The DXF writer consolidates coincident neighbors
+                    # and uses the closed flag for the duplicated seam.
+                    require(edge.closed, "DXF contact closure")
+                    samples = [minus(v, centerline[0]) for v in edge.get_points("xy")]
+                    marks = [minus(v, pivots[j*2]) for v in outline[:-1]]
+                    # Match in order, allowing only sub-micron duplicate vertices.
+                    positions = {-1}
+                    for at, target in enumerate(marks):
+                        positions = {k for last in positions for k in (last+1, last)
+                                     if 0 <= k < len(samples) and k >= at-(len(marks)-len(samples))
+                                     and math.dist(samples[k], target) < .0015}
+                        require(positions, f"{face} DXF relative to printed contact at {at}")
+                    require(len(samples)-1 in positions, "Unexpected extra DXF contact points")
+        require(len(seen) == 10+2*len(bends), "Clipped marks or axes")
+
+        edges = [p for p in wraps.paths if len(p) >= 361]
+        require(len(edges) == 2, "Two end wraps")
+        for i, (cut, edge) in enumerate(zip(cuts, edges)):
+            top = edge[0][1]
+            require(all(wraps.visible(p) for p in edge), "Clipped wrap")
+            close(top-edge[-1][1], 2*math.pi*radius, "Circumference")
+            close(edge[0][0], edge[-1][0], "Closed seam")
+            axis, = [p[0][0] for p in wraps.paths if len(p) == 2 and abs(p[0][1]-top-1) < .002 and
+                     abs(p[1][1]-edge[-1][1]+1) < .002 and abs(p[1][0]-p[0][0]) < .002]
+            trim = [(x-axis)*(1-2*i) for x, _ in edge]
+            close(min(trim), float(cut["Tip from axis mm"]), "Long tip")
+            close(max(trim), float(cut["Root from axis mm"]), "Root")
+            tilt = math.radians(float(cut["Off square deg"]))
+            if cut["Direction"] == "Straight drops right":
+                tilt = -tilt
+            single, double = (math.radians(float(cut[k+" CW deg"])) for k in ["Single", "Double"])
+            sign = 1 if side == "Drive" else -1
+            z = abs(float(cut["Pivot Z"]))
+            lateral = []
+            # Feed into the blank, using both independent stripe readings.
+            # The plotted arc coordinate must increase DOWN on both pieces.
+            for d, (_, y) in zip(trim, edge):
+                phi = (top-y)/radius
+                a, b = radius*math.cos(phi), radius*math.sin(phi)
+                up = math.cos(single)*a+math.cos(double)*b
+                fore = math.sin(single)*a+math.sin(double)*b
+                length_side = d*math.cos(tilt)-up*math.sin(tilt)
+                center = z+sign*(d*math.sin(tilt)+up*math.cos(tilt))
+                lateral.append(center)
+                close(math.hypot(length_side, fore), float(cut["Saw OD mm"])/2,
+                      "Rewrapped edge on the cylindrical face", .003)
+                points += 1
+            mid, half = float(cut["Target from center mm"]), float(cut["Target width mm"])/2
+            close(min(lateral)-mid+half, float(cut["Inboard room mm"]), "Inboard margin")
+            close(mid+half-max(lateral), float(cut["Outboard room mm"]), "Outboard margin")
+    print(f"PASS {points} paper edge samples, 8 end wraps, 6 indexed bends, 4 raw blanks and both DXF projections")
+
+
+def check_source(read):
+    rows = list(csv.DictReader(read("Moving-arms.csv").decode("utf-8-sig").splitlines()))
+    pdf = PdfReader(io.BytesIO(read("Moving-arms-Letter.pdf")))
+    cad = ezdxf.read(io.StringIO(read("Moving-arms.dxf").decode("cp1252"), newline=None))
+    check(rows, pdf, cad)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    source = parser.parse_args().source
+    if source.is_dir():
+        check_source(lambda path: (source/path).read_bytes())
+    else:
+        with ZipFile(source) as z:
+            check_source(lambda path: z.read("Velodraft/Samples/"+path))

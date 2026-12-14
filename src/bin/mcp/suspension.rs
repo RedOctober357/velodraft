@@ -95,11 +95,16 @@ pub fn run(name: &str, doc: &Value, args: &Value) -> Result<Value, String> {
             if args["readings"].as_array().is_some_and(|v| v.len() > 64) {
                 return Err("Use at most 64 exact probes.".into());
             }
-            let mut opts = json!({"samples":n,"gears":args["gears"]==true,"clearance":args["clearance"]!=false,"normcalc":args["normcalc"]==true});
+            let mut opts = json!({"samples":n,"gears":args["gears"]==true,"clearance":args["clearance"]!=false,"wraps":false,"normcalc":args["normcalc"]==true});
             if let Some(v) = args.get("readings") {
                 opts["readings"] = v.clone();
             }
             let mut out = linkage::sweep::report(&d, &s, &opts)?;
+            if let Some(rows) = out.get_mut("armTubes").and_then(Value::as_array_mut) {
+                for row in rows {
+                    super::arms::compact(row, false, None);
+                }
+            }
             let convert = |v: &Value| {
                 let mut row = json!({"shock":v["s"],"travel":v["travel"],"length":v["eye"],"axle":v["points"]["R"],"path":v["path"],
               "leverage":v["lr"],"pathLeverage":v["pathLr"],"rearCenterChange":v["lengthChange"],"ic":v["ic"],

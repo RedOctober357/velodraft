@@ -97,7 +97,7 @@ export async function packetProof(sheets:Sheet[],doc:Doc,scope='All tubes',layou
    // without changing a single rounded number on its placement sheet.
    const guides=q.guides?.map(({p,opt,hold})=>[p.guideId,p.stock,p.height,p.breadth,p.hi,p.lo,p.points,
      opt.body,opt.wall,opt.clearance,opt.split,hold])
-   return digest(['sheet-1',q.w,q.h,q.name,q.tube,q.operation,q.tile,q.links,items,guides])
+   return digest(['sheet-1',q.w,q.h,q.name,q.tube,q.operation,q.tile,q.links,items,guides,...(q.armGuides?[q.armGuides]:[])])
  }
  const hashes=await Promise.all(sheets.map(fingerprint))
  const data={name:doc.name,revision:doc.revision,sheets:hashes,scope,layout}

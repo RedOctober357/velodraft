@@ -44,7 +44,7 @@ export function armMap(scene:Scene,item:ArmSweep,full:boolean){
    art.box(X(p.r0),Y(p.z1),k*(p.r1-p.r0),k*(p.z1-p.z0),.24,selected?C.green:C.muted,selected?'#9BD5CB':C.soft)
  }
  for(const bar of bars){
-   if(item.plates?.length&&bar.class==='plate')continue
+   if(scene.doc.design.linkage?.hardware.plates?.enabled&&item.plates?.length&&bar.class==='plate')continue
    if(bar.side!==gap.side&&bar.side!=='Both')continue
    const ps=Array.from({length:37},(_,i)=>map(mid(bar.start,bar.end,i/36)))
    const rad=bar.class==='plate'?scene.doc.design.linkage!.hardware.rocker/2:bar.radius
@@ -59,7 +59,7 @@ export function armMap(scene:Scene,item:ArmSweep,full:boolean){
  q.text(left,6,gap.side+' offset from center plane (mm)',3,C.navy,'bold')
  q.text(160,6,link+'   /   '+fmt(gap.value,2)+' mm at '+fmt(gap.compression,2)+' mm shock',3,col,'bold','end',82)
  q.text(left,89,'Crank envelope',2.9,C.blue,'bold')
- q.text(49,89,damper||gap.check==='Crank / plate hardware'?link:(gap.check==='Crank / plates'?'Plate ':'Link ')+link,2.9,C.green,'bold','start',23)
+ q.text(49,89,damper||gap.check==='Crank / plate hardware'||gap.check==='Crank / arm targets'?link:(gap.check==='Crank / plates'?'Plate ':'Link ')+link,2.9,C.green,'bold','start',23)
  q.text(73,89,'Target '+compact(gap.minimum),2.9,C.orange,'bold')
  q.text(160,89,'BB radius (mm)',2.9,C.muted,'bold','end')
  return q

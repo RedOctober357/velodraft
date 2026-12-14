@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowLeft,History,FileUp,Trash2,Download,Printer,Box,LoaderCircle,ArrowRight,CheckCircle2} from 'lucide-react'
 import {Button,Hint,ModalBox,Section,Select,Switch} from './Controls'
 import {useV} from './studio'
-import {errorText,saveOutput,guideFiles} from './bridge'
+import {errorText,saveOutput,guideFiles,movingGuide} from './bridge'
 import {guideArchive} from './guideKit'
 import {readPacketRecord,pdfFile} from './print/pdf'
 import {scopeIds} from './print/bench'
@@ -59,7 +59,7 @@ export function PacketChanges({ctx,current,back,original,restore,expected}:{expe
      const saved={...plan.proof.record,at:Date.now()}
      const base=ctx.doc.name+' Rev '+ctx.doc.revision+' Replacements '+sheetCode(saved.id)
      const pdf=await pdfFile(selected,ctx.doc,'Replacement sheets',saved)
-     const path=bundle?await saveOutput(base+' and guides','zip',await guideArchive(ctx.doc,selected,pdf,work,guideFiles)):
+     const path=bundle?await saveOutput(base+' and guides','zip',await guideArchive(ctx.doc,selected,pdf,work,guideFiles,movingGuide)):
        await saveOutput(base,'pdf',pdf,preview)
      if(path){
        if(!preview){

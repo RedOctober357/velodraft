@@ -100,6 +100,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
             Ok(json!({"pats":pats,"slayer":fixture}))
         }
         "patterns"=>{let data=design()?;let s=solve::solve(&data)?;Ok(json!(miter::with_saws(&data,&s,&args["saws"])))},
+        "arm_guide"=>{let data=design()?;let s=solve::solve(&data)?;linkage::members::collars::make_guide(&data,&s,args)}
         "guide"=>{
             let data=design()?;let s=solve::solve(&data)?;
             let id=args["id"].as_str().ok_or("Pick a tube.")?;

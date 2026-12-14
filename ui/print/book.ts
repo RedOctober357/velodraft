@@ -1,4 +1,5 @@
 import {Doc,Scene,Pattern,Schedule,Print,Shop,tubeLabel,activeIds} from '../types'
+import {movingSheets,ArmMode} from '../linkage/memberPrint'
 import {PrintCtx,Sheet} from './draft'
 import {rackSheets} from './rack'
 import {stockPages,cutList} from './stock'
@@ -42,6 +43,7 @@ export const jobs={
  Suspension:'Suspension study',
  Board:'Pivot board & cards · 1:1',
  Rockers:'Rocker plates & templates',
+ Arms:'Moving arms · bends & wraps',
  Stays:'Stay drawings',
  Rear:'Installed stay pair',
  RearFull:'Installed top view · 1:1',
@@ -69,7 +71,7 @@ export const jobs={
  Scale:'Printer scale check'
 }
 export type Job=keyof typeof jobs
-export type Layout={boardSet?:BoardSet,rockerFull?:boolean,tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
+export type Layout={armMode?:ArmMode,armPick?:string,boardSet?:BoardSet,rockerFull?:boolean,tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
 export type Batch=PrintCtx&{motion?:import("../linkage/model").Report,pairedJob?:boolean,orders?:Record<string,'A'|'B'>,rack?:import('../rack').StockRack,slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
@@ -98,6 +100,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Weights')return [weightSheet(ctx)]
  if(kind==='Fit')return [riderReport(ctx)]
  if(kind==='Wheels')return [wheelReport(ctx)]
+ if(kind==='Arms')return ctx.motion?movingSheets(ctx,ctx.motion,opt.armMode,opt.armPick):[]
  if(kind==='Board')return ctx.motion?boardSheets(ctx,ctx.motion,opt.boardSet):[]
  if(kind==='Rockers')return ctx.motion?(opt.rockerFull===false?rockerSummary:rockerSheets)(ctx,ctx.motion):[]
  if(kind==='Suspension')return ctx.motion?motionSheets(ctx,ctx.motion):[]

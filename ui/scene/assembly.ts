@@ -1,4 +1,6 @@
 import {fitting,headAt,reservoirParts,winding} from '../linkage/fit'
+import {tubeRuns} from '../linkage/members'
+import {armSkin} from './moving'
 import {Cheek,cheeks,linkPaint,rim,pairFor} from '../linkage/shapes'
 import {boredPlate,rockerHardware} from './rockers'
 import {bearingAt} from '../linkage/plates'
@@ -86,9 +88,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
      for(const pair of rockers)if(!invalid.includes(pair.key)){
        for(const hole of pair.holes)rockerHardware(shell,pair,hole,xyz(frame.points[hole.id]))
      }
-     const pieces=[...frame.bars,...frame.shock]
-     for(let i=0;i<pieces.length;i++){
-       const b=pieces[i],next=pieces[i+1]
+     for(const b of tubeRuns([...frame.bars,...frame.shock])){
        if(b.class==='plate'||b.class==='ear'||b.length<=.01)continue
        if(b.code==='COIL'){
          const {points,wire}=winding(b)
@@ -96,15 +96,23 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
          continue
        }
        const tone=b.class==='body'?b.code==='ROD'?'#c69957':color.dark:linkPaint(k,b)
-       if(next&&next.code===b.code&&next.side===b.side&&dist(next.start,b.end)<.001){
-         // A lateral flare is one continuous tube, with no internal end caps.
-         pipe(shell,[[b.start,b.radius],[b.end,b.radius],[next.end,next.radius]],tone,24)
-         i++
-       }else shell.cylinder(b.start,b.end,b.radius,tone,24)
+       const arm=s.motion?.armTubes?.find(v=>v.side===b.side&&v.code===b.code)
+       if(arm){
+         if(armSkin(shell,arm,tone,b))continue
+         invalid.push(b.code+' '+b.side)
+       }
+       const shade=arm?'#de8135':tone
+       if(b.chain.length>2)pipe(shell,b.chain.map(p=>[p,b.radius]),shade,24)
+       else shell.cylinder(b.start,b.end,b.radius,shade,24)
      }
      if(frame.reservoir)for(const part of reservoirParts(frame.reservoir))shell.cylinder(part.a,part.b,part.r,part.c,30)
      if(h.piggy&&frame.shock[2]?.code==='RES')shell.cylinder(frame.shock[0].start,frame.shock[2].start,6.5,color.dark,16)
      const p=frame.points
+     // Nominal contact envelopes. No bore or wall section implied.
+     for(const t of frame.targets??[]){
+       const q=xyz(p[t.joint])
+       shell.cylinder(off(q,0,0,t.low),off(q,0,0,t.high),t.diameter/2,color.dark,40)
+     }
      shell.cylinder(xyz(p.E),xyz(p.F),Math.min(7.5,frame.shock.find(v=>v.code==='ROD')?.radius??h.shaftDia/2),color.dark,20)
      for(const id of frame.pivots){
        if(matched.has(id))continue

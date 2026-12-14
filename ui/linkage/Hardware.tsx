@@ -3,6 +3,7 @@ import {Button,Hint,Switch,Segment,NumberBox,Select} from '../Controls'
 import {mid,compact,angle} from '../math'
 import {Gap,Kit,val,xyz,Pair,held} from './model'
 import {useStudy} from './session'
+import {tubeRuns} from './members'
 import {bdims} from './plates'
 import {Section,Metric,ShockControls} from './Design'
 import {Diagram} from './Diagram'
@@ -29,7 +30,7 @@ function PairInput({id,station}:{id:'spread'|'upperSpread'|'hoseAnchor'|'hoseEnd
  }}/>)}</div>
 }
 function Structure(){
- const {a,change,r}=useStudy(),h=a.hardware
+ const {a,change,r,show}=useStudy(),h=a.hardware
  return <>
  <Section title="Moving links">
   <Dim label="Tube OD" id="od" min={4} max={120}/>
@@ -39,7 +40,8 @@ function Structure(){
   <Dim label="Flare from inboard" id="flareAt" min={5} max={95}/>
   <div className="motionPair pairhead"><span>Flare</span><b>Drive</b><b>Non-drive</b></div>
   <PairInput id="spread" station="Lower"/><PairInput id="upperSpread" station="Upper"/>
-  <small>Offsets in mm. Positive flare moves out from the straight centerline on each side.</small>
+  <small>Positive flare moves each tube outward.{h.members&&' Custom arms use their own bends instead. Shared stock applies unless overridden.'}</small>
+  <Button onClick={()=>show('Arms')}>Edit arm bends & ends</Button>
   <Switch label="Upper bridge" value={h.bridge} set={bridge=>change({hardware:{bridge}})}/>
   {h.bridge&&<><Dim id="bridgeAt" label="From outer joint" max={100}/><Dim label="Bridge OD" id="bridgeOd" min={5} max={75}/></>}
  </Section>
@@ -219,10 +221,10 @@ export function Hardware(){
     {h.rockers.length>0&&<p>F grip spans both plates and any end caps. Check the stand-offs and measured stack in Rockers.</p>}
    </div>
    <div className="motionPaper">
-    <h3>Link envelopes · {val(h.tubeMass,0)} g tubing · {val(h.plateMass,0)} g plates</h3>
-    <small>Centerline segments in mm. Offset flares split a member into two segments. Rocker edges describe the same plate.</small>
-    <table className="motionTable"><thead><tr><th>ID</th><th>Side</th><th>Part</th><th>Segment</th><th>Z start</th><th>Z end</th></tr></thead>
-    <tbody>{h.bars.map((q,i)=><tr key={i}><td>{q.code}</td><td>{q.side}</td><td>{q.part}</td><td>{val(q.length,2)}</td><td>{val(q.start.z,2)}</td><td>{val(q.end.z,2)}</td></tr>)}</tbody></table>
+    <div className="rpSpread"><h3>Link envelopes · {val(h.tubeMass,0)} g tubing · {val(h.plateMass,0)} g plates</h3><Button onClick={()=>show('Arms')}>Moving arms</Button></div>
+    <small>Developed centerlines in mm. Rocker edges describe the same plate. Use Arms to review individual sides and cut holds.</small>
+    <table className="motionTable"><thead><tr><th>ID</th><th>Side</th><th>Part</th><th>Run</th><th>Z start</th><th>Z end</th></tr></thead>
+    <tbody>{tubeRuns(h.bars).map((q,i)=><tr key={i}><td>{q.code}</td><td>{q.side}</td><td>{q.part}</td><td>{val(q.length,2)}</td><td>{val(q.start.z,2)}</td><td>{val(q.end.z,2)}</td></tr>)}</tbody></table>
    </div>
    <Button onClick={()=>show('Clearances')}>Edit tube stock, joint offsets & bridge</Button>
   </div>

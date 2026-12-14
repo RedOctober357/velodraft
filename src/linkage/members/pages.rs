@@ -230,7 +230,60 @@ fn pivot_conflicts(list: &mut [Member]) {
         for j in 0..i {
             let (left, right) = list.split_at_mut(i);
             let (a, b) = (&mut right[0], &mut left[j]);
-            if a.side != b.side || ((a.code == "AB") == (b.code == "AB")) {
+            if a.code == b.code {
+                // A centered barrel is a single measured part. Two sides
+                // must describe the same part before either wrap is valid.
+                for k in 0..2 {
+                    let ca = a.cuts[k].contact.as_ref();
+                    let cb = b.cuts[k].contact.as_ref();
+                    let centered = ca.is_some_and(|c| c.center.abs() < EPS)
+                        || cb.is_some_and(|c| c.center.abs() < EPS);
+                    if centered
+                        && !ca.zip(cb).is_some_and(|(x, y)| {
+                            (x.center - y.center).abs() < EPS
+                                && (x.diameter - y.diameter).abs() < EPS
+                                && (x.width - y.width).abs() < EPS
+                        })
+                    {
+                        let why = format!(
+                            "{} · Match the common centered support diameter and width on both hands.",
+                            a.cuts[k].joint
+                        );
+                        a.holds.push(why.clone());
+                        b.holds.push(why);
+                    }
+                }
+                continue;
+            }
+            if a.side != b.side {
+                continue;
+            }
+            let separate_bodies = (a.code == "AB" && b.code.contains('B'))
+                || (b.code == "AB" && a.code.contains('B'));
+            if !separate_bodies {
+                // On a single rigid triangle two arms can meet one common
+                // lug, or separate lugs with distinct usable faces.
+                for ca in &a.cuts {
+                    for cb in &b.cuts {
+                        if ca.joint != cb.joint {
+                            continue;
+                        }
+                        if let (Some(x), Some(y)) = (&ca.contact, &cb.contact) {
+                            let overlap = (x.width + y.width) / 2. - (x.center - y.center).abs();
+                            let same = (x.center - y.center).abs() < EPS
+                                && (x.width - y.width).abs() < EPS
+                                && (x.diameter - y.diameter).abs() < EPS;
+                            if overlap > EPS && !same {
+                                let why = format!(
+                                    "{} · {} and {} specify overlapping supports with different dimensions. Match a common barrel or separate the faces.",
+                                    ca.joint, a.code, b.code
+                                );
+                                a.holds.push(why.clone());
+                                b.holds.push(why);
+                            }
+                        }
+                    }
+                }
                 continue;
             }
             let at_b = |m: &Member| {

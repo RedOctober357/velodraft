@@ -14,6 +14,7 @@ import {Curves} from './Curves'
 import {ShockDesk} from './ShockDesk'
 import {Hardware,Clearances} from './Hardware'
 import {RockerOutputs,Rockers} from './Rockers'
+import {ArmOutputs,MovingArms} from './MovingArms'
 import {BoardOutputs,PivotBoard} from './PivotBoard'
 import {Targets} from './Targets'
 import {CheckData} from './Check'
@@ -61,7 +62,7 @@ export function Linkage(){
  const seek=(x:number)=>{play(false);set(clamp(x,0,100))}
  const show=(t:Tab)=>{open(t);coordinates(false);play(false)}
  useEffect(()=>{
-   const target:Record<string,Tab>={'suspension-board':'Pivot board','suspension-fit':'Shock fit','suspension-rockers':'Rockers','suspension-sweep':'Clearances','suspension-hardware':'Hardware','suspension-curves':'Curves','suspension-targets':'Targets','suspension-readings':'Check data'}
+   const target:Record<string,Tab>={'suspension-members':'Arms','suspension-board':'Pivot board','suspension-fit':'Shock fit','suspension-rockers':'Rockers','suspension-sweep':'Clearances','suspension-hardware':'Hardware','suspension-curves':'Curves','suspension-targets':'Targets','suspension-readings':'Check data'}
    if(target[v.sub]){
     show(target[v.sub]);chooser(false);v.setSub('suspension-layout')
    }
@@ -105,10 +106,11 @@ export function Linkage(){
   <div className="motionHeader">
     <button className="motionTitle" onClick={ctx.editLayout} title="Change suspension layout">{r.name}<ChevronDown size={15}/></button>
     <div className="motionTabs">{tabs.map(t=><button className={t===activeTab?'active':''} key={t} aria-pressed={t===activeTab} onClick={()=>show(t)}>{t}
+      {t==='Arms'&&r.armTubes?.some(m=>m.holds.length)&&<i>{r.armTubes.filter(m=>m.holds.length).length}</i>}
       {t==='Clearances'&&held(r).length>0&&<i>{held(r).length}</i>}
       {t==='Hardware'&&r.hardware.holds.length>0&&<i>{r.hardware.holds.length}</i>}</button>)}</div>
     <div className="grow"/>
-    {tab==='Shock fit'?<small>Fitment preview</small>:tab==='Rockers'?<RockerOutputs/>:tab==='Pivot board'?<BoardOutputs/>:<>
+    {tab==='Shock fit'?<small>Fitment preview</small>:tab==='Rockers'?<RockerOutputs/>:tab==='Arms'?<ArmOutputs/>:tab==='Pivot board'?<BoardOutputs/>:<>
     <Button className="motionPin" disabled={busy} onClick={()=>compare(pin?undefined:current)} icon={pin?PinOff:Pin} title={pin?'Clear reference curves':'Freeze this layout for comparison while editing'}>{pin?'Unpin':'Pin'}</Button>
     <Button icon={Download} disabled={busy} onClick={()=>save(false)} title="Save full suspension curves as CSV">CSV</Button>
     <Button icon={FileText} disabled={busy} onClick={()=>save(true)} title="Save suspension study as PDF" kind="primary">PDF</Button>
@@ -123,7 +125,7 @@ export function Linkage(){
   </div>
   {v.failure&&<div className="motionAlert" role="alert"><AlertTriangle size={14}/>{v.failure}<button onClick={()=>v.setFailure('')}>Dismiss</button></div>}
   <div className={'motionBody'+(busy?' working':'')} inert={busy}>
-   {tab==='Layout'?(enter?<CoordinateEditor back={()=>coordinates(false)}/>:<LayoutDesk edit={()=>{play(false);coordinates(true)}}/>):tab==='Curves'?<Curves/>:tab==='Shock fit'?<ShockDesk key={JSON.stringify([current.a.layout,current.a.hardware.bodyAtF,current.a.hardware.shockFit])}/>:tab==='Hardware'?<Hardware/>:tab==='Clearances'?<Clearances/>:tab==='Rockers'?<Rockers key={current.a.layout}/>:tab==='Pivot board'?<PivotBoard key={JSON.stringify([scene.doc.name,scene.doc.revision,r.setup.points,r.layout,r.stroke,current.a.sag])}/>:tab==='Targets'?<Targets/>:<CheckData/>}
+   {tab==='Layout'?(enter?<CoordinateEditor back={()=>coordinates(false)}/>:<LayoutDesk edit={()=>{play(false);coordinates(true)}}/>):tab==='Curves'?<Curves/>:tab==='Shock fit'?<ShockDesk key={JSON.stringify([current.a.layout,current.a.hardware.bodyAtF,current.a.hardware.shockFit])}/>:tab==='Hardware'?<Hardware/>:tab==='Clearances'?<Clearances/>:tab==='Rockers'?<Rockers key={current.a.layout}/>:tab==='Arms'?<MovingArms key={current.a.layout}/>:tab==='Pivot board'?<PivotBoard key={JSON.stringify([scene.doc.name,scene.doc.revision,r.setup.points,r.layout,r.stroke,current.a.sag])}/>:tab==='Targets'?<Targets/>:<CheckData/>}
   </div>
   {!enter&&['Layout','Curves','Hardware','Pivot board'].includes(tab)&&<Playback/>}
   <div className="motionFoot">

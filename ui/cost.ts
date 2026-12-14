@@ -96,7 +96,7 @@ export function partKey(doc:Doc,slot:string){
     ['CDGHJ'.split('').map(id=>k.banks?.[id]?.bearing),...matched?[k.plates!.edge,k.plates!.density,k.boltF,
       'CDGHJ'.split('').map(id=>{const v=k.plates!.seats[id];return v&&[v.face,v.land,v.recess]})]:[]]:[]
   const detail:Record<string,[string,unknown]>={
-    linkStock:[`${a.layout} · ${k.od} × ${k.wall} mm · paired stock`,[a.layout,k.od,k.wall,k.density,a.points,g.chainX,g.drop,g.hubWidth,k.offsets,k.flareAt,k.spread,k.upperSpread,k.bridge,k.bridgeAt,k.bridgeOd,a.brake]],
+    linkStock:[k.members?`${a.layout} · moving tubes · see arm table`:`${a.layout} · ${k.od} × ${k.wall} mm · paired stock`,[a.layout,k.od,k.wall,k.density,a.points,g.chainX,g.drop,g.hubWidth,k.offsets,k.flareAt,k.spread,k.upperSpread,k.bridge,k.bridgeAt,k.bridgeOd,a.brake,...(k.members?[k.members]:[])]],
     rockers:[`${a.layout} · ${k.rocker} mm plate${matched?a.layout==='six'?' · two pairs':' · one pair':''}${windows.length?' · with openings':''}`,[a.layout,k.rocker,k.bearingOd,...rockerSeats,...windows,...'CDFGHJ'.split('').map(id=>a.points[id])]],
     shock:[`${modelName(k)} · ${compact(eye,2)} × ${a.stroke} mm`,[k.shock,compact(eye,4),a.stroke,k.piggy,fitting(k),k.bodyAtF,...k.shockFit?[k.shockFit.reference]:[],k.boltE,k.boltF,k.widthE,k.widthF]],
     pivotHardware:[custom?'Individual pivot sizes · see suspension sheet':`${k.bearingCount} per pivot · ${k.bearingId} × ${k.bearingOd} × ${k.bearingWidth} mm`,[a.layout,k.bearingCount,k.bearingId,k.bearingOd,k.bearingWidth,k.tab,fitting(k),k.gapE,k.gapF,k.spacerE,k.spacerF,k.offsets,...components]],

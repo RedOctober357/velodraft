@@ -5,8 +5,8 @@ import {sawProjection,localSection,CutPoint,highLow} from '../sawProjection'
 import {opposite,tiltWords} from '../shop'
 
 // One common vector projection for the two setup cards, pass order and PDF.
-export function spindleDrawing(p:Pattern,s:Setup,detail=true,clear=false){
- const q=new Sheet(326,202,'Vertical spindle at '+p.end+' on left. '+tiltWords(s)+' to right.')
+export function spindleDrawing(p:Pattern,s:Setup,detail=true,clear=false,labels=[p.end,opposite(p.end)]){
+ const q=new Sheet(326,202,'Vertical spindle at '+labels[0]+' on left. '+tiltWords(s)+' to right.')
  const v=sawProjection(p,s)
  if(!v){q.text(163,102,'Check the cut profile',13,C.muted,'bold','middle');return q}
  const {near,far,angle,radius,top,bottom}=v
@@ -90,8 +90,8 @@ export function spindleDrawing(p:Pattern,s:Setup,detail=true,clear=false){
  const tag=at(L+19,0)
  const tx=clamp(tag.x,12,q.w-14),ty=clamp(tag.y,15,171)
  q.fill(tx-10,ty-10,21,21,tone)
- q.text(tx,ty+4.5,opposite(p.end),13,C.paper,'bold','middle')
- q.text(x0-R-8,y0+4,p.end,13,C.ink,'bold','middle')
+ q.text(tx,ty+4.5,labels[1],13,C.paper,'bold','middle')
+ q.text(x0-R-8,y0+4,labels[0],13,C.ink,'bold','middle')
  if(detail){
    q.text(x0+26,14,clear?'Saw outline':'Vertical spindle',11,C.muted,'bold')
    q.text(q.w/2,195,v.partial?'Gray edge · other pass':highLow(v),11.3,C.navy,'bold','middle')

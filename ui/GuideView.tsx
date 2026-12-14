@@ -9,7 +9,8 @@ import {useBox} from './Stays'
 import {glScene,software,Spin,Mesh} from './scene/render'
 const initial:Spin={yaw:26,pitch:23,zoom:1}
 
-function geometry(files:MeshFile[],p:Pattern){
+type GuideSection=Pick<Pattern,'height'|'breadth'|'end'>
+function geometry(files:MeshFile[],p:GuideSection){
  let maxZ=0,minZ=Infinity,r=0
  const parts=files.map((f,index)=>{
    const bytes=fromBase64(f.base64)
@@ -30,7 +31,7 @@ function geometry(files:MeshFile[],p:Pattern){
  })
  return {parts,center:pt(0,0,-(maxZ+minZ)/2),extent:Math.hypot(r,(maxZ-minZ)/2)}
 }
-export function GuideView({files,pattern,stamp}:{files:MeshFile[],pattern:Pattern,stamp:string}){
+export function GuideView({files,pattern,stamp}:{files:MeshFile[],pattern:GuideSection,stamp:string}){
  const [reading,read]=useState(false)
  const centerId=()=>{
     const yaw=files.length===2?(pattern.end==='B'?-45:45):36

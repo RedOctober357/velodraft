@@ -524,3 +524,205 @@ fn non_drive_sketch_pin_survives_releasing_custom_bends() {
     assert!(u("CDL").is_err());
     assert_eq!(u("AB").unwrap()["version"], 4);
 }
+
+#[test]
+fn collars_are_handed_printable_and_follow_the_same_material_stripes() {
+    use std::collections::HashSet;
+    use velodraft::{guide, math::V};
+    let q = baseline();
+    let a = assembly(&q);
+    let p = a.pose(xy(-455., 12.)).unwrap();
+    for (index, m) in members::study(&a, &p, 148., true).iter().enumerate() {
+        for i in [0, 1] {
+            let c = &m.cuts[i];
+            let d = c.contact.as_ref().unwrap();
+            let band = members::collars::collar(m, i == 1, &guide::Options::default()).unwrap();
+            let want = [
+                ["ABD A", "ABD B"],
+                ["ABN A", "ABN B"],
+                ["BCD B", "BCD C"],
+                ["BCN B", "BCN C"],
+            ];
+            assert_eq!(band.guide_id, want[index][i]);
+            let long = guide::Options {
+                body: d.before_bend + 1.,
+                ..Default::default()
+            };
+            assert!(members::collars::collar(m, i == 1, &long).is_err());
+            let radius = m.od / 2.;
+            for &[u, x] in &d.wrap {
+                let sample = u / radius * 360. / PI;
+                if (sample - sample.round()).abs() < 1e-6 {
+                    close(x, band.points[sample.round() as usize][1])
+                }
+            }
+            for split in [false, true] {
+                let o = guide::Options {
+                    split,
+                    ..Default::default()
+                };
+                let mut samples = vec![false; 720];
+                for part in 0..if split { 2 } else { 1 } {
+                    let mesh = guide::mesh(&band, &o, part).unwrap();
+                    let bytes = guide::stl(&mesh, &band.guide_id);
+                    let mut edges = HashSet::new();
+                    let mut volume = 0.;
+                    for record in bytes[84..].chunks_exact(50) {
+                        let vertex = |i: usize| {
+                            let [x, y, z] = [12, 16, 20].map(|k| {
+                                let j = k + 12 * i;
+                                f32::from_le_bytes(record[j..j + 4].try_into().unwrap()) as f64
+                            });
+                            V { x, y, z }
+                        };
+                        let [a, b, c] = [0, 1, 2].map(vertex);
+                        volume += a.dot(b.cross(c)) / 6.;
+                        let key =
+                            |p: V| [p.x, p.y, p.z].map(|v| if v == 0. { 0 } else { v.to_bits() });
+                        for (u, v) in [(a, b), (b, c), (c, a)] {
+                            assert!(u.z >= 0. && u.z.is_finite());
+                            assert_ne!(key(u), key(v));
+                            assert!(edges.insert((key(u), key(v))));
+                            if (u.x.hypot(u.y) - (radius + o.clearance)).abs() < 1e-5
+                                && u.z >= o.body - 0.0001
+                            {
+                                let t = (if i == 1 { -u.x } else { u.x }).atan2(u.y);
+                                let j = (t * 360. / PI).round() as i32;
+                                let k = j.rem_euclid(720) as usize;
+                                let expected = o.body + band.hi - band.points[k][1];
+                                assert!(u.z <= expected + 0.00001);
+                                if (u.z - expected).abs() < 0.00001 {
+                                    samples[k] = true
+                                }
+                            }
+                        }
+                    }
+                    assert!(volume > 0.);
+                    assert!(edges.iter().all(|(x, y)| edges.contains(&(*y, *x))));
+                }
+                assert!(samples.into_iter().all(|v| v));
+            }
+        }
+    }
+    let trial = patch(&q, json!({"AB":{"drive":{"finish":{"target":null}}}}));
+    let member = study(&trial);
+    assert!(members::collars::collar(&member[0], false, &guide::Options::default()).is_err());
+    let opt = guide::Options {
+        ring: true,
+        ..Default::default()
+    };
+    let ring = members::collars::collar(&member[0], true, &opt).unwrap();
+    assert!(guide::mesh(&ring, &opt, 0).is_ok());
+}
+
+#[test]
+fn across_the_bike_and_between_links_with_interior_stroke_witness() {
+    fn gaps(d: &Value) -> Vec<clearance::Gap> {
+        let s = solve_doc(d).unwrap();
+        let a = assembly(d);
+        let m = Mechanism::new(&a, s.p["rear"]).unwrap();
+        clearance::evaluate(
+            &serde_json::from_value(d["design"].clone()).unwrap(),
+            &s,
+            &m,
+        )
+        .unwrap()
+    }
+    let q = baseline();
+    let initial = gaps(&q);
+    let locate = |list: &[clearance::Gap], name: &str, side: &str| {
+        list.iter()
+            .find(|g| g.check == name && g.side == side)
+            .unwrap()
+            .clone()
+    };
+    let one = locate(&initial, "Arm / arm", "Non-drive");
+    assert!(one.value > 11.);
+    assert!(locate(&initial, "Between arm sides", "Both").value > 47.);
+    // The two centerlines stay on their own sides, but the stock touches.
+    let close_lanes = patch(
+        &q,
+        json!({"AB":{"drive":{"bends":[{"at":35,"outward":-30,"radius":32}]},"left":null}}),
+    );
+    for row in study(&close_lanes).iter().take(2) {
+        assert!(row.path.iter().all(|k| k.point.z.abs() > 0.1));
+    }
+    let hit = locate(&gaps(&close_lanes), "Between arm sides", "Both");
+    assert!(hit.value < -1.9 && hit.value > -2.2);
+    assert_eq!(hit.status, "Overlap");
+    close(hit.compression, 0.);
+    close(hit.start.distance(hit.end), -hit.value);
+    let collide = patch(
+        &q,
+        json!({"AB":{"drive":{"bends":[{"at":72,"rise":-125,"outward":36,"radius":28}]}}}),
+    );
+    let found = gaps(&collide);
+    close(one.value, locate(&found, "Arm / arm", "Non-drive").value);
+    let hit = locate(&found, "Arm / arm", "Drive");
+    assert!(hit.compression > 18. && hit.compression < 24. && hit.value < -17.48);
+    assert_eq!(hit.detail, "AB · BC");
+    // Confirm independently at the reported stroke using dense point
+    // samples on the two polylines at the crossover, not the gap routine.
+    let a = assembly(&collide);
+    let s = solve_doc(&collide).unwrap();
+    let m = Mechanism::new(&a, s.p["rear"]).unwrap();
+    let check_at = |x| {
+        let bars = hardware::bars(&a, &m.at(x).unwrap().p, 148.);
+        let mut gap = f64::INFINITY;
+        for ab in bars.iter().filter(|b| b.side == "Drive" && b.code == "AB") {
+            for bc in bars.iter().filter(|b| b.side == "Drive" && b.code == "BC") {
+                for i in 0..=2000 {
+                    let v = ab.start.lerp(ab.end, i as f64 / 2000.);
+                    gap = gap.min(v.distance(v.closest(bc.start, bc.end)) - ab.radius - bc.radius);
+                }
+            }
+        }
+        gap
+    };
+    assert!((hit.value - check_at(hit.compression)).abs() < 0.11);
+    assert!(check_at(0.) > hit.value + 1.);
+    assert!(check_at(m.stroke) > hit.value + 1.);
+    let bridge = update(
+        &q,
+        &json!({"linkage":{"hardware":{"bridge":true,"bridgeAt":0.2}}}),
+    )
+    .unwrap();
+    let under = locate(&gaps(&bridge), "Bridge / arm", "Drive");
+    assert_eq!(under.detail, "AB · BRG");
+    assert!(under.value > 39. && under.value < 40.);
+}
+#[test]
+fn agree_on_centered_and_shared_lugs() {
+    let q = baseline();
+    let t = json!({"target":{"center":0,"diameter":34,"width":100}});
+    let both = patch(&q, json!({"AB":{"drive":{"start":t},"left":{"start":t}}}));
+    assert!(study(&both).iter().all(|q| q.wrap_ready));
+    let mismatch = patch(
+        &both,
+        json!({"AB":{"drive":{"start":{"target":{"diameter":33}}}}}),
+    );
+    for m in &study(&mismatch)[0..2] {
+        assert!(!m.wrap_ready && m.holds.join(" ").contains("common centered"));
+    }
+    let d = new_bike(&json!({"bike":"trail","layout":"direct"})).unwrap();
+    let s = patch(
+        &d,
+        json!({"AR":{"drive":{"start":{"target":{"diameter":34,"width":25}}}},
+                          "AF":{"drive":{"start":{"target":{"diameter":34,"width":29}}}}}),
+    );
+    for m in study(&s)
+        .iter()
+        .filter(|m| m.code == "AR" || m.code == "AF")
+    {
+        assert!(m.holds.join(" ").contains("overlapping supports"));
+    }
+    let same = patch(
+        &s,
+        json!({"AR":{"drive":{"start":{"target":{"width":29}}}}}),
+    );
+    assert!(
+        study(&same)
+            .iter()
+            .all(|m| !m.holds.join(" ").contains("overlapping supports"))
+    );
+}
