@@ -69,7 +69,7 @@ export function useStudio(state:Boot,first:Bundle){
    const previous=ref.current.doc
    if(expected&&previous!==expected)throw Error('The drawing changed. Check the proposal again before applying it.')
    let next:Doc
-   if(values.linkage!==undefined||previous.design.linkage&&values.g||values.weights||values.choices||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
+   if(values.linkage!==undefined||previous.design.linkage&&values.g||values.weights||values.choices||values.hoods||values.reliefs||values.cables||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})
    }else{
     const {g,style,...rest}=values
@@ -196,7 +196,7 @@ export function useStudio(state:Boot,first:Bundle){
       if(e.key==='g')layers({grid:!layer.grid})
       if(e.key==='m'){setLoaded(undefined);layers({annotations:true});setTool('length')}
       if(e.key==='?')setModal('help')
-      if('1234567'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit','Clearance','Suspension'] as Page[])[Number(e.key)-1])
+      if('12345678'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit','Clearance','Suspension','Cable routing'] as Page[])[Number(e.key)-1])
     }
    }
    const dropped=(e:Event)=>{const data=(e as CustomEvent).detail; if(data.error)problem(data.error);else if(data.collection){setSub('projects-'+data.id);setModal('projects')}else launch(data)}

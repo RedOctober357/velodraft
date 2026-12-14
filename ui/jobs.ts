@@ -93,7 +93,12 @@ export function jobSteps(ctx:Batch,method:Method){
    const marks=attachments.flatMap(a=>a.holds)
    const markHold=alert||marks.join(' · ')
    add('layout','Mark blank',[ends,run?.from,run?.fromTips,run?.lead,run?.extra,run?.total,run?.placement,run?.tipAFromEdge,run?.tipBFromEdge,
-    run?.rows.map(r=>[r.mark,r.finish,r.blankClock]),attachments.map(a=>a.spec)],markHold?[]:[
+    run?.rows.map(r=>[r.mark,r.finish,r.blankClock]),attachments.map(({spec})=>{
+      // Reordering the drawn cable cannot change a physical blank mark.
+      if(!('order' in spec))return spec
+      const {order,...hardware}=spec
+      return hardware
+    })],markHold?[]:[
      axis,stripe,fmt(run.total,2)+' mm blank · '+markDescription(run),attachments.length?attachments.length+' fittings or reliefs · check marks on the setup sheets':''
    ],markHold)
    if(!m.form_ok||bends.length&&!run?.rows.length)add('form','Form tube',bends,[],'Resolve the tube bends first.')

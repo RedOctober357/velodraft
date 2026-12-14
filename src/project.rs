@@ -216,8 +216,8 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){
-        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"routes"|"reliefs"|"weights"|"linkage"){
-            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, reliefs, weights, linkage, hoods, choices, name, notes, revision or style."))
+        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"routes"|"cables"|"reliefs"|"weights"|"linkage"){
+            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, cables, reliefs, weights, linkage, hoods, choices, name, notes, revision or style."))
         }
     }
     let mut base=json!({"g":{},"tubes":{}});
@@ -293,6 +293,21 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     if let Some(items)=patch.get("reliefs"){
         if !items.is_array(){return Err("Supply a list of stay reliefs.".into())}
         base["reliefs"]=items.clone();
+    }
+    // Replace only the addressed lines, including their full pin sequence.
+    // A null line returns it to automatic routing without deleting fittings.
+    if let Some(lines)=patch.get("cables"){
+        let lines=lines.as_object().ok_or("Supply a cable map keyed by service.")?;
+        let mut current=doc["design"]["cables"].as_object().cloned().unwrap_or_default();
+        for (name,line) in lines{
+            if !matches!(name.as_str(),"frontBrake"|"brake"|"shift"|"dropper"|"power"){
+                return Err(format!("Unknown cable run '{name}'."))
+            }
+            if line.is_null(){current.remove(name);}else if line.is_object(){
+                current.insert(name.clone(),line.clone());
+            }else{return Err(format!("Supply {name} as a cable object or null."))}
+        }
+        doc["design"]["cables"]=Value::Object(current);
     }
     if let Some(routes)=patch.get("routes"){
         if !routes.is_array(){return Err("Supply a list of fittings.".into())}

@@ -12,6 +12,7 @@ import {readyStays} from '../relief'
 import {reliefRecords,reliefTiles} from './reliefs'
 import {rearSheets} from './rear'
 import {fittingLayout,fittingBands} from './fittings'
+import {cableSheets} from './cables'
 import {bossSheets} from './mounts'
 import {bridgeSheet} from './bridges'
 import {gapsReport,gapKey,hardware,highlightedGap} from './gaps'
@@ -69,7 +70,7 @@ import {armSheets} from '../linkage/arm'
 import {motionSheets} from '../linkage/print'
 import {notices} from '../linkage/model'
 export const sectionDefaults={
- geometry:true,spec:true,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
+ geometry:true,spec:true,cables:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
  stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
@@ -102,6 +103,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  group([pack.spec?'Parts':'',pack.wheels?'wheels':'',pack.fit?'rider fit':''].filter(Boolean).join(' / ').replace(/^./,c=>c.toUpperCase()),
     [...pack.spec?[buildSheet(ctx)]:[],...pack.wheels?[wheelReport(ctx)]:[],...pack.fit?[riderReport(ctx)]:[]])
  if(pack.weights)group('Estimated weight',[weightSheet(ctx)])
+ if(pack.cables)group('Cable routing',cableSheets(ctx))
  if(doc.design.linkage&&pack.gaps){
     if(!ctx.motion)throw Error('The suspension study must finish before the packet can be prepared.')
     group('Suspension study',motionSheets(ctx,ctx.motion))

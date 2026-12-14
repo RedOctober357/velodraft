@@ -1,6 +1,6 @@
 import React,{useState,useEffect,Component} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Search,PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
+import {Cable,Search,PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
 import './app.css'
 import './shop.css'
 import './projects.css'
@@ -10,6 +10,7 @@ import {Fixture} from './Fixture'
 import {Notching} from './Notching'
 import {Spatial} from './Spatial'
 import {Linkage} from './linkage/Studio'
+import {CableStudio} from './cables/Studio'
 import {Stays} from './Stays'
 import brand from './brand.svg'
 import {Doc,Solution,Panel,Page,Scene} from './types'
@@ -83,6 +84,7 @@ function Rail(){
    <div className="railLabel">Design</div>
    {panels.map(([label,Icon])=>nav(label,Icon,label===v.panel&&v.page==='Design',()=>v.inspect(label)))}
    {nav('Suspension',Activity,v.page==='Suspension',()=>v.go('Suspension'))}
+   {nav('Cable routing',Cable,v.page==='Cable routing',()=>v.go('Cable routing'))}
    <div className="railLabel">Workshop</div>
    {pages.filter(([label])=>!v.doc.design.linkage||!['Stays','Clearance'].includes(label)).map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
    {nav('Build tools',Workflow,false,()=>v.setModal('measure'))}
@@ -132,7 +134,7 @@ function Workspace(){
  const v=useV(),compact=useCompactRail()
  return <main className={'app workspace'+(compact?' compactRail':'')} data-theme={v.prefs.theme}>
   <Header compact={compact}/><Rail/>
-  <div className="desk" data-panel={v.page}>{v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
+  <div className="desk" data-panel={v.page}>{v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
    <div className="work">{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>

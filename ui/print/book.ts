@@ -24,6 +24,7 @@ import {gapsReport} from './gaps'
 import {FrameOptions,designReport,fullFrame,frameDefault,riderReport} from './frame'
 import {buildSheet,wheelReport} from './spec'
 import {weightSheet} from './weights'
+import {cableSheets} from './cables'
 import {makePacket,scaleTest,PackOptions} from './packet'
 import {motionSheets} from '../linkage/print'
 export const jobs={
@@ -42,6 +43,7 @@ export const jobs={
  Bridges:'Stay bridges',
  Reliefs:'Stay reliefs · reference + 1:1',
  Mounts:'Bottle & cargo bosses',
+ Cables:'Cable routing',
  Fittings:'Cable fitting schedule',
  Bands:'Fitting bands · 1:1',
  Bends:'Bender record',
@@ -99,6 +101,11 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Rack')return rackSheets(ctx)
  if(kind==='Cut')return [cutList(ctx)]
  if(kind==='Rear'||kind==='RearFull')return rearSheets(ctx,opt.pair??'cs',opt.station,kind==='RearFull')
+ if(kind==='Cables'){
+    const pages=cableSheets(ctx)
+    if(!pages.length)throw Error('Choose a visible cable run in Cable routing before printing.')
+    return pages
+ }
  if(kind==='Fittings'||kind==='Bands'){
     const pages=kind==='Bands'?fittingBands(ctx):fittingLayout(ctx)
     if(!pages.length)throw Error(kind==='Bands'?'No 1:1 bands available. Check the fitting layout, end cuts and tube sections.':'Enable a fitting in Parts → Cable guides before printing.')

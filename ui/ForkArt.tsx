@@ -76,7 +76,7 @@ export function ForkArt({g,c,uid,l,stack=125,brake=false}:{g:G,c:string,uid:stri
    <CrossFinish id={cap} colors={casting}/>
    <CrossFinish id={ring} colors={alloy}/>
   </defs>
-  {brake&&g.brakes==='disc'&&<g transform={`translate(${l-g.frontRotor*.34} ${g.rake-g.frontRotor*.32}) rotate(-35)`}>
+  {brake&&g.brakes==='disc'&&g.frontRotor>0&&<g data-caliper="front" transform={`translate(${l-g.frontRotor*.34} ${g.rake-g.frontRotor*.32}) rotate(-35)`}>
    <path d="M-30 -15L-18 -21H15L31 -10L32 4L20 16H-20L-34 6Z" fill="#20262e" stroke="#0e1115" strokeWidth="2"/>
    <path d="M-28 -7H20L30 1H-24Z" fill="#393f45"/>
    <Bolt p={pt(-18,-7)} r={5}/><Bolt p={pt(16,-6)} r={5}/>

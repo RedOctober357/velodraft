@@ -1,0 +1,104 @@
+.cableStudio{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--paper);font-variant-numeric:tabular-nums;container-type:inline-size}
+.cableStudio button{font-variant-numeric:tabular-nums}
+.cableHeader{display:flex;align-items:center;flex:none;gap:clamp(14px,2cqw,38px);padding:10px clamp(14px,1.6cqw,26px);border-bottom:1px solid var(--stroke);min-height:60px;background:var(--base)}
+.cableHeader h2{font-size:clamp(17px,1.55cqw,23px);letter-spacing:-.63px;flex:none}
+.cableHeader .switchrow{width:auto;margin-left:auto;gap:10px;font-size:12px}
+.cableLines{display:flex;align-items:center;gap:3px;min-width:0;overflow:auto;scrollbar-width:thin}
+.cableLines button{padding:9px clamp(8px,1cqw,15px);gap:8px;font-size:12.5px;border:1px solid transparent;border-radius:9px;color:var(--muted)}
+.cableLines button span{border-radius:50%;width:9px;height:9px;flex:none}
+.cableLines button[aria-pressed=true]{color:var(--ink);font-weight:665;border-color:var(--stroke);background:var(--surface)}
+.cableLines .inactive span{outline:1px dashed var(--muted);outline-offset:1px}
+.cableLines button:hover,.cableTools button:hover:not(:disabled),.runStep:hover,.runEnd:hover{background:var(--hover);color:var(--ink)}
+.cableBody{display:grid;grid-template-columns:clamp(278px,23cqw,342px) minmax(0,1fr);min-width:0;min-height:0;flex:1}
+.cableInspector{background:var(--paper);border-right:1px solid var(--stroke);padding:12px 9px 30px 12px;scrollbar-gutter:stable;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cableCard{padding:14px;display:flex;flex-direction:column;gap:9px;margin:0 0 11px;background:var(--base);border-radius:14px;border:1px solid var(--stroke);box-shadow:var(--shadow)}
+.cableCard p{font-size:12px;line-height:1.5}
+.cableCard h3{font-size:14px;letter-spacing:-.25px;flex:1}
+.cableCard .btn{font-size:12px;padding:0 9px;min-height:32px;gap:5px}
+.cableCard .switchrow{width:100%;white-space:normal;text-align:left}
+.cableCard .inline .selectwrap{width:58%;min-width:0}
+.cableCard .inline>span{font-size:12px;white-space:nowrap}
+.cableCard .inline select{font-size:12px}
+.cableCard .hint{font-size:11.5px;line-height:1.5}
+.cableCard .textlink{font-size:12px;align-self:flex-start}
+.cableCard.pointCard{border-top:3px solid var(--run);padding-top:9px}
+.cableRunTitle{display:flex;align-items:center;gap:3px;min-height:24px}
+.cableRunTitle>span{background:var(--surface);color:var(--muted);border-radius:6px;padding:3px 6px;font-size:11px;font-weight:550}
+.cableRunTitle .iconbtn{height:26px;width:26px;flex:none}
+.runActions{display:flex;align-items:stretch;gap:6px}
+.runActions .btn{flex:1;padding:0 6px}
+.runSteps{display:flex;flex-direction:column;gap:2px;position:relative;padding:0;margin:0 -5px;max-height:36vh;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.runSteps:before{content:"";position:absolute;top:15px;bottom:15px;left:17px;border-left:1.5px dashed var(--grid);pointer-events:none}
+.runStep,.runEnd{position:relative;justify-content:flex-start;text-align:left;gap:10px;min-width:0;padding:5px 7px;border-radius:8px;font-size:12.5px;line-height:1.4;min-height:43px}
+.runStep b{flex:none;border-radius:50%;width:21px;height:21px;display:grid;place-items:center;background:var(--base);border:1px solid var(--run);color:var(--run);font-size:11px}
+.runStep span{min-width:0;white-space:normal;overflow-wrap:anywhere;flex:1}
+.runStep small{display:block;margin-top:1px}
+.runStep svg,.runEnd svg{color:var(--muted)}
+.runStep[aria-pressed=true]{background:var(--surface);box-shadow:inset 0 0 0 1px var(--stroke)}
+.runStep[aria-pressed=true] b{background:var(--run);color:#fff}
+.runStep.problem small,.runStep.problem svg{color:var(--warning)}
+.runEnd{padding:5px 10px 5px 12px;font-size:12px;min-height:28px;color:var(--muted)}
+.runEnd span{width:11px;height:11px;border-radius:50%;background:var(--run);box-shadow:0 0 0 3px var(--base);margin-right:5px}
+.runEnd svg{margin-left:auto}
+.cableRight{display:flex;flex-direction:column;gap:11px;padding:clamp(9px,1.12cqw,18px);min-height:0;min-width:0}
+.cableView,.cableFooter{border-radius:15px;background:var(--base);border:1px solid var(--stroke);box-shadow:var(--shadow);overflow:hidden}
+.cableView{flex:1;display:flex;flex-direction:column;min-height:0}
+.cableBoard{position:relative;flex:1;min-height:0;overflow:hidden;background-color:#fdfdfd;background-image:radial-gradient(#858fa64a .72px,transparent .87px);background-size:22px 22px}
+.cableCanvas{position:absolute;inset:0;display:block}
+.cableTools{display:flex;align-items:center;gap:4px;padding:9px 12px;border-bottom:1px solid var(--soft);overflow-x:auto;scrollbar-width:thin;flex:none}
+.cableTools>div{flex:1;min-width:1px}
+.cableTools button{height:32px;gap:6px;padding:0 11px;font-size:12.5px;color:var(--muted);border-radius:7px}
+.cableTools [aria-pressed=true]{background:var(--surface);color:var(--ink)}
+.cableTools [data-action][aria-pressed=true]{background:var(--solid);color:var(--base)}
+.cableTools button i{display:block;width:15px;border-top:2px dashed currentColor}
+.cableCamera,.cableTravel,.cableHint{position:absolute;border-radius:10px;display:flex;align-items:center;background:var(--base);box-shadow:0 2px 5px #1a203310;border:1px solid var(--stroke)}
+.cableCamera{right:14px;bottom:14px;padding:2px;gap:2px}
+.cableCamera .iconbtn{width:28px;height:28px}
+.cableCamera>i{height:17px;width:1px;background:var(--stroke);margin:0 2px}
+.cableCamera span{min-width:38px;text-align:center;font-size:12px}
+.cableTravel{bottom:14px;left:14px;padding:2px}
+.cableTravel .segments{background:none;min-width:210px;padding:0}
+.cableTravel .segments button{padding:0 9px;min-height:28px;font-size:12px}
+.cableTravel .segments .active{box-shadow:none;background:var(--surface)}
+.cableHint{top:12px;left:14px;max-width:calc(100% - 28px);padding:7px 11px;font-size:11.7px;line-height:1.44;color:var(--muted);pointer-events:none}
+.cableFooter{display:flex;align-items:center;gap:clamp(14px,2.5cqw,44px);padding:14px clamp(15px,1.6cqw,26px)}
+.cableFooter div{min-width:96px;display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}
+.cableFooter b{font-size:clamp(14px,1.45cqw,19px);letter-spacing:-.35px;color:var(--ink);font-weight:630}
+.cableFooter p{font-size:12px;line-height:1.46;max-width:380px;border-left:1px solid var(--stroke);padding-left:20px;margin-left:auto}
+[data-theme=dark] .runStep b{background:var(--run);color:white;border-color:transparent}
+[data-theme=dark] .cableBoard{background-color:#cdd3da}
+@container (max-width:1110px){
+ .cableLines button{font-size:12px;gap:5px;padding:8px}
+ .cableTools button{padding-inline:8px;font-size:12px}
+ .cableCard{padding:11px}
+ .cableInspector{padding:9px 5px 26px 8px}
+ .cableFooter{gap:13px;padding:11px 13px}
+ .cableFooter div{min-width:87px}
+ .cableFooter p{font-size:11.3px;padding-left:12px}
+}
+@container (max-width:985px){
+ .cableHeader{gap:6px 16px;flex-wrap:wrap;min-height:0;padding:9px 12px}
+ .cableLines{order:3;width:100%;gap:4px}
+ .cableLines button{padding:6px 10px}
+ .cableTools button span{display:none}
+ .cableTools button{padding-inline:7px}
+ .cableTools{padding:6px 8px}
+ .cableFooter{flex-wrap:wrap;gap:6px 20px}
+ .cableFooter p{border:none;max-width:none;padding:0;margin:0;line-height:1.3}
+ .cableCamera{right:8px;bottom:8px}
+ .cableTravel{left:8px;bottom:8px}
+ .cableTravel .segments{min-width:160px}
+ .cableTravel .segments button{font-size:11px;padding-inline:5px}
+}
+@container (max-width:770px){
+ .cableBody{grid-template-columns:255px minmax(0,1fr)}
+ .cableTravel{bottom:48px}
+ .cableCamera{left:8px;right:auto}
+ .cableHint{font-size:11px;left:8px;top:8px}
+ .cableLines button{padding:5px 7px;font-size:11px}
+ .cableTools{gap:1px}
+ .cableFooter{gap:4px 10px}
+ .cableFooter div{min-width:70px}
+ .cableCard .btn{font-size:11px}
+ .runActions .btn{padding-inline:3px}
+}

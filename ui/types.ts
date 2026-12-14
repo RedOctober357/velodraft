@@ -16,12 +16,15 @@ export type HoodReport={contacts:[number,number,number][],spec:Hood,origin:V,cen
 export type Relief={tube:string,enabled:boolean,outside:boolean,fromB:boolean,offset:number,widthMode:boolean,size:number,depth:number}
 export type ReliefEdges={inside:V[],outside:V[],approximate:boolean}
 export type ReliefLayout={spec:Relief,diameter:number,width:number,edgeLength:number,mark:null|{pin:V,center:V,normal:V,edgeA:number,edgeB:number,run:number,back:number,station:number,stockWidth:number,first:number|null,last:number|null},holds:string[],hints:string[]}
-export type Fitting={tube:string,enabled:boolean,kind:string,service:string,offset:number,fromB:boolean,side:boolean,clock:number,length:number,width:number,flush:boolean}
+export type CableKey='frontBrake'|'brake'|'shift'|'dropper'|'power'
+export type Pin={target:string,at:number,offset:number,x:number,y:number,port:boolean,order:number}
+export type Cable={pins:Pin[],bow:number,manual:boolean,hidden:boolean}
+export type Fitting={order?:number,tube:string,enabled:boolean,kind:string,service:string,offset:number,fromB:boolean,side:boolean,clock:number,length:number,width:number,flush:boolean}
 export type FitMark={a:number,b:number,sideA:number,sideB:number,axis:V,center:V,skin:V,normal:V,ray:V,clockA:number,clockB:number,blankA:number,blankB:number,h:number,w:number,wall:number,tipA:number|null,tipB:number|null}
 export type FittingPlan={spec:Fitting,mark:FitMark|null,length:number,projected:number,holds:string[],band:number,wrapIssue:string,stop:number|null}
 export type WeightItem={key:string,label:string,group:string,frame:boolean,basis:'Reference'|'Published'|'Estimate'|'Calculated'|'Provisional',note:string,auto:number,grams:number,entered:boolean,source:keyof typeof sources|null}
 export type WeightEstimate={items:WeightItem[],calculatedFrame:number,frame:number,parts:number,complete:number,cutTubes:number,held:string[],inactive:string[],weighedFrame:boolean}
-export type Design={linkage?:import("./linkage/model").Assembly,weights?:Record<string,number>,reliefs?:Relief[],routes?:Fitting[],hoods?:Hood[],g:G,mounts:Mount[],tubes:Record<string,Tube>}
+export type Design={cables?:Partial<Record<CableKey,Cable>>,linkage?:import("./linkage/model").Assembly,weights?:Record<string,number>,reliefs?:Relief[],routes?:Fitting[],hoods?:Hood[],g:G,mounts:Mount[],tubes:Record<string,Tube>}
 export type Style={frame:string,accent:string,fork:string,ink:string,wordmark:string,rim:string,sidewall:string,tire:string,spoke:string,silver:string,post:string,saddle:string,bar:string,tape:string,finish:string,decalOffset:number,decalSize:number,paintTubes:Record<string,string>,surface:string,stripeColor:string,stripeAt:number,stripeWidth:number,stripeType:string,decalAngle:number,decalWidth:number,decalStyle:string,topLabel:string,topSize:number,topAt:number,fadeAt:number}
 export type Mark={id:string,kind:'length'|'h'|'v'|'angle'|'note'|'line'|'circle',a:V,b:V,c?:V,pa?:string,pb?:string,pc?:string,offset:number,text:string,color:string}
 export type Overlay={src:string,x:number,y:number,width:number,height:number,opacity:number,angle:number,visible:boolean}
@@ -53,11 +56,11 @@ export type Placement={
 }
 export type ScheduleOpt={reverse:boolean,fromTips:boolean,lead:number,extra:number,reserve?:number}
 export type Schedule=ScheduleOpt&{cutLength?:number|null,placement?:Placement|null,dieClock:number,farEndRoll:number,id:string,error?:string,from:'A'|'B',to:'A'|'B',developed:number,chord:number,total:number,trim:number,endTrim:number,remaining:number,rows:Row[],stockWarning:boolean,requestedLead:number,requestedExtra:number,provisional:boolean,tipAFromEdge:number|null,tipBFromEdge:number|null,cropWarning:boolean}
-export type Page='Suspension'|'Overview'|'Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
+export type Page='Cable routing'|'Suspension'|'Overview'|'Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
 export type Panel='Geometry'|'Tubes'|'Wheels'|'Parts'|'Finish'|'Drawing'|'Library'|'Fit'
 export type ViewMode='bike'|'frame'|'print'
 export type Projection='spatial'|'side'|'rear'|'top'|'fork'|'clearance'|'profile'
-export type Layers={grid:boolean,dims:boolean,frame:boolean,fork:boolean,wheels:boolean,cockpit:boolean,drive:boolean,brakes:boolean,extras:boolean,center:boolean,clear:boolean,annotations:boolean,rider:boolean,handles:boolean,ground:boolean}
+export type Layers={grid:boolean,dims:boolean,frame:boolean,fork:boolean,wheels:boolean,cockpit:boolean,drive:boolean,brakes:boolean,cables:boolean,extras:boolean,center:boolean,clear:boolean,annotations:boolean,rider:boolean,handles:boolean,ground:boolean}
 export type DimKey='reach'|'stack'|'wheelbase'|'chainstay'|'frontCenter'|'headAngle'|'seatAngle'|'bbHeight'|'drop'|'headLength'|'topLength'|'seatCT'|'standover'|'trail'|'forkAC'|'barX'|'barY'|'saddleHeight'|'downLength'|'chainX'|'actualTop'|'seatCC'|'saddleDrop'
 export type Unit='mm'|'in'
 export type Category=keyof typeof catalog
@@ -65,7 +68,7 @@ export type Standard=Exclude<Category,'bikes'>
 export type Choices=Partial<Record<Standard|'front'|'rear',string>>
 export type Preset={id:string,title:string,grams?:number,group?:string,source?:keyof typeof sources,g?:Partial<G>,tubes?:Record<string,Partial<Tube>>}
 export type Part={category:string,title:string,name:string,file:string}
-export type Patch={linkage?:import("./linkage/model").Edit|null,weights?:Record<string,number|null>,reliefs?:Relief[],routes?:Fitting[],hoods?:Hood[],mounts?:Mount[],g?:Partial<G>,tubes?:Record<string,Partial<Tube>>,style?:Partial<Style>,choices?:Choices,name?:string,revision?:string,notes?:string}
+export type Patch={cables?:Partial<Record<CableKey,Cable|null>>,linkage?:import("./linkage/model").Edit|null,weights?:Record<string,number|null>,reliefs?:Relief[],routes?:Fitting[],hoods?:Hood[],mounts?:Mount[],g?:Partial<G>,tubes?:Record<string,Partial<Tube>>,style?:Partial<Style>,choices?:Choices,name?:string,revision?:string,notes?:string}
 export type DieReading={set:number,measured:number}
 export type DieTest={first:DieReading,second?:DieReading,pointer?:DieReading}
 export type Die={window?:import('./bench').BendRange,test?:DieTest,note?:string,before?:number,after?:number,limit?:number,wall?:number,id:string,name:string,radius:number,diameter:number,material:string,comp:number,percent:number,adjust:number}
@@ -90,7 +93,7 @@ export const shortName=(id:string)=>({cs:'CS · R',ss:'SS · R',csL:'CS · L',ss
 export const makerDie=(name:string,radius:number,diameter=0,id=name):Die=>({id,name,radius,diameter,material:'Any',comp:0,percent:0,adjust:0})
 export const firstPrefs:Prefs={
  digits:1,snap:true,gridSnap:0,markColor:'#9a491d',unit:'mm',theme:'light',parts:[],templates:[],riders:[],
- layers:{grid:true,dims:true,frame:true,fork:true,wheels:true,cockpit:true,drive:true,brakes:true,extras:true,center:false,clear:false,annotations:true,rider:true,handles:false,ground:true},
+ layers:{grid:true,dims:true,frame:true,fork:true,wheels:true,cockpit:true,drive:true,brakes:true,cables:false,extras:true,center:false,clear:false,annotations:true,rider:true,handles:false,ground:true},
  dims:['reach','stack','wheelbase','headAngle','seatAngle','chainstay'],
  shop:initialShop.shop as Shop,print:initialShop.print as Print
 }

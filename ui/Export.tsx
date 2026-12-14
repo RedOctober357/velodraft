@@ -95,7 +95,7 @@ export function Export(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,print=prefs.print
  const cuts=useShopCuts(),pats=cuts?.pats,runs=useSchedule()
  const [category,selectCategory]=useState<OutputType>(v.sub==='image'||v.sub==='cad'||v.sub==='data'?v.sub:v.sub==='data|weights'?'data':'paper')
- const [requested,tubePick,expectedId]=v.sub.split('|')
+ const [requested,tubePick,expectedId]=(v.sub==='Cable routing'?'Cables':v.sub).split('|')
  const allowed=(kind:string)=>s.motion?!['Clearance','Rear','RearFull','Stays','Reliefs','Slayer','Bridges'].includes(kind):kind!=='Suspension'
  const {motion,error:motionError}=usePacketMotion(doc,true)
  const first=(Object.keys(jobs).includes(requested)&&allowed(requested)?requested:'Design') as Job
@@ -243,6 +243,7 @@ export function Export(){
      {kind==='Slayer'&&<Hint>Both pairs use the saved fixture dimensions. Includes dropout cuts when flanges are defined. Review each hold before setup.</Hint>}
      {kind==='Clearance'&&<Select label="Highlight" value={s.gaps.some(c=>gapKey(c)===opt.gap)?opt.gap!:'min'} set={gap=>set({gap})} options={[['min','Lowest clearance'],...s.gaps.map(c=>[gapKey(c),names(c.id)+' · '+hardware(ctx,c)] as [string,string])]}/>}
      {kind==='Reliefs'&&<Hint warning={s.reliefs.some(x=>x.spec.enabled&&x.holds.length>0)}>Records include every active relief. A hold omits the 1:1 relief outline of that stay. The regular bend drawing shows the unmodified tube.</Hint>}
+     {kind==='Cables'&&<Hint>One route per sheet, including suggested runs. Hidden and inactive runs are skipped. Actual tube marks are on the cable fitting schedule.</Hint>}
      {kind==='Bands'&&<Hint warning={s.routes.some(x=>x.spec.enabled&&!x.band)}>Bands cover straight, round sections only. Review the fitting schedule for held or omitted marks.</Hint>}
      {kind==='Fixture'&&<Switch label="Include tooling sheet" value={!!opt.tooling} set={tooling=>set({tooling})}/>}
      {kind==='Fixture'&&<Hint>Fixture scale readings include the corrections saved on this PC. Verify zero before setting the jig.</Hint>}

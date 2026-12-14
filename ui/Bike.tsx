@@ -3,8 +3,7 @@ import React,{memo} from 'react'
 import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
 import {seatCollar,SeatCollar} from './seatCollar'
-import {hasLine,tensionParts} from './driveParts'
-import {transmission} from './chain'
+import {Brake,CableArt} from './cables/Art'
 import {FittingDrawing} from './FittingView'
 import {ForkArt,ForkOutline,rigidProfile} from './ForkArt'
 import {MountDrawing} from './BossView'
@@ -90,7 +89,7 @@ function Fork({scene,front,uid,mode,brake}:{scene:Scene,front:V,uid:string,mode:
      <path d={rigidProfile(l,offset)} fill={`url(#${forkid})`} stroke={shade(c,-.4)} strokeWidth="2"/>
      <path d={`M0 18 L${l*.65} 22`} fill="none" stroke={shade(c,.24)} strokeWidth={3}/>
     </>}
-    {!detailed&&brake&&g.brakes==='disc'&&<g transform={`translate(${l-g.frontRotor*.34} ${offset-g.frontRotor*.30}) rotate(40)`}>
+    {!detailed&&brake&&g.brakes==='disc'&&g.frontRotor>0&&<g data-caliper="front" transform={`translate(${l-g.frontRotor*.34} ${offset-g.frontRotor*.30}) rotate(40)`}>
        <rect x="-33" y="-16" width="63" height="34" rx="12" fill="#262f3a" stroke="#111923" strokeWidth="2"/>
        <Bolt p={pt(-19,0)} r={5}/><Bolt p={pt(15,0)} r={5}/>
     </g>}
@@ -156,32 +155,6 @@ export function Saddle({scene,c}:{scene:Scene,c:SeatCollar}){
  </g>
 }
 
-
-
-function ShiftLine({scene}:{scene:Scene}){
- const {s,doc}=scene,{g}=doc.design,{p}=s
- if(!hasLine(g))return null
- const electrical=g.shiftControl==='wired'
- const tags=s.routes.filter(r=>r.spec.service==='shift'&&r.spec.enabled&&r.mark&&!r.holds.length)
- const marks=tags.map(r=>({p:r.mark!.skin,port:r.spec.kind==='port'})).sort((a,b)=>dist(a.p,p.hands)-dist(b.p,p.hands))
- const input=off(p.hands,18,-14),lead=marks[0]?.p||off(p.dtB,-115,-94)
- const tail=marks.at(-1)?.p||off(p.rear,95,-2)
- const {elbow}=tensionParts(g,transmission(g,s))
- const rear=electrical?elbow:polar(elbow,167,18)
- const v=(a:V)=>a.x+' '+a.y
- // Only exterior runs are drawn. Leave a harness inside the frame implicit.
- let inside=electrical
- const d:string[]=[]
- if(!inside)d.push(`M${v(input)} C${v(off(input,110,-18))} ${v(off(lead,110,-88))} ${v(lead)}`)
- marks.forEach(({p:a,port},i)=>{
-   if(port)inside=!inside
-   const b=marks[i+1]?.p
-   if(!inside&&b)d.push(`M${v(a)} Q${v(off(mid(a,b),0,-Math.min(18,dist(a,b)*.04)))} ${v(b)}`)
- })
- if(!electrical&&!marks.length)d.push(`M${v(lead)} Q${v(off(O,22,-45))} ${v(tail)}`)
- if(!inside||!marks.length)d.push(`M${v(tail)} C${v(off(tail,-45,-11))} ${v(off(rear,-52,18))} ${v(rear)}`)
- return <g data-cable="shift" strokeLinecap="round" fill="none"><path d={d.join(' ')} stroke="#171e27" strokeWidth={electrical?2.3:4.2}/><path d={d.join(' ')} stroke="#596473" strokeWidth={.95}/></g>
-}
 function Shifter({g}:{g:G}){
  if(g.drive!=='derailleur')return null
  const wireless=g.shiftControl==='wireless',di=g.derailleur==='Shimano Di2'
@@ -197,18 +170,12 @@ function Shifter({g}:{g:G}){
    </>}
  </g>
 }
-function Cockpit({scene,cables,shift,brakes}:{scene:Scene,cables:boolean,shift:boolean,brakes:boolean}){
+function Cockpit({scene,shift,brakes}:{scene:Scene,shift:boolean,brakes:boolean}){
  let {doc,s}=scene,{p,m}=s,g=doc.design.g,k=doc.style
  const angle=180-g.headAngle,drop=g.barStyle==='drop'
  const end=p.barEnd
- const distance=dist(p.hands,p.crown)
+ const levers=brakes&&g.brakes!=='none'
  return <g>
- {cables&&shift&&<ShiftLine scene={scene}/>}
- {cables&&g.postType==='dropper'&&<path data-cable="dropper" d={`M${p.hands.x} ${p.hands.y-12} C${p.bar.x-133} ${p.bar.y-18},${p.bar.x-124} ${p.bar.y-172} ${p.dtB.x-111} ${p.dtB.y-99}`} stroke="#263240" fill="none" strokeWidth="3.5"/>}
- {cables&&brakes&&g.brakes!=='none'&&<g data-cable="brake" fill="none" stroke="#1c2530" strokeWidth="3.7" opacity=".88">
-  <path d={`M${p.hands.x} ${p.hands.y} q ${drop?26:130} ${drop?-139:14} ${drop?-36:100} ${-distance*.47} T${p.crown.x+40} ${p.crown.y-59}`}/>
-  <path d={`M${p.hands.x} ${p.hands.y-4} C${p.bar.x-165} ${p.bar.y-12},${p.bar.x-135} ${p.bar.y-163} ${p.dtB.x-66} ${p.dtB.y-64}`}/>
- </g>}
  <At p={p.htTop} a={angle}>
   <path d={`M0 -24 L${g.upperStack} -19 H${g.upperStack+g.spacers} V19 H${g.upperStack} L0 24Z`} fill="#1e2b38"/>
   {times(Math.floor(g.spacers/5)).map(i=><path key={i} d={`M${g.upperStack+5*i} -19 v38`} stroke="#5f6976" strokeWidth="1.5"/>)}
@@ -221,15 +188,15 @@ function Cockpit({scene,cables,shift,brakes}:{scene:Scene,cables:boolean,shift:b
  <Bolt p={p.stemBase} r={5.5}/>
  {drop?<At p={p.bar} a={g.barAngle}>
   <path d={`M0 0 C${g.barReach*.5} -11 ${g.barReach} 15 ${g.barReach} ${-g.barDrop*.37} S${g.barReach*.23} ${-g.barDrop} -42 ${-g.barDrop}`} stroke={k.tape} fill="none" strokeWidth="25" strokeLinecap="round"/>
-  <path d={`M${g.barReach-15} -21 l18 27 20 22 16 -3 -7 -30 -30 -28Z`} fill={k.tape} stroke="#131c28" strokeWidth="3"/>
-  <path d={`M${g.barReach+19} -13 q5 -40 -16 -76`} stroke="#232f39" fill="none" strokeWidth="7" strokeLinecap="round"/>
+  {levers&&<><path d={`M${g.barReach-15} -21 l18 27 20 22 16 -3 -7 -30 -30 -28Z`} fill={k.tape} stroke="#131c28" strokeWidth="3"/>
+  <path d={`M${g.barReach+19} -13 q5 -40 -16 -76`} stroke="#232f39" fill="none" strokeWidth="7" strokeLinecap="round"/></>}
  </At>:<>
   <Line a={p.bar} b={end} w={20} c={k.bar}/>
   <Line a={p.hands} b={end} w={29} c={k.tape}/>
   <At p={p.hands} a={g.barAngle}>
     {shift&&<Shifter g={g}/>}
-    <path d="M2 -8 q10 -12 27 -24 l12 -2" stroke="#202935" fill="none" strokeWidth="5" strokeLinecap="round"/>
-    <path d="M-3 5 l25 -3 2 -13 -21 -4Z" fill="#384351"/>
+    {levers&&<><path d="M2 -8 q10 -12 27 -24 l12 -2" stroke="#202935" fill="none" strokeWidth="5" strokeLinecap="round"/>
+    <path d="M-3 5 l25 -3 2 -13 -21 -4Z" fill="#384351"/></>}
   </At>
   <Disc p={end} r={16} fill={k.tape} stroke="#111b25" w={1.9}/>
   <Disc p={end} r={10} stroke="#515d6c" w={1.7}/>
@@ -237,20 +204,20 @@ function Cockpit({scene,cables,shift,brakes}:{scene:Scene,cables:boolean,shift:b
  </>}
  </g>
 }
-function Extras({scene}:{scene:Scene}){
+function Extras({scene,axle}:{scene:Scene,axle:V}){
  const {s,doc}=scene,{p}=s,g=doc.design.g
  return <g>
   {(['front','rear'] as const).map(k=>{
-    const front=k==='front',y=g[k+'Dia' as 'frontDia']/2
+    const front=k==='front',center=front?axle:p.rear,y=g[k+'Dia' as 'frontDia']/2
     const depth=front?g.frontFenderDepth:g.rearFenderDepth
     const r=y+(front?g.frontFenderGap:g.rearFenderGap)+depth/2,w=front?g.frontRackLength:g.rearRackLength
     const deck=y+(front?g.frontRackGap:g.rearRackGap)
-    return <At key={k} p={p[k]}>
+    return <At key={k} p={center} data-extra={k}>
      {g.fenders&&<g transform={front?'scale(-1 1)':''}><path d={linePath(times(58).map(i=>vec(16+i*3.35,r)))} stroke="#535f6a" fill="none" strokeWidth={depth}/>
       <Line a={O} b={vec(171,r)} c="#677481" w={3}/></g>}
      {(front?g.frontRack:g.rearRack)&&<g stroke="#3b4958" strokeWidth="8" strokeLinecap="round" fill="none">
        <path d={`M${-w*.5} ${deck} h${w} M${-w*.45} ${deck} L0 4 L${w*.25} ${deck}`}/>
-       <Line a={pt((front?-1:1)*w*.5,deck)} b={sub(front?p.crown:p.ttA,p[k])} c="#3b4958" w={6}/>
+       <Line a={pt((front?-1:1)*w*.5,deck)} b={sub(front?p.crown:p.ttA,center)} c="#3b4958" w={6}/>
      </g>}
     </At>
   })}
@@ -277,9 +244,11 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
       <Disc r={(isFront?g.frontBsd:g.rearBsd)/2} stroke={line} w={1.8} strokeDasharray="12 5"/>
       <Disc r={7} stroke={line} w={2}/></g>}
     </At>})}
+  {full&&layers.frame&&layers.brakes&&<Brake scene={scene} front={front}/>}
   {drive&&<RearGears g={g} s={s}/>}
-  {full&&layers.extras&&<Extras scene={scene}/>}
+  {full&&layers.extras&&<Extras scene={scene} axle={front}/>}
   {layers.fork&&<g {...part('fork')}><Fork scene={scene} mode={mode} front={front} uid={uid} brake={full&&layers.brakes}/></g>}
+  {full&&layers.fork&&layers.brakes&&<Brake scene={scene} front={front} isFront/>}
   {collar&&<g {...part('post')}><Saddle scene={scene} c={collar}/></g>}
   {layers.frame&&<>
    {g.asymmetric&&<g opacity=".55">{tube('ssL')}{tube('csL')}</g>}
@@ -297,7 +266,8 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    {s.motion?<g {...part('linkage')}><LinkageArt scene={scene} ink={ink} uid={uid+'-link'}/></g>:<At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k} ink={ink}/></At>}
   </>}
   {collar&&layers.frame&&<g {...part('post')}><FrameCollar c={collar} uid={uid}/></g>}
-  {full&&layers.cockpit&&<g {...part('bar')}><Cockpit scene={scene} cables={layers.extras} shift={drive} brakes={layers.brakes}/></g>}
+  {full&&layers.cables&&<CableArt scene={scene} front={front} layers={layers}/>}
+  {full&&layers.cockpit&&<g {...part('bar')}><Cockpit scene={scene} shift={drive} brakes={layers.brakes}/></g>}
   {drive&&<g {...part('drive')}><Drivetrain uid={uid} g={g} s={crankSolution}/></g>}
   {layers.center&&<g stroke="#296eb1" opacity=".85" strokeWidth={1.6} strokeDasharray="20 5 3 5">
     {ids.map(id=><path key={id} d={linePath(s.tubes[id].stations.map(q=>q.p))}/>)}

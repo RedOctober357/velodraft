@@ -8,14 +8,55 @@ use serde::{Serialize,Deserialize};
 #[serde(rename_all="camelCase",default,deny_unknown_fields)]
 pub struct Fitting {
     pub tube:String, pub enabled:bool, pub kind:String, pub service:String,
+    // Sequence along this service only. Keep workshop fitting IDs stable.
+    #[serde(skip_serializing_if="Option::is_none")] pub order:Option<u16>,
     pub offset:f64, pub from_b:bool, pub side:bool, pub clock:f64,
     pub length:f64, pub width:f64, pub flush:bool,
 }
 impl Default for Fitting{
     fn default()->Self{Self{tube:"dt".into(),enabled:true,kind:"guide".into(),service:"brake".into(),
-        offset:90.,from_b:true,side:false,clock:180.,length:12.,width:9.,flush:false}}
+        offset:90.,from_b:true,side:false,clock:180.,length:12.,width:9.,flush:false,order:None}}
 }
+/// Drawing-only pins never enter the tube solver, cut list or fitting output.
+/// Tube and moving-member pins follow a fraction from the member's start.
+/// Free pins have millimetre coordinates in the bottom-bracket frame.
+#[derive(Clone,Debug,Serialize,Deserialize)]
+#[serde(default,deny_unknown_fields)]
+pub struct Pin {
+    pub target:String, pub at:f64, pub offset:f64, pub x:f64, pub y:f64,
+    pub port:bool, pub order:u16,
+}
+impl Default for Pin {
+    fn default()->Self{Self{target:"free".into(),at:0.,offset:0.,x:0.,y:0.,port:false,order:0}}
+}
+#[derive(Clone,Debug,Serialize,Deserialize)]
+#[serde(default,deny_unknown_fields)]
+pub struct Cable {
+    pub pins:Vec<Pin>, pub bow:f64, pub hidden:bool, pub manual:bool,
+}
+impl Default for Cable {
+    fn default()->Self{Self{pins:vec![],bow:100.,hidden:false,manual:false}}
+}
+
 pub fn validate(d:&Design)->Result<(),String>{
+    for (key,line) in &d.cables {
+        if !matches!(key.as_str(),"frontBrake"|"brake"|"shift"|"dropper"|"power"){
+            return Err(format!("Unknown cable run '{key}'."))
+        }
+        if !(0.0..=200.).contains(&line.bow)||line.pins.len()>64{
+            return Err("Use 0–200% cockpit sweep and at most 64 sketch points per cable.".into())
+        }
+        for pin in &line.pins{
+            if !matches!(pin.target.as_str(),"free"|"fork"|"dt"|"st"|"ht"|"tt"|"cs"|"csL"|"ss"|"ssL"|"brace"|
+                "AB"|"AR"|"AF"|"AE"|"RF"|"BC"|"BR"|"CR"|"JH"|"RM"|"MN"){
+                return Err(format!("Unknown cable attachment '{}'.",pin.target))
+            }
+            if !(0.0..=1.).contains(&pin.at)||!(-500.0..=500.).contains(&pin.offset)||
+                !(-10000.0..=10000.).contains(&pin.x)||!(-10000.0..=10000.).contains(&pin.y){
+                return Err("Check cable station (0–1), normal offset (±500 mm) or free position (±10000 mm).".into())
+            }
+        }
+    }
     if d.routes.len()>64{return Err("Use up to 64 cable guides, ports or single bosses.".into())}
     for f in &d.routes{
         if !matches!(f.tube.as_str(),"dt"|"st"|"tt"|"cs"|"csL"|"ss"|"ssL"|"brace"){

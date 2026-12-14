@@ -28,7 +28,7 @@ export function useSize<T extends HTMLElement>(){
  return [ref,size] as const
 }
 export function MiniBike({scene,uid='mini',showGrid=false,mode='bike'}:{scene:Scene,uid?:string,showGrid?:boolean,mode?:ViewMode}){
- const layers={frame:true,extras:true,wheels:true,ground:false,cockpit:true,drive:true,brakes:true,center:false,grid:false,fork:true,clear:false,dims:false,annotations:false,rider:false,handles:false}
+ const layers={frame:true,extras:true,cables:false,wheels:true,ground:false,cockpit:true,drive:true,brakes:true,center:false,grid:false,fork:true,clear:false,dims:false,annotations:false,rider:false,handles:false}
  const b=bounds(scene,mode,layers)
  return <svg className="miniBike" viewBox={`${b.left-55} ${-b.top-35} ${b.right-b.left+110} ${b.top-b.bottom+70}`}>
   <g transform="scale(1 -1)">
@@ -37,7 +37,7 @@ export function MiniBike({scene,uid='mini',showGrid=false,mode='bike'}:{scene:Sc
   </g>
  </svg>
 }
-export const layerNames:[keyof LayerValues,string][]=[['dims','Dimensions'],['center','Centerlines'],['grid','Dot grid'],['ground','Ground line'],['handles','Drag handles'],['clear','Clearances'],['frame','Frame'],['wheels','Wheels'],['fork','Fork'],['cockpit','Cockpit & seat'],['drive','Drivetrain'],['brakes','Disc brakes'],['extras','Extras & cables'],['annotations','Markups']]
+export const layerNames:[keyof LayerValues,string][]=[['dims','Dimensions'],['center','Centerlines'],['grid','Dot grid'],['ground','Ground line'],['handles','Drag handles'],['clear','Clearances'],['frame','Frame'],['wheels','Wheels'],['fork','Fork'],['cockpit','Cockpit & seat'],['drive','Drivetrain'],['brakes','Brakes'],['cables','Cables'],['extras','Extras & fittings'],['annotations','Markups']]
 function Tags(){
  const {s,doc,m}=useV(),{p}=s
  return <g>

@@ -11,6 +11,7 @@ import {MiniBike} from './Canvas'
 import {solveDesign,rpc,errorText} from './bridge'
 
 const partHint:Partial<Record<CustomGroup,string>>={
+ 'Cable layout':'Includes sketch points, run settings and all physical guides, ports and individual bosses. Recheck attachments on the new frame.',
  'Headset':'Also stores your head tube profile.',Shell:'Includes shell diameter and wall thickness.',
  'Main tubes':'Includes all four front triangle profiles, stock, tapers and bends. Frame angles and lengths stay with the bike.',
  'Stay set':'Includes bends, offsets, yoke and stay connections. Check both planes when changing axle or tire dimensions.',

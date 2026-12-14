@@ -31,7 +31,7 @@ export const partGroups=Object.keys(customGroups) as CustomGroup[]
 export function collectPart(doc:Doc,group:CustomGroup,m:Record<string,number>):Patch{
    const {g,tubes}=doc.design
    if(group==='Stay reliefs')return {reliefs:doc.design.reliefs?.map(f=>({...f}))||[]}
-   if(group==='Cable layout')return {routes:doc.design.routes?.map(f=>({...f}))||[]}
+   if(group==='Cable layout')return {routes:doc.design.routes?.map(f=>({...f}))||[],cables:{frontBrake:null,brake:null,shift:null,dropper:null,power:null,...doc.design.cables}}
    if(group==='Color scheme')return {style:{...doc.style}}
    if(group==='Fit coordinates')return {g:{saddleMode:'xy',saddleX:m.saddleX,saddleY:m.saddleY,frontMode:'bar',barX:m.barX,barY:m.barY}}
    const values=Object.fromEntries(customGroups[group].split(' ').map(k=>[k,g[k as keyof G]]))

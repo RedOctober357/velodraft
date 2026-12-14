@@ -456,7 +456,7 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
                 design.routes.push(crate::routes::Fitting{
                     tube:tube.into(),kind:if slot{"port"}else{"guide"}.into(),service:"other".into(),
                     enabled:valid&&visible&&src.yes(&key("show")),from_b:src.yes(&key("SWCH")),offset:offset.clamp(0.,10000.),
-                    side:true,clock:(90.-n(&key("THETA"),0.)).rem_euclid(360.),length:l.clamp(1.,160.),width:w.clamp(1.,100.),flush:false
+                    side:true,clock:(90.-n(&key("THETA"),0.)).rem_euclid(360.),length:l.clamp(1.,160.),width:w.clamp(1.,100.),flush:false,order:None
                 });
             }
         }

@@ -5,8 +5,8 @@ import {Rider} from '../Rider'
 import {startingFit} from '../fitMath'
 import {toBase64} from '../bridge'
 
-export type Art={view:'bike'|'rider'|'frame'|'line',color:'white'|'cream'|'transparent'|'dark',width:number,fork:boolean,lineFork:boolean,extras:boolean,components:boolean,format:'svg'|'png'}
-export const firstArt:Art={view:'bike',color:'white',width:3200,fork:false,lineFork:true,extras:true,components:true,format:'png'}
+export type Art={view:'bike'|'rider'|'frame'|'line',color:'white'|'cream'|'transparent'|'dark',width:number,fork:boolean,lineFork:boolean,extras:boolean,cables:boolean,components:boolean,format:'svg'|'png'}
+export const firstArt:Art={view:'bike',color:'white',width:3200,fork:false,lineFork:true,extras:true,cables:false,components:true,format:'png'}
 
 export function Artwork({scene,opt,target}:{scene:Scene,opt:Art,target:React.RefObject<SVGSVGElement|null>}){
  const content=useRef<SVGGElement>(null)
@@ -18,7 +18,7 @@ export function Artwork({scene,opt,target}:{scene:Scene,opt:Art,target:React.Ref
    shape({x:r.x-margin,y:r.y-margin,w:r.width+2*margin,h:r.height+2*margin})
  },[scene,opt])
  const frame=opt.view==='frame',rider=opt.view==='rider'
- const layers={...firstPrefs.layers,fork:opt.view==='line'?opt.lineFork:!frame||opt.fork,wheels:!frame,cockpit:!frame,drive:!frame&&opt.components,brakes:!frame&&opt.components,extras:!frame&&opt.extras}
+ const layers={...firstPrefs.layers,fork:opt.view==='line'?opt.lineFork:!frame||opt.fork,wheels:!frame,cockpit:!frame,drive:!frame&&opt.components,brakes:!frame&&opt.components,extras:!frame&&opt.extras,cables:!frame&&opt.view!=='line'&&opt.cables&&opt.components}
  const props={scene,u:1,crank:scene.doc.design.g.crankAngle,options:{...startingFit,mode:'body' as const,angles:false,alpha:1}}
  const h=Math.round(opt.width*box.h/box.w)
  return <div className="artView">

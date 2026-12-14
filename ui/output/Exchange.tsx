@@ -18,7 +18,7 @@ export function OutputTabs({choice,change}:Tabs){
 }
 export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolean,rear?:{pair:StayPair,station?:number}}){
  const v=useV(),{doc,s}=ctx,kind=tabs.choice,cad=kind==='cad',data=kind==='data'
- const [art,draw]=useState<Art>(()=>v.model==='print'?{...firstArt,view:'line',lineFork:v.layer.fork,extras:v.layer.extras}:firstArt)
+ const [art,draw]=useState<Art>(()=>v.model==='print'?{...firstArt,view:'line',lineFork:v.layer.fork,extras:v.layer.extras}:{...firstArt,cables:v.layer.cables})
  const change=(p:Partial<Art>)=>draw(a=>({...a,...p}))
  const image=useRef<SVGSVGElement>(null)
  const [busy,work]=useState(false),[table,view]=useState<TableName>(v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
@@ -101,6 +101,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
      <Select label="Background" inline value={art.color} set={color=>change({color:color as Art['color']})} options={[['white','White'],['cream','Warm white'],['dark','Navy'],['transparent','Transparent']]}/>
      {art.view==='frame'?<Switch label="Show fork" value={art.fork} set={fork=>change({fork})}/>:<>
       {art.view==='line'?<Switch label="Show fork" value={art.lineFork} set={lineFork=>change({lineFork})}/>:<Switch label="Components" value={art.components} set={components=>change({components})}/>}
+      {art.view!=='line'&&art.components&&<Switch label="Cables" value={art.cables} set={cables=>change({cables})}/>}
       <Switch label={art.view==='line'?'Bosses & guides':'Extras'} value={art.extras} set={extras=>change({extras})}/>
      </>}
      <Segment label="Image format" value={art.format} onChange={format=>change({format})} options={[['png','PNG'],['svg','SVG']]}/>

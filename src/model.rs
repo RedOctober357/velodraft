@@ -8,6 +8,7 @@ pub struct Design {
     pub g: Geometry,
     #[serde(default,skip_serializing_if="BTreeMap::is_empty")] pub weights:BTreeMap<String,f64>,
     #[serde(default,skip_serializing_if="Vec::is_empty")] pub hoods:Vec<crate::hood::Hood>,
+    #[serde(default,skip_serializing_if="BTreeMap::is_empty")] pub cables:BTreeMap<String,crate::routes::Cable>,
     #[serde(default)] pub routes:Vec<crate::routes::Fitting>,
     #[serde(default,skip_serializing_if="Vec::is_empty")] pub reliefs:Vec<crate::relief::Relief>,
     #[serde(default)] pub mounts:Vec<crate::mounts::Mount>,

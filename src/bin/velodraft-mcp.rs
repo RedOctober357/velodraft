@@ -23,13 +23,25 @@ fn tools()->Value{
     }}});
     let fittings=json!({"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,"properties":{
         "tube":{"enum":["tt","st","dt","cs","csL","ss","ssL","brace"]},"kind":{"enum":["guide","port","boss"]},"service":{"enum":["brake","shift","dropper","power","bottle","other"]},
-        "enabled":{"type":"boolean"},"fromB":{"type":"boolean"},"side":{"type":"boolean"},"flush":{"type":"boolean"},
+        "order":{"type":"integer","minimum":0,"maximum":65535},"enabled":{"type":"boolean"},"fromB":{"type":"boolean"},"side":{"type":"boolean"},"flush":{"type":"boolean"},
         "offset":{"type":"number","minimum":0},"clock":{"type":"number","minimum":0,"maximum":360},
         "length":{"type":"number","minimum":1,"maximum":160},"width":{"type":"number","minimum":1,"maximum":100}
     }}});
+    let line=json!({"type":["object","null"],"additionalProperties":false,"properties":{
+        "manual":{"type":"boolean"},"hidden":{"type":"boolean"},"bow":{"type":"number","minimum":0,"maximum":200},
+        "pins":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,"properties":{
+            "target":{"enum":["free","fork","dt","st","ht","tt","cs","csL","ss","ssL","brace","AB","AR","AF","AE","RF","BC","BR","CR","JH","RM","MN"]},
+            "at":{"type":"number","minimum":0,"maximum":1},"offset":{"type":"number","minimum":-500,"maximum":500},
+            "x":{"type":"number","minimum":-10000,"maximum":10000},"y":{"type":"number","minimum":-10000,"maximum":10000},
+            "port":{"type":"boolean"},"order":{"type":"integer","minimum":0,"maximum":65535}
+        }}}
+    }});
+    let cables=json!({"type":"object","additionalProperties":false,
+        "description":"Replace named cable runs only. Null restores automatic. Sketch pins do not add fittings. See get_design group cables.",
+        "properties":{"frontBrake":line,"brake":line,"shift":line,"dropper":line,"power":line}});
     let patch=json!({"type":"object","additionalProperties":false,
         "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
-        "properties":{"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
+        "properties":{"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"cables":cables,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
     let mut out=vec![];
     let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
         out.push(json!({"name":name,"description":desc,
@@ -43,7 +55,7 @@ fn tools()->Value{
     add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
     add("list_projects","List .velo and .bcad files inside the dedicated local AI projects folder.",json!({}),&[],true);
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
-    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","reliefs","hoods","style","notes","hardware","linkage","all"]},"tube":tube}),&[],true);
+    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","cables","reliefs","hoods","style","notes","hardware","linkage","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return all solved measurements, frame coordinates, tube lengths, fabrication estimates and clearance issues. Supply optional keys to filter.",json!({"keys":{"type":"array","items":s}}),&[],true);
     add("preview_reliefs","Preview circular reliefs in the leveled plan of each stay. Offset follows the chosen edge from dropout A or front joint B. Size is diameter unless widthMode uses chord width. Returns the complete reliefs patch. No structural or clearance credit.",json!({"add":reliefs}),&[],true);
@@ -104,6 +116,7 @@ fn describe()->Value{
     "reliefs":"Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "arms":"g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
     "shifting":"Use list_standards gearing. g.shiftControl is mechanical, wireless, wired (a connection to the rear), unknown, or none for a single cog. Select Full Mount with choices.hanger=full. Use udh or a hanger for conventional models. An explicit control change can use mechModel set to the empty string for a custom build. Review active service=shift guides on wireless builds before setting enabled to false. Keep other services as drawn.",
+    "cables":"Side-view cable sketches. Read group cables and routes before editing. Replace complete named runs, null restores automatic. frontBrake, brake (rear), shift, dropper, power (user endpoints). pins are drawing-only, up to 64 per run. target free uses BB-relative x,y in mm. Tube, fork crown-to-axle or moving bar code uses at 0-1 from A and signed left-normal offset in mm. port flips inside/outside in the drawing only. order interleaves pins with guides/ports of this service, starting at 1. manual true suppresses suggested waypoints. bow 0-200 percent, default 100. hidden omits one run on the bike. The global cable layer is off by default. These are projections, not hose cut lengths or clearance checks.",
     "routes":"Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. Use service bottle only with kind boss. For rows, repeat with the required pitch and use (360 - clock) mod 360 for opposite stays. ST ports and bosses reduce available post insertion unless flush is measured.",
     "mounts":"Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "bends":"Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions."})
@@ -197,6 +210,7 @@ impl State{
                 }else{Ok(json!({"tubes":doc["design"]["tubes"]}))},
                 "hoods"=>Ok(json!({"hoods":doc["design"].get("hoods").cloned().unwrap_or(json!([]))})),
                 "reliefs"=>Ok(json!({"reliefs":doc["design"].get("reliefs").cloned().unwrap_or(json!([]))})),
+                "cables"=>Ok(json!({"cables":doc["design"].get("cables").cloned().unwrap_or(json!({})), "routes":doc["design"].get("routes").cloned().unwrap_or(json!([]))})),
                 "routes"=>Ok(json!({"routes":doc["design"].get("routes").cloned().unwrap_or(json!([]))})),
                 "mounts"=>Ok(json!({"mounts":solve_doc(doc)?.mounts.into_iter().map(|p|p.spec).collect::<Vec<_>>()})),
                 "style"=>Ok(json!({"style":doc["style"]})),

@@ -18,6 +18,7 @@ export function FittingControls(){
  const see=(name:string)=>{v.setSub(name);v.setModal('export')}
  return <>
   <Section name="Cable guides & ports">
+   <Button icon={Cable} onClick={()=>v.go('Cable routing')}>Route cables on bike</Button>
    <Button kind="primary" icon={rows.length?SlidersHorizontal:Plus} onClick={()=>v.setModal('routes')}>{rows.length?'Edit cable layout':'Place cable guides'}</Button>
    <Button disabled={rows.length>62} icon={Rows3} onClick={()=>{v.setSub('bottleRow');v.setModal('routes')}}>Add a bottle boss row</Button>
    <Hint>Set a guide, port or boss from either end. Use Repeat row to space several marks on a tube or mirror them onto the other stay.</Hint>
