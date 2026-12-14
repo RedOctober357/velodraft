@@ -64,6 +64,76 @@
       }
     },
     {
+      "name": "pivot_board",
+      "description": "Read the fixed frame anchors, separate moving paper links and eye gauges for extension, shock sag and bottom out. Optionally compare measured pivot centers with exact poses. All XY readings use the stationary BB frame, X forward and Y up in mm. Eye is the distance between mounts. Paper model only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "readings": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "axis": {
+                  "enum": [
+                    "eye",
+                    "shock",
+                    "travel",
+                    "shockPercent",
+                    "travelPercent"
+                  ]
+                },
+                "measured": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "point": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                    "E",
+                    "F",
+                    "R",
+                    "G",
+                    "H",
+                    "J",
+                    "I",
+                    "M",
+                    "N"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "axis",
+                "at",
+                "point"
+              ],
+              "type": "object"
+            },
+            "maxItems": 64,
+            "type": "array"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "preview_pivot",
       "description": "Preview moving one top-out point to [X,Y] in mm from the BB. Honors point locks and snaps to locked lengths. R sets horizontal rear center and BB drop. Review the returned patch and issues before proposing a change.",
       "inputSchema": {

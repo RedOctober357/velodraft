@@ -6,6 +6,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+pub mod board;
 pub mod clearance;
 pub mod editing;
 pub mod forces;

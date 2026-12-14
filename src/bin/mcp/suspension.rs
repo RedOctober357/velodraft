@@ -16,6 +16,14 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
         true,
     );
     add(
+        "pivot_board",
+        "Read the fixed frame anchors, separate moving paper links and eye gauges for extension, shock sag and bottom out. Optionally compare measured pivot centers with exact poses. All XY readings use the stationary BB frame, X forward and Y up in mm. Eye is the distance between mounts. Paper model only.",
+        json!({"readings":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["axis","at","point"],
+        "properties":{"axis":{"enum":["eye","shock","travel","shockPercent","travelPercent"]},"at":{"type":"number","minimum":0},"point":point,"measured":pair}}}}),
+        &[],
+        true,
+    );
+    add(
         "preview_pivot",
         "Preview moving one top-out point to [X,Y] in mm from the BB. Honors point locks and snaps to locked lengths. R sets horizontal rear center and BB drop. Review the returned patch and issues before proposing a change.",
         json!({"point":point,"to":pair}),
@@ -59,6 +67,10 @@ pub fn run(name: &str, doc: &Value, args: &Value) -> Result<Value, String> {
     let s = project::solve_doc(doc)?;
     let a = linkage::setup(&d)?;
     match name {
+        "pivot_board" => {
+            let m = linkage::motion::Mechanism::new(a, s.p["rear"])?;
+            linkage::board::study(&m, args)
+        }
         "suspension_report" => {
             let n = if let Some(v) = args.get("samples") {
                 v.as_u64()

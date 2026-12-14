@@ -1,0 +1,72 @@
+.pbDesk{--pbBg:#fff3eb;--pbSel:#b33c19;--pbStroke:#efbc9f;display:grid;grid-template-columns:clamp(176px,18cqw,252px) minmax(360px,1fr) clamp(250px,23cqw,337px);height:100%;overflow:auto}
+.pbDesk p,.pbDesk small{color:var(--muted);line-height:1.5}
+.pbDesk p{font-size:12px}
+.pbDesk h3{font-size:14px}
+.pbDesk .pbLeft,.pbDesk .pbRight{background:var(--base);padding:17px 13px;border-right:1px solid var(--stroke);gap:13px}
+.pbDesk .pbRight{border-right:0;border-left:1px solid var(--stroke)}
+.pbDesk .pbLeft>*,.pbDesk .pbRight>*{flex:none}
+.pbLinks{display:flex;flex-direction:column;gap:5px}
+.pbLinks button{display:flex;align-items:center;gap:10px;padding:10px 9px;border-radius:9px;border:1px solid transparent;text-align:left;color:var(--ink);font-size:12.6px}
+.pbLinks button span{flex:1;display:grid;gap:2px}
+.pbLinks button svg,.pbLinks button small{color:var(--muted)}
+.pbLinks button i{width:5px;height:28px;border-radius:2px;margin:0 6px}
+.pbLinks button i.pbGauge{height:29px;width:3px;margin:0 7px;background:repeating-linear-gradient(#be5122 0 5px,transparent 5px 8px)}
+.pbDesk button:where(:hover){background:var(--paper)}
+.pbLinks button[aria-pressed=true],.pbPins button[aria-pressed=true],.pbStops button[aria-pressed=true]{color:var(--pbSel);background:var(--pbBg);border-color:var(--pbStroke)}
+.pbDesk .pbSideNote{padding:15px 0 0;border-top:1px solid var(--stroke);display:grid;gap:8px;font-size:12.4px}
+.pbDesk .pbAnchors{display:flex;gap:5px;flex-wrap:wrap}
+.pbAnchors button{border:1px solid #c5d5f6;border-radius:6px;color:#224b99;background:#f0f6ff;width:29px;height:29px;font-weight:650;font-size:12.8px;justify-content:center}
+.pbBetween{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.pbMain{padding:12px;gap:10px}
+.pbDesk .pbPicture{flex:1;min-height:310px;display:flex;flex-direction:column;gap:10px;padding:14px 16px;overflow:hidden}
+.pbPicture .segments{width:clamp(177px,18cqw,225px)}
+.pbPicture .segments button{font-size:12px}
+.pbMotion{display:block;flex:1;min-height:0;width:100%;border:1px solid var(--stroke);border-radius:9px;background:var(--base)}
+.pbMotion{background:#fdfdfd}
+.pbMotion .pbPin,.pbMotion .pbBody{cursor:pointer;outline:none}
+.pbMotion .pbPin:is(:hover,:focus-visible) .pbPick{stroke:#d56430}
+.pbMotion .pbBody:hover{fill-opacity:.32}
+.pbInfo{font-size:11.8px;color:var(--muted);justify-content:flex-start;gap:16px;flex-wrap:wrap}
+.pbInfo span{display:flex;gap:6px;align-items:center}
+.pbInfo span i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1.6px #243d57}
+.pbInfo span:first-child i{background:#2454af;box-shadow:none}
+.pbInfo span:nth-child(3) i{width:15px;height:0;border-top:2px dashed #13845e;border-radius:0;box-shadow:none}
+.pbInfo b:last-child{margin-left:auto;color:var(--ink)}
+.pbStops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pbStops button{display:grid;justify-content:start;text-align:left;gap:4px;background:var(--base);border:1px solid var(--stroke);border-radius:12px;padding:12px 14px;color:var(--ink);font-size:12.6px}
+.pbStops button:hover{border-color:var(--pbStroke)}
+.pbStops button span{display:flex;gap:6px;font-weight:570}
+.pbStops button b{font-weight:680}
+.pbStops strong{font-size:18px;letter-spacing:-.6px;font-weight:650}
+.pbStops strong small{letter-spacing:normal;font-weight:480}
+.pbUnit{font-size:11px;padding:1px 6px;border:1px solid var(--stroke);border-radius:5px;color:var(--muted)}
+.pbPins>div,.pbPins button{display:grid;gap:3px;grid-template-columns:30px 1fr 1fr;width:100%;text-align:right;align-items:center;padding:7px 8px;font-size:12.3px;border:1px solid transparent;border-radius:6px}
+.pbPins>* :first-child{text-align:left}
+.pbPins>div{padding:0 8px 5px;color:var(--muted);font-size:11px}
+.pbPins button:not([aria-pressed=true]){border-bottom:1px solid var(--paper);color:var(--ink)}
+.pbChecks,.pbChecks fieldset{display:flex;flex-direction:column;gap:11px;border:0;margin:0;padding:0;min-width:0;font-size:12.3px}
+.pbChecks input,.pbChecks textarea{background:var(--paper);color:var(--ink);border:1px solid var(--stroke);border-radius:6px;width:100%;padding:7px 8px;font:inherit;min-width:0}
+.pbChecks input{text-align:right}
+.pbChecks label{font-size:12.1px;display:grid;gap:5px}
+.pbChecks .pbAt{display:grid;grid-template-columns:20px minmax(0,1fr) max-content;gap:8px;align-items:center}
+.pbAt button{font-size:11.6px;color:var(--pbSel);font-weight:590}
+.pbChecks textarea{resize:vertical;min-height:70px}
+.pbResult{padding:11px;border-radius:9px;background:#f1f6fc;border:1px solid #c8d8ec;display:grid;gap:6px}
+.pbResult strong{font-size:17px}
+.pbEntry{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--stroke);padding:0 0 8px}
+.pbEntry .pbRecall{display:grid;gap:1px;text-align:left;margin-right:auto;min-width:0;color:var(--ink)}
+.pbEntry .pbRecall[aria-pressed=true]{color:var(--pbSel)}
+.pbEntry .pbRecall small{overflow-wrap:anywhere}
+@container (max-width:1100px){
+ .pbDesk{grid-template-columns:clamp(144px,17cqw,187px) minmax(320px,1fr) 239px}
+ .pbDesk .pbLeft,.pbDesk .pbRight,.pbDesk .pbMain{padding:10px 7px;gap:8px}
+ .pbDesk .pbPicture{padding:10px;gap:8px}
+ .pbLinks button{gap:6px;padding:7px 3px;font-size:12px}
+ .pbLinks button svg:last-child{display:none}
+ .pbDesk .pbInfo{gap:9px;font-size:10.8px}
+ .pbStops{gap:5px}
+ .pbStops button{padding:9px 6px;font-size:11.2px}
+ .pbStops strong{font-size:15px}
+ .pbStops small{font-size:10.5px}
+ .motionTabs{gap:0}.motionTabs button{padding:0 5px;font-size:12px}
+}

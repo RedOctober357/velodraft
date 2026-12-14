@@ -36,7 +36,10 @@ export type Row={
  drive:{squat:Maybe,growth:number,wrap:number,tangent:number,wind:Maybe,kick:Maybe,drivePoint:Pair|null,spans:[Pair,Pair][],ringRadius:number,cogRadius:number}|null}
 }
 export type Gap={check:string,compression:number,detail:string,start:V,end:V,side:string,status:string,travel:number,value:number,minimum:number,fork:number}
+export type LinkCard={key:string,name:string,pins:string[],centers:Points}
+export type PivotBoard={fixed:string[],cards:LinkCard[]}
 export type Report={
+ board:PivotBoard,
  layout:Layout,name:string,nodes:{id:string,body:string}[],members:{id:string,length:number}[],warnings:string[],
  eye:number,stroke:number,mean:number,start:number,end:number,path:number,travel:number,progression:number,rearward:number,rearwardAt:number,
  setup:{front:Pair,rear:Pair,frontRadius:number,rearRadius:number,hub:number,forkSag:number,forkTravel:number,ring:number,pitch:number,points:Points},

@@ -15,6 +15,7 @@ import {clock,fmt} from '../math'
 import {strToU8,zipSync} from 'fflate'
 
 import {csv,Cell,DataTable} from './csv'
+import {boardTable} from '../linkage/board'
 import {shockTable} from '../linkage/shockPrint'
 import {bearingTable,rockerTable} from '../linkage/plateExchange'
 import {motionCsv} from '../linkage/compare'
@@ -24,9 +25,9 @@ export const tableTitles={
  geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',weights:'Estimated weight',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',reliefs:'Stay reliefs',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
 }
-export type TableName=keyof typeof tableTitles|'fork'|'bearings'|'rockers'|'shock'
+export type TableName=keyof typeof tableTitles|'fork'|'board'|'bearings'|'rockers'|'shock'
 export const titlesFor=(ctx:Batch)=>({...tableTitles,...ctx.doc.design.forkBuild?{fork:'Fork layout'}:{},
-  ...ctx.doc.design.linkage?.hardware.shockFit?{shock:'Shock fit'}:{},...ctx.s.motion?{bearings:'Pivot bearings'}:{},...ctx.s.motion?.rockers?.length?{rockers:'Rocker plates'}:{}})
+  ...ctx.doc.design.linkage?.hardware.shockFit?{shock:'Shock fit'}:{},...ctx.s.motion?{bearings:'Pivot bearings',board:'Pivot board'}:{},...ctx.s.motion?.rockers?.length?{rockers:'Rocker plates'}:{}})
 const dimensions:[string,string,string?][]=[
  ['reach','Reach'],['stack','Stack'],['headAngle','Head angle','deg'],['headLength','Head tube length'],
  ['seatAngle','Seat angle','deg'],['seatCT','Seat tube C-T'],['seatCC','Seat tube C-C'],['topLength','Effective top tube'],
@@ -41,6 +42,10 @@ const dimensions:[string,string,string?][]=[
 export function tableData(b:Batch,name:TableName):DataTable{
  const {doc,s,shop}=b,ids=activeIds(doc.design,s),{g}=doc.design
  const table=(columns:string[],rows:Cell[][])=>({title:titlesFor(b)[name]!,columns:['Design','Revision',...columns],rows:rows.map(a=>[doc.name,doc.revision,...a])})
+ if(name==='board'){
+   if(!b.motion)throw Error('Wait for the suspension study to finish.')
+   return boardTable(b.motion)
+ }
  if(name==='bearings')return bearingTable(b)
  if(name==='shock'){
    if(!b.motion?.hardware.shockFit)throw Error('Choose a shock projection and wait for the suspension study.')

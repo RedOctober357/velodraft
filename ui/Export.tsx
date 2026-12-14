@@ -97,7 +97,7 @@ export function Export(){
  const cuts=useShopCuts(),pats=cuts?.pats,runs=useSchedule()
  const [category,selectCategory]=useState<OutputType>(v.sub==='image'||v.sub==='cad'||v.sub==='data'?v.sub:v.sub.startsWith('data|')?'data':v.sub==='cad|rockers'?'cad':'paper')
  const [requested,tubePick,expectedId]=(v.sub==='Fork builder'?'Fork':v.sub==='Cable routing'?'Cables':v.sub).split('|')
- const allowed=(kind:string)=>kind==='Rockers'?!!s.motion?.rockers?.length:kind==='Fork'||kind==='ForkFull'?!!doc.design.forkBuild:s.motion?!['Clearance','Rear','RearFull','Stays','Reliefs','Slayer','Bridges'].includes(kind):kind!=='Suspension'
+ const allowed=(kind:string)=>kind==='Rockers'?!!s.motion?.rockers?.length:kind==='Fork'||kind==='ForkFull'?!!doc.design.forkBuild:s.motion?!['Clearance','Rear','RearFull','Stays','Reliefs','Slayer','Bridges'].includes(kind):kind!=='Suspension'&&kind!=='Board'
  const {motion,error:motionError}=usePacketMotion(doc,true)
  const first=(Object.keys(jobs).includes(requested)&&allowed(requested)?requested:'Design') as Job
  const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
@@ -120,7 +120,7 @@ export function Export(){
  const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi,...options.some(k=>k.startsWith('f'))&&kind!=='Sleeve'?[['fork','Fork only'] as [string,string]]:[],...!s.motion&&['Guides','Notching','Contacts','Wrap'].includes(kind)?[['stays','Rear triangle'] as [string,string]]:[]]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
-   if(s.motion&&!motion&&(kind==='Suspension'||kind==='Rockers'||kind==='Pack'&&(pack.gaps!==false||s.motion.rockers?.length&&(pack.rockers!==false||pack.rockerFull))))return {pages:[],error:motionError||''}
+   if(s.motion&&!motion&&(kind==='Suspension'||kind==='Board'||kind==='Rockers'||kind==='Pack'&&(pack.pivotBoard||pack.gaps!==false||s.motion.rockers?.length&&(pack.rockers!==false||pack.rockerFull))))return {pages:[],error:motionError||''}
    if((['Slayer','Pack','Wrap','Sleeve','Notching','Contacts','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Stock','Rack','Guides','Fork'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
    try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt,current,motionError])
@@ -241,6 +241,11 @@ export function Export(){
         <Switch label="Split all guides" value={shop.guide.split} set={split=>v.setShop({guide:{...shop.guide,split}})}/>
         <small>Uses your guide settings. Shortens the grip before bends or profile changes and splits narrowing bores. Cards show each adjustment. Test rings are separate in Notching.</small>
        </Section>
+     </>}
+     {kind==='Board'&&<>
+       <Select label="Pivot board sheets" value={opt.boardSet||'all'} options={[['all','Board, cards & guide'],['frame','Board & guide'],['cards','Cards, gauge & guide'],['list','Coordinates only']]} set={boardSet=>set({boardSet:boardSet as Layout['boardSet']})}/>
+       <Hint>Keep the board still and the printed side of each link toward you. Set E to F with the gauge. Verify both grid axes at actual size. Paper mock-up only.</Hint>
+       <Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:{...rockerJob,pivotBoard:true}})}>Add to suspension packet</Button>
      </>}
      {kind==='Rockers'&&<>
        <Switch label="Include 1:1 plates" value={opt.rockerFull!==false} set={rockerFull=>set({rockerFull})}/>

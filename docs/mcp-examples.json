@@ -283,6 +283,12 @@
   "shock_fit": {
     "reference": "fox-x2-cross"
   },
+  "pivot_board": {
+    "readings": [
+      {"point":"R","axis":"shockPercent","at":30},
+      {"point":"F","axis":"eye","at":210,"measured":[-27,358]}
+    ]
+  },
   "rocker_study": {
     "hardware": {
       "plates": {

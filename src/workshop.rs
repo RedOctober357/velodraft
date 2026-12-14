@@ -195,7 +195,7 @@ fn rack(v:&Value)->Check{
     }
     Ok(())
 }
-const PACKET_SECTIONS:&str="geometry spec cables fork forkFull rockers rockerFull weights wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills passes contacts guides wraps strips layouts frame";
+const PACKET_SECTIONS:&str="geometry spec cables fork forkFull pivotBoard rockers rockerFull weights wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills passes contacts guides wraps strips layouts frame";
 fn packet(v:&Value)->Check{
     let sections=PACKET_SECTIONS;
     fields(v,"packet selection",&format!("{sections} scope byTube longWraps"))?;

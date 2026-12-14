@@ -12,22 +12,7 @@ const dim=(d:number)=>compact(Math.abs(d)<.0000001?0:d,3)
 const mm=(n:number)=>dim(n)+' mm'
 const diameter=(d:number)=>d<=0?'HOLD':'Ø'+dim(d)
 const direction=(n:number,axis:'x'|'y')=>Math.abs(n)<.0000001?'0':dim(Math.abs(n))+' '+(axis==='x'?n<0?'left':'right':n<0?'down':'up')
-const tau=Math.PI*2
-const coord=({x,y}:V)=>Number(x.toFixed(7))+' '+Number(y.toFixed(7))
-// Write tangent arcs as short cubic segments. At the largest allowed
-// corner radius the deviation is below 0.001 mm. SVG and PDF both
-// understand the same M/L/C/Z commands, including printer calibration.
-function arc(c:V,r:number,start:number,sweep:number,first=true){
- const count=Math.max(1,Math.ceil(sweep*8/tau)),step=sweep/count
- const k=4*Math.tan(step/4)/3
- const at=(u:number,h=0)=>off(c,r*(Math.cos(u)-h*Math.sin(u)),-r*(Math.sin(u)+h*Math.cos(u)))
- let d=(first?'M':' L')+coord(at(start))
- for(let i=0;i<count;i++){
-   const u=start+i*step,t=u+step
-   d+=' C'+coord(at(u,k))+' '+coord(at(t,-k))+' '+coord(at(t))
- }
- return d
-}
+import {arc,tau} from '../print/circleArc'
 const ring=(c:V,r:number)=>arc(c,r,0,tau)+' Z'
 export function faceArt(q:Sheet,p:Plate,side:Side,v:View,box:Box,full=false){
  const bounds=profileBounds(p,side,v)

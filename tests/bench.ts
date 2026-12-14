@@ -197,7 +197,9 @@ async function linkage(){
    const cad=frameDxf(ctx,{wheels:true,centers:true,contacts:true,triangle:false})
    assert.match(cad.file(),/SHOCK_EF/)
    const zip=unzipSync(csvSet(ctx))
-   assert.equal(Object.keys(zip).length,17)
+   assert.equal(Object.keys(zip).length,18)
+   assert.match(strFromU8(zip['board.csv']),/Rigid card/)
+   assert.doesNotMatch(strFromU8(zip['board.csv']),/Measured Y/)
    assert.match(strFromU8(zip['bearings.csv']),/Bank center drive Z mm/)
    const curves=strFromU8(zip['curves.csv'])
    assert.equal(curves.replace(/^\uFEFF/,''),motionCsv({r,a:d.design.linkage!,scene:ctx}).replace(/^\uFEFF/,''))
@@ -284,6 +286,8 @@ async function rockerJobs(){
 }
 await rockerJobs()
 await checkRockerSheets(call)
+import {checkBoard} from './pivotBoard'
+checkBoard(call)
 checkPacketPrivacy(call)
 checkShockArt(call)
 checkShockSheets(call)

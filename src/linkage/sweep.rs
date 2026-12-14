@@ -218,6 +218,7 @@ pub fn report(d: &Design, s: &Solved, args: &Value) -> Result<Value> {
     "setup":{"front":pair(b.front),"rear":pair(m.base[R]),"rearRadius":b.rear_radius,"frontRadius":b.front_radius,
       "forkTravel":b.fork_travel,"forkSag":b.fork_sag,"ring":b.ring,"pitch":b.pitch,"hub":d.g.hub_width,"points":a.points_at(&m.base)},
     "members":a.edges().iter().map(|(i,j)|json!({"id":format!("{}{}",KEYS[*i],KEYS[*j]),"length":m.base[*i].distance(m.base[*j])})).collect::<Vec<_>>(),
+    "board":board::Board::from(a,&m.base),
     "nodes":a.nodes().iter().map(|i|json!({"id":KEYS[*i],"body":a.body(*i)})).collect::<Vec<_>>(),
     "warnings":warnings,"hardware":kit,"gaps":gaps,"gears":gears,"readings":readings});
     if args["frames"] == true {

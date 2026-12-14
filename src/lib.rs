@@ -48,6 +48,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
     }
     match cmd {
         "shock_fit"=>{let d=design()?;let s=solve::solve(&d)?;linkage::shocks::compare(&d,&s,true)},
+        "pivot_board"=>{let d=design()?;let s=solve::solve(&d)?;let m=linkage::motion::Mechanism::new(linkage::setup(&d)?,s.p["rear"])?;linkage::board::study(&m,args)},
         "suspension"=>{let d=design()?;let s=solve::solve(&d)?;linkage::sweep::report(&d,&s,args)},
         "tune_linkage"=>{let d=design()?;let s=solve::solve(&d)?;linkage::targets::search(&d,&s,args)},
         "flip_chip"=>linkage::editing::chip(&args["doc"],args),

@@ -71,18 +71,20 @@ export function scaleTest(ctx:PrintCtx,landscape=false,profile?:string){
 }
 import {armSheets} from '../linkage/arm'
 import {motionSheets} from '../linkage/print'
+import {boardTemplates,boardInstructions} from '../linkage/boardPrint'
+import {paperWarnings} from '../linkage/board'
 import {rockerFull,rockerSummary} from '../linkage/platePrint'
 import {plateIssues} from '../linkage/plates'
 import {held,val} from '../linkage/model'
 export const sectionDefaults={
- geometry:true,spec:true,cables:false,fork:true,forkFull:false,rockers:true,rockerFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
+ geometry:true,spec:true,cables:false,fork:true,forkFull:false,pivotBoard:false,rockers:true,rockerFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
  stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
 export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
 export const setupOnly={...packDefault,rockers:false,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
-export const allRecords={...packDefault,forkFull:true,rockerFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const allRecords={...packDefault,forkFull:true,pivotBoard:true,rockerFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
 export const rockerJob={...setupOnly,geometry:true,tracker:false,fork:false,jig:true,cut:false,saws:false,slayer:false,records:false,mills:false,gaps:true,arms:true,rockers:true,rockerFull:true}
 export const forkJob={...setupOnly,scope:'fork',geometry:false,byTube:true,tracker:true,jig:false,fork:true,forkFull:true,slayer:false,strips:true,wraps:true,passes:true}
 export const stayJob={...setupOnly,scope:'stays',byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
@@ -130,6 +132,12 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
       const msg=`${g.check} · ${g.side} · ${val(g.value,2)} mm (need ${val(g.minimum,1)} mm) at ${where}.`
       issues.push([overlap?'HOLD':'Review','Suspension',msg,overlap?'overlap':'clearance','linkage'])
     }
+ }
+ const withBoard=!!doc.design.linkage&&pack.pivotBoard
+ if(withBoard){
+    if(!ctx.motion)throw Error('Wait for the pivot board to calculate.')
+    group('Pivot coordinates',boardInstructions(ctx,ctx.motion))
+    for(const msg of paperWarnings(ctx.motion))issues.push(['Review','Suspension',msg,'board','linkage'])
  }
  const withPlates=!!s.motion?.rockers?.length
  if(withPlates&&(pack.rockers||pack.rockerFull||pack.gaps)){
@@ -230,6 +238,10 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.layouts)series('Stay reliefs · 1:1',readyStays(local),id=>reliefTiles(ctx,id),'relief')
  const full=groups.splice(afterSetup)
  const work=pack.byTube?groups.splice(first):[]
+ if(withBoard){
+    try{group('Pivot board · 1:1',boardTemplates(ctx,ctx.motion!))}
+    catch(error){issues.push(['Omitted','Pivot board',errorText(error),'boardSheets','linkage'])}
+ }
  if(withPlates&&pack.rockerFull){
     try{group('Rocker templates · 1:1',rockerFull(ctx,ctx.motion!))}
     catch(error){issues.push(['Omitted','Rocker templates',errorText(error)])}

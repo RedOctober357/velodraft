@@ -24,6 +24,8 @@ async def run(exe):
                     assert bool(result.isError)==fail,(name,result.content[0].text[:200])
                     if fail:return result.content[0].text
                     return json.loads(result.content[0].text)
+                assert next(t for t in listed.tools if t.name=='pivot_board').annotations.readOnlyHint
+                await call('pivot_board',fail=True)
                 # No project is loaded. Verify that the packet-only exchange is
                 # independent from live design sharing and rejects free text.
                 assert next(t for t in listed.tools if t.name=='packet_review').annotations.readOnlyHint
@@ -415,6 +417,18 @@ async def run(exe):
                 spec=await call('get_design',group='linkage')
                 b=spec['linkage']['points']['B']
                 assert 'R' not in spec['linkage']['points']
+                paper=await call('pivot_board',readings=[
+                  {'point':'R','axis':'shockPercent','at':30},
+                  {'point':'F','axis':'eye','at':210,'measured':[-27,358]}])
+                assert paper['board']['fixed']==['A','D','E']
+                assert [q['key'] for q in paper['board']['cards']]==['AB','BCR','DCF']
+                assert paper['checks'][0]['expected']==paper['poses'][1]['points']['R']
+                assert abs(paper['checks'][0]['travel']-45.621)<0.001
+                assert abs(paper['checks'][1]['distance']-2**0.5)<1e-5
+                assert paper['checks'][1]['delta'][1]<0
+                for row in [{'point':'J','axis':'eye','at':170},{'point':'C','axis':'shock','at':56}]:
+                    await call('pivot_board',readings=[row],fail=True)
+                assert (await call('get_design',group='linkage'))==spec
                 setup={'plates':{'enabled':True,'seats':{'D':{'shift':2}}},'banks':{'C':{'bearing':'6802'}}}
                 await call('shock_fit',fail=True,reference='current')
                 await call('shock_fit',fail=True,reference='fox-x2-cross',measures={'collar':22})

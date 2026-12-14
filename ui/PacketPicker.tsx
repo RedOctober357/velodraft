@@ -9,7 +9,7 @@ import {activeIds} from './types'
 const groups:[string,[PackKey,string][]][]=[
  ['Drawing and parts',[['geometry','Frame geometry'],['spec','Build specification'],['cables','Cable routing'],['weights','Estimated weight'],['wheels','Wheels and gearing'],['fit','Rider fit'],['gaps','Clearance report'],['arms','Both crank clearances']]],
  ['Workshop',[['tracker','Bench checklist'],['jig','Frame jig and tooling'],['fork','Fork jig and cut schedule'],['rockers','Rocker plates & stacks'],['cut','Tube cut list'],['rack','Stock planner'],['saws','Hole saw list'],['contacts','Joint checks'],['passes','Pass order'],['mills','Mill setups'],['guides','3D tracing guides'],['records','Bender records'],['slayer','Cobra Stay Slayer'],['rear','Installed stay pairs'],['hardware','Bosses, guides, reliefs and bridges'],['stock','Individual stock reports']]],
- ['Full scale',[['frame','Frame layout · 1:1'],['forkFull','Fork and bend planes · 1:1'],['rockerFull','Rocker plate pairs · 1:1'],['wraps','Paper wraps · 1:1'],['strips','Bend marking strips · 1:1'],['layouts','All four stays · 1:1']]]
+ ['Full scale',[['frame','Frame layout · 1:1'],['forkFull','Fork and bend planes · 1:1'],['rockerFull','Rocker plate pairs · 1:1'],['pivotBoard','Pivot board & cards · 1:1'],['wraps','Paper wraps · 1:1'],['strips','Bend marking strips · 1:1'],['layouts','All four stays · 1:1']]]
 ]
 const equal=(a:PackOptions,b:PackOptions)=>Object.keys(packDefault).every(k=>a[k as keyof PackOptions]===b[k as keyof PackOptions])
 export function PacketPicker({pack,update}:{pack:PackOptions,update:(value:PackOptions)=>void}){
@@ -60,7 +60,7 @@ export function PacketPicker({pack,update}:{pack:PackOptions,update:(value:PackO
   {groups.map(([header,rows])=><React.Fragment key={header}>
     <div className="packetGroup"><b>{header}</b><button type="button" className="textlink" aria-label={'Select all '+header} onClick={()=>update(Object.fromEntries(rows.map(([k])=>[k,true])))}>All</button>
      <button type="button" className="textlink" aria-label={'Clear '+header} onClick={()=>update(Object.fromEntries(rows.map(([k])=>[k,false])))}>None</button></div>
-    {rows.filter(([k])=>(!['rockers','rockerFull'].includes(k)||v.s.motion?.rockers?.length)&&(!['fork','forkFull'].includes(k)||v.doc.design.forkBuild)&&(!v.s.motion||!['rear','layouts','slayer'].includes(k))).map(([field,label])=><React.Fragment key={field}>
+    {rows.filter(([k])=>(k!=='pivotBoard'||v.s.motion)&&(!['rockers','rockerFull'].includes(k)||v.s.motion?.rockers?.length)&&(!['fork','forkFull'].includes(k)||v.doc.design.forkBuild)&&(!v.s.motion||!['rear','layouts','slayer'].includes(k))).map(([field,label])=><React.Fragment key={field}>
       <Switch label={v.s.motion&&field==='gaps'?'Suspension study & sweep':field==='layouts'&&opts.scope!=='all'?'Selected stays · 1:1':label} value={opts[field]} set={on=>update({[field]:on})}/>
       {field==='passes'&&opts.passes&&<small>Starts at A if available. For B first, use Notching → Pass order.</small>}
       {field==='wraps'&&opts.wraps&&<>

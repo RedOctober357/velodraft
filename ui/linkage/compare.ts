@@ -46,7 +46,7 @@ function column(raw:string,axis:Axis,center:boolean){
  return id
 }
 // Quoted fields support CSV exports. Comma decimals require tab or semicolon separators.
-function split(line:string,sep:string){
+export function split(line:string,sep:string){
  let q=false,s='',cells:string[]=[]
  for(let i=0;i<line.length;i++){
    if(line[i]==='"'){

@@ -69,7 +69,7 @@
       "seatMode": "cc or ct controls interpretation of seatLength"
     },
     "hoods": "Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
-    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Use shock_fit to list shock projection IDs or pass a reference to compare mounting positions. Check trial dimensions before preview_changes. Search offline sources with pivot_bearings. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Use hardware.banks to specify bearing and count at a pivot. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
+    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Use shock_fit to list shock projection IDs or pass a reference to compare mounting positions. Check trial dimensions before preview_changes. Search offline sources with pivot_bearings. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Use hardware.banks to specify bearing and count at a pivot. Use pivot_board for fixed anchors, rigid card centers and checks of measured pivot XY. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
     "mounts": "Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "reliefs": "Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "routes": "Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. Use service bottle only with kind boss. For rows, repeat with the required pitch and use (360 - clock) mod 360 for opposite stays. ST ports and bosses reduce available post insertion unless flush is measured.",
@@ -4560,6 +4560,79 @@
           "wheelbase": 1168.2677834644635
         }
       ],
+      "board": {
+        "cards": [
+          {
+            "centers": {
+              "A": [
+                0.0,
+                0.0
+              ],
+              "B": [
+                386.50485119853283,
+                0.0
+              ]
+            },
+            "key": "AB",
+            "name": "Lower arm",
+            "pins": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "centers": {
+              "B": [
+                0.0,
+                0.0
+              ],
+              "C": [
+                378.90500128660216,
+                0.0
+              ],
+              "R": [
+                -0.8656523373569911,
+                38.2655281687164
+              ]
+            },
+            "key": "BCR",
+            "name": "Axle carrier",
+            "pins": [
+              "B",
+              "C",
+              "R"
+            ]
+          },
+          {
+            "centers": {
+              "C": [
+                164.1493222648208,
+                0.0
+              ],
+              "D": [
+                0.0,
+                0.0
+              ],
+              "F": [
+                -1.4803594474058812,
+                -90.01560162497651
+              ]
+            },
+            "key": "DCF",
+            "name": "Rocker",
+            "pins": [
+              "D",
+              "C",
+              "F"
+            ]
+          }
+        ],
+        "fixed": [
+          "A",
+          "D",
+          "E"
+        ]
+      },
       "end": 2.2721377296710106,
       "eye": 210.0,
       "gaps": [
