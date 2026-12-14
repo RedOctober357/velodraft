@@ -28,7 +28,7 @@ function summary({shop:s,print:p,packets,rack,printers,book}:Snapshot){
   ['Printer profiles',printers?printers.items.length+' profiles · '+(selectedPrinter(printers)?.name||'None selected'):'Keep local profiles'],
   ['Drawing',p.paper+' · '+p.margin+' mm margin'],
   ['Packet presets',packets?packets.presets.length+' named · '+(packets.selected?'custom default':'standard default'):'Keep local presets'],
-  ['Private records',book?book.bends.length+' offcuts · '+book.calibrations.length+' calibrations · '+book.scale.length+' weigh-ins · '+(book.drafts?.length||0)+' estimates · '+(book.quotes?.length||0)+' quotes · '+(book.jobs?.length||0)+' jobs':'Keep local records'],
+  ['Private records',book?book.bends.length+' offcuts · '+book.calibrations.length+' calibrations · '+book.scale.length+' weigh-ins · '+(book.drafts?.length||0)+' estimates · '+(book.quotes?.length||0)+' quotes · '+(book.jobs?.length||0)+' jobs · '+(book.rates?.length||0)+' rates':'Keep local records'],
   ['Title block',p.stamp||'Empty']
  ]
 }
@@ -82,7 +82,7 @@ export function Workshop(){
    <div className="pad stack">
     {target?<p>Review the replacement settings. Velodraft saves the previous setup on this PC before switching. Your drawing and its tube radii stay the same.</p>:
      <p>Move your dies, test readings, fixture profiles, tube inventory, saw rack, packet presets and printer measurements together. Shop notes are included. Designs, rider records and folder paths stay separate.</p>}
-    {!target&&<label className="benchCheck"><input type="checkbox" checked={privateData} onChange={e=>include(e.target.checked)}/>Include private shop records (measurements, estimates and jobs)</label>}
+    {!target&&<label className="benchCheck"><input type="checkbox" checked={privateData} onChange={e=>include(e.target.checked)}/>Include private shop records (measurements, rates, estimates and jobs)</label>}
     {target?.book&&<Hint warning>Restoring replaces private records on this PC. The prior records will be backed up locally first.</Hint>}
     {error&&<Hint warning>{error}</Hint>}
     {previous&&!target&&<div className="row"><span className="grow">Restored. A local backup is available.</span><Button icon={RotateCcw} disabled={busy} onClick={()=>{fail('');preview(previous)}}>Review previous setup</Button></div>}

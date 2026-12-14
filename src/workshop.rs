@@ -261,9 +261,10 @@ fn estimate(v:&Value,frozen:Option<&Value>)->Check{
     let rows=v["rows"].as_array().ok_or("Missing estimate lines.")?;
     if rows.is_empty(){return Err("Empty estimate.".into())}
     for line in rows{
-        fields(line,"cost line","key identity group label unit qty rate source revision ref actualQty actualRate length allocated hold custom")?;
+        fields(line,"cost line","key identity group label unit qty rate source revision ref actualQty actualRate length allocated hold custom match")?;
         if !ids.insert(text(line,"key",256,true)?){return Err("Duplicate cost line.".into())}
         text(line,"identity",300,true)?;
+        if line.get("match").is_some(){rates::spec(line)?;}
         for k in ["source","label","revision","ref","hold"]{text(line,k,1000,false)?;}
         options(line,"group","Stock Frame Components Labor Services Overhead")?;
         options(line,"unit","each m h lot pair")?;
@@ -316,8 +317,10 @@ fn costing(v:&Value)->Check{
     Ok(())
 }
 mod jobs;
+mod rates;
 fn book(v:&Value)->Check{
-    fields(v,"workshop records","version bends scale calibrations drafts quotes jobs")?;
+    fields(v,"workshop records","version bends scale calibrations drafts quotes jobs rates")?;
+    if let Some(saved)=v.get("rates"){rates::validate(saved)?;}
     if let Some(jobs)=v.get("jobs"){jobs::validate(jobs)?;}
     costing(v)?;
     if v["version"]!=1{return Err("Unsupported workshop record version.".into())}

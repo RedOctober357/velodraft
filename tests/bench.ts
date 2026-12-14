@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Doc,firstPrefs} from '../ui/types'
 import {partKey} from '../ui/cost'
 import {buildSpec} from '../ui/print/spec'
+import {checkRates} from './rates'
 import {newLot} from '../ui/rack'
 import {costSummary,charge,numeric,initialEstimate,refresh,estimateCsv,freeze,publicQuote,lineCost,stockMode,emptyLine} from '../ui/cost'
 const call=(cmd:string,args:Record<string,unknown>)=>{
@@ -59,6 +60,7 @@ function costs(){
  console.log('PASS Integer costing · offcuts, allocated bars, frozen records, price math, replacement rates and privacy')
 }
 costs()
+checkRates(call)
 import {newJob,prepareJob,lastSetup,standardMethod,recordWork,statuses,setupDiff,tag,changeJob,jobSteps} from '../ui/jobs'
 import {revisionPlan} from '../ui/print/changes'
 import {traveler} from '../ui/print/traveler'

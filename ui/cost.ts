@@ -2,7 +2,7 @@ import {modelName,fitting} from './linkage/fit'
 import type {Doc,Schedule,Scene} from './types'
 import {profile,shopName} from './types'
 import {fileKey,stamp,today,uid} from './bench'
-import {Plan,rackPlan,sectionText,StockRack} from './rack'
+import {Plan,rackPlan,rackProfile,sectionText,StockRack} from './rack'
 import {compact} from './math'
 import {csv} from './output/tables'
 import {selectedPart,Family} from './partData'
@@ -18,7 +18,7 @@ export const units=['each','m','h','lot','pair']
 export type CostLine={
  key:string,identity:string,group:Category,label:string,unit:string,qty:number,rate:number|null,
  source:string,revision:string,ref:string,actualQty:number|null,actualRate:number|null,
- length?:number,allocated?:number,hold?:string,custom?:boolean
+ length?:number,allocated?:number,hold?:string,custom?:boolean,match?:string
 }
 export type Estimate={
  key:string,project:string,name:string,revision:string,basis:string,date:string,money:string,mode:PriceMode,
@@ -121,17 +121,41 @@ export const basis=(ctx:CostContext)=>stamp([ctx.doc.design,ctx.doc.hardware.cho
  Object.entries(ctx.runs).map(([id,sc])=>[id,sc.cutLength,sc.total,sc.provisional]).sort()])
 const mm=(v:number)=>compact(v,2)+' mm'
 const lengthQ=(n:number)=>Math.max(0,Math.ceil(n-1e-7))
+// Price matching also guards edited specifications that share a catalog ID.
+// Quantities, ride position and appearance are deliberately not SKU keys.
+export function priceSpec(doc:Doc,slot:string,identity:string){
+ const extra:Record<string,RegExp>={
+  'tube.bb':/^(bbWidth|bbStandard)$/, 'tube.ht':/^(headLength|headProfile|upperBore|lowerBore|headWaist|headTransition)$/,
+  headset:/^(headset|steerer|crownRace|lowerBore|upperBore|lowerStack|upperStack)$/,
+  fork:/^(fork.*|steerer|stanchion|rake|travel|crownDepth)$/,
+  stem:/^(stem.*|barClamp|steerer|collar|collarDia)$/,bar:/^bar(Stock|Clamp|Rise|Style|Drop|Reach|Sweep|Upsweep|Straight|Width)$/,
+  grips:/^gripWidth$/,frontWheel:/^front(Bsd|Hub|Rim.*|Spokes|Erd|Axle|Pattern|Cross.*|NativeRotor|Pd|Pn|Fd|Fn)$/,
+  rearWheel:/^(rear(Bsd|Rim.*|Spokes|Erd|Axle|Pattern|Cross.*|NativeRotor|Pd|Pn|Fd|Fn)|hubWidth|freehub)$/,
+  frontTire:/^front(Bsd|Tire|Dia)$/,rearTire:/^rear(Bsd|Tire|Dia)$/,
+  cranks:/^(crank|crankMount|crankBcd|crankBolts|spindle|qFactor|arm|pedalHoles)$/,
+  rings:/^(crankMount|ring.*|innerRingDia|thirdRingDia|chainLine|chainPitch)$/,bbUnit:/^(bbStandard|bbWidth|spindle)$/,
+  pedals:/^pedal(Height|Stack|Width)$/,cassette:/^(cassette|freehub|gearCount|bigCog|smallCog)$/,
+  rearMech:/^(mechModel|derailleur|hanger|gearCount|bigCog|shiftControl)$/,shift:/^(shiftControl|mechModel|gearCount)$/,
+  brakes:/^(brakes|rearBrakeMount|frontBrakeMount)$/,rearRotor:/^(rearRotor.*|rotorThick)$/,frontRotor:/^(frontRotor.*|rotorThick)$/,
+  post:/^post(Dia|Type|Length|Shim|Travel|Stack|Setback)$/,remote:/^postType$/,clamp:/^seat(Clamp|Collar.*)$/,
+  saddle:/^saddle(Depth|Length|Rails)$/,dropouts:/^(dropoutType|sliderModel|rearAxle|axleThread|hanger|hubWidth|rearBrakeMount)$/
+ }
+ const filter=extra[slot],g=doc.design.g
+ const detail=filter?Object.fromEntries(Object.entries(g).filter(([k])=>filter.test(k))):null
+ const other=slot==='fittings'?[doc.design.mounts,doc.design.routes]:slot.startsWith('tube.')?rackProfile(profile(doc.design,slot.slice(5))):null
+ return stamp([slot,identity,detail,other])
+}
 export function makeLines(ctx:CostContext,plan:Plan=rackPlan(ctx)){
  const {doc,s}=ctx,rev=doc.revision
  const output:CostLine[]=[]
- const stock=(key:string,description:string,ref:string,source:string,full:number,used:number,spec:unknown,hold?:string)=>{
+ const stock=(key:string,description:string,ref:string,source:string,full:number,used:number,spec:unknown,profile:unknown,hold?:string)=>{
     const length=lengthQ(full),allocated=lengthQ(used)
-    output.push({...emptyLine('Stock',description,rev,key,source,'m',length),identity:stamp([key,spec]),ref,length,allocated,hold})
+    output.push({...emptyLine('Stock',description,rev,key,source,'m',length),identity:stamp([key,spec]),match:stamp(['stock',profile]),ref,length,allocated,hold})
  }
  for(const bar of plan.bars){
     const {lot,number}=bar
     stock('bar.'+lot.key+'.'+number,lot.name+' #'+number,bar.parts.map(p=>shopName(p.item.id)).join(' + ')+' · '+mm(bar.left)+' offcut',
-      'Stock rack',lot.length,lot.length-bar.left,lot.key)
+      'Stock rack',lot.length,lot.length-bar.left,lot.key,rackProfile(lot))
  }
  for(const r of plan.needs){
     if(r.group)continue
@@ -142,7 +166,7 @@ export function makeLines(ctx:CostContext,plan:Plan=rackPlan(ctx)){
       !stockLot&&!r.t.stock?'No purchased length recorded. Using blank length.':r.source?.proposal?'Rack proposal. Confirm stock.':''
     const loss=stockLot?.loss??(r.t.stock?r.t.loss:0)
     stock('tube.'+r.id,shopName(r.id),sectionText(r.t)+' · '+mm(length)+' blank',stockLot?.name??(r.t.spec||'Drawing'),paid,length+loss,
-       [sectionText(r.t),r.t.spec,stockLot?.key],held)
+       [sectionText(r.t),r.t.spec,stockLot?.key],rackProfile(stockLot??r.t),held)
  }
  for(const i of s.weights.items){
     if(i.key.startsWith('tube.')&&!['tube.bb','tube.ht'].includes(i.key))continue
@@ -151,7 +175,8 @@ export function makeLines(ctx:CostContext,plan:Plan=rackPlan(ctx)){
     const tube=i.key.startsWith('tube.')?profile(doc.design,i.key.slice(5)):undefined
     const group=i.frame?(i.key==='finish'?'Services':'Frame'):'Components'
     const line=emptyLine(group,i.key==='fork'&&doc.design.forkBuild?'Fork hardware':i.label,rev,i.key,tube?.spec||'Drawing')
-    output.push({...line,...part,...tube?{ref:sectionText(tube),identity:stamp([i.key,tube.spec,sectionText(tube)])}:{}})
+    const item={...line,...part,...tube?{ref:sectionText(tube),identity:stamp([i.key,tube.spec,sectionText(tube)])}:{}}
+    output.push({...item,match:priceSpec(doc,i.key,item.identity)})
  }
  for(const name of labor)output.push(emptyLine('Labor',name,rev,'labor.'+name,'Shop','h',0))
  for(const [group,key,name] of [['Frame','consumables','Joining supplies'],['Services','outside','Subcontract work'],['Overhead','overhead','Shop overhead'],['Overhead','freight','Freight']] as const){
@@ -163,7 +188,7 @@ export function refresh(e:Estimate,ctx:CostContext):Estimate{
  const before=new Map(e.rows.map(r=>[r.key,r]))
  const next=makeLines(ctx).map(l=>{
    const old=before.get(l.key)
-   const price=old?.identity===l.identity?old:undefined
+   const price=old?.identity===l.identity&&(!old.match||old.match===l.match)?old:undefined
    const qty=l.group==='Stock'?(e.stock==='allocated'?l.allocated!:l.length!):price?.qty??l.qty
    return {...l,qty,...price?{source:price.source,rate:price.rate,actualQty:price.actualQty,actualRate:price.actualRate}:{}}
  })

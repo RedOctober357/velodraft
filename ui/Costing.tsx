@@ -7,24 +7,12 @@ import {saveOutput} from './bridge'
 import {Field,Tiles} from './Measurements'
 import {compact,fmt} from './math'
 import {journal,fileKey,uid} from './bench'
-import {CostLine,Estimate,groups,units,numeric,currencyCodes,formatCost,cash,quantity,scoped,lineCost,costSummary,emptyLine,initialEstimate,refresh,stockMode,freeze,estimateCsv,publicQuote} from './cost'
+import {CostLine,Estimate,groups,units,currencyCodes,formatCost,cash,quantity,scoped,lineCost,costSummary,emptyLine,initialEstimate,refresh,stockMode,freeze,estimateCsv,publicQuote} from './cost'
 import {customerPdf} from './print/quote'
 
-function Entry({label,v,on,places=2,empty=false,placeholder,limit=1e9,locked=false}:{label:string,v:number|null,on:(n:number|null)=>void,places?:number,empty?:boolean,placeholder?:string,limit?:number,locked?:boolean}){
- const {say}=useV()
- const text=v==null?'':places===3?quantity(v):formatCost(v)
- const [draft,edit]=useState<string>()
- return <input type="text" className={'benchInput costNum '+(v==null&&!locked?'unset':'')} inputMode="decimal" aria-label={label} value={draft??text}
-    placeholder={placeholder} readOnly={locked} onFocus={e=>e.target.select()} onChange={e=>edit(e.target.value)} onBlur={e=>{
-       const n=numeric(e.target.value,places,limit)
-       edit(undefined)
-       if(n===null&&!empty||Number.isNaN(n)){say('Check '+label+'. Enter a positive amount or zero with up to '+places+' decimal places.','error');return}
-       if(n!==v)on(n)
-    }} onKeyDown={e=>{
-      if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}
-      if(e.key==='Escape'){e.stopPropagation();edit(undefined);e.currentTarget.value=text;e.currentTarget.blur()}
-    }}/>
-}
+import {Entry} from './ShopAmounts'
+import {RateBook} from './RateBook'
+import {keepActual,rateMatch} from './rateHistory'
 const publicTitle=(scope:string)=>scope==='full'?'Custom complete bicycle':'Custom bicycle frame'
 export function Costing(){
  const v=useV(),book=journal(v.prefs),{doc,s}=v,runs=useSchedule()
@@ -36,11 +24,21 @@ export function Costing(){
  const current=drafts.find(e=>e.project===key)
  const ctx=useMemo(()=>({doc,s,runs,rack:v.prefs.stockRack}),[doc,s,runs,v.prefs.stockRack])
  const fresh=useMemo(()=>runs.st?refresh(initialEstimate(doc,v.path),ctx):undefined,[ctx,v.path])
- const e=quote?.record??current??fresh
+ // Older drafts do not have the stricter price match. Enrich only a bill
+ // that still belongs to the exact drawing and stock plan.
+ const live=useMemo(()=>{
+   if(!current||!fresh||current.basis!==fresh.basis)return current
+   const known=new Map(fresh.rows.map(l=>[l.key,l]))
+   return {...current,rows:current.rows.map(l=>{
+     const item=known.get(l.key)
+     return !l.match&&item?.match&&item.identity===l.identity?{...l,match:item.match}:l
+   })}
+ },[current,fresh])
+ const e=quote?.record??live??fresh
  if(!fresh||!e)return <section className="deskMain"><p>Reading tube lengths and the stock rack…</p></section>
  const pinned=!!quote,stale=!quote&&(e.basis!==fresh.basis||e.revision!==doc.revision||e.name!==doc.name)
  const t=costSummary(e),scope=scoped(e)
- const actual=page==='actual',publicView=page==='quote'
+ const ratesView=page==='rates'&&!pinned,actual=page==='actual',publicView=page==='quote'
  const lines=scope.filter(l=>group==='All'||l.group===group||group==='Missing'&&(actual?lineCost(l,true)==null:l.rate==null))
  const price=quote?.price??t.price,cost=quote?.cost??t.cost
  const prior=quotes.find(q=>q.record.project===key&&q.record.money===e.money)
@@ -73,17 +71,21 @@ export function Costing(){
  const request=(action:string,next:()=>void)=>{if(ask===action){next();confirm('')}else confirm(action)}
  const clean=(money:string)=>put({money,rows:e.rows.map(l=>({...l,rate:null,actualRate:null}))})
  const reuse=()=>{
-   const found=new Map(previous?.rows.map(l=>[l.identity,l]))
+   const found=new Map(previous?.rows.map(l=>[rateMatch(l),l]))
    put({rows:e.rows.map(l=>{
-     const old=found.get(l.identity)
-     return l.rate==null&&old?.rate!=null&&l.unit===old.unit?{...l,rate:old.rate,source:old.source}:l
+     const old=found.get(rateMatch(l))
+     return scope.includes(l)&&!l.custom&&l.rate==null&&old?.rate!=null&&l.unit===old.unit?{...l,rate:old.rate,source:old.source}:l
    })})
  }
  const unpriced=lines.filter(l=>l.rate==null).length
  const reviewed=!stale&&!pinned&&price!=null&&!!e.title.trim()&&!!e.date
- const actualDelta=cost==null||t.unrecorded.length?null:t.actual-cost
+ const actualDelta=cost==null||t.unpriced.length||t.overflow||t.unrecorded.length?null:t.actual-cost
  const scopeText=e.scope==='frame'?'Frame only':'Complete bike'
  const balance=price!=null&&cost!=null?price-cost:null
+ const views=<Segment label="Estimate view" value={page} options={[[ 'estimate','Estimate'],['actual','Actuals'],...pinned?[]:[['rates','Rates'] as const],['quote','Customer quote']]} onChange={n=>{show(n);filter('All');confirm('')}}/>
+ if(ratesView&&!stale)return <RateBook key={e.key} tabs={views} estimate={e} rates={book.rates??[]}
+    apply={next=>{put({rows:next.rows});show('estimate');filter('All');v.say('Selected rates and times applied to this bill.','ok')}}
+    keep={rates=>v.pref({book:{...book,rates}})}/>
  return <div className="deskSplit costing">
   <aside className="deskRail">
     <div className="benchHead"><h3>{pinned?'Frozen quotation':'Working estimate'}</h3><LockKeyhole size={16}/></div>
@@ -108,21 +110,23 @@ export function Costing(){
      <hr/>
      <div className="benchHead"><label>Hourly rate</label><Entry label="Hourly rate" v={labor} empty on={setLabor} placeholder="Unset"/></div>
      <Button disabled={labor==null} onClick={()=>put({rows:e.rows.map(l=>l.group==='Labor'&&l.rate==null?{...l,rate:labor}:l)})}>Fill missing labor rates</Button>
-     {previous&&<Button onClick={reuse}>Reuse matching rates</Button>}
+     {ask==='reuse'&&<Hint>Fill missing matching prices from {previous?.name} · Rev {previous?.revision}. To compare suppliers or dates, open Rates.</Hint>}
+     {previous&&<Button disabled={stale} onClick={()=>request('reuse',reuse)}>{ask==='reuse'?'Confirm matching rates':'Reuse matching rates'}</Button>}
      <Field label="Private shop notes" value={e.privateNote} set={privateNote=>put({privateNote})} length={450}/>
      <small>The estimate stays on this PC. Include private records in Shop backups to move it. Saving a bike carries no prices.</small>
     </>}
   </aside>
-  <div className="deskMain">
+  <div className="deskMain" key={page}>
    <div className="benchHead">
-    <Segment label="Estimate view" value={page} options={[[ 'estimate','Estimate'],['actual','Actuals'],['quote','Customer quote']]} onChange={n=>{show(n);filter('All');confirm('')}}/>
-    <div className="benchBtns">
+    {views}
+    {!ratesView&&<div className="benchBtns">
      <Button icon={Table2} disabled={busy} onClick={()=>output(false)}>Private CSV</Button>
      {pinned?<Button icon={FileDown} kind="primary" disabled={busy} onClick={()=>output(true)}>Customer PDF</Button>:
        <Button icon={LockKeyhole} kind="primary" disabled={!reviewed} onClick={()=>publicView?save():show('quote')}>{publicView?'Freeze quote':'Review quote'}</Button>}
-    </div>
+    </div>}
    </div>
    {stale&&<Hint warning>The drawing, stock plan or revision changed. Refresh replaces derived quantities, keeping rates on matching parts. Frozen records stay unchanged. <button className="linkBtn" onClick={()=>put(refresh(e,ctx))}>Refresh bill</button></Hint>}
+   {ratesView?<Hint>Refresh the working bill before comparing its specifications.</Hint>:<>
    {t.overflow&&<Hint warning>Check the quantities and prices. These values exceed the supported range.</Hint>}
    <section className="benchCard">
      <div className="benchHead"><h3>{scopeText} · {e.money}</h3><small>{pinned?quote.ref:scope.length+' lines · '+t.unpriced.length+' unpriced'} · {e.stock==='allocated'?'Consumed':'Purchased'} stock</small></div>
@@ -159,7 +163,7 @@ export function Costing(){
       </div>}
      </div>
      {ask==='zero'&&<Hint warning>All {unpriced} visible open rates will become deliberate zeros. Other rates and hidden lines stay unchanged. <button className="linkBtn" onClick={()=>confirm('')}>Cancel</button></Hint>}
-     <p>{actual?'Record actual usage per line. A blank actual rate uses the estimate. Stock waste applies to estimates only. Enter zero quantity for unused items.':
+     <p>{actual?'Record actual usage per line. A blank actual rate uses the estimate. When you change that estimate, recorded usage keeps its prior rate. Stock waste applies to estimates only. Enter zero quantity for unused items.':
        'Quantities are in meters, hours or the unit shown. Blank rates are unpriced. A zero means included. Edit a source for a supplier or receipt.'}</p>
      {!pinned&&!actual&&scope.some(l=>l.group==='Labor'&&l.qty===0)&&<small className="benchAmber">Labor starts at zero hours. Enter shop time for the operations you will charge.</small>}
      <div className="benchRows">
@@ -171,11 +175,11 @@ export function Costing(){
           {l.custom&&!pinned&&!actual?<input className="benchInput" aria-label="Custom line name" maxLength={100} value={l.label} onChange={x=>replace(l,{label:x.target.value})}/>:<b>{l.label}</b>}
           <small>{l.ref||l.group}</small>
           {pinned||actual?<small>{l.source}</small>:<input className="benchInput sourceField" aria-label={l.label+' source'} value={l.source} maxLength={140} onChange={x=>replace(l,{source:x.target.value})} placeholder="Supplier / source"/>}
-          {!actual&&!pinned&&l.group==='Stock'&&<button className="linkBtn" onClick={()=>replace(l,{rate:0,source:'Reused offcut'})}>Use offcut</button>}
+          {!actual&&!pinned&&l.group==='Stock'&&<button className="linkBtn" onClick={()=>replace(l,{...keepActual(l),rate:0,source:'Reused offcut'})}>Use offcut</button>}
          </td>
          <td><Entry label={l.label+(actual?' actual qty':' quantity')} places={3} v={qty} locked={pinned} empty={actual} on={value=>replace(l,actual?{actualQty:value}:{qty:value!})} placeholder={actual?quantity(l.qty):''}/></td>
          <td>{l.custom&&!actual&&!pinned?<select aria-label="Line unit" className="benchInput" value={l.unit} onChange={x=>replace(l,{unit:x.target.value,rate:null,actualQty:null,actualRate:null})}>{units.map(u=><option key={u}>{u}</option>)}</select>:l.unit}</td>
-         <td><Entry label={l.label+(actual?' actual rate':' rate')} v={rate} locked={pinned} empty on={value=>replace(l,actual?{actualRate:value}:{rate:value})} placeholder={actual&&l.rate!=null?formatCost(l.rate):'Unset'}/></td>
+         <td><Entry label={l.label+(actual?' actual rate':' rate')} v={rate} locked={pinned} empty on={value=>replace(l,actual?{actualRate:value}:{...keepActual(l),rate:value})} placeholder={actual&&l.rate!=null?formatCost(l.rate):'Unset'}/></td>
          <td className={n==null?'benchAmber':''}><b>{formatCost(n)}</b></td>
          <td>{actual?formatCost(n!=null&&est!=null?n-est:null):l.custom&&!pinned?<IconButton title="Remove custom cost" icon={Trash2} onClick={()=>put({rows:e.rows.filter(row=>row.key!==l.key)})}/>:null}</td>
         </tr>
@@ -183,6 +187,7 @@ export function Costing(){
      </div>
      {!lines.length&&<p>No matching lines.</p>}
    </section>}
+   </>}
   </div>
  </div>
 }
