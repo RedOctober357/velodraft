@@ -80,8 +80,8 @@ export function partKey(doc:Doc,slot:string){
  }
  const f=doc.design.forkBuild
  if(slot==='fork'&&f){
-   const hardware=[f.kind,f.dropout,g.forkHub,g.forkAxle,f.outset,f.rise,f.shift,f.bossWidth,f.bossDiameter,f.span,f.insertion]
-   return {identity:stamp([slot,hardware]),ref:[f.dropout==='socket'?'Socket ends':'End barrels',f.kind==='socket'?'Socket crown':'',g.forkHub+' mm'].filter(Boolean).join(' · ')}
+   const hardware=[f.kind,f.dropout,g.frontHub,g.frontAxle,f.outset,f.rise,f.shift,f.bossWidth,f.bossDiameter,f.span,f.insertion]
+   return {identity:stamp([slot,hardware]),ref:[f.dropout==='socket'?'Socket ends':'End barrels',f.kind==='socket'?'Socket crown':'',g.frontAxle+' × '+g.frontHub+' mm'].filter(Boolean).join(' · ')}
  }
  const a=doc.design.linkage
  if(a&&['linkStock','rockers','shock','pivotHardware','idler'].includes(slot)){

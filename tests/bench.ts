@@ -134,6 +134,14 @@ async function forkJob(){
  assert.equal(tag(job,'fc'),'Example-FC-R')
  const estimate=refresh(initialEstimate(d,'fork.velo'),ctx)
  assert.equal(estimate.rows.filter(l=>l.key==='fork'&&l.label==='Fork hardware').length,1)
+ const hardware=estimate.rows.find(l=>l.key==='fork')!
+ assert.match(hardware.ref,/15 × 110 mm/)
+ const swapped=call('update',{doc:d,patch:{g:{frontAxle:20}}})
+ const newAxle=scene(swapped)
+ const next=refresh(estimate,newAxle).rows.find(l=>l.key==='fork')!
+ assert.match(next.ref,/20 × 110 mm/)
+ assert.notEqual(hardware.identity,next.identity)
+ assert.notEqual(which('fs.fit').hash,jobSteps(newAxle,method).ops.find(o=>o.id==='fs.fit')!.hash)
  assert.equal(estimate.rows.filter(l=>l.key.startsWith('tube.f')).length,5)
  const backup={format:'velodraft.workshop',version:1,print:ctx.print,shop:ctx.shop,book:{version:1,jobs:[job],bends:[],scale:[],calibrations:[]}}
  assert.ok(setup.record.layout!.sections.includes('fork'))

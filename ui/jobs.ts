@@ -147,7 +147,7 @@ export function jobSteps(ctx:Batch,method:Method){
      }
    }
    const onFork=forkId(id),{g,forkBuild:f}=doc.design
-   const jig=onFork?[shop.forkJig||forkZero,s.m.forkAxial,s.m.forkAC,g.rake,g.forkHub,g.forkAxle,f?.kind,f?.dropout]:shop.jig
+   const jig=onFork?[shop.forkJig||forkZero,s.m.forkAxial,s.m.forkAC,g.rake,g.frontHub,g.frontAxle,f?.kind,f?.dropout]:shop.jig
    const mount=onFork?undefined:doc.design.linkage
    const support=mount?[mount.layout,mount.points,mount.hardware.offsets,mount.hardware.tab,mount.hardware.bearingOd]:undefined
    add('fit','Dry fit',[m.a,m.b,m.bends,ends,jig,isStay?doc.design.g.hubWidth:null,...support?[support]:[]],[onFork?'Confirm axle width, fork length and offset against the fork jig page.':'Confirm fixture settings, gaps and alignment against the jig page.'])
