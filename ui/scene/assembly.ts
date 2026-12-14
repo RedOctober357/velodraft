@@ -5,7 +5,7 @@ import {V,Pattern,TubeModel,Scene,activeIds,shopName} from '../types'
 import {add,sub,mul,len,pt,mid,unit,off,dist,cos,sin,clamp,O,fmt,compact} from '../math'
 import {asBuilt,X,Y,Z,axisCamera,Shell,member,transform,turn,Basis,fromBasis,color} from './model'
 import {flangeMesh} from './flange'
-import {wheel,fork,controls,steer,identity,crankset,annulus} from './parts'
+import {wheel,fork,controls,steer,identity,crankset,annulus,pipe} from './parts'
 import {tubePaint} from '../paint'
 import type {Camera,Marker} from './Viewer'
 import type {Chunk} from './render'
@@ -73,22 +73,31 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
      }
      const faces=cheeks(frame,h)
      for(const face of faces)plate(shell,face,face.ear?tubePaint(k,'ss'):'#35445b')
-     for(const b of [...frame.bars,...frame.shock]){
-       if(b.class==='plate'||b.class==='ear')continue
+     const pieces=[...frame.bars,...frame.shock]
+     for(let i=0;i<pieces.length;i++){
+       const b=pieces[i],next=pieces[i+1]
+       if(b.class==='plate'||b.class==='ear'||b.length<=.01)continue
        const tone=b.class==='body'?b.code==='ROD'?'#c69957':color.dark:linkPaint(k,b)
-       if(b.length>.01)shell.cylinder(b.start,b.end,b.radius,tone,20)
+       if(next&&next.code===b.code&&next.side===b.side&&dist(next.start,b.end)<.001){
+         // A lateral flare is one continuous tube, with no internal end caps.
+         pipe(shell,[[b.start,b.radius],[b.end,b.radius],[next.end,next.radius]],tone,24)
+         i++
+       }else shell.cylinder(b.start,b.end,b.radius,tone,24)
      }
      if(h.piggy&&frame.shock[2])shell.cylinder(frame.shock[0].start,frame.shock[2].start,6.5,color.dark,16)
      const p=frame.points
      shell.cylinder(xyz(p.E),xyz(p.F),Math.min(7.5,h.shaftDia/2),color.dark,20)
      for(const id of frame.pivots){
        const [a,b]=h.offsets[id],q=xyz(p[id])
-       const pad=Math.max(h.bearingWidth*h.bearingCount/4,...faces.filter(f=>f.id.includes(id)).map(f=>f.thickness/2))
+       const pad=Math.max(h.bearingWidth*h.bearingCount/4,h.od/2,...faces.filter(f=>f.id.includes(id)).map(f=>f.thickness/2))
        for(const z of [a,-b]){
          annulus(shell,q,h.bearingOd/2+2,h.bearingId/2,z,2*pad+1.4,color.dark,identity,32)
          annulus(shell,q,h.bearingOd/2-1,h.bearingId/2,z+Math.sign(z)*(pad+1),1.1,color.steel,identity,32)
        }
-       shell.cylinder(off(q,0,0,-b-pad-2),off(q,0,0,a+pad+2),h.bearingId/2,color.band,16)
+       // The two outboard banks are not a cross-brace through the wheel.
+       // Only fixed frame pivots have a shared symbolic shaft here.
+       if(['A','D','G'].includes(id))shell.cylinder(off(q,0,0,-b-pad-2),off(q,0,0,a+pad+2),h.bearingId/2,color.band,16)
+       else for(const z of [a,-b])shell.cylinder(off(q,0,0,z-pad-2),off(q,0,0,z+pad+2),h.bearingId/2,color.band,16)
      }
      for(const id of ['E','F'] as const){
        const q=xyz(p[id]),gap=h[id==='E'?'gapE':'gapF']/2

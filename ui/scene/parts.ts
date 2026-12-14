@@ -39,7 +39,7 @@ export function annulus(shell:Shell,c:V,r:number,inner:number,z:number,t:number,
  revolved(shell,c,[[r,u],[a,u],[a,v],[r,v]],tone,transform,n)
 }
 type Joint=[V,number]
-function pipe(s:Shell,points:Joint[],tone:string,steps=20){
+export function pipe(s:Shell,points:Joint[],tone:string,steps=20){
  let prev:V[]|undefined,normal=Y
  points.forEach(([p,r],i)=>{
    const dir=unit(sub(points[Math.min(i+1,points.length-1)][0],points[Math.max(i-1,0)][0]))
