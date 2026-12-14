@@ -1,0 +1,21 @@
+.repeatPanel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;container-type:inline-size}
+.repeatPanel .benchCard{overflow-wrap:anywhere;gap:9px;padding:13px}
+.repeatPanel .benchTable :is(td,th){padding:7px 9px}
+.repeatSelect{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.repeatSelect .selectfield{min-width:0;max-width:100%}
+.repeatSelect .selectfield:nth-child(2){min-width:125px;max-width:200px}
+.repeatPanel .benchTable tr[data-ref=true]{background:var(--tint)}
+.repeatPanel .benchTable :is(td,th):not(:first-child){white-space:nowrap}
+.repeatPanel .benchTable .btn{font-size:12px}
+.repeatChart{background:var(--paper);border:1px solid var(--soft);border-radius:11px;padding:11px 15px}
+.repeatChart svg{display:block;max-width:730px;margin:auto}
+.repeatChart svg text{fill:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.repeatChart svg .plotSub{font-size:11.5px}
+.repeatChart small{font-size:11.6px}
+@container (max-width:630px){
+ .repeatSelect{grid-template-columns:minmax(0,1fr)}
+ .repeatChart{padding:8px}
+ .repeatChart svg text{font-size:15px}
+ .repeatChart svg .plotSub{font-size:13px}
+ .repeatPanel .segments button{font-size:12px;padding:6px 8px}
+}

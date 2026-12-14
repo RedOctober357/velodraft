@@ -335,7 +335,8 @@ fn book(v:&Value)->Check{
             match k{
                 "bends"=>{
                     samples.insert(id);
-                    fields(row,"test bend","key date recorded machine die groove nominal material height width wall clock from plane loaded released radius pointer lead method note check retired")?;
+                    fields(row,"test bend","key date recorded machine die groove nominal material height width wall clock from plane loaded released radius pointer lead method note check retired lot")?;
+                    text(row,"lot",120,false)?;
                     for n in ["recorded","machine","die","groove","material","method"]{text(row,n,200,true)?;}
                     text(row,"note",500,false)?;
                     options(row,"from","A B")?;

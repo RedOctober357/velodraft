@@ -27,7 +27,7 @@ export type Rig={
 }
 export type BendLog=Rig&{
  key:string,date:string,loaded:number,released:number,radius:number,pointer:number,lead:number,method:string,note:string,
- check:boolean,retired?:string,recorded:string
+ check:boolean,retired?:string,recorded:string,lot?:string
 }
 export type Calibration={key:string,date:string,samples:string[],prior:Die,profile:Die,at:string}
 export const inclusions=['Dropouts','Axles','Hanger','Cable fittings','Bottle bolts','Bearings','Collar','Link hardware','Shock']
@@ -48,14 +48,20 @@ const round=(n:number)=>Number(n.toFixed(6))
 export const extent=(v:number[])=>[Math.min(...v),Math.max(...v)] as const
 
 export function badSample(s:BendLog){
+ if(lotOf(s).length>120||/[\u0000-\u001f\u007f-\u009f]/.test(s.lot??''))return 'Use a short lot number on one line.'
  if(!s.machine.trim()||!s.die||!s.groove.trim()||!s.date||!s.method.trim()||!s.material.trim()||s.material==='Any')return 'Include the machine, tool, groove, date, material and measurement method.'
  if(![s.height,s.width,s.wall,s.radius,s.nominal,s.loaded,s.released,s.lead,s.pointer,s.plane].every(Number.isFinite)||
    Math.min(s.height,s.width)<=s.wall*2||s.wall<=0||Math.max(s.height,s.width)>=2*s.radius||s.lead<0||s.pointer<0||
    s.loaded<=0||s.loaded>=180||s.released<=0||s.released>=180||Math.abs(s.pointer-s.lead)>300)return 'Check the tube section, measured radius, angles and pointer distances.'
  return ''
 }
-export function fitRig(observations:BendLog[],r:Rig){
- const related=observations.filter(o=>!o.retired&&rigKey(o)===rigKey(r))
+export const lotOf=(s:Pick<BendLog,'lot'>)=>s.lot?.trim()??''
+export const fitGroup=(s:Pick<BendLog,'lot'|'method'>)=>JSON.stringify([lotOf(s),s.method.trim()])
+export function fitRig(observations:BendLog[],r:Rig,scope?:Pick<BendLog,'lot'|'method'>){
+ const key=rigKey(r),group=scope?fitGroup(scope):undefined
+ const related=observations.filter(o=>!o.retired&&rigKey(o)===key&&(group==null||fitGroup(o)===group))
+ // Never pool a different tube lot or measurement method in a correction.
+ if(!scope&&new Set(related.map(fitGroup)).size>1)return
  const training=related.filter(o=>!o.check)
  if(training.length<2)return
  const angles=training.map(o=>o.released),[low,high]=extent(angles)
@@ -72,7 +78,8 @@ export function fitRig(observations:BendLog[],r:Rig){
  const deviations=training.map(s=>Math.abs(predict(s.released)-s.loaded))
  const latest=training.map(s=>s.recorded).sort().at(-1)!
  const lastDate=training.map(s=>s.date).sort().at(-1)!
- const test=related.find(s=>s.check&&s.recorded>latest&&s.date>=lastDate&&s.released>=low-1e-5&&s.released<=high+1e-5)
+ const test=related.filter(s=>s.check&&s.recorded>latest&&s.date>=lastDate&&s.released>=low-1e-5&&s.released<=high+1e-5)
+   .sort((a,b)=>b.recorded.localeCompare(a.recorded))[0]
  return {training,low,high,percent,comp,adjust,radius,error,predict,test,max:Math.max(...deviations),
    prediction:test?{turn:(test.loaded-comp)/(1+percent/100),lead:test.pointer-adjust,radius}:undefined}
 }

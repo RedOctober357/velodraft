@@ -8,7 +8,8 @@ import {bendOrder,dieInfo} from './shop'
 import {savedDie} from './tooling'
 import {compact,fmt,signed} from './math'
 import {rpc,solveDesign,errorText} from './bridge'
-import {BendLog,Rig,ScaleLog,fitRig,rigKey,retireBend,badSample,extent,today,uid,journal,correction,frameKey,matching,inclusions} from './bench'
+import {Repeatability} from './Repeatability'
+import {BendLog,Rig,ScaleLog,fitRig,fitGroup,lotOf,rigKey,retireBend,badSample,extent,today,uid,journal,correction,frameKey,matching,inclusions} from './bench'
 
 export function Field({label,value,set,length=100,type='text',placeholder,disabled=false}:{label:string,value:string,set:(s:string)=>void,length?:number,type?:string,placeholder?:string,disabled?:boolean}){
  return <label className="benchField"><span>{label}</span><input disabled={disabled} type={type} value={value} aria-label={label} maxLength={length} onChange={e=>set(e.target.value)} placeholder={placeholder}/></label>
@@ -134,7 +135,7 @@ function useOffcutPreview(id:string,at:number,die?:Die){
  },[doc,token])
  return preview?.token===token?preview:undefined
 }
-const emptyReading=()=>({date:today(),loaded:0,released:0,radius:0,pointer:0,lead:0,method:'Digital gauge and chord / rise',note:'',check:false})
+const emptyReading=()=>({date:today(),loaded:0,released:0,radius:0,pointer:0,lead:0,method:'Digital gauge and chord / rise',lot:'',note:'',check:false})
 export function Offcuts(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,book=journal(prefs),runs=useSchedule()
  const dies=shop.dies.filter(d=>!d.window)
@@ -144,14 +145,16 @@ export function Offcuts(){
  const [filled,init]=useState(false),[all,showAll]=useState(false)
  const [agreed,agree]=useState(false),[defaultOn,setDefault]=useState(false)
  const [fields,set]=useState(emptyReading)
+ const [page,tab]=useState<'log'|'repeat'>('log')
  const [key,assign]=useState(uid)
  const update=(p:Partial<Rig>)=>{select({...initial,rig:{...rig,...p}});agree(false);init(true)}
  const load=(id:string,n:number)=>{select(selection(v,id,n,runs[id]));init(true);agree(false)}
  useEffect(()=>{if(!filled&&runs[id])load(id,at)},[runs[id],id,at,filled])
  const die=dies.find(d=>d.id===rig.die)
- const same=book.bends.filter(r=>rigKey(r)===rigKey(rig))
- const rows=all?book.bends:same
- const fit=useMemo(()=>fitRig(book.bends,rig),[book.bends,rig])
+ const related=useMemo(()=>{const key=rigKey(rig);return book.bends.filter(r=>rigKey(r)===key)},[book.bends,rig])
+ const same=useMemo(()=>{const key=fitGroup(fields);return related.filter(r=>fitGroup(r)===key)},[related,fields.method,fields.lot])
+ const rows=all?book.bends:related
+ const fit=useMemo(()=>fitRig(same,rig),[same,rig])
  const candidate=die&&fit&&!fit.error?correction(die,rig,fit,key):undefined
  const preview=useOffcutPreview(id,at,candidate)
  const row:BendLog={...rig,...fields,key:'',recorded:''}
@@ -160,7 +163,7 @@ export function Offcuts(){
  const missing=!preview?.patch||!!preview.error||!!preview.checks?.length
  const record=()=>{
    if(invalid)return
-   v.pref({book:{...book,bends:[{...row,key:uid(),recorded:new Date().toISOString()},...book.bends]}})
+   v.pref({book:{...book,bends:[{...row,lot:lotOf(row)||undefined,method:row.method.trim(),key:uid(),recorded:new Date().toISOString()},...book.bends]}})
    set({...fields,note:'',loaded:0,released:0,radius:0,check:false});agree(false)
  }
  const adopted=!!fit?.test&&book.calibrations.some(c=>c.samples.includes(fit.test!.key))
@@ -175,7 +178,17 @@ export function Offcuts(){
    if(apply&&preview?.patch)v.patch(preview.patch,true,doc)
    agree(false);assign(uid());v.say('Saved a new measured profile. Earlier settings remain in the log.','ok')
  }
- const field=(p:Partial<typeof fields>)=>set(o=>({...o,...p}))
+ const field=(p:Partial<typeof fields>)=>{
+   if(p.lot!==undefined||p.method!==undefined)agree(false)
+   set(o=>({...o,...p}))
+ }
+ const recall=(s:BendLog,repeat=false)=>{
+   const {machine,die,groove,nominal,material,height,width,wall,from,plane,clock}=s
+   update({machine,die,groove,nominal,material,height,width,wall,from,plane,clock})
+   set({...emptyReading(),lot:lotOf(s),method:s.method,...repeat?{loaded:s.loaded,pointer:s.pointer}:{}})
+   showAll(false);tab('log')
+   document.querySelector('.deskRail input[aria-label="Loaded angle"]')?.scrollIntoView({block:'center'})
+ }
  const radiusRange=fit?extent(fit.training.map(r=>r.radius)):null
  const test=fit?.test,pred=fit?.prediction
  const stage=rows.length?'Matching observations':'Start with two offcuts'
@@ -206,26 +219,32 @@ export function Offcuts(){
     <NumberBox label="Measured lead" min={0} max={10000} v={fields.lead} set={lead=>field({lead})}/>
     <small>Measure both distances from the same end. The lead runs to the start tangent. Equal readings give no pointer correction.</small>
     <Field label="Measurement method" value={fields.method} set={method=>field({method})}/>
-    <Field label="Lot or notes" value={fields.note} set={note=>field({note})} length={300}/>
+    <Field label="Stock lot" value={fields.lot} set={lot=>field({lot})} length={120} placeholder="Optional · e.g. Heat 716"/>
+    <Field label="Offcut notes" value={fields.note} set={note=>field({note})} length={300}/>
     {invalid&&<small>{invalid}</small>}
     <Button kind="primary" icon={ClipboardPlus} disabled={!!invalid} onClick={record}>Record offcut</Button>
    </aside>
-   <div className="deskMain">
+   <div className="deskMain" key={page}>
+    <div className="benchHead"><Segment label="Offcut view" value={page} onChange={tab} options={[[ 'log','Correction & log'],['repeat','Repeatability']]}/>
+      <small>{lotOf(fields)?'Lot '+lotOf(fields):'No lot recorded'} · {same.filter(s=>!s.retired).length} matching {same.filter(s=>!s.retired).length===1?'reading':'readings'}</small>
+    </div>
+    {page==='repeat'?<Repeatability rig={rig} die={die?.name||'Nominal form'} log={book.bends} recall={s=>recall(s,true)}/>:<>
     <section className="benchCard">
      <div className="benchHead"><h3>{die?.name||'Nominal form'} · {rig.groove}</h3><small>{rig.machine} · {rig.material} · from {rig.from} · {compact(rig.plane,3)}°</small></div>
      <Tiles cells={[
-       ['Fit readings',same.filter(s=>!s.retired&&!s.check).length,'Matching setup only'],
+       ['Fit readings',same.filter(s=>!s.retired&&!s.check).length,'Same setup, lot & method'],
        ['Released range',fit?compact(fit.low)+'–'+compact(fit.high)+'°':'—',fit?'Loaded residual ≤ '+compact(fit.max,3)+'°':'Two readings needed'],
        ['Released CLR',fit?compact(fit.radius,3)+' mm':'—',radiusRange?radiusRange.map(n=>compact(n,3)).join('–')+' mm':'Nominal R'+compact(rig.nominal)],
        ['Pointer change',fit?signed(fit.adjust,2)+' mm':'—','Mark minus lead']
      ]}/>
+     {same.length<related.length&&<Hint>{related.length-same.length} observations on this tooling have another lot or measurement method. Recall a row below to open that group.</Hint>}
      {fit?<>{fit.error?<Hint warning>{fit.error}</Hint>:<>
-      <p>Set angle = released angle × {compact(1+fit.percent/100,6)} {fit.comp<0?'−':'+'} {compact(Math.abs(fit.comp),4)}°. {fit.high-fit.low<1?'The readings are close together, so only an offset is fitted.':'Least squares over all matching fit readings.'}</p>
+      <p>Set angle = released angle × {compact(1+fit.percent/100,6)} {fit.comp<0?'−':'+'} {compact(Math.abs(fit.comp),4)}°. {fit.high-fit.low<1?'The readings are close together, so only an offset is fitted.':'Least squares within this lot and method.'}</p>
       <div className="benchHead"><h3>Fresh offcut check</h3><button className="linkBtn" onClick={()=>{field({check:true});document.querySelector('.deskRail input[aria-label="Loaded angle"]')?.scrollIntoView({block:'center'})}}>Add check reading</button></div>
       {test&&pred?<><div className="benchRows"><table className="benchTable"><thead><tr><th>{test.date} · held out of fit</th><th>Predicted</th><th>Measured</th><th>Difference</th></tr></thead><tbody>
        {([['Released angle',pred.turn,test.released,'°'],['Lead',pred.lead,test.lead,' mm'],['Radius',pred.radius,test.radius,' mm']] as const).map(([n,p,a,u])=><tr key={n}><td>{n}</td><td>{fmt(p,2)+u}</td><td>{fmt(a,2)+u}</td><td>{signed(a-p,2)+u}</td></tr>)}
       </tbody></table></div><small>Loaded to {compact(test.loaded)}° · pointer {compact(test.pointer)} mm. Confirm the deviations on your own setup before adopting.</small></>:
-      <Hint>Check the prediction with a fresh offcut after the latest fit reading. Use the same orientation and a released angle inside the tested range.</Hint>}
+      <Hint>Check a fresh offcut from this lot after the latest fit reading. Use the same method, orientation and a released angle inside the tested range.</Hint>}
       </>}</>:<Hint>Record at least two loaded and released readings for this setup. A separate check reading tests the result. Old entries stay with their original stock.</Hint>}
     </section>
     {candidate&&fit&&<section className="benchCard">
@@ -246,15 +265,15 @@ export function Offcuts(){
      {rows.length>0?<div className="benchRows"><table className="benchTable"><thead><tr><th>Test / setup</th><th>Loaded</th><th>Released</th><th>CLR</th><th>Mark → lead</th><th/></tr></thead><tbody>
       {rows.map(s=><tr key={s.key} data-retired={!!s.retired}>
        <td><b>{s.date} · {s.check?'Check':'Fit'}</b><small>{s.machine} · {s.groove} · R{compact(s.nominal,4)} · {s.material} {s.height} × {s.width} × {s.wall} · {s.from} · {s.plane}°</small>
-        <small>{s.method}{s.note?' · '+s.note:''}</small>
-        {all&&<button className="linkBtn" onClick={()=>{const {machine,die,groove,nominal,material,height,width,wall,from,plane,clock}=s;update({machine,die,groove,nominal,material,height,width,wall,from,plane,clock});showAll(false)}}>Recall setup</button>}
+        <small>{lotOf(s)?'Lot '+lotOf(s)+' · ':''}{s.method}{s.note?' · '+s.note:''}</small>
+        {(all||fitGroup(s)!==fitGroup(fields))&&<button className="linkBtn" onClick={()=>recall(s)}>Recall setup</button>}
        </td><td>{compact(s.loaded)}°</td><td>{compact(s.released)}°</td><td>{compact(s.radius,3)}</td><td>{compact(s.pointer)} → {compact(s.lead)}</td>
        <td>{s.retired?'Retired '+s.retired:<Retire act={()=>{v.pref(retireBend(prefs,s.key));agree(false)}} title={'offcut '+s.loaded+'°'}/>}</td>
       </tr>)}
      </tbody></table></div>:<p>Enter your offcut readings in the left pane. Choose All setups to recover a different die, groove or orientation.</p>}
      {!!rows.length&&<small>Retirement disables any current profiles based on that observation. Earlier job records keep their settings.</small>}
      {!!book.calibrations.length&&<details><summary>Profile history · {book.calibrations.length}</summary>{book.calibrations.map(c=><p key={c.key}>{c.date} · {c.at} · {c.prior.name} → {c.profile.name} · R{compact(c.profile.radius,3)} · {c.samples.length} readings</p>)}</details>}
-    </section>
+    </section></>}
    </div>
  </div>
 }
