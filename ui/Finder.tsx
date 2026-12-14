@@ -185,6 +185,12 @@ const actions=(v:Studio)=>{
 function score(row:Result,q:string){
  if(!q)return 0
  const title=plain(row.title),alias=plain(row.alias+' '+row.button),label=plain(row.label),desc=plain(row.desc+' '+(row.extra?.slice(4).flat().join(' ')??''))
+ // Prefer an exact tool, button or destination over two words from
+ // unrelated help text, such as suspension hardware and shock fit.
+ const exact=(s:string)=>plain(s).replace(/\s+/g,' ').trim()===q
+ if(exact(row.title))return 1002
+ if(exact(row.button)&&row.button!=='Open tool')return 1001
+ if(exact(row.label.split('/').at(-1)!))return 1000
  let total=title.includes(q)?60:alias.includes(q)?50:label.includes(q)?35:0
  for(const word of q.split(/\s+/)){
    if(title.includes(word))total+=18

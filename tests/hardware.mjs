@@ -178,6 +178,20 @@ const combo=async type=>{
  return restored
 }
 
+async function checkFinder(){
+ await practice(design)
+ for(const [term,key] of [['hardware fit','hardwareFit'],['step import','hardwarePoints'],['plug','hardwareEnds']]){
+    await p.keyboard.press('Control+k')
+    await field('Search tools and instructions').fill(term)
+    await dialog.locator('#found-'+key+'[aria-selected=true]').waitFor()
+    await p.keyboard.press('Enter')
+    if(key==='hardwarePoints')await field('Choose hardware drawing',dialog).waitFor({state:'attached'})
+    else await dialog.locator('.hfLengths').waitFor()
+    await p.keyboard.press('Escape')
+    await dialog.waitFor({state:'hidden'})
+ }
+ await verify('Exact tool, STEP import and plug find the right hardtail workspace')
+}
 async function checkSharedHood(){
  const pads=['cs','csL','ss','ssL'].map(id=>({id,x:36,y:0,od:36,inner:0,width:28,clock:0,arc:180,thickness:2,draft:true}))
 await practice({...design,g:{rearTire:34,rearDia:690,csEndX:36,ssEndX:36,csEndY:0,ssEndY:0,csInset:-15,ssInset:-15},hoods:pads},'Shared hood practice')
@@ -329,6 +343,7 @@ await el('3D cutaway').last().click();await wait(600);await shot('plug-cut-new20
  await verify('Square cuts at both ends, no saw or false notching pattern')
 }
 try{
+ await checkFinder()
  const pair=await combo('plug')
  await combo('socket')
  await checkSharedHood()

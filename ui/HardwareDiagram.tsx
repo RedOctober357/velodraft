@@ -40,7 +40,7 @@ export function HardwareDiagram({d,trial,id,yoke,onPick,onPoint,onLand}:Props){
  const screen=region(18,36,width-39,H-73,Math.min(...bounds.map(p=>p.x)),Math.max(...bounds.map(p=>p.x)),Math.min(...bounds.map(p=>p.y)),Math.max(...bounds.map(p=>p.y)))
  const {to,k}=screen,ax=to(axle),zero=to(pt(0,0))
  const near=(p:V)=>to(rot(sub(p,trial.origin),-trial.angle))
- const chart={x:width+47,y:48,w:W-width-73,h:H-115}
+ const chart={x:width+47,y:48,w:h?W-width-73:1,h:H-115}
  const box=h?.fit,a=pad?.clock||0,span=pad?.arc||90,inner=pad?.inner||0,w=pad?.width||24
  const minZ=Math.min(inner,box?.count?box.minZ-g.hubWidth/2:inner),maxZ=Math.max(inner+w,box?.count?box.maxZ-g.hubWidth/2:inner+w)
  const lo=Math.min(a-span/2,box?.count?box.minAngle:Infinity),hi=Math.max(a+span/2,box?.count?box.maxAngle:-Infinity)
@@ -85,7 +85,7 @@ export function HardwareDiagram({d,trial,id,yoke,onPick,onPoint,onLand}:Props){
  const r=pad?.reserve||0,da=pad&&span<360?r*360/Math.PI/pad.od:0
  return <svg className="jointSketch" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Dropout body and stay landing" onPointerMove={e=>{if(drag.current)move(loc(e))}} onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={cancel}>
   <defs>
-    <clipPath id="hfChart"><rect x={chart.x} y={chart.y} width={chart.w} height={chart.h}/></clipPath>
+    {h&&<clipPath id="hfChart"><rect x={chart.x} y={chart.y} width={chart.w} height={chart.h}/></clipPath>}
     <clipPath id="hfSide"><rect x="1" y="26" width={width-4} height={H-56}/></clipPath>
     <pattern id="hfGrid" width={Math.max(k*5,10)} height={Math.max(k*5,10)} x={zero.x} y={zero.y} patternUnits="userSpaceOnUse">
      <circle cx="1" cy="1" r=".76" fill="#cbd6e0"/>
