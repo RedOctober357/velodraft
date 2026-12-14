@@ -4,7 +4,7 @@ import {compact,fmt} from './math'
 /** All stations below are axial millimeters measured into stock from the joint.
  * Keep the drawing, guide preview and placement instructions on the same datum. */
 export function atEnd(p:Pattern,d:number){
- return {h:p.height+2*d*p.stock.heightRate,w:p.breadth+2*d*p.stock.widthRate}
+ return {h:p.height+2*d*p.stock.heightRate,w:p.breadth+2*d*p.stock.widthRate,...p.stock.flatH||p.stock.flatW?{corner:p.height/2-(p.stock.flatH||0)}:{}}
 }
 export const stampLabel=(p:Pattern,options:GuideOptions)=>!options.ring&&options.body>=20?p.guideId:''
 export const usableGrip=(p:Pattern)=>Math.max(0,p.stock.run-p.hi)
@@ -16,7 +16,7 @@ export function fromBlank(sc:Schedule|undefined,end:string,behindTip:number){
  return tip==null?null:tip+behindTip
 }
 export const needsSplit=(p:Pattern)=>p.stock.heightRate<0||p.stock.widthRate<0
-export const outlineSize=({h,w}:{h:number,w:number},gap=0)=>Math.abs(h-w)<1e-6?'Ø '+fmt(h+2*gap,2):fmt(h+2*gap,2)+' × '+fmt(w+2*gap,2)
+export const outlineSize=({h,w,corner}:{h:number,w:number,corner?:number},gap=0)=>corner==null&&Math.abs(h-w)<1e-6?'Ø '+fmt(h+2*gap,2):fmt(h+2*gap,2)+' × '+fmt(w+2*gap,2)+(corner==null?'':' R'+compact(corner+gap,2))
 export function guideFit(p:Pattern,opt:GuideOptions){
  const available=usableGrip(p)
  const maximum=Math.min(180,Math.floor((available+1e-7)*100)/100)

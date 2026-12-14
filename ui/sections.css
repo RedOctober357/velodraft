@@ -1,0 +1,45 @@
+.sectionEditor.modal{width:min(980px,96vw)}
+.sectionContent{padding:18px 24px 22px;display:flex;flex-direction:column;gap:13px;font-size:13px;color:var(--ink)}
+.profileHead,.stationHeading,.stationTools,.stationPick,.sectionSpare,.profileSource b{display:flex;align-items:center;gap:10px}
+.profileHead{justify-content:space-between}
+.profileHead h3{font-size:17px;line-height:1.4}
+.profileHead span,.stationHeading span,.sectionContent small{font-size:12px;color:var(--muted);line-height:1.5}
+.profileHead .fieldLabel{width:min(49%,360px)}
+.profileSource{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:var(--surface);border:1px solid var(--stroke);border-radius:9px;padding:12px 15px;overflow-wrap:anywhere;line-height:1.45;user-select:text}
+.profileSource b{gap:6px}
+.profileSource p{margin:0;font-size:12px}
+.profileSource span,.profileSource small{max-width:100%;font-size:12px}
+.stockForm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.stockForm .numeric,.sectionSpare{display:flex;flex-direction:column;align-items:stretch;gap:6px;font-size:12px}
+.stockForm .numeric .well{width:100%}
+.sectionSpare b{padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;background:var(--surface);border-radius:7px;font-size:14px}
+.sectionSpare.short b{color:var(--warning)}
+.profileView{background:var(--surface);border:1px solid var(--stroke);border-radius:12px;overflow:hidden}
+.profileView svg{display:block;width:100%;font-size:12.5px;fill:var(--ink);font-variant-numeric:tabular-nums}
+.profileView .cutSection,.profileView .longSection{stroke:var(--blue);fill:var(--blue);fill-opacity:.15;stroke-width:1.4}
+.profileView .cutSection{fill-opacity:.4;stroke-width:1.1}
+.profileView .trim{stroke:#13765e}
+.profileView .dim{fill:var(--muted)}
+.profileView .stationTarget,.profileView .activeStation{cursor:pointer}
+.profileView .stationTarget line:first-child{stroke:var(--muted);opacity:.45}
+.profileView .stationTarget text{fill:var(--muted);font-size:12px}
+.profileView .activeStation line:first-child{stroke:var(--blue)}
+.profileView .activeStation text{fill:var(--blue);font-weight:700}
+.stationList{overflow:auto;border:1px solid var(--stroke);border-radius:10px;max-height:336px}
+.stationList .table{width:100%;min-width:700px;font-size:12px;font-variant-numeric:tabular-nums}
+.stationList thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+.stationList .table th,.stationList .table td{padding:7px 10px;text-align:left}
+.stationList .table tr.picked{background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.stationList .table .numeric>span{display:none}
+.stationList .table .numeric{display:block;min-width:0}
+.stationList .table .well{width:100%;min-width:74px;max-width:112px}
+.stationList .table .selectfield{min-width:132px}
+.stationPick{gap:5px;font-weight:600;color:inherit}
+.stationTools{gap:2px}
+@media(max-height:900px){.sectionContent{padding-top:10px;gap:9px}.sectionEditor .modalBody{scrollbar-gutter:stable}.stationList{max-height:222px}.profileView svg{max-height:174px}}
+.sectionContent .hint{margin:0}
+.sectionEditor .modalFoot{flex-wrap:wrap}
+.profileTiny{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px}
+.profileTiny span{flex:1}
+@media(max-width:870px){.sectionContent{padding:14px;gap:11px}.stationList .table th,.stationList .table td{padding:6px}.stationList .table .well{max-width:94px}.sectionEditor .modalFoot{padding:9px;gap:6px}.sectionEditor .modalFoot .btn{padding:0 9px;font-size:12px}}
+@media(max-width:690px){.stockForm{grid-template-columns:1fr 1fr}.profileHead,.stationHeading{flex-wrap:wrap}}

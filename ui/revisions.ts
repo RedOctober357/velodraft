@@ -131,7 +131,10 @@ function readings(ctx:Batch){
    put('Section B',dims(t.h2,t.w2),'mm')
    put('Wall A / mid / B',[t.la?t.wa:t.wall,t.wall,t.lb?t.wb:t.wall].map(n=>compact(n,3)).join(' / '),'mm')
    put('Butt A / B',compact(t.la)+' / '+compact(t.lb),'mm')
-   if(t.h!==t.h2||t.w!==t.w2){
+   if(t.sections?.length){
+     t.sections.forEach((r,n)=>put('Stock station '+(n+1),compact(r.at,3)+' · '+r.shape+' '+compact(r.h,3)+' × '+compact(r.w,3)+(r.radius==null?'':' R'+compact(r.radius,3)),'mm'))
+     if(t.sectionRef)put('Drawing reference',[t.sectionRef.name,t.sectionRef.page,t.sectionRef.edited?'edited':t.sectionRef.basis].filter(Boolean).join(' · '))
+   }else if(t.h!==t.h2||t.w!==t.w2){
      mm(put,'Taper start',t.taperStart)
      mm(put,'Taper length',t.taper)
    }

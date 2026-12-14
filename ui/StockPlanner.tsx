@@ -70,9 +70,10 @@ function Detail({r,ctx,add,showCuts,plan}:{r:Requirement,ctx:Use,add:()=>void,sh
    </div>}
   <div className="rackSub"><b>{r.assigned?'Dedicated blank':'Assign a dedicated blank'}</b>
     <Button icon={Plus} onClick={add}>Add to rack</Button></div>
-  <NumberBox label="Stock length" v={t.stock} min={0} max={50000} set={stock=>edit(stock?{stock}:{stock:0,crop:0,loss:0,rawButts:false})}/>
+  {!!t.sections?.length&&<small>Usable length is fixed by measured sections. Edit it in Tubes → Profile.</small>}
+  <NumberBox label="Stock length" disabled={!!t.sections?.length} v={t.stock} min={0} max={50000} set={stock=>edit(stock?{stock}:{stock:0,crop:0,loss:0,rawButts:false})}/>
   {!!t.stock&&<>
-   <NumberBox label="Total unusable" v={t.loss} min={0} max={50000} set={loss=>edit({loss})}/>
+   <NumberBox label="Total unusable" disabled={!!t.sections?.length} v={t.loss} min={0} max={50000} set={loss=>edit({loss})}/>
    {endButts(t)&&<Switch label="Butts on raw stock" value={t.rawButts} set={rawButts=>edit({rawButts})} sub="Use lengths measured from the usable ends."/>}
    <NumberBox label="A to finished tip" v={t.crop} min={0} max={50000} digits={3} set={crop=>edit({crop})}/>
    {p&&!r.blocked&&<>
@@ -107,8 +108,8 @@ function LotForm({draft,rack,plan,save,close,choose}:{draft:Draft,rack:StockRack
    <small>{l.spec&&l.spec+' · '}{isSingle(l)?'One member per blank':'Straight gauge · shared cuts'}{variableOD(l)?' · check actual taper':''}</small>
    {endButts(l)&&<small>Wall A {compact(l.wa,3)} · B {compact(l.wb,3)} mm</small>}</div>
   <NumberBox label="Quantity" v={l.qty} min={0} max={999} step={1} digits={1} unit="pcs" set={qty=>edit({qty})}/>
-  <NumberBox label="Raw length" v={l.length} min={0} max={50000} digits={3} set={length=>edit({length})}/>
-  <NumberBox label="Total unusable" v={l.loss} min={0} max={50000} digits={3} set={loss=>edit({loss})}/>
+  <NumberBox label="Raw length" disabled={!!l.sections?.length} v={l.length} min={0} max={50000} digits={3} set={length=>edit({length})}/>
+  <NumberBox label="Total unusable" disabled={!!l.sections?.length} v={l.loss} min={0} max={50000} digits={3} set={loss=>edit({loss})}/>
   {l.length>l.loss&&<small>{compact(l.length-l.loss,3)} mm usable · {inches(l.length-l.loss)} per piece</small>}
   {endButts(l)&&<>
     <p>Measure from each usable end. Exclude the transition from the full-wall length.</p>

@@ -4,6 +4,7 @@ import {Doc,firstPrefs,Prefs,Scene,Solution,G,references,Unit,DimKey,Drawing,Gui
 import {fmt,compact,signed} from './math'
 import {Button,IconButton,ModalBox,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
 import {TubeLengths} from './TubeLengths'
+import {SectionEditor,checkedStock} from './SectionEditor'
 import {ComponentReview} from './ComponentReview'
 import {DrivePicker} from './DrivePicker'
 import {ArmSetup} from './ArmSetup'
@@ -327,8 +328,9 @@ export function Dialogs(){
   case 'jigs':return <JigProfiles/>
   case 'dies':return <Dies/>
   case 'new':return <NewBike/>
+  case 'sections':return <SectionEditor key={v.sub}/>
   case 'lengths':return <TubeLengths/>
-  case 'proposal':return v.proposal?.component?<ComponentReview key={v.proposal.id} part={v.proposal.component}/>:<Compare proposal/>
+  case 'proposal':return v.proposal?.tubeProfile&&checkedStock(v.proposal.tubeProfile)&&v.s.tubes[v.proposal.tubeProfile.tube]?<SectionEditor key={v.proposal.id} offer={v.proposal.tubeProfile}/>:v.proposal?.component?<ComponentReview key={v.proposal.id} part={v.proposal.component}/>:<Compare proposal/>
   case 'compare':return <Compare/>
   case 'issues':return <Checks/>
   case 'close':case 'discard':return <ExitPrompt/>

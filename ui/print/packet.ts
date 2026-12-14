@@ -18,7 +18,7 @@ import {bridgeSheet} from './bridges'
 import {gapsReport,gapKey,hardware,highlightedGap} from './gaps'
 import {buildSheet,wheelReport} from './spec'
 import {weightSheet} from './weights'
-import {cutList,stockCard} from './stock'
+import {cutList,stockPages} from './stock'
 import {stackSheet} from './tooling'
 import {fixture} from '../jig'
 import {fixtureSheet} from './fixture'
@@ -166,7 +166,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  const bendIds=ids.filter(i=>profile(doc.design,i).bends.length>0)
  if(pack.saws&&jointIds.length)group('Hole saw list',sawList(ctx,ids))
  const first=groups.length
- if(pack.stock)series('Stock profiles',ids,i=>[stockCard(ctx,i)],'stock')
+ if(pack.stock)series('Stock profiles',ids,i=>stockPages(ctx,i),'stock')
  if(pack.records)series('Bender records',bendIds,i=>[runCard(ctx,ctx.runs[i])],'bend')
  if(pack.contacts)series('Joint checks',jointIds,i=>[contactSheet(ctx,ctx.pats,i)],'contact')
  if(pack.passes)series('Pass order',millIds,i=>[passSheet(ctx,ctx.pats,i,ctx.orders?.[i])],'passes')

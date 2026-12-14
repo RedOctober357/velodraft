@@ -31,7 +31,7 @@ export const stateName=(p:Placement)=>({
 })[p.status]
 export const needsMove=(p?:Placement|null)=>p&&['move','reserve','short','overlap'].includes(p.status)
 export const wallHeld=(p?:Placement|null)=>!!p&&['reserve','overlap'].includes(p.status)
-export const variableOD=(t:Pick<Tube,'h'|'h2'|'w'|'w2'>)=>Math.abs(t.h-t.h2)>1e-6||Math.abs(t.w-t.w2)>1e-6
+export const variableOD=(t:Pick<Tube,'h'|'h2'|'w'|'w2'|'sections'>)=>!!t.sections?.length||Math.abs(t.h-t.h2)>1e-6||Math.abs(t.w-t.w2)>1e-6
 export const endButts=(t:Pick<Tube,'la'|'lb'|'ta'|'tb'>)=>!!(t.la||t.lb||t.ta||t.tb)
 // Round lower bounds up and upper bounds down. Never display a feasible
 // two-decimal endpoint that would cost stock or retained wall.

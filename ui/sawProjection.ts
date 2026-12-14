@@ -1,4 +1,5 @@
 import type {Pattern,Setup} from './types'
+import {crossPoint,patternCross} from './sections'
 import {cos,sin,fmt} from './math'
 import {hasCutter,wrap} from './shop'
 
@@ -11,8 +12,9 @@ export type SawView={near:CutPoint[],far:CutPoint[],outline:CutPoint[],angle:num
 // The two marks supply the actual installed end basis, including a B flip.
 export function localSection(p:Pattern,s:Setup,theta:number){
  const a=cos(theta),b=sin(theta),ac=a*cos(s.stripe),as=a*sin(s.stripe),bc=b*cos(s.drive),bs=b*sin(s.drive)
+ const [h,w]=crossPoint(patternCross(p),a,b)
  return {
-  up:(p.height*ac+p.breadth*bc)/2,z:(p.height*as+p.breadth*bs)/2,
+  up:h*cos(s.stripe)+w*cos(s.drive),z:h*sin(s.stripe)+w*sin(s.drive),
   du:p.stock.heightRate*ac+p.stock.widthRate*bc,dz:p.stock.heightRate*as+p.stock.widthRate*bs
  }
 }

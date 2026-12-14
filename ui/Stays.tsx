@@ -78,8 +78,9 @@ function StayControls({active,choose,tab,set}:{active:number,choose:(n:number)=>
    <Section name="Bend layout">{!v.s.tubes[id].pattern_ok&&<Button icon={ScanLine} kind="subtle" onClick={()=>v.setModal('jointFit')}>Compare stay options</Button>}{!v.s.tubes[id].form_ok&&<Button icon={Route} kind="subtle" onClick={()=>v.setModal('fitStay')}>Preview bend adjustment</Button>}<BendEditor id={id} active={active} choose={choose}/>
    {!!t.bends.length&&v.s.tubes[id].form_ok&&<Button icon={Route} onClick={()=>v.setModal('fitStay')}>Set final straight</Button>}</Section>
    <Section name="Tube profile">
-    <Stat label="A · height × width" n={compact(t.h)+' × '+compact(t.w)} u="mm"/>
-    <Stat label="B · height × width" n={compact(t.h2)+' × '+compact(t.w2)} u="mm"/>
+    <Stat label="A · height × width" n={compact(v.s.tubes[id].stations[0].h)+' × '+compact(v.s.tubes[id].stations[0].w)} u="mm"/>
+    <Stat label="B · height × width" n={compact(v.s.tubes[id].stations.at(-1)!.h)+' × '+compact(v.s.tubes[id].stations.at(-1)!.w)} u="mm"/>
+    <Button icon={Cylinder} onClick={()=>{v.setSub(id);v.setModal('sections')}}>{t.sections?.length?'Edit '+t.sections.length+' sections':'Section editor'}</Button>
     <Button icon={Cylinder} onClick={()=>{v.setId(id);v.inspect('Tubes')}}>Edit tube & stock</Button>
    </Section>
    <Section name="Clearance">

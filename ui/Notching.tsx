@@ -81,6 +81,7 @@ export function Notching(){
  const full=React.useMemo(()=>tab==='wrap'&&all&&id?tryFull(v.data,all,id):undefined,[v.data,tab,all,id])
  const dev=wantFull?full?.dev:null
  const t=profile(doc.design,id||'tt')
+ const a=v.s.tubes[id]?.stations[0],b=v.s.tubes[id]?.stations.at(-1)!
  const pick=(id:string)=>{setNotch(id);v.setEnd('A')}
  return <>
   {!collapsed&&<aside className="inspector shopcol">
@@ -95,7 +96,7 @@ export function Notching(){
      {isStay(id)&&<Button icon={ScanLine} kind="subtle" onClick={()=>{v.setStay(id);v.setModal('jointFit')}}>Compare stay options</Button>}
      {['cs','csL','ss','ssL'].includes(id)&&<Button icon={Crosshair} onClick={()=>{v.setStay(id);v.setModal('slayer')}}>Cobra Stay Slayer</Button>}
      {['cs','csL','ss','ssL'].includes(id)&&<Button icon={Cylinder} onClick={()=>{v.setStay(id);v.setModal('flange')}}>Dropout flange</Button>}
-     <div className="tubeinfo"><span>{t.material}</span><b>{compact(t.h)}{t.h!==t.w?' × '+compact(t.w):''} → {compact(t.h2)}{t.h2!==t.w2?' × '+compact(t.w2):''} mm</b></div>
+     <div className="tubeinfo"><span>{t.material}</span><b>{compact(a.h)}{a.h!==a.w||a.flatH||a.flatW?' × '+compact(a.w):''} → {compact(b.h)}{b.h!==b.w||b.flatH||b.flatW?' × '+compact(b.w):''} mm</b></div>
     </Section>
     <SawControls pats={mode||dev?cut.pats:[cut.selected]} show={!mode}/>
     {mode||tab==='inspect'?<MillControls cut={cut}/>:tab==='guide'?<GuideControls cut={cut}/>:<>

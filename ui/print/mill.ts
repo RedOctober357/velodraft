@@ -5,6 +5,7 @@ import {C,Sheet,PrintCtx,newSheet,head,foot,pageMargin,note,keyRow} from './draf
 import {Pattern,Setup,TubeModel,V,shortName,tubeLabel,profile} from '../types'
 import {shopName} from '../types'
 import {pt,angle,cos,sin,polar,clamp,off,mid,linePath,times,fmt,compact,clock} from '../math'
+import {crossPoint,patternCross} from '../sections'
 import {ang,turnWords,receiverOffset,swapInstruction,tiltWords,tipAngle,passName,angleLabel,angleValue,opposite,materialToAxis,stripeWord,doubleWord,faceCue,receive,finishedLength} from '../shop'
 import {contactPanel} from './contact'
 import {summary} from './stays'
@@ -13,8 +14,8 @@ export function endClock(q:Sheet,x:number,y:number,r:number,p:Pattern,s:Setup){
  const ray=(a:number,i:number,j:number,col:string,width=.27)=>q.lines([at(a,i),at(a,j)],width,col)
  q.circle(x,y,r,.2,C.line,C.paper)
  const size=Math.max(p.height,p.breadth),h=.7*r*p.height/size,w=.7*r*p.breadth/size
- const outline=times(100).map(i=>{
-  const a=i*3.6,k=s.stripe,u=w*sin(a),v=-h*cos(a)
+ const outline=times(128).map(i=>{
+  const a=i*360/128,k=s.stripe,[qh,qw]=crossPoint(patternCross(p),cos(a),sin(a)),u=qw*2*w/p.breadth,v=-qh*2*h/p.height
   return pt(x+u*cos(k)-v*sin(k),y+u*sin(k)+v*cos(k))
  })
  q.lines(outline,.55,C.line,[],true,C.sheet)
@@ -88,14 +89,14 @@ function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:n
 export function millCard(ctx:PrintCtx,all:Pattern[],id:string,from:'A'|'B'='A'){
  const q=newSheet(ctx,'Mill · '+shopName(id)),m=pageMargin(ctx),w=q.w-2*m
  const pats=all.filter(p=>p.id===id).sort((a,b)=>a.end===b.end?0:a.end===from?-1:1)
- const tube=ctx.s.tubes[id],t=profile(ctx.doc.design,id)
+ const tube=ctx.s.tubes[id],a=tube.stations[0],b=tube.stations.at(-1)!
  const passes=pats.flatMap(p=>p.issue?[{p,i:0}]:p.setups.map((s,i)=>({p,i})))
  if(!passes.length)throw Error('This tube does not have a notched end.')
  const ok=pats.every(p=>!p.issue)&&tube.form_ok
  const label=`Vertical spindle   /   Single stripe on the ${stripeWord(id)} face   /   Double stripe toward ${doubleWord(id)}   /   Local cut view`
  const y=head(q,ctx,shopName(id)+'  /  Mill setups',label,'Bridgeport   /   mm')
  const desc=pats.length>1?'Tip to tip':'Cut to opposite datum'
- summary(q,m,y,w,[['Joint length',tube.form_ok?fmt(tube.length,2):'HOLD'],[desc,ok?fmt(finishedLength(tube,pats),2):'HOLD'],['Tube A · H × W',compact(t.h)+' × '+compact(t.w)],['Tube B · H × W',compact(t.h2)+' × '+compact(t.w2)]],15)
+ summary(q,m,y,w,[['Joint length',tube.form_ok?fmt(tube.length,2):'HOLD'],[desc,ok?fmt(finishedLength(tube,pats),2):'HOLD'],['Joint A · H × W',compact(a.h)+' × '+compact(a.w)],['Joint B · H × W',compact(b.h)+' × '+compact(b.w)]],15)
  const start=y+19,after=q.h-m-36,count=passes.length,h=Math.min(85,(after-start-(count-1)*3)/count)
  for(const [n,p] of passes.entries())operation(q,ctx,p.p,p.i,m,start+n*(h+3),w,h)
  const adv=ctx.shop.angle==='off'?'0° off square = square':'90° included = square'

@@ -116,7 +116,7 @@ function FromFrame({add,existing}:{add:(items:Die[])=>void,existing:Die[]}){
    if(id.endsWith('L')&&!doc.design.g.asymmetric)continue
    const t=profile(doc.design,id)
    if(!t?.bends.length)continue
-   const od=[t.w,t.h2,t.w2].every(w=>Math.abs(w-t.h)<.001)?t.h:0
+   const od=!t.sections?.length&&[t.w,t.h2,t.w2].every(w=>Math.abs(w-t.h)<.001)?t.h:0
    for(const [i,b] of bendOrder(t).entries()){
       const name='R'+compact(b.radius,4)+' · '+t.material+(od?' · Ø'+compact(od,3):'')
       const v=groups.get(name)??{die:{...makerDie(name,b.radius,od,unique()),material:t.material},sources:[]}

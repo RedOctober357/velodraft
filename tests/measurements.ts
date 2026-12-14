@@ -25,6 +25,8 @@ import {Shell} from '../ui/scene/model'
 import {crankset} from '../ui/scene/parts'
 
 import {checkSawProjection} from './sawProjection'
+import {checkSections} from './sectionProfiles'
+checkSections(call)
 checkSawProjection(call)
 checkDrawing(call)
 checkSeatCollars(call)

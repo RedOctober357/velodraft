@@ -2,6 +2,7 @@
 // The shell is a visual model. Contours on the outside skin are sampled
 // from the same pattern used for the paper and STL tracing guides.
 import {Pattern,Setup,TubeModel,V,Scene,profile} from '../types'
+import {crossPoint,formed,mixCross} from '../sections'
 import {gauge} from '../stock'
 import {crossBridge} from '../shop'
 import {pt,add,sub,dot,len,dist,mul,unit,perp,mid,O,cos,sin,clamp,along} from '../math'
@@ -89,7 +90,8 @@ export function section(tube:TubeModel,at:number){
  const center=add(mid(a.p,b.p,t),mul(u,at-clamp(at,a.d,b.d)))
  const axis=unit(mid(tubeDir(tube,i-1),tubeDir(tube,i),t))
  const n=faceNormal(tube.id,axis),w=cross(axis,n)
- return {at,center,axis,n,w,h:a.h+(b.h-a.h)*t,b:a.w+(b.w-a.w)*t}
+ const shape=mixCross(a,b,t)
+ return {at,center,axis,n,w,h:shape.h,b:shape.w,shape}
 }
 export function member(shell:Shell,scene:Scene,id:string,options:{
   patterns?:Pattern[],tone?:string,mark?:boolean,low?:boolean,wall?:boolean,start?:number,end?:number
@@ -100,7 +102,7 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
  const tone=options.tone||color.aluminum
  const atA=options.start??0,atB=options.end??tube.length
  const inner=options.wall!==false
- const n=options.low?36:180
+ const n=tube.stations.some(formed)?(options.low?64:240):(options.low?36:180)
  const highA=a?.hi??atA,lowB=tube.length-(b?.hi??tube.length-atB)
  if(atB-atA<.0001||highA>=lowB)return
  const step=360/n
@@ -114,11 +116,19 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
        const sign=p?.end==='B'?-1:1
        const center=add(base.center,mul(base.axis,offset*sign))
        const u=base.h/2+(p?.stock.heightRate||0)*offset,v=base.b/2+(p?.stock.widthRate||0)*offset
-       const face=add(center,add(mul(base.n,u*c),mul(base.w,v*s)))
+       const box=formed(base.shape)
+       const [x,y]=box?crossPoint(base.shape,c,s):[u*c,v*s]
+       const face=add(center,add(mul(base.n,x),mul(base.w,y)))
        outer.push(face)
        if(inner){
-         const normal=unit(add(mul(base.n,c/u),mul(base.w,s/v)))
-         inside.push(sub(face,mul(normal,gauge(t,tube,d+offset*sign))))
+         const g=gauge(t,tube,d+offset*sign)
+         if(box){
+            const [x,y]=crossPoint(base.shape,c,s,g)
+            inside.push(add(center,add(mul(base.n,x),mul(base.w,y))))
+         }else{
+            const normal=unit(add(mul(base.n,c/u),mul(base.w,s/v)))
+            inside.push(sub(face,mul(normal,g)))
+         }
        }
     }
     return {outer,inside}
@@ -130,7 +140,10 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
  tube.stations.forEach((s,i)=>{
    if(s.d<=highA+1e-4||s.d>=lowB-1e-4)return
    const changing=i>0&&i<tube.stations.length-1&&dist(tubeDir(tube,i-1),tubeDir(tube,i+1))>.00001
-   const tapered=i>0&&i<tube.stations.length-1&&Math.abs(s.h*2-tube.stations[i-1].h-tube.stations[i+1].h)>.0002
+   const tapered=i>0&&i<tube.stations.length-1&&(['h','w','flatH','flatW'] as const).some(key=>{
+     const a=tube.stations[i-1],b=tube.stations[i+1],f=(s.d-a.d)/(b.d-a.d)
+     return Math.abs((s[key]||0)-(a[key]||0)*(1-f)-(b[key]||0)*f)>.00001
+   })
    if(changing||tapered||s.d-previous>(options.low?70:32)){all.push(s.d);previous=s.d}
  })
  const space=lowB-highA

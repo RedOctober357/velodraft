@@ -1,6 +1,7 @@
 import {Scene,V,Tube,TubeModel,profile,tubeLabel,shortName,activeIds} from '../types'
 import {shopName} from '../types'
 import {fmt,compact,pt,clamp,mid,times} from '../math'
+import {crossLoop,crossSize,crossName,stationCross,stockAt,sectionAt} from '../sections'
 import {tubeLengths} from '../lengths'
 import {roughLength,commonCrop,cropRange,edgeText,needsMove,planNote,stateName} from '../stockFit'
 import {endNames,gauge,checkProfile,formatOD,diameters,gageText} from '../stock'
@@ -11,19 +12,20 @@ export function stockArt(scene:Scene,id:string,run?:import('../types').Schedule)
  const m=scene.s.tubes[id],t=profile(scene.doc.design,id),plan=m.stock_plan
  const q=new Sheet(268,60,'Wall section · '+shopName(id))
  const [a,b]=endNames(scene,id)
- const heights=m.stations.map(s=>s.h),maxH=Math.max(...heights)
+ const heights=[...m.stations.map(s=>s.h),...t.sections?.map(s=>s.h)||[]],maxH=Math.max(...heights)
  const crop=plan.usable>0&&plan.crop_b>=0&&m.pattern_ok&&m.form_ok
  const d0=crop?m.trim_a-plan.crop_a:Math.min(0,m.trim_a)
  const d1=crop?m.length-m.trim_b+plan.crop_b:Math.max(m.length,m.length-m.trim_b)
  const x=(d:number)=>32+(d-d0)*204/Math.max(1,d1-d0)
  const h=(d:number)=>{
+  if(t.sections?.length&&m.stockOrigin!=null)return stockAt(t.sections,d+m.stockOrigin).h
   const i=m.stations.findIndex(s=>s.d>=d)
   if(i<0)return m.stations.at(-1)!.h
   if(!i)return m.stations[0].h
   const f=m.stations[i-1],g=m.stations[i]
   return f.h+(g.h-f.h)*(d-f.d)/Math.max(.000001,g.d-f.d)
  }
- const keyX=[d0,d1,m.trim_a,m.length-m.trim_b,plan.zone_a,plan.zone_a+t.ta,m.length-plan.zone_b,m.length-plan.zone_b-t.tb,plan.deep_a,m.length-plan.deep_b]
+ const keyX=[...(t.sections||[]).map(s=>s.at-(m.stockOrigin??0)),d0,d1,m.trim_a,m.length-m.trim_b,plan.zone_a,plan.zone_a+t.ta,m.length-plan.zone_b,m.length-plan.zone_b-t.tb,plan.deep_a,m.length-plan.deep_b]
  const stations=[...new Set([...keyX,...m.stations.map(s=>s.d),...keyX.flatMap(v=>[v-.001,v+.001])])].filter(d=>d>=d0&&d<=d1).sort((a,b)=>a-b)
  const y=29,mag=Math.min(4,Math.max(1,Math.min(...heights)/2.65/Math.max(t.wa,t.wall,t.wb)))
  const v=22/maxH
@@ -47,17 +49,19 @@ export function stockArt(scene:Scene,id:string,run?:import('../types').Schedule)
     q.line(at,y-11.8,at,y+11.8,.33,C.green)
     q.lines([pt(at-1.6,y+12.9),pt(at,y+10.5),pt(at+1.6,y+12.9)],.25,C.green,[],true,C.green)
  }
- const showCross=(xx:number,h:number,w:number,g:number,name:string,cap:string)=>{
-    const factor=11/Math.max(h,w)
-    q.ellipse(xx,y,w*factor,h*factor,.3,C.navy,'#92B7E7')
-    q.ellipse(xx,y,Math.max(.6,(w-2*g*mag)*factor),Math.max(.6,(h-2*g*mag)*factor),.26,C.navy,C.paper)
+ const showCross=(xx:number,at:number,g:number,name:string)=>{
+    const sec=sectionAt(m,at)
+    const factor=22/Math.max(sec.h,sec.w)
+    const edge=(inset:number)=>crossLoop(sec,inset).map(([h,w])=>pt(xx+w*factor,y-h*factor))
+    q.lines(edge(0),.3,C.navy,[],true,'#92B7E7')
+    q.lines(edge(g*mag),.26,C.navy,[],true,C.paper)
     q.cross(xx,y,2,C.line)
     q.text(xx,11,name,3.2,C.ink,'bold','middle',29)
-    q.num(xx,47,formatOD(h,w),3.06,C.ink,'middle',29)
+    q.num(xx,47,crossSize(sec),3.06,C.ink,'middle',29)
     q.num(xx,52,compact(g,3)+' wall',2.8,C.muted,'middle',29)
  }
- showCross(15.5,t.h,t.w,plan.at_a,'A · '+a,'A')
- showCross(252.5,t.h2,t.w2,plan.at_b,'B · '+b,'B')
+ showCross(15.5,plan.deep_a,plan.at_a,'A · '+a)
+ showCross(252.5,m.length-plan.deep_b,plan.at_b,'B · '+b)
  const joinA=x(m.trim_a),joinB=x(m.length-m.trim_b)
  q.dim(pt(joinA,16),pt(joinB,16),-6,m.pattern_ok?fmt(m.blank,2)+' mm  ·  tip to tip':'Verify joint geometry',C.dark,3.2)
  q.text(134,y+1.05,compact(t.wall,3)+' center',3,C.navy,'bold','middle',73)
@@ -119,14 +123,18 @@ export function stockCard(ctx:import('./book').Batch,id:string){
  q.text(m,y,'Butts and transition lengths',3.9,C.ink,'bold')
  q.text(m+w,y,t.rawButts?'Measured from usable blank ends':'Measured from joint datums',2.92,C.muted,'plain','end')
  y=table(q,m,y+3,w,[['End',-26],['H × W',32],['Wall',17],['Butt',20],['Transition',23],['Tip offset',24],['Deep cut',22],['Retained',25]],[
-  ['A · '+a,formatOD(t.h,t.w),compact(t.wa,3),f(t.la),f(t.ta),ok?tipOffset(tube.trim_a):'Hold',n(p.deep_a),t.la>0?n(p.kept_a):'—'],
-  ['B · '+b,formatOD(t.h2,t.w2),compact(t.wb,3),f(t.lb),f(t.tb),ok?tipOffset(tube.trim_b):'Hold',n(p.deep_b),t.lb>0?n(p.kept_b):'—']
+  ['A · '+a,t.sections?.length?crossSize(stationCross(t.sections[0])):formatOD(t.h,t.w),compact(t.wa,3),f(t.la),f(t.ta),ok?tipOffset(tube.trim_a):'Hold',n(p.deep_a),t.la>0?n(p.kept_a):'—'],
+  ['B · '+b,t.sections?.length?crossSize(stationCross(t.sections.at(-1)!)):formatOD(t.h2,t.w2),compact(t.wb,3),f(t.lb),f(t.tb),ok?tipOffset(tube.trim_b):'Hold',n(p.deep_b),t.lb>0?n(p.kept_b):'—']
  ],{accent:[7],h:8})
  y+=7
  q.text(m,y,'Blank placement',3.85,C.ink,'bold')
  y+=4
  const rows=[['Stock length',t.stock?f(t.stock):'Unspecified'],['Loss allowance',f(t.loss)],['Usable length',t.stock?f(p.usable):'—'],['A end crop',t.stock?n(p.crop_a):'—'],['B end crop',t.stock?n(p.crop_b):'—']]
  const other=[['A at deepest cut',compact(p.at_a,3)],['Center gauge',compact(t.wall,3)],['B at deepest cut',compact(p.at_b,3)],['Taper starts',f(t.taperStart)],['Taper length',f((t.taper||tube.length-t.taperStart))]]
+ if(t.sections?.length){
+    other[3]=['Measured sections',String(t.sections.length)]
+    other[4]=['Source zero',t.sectionRef?.from?'End '+t.sectionRef.from:'End A']
+ }
  for(let i=0;i<rows.length;i++){
    keyRow(q,m,y+i*6+3,w*.46,rows[i][0],rows[i][1])
    keyRow(q,m+w*.52,y+i*6+3,w*.48,other[i][0],other[i][1])
@@ -151,5 +159,68 @@ export function stockCard(ctx:import('./book').Batch,id:string){
  ],!!flag)
  foot(q,ctx,'Velodraft   /   '+shortName(id)+'   /   Stock planning   /   Dimensions govern')
  return q
+}
+
+// One measured stock table follows the planning card. Pages stay with
+// their tube in both the single export and the indexed workshop packet.
+export function stockPages(ctx:import('./book').Batch,id:string){
+ const pages=[stockCard(ctx,id)]
+ const t=profile(ctx.doc.design,id),rows=t.sections,ref=t.sectionRef,tube=ctx.s.tubes[id]
+ if(!rows?.length)return pages
+ const [a,b]=endNames(ctx,id),m=pageMargin(ctx)
+ const size=(n:number)=>compact(n,3)
+ const usable=t.stock-t.loss
+ const tip=t.crop+(tube.pattern_ok?tube.blank:0)
+ const total=rows.length
+ const perPage=Math.max(4,Math.min(11,Math.floor((pages[0].h-2*m-135)/10)))
+ for(let offset=0;offset<total;offset+=perPage){
+   const name='Sections · '+shopName(id)+(total>perPage?' · '+(1+offset/perPage):'')
+   const q=newSheet(ctx,name),w=q.w-2*m
+   pages.push(q)
+   let y=head(q,ctx,q.name,[t.spec||t.material,'A at '+a,'B at '+b,size(usable)+' mm usable'].join('   /   '),'Stock   /   mm')
+   const x=(d:number)=>m+22+(w-24)*d/usable
+   const height=Math.max(...rows.flatMap(r=>[r.h,r.w]))
+   const factor=12/height
+   for(const key of ['h','w'] as const){
+      const mid=y+10
+      const edge=(s:number)=>rows.map(r=>pt(x(r.at),mid+s*r[key]*factor*.5))
+      q.text(m,mid+1,key==='h'?'Side · H':'Plan · W',3.2,C.ink,'bold')
+      q.lines([...edge(-1),...edge(1).reverse()],.28,C.navy,[],true,C.pale)
+      q.line(x(0)-1,mid,x(usable)+1,mid,.17,C.line,[3,1.5])
+      for(const r of rows)q.line(x(r.at),mid-7,x(r.at),mid+7,.16,C.muted)
+      if(tube.pattern_ok)for(const pos of [t.crop,tip])if(pos>=0&&pos<=usable)q.line(x(pos),mid-8,x(pos),mid+8,.34,C.green,[1.4,.75])
+      y+=20
+   }
+   q.text(m,y+4,'A · '+a,3.03,C.navy,'bold','start',w*.27)
+   q.text(m+w*.5,y+4,tube.pattern_ok?'Dashed · finished tips at '+size(t.crop)+' and '+size(tip)+' mm':'HOLD · check end cuts',3.03,tube.pattern_ok&&tip<=usable+.000001?C.green:C.red,'bold','middle',w*.45)
+   q.text(m+w,y+4,'B · '+b,3.03,C.navy,'bold','end',w*.27)
+   y+=9
+   const group=rows.slice(offset,offset+perPage)
+   const h=10
+   const start=y
+   y=table(q,m,y,w,[['Section',-24],['From A',25],['From B',25],['Shape',-31],['Side H',23],['Across W',23],['Outside R',28]],
+     group.map((row,i)=>['#'+(offset+i+1),size(row.at),size(usable-row.at),crossName(stationCross(row)),size(row.h),size(row.w),row.radius==null?'—':size(row.radius)]),
+     {h,accent:[1]})
+   group.forEach((row,i)=>{
+      const k=7/Math.max(row.h,row.w)
+      q.lines(crossLoop(stationCross(row),0,64).map(([a,b])=>pt(m+w*.093+b*k,start+(i+1.5)*h-a*k)),.32,C.blue,[],true,C.pale)
+   })
+   y+=5
+   const from=ref?.from||'A'
+   note(q,{x:m,y,w,h:23},'Read from the usable stock ends before bending',[
+      'H lies in the side view. W runs across the bike. Match both before marking the bends. R is the outside corner radius.',
+      'Repeat a size for a constant section. Intermediate dimensions change linearly. The sketch is schematic.',
+      (from==='B'?'Source runs from B. The table and butt ends are reversed. ':'Source runs from A. ')+
+      (tube.stock_plan.stock_ok?'Check actual stock, wall and crop before cutting.':'HOLD · check stock position and end cuts.')
+   ],!tube.stock_plan.stock_ok)
+   y+=29
+   if(ref){
+      q.text(m,y,[ref.name,ref.page,ref.edited?'edited':ref.basis].filter(Boolean).join('   /   '),3.2,C.ink,'bold','start',w)
+      q.text(m,y+5,ref.source,2.95,C.muted,'plain','start',w)
+      if(ref.notes)q.text(m,y+10,ref.notes,2.95,C.ink,'plain','start',w)
+   }
+   foot(q,ctx,'Velodraft   /   '+shortName(id)+'   /   Measured stock   /   Dimensions govern')
+ }
+ return pages
 }
 

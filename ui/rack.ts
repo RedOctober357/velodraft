@@ -2,16 +2,17 @@ import {Tube,Scene,Schedule,profile,activeIds,shopName} from './types'
 import {commonCrop,endButts,variableOD,stateName} from './stockFit'
 import {formatOD,diameters} from './stock'
 import {compact} from './math'
+import {stockError,crossSize,stationCross} from './sections'
 import {csv} from './output/tables'
 
-export type Section=Pick<Tube,'material'|'spec'|'customDensity'|'h'|'w'|'h2'|'w2'|'wall'|'wa'|'wb'|'la'|'lb'|'ta'|'tb'>
+export type Section=Pick<Tube,'material'|'spec'|'customDensity'|'h'|'w'|'h2'|'w2'|'wall'|'wa'|'wb'|'la'|'lb'|'ta'|'tb'|'sections'>
 export type Lot=Section&{key:string,name:string,length:number,loss:number,qty:number}
 export type StockRack={kerf:number,items:Lot[]}
 export const emptyRack:StockRack={kerf:0,items:[]}
 export const isSingle=(v:Section)=>endButts(v)||variableOD(v)
 export const rackProfile=(t:Section):Section=>{
  const {material,spec,customDensity,h,w,h2,w2,wall,wa,wb,la,lb,ta,tb}=t
- return {material,spec,customDensity,h,w,h2,w2,wall,wa,wb,la,lb,ta,tb}
+ return {material,spec,customDensity,h,w,h2,w2,wall,wa,wb,la,lb,ta,tb,...t.sections?.length?{sections:t.sections}:{}}
 }
 export const newLot=(t:Tube):Lot=>({
  ...rackProfile(t),key:globalThis.crypto?.randomUUID?.()||'rack-'+Date.now().toString(36),
@@ -23,11 +24,15 @@ export const ident=(v:Section)=>{
  // Permit a measured butt length to differ from a design datum length.
  const normal=(s:string)=>s.trim().toLowerCase()
  return JSON.stringify([normal(v.material),normal(v.spec),v.customDensity,v.h,v.w,v.h2,v.w2,v.wall,
-    v.la||v.ta?v.wa:null,v.lb||v.tb?v.wb:null])
+    v.la||v.ta?v.wa:null,v.lb||v.tb?v.wb:null,v.sections?.map(s=>[s.at,s.shape,s.h,s.w,s.radius??null])??null])
 }
 export function validateLot(l:Lot){
  if(!l.name.trim()||l.name.length>100||!l.material.trim()||l.material.length>48||new TextEncoder().encode(l.spec).length>240||!l.key.trim()||l.key.length>80||
    [l.name,l.material,l.spec,l.key].some(s=>/[\x00-\x1F\x7F-\x9F]/.test(s)))return 'Enter a name, material and optional stock ID.'
+ if(l.sections?.length){
+    const issue=stockError(l.sections,l.length-l.loss,l)
+    if(issue)return issue
+ }
  if(l.length<=0||l.length>50000||l.loss<0||l.loss>=l.length)return 'Usable length must be positive.'
  if(!Number.isInteger(l.qty)||l.qty<0||l.qty>999)return 'Enter a whole quantity between 0 and 999.'
  if([l.h,l.w,l.h2,l.w2].some(s=>s<2||s>300)||[l.wall,l.wa,l.wb].some(s=>s<.0001||s>30))return 'Check outside dimensions and wall thicknesses.'
@@ -213,7 +218,7 @@ export function rackPlan(ctx:Use,selection?:string[]):Plan{
    sourceCount:bars.length+needs.filter(v=>v.source&&!v.group).length,
    offcut:bars.reduce((a,b)=>a+b.left,0),used:bars.reduce((a,b)=>a+b.used,0)}
 }
-export const sectionText=(t:Section)=>[t.material,formatOD(t.h,t.w)+(variableOD(t)?' → '+formatOD(t.h2,t.w2):''),compact(t.wall,3)+' wall'].join('  ·  ')
+export const sectionText=(t:Section)=>[t.material,t.sections?.length?crossSize(stationCross(t.sections[0]))+' → '+crossSize(stationCross(t.sections.at(-1)!))+' · '+t.sections.length+' sections':formatOD(t.h,t.w)+(variableOD(t)?' → '+formatOD(t.h2,t.w2):''),compact(t.wall,3)+' wall'].join('  ·  ')
 export const sourceName=(r:Requirement)=>r.source?r.source.lot.name+' #'+r.source.number:r.assigned?'In drawing':'—'
 export const rackLength=(mm:number)=>up(mm)/100
 export function stockCSV(plan:Plan){

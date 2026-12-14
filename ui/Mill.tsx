@@ -1,5 +1,6 @@
 import {SheetPreview} from './print/svg'
 import {spindleDrawing} from './print/spindle'
+import {patternCross,crossLoop,formed} from './sections'
 import {stripePosition,finishedTips,tipLabels} from './sawProjection'
 import {endNames} from './stock'
 import './mill.css'
@@ -18,12 +19,14 @@ export function ClockFace({pat:p,setup:s,tip=false,faces=false}:{pat:Pattern,set
  const ray=(a:number,r1:number,r2:number,col:string,sw=2.3)=>{const v=at(a,r1),w=at(a,r2);return <line x1={v.x} y1={v.y} x2={w.x} y2={w.y} stroke={col} strokeWidth={sw} strokeLinecap="round"/>}
  const label=(a:number,r:number,text:string,col=metal)=>{let p=at(a,r);return <text x={p.x} y={p.y+3.5} textAnchor="middle" fontSize={11} fill={col} fontWeight="600">{text}</text>}
  const tips=finishedTips(p,s)
+ const cross=patternCross(p),scale=(formed(cross)?32:34)/Math.max(cross.h,cross.w)
+ const rim=(k:number)=>linePath(crossLoop(cross).map(([h,w])=>pt(70+w*scale*k*2,69-h*scale*k*2)),true)
  return <svg viewBox={faces?"-16 -3 172 146":"0 0 140 140"} className="clockface" aria-label={`Single stripe at ${clock(s.stripe)}, double stripe at ${clock(s.drive)}`}>
   <circle cx="70" cy="69" r="49" fill="#f6f9fe" stroke="#dbe4ed"/>
   {times(12).map(i=><g key={i}>{ray(i*30,i%3===0?42:45,48,'#8ea0b5',i%3===0?1.7:1)}{i%3===0&&label(i*30,faces?(i%6?68:61):60,faces?['Top','You','Table','Away'][i/3]:''+(i||12))}</g>)}
   <g transform={`rotate(${s.stripe},70,69)`}>
-   <ellipse cx="70" cy="69" rx={34*p.breadth/Math.max(p.height,p.breadth)} ry={34*p.height/Math.max(p.height,p.breadth)} fill="#e8eff7" stroke="#a0b1c3" strokeWidth="1.5"/>
-   <ellipse cx="70" cy="69" rx={29*p.breadth/Math.max(p.height,p.breadth)} ry={29*p.height/Math.max(p.height,p.breadth)} fill="white" stroke="#c4d0df" strokeWidth="1"/>
+   <path d={rim(1)} fill="#e8eff7" stroke="#a0b1c3" strokeWidth="1.5"/>
+   <path d={rim(.85)} fill="white" stroke="#c4d0df" strokeWidth="1"/>
   </g>
   <text x="70" y="73" textAnchor="middle" fontWeight={690} fontSize={14} fill={metal}>{p.end}</text>
   {ray(s.stripe,20,48,blue,4.3)}

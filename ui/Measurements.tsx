@@ -83,13 +83,14 @@ export function ScaleLogView(){
    </div>
  </div>
 }
+import {sectionAt} from './sections'
 type Setup={rig:Rig,id:string,at:number}
 const round=(n:number)=>Number(n.toFixed(3))
 function selection(v:ReturnType<typeof useV>,id:string,idx:number,sc?:Schedule,die?:Die):Setup{
  const {prefs,doc,s}=v,shop=prefs.shop,t=profile(doc.design,id),bend=s.tubes[id]?.bends[idx]
  const pos=bend?bend.run+bend.arc/2:0
- const q=Math.max(0,Math.min(1,(pos-t.taperStart)/(t.taper||Math.max(.001,(s.tubes[id]?.length??0)-t.taperStart))))
- const height=round(t.h+q*(t.h2-t.h)),width=round(t.w+q*(t.w2-t.w))
+ const q=s.tubes[id]?sectionAt(s.tubes[id],pos):t
+ const height=round(q.h),width=round(q.w)
  const stock=s.tubes[id]?.stock_plan
  const wall=!stock?t.wall:pos<stock.zone_a?t.wa:pos>s.tubes[id].length-stock.zone_b?t.wb:t.wall
  const form=die??savedDie(shop,id,idx)??shop.dies.find(d=>!d.window&&d.radius===bend?.radius)??shop.dies.find(d=>!d.window)

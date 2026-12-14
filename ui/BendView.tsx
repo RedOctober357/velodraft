@@ -73,7 +73,7 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
  const showNum=(target:number,unit:string)=>fmt(target,2)+unit
  const rot=d.stockTurn,side=Math.abs(rot)<.05?'Keep this position':Math.abs(rot)>=179.95?'Either direction':rot>0?'Clockwise':'Counterclockwise'
  const extra=d.die&&!d.warn&&(Math.abs(d.adjusted-r.turn)>.00001||Math.abs(d.pointer-r.mark)>.00001)
- const oval=t.h!==t.w||t.h2!==t.w2
+ const oval=t.h!==t.w||t.h2!==t.w2||!!t.sections?.some(q=>q.shape!=='round')
  const finalRoll=Math.abs(sc.farEndRoll)<.05?'Keep the carried stripe.':'Mark the '+stripeWord(sc.id)+' face '+turnWords(sc.farEndRoll,2)+' from the carried stripe.'
  const showMark=view!=='from',main=shopName(sc.id)
  const atEnd=(i:number)=>{if(i>=sc.rows.length){dismiss();return}step(i)}

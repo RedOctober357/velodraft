@@ -1,7 +1,7 @@
 import {Doc,Scene,Pattern,Schedule,Print,Shop,tubeLabel,activeIds} from '../types'
 import {PrintCtx,Sheet} from './draft'
 import {rackSheets} from './rack'
-import {stockCard,cutList} from './stock'
+import {stockPages,cutList} from './stock'
 import {stackSheet} from './tooling'
 import {fixtureSheet} from './fixture'
 import {wrapIssue} from '../endStock'
@@ -97,7 +97,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
     if(!plans.length)throw Error('Wait for the stay joints to calculate.')
     return plans.flatMap(p=>[slayerSheet(ctx,p),...(p.sides.some(t=>t.tip)?[slayerSheet(ctx,p,true)]:[])])
  }
- if(kind==='Stock')return ids.map(key=>stockCard(ctx,key))
+ if(kind==='Stock')return ids.flatMap(key=>stockPages(ctx,key))
  if(kind==='Rack')return rackSheets(ctx)
  if(kind==='Cut')return [cutList(ctx)]
  if(kind==='Rear'||kind==='RearFull')return rearSheets(ctx,opt.pair??'cs',opt.station,kind==='RearFull')

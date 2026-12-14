@@ -2,6 +2,8 @@ import React,{useState,useMemo,useEffect} from 'react'
 import {Cylinder,ArrowRight,Route,ScanLine,Printer,Box,Save,SlidersHorizontal,BookOpen,Ruler,Check,Settings2,ChevronDown,ArrowRightLeft,Plus,Trash2,BookmarkPlus,FlipHorizontal2,Download,Crosshair,Info,Eye,RotateCw,ClipboardList,ChevronUp} from 'lucide-react'
 import {NumberBox,Num,StandardSelect,Stat,Section,Select,Hint,Switch,Button,IconButton,Segment,Metric,ModalBox} from './Controls'
 import {Tube,TubeModel,activeIds,tubeLabel,profile,shortName,Prefs,Patch,Standard} from './types'
+import {SectionBadge} from './SectionEditor'
+import {crossSize,stationCross,crossName} from './sections'
 import {LengthLink} from './TubeLengths'
 import {seatCollar} from './seatCollar'
 import {customTitle} from './customParts'
@@ -15,7 +17,7 @@ import {SheetPreview} from './print/svg'
 import {stockArt} from './print/stock'
 import {WorkPrint} from './Stays'
 
-type TubeKey={[K in keyof Tube]:Tube[K] extends number?K:never}[keyof Tube]
+type TubeKey={[K in keyof Tube]-?:Tube[K] extends number?K:never}[keyof Tube]
 export const tubeIDs=['tt','dt','st','ht','bb','cs','csL','ss','ssL','brace','cbr','sbr']
 export function useTube(){
  const v=useV(),items=activeIds(v.doc.design,v.s)
@@ -70,6 +72,11 @@ function OD(){
   </>
  }
  return <Section name="Outside profile">
+  {!bb&&!ht&&!bridge&&<Button icon={SlidersHorizontal} kind={t.sections?.length?'subtle':''} onClick={()=>{v.setSub(id);v.setModal('sections')}}>{t.sections?.length?'Edit '+t.sections.length+' sections':'Section editor'}</Button>}
+  {t.sections?.length?<>{t.sections.map((row,n)=><div key={n} className="profileTiny">
+    <SectionBadge row={row}/><span>{compact(row.at,3)} mm</span><b title={crossName(stationCross(row))}>{crossSize(stationCross(row))}</b></div>)}
+   <small>From usable A · H × W in mm{t.sectionRef?' · '+t.sectionRef.name+(t.sectionRef.edited?' (edited)':''):''}</small>
+  </>:<>
   {!bb&&!ht&&!bridge&&<Segment label="Section shape" value={round?'round':'oval'} onChange={e=>{setLock(e==='round');if(e==='round')edit({w:t.h,w2:t.h2})}} options={[['round','Round'],['oval','Oval']]}/>}
   {!bb&&!bridge&&<Switch label="Same size at both ends" value={match} set={n=>{unify(n);if(n)edit({w2:t.w,h2:t.h})}}/>}
   {diameter('A')}
@@ -83,6 +90,7 @@ function OD(){
    <TNum label="Taper starts at" k="taperStart" max={Math.max(.01,m.length-.1)}/>
    <TNum label="Taper length" k="taper"/>
    <small>Measured from A. Set length to zero to taper all the way to B.</small>
+  </>}
   </>}
   {bb&&<><Num k="bbWidth" label="Shell width" min={10} max={400}/><FamilySelect category="shell" label="Shell standard"/></>}
   {id==='st'&&<><Num k="slotDia" label="Relief hole" min={0}/><Num k="seatSlot" label="Slot length" min={0}/><SeatCollarFields/></>}
@@ -128,8 +136,8 @@ function Stock(){
  return <>
  <Section name="Raw blank">
   {!shell&&<Button icon={ClipboardList} onClick={openRack}>Stock planner</Button>}
-  <TNum k="stock" label="Stock length" digits={2}/>
-  <TNum k="loss" label="Unusable length" digits={2}/>
+  {t.sections?.length?<Button icon={SlidersHorizontal} onClick={()=>{v.setSub(id);v.setModal('sections')}}>Edit stock & sections</Button>:<><TNum k="stock" label="Stock length" digits={2}/>
+  <TNum k="loss" label="Unusable length" digits={2}/></>}
   <Stat label="Usable stock" n={t.stock?plan.usable:'—'} d={2}/>
   <Stat label="Tip to tip" n={valid?m.blank:'Review ends'} d={2} warn={!valid}/>
   {!shell&&<Stat label="Blank with allowances" n={p?roughLength(sc):!sc?'…':'Hold'} d={2} warn={!!sc&&!p}/>}
@@ -183,7 +191,7 @@ function SavedShapes(){
  return <Section name="My tube stock" open={false}>
   <input aria-label="Tube stock name" className="field" value={name} onChange={e=>rename(e.target.value)} maxLength={90}/>
   <Button onClick={save} disabled={!name.trim()} icon={BookmarkPlus}>{items.some(q=>q.name===name.trim())?'Update profile':'Save profile'}</Button>
-  {items.length>0&&<Select aria="My tube profiles" value="" set={index=>{const s=items[+index];if(s&&index){edit(Object.values(s.patch.tubes||{})[0]||{});rename(s.name)}}} options={[['','Apply saved profile…'],...items.map((x,i)=>[String(i),x.name] as const)]}/>}
+  {items.length>0&&<Select aria="My tube profiles" value="" set={index=>{const s=items[+index];if(s&&index){const {mode,bends,reverse,...shape}=Object.values(s.patch.tubes||{})[0]||{};edit({sections:[],sectionRef:null,...shape});rename(s.name)}}} options={[['','Apply saved profile…'],...items.map((x,i)=>[String(i),x.name] as const)]}/>}
   <small>Stores the wall and shape, material and raw stock. Bends stay with the frame.</small>
  </Section>
 }

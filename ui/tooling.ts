@@ -1,5 +1,6 @@
 import {Die,Tube,Row,Schedule,Design,Shop,TubeModel,DieReading,profile,shortName} from './types'
-import {clamp,compact} from './math'
+import {sectionAt,formed} from './sections'
+import {compact} from './math'
 
 // Nominal sizes as paired on the manufacturer's TOOB Bender page.
 // Some actual inch conversions differ from the rounded metric labels.
@@ -76,12 +77,9 @@ export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule,cloc
  if(Math.abs(die.radius-row.radius)>.001)return 'Die radius changed'
  if(die.material!=='Any'&&die.material!==t.material)return 'Different material'
  const bend=m?.bends[row.index]
- const dimensions=(d:number)=>{
-  const available=Math.max(.0001,m!.length-t.taperStart)
-  const f=clamp((d-t.taperStart)/(t.taper>0?Math.min(t.taper,available):available),0,1)
-  return [t.h+(t.h2-t.h)*f,t.w+(t.w2-t.w)*f]
- }
- const diameters=m&&bend?[...dimensions(bend.run),...dimensions(bend.run+bend.arc)]:[t.h,t.w,t.h2,t.w2]
+ const sections=m&&bend?[sectionAt(m,bend.run),...m.stations.filter(a=>a.d>bend.run&&a.d<bend.run+bend.arc),sectionAt(m,bend.run+bend.arc)]:[]
+ if(sections.some(formed))return 'Check rectangular stock against the die'
+ const diameters=sections.length?sections.flatMap(q=>[q.h,q.w]):[t.h,t.w,t.h2,t.w2]
  const proof=die.window
  if(proof){
    if(proof.retired)return 'Retired test profile'

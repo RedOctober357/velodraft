@@ -47,6 +47,7 @@ export function forming(sc:Schedule,index:number,die:number,progress:number){
  const position=(m:number)=>sc.from==='A'?m+sc.trim-sc.lead:sc.developed-m-sc.trim+sc.lead
  return {row,sign,theta,roll,stripe,clockDouble,remain,at,position,N,W,machine}
 }
+import {crossPoint} from '../sections'
 export function bendMesh(t:TubeModel,sc:Schedule,index:number,die:number,progress:number,view:Stage){
  const state=forming(sc,index,die,progress)
  const {row,sign,theta,at,position,N,W,machine}=state
@@ -61,6 +62,7 @@ export function bendMesh(t:TubeModel,sc:Schedule,index:number,die:number,progres
    }
    for(const m of [r.mark,r.finish])design.push(m-.85,m,m+.85)
  }
+ if(t.stockOrigin!=null)for(const s of t.stations)design.push(sc.from==='A'?s.d-sc.trim+sc.lead:sc.developed-s.d-sc.trim+sc.lead)
  const dmax=Math.max(...t.stations.map(p=>Math.max(p.h,p.w)))
  // Include regularly spaced samples for changing cross sections.
  const n=clamp(Math.ceil(sc.total/22),1,160)
@@ -71,8 +73,11 @@ export function bendMesh(t:TubeModel,sc:Schedule,index:number,die:number,progres
  for(const m of steps){
    const q=at(m)
    target.push(q.center)
-   const {h,b}=section(t,position(m))
-   const outer= (wall:number)=>rings.map(v=>add(add(q.center,mul(q.single,v.y*(h/2-wall))),mul(q.edge,v.z*(b/2-wall))))
+   const {h,b,shape}=section(t,position(m))
+   const outer=(wall:number)=>rings.map(v=>{
+     const [u,w]=crossPoint(shape,v.y,v.z,wall)
+     return add(add(q.center,mul(q.single,u)),mul(q.edge,w))
+   })
    const circle=outer(0)
    if(before){
      const x=(m+prev)*.5

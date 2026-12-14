@@ -1,4 +1,5 @@
 import {Doc,Tube,TubeModel,Scene,Patch,profile,tubeLabel,activeIds,G,Key,Choices,series,Standard} from './types'
+import {crossSize,stationCross} from './sections'
 import {fmt,compact} from './math'
 import {stayEnd,sideWord} from './shop'
 export function endNames(scene:Scene,id:string){
@@ -23,11 +24,11 @@ export const odName=(n:number)=>{
 export const formatOD=(h:number,w:number)=>Math.abs(h-w)<.001?'Ø '+compact(h,3):compact(h,3)+' × '+compact(w,3)
 export const gageText=(t:Tube)=>[...t.la>0?[compact(t.wa,3)]:[],compact(t.wall,3),...t.lb>0?[compact(t.wb,3)]:[]].join(' / ')
 export function strip(t:Tube){
- const {label,bends,mode,...shape}=t
- return shape
+ const {label,bends,mode,reverse,...shape}=t
+ return {sections:[],sectionRef:null,...shape} as Partial<Tube>
 }
 export function copyTune(t:Tube){
- return {...strip(t),rawButts:false,stock:0,crop:0,loss:0}
+ return t.sections?.length?strip(t):{...strip(t),rawButts:false,stock:0,crop:0,loss:0}
 }
 export function checkProfile(t:Tube,m:TubeModel){
  const p=m.stock_plan
@@ -39,7 +40,7 @@ export function checkProfile(t:Tube,m:TubeModel){
  if(t.rawButts&&(t.la>0&&p.kept_a<0||t.lb>0&&p.kept_b<0))return 'Butts'
  return ''
 }
-export const diameters=(t:Tube)=>formatOD(t.h,t.w)+(t.h===t.h2&&t.w===t.w2?'':' → '+formatOD(t.h2,t.w2))
+export const diameters=(t:Tube)=>t.sections?.length?[crossSize(stationCross(t.sections[0])),crossSize(stationCross(t.sections.at(-1)!))].join(' → ')+' · '+t.sections.length+' sections':formatOD(t.h,t.w)+(t.h===t.h2&&t.w===t.w2?'':' → '+formatOD(t.h2,t.w2))
 export const presetGroups:[string,Partial<Tube>][]=[
  ['Steel · straight 0.8',{material:'Steel',wall:.8,la:0,lb:0,wa:.8,wb:.8}],
  ['Steel · straight 0.9',{material:'Steel',wall:.9,la:0,lb:0,wa:.9,wb:.9}],

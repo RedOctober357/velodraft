@@ -1,5 +1,6 @@
 // One outside surface for both ends. X follows A → B. Y increases
 // clockwise looking into A. Only the seam position may change.
+import {formed,crossSize,patternCross} from './sections'
 import {Scene,Pattern,V,shopName} from './types'
 import {pt,compact} from './math'
 import {receive,wrap,stripeWord,doubleWord} from './shop'
@@ -18,6 +19,7 @@ function around(ref:Pattern,angle:number){
  const a=wrap(angle)*Math.PI/180
  const t=mod(Math.atan2(h*Math.sin(a),w*Math.cos(a)),Math.PI*2)
  const step=2*Math.PI/n,i=Math.min(n-1,Math.floor(t/step)),from=i*step
+ if(ref.stock.flatW||ref.stock.flatH)return ref.points[i][0]+(ref.points[i+1][0]-ref.points[i][0])*(t-from)/step
  const f=(u:number)=>Math.hypot(h*Math.sin(u),w*Math.cos(u))
  return ref.points[i][0]+(t-from)*(f(from)+4*f(.5*(t+from))+f(t))/6
 }
@@ -31,7 +33,7 @@ export function develop(scene:Scene,pats:Pattern[],id:string):Development{
  if(!t.pattern_ok)throw Error('Resolve the end cuts before using a full-length template.')
  const circ=a.width,n=a.points.length-1,h=a.height,w=a.breadth
  if(pair.some(p=>p.taper>1e-6||p.cone||Math.abs(p.width-circ)>1e-5||p.points.length!==n+1)||
-    t.stations.some(r=>Math.abs(r.h-h)>1e-5||Math.abs(r.w-w)>1e-5))
+    t.stations.some(r=>Math.abs(r.h-h)>1e-5||Math.abs(r.w-w)>1e-5||Math.abs((r.flatH||0)-(a.stock.flatH||0))>1e-5||Math.abs((r.flatW||0)-(a.stock.flatW||0))>1e-5))
     throw Error('Use separate end wraps on tube sections that change size or shape.')
  if(!n||n%4||!Number.isFinite(circ)||circ<8)throw Error('Cannot match the circumference of this tube.')
  const left=a.lo,right=t.length-(b?.lo??0),span=right-left
@@ -78,7 +80,7 @@ export function develop(scene:Scene,pats:Pattern[],id:string):Development{
    }
    return {name:p?receive(p.into):'Square top',end:p===a?'A':'B',points,source,lo:p?.lo??0,hi:p?.hi??0}
  }
- const section=Math.abs(h-w)<.00001?'Ø '+compact(h):compact(h)+' × '+compact(w)
+ const section=formed(patternCross(a))?'Box '+crossSize(patternCross(a))+' R'+compact(a.height/2-(a.stock.flatH||0)):Math.abs(h-w)<.00001?'Ø '+compact(h):compact(h)+' × '+compact(w)
  return {id,circ,span,section,seam,offset,marks,omitted,start:edge(a),finish:edge(b),quarters,local:pair.some(p=>p.approximation),title:shopName(id)}
 }
 export function tryFull(scene:Scene,pats:Pattern[],id:string){
