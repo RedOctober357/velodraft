@@ -5,6 +5,8 @@ use serde_json::{json, Value};
 use velodraft::{project::*, storage::*, library, model::Design, miter, shop, guide, shop_tools};
 use base64::{Engine,engine::general_purpose::STANDARD};
 
+#[path="mcp/rockers.rs"]
+mod rockers;
 #[path="mcp/suspension.rs"]
 mod suspension;
 #[path="mcp/components.rs"]
@@ -45,7 +47,7 @@ fn tools()->Value{
         "properties":{"frontBrake":line,"brake":line,"shift":line,"dropper":line,"power":line}});
     let patch=json!({"type":"object","additionalProperties":false,
         "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
-        "properties":{"forkBuild":{"type":["object","null"],"description":"Custom rigid fork. Set kind to unicrown, segmented or socket. Empty object starts a unicrown at the drawn length. Null removes fabrication. Use fork_setup for inputs, measures and warnings."},"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"cables":cables,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
+        "properties":{"forkBuild":{"type":["object","null"],"description":"Custom rigid fork. Set kind to unicrown, segmented or socket. Empty object starts a unicrown at the drawn length. Null removes fabrication. Use fork_setup for inputs, measures and warnings."},"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"cables":cables,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object"},"name":s,"revision":s,"notes":s}});
     let mut out=vec![];
     let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
         out.push(json!({"name":name,"description":desc,
@@ -53,6 +55,7 @@ fn tools()->Value{
             "annotations":{"readOnlyHint":read,"destructiveHint":false,"openWorldHint":false}}))
     };
     suspension::schemas(&mut add);
+    rockers::schemas(&mut add);
     components::schemas(&mut add);
     tube_profiles::schemas(&mut add);
     add("list_standards","List built-in starter bikes and component presets. Request a category for full technical values.",json!({"category":{"type":"string","enum":["bikes","wheel","hub","shell","crank","fork","gearing","post","brake","headset","hanger","bar","stem"]}}),&[],true);
@@ -112,7 +115,7 @@ fn tools()->Value{
 fn describe()->Value{
     json!({"units":"mm, degrees, grams for frameMass (pre-cut tube estimate), bareFrameMass, componentMass and completeBikeMass. Coordinates from BB, X forward, Y up, Z right/drive.",
     "forkBuild":"Read fork_setup. Preview patch {forkBuild:{kind:unicrown}}. g.forkMode axial is parallel to steerer, direct is axle to race diagonal. g.rake is perpendicular offset. g.frontHub is spacing. Use tubes.fb for both blades A dropout to B crown. fbL is the non-drive member. fs steerer A bottom B top. fc and fcL segmented crown A steerer B blade. Null forkBuild removes custom stock. Do not infer scale zero.",
-    "linkage":"Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. No moving link machining templates.",
+    "linkage":"Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Search offline sources with pivot_bearings. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Use hardware.banks to specify bearing and count at a pivot. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
     "g":{"frontMode":{"stack":["reach","stack"],"front":["frontCenter","headLength"],"horizontal":["frontX","headLength"],"wheelbase":["frontCenter (used as wheelbase)","headLength"],"top":["topLength (effective)","topAngle"],"actual":["topLength (actual)","topAngle"],"bar":["barX","barY"],"hands":["handDistance","handAngle"],"triangle":["compartment","barDistance"]},
     "bbMode":{"drop":"drop","height":"bbHeight","pedal":"pedalHeight"},
     "rearMode":{"length":"chainstay","gap":"wheelGap","horizontal":"chainX","axle":"chainstay + axleToSeat"},
@@ -181,6 +184,7 @@ impl State{
                     o[k]=json!(rows.as_array().unwrap().iter().map(|r|json!({"id":r["id"],"title":r["title"]})).collect::<Vec<_>>());
                 }return Ok(o)
             }
+            "pivot_bearings"=>return rockers::search(a),
             "list_tooling"=>return shop_tools::source(self.live.as_ref()),
             "describe_inputs"=>return Ok(describe()),
             "new_bike"=>return self.start(new_bike(a)?,None),
@@ -213,6 +217,7 @@ impl State{
             return Err(velodraft::linkage::REAR_HOLD.into())
         }
         match name{
+            "rocker_study"=>rockers::study(doc,a),
             "suspension_report"|"preview_pivot"|"tune_linkage"|"preview_flip_chip"=>suspension::run(name,doc,a),
             "get_design"=>match a["group"].as_str().unwrap_or("all"){
                 "forkBuild"=>Ok(json!({"forkBuild":doc["design"]["forkBuild"],"stock":{"fb":doc["design"]["tubes"]["fb"],"fs":doc["design"]["tubes"]["fs"],"fc":doc["design"]["tubes"]["fc"]}})),

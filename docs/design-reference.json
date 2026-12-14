@@ -69,7 +69,7 @@
       "seatMode": "cc or ct controls interpretation of seatLength"
     },
     "hoods": "Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
-    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. No moving link machining templates.",
+    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Search offline sources with pivot_bearings. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Use hardware.banks to specify bearing and count at a pivot. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
     "mounts": "Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "reliefs": "Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "routes": "Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. Use service bottle only with kind boss. For rows, repeat with the required pitch and use (360 - clock) mod 360 for opposite stays. ST ports and bosses reduce available post insertion unless flush is measured.",
@@ -3377,6 +3377,681 @@
       "y": 12.0,
       "z": 0.0
     },
+    "pairedPreview": {
+      "bearingCount": 8,
+      "belowTarget": 0,
+      "holds": [],
+      "layout": "horst",
+      "next": "Read the holds, then preview_changes with patch before any private change. Use the desktop Rockers tab for a 1:1 paper mock-up and DXF.",
+      "note": "Mock-up dimensions only. Check both plate faces against the physical assembly. Verify loads, fasteners, fit, seals, clearance and retention separately. No structural approval.",
+      "orientation": "Place the first letter of the key at zero, the second to the right. Read +Y up on the selected face. Stack pairs are [drive, non-drive]. The section seen from behind puts drive on the right. Reverse pockets open on the other face. Negative spacer means interference.",
+      "patch": {
+        "linkage": {
+          "hardware": {
+            "banks": {
+              "C": {
+                "bearing": "3802"
+              },
+              "D": {
+                "bearing": "6902"
+              }
+            },
+            "plates": {
+              "enabled": true,
+              "gap": 76,
+              "seats": {
+                "D": {
+                  "shift": 2,
+                  "supportWidth": 58
+                }
+              }
+            },
+            "rocker": 8
+          }
+        }
+      },
+      "pivots": [
+        {
+          "bank": 6.0,
+          "bearing": {
+            "id": 12.0,
+            "od": 24.0,
+            "width": 6.0
+          },
+          "code": null,
+          "count": 2,
+          "drive": 30.0,
+          "id": "A",
+          "inner": 54.0,
+          "left": 30.0,
+          "outer": 66.0,
+          "paired": false
+        },
+        {
+          "bank": 6.0,
+          "bearing": {
+            "id": 12.0,
+            "od": 24.0,
+            "width": 6.0
+          },
+          "code": null,
+          "count": 2,
+          "drive": 68.0,
+          "id": "B",
+          "inner": 130.0,
+          "left": 68.0,
+          "outer": 142.0,
+          "paired": false
+        },
+        {
+          "bank": 7.0,
+          "bearing": {
+            "id": 15.0,
+            "od": 24.0,
+            "width": 7.0
+          },
+          "code": "3802",
+          "count": 2,
+          "drive": 41.5,
+          "id": "C",
+          "inner": 76.0,
+          "left": 41.5,
+          "outer": 90.0,
+          "paired": true
+        },
+        {
+          "bank": 7.0,
+          "bearing": {
+            "id": 15.0,
+            "od": 28.0,
+            "width": 7.0
+          },
+          "code": "6902",
+          "count": 2,
+          "drive": 41.5,
+          "id": "D",
+          "inner": 76.0,
+          "left": 41.5,
+          "outer": 90.0,
+          "paired": true
+        }
+      ],
+      "plateGaps": [
+        {
+          "check": "Plate / arm",
+          "compression": 0.0,
+          "detail": "DCF · BC Axle carrier",
+          "end": {
+            "x": -208.0,
+            "y": 303.0,
+            "z": 53.5
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Drive",
+          "start": {
+            "x": -208.0,
+            "y": 303.0,
+            "z": 46.0
+          },
+          "status": "Sampled",
+          "travel": 0.0,
+          "value": 7.5
+        },
+        {
+          "check": "Plate / arm",
+          "compression": 0.0,
+          "detail": "DCF · BC Axle carrier",
+          "end": {
+            "x": -208.0,
+            "y": 303.0,
+            "z": -53.5
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Non-drive",
+          "start": {
+            "x": -208.0,
+            "y": 303.0,
+            "z": -46.0
+          },
+          "status": "Sampled",
+          "travel": 0.0,
+          "value": 7.5
+        },
+        {
+          "check": "Tire / plates",
+          "compression": 22.0,
+          "detail": "DCF · full face",
+          "end": {
+            "x": -210.35616744247966,
+            "y": 328.08540396200397,
+            "z": 26.337129983593336
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Drive",
+          "start": {
+            "x": -205.61109676947518,
+            "y": 332.9723532079778,
+            "z": 38.0
+          },
+          "status": "Sampled",
+          "travel": 60.04236344103313,
+          "value": 13.506313547527647
+        },
+        {
+          "check": "Tire / plates",
+          "compression": 22.0,
+          "detail": "DCF · full face",
+          "end": {
+            "x": -210.35616744247966,
+            "y": 328.08540396200397,
+            "z": -26.337129983593336
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Non-drive",
+          "start": {
+            "x": -205.61109676947518,
+            "y": 332.9723532079778,
+            "z": -38.0
+          },
+          "status": "Sampled",
+          "travel": 60.04236344103313,
+          "value": 13.506313547527647
+        },
+        {
+          "check": "Plate / shock",
+          "compression": 55.0,
+          "detail": "DCF · Shock body",
+          "end": {
+            "x": 37.43811237428617,
+            "y": 308.0118403629555,
+            "z": 22.76563171759144
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Drive",
+          "start": {
+            "x": 32.00103718367371,
+            "y": 314.42033471567953,
+            "z": 38.0
+          },
+          "status": "Sampled",
+          "travel": 139.86497211887854,
+          "value": 17.398751778829556
+        },
+        {
+          "check": "Plate / shock",
+          "compression": 55.0,
+          "detail": "DCF · Shock body",
+          "end": {
+            "x": 37.43811237428617,
+            "y": 308.0118403629555,
+            "z": -22.76563171759144
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Non-drive",
+          "start": {
+            "x": 32.00103718367371,
+            "y": 314.42033471567953,
+            "z": -38.0
+          },
+          "status": "Sampled",
+          "travel": 139.86497211887854,
+          "value": 17.398751778829556
+        },
+        {
+          "check": "Plate / frame",
+          "compression": 0.0,
+          "detail": "DCF · Seat tube",
+          "end": {
+            "x": -63.31387191409568,
+            "y": 274.24250870342274,
+            "z": 17.45
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Drive",
+          "start": {
+            "x": -63.31387191409568,
+            "y": 274.24250870342274,
+            "z": 38.0
+          },
+          "status": "Sampled",
+          "travel": 0.0,
+          "value": 20.55
+        },
+        {
+          "check": "Plate / frame",
+          "compression": 0.0,
+          "detail": "DCF · Seat tube",
+          "end": {
+            "x": -63.31387191409568,
+            "y": 274.24250870342274,
+            "z": -17.45
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Non-drive",
+          "start": {
+            "x": -63.31387191409568,
+            "y": 274.24250870342274,
+            "z": -38.0
+          },
+          "status": "Sampled",
+          "travel": 0.0,
+          "value": 20.55
+        },
+        {
+          "check": "Crank / plates",
+          "compression": 0.0,
+          "detail": "DCF · SRAM arm envelope",
+          "end": {
+            "x": -30.758552725435315,
+            "y": 177.35250614027595,
+            "z": 73.5
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Drive",
+          "start": {
+            "x": -43.92414472745647,
+            "y": 253.2647493859724,
+            "z": 46.0
+          },
+          "status": "Sampled",
+          "travel": 0.0,
+          "value": 81.80618245192396
+        },
+        {
+          "check": "Crank / plates",
+          "compression": 0.0,
+          "detail": "DCF · SRAM arm envelope",
+          "end": {
+            "x": -30.758552725435315,
+            "y": 177.35250614027595,
+            "z": -73.5
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Non-drive",
+          "start": {
+            "x": -43.92414472745647,
+            "y": 253.2647493859724,
+            "z": -46.0
+          },
+          "status": "Sampled",
+          "travel": 0.0,
+          "value": 81.80618245192396
+        },
+        {
+          "check": "Ring / plates",
+          "compression": 0.0,
+          "detail": "DCF · ring 1",
+          "end": {
+            "x": -11.753968666690497,
+            "y": 67.77288316325797,
+            "z": 53.0
+          },
+          "fork": 0.0,
+          "minimum": 6.0,
+          "side": "Drive",
+          "start": {
+            "x": -43.92414472745647,
+            "y": 253.2647493859724,
+            "z": 46.0
+          },
+          "status": "Sampled",
+          "travel": 0.0,
+          "value": 188.39095695538592
+        }
+      ],
+      "preview": true,
+      "rockers": [
+        {
+          "area": 16374.242783762253,
+          "axis": 168.75852123237354,
+          "cutHolds": [],
+          "eye": {
+            "boss": 23.0,
+            "occupied": 30.0,
+            "residual": 0.0,
+            "spacer": 0.0,
+            "trunnion": false
+          },
+          "fitHolds": [],
+          "gap": 76.0,
+          "high": [
+            182.1493222648208,
+            18.0
+          ],
+          "holes": [
+            {
+              "bearing": {
+                "bank": 7.0,
+                "bearing": {
+                  "id": 15.0,
+                  "od": 28.0,
+                  "width": 7.0
+                },
+                "code": "6902",
+                "count": 2,
+                "drive": 41.5,
+                "id": "D",
+                "inner": 76.0,
+                "left": 41.5,
+                "outer": 90.0,
+                "paired": true
+              },
+              "depth": 7.0,
+              "diameter": 28.0,
+              "edge": 4.0,
+              "face": "inside",
+              "floor": 1.0,
+              "id": "D",
+              "land": 1.5,
+              "local": [
+                0.0,
+                0.0
+              ],
+              "recess": 0.0,
+              "stack": {
+                "boss": true,
+                "contact": [
+                  31.0,
+                  27.0
+                ],
+                "free": [
+                  7.0,
+                  11.0
+                ],
+                "join": "inboard",
+                "raceIn": 38.0,
+                "raceOut": 45.0,
+                "reachIn": 0.0,
+                "reachOut": 1.0,
+                "shift": 2.0,
+                "spacer": [
+                  7.0,
+                  11.0
+                ],
+                "supportWidth": 58.0
+              },
+              "through": 25.0,
+              "world": [
+                -47.0,
+                271.0
+              ]
+            },
+            {
+              "bearing": {
+                "bank": 7.0,
+                "bearing": {
+                  "id": 15.0,
+                  "od": 24.0,
+                  "width": 7.0
+                },
+                "code": "3802",
+                "count": 2,
+                "drive": 41.5,
+                "id": "C",
+                "inner": 76.0,
+                "left": 41.5,
+                "outer": 90.0,
+                "paired": true
+              },
+              "depth": 7.0,
+              "diameter": 24.0,
+              "edge": 6.0,
+              "face": "inside",
+              "floor": 1.0,
+              "id": "C",
+              "land": 1.5,
+              "local": [
+                164.1493222648208,
+                0.0
+              ],
+              "recess": 0.0,
+              "stack": {
+                "boss": false,
+                "contact": [
+                  53.5,
+                  53.5
+                ],
+                "free": [
+                  7.5,
+                  7.5
+                ],
+                "join": "outboard",
+                "raceIn": 38.0,
+                "raceOut": 45.0,
+                "reachIn": 0.0,
+                "reachOut": 1.0,
+                "shift": 0.0,
+                "spacer": [
+                  8.5,
+                  8.5
+                ],
+                "supportWidth": 17.0
+              },
+              "through": 21.0,
+              "world": [
+                -208.0,
+                303.0
+              ]
+            },
+            {
+              "bearing": null,
+              "depth": 0.0,
+              "diameter": 8.0,
+              "edge": 14.0,
+              "face": "through",
+              "floor": 0.0,
+              "id": "F",
+              "land": 0.0,
+              "local": [
+                -1.4803594474058812,
+                -90.01560162497651
+              ],
+              "recess": 0.0,
+              "stack": null,
+              "through": 8.0,
+              "world": [
+                -28.0,
+                359.0
+              ]
+            }
+          ],
+          "included": 90.94217781836092,
+          "key": "DCF",
+          "low": [
+            -19.48035944740588,
+            -108.01560162497651
+          ],
+          "mass": 660.299004644651,
+          "outer": 92.0,
+          "perimeter": 555.7843779736304,
+          "radius": 18.0,
+          "templateStatus": "Nominal mock-up only",
+          "thickness": 8.0,
+          "ties": [
+            {
+              "ends": "DC",
+              "length": 164.1493222648208,
+              "web": 138.1493222648208
+            },
+            {
+              "ends": "CF",
+              "length": 188.5099466871708,
+              "web": 172.5099466871708
+            },
+            {
+              "ends": "FD",
+              "length": 90.02777349240621,
+              "web": 72.02777349240621
+            }
+          ],
+          "views": [
+            {
+              "centers": [
+                {
+                  "id": "D",
+                  "pivotSpacer": 7.0,
+                  "seat": "opens here",
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                {
+                  "id": "C",
+                  "pivotSpacer": 8.5,
+                  "seat": "opens here",
+                  "x": 164.1493222648208,
+                  "y": 0.0
+                },
+                {
+                  "id": "F",
+                  "pivotSpacer": null,
+                  "seat": "through",
+                  "x": -1.4803594474058812,
+                  "y": 90.01560162497651
+                }
+              ],
+              "faceUp": "inside",
+              "side": "drive"
+            },
+            {
+              "centers": [
+                {
+                  "id": "D",
+                  "pivotSpacer": 7.0,
+                  "seat": "reverse",
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                {
+                  "id": "C",
+                  "pivotSpacer": 8.5,
+                  "seat": "reverse",
+                  "x": 164.1493222648208,
+                  "y": 0.0
+                },
+                {
+                  "id": "F",
+                  "pivotSpacer": null,
+                  "seat": "through",
+                  "x": -1.4803594474058812,
+                  "y": -90.01560162497651
+                }
+              ],
+              "faceUp": "outside",
+              "side": "drive"
+            },
+            {
+              "centers": [
+                {
+                  "id": "D",
+                  "pivotSpacer": 11.0,
+                  "seat": "opens here",
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                {
+                  "id": "C",
+                  "pivotSpacer": 8.5,
+                  "seat": "opens here",
+                  "x": 164.1493222648208,
+                  "y": 0.0
+                },
+                {
+                  "id": "F",
+                  "pivotSpacer": null,
+                  "seat": "through",
+                  "x": -1.4803594474058812,
+                  "y": -90.01560162497651
+                }
+              ],
+              "faceUp": "inside",
+              "side": "non-drive"
+            },
+            {
+              "centers": [
+                {
+                  "id": "D",
+                  "pivotSpacer": 11.0,
+                  "seat": "reverse",
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                {
+                  "id": "C",
+                  "pivotSpacer": 8.5,
+                  "seat": "reverse",
+                  "x": 164.1493222648208,
+                  "y": 0.0
+                },
+                {
+                  "id": "F",
+                  "pivotSpacer": null,
+                  "seat": "through",
+                  "x": -1.4803594474058812,
+                  "y": 90.01560162497651
+                }
+              ],
+              "faceUp": "outside",
+              "side": "non-drive"
+            }
+          ],
+          "volume": 122277.59345271313,
+          "warnings": []
+        }
+      ],
+      "saved": false,
+      "screening": "Plate sweep treats each outline as solid across its holes. Sleeves and spacer diameters, fasteners, loads and detailed lug shapes are not validated. See suspension_report for other checks.",
+      "settings": {
+        "density": 2.7,
+        "edge": 4.0,
+        "enabled": true,
+        "gap": 76.0,
+        "minimumWeb": 3.0,
+        "seats": {
+          "D": {
+            "face": "inside",
+            "join": null,
+            "land": 1.5,
+            "recess": 0.0,
+            "shift": 2.0,
+            "supportWidth": 58.0
+          }
+        },
+        "secondGap": 44.0
+      },
+      "shockEnds": [
+        {
+          "bolt": 8.0,
+          "eye": "E",
+          "gap": 30.0,
+          "grip": 40.0,
+          "residual": 0.0,
+          "spacer": 0.0,
+          "trunnion": false,
+          "width": 30.0
+        },
+        {
+          "bolt": 8.0,
+          "eye": "F",
+          "gap": 30.0,
+          "grip": 92.0,
+          "residual": 0.0,
+          "spacer": 0.0,
+          "trunnion": false,
+          "width": 30.0
+        }
+      ],
+      "units": "mm, degrees and grams. Plate mass is for two plates. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside."
+    },
     "report": {
       "assumptions": {
         "brake": "carrier",
@@ -4655,42 +5330,71 @@
         "pivots": [
           {
             "bank": 6.0,
+            "bearing": {
+              "id": 12.0,
+              "od": 24.0,
+              "width": 6.0
+            },
+            "code": null,
             "count": 2,
             "drive": 30.0,
             "id": "A",
             "inner": 54.0,
             "left": 30.0,
-            "outer": 66.0
+            "outer": 66.0,
+            "paired": false
           },
           {
             "bank": 6.0,
+            "bearing": {
+              "id": 12.0,
+              "od": 24.0,
+              "width": 6.0
+            },
+            "code": null,
             "count": 2,
             "drive": 68.0,
             "id": "B",
             "inner": 130.0,
             "left": 68.0,
-            "outer": 142.0
+            "outer": 142.0,
+            "paired": false
           },
           {
             "bank": 6.0,
+            "bearing": {
+              "id": 12.0,
+              "od": 24.0,
+              "width": 6.0
+            },
+            "code": null,
             "count": 2,
             "drive": 62.0,
             "id": "C",
             "inner": 118.0,
             "left": 62.0,
-            "outer": 130.0
+            "outer": 130.0,
+            "paired": false
           },
           {
             "bank": 6.0,
+            "bearing": {
+              "id": 12.0,
+              "od": 24.0,
+              "width": 6.0
+            },
+            "code": null,
             "count": 2,
             "drive": 42.0,
             "id": "D",
             "inner": 78.0,
             "left": 42.0,
-            "outer": 90.0
+            "outer": 90.0,
+            "paired": false
           }
         ],
         "plateMass": 577.9294253585086,
+        "rockers": [],
         "room": 31.0,
         "tubeMass": 549.4188165875903
       },

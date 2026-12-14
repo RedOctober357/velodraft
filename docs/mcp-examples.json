@@ -273,6 +273,31 @@
       }
     ]
   },
+  "pivot_bearings": {
+    "brand": "Yeti",
+    "model": "SB140",
+    "zone": "upper",
+    "sources": true
+  },
+  "rocker_study": {
+    "hardware": {
+      "plates": {
+        "enabled": true,
+        "gap": 76,
+        "seats": {
+          "D": {
+            "supportWidth": 58,
+            "shift": 2
+          }
+        }
+      },
+      "rocker": 8,
+      "banks": {
+        "C": {"bearing": "3802"},
+        "D": {"bearing": "6902"}
+      }
+    }
+  },
   "preview_pivot": {
     "point": "B",
     "to": [

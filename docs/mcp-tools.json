@@ -320,6 +320,326 @@
       }
     },
     {
+      "name": "pivot_bearings",
+      "description": "Search the offline pivot bearing study before or after opening a design. Brand and model are substrings, code is an exact family. Dimensions in mm. Zone upper includes rocker hardware. Returns prevalence, dimensions and supplier evidence, never an engineering recommendation. Enable sources for frame-level citations.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "brand": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "maximum": 80.0,
+            "minimum": 2.0,
+            "type": "number"
+          },
+          "model": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "od": {
+            "maximum": 130.0,
+            "minimum": 5.0,
+            "type": "number"
+          },
+          "sources": {
+            "type": "boolean"
+          },
+          "width": {
+            "maximum": 75.0,
+            "minimum": 1.0,
+            "type": "number"
+          },
+          "zone": {
+            "enum": [
+              "all",
+              "upper",
+              "lower",
+              "rear",
+              "shock",
+              "coupler",
+              "horst",
+              "main",
+              "other"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "rocker_study",
+      "description": "Inspect the current suspension pivots and optional paired plates. Supply hardware to preview a change without applying it. For a first Horst study try hardware.plates.enabled true. Returns a candidate patch, actual bearing banks, both faces per hand, bolt and spacer stacks, holds and sampled plate clearances. Check physical loads and fit. No fabrication approval.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "hardware": {
+            "additionalProperties": false,
+            "description": "Optional trial patch to linkage.hardware only. Omit for the current design. rocker is stock thickness. offsets are positive [drive, non-drive] mm from center. Matched plates use two bearings per pivot.",
+            "minProperties": 1,
+            "properties": {
+              "banks": {
+                "additionalProperties": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bearing": {
+                      "oneOf": [
+                        {
+                          "enum": [
+                            "11197",
+                            "3802",
+                            "6002",
+                            "6800",
+                            "6802",
+                            "6808",
+                            "6900",
+                            "6901",
+                            "6902",
+                            "6903",
+                            "6904",
+                            "7903",
+                            "MR17287"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "maximum": 80.0,
+                              "minimum": 2.0,
+                              "type": "number"
+                            },
+                            "od": {
+                              "maximum": 130.0,
+                              "minimum": 5.0,
+                              "type": "number"
+                            },
+                            "width": {
+                              "maximum": 75.0,
+                              "minimum": 1.0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "od",
+                            "width"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "count": {
+                      "maximum": 8,
+                      "minimum": 1,
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                    "G",
+                    "H",
+                    "J"
+                  ]
+                },
+                "type": "object"
+              },
+              "boltF": {
+                "maximum": 50.0,
+                "minimum": 2.0,
+                "type": "number"
+              },
+              "gapF": {
+                "maximum": 200.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              "minimum": {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "od": {
+                "maximum": 120.0,
+                "minimum": 4.0,
+                "type": "number"
+              },
+              "offsets": {
+                "additionalProperties": {
+                  "items": {
+                    "maximum": 250.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                    "F",
+                    "G",
+                    "H",
+                    "J"
+                  ]
+                },
+                "type": "object"
+              },
+              "plates": {
+                "additionalProperties": false,
+                "description": "Matched pairs. Enable with enabled true. D/G are frame bosses. C/H/J are moving lugs. F is the shock eye. Gap is inside to inside, land is radial and shift is positive toward drive. Density in g per cubic cm.",
+                "properties": {
+                  "density": {
+                    "maximum": 25.0,
+                    "minimum": 0.1,
+                    "type": "number"
+                  },
+                  "edge": {
+                    "maximum": 75.0,
+                    "minimum": 0.1,
+                    "type": "number"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "gap": {
+                    "maximum": 360.0,
+                    "minimum": 1.0,
+                    "type": "number"
+                  },
+                  "minimumWeb": {
+                    "maximum": 100.0,
+                    "minimum": 0.0,
+                    "type": "number"
+                  },
+                  "seats": {
+                    "additionalProperties": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "face": {
+                          "enum": [
+                            "inside",
+                            "outside",
+                            "through"
+                          ],
+                          "type": "string"
+                        },
+                        "join": {
+                          "enum": [
+                            "inboard",
+                            "outboard",
+                            null
+                          ]
+                        },
+                        "land": {
+                          "maximum": 40.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "recess": {
+                          "maximum": 50.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "shift": {
+                          "maximum": 180.0,
+                          "minimum": -180.0,
+                          "type": "number"
+                        },
+                        "supportWidth": {
+                          "maximum": 360,
+                          "minimum": 0.1,
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "propertyNames": {
+                      "enum": [
+                        "C",
+                        "D",
+                        "G",
+                        "H",
+                        "J"
+                      ]
+                    },
+                    "type": "object"
+                  },
+                  "secondGap": {
+                    "maximum": 360.0,
+                    "minimum": 1.0,
+                    "type": "number"
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "rocker": {
+                "maximum": 45.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              "spacerF": {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "widthF": {
+                "maximum": 150.0,
+                "minimum": 1.0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "component_fields",
       "description": "Return the allowed dimension keys and current values for a custom part. Use the exact product variant and reliable sources. The client researches the part. This offline tool does not look it up.",
       "inputSchema": {
@@ -1256,7 +1576,7 @@
                 "type": "array"
               },
               "linkage": {
-                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail.",
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
                 "type": [
                   "object",
                   "null"
@@ -2736,7 +3056,7 @@
                 "type": "array"
               },
               "linkage": {
-                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail.",
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
                 "type": [
                   "object",
                   "null"
@@ -3471,7 +3791,7 @@
                 "type": "array"
               },
               "linkage": {
-                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Null restores the hardtail.",
+                "description": "Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Null restores the hardtail.",
                 "type": [
                   "object",
                   "null"

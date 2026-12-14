@@ -24,6 +24,23 @@ async def run(exe):
                     assert bool(result.isError)==fail,(name,result.content[0].text[:200])
                     if fail:return result.content[0].text
                     return json.loads(result.content[0].text)
+                catalog=await call('pivot_bearings')
+                assert catalog['scope']=={'builds':29,'inventories':15}
+                assert len(catalog['families'])==17 and sum(x['preset'] for x in catalog['families'])==13
+                assert [x['family']['code'] for x in catalog['families'][:2]]==['6902','3802']
+                upper=await call('pivot_bearings',zone='upper',code='3802')
+                assert upper['scope']=={'builds':25,'inventories':12}
+                assert upper['families'][0]['builds']==11 and upper['families'][0]['inventories']==4
+                santa=await call('pivot_bearings',zone='upper',brand='Santa Cruz')
+                assert {v['family']['code'] for v in santa['families']}=={'6900','6902'}
+                assert all(s['brand']=='Santa Cruz' for s in santa['sources'])
+                assert (await call('pivot_bearings',brand='Santa Cruz',model='SB140'))['families']==[]
+                assert (await call('pivot_bearings',model='sb140',code='398'))['families'][0]['preset'] is False
+                assert (await call('pivot_bearings',model='steezl'))['sources'][0]['frames'][0]['evidence']=='part'
+                assert len((await call('pivot_bearings',id=15,od=24,width=5))['families'])==1
+                for args in [{'od':-7},{'brand':True},{'zone':'hub'},{'sources':'yes'}]:
+                    await call('pivot_bearings',fail=True,**args)
+                await call('rocker_study',fail=True)
                 assert (await call('list_projects'))['files']==[]
                 assert (await call('list_open_bikes'))['windows']==[]
                 await call("read_open_bike",fail=True)
@@ -319,6 +336,7 @@ async def run(exe):
                 assert suggestion['doc']['design']['g']['reach']==base+7.5
                 assert json.loads(path.read_text(encoding="utf-8"))==doc
                 await call('suspension_report',fail=True)
+                await call('rocker_study',hardware={'plates':{}},fail=True)
                 # Private fixture study. Never modify the shared workshop.
                 await call('new_bike',bike='trail',name='Fork study')
                 base_fork=await call('fork_setup')
@@ -352,6 +370,31 @@ async def run(exe):
                 spec=await call('get_design',group='linkage')
                 b=spec['linkage']['points']['B']
                 assert 'R' not in spec['linkage']['points']
+                setup={'plates':{'enabled':True,'seats':{'D':{'shift':2}}},'banks':{'C':{'bearing':'6802'}}}
+                assert not (await call('rocker_study'))['rockers']
+                for hw in [{'plates':{'seats':{'F':{}}}},{'banks':{'A':{'bearing':'398'}}},{'other':{}},
+                           {'banks':{'A':{'bearing':{'id':15,'od':12,'width':6}}}},{'plates':{'bad':1}}]:
+                    await call('rocker_study',hardware=hw,fail=True)
+                trial=await call('rocker_study',hardware=setup)
+                assert trial['preview'] and not trial['saved'] and trial['patch']=={'linkage':{'hardware':setup}}
+                assert trial['bearingCount']==8 and not trial['holds'] and len(trial['plateGaps'])>=8
+                rocker=trial['rockers'][0]
+                assert rocker['key']=='DCF' and len(rocker['views'])==4
+                a1,a2,b1,b2=[v['centers'] for v in rocker['views']]
+                assert a1[0]['pivotSpacer']==7 and b1[0]['pivotSpacer']==11
+                assert a1[1]['pivotSpacer']==10.5 and a1[2]['pivotSpacer'] is None
+                assert a1[2]['y']>90 and a1[2]['y']==b2[2]['y']==-b1[2]['y']==-a2[2]['y']
+                assert a1[0]['seat']=='opens here' and a2[0]['seat']=='reverse'
+                held=await call('rocker_study',hardware={'plates':{},'rocker':4})
+                assert held['holds'] and held['rockers'][0]['templateStatus']=='Hold'
+                assert (await call('get_design',group='linkage'))==spec
+                await call('preview_changes',patch=trial['patch'])
+                await call('patch_design',patch=trial['patch'])
+                real=await call('rocker_study')
+                assert real['rockers']==trial['rockers'] and not real['preview'] and real['patch'] is None
+                await call('save_copy',file='plate-pair.velo')
+                await call('undo_change')
+                assert (await call('get_design',group='linkage'))==spec
                 report=await call('suspension_report',samples=5,gears=True,readings=[{'at':16.5},{'axis':'travelPercent','at':30}])
                 assert len(report['gears'])==12 and len(report['rows'])==5
                 assert abs(report['readings'][0]['squat']-107.552)<0.01
@@ -386,6 +429,14 @@ async def run(exe):
                 assert (await call('get_design',group='linkage'))['linkage'] is None
                 await call('undo_change')
                 assert (await call('get_design',group='linkage'))==spec
+                await call('load_project',file='plate-pair.velo')
+                assert (await call('rocker_study'))['rockers']==trial['rockers']
+                await call('new_bike',layout='six',bike='trail')
+                pair=await call('rocker_study',hardware={'plates':{}})
+                assert [p['key'] for p in pair['rockers']]==['DCJ','GHF'] and pair['holds']
+                await call('new_bike',layout='direct',bike='trail')
+                assert not (await call('rocker_study'))['rockers']
+                await call('rocker_study',hardware={'plates':{}},fail=True)
                 assert used=={t.name for t in listed.tools},(used,{t.name for t in listed.tools})
                 print('All tools tested. Save copy, geometry, undo, stale revision, duplicate and overwrite checks passed.')
 
