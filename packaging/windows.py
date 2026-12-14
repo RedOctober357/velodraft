@@ -1,5 +1,5 @@
 """Stage a clean Windows release, then verify a fresh extraction. Run from any folder."""
-import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, zipfile
+import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
 
 root=Path(__file__).resolve().parents[1]
@@ -50,7 +50,7 @@ def check_archive(zip_path,scratch):
     assert test['data']['version']==history[0]['version'] and test['data']['releases']==len(history)
     assert history[0]['version'] in (app/'Changelog.txt').read_text('utf8')
     assert test['data']['laborCents']==21375
-    assert test['data']['axlePages']==test['data']['rockerPages']+3
+    assert test['data']['axlePages']==8
     assert test['data']['paperCodes']==test['data']['pages']
     assert test['data']['previous']=='A' and test['data']['comparison']>1 and test['data']['changes']>0
     assert (app/'Samples'/'Unicrown-practice-Letter.pdf').is_file() and (app/'Samples'/'Unicrown-practice.dxf').is_file()
@@ -107,5 +107,17 @@ if __name__=='__main__':
     if not args.skip_build:build()
     tmp=root/'.test-output'
     tmp.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='package-',dir=tmp) as scratch:
-        release(Path(scratch),args.out.resolve())
+    scratch=tempfile.TemporaryDirectory(prefix='package-',dir=tmp)
+    try:
+        release(Path(scratch.name),args.out.resolve())
+    finally:
+        # WebView2 may still be writing to this isolated profile just
+        # after the tested process exits, including on a failed test.
+        for attempt in range(12):
+            try:
+                scratch.cleanup()
+                break
+            except OSError as error:
+                if getattr(error,'winerror',None) not in (5,32,145) or attempt==11:
+                    raise
+                time.sleep(.25)

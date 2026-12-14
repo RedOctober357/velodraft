@@ -146,8 +146,13 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const axlePages=rockerSheets({...mock,s:await solveDesign(reread.doc),doc:reread.doc},checked)
  const axle=checked.hardware.rockers[0].holes.find(h=>h.id==='D')?.axle
  const d=axle?.paths[0]
- if(reread.doc.version!==6||checked.hardware.holds.length||d?.grip!==94||d.measuredFit?.overlap!==7||d.fit?.bottomRoom!==.5||
-    axlePages.length!==plateCards.length+3||!checked.gaps.some(q=>q.check==='Tire / plate hardware'))throw Error('Measured pivot file, sweep or sheet check failed.')
+ if(reread.doc.version!==6||checked.hardware.holds.length||d?.grip!==94||d.measuredFit?.overlap!==7||d.fit?.bottomRoom!==.5)
+    throw Error('Measured pivot file or engagement check failed.')
+ if(!checked.gaps.some(q=>q.check==='Tire / plate hardware')||
+    !checked.gaps.some(q=>q.check==='Plate hardware / shock'&&q.value<q.minimum))throw Error('External pivot hardware sweep failed.')
+ // Four standard sheets plus three axle records and one clearance review.
+ if(axlePages.length!==8||!axlePages.some(q=>q.name==='Rocker review 1')||
+    !['D','C','F'].every(k=>axlePages.some(q=>q.name==='Rocker DCF · axle '+k)))throw Error('Missing axle or clearance sheet.')
  const fork=await rpc<Doc>('new',{bike:'trail',name:'Fork self check',patch:{forkBuild:{kind:'unicrown',dropout:'barrel',lower:true}}})
  const landed=await solveDesign(fork),inputs=fork.design
  const blades={...ctx,doc:fork,s:landed,pats:await rpc<Pattern[]>('patterns',{design:inputs}),runs:await rpc<Record<string,Schedule>>('schedules',{design:inputs,options:shop.schedule})}
