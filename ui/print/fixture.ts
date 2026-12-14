@@ -1,4 +1,4 @@
-import {cheeks,elevation,rim} from '../linkage/shapes'
+import {cheeks,elevation,rim,pairFor,openingPath} from '../linkage/shapes'
 import {PrintCtx,C,Sheet,head,foot,pageMargin,newSheet,note,table,keyRow} from './draft'
 import {Scene,V,activeIds,TubeModel,tubeLabel} from '../types'
 import {fixture,jigNumber,withDir,Reading,fixtureOffsets} from '../jig'
@@ -62,6 +62,8 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
    for(const plate of cheeks(f,doc.design.linkage!.hardware)){
      if(plate.side!==(side===1?'Drive':'Non-drive'))continue
      q.lines(rim(plate.centers,plate.radius).map(P),.34,C.navy,[],true,C.pale)
+     const opening=openingPath(plate,pairFor(plate,s.motion.rockers))
+     if(opening.length)q.lines(opening.map(P),.3,C.navy,[],true,C.paper)
    }
    for(const [id,[x,y]] of Object.entries(f.points)){
     if(id==='R')continue

@@ -4,7 +4,7 @@ import {C,Sheet,PrintCtx,head,foot,newSheet,table,pageMargin,Box} from '../print
 import {Report as Book} from '../print/report'
 import {tile} from '../print/tile'
 import {Report,Pair,val} from './model'
-import {Plate,Hole,Side,View,outerRim,oriented,profileBounds,plateWidth,plateHeight,plateIssues,plateStock,bdims,partName,tagFor,
+import {Plate,Hole,Side,View,outerRim,windowRim,oriented,profileBounds,plateWidth,plateHeight,plateIssues,plateStock,bdims,partName,tagFor,
   sides,sideName,faceLabel,rightFace,usedFaces,stackColors,stackParts,bearingGroups} from './plates'
 import {fixtureHint,requirePlates,plateChecks} from './plateExchange'
 
@@ -25,6 +25,10 @@ export function faceArt(q:Sheet,p:Plate,side:Side,v:View,box:Box,full=false){
  q.layer='PROFILE'
  q.path(outerRim(p,side,v).map((c,i)=>arc(project(c.center),c.r*k,c.start,c.sweep,i===0)).join('')+' Z',
    full?0.23:.38,C.ink,full?'':'#E7EFF6')
+ if(p.window){
+   q.layer='WINDOW_THROUGH'
+   q.path(windowRim(p,side,v).map((c,i)=>arc(project(c.center),c.r*k,c.start,c.sweep,i===0)).join('')+' Z',full?.23:.34,C.ink,full?'':C.paper)
+ }
  q.layer='DATUM'
  q.lines([...points,points[0]],.16,C.muted,[3,1,.6,1])
  q.line(points[0].x,points[0].y,points[1].x,points[1].y,.22,C.blue,[6,1,.6,1])
@@ -70,7 +74,7 @@ function fullFace(ctx:PrintCtx,p:Plate,side:Side,view:View,review:boolean){
  art.text(10,mid,'50 mm   /   Y check',2.7,C.muted,'bold','middle',48,-90)
  const title=p.key+'  /  '+sideName(side)+'  /  '+view+' face up'
  const cuts=p.holes.filter(h=>h.face===view).map(h=>h.id+' '+diameter(h.diameter)+' × '+dim(h.depth)).join('   ')
- const desc=[fixtureHint(p,side,view),cuts?'Pockets   '+cuts:'Through holes only',review?'Review gaps':'Mock-up only'].join('    /    ')
+ const desc=[fixtureHint(p,side,view),cuts?'Pockets   '+cuts:'Through holes only',...p.window?['Through opening R'+dim(p.window.radius)]:[],review?'Review gaps':'Mock-up only'].join('    /    ')
  return tile(art,ctx,title,desc)
 }
 
@@ -132,6 +136,76 @@ function dimensionPage(ctx:PrintCtx,p:Plate){
  const note=held?'HOLD   /   '+plateIssues(p)[0]:usedFaces(p).length>1?'Both faces have pockets. Use the second face sheet for the reverse cut. Recheck the third center after every flip.':'Confirm fits, retention and strength separately. Nominal bore dimensions exclude machining tolerances.'
  q.text(m,b+12.1,note,2.99,held?C.red:C.orange,'bold','start',w)
  foot(q,ctx,held?'Review only   /   No full-size templates for this pair':'Reference views   /   use labeled 1:1 sheets for the paper mock-up')
+ return q
+}
+
+// The detail enlarges only the opening. Leaders continue along an arc
+// normal, keeping the label off the tangent. W numbers stay on the same
+// physical corners on both hands and when turning a plate over.
+function openingDetail(q:Sheet,p:Plate,side:Side,v:View,box:Box){
+ const {x,y,w,h}=box
+ const arcs=windowRim(p,side,v)
+ const xs=arcs.map(c=>c.center[0]),ys=arcs.map(c=>c.center[1])
+ const r=p.window!.radius,left=Math.min(...xs)-r,right=Math.max(...xs)+r,top=Math.max(...ys)+r,bottom=Math.min(...ys)-r
+ const k=Math.min((w-31)/(right-left),(h-26)/(top-bottom))
+ const project=([u,a]:Pair)=>pt(x+w/2+k*(u-(left+right)/2),y+h/2-k*(a-(top+bottom)/2))
+ q.path(arcs.map((c,i)=>arc(project(c.center),r*k,c.start,c.sweep,i===0)).join('')+' Z',.34,C.navy,C.sheet)
+ const tags:V[]=[]
+ for(const c of arcs){
+    const t=c.start+c.sweep/2
+    const o=project(c.center),away=(d:number)=>off(o,Math.cos(t)*(r*k+d),-Math.sin(t)*(r*k+d))
+    const label=[7,10.5,4,13].map(away).find(a=>a.x>x+4.5&&a.x<x+w-4.5&&a.y>y+3&&a.y<y+h-3&&tags.every(b=>Math.abs(a.x-b.x)>9||Math.abs(a.y-b.y)>6))??away(7)
+    tags.push(label)
+    q.path(arc(o,r*k,c.start,c.sweep),.59,C.blue)
+    q.lines([o,away(0),label],.19,C.muted)
+    q.cross(o.x,o.y,1.25,C.blue)
+    q.box(label.x-4.1,label.y-2.65,8.2,5.3,0,'',C.navy)
+    q.text(label.x,label.y+1,c.id,2.95,C.paper,'bold','middle',7.6)
+ }
+}
+function openingPage(ctx:PrintCtx,p:Plate){
+ const w=p.window!,q=newSheet(ctx,'Rocker '+p.key+' · through opening'),m=pageMargin(ctx),width=q.w-2*m
+ const v=rightFace(p),issues=plateIssues(p),drive=windowRim(p,'drive',v)
+ const y=head(q,ctx,'Rocker '+p.key+'  /  Through opening',
+    'Center on '+p.key[0]+' with '+p.key[1]+' to the right. Both plates use the same opening. Turn over the plate to reverse Y.',status(p))
+ const summary=[
+   ['Inside radius','R'+mm(w.radius)],
+   ['Smallest rim',mm(w.edge)],
+   ['Solid pair',p.mass==null?'HOLD':fmt(p.mass+w.saved,1)+' g'],
+   ['With openings',p.mass==null?'HOLD':fmt(p.mass,1)+' g'],
+   ['Pair savings',p.mass==null?'HOLD':fmt(w.saved,1)+' g']
+ ]
+ for(const [i,[label,value]] of summary.entries()){
+   const l=width/summary.length,x=m+l*i
+   q.fill(x,y,l-1,15.4,C.sheet)
+   q.text(x+2,y+5.4,label,2.9,C.muted,'plain','start',l-5)
+   q.text(x+2,y+11.8,value,3.95,i===4?C.blue:C.ink,'bold','start',l-5)
+ }
+ const h=Math.min(119,q.h-m-y-148)
+ for(const [i,side] of sides.entries()){
+   const w0=(width-3)/2,x=m+i*(w0+3)
+   q.box(x,y+19,w0,h,.19,C.soft)
+   q.text(x+3,y+25,faceLabel(side,v)+' up',3.28,C.navy,'bold','start',w0-6)
+   openingDetail(q,p,side,v,{x,y:y+26,w:w0,h:h-8})
+ }
+ let t=y+19+h
+ q.text(m,t+6.3,'Arc centers and tangents   /   '+v+' face up',3.5,C.ink,'bold','start',width*.60)
+ q.text(m+width,t+6.3,'+X right   /   +Y up   /   mm',3,C.muted,'bold','end',width*.37)
+ const line=([x,y]:Pair)=>dim(x)+' / '+dim(y)
+ t=table(q,m,t+9.1,width,[['ID',-11],['X both',19],['Drive Y',20],['Non-drive Y',24],['Drive start X / Y',42],['Drive end X / Y',42],['Arc',16]],
+   drive.map(c=>[c.id,dim(c.center[0]),dim(c.center[1]),dim(-c.center[1]),line(c.a),line(c.b),fmt(c.sweep*180/Math.PI,2)+'°']),{h:7.1,size:3,accent:[0]})
+ q.text(m,t+5.7,'Drive side follows the rows counterclockwise. Join each end to the next start and close back to the first row.',3,C.navy,'plain','start',width)
+ q.text(m,t+11.7,'For non-drive, reverse the Y values and follow the same rows clockwise. W labels identify centers, not drill points.',3,C.navy,'plain','start',width)
+ t+=15.9
+ for(const [i,hole] of p.holes.entries()){
+    const span=width/3,x=m+i*span
+    q.fill(x,t,span-1,14,C.sheet)
+    q.text(x+2,t+5.25,hole.id+'   /   web to opening',2.93,C.muted,'plain','start',span-5)
+    q.text(x+2,t+11,mm(w.webs[i]),3.57,C.navy,'bold','start',span-5)
+ }
+ q.text(m,t+21,'Per plate   /   area removed '+dim(w.area)+' mm²   /   opening perimeter '+mm(w.perimeter),3.14,C.ink,'bold','start',width)
+ q.text(m,t+27.2,issues.length?'HOLD   /   '+issues[0]:'Web uses the widest bore at each hole. Motion checks treat the opening as solid. Strength requires separate review.',2.98,issues.length?C.red:C.orange,'bold','start',width)
+ foot(q,ctx,'Opening detail only   /   do not scale   /   nominal geometry for a mock-up')
  return q
 }
 
@@ -237,12 +311,12 @@ function reviewPages(ctx:PrintCtx,r:Report){
    b.heading('Plate gaps below target')
    b.table(['Check','Side','To','Gap','Target','Shock'],[32,23,44,16,17,16],
       bad.map(g=>({values:[g.check,g.side,g.detail,dim(g.value),dim(g.minimum),dim(g.compression)],color:g.value<0?C.red:C.orange})),7,[0,1,2])
-   b.paragraph('Check the reported positions in Clearances. This sweep uses a solid outline across all holes. An intersection or a gap under target calls for physical review before moving ahead.',C.orange)
+   b.paragraph('Check the reported positions in Clearances. The sweep treats holes and openings as solid. An intersection or a gap under target calls for physical review before moving ahead.',C.orange)
  }
  return b.pages
 }
 export function rockerSummary(ctx:PrintCtx,r:Report){
- return [...reviewPages(ctx,r),...requirePlates(r).flatMap(p=>[dimensionPage(ctx,p),sectionPage(ctx,p,r)])]
+ return [...reviewPages(ctx,r),...requirePlates(r).flatMap(p=>[dimensionPage(ctx,p),...p.window?[openingPage(ctx,p)]:[],sectionPage(ctx,p,r)])]
 }
 export function rockerSheets(ctx:PrintCtx,r:Report){
  return [...rockerSummary(ctx,r),...rockerFull(ctx,r)]

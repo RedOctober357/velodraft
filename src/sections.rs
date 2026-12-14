@@ -299,7 +299,9 @@ impl Member {
 
 impl Design {
     pub fn version(&self) -> u8 {
-        if self.linkage.as_ref().is_some_and(|a|a.hardware.shock_fit.is_some() || a.hardware.plates.is_some() || !a.hardware.banks.is_empty()){
+        if self.linkage.as_ref().and_then(|a|a.hardware.plates.as_ref()).is_some_and(|s|s.window.is_some() || s.second_window.is_some()){
+            5
+        } else if self.linkage.as_ref().is_some_and(|a|a.hardware.shock_fit.is_some() || a.hardware.plates.is_some() || !a.hardware.banks.is_empty()){
             4
         } else if self.fork_build.is_some() || self.tubes.values().any(|t| !t.sections.is_empty()) {
             3

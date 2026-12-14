@@ -16,6 +16,7 @@ pub mod plates;
 pub mod shocks;
 pub mod sweep;
 pub mod targets;
+pub mod window;
 
 pub type Result<T> = std::result::Result<T, String>;
 pub const A: usize = 0;

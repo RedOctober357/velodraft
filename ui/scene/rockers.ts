@@ -1,7 +1,7 @@
 import earcut,{deviation} from 'earcut'
 import type {V} from '../types'
 import {pt,off} from '../math'
-import {Cheek,rim} from '../linkage/shapes'
+import {Cheek,rim,openingPath} from '../linkage/shapes'
 import {Block,Plate,Hole,Side,View,stackParts,viewSign} from '../linkage/plates'
 import {Shell,color} from './model'
 import {annulus,identity} from './parts'
@@ -41,9 +41,14 @@ export function boredPlate(s:Shell,face:Cheek,p:Plate,apart=0,tone=plateColor){
     const floor=highSeat?hi-h.depth:lo+h.depth
     return {q,low:circle(q,a,lo),high:circle(q,b,hi),floor,a,b}
  })
- const bottom=flat(low,holes.map(o=>o.low)),top=flat(high,holes.map(o=>o.high))
+ const cut=openingPath(face,p,2.5)
+ const lows=holes.map(o=>o.low),highs=holes.map(o=>o.high)
+ const insideLo=atZ(cut,lo),insideHi=atZ(cut,hi)
+ if(cut.length){lows.push(insideLo);highs.push(insideHi)}
+ const bottom=flat(low,lows),top=flat(high,highs)
  if(!bottom||!top)return false
  s.join(low,high,tone)
+ if(cut.length)s.join(insideHi,insideLo,color.inside)
  bottom(s,tone,false);top(s,tone,true)
  for(const h of holes){
     if(h.a===h.b){s.join(h.high,h.low,color.inside);continue}

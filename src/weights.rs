@@ -316,7 +316,7 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
                     let held=crate::linkage::plates::reports(link,&p).iter().any(|q|q.mass.is_none());
                     if held{r.held.push("Rocker plates".into())}
                     format!("Matched plates · {:.2} g/cm³ · {}",spec.density,
-                        if held{"solid outline for any held pair"}else{"nominal stepped seats and bolt holes"})
+                        if held{"solid outline for any held pair"}else if spec.window.is_some()||spec.second_window.is_some(){"nominal stepped seats, bolt holes and openings"}else{"nominal stepped seats and bolt holes"})
                 }else{"Paired aluminum plate envelopes with nominal bores".into()};
                 add("rockers","Rocker plates",hardware,guess(plates,note))
             }

@@ -17,7 +17,7 @@ import {strToU8,zipSync} from 'fflate'
 import {csv,Cell,DataTable} from './csv'
 import {boardTable} from '../linkage/board'
 import {shockTable} from '../linkage/shockPrint'
-import {bearingTable,rockerTable} from '../linkage/plateExchange'
+import {bearingTable,rockerTable,windowTable} from '../linkage/plateExchange'
 import {motionCsv} from '../linkage/compare'
 import {nodeName,xyz as atCenter} from '../linkage/model'
 export {csv,type DataTable} from './csv'
@@ -25,9 +25,10 @@ export const tableTitles={
  geometry:'Frame dimensions',points:'Joint coordinates',spec:'Components',weights:'Estimated weight',clearance:'Stay clearance',rear:'Rear sections',mounts:'Bottle & cargo bosses',routes:'Cable fittings',reliefs:'Stay reliefs',stock:'Tube cut list',
  bends:'Bender records',mill:'Notching setups',fixture:'Fixture settings',checks:'Review items'
 }
-export type TableName=keyof typeof tableTitles|'fork'|'board'|'bearings'|'rockers'|'shock'
+export type TableName=keyof typeof tableTitles|'fork'|'board'|'bearings'|'rockers'|'openings'|'shock'
 export const titlesFor=(ctx:Batch)=>({...tableTitles,...ctx.doc.design.forkBuild?{fork:'Fork layout'}:{},
-  ...ctx.doc.design.linkage?.hardware.shockFit?{shock:'Shock fit'}:{},...ctx.s.motion?{bearings:'Pivot bearings',board:'Pivot board'}:{},...ctx.s.motion?.rockers?.length?{rockers:'Rocker plates'}:{}})
+  ...ctx.doc.design.linkage?.hardware.shockFit?{shock:'Shock fit'}:{},...ctx.s.motion?{bearings:'Pivot bearings',board:'Pivot board'}:{},...ctx.s.motion?.rockers?.length?{rockers:'Rocker plates'}:{},
+  ...ctx.s.motion?.rockers?.some(p=>p.window)?{openings:'Rocker openings'}:{}})
 const dimensions:[string,string,string?][]=[
  ['reach','Reach'],['stack','Stack'],['headAngle','Head angle','deg'],['headLength','Head tube length'],
  ['seatAngle','Seat angle','deg'],['seatCT','Seat tube C-T'],['seatCC','Seat tube C-C'],['topLength','Effective top tube'],
@@ -51,6 +52,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
    if(!b.motion?.hardware.shockFit)throw Error('Choose a shock projection and wait for the suspension study.')
    return shockTable(b,b.motion)
  }
+ if(name==='openings')return b.motion?windowTable(b,b.motion):table([],[])
  if(name==='rockers')return b.motion?rockerTable(b,b.motion):table([],[])
  if(name==='fork'){
    const f=doc.design.forkBuild

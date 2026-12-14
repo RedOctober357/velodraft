@@ -4,7 +4,7 @@ import {Scene} from '../types'
 import {compact,pt} from '../math'
 import {Drawing} from '../output/dxf'
 import type {DataTable,Cell} from '../output/csv'
-import {Plate,Side,View,plateIssues,sideName,outerRim,oriented,profileBounds,rightFace,sides,partName,tagFor,plateWidth,plateHeight,usedFaces} from './plates'
+import {Plate,Side,View,plateIssues,sideName,outerRim,windowRim,oriented,profileBounds,rightFace,sides,partName,tagFor,plateWidth,plateHeight,usedFaces} from './plates'
 
 export const rockerStatus=(p:Plate)=>plateIssues(p).length?'HOLD':'Mock-up only'
 export function requirePlates(r:Report){
@@ -34,6 +34,7 @@ export function bearingTable(ctx:Scene):DataTable{
 // cut after a flip. No duplicated stock or bearing quantities on mixed faces.
 export function rockerTable(ctx:Scene,r:Report):DataTable{
  const rows:Cell[][]=[]
+ const openings=r.hardware.rockers.some(p=>p.window)
  const checks=plateChecks(r).map(g=>g.check+' '+g.side+' '+compact(g.value,3)+' mm').join(' / ')
  for(const p of requirePlates(r))for(const side of sides){
     const s=side==='drive'?0:1
@@ -47,14 +48,35 @@ export function rockerTable(ctx:Scene,r:Report):DataTable{
          tagFor(h),b?.id,b?.od,b?.width,x?.boss?'Frame boss':x?'Lug':'Shock eye',x?.join||'inboard',x?.supportWidth,
          x?.reachIn,x?.reachOut,x?.free[s],x&&spacer!=null&&spacer>=0?spacer:null,!x&&spacer!=null&&spacer>=0?spacer:null,
          !x?p.eye?.spacer:null,spacer!=null&&spacer<0?-spacer:null,p.gap,p.outer,p.thickness,p.radius,h.edge,
-         plateWidth(p),plateHeight(p),p.mass===null?null:p.mass/2,plateIssues(p).join(' / '),p.warnings.join(' / '),checks])
+         plateWidth(p),plateHeight(p),p.mass===null?null:p.mass/2,plateIssues(p).join(' / '),p.warnings.join(' / '),checks,
+         ...openings?[p.window?.radius,p.window?.edge,p.window?.webs[p.holes.indexOf(h)],p.window?.saved]:[]])
     }
  }
  return {title:'Rocker plates',columns:['Design','Revision','Pair','Plate side','Hole','Status','XY zero','X points toward',
      'Inside face X mm','Inside face Y mm','Outside face X mm','Outside face Y mm','Bike top-out X mm','Bike top-out Y mm',
      'Through diameter mm','Pocket face','Pocket diameter mm','Depth mm','Floor mm','Radial land mm','Recess mm','Part','Bearing bore mm','Bearing OD mm','Bearing width mm',
      'Support','Mount side','Support width mm','Reach from inside mm','Reach from outside mm','Support clearance mm','Pivot spacer mm','Eye stand-off mm','Eye spacer mm','Overlap mm',
-     'Pair gap mm','Pair outside mm','Stock thickness mm','Corner radius mm','Edge margin mm','Envelope X mm','Envelope Y mm','Single plate g (repeated)','Holds','Warnings','Below-target plate gaps'],rows}
+     'Pair gap mm','Pair outside mm','Stock thickness mm','Corner radius mm','Edge margin mm','Envelope X mm','Envelope Y mm','Single plate g (repeated)','Holds','Warnings','Below-target plate gaps',...openings?['Window R mm','Window rim mm','Web to window mm','Pair savings g (repeated)']:[]],rows}
+}
+
+// One row per physical arc per side, seen from the same face as the
+// rocker DXF. Follow each arc counterclockwise then run to the next start.
+export function windowTable(ctx:Scene,r:Report):DataTable{
+ const rows:Cell[][]=[]
+ for(const p of requirePlates(r))for(const side of sides){
+   const w=p.window
+   if(!w)continue
+   const face=rightFace(p),arcs=windowRim(p,side,face)
+   arcs.forEach((c,i)=>{
+     const next=arcs[(i+1)%arcs.length]
+     rows.push([ctx.doc.name,ctx.doc.revision,p.key,sideName(side),face,rockerStatus(p),p.key[0],p.key[1],
+        c.id,...c.center,c.r,...c.a,c.sweep*180/Math.PI,...c.b,next.id,Math.hypot(next.a[0]-c.b[0],next.a[1]-c.b[1]),
+        w.edge,w.area,w.perimeter,w.saved,plateIssues(p).join(' / ')])
+   })
+ }
+ return {title:'Rocker openings',columns:['Design','Revision','Pair','Plate side','Face up','Status','XY zero','X points toward',
+  'Corner','Center X mm','Center Y mm','R mm','Start X mm','Start Y mm','CCW arc deg','End X mm','End Y mm','Line to start of','Line mm',
+  'Min rim mm','Area per opening mm² (repeated)','Perimeter mm (repeated)','Pair savings g (repeated)','Holds'],rows}
 }
 
 // A side appears exactly once. A separate BACK layer describes a seat
@@ -73,16 +95,8 @@ export function rockerDxf(r:Report,centers=true){
      const b=profileBounds(p,side,view)
      const tag=p.key+'_'+(side==='drive'?'DS':'NDS')+'_'+view.toUpperCase()
      const map=([a,c]:number[])=>pt(x+(w-plateWidth(p))/2+a-b.left,top+c-b.top)
-     const arcs=outerRim(p,side,view)
-     d.rounded(tag+'_PROFILE',arcs.flatMap(c=>[
-       {p:map(c.a),bulge:Math.tan(c.sweep/4)},{p:map(c.b),bulge:0}
-     ]),arcs.flatMap(c=>{
-       const n=Math.max(1,Math.ceil(45*c.sweep))
-       return Array.from({length:n+1},(_,i)=>{
-         const t=c.start+c.sweep*i/n
-         return map([c.center[0]+c.r*Math.cos(t),c.center[1]+c.r*Math.sin(t)])
-       })
-     }))
+     d.contour(tag+'_PROFILE',outerRim(p,side,view),map)
+     d.contour(tag+'_WINDOW_THROUGH',windowRim(p,side,view),map,4)
      const notes=tag+'_NOTES'
      d.label(notes,pt(x,top+13),p.key+' / '+sideName(side)+' / '+view+' face up / '+compact(p.thickness,3)+' mm stock',4.5,7)
      d.label(notes,pt(x,top+5),fixtureHint(p,side,view)+'   /   R '+compact(p.radius,3),3.6,5)

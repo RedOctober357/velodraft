@@ -89,13 +89,15 @@ export function partKey(doc:Doc,slot:string){
   const k=a.hardware
   const eye=Math.hypot(a.points.E[0]-a.points.F[0],a.points.E[1]-a.points.F[1])
   const matched=k.plates?.enabled,custom=matched||Object.keys(k.banks||{}).length>0
-  const components=custom?[k.banks,...matched?[k.plates,k.rocker,k.boltF,k.widthF,k.gapF,k.spacerF,k.od]:[]]:[]
+  const {window:opening,secondWindow,...stack}=k.plates??{}
+  const windows=matched&&(opening||secondWindow)?[opening,secondWindow]:[]
+  const components=custom?[k.banks,...matched?[stack,k.rocker,k.boltF,k.widthF,k.gapF,k.spacerF,k.od]:[]]:[]
   const rockerSeats=(matched||Object.keys(k.banks||{}).some(id=>'CDGHJ'.includes(id)))?
     ['CDGHJ'.split('').map(id=>k.banks?.[id]?.bearing),...matched?[k.plates!.edge,k.plates!.density,k.boltF,
       'CDGHJ'.split('').map(id=>{const v=k.plates!.seats[id];return v&&[v.face,v.land,v.recess]})]:[]]:[]
   const detail:Record<string,[string,unknown]>={
     linkStock:[`${a.layout} · ${k.od} × ${k.wall} mm · paired stock`,[a.layout,k.od,k.wall,k.density,a.points,g.chainX,g.drop,g.hubWidth,k.offsets,k.flareAt,k.spread,k.upperSpread,k.bridge,k.bridgeAt,k.bridgeOd,a.brake]],
-    rockers:[`${a.layout} · ${k.rocker} mm plate${matched?a.layout==='six'?' · two pairs':' · one pair':''}`,[a.layout,k.rocker,k.bearingOd,...rockerSeats,...'CDFGHJ'.split('').map(id=>a.points[id])]],
+    rockers:[`${a.layout} · ${k.rocker} mm plate${matched?a.layout==='six'?' · two pairs':' · one pair':''}${windows.length?' · with openings':''}`,[a.layout,k.rocker,k.bearingOd,...rockerSeats,...windows,...'CDFGHJ'.split('').map(id=>a.points[id])]],
     shock:[`${modelName(k)} · ${compact(eye,2)} × ${a.stroke} mm`,[k.shock,compact(eye,4),a.stroke,k.piggy,fitting(k),k.bodyAtF,...k.shockFit?[k.shockFit.reference]:[],k.boltE,k.boltF,k.widthE,k.widthF]],
     pivotHardware:[custom?'Individual pivot sizes · see suspension sheet':`${k.bearingCount} per pivot · ${k.bearingId} × ${k.bearingOd} × ${k.bearingWidth} mm`,[a.layout,k.bearingCount,k.bearingId,k.bearingOd,k.bearingWidth,k.tab,fitting(k),k.gapE,k.gapF,k.spacerE,k.spacerF,k.offsets,...components]],
     idler:[`${a.idlerTeeth} T · ${a.chain}`,[a.chain,a.idlerTeeth,a.under]]

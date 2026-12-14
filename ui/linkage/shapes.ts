@@ -1,7 +1,7 @@
 import {bearingAt,Plate} from './plates'
 import type {Style,V} from '../types'
 import {angle,dist,dot,len,off,sub,xy} from '../math'
-import type {Bar,Frame,Kit} from './model'
+import type {Bar,Frame,Kit,Pair} from './model'
 import {tubePaint} from '../paint'
 
 // The solver reports plate edges for measurements. Reconstruct the outer
@@ -32,7 +32,20 @@ export function cheeks(f:Frame,h:Kit){
  return out
 }
 
-// Convex rim around two or three centers. Use the same ordered outline
+// Bars refer to CDF or CDJ. The physical datum is D to C, including
+// on the left side. Only the view changes when the part is flipped.
+export const pairFor=(f:Cheek,plates?:Plate[])=>f.ear?undefined:plates?.find(p=>p.holes.every(h=>f.id.includes(h.id)))
+export function plateTransform(f:Cheek,p:Plate){
+ const from=f.centers[f.id.indexOf(p.key[0])],to=f.centers[f.id.indexOf(p.key[1])]
+ const axis=xy(sub(to,from)),l=len(axis),cx=axis.x/l,sy=axis.y/l
+ return ([x,y]:Pair)=>off(from,cx*x-sy*y,sy*x+cx*y)
+}
+export function openingPath(f:Cheek,p?:Plate,step=6){
+ if(!p?.window||p.cutHolds.length)return []
+ return rim(p.window.centers.map(plateTransform(f,p)),p.window.radius,step)
+}
+
+// Convex rim around two or three centers or an ordered CCW core. Use the same ordered outline
 // for the 2D fill, the paper outline and the sides of the 3D plate.
 // All Z changes occur along a straight span between the two bosses.
 export function rim(centers:V[],radius:number,step=9){

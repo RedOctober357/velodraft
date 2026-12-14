@@ -171,6 +171,7 @@ export function jobSteps(ctx:Batch,method:Method){
    for(const p of h.rockers)inspect('plate.'+p.key,'Check '+p.key+' plate pair',[p],[
      'Two matching plates · envelope '+plateStock(p)+' mm each. Check face labels and pocket directions.',
      'Measure '+p.ties.map(t=>t.ends+' '+fmt(t.length,2)).join(', ')+' mm. Check '+fmt(p.gap,2)+' mm between plates.',
+     ...p.window?['Through opening R'+fmt(p.window.radius,2)+' mm. Check the rim and the remaining web at each bore on both plates.']:[],
      'Record actual bores, floors and axial clearance on both sides. Confirm bearing retention and fits separately.'],plateIssues(p).join(' '))
    inspect('stack','Check mounts & bearings',[h.eyes,h.pivots,k,r.stroke],[
      modelName(k)+' · '+fmt(r.eye,2)+' × '+fmt(r.stroke,2)+' mm. Verify the body, mounts and spacers.',

@@ -1,6 +1,8 @@
 import type {LinkCard,Pair,Points,Report,Axis} from './model'
 import {C} from '../print/draft'
 import type {DataTable} from '../output/csv'
+import {pinHull,span} from './hull'
+export {pinHull,span} from './hull'
 import {pt} from '../math'
 import {arc,tau} from '../print/circleArc'
 export type PinReading={point:string,axis:Axis|'eye',at:number,measured?:Pair}
@@ -11,7 +13,6 @@ export const boardStops=(r:Report)=>[
  {name:'Bottom-out',row:r.rows.at(-1)!,code:'3',color:C.green}
 ]
 export const boardPalette=['#275ab3','#168171','#bf4c17','#6555b1','#3d6f94','#7c5d60','#8d7336']
-export function span(a:Pair,b:Pair){return Math.hypot(b[0]-a[0],b[1]-a[1])}
 export function bounds(points:Pair[],pad=0){
  const xs=points.map(q=>q[0]),ys=points.map(q=>q[1])
  const left=Math.min(...xs)-pad,right=Math.max(...xs)+pad,top=Math.max(...ys)+pad,bottom=Math.min(...ys)-pad
@@ -21,23 +22,6 @@ export function boardBounds(r:Report,pad=18){
  const all:Pair[]=[[0,0]]
  for(const q of [...r.rows,r.sag])all.push(...Object.values(q.points))
  return bounds(all,pad)
-}
-const turn=(a:Pair,b:Pair,c:Pair)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
-// Disks around pin centers joined by common tangents, even on two-pin
-// bars and when the projected idler coincides with another pin.
-export function pinHull(points:Pair[]){
- const sorted=[...points].sort((a,b)=>a[0]-b[0]||a[1]-b[1])
- const unique=sorted.filter((p,i)=>!i||span(p,sorted[i-1])>1e-8)
- if(unique.length<=2)return unique
- function chain(list:Pair[]){
-   const out:Pair[]=[]
-   for(const p of list){
-     while(out.length>=2&&turn(out.at(-2)!,out.at(-1)!,p)<=1e-8)out.pop()
-     out.push(p)
-   }
-   return out.slice(0,-1)
- }
- return [...chain(unique),...chain([...unique].reverse())]
 }
 // Coordinates in the array are Y up. The caller supplies the origin on
 // the page and the positive scale, converting to page Y exactly once.

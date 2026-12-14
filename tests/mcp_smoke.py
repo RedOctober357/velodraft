@@ -468,6 +468,25 @@ async def run(exe):
                 assert a1[1]['pivotSpacer']==10.5 and a1[2]['pivotSpacer'] is None
                 assert a1[2]['y']>90 and a1[2]['y']==b2[2]['y']==-b1[2]['y']==-a2[2]['y']
                 assert a1[0]['seat']=='opens here' and a2[0]['seat']=='reverse'
+                for bad in [{'window':{'radius':0}}, {'secondWindow':{}}]:
+                    await call('rocker_study',hardware={'plates':bad},fail=True)
+                light=await call('rocker_study',hardware={**setup,'plates':{**setup['plates'],'window':{}}})
+                assert light['plateGaps']==trial['plateGaps'] and not light['holds']
+                lp=light['rockers'][0]
+                assert abs(rocker['mass']-lp['mass']-lp['window']['saved'])<1e-6
+                assert len(lp['window']['centers'])==6
+                for view,sign in zip(lp['views'],[-1,1,1,-1]):
+                    assert len(view['windowCenters'])==6
+                    for i,((x,y),c) in enumerate(zip(lp['window']['centers'],view['windowCenters'])):
+                        assert c=={'id':'W'+str(i+1),'x':x,'y':y*sign}
+                blocked=await call('rocker_study',hardware={'plates':{'window':{'rim':200}}})
+                assert blocked['holds'] and blocked['rockers'][0]['templateStatus']=='Hold'
+                assert 'windowCenters' not in blocked['rockers'][0]['views'][0]
+                await call('preview_changes',patch=light['patch'])
+                await call('patch_design',patch=light['patch'])
+                assert (await call('rocker_study'))['rockers']==light['rockers']
+                await call('save_copy',file='rocker-window.velo')
+                await call('undo_change')
                 held=await call('rocker_study',hardware={'plates':{},'rocker':4})
                 assert held['holds'] and held['rockers'][0]['templateStatus']=='Hold'
                 assert (await call('get_design',group='linkage'))==spec

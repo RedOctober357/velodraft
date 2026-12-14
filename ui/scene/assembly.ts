@@ -1,5 +1,5 @@
 import {fitting,headAt,reservoirParts,winding} from '../linkage/fit'
-import {Cheek,cheeks,linkPaint,rim} from '../linkage/shapes'
+import {Cheek,cheeks,linkPaint,rim,pairFor} from '../linkage/shapes'
 import {boredPlate,rockerHardware} from './rockers'
 import {bearingAt} from '../linkage/plates'
 import {supports} from '../linkage/supports'
@@ -78,7 +78,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
      const faces=cheeks(frame,h),rockers=s.motion?.rockers||[]
      const matched=new Set(rockers.flatMap(p=>p.holes.map(h=>h.id)))
      for(const face of faces){
-       const pair=rockers.find(p=>!face.ear&&p.holes.every(h=>face.id.includes(h.id)))
+       const pair=pairFor(face,rockers)
        if(pair&&boredPlate(shell,face,pair))continue
        if(pair&&!invalid.includes(pair.key))invalid.push(pair.key)
        plate(shell,face,pair?'#de8135':face.ear?tubePaint(k,'ss'):'#35445b')

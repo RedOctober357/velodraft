@@ -2,7 +2,7 @@ import {local,projection,winding} from './fit'
 import type {Reservoir} from './fit'
 import {supports} from './supports'
 import React from 'react'
-import {Cheek,cheeks,rim,linkPaint,elevation,visibleJoint} from './shapes'
+import {Cheek,cheeks,rim,openingPath,pairFor,linkPaint,elevation,visibleJoint} from './shapes'
 import {tubePaint} from '../paint'
 import type {Scene,V} from '../types'
 import {linePath,add,sub,times,vec,dist,angle,unit,mul,shade,rot,xy} from '../math'
@@ -99,12 +99,14 @@ export function LinkageArt({scene,at,ink=false,diagram=false,outline=true,uid='r
        <rect x={-r} y={-r} width={len+2*r} height={r*2} rx={r} fill={fill} stroke={border} strokeWidth={ink?1.4:1.2}/>}
    </g>
  }
- const plate=({id,centers,radius,ear}:Cheek)=>{
+ const plate=(face:Cheek)=>{
+   const {id,centers,radius,ear}=face
+   const p=pairFor(face,s.motion?.rockers),cut=openingPath(face,p)
    const c=ear?(diagram?'#069e95':tubePaint(k,'ss')):'#284876'
    const plateFill=ink?'white':diagram?c:ear?c:`url(#${uid}-face)`
    return <g key={id} data-rocker={ear?undefined:id} data-ear={ear?id:undefined}>
-     <path d={linePath(rim(centers,radius),true)} fill={plateFill} stroke={ink?edge:ear?shade(c,-.4):'#142235'} strokeWidth={ink?1.5:1.6}/>
-     {render&&<path d={linePath(rim(centers,radius-1.7),true)} stroke="#fff" strokeOpacity={.24} strokeWidth={1} fill="none"/>}
+     <path data-window={cut.length?p!.key:undefined} d={linePath(rim(centers,radius),true)+linePath(cut,true)} fillRule="evenodd" fill={plateFill} stroke={ink?edge:ear?shade(c,-.4):'#142235'} strokeWidth={ink?1.5:1.6}/>
+     {render&&(!cut.length||p!.window!.edge>2.7)&&<path d={linePath(rim(centers,radius-1.7),true)} stroke="#fff" strokeOpacity={.24} strokeWidth={1} fill="none"/>}
      {render&&!ear&&!s.motion?.rockers?.length&&<path d={linePath(rim(centers,Math.max(3,radius-8)),true)} fill={`url(#${uid}-relief)`} stroke="#172436" strokeWidth={1.2}/>}
    </g>
  }

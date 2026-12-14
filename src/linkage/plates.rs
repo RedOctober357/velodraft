@@ -133,6 +133,10 @@ pub struct Setup {
     pub minimum_web: f64,
     pub density: f64,
     pub seats: BTreeMap<String, Seat>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window: Option<window::WindowSpec>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub second_window: Option<window::WindowSpec>,
 }
 impl Default for Setup {
     fn default() -> Self {
@@ -144,6 +148,8 @@ impl Default for Setup {
             minimum_web: 3.,
             density: 2.70,
             seats: BTreeMap::new(),
+            window: None,
+            second_window: None,
         }
     }
 }
@@ -212,6 +218,13 @@ pub fn validate(a: &Assembly) -> Result<()> {
     validate_number(s.edge, 0.1, 75., "material beyond the widest seat")?;
     validate_number(s.minimum_web, 0., 100., "minimum web")?;
     validate_number(s.density, 0.1, 25., "plate density")?;
+    if let Some(w) = s.window {
+        w.validate()?;
+    }
+    if let Some(w) = s.second_window {
+        check(a.layout == Layout::Six, "A second rocker opening needs a six-bar layout.")?;
+        w.validate()?;
+    }
     for (tag, seat) in &s.seats {
         let k = sets(a.layout)
             .iter()
@@ -456,6 +469,8 @@ pub struct Plate {
     pub high: Pair,
     pub area: f64,
     pub perimeter: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window: Option<window::Window>,
     pub volume: Option<f64>,
     pub mass: Option<f64>,
     pub cut_holds: Vec<String>,
@@ -672,7 +687,7 @@ pub fn reports(a: &Assembly, p: &Pose) -> Vec<Plate> {
         let raw=0.5*cross(local[1],local[2]).abs();
         let mut plate=Plate{
           key,gap,thickness:t,outer:gap+2.*t,radius:rad,axis:axis.angle(),included:local[1].angle_to(local[2]),
-          low:[-rad;2],high:[rad;2],holes:vec![],ties:vec![],area:raw,perimeter:0.,volume:None,mass:None,
+          low:[-rad;2],high:[rad;2],holes:vec![],ties:vec![],area:raw,perimeter:0.,window:None,volume:None,mass:None,
           cut_holds:vec![],fit_holds:vec![],warnings:vec![],eye:None,
         };
         for (j,k) in ids.iter().copied().enumerate(){
@@ -703,10 +718,16 @@ pub fn reports(a: &Assembly, p: &Pose) -> Vec<Plate> {
         use std::f64::consts::PI;
         plate.area+=rad*plate.perimeter+PI*rad*rad;
         plate.perimeter+=2.*PI*rad;
+        if let Some(w)=if origin==G{s.second_window}else{s.window}{
+            match window::shape(w,&plate,s.density,s.minimum_web){
+                Ok(shape)=>plate.window=Some(shape),
+                Err(message)=>plate.cut_holds.push(message)
+            }
+        }
         if plate.cut_holds.is_empty(){
             let removed=plate.holes.iter().map(|h|PI*0.25*
                 (h.through.powi(2)*(t-h.depth)+h.diameter.powi(2)*h.depth)).sum::<f64>();
-            let volume=t*plate.area-removed;
+            let volume=t*(plate.area-plate.window.as_ref().map_or(0.,|w|w.area))-removed;
             if volume>0. && volume.is_finite() {
                 plate.volume=Some(volume);
                 plate.mass=Some(volume*s.density*2./1000.);

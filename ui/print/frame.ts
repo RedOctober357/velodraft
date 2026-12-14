@@ -1,7 +1,7 @@
 import {Doc,Scene,G,V,Mark,Prefs,pairedStock,activeIds,tubeLabel,profile} from '../types'
 import {mid,add,sub,off,mul,xy,dist,rot,cos,sin,pt,vec,angle,unit,perp,polar,fmt,compact,fmtU,clamp,times,along,linePath} from '../math'
 import {xyz} from '../linkage/model'
-import {cheeks,elevation,rim,visibleJoint} from '../linkage/shapes'
+import {cheeks,elevation,rim,visibleJoint,pairFor,openingPath} from '../linkage/shapes'
 import {supports} from '../linkage/supports'
 import {envelope} from '../fork/drawing'
 import {seatCollar} from '../seatCollar'
@@ -213,6 +213,8 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
       for(const face of cheeks(f,h)){
         if(face.side!=='Drive')continue
         strokes(rim(face.centers,face.radius).map(xy),.24,edge,[],true)
+        const opening=openingPath(face,pairFor(face,s.motion.rockers),3)
+        if(opening.length)strokes(opening.map(xy),.24,edge,[],true)
         if(opt.centers)strokes(face.centers.map(xy),.17,highlight,[2,1],!face.ear)
       }
       for(const [id,point] of Object.entries(f.points)){

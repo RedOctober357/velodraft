@@ -1,12 +1,16 @@
 import type {Pair,Study,Kit} from './model'
 import {bearingByCode} from '../../research/pivots'
+import {pinHull} from './hull'
 import {compact} from '../math'
 export type Face='inside'|'outside'|'through'
 export type Join='inboard'|'outboard'
 export type Size={id:number,od:number,width:number}
 export type Bank={bearing?:string|Size|null,count?:number|null,gramsEach?:number|null}
 export type Seat={face?:Face,land?:number,recess?:number,supportWidth?:number|null,shift?:number,join?:Join|null}
-export type PlateSetup={enabled:boolean,gap:number,secondGap:number,edge:number,minimumWeb:number,density:number,seats:Record<string,Seat>}
+export type WindowSpec={rim:number,seatWeb:number,radius:number}
+export type Opening={centers:Pair[],radius:number,edge:number,webs:number[],area:number,perimeter:number,saved:number}
+export const initialWindow:WindowSpec={rim:14,seatWeb:7,radius:7}
+export type PlateSetup={enabled:boolean,window?:WindowSpec|null,secondWindow?:WindowSpec|null,gap:number,secondGap:number,edge:number,minimumWeb:number,density:number,seats:Record<string,Seat>}
 export type HardwareChange=Partial<Omit<Kit,'plates'|'shockFit'>>&{plates?:Partial<PlateSetup>|null,shockFit?:Partial<import('./fit').ShockFit>|null}
 export type Joint={id:string,code:string|null,bearing:Size,count:number,drive:number,left:number,bank:number,inner:number,outer:number,paired:boolean,gramsEach:number,massSource:'Enduro'|'entered'|'scaled'}
 export type Stack={boss:boolean,join:Join,supportWidth:number,shift:number,contact:Pair,spacer:Pair,free:Pair,raceIn:number,raceOut:number,reachIn:number,reachOut:number}
@@ -15,7 +19,7 @@ export type Tie={ends:string,length:number,web:number}
 export type Eye={boss:number,spacer:number,occupied:number,residual:number,trunnion:boolean}
 export type Plate={
  key:string,gap:number,outer:number,thickness:number,radius:number,axis:number,included:number,holes:Hole[],ties:Tie[],
- low:Pair,high:Pair,area:number,perimeter:number,volume:number|null,mass:number|null,cutHolds:string[],fitHolds:string[],warnings:string[],eye:Eye|null
+ low:Pair,high:Pair,area:number,perimeter:number,window?:Opening,volume:number|null,mass:number|null,cutHolds:string[],fitHolds:string[],warnings:string[],eye:Eye|null
 }
 export type Side='drive'|'non-drive'
 export type View='inside'|'outside'
@@ -62,14 +66,10 @@ export const plateStock=(p:Plate)=>[plateWidth(p),plateHeight(p),p.thickness].ma
 export interface Corner{center:Pair,r:number,start:number,sweep:number,a:Pair,b:Pair}
 const angle=(a:Pair,b:Pair)=>Math.atan2(b[1]-a[1],b[0]-a[0])
 const tau=2*Math.PI
-// CCW outer tangent arcs in a right-handed millimetre plane. All three
-// centers share an outline radius. A straight rocker is a capsule.
-export function corners(points:Pair[],radius:number):Corner[]{
- let ps=points.map(([x,y])=>[x,y] as Pair).sort(([x,y],[u,v])=>x-u||y-v)
- const [a,b,c]=ps
- const d=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
- if(Math.abs(d)<1e-8)ps=[a,c]
- else if(d<0)ps=[a,c,b]
+// CCW tangent arcs in a right-handed millimetre plane. A straight
+// rocker is a capsule. Windows already have a convex CCW core.
+export const corners=(points:Pair[],radius:number)=>tangentArcs(pinHull(points),radius)
+function tangentArcs(ps:Pair[],radius:number):Corner[]{
  const n=ps.length
  return ps.map((center,i)=>{
    const start=angle(ps[(i+n-1)%n],center)-Math.PI/2
@@ -79,7 +79,15 @@ export function corners(points:Pair[],radius:number):Corner[]{
  })
 }
 export const outerRim=(p:Plate,s:Side,v:View)=>corners(p.holes.map(h=>oriented(h.local,s,v)),p.radius)
-export const screenPath=(rim:Corner[])=>rim.map(({r,a,b,sweep},i)=>`${i?'L':'M'}${a[0]} ${-a[1]} A${r} ${r} 0 ${sweep>Math.PI+1e-7?1:0} 0 ${b[0]} ${-b[1]}`).join(' ')+' Z'
+export function windowRim(p:Plate,s:Side,v:View){
+ const w=p.window
+ if(!w)return []
+ const centers=w.centers.map(c=>oriented(c,s,v))
+ // Keep W numbers on the same physical corner after rolling the plate.
+ const order=viewSign(s,v)>0?centers:[centers[0],...centers.slice(1).reverse()]
+ return tangentArcs(order,w.radius).map(c=>({...c,id:'W'+(centers.indexOf(c.center)+1)}))
+}
+export const screenPath=(rim:Corner[])=>!rim.length?'':rim.map(({r,a,b,sweep},i)=>`${i?'L':'M'}${a[0]} ${-a[1]} A${r} ${r} 0 ${sweep>Math.PI+1e-7?1:0} 0 ${b[0]} ${-b[1]}`).join(' ')+' Z'
 export const inView=(h:Hole,v:View)=>h.face==='through'||h.face===v
 
 export const autoBank=(id:string)=>['D','G'].includes(id)?'6902':id==='J'?'6901':'3802'

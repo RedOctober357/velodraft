@@ -76,7 +76,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
      <Select aria="CAD type" value={task} set={name=>{choose(name);zoom(1)}} options={cadOptions}/>
      {task==='rockers'?<>
        <Switch label="Center marks" value={layers.centers} set={centers=>update({...layers,centers})}/>
-       <Hint>Closed profiles and through holes in mm. Each pocket layer names its face and depth. BACK opens on the reverse. Use the printed face coordinates to check orientation. Verify fits before machining.</Hint>
+       <Hint>Closed profiles and through holes in mm. WINDOW_THROUGH marks an optional opening. Each pocket layer names its face and depth. BACK opens on the reverse. Use the printed face coordinates to check orientation. Verify fits before machining.</Hint>
       </>:task==='fork'?<>
        <Segment label="Fork projections" value={forkView} onChange={q=>{chooseView(q);zoom(1)}} options={[['both','Both'],['side','Side'],['front','Front']]}/>
        <Switch label="Centerlines & tangents" value={layers.centers} set={centers=>update({...layers,centers})}/>

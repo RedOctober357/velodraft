@@ -2,11 +2,11 @@ import React,{useId} from 'react'
 import type {Pair} from './model'
 import {val} from './model'
 import {compact} from '../math'
-import {Plate,Hole,Side,View,profileBounds,outerRim,screenPath,oriented,plateHeight,plateWidth,sideName,inView,stackColors,stackParts,BlockKind} from './plates'
+import {Plate,Hole,Side,View,profileBounds,outerRim,windowRim,screenPath,oriented,plateHeight,plateWidth,sideName,inView,stackColors,stackParts,BlockKind} from './plates'
 
 // The rendered SVG, the packet and the CAD file share face coordinates.
 // SVG screen Y grows down, the part coordinates and DXF grow up.
-export function FaceDrawing({plate:p,side,view,selected,select}:{plate:Plate,side:Side,view:View,selected:string,select:(s:string)=>void}){
+export function FaceDrawing({plate:p,side,view,selected,select,corner}:{corner?:ReturnType<typeof windowRim>[number],plate:Plate,side:Side,view:View,selected:string,select:(s:string)=>void}){
  const id=useId().replaceAll(':','')
  const w=734,h=354,b=profileBounds(p,side,view)
  const k=Math.min((w-168)/plateWidth(p),(h-108)/plateHeight(p))
@@ -23,7 +23,12 @@ export function FaceDrawing({plate:p,side,view,selected,select}:{plate:Plate,sid
   </defs>
   <rect x="0" y="0" width={w} height={h} fill={`url(#${id}grid)`}/>
   <g transform={`translate(${dx} ${dy}) scale(${k})`}>
-   <path data-part={p.key} d={screenPath(outerRim(p,side,view))} stroke="#2f485f" fill={`url(#${id}fill)`} strokeWidth={1.9/k}/>
+   <path data-part={p.key} data-window={p.window?'through':undefined} d={screenPath(outerRim(p,side,view))+screenPath(windowRim(p,side,view))} fillRule="evenodd" stroke="#2f485f" fill={`url(#${id}fill)`} strokeWidth={1.9/k}/>
+   {corner&&<g data-corner={corner.id} stroke="#b6441e" strokeWidth={1.5/k} fill="none">
+     <circle cx={corner.center[0]} cy={-corner.center[1]} r={corner.r} strokeDasharray={3/k+' '+3/k}/>
+     <circle cx={corner.center[0]} cy={-corner.center[1]} r={2.4/k} fill="#b6441e"/>
+     <path d={`M${corner.a[0]} ${-corner.a[1]} A${corner.r} ${corner.r} 0 0 0 ${corner.b[0]} ${-corner.b[1]}`} strokeWidth={3.8/k} strokeLinecap="round"/>
+   </g>}
   </g>
   <polygon points={points.map(q=>q.join(',')).join(' ')} fill="none" stroke="#6182a0" strokeDasharray="8 3 1 3"/>
   {points.map(([x,y],i)=>{

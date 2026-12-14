@@ -7,6 +7,8 @@ import {sector} from '../print/cone'
 import {develop} from '../fullWrap'
 import {localViews,receive,stripeWord,crossBridge,doubleWord} from '../shop'
 import {pt,off,dist,xy,fmt,compact,add,sub,mul} from '../math'
+import {cheeks,pairFor,plateTransform} from '../linkage/shapes'
+import {Corner,outerRim,windowRim} from '../linkage/plates'
 import {forkAxes,forkBounds,envelope} from '../fork/drawing'
 import {Sheet,C} from '../print/draft'
 
@@ -29,6 +31,18 @@ export class Drawing{
  // uses samples. Each bulge belongs to the segment leaving its vertex.
  rounded(layer:string,arcs:{p:V,bulge:number}[],preview:V[],color=7){
    this.entities.push({kind:'poly',layer,points:preview,arcs,closed:true,color})
+ }
+ contour(layer:string,arcs:Corner[],map:(q:[number,number])=>V,color=7){
+   if(!arcs.length)return
+   this.rounded(layer,arcs.flatMap(c=>[
+     {p:map(c.a),bulge:Math.tan(c.sweep/4)},{p:map(c.b),bulge:0}
+   ]),arcs.flatMap(c=>{
+     const n=Math.max(1,Math.ceil(45*c.sweep))
+     return Array.from({length:n+1},(_,i)=>{
+       const t=c.start+c.sweep*i/n
+       return map([c.center[0]+c.r*Math.cos(t),c.center[1]+c.r*Math.sin(t)])
+     })
+   }),color)
  }
  line(layer:string,a:V,b:V,color=7){this.poly(layer,[a,b],false,color)}
  cross(layer:string,p:V,r=3,color=6){
@@ -206,6 +220,15 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
  if(!options.triangle&&s.motion){
   const f=s.motion.unloaded
   for(const v of f.bars)if(v.side==='Drive'||v.part.startsWith('Brake'))out.line('LINK_'+v.code,xy(v.start),xy(v.end),3)
+  if(s.motion.rockers?.length)for(const face of cheeks(f,doc.design.linkage!.hardware)){
+    if(face.side!=='Drive')continue
+    const plate=pairFor(face,s.motion.rockers)
+    if(!plate||plate.cutHolds.length)continue
+    const transform=plateTransform(face,plate),key='LAYOUT_'+plate.key
+    // Side projection only. No duplicate plate cutting profiles or bores.
+    out.contour(key+'_SKIN',outerRim(plate,'drive','outside'),q=>xy(transform(q)),8)
+    out.contour(key+'_WINDOW',windowRim(plate,'drive','outside'),q=>xy(transform(q)),8)
+  }
   for(const [id,[x,y]] of Object.entries(f.points)){
     // Study marks only. A circle here could be mistaken for a drill diameter.
     out.cross('PIVOT_'+id,pt(x,y),options.centers?5:2,4)

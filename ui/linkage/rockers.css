@@ -7,8 +7,16 @@
 .rpNav .segments{flex:none}
 .rpNav .segments button{padding:5px 14px;gap:6px}
 .rpDesk .segments button{display:flex;align-items:center;justify-content:center}
+.rpSavings{border:1px solid var(--stroke);border-radius:9px;padding:10px;display:grid;gap:4px;background:var(--paper);font-size:12px;font-variant-numeric:tabular-nums}
+.rpSavings>b{font-size:17px;color:var(--rp-link);font-weight:620}
+.rpAperture{padding:10px 12px;margin-top:10px;background:var(--paper);border:1px solid var(--stroke);border-radius:9px;font-size:12px}
+.rpAperture [role=group]{display:flex;gap:4px;flex-wrap:wrap}
+.rpAperture button{padding:5px 8px;border-radius:6px;border:1px solid var(--stroke);background:var(--base);font-weight:600}
+.rpAperture button:is(:hover,[aria-pressed=true]){background:var(--rp-sel);color:var(--rp-highlight);border-color:var(--rp-border)}
+.rpAperture p{margin:6px 0 0;font-variant-numeric:tabular-nums}
 .rpIntro{display:grid;gap:9px;border-bottom:1px solid var(--stroke);padding-bottom:13px}
 .rpIntro .switchrow{font-size:14px}
+.rpDesk .motionSidebar .switchrow{width:100%}
 .rpIntro .switchrow small{margin-top:3px}
 .rpGuide{display:grid;gap:8px}
 .rpGrid,.rpCatalog{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--note);flex:1;min-height:0}

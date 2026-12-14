@@ -40,10 +40,13 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
    "join":{"enum":["inboard","outboard",null]},"supportWidth":{"type":["number","null"],"minimum":0.1,"maximum":360},
    "shift":size(-180.,180.)}});
     let map = |ids: &str, item: Value| json!({"type":"object","propertyNames":{"enum":ids.chars().map(|v|v.to_string()).collect::<Vec<_>>()},"additionalProperties":item});
+    let window = json!({"type":["object","null"],"additionalProperties":false,
+      "description":"Nominal through window. Minimum rim and seat web in mm, plus tangent corner radius. Null restores the solid plate. The motion sweep still checks the solid region.",
+      "properties":{"rim":size(0.1,250.),"seatWeb":size(0.1,250.),"radius":size(0.5,200.)}});
     let spec = json!({"type":["object","null"],"additionalProperties":false,
    "description":"Matched pairs. Enable with enabled true. D/G are frame bosses. C/H/J are moving lugs. F is the shock eye. Gap is inside to inside, land is radial and shift is positive toward drive. Density in g per cubic cm.",
    "properties":{"enabled":{"type":"boolean"},"gap":size(1.,360.),"secondGap":size(1.,360.),"edge":size(0.1,75.),
-     "minimumWeb":size(0.,100.),"density":size(0.1,25.),"seats":map("CDGHJ",seat)}});
+     "minimumWeb":size(0.,100.),"density":size(0.1,25.),"seats":map("CDGHJ",seat),"window":window,"secondWindow":window}});
     let hw = json!({"type":"object","minProperties":1,"additionalProperties":false,
    "description":"Optional trial patch to linkage.hardware only. Omit for the current design. rocker is stock thickness. offsets are positive [drive, non-drive] mm from center. Matched plates use two bearings per pivot.",
    "properties":{"plates":spec,"banks":map("ABCDGHJ",bank),"rocker":size(1.,45.),
@@ -52,7 +55,7 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
       "minimum":size(0.,100.),"od":size(4.,120.)}});
     add(
         "rocker_study",
-        "Inspect the current suspension pivots and optional paired plates. Supply hardware to preview a change without applying it. For a first Horst study try hardware.plates.enabled true. Returns a candidate patch, actual bearing banks, both faces per hand, bolt and spacer stacks, holds and sampled plate clearances. Check physical loads and fit. No fabrication approval.",
+        "Inspect the current suspension pivots and optional paired plates. Supply hardware to preview a change without applying it. For a first Horst study try hardware.plates.enabled true. Returns a candidate patch, actual bearing banks, both faces per hand with any opening, bolt and spacer stacks, holds and sampled plate clearances. Check physical loads and fit. No fabrication approval.",
         json!({"hardware":hw}),
         &[],
         true,
@@ -230,7 +233,19 @@ fn faces(p: &Value) -> Vec<Value> {
                 centers.push(json!({"id":h["id"],"x":q[0],"y":if y.abs()<1e-9{0.}else{y},
           "seat":pocket,"pivotSpacer":h["stack"]["spacer"][i]}))
             }
-            out.push(json!({"side":side,"faceUp":face,"centers":centers}))
+            let mut view = json!({"side":side,"faceUp":face,"centers":centers});
+            if let Some(corners) = p["window"]["centers"].as_array() {
+                let arcs: Vec<Value> = corners
+                    .iter()
+                    .enumerate()
+                    .map(|(j, q)| {
+                        let y = q[1].as_f64().unwrap() * sign;
+                        json!({"id":format!("W{}",j+1),"x":q[0],"y":if y.abs()<1e-9{0.}else{y}})
+                    })
+                    .collect();
+                view["windowCenters"] = json!(arcs);
+            }
+            out.push(view)
         }
     }
     out
@@ -292,11 +307,11 @@ pub fn study(doc: &Value, args: &Value) -> Result<Value, String> {
     };
     Ok(
         json!({"layout":a.layout,"preview":!patch.is_null(),"patch":patch,"saved":false,
-    "units":"mm, degrees and grams. Plate mass is for two plates. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside.",
+    "units":"mm, degrees and grams. Plate mass is for two plates. Opening area is per plate in square mm, saved grams per pair. Window webs follow the hole order. W1 onwards mark tangent arc centers in physical order, mirrored on a face flip. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside.",
     "orientation":"Place the first letter of the key at zero, the second to the right. Read +Y up on the selected face. Stack pairs are [drive, non-drive]. The section seen from behind puts drive on the right. Reverse pockets open on the other face. Negative spacer means interference.",
     "settings":a.hardware.plates,"bearingCount":h["bearings"],"hardwareMass":h["hardwareMass"],"pivots":h["pivots"],"shockEnds":h["eyes"],
     "rockers":pairs,"holds":h["holds"],"plateGaps":plate_gaps,"belowTarget":misses,
-    "screening":"Plate sweep treats each outline as solid across its holes. Sleeves and spacer diameters, fasteners, loads and detailed lug shapes are not validated. See suspension_report for other checks.",
+    "screening":"Plate sweep treats each outline as solid across its holes and openings. Sleeves and spacer diameters, fasteners, loads and detailed lug shapes are not validated. See suspension_report for other checks.",
     "note":note,"next":"Read the holds, then preview_changes with patch before any private change. Use the desktop Rockers tab for a 1:1 paper mock-up and DXF."}),
     )
 }

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {Plate,oriented,stackParts} from '../ui/linkage/plates'
-import {Frame,layouts} from '../ui/linkage/model'
-import {cheeks,visibleJoint} from '../ui/linkage/shapes'
+import {Frame,Report,layouts} from '../ui/linkage/model'
+import {cheeks,visibleJoint,plateTransform,openingPath} from '../ui/linkage/shapes'
+import {pt} from '../ui/math'
 import {Doc,Solution,Scene,V} from '../ui/types'
 import {boredPlate,rockerModel} from '../ui/scene/rockers'
 import {Shell} from '../ui/scene/model'
@@ -58,17 +59,39 @@ export function checkRockerSolid(call:(cmd:string,args:any)=>any){
    const s=call('solve',{design:doc.design}) as Solution
    return {doc,s} as Scene
  }
- let count=0,worst=0
+ let count=0,worst=0,tracked=0
  for(const layout of Object.keys(layouts)){
    if(layout==='direct')continue
-   for(const mixed of [false,true]){
-     const scene=make(layout,mixed?{rocker:10,plates:{seats:{C:{face:'outside',land:1,recess:1},D:{face:'through'},...layout==='six'?{G:{face:'outside'}}:{}}},banks:{A:{bearing:'6902'},C:{bearing:'6802'},...layout==='horst'?{B:{bearing:{id:13,od:25,width:7}}}:{}}}:undefined)
+   for(const mixed of [false,true])for(const open of [false,true]){
+     const plates=open?(layout==='six'?{window:{},secondWindow:{}}:{window:{}}):{}
+     const scene=make(layout,mixed?{rocker:10,plates:{...plates,seats:{C:{face:'outside',land:1,recess:1},D:{face:'through'},...layout==='six'?{G:{face:'outside'}}:{}}},banks:{A:{bearing:'6902'},C:{bearing:'6802'},...layout==='horst'?{B:{bearing:{id:13,od:25,width:7}}}:{}}}:{plates})
      const m=scene.s.motion!,k=scene.doc.design.linkage!.hardware
      assert.equal(m.rockers!.length,layout==='six'?2:1)
      const model=assembly(scene,[],{group:'rear',tires:false,drive:false,spokes:false,travel:0,angle:0,crank:0,active:'',labels:false})
      assert.equal(model.invalid.length,0)
      assert.ok(model.parts.every(chunk=>chunk.data.every(Number.isFinite)))
+     const sweep:Report|undefined=open&&!mixed?call('suspension',{design:scene.doc.design,gears:false,clearance:false,samples:401}):undefined
      for(const p of m.rockers!){
+       assert.equal(!!p.window,open)
+       if(sweep){
+         assert.equal(sweep.rows.length,401)
+         for(const row of sweep.rows){
+           const id=p.key==='GHF'?p.key:'CD'+p.key[2]
+           const face={id,side:'Drive',centers:Array.from(id,key=>pt(...row.points[key])),radius:p.radius,thickness:p.thickness,ear:false}
+           const map=plateTransform(face,p)
+           for(const h of p.holes){
+             const q=map(h.local),real=row.points[h.id]
+             near(q.x,real[0]);near(q.y,real[1])
+           }
+           const outline=openingPath(face,p)
+           assert.ok(outline.length>40)
+           for(const [i,h] of p.holes.entries()){
+             const [x,y]=row.points[h.id]
+             for(const v of outline)assert.ok(Math.hypot(v.x-x,v.y-y)>=p.window!.webs[i]+h.diameter/2-1e-5)
+           }
+           tracked++
+         }
+       }
        assert.equal(p.cutHolds.length,0,p.cutHolds.join(' '))
        assert.ok(rockerModel(p,'split','drive','inside',p.key[0])!.parts.length>4)
        for(const h of p.holes){
@@ -103,5 +126,5 @@ export function checkRockerSolid(call:(cmd:string,args:any)=>any){
  const held=make('horst',{rocker:4,plates:{}}).s.motion!.rockers![0]
  assert.ok(held.cutHolds.length)
  assert.equal(rockerModel(held,'plate','drive','inside','D'),null)
- console.log('PASS',count,'rocker solids, closed edges, face depths, axial stacks and volume, max difference',+(100*worst).toFixed(5),'%')
+ console.log('PASS',tracked,'opening poses,',count,'rocker solids, closed edges, face depths, axial stacks and volume, max difference',+(100*worst).toFixed(5),'%')
 }
