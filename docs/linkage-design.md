@@ -2,17 +2,17 @@
 
 [Build order](roadmap.md) · [Study files and checks](../research/horst/README.md) · [Current app coverage](coverage.md)
 
-**Status · Windows RC17.** Use the [desktop walkthrough](suspension.md) for the editor, study sheets and full-bike examples. Use the [MCP workflow](ai-start.md#design-a-horst-four-bar) for read-only analysis and reversible edits. This page also preserves the assumptions and evidence from the [original browser study](../research/horst/README.md). Its example geometry differs from the Horst practice desktop starter.
+**Status · Windows RC18.** Use the [desktop walkthrough](suspension.md) for the editor, study sheets and full-bike examples. Use the [MCP workflow](ai-start.md#design-a-horst-four-bar) for read-only analysis and reversible edits. This page also preserves the assumptions and evidence from the [original browser study](../research/horst/README.md). Its example geometry differs from the Horst practice desktop starter.
 
 ## Desktop implementation
 
-| Phase | In RC17 | Verification and boundary |
+| Phase | In RC18 | Verification and boundary |
 | --- | --- | --- |
 | S1 · Editor | Optional version 2 linkage, lettered pivots, coordinate table, drag, point and length locks, UI undo, layout change and hardtail recovery | Round-trip saved copies, reject impossible moves, recover the original after a whole-table edit. Hardtails still use version 1. |
 | S2 · Motion | Shared Rust position and velocity solver, top-out, sag, paired poses, vertical and path leverage, axle path, instant center, travel playback and pinned curves | Closed-form single pivot through compression and return. Check closure, branch continuity, singularities, independent differences and the 201-row fixture below. |
 | S3 · Forces | Direct and idler chain runs, gear family, mass and brake references, kickback, spring force, wheel force and rate | Compare force work, carrier motion and finite displacement. Return missing values for unsupported paths. Local wheel rate uses the same interval at exact readings and across graph resolutions. |
 | S4 · Whole bike | Paired geometry, ground tilt, tire, post, saddle, bridge, shock projection, reservoir box, paired rocker solids, crank, chainring and optional hose envelope checks, with 3D markers | Separate front and rear checks, refined minima and asymmetric tests. These are schematic sampled bounds. They cannot replace a physical sweep. |
-| S5 · Outputs | Pivot centers on level ground and in the selected fixture axes, mount and bearing stacks, [rocker sections, face templates and profiles](rockers.md), [pivot board and checks](suspension.md#build-a-pivot-board), planning stock, parts, estimates, motion CSV, DXF, PDF, bench records and MCP | Desktop and AI use a shared solver. Check marker centers against CSV and PDF. Physical sign-off remains with the builder. Moving-link machining is excluded. |
+| S5 · Outputs | Pivot centers on level ground and in the selected fixture axes, mount and bearing stacks, [rocker sections, face templates and profiles](rockers.md), [pivot board and checks](suspension.md#build-a-pivot-board), planning stock, parts, estimates, motion CSV, DXF, PDF, bench records and MCP | Desktop and AI use a shared solver. Check marker centers against CSV and PDF. Physical sign-off remains with the builder. [Moving arm mock-ups](moving-arms.md) support round stock and transverse cylinders. |
 | S6 · Alternatives | Single pivot, linkage driven, Horst, short dual link, high pivot, floating shock, six-bar, eye offset and bounded pivot trials | All seven starters exercise rigid-body and velocity invariants. Search limits, held points and undo are tested. Direct X3 and physical validation are outstanding. |
 
 Source and checks are in [the solver](../src/linkage/mod.rs), [Rust tests](../tests/suspension.rs), [output and independent comparison tests](../tests/bench.ts) and [desktop exercises](../tests/build.mjs). The browser study and desktop application do not exchange native project files.
@@ -151,10 +151,13 @@ That is 804 values in each direction from the same two exports. For a negative c
 [The sample checker](../tests/check_paper_models.py) uses `pypdf` and `ezdxf`. It reads the release ZIP or extracted Samples folder directly. With those Python modules available, run the following command from a source checkout.
 
 ```powershell
-python tests/check_paper_models.py "path/to/Velodraft-1.0.0-rc.17-Windows-x64.zip"
+python tests/check_arm_models.py "path/to/Velodraft-1.0.0-rc.18-Windows-x64.zip"
+python tests/check_paper_models.py "path/to/Velodraft-1.0.0-rc.18-Windows-x64.zip"
 ```
 
 The check reads vector paths in millimeters and compares the printed sample centers with the coordinate tables. It checks the two-axis grid and gauge, tile coverage, shock stops and link distances over three positions. It also reads both hands of the rocker drawing, the rounded aperture and 12 DXF corner arcs. For [Hardware practice](axle-trials.md) it reconstructs six stacks, four grips, shaft lengths, heads, blind receiver floors and projection positions from the actual cross-section rectangles and CSV. Separate analytic tests check each C head against the tire and each F stand-off against the simple shock. A digitally correct file can still be rescaled or cropped in a printer driver. Check the physical output with a ruler.
+
+The [arm checker](../tests/check_arm_models.py) reads the packaged DXF, CSV, Letter and A4 PDFs and binary STL halves without running Velodraft. It checks pivot spacing, lead and tail, each arc interval and the measured length of both stock projections. Each paper edge is rolled into its own mill frame with both stripe angles. The radius, trim extrema and face margins must match the nominal cylinder. The same calculation checks 720 points on each printed guide and verifies both closed halves against the matching raw mark in the combined PDF.
 
 ## Other design tools reviewed
 

@@ -160,7 +160,7 @@ For bulk coordinates preview this patch on the unmodified Horst starter.
 
 If R must also move, the same patch can include `"g":{"rearMode":"horizontal","chainX":455,"bbMode":"drop","drop":12}` for an axle at [−455,12]. Any dimension changes must satisfy the frame’s active constraints and locks. Keep the patch returned by the solver for pivot and chip previews. A full report and hardware checks are still required after a trial.
 
-A rear assembly needs at least version 2. Custom forks or measured sections need at least version 3. A retained plate specification, a per-pivot bearing selection or a shock drawing raises this to version 4 (RC14 or newer). A saved through opening, even on a disabled pair, needs version 5 (RC15 or newer). An extended bearing or axle trial requires version 6 (RC17 or newer), even if the plate pair is disabled. Older projects keep the lowest applicable version. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)
+A rear assembly needs at least version 2. Custom forks or measured sections need at least version 3. A retained plate specification, a per-pivot bearing selection or a shock drawing raises this to version 4 (RC14 or newer). A saved through opening, even on a disabled pair, needs version 5 (RC15 or newer). An extended bearing or axle trial requires version 6 (RC17 or newer), even if the plate pair is disabled. Custom moving tubes or non-drive arm cable pins require version 7 (RC18 or newer). Older projects keep the lowest applicable version. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)
 
 ### Through openings in paired plates
 
@@ -185,6 +185,18 @@ Start from the Horst practice layout. This `preview_changes` example activates t
 - `banks` is keyed by the layout’s A/B/C/D/G/H/J pivot letters. Specify a `bearing` by supported code or an object such as `{"id":15,"od":28,"width":7}`. `count` is the joint total. A bearing seat in each plate needs two. `gramsEach` is one measured unit. Changing the part clears a stale reading. Use `null` on a field to restore its default. [Surveyed codes and exclusions](../research/pivots/README.md)
 - `shockFit.reference` selects the drawing. `bodyAtF` chooses the mount end and `shockFit.flipped` rolls it 180°. `shockFit.measures` accepts measured dimensions keyed by the drawing. For example `{"drive":32.7,"other":35.2}` gives the reaches from center in the initial roll. Change one to `null` to clear it. A different drawing clears previous measurements. `shockFit:null` restores the generic shock. Keep the original force law, eye spacing and stroke unless explicitly changing them.
 - [Check suspension hardware](mcp-tools.md#check-suspension-hardware) gives dedicated previews. Check both the local trial and full `suspension_report`. Inspect the desktop drawing before using its paper outputs.
+
+### Custom moving tubes
+
+[arm_study](mcp-tools.md#arm_study) takes `members` directly. For edits use `patch.linkage.hardware.members`. Current codes come from `arm_study.available`. Ask the solver for the list after any layout change. Use the two letters as actual joints. Keep the order.
+
+- Start a pair with `{"AB":{"drive":{"bends":[]}}}`. The drive specification is shared unless `left` is present. When splitting sides, first supply a **complete** non-drive specification. Later calls merge properties. A `bends` array replaces all bends for that hand. Set `left` to `null` to share again or `AB` to `null` to restore the simple lower arm.
+- `od`, `wall` and `density` override hardware defaults. Use mm and g/cm³. `material` is a label. `lead` and `tail` extend past the pivot axes. `dieClock` is clockwise from top as viewed from the start looking toward the finish.
+- Give up to six tangent intersections in increasing `at` percent of the projected pivot line. `rise` is perpendicular in the side plane and `outward` is the added distance away from the bike center plane relative to the interpolated end centers. `radius` is the centerline bend radius. `die` stores the workshop ID. A drawing alone has no correction for springback.
+- `start` and `finish` take `shift` and `target`. Positive shift is outward on either hand and affects that tube only. A target needs measured `diameter` and `width`. `center` is absolute distance outward from frame center. Null center follows the tube end. Set `target` to `null` to clear the joint.
+- `stockTurn` is incremental with clockwise positive. `mark` and `endMark` always reference the raw start. `cuts[].tilt` measures off square. Use `localStraight` for direction. The local straight and the far end can point different ways.
+
+Use [the example patch](../packaging/arm-practice.json) as a reference for separate hands. [Moving tubes](moving-arms.md) describes holds, actual stock and tracing.
 
 ### Extended rings and axle trials
 

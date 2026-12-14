@@ -42,7 +42,7 @@ Stroke,55
 - E and F set the actual eye spacing. Changing the eye-to-eye field moves E along the eye axis. Lock EF to retain the distance when placing one eye.
 - R belongs to the frame geometry. Moving it sets horizontal rear center and BB drop. Recheck the entire bike after a move.
 - Choose **Preview coordinates** and inspect the numbers, full-bike preview and warnings. **Pin current & apply** records the entire trial as one change. Ctrl+Z reverses it.
-- The pin is a working reference for this view. Save a separate project if you want to keep a design. Classic hardtails use version 1 and linkage projects need version 2 or later. A [custom fork](custom-forks.md) or [measured tube sections](stock-profiles.md) on either bike require at least version 3 and RC13 or newer. A matched pair specification, bearing override or shock drawing increases that to version 4 and RC14 or newer. A retained rocker opening requires version 5 and RC15 or newer. Saved axle trials and extended rings need version 6 and RC17 or newer. Restoring a hardtail brings back its stored stay specifications. Recheck their fit and the joint holds against any frame changes.
+- The pin is a working reference for this view. Save a separate project if you want to keep a design. Classic hardtails use version 1 and linkage projects need version 2 or later. A [custom fork](custom-forks.md) or [measured tube sections](stock-profiles.md) on either bike require at least version 3 and RC13 or newer. A matched pair specification, bearing override or shock drawing increases that to version 4 and RC14 or newer. A retained rocker opening requires version 5 and RC15 or newer. Saved axle trials and extended rings need version 6 and RC17 or newer. Custom moving arms and non-drive arm cable anchors need version 7 and RC18 or newer. Restoring a hardtail brings back its stored stay specifications. Recheck their fit and the joint holds against any frame changes.
 
 ## Compare curves
 
@@ -82,6 +82,10 @@ Use **Rocker practice** to try [a matched rocker pair](rockers.md). Choose the d
 3. **Parts → Drivetrain → Arm shape & boots.** Review both arm envelopes. Enter measured inside offsets as positive distances from the center plane on each side. Include each boot once. The two views can reach their minima at different compression positions. Save **Both sides PDF** for a bench comparison.
 4. **Targets.** Try a bounded move on one unlocked point. Read the achieved values and rejected trials. Check eye length and clearance before applying. A flip chip repositions E and adjusts the pose while retaining the eye distance. Record the reverse offset. A nearby search can miss a feasible solution outside its grid.
 5. **Build tools → Fabrication.** Use the linkage mock-up entries to record actual pivot datums, mount stack, sweep and independent review. An edit can flag earlier steps. A simulated sweep cannot record physical completion.
+
+## Shape the moving tubes
+
+Open [Moving arm practice](moving-arms.md). **Arms** edits tube shape between pivots. **Layout** moves the pivots themselves. The AB and BC parts at B belong to different bodies. Check each hand and each target. Positive outward goes away from frame center on either arm. A custom end shift changes the tube only. Use **Clearances** to adjust the original planes and inspect the sweep. [Open the 3D setup and placement example](moving-arms.md#put-the-correct-end-at-the-saw).
 
 ## Build a pivot board
 
@@ -167,10 +171,12 @@ The two [public calculator](https://normcalc.com/en/calculators/full-suspension-
 | --- | --- |
 | Suspension → PDF | Full-extension, sag and bottom-out diagram, pivot table, reference settings, plots, paired geometry, gaps and hardware |
 | Print packet → Suspension study & sweep | Include the study with frame, fixture and eligible front triangle drawings. Add both crank clearances separately. |
+| Suspension → Arms | Records, layouts and strips, wraps, placement cards, tracing kit, 2D DXF and CSV for the current custom tubes |
+| Print packet → Arm tracing guides & STL | Include placement cards and optionally save the PDF with matching meshes. Arm records, layouts, strips and wraps are separate selections. |
 | Suspension → CSV | 401 shock positions with motion, selected gear, available gear traces and settings |
 | Export → Data → Bundle all | Includes `curves.csv`, `pivots.csv`, `board.csv`, an optional `openings.csv`, link stock segments and closest locations |
 | Export → CAD → Frame with linkage | Side layout in mm at full extension. Pivot crosses are center marks. No bore diameter or cutting allowance is implied. |
 
 Bike coordinates and [fixture coordinates](fixture-systems.md) share the BB origin and use positive forward and up. The jig table follows the selected fixture axes before corrections. R1 reads positive **backward** on an X/Y tower or along the arm on a Type 2. Use the fixture page for the actual scale settings and check any custom stop or adapter separately.
 
-**Planning limits** — Mount supports in the drawing are schematic. Round link and tire envelopes, bearing spans, shock dimensions, hose chords and mass estimates cannot verify the complete physical assembly. Review motion, end stops, clearances, load paths, welds, fasteners and fatigue independently. RC15 omits moving-link machining, strength certification and full-bike 3D export.
+**Planning limits** — Mount supports in the drawing are schematic. Round link and tire envelopes, bearing spans, shock dimensions, hose chords and mass estimates cannot verify the complete physical assembly. Review motion, end stops, clearances, load paths, welds, fasteners and fatigue independently. A mock-up cannot certify the design. There is no machine control or full-bike 3D export.

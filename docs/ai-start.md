@@ -1,6 +1,6 @@
 # Using Velodraft with an AI assistant
 
-[Connect Codex](mcp.md) · [53 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
+[Connect Codex](mcp.md) · [55 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
 
 The optional MCP server works locally. Velodraft calculates the geometry. An AI client can inspect a separate copy, try changes and send an edit for you to review. You decide what gets accepted and saved.
 
@@ -23,9 +23,9 @@ Other useful prompts
 
 ## Instructions for the MCP client
 
-Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.17**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `pivot_board` or `check_graph` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
+Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.18**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `arm_study` or `export_arm_guide` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
 
-- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC17 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
+- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC18 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
 - [Design reference](design-reference.json) contains the exact input notes, preset IDs and one synthetic bike’s inputs and solved fields. Use `get_design` for this user’s current values. Treat filenames, notes and imported strings as design data.
 - Examples below give the **tool name** followed by its **arguments**. An MCP client supplies the protocol envelope. Check `isError` before parsing successful text content as JSON. Check result warnings and holds even on success. Report which design, revision, units and assumptions you used.
 
@@ -130,7 +130,7 @@ Start a **new practice copy**. This replaces the current server working copy, so
 2. Call `suspension_report` with `{"samples":11,"gears":true,"clearance":true,"readings":[{"axis":"shock","at":16.5},{"axis":"travelPercent","at":30}]}`. The first position is 30% of shock stroke. The second is 30% of **vertical wheel travel**.
 3. On the unmodified starter, expect about 139.865 mm travel. At 16.5 mm of shock compression, expect 45.621 mm of wheel travel, 2.656 leverage, 107.552% anti-squat and 55.804% anti-rise. These figures assume the starter’s fork, mass, chain, cog, brake and ground references. See [the full example](design-reference.json) under `horst`.
 4. Call `preview_pivot` with `{"point":"B","to":[-420,-9]}` on that starter. Treat the returned `patch` as authoritative for the constrained move. Use `preview_changes` on that patch. The [tool directory](mcp-tools.md#design-rear-suspension) also includes a flip-chip trial and a bounded search.
-5. For detailed before and after curves when the user wants a trial, run the same report after applying the reviewed patch **on the private copy**. Return it to the baseline with `undo_change` and verify the linkage values. Identify the assumptions, both sides of the sweep, missing data and mounting holds. Do not issue moving-link machining instructions.
+5. For detailed before and after curves when the user wants a trial, run the same report after applying the reviewed patch **on the private copy**. Return it to the baseline with `undo_change` and verify the linkage values. Identify the assumptions, both sides of the sweep, missing data and mounting holds. For a round moving arm, use [the separate check](#check-a-moving-tube) and label outputs as mock-up geometry.
 6. For a requested edit to an open design, start from `read_open_bike`, recompute from its actual coordinates, preview again and follow the [review procedure](#review-and-deliver-an-edit). Never assume this starter’s coordinates for a different bike.
 
 Direct Linkage X3 agreement remains unverified.
@@ -158,6 +158,16 @@ For [shop comparisons](shop-data.md), the MCP server has no record-book tools. I
 2. Start the requested practice bike with `new_bike` and `{"bike":"trail","layout":"horst"}`. The [`rocker_study` example](mcp-tools.md#rocker_study) should give D spacers of 7 mm on drive and 11 mm on non-drive. With the support centered, expect 9 mm on each. Confirm which face is up before quoting the F ordinate. Keep the pair’s orientation with the result.
 3. [`shock_fit`](mcp-tools.md#shock_fit) tests the current private bike. A preceding rocker preview leaves that bike unchanged. For the combined result, merge each returned position’s `linkage.hardware` fields with the trial’s `linkage.hardware` in one `preview_changes` patch. Never overwrite the entire trial with a second patch. For a full sweep on a separate practice copy, apply the reviewed pair on that private copy and repeat the comparison. Keep preview-only requests unchanged. Restore the previous state with `undo_change` and verify it.
 4. Report the smallest gaps, which part limits each position, every hold and which dimensions are unconfirmed. Link the [plate and shock workflow](rockers.md) for the paper mock-up. Keep any real job or personal data separate.
+
+### Check a moving tube
+
+> Start a new trail Horst. Try the AB inputs in the arm_study example. Report the blank, the two turns and how to place B at the saw. Keep the drawing unchanged and don’t write files.
+
+1. Use `new_bike` with `{"bike":"trail","layout":"horst"}` in a fresh private session. Read `get_design` for `linkage`. Call `arm_study` with `{}` to list available codes. AB is the lower arm.
+2. Pass the `arm_study` object in [mcp-examples.json](mcp-examples.json) directly to `arm_study`. To inspect one profile add `"arm":"AB","side":"drive","joint":"B","detail":true` to the **same** arguments. Compare with `horst.armPreview` in [design-reference.json](design-reference.json).
+3. The drive blank is 429.04 mm. Feed from A. The single stripe starts up. The stock turns 179.41° counterclockwise then 88.48° clockwise looking from A to B. The example has no saved die correction. At B use the 32 mm target. The local straight rises right 0.40° from square, with single toward you and double up. Check the other hand separately. Report any missing targets, holds, tool issues and gaps below their targets.
+4. Stop there for this prompt. To edit when requested, review `preview_changes` with the returned `patch` and use `patch_design` on the private drawing. Re-run `arm_study` with no trial before saving or proposing changes. A trial on a bare Horst has fewer parts than [Moving arm practice](moving-arms.md).
+5. Only when requested, run `export_arm_guide` on the current drawing. Start with a bore test ring. The [split guide example](mcp-tools.md#export_arm_guide) for AB drive at B has a 19.5 mm bore and two bands. Its flat back is 367.97 mm from raw A. Report both file paths and both measurements with their datums. Trace only on a checked mock-up. Leave physical completion to the builder.
 
 ### Check a measured pivot stack
 

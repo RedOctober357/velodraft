@@ -2,7 +2,7 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-**RC17, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
+**RC18, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
 | Phase | Where to try it | What has been checked |
 | --- | --- | --- |
@@ -12,6 +12,10 @@
 | [4](#4-estimate-build-cost) | Build tools → Estimate | Supplier history, labor time, waste, missing rates, frozen totals and customer export |
 | [5](#5-track-fabrication) | Build tools → Fabrication | Actual costs and hours, correction history, mill order, independent parts, setup changes and reprints |
 | [6](#6-design-full-suspension) | Suspension | Seven mechanisms, analytic and public references, hardware, sweeps, PDF, CSV, DXF and AI |
+
+## RC18 moving tubes
+
+[Moving arm practice](moving-arms.md) adds separate bend paths, material stripes, actual transverse targets, wraps and printed tracing guides. The example uses six bends, eight joints, four sets of placement instructions and independent checks on Letter, A4, DXF and the finished STL files. The same geometry drives the moving shape, cable anchors and sweep.
 
 ## RC17 pivot hardware
 
@@ -67,9 +71,9 @@ A [job](framebuilders-guide.md#topic-traveler) starts from a saved drawing. Prin
 
 ## 6. Design full suspension
 
-Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the stroke and compare the result with independent readings. The example in **Horst reference** uses a permitted public dataset. Direct Linkage X3 agreement and physical validation are outstanding. The moving components are design studies with no machining templates.
+Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the stroke and compare the result with independent readings. The example in **Horst reference** uses a permitted public dataset. Direct Linkage X3 agreement and physical validation are outstanding. The [arm templates](moving-arms.md) and [rocker pair](rockers.md) are mock-up aids.
 
-**Next** — Validate a scratch design in X3 under matched assumptions. Compare measured wheel paths, leverages, spring response and clearance on a physical prototype. Check the pivot board on a physical printer and compare its pin centers with the actual bench layout. Develop dimensioned moving-arm mock-ups with explicit end geometry and separate side offsets. Check pocket depth, spacer width and holder access on physical samples. Native X3 project import is deferred.
+**Next** — Validate a scratch design in X3 under matched assumptions. Compare measured wheel paths, leverages, spring response and clearance on a physical prototype. Check the pivot board on a physical printer and compare its pin centers with the actual bench layout. Compare both arm blanks with actual bent samples. Carry individual hands into job records and distinguish planned stock from measured cuts. Check pocket depth, spacer width and holder access on physical samples. Native X3 project import is deferred.
 
 ## What carries across releases
 

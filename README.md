@@ -2,15 +2,17 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download RC17 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Velodraft-1.0.0-rc.17-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Velodraft-Quick-Start-RC17.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+**[Download RC18 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Velodraft-1.0.0-rc.18-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Velodraft-Quick-Start-RC18.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
-**[Start here](docs/README.md)** · [88 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+**[Start here](docs/README.md)** · [95 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-**New in RC17** · [Check an assembled rocker](docs/axle-trials.md). Try extended inner rings, unequal spacers, loose shims and measured axle hardware. [Practice PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Axle-practice-Letter.pdf) · [Axle CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Axle-stacks.csv)
+**New in RC18** · [Shape and check a moving rear end](docs/moving-arms.md). Compare both sides, mark each bend from the same edge and swap ends in the 3D mill view. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-A4.pdf) · [Split STL guides](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-guides.zip) · [Complete workshop PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-packet-Letter.pdf)
+
+**RC17 hardware** · [Check an assembled rocker](docs/axle-trials.md). Try extended inner rings, unequal spacers, loose shims and measured axle hardware. [Practice PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Axle-practice-Letter.pdf) · [Axle CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Axle-stacks.csv)
 
 **RC16 workshop tools** · [Compare offcut batches, finish weights and job costs](docs/shop-data.md). Review a supplier offer before using it on another build. Earlier setups and quotes keep their own values.
 
-**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 53 tools, tested examples and design inputs.
+**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 55 tools, tested examples and design inputs.
 
 **[Build a unicrown fork](docs/custom-forks.md)** · [Cable routing](docs/cable-routing.md) · [Tube lengths and shapes](docs/stock-profiles.md) · [Frame fixtures](docs/fixture-systems.md)
 
@@ -35,6 +37,7 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Design a Horst, single pivot, short link, high pivot, floating or six-bar bike | New bike → Rear suspension, then Suspension |
 | Compare a shifted boss with measured spacers, bolts and receivers | [Suspension → Rockers → Axles & shims](docs/axle-trials.md) |
 | Draw two matching plates, choose bearings and check spacers | [Suspension → Rockers](docs/rockers.md) |
+| Compare both moving tubes and trace the ends | Suspension → Arms → Bender, Ends & wraps, Guides and Lengths |
 | Compare reservoir positions | Suspension → Hardware → Compare shocks |
 | Review a packet with an AI assistant | [Workshop packet → Packet check](docs/packet-review.md) |
 | Compare leverage, axle path, anti-squat and anti-rise | Suspension → Curves, then Check data |
@@ -96,6 +99,10 @@ Try the [moving paper model](docs/suspension.md#build-a-pivot-board). **Horst pr
 
 ![Horst paper links and gauge](docs/images/pivotBoard.png)
 
+Open **Moving arm practice → Suspension → Arms**. On AB, select **Overlay other side**. In **Ends & wraps → 3D check**, swap from A to B. The spindle stays on the left. Only the straight by the saw sets the vise tilt. The tip can point the other way. [Follow the example](docs/moving-arms.md) or use pages 88–91 of Quick start.pdf.
+
+![AB drive tube at joint B with a vertical spindle and a local arrow for the vise](docs/images/armEnds.png)
+
 Open **Hardware practice → Suspension → Rockers → Axles & shims**. The two matching plates take different spacer stacks at D. Inspect the grip across both plates, the separate bolts at C and the shaft clearance at F. See pages 85–87 in the guide and the [worked example](docs/axle-trials.md).
 
 ![Rocker section with the bearing projections and a separate spacer for each side](docs/images/axleFit.png)
@@ -106,13 +113,13 @@ For the **Rocker practice** bike, open **Suspension → Rockers** to see a pair 
 
 The [RC13 comparison worksheets](docs/suspension.md#record-an-x3-comparison-for-horst-practice) include a local readings table and fillable Letter and A4 sheets. Use them with the original **Horst practice** drawing before trying your own pivots.
 
-Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require at least version 3 and RC13 or newer. Projects with plate settings, bearing overrides or a shock drawing need version 4 and RC14 or newer. A [through opening](docs/rockers.md#add-a-through-opening) retained in either rocker needs version 5 and RC15 or newer. [Extended bearings or axle measurements](docs/axle-trials.md) require version 6 and RC17 or newer.
+Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require at least version 3 and RC13 or newer. Projects with plate settings, bearing overrides or a shock drawing need version 4 and RC14 or newer. A [through opening](docs/rockers.md#add-a-through-opening) retained in either rocker needs version 5 and RC15 or newer. [Extended bearings or axle measurements](docs/axle-trials.md) require version 6 and RC17 or newer. Custom moving arms or non-drive arm cable anchors need version 7 and RC18 or newer.
 
 ![Horst four-bar editor with a draggable pivot, stroke control and pinned comparison tools](docs/images/linkage.png)
 
 The [suspension walkthrough](docs/suspension.md) explains the seven layouts, gear and brake assumptions, paired sag, spring curves, swept gaps, bearing stacks, targets, chip offsets, PDFs and CAD layout. [Check data](docs/framebuilders-guide.md#topic-checkdata) compares readings by shock or vertical wheel travel. **Horst reference** includes a [public numerical comparison](research/horst/reference/NOTICE.txt). Direct Linkage X3 agreement remains unverified.
 
-Moving links have no cutting sheets. The stock, supports and clearances are planning estimates. Verify actual motion, stops, fasteners, structure and tooling independently.
+The [arm sheets](docs/moving-arms.md) cover round tubes against measured transverse cylinders. Stock, supports and clearances are planning estimates. Verify actual motion, stops, fasteners, structure and tooling independently.
 
 ### Follow a build in the shop
 
