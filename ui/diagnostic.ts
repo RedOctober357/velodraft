@@ -10,6 +10,7 @@ import {Scene,firstPrefs,Doc,Pattern,Schedule} from './types'
 import {pdfFile} from './print/pdf'
 import {produce,Layout} from './print/book'
 import {forkJob} from './print/packet'
+import {boardSheets} from './linkage/boardPrint'
 import {rockerSheets} from './linkage/platePrint'
 import {rockerDxf} from './linkage/plateExchange'
 import type {Orientations} from './linkage/fit'
@@ -116,6 +117,15 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const working=await rpc<string>('save',{doc:rock,path:''})
  const loaded=await rpc<FileResult>('open',{target:working})
  if(loaded.doc.version!==4||loaded.doc.design.linkage?.hardware.shockFit?.reference!=='fox-x2-cross')throw Error('Rocker file check failed.')
+ const patterned=await rpc<Doc>('update',{doc:rock,patch:{linkage:{hardware:{plates:{window:{}}}}}})
+ const checkRocker=await solveLinkage(patterned,{samples:21,gears:false,normcalc:true,readings:[{axis:'shock',at:27.5}]})
+ const patternedSheets=rockerSheets({...mock,s:await solveDesign(patterned),doc:patterned},checkRocker)
+ const boardPages=boardSheets({s:body,doc:study,shop:firstPrefs.shop,print:firstPrefs.print},curve)
+ if(patterned.version!==5||patternedSheets.length!==plateCards.length+1||!rockerDxf(checkRocker).file().includes('_WINDOW_THROUGH')||boardPages.length<5)throw Error('Pivot board or rocker opening check failed.')
+ const half=checkRocker.readings[0].normcalc?.squat
+ if(half==null||Math.abs(half-90.44533128)>.0001)throw Error('Comparison force check failed.')
+ const copyPlate=await rpc<FileResult>('open',{target:await rpc<string>('save',{doc:patterned,path:''})})
+ if(copyPlate.doc.version!==5||!copyPlate.doc.design.linkage?.hardware.plates?.window)throw Error('Rocker opening save check failed.')
  const fork=await rpc<Doc>('new',{bike:'trail',name:'Fork self check',patch:{forkBuild:{kind:'unicrown',dropout:'barrel',lower:true}}})
  const landed=await solveDesign(fork),inputs=fork.design
  const blades={...ctx,doc:fork,s:landed,pats:await rpc<Pattern[]>('patterns',{design:inputs}),runs:await rpc<Record<string,Schedule>>('schedules',{design:inputs,options:shop.schedule})}
@@ -130,6 +140,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

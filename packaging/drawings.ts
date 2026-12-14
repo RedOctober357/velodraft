@@ -5,8 +5,10 @@ import path from 'node:path'
 import {pdfFile} from '../ui/print/pdf'
 import {motionSheets} from '../ui/linkage/print'
 import {rockerJob} from '../ui/print/packet'
+import {boardSheets} from '../ui/linkage/boardPrint'
+import {boardTable} from '../ui/linkage/board'
 import {rockerSheets} from '../ui/linkage/platePrint'
-import {rockerDxf,rockerTable,bearingTable} from '../ui/linkage/plateExchange'
+import {rockerDxf,rockerTable,bearingTable,windowTable} from '../ui/linkage/plateExchange'
 import {shockTable} from '../ui/linkage/shockPrint'
 import {csv} from '../ui/output/csv'
 import {armSheets} from '../ui/linkage/arm'
@@ -55,6 +57,10 @@ async function build(){
    const name='Horst practice.velo',doc=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
    const s=solve(doc),r=call('suspension',{design:doc.design}),study={doc,s,shop,print:ctx.print}
    if(r.rows.length!==401||!s.motion?.arms?.csL)throw Error('Missing motion measurements')
+   const board=boardSheets(study,r)
+   if(board.length<5)throw Error('Missing pivot board sheets')
+   await save('Horst-board-Letter.pdf',await pdfFile(board,doc,'Horst pivot board'))
+   await save('Horst-board.csv',csv(boardTable(r)))
    await save('Horst-study-Letter.pdf',await pdfFile(motionSheets(study,r),doc,'Horst study'))
    await save('Horst-crank-Letter.pdf',await pdfFile(armSheets(study),doc,'Crank sweep'))
    await save('Horst-layout.dxf',frameDxf(study,{wheels:true,centers:true,contacts:false,triangle:false}).file())
@@ -85,6 +91,14 @@ async function build(){
    await save('Rocker-practice.csv',csv(rockerTable(trial,r)))
    await save('Bearing-banks.csv',csv(bearingTable(trial)))
    await save('Shock-fit.csv',csv(shockTable(trial,r)))
+   const cut=call('update',{doc:source,patch:{linkage:{hardware:{plates:{window:{}}}}}})
+   const opened=call('suspension',{design:cut.design}),ctxOpen={...trial,doc:cut,s:solve(cut),motion:opened}
+   const pattern=rockerSheets(ctxOpen,opened)
+   if(cut.version!==5||opened.hardware.holds.length||!opened.hardware.rockers[0].window||pattern.length!==plate.length+1)throw Error('Check the rocker opening')
+   await save('Open-rocker-Letter.pdf',await pdfFile(pattern,cut,'Rocker through opening'))
+   await save('Open-rocker.dxf',rockerDxf(opened).file())
+   await save('Open-rocker.csv',csv(rockerTable(ctxOpen,opened)))
+   await save('Opening-corners.csv',csv(windowTable(ctxOpen,opened)))
  }
  const batch=async(name,pack)=>{
    const a=await record(ctx,pack)
@@ -213,6 +227,8 @@ async function build(){
    'Fork-and-wheel-trial is a mixed-wheel comparison with a 150 mm fork.',
    'Stay-reliefs matches Relief practice.velo. Compare the flat chord and curved edge span on page 2.',
    'Suspension-bench combines geometry, shop checks, pivots, the clearance study, shock dimensions and plate templates.',
+   'Horst-board belongs to Horst practice. Print at 100%. Check both scale directions before joining the board.',
+   'Open-rocker and Opening-corners show Rocker practice with Through opening enabled. Check W labels by face.',
    'Rocker-practice is the smaller paired-plate set with separate DXF and coordinates. All sizes are nominal.',
    'Read the printed face and back labels. Verify the 100 x 50 mm gauge. Do not machine from these mock-ups.',
    'Bearing-banks and Shock-fit belong to Rocker practice. Pivot-bearings is the separate frame survey and PDF.',

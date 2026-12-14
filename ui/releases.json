@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.0.0-rc.15",
+    "title": "Print moving linkages and check a suspension curve against independent data",
+    "changes": [
+      "Open Horst practice and choose Suspension → Pivot board. Step through travel, inspect each paper link and print the full-size fixed board, moving cards and shock gauge. Add the board to a custom print packet or print just one group.",
+      "Use Check a pin to compare measured X and Y with the solved pose at a shock length, compression or wheel position. Paste up to 64 rows and keep a private CSV of the differences.",
+      "Add a rounded through opening to a matched rocker pair. Read the rim and web by seat, compare both faces, inspect the cut in 3D and export full-size paper patterns, corner coordinates and arcs in DXF. The weight estimate includes both plates.",
+      "In Check data, open or paste a table or calibrate a PNG, JPEG or BMP graph. Inspect signed differences, pixel sensitivity and missing values. The optional NormCalc force reference reproduced two independent Horst tables with 201 positions. It leaves the bike’s own curves alone.",
+      "Use the two new read-only MCP tools pivot_board and check_graph. All 53 tools are covered by the packaged test. Four new lessons cover plates, cards, measurements and graphs."
+    ],
+    "print": "Saved rocker openings need project version 5 and RC15 or newer. Keep a separate copy for older versions. Print at actual size and verify both axes and the assembled distances. Plate profiles and the board are mock-ups. Review strength, bearing fit and clearance separately. Direct X3 and physical checks remain open.",
+    "date": "2026-12-14"
+  },
+  {
     "version": "1.0.0-rc.14",
     "title": "Lay out paired rockers and compare real shock projections",
     "changes": [

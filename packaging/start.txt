@@ -21,10 +21,16 @@ Open Rocker practice from Ctrl+K. In Suspension > Rockers inspect the two
 matching plates. Compare bearing sizes in Bearing study. Review the axle,
 spacers and faces before printing. In Hardware > Compare shocks try all
 four positions and replace the trial measurements with your own values.
-The full study, rocker mock-ups and frame survey are in Samples.
+Enable Through opening to preview the Open-rocker files in Samples.
+In Horst practice use Pivot board > Board PDF and print at actual size.
+Verify both gauge axes. Join the fixed tiles and pin the paper pieces
+by letter. Use Check a pin to compare measured points with the drawing.
+Use Check data with local CSVs and PNG, JPG or BMP graphs. Save the
+comparisons before leaving. The board and graphs are practice tools.
 
 Projects with a measured shock projection, individual bearings or paired
-plates need RC14 or later. Keep an older copy for previous versions.
+plates need RC14 or later. An opening in a rocker needs RC15 or later.
+Keep an older copy for previous versions.
 These are nominal layouts. Verify motion and actual parts on a mock-up.
 Check fits, loads, alignment, frame flex and hardware independently.
 

@@ -1473,6 +1473,25 @@
         "Use RC14 or later to reopen. Holds can suppress full-size patterns and DXF. Confirm fits, bearing retention, hardware, load paths and fatigue independently."
       ],
       [
+        "rockerWindow",
+        "Open the center of a rocker",
+        "Suspension  /  Rockers  /  Plate pair",
+        "Open Rocker practice. Inspect the solid pair first. Enable Through opening to preview a rounded cut in both plates.",
+        [
+          "Leave material",
+          "Enter the minimum rim, web around each bearing seat or hole, and inside corner radius. A six-bar may use different values on its second pair."
+        ],
+        [
+          "Check both faces",
+          "Read each W label with the side, face and local axes. The same corner keeps its label after a flip. Inspect both plates in 3D."
+        ],
+        [
+          "Make a paper copy",
+          "Choose Plate PDF. Compare the rounded opening on the scale sheets with the corner table. Resolve holds before exporting DXF."
+        ],
+        "Use RC15 or later to reopen. Weights account for the opening. The motion sweep keeps a solid envelope. Verify structure independently."
+      ],
+      [
         "rockerStack",
         "Check spacers on both sides",
         "Suspension  /  Rockers  /  Plate pair",
@@ -1490,6 +1509,44 @@
           "Choose Plate in 3D, Assembled or Exploded. In Clearances review the closest pose for each face, especially with a second rocker."
         ],
         "Exploded distances are visual. Read the numerical section for the actual stack. Measure the specific bearing, seals, spacers and retention system."
+      ],
+      [
+        "pivotBoard",
+        "Assemble a pivot board",
+        "Suspension  /  Pivot board  /  Board PDF",
+        "Open Horst practice. The fixed board uses the bottom bracket as zero. Paper pieces show which pins move as a group.",
+        [
+          "Identify the links",
+          "Select a piece and choose Paper piece. On BCR the axle R sits 0.87 mm left and 38.27 mm above B with the card in its printed orientation."
+        ],
+        [
+          "Print at actual size",
+          "Print the complete set. Verify both gauge axes. Join the fixed tiles on their marks. Check the pin distances on the joined board and each card."
+        ],
+        [
+          "Close the mechanism",
+          "Match A–B, B–C–R and D–C–F to their pin labels. The shock gauge spans E and F. Match the top-out pose before checking sag and bottom-out."
+        ],
+        "Use a paper model to check motion. Keep it flat, confirm the branch and never force a joint."
+      ],
+      [
+        "pivotMeasure",
+        "Compare a measured pin",
+        "Suspension  /  Pivot board  /  Check a pin",
+        "Use the BB as zero with forward and up positive. On Horst practice choose Sag, inspect R, then choose Check a pin.",
+        [
+          "Choose a position",
+          "Use the actual eye distance or switch to shock compression, travel or a percentage. Shock sag and wheel sag are different positions."
+        ],
+        [
+          "Try a reading",
+          "For the example enter 193.5 mm between the eyes, X −458 and Y 54. Choose Compare reading. The example is 0.86 mm forward and 3.62 mm down."
+        ],
+        [
+          "Keep the observations",
+          "Use Paste table for several observations. Save CSV before changing the bike or leaving. A check never moves a pivot."
+        ],
+        "These are practice readings. Loose pins, paper distortion and measurement error can all affect the result."
       ],
       [
         "bearingStudy",
@@ -1547,6 +1604,25 @@
           "Choose Compare readings. Inspect unavailable and outlying rows. Save the differences CSV before leaving this tab."
         ],
         "Load self-check uses the current solver. The reference file is an independent public example. Direct comparison with Linkage X3 remains unverified."
+      ],
+      [
+        "traceGraph",
+        "Trace an exported graph",
+        "Suspension  /  Check data  /  Trace a graph",
+        "On Horst practice start with Practice graph. For your own reference, open a local PNG, JPEG or BMP, or paste a screenshot. Use straight linear axes.",
+        [
+          "Calibrate both axes",
+          "Set the horizontal measure and channel. Enter two well-separated X ticks and two Y ticks. Click the corresponding grid lines in order. Check the magnifier."
+        ],
+        [
+          "Read the curve",
+          "Click the reference line at known positions. Use arrow keys for fine movement and Enter to mark. Dashed orange shows this bike."
+        ],
+        [
+          "Review differences",
+          "Check the pixel allowance and match both definitions of travel, force and gearing. Save Graph CSV before leaving. Use a numerical table if one is available."
+        ],
+        "A picture limits precision. The practice curve is synthetic and intentionally different. Images stay in the view and never enter the project."
       ]
     ]
   ]

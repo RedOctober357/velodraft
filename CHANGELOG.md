@@ -5,6 +5,20 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.15 · Print moving linkages and check a suspension curve against independent data
+
+2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.15) · [Source changes from v1.0.0-rc.14](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.14...v1.0.0-rc.15)
+
+- Open Horst practice and choose Suspension → Pivot board. Step through travel, inspect each paper link and print the full-size fixed board, moving cards and shock gauge. Add the board to a custom print packet or print just one group.
+- Use Check a pin to compare measured X and Y with the solved pose at a shock length, compression or wheel position. Paste up to 64 rows and keep a private CSV of the differences.
+- Add a rounded through opening to a matched rocker pair. Read the rim and web by seat, compare both faces, inspect the cut in 3D and export full-size paper patterns, corner coordinates and arcs in DXF. The weight estimate includes both plates.
+- In Check data, open or paste a table or calibrate a PNG, JPEG or BMP graph. Inspect signed differences, pixel sensitivity and missing values. The optional NormCalc force reference reproduced two independent Horst tables with 201 positions. It leaves the bike’s own curves alone.
+- Use the two new read-only MCP tools pivot_board and check_graph. All 53 tools are covered by the packaged test. Four new lessons cover plates, cards, measurements and graphs.
+
+**At the bench**
+
+Saved rocker openings need project version 5 and RC15 or newer. Keep a separate copy for older versions. Print at actual size and verify both axes and the assembled distances. Plate profiles and the board are mock-ups. Review strength, bearing fit and clearance separately. Direct X3 and physical checks remain open.
+
 ## v1.0.0-rc.14 · Lay out paired rockers and compare real shock projections
 
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.14) · [Source changes from v1.0.0-rc.13](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.13...v1.0.0-rc.14)

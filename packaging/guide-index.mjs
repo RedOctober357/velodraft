@@ -7,7 +7,7 @@ const release='RC'+version.split('.').at(-1)
 const dest='docs/framebuilders-guide.md'
 const ids=new Set()
 const shots=new Set(('revisions forks drivePicker joints pairs offcuts scaleLog assemblies costs traveler bend mill-a passes raised checklist weights '+
- 'linkage response movingGaps shockKit shockFit rockerPair rockerStack bearingStudy packetCheck tuning checkData frontFit routeSketch forkBuild forkJig forkBends forkMarks tubeTable tubeSections operator levelXY partReview tubeReview').split(' '))
+ 'linkage pivotBoard pivotMeasure traceGraph rockerWindow response movingGaps shockKit shockFit rockerPair rockerStack bearingStudy packetCheck tuning checkData frontFit routeSketch forkBuild forkJig forkBends forkMarks tubeTable tubeSections operator levelXY partReview tubeReview').split(' '))
 const pictures={overview:'home',saws:'heldRim'}
 const format=s=>s.replaceAll('hub=148 reach>=440','`hub=148 reach>=440`')
 const topic=key=>'topic-'+key.toLowerCase()

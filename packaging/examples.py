@@ -124,14 +124,14 @@ assert len(trial['options'])==2 and trial['options'][1]['meetsGap'] and not tria
 assert round(trial['options'][1]['minGap'],2)==5.02
 save(joint,held=True)
 horst=call('new',bike='trail',name='Horst practice',layout='horst')
-horst['notes']='Open Suspension. Drag B on the dropout side of the chainstay, inspect the curves in 32 x 21 and review the sweep. This synthetic practice frame includes schematic supports and no moving-link cuts.'
+horst['notes']='Open Suspension. Drag B on the dropout side of the chainstay, inspect the curves in 32 x 21 and review the sweep. Print the Pivot board to try a pin measurement on paper. This synthetic practice frame includes schematic supports and no moving-link cuts.'
 hr=call('suspension',design=horst['design'],samples=3,gears=False)
 assert not hr['hardware']['holds'] and hr['gaps'][0]['value']>10 and abs(hr['travel']-139.865)<0.01
 save(horst)
 paired=call('new',bike='trail',name='Rocker practice',layout='horst',patch={'linkage':{'hardware':{
     'plates':{'gap':76},'banks':{'C':{'bearing':'3802'},'D':{'bearing':'6902'}},
     'shockFit':{'reference':'fox-x2-cross'}}}})
-paired['notes']='Synthetic mock-up. Open Suspension > Rockers. Compare D and C bearing seats, check both spacers and print the face pair. In Hardware try all four shock positions. Replace the trial dimensions before relying on any clearance.'
+paired['notes']='Synthetic mock-up. Open Suspension > Rockers. Compare D and C bearing seats, check both spacers and print the face pair. In Hardware try all four shock positions. Enable Through opening to reproduce Open-rocker. Replace the trial dimensions before relying on any clearance.'
 paired['style']['frame']='#f17542'
 study=call('suspension',design=paired['design'],samples=5,gears=False)
 assert not study['hardware']['holds'] and len(study['hardware']['shockFit']['unknown'])==10

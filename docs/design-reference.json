@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.14"
+    "version": "1.0.0-rc.15"
   },
   "inputs": {
     "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
@@ -69,7 +69,7 @@
       "seatMode": "cc or ct controls interpretation of seatLength"
     },
     "hoods": "Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
-    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Use shock_fit to list shock projection IDs or pass a reference to compare mounting positions. Check trial dimensions before preview_changes. Search offline sources with pivot_bearings. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Use hardware.banks to specify bearing and count at a pivot. Use pivot_board for fixed anchors, rigid card centers and checks of measured pivot XY. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
+    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Use shock_fit to list shock projection IDs or pass a reference to compare mounting positions. Check trial dimensions before preview_changes. Search offline sources with pivot_bearings. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Optional plates.window and six-bar plates.secondWindow use rim, seatWeb and radius in mm. Null restores solid stock. Use hardware.banks to specify bearing and count at a pivot. Use check_graph with numeric chart ticks and pixel points to compare a linear graph. Use pivot_board for fixed anchors, rigid card centers and checks of measured pivot XY. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
     "mounts": "Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "reliefs": "Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "routes": "Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. Use service bottle only with kind boss. For rows, repeat with the required pitch and use (360 - clock) mod 360 for opposite stays. ST ports and bosses reduce available post insertion unless flush is measured.",
@@ -4452,7 +4452,7 @@
         }
       ],
       "saved": false,
-      "screening": "Plate sweep treats each outline as solid across its holes. Sleeves and spacer diameters, fasteners, loads and detailed lug shapes are not validated. See suspension_report for other checks.",
+      "screening": "Plate sweep treats each outline as solid across its holes and openings. Sleeves and spacer diameters, fasteners, loads and detailed lug shapes are not validated. See suspension_report for other checks.",
       "settings": {
         "density": 2.7,
         "edge": 4.0,
@@ -4493,7 +4493,287 @@
           "width": 30.0
         }
       ],
-      "units": "mm, degrees and grams. Plate mass is for two plates. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside."
+      "units": "mm, degrees and grams. Plate mass is for two plates. Opening area is per plate in square mm, saved grams per pair. Window webs follow the hole order. W1 onwards mark tangent arc centers in physical order, mirrored on a face flip. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside."
+    },
+    "board": {
+      "alignment": "Use the printed side. On each card the first pin is zero and the next is to its right. Keep all other pins on that card rigid. E to F is the variable eye distance.",
+      "basis": "BB at [0,0], X forward, Y up, mm. Keep the front triangle fixed. Sag is percent shock compression. Delta = measured minus expected. At retains the entered gauge setting. When a rounded end label falls just outside stroke, usedAt reports the exact stop.",
+      "board": {
+        "cards": [
+          {
+            "centers": {
+              "A": [
+                0.0,
+                0.0
+              ],
+              "B": [
+                386.50485119853283,
+                0.0
+              ]
+            },
+            "key": "AB",
+            "name": "Lower arm",
+            "pins": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "centers": {
+              "B": [
+                0.0,
+                0.0
+              ],
+              "C": [
+                378.90500128660216,
+                0.0
+              ],
+              "R": [
+                -0.8656523373569911,
+                38.2655281687164
+              ]
+            },
+            "key": "BCR",
+            "name": "Axle carrier",
+            "pins": [
+              "B",
+              "C",
+              "R"
+            ]
+          },
+          {
+            "centers": {
+              "C": [
+                164.1493222648208,
+                0.0
+              ],
+              "D": [
+                0.0,
+                0.0
+              ],
+              "F": [
+                -1.4803594474058812,
+                -90.01560162497651
+              ]
+            },
+            "key": "DCF",
+            "name": "Rocker",
+            "pins": [
+              "D",
+              "C",
+              "F"
+            ]
+          }
+        ],
+        "fixed": [
+          "A",
+          "D",
+          "E"
+        ]
+      },
+      "checks": [
+        {
+          "at": 30.0,
+          "axis": "shockPercent",
+          "expected": [
+            -458.8561777909322,
+            57.620821607260446
+          ],
+          "length": 193.5,
+          "point": "R",
+          "shock": 16.5,
+          "travel": 45.620821607260446
+        },
+        {
+          "at": 210.0,
+          "axis": "eye",
+          "delta": [
+            1.0,
+            -1.0
+          ],
+          "distance": 1.4142135623730951,
+          "expected": [
+            -28.0,
+            359.0
+          ],
+          "length": 210.0,
+          "measured": [
+            -27.0,
+            358.0
+          ],
+          "point": "F",
+          "shock": 0.0,
+          "travel": 0.0
+        }
+      ],
+      "layout": "horst",
+      "poses": [
+        {
+          "length": 210.0,
+          "points": {
+            "A": [
+              -42.0,
+              56.0
+            ],
+            "B": [
+              -423.0,
+              -9.0
+            ],
+            "C": [
+              -208.0,
+              303.0
+            ],
+            "D": [
+              -47.0,
+              271.0
+            ],
+            "E": [
+              116.69117034179095,
+              206.8012311970861
+            ],
+            "F": [
+              -28.0,
+              359.0
+            ],
+            "R": [
+              -455.0,
+              12.0
+            ]
+          },
+          "pose": "extended",
+          "shock": 0.0,
+          "travel": 0.0
+        },
+        {
+          "length": 193.5,
+          "points": {
+            "A": [
+              -42.0,
+              56.0
+            ],
+            "B": [
+              -427.93716357443975,
+              35.05947058653622
+            ],
+            "C": [
+              -197.72660718366154,
+              336.0114596582955
+            ],
+            "D": [
+              -47.0,
+              271.0
+            ],
+            "E": [
+              116.69117034179095,
+              206.8012311970861
+            ],
+            "F": [
+              -9.989946429519243,
+              353.0686050491303
+            ],
+            "R": [
+              -458.8561777909322,
+              57.620821607260446
+            ]
+          },
+          "pose": "sag",
+          "shock": 16.5,
+          "travel": 45.620821607260446
+        },
+        {
+          "length": 155.00000000000003,
+          "points": {
+            "A": [
+              -42.0,
+              56.0
+            ],
+            "B": [
+              -422.2014262152245,
+              125.51888595129472
+            ],
+            "C": [
+              -155.2398183473333,
+              394.4064087644409
+            ],
+            "D": [
+              -47.0,
+              271.0
+            ],
+            "E": [
+              116.69117034179095,
+              206.8012311970861
+            ],
+            "F": [
+              21.64929937880055,
+              329.2432287463514
+            ],
+            "R": [
+              -449.9662194550498,
+              151.86497211887854
+            ]
+          },
+          "pose": "compressed",
+          "shock": 55.0,
+          "travel": 139.86497211887854
+        }
+      ],
+      "scope": "Planar paper model only. Check physical clearances, mounting and hardware separately."
+    },
+    "graph": {
+      "axis": "shockPercent",
+      "channel": "lr",
+      "differenceUnit": "×",
+      "limit": 100.0,
+      "method": "Model minus image. Pixel allowance varies both ticks and each mark. Range samples the model at the center and two X limits. Edge means the span reaches beyond travel, where sampling stops. Use numeric data to confirm.",
+      "normcalc": false,
+      "pixels": 1.0,
+      "readout": "Close refers to the center threshold. Pixel limit means the sampled interval reaches the threshold. Review means it remains outside. No comparison beyond the marked axes or travel.",
+      "rows": [
+        {
+          "at": 50.0,
+          "calc": 2.5266500273175554,
+          "delta": -0.0733499726824447,
+          "edge": false,
+          "given": 2.6,
+          "horizontal": [
+            49.8,
+            50.2
+          ],
+          "issue": null,
+          "range": [
+            -0.0807153498668165,
+            -0.0659830650161135
+          ],
+          "status": "Review",
+          "vertical": [
+            2.5938461538461537,
+            2.6061538461538465
+          ],
+          "x": 610.0,
+          "y": 260.0
+        }
+      ],
+      "threshold": 0.01,
+      "xTicks": [
+        [
+          110.0,
+          0.0
+        ],
+        [
+          1110.0,
+          100.0
+        ]
+      ],
+      "yTicks": [
+        [
+          455.0,
+          2.0
+        ],
+        [
+          65.0,
+          3.2
+        ]
+      ]
     },
     "report": {
       "assumptions": {

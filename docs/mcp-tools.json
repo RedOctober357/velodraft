@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.14"
+    "version": "1.0.0-rc.15"
   },
   "protocolVersion": "2025-11-25",
   "instructions": "Use new_bike, load_project or read_open_bike for design work. For anonymous packet checks, call packet_review directly. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
@@ -17,6 +17,10 @@
             "type": "boolean"
           },
           "gears": {
+            "type": "boolean"
+          },
+          "normcalc": {
+            "description": "Extra anti-squat and anti-rise using the NormCalc fixed-frame convention. Tire radii must match, fork extended, direct chain, carrier brake. Uses height above rear contact and a 2.024 mm/tooth radius. Saved forces stay unchanged.",
             "type": "boolean"
           },
           "readings": {
@@ -55,6 +59,107 @@
           }
         },
         "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "check_graph",
+      "description": "Compare one curve with the current suspension. Read a permitted chart and pass numbers only. Use image X right and Y down from the same upper left. Match settings first. Shock and vertical wheel travel use mm or percent. For Y, lr is vertical leverage, pathLr is along the path, growth is chain take-up, center is BB-to-axle change, squat and rise are percentages, kick is degrees. Sampled sensitivity is approximate. Never infer numerical agreement from a screenshot alone.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "enum": [
+              "shock",
+              "travel",
+              "shockPercent",
+              "travelPercent"
+            ]
+          },
+          "channel": {
+            "enum": [
+              "shock",
+              "travel",
+              "dx",
+              "lr",
+              "squat",
+              "rise",
+              "growth",
+              "kick",
+              "x",
+              "y",
+              "cx",
+              "cy",
+              "path",
+              "center",
+              "pathLr"
+            ]
+          },
+          "normcalc": {
+            "description": "Extra anti-squat and anti-rise using the NormCalc fixed-frame convention. Tire radii must match, fork extended, direct chain, carrier brake. Uses height above rear contact and a 2.024 mm/tooth radius. Saved forces stay unchanged.",
+            "type": "boolean"
+          },
+          "pixels": {
+            "default": 1,
+            "maximum": 5,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "points": {
+            "description": "One [x,y] pixel pair per reading",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 128,
+            "minItems": 1,
+            "type": "array"
+          },
+          "xTicks": {
+            "description": "Two [pixel, tick value] pairs on a linear axis, at least 24 px apart. Use the printed numbers.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "yTicks": {
+            "description": "Two [pixel, tick value] pairs on a linear axis, at least 24 px apart. Use the printed numbers.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          }
+        },
+        "required": [
+          "axis",
+          "channel",
+          "xTicks",
+          "yTicks",
+          "points"
+        ],
         "type": "object"
       },
       "annotations": {
@@ -454,7 +559,7 @@
     },
     {
       "name": "rocker_study",
-      "description": "Inspect the current suspension pivots and optional paired plates. Supply hardware to preview a change without applying it. For a first Horst study try hardware.plates.enabled true. Returns a candidate patch, actual bearing banks, both faces per hand, bolt and spacer stacks, holds and sampled plate clearances. Check physical loads and fit. No fabrication approval.",
+      "description": "Inspect the current suspension pivots and optional paired plates. Supply hardware to preview a change without applying it. For a first Horst study try hardware.plates.enabled true. Returns a candidate patch, actual bearing banks, both faces per hand with any opening, bolt and spacer stacks, holds and sampled plate clearances. Check physical loads and fit. No fabrication approval.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -683,6 +788,56 @@
                     "maximum": 360.0,
                     "minimum": 1.0,
                     "type": "number"
+                  },
+                  "secondWindow": {
+                    "additionalProperties": false,
+                    "description": "Nominal through window. Minimum rim and seat web in mm, plus tangent corner radius. Null restores the solid plate. The motion sweep still checks the solid region.",
+                    "properties": {
+                      "radius": {
+                        "maximum": 200.0,
+                        "minimum": 0.5,
+                        "type": "number"
+                      },
+                      "rim": {
+                        "maximum": 250.0,
+                        "minimum": 0.1,
+                        "type": "number"
+                      },
+                      "seatWeb": {
+                        "maximum": 250.0,
+                        "minimum": 0.1,
+                        "type": "number"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "window": {
+                    "additionalProperties": false,
+                    "description": "Nominal through window. Minimum rim and seat web in mm, plus tangent corner radius. Null restores the solid plate. The motion sweep still checks the solid region.",
+                    "properties": {
+                      "radius": {
+                        "maximum": 200.0,
+                        "minimum": 0.5,
+                        "type": "number"
+                      },
+                      "rim": {
+                        "maximum": 250.0,
+                        "minimum": 0.1,
+                        "type": "number"
+                      },
+                      "seatWeb": {
+                        "maximum": 250.0,
+                        "minimum": 0.1,
+                        "type": "number"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   }
                 },
                 "type": [

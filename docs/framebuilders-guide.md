@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.14/Velodraft-Quick-Start-RC14.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.15/Velodraft-Quick-Start-RC15.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 79 lessons follow the Windows RC14 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 83 lessons follow the Windows RC15 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -17,7 +17,7 @@ These 79 lessons follow the Windows RC14 guide. Page numbers refer to **Quick st
 | [Notching and tracing](#chapter-7) | [Locate both stays together](#topic-slayer) · [Choose a hole saw](#topic-saws) · [Read the setup from the vise](#topic-operator) · [Mark the near end first](#topic-mill-a) · [Turn the top tube end for end](#topic-mill-b) · [Check each pass before changing ends](#topic-passes) · [Check a relief pass](#topic-clock) · [Wrap a paper contour](#topic-wrap) · [Print a tracing sleeve](#topic-guide) · [Read the ID on the printed guide](#topic-raised) | 46–55 |
 | [Rear ends and fixtures](#chapter-8) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) · [Set independent X and Y](#topic-levelxy) | 56–60 |
 | [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) | 61–71 |
-| [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Check spacers on both sides](#topic-rockerstack) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) | 72–81 |
+| [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) | 72–85 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -1186,11 +1186,27 @@ Open Rocker practice for a paired Horst layout. On your own linkage choose Use m
 
 > **Remember** — Use RC14 or later to reopen. Holds can suppress full-size patterns and DXF. Confirm fits, bearing retention, hardware, load paths and fatigue independently.
 
+<a name="topic-rockerwindow"></a>
+
+### Open the center of a rocker
+
+**Suspension → Rockers → Plate pair** · PDF p. 78 · [Contents](#contents)
+
+Open Rocker practice. Inspect the solid pair first. Enable Through opening to preview a rounded cut in both plates.
+
+1. **Leave material** — Enter the minimum rim, web around each bearing seat or hole, and inside corner radius. A six-bar may use different values on its second pair.
+2. **Check both faces** — Read each W label with the side, face and local axes. The same corner keeps its label after a flip. Inspect both plates in 3D.
+3. **Make a paper copy** — Choose Plate PDF. Compare the rounded opening on the scale sheets with the corner table. Resolve holds before exporting DXF.
+
+![Open the center of a rocker](images/rockerWindow.png)
+
+> **Remember** — Use RC15 or later to reopen. Weights account for the opening. The motion sweep keeps a solid envelope. Verify structure independently.
+
 <a name="topic-rockerstack"></a>
 
 ### Check spacers on both sides
 
-**Suspension → Rockers → Plate pair** · PDF p. 78 · [Contents](#contents)
+**Suspension → Rockers → Plate pair** · PDF p. 79 · [Contents](#contents)
 
 On Rocker practice choose D for the frame pivot, C for the moving arm or F for the shock eye. Read each section across the bike.
 
@@ -1202,11 +1218,43 @@ On Rocker practice choose D for the frame pivot, C for the moving arm or F for t
 
 > **Remember** — Exploded distances are visual. Read the numerical section for the actual stack. Measure the specific bearing, seals, spacers and retention system.
 
+<a name="topic-pivotboard"></a>
+
+### Assemble a pivot board
+
+**Suspension → Pivot board → Board PDF** · PDF p. 80 · [Contents](#contents)
+
+Open Horst practice. The fixed board uses the bottom bracket as zero. Paper pieces show which pins move as a group.
+
+1. **Identify the links** — Select a piece and choose Paper piece. On BCR the axle R sits 0.87 mm left and 38.27 mm above B with the card in its printed orientation.
+2. **Print at actual size** — Print the complete set. Verify both gauge axes. Join the fixed tiles on their marks. Check the pin distances on the joined board and each card.
+3. **Close the mechanism** — Match A–B, B–C–R and D–C–F to their pin labels. The shock gauge spans E and F. Match the top-out pose before checking sag and bottom-out.
+
+![Assemble a pivot board](images/pivotBoard.png)
+
+> **Remember** — Use a paper model to check motion. Keep it flat, confirm the branch and never force a joint.
+
+<a name="topic-pivotmeasure"></a>
+
+### Compare a measured pin
+
+**Suspension → Pivot board → Check a pin** · PDF p. 81 · [Contents](#contents)
+
+Use the BB as zero with forward and up positive. On Horst practice choose Sag, inspect R, then choose Check a pin.
+
+1. **Choose a position** — Use the actual eye distance or switch to shock compression, travel or a percentage. Shock sag and wheel sag are different positions.
+2. **Try a reading** — For the example enter 193.5 mm between the eyes, X −458 and Y 54. Choose Compare reading. The example is 0.86 mm forward and 3.62 mm down.
+3. **Keep the observations** — Use Paste table for several observations. Save CSV before changing the bike or leaving. A check never moves a pivot.
+
+![Compare a measured pin](images/pivotMeasure.png)
+
+> **Remember** — These are practice readings. Loose pins, paper distortion and measurement error can all affect the result.
+
 <a name="topic-bearingstudy"></a>
 
 ### Look up a pivot bearing
 
-**Suspension → Rockers → Bearing study** · PDF p. 79 · [Contents](#contents)
+**Suspension → Rockers → Bearing study** · PDF p. 82 · [Contents](#contents)
 
 Open Rocker practice. Pick a pivot and search the offline service drawings and frame specifications by brand, bearing code or dimensions.
 
@@ -1222,7 +1270,7 @@ Open Rocker practice. Pick a pivot and search the offline service drawings and f
 
 ### Try a pivot or flip chip
 
-**Suspension → Targets** · PDF p. 80 · [Contents](#contents)
+**Suspension → Targets** · PDF p. 83 · [Contents](#contents)
 
 Compare small, bounded changes with a pinned baseline. Keep the original drawing available while you inspect each result.
 
@@ -1238,7 +1286,7 @@ Compare small, bounded changes with a pinned baseline. Keep the original drawing
 
 ### Check independent readings
 
-**Suspension → Check data** · PDF p. 81 · [Contents](#contents)
+**Suspension → Check data** · PDF p. 84 · [Contents](#contents)
 
 Compare measured points or a matching Linkage X3 design. Try Horst reference with Samples / Horst-reference.csv first.
 
@@ -1249,5 +1297,21 @@ Compare measured points or a matching Linkage X3 design. Try Horst reference wit
 ![Check independent readings](images/checkData.png)
 
 > **Remember** — Load self-check uses the current solver. The reference file is an independent public example. Direct comparison with Linkage X3 remains unverified.
+
+<a name="topic-tracegraph"></a>
+
+### Trace an exported graph
+
+**Suspension → Check data → Trace a graph** · PDF p. 85 · [Contents](#contents)
+
+On Horst practice start with Practice graph. For your own reference, open a local PNG, JPEG or BMP, or paste a screenshot. Use straight linear axes.
+
+1. **Calibrate both axes** — Set the horizontal measure and channel. Enter two well-separated X ticks and two Y ticks. Click the corresponding grid lines in order. Check the magnifier.
+2. **Read the curve** — Click the reference line at known positions. Use arrow keys for fine movement and Enter to mark. Dashed orange shows this bike.
+3. **Review differences** — Check the pixel allowance and match both definitions of travel, force and gearing. Save Graph CSV before leaving. Use a numerical table if one is available.
+
+![Trace an exported graph](images/traceGraph.png)
+
+> **Remember** — A picture limits precision. The practice curve is synthetic and intentionally different. Images stay in the view and never enter the project.
 
 Continue with [connecting Codex](mcp.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).

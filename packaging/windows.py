@@ -17,7 +17,7 @@ def verify(folder):
         if f.is_symlink() or not (f.is_dir() or f.is_file()):
             raise ValueError(f)
         if f.is_dir():continue
-        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f not in (folder/'Samples'/'Stock-practice.csv',folder/'Samples'/'Revision-practice.csv',folder/'Samples'/'Horst-reference.csv',folder/'Samples'/'Horst-curves.csv',folder/'Samples'/'Rocker-practice.csv',folder/'Samples'/'Bearing-banks.csv',folder/'Samples'/'Shock-fit.csv',folder/'Samples'/'Pivot-bearings.csv'):
+        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f not in (folder/'Samples'/'Stock-practice.csv',folder/'Samples'/'Revision-practice.csv',folder/'Samples'/'Horst-reference.csv',folder/'Samples'/'Horst-curves.csv',folder/'Samples'/'Rocker-practice.csv',folder/'Samples'/'Bearing-banks.csv',folder/'Samples'/'Shock-fit.csv',folder/'Samples'/'Pivot-bearings.csv',folder/'Samples'/'Horst-board.csv',folder/'Samples'/'Open-rocker.csv',folder/'Samples'/'Opening-corners.csv'):
             raise ValueError(f)
         data=f.read_bytes().lower()
         # Rust diagnostic paths should be remapped in release binaries.
@@ -54,7 +54,8 @@ def check_archive(zip_path,scratch):
     assert (app/'Samples'/'Unicrown-practice-Letter.pdf').is_file() and (app/'Samples'/'Unicrown-practice.dxf').is_file()
     assert (app/'Samples'/'Revision-practice.csv').is_file() and (app/'Samples'/'Revision-practice-Letter.pdf').is_file()
     assert test['data']['rockerPages']>=4 and test['data']['shockPositions']==4
-    for name in ('Rocker-practice-Letter.pdf','Suspension-bench-Letter.pdf','Rocker-practice.dxf','Rocker-practice.csv','Pivot-bearings.pdf','Pivot-bearings.csv','Shock-fit.csv','Bearing-banks.csv'):
+    assert test['data']['patternPages']==test['data']['rockerPages']+1 and test['data']['boardPages']>=5
+    for name in ('Horst-board-Letter.pdf','Horst-board.csv','Open-rocker-Letter.pdf','Open-rocker.dxf','Open-rocker.csv','Opening-corners.csv','Rocker-practice-Letter.pdf','Suspension-bench-Letter.pdf','Rocker-practice.dxf','Rocker-practice.csv','Pivot-bearings.pdf','Pivot-bearings.csv','Shock-fit.csv','Bearing-banks.csv'):
         assert (app/'Samples'/name).is_file(),name
     if args.mcp_python:
         run(args.mcp_python.resolve(),'tests/mcp_smoke.py',app/'velodraft-mcp.exe')
