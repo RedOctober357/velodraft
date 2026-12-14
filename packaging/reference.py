@@ -54,7 +54,7 @@ async def run(client):
     await call('compare_build',**examples['compare_build'])
     await call('new_bike',bike='trail',layout='horst')
     study=await call('get_design',group='linkage')
-    for name in ['pivot_bearings','shock_fit','rocker_study','suspension_report','preview_pivot','preview_flip_chip','tune_linkage']:
+    for name in ['pivot_bearings','shock_fit','rocker_study','pivot_board','check_graph','suspension_report','preview_pivot','preview_flip_chip','tune_linkage']:
         result=await call(name,**examples[name])
         if name=='pivot_bearings':
             assert result['families'][0]['family']['code']=='3802'
@@ -64,6 +64,12 @@ async def run(client):
         if name=='rocker_study':
             assert result['rockers'][0]['key']=='DCF' and not result['holds']
             study['pairedPreview']=result
+        if name=='pivot_board':
+            assert len(result['checks'])==2 and result['board']['fixed']==['A','D','E']
+            study['board']=result
+        if name=='check_graph':
+            assert result['rows'][0]['at']==50 and abs(result['rows'][0]['given']-2.6)<.000001
+            study['graph']=result
         if name=='suspension_report':
             study['report']=result
     assert (await call('get_design',group='linkage'))['linkage']==study['linkage']

@@ -1,0 +1,57 @@
+.trMode,.motionAudit>div>.motionPaper{width:min(100%,1020px);margin-inline:auto}
+.trMode{display:flex;justify-content:flex-start}
+.trMode .segments{width:min(100%,316px)}
+.trMode button{flex:1}
+.trGraph{min-width:0;font-variant-numeric:tabular-nums;container-type:inline-size}
+.trGraph small,.trGraph p{font-size:12px;line-height:1.52}
+.trGraph small{color:var(--muted);display:block}
+.trStart{display:flex;flex-direction:column;gap:12px;align-items:center;padding:clamp(12px,5cqw,64px);text-align:center}
+.trStart>svg{color:var(--muted)}
+.trStart p{max-width:520px;margin:0;font-size:13px;line-height:1.6}
+.trStart input[hidden]{display:none}
+.trTop,.trTools,.trCursor{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.trTools{justify-content:flex-start;font-size:12px}
+.trTop h3{margin-bottom:3px}
+.trInstruction{margin:5px 0;gap:4px 8px;min-height:32px}
+.trInstruction b{font-size:12.8px;color:#2a537c;font-weight:620}
+.trCompare{padding:9px 0 4px;min-height:48px}
+.trCompare .switchrow{font-size:13px;gap:18px}
+.trCompare+h3{margin-top:14px}
+.trAxes,.trTicks{display:grid;gap:8px}
+.trAxes{grid-template-columns:1fr 1.2fr .85fr}
+.motionAudit .trAxes .selectfield:not(.inline){min-width:0;width:100%;margin:9px 0 1px}
+.trAxes .selectwrap,.trAxes select{min-width:0;width:100%}
+.trAxes+.trTicks,.trTicks{grid-template-columns:repeat(4,minmax(0,1fr))}
+.trTicks>div{display:flex;align-items:stretch;border-radius:7px;border:1px solid var(--stroke);overflow:hidden;background:var(--base)}
+.trX{--tr-tint:#a5401e;--tr-bg:#fff1e9}
+.trY{--tr-tint:#16598a;--tr-bg:#edf6fd}
+.trTicks button{background:var(--paper);color:var(--tr-tint);display:flex;gap:3px;align-items:center;padding:6px 10px;font-size:12.5px;font-weight:640}
+.trTicks button:hover{background:var(--tr-bg)}
+.trTicks input{border:0;box-shadow:none;border-radius:0;width:100%;min-width:0;text-align:right;padding:6px 8px;font-size:13px}
+.trTicks>div:focus-within,.trTicks>[data-active=true]{border-color:var(--tr-tint)}
+.trTicks>div[data-active=true] button{background:var(--tr-tint);color:white}
+.trFrame{overflow:hidden;background:#eef2f7;border:1px solid var(--stroke);border-radius:8px}
+.trFrame.trFull{overflow:auto;max-height:60vh}
+.trPlot{position:relative;cursor:crosshair;user-select:none;margin:auto;outline:0}
+.trPlot:focus-visible{outline:2px solid #3464ba;outline-offset:-2px}
+.trSource,.trSource canvas,.trPlot svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.trPlot svg path{vector-effect:non-scaling-stroke;fill:none}
+.trLens{background:white;pointer-events:none;position:absolute;top:10px;width:min(140px,24%,18vh);height:auto;aspect-ratio:1;border-radius:9px;border:1px solid #adbdcd;box-shadow:0 2px 11px #1634562c}
+.trDot,.trTickTag{position:absolute;display:block;pointer-events:none}
+.trTickTag{color:white;font-size:10.5px;line-height:1;font-weight:620;padding:3px 5px;border-radius:4px}
+.trTickTag.xTag{transform:translateX(-50%);top:3px;background:#b34b20}
+.trTickTag.yTag{transform:translateY(-50%);left:3px;background:#206589}
+.trDot{width:9px;height:9px;transform:translate(-50%,-50%);border:1.6px solid white;box-shadow:0 0 0 1.3px #17324e;border-radius:50%;background:#147672}
+.trDot.trDotActive{box-shadow:0 0 0 2px #153758,0 0 0 5px #63bce965}
+.trCursor{font-size:11.5px;margin-top:6px;color:var(--muted)}
+.trCursor span:first-child{white-space:pre;color:var(--ink);font-weight:550}
+.trValues{overflow:auto;margin:8px 0}
+.trValues .motionTable{white-space:nowrap}
+.trValues tr[data-selected=true]{background:#edf5ff}
+.trValues td,.trValues th{font-variant-numeric:tabular-nums}
+@container (max-width:610px){
+ .trAxes{grid-template-columns:1fr 1fr}
+ .trTicks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trAxes .selectfield:last-child{grid-column:1/-1}
+ .trTop{gap:5px}
+}

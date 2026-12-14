@@ -10,6 +10,7 @@ pub mod board;
 pub mod clearance;
 pub mod editing;
 pub mod forces;
+pub mod graph;
 pub mod hardware;
 pub mod motion;
 pub mod plates;

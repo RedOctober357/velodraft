@@ -1,7 +1,8 @@
 import {report} from './connect'
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {Download,ScanLine,Check,BookOpen} from 'lucide-react'
-import {Button,Select,Switch,Hint} from '../Controls'
+import {TraceGraph} from './TraceGraph'
+import {Button,Select,Switch,Hint,Segment} from '../Controls'
 import {useV} from '../studio'
 import {errorText,saveOutput} from '../bridge'
 import {compact} from '../math'
@@ -12,6 +13,7 @@ import {Metric,Section} from './Design'
 
 export function CheckData(){
  const {r,a,scene,busy}=useStudy(),v=useV()
+ const [entry,choose]=useState<'table'|'image'>('table')
  const [axis,setAxis]=useState<Axis>('shock'),[body,edit]=useState('')
  const [center,asCenter]=useState(false)
  const [error,fail]=useState(''),[running,setRunning]=useState(false),[review,filter]=useState(false)
@@ -68,6 +70,11 @@ export function CheckData(){
     </Section>
    </div>
    <div className="motionScroll motionAudit">
+    <div className="trMode">
+      <Segment label="Reference source" value={entry} onChange={choose} options={[[ 'table','Paste a table'],['image','Trace a graph']]}/>
+    </div>
+    <div style={{display:entry==='image'?'contents':'none'}}><TraceGraph active={entry==='image'}/></div>
+    <div style={{display:entry==='table'?'contents':'none'}}>
     <div className="motionPaper">
       <div className="overline">Independent readings</div>
       <h2>Check data from Linkage X3</h2>
@@ -102,6 +109,7 @@ export function CheckData(){
      <p>Start with travel, axle ΔX and vertical leverage. Then check the active cog, brake mount, center of mass and fork reference before comparing anti-squat and anti-rise.</p>
      <small>dx is signed change in axle X from top-out. lr is vertical wheel travel per mm of shock compression. Match the reference’s definition of growth. Choose BB to axle Δ for a change in rear center distance. Kickback is positive backward. Extra headers include x, y, cx, cy, path, pathLr and center.</small>
     </div>}
+    </div>
    </div>
  </div>
 }

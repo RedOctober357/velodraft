@@ -26,6 +26,9 @@ async def run(exe):
                     return json.loads(result.content[0].text)
                 assert next(t for t in listed.tools if t.name=='pivot_board').annotations.readOnlyHint
                 await call('pivot_board',fail=True)
+                assert next(t for t in listed.tools if t.name=='check_graph').annotations.readOnlyHint
+                plot=dict(axis='shockPercent',channel='lr',xTicks=[[110,0],[1110,100]],yTicks=[[455,2],[65,3.2]],points=[[610,260]])
+                await call('check_graph',**plot,fail=True)
                 # No project is loaded. Verify that the packet-only exchange is
                 # independent from live design sharing and rejects free text.
                 assert next(t for t in listed.tools if t.name=='packet_review').annotations.readOnlyHint
@@ -417,6 +420,12 @@ async def run(exe):
                 spec=await call('get_design',group='linkage')
                 b=spec['linkage']['points']['B']
                 assert 'R' not in spec['linkage']['points']
+                graph=await call('check_graph',**plot)
+                trial=graph['rows'][0]
+                assert trial['at']==50 and abs(trial['given']-2.6)<1e-7 and abs(trial['calc']-2.526)<.002
+                assert trial['status']=='Review' and graph['pixels']==1
+                for bad in [{'channel':'other'},{'xTicks':[[0,0],[17,100]]},{'pixels':0},{'points':[[-1,4]]},{'points':[[100,200]]*129}]:
+                    await call('check_graph',**(plot|bad),fail=True)
                 paper=await call('pivot_board',readings=[
                   {'point':'R','axis':'shockPercent','at':30},
                   {'point':'F','axis':'eye','at':210,'measured':[-27,358]}])

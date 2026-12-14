@@ -15,6 +15,17 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
         &[],
         true,
     );
+    let ticks = json!({"type":"array","minItems":2,"maxItems":2,"items":pair,"description":"Two [pixel, tick value] pairs on a linear axis, at least 24 px apart. Use the printed numbers."});
+    add(
+        "check_graph",
+        "Compare one curve with the current suspension. Read a permitted chart and pass numbers only. Use image X right and Y down from the same upper left. Match settings first. Shock and vertical wheel travel use mm or percent. For Y, lr is vertical leverage, pathLr is along the path, growth is chain take-up, center is BB-to-axle change, squat and rise are percentages, kick is degrees. Sampled sensitivity is approximate. Never infer numerical agreement from a screenshot alone.",
+        json!({"axis":{"enum":["shock","travel","shockPercent","travelPercent"]},
+        "channel":{"enum":["shock","travel","dx","lr","squat","rise","growth","kick","x","y","cx","cy","path","center","pathLr"]},
+        "xTicks":ticks,"yTicks":ticks,"pixels":{"type":"number","minimum":0.5,"maximum":5,"default":1},
+        "points":{"type":"array","minItems":1,"maxItems":128,"description":"One [x,y] pixel pair per reading","items":pair}}),
+        &["axis", "channel", "xTicks", "yTicks", "points"],
+        true,
+    );
     add(
         "pivot_board",
         "Read the fixed frame anchors, separate moving paper links and eye gauges for extension, shock sag and bottom out. Optionally compare measured pivot centers with exact poses. All XY readings use the stationary BB frame, X forward and Y up in mm. Eye is the distance between mounts. Paper model only.",
@@ -67,6 +78,7 @@ pub fn run(name: &str, doc: &Value, args: &Value) -> Result<Value, String> {
     let s = project::solve_doc(doc)?;
     let a = linkage::setup(&d)?;
     match name {
+        "check_graph" => linkage::graph::compare(&d, &s, args),
         "pivot_board" => {
             let m = linkage::motion::Mechanism::new(a, s.p["rear"])?;
             linkage::board::study(&m, args)

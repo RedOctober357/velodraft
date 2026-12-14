@@ -283,6 +283,11 @@
   "shock_fit": {
     "reference": "fox-x2-cross"
   },
+  "check_graph": {
+    "axis": "shockPercent", "channel": "lr",
+    "xTicks": [[110,0],[1110,100]], "yTicks": [[455,2],[65,3.2]],
+    "points": [[610,260]], "pixels": 1
+  },
   "pivot_board": {
     "readings": [
       {"point":"R","axis":"shockPercent","at":30},

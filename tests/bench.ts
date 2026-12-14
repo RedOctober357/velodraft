@@ -288,6 +288,8 @@ await rockerJobs()
 await checkRockerSheets(call)
 import {checkBoard} from './pivotBoard'
 checkBoard(call)
+import {checkTrace} from './trace'
+checkTrace(call)
 checkPacketPrivacy(call)
 checkShockArt(call)
 checkShockSheets(call)
