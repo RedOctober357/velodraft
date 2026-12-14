@@ -38,17 +38,17 @@ export type TraceRow={
  x:number,y:number,at:number,given:number,horizontal:Pair,vertical:Pair,edge:boolean,issue:string|null,
  calc:number|null,delta:number|null,range:Pair|null,status:string
 }
-export function graphInput(setup:TraceSetup){
+export function graphInput(setup:TraceSetup,normcalc=false){
  const {x,y}=chart(setup.ticks)
- return {axis:setup.axis,channel:setup.channel,pixels:setup.pixels,points:setup.dots,
+ return {normcalc,axis:setup.axis,channel:setup.channel,pixels:setup.pixels,points:setup.dots,
     xTicks:[[x.a,x.first],[x.b,x.last]],yTicks:[[y.a,y.first],[y.b,y.last]]}
 }
-export function traceCsv(setup:TraceSetup,values:TraceRow[],practice:boolean,width:number,height:number){
+export function traceCsv(setup:TraceSetup,values:TraceRow[],practice:boolean,width:number,height:number,normcalc=false){
  const f=compareFields[setup.channel],c=chart(setup.ticks)
  return csv({title:'Graph readings',columns:[setup.axis,setup.channel,'Point','Source','Image width px','Image height px',
    'Sample X px','Sample Y px','X1 px','X1 value','X2 px','X2 value','Y1 px','Y1 value','Y2 px','Y2 value','Pixel allowance',
-   'X low','X high','Y low','Y high','Model','Difference','Difference unit','Review threshold','Sampled delta low','Sampled delta high','At travel limit','Readout'],
+   'X low','X high','Y low','Y high','Model','Difference','Difference unit','Review threshold','Sampled delta low','Sampled delta high','At travel limit','Readout','Force convention'],
    rows:values.map((v,i)=>[v.at,v.given,i+1,practice?'Practice chart':'Graph image',width,height,v.x,v.y,c.x.a,c.x.first,c.x.b,c.x.last,c.y.a,c.y.first,c.y.b,c.y.last,setup.pixels,
-     ...v.horizontal,...v.vertical,v.calc,v.delta,f.unit==='%'?'pp':f.unit,f.tol,v.range?.[0],v.range?.[1],v.edge?'Yes':'',v.status])
+     ...v.horizontal,...v.vertical,v.calc,v.delta,f.unit==='%'?'pp':f.unit,f.tol,v.range?.[0],v.range?.[1],v.edge?'Yes':'',v.status,normcalc?'NormCalc':'Bike settings'])
  },9)
 }

@@ -5,13 +5,14 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
     let point =
         json!({"type":"string","enum":["A","B","C","D","E","F","R","G","H","J","I","M","N"]});
     let pair = json!({"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}});
+    let normcalc = json!({"type":"boolean","description":"Extra anti-squat and anti-rise using the NormCalc fixed-frame convention. Tire radii must match, fork extended, direct chain, carrier brake. Uses height above rear contact and a 2.024 mm/tooth radius. Saved forces stay unchanged."});
     let probe = json!({"type":"object","additionalProperties":false,"required":["at"],"properties":{
     "axis":{"enum":["shock","travel","shockPercent","travelPercent"]},"at":{"type":"number","minimum":0},"fork":{"type":"number","minimum":0}}});
     add(
         "suspension_report",
         "Read an existing rear suspension study. Sample positions by shock compression. Match exact readings by shock or vertical travel, in mm or percent. Rear-center change, chain take-up and kickback differ. Air gaps use schematic hardware envelopes. A null value is unavailable. Never authorize a cut from this study.",
         json!({"samples":{"type":"integer","minimum":2,"maximum":101},"readings":{"type":"array","maxItems":64,"items":probe},
-      "gears":{"type":"boolean"},"clearance":{"type":"boolean"}}),
+      "gears":{"type":"boolean"},"clearance":{"type":"boolean"},"normcalc":normcalc}),
         &[],
         true,
     );
@@ -21,7 +22,7 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
         "Compare one curve with the current suspension. Read a permitted chart and pass numbers only. Use image X right and Y down from the same upper left. Match settings first. Shock and vertical wheel travel use mm or percent. For Y, lr is vertical leverage, pathLr is along the path, growth is chain take-up, center is BB-to-axle change, squat and rise are percentages, kick is degrees. Sampled sensitivity is approximate. Never infer numerical agreement from a screenshot alone.",
         json!({"axis":{"enum":["shock","travel","shockPercent","travelPercent"]},
         "channel":{"enum":["shock","travel","dx","lr","squat","rise","growth","kick","x","y","cx","cy","path","center","pathLr"]},
-        "xTicks":ticks,"yTicks":ticks,"pixels":{"type":"number","minimum":0.5,"maximum":5,"default":1},
+        "xTicks":ticks,"yTicks":ticks,"normcalc":normcalc,"pixels":{"type":"number","minimum":0.5,"maximum":5,"default":1},
         "points":{"type":"array","minItems":1,"maxItems":128,"description":"One [x,y] pixel pair per reading","items":pair}}),
         &["axis", "channel", "xTicks", "yTicks", "points"],
         true,
@@ -94,16 +95,20 @@ pub fn run(name: &str, doc: &Value, args: &Value) -> Result<Value, String> {
             if args["readings"].as_array().is_some_and(|v| v.len() > 64) {
                 return Err("Use at most 64 exact probes.".into());
             }
-            let mut opts = json!({"samples":n,"gears":args["gears"]==true,"clearance":args["clearance"]!=false});
+            let mut opts = json!({"samples":n,"gears":args["gears"]==true,"clearance":args["clearance"]!=false,"normcalc":args["normcalc"]==true});
             if let Some(v) = args.get("readings") {
                 opts["readings"] = v.clone();
             }
             let mut out = linkage::sweep::report(&d, &s, &opts)?;
             let convert = |v: &Value| {
-                json!({"shock":v["s"],"travel":v["travel"],"length":v["eye"],"axle":v["points"]["R"],"path":v["path"],
+                let mut row = json!({"shock":v["s"],"travel":v["travel"],"length":v["eye"],"axle":v["points"]["R"],"path":v["path"],
               "leverage":v["lr"],"pathLeverage":v["pathLr"],"rearCenterChange":v["lengthChange"],"ic":v["ic"],
               "squat":v["force"]["drive"]["squat"],"rise":v["force"]["rise"],"growth":v["force"]["drive"]["growth"],"kick":v["force"]["drive"]["kick"],
-              "wheelForce":v["force"]["wheelForce"],"springRateAtWheel":v["rate"],"fork":v["ground"]["fork"],"pitch":v["ground"]["pitch"],"bb":v["ground"]["bb"]})
+              "wheelForce":v["force"]["wheelForce"],"springRateAtWheel":v["rate"],"fork":v["ground"]["fork"],"pitch":v["ground"]["pitch"],"bb":v["ground"]["bb"]});
+                if let Some(n) = v.get("normcalc") {
+                    row["normcalc"] = n.clone()
+                }
+                row
             };
             for id in ["rows", "readings"] {
                 out[id] = Value::Array(out[id].as_array().unwrap().iter().map(convert).collect());

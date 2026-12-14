@@ -426,6 +426,15 @@ async def run(exe):
                 assert trial['status']=='Review' and graph['pixels']==1
                 for bad in [{'channel':'other'},{'xTicks':[[0,0],[17,100]]},{'pixels':0},{'points':[[-1,4]]},{'points':[[100,200]]*129}]:
                     await call('check_graph',**(plot|bad),fail=True)
+                basis=await call('suspension_report',samples=3,normcalc=True,readings=[dict(at=27.5)])
+                for channel,expected in [('squat',90.4453312826669),('rise',51.49838114487701)]:
+                    assert abs(basis['readings'][0]['normcalc'][channel]-expected)<1e-7
+                    value=await call('check_graph',**(plot|dict(channel=channel,normcalc=True,yTicks=[[450,0],[50,150]])))
+                    assert value['normcalc'] and abs(value['rows'][0]['calc']-expected)<1e-7
+                normal=await call('suspension_report',samples=3,readings=[dict(at=27.5)])
+                assert 'normcalc' not in normal['readings'][0]
+                assert {k:v for k,v in basis['readings'][0].items() if k!='normcalc'}==normal['readings'][0]
+                await call('suspension_report',samples=2,normcalc=True,readings=[dict(at=10,fork=3)],fail=True)
                 paper=await call('pivot_board',readings=[
                   {'point':'R','axis':'shockPercent','at':30},
                   {'point':'F','axis':'eye','at':210,'measured':[-27,358]}])

@@ -213,7 +213,17 @@ fn spring(a: &Assembly, s: f64) -> f64 {
         .unwrap_or(&a.curve[a.curve.len() - 2..]);
     w[0][1] + (w[1][1] - w[0][1]) * (s - w[0][0]) / (w[1][0] - w[0][0])
 }
+// Comparison convention documented by NormCalc, full suspension
+// kinematics. Keep these values separate from the physical pitch circles,
+// front datum and center choices saved with the bike.
+#[derive(Debug, Serialize)]
+pub struct ReferenceForces {
+    pub squat: Option<f64>,
+    pub rise: Option<f64>,
+}
+
 pub struct Forces<'a> {
+    compare_normcalc: bool,
     pub a: &'a Assembly,
     pub bike: Bike,
     pub origin: Ground,
@@ -225,11 +235,61 @@ impl<'a> Forces<'a> {
         let origin = bike.ground(initial[R], bike.fork_at(a, 0.))?;
         Ok(Self {
             a,
+            compare_normcalc: false,
             bike,
             origin,
             initial,
             height_origin: bike.rear_radius - initial[R].y,
         })
+    }
+    pub fn with_normcalc(mut self, enabled: bool) -> Result<Self> {
+        if enabled {
+            let a = self.a;
+            check(
+                matches!(
+                    a.layout,
+                    Layout::Horst | Layout::Direct | Layout::Driven | Layout::Twin
+                ),
+                "Use Horst, direct, linkage driven or short dual link for this comparison.",
+            )?;
+            check(
+                a.chain == Chain::Direct && self.bike.chain_supported && a.brake == Brake::Carrier,
+                "NormCalc comparison needs a direct chain and carrier brake.",
+            )?;
+            check(
+                (self.bike.rear_radius - self.bike.front_radius).abs() < 1e-6
+                    && a.fork == Fork::Extended,
+                "NormCalc comparison needs equal tire radii and the fork fully extended.",
+            )?;
+        }
+        self.compare_normcalc = enabled;
+        Ok(self)
+    }
+    pub fn comparison(&self, p: &State, ground: &Ground) -> Result<Option<ReferenceForces>> {
+        if !self.compare_normcalc {
+            return Ok(None);
+        }
+        check(
+            ground.fork.abs() <= 1e-8,
+            "Keep the fork extended for this comparison.",
+        )?;
+        let b = &self.bike;
+        let h = self.a.cg_height - p.travel;
+        check(
+            h > 1.,
+            "The comparison height above the rear contact fell below 1 mm.",
+        )?;
+        let radius = 2.024 * self.a.cog as f64;
+        let chain = span(p.p[R], O, radius, 2.024 * b.ring)?.u;
+        let vel = p.vel[R];
+        let scale = 100. * (b.front.x - p.p[R].x) / h;
+        Ok(Some(ReferenceForces {
+            squat: ratio(
+                scale * (-vel.x - b.rear_radius / radius * vel.dot(chain)),
+                vel.y,
+            ),
+            rise: ratio(scale * (-vel.x - b.rear_radius * p.brake_speed), vel.y),
+        }))
     }
     pub fn origin_rear(&self) -> V {
         self.initial[R]

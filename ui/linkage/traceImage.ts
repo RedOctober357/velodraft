@@ -8,7 +8,7 @@ export function checkSize(width:number,height:number){
 // Bound the declared dimensions before creating a decoded bitmap.
 export function rasterType(bytes:ArrayBuffer){
  const data=new DataView(bytes),n=data.byteLength
- if(n>maxBytes)throw Error('Choose a PNG or JPEG smaller than 16 MB.')
+ if(n>maxBytes)throw Error('Choose a PNG, JPEG or BMP up to 16 MB.')
  const byte=(i:number)=>data.getUint8(i)
  if(n>=33&&data.getUint32(0)===0x89504e47&&data.getUint32(4)===0x0d0a1a0a&&data.getUint32(8)===13&&data.getUint32(12)===0x49484452){
     checkSize(data.getUint32(16),data.getUint32(20))
@@ -31,7 +31,17 @@ export function rasterType(bytes:ArrayBuffer){
       i+=len
     }
  }
- throw Error('Choose a flat PNG or JPEG chart.')
+ if(n>=54&&data.getUint16(0)===0x424d){
+    const offset=data.getUint32(10,true),header=data.getUint32(14,true)
+    const width=data.getInt32(18,true),height=Math.abs(data.getInt32(22,true))
+    const bits=data.getUint16(28,true),step=4*Math.ceil(width*bits/32)
+    checkSize(width,height)
+    if(![40,52,56,108,124].includes(header)||offset<14+header||offset+step*height>n||
+       data.getUint16(26,true)!==1||![24,32].includes(bits)||data.getUint32(30,true)!==0)
+       throw Error('Use an uncompressed 24-bit or 32-bit Windows BMP. You can also paste a screenshot.')
+    return 'image/bmp'
+ }
+ throw Error('Choose a flat PNG, JPEG or BMP chart.')
 }
 function surface(width:number,height:number){
  const c=document.createElement('canvas')
@@ -43,9 +53,9 @@ function surface(width:number,height:number){
  return {canvas:c,g}
 }
 export async function loadRaster(file:Blob){
- if(file.size>maxBytes)throw Error('Choose a PNG or JPEG smaller than 16 MB.')
+ if(file.size>maxBytes)throw Error('Choose a PNG, JPEG or BMP up to 16 MB.')
  const bytes=await file.arrayBuffer(),type=rasterType(bytes)
- const bitmap=await createImageBitmap(new Blob([bytes],{type})).catch(()=>{throw Error('Could not read the PNG or JPEG. Try a new screenshot.')})
+ const bitmap=await createImageBitmap(new Blob([bytes],{type})).catch(()=>{throw Error('Could not read the graph image. Try a new screenshot.')})
  try{
    checkSize(bitmap.width,bitmap.height)
    const {canvas,g}=surface(bitmap.width,bitmap.height)

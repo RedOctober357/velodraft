@@ -7,8 +7,8 @@ export const compareFields={
  travel:{label:'Wheel travel',unit:'mm',read:q=>q.travel,tol:.1},
  dx:{label:'Axle ΔX',unit:'mm',read:q=>q.dx,tol:.1},
  lr:{label:'Leverage',unit:'×',read:q=>q.lr,tol:.01},
- squat:{label:'Anti-squat',unit:'%',read:q=>q.force.drive?.squat,tol:.5},
- rise:{label:'Anti-rise',unit:'%',read:q=>q.force.rise,tol:.5},
+ squat:{label:'Anti-squat',unit:'%',read:q=>q.normcalc?q.normcalc.squat:q.force.drive?.squat,tol:.5},
+ rise:{label:'Anti-rise',unit:'%',read:q=>q.normcalc?q.normcalc.rise:q.force.rise,tol:.5},
  growth:{label:'Chain growth',unit:'mm',read:q=>q.force.drive?.growth,tol:.1},
  kick:{label:'Kickback',unit:'°',read:q=>q.force.drive?.kick,tol:.1},
  x:{label:'Axle X',unit:'mm',read:q=>q.points.R[0],tol:.1},
@@ -34,10 +34,10 @@ const names:Record<string,string>={
 }
 function column(raw:string,axis:Axis,center:boolean){
  if(/^[A-N]_[XY]_mm$/i.test(raw))return 'pivot'
- const key=raw.toLowerCase().replaceAll('δ','delta').replace(/\[[^\]]*\]|\([^)]*\)/g,'').replace(/(?:\s|_)(?:mm|deg|degrees|pct)$/,'').replace(/[^a-z]/g,'')
- let id=names[key]||key
+ const key=raw.toLowerCase().replaceAll('δ','delta').replace(/\[[^\]]*\]|\([^)]*\)/g,'').replace(/(?:\s|_)(?:mm|deg|degrees|pct|percent)$/,'').replace(/[^a-z]/g,'')
+ let id=Object.hasOwn(names,key)?names[key]:key
  if(center&&id==='growth')id='center'
- if((raw.includes('%')||/pct$/i.test(raw))&&['travel','shock'].includes(id))id+='Percent'
+ if((raw.includes('%')||/(?:pct|percent)$/i.test(raw))&&['travel','shock'].includes(id))id+='Percent'
  const check=id==='at'?axis:id
  const expected=check.endsWith('Percent')?'%':fieldKeys.includes(check as Key)?compareFields[check as Key].unit:check==='fork'?'mm':''
  const tag=raw.match(/[\[(]([^\])]+)[\])]/)?.[1].trim().toLowerCase()
@@ -57,10 +57,35 @@ export function split(line:string,sep:string){
  if(q)throw Error('Unclosed quote in the pasted table.')
  return [...cells,s.trim()]
 }
+export const tableLimit=4*1024*1024
+/** Local text tables only. Exporters on Windows may include a UTF-16 BOM. */
+export async function readReferenceFile(file:File){
+ const size=file.size
+ if(!size||size>tableLimit)throw Error('Choose a nonempty CSV, TSV or text file up to 4 MB.')
+ const bytes=new Uint8Array(await file.arrayBuffer())
+ const utf16=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':undefined
+ let text:string
+ try{text=new TextDecoder(utf16||'utf-8',{fatal:true}).decode(bytes)}
+ catch{throw Error('Save the table as UTF-8 or UTF-16 text with a byte order mark.')}
+ if(!text.trim()||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text))throw Error('Choose a plain-text CSV or TSV. Export spreadsheets as text first.')
+ return text.replace(/\r\n?/g,'\n')
+}
+export function summarizeDeltas(items:Diff[]){
+ return fieldKeys.flatMap(id=>{
+   const all=items.filter(k=>k.id===id)
+   if(!all.length)return []
+   const valid=all.filter((q):q is Diff&{delta:number}=>q.delta!=null&&Number.isFinite(q.delta))
+   const peak=valid.length?valid.reduce((a,b)=>Math.abs(b.delta)>Math.abs(a.delta)?b:a):null
+   const mean=valid.length?valid.reduce((s,x)=>s+Math.abs(x.delta)/valid.length,0):null
+   return [{id,valid,peak,mean,missing:all.length-valid.length,review:all.filter(q=>q.outside).length,total:all.length}]
+ })
+}
 export function parseReadings(text:string,axis:Axis,center=false){
- const lines=text.trim().split(/\r?\n/).map(x=>x.trimEnd()).filter(s=>s.trim()&&!s.trim().startsWith('#'))
+ if(text.length>tableLimit)throw Error('Compare a table up to 4 MB at a time.')
+ const lines=text.trim().split(/\r\n?|\n/).map(x=>x.trimEnd()).filter(s=>s.trim()&&!s.trim().startsWith('#'))
  if(!lines.length)throw Error('Paste one or more readings.')
  const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':','
+ if(lines.length>513)throw Error('Compare 1 to 512 rows at a time.')
  const rows=lines.map(line=>split(line,sep))
  const number=(s:string)=>{
    const value=(sep===','?s:s.replace(',','.')).replace(/[°%×]$/,'').trim()
@@ -79,7 +104,7 @@ export function parseReadings(text:string,axis:Axis,center=false){
  }
  const unknown=keys.filter(k=>!seen.has(k))
  const readings=rows.map((cells,j):Measure=>{
-   const n=j+1+(header?1:0),at=number(cells[pos]??'')
+   const n=j+1+(header?1:0),entered=number(cells[pos]??''),at=entered<0&&entered>=-1e-8?0:entered
    if(!cells[pos]||!Number.isFinite(at)||at<0)throw Error('Check the reference position on line '+n+'.')
    if(cells.length>keys.length)throw Error('Too many fields on line '+n+'. Check separators and units.')
    if(/[°×]$/.test(cells[pos])||cells[pos].endsWith('%')&&!axis.endsWith('Percent'))throw Error('Reference units do not match the chosen axis on line '+n+'.')
@@ -106,10 +131,10 @@ export function differences(inputs:Measure[],rows:Row[]):Diff[]{
     return {at:probe.at,id,given,calc,delta,outside:delta==null||Math.abs(delta)>f.tol+1e-8}
  }))
 }
-export function comparisonCsv(axis:Axis,items:Diff[]){
- return csv({title:'Suspension comparison',columns:[axis,'Channel','Unit','Reference','Velodraft','Difference','Threshold','Review'],rows:items.map(k=>{
+export function comparisonCsv(axis:Axis,items:Diff[],normcalc=false){
+ return csv({title:'Suspension comparison',columns:[axis,'Channel','Unit','Reference','Velodraft','Difference','Threshold','Review',...normcalc?['Force convention']:[]],rows:items.map(k=>{
   const f=compareFields[k.id]
-  return [k.at,f.label,f.unit==='%'?'pp':f.unit,k.given,k.calc,k.delta,f.tol,k.calc==null?'Unavailable':k.outside?'Review':'Within']
+  return [k.at,f.label,f.unit==='%'?'pp':f.unit,k.given,k.calc,k.delta,f.tol,k.calc==null?'Unavailable':k.outside?'Review':'Within',...normcalc?['NormCalc']:[]]
  })})
 }
 export function motionCsv({r,a}:Study){

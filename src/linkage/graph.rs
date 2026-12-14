@@ -56,8 +56,20 @@ impl Channel {
             Travel => q.travel,
             Dx => q.dx,
             Lr => q.lr,
-            Squat => drive?.squat?,
-            Rise => q.force.rise?,
+            Squat => {
+                if let Some(n) = &q.normcalc {
+                    n.squat?
+                } else {
+                    drive?.squat?
+                }
+            }
+            Rise => {
+                if let Some(n) = &q.normcalc {
+                    n.rise?
+                } else {
+                    q.force.rise?
+                }
+            }
             Growth => drive?.growth,
             Kick => drive?.kick?,
             X => q.points["R"][0],
@@ -128,6 +140,8 @@ struct Input {
     points: Vec<Pair>,
     #[serde(default = "default_pixels")]
     pixels: f64,
+    #[serde(default)]
+    normcalc: bool,
 }
 pub fn compare(d: &Design, s: &Solved, args: &Value) -> Result<Value> {
     let input: Input = serde_json::from_value(args.clone())
@@ -138,6 +152,7 @@ pub fn compare(d: &Design, s: &Solved, args: &Value) -> Result<Value> {
         x_ticks: x,
         y_ticks: y,
         pixels,
+        normcalc,
         points,
     } = input;
     x.validate()?;
@@ -159,7 +174,7 @@ pub fn compare(d: &Design, s: &Solved, args: &Value) -> Result<Value> {
     )?;
     let a = setup(d)?;
     let m = Mechanism::new(a, s.p["rear"])?;
-    let f = Forces::new(a, Bike::from(d, s), &m.base)?;
+    let f = Forces::new(a, Bike::from(d, s), &m.base)?.with_normcalc(normcalc)?;
     let travel = m.at(m.stroke)?.travel;
     let max = match axis {
         Axis::Shock => m.stroke,
@@ -226,7 +241,7 @@ pub fn compare(d: &Design, s: &Solved, args: &Value) -> Result<Value> {
         );
     }
     Ok(
-        json!({"axis":axis,"channel":channel,"limit":max,"pixels":pixels,"threshold":tol,"differenceUnit":unit,
+        json!({"axis":axis,"channel":channel,"normcalc":normcalc,"limit":max,"pixels":pixels,"threshold":tol,"differenceUnit":unit,
     "xTicks":x,"yTicks":y,"rows":rows,
     "method":"Model minus image. Pixel allowance varies both ticks and each mark. Range samples the model at the center and two X limits. Edge means the span reaches beyond travel, where sampling stops. Use numeric data to confirm.",
     "readout":"Close refers to the center threshold. Pixel limit means the sampled interval reaches the threshold. Review means it remains outside. No comparison beyond the marked axes or travel."}),

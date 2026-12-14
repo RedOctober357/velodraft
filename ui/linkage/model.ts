@@ -31,6 +31,7 @@ export type Frame={reservoir?:Reservoir|null,joints?:Joint[],points:Points,pivot
 export type Pose='unloaded'|'sagged'|'bottomOut'
 export type Ground={bb:number,pedal:number,fork:number,head:number,seat:number,pitch:number,reach:number,stack:number,trail:number,wheelbase:number,front:Pair}
 export type Row={
+ normcalc?:{squat:Maybe,rise:Maybe},
  s:number,travel:number,path:number,dx:number,lengthChange:number,lr:number,pathLr:number,slope:number,eye:number,rate:Maybe,ic:Pair|null,points:Points,ground:Ground,frame?:Frame,
  force:{ahead:Pair,back:Pair,target:Pair,brakeCenter:Pair|null,groundLr:number,span:number,offset:number,height:number,issue:string|null,rise:Maybe,shockForce:number,wheelForce:Maybe,
  drive:{squat:Maybe,growth:number,wrap:number,tangent:number,wind:Maybe,kick:Maybe,drivePoint:Pair|null,spans:[Pair,Pair][],ringRadius:number,cogRadius:number}|null}

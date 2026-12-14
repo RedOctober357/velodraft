@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {traceScale,chart,valueAt,pixelAt,axisAt,Scale,maxDots,chartEnd,graphInput,traceCsv,TraceSetup} from '../ui/linkage/trace'
 import {Axis,Reading,Pair,Row,Report,probes} from '../ui/linkage/model'
-import {compareFields,fieldKeys,parseReadings} from '../ui/linkage/compare'
+import {compareFields,fieldKeys,parseReadings,summarizeDeltas} from '../ui/linkage/compare'
 import {rasterType} from '../ui/linkage/traceImage'
 
 // Tick labels are treated as exact. Vary both tick positions AND the
@@ -93,6 +93,36 @@ export function checkTrace(call:(cmd:string,args:any)=>any){
  const doc=call('new',{bike:'trail',layout:'horst'})
  const get=(args:Record<string,unknown>)=>call('suspension',{design:doc.design,gears:false,clearance:false,...args}) as Report
  const r=get({samples:41}),known=r.rows[13]
+ const match=get({samples:41,normcalc:true,readings:[{at:27.5}]})
+ const half=match.readings[0]
+ assert.equal(r.sag.normcalc,undefined)
+ assert.deepEqual(match.rows.map(q=>q.force),r.rows.map(q=>q.force))
+ near(half.normcalc!.squat!,90.4453312826669)
+ near(half.normcalc!.rise!,51.49838114487701)
+ near(compareFields.squat.read(half)!,half.normcalc!.squat!)
+ near(compareFields.rise.read(half)!,half.normcalc!.rise!)
+ near(compareFields.rise.read(r.rows[20])!,54.808994968298215)
+ for(const channel of ['rise','squat'] as const){
+   const graph={...graphInput(setup),normcalc:true,channel,yTicks:[[450,0],[50,150]],points:[[610,220]]}
+   const fromGraph=call('check_graph',{design:doc.design,graph})
+   assert.equal(fromGraph.normcalc,true)
+   near(fromGraph.rows[0].calc,half.normcalc![channel]!)
+ }
+ assert.throws(()=>get({samples:3,normcalc:true,readings:[{at:1,fork:5}]}),/extended/)
+ const alt=(layout:string,patch={})=>{
+   const model=call('new',{layout,bike:'trail',patch})
+   return get({samples:3,normcalc:true,design:model.design})
+ }
+ for(const key of ['direct','driven','twin'])assert.ok(alt(key).sag.normcalc)
+ for(const key of ['high','six','floating'])assert.throws(()=>alt(key),/comparison/)
+ assert.throws(()=>alt('horst',{linkage:{brake:'none'}}),/carrier brake/)
+ assert.throws(()=>alt('horst',{linkage:{chain:'none'}}),/direct chain/)
+ assert.throws(()=>alt('horst',{g:{frontDia:737}}),/equal tire/)
+ assert.throws(()=>alt('horst',{linkage:{fork:'static'}}),/extended/)
+ assert.deepEqual(parseReadings('shock_compression_mm,travel_mm,anti_rise_percent,anti_squat_percent,leverage_ratio\n-4.1e-14,0,62,101,2.6','shock').readings[0],{probe:{axis:'shock',at:0},source:{travel:0,rise:62,squat:101,lr:2.6}})
+ assert.throws(()=>parseReadings('at,lr\n-0.0001,1','shock'))
+ const summary=summarizeDeltas([{at:2,id:'lr',calc:2,given:3,delta:-1,outside:true},{at:6,id:'lr',calc:3,given:2.5,delta:.5,outside:true},{at:8,id:'lr',calc:null,given:2,delta:null,outside:true},{at:8,id:'y',calc:null,given:2,delta:null,outside:true}])
+ assert.deepEqual(summary.map(q=>[q.id,q.total,q.mean,q.peak?.delta,q.peak?.at,q.missing]),[['lr',3,.75,-1,2,1],['y',1,null,undefined,undefined,1]])
  const check=(s:TraceSetup)=>call('check_graph',{design:doc.design,graph:graphInput(s)})
  const p=tracePlan(r,setup)
  const rows=get({samples:2,rows:false,readings:p.readings}).readings

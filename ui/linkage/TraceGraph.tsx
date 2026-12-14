@@ -4,7 +4,7 @@ import {Button,IconButton,Hint,Select,Switch} from '../Controls'
 import {useV} from '../studio'
 import {saveOutput,errorText,rpc} from '../bridge'
 import {compact} from '../math'
-import {Axis,Pair,probes,val} from './model'
+import {Axis,Pair,Report,probes,val} from './model'
 import {compareFields,fieldKeys,Key} from './compare'
 import {useStudy} from './session'
 import {chart,chartEnd,maxDots,tickNames,Ticks,traceCsv,graphInput,TraceRow,TraceSetup} from './trace'
@@ -26,17 +26,17 @@ const nextStep=(t:Ticks)=>{
  return i===-1?4:i
 }
 
-export function TraceGraph({active}:{active:boolean}){
- const v=useV(),{r,scene,busy}=useStudy(),doc=scene.doc
+export function TraceGraph({active,normcalc,r,pending}:{active:boolean,normcalc:boolean,r:Report,pending:boolean}){
+ const v=useV(),{scene,busy}=useStudy(),doc=scene.doc
  const [source,setSource]=useState<Picture>()
  const [setup,update]=useState<TraceSetup>(()=>blank())
  const [step,aim]=useState(0),[past,history]=useState<History[]>([])
  const [overlay,draw]=useState(false),[full,expand]=useState(false)
  const [working,load]=useState(false),[notice,tell]=useState(''),[focus,select]=useState<number>()
- const [solved,store]=useState<{doc:typeof doc,setup:TraceSetup,rows?:TraceRow[],error?:string}>()
+ const [solved,store]=useState<{doc:typeof doc,setup:TraceSetup,normcalc:boolean,rows?:TraceRow[],error?:string}>()
  const [confirm,ask]=useState(false)
  const reader=useRef<HTMLInputElement>(null),nonce=useRef(0)
- const current=solved?.setup===setup&&solved.doc===doc?solved:undefined
+ const current=solved?.setup===setup&&solved.doc===doc&&solved.normcalc===normcalc&&!pending?solved:undefined
  const {ticks,channel,dots,axis}=setup,field=compareFields[channel]
  const cal=useMemo(()=>calibration(ticks),[ticks])
  const change=(patch:Partial<TraceSetup>)=>{update(s=>({...s,...patch}));tell('');ask(false)}
@@ -68,16 +68,16 @@ export function TraceGraph({active}:{active:boolean}){
    return ()=>window.removeEventListener('paste',paste)
  },[active,source,working,doc,v.modal])
  useEffect(()=>{
-   if(!active||busy||!dots.length||!cal.ready)return
+   if(!active||busy||pending||!dots.length||!cal.ready)return
    let live=true
    const timer=setTimeout(async()=>{
      try{
-       const {rows}=await rpc<{rows:TraceRow[]}>('check_graph',{design:doc.design,graph:graphInput(setup)})
-       if(live)store({doc,setup,rows})
-     }catch(e){if(live)store({doc,setup,error:errorText(e)})}
+       const {rows}=await rpc<{rows:TraceRow[]}>('check_graph',{design:doc.design,graph:graphInput(setup,normcalc)})
+       if(live)store({doc,setup,normcalc,rows})
+     }catch(e){if(live)store({doc,setup,normcalc,error:errorText(e)})}
    },110)
    return ()=>{live=false;clearTimeout(timer)}
- },[active,busy,r,doc,setup,cal])
+ },[active,busy,r,doc,setup,cal,normcalc,pending])
  const snapshot=()=>{
    history(list=>[...list.slice(-149),{locations:ticks.map(t=>t.at),dots,step}])
    select(undefined)
@@ -104,7 +104,7 @@ export function TraceGraph({active}:{active:boolean}){
     if(!source||!current?.rows?.length)return
     try{
       const {practice,image}=source
-      const data=traceCsv(setup,current.rows,practice,image.width,image.height)
+      const data=traceCsv(setup,current.rows,practice,image.width,image.height,normcalc)
       const path=await saveOutput(doc.name+' - '+(practice?'Practice ':'')+'Graph readings','csv',data)
       if(path)v.say('Saved '+path,'ok')
     }catch(e){v.problem(e)}
@@ -118,7 +118,7 @@ export function TraceGraph({active}:{active:boolean}){
      <h2>Check a graph image</h2>
      <p>Open a straight-on screenshot with linear X and Y axes. Click two ticks on each axis, then pick points on one curve.</p>
      <div className="trTools">
-       <input type="file" hidden accept="image/png,image/jpeg" ref={reader} aria-label="Graph image file" onChange={e=>{
+       <input type="file" hidden accept="image/png,image/jpeg,image/bmp,.bmp" ref={reader} aria-label="Graph image file" onChange={e=>{
           const file=e.target.files?.[0]
           if(file)open(file)
           e.target.value=''
@@ -126,7 +126,7 @@ export function TraceGraph({active}:{active:boolean}){
        <Button icon={ImagePlus} kind="primary" disabled={working} onClick={()=>reader.current?.click()}>{working?'Opening…':'Choose image'}</Button>
        <Button disabled={working} onClick={()=>start({image:practiceRaster(),practice:true})}>Practice graph</Button>
      </div>
-     <small>Or paste with Ctrl+V · PNG or JPEG · up to 16 MB</small>
+     <small>Or paste with Ctrl+V · PNG, JPEG or BMP · up to 16 MB</small>
      <p>Use images you have permission to read. The chart stays on this device. Save readings as a CSV before leaving Check data or changing the bike.</p>
      {notice&&<Hint warning>{notice}</Hint>}
    </div>:<>
@@ -161,7 +161,7 @@ export function TraceGraph({active}:{active:boolean}){
         <IconButton icon={full?Minimize2:Maximize2} title={full?'Fit image':'View at image size'} onClick={()=>expand(!full)}/>
        </div>
      </div>
-     <TracePlot image={source.image} chart={cal.ready} setup={setup} step={step} report={r} overlay={overlay} full={full} put={put} undo={undo} selected={focus??dots.length-1}/>
+     <TracePlot image={source.image} chart={cal.ready} setup={setup} step={step} report={r} overlay={overlay&&!pending} full={full} put={put} undo={undo} selected={focus??dots.length-1}/>
      <div className="trTop trCompare">
        <Switch value={overlay} set={draw} disabled={!cal.ready} label="Show model curve" sub={'Dashed orange · up to '+compact(chartEnd(axis,r),3)+' '+unit}/>
        <div className="trTools">
@@ -170,7 +170,7 @@ export function TraceGraph({active}:{active:boolean}){
      </div>
      {(notice||current?.error)&&<Hint warning>{notice||current?.error}</Hint>}
      {!cal.ready&&dots.length>0&&<Hint warning>Finish calibration to recalculate the marked points.</Hint>}
-     {!!dots.length&&cal.ready&&!current&&<small>Solving {dots.length} positions…</small>}
+     {!!dots.length&&cal.ready&&!pending&&!current&&<small>Solving {dots.length} positions…</small>}
      {rows&&<>
        <h3>{rows.length} marked · {rows.filter(t=>t.status==='Review').length} to review · {rows.filter(t=>!t.range).length} unavailable</h3>
        <p>Δ is Velodraft minus image in {delta}. The range samples the model at the marked X and at both pixel limits, including uncertainty in the four tick positions. An asterisk marks a range clipped to the modeled travel.</p>

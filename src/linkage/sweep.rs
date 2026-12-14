@@ -22,6 +22,8 @@ pub struct Row {
     pub points: Points,
     pub ground: Ground,
     pub force: Force,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub normcalc: Option<forces::ReferenceForces>,
     pub rate: Option<f64>,
 }
 impl Row {
@@ -47,6 +49,7 @@ impl Row {
             points: a.points_at(&p.p),
             ground,
             force: f.compute(p, &ground, a.cog)?,
+            normcalc: f.comparison(p, &ground)?,
             rate: None,
         })
     }
@@ -101,7 +104,7 @@ pub fn report(d: &Design, s: &Solved, args: &Value) -> Result<Value> {
     let a = setup(d)?;
     let m = Mechanism::new(a, s.p["rear"])?;
     let b = Bike::from(d, s);
-    let force = Forces::new(a, b, &m.base)?;
+    let force = Forces::new(a, b, &m.base)?.with_normcalc(args["normcalc"] == true)?;
     let n = if let Some(value) = args.get("samples") {
         value
             .as_u64()
