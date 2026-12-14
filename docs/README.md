@@ -1,10 +1,11 @@
 # Velodraft documentation
 
-**Windows x64 · 1.0.0-rc.20** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Velodraft-1.0.0-rc.20-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Velodraft-Quick-Start-RC20.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.0.0-rc.21** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Velodraft-1.0.0-rc.21-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Velodraft-Quick-Start-RC21.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
 | Install the app or update an older version | [First five minutes](#first-five-minutes) |
+| Measure from a side drawing | [Trace a hood or a plug](custom-hardware.md#trace-a-round-hood) · [Practice DXF](../packaging/Round-hood-tracing.dxf) · [1:1 check sheets](custom-hardware.md#print-a-full-size-hardware-check) |
 | Locate stay ends on custom hardware | [STEP registration, plugs, sockets and adjustable hood miters](custom-hardware.md) |
 | Design my own rigid fork | [Crown, blades, Cobra jig and workshop sheets](custom-forks.md) |
 | Find a BikeCAD tool or check the end of a tube | [Task shortcuts and 3D joint inspection](drawing-studio.md) |
@@ -13,13 +14,13 @@
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [105 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [108 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
 | Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Check a linkage on paper | [Pivot board and pin readings](suspension.md#build-a-pivot-board) · [Graph comparison](suspension.md#read-an-exported-graph) |
-| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Moving-arm-job-A4.pdf) |
+| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Moving-arm-job-A4.pdf) |
 | Shape both sides and mark moving tubes | [Bends, true saw views, paper wraps and split guides](moving-arms.md) · [AI example](ai-start.md#check-a-moving-tube) |
 | Check bearings, bolts and measured spacers | [Axles & shims](axle-trials.md) · [AI practice](ai-start.md#check-a-measured-pivot-stack) |
 | Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |
@@ -113,7 +114,7 @@ Use **Slider practice** in the editor to try the [sliding dropout exercise](fram
 
 - Save open work and exit the old app. Keep project files outside the extracted program folder. Back up projects and [shop settings](framebuilders-guide.md#topic-backup) separately. Extract the new version into its own folder, then open a copy of a familiar bike. Check **Settings → What’s new**.
 - Local settings, previous saves, recovery data and AI projects live under `%LOCALAPPDATA%\Velodraft`. A workshop backup is separate from your project drawings. It can include measured stock and setup history, customer and supplier text, prices, quotes and work logs with packet records. Keep it private. If using MCP, check that the registered path points to the intended server and start a fresh session.
-- Keep `occt-wasm.wasm` beside the app to import STEP. Use **RC20** with [version 9 stay contacts](custom-hardware.md). Stored models can travel with the .velo file. Remove confidential geometry before sharing it. Model copies in the local hardware library are separate from the drawing.
+- Keep `occt-wasm.wasm` beside the app to import STEP. Use **RC20 or later** with [version 9 stay contacts](custom-hardware.md). Stored models can travel with the .velo file. Remove confidential geometry before sharing it. Model copies in the local hardware library are separate from the drawing.
 - **A supplier number on a moving tube** requires version 8 and RC19 or newer. Keep an earlier copy. The SVG preview also needs RC19 to display the artwork. Private workshop backups with the new arm jobs should be restored with RC19 or later.
 - **Custom moving tubes or non-drive arm cable anchors** require version 7 and RC18 or newer. Save a separate copy.
 - **Extended ring geometry or saved axle trials** require version 6 and RC17 or newer. Keep an earlier copy before you add them.

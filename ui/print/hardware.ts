@@ -1,4 +1,5 @@
 import type {Pattern,StayFit,V} from '../types'
+import {pairedEnds} from '../hardwareFit'
 import {shopName,shortName} from '../types'
 import {clamp,compact,fmt,pt,sub,rot,signed} from '../math'
 import {C,Sheet,PrintCtx,newSheet,pageMargin,head,foot,table,note} from './draft'
@@ -106,6 +107,7 @@ export function jointSheet(ctx:PrintCtx,f:StayFit){
     'Make the check mark '+number(f.engagement)+' mm from end '+j.end+'. Allow '+number(j.gap)+' mm at the stop. Use the measured hardware axis.',
     f.notes.find(t=>t.startsWith('Oval'))||'Check the complete overlap, tube clocking and stop on the physical part. The section shows the end sizes.'
  ]
+ if(!held&&f.pair)text[1]=pairedEnds(f)
  if(comparison&&(warning||!held&&!f.notes.some(t=>t.startsWith('Oval'))))text[2]=checkLabel(comparison)
  note(q,{x:l,y:top+27,w,h:25},held?'HOLD   /   Review this stay':warning?'Check reference   /   Square end':'Square end   /   No hole saw',text,!!held||!!warning)
  foot(q,ctx,'Velodraft   /   '+shortName(id)+'   /   '+j.end+'   /   Round interface   /   Section schematic   /   Verify fit and loads separately')

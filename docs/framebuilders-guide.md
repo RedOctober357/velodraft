@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Velodraft-Quick-Start-RC20.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Velodraft-Quick-Start-RC21.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 105 lessons follow the Windows RC20 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 108 lessons follow the Windows RC21 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -18,7 +18,7 @@ These 105 lessons follow the Windows RC20 guide. Page numbers refer to **Quick s
 | [Rear ends and fixtures](#chapter-8) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) · [Set independent X and Y](#topic-levelxy) | 61–65 |
 | [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) | 66–76 |
 | [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Shape a moving tube](#topic-movingarms) · [Mark and turn the stock](#topic-armbends) · [Check the straight at the saw](#topic-armends) · [Place both tracing guides](#topic-armguides) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) · [Rehearse the arm bends](#topic-armrehearse) · [Read one length for each side](#topic-armlengths) · [Share a bar between moving arms](#topic-armstock) · [Keep each arm with its job](#topic-armjob) | 77–101 |
-| [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) · [Locate hardware points](#topic-hardwarepoints) · [Move a stay on a hood](#topic-hardwarefit) · [Fit a plug or socket](#topic-hardwareends) | 102–107 |
+| [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) · [Locate hardware points](#topic-hardwarepoints) · [Move a stay on a hood](#topic-hardwarefit) · [Fit a plug or socket](#topic-hardwareends) · [Trace a hood from a drawing](#topic-tracehood) · [Measure a plug or socket](#topic-tracejoint) · [Move stays and check at 1:1](#topic-hardwaretop) | 102–110 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -1670,5 +1670,53 @@ In Socket practice choose Yoke B and Section. The tube enters the bore. In Hood 
 ![Fit a plug or socket](images/hardwareEnds.png)
 
 > **Remember** — A plug or socket needs a square cut here. Verify the required clearance, overlap and stop on the real hardware. Check every draft before printing for the bench.
+
+<a name="topic-tracehood"></a>
+
+### Trace a hood from a drawing
+
+**Stays → Joints → Locate hardware points** · PDF p. 108 · [Contents](#contents)
+
+Choose Try a round hood or import Samples → Round-hood-tracing.dxf. The example has two separate 36 mm cylinders.
+
+1. **Set the axle** — Check scale and front direction. Mark the axle at the left bore. Trace a hood starts a chainstay or seatstay measurement.
+2. **Follow the outside** — Click the lower outer DXF arc or pick the three blue dots in order. Extra points check the edge. Hold a known diameter if you measured it.
+3. **Place the stay** — In this exercise enter width 28, wall 2 and inner edge −23 mm. Choose Through center and Use traced hood. Center the landing, then try the other stay.
+
+![Trace a hood from a drawing](images/traceHood.png)
+
+> **Remember** — Keep points preserves the original construction reference. Read the actual landing and check the footprint. Verify the angle, width and depth on the part.
+
+<a name="topic-tracejoint"></a>
+
+### Measure a plug or socket
+
+**Stays → Joints → Locate hardware points** · PDF p. 109 · [Contents](#contents)
+
+Choose Chainstay yoke and Try a socket. Mark the BB center on the right. Select Measure plug or socket.
+
+1. **Pick the axis** — Click blue at the mouth and orange at the bottom. On a plug start at the shoulder and finish at the tip. Adjust the center coordinates below the drawing.
+2. **Measure across** — Enter the bore ID or plug OD. To measure on the drawing, pick opposite straight edges at the green marks. Enter the wall for a socket.
+3. **Check the depth** — Use a top view to set the lateral change. In the example, a 13.952 mm side projection corresponds to a 14 mm bore. Check the stop gap and cut center.
+
+![Measure a plug or socket](images/traceJoint.png)
+
+> **Remember** — Use measured socket stores a draft. Confirm the scale, side and depth before applying it. Use Hardware fit to check engagement and confirm measured ends.
+
+<a name="topic-hardwaretop"></a>
+
+### Move stays and check at 1:1
+
+**Stays → Joints → Hardware fit → Top** · PDF p. 110 · [Contents](#contents)
+
+Open Hood practice and select Top. C is the chainstay and S is the seatstay. The front of the bike points right.
+
+1. **Move one reference** — Drag C or S up or down, or drag its box. In moves toward the wheel. The forward and vertical coordinates stay fixed. Compare the reference and landing.
+2. **Compare both views** — Select Map to see the two hood footprints. For a plug or socket, select Position. A red X marks intersecting tube walls on paired square ends.
+3. **Check against the part** — Use 1:1 check. Print at 100%. Check 100 mm across and 50 mm vertically. Lay each part outside face up on its own sheet. Check both views.
+
+![Move stays and check at 1:1](images/hardwareTop.png)
+
+> **Remember** — The plug and socket pair check stops at the end of the available straight or 25 mm past engagement. Check the remaining assembly separately. Placement only.
 
 Continue with [connecting Codex](mcp.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).

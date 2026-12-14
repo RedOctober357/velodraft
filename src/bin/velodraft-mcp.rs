@@ -131,6 +131,17 @@ fn tools()->Value{
         "matchYoke":{"type":"boolean","description":"Find a chainstay landing that matches the actual terminal straight to the fixed plug or socket. Set yokeFixed and a measured axis first. Use only with id and optional back."},
         "center":{"type":"boolean","description":"Try to maximize the minimum margin on this stay. Recheck the other side and all clearances."}
     }}}),&[],true);
+    let xyz=json!({"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-2000,"maximum":2000}});
+    add("trace_joint","Preview two measured centers for a hardtail stay. For a plug, face is the shoulder and limit is the tip. For a socket, face is the mouth and limit is the bottom. Both points are [X,Y,Z] in mm. X forward and Y up from the current axle at A or BB at B. Z is outward on the chosen hand, from the hub face at A or bike center at B. Returns a draft patch, shared hand scope, removed hoods and fit checks. It does not change the bike.",json!({
+      "id":{"enum":["cs","csL","ss","ssL"]},"end":{"enum":["A","B"]},"kind":{"enum":["plug","socket"]},
+      "face":xyz,"limit":xyz,"diameter":{"type":"number","minimum":0.1,"maximum":300,"description":"Plug OD or socket ID."},
+      "wall":{"type":"number","minimum":0,"maximum":100,"description":"Required for a socket. Omit for a plug."},
+      "gap":{"type":"number","minimum":0,"maximum":300,"description":"Clearance before the hard stop."}
+    }),&["id","end","kind","face","limit","diameter"],true);
+    add("trace_hood","Fit a cylindrical hood in a calibrated, upright side view of the current hardtail. Use mm from the current axle, X forward and Y up. Returns the axle center offset and body fields for preview_flange. Measure width, inner and thickness independently. Extra points check the selected arc without moving it.",json!({
+        "points":{"type":"array","minItems":3,"maxItems":32,"description":"First edge, a point on the curve, other edge, then optional check points, all [x,y].","items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-2000,"maximum":2000}}},
+        "diameter":{"type":"number","minimum":2,"maximum":300,"description":"Optional known hood OD. Holds the two edges fixed and reports the middle point error."}
+    }),&["points"],true);
     add("preview_flange","Check the finite width and arc of a stay dropout pad. X along the fixed body, Y above. Inner edge measured outward from hub face. Clock is the arc midpoint in degrees CCW from forward. Returns a draft patch for review.",json!({"pad":pad,"mirror":{"type":"boolean"}}),&["pad"],true);
     add("stay_slayer","Paired Cobra Stay Slayer layouts on a vertical spindle. Dummy axle and pinned vise by default. Millimeters. scale is pointer to dummy axle center or to tip rod center. Positive raise lifts A. Positive screenX places the spindle to the right of level zero, with the table moving the opposite way. Confirm fixture dimensions and all holds. Measurements do not change the bike.",json!({"rod":{"type":"boolean"},"pinned":{"type":"boolean"},"left":{"type":"boolean"},"flip":{"type":"boolean"},"driveDown":{"type":"boolean"},"rodOd":{"type":"number"},"post":{"type":"number"},"inset":{"type":"number"},"forward":{"type":"number"},"plate":{"type":"number"},"station":{"type":"number"}}),&[],true);
     add("miter_setups","Paired Bridgeport setup data with positive included and off-square angles, free-stock direction, cutter passes, holeSaw and clock positions. Exact diameter in mm, taper gives min/max contact OD with hand filing, profile has no matching round saw, null means hold. Trial shows the effective taper setup, axial cleanup estimate and selected hole saw. Default metric rounds the midpoint down to whole mm. rack uses measured diameters in mm. passOrder steps start at firstEnd (A by default) and keep relief after the primary pass. A swap changes viewpoint before any roll. A null roll means initial or unresolved.",json!({"tube":tube,"firstEnd":{"type":"string","enum":["A","B"]},"saws":{"type":"object","properties":{"mode":{"type":"string","enum":["metric","inch","midpoint","minimum","rack"]},"rack":{"type":"array","items":{"type":"number"}}}}}),&["tube"],true);
@@ -269,7 +280,7 @@ impl State{
 
 
         if doc["design"]["linkage"].is_object()&&(
-           matches!(name,"hardware_fit"|"preview_reliefs"|"preview_flange"|"stay_slayer"|"slider_range"|"fit_limits"|"travel_curve"|"frame_swap"|"preview_stay_joint"|"preview_stay_tail")
+           matches!(name,"trace_joint"|"trace_hood"|"hardware_fit"|"preview_reliefs"|"preview_flange"|"stay_slayer"|"slider_range"|"fit_limits"|"travel_curve"|"frame_swap"|"preview_stay_joint"|"preview_stay_tail")
            ||matches!(name,"preview_die_setup"|"bend_schedule"|"miter_setups"|"export_guide"|"preview_tube_profile")&&velodraft::linkage::stay(a["tube"].as_str().unwrap_or(""))){
             return Err(velodraft::linkage::REAR_HOLD.into())
         }
@@ -445,6 +456,11 @@ impl State{
             "hardware_fit"=>{
                 let d:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
                 velodraft::hood::landing::preview(&d,a,false)
+            }
+            "trace_joint"=>velodraft::connections::trace::preview(doc,a),
+            "trace_hood"=>{
+                let g:velodraft::model::Geometry=serde_json::from_value(doc["design"]["g"].clone()).map_err(|e|e.to_string())?;
+                velodraft::hood::trace::measure(&g,a)
             }
             "preview_flange"=>{
                 let mut pad:velodraft::hood::Hood=serde_json::from_value(a["pad"].clone()).map_err(|e|e.to_string())?;

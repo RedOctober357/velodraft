@@ -342,10 +342,72 @@ await practice(patch);await click('Notching');await choose('Notch tube','cs');aw
 await el('3D cutaway').last().click();await wait(600);await shot('plug-cut-new20')
  await verify('Square cuts at both ends, no saw or false notching pattern')
 }
+// Compare the same independent yoke inputs through the flat-drawing
+// workflow and actual STEP import. Check the physical tube end as well
+// as the saved dimensions and both hands on the solved bike.
+async function flatYoke(type,reference){
+ const plug=type==='plug'
+ await hardware('Flat '+type)
+ for(const name of ['Chainstay yoke','Try a '+type])await click(name,dialog)
+ await wait(300)
+ const mark=async(x,y)=>{
+    const coords=await field('Hardware side drawing',dialog).evaluate((el,q)=>{
+      const m=new DOMPoint(...q).matrixTransform(el.getScreenCTM());return [m.x,m.y]
+    },[x,y])
+    await p.mouse.click(...coords);await wait(100)
+ }
+ const x=-Math.sqrt(450**2-58**2)+112,y=44,z=28
+ const k=(plug?18:-14)/Math.hypot(x,y,z)
+ await mark(136,46)
+ await click('Measure plug or socket')
+ await mark(40,34)
+ await mark(40+k*x,34-k*y)
+ await click('Swap',dialog)
+ assert.match(await dialog.innerText(),/points away/)
+ await click('Swap',dialog)
+ await toggle(/Pick diameter on drawing/)
+ for(const sign of [-1,1]){
+    const r=(plug?8.52:9.6)/Math.hypot(x,y)
+    await mark(40+k*x*.55+sign*r*y,34-k*y*.55+sign*r*x)
+ }
+ await shot('measure-'+type)
+ await set('End clearance',plug?19:14)
+ assert(await el('Use measured '+type,dialog).isDisabled())
+ await set('End clearance',0)
+ await click('Use measured '+type,dialog)
+ await dialog.locator('.stepReading').waitFor()
+ await toggle(/I checked scale/)
+ await dialog.getByRole('button',{name:/^Apply (as layout|points)$/}).click()
+ await dialog.waitFor({state:'hidden'})
+ const editable=await save(),doc=await call('read',{text:JSON.stringify(editable),name:'Saved.velo'})
+ const {g,stayJoints}=doc.design
+ assert(g.yokeFixed)
+ assert.equal(stayJoints.length,2)
+ for(const key of ['yokeLength','yokeWidth','yokeRise','yokeOffset'])near(g[key],reference.design.g[key])
+ for(const j of stayJoints){
+    const old=reference.design.stayJoints.find(k=>k.id===j.id)
+    assert(j.draft)
+    assert.equal(j.kind,type);assert.equal(j.end,'B');assert.equal(j.datum,'part')
+    for(const key of ['diameter','depth','gap','wall'])near(j[key],old[key])
+    near(j.axis.elevation,old.axis.elevation)
+    near(j.axis.splay,old.axis.splay)
+ }
+ const trial=await call('hardware_fit',{design:{...reference.design,stayJoints:stayJoints.map(j=>({...j,draft:false}))}})
+ const expected=await call('hardware_fit',{design:reference.design})
+ for(const f of trial.fits){
+    const other=expected.fits.find(r=>r.spec.id===f.spec.id)
+    for(const key of ['face','cut','tip','stop'])for(const coord of ['x','y','z'])near(f[key][coord],other[key][coord])
+    for(const key of ['clearance','engagement','deviation'])near(f[key],other[key])
+    assert.deepEqual(f.holds,[])
+ }
+ await verify('Side drawing and STEP '+type+' have the same direction, length, diameter, face and physical cuts')
+}
 try{
  await checkFinder()
  const pair=await combo('plug')
- await combo('socket')
+ const socket=await combo('socket')
+ await flatYoke('plug',pair)
+ await flatYoke('socket',socket)
  await checkSharedHood()
  await checkHoodDetail()
  await checkClicks()

@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.21 · Measure custom hardware and move stays in two views
+
+2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.21) · [Source changes from v1.0.0-rc.20](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.20...v1.0.0-rc.21)
+
+- Open Stays → Joints → Locate hardware points. Trace the outside of a hood on a scaled drawing or choose a curve in a flat DXF. Check a known diameter, preserve existing stay coordinates or move the landings directly on the drawing.
+- Measure a plug from shoulder to tip or a socket from mouth to bottom. Enter the sideways change from a top view. Velodraft calculates the true length, axis, engagement and actual cut center. Try the practice drawings before using a real part.
+- In Hardware fit → Top, drag C or S toward or away from the wheel. Two plug or socket ends on one dropout get a local 3D tube check. A red X marks a proven intersection and holds both stays.
+- Print 1:1 check for both hands on Letter or A4. Compare the hub face, BB, projected ends and hood landings with the actual parts. New AI tools trace_hood and trace_joint preview measurements without editing the bike. Project format stays at version 9.
+
+**At the bench**
+
+Print the hardware checks at 100% and measure both scales. Treat the DSO-22 and Strato starters as drafts until verified on the actual parts. The local pair check covers straight sections near the dropout. Check the rest of the assembly and reprint affected stay sheets.
+
 ## v1.0.0-rc.20 · Place stays on hoods, plugs and sockets
 
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.20) · [Source changes from v1.0.0-rc.19](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.19...v1.0.0-rc.20)

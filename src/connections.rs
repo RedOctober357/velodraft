@@ -1,6 +1,8 @@
 //! Square-cut, round interfaces. End A is at the dropout. End B can
 //! land on a yoke. A picked tube end and a picked hardware face are
 //! different datums, especially when a socket hides some of the tube.
+pub mod paired;
+pub mod trace;
 use crate::{form, math::*, model::*};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -250,6 +252,8 @@ pub struct Fit {
     pub samples: usize,
     pub holds: Vec<String>,
     pub notes: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pair: Option<paired::Pair>,
 }
 /// Upper bound on OD across corners. For a rounded rectangle use
 /// the radius of the corner plus the corner center's radial distance.
@@ -257,14 +261,17 @@ pub struct Fit {
 fn outer(c: crate::sections::Cross) -> f64 {
     (c.flat_h.hypot(c.flat_w) + (c.h / 2. - c.flat_h).max(c.w / 2. - c.flat_w)) * 2.
 }
+fn profile<'a>(d: &'a Design, id: &str) -> &'a Profile {
+    let k = if id.ends_with('L') && !d.g.asymmetric {
+        &id[..2]
+    } else {
+        id
+    };
+    d.tubes.get(k).unwrap_or(&d.tubes[&id[..2]])
+}
 fn assess(d: &Design, s: &Solved, j: &Joint) -> Fit {
     let m = &s.tubes[&j.id];
-    let k = if j.id.ends_with('L') && !d.g.asymmetric {
-        &j.id[..2]
-    } else {
-        j.id.as_str()
-    };
-    let t = d.tubes.get(k).unwrap_or(&d.tubes[&j.id[..2]]);
+    let t = profile(d, &j.id);
     let b = j.b();
     let plug = j.kind == Kind::Plug;
     let cut = if b { m.b } else { m.a };
@@ -461,6 +468,7 @@ fn assess(d: &Design, s: &Solved, j: &Joint) -> Fit {
         samples: samples.len(),
         holds,
         notes,
+        pair: None,
     }
 }
 
@@ -468,12 +476,13 @@ pub fn evaluate(d: &Design, s: &mut Solved) {
     if d.linkage.is_some() || d.stay_joints.is_empty() {
         return;
     }
-    let fits = d
+    let mut fits = d
         .stay_joints
         .iter()
         .filter(|j| j.active(&d.g))
         .map(|j| assess(d, s, j))
         .collect::<Vec<_>>();
+    paired::evaluate(d, s, &mut fits);
     for fit in &fits {
         let j = &fit.spec;
         if !fit.holds.is_empty() {

@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.0.0-rc.21",
+    "title": "Measure custom hardware and move stays in two views",
+    "changes": [
+      "Open Stays → Joints → Locate hardware points. Trace the outside of a hood on a scaled drawing or choose a curve in a flat DXF. Check a known diameter, preserve existing stay coordinates or move the landings directly on the drawing.",
+      "Measure a plug from shoulder to tip or a socket from mouth to bottom. Enter the sideways change from a top view. Velodraft calculates the true length, axis, engagement and actual cut center. Try the practice drawings before using a real part.",
+      "In Hardware fit → Top, drag C or S toward or away from the wheel. Two plug or socket ends on one dropout get a local 3D tube check. A red X marks a proven intersection and holds both stays.",
+      "Print 1:1 check for both hands on Letter or A4. Compare the hub face, BB, projected ends and hood landings with the actual parts. New AI tools trace_hood and trace_joint preview measurements without editing the bike. Project format stays at version 9."
+    ],
+    "print": "Print the hardware checks at 100% and measure both scales. Treat the DSO-22 and Strato starters as drafts until verified on the actual parts. The local pair check covers straight sections near the dropout. Check the rest of the assembly and reprint affected stay sheets.",
+    "date": "2026-12-14"
+  },
+  {
     "version": "1.0.0-rc.20",
     "title": "Place stays on hoods, plugs and sockets",
     "changes": [

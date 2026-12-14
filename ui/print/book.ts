@@ -2,6 +2,7 @@ import {Doc,Scene,Pattern,Schedule,Print,Shop,tubeLabel,activeIds} from '../type
 import {movingSheets,ArmMode} from '../linkage/memberPrint'
 import {PrintCtx,Sheet} from './draft'
 import {hardwareSheets} from './hardware'
+import {partChecks} from './partChecks'
 import {rackSheets} from './rack'
 import {stockPages,cutList} from './stock'
 import {stackSheet} from './tooling'
@@ -47,6 +48,7 @@ export const jobs={
  Arms:'Moving arms · bends & wraps',
  Stays:'Stay drawings',
  Hardware:'Dropouts & yokes',
+ HardwareFull:'Hardware checks · 1:1',
  Rear:'Installed stay pair',
  RearFull:'Installed top view · 1:1',
  Bridges:'Stay bridges',
@@ -80,7 +82,7 @@ export function eligible(ctx:Batch,kind:Job){
  if(kind==='Rack')return all.filter(id=>id!=='ht'&&id!=='bb')
  if(kind==='Stock')return all
  if(kind==='Bridges')return all.filter(i=>i==='cbr'||i==='sbr')
- if(kind==='Hardware')return all.filter(i=>ctx.s.stayJoints?.some(f=>f.spec.id===i)||ctx.doc.design.hoods?.some(h=>h.id===i))
+ if(kind==='Hardware'||kind==='HardwareFull')return all.filter(i=>ctx.s.stayJoints?.some(f=>f.spec.id===i)||ctx.doc.design.hoods?.some(h=>h.id===i))
  if(kind==='Stays')return all.filter(i=>/^(cs|ss)/.test(i))
  if(kind==='Contacts'||kind==='Notching'||kind==='Wrap'||kind==='Sleeve'||kind==='Guides')return all.filter(id=>ctx.pats.some(p=>p.id===id))
  return all.filter(id=>!['bb','ht','cbr','sbr','fs','fc','fcL'].includes(id))
@@ -111,6 +113,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Scale')return [scaleTest(ctx)]
  if(kind==='Pack')return makePacket(ctx,opt)
  if(kind==='Hardware')return hardwareSheets(ctx,ctx.pats,ids)
+ if(kind==='HardwareFull')return partChecks(ctx,ctx.pats,ids)
  if(kind==='Slayer'){
     const plans=ctx.slayer||[]
     if(!plans.length)throw Error('Wait for the stay joints to calculate.')

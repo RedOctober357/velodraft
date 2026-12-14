@@ -1,8 +1,12 @@
 # Coverage and workshop checks
 
-[RC20 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[RC21 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
+
+## Custom stays in RC21
+
+Hardtails support [measured contacts](custom-hardware.md) from numeric input, a calibrated side image, text DXF or selected STEP features. One view cannot establish sideways depth. Confirm the actual part. Local checks cover hood footprints on a shared cylinder or straight tube ends at two plug or socket connections. Review the remaining geometry separately. The full-size sheet compares placement and omits the hardware body.
 
 ## Design
 

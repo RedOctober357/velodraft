@@ -8,6 +8,7 @@
 *.velo
 *.stl
 *.dxf
+!/packaging/Round-hood-tracing.dxf
 *.exe
 *.pdb
 *.zip

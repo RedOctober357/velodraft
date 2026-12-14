@@ -1,8 +1,8 @@
 import React,{useState,useRef} from 'react'
-import {Design,G,V} from './types'
+import {Design,G,V,type StayFit} from './types'
 import {add,mul,sub,rot,unit,vec,pt,polar,linePath,clamp,compact,fmt,off,xy} from './math'
 import {padColor} from './print/flange'
-import {HardwareTrial,HoodView,Goal,bodyPoint,landingAngle,contactMargin,landingGoal,outboard,yokeHere} from './hardwareFit'
+import {HardwareTrial,HoodView,Goal,bodyPoint,landingText,depthText,landingAngle,contactMargin,landingGoal,outboard,yokeHere} from './hardwareFit'
 const steel='#41566d',blue='#2362c3',warm='#bf5924',muted='#64748b',orange='#d96821',paper='#f6f9fc',green='#0c7a64'
 const color=(id:string)=>id.startsWith('cs')?blue:warm
 const W=664,H=253
@@ -21,12 +21,39 @@ function Mark({p,label,fill,selected}: {p:V,label:string,fill:string,selected:bo
   <text y="4" textAnchor="middle" fontWeight="700" fill="white">{label}</text>
  </g>
 }
+// Draw the projected shoulder, tip and mouth at their actual positions.
+// The cap width shrinks with the component of the axis normal to the side.
+function JointBody({fit:f,near,k,top=false,ink=color(f.spec.id)}:{fit:StayFit,near:(p:V)=>V,k:number,top?:boolean,ink?:string}){
+ const a=near(f.stop),b=near(f.tip)
+ if(!f.spec.diameter||!f.spec.depth)return null
+ const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI
+ const length=Math.hypot(b.x-a.x,b.y-a.y)
+ const socket=f.spec.kind==='socket',r=f.spec.diameter*k/2
+ const cylinder=(r:number,bore=false)=>{
+    const side=r*Math.abs(top?f.axis.y:f.axis.z)
+    return <g stroke={ink} strokeWidth={1.25} strokeDasharray={bore?'3 2':''} fill="none">
+       <path d={`M0 ${-r}h${length}M0 ${r}h${length}`}/>
+       {[0,length].map((x,i)=>side<.45?<path key={i} d={`M${x} ${-r}v${2*r}`}/>:<ellipse key={i} cx={x} rx={side} ry={r}/>)}
+    </g>
+ }
+ return <g transform={`translate(${a.x} ${a.y}) rotate(${angle})`} pointerEvents="none" data-interface={f.spec.kind}>
+    {socket&&f.spec.wall>0&&cylinder(r+f.spec.wall*k)}
+    {cylinder(r,socket)}
+ </g>
+}
 type Props={d:Design,trial:HardwareTrial,id:string,yoke:boolean,onPick:(id:string)=>void,onPoint:(id:string,p:V)=>void,onLand:(p:Goal)=>void}
 type Drag={id:string,kind:'surface'|'body'|'chart',start:V}
-export function HardwareDiagram({d,trial,id,yoke,onPick,onPoint,onLand}:Props){
+export function HardwareDiagram({top,...props}:Props&{top?:boolean}){
+ if(top&&!props.yoke)return <DropoutTop {...props}/>
+ return <SideView {...props}/>
+}
+function SideView({d,trial,id,yoke,onPick,onPoint,onLand}:Props){
  const g=d.g,left=id.endsWith('L'),row=trial.rows[id],h=row.hood,pad=h?.fit.spec
  const [ghost,move]=useState<V>(),drag=useRef<Drag|undefined>(undefined)
  const ids=['cs','ss'].map(k=>k+(left?'L':''))
+ const joints=trial.fits.filter(f=>ids.includes(f.spec.id)&&f.spec.end==='A')
+ const clash=joints[0]?.pair?.point
+ const local=(p:V)=>rot(sub(p,trial.origin),-trial.angle)
  const slide=g.sliderModel!=='fixed',axle=slide?pt(-g.sliderPosition,-g.sliderLift):pt(0,0)
  const x0=slide?-g.sliderTravel:0
  const width=h?W*.505:W
@@ -37,9 +64,14 @@ export function HardwareDiagram({d,trial,id,yoke,onPick,onPoint,onLand}:Props){
    bounds.push(v,add(v,mul(dir,25)))
    if(p)bounds.push(pt(p.x-p.od/2,p.y-p.od/2),pt(p.x+p.od/2,p.y+p.od/2))
  }
+ for(const f of joints)for(const end of [f.stop,f.tip]){
+    const p=local(end),r=f.spec.diameter/2+(f.spec.kind==='socket'?f.spec.wall:0)
+    bounds.push(pt(p.x-r,p.y-r),pt(p.x+r,p.y+r))
+ }
+ if(clash)bounds.push(local(clash))
  const screen=region(18,36,width-39,H-73,Math.min(...bounds.map(p=>p.x)),Math.max(...bounds.map(p=>p.x)),Math.min(...bounds.map(p=>p.y)),Math.max(...bounds.map(p=>p.y)))
  const {to,k}=screen,ax=to(axle),zero=to(pt(0,0))
- const near=(p:V)=>to(rot(sub(p,trial.origin),-trial.angle))
+ const near=(p:V)=>to(local(p))
  const chart={x:width+47,y:48,w:h?W-width-73:1,h:H-115}
  const box=h?.fit,a=pad?.clock||0,span=pad?.arc||90,inner=pad?.inner||0,w=pad?.width||24
  const minZ=Math.min(inner,box?.count?box.minZ-g.hubWidth/2:inner),maxZ=Math.max(inner+w,box?.count?box.maxZ-g.hubWidth/2:inner+w)
@@ -129,12 +161,14 @@ export function HardwareDiagram({d,trial,id,yoke,onPick,onPoint,onLand}:Props){
        </>}
       </g>
     })}
+    {joints.map(f=><JointBody key={f.spec.id} fit={f} near={near} k={k}/>)}
     {ids.map(key=>{
        const center=to(bodyPoint(g,key)),dragging=ghost&&drag.current?.id===key&&drag.current.kind==='body'
        return <g key={key} data-point={key} style={{cursor:'grab'}} onPointerDown={e=>start(e,'body',key)}>
           <Mark p={dragging?add(center,sub(ghost,drag.current!.start)):center} label={key.startsWith('cs')?'C':'S'} fill={color(key)} selected={id===key}/>
        </g>
     })}
+    {clash&&<Collision p={near(clash)}/>}
     {pad&&aa!=null&&<g onPointerDown={e=>start(e,'surface')} style={{cursor:'grab'}} data-point="surface">
       <circle cx={to(pt(pad.x,pad.y)).x+k*vec(aa,pad.od/2).x} cy={to(pt(pad.x,pad.y)).y-k*vec(aa,pad.od/2).y} r="5.3" fill="#fff" stroke={green} strokeWidth={2.6}/>
     </g>}
@@ -155,12 +189,123 @@ export function HardwareDiagram({d,trial,id,yoke,onPick,onPoint,onLand}:Props){
    {box.contacts.map(([i,z,t])=><circle key={i} cx={x(z-g.hubWidth/2)} cy={y(t)} r={1.5} fill={padColor(box,z,t)}/>)}
    {aa!=null&&zz!=null&&aa>=lo&&aa<=hi&&zz>=minZ&&zz<=maxZ&&<g transform={`translate(${x(zz)} ${y(aa)})`}><circle r="7" fill="#fff" stroke={green} strokeWidth={2}/><path d="M-4 0h8 M0 -4v8" stroke={green} strokeWidth={1.5}/></g>}
    <rect data-point="chart" onPointerDown={e=>start(e,'chart')} x={chart.x} y={chart.y} width={chart.w} height={chart.h} fill="transparent" style={{cursor:'crosshair'}}/>
-   <text x={chart.x} y={H-49} fill={muted}>{compact(inner)} mm</text>
-   <text x={chart.x+chart.w} y={H-49} textAnchor="end" fill={muted}>{compact(inner+w)} mm</text>
-   <text x={width+13} y={H-29} fontWeight="630" fill={steel}>{aa!=null&&zz!=null?compact(aa,2)+'°  ·  '+compact(zz,3)+' mm out from hub':'Aim the stay at the hood'}</text>
+   <text x={chart.x} y={H-49} fill={muted}>{depthText(inner)}</text>
+   <text x={chart.x+chart.w} y={H-49} textAnchor="end" fill={muted}>{depthText(inner+w)}</text>
+   <text x={width+13} y={H-29} fontWeight="630" fill={steel}>{aa!=null&&zz!=null?landingText(aa,zz):'Aim the stay at the hood'}</text>
    <text x={width+13} y={H-12} fill={muted}>{box.neighbor?(box.neighbor.overlap?'Overlap':'Gap '+fmt(box.neighbor.gap,2)+' mm')+' · dashed '+(box.neighbor.id.startsWith('cs')?'chainstay':'seatstay'):'Click the surface to place the stay'}</text>
   </>}
  </svg>
+}
+
+
+// The two movable references are projected relative to the assembled hub
+// face. This view changes only inset. It preserves both coordinates in the
+// dropout body even for sloping slots, and the front is always to the right.
+function DropoutTop({d,trial,id,onPick,onPoint}:Props){
+ const {g}=d,hand=outboard(id),hub=g.hubWidth/2
+ const keys=['cs','ss'].map(role=>role+(hand<0?'L':''))
+ const fits=trial.fits.filter(f=>f.spec.end==='A'&&keys.includes(f.spec.id))
+ const footprint=fits.find(f=>f.pair?.point)?.pair?.point
+ const [ghost,move]=useState<{id:string,at:number,z:number}>()
+ const local=(p:V)=>pt(p.x-trial.rear.x,hand*hub-p.z)
+ const bounds=[pt(-18,-12),pt(18,12)]
+ const ring=(p:V,r:number)=>{
+    const a=local(p)
+    bounds.push(pt(a.x-r,a.y-r),pt(a.x+r,a.y+r))
+ }
+ for(const f of fits)for(const p of [f.stop,f.tip])ring(p,f.spec.diameter/2+(f.spec.kind==='socket'?f.spec.wall:0))
+ if(footprint)ring(footprint,2)
+ const edge=(h:HoodView,z:number)=>{
+    const {fit}=h,{od,clock,arc}=fit.spec
+    return Array.from({length:181},(_,i)=>pt(fit.center.x+vec(fit.axis+clock+arc*(i/180-.5),od/2).x,0,hand*z))
+ }
+ for(const k of keys){
+    const m=trial.rows[k],r=m.odA[1]/2
+    ring(m.a,r);ring(m.referenceA,3)
+    ring(add(m.a,mul(m.tangent,23)),r)
+    if(m.hood)for(const z of [m.hood.fit.from,m.hood.fit.to])bounds.push(...edge(m.hood,z).map(local))
+ }
+ const screen=region(32,40,W-217,H-87,Math.min(...bounds.map(p=>p.x)),Math.max(...bounds.map(p=>p.x)),Math.min(...bounds.map(p=>p.y)),Math.max(...bounds.map(p=>p.y)))
+ const {k,to}=screen,at=to(pt(0,0)),near=(p:V)=>to(local(p))
+ const yAt=(e:React.PointerEvent<SVGElement>)=>{
+    const svg=e.currentTarget.ownerSVGElement||e.currentTarget as SVGSVGElement
+    return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM()!.inverse()).y
+ }
+ const begin=(e:React.PointerEvent<SVGGElement>,key:string)=>{
+    if(e.button!==0)return
+    e.currentTarget.ownerSVGElement!.setPointerCapture(e.pointerId)
+    move({id:key,at:yAt(e),z:bodyPoint(g,key).z})
+ }
+ const adjust=(y:number)=>Math.max(.01-hub,Math.min(500,Math.round((bodyPoint(g,ghost!.id).z+(y-ghost!.at)*hand/k)*10)/10))
+ const release=(e:React.PointerEvent<SVGSVGElement>)=>{
+    if(!ghost)return
+    const y=yAt(e)
+    onPick(ghost.id)
+    if(Math.abs(y-ghost.at)>1.5)onPoint(ghost.id,{...bodyPoint(g,ghost.id),z:adjust(y)})
+    move(undefined)
+ }
+ const mark=(key:string)=>{
+    const p=near(trial.rows[key].referenceA)
+    return ghost?.id===key?pt(p.x,p.y+hand*(ghost.z-bodyPoint(g,key).z)*k):p
+ }
+ const rack=W-165
+ return <svg className="jointSketch" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Dropout from above"
+    onPointerUp={release} onPointerMove={e=>{if(ghost)move({...ghost,z:adjust(yAt(e))})}} onPointerCancel={()=>move(undefined)} onLostPointerCapture={()=>move(undefined)}>
+    <rect width={W} height={H} rx="10" fill={paper}/>
+    <defs><clipPath id="dropoutPlan"><rect x="4" y="28" width={rack-8} height={H-57}/></clipPath></defs>
+    <text x={14} y={19} fontWeight={650} fill={steel}>Top view · {hand>0?'drive':'non-drive'}</text>
+    <text x={rack-16} y={19} textAnchor="end" fill={muted}>Front →</text>
+    <g clipPath="url(#dropoutPlan)">
+      <rect x={at.x-k*g.rearAxle/2} y={hand>0?25:at.y} height={hand>0?at.y-25:H-22-at.y} width={k*g.rearAxle} fill="#dce6ef" stroke="#9eb0bc"/>
+      <path d={`M8 ${at.y}H${rack}M${at.x} 22V${H-24}`} stroke={muted} strokeDasharray="4 3"/>
+      <text x="11" y={at.y-5} fill={steel}>Hub face</text>
+      <text x="11" y={hand>0?41:H-38} fill={muted}>Wheel</text>
+      {keys.map(key=>{
+        const m=trial.rows[key],h=m.hood,ink=color(key),r=h?.fit,from=h?.landing?.point||m.a
+        const a=near(from),end=near(add(from,mul(m.tangent,Math.min(66,fits.find(f=>f.spec.id===key)?.pair?.span||45))))
+        const edges=r?[...edge(h!,r.from),...edge(h!,r.to)]:[]
+        const xs=edges.map(p=>near(p).x)
+        return <g key={key}>
+           {r&&<rect x={Math.min(...xs)} width={Math.max(...xs)-Math.min(...xs)} y={at.y+Math.min((r.from-hub)*hand,(r.to-hub)*hand)*k} height={r.spec.width*k} stroke={steel} fill={steel} fillOpacity={.06}/>}
+           <path d={linePath([a,end])} stroke={ink} strokeWidth={m.odA[1]*k} opacity={id===key?.17:.10}/>
+           <path d={linePath([near(m.referenceA),a,end])} stroke={ink} strokeWidth={1.1} fill="none" strokeDasharray="4 3"/>
+           {r&&r.contacts.filter(([n])=>n%3===0).map(([n,z,angle])=>
+             <circle key={n} cx={near(r.center).x+vec(angle+r.axis,r.spec.od*k/2).x} cy={at.y+(z-hub)*hand*k} r={1.36} fill={padColor(r,z,angle)}/>)}
+           {h?.landing&&<circle cx={a.x} cy={a.y} r="3.5" fill={ink} stroke="white"/>}
+        </g>
+      })}
+      {fits.map(f=><JointBody key={f.spec.id} fit={f} k={k} near={near} top/>)}
+
+    </g>
+    <path d={`M${rack} 12V${H-12}`} stroke="#d8e2ec"/>
+    <text x={rack+14} y={26} fontWeight="650" fill={steel}>From hub face</text>
+    {keys.map((key,i)=>{
+       const y=53+i*77,p=mark(key),q=near(trial.rows[key].referenceA)
+       const z=ghost?.id===key?ghost.z:bodyPoint(g,key).z
+       const m=trial.rows[key],landing=m.hood?.landing
+       const actual=landing?.out??(hand*m.a.z-hub)
+       const detail=ghost?.id===key?'Release to update':m.hood&&!landing?'No landing':(landing?'Land':'Cut')+' · '+depthText(actual)
+       return <g key={key} style={{cursor:'ns-resize'}} onPointerDown={e=>begin(e,key)} data-top={key}>
+        <path d={linePath([q,p])} stroke={color(key)} strokeDasharray="3 3" pointerEvents="none"/>
+        <Mark p={p} label={i?'S':'C'} fill={color(key)} selected={key===id}/>
+        <rect x={rack+9} y={y-19} width={W-rack-18} height="67" fill="#fff" stroke={key===id?color(key):'#dbe4ed'} rx={7}/>
+        <text x={rack+19} y={y} fontWeight={650} fill={color(key)}>{i?'S · Seatstay':'C · Chainstay'}</text>
+        <text x={rack+19} y={y+19} fill={steel} fontSize={11.4}>Ref · {depthText(z)}</text>
+        <text x={rack+19} y={y+36} fill={steel} fontSize={11.4}>{detail}</text>
+        <text x={W-30} y={y+12} fontSize={16} fill={color(key)}>↕</text>
+       </g>
+    })}
+    {footprint&&<Collision p={near(footprint)}/>}
+    <text x={rack+13} y={H-42} fill={muted}>In · toward the wheel</text>
+    <text x={rack+13} y={H-24} fill={muted}>Out · {hand<0?'up ↑':'down ↓'}</text>
+    <text x={14} y={H-11} fill={muted}>Drag C or S to move the reference. X and Y stay fixed.</text>
+ </svg>
+}
+
+function Collision({p}:{p:V}){
+ return <g transform={`translate(${p.x} ${p.y})`} data-clash="walls" pointerEvents="none">
+    <circle r={7} stroke="white" strokeWidth="1.3" fill="#bf2f23"/><path d="M-3 -3 L3 3 M-3 3 L3 -3" stroke="#fff" strokeWidth={2}/>
+ </g>
 }
 
 function YokePlan({d,trial,id,pick}:{d:Design,trial:HardwareTrial,id:string,pick:(s:string)=>void}){
@@ -168,7 +313,8 @@ function YokePlan({d,trial,id,pick}:{d:Design,trial:HardwareTrial,id:string,pick
  const colors=[blue,warm],ids=['cs','csL'].filter(k=>yokeHere(g,k))
  const half=W*.5
  const radius=d.tubes.bb.h/2
- const points=ids.map(k=>trial.rows[k].referenceB)
+ const seats=trial.fits.filter(f=>f.spec.end==='B'&&ids.includes(f.spec.id))
+ const points=[...ids.map(k=>trial.rows[k].referenceB),...seats.flatMap(f=>[f.stop,f.tip])]
  const side=Math.max(g.bbWidth/2+16,...points.map(p=>Math.abs(p.z)+20))
  const end=Math.min(-60,...points.map(p=>p.x-24))
  const top=region(17,38,half-36,H-75,end,radius+9,-side,side)
@@ -189,11 +335,12 @@ function YokePlan({d,trial,id,pick}:{d:Design,trial:HardwareTrial,id:string,pick
     const dir=unit(sub(map(sub(m.b,m.last)),cut))
     const end=add(cut,mul(dir,Math.min(37,Math.max(5,cut.x-(half*i+7)))))
     const start=map(pt(-radius*.9,0,(drive?1:-1)*g.bbWidth*.32))
-    const col=colors[+!drive]
+    const col=colors[+!drive],seat=seats.find(f=>f.spec.id===key)
     return <g key={key+i} onClick={()=>pick(key)} style={{cursor:'pointer'}}>
       <path d={linePath([start,q])} stroke={steel} opacity=".21" strokeWidth={15*view.k} fill="none"/>
       <path d={linePath([cut,end])} stroke={col} opacity=".3" strokeWidth={m.odB[i?0:1]*view.k}/>
       <path d={linePath([start,q,cut,end])} fill="none" stroke={col} strokeDasharray="4 2"/>
+      {seat&&<JointBody fit={seat} k={view.k} near={map} top={!i} ink={col}/>}
       <Mark p={q} label={drive?'D':'L'} fill={col} selected={key===id}/>
     </g>
   }))}

@@ -414,6 +414,47 @@ try{
   await dialog.getByRole('switch',{name:'I checked scale, side and depth'}).click()
   await shot('hardwarePoints')
  })
+ const markHardware=async(x,y)=>{
+    const at=await dialog.getByLabel('Hardware side drawing').evaluate((el,a)=>{
+       const p=new DOMPoint(...a).matrixTransform(el.getScreenCTM());return [p.x,p.y]
+    },[x,y])
+    await p.mouse.click(...at);await wait(125)
+ }
+ await run('traceHood',async()=>{
+    for(const step of ['Stays','Joints','Locate hardware points'])await click(step)
+    await dialog.getByLabel('Choose hardware drawing',{exact:true}).setInputFiles('packaging/Round-hood-tracing.dxf')
+    await dialog.getByLabel('DXF units').waitFor()
+    await markHardware(19.64,36.64);await click('Trace a hood',dialog)
+    await markHardware(62.64+9*Math.SQRT2,46.64+9*Math.SQRT2)
+    await dialog.locator('.traceMajor').waitFor()
+    await field('Usable width',28,dialog)
+    await field('Hood wall',2,dialog)
+    await field('Inner edge out',-23,dialog)
+    await click('Through center',dialog)
+    await dialog.locator('.axleParams').evaluate(e=>{e.scrollTop=0})
+    await shot('traceHood')
+ })
+ await run('traceJoint',async()=>{
+    for(const step of ['Stays','Joints','Locate hardware points','Chainstay yoke','Try a socket'])await click(step)
+    await dialog.getByLabel('Hardware side drawing').waitFor()
+    await markHardware(136,46);await click('Measure plug or socket',dialog)
+    const x=-Math.sqrt(450**2-58**2)+112,y=44,k=-14/Math.hypot(x,y,28)
+    await markHardware(40,34)
+    await markHardware(40+k*x,34-k*y)
+    await dialog.getByRole('switch',{name:/Pick diameter on drawing/}).click()
+    for(const sign of [-1,1]){
+       const r=9.6/Math.hypot(x,y)
+       await markHardware(40+k*x*.55+sign*r*y,34-k*y*.55+sign*r*x)
+    }
+    await dialog.locator('tr[data-cut]').waitFor()
+    await shot('traceJoint')
+ })
+ await run('hardwareTop',async()=>{
+    await open('Hood practice')
+    await click('Stays');await click('Joints');await click('Hardware fit')
+    await click('Top',dialog);await dialog.locator('[data-top="ss"]').waitFor()
+    await shot('hardwareTop')
+ })
  await run('hardwareFit',async()=>{
   await open('Hood practice')
   await click('Stays');await click('Joints');await click('Hardware fit')

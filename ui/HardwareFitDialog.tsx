@@ -11,9 +11,10 @@ import {checkLabel,unmatched,hoodSamples,jointSamples} from './modelContact'
 import {HardwareDiagram} from './HardwareDiagram'
 import {SheetPreview} from './print/svg'
 import {pdfFile} from './print/pdf'
+import {partChecks} from './print/partChecks'
 import {hardwareSheets,jointSection,faceName,jointLabel,sense} from './print/hardware'
 import {formatOD,odName} from './stock'
-import {fromDrawing,yokePose,lockYoke,pitchYoke,HardwareTrial,Goal,End,Interface,yokeHere,fixture,hardwareSpec,fitKeys,pad,otherSide,jointType,contactMargin,paired,bodyPoint,setBody,yokeDims,setYoke,unpair,setHardware,resetContacts,interfaceSeed,hoodSeed,dsoPair,stratoYoke,changeSet,measuredDesign,dsoPoint} from './hardwareFit'
+import {pairedEnds,fromDrawing,yokePose,lockYoke,pitchYoke,HardwareTrial,Goal,End,Interface,yokeHere,fixture,hardwareSpec,fitKeys,pad,otherSide,jointType,contactMargin,paired,bodyPoint,setBody,yokeDims,setYoke,unpair,setHardware,resetContacts,interfaceSeed,hoodSeed,dsoPair,stratoYoke,changeSet,measuredDesign,dsoPoint} from './hardwareFit'
 import './hardwareFit.css'
 
 const partConfirmed=(d:Design,id:string,e:End)=>{const part=hardwareSpec(d,id,e);return part&&!part.draft}
@@ -36,7 +37,7 @@ export function HardwareFit(){
  const [goal,aim]=useState<Goal>(),[trial,setTrial]=useState<HardwareTrial>(),[busy,loading]=useState(true)
  const [error,fail]=useState(''),[working,wait]=useState(false)
  const [mirror,both]=useState(()=>paired(doc.design,pos.id,pos.end))
- const [view,switchView]=useState<string>('section'),[preset,choose]=useState(''),[details,detail]=useState(false)
+ const [view,switchView]=useState<string>(v.sub==='find-stay/joints/top'?'top':'section'),[preset,choose]=useState(''),[details,detail]=useState(false)
  const confirm=!!partConfirmed(d,id,end)&&(!mirror||!!partConfirmed(d,otherSide(id),end))
  const original=useRef(doc)
  const panel=useRef<HTMLDivElement>(null)
@@ -141,10 +142,10 @@ export function HardwareFit(){
    return hood?hoodSamples(hood.fit,pose):fit?jointSamples(fit,pose):undefined
  },[trial,model,fit,hood,left,yoke,g])
  const meshWarning=!!comparison&&unmatched(comparison)
- const modes=[...active&&fit?[['section','Section']]:[],['part',hood?'Map':'Position'],...active&&hood?[['landing','3D landing']]:[],...active&&model?[['model','3D model']]:[]] as [string,string][]
+ const modes=[...active&&fit?[['section','Section']]:[],['part',hood?'Map':'Position'],...!yoke?[['top','Top']]:[],...active&&hood?[['landing','3D landing']]:[],...active&&model?[['model','3D model']]:[]] as [string,string][]
  const mode=modes.some(([v])=>v===view)?view:active&&fit?'section':'part'
  const drafts=[...finalDesign.hoods||[],...finalDesign.stayJoints?.filter(j=>j.end==='A'||yokeHere(g,j.id))||[]].filter(p=>p.draft).length
- const apply=async(pdf=false)=>{
+ const apply=async(pdf:boolean|'check'=false)=>{
     if(!ready)return
     wait(true)
     try{
@@ -153,10 +154,11 @@ export function HardwareFit(){
       if(pdf){
         const scene={doc:next,s:await solveDesign(next),shop:prefs.shop,print:prefs.print}
         const pats=await rpc<Pattern[]>('patterns',{design:next.design})
-        const pages=hardwareSheets(scene,pats)
+        const check=pdf==='check'
+        const pages=check?partChecks(scene,pats):hardwareSheets(scene,pats)
         if(!pages.length)throw Error('Choose a plug, socket or hood before printing.')
-        const bytes=await pdfFile(pages,next,'Dropouts & yokes')
-        if(await saveOutput(next.name+' - stay hardware','pdf',bytes))v.say('Hardware sheets saved.','ok')
+        const bytes=await pdfFile(pages,next,check?'Hardware checks · 1:1':'Dropouts & yokes')
+        if(await saveOutput(next.name+(check?' - hardware check':' - stay hardware'),'pdf',bytes))v.say(check?'Saved. Print at 100% and verify both scales.':'Hardware sheets saved.','ok')
         return
       }
       await v.patch(patch,true,doc);v.setStay(id);v.setEnd(end);v.dismiss()
@@ -187,6 +189,7 @@ export function HardwareFit(){
  const summary=yoke?g.yokeDs?'Drive side only':g.yokeSplit?'Independent yoke positions':'Shared yoke dimensions':g.asymmetric?'Independent stay positions':'Mirrored stay positions'
  return <ModalBox title="Hardware fit" tag="Stays   /   Dropouts & yokes" extra="axleDialog hfDialog" wide foot={<>
     <Button icon={FileText} disabled={!ready||!hasParts} onClick={()=>apply(true)}>Trial PDF</Button>
+    <Button disabled={!ready||!hasParts} title="Print the current side and top views at actual size to compare the hardware" onClick={()=>apply('check')}>1:1 check</Button>
     <Button kind="quiet" icon={RotateCcw} onClick={()=>{update(doc.design);select(v.stay,v.end);both(paired(doc.design,v.stay,v.end))}}>Reset</Button>
     <span className="grow"/>
     {chosen&&<Switch label={'Confirm measured '+displayCounter} value={confirm} disabled={!ready||held&&!confirm} set={measured}/>}
@@ -203,7 +206,7 @@ export function HardwareFit(){
     <div className="hfTitle"><b>{shopName(id)} · {yoke?(j?.name||'Yoke'):strato?'DSO-22':'Dropout'}</b><span className="grow"/>
     {modes.length>1&&<Segment value={mode} label="Joint view" options={modes} onChange={switchView}/>}  <span className={'hfStatus '+(held||meshWarning?'warning':!chosen||part?.draft&&!confirm?'draft':'')}>{busy?'Checking…':!active?'Yoke off':held?'Review fit':meshWarning?'Check model':jointMessage}</span></div>
     {error||stale?<Hint warning>{stale?'The project changed. Reopen Hardware fit for the current drawing.':error} {goal&&<button className="linkBtn" onClick={move}>Keep previous point</button>}</Hint>:null}
-    {trial&&row?<>{mode==='model'&&model?<TrialModel doc={doc} d={d} id={id} part={model}/>:mode==='landing'&&hood?<HoodViewer comparison={comparison} d={d} doc={doc} id={id} part={model} trial={trial} onPick={landing}/>:active&&fit&&mode==='section'?<SheetPreview sheet={jointSection(fit)} className="hfSection"/>:<HardwareDiagram d={d} id={id} yoke={yoke} trial={trial} onPick={select} onPoint={changePoint} onLand={landing}/>}
+    {trial&&row?<>{mode==='model'&&model?<TrialModel doc={doc} d={d} id={id} part={model}/>:mode==='landing'&&hood?<HoodViewer comparison={comparison} d={d} doc={doc} id={id} part={model} trial={trial} onPick={landing}/>:active&&fit&&mode==='section'?<SheetPreview sheet={jointSection(fit)} className="hfSection"/>:<HardwareDiagram top={mode==='top'} d={d} id={id} yoke={yoke} trial={trial} onPick={select} onPoint={changePoint} onLand={landing}/>}
     {active&&fit?<FitSection f={fit}/>:active&&hood?<div className="overview axleReadings">
       <Metric name="Inside pad limits" value={hood.fit.coverage+' / 720'} unit=""/>
       <Metric name={hood.fit.edge<0?'Past edge':'Edge margin'} value={hood.fit.count?Math.abs(hood.fit.edge):'—'} digits={3}/>
@@ -316,6 +319,7 @@ function FitSection({f}:{f:StayFit}){
       <Metric name="Ø clearance" value={f.clearance??'—'} unit={f.clearance==null?'':'mm'} digits={3}/>
     </div>
     <div className="hfSub"><b>Into stay</b> {sense(f.angles.elevation)} · {sense(f.angles.splay,true)} {j.axis?(f.deviation>1e-5?' · '+compact(f.deviation,5)+'° mismatch':' · Axis aligned'):''}</div>
+    {f.pair&&<div className="hfSub" data-pair={f.pair.point?'overlap':f.pair.gapBound==null?'review':'separate'}><b>Tube pair</b> {pairedEnds(f)}</div>}
     {!!f.notes.length&&<small>{f.notes.join(' ')}</small>}
     {!f.holds.length&&<small>Tightest modeled section {mm(f.limitingAt)} from the cut. Positive clearance is the difference on diameter. Verify the required fit.</small>}
  </>

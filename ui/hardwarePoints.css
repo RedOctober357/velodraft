@@ -66,3 +66,43 @@
 .stepReading .textlink{font-weight:630}
 @media(max-width:1150px){.hardwareDialog .modalFoot:has(.stepReview) .hardwareScope{display:none}}
 @media(max-width:900px){.hardwareDialog .modalFoot:has(.stepReview){flex-wrap:wrap}}
+
+/* The original calibration and the hood share one drawing and zoom level. */
+.hardwareDialog .hwPointCanvas.tracing{flex:1 0 clamp(260px,calc(94vh - 326px),620px)}
+.hardwareDialog .axleMain:has([data-measured]) .hwPointCanvas.tracing{flex:1 0 clamp(216px,calc(94vh - 489px),419px)}
+.jointCoordinates{flex-shrink:0;font-variant-numeric:tabular-nums}
+.jointCoordinates tr[data-cut]{background:var(--tint);color:var(--blue);font-weight:600}
+.jointCoordinates td:not(:first-child),.jointCoordinates th:not(:first-child){text-align:right}
+.jointCoordinates td{font-size:12px}
+.jointCoordinates td:nth-child(2),.jointCoordinates td:nth-child(3){width:21%}
+.jointCoordinates td:last-child{width:28%}
+.jointCoordinates small{color:var(--muted)}
+.traceDemos,.traceTitle,.traceProgress,.traceActions,.traceCard>div{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.traceDemos{flex-wrap:wrap;justify-content:center}
+.traceTools{display:grid;align-items:center;gap:6px}
+.traceTools button{justify-content:center}
+.traceTitle h3{margin:0}
+.traceTitle span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.traceProgress{gap:4px}
+.traceProgress span{flex:1;display:flex;justify-content:center;align-items:center;gap:4px;border-bottom:3px solid var(--stroke);padding:5px 0;font-size:11px;font-weight:590;color:var(--muted)}
+.traceProgress .now{border-color:var(--blue);color:var(--blue)}
+.traceProgress .done{color:#007569;border-color:#058772}
+.traceActions>button{flex:1;justify-content:center}
+.traceCard{display:grid;gap:5px;border:1px solid var(--stroke);border-radius:10px;background:var(--paper);padding:11px 12px;font-size:12px;font-variant-numeric:tabular-nums}
+.traceCard span{color:var(--muted)}
+.traceCard b{font-weight:620;text-align:right}
+.traceCard .traceMajor{border-bottom:1px solid var(--stroke);padding-bottom:8px;margin-bottom:2px}
+.traceMajor strong{font-size:18px;letter-spacing:-.02em}
+.traceMajor b{font-size:14px;color:var(--blue)}
+.traceDso{font-size:12px;justify-content:flex-start;white-space:normal;text-align:left}
+
+.landingTools{display:grid;gap:6px}
+.landingActions{display:grid;background:var(--paper);border:1px solid var(--stroke);border-radius:10px;padding:9px 10px;gap:5px;font-size:12px}
+.landingActions>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.landingActions>div span{color:#b53414;font-weight:610}
+.landingActions[data-ok=true]>div span{color:#007567}
+.landingActions>section{display:grid;grid-template-columns:1.4fr 1fr;gap:5px}
+.landingActions>section button{justify-content:center;padding-inline:4px;font-size:12px}
+.hardwareDialog .axleParams:has(.traceProgress){gap:8px}
+.hardwareDialog .axleParams:has(.traceProgress) h3{margin-block:1px}
+.hardwareDialog .axleMain:has([data-landing]) .hwPointCanvas{flex:1 0 clamp(218px,calc(94vh - 554px),375px)}

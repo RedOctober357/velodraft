@@ -2,6 +2,7 @@
 //! the lateral flange limits and the available arc at every contour point.
 pub mod landing;
 pub mod neighbor;
+pub mod trace;
 use crate::{math::*,model::{Design,Solved},miter,project};
 use serde::{Serialize,Deserialize};
 use serde_json::{json,Value};

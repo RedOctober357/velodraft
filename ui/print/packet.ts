@@ -29,6 +29,7 @@ import {wrapPages} from './wraps'
 import {wrapIssue} from '../endStock'
 import {sawList} from './sawList'
 import {hardwareSheets} from './hardware'
+import {partChecks} from './partChecks'
 import {slayerSheet} from './slayer'
 import {contactSheet} from './contact'
 import {passSheet} from './passes'
@@ -83,16 +84,16 @@ import {plateIssues} from '../linkage/plates'
 import {held,val} from '../linkage/model'
 export const sectionDefaults={
  geometry:true,spec:true,cables:false,fork:true,forkFull:false,pivotBoard:false,moving:true,movingGuides:false,movingFull:false,movingMarks:false,movingWraps:false,rockers:true,rockerFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
- stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
+ hardwareFull:false,stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
 export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
 export const setupOnly={...packDefault,rockers:false,moving:false,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
-export const allRecords={...packDefault,forkFull:true,pivotBoard:true,movingFull:true,movingMarks:true,movingWraps:true,movingGuides:true,rockerFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const allRecords={...packDefault,hardwareFull:true,forkFull:true,pivotBoard:true,movingFull:true,movingMarks:true,movingWraps:true,movingGuides:true,rockerFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
 export const rockerJob={...setupOnly,geometry:true,tracker:false,fork:false,jig:true,cut:false,saws:false,slayer:false,records:false,mills:false,gaps:true,arms:true,rockers:true,rockerFull:true,moving:true,movingFull:true,movingMarks:true,movingWraps:true}
 export const forkJob={...setupOnly,scope:'fork',geometry:false,byTube:true,tracker:true,jig:false,fork:true,forkFull:true,slayer:false,strips:true,wraps:true,passes:true}
-export const stayJob={...setupOnly,scope:'stays',byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
+export const stayJob={...setupOnly,scope:'stays',hardwareFull:true,byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
 export const millJob={...setupOnly,jig:false,tracker:true,records:false,slayer:false,byTube:true,wraps:true,longWraps:true}
 export const guideJob={...setupOnly,geometry:false,jig:false,tracker:true,records:false,slayer:false,byTube:true,mills:false,guides:true}
 export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet[]{
@@ -217,6 +218,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.jig&&(rig.adapter||rig.j.raw||rig.j.left||rig.j.right||rig.j.bare))group('Fixture tooling',[stackSheet(ctx)])
  if(pack.rear)group('Installed stay pairs',[...hasPair('cs')?rearSheets(ctx,'cs'):[],...hasPair('ss')?rearSheets(ctx,'ss'):[]])
  if(!s.motion&&(pack.hardware||pack.rear))group('Dropout and yoke joints',hardwareSheets(ctx,ctx.pats,ids))
+ if(!s.motion&&pack.hardwareFull)group('Hardware checks · 1:1',partChecks(ctx,ctx.pats,ids))
  if(pack.hardware){
     group('Bosses, guides and stay reliefs',[...bossSheets(local),...fittingLayout(local),...reliefRecords(local)])
     series('Bridge placement',ids.filter(id=>id==='cbr'||id==='sbr'),i=>[bridgeSheet(ctx,i)],'bridge')

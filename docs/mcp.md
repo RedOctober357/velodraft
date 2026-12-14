@@ -1,6 +1,6 @@
 # Velodraft with Codex
 
-[RC20 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [56-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
+[RC21 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [58-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
 
 The optional server uses standard input and output. It uses the same geometry engine as the editor. There is no HTTP service. The Windows application and the server need to run as the same Windows account for sharing.
 
@@ -16,7 +16,7 @@ codex mcp get velodraft
 
 Use a fresh Codex session after registration. Keep the executable at the registered location. If the entry is already in use by another server, inspect it before changing the configuration. [Codex MCP reference](https://developers.openai.com/codex/mcp/)
 
-For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh RC20 connection should identify version `1.0.0-rc.20` and return 56 tools including `hardware_fit`, `pivot_board`, `check_graph`, `pivot_bearings`, `rocker_study`, `shock_fit`, `arm_study`, `export_arm_guide` and `packet_review`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
+For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh RC21 connection should identify version `1.0.0-rc.21` and return 58 tools including `trace_hood`, `trace_joint`, `hardware_fit`, `pivot_board`, `check_graph`, `pivot_bearings`, `rocker_study`, `shock_fit`, `arm_study`, `export_arm_guide` and `packet_review`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
 
 For a first read-only test, ask the client to call `list_standards` with `{"category":"hub"}` and confirm Boost is listed. Then ask for `list_open_bikes`. An empty window list is expected until sharing is on. The [AI guide](ai-start.md) includes a complete example without a desktop window.
 
@@ -61,6 +61,7 @@ Start with the [Horst example](ai-start.md#design-a-horst-four-bar) or [compare 
 
 - With `bend_schedule` inspect `provisional`, `stockWarning` and `cropWarning` before using any mark. For a joint datum, `lead` and `extra` include any extensions for tips. Compare to `requestedLead` and `requestedExtra`. Use `total`, `tipAFromEdge` and `tipBFromEdge` from the same result. A provisional record has no verified tip offsets.
 - `cutLength` is the rough cut rounded up to 0.01 mm for a verified non-shell member. `total` retains the theoretical length. With the optional `reserve` in mm, `placement` checks the full wall remaining beyond each deepest miter. Inspect `status` and `note`, then `minA`, `maxA` and `balance`. The A crop locates the finished tip from usable A even when feeding from B. Compare the two feasible intervals before applying one crop to a linked pair. Local inventory and printer readings stay outside the shared design.
+- [`trace_hood`](mcp-tools.md#trace_hood) fits a side-view arc from three or more measured points. [`trace_joint`](mcp-tools.md#trace_joint) previews the two centers of a plug or socket, including lateral depth. Both are read-only. Use coordinates in mm, never unscaled pixels. Only the editor imports a drawing directly.
 - `hardware_fit` reports stay endpoints, provisional lengths, straight available and plug or socket fit. A `landing` request returns a trial patch for one round hood. Keep unrelated contacts and preserve drafts. See [worked examples](custom-hardware.md#ai-workflow). The desktop checks local model samples. Live AI sharing omits the stored triangles.
 - `preview_stay_joint` takes `tube` (`cs`, `ss`, `csL` or `ssL`), optional `clear` (0–200 mm), `range` (0–50 mm), `step` (0.5, 1 or 2 mm) and `bends`. It checks the pair on a scratch copy. Look at `current`, then compare the proposals' `affected` stays, `issues`, `blocks`, `meetsGap` and `applicable`. `clear` measures remaining straight inside B after trimming. `preview_stay_tail` measures the straight before trimming. A proposal may change both sides. Only use an applicable patch after reviewing it and the actual parts with the builder.
 - Ask `miter_setups` for `tube` and optionally `firstEnd` (A or B). The `ends` array stays in physical A/B order. `passOrder.steps` follows the selected end first. A relief stays after its primary pass. A hold anywhere on the tube clears this sequence. Check `passOrder.holds` before interpreting a step.
@@ -102,4 +103,4 @@ Use `tools/list` for the installed schemas. Check solver warnings, missing surfa
 
 For the pinned Stay Slayer and actual dropouts on a dummy axle, start with `stay_slayer` and `{"pinned":true,"rod":false}`. Enter the dimensions of the actual fixture. Check the reference, pivot, sides and holds for each pair. [See the workshop exercise](framebuilders-guide.md#topic-slayer).
 
-For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [RC20 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.
+For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [RC21 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.

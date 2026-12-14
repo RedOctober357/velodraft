@@ -2046,6 +2046,63 @@
           "Verify the axis, stock and opposite end. Review the 3D cutaway. Trial PDF gives the current hardware sheets. Apply changes saves the edit to the design."
         ],
         "A plug or socket needs a square cut here. Verify the required clearance, overlap and stop on the real hardware. Check every draft before printing for the bench."
+      ],
+      [
+        "traceHood",
+        "Trace a hood from a drawing",
+        "Stays  /  Joints  /  Locate hardware points",
+        "Choose Try a round hood or import Samples → Round-hood-tracing.dxf. The example has two separate 36 mm cylinders.",
+        [
+          "Set the axle",
+          "Check scale and front direction. Mark the axle at the left bore. Trace a hood starts a chainstay or seatstay measurement."
+        ],
+        [
+          "Follow the outside",
+          "Click the lower outer DXF arc or pick the three blue dots in order. Extra points check the edge. Hold a known diameter if you measured it."
+        ],
+        [
+          "Place the stay",
+          "In this exercise enter width 28, wall 2 and inner edge −23 mm. Choose Through center and Use traced hood. Center the landing, then try the other stay."
+        ],
+        "Keep points preserves the original construction reference. Read the actual landing and check the footprint. Verify the angle, width and depth on the part."
+      ],
+      [
+        "traceJoint",
+        "Measure a plug or socket",
+        "Stays  /  Joints  /  Locate hardware points",
+        "Choose Chainstay yoke and Try a socket. Mark the BB center on the right. Select Measure plug or socket.",
+        [
+          "Pick the axis",
+          "Click blue at the mouth and orange at the bottom. On a plug start at the shoulder and finish at the tip. Adjust the center coordinates below the drawing."
+        ],
+        [
+          "Measure across",
+          "Enter the bore ID or plug OD. To measure on the drawing, pick opposite straight edges at the green marks. Enter the wall for a socket."
+        ],
+        [
+          "Check the depth",
+          "Use a top view to set the lateral change. In the example, a 13.952 mm side projection corresponds to a 14 mm bore. Check the stop gap and cut center."
+        ],
+        "Use measured socket stores a draft. Confirm the scale, side and depth before applying it. Use Hardware fit to check engagement and confirm measured ends."
+      ],
+      [
+        "hardwareTop",
+        "Move stays and check at 1:1",
+        "Stays  /  Joints  /  Hardware fit  /  Top",
+        "Open Hood practice and select Top. C is the chainstay and S is the seatstay. The front of the bike points right.",
+        [
+          "Move one reference",
+          "Drag C or S up or down, or drag its box. In moves toward the wheel. The forward and vertical coordinates stay fixed. Compare the reference and landing."
+        ],
+        [
+          "Compare both views",
+          "Select Map to see the two hood footprints. For a plug or socket, select Position. A red X marks intersecting tube walls on paired square ends."
+        ],
+        [
+          "Check against the part",
+          "Use 1:1 check. Print at 100%. Check 100 mm across and 50 mm vertically. Lay each part outside face up on its own sheet. Check both views."
+        ],
+        "The plug and socket pair check stops at the end of the available straight or 25 mm past engagement. Check the remaining assembly separately. Placement only."
       ]
     ]
   ]

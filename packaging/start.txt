@@ -23,7 +23,21 @@ or Socket practice for a bore. In Stays > Joints > Hardware fit, try
 3D landing, Match yoke axis and Trial PDF. See Hood-practice and
 Socket-practice in Samples for both Letter and A4 hardware sheets.
 
-Stays > Joints > Locate hardware points opens a drawing, STEP, STL or OBJ.
+Choose Top to drag C or S toward or away from the wheel. A red X on
+two square ends marks an intersection of the tube walls near the dropout.
+Check both hands, the remaining tube lengths and the part independently.
+
+Use 1:1 check for a paper comparison. Print at 100%. Verify 100 mm across
+and 50 mm vertically. Use the outside face up. Try Hood-check or
+Socket-check in Samples. These drawings omit the part body.
+
+Stays > Joints > Locate hardware points opens a side view or a CAD part.
+Try Samples/Round-hood-tracing.dxf or Try a round hood. Mark the axle.
+Select Trace a hood. Pick the lower outer arc or mark three points on it.
+To measure a socket, choose Chainstay yoke and Try a socket. Pick the BB
+bore, click Measure plug or socket and follow blue, then orange. Confirm
+the sideways change from a top view. See Quick start.pdf pages 108-110.
+
 Try Samples/Practice hood.step. Use the 12 mm bore as the axle center,
 then assign the 36 mm outer cylinder to each stay. For these examples
 set Datum from hub to -14 mm. Apply and review fit.
@@ -45,9 +59,9 @@ Use Head badge for a separate SVG, PNG, JPEG or WebP mark. Try Crest.svg
 from Samples, then Inspect badge in 3D to see the front of the tube.
 
 Use Stays > Joints > Locate hardware points for custom dropouts and yokes.
-Open a flat drawing or an STL or OBJ projection. Confirm scale and depth.
-The bike saves the attachment dimensions. Check the mating surface separately.
-See Quick start.pdf page 105.
+Open a flat drawing or a STEP, STL or OBJ projection. Confirm scale and depth.
+A 3D model is optional. Check the mating surface separately.
+See Quick start.pdf pages 105-110.
 
 SUSPENSION MOCK-UPS
 
@@ -87,7 +101,7 @@ plates need RC14 or later. An opening in a rocker needs RC15 or later.
 Extended bearing rings and axle trials need RC17 or later.
 Custom arms or non-drive arm cable anchors need RC18 or later.
 Stay plug and socket contacts, split or locked yokes, a separate F
-offset and hood edge reserves require RC20 and project version 9.
+offset and hood edge reserves need RC20 or later and project version 9.
 A saved 3D reference travels with your .velo file. Remove sensitive
 geometry from a copy before sharing it.
 A supplier number on a moving tube requires RC19 or later.

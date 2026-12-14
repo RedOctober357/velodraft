@@ -1,6 +1,6 @@
 # Custom dropouts and yokes
 
-[Locate a part](framebuilders-guide.md#topic-hardwarepoints) · [Land a stay](framebuilders-guide.md#topic-hardwarefit) · [Plug or socket](framebuilders-guide.md#topic-hardwareends) · [AI workflow](#ai-workflow)
+[Trace an arc](#trace-a-round-hood) · [Measure a joint](#measure-a-plug-or-socket) · [Print at 1:1](#print-a-full-size-hardware-check) · [Locate a part](framebuilders-guide.md#topic-hardwarepoints) · [Land a stay](framebuilders-guide.md#topic-hardwarefit) · [Plug or socket](framebuilders-guide.md#topic-hardwareends) · [AI workflow](#ai-workflow)
 
 In a **hardtail** open **Stays → Joints → Hardware fit**. End **A** is the dropout. End **B** on a chainstay is the yoke when enabled. Select **Chainstay A**, **Seatstay A** or **Yoke B**, then **Drive** or **Non-drive**. You can work from dimensions alone. To locate the part from CAD first, open **Stays → Joints → Locate hardware points**.
 
@@ -10,6 +10,67 @@ In a **hardtail** open **Stays → Joints → Hardware fit**. End **A** is the d
 | A male spigot | Plug | OD, length from shoulder to tip, shoulder gap and axis | A square tube slides over the plug. The tightest bore along the overlap limits the fit. |
 | A female counterbore | Socket | Bore ID, wall, usable depth to the stop, bottom gap and axis | A square tube slides inside the bore. The largest outside section along the overlap limits the fit. |
 | A construction center | Point only | Three coordinates for the stay end | Lays out a centerline. A point alone supplies no joining surface. |
+
+## Trace a round hood
+
+Open **Stays → Joints → Locate hardware points**. Choose **Try a round hood** for the blue and orange exercise or open [Round-hood-tracing.dxf](../packaging/Round-hood-tracing.dxf) from **Samples**. The example has two separate 36 mm outer surfaces. These are training dimensions.
+
+1. Set the direction of the front wheel. Verify millimeters or mark both ends of a known distance. Click the center of the axle bore at the left. Set the slot position on the bike to match the drawing.
+2. Choose **Trace a hood → Chainstay**. For DXF, click the lower **outer** arc or select it in **DXF arc**. The outer diameter should read 36 mm. Selecting the 32 mm inner edge would give the wrong saw. To pick by hand, click one end, a point along the outside and the opposite end. Hold Alt for a free pick. The middle point determines which way around the arc runs.
+3. If the diameter is known, select **Hold a known diameter**. This uses the two endpoints and the middle witness to choose a circle of that diameter. Check **Center moved** and **Largest miss**. Up to 29 extra points test the edge without changing the circle. A chord longer than the specified diameter cannot fit.
+4. For the practice chainstay enter 28 mm usable width, 2 mm wall and −23 mm inner edge. This places the inner edge 23 mm toward the wheel from the hub face. **Through center** starts the stay through the cylinder center at mid-width. **Keep points** preserves existing construction coordinates and depth.
+5. Click **Use traced hood**. Use **Place on arc** or **Center** in the chainstay row. Recheck the actual landing, width and arc margins and any red marks. Repeat for the upper seatstay hood. Choose **Both** only when both stays meet the same cylinder.
+6. Use **Apply & review fit** to inspect the draft before accepting measurements. The source drawing and pick history stay local to the measuring window. Save a copy of the source yourself for later comparison.
+
+![An exact DXF outer arc and calibrated axle reference](images/traceHood.png)
+
+The **DSO-22** shortcut fills the nominal 34.925 mm diameter, 22 mm width and 2 mm wall. Measure the arc endpoints, depth and actual available material independently. Changing a slider position requires checking the axle datum against the source view again.
+
+### Flat DXF scope
+
+Use a text DXF up to 4 MB, with the installed side view in model space. Verify the file unit hint against a second known dimension or calibrate two points manually. Use LINE, CIRCLE, ARC, LWPOLYLINE and ordinary 2D POLYLINE geometry. A curved polyline segment can turn either way, including more than half a circle. Check the import notes. Explode blocks and flatten tilted geometry in your CAD program if needed. Paper space, hidden layers, annotations and unsupported entities can be left out. Binary DXF and DWG require conversion first.
+
+The reader follows Autodesk’s [arc angle and plane convention](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-0B14D8F1-0EBA-44BF-9108-57D8CE614BC8.htm), [vertex bulge definition](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-0741E831-599E-4CBF-91E1-8ADBCFD6556D.htm), [lightweight polyline fields](https://help.autodesk.com/cloudhelp/2020/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm) and [drawing units](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DXF/files/GUID-A85E8E67-27CD-4C59-BE61-4DC9FADBE74A.htm).
+
+## Measure a plug or socket
+
+For a dropout choose the stay first. For a yoke select **Chainstay yoke**. In the built-in **Try a socket** exercise, click the BB bore center on the right, select **Measure plug or socket**, then pick the blue and orange centers.
+
+| Joint | First point | Second point | Diameter | Where the cut is |
+|---|---|---|---|---|
+| Plug | Shoulder | Tip | Outside of plug | Shoulder toward tip by the stop gap |
+| Socket | Mouth | Bottom | Inside of bore | Bottom back toward mouth by the stop gap |
+
+Type exact forward and up dimensions in the table. Enter the diameter from the part or choose **Pick diameter on drawing** and mark opposite straight edges. The perpendicular distance across the centerline is used even when the two picks are staggered. Bevels and perspective change the apparent width. For a socket, measure wall thickness separately.
+
+A side view cannot give sideways depth. Use **Across the bike** to tell the app whether the second point is in the same plane, closer to the center or farther out. Enter the actual sideways change, or edit the second lateral coordinate. On a dropout, **In from face** is positive toward the wheel. On a yoke, **From center** is positive outward. **Swap** exchanges both centers including their lateral coordinates.
+
+The practice plug is 17.938 mm long in the side view and 18 mm on axis. The practice socket shows 13.952 mm in projection and is 14 mm deep. In each case true length is the square root of projected length squared plus sideways change squared. Compare the cut center with the first and second points. **Use measured plug** or **Use measured socket** stages the measurement. Check for any existing joint it will replace. A measured yoke is fixed to the BB. Check both hands in Hardware fit before confirming.
+
+![Edit mouth and bottom coordinates and inspect the physical cut center](images/traceJoint.png)
+
+## Move a stay sideways
+
+Choose **Hardware fit → Top**. The front wheel points right and the shaded axle indicates the wheel side. Drag **C** for the chainstay or **S** for the seatstay. If the projections overlap, drag the labeled boxes on the right. This changes only lateral depth. **Ref** is the construction point. **Land** is the centerline intersection with the hood. **Cut** is the center of a square tube end. These readings can differ.
+
+![Move references in from the hub face and inspect both landings](images/hardwareTop.png)
+
+With two plug or socket ends on one dropout, **Tube pair** checks the two first straights from their physical cuts. It covers the engagement plus up to 25 mm, limited by available straight length. A separating plane gives a conservative lower bound on the gap. A red X identifies a point inside both modeled round tube walls. Both stays are held. The two distances locate that point along each tube. If the straight sections cannot be separated and no overlap is proven, check the fit manually. Oval and formed stock get outer bounds only. Near tangencies can fall between samples.
+
+This local check excludes the remaining tubes, hardware body, welds and tool access. For two stays on the same hood, check the unrolled footprints and neighbor gap in **Map**. Different hoods still need an independent assembly check.
+
+## Print a full-size hardware check
+
+In **Hardware fit**, **1:1 check** prints the current trial without applying it. For an applied design choose **Export → Hardware checks · 1:1** or include that section in a workshop packet. **Trial PDF** and **Dropouts & yokes** contain the dimensions and section views.
+
+- Print at actual size. Verify 100 mm horizontally and 50 mm vertically. If tiled, match the crosses. Keep both scale checks with the drawing.
+- Set the part outside face up. The drive side has the front to the right. The non-drive view is mirrored, with the front to the left. The top view always has the front to the right.
+- Match the axle and hub face, or BB and frame center plane. Check the insert position. The ring is a reference or face and the dot is the actual landing or cut. The sheet shows the measured interfaces and omits the body outline. Use it to compare placement only.
+
+| Example | Letter | A4 |
+|---|---|---|
+| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Hood-check-A4.pdf) |
+| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Socket-check-A4.pdf) |
 
 ## Try the fitted examples
 
@@ -92,7 +153,8 @@ Shared yoke settings apply to both chainstays unless **Drive side only** is on. 
 | Outlined SVG | Keep visible geometry as simple vector paths, circles and ellipses. Convert labels to outlines or remove them. Verify any physical page size shown in the app. |
 | PNG, JPEG or WebP | Export a flat side view without perspective. Include two identifiable points a known distance apart. Avoid oblique camera photos. |
 | STEP or STP | Keep the local occt-wasm.wasm beside Velodraft.exe. Use the CAD unit scale and verify a second known distance. |
-| DXF or a PDF | Export a supported side view or mesh first. Keep the axle or BB origin visible. |
+| DXF | Use a flat text [model-space view](#flat-dxf-scope), with the correct units and the arc outside edges visible. |
+| PDF | Export a supported side view or mesh first. Keep the axle or BB origin visible. |
 
 - Choose **1 model unit = 1 mm** only after checking units and the displayed overall size. Otherwise type **Known distance** in millimeters and pick both ends of that span. A long reference reduces sensitivity to click position. Check a second dimension independently.
 - STL accepts binary or ordinary ASCII facets. OBJ uses vertex positions and triangle or quad faces, including relative indices. Materials and external files are ignored. Export triangles for complex faces. The import limits are 16 MB and 200,000 triangles, 512 KiB for static SVG and 12 MB for an image. Simplify dense meshes before importing.
@@ -112,6 +174,12 @@ In **Library → My presets** choose **Dropout pair**, **Chainstay yoke** or **S
 **Store model with preset** keeps an optional copy in the local hardware library. On the destination bike **Include saved model** starts off. Choose it if you want the triangles too. Review every contact again, including the opposite leg and any asymmetric dimensions. **Ctrl+Z** undoes the transfer.
 
 ## AI workflow
+
+RC21 includes two read-only measurement previews. Start with a private copy. For calibrated side points, call [trace_hood](mcp-tools.md#trace_hood) and check the fitted body coordinates against the measured loss at each witness. At a slot, use the actual insert position. For two 3D centers, use [trace_joint](mcp-tools.md#trace_joint). This tool accepts coordinates in millimeters. The AI host reads the source drawing or obtains the measurements from the builder.
+
+For example, a yoke shoulder at (−96, 12, 48) and plug tip at (−108, 16, 51) give a length of 13 mm. A 0.25 mm gap leaves 12.75 mm of engagement. The shoulder is 96 mm behind the BB. This is an independent arithmetic example, separate from the 18 mm practice part.
+
+Inspect the returned hand scope, replacement list and draft patch. A positive Z is outward from the hub face at A or outward from the frame center at B on either hand. The editor's **In from face** field uses the opposite sign. For two square ends inspect the optional `pair` result in `hardware_fit`. A `point` indicates tube wall overlap and both distances are measured along the straight from the respective cuts. A `gapBound` is a lower bound for the reported spans only. If neither is available, flag the pair for review.
 
 Use `get_design` with `{"group":"stayJoints"}` to read both arrays and any source socket measurements. Ask `hardware_fit` with `{}` to see the current state. Check `referenceA` and `referenceB` against the resulting `a` and `b`. A draft can have a developed length while its tip span is withheld.
 

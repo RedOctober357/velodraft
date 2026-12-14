@@ -89,18 +89,21 @@ export function projectCylinders(mesh:HardwareMesh,parts:Surface[],q:Projection)
  })
 }
 export type SeatPick={n:number,kind:'hood'|'plug'|'socket',useB:boolean,wall:number}
-export type Feature={pick:SeatPick,pin:V,od:number,width:number,inner:number,clock:number,arc:number,elevation:number,splay:number}
+export type Feature={pick:SeatPick,pin:V,gap?:number,bodyCenter?:{x:number,y:number},od:number,width:number,inner:number,clock:number,arc:number,elevation:number,splay:number}
 export type Seats=Partial<Record<'cs'|'ss',Feature>>
-export function seatPick(c:Cylinder,pick:SeatPick,reverse:boolean,yoke:boolean):Feature{
- const {kind,useB}=pick
- const pin=kind==='hood'?c.midpoint:useB?c.b:c.a
- const vec=sub(useB?c.a:c.b,pin)
+export function seatAxis(pin:V,end:V,scale:number,kind:SeatPick['kind'],reverse:boolean,yoke:boolean){
+ const vec=sub(end,pin)
  // A male projection points out of the part. For a counterbore the tube
  // comes out at the mouth, opposite the direction toward the bottom.
  // X and Y are drawing units for the picker. Depth already uses mm.
- const d=mul(pt((reverse?-1:1)*vec.x*c.scale,-vec.y*c.scale,vec.z),kind==='socket'?-1:1)
+ const d=mul(pt((reverse?-1:1)*vec.x*scale,-vec.y*scale,vec.z),kind==='socket'?-1:1)
+ return {elevation:round(Math.atan2(d.y,yoke?-d.x:d.x)/rad),splay:round(Math.atan2(d.z,Math.hypot(d.x,d.y))/rad)}
+}
+export function seatPick(c:Cylinder,pick:SeatPick,reverse:boolean,yoke:boolean):Feature{
+ const {kind,useB}=pick
+ const pin=kind==='hood'?c.midpoint:useB?c.b:c.a
  return {pick,pin,od:c.od,width:c.width,inner:round(Math.min(c.a.z,c.b.z)),clock:c.clock,arc:c.arc,
-   elevation:round(Math.atan2(d.y,yoke?-d.x:d.x)/rad),splay:round(Math.atan2(d.z,Math.hypot(d.x,d.y))/rad)}
+   ...seatAxis(pin,useB?c.a:c.b,c.scale,kind,reverse,yoke)}
 }
 export function applySeats(mapped:ReturnType<typeof mapHardware>,doc:Doc,seats:Seats,yoke:boolean){
  if(!mapped)return
@@ -118,11 +121,12 @@ export function applySeats(mapped:ReturnType<typeof mapHardware>,doc:Doc,seats:S
    if(kind==='hood'){
       if(yoke)throw Error('Use a plug or socket for a chainstay yoke.')
       if(wall<.1||2*wall>=c.od)throw Error('Check the measured hood wall.')
-      const {x,y}=bodyPoint(g,id)
+      const {x,y}=c.bodyCenter??bodyPoint(g,id)
       part={id,x,y,clock:delta(c.clock-(g.sliderModel==='fixed'?0:g.sliderAxis)),od:c.od,
-        width:c.width,arc:c.arc,inner:c.inner,thickness:wall,reserve:0,draft:true}
+        width:c.width,arc:c.arc,inner:c.inner,thickness:wall,reserve:doc.design.hoods?.find(h=>h.id===id)?.reserve??0,draft:true}
    }else{
-      part={id,kind,end,diameter:c.od,depth:c.width,datum:'part',gap:0,tubeLimit:0,wall:kind==='plug'?0:wall,
+      const existing=doc.design.stayJoints?.find(j=>j.id===id&&j.end===end&&j.kind===kind)
+      part={id,kind,end,diameter:c.od,depth:c.width,datum:'part',gap:c.gap??0,tubeLimit:existing?.tubeLimit??0,wall:kind==='plug'?0:wall,
         name:'',axis:{elevation:c.elevation,splay:c.splay},draft:true}
    }
    d=setHardware(d,id,end,pair,part)

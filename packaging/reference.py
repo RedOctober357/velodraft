@@ -54,6 +54,11 @@ async def run(client):
     # Exercise the same draft-only, reversible hardware workflow as the guide.
     fixed=await call('hardware_fit',**examples['hardware_fit'])
     assert not fixed['fits'] and len(fixed['rows'])==4
+    measured=await call('trace_joint',**examples['trace_joint'])
+    assert measured['depth']==13 and measured['engagement']==12.75
+    assert all(j['draft'] for j in measured['patch']['stayJoints'])
+    trace=await call('trace_hood',**examples['trace_hood'])
+    assert trace['peakError']<1e-8 and trace['body']['od']==36 and trace['arc']==180
     pad=await call('preview_flange',**examples['preview_flange'])
     await call('patch_design',patch=pad['patch'])
     landing=await call('hardware_fit',landing={'id':'cs','angle':2.5,'out':2,'back':12})

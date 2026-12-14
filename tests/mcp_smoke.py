@@ -198,6 +198,24 @@ async def run(exe):
                 await call('undo_change')
                 assert (await call('get_design',group='g'))['g']['csRoot']==g['csRoot']
                 pad=dict(id='cs',od=38.1,width=40,inner=-12,x=g['csEndX'],y=g['csEndY'],clock=0,arc=150,thickness=2)
+                assert next(t for t in listed.tools if t.name=='trace_hood').annotations.readOnlyHint
+                assert next(t for t in listed.tools if t.name=='trace_joint').annotations.readOnlyHint
+                centers=dict(id='cs',end='B',kind='plug',face=[-96,12,48],limit=[-108,16,51],diameter=17.04,gap=.25)
+                c=await call('trace_joint',**centers)
+                assert c['depth']==13 and c['engagement']==12.75 and c['affected']==['cs','csL']
+                assert len(c['fits'])==2 and all(j['draft'] for j in c['patch']['stayJoints'])
+                socket=await call('trace_joint',**{**centers,'kind':'socket','limit':[-84,8,45],'diameter':19.2,'wall':1.9})
+                assert socket['axis']==c['axis'] and socket['sideChange']==-3
+                await call('trace_joint',**{**centers,'id':'ss'},fail=True)
+                await call('trace_joint',**{**centers,'limit':[-87,8]},fail=True)
+                assert not (await call('hardware_fit'))['fits']
+                marks=[[22,-18],[40,0],[22,18],[32.8,14.4]]
+                fit=await call('trace_hood',points=marks,diameter=36)
+                assert fit['peakError']<1e-7 and fit['body']['od']==36 and fit['arc']==180
+                assert fit['center']['x']==22 and fit['center']['y']==0
+                await call('trace_hood',points=marks,diameter=30,fail=True)
+                await call('trace_hood',points=[[1,3],[1,5],[1,7]],fail=True)
+                assert (await call('get_design',group='hoods'))['hoods']==[]
                 view=await call('preview_flange',pad=pad,mirror=True)
                 assert len(view['preview'])==2 and view['patch']['hoods'][0]['draft']
                 await call('patch_design',patch=view['patch'])

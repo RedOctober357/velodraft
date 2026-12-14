@@ -37,6 +37,10 @@ def verify(folder):
     assert hashlib.sha256((folder/'occt-wasm.wasm').read_bytes()).hexdigest()=='b57f8cb0e6c4ff33d69f589c6cae048eeba6283d3107490a4fa759ca185dfc1f'
     notice=(folder/'Third-party notices.txt').read_text(encoding='utf-8')
     assert 'Open CASCADE exception (version 1.0)' in notice and 'Velodraft-STEP-source-5.27.0.zip' in notice
+    assert (folder/'Samples'/'Round-hood-tracing.dxf').read_bytes()==(root/'packaging'/'Round-hood-tracing.dxf').read_bytes()
+    for part in ('Hood','Socket'):
+        for paper in ('A4','Letter'):
+            assert (folder/'Samples'/f'{part}-check-{paper}.pdf').read_bytes().startswith(b'%PDF-')
     for name in ('Practice hood','Practice plug yoke','Practice socket yoke'):
         part=(folder/'Samples'/(name+'.step')).read_text(encoding='utf-8')
         assert part.startswith('ISO-10303-21;') and 'END-ISO-10303-21;' in part and 'CYLINDRICAL_SURFACE' in part
@@ -95,8 +99,8 @@ def release(scratch,dest):
     run(py,'packaging/notices.py',folder/'Third-party notices.txt')
     run('node','packaging/samples.mjs',examples,folder/'Samples')
     run('node','packaging/hardware-models.mjs',folder/'Samples')
-    for logo in ('Crest.svg','Ridge.svg'):
-        shutil.copyfile(root/'packaging'/logo,folder/'Samples'/logo)
+    for sample in ('Crest.svg','Ridge.svg','Round-hood-tracing.dxf'):
+        shutil.copyfile(root/'packaging'/sample,folder/'Samples'/sample)
     run('node','research/pivots/study.mjs',folder/'Samples'/'Pivot-bearings.pdf')
     shutil.copyfile(root/'research'/'pivots'/'survey.csv',folder/'Samples'/'Pivot-bearings.csv')
     ref=root/'research'/'horst'/'reference'

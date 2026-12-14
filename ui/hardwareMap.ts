@@ -1,3 +1,4 @@
+import {axlePoint} from './hardwareFit'
 import type {Patch,Scene,V} from './types'
 import {dot,sub,xy,pt,perp,unit,rot,rad,len,mul,clamp} from './math'
 
@@ -5,7 +6,7 @@ export type Location='start'|'end'|'zero'|'cs'|'ss'
 export type Marks=Partial<Record<Location,V>>
 export type HardwareInput={
  yoke:boolean, left:boolean, reverse:boolean, driveOnly:boolean,
- csInset:number, ssInset:number, width:number, marks:Marks, scale:number, precision?:boolean, fixed?:boolean
+ csInset:number, ssInset:number, width:number, marks:Marks, scale:number, precision?:boolean, fixed?:boolean, keepXY?:Partial<Record<'cs'|'ss',boolean>>
 }
 export type Located={id:string,point:V,depth:number}
 
@@ -44,10 +45,13 @@ export function mapHardware({doc,s}:Scene,q:HardwareInput){
    for(const role of ['cs','ss'] as const){
      const pin=q.marks[role]
      if(!pin)continue
-     const p=coords(pin),depth=role==='cs'?q.csInset:q.ssInset
+     const keep=q.keepXY?.[role]
+     const p=keep?xy(axlePoint(g,role+(left?'L':''))):coords(pin)
+     const depth=role==='cs'?q.csInset:q.ssInset
      if(depth>=g.hubWidth/2)throw Error('The inset reaches the bike center plane. Check the hub face reference.')
      const key=left?(role==='cs'?'leftCs':'leftSs'):role
-     Object.assign(patch.g!,{[key+(left?'X':'EndX')]:p.x,[key+(left?'Y':'EndY')]:p.y,[key+'Inset']:depth})
+     if(!keep)Object.assign(patch.g!,{[key+(left?'X':'EndX')]:p.x,[key+(left?'Y':'EndY')]:p.y})
+     Object.assign(patch.g!,{[key+'Inset']:depth})
      const id=role+(left?'L':'')
      points.push({id,point:p,depth})
      affected.add(id)

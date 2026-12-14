@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.20"
+    "version": "1.0.0-rc.21"
   },
   "protocolVersion": "2025-11-25",
   "instructions": "Use new_bike, load_project or read_open_bike for design work. For anonymous packet checks, call packet_review directly. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
@@ -6014,6 +6014,127 @@
           }
         },
         "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "trace_joint",
+      "description": "Preview two measured centers for a hardtail stay. For a plug, face is the shoulder and limit is the tip. For a socket, face is the mouth and limit is the bottom. Both points are [X,Y,Z] in mm. X forward and Y up from the current axle at A or BB at B. Z is outward on the chosen hand, from the hub face at A or bike center at B. Returns a draft patch, shared hand scope, removed hoods and fit checks. It does not change the bike.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "diameter": {
+            "description": "Plug OD or socket ID.",
+            "maximum": 300,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "end": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "face": {
+            "items": {
+              "maximum": 2000,
+              "minimum": -2000,
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "gap": {
+            "description": "Clearance before the hard stop.",
+            "maximum": 300,
+            "minimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "enum": [
+              "cs",
+              "csL",
+              "ss",
+              "ssL"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "plug",
+              "socket"
+            ]
+          },
+          "limit": {
+            "items": {
+              "maximum": 2000,
+              "minimum": -2000,
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "wall": {
+            "description": "Required for a socket. Omit for a plug.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "end",
+          "kind",
+          "face",
+          "limit",
+          "diameter"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "trace_hood",
+      "description": "Fit a cylindrical hood in a calibrated, upright side view of the current hardtail. Use mm from the current axle, X forward and Y up. Returns the axle center offset and body fields for preview_flange. Measure width, inner and thickness independently. Extra points check the selected arc without moving it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "diameter": {
+            "description": "Optional known hood OD. Holds the two edges fixed and reports the middle point error.",
+            "maximum": 300,
+            "minimum": 2,
+            "type": "number"
+          },
+          "points": {
+            "description": "First edge, a point on the curve, other edge, then optional check points, all [x,y].",
+            "items": {
+              "items": {
+                "maximum": 2000,
+                "minimum": -2000,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 32,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "points"
+        ],
         "type": "object"
       },
       "annotations": {

@@ -214,6 +214,19 @@
     "dieClock": 270
   },
   "hardware_fit": {},
+  "trace_joint": {
+    "id": "cs",
+    "end": "B",
+    "kind": "plug",
+    "face": [-96,12,48],
+    "limit": [-108,16,51],
+    "diameter": 17.04,
+    "gap": 0.25
+  },
+  "trace_hood": {
+    "points": [[22,-18],[40,0],[22,18],[32.8,14.4]],
+    "diameter": 36
+  },
   "preview_flange": {
     "pad": {
       "id": "cs",

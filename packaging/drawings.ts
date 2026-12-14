@@ -34,6 +34,7 @@ import {armPacket} from '../ui/print/armTraveler'
 import {newJob,prepareJob} from '../ui/jobs'
 import {armNeed,rackPlan,newLot,stockCSV} from '../ui/rack'
 import {guideNote} from '../ui/shop'
+import {partChecks} from '../ui/print/partChecks'
 import {hardwareSheets} from '../ui/print/hardware'
 import {guideArchive} from '../ui/guideKit'
 import {guideJob} from '../ui/print/packet'
@@ -110,7 +111,11 @@ async function build(){
    const s=solve(doc),pats=call('patterns',{design:doc.design})
    if(s.issues.length||s.stayJoints.length!==2||!s.stayJoints.every(f=>!f.holds.length))throw Error('Check '+name)
    for(const paper of ['Letter','A4']){
-     const pages=hardwareSheets({...ctx,s,doc,pats,print:{...ctx.print,paper}},pats)
+     const trial={...ctx,s,doc,pats,print:{...ctx.print,paper}}
+     const pages=hardwareSheets(trial,pats)
+     const check=partChecks(trial,pats)
+     if(check.length!==4||!check.every(p=>p.tile?.down===1&&p.tile.across===1))throw Error('Check full-size '+name+' on '+paper)
+     await save(key+'-check-'+paper+'.pdf',await pdfFile(check,doc,name+' hardware checks'))
      if(pages.length!==6)throw Error('Incomplete hardware sheets for '+name)
      await save(key+'-practice-'+paper+'.pdf',await pdfFile(pages,doc,name))
    }

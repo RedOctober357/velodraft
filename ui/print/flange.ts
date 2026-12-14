@@ -5,7 +5,7 @@ import {sliderName} from './slider'
 import {section,skinPoint} from '../scene/model'
 import {hoodSamples,checkLabel,unmatched} from '../modelContact'
 import {referenceAt} from '../scene/reference'
-import {bodyPoint,contactMargin} from '../hardwareFit'
+import {bodyPoint,contactMargin,arcWord} from '../hardwareFit'
 import {odName} from '../stock'
 
 export type FlangeResult={pat:Pattern&{hood:HoodReport},developed:number,tip?:number}
@@ -20,10 +20,7 @@ export function padSeed(scene:Scene,id:string,strato:boolean):Hood{
    y:strato?(cs?-5.45:5.45):local.y-(g.sliderModel==='fixed'?0:g.sliderLift),
    width,od:34.925,arc:strato?90:120,clock:strato?(cs?-45:45):theta,thickness:2,inner:z-width/2}
 }
-export function arcWord(deg:number){
- const d=((deg+540)%360)-180
- return compact(Math.abs(d),2)+'°'+(Math.abs(d)<.004||Math.abs(d)>179.996?'':d<0?' down':' up')
-}
+export {arcWord} from '../hardwareFit'
 const safe=(v:number)=>fmt(v,2)
 export const padColor=(h:HoodReport,z:number,a:number)=>{
  const margin=h.spec.reserve||0

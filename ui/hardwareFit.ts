@@ -1,5 +1,5 @@
 import type {Design,Doc,G,Hood,HoodReport,Issue,Patch,StayAxis,StayFit,StayJoint,V} from './types'
-import {pt,off,rot,sub,angle,clamp,delta,xy,rad,len,vec,perp,dot,mul} from './math'
+import {pt,off,rot,sub,angle,clamp,delta,xy,rad,len,vec,perp,dot,mul,compact} from './math'
 export type End='A'|'B'
 export type Interface='point'|'hood'|'plug'|'socket'
 export type Landing={angle:number,out:number,back:number,point:V}
@@ -7,6 +7,25 @@ export type Goal={id:string,angle?:number,out?:number,back?:number,center?:boole
 export type HoodView={fit:HoodReport,landing:Landing|null,issue:string|null,approximation:boolean,lo:number|null,hi:number|null}
 export type HardwareRow={body:V,referenceA:V,referenceB:V,a:V,b:V,tangent:V,last:V,odA:number[],odB:number[],gaugeA:number,gaugeB:number,form:boolean,anglesA:StayAxis,anglesB:StayAxis,developed:number|null,tipSpan:number|null,stock:boolean,hood:HoodView|null,receiverA:string,receiverB:string}
 export type HardwareTrial={origin:V,rear:V,angle:number,rows:Record<string,HardwareRow>,fits:StayFit[],issues:Issue[],patch?:Pick<Patch,'g'|'hoods'>}
+export function pairedEnds(f:StayFit){
+ const p=f.pair
+ if(!p)return ''
+ const scope='First '+compact(p.span,2)+' mm here and '+compact(p.otherSpan,2)+' mm on the '+(p.id.startsWith('cs')?'chainstay':'seatstay')
+ if(p.point)return scope+' · X marks the contact in Position and Top.'
+ if(p.gapBound==null)return scope+' · Check the two stays for contact.'
+ const gap=Math.floor(p.gapBound*1000)/1000
+ return scope+' · '+(gap?'At least '+compact(gap,3)+' mm between tubes.':'Less than 0.001 mm of confirmed separation.')
+}
+export function arcWord(deg:number){
+ const d=delta(deg)
+ return compact(Math.abs(d),2)+'°'+(Math.abs(d)<.005||Math.abs(d)>179.995?'':d<0?' down':' up')
+}
+export function depthText(out:number){
+ return Math.abs(out)<.0005?'at hub face':compact(Math.abs(out),3)+' mm '+(out<0?'in':'out')
+}
+export function landingText(a:number,out:number){
+ return arcWord(a)+' · '+depthText(out)
+}
 export const fitKeys=['cs','ss','csL','ssL']
 export const yokeHere=(g:G,id:string)=>g.yoke&&id.startsWith('cs')&&(!g.yokeDs||id==='cs')
 export const fixture=(d:Design,id:string,end:End)=>d.stayJoints?.find(j=>j.id===id&&j.end===end)
@@ -22,12 +41,16 @@ export function paired(d:Design,id:string,end:End){
  return !a&&!b||!!a&&!!b&&JSON.stringify({...a,id:''})===JSON.stringify({...b,id:''})
 }
 const slot=(g:G)=>g.sliderModel==='fixed'?{at:0,up:0,deg:0}:{at:g.sliderPosition,up:g.sliderLift,deg:g.sliderAxis}
-export function bodyPoint(g:G,id:string){
+export function axlePoint(g:G,id:string){
  const left=id.endsWith('L')&&g.asymmetric,cs=id.startsWith('cs')
  const [x,y,z]=left?cs?[g.leftCsX,g.leftCsY,g.leftCsInset]:[g.leftSsX,g.leftSsY,g.leftSsInset]:cs?[g.csEndX,g.csEndY,g.csInset]:[g.ssEndX,g.ssEndY,g.ssInset]
- const {at,up,deg}=slot(g)
- return off(rot(pt(x,y,-z),-deg),-at,-up)
+ return pt(x,y,-z)
 }
+export function toBody(g:G,p:V){
+ const {at,up,deg}=slot(g)
+ return off(rot(p,-deg),-at,-up)
+}
+export function bodyPoint(g:G,id:string){return toBody(g,axlePoint(g,id))}
 export function setBody(g:G,id:string,q:V){
  const {at,up,deg}=slot(g)
  const {x,y,z}=rot(off(q,at,up),deg)
