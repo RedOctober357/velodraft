@@ -3380,6 +3380,14 @@
     "pairedPreview": {
       "bearingCount": 8,
       "belowTarget": 0,
+      "hardwareMass": {
+        "bearings": 96.72,
+        "eyes": 42.0,
+        "legacy": false,
+        "pivots": 64.0,
+        "scaledCount": 4,
+        "total": 202.72
+      },
       "holds": [],
       "layout": "horst",
       "next": "Read the holds, then preview_changes with patch before any private change. Use the desktop Rockers tab for a 1:1 paper mock-up and DXF.",
@@ -3421,9 +3429,11 @@
           "code": null,
           "count": 2,
           "drive": 30.0,
+          "gramsEach": 11.0,
           "id": "A",
           "inner": 54.0,
           "left": 30.0,
+          "massSource": "scaled",
           "outer": 66.0,
           "paired": false
         },
@@ -3437,9 +3447,11 @@
           "code": null,
           "count": 2,
           "drive": 68.0,
+          "gramsEach": 11.0,
           "id": "B",
           "inner": 130.0,
           "left": 68.0,
+          "massSource": "scaled",
           "outer": 142.0,
           "paired": false
         },
@@ -3453,9 +3465,11 @@
           "code": "3802",
           "count": 2,
           "drive": 41.5,
+          "gramsEach": 10.51,
           "id": "C",
           "inner": 76.0,
           "left": 41.5,
+          "massSource": "Enduro",
           "outer": 90.0,
           "paired": true
         },
@@ -3469,9 +3483,11 @@
           "code": "6902",
           "count": 2,
           "drive": 41.5,
+          "gramsEach": 15.85,
           "id": "D",
           "inner": 76.0,
           "left": 41.5,
+          "massSource": "Enduro",
           "outer": 90.0,
           "paired": true
         }
@@ -3740,9 +3756,11 @@
                 "code": "6902",
                 "count": 2,
                 "drive": 41.5,
+                "gramsEach": 15.85,
                 "id": "D",
                 "inner": 76.0,
                 "left": 41.5,
+                "massSource": "Enduro",
                 "outer": 90.0,
                 "paired": true
               },
@@ -3797,9 +3815,11 @@
                 "code": "3802",
                 "count": 2,
                 "drive": 41.5,
+                "gramsEach": 10.51,
                 "id": "C",
                 "inner": 76.0,
                 "left": 41.5,
+                "massSource": "Enduro",
                 "outer": 90.0,
                 "paired": true
               },
@@ -5326,6 +5346,14 @@
             "width": 30.0
           }
         ],
+        "hardwareMass": {
+          "bearings": 88.0,
+          "eyes": 42.0,
+          "legacy": false,
+          "pivots": 64.0,
+          "scaledCount": 8,
+          "total": 194.0
+        },
         "holds": [],
         "pivots": [
           {
@@ -5338,9 +5366,11 @@
             "code": null,
             "count": 2,
             "drive": 30.0,
+            "gramsEach": 11.0,
             "id": "A",
             "inner": 54.0,
             "left": 30.0,
+            "massSource": "scaled",
             "outer": 66.0,
             "paired": false
           },
@@ -5354,9 +5384,11 @@
             "code": null,
             "count": 2,
             "drive": 68.0,
+            "gramsEach": 11.0,
             "id": "B",
             "inner": 130.0,
             "left": 68.0,
+            "massSource": "scaled",
             "outer": 142.0,
             "paired": false
           },
@@ -5370,9 +5402,11 @@
             "code": null,
             "count": 2,
             "drive": 62.0,
+            "gramsEach": 11.0,
             "id": "C",
             "inner": 118.0,
             "left": 62.0,
+            "massSource": "scaled",
             "outer": 130.0,
             "paired": false
           },
@@ -5386,9 +5420,11 @@
             "code": null,
             "count": 2,
             "drive": 42.0,
+            "gramsEach": 11.0,
             "id": "D",
             "inner": 78.0,
             "left": 42.0,
+            "massSource": "scaled",
             "outer": 90.0,
             "paired": false
           }

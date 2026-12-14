@@ -161,6 +161,8 @@ fn never_substitute_unknown_or_extended_bearings() {
         json!({"banks":{"D":{"bearing":"missing"}}}),
         json!({"banks":{"D":{"bearing":{"id":22,"od":22,"width":6}}}}),
         json!({"banks":{"D":{"bearing":{"id":12,"od":22,"width":6,"width2":5}}}}),
+        json!({"banks":{"D":{"gramsEach":0}}}),
+        json!({"banks":{"D":{"gramsEach":5555}}}),
         json!({"banks":{"D":{"count":4}}}),
         json!({"banks":{"F":{"bearing":"6902"}}}),
         json!({"banks":{"H":{"bearing":"6902"}}}),
@@ -189,10 +191,83 @@ fn never_substitute_unknown_or_extended_bearings() {
             close(bank.bearing.od, b["od"].as_f64().unwrap());
             close(bank.bearing.id, b["id"].as_f64().unwrap());
             close(bank.bearing.width, b["width"].as_f64().unwrap());
+            close(bank.grams_each, b["gramsEach"].as_f64().unwrap());
+            assert_eq!(bank.mass_source, "Enduro");
             n += 1;
         }
     }
     assert_eq!(n, 13);
+}
+
+#[test]
+fn compare_pivot_mass_preserve_legacy_and_clear_stale_scale_readings() {
+    fn total(doc: &Value) -> plates::HardwareMass {
+        let a = config(doc);
+        plates::hardware_mass(&a, &plates::joints(&a))
+    }
+    fn weight(doc: &Value) -> Value {
+        let s = solve_doc(doc).unwrap();
+        json!(s.weights.items)
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|v| v["key"] == "pivotHardware")
+            .unwrap()
+            .clone()
+    }
+    let old = trail("horst");
+    close(total(&old).total, 194.);
+    let changed = patch(&old, json!({"bearingCount":4}));
+    assert!(total(&changed).legacy);
+    close(total(&changed).total, 194.);
+    let a = setup();
+    let h = total(&a);
+    assert_eq!(h.scaled_count, 4);
+    close(h.bearings, 2. * (15.85 + 10.51) + 44.);
+    close(h.total, 202.72);
+    close(weight(&a)["auto"].as_f64().unwrap(), 202.7);
+    let b = patch(
+        &a,
+        json!({"banks":{"A":{"gramsEach":15.},"C":{"gramsEach":10.7}}}),
+    );
+    assert_eq!(normalize(b.clone()).unwrap(), b);
+    assert_eq!(total(&b).scaled_count, 2);
+    close(total(&b).total, 211.1);
+    let c = patch(&b, json!({"banks":{"A":{"count":4}}}));
+    close(total(&c).total, 241.1);
+    assert_eq!(plates::joint(&config(&c), A).mass_source, "entered");
+    close(
+        solve_doc(&c).unwrap().weights.frame - solve_doc(&b).unwrap().weights.frame,
+        30.,
+    );
+    close(
+        solve_doc(&c).unwrap().weights.complete - solve_doc(&b).unwrap().weights.complete,
+        30.,
+    );
+    let d = patch(
+        &c,
+        json!({"bearingWidth":5.,"banks":{"C":{"bearing":"6802"}}}),
+    );
+    let cc = plates::joint(&config(&d), C);
+    assert_eq!(cc.mass_source, "Enduro");
+    close(cc.grams_each, 6.83);
+    assert_eq!(plates::joint(&config(&d), A).mass_source, "scaled");
+    let e = patch(
+        &d,
+        json!({"banks":{"C":{"bearing":"3802","gramsEach":12.5}}}),
+    );
+    let cc = plates::joint(&config(&e), C);
+    assert_eq!(cc.mass_source, "entered");
+    close(cc.grams_each, 12.5);
+    let f = patch(&e, json!({"banks":{"C":{"gramsEach":null}}}));
+    assert_eq!(plates::joint(&config(&f), C).mass_source, "Enduro");
+    let g = patch(&b, json!({"plates":{"enabled":false}}));
+    assert_eq!(plates::joint(&config(&g), C).mass_source, "scaled");
+    let override_doc = update(&a, &json!({"weights":{"pivotHardware":310.}})).unwrap();
+    let w = weight(&override_doc);
+    close(w["grams"].as_f64().unwrap(), 310.);
+    close(w["auto"].as_f64().unwrap(), 202.7);
+    assert_eq!(w["entered"], true);
 }
 #[test]
 fn all_mechanisms_keep_their_xy_motion_and_plate_coordinates() {

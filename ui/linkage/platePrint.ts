@@ -3,7 +3,7 @@ import {pt,off,compact,fmt} from '../math'
 import {C,Sheet,PrintCtx,head,foot,newSheet,table,pageMargin,Box} from '../print/draft'
 import {Report as Book} from '../print/report'
 import {tile} from '../print/tile'
-import {Report,Pair} from './model'
+import {Report,Pair,val} from './model'
 import {Plate,Hole,Side,View,outerRim,oriented,profileBounds,plateWidth,plateHeight,plateIssues,plateStock,bdims,partName,tagFor,
   sides,sideName,faceLabel,rightFace,usedFaces,stackColors,stackParts,bearingGroups} from './plates'
 import {fixtureHint,requirePlates,plateChecks} from './plateExchange'
@@ -210,9 +210,9 @@ function sectionPage(ctx:PrintCtx,p:Plate,r:Report){
  }
  let t=y+row*3
  q.text(m,t+4.3,'Bearing list   /   complete linkage',3.52,C.ink,'bold','start',w*.6)
- q.text(m+w,t+4.3,r.hardware.bearings+' total   /   count this list once',3,C.navy,'bold','end',w*.39)
- t=table(q,m,t+7,w,[['Family',-21],['ID × OD × width',-42],['Pivot locations',-41],['Quantity',17]],
-    parts.map(({joint:j,count,positions})=>[j.code?partName(j):'Dimensions',bdims(j.bearing),positions.join('  /  '),String(count)]),{h:6.5})
+ q.text(m+w,t+4.3,r.hardware.bearings+' total   /   ~ '+val(r.hardware.hardwareMass.bearings,1)+' g   /   count once',3,C.navy,'bold','end',w*.39)
+ t=table(q,m,t+7,w,[['Family',-21],['ID × OD × width',-42],['Pivot locations',-41],['Quantity',17],['Est. g',17]],
+    parts.map(({joint:j,count,positions,grams})=>[j.code?partName(j):'Dimensions',bdims(j.bearing),positions.join('  /  '),String(count),val(grams,1)]),{h:6.5})
  t+=6.1
  const key:[string,string][]=[['Plate',stackColors.plate],['Bearing',stackColors.bearing],['Spacer',stackColors.spacer],['Boss or lug',stackColors.support],['Eye',stackColors.eye],['Axle',stackColors.axle]]
  for(const [i,[name,tone]] of key.entries()){

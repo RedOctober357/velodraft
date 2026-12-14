@@ -41,6 +41,7 @@ export type Report={
  setup:{front:Pair,rear:Pair,frontRadius:number,rearRadius:number,hub:number,forkSag:number,forkTravel:number,ring:number,pitch:number,points:Points},
  bike:Ground[],rows:Row[],sag:Row,travelSag:Row,readings:Row[],gears:{cog:number,values:[Maybe,Maybe][]}[],gaps:Gap[],gapFrames?:Frame[],
  hardware:{eyes:{eye:'E'|'F',gap:number,width:number,spacer:number,bolt:number,trunnion:boolean,grip:number|null,residual:number}[],
+ hardwareMass:{bearings:number,pivots:number,eyes:number,total:number,legacy:boolean,scaledCount:number},
  pivots:Joint[],rockers:Plate[],holds:string[],bars:Bar[],bottom:number,room:number,bearings:number,tubeMass:number,plateMass:number}
 }
 export type Study={a:Assembly,r:Report,scene:Scene}

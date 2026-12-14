@@ -455,6 +455,15 @@
                         "integer",
                         "null"
                       ]
+                    },
+                    "gramsEach": {
+                      "description": "Measured mass of one bearing. Null restores the catalog or scaled estimate. A different part resets the reading.",
+                      "maximum": 5000,
+                      "minimum": 0.01,
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     }
                   },
                   "type": "object"

@@ -32,6 +32,9 @@ export function BankFields({q,browse}:{q:Joint,browse:()=>void}){
      <NumberBox label="Total at pivot" unit="pcs" min={1} max={8} v={q.count} step={1} set={v=>update({count:Math.round(v)})}/>
      {bank?.count!=null&&<button className="rpLink" onClick={()=>update({count:null})}>Reset to {k.bearingCount} per pivot</button>}
    </>}
+   <NumberBox label="Weight each" unit="g" v={q.gramsEach} min={.01} max={5000} step={.1} set={gramsEach=>update({gramsEach})}/>
+   {q.massSource==='entered'?<button className="rpLink" onClick={()=>update({gramsEach:null})}>Clear measured weight</button>:
+    <small>{q.massSource==='Enduro'?'Enduro part weight':'Estimate scaled from 11 g at 12 × 24 × 6 mm'}. Enter the measured weight of one bearing.</small>}
    {example&&<div className="rpSource"><Citation url={example.source}>Enduro · {title(example)}</Citation><small>{example.note}</small></div>}
    <button className="rpLink" onClick={browse}>Compare sizes &amp; frame examples <ArrowRight size={13}/></button>
  </div>
@@ -40,6 +43,7 @@ type PivotsProps={id:string,pick:(id:string)=>void,browse:(code?:string|null)=>v
 export function Pivots({id,pick,browse}:PivotsProps){
  const {a,r,show}=useStudy(),h=r.hardware,q=h.pivots.find(j=>j.id===id)??h.pivots[0]
  const k=a.hardware,{change}=useStudy(),v=useV()
+ const mass=h.hardwareMass,override=v.doc.design.weights?.pivotHardware
  return <div className="rpPivots motionColumns">
   <div className="motionSidebar">
    <Section title={q.id+' · '+nodeName(a,q.id)}>
@@ -54,15 +58,22 @@ export function Pivots({id,pick,browse}:PivotsProps){
   </div>
   <div className="motionScroll">
     <div className="motionPaper">
-     <div className="rpSpread"><h2>Pivot bearings</h2><strong>{h.bearings} total</strong>
-     {h.rockers.length>0&&<Button onClick={()=>{v.setSub('data|bearings');v.setModal('export')}}>Bearing CSV</Button>}</div>
+     <div className="rpSpread"><h2>Pivot bearings</h2><strong>{h.bearings} total · {val(mass.bearings,1)} g</strong>
+     <Button onClick={()=>{v.setSub('data|bearings');v.setModal('export')}}>Bearing CSV</Button></div>
      <p>Select a pivot to change its bearing. All distances in millimeters.</p>
      <div className="rpJointList">{h.pivots.map(j=><button key={j.id} aria-pressed={q.id===j.id} onClick={()=>pick(j.id)}>
       <b className="rpBadge">{j.id}</b>
       <span><b>{nodeName(a,j.id)}</b><small>{j.paired?'One per plate':k.banks?.[j.id]?.bearing?'Individual size':'Shared size'}</small></span>
       <span><b>{j.code?partName(j):k.banks?.[j.id]?.bearing?'Custom':'Shared'}</b><small>{bdims(j.bearing)} mm</small></span>
-      <strong>× {j.count}</strong>
+      <span className="rpWeight"><b>{j.count} × {val(j.gramsEach,2)} g</b><small>{j.massSource==='Enduro'?'Catalog':j.massSource==='entered'?'Measured':'Estimated'}</small></span>
+      <span className="rpWeight"><b>{val(j.count*j.gramsEach,1)} g</b><small>Total</small></span>
      </button>)}</div>
+     <div className="rpWeightTotal">
+      <div className="rpSpread"><b>Pivot and shock hardware</b><b>{val(mass.total,1)} g</b></div>
+      {mass.legacy?<small>Shared setup keeps the original 38 g per pivot and 42 g for both shock mounts. Set a bearing, count or reading at one pivot to use the individual estimates.</small>:
+       <small>{val(mass.bearings,1)} g of bearings plus allowances of {mass.pivots} g for axles and spacers and {mass.eyes} g for both shock mounts. Plates and damper are separate.</small>}
+      {override!=null&&<small>Weights uses your {val(override,1)} g entry for this group.</small>}
+     </div>
     </div>
     <div className="motionPaper">
      <h3>Across the frame</h3>
@@ -124,13 +135,13 @@ export function BearingStudy({id,pick,code,setCode,applied}:Omit<PivotsProps,'br
   </div>
   {!b?<div className="motionLoading">No size matches that search.</div>:<div className="motionScroll" key={b.code+from+term}>
    <div className="motionPaper rpProduct">
-    <div className="rpSpread"><div><h2>{title(b)}</h2><p>{dimensions(b)} mm · {kinds[b.kind]}</p></div>
+    <div className="rpSpread"><div><h2>{title(b)}</h2><p>{dimensions(b)} mm · {kinds[b.kind]}{b.gramsEach!=null?' · '+b.gramsEach+' g each':''}</p></div>
      <Citation url={b.source}>{b.kind==='reference'?'Frame specification':'Enduro reference'}</Citation>
     </div>
     <p>{b.note}</p>
     <div className="rpApply"><Select value={q.id} aria="Apply size at pivot" set={pick} options={p.map(j=>[j.id,j.id+' · '+nodeName(a,j.id)] as const)}/>
      <Button kind="primary" disabled={!available||q.code===b.code} icon={q.code===b.code?Check:undefined} onClick={apply}>{!available?'Reference only':q.code===b.code?'Already at '+q.id:'Use '+b.code+' at '+q.id}</Button></div>
-    <small>{available?'Updates the nominal dimensions at this pivot. Verify the actual part, seats and retention.':'Check the exact drawing. This listing has no automatic seat preset.'}</small>
+    <small>{available?'Sets size and catalog weight at this pivot. Check the actual part, seats and retention.':'Check the exact drawing. This listing has no automatic seat preset.'}</small>
    </div>
    <div className="rpEvidence">
     <div className="rpSpread"><h3>{scope.builds} of {data.builds} {zone?'upper assemblies':'builds'}</h3><b>{scope.lists} of {data.lists} distinct lists · {scope.brands} brands</b></div>

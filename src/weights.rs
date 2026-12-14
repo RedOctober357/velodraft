@@ -306,7 +306,7 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
         add("inserts", "Inserts & bolts", hardware, guess(110., "Pair with adjusters and hanger"))
     }
     if let Some(link) = &d.linkage {
-        use crate::linkage::hardware::{tube_mass,plate_mass,pivots};
+        use crate::linkage::{hardware::{tube_mass,plate_mass},plates};
         if let Ok(p) = link.pose(s.p["rear"]) {
             add("linkStock","Moving link stock",hardware,guess(tube_mass(link,&p,g.hub_width),
                 "Round sections between pivot centers · before coping or machining"));
@@ -320,8 +320,15 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
                 }else{"Paired aluminum plate envelopes with nominal bores".into()};
                 add("rockers","Rocker plates",hardware,guess(plates,note))
             }
-            add("pivotHardware","Pivots & shock hardware",hardware,
-                guess(pivots(link).len() as f64*38.+42.,"Allowance for bearing sets, spacers and eye hardware"));
+            let banks=plates::joints(link);
+            let mass=plates::hardware_mass(link,&banks);
+            let note=if mass.legacy {
+                "Legacy allowance · set a pivot bearing in Rockers for a size-based estimate".into()
+            }else{
+                let scaled=if mass.scaled_count>0{format!(" ({} scaled)",mass.scaled_count)}else{String::new()};
+                format!("{:.1} g bearings{} + {:.0} g axles and spacers + {:.0} g shock mounts",mass.bearings,scaled,mass.pivots,mass.eyes)
+            };
+            add("pivotHardware","Pivots & shock hardware",hardware,guess(mass.total,note));
             add("shock","Rear shock","Suspension",guess(if link.hardware.piggy{580.}else{385.},
                 "Generic allowance · enter actual damper and spring together"));
             if link.idler(){add("idler","Idler & mount","Drivetrain",guess(75.,"Generic allowance"))}

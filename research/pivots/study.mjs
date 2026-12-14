@@ -25,6 +25,9 @@ assert.equal(new Set(groups.map(g=>g.key)).size,16)
 assert.equal(new Set(groups.map(g=>JSON.stringify(combined(g)))).size,15)
 assert.equal(bearings.length,bearingByCode.size)
 assert.equal(bearings.length,17)
+assert.equal(flatPresets.length,13)
+assert.ok(flatPresets.every(b=>Number.isFinite(b.gramsEach)&&b.gramsEach>0))
+assert.deepEqual(bearings.filter(b=>b.gramsEach===null).map(b=>b.code),['608','6906'])
 assert.equal(sample.brands,8)
 assert.equal(groups.reduce((n,g)=>n+count(g)*g.frames.length,0),313)
 assert.deepEqual(sample.rows.slice(0,3).map(({b,builds,lists,brands})=>[b.code,builds,lists,brands]),[['6902',15,8,6],['3802',13,5,3],['6900',11,6,4]])
@@ -49,10 +52,10 @@ for(const g of groups){
 }
 
 const quote=s=>'"'+String(s).replaceAll('"','""')+'"'
-const csv=[['List','Brand','Model','Section','Location','Code','As listed','Quantity','Bore mm','OD mm','Width mm','Overall width mm','Supplier evidence','Source','Locator','Additional evidence','Dimension reference','Reading note']]
+const csv=[['List','Brand','Model','Section','Location','Code','As listed','Quantity','Bore mm','OD mm','Width mm','Overall width mm','Supplier evidence','Source','Locator','Additional evidence','Dimension reference','Reading note','Example bearing','Reference g each (example only)']]
 for(const g of groups)for(const f of g.frames)for(const u of g.uses){
  const b=family(u.code)
- csv.push([g.key,g.brand,f.model,zones[u.zone],u.position,u.code,u.spec,u.qty,b.id,b.od,b.width,b.span,evidence[f.evidence],f.url,g.location,f.support||'',b.source,g.note])
+ csv.push([g.key,g.brand,f.model,zones[u.zone],u.position,u.code,u.spec,u.qty,b.id,b.od,b.width,b.span,evidence[f.evidence],f.url,g.location,f.support||'',b.source,g.note,title(b),b.gramsEach??''])
 }
 const csvBody=csv.map(row=>row.map(quote).join(',')).join('\n')+'\n'
 if(process.argv.includes('--write'))await writeFile(dir+'/survey.csv',csvBody)
@@ -173,9 +176,9 @@ const notes={
 }
 const s608=family('608')
 page('Catalog','Bearing dimensions',
- 'Nominal millimetres. Each row links to a dimensional reference. Enduro models illustrate each size family except the 6906, which comes from RAAW’s frame specification.',
- `<table class="catalog"><thead><tr><th>Reference</th><th>Bore × OD × width</th><th>Type</th><th>Check</th></tr></thead><tbody>
- ${run([...bearings].sort((a,b)=>a.id-b.id||a.od-b.od||a.width-b.width),b=>`<tr><td>${link(b.source,title(b))}</td><td>${dimensions(b)}</td><td>${kinds[b.kind]}</td><td>${notes[b.code]}</td></tr>`)}
+ 'Select a bearing for its source. Millimetres and grams refer to the linked example only. Weigh the actual variant. The 6906 size comes from RAAW’s frame specification.',
+ `<table class="catalog"><thead><tr><th>Reference</th><th>ID × OD × width</th><th>g each</th><th>Type</th><th>Check</th></tr></thead><tbody>
+ ${run([...bearings].sort((a,b)=>a.id-b.id||a.od-b.od||a.width-b.width),b=>`<tr><td>${link(b.source,title(b))}</td><td>${dimensions(b)}</td><td>${b.gramsEach??'—'}</td><td>${kinds[b.kind]}</td><td>${notes[b.code]}</td></tr>`)}
  </tbody></table>
  <h2>Before specifying the part</h2>
  <div class="notes"><p><b>Same numbers, different details.</b> The ${link(references.variants,'Pivot Switchblade Gen 3')} includes standard and extended 6902s. The ${link(references.grease,'single-seal Enduro example')} is for grease injection. Its 1ZS designation does not establish equivalence to Santa Cruz 1ZR.</p>

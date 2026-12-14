@@ -12,6 +12,12 @@ For a first layout, try **6902 at the frame pivot D** and **3802 at the upper st
 - The [Druid V2](https://forbiddenbike.com/wp-content/uploads/2024/11/ForbiddenBikeCo_DruidV2_TechSpecs_V1.2.pdf#page=2) and [Dreadnought V2](https://forbiddenbike.com/wp-content/uploads/2024/04/ForbiddenBikeCo_DreadnoughtV2_TechSpecs.pdf#page=2) use the same bearing counts. Their tables put the 6904 pair in different groups. Both list four 6901s at the Horst pivot, plus two more at the trunnion.
 - Three explicitly named rocker pivot examples span a wide range. [REEB](https://reebcycles.com/products/steezl-bearing-kit) specifies a directional 7903, [RAAW](https://raawmtb.com/en-gb/pages/madonna-v3) a 6002, and [Deviate](https://cdn.shopify.com/s/files/1/0934/8084/5645/files/Deviate-Claymore-Owners-Manual-V11.pdf#page=7) a 6808. Do not generalize REEB’s seal direction to other bearings.
 
+## Bearing weights
+
+The CSV records a reference model and its published weight for each comparable size. In the [6902 LLU MAX](https://cycling.endurobearings.com/products/6902-llu-max) and [3802 LLU MAX](https://cycling.endurobearings.com/products/3802-llu-max) example, two of each weigh 52.72 g together. These are the weights in Enduro’s product descriptions. Seal and race variants can change the actual values. The 608 and 6906 entries have no weight assigned here.
+
+Under **Suspension → Rockers → Pivot bearings**, enter the weight of one bearing at a pivot. A change of family or dimensions clears that reading. The estimate for an unknown part scales 11 g in proportion to the volume between the bore and OD relative to 12 × 24 × 6 mm. The allowances are 16 g per pivot for axles and spacers plus 42 g for both shock mounts. Older shared setups keep the previous total until an individual bearing, count, measurement or matched pair is specified. **Weights** lets you replace the whole group with a scale reading.
+
 ## Counts
 
 | Family | Bore × OD × width (mm) | Builds out of 29 | Distinct lists out of 15 | Brands out of 8 | Upper assemblies out of 25 |

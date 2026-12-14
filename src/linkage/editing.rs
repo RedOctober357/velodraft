@@ -49,6 +49,37 @@ pub fn merge_spec(doc: &mut Value, patch: &Value) -> Result<()> {
         old.clone()
     };
     project::merge(&mut out, patch);
+    // An entered weight belongs to the selected part. Keep it for count
+    // and position edits. Drop it when the effective size or family changes,
+    // including a switch between shared values and a paired seat default.
+    if old["layout"] == out["layout"]
+        && old["hardware"]["banks"].is_object()
+        && let (Ok(before), Ok(after)) = (
+            serde_json::from_value::<Assembly>(old.clone()),
+            serde_json::from_value::<Assembly>(out.clone()),
+        )
+    {
+        for k in hardware::pivots(&before) {
+            let id = KEYS[k];
+            if before
+                .hardware
+                .banks
+                .get(id)
+                .and_then(|b| b.grams_each)
+                .is_none()
+                || patch["hardware"]["banks"][id].get("gramsEach").is_some()
+            {
+                continue;
+            }
+            let (code, size, _) = plates::selection(&before, k);
+            let (new_code, new_size, _) = plates::selection(&after, k);
+            if (code, size) != (new_code, new_size) {
+                if let Some(bank) = out["hardware"]["banks"][id].as_object_mut() {
+                    bank.remove("gramsEach");
+                }
+            }
+        }
+    }
     // A dimension can be released, so the list of lengths is replaced as a unit.
     if let Some(map) = patch.get("lengths") {
         out["lengths"] = map.clone()

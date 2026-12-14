@@ -1,4 +1,5 @@
 import type {Report} from './model'
+import {bearingByCode} from '../../research/pivots'
 import {Scene} from '../types'
 import {compact,pt} from '../math'
 import {Drawing} from '../output/dxf'
@@ -24,9 +25,9 @@ export function fixtureHint(p:Plate,side:Side,view:View){
 export function bearingTable(ctx:Scene):DataTable{
  const joints=ctx.s.motion?.unloaded.joints||[]
  const plates=ctx.s.motion?.rockers||[]
- return {title:'Pivot bearings',columns:['Design','Revision','Pivot','Family','Total qty','Bore mm','OD mm','Width mm','Plate pair','Bank width per side mm','Bank center drive Z mm','Bank center non-drive Z mm','Inner gap mm','Outside span mm','Purpose'],
+ return {title:'Pivot bearings',columns:['Design','Revision','Pivot','Family','Total qty','Bore mm','OD mm','Width mm','Plate pair','Bank width per side mm','Bank center drive Z mm','Bank center non-drive Z mm','Inner gap mm','Outside span mm','Purpose','Weight per bearing g','All bearings at pivot g','Weight source','Reference variant','Reference URL'],
   rows:joints.map(j=>[ctx.doc.name,ctx.doc.revision,j.id,j.code?partName(j):ctx.doc.design.linkage?.hardware.banks?.[j.id]?.bearing?'Custom':'Shared',j.count,j.bearing.id,j.bearing.od,j.bearing.width,
-    plates.find(p=>p.key.includes(j.id))?.key||'',j.bank,j.drive,-j.left,j.inner,j.outer,'Nominal dimensions only. Verify actual part and retention.'])}
+    plates.find(p=>p.key.includes(j.id))?.key||'',j.bank,j.drive,-j.left,j.inner,j.outer,'Nominal dimensions only. Verify actual part and retention.',j.gramsEach,j.gramsEach*j.count,j.massSource,j.code?bearingByCode.get(j.code)?.variant??'':'',j.code?bearingByCode.get(j.code)?.source??'':''])}
 }
 
 // One row for each physical hole. Two coordinate columns describe the same

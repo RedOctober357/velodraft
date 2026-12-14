@@ -33,6 +33,7 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
     let bank = json!({"type":"object","additionalProperties":false,
    "properties":{"bearing":{"oneOf":[{"type":"string","enum":plates::available_presets()},
       {"type":"object","additionalProperties":false,"required":["id","od","width"],"properties":limits},{"type":"null"}]},
+      "gramsEach":{"type":["number","null"],"minimum":0.01,"maximum":5000,"description":"Measured mass of one bearing. Null restores the catalog or scaled estimate. A different part resets the reading."},
       "count":{"type":["integer","null"],"minimum":1,"maximum":8}}});
     let seat = json!({"type":"object","additionalProperties":false,"properties":{
    "face":{"type":"string","enum":["inside","outside","through"]},"land":size(0.,40.),"recess":size(0.,50.),
@@ -181,7 +182,7 @@ pub fn search(args: &Value) -> Result<Value, String> {
         )
     });
     let mut response = json!({
-     "date":SOURCES["date"],"zone":zone,"units":"mm. id is bore, od outside diameter. Check width, span, seal, variants and retention separately.",
+     "date":SOURCES["date"],"zone":zone,"units":"mm. gramsEach refers to the example only. id is bore, od outside diameter. Check width, span, seal, variants and retention separately.",
      "scope":{"builds":n,"inventories":lists},"families":result,
      "method":"One hit per build. Inventories collapse identical size and quantity lists in the chosen zone. Scope is calculated before the size filter. The sample favors Yeti and Santa Cruz. Prevalence is not a load rating or a part recommendation.",
      "evidence":{"part":"Enduro on the service parts list","model":"Enduro named on the model specification","platform":"Brand listed by Enduro only, frame supplier unconfirmed","listed":"No supplier confirmed"},
@@ -293,7 +294,7 @@ pub fn study(doc: &Value, args: &Value) -> Result<Value, String> {
         json!({"layout":a.layout,"preview":!patch.is_null(),"patch":patch,"saved":false,
     "units":"mm, degrees and grams. Plate mass is for two plates. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside.",
     "orientation":"Place the first letter of the key at zero, the second to the right. Read +Y up on the selected face. Stack pairs are [drive, non-drive]. The section seen from behind puts drive on the right. Reverse pockets open on the other face. Negative spacer means interference.",
-    "settings":a.hardware.plates,"bearingCount":h["bearings"],"pivots":h["pivots"],"shockEnds":h["eyes"],
+    "settings":a.hardware.plates,"bearingCount":h["bearings"],"hardwareMass":h["hardwareMass"],"pivots":h["pivots"],"shockEnds":h["eyes"],
     "rockers":pairs,"holds":h["holds"],"plateGaps":plate_gaps,"belowTarget":misses,
     "screening":"Plate sweep treats each outline as solid across its holes. Sleeves and spacer diameters, fasteners, loads and detailed lug shapes are not validated. See suspension_report for other checks.",
     "note":note,"next":"Read the holds, then preview_changes with patch before any private change. Use the desktop Rockers tab for a 1:1 paper mock-up and DXF."}),

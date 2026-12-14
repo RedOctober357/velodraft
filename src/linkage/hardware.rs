@@ -551,5 +551,5 @@ pub fn report(a: &Assembly, p: &Pose, hub: f64) -> Value {
         }
     }
     json!({"eyes":eyes,"pivots":piv,"holds":holds,"bars":bars,"bottom":bottom,"room":room,
-    "bearings":count,"rockers":plates,"tubeMass":tube_mass(a,p,hub),"plateMass":plate_mass(a,p)})
+    "bearings":count,"hardwareMass":plates::hardware_mass(a,&piv),"rockers":plates,"tubeMass":tube_mass(a,p,hub),"plateMass":plate_mass(a,p)})
 }

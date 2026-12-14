@@ -4,11 +4,11 @@ import {compact} from '../math'
 export type Face='inside'|'outside'|'through'
 export type Join='inboard'|'outboard'
 export type Size={id:number,od:number,width:number}
-export type Bank={bearing?:string|Size|null,count?:number|null}
+export type Bank={bearing?:string|Size|null,count?:number|null,gramsEach?:number|null}
 export type Seat={face?:Face,land?:number,recess?:number,supportWidth?:number|null,shift?:number,join?:Join|null}
 export type PlateSetup={enabled:boolean,gap:number,secondGap:number,edge:number,minimumWeb:number,density:number,seats:Record<string,Seat>}
 export type HardwareChange=Partial<Omit<Kit,'plates'>>&{plates?:Partial<PlateSetup>|null}
-export type Joint={id:string,code:string|null,bearing:Size,count:number,drive:number,left:number,bank:number,inner:number,outer:number,paired:boolean}
+export type Joint={id:string,code:string|null,bearing:Size,count:number,drive:number,left:number,bank:number,inner:number,outer:number,paired:boolean,gramsEach:number,massSource:'Enduro'|'entered'|'scaled'}
 export type Stack={boss:boolean,join:Join,supportWidth:number,shift:number,contact:Pair,spacer:Pair,free:Pair,raceIn:number,raceOut:number,reachIn:number,reachOut:number}
 export type Hole={id:string,local:Pair,world:Pair,through:number,diameter:number,edge:number,face:Face,land:number,depth:number,floor:number,recess:number,bearing:Joint|null,stack:Stack|null}
 export type Tie={ends:string,length:number,web:number}
@@ -23,11 +23,12 @@ export const bdims=(b:Size)=>[b.id,b.od,b.width].map(n=>compact(n,3)).join(' × 
 export const partName=(j:Joint)=>j.code?(bearingByCode.get(j.code)?.variant.startsWith('DR ')?'DR ':'')+j.code:'Custom'
 export const codeName=(j:Joint)=>partName(j)+' · '+bdims(j.bearing)
 export function bearingGroups(joints:Joint[]){
- const groups=new Map<string,{joint:Joint,count:number,positions:string[]}>()
+ const groups=new Map<string,{joint:Joint,count:number,grams:number,positions:string[]}>()
  for(const j of joints){
    const key=JSON.stringify([j.code,j.bearing.id,j.bearing.od,j.bearing.width])
-   const row=groups.get(key)??{joint:j,count:0,positions:[] as string[]}
+   const row=groups.get(key)??{joint:j,count:0,grams:0,positions:[] as string[]}
    row.count+=j.count
+   row.grams+=j.count*j.gramsEach
    row.positions.push(j.id)
    groups.set(key,row)
  }

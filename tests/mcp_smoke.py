@@ -28,6 +28,7 @@ async def run(exe):
                 assert catalog['scope']=={'builds':29,'inventories':15}
                 assert len(catalog['families'])==17 and sum(x['preset'] for x in catalog['families'])==13
                 assert [x['family']['code'] for x in catalog['families'][:2]]==['6902','3802']
+                assert [x['family']['gramsEach'] for x in catalog['families'][:2]]==[15.85,10.51]
                 upper=await call('pivot_bearings',zone='upper',code='3802')
                 assert upper['scope']=={'builds':25,'inventories':12}
                 assert upper['families'][0]['builds']==11 and upper['families'][0]['inventories']==4
@@ -378,6 +379,12 @@ async def run(exe):
                 trial=await call('rocker_study',hardware=setup)
                 assert trial['preview'] and not trial['saved'] and trial['patch']=={'linkage':{'hardware':setup}}
                 assert trial['bearingCount']==8 and not trial['holds'] and len(trial['plateGaps'])>=8
+                assert abs(trial['hardwareMass']['total']-195.36)<.0001
+                assert trial['hardwareMass']['scaledCount']==4
+                weighed=await call('rocker_study',hardware={'plates':{},'banks':{'D':{'gramsEach':16.2}}})
+                assert abs(weighed['hardwareMass']['bearings']-97.42)<.0001
+                assert weighed['pivots'][3]['massSource']=='entered'
+                await call('rocker_study',hardware={'banks':{'C':{'gramsEach':0}}},fail=True)
                 rocker=trial['rockers'][0]
                 assert rocker['key']=='DCF' and len(rocker['views'])==4
                 a1,a2,b1,b2=[v['centers'] for v in rocker['views']]

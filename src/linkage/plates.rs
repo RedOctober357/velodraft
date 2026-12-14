@@ -29,7 +29,7 @@ pub fn approved_url(url: &str) -> bool {
     url.starts_with("https://") && matches(&SOURCES, url)
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Size {
     pub id: f64,
@@ -48,6 +48,8 @@ pub enum Choice {
 pub struct Bank {
     pub bearing: Option<Choice>,
     pub count: Option<u32>,
+    #[serde(rename = "gramsEach", skip_serializing_if = "Option::is_none")]
+    pub grams_each: Option<f64>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Product {
@@ -57,8 +59,10 @@ struct Product {
     width: f64,
     span: f64,
     kind: String,
+    #[serde(rename = "gramsEach")]
+    grams_each: Option<f64>,
 }
-static CATALOG: LazyLock<BTreeMap<String, Size>> = LazyLock::new(|| {
+static CATALOG: LazyLock<BTreeMap<String, (Size, f64)>> = LazyLock::new(|| {
     let rows: Vec<Product> =
         serde_json::from_value(SOURCES["bearings"].clone()).expect("bearing size data");
     rows.into_iter()
@@ -66,11 +70,15 @@ static CATALOG: LazyLock<BTreeMap<String, Size>> = LazyLock::new(|| {
         .map(|b| {
             (
                 b.code,
-                Size {
-                    id: b.id,
-                    od: b.od,
-                    width: b.width,
-                },
+                (
+                    Size {
+                        id: b.id,
+                        od: b.od,
+                        width: b.width,
+                    },
+                    b.grams_each
+                        .expect("reference weight for selectable bearing"),
+                ),
             )
         })
         .collect()
@@ -181,6 +189,9 @@ pub fn validate(a: &Assembly) -> Result<()> {
                 }
             }
         }
+        if let Some(g) = bank.grams_each {
+            validate_number(g, 0.01, 5000., "grams per bearing")?;
+        }
         if let Some(n) = bank.count {
             validate_number(n as f64, 1., 8., "bearing count")?;
             check(
@@ -250,11 +261,14 @@ pub fn selection(a: &Assembly, k: usize) -> (Option<&str>, Size, u32) {
         }),
         _ => None,
     };
-    let size = code.and_then(|k| CATALOG.get(k)).copied().unwrap_or(Size {
-        id: h.bearing_id,
-        od: h.bearing_od,
-        width: h.bearing_width,
-    });
+    let size = code
+        .and_then(|k| CATALOG.get(k))
+        .map(|v| v.0)
+        .unwrap_or(Size {
+            id: h.bearing_id,
+            od: h.bearing_od,
+            width: h.bearing_width,
+        });
     (code, size, n)
 }
 
@@ -271,12 +285,25 @@ pub struct Joint {
     pub inner: f64,
     pub outer: f64,
     pub paired: bool,
+    pub grams_each: f64,
+    pub mass_source: &'static str,
 }
 pub fn joint(a: &Assembly, k: usize) -> Joint {
     let (code, bearing, count) = selection(a, k);
     let bank = bearing.width * count as f64 / 2.;
     let id = KEYS[k];
     let h = &a.hardware;
+    let (grams_each, mass_source) = if let Some(g) = h.banks.get(id).and_then(|b| b.grams_each) {
+        (g, "entered")
+    } else if let Some((_, g)) = code.and_then(|code| CATALOG.get(code)) {
+        (*g, "Enduro")
+    } else {
+        // Unidentified bearings use the original allowance split into 11 g
+        // per 12 x 24 x 6 bearing and 16 g of other parts per pivot. This is
+        // only a volume-scaled placeholder, never a claim about the brand.
+        let volume = (bearing.od.powi(2) - bearing.id.powi(2)) * bearing.width;
+        (11. * volume / ((24. * 24. - 12. * 12.) * 6.), "scaled")
+    };
     let plate = assembly(a, k);
     let [drive, left] = if let Some((s, gap)) = plate {
         let seat = s.seats.get(id).cloned().unwrap_or_default();
@@ -296,6 +323,8 @@ pub fn joint(a: &Assembly, k: usize) -> Joint {
         inner: drive + left - bank,
         outer: drive + left + bank,
         paired: plate.is_some(),
+        grams_each,
+        mass_source,
     }
 }
 pub fn joints(a: &Assembly) -> Vec<Joint> {
@@ -303,6 +332,48 @@ pub fn joints(a: &Assembly) -> Vec<Joint> {
         .into_iter()
         .map(|k| joint(a, k))
         .collect()
+}
+/// Separate loose bearings from the axle/spacer and shock-end allowances.
+/// Preserve previous totals on legacy designs with non-default shared
+/// hardware until an individual bank or matched pair is specified.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HardwareMass {
+    pub bearings: f64,
+    pub pivots: f64,
+    pub eyes: f64,
+    pub total: f64,
+    pub legacy: bool,
+    pub scaled_count: u32,
+}
+pub fn hardware_mass(a: &Assembly, piv: &[Joint]) -> HardwareMass {
+    let bearings = piv
+        .iter()
+        .map(|j| j.grams_each * j.count as f64)
+        .sum::<f64>();
+    let n = piv.len() as f64;
+    let pivots = n * 16.;
+    let eyes = 42.;
+    let legacy =
+        active(a).is_none() && a.hardware.banks.is_empty() && (bearings - n * 22.).abs() > 1e-8;
+    let total = if legacy {
+        n * 38. + eyes
+    } else {
+        bearings + pivots + eyes
+    };
+    let scaled_count = piv
+        .iter()
+        .filter(|j| j.mass_source == "scaled")
+        .map(|j| j.count)
+        .sum();
+    HardwareMass {
+        bearings,
+        pivots,
+        eyes,
+        total,
+        legacy,
+        scaled_count,
+    }
 }
 impl Seat {
     fn start(&self, t: f64, w: f64) -> f64 {
