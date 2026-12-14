@@ -1,10 +1,10 @@
-# RC18 MCP tool directory
+# RC19 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect Codex](mcp.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. RC18 advertises 55 tools. Of these, 43 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. RC19 advertises 55 tools. Of these, 43 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -115,7 +115,7 @@ Read `cables` for the route sketch, `routes` for physical fittings and `forkBuil
 {"keys":["reach","stack","frontCenter","headLength","wheelbase"]}
 ```
 
-A filter gives `values` and `issues`. Omit `keys` for `measurements`, `points`, `tubes` and placement data. Use the solved values for dimensions. `bareFrameMass`, `componentMass` and `completeBikeMass` are grams. [Weight example](ai-start.md#compare-weights)
+A filter gives `values` and `issues`. Omit `keys` for `measurements`, `points`, `tubes`, `movingTubes` and placement data. The [moving tube rows](arm-work.md#read-the-same-lengths-through-mcp) use keys like `BC-N`. Check `feedFrom`, `spec`, `roughCut`, `missing`, `holds` and `issues` on each hand. Use the solved values for dimensions. `bareFrameMass`, `componentMass` and `completeBikeMass` are grams. [Weight example](ai-start.md#compare-weights)
 
 ### find_components
 
@@ -389,7 +389,7 @@ This is a bounded grid search around one unlocked pivot. Goals use vertical trav
 {"members":{"AB":{"drive":{"material":"Steel","lead":24,"tail":15,"dieClock":90,"od":19,"wall":0.9,"start":{"target":{"diameter":34,"width":24,"center":34}},"finish":{"shift":-15,"target":{"diameter":32,"width":24}},"bends":[{"at":25,"outward":19,"rise":4,"radius":101.6},{"at":65,"outward":9,"rise":10,"radius":101.6}]}}}}
 ```
 
-Start from [a new Horst](ai-start.md#check-a-moving-tube) or an existing suspension study. Use `{}` for the current arms and `available` codes. Supplying `members` returns a trial with `patch` and `preview`. This example shares the drive inputs. The packaged bike has an independent non-drive side and BC tubes as well. Read `armTubes`, `holds`, `warnings`, `tightest` and `belowTarget`. Review each tube’s `missing`, `holds`, `issues` and `wrapReady` separately.
+Start from [a new Horst](ai-start.md#check-a-moving-tube) or an existing suspension study. Use `{}` for the current arms and `available` codes. Supplying `members` returns a trial with `patch` and `preview`. This example shares the drive inputs. The packaged bike has an independent non-drive side and BC tubes as well. Read `armTubes`, `holds`, `warnings`, `tightest` and `belowTarget`. Review each tube’s `missing`, `holds`, `issues` and `wrapReady` separately. Set `spec` on the corresponding stock to trial a supplier number. A retained number requires version 8.
 
 For a single hand add `"arm":"AB","side":"drive"`. Add `"detail":true` for the top-out path, bend geometry and local directions, or `"joint":"B"` for that rim’s `contact.wrap`. Pairs measure arc from the single mark toward the double and axial distance from the named pivot into stock. A preview lasts for one call. Repeat `members` when querying its detail. [Input units and conventions](design-inputs.md#custom-moving-tubes)
 
@@ -609,7 +609,7 @@ Writes new STL files in AI projects. Verify `files`, `raisedId`, `stock` and the
 {"patch":{"g":{"seatLength":425}},"workshop":true,"tube":"tt"}
 ```
 
-Read `changed` and `result`. With `workshop` enabled inspect `workshop.holds`, `orientationChanges`, `miters` and `blanks`. This seat-length trial differs from the separate reach example below.
+Read `changed` and `result`. With `workshop` enabled inspect `workshop.holds`, `orientationChanges`, `miters` and `blanks`. This seat-length trial differs from the separate reach example below. For [SVG artwork](drawing-studio.md#try-a-logo-through-mcp), supply `patch.style.decalSvg` as text and check `downTubeDecal` for size, position, mode and tube presence. Null removes the art. Use `decalMode` set to `text` to keep the artwork hidden.
 
 ### patch_design
 

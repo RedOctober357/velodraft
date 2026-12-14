@@ -15,6 +15,14 @@ Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
+COMING FROM BIKECAD?
+
+Press Ctrl+K and type BikeCAD for ten shortcuts on your current design.
+In Tubes choose Inspect cuts in 3D. Select A or B. Try Show receiver.
+In Finish > Decals > Down tube choose Import SVG decal. Try Samples >
+Ridge.svg. Switch between SVG colors, One color and Text. For your own
+logo, convert text to outlines first. See Quick start.pdf pages 102-103.
+
 SUSPENSION MOCK-UPS
 
 Open Rocker practice from Ctrl+K. In Suspension > Rockers inspect the two
@@ -41,10 +49,18 @@ See Quick start.pdf pages 88-91 and Samples > Moving-arms-Letter.pdf
 or Moving-arms-A4.pdf. Print at actual size and verify the gauges.
 Use Moving-arm-guides.zip on scrap first. Trace only. Remove before cutting.
 
+Choose Bender > Rehearse to follow both stripes. Check Tube lengths >
+Stock planner. In Build tools > Fabrication set the first joint on each
+hand. For BC the marks stay at raw B even if you mill C first.
+Use Print > All arms PDF for one private job with the stock plan.
+See Quick start.pdf pages 98-101. The sample Moving-arm-job PDFs include
+two shared bars on page 4. Compare with Samples > Moving-arm-stock.csv.
+
 Projects with a measured shock projection, individual bearings or paired
 plates need RC14 or later. An opening in a rocker needs RC15 or later.
 Extended bearing rings and axle trials need RC17 or later.
 Custom arms or non-drive arm cable anchors need RC18 or later.
+A supplier number on a moving tube requires RC19 or later.
 Keep an older copy for previous versions.
 These are nominal layouts. Verify motion and actual parts on a mock-up.
 Check fits, loads, alignment, frame flex and hardware independently.

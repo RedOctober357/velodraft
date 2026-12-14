@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Velodraft-Quick-Start-RC18.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-Quick-Start-RC19.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 95 lessons follow the Windows RC18 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 101 lessons follow the Windows RC19 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -17,7 +17,8 @@ These 95 lessons follow the Windows RC18 guide. Page numbers refer to **Quick st
 | [Notching and tracing](#chapter-7) | [Locate both stays together](#topic-slayer) · [Choose a hole saw](#topic-saws) · [Read the setup from the vise](#topic-operator) · [Mark the near end first](#topic-mill-a) · [Turn the top tube end for end](#topic-mill-b) · [Check each pass before changing ends](#topic-passes) · [Check a relief pass](#topic-clock) · [Wrap a paper contour](#topic-wrap) · [Print a tracing sleeve](#topic-guide) · [Read the ID on the printed guide](#topic-raised) | 51–60 |
 | [Rear ends and fixtures](#chapter-8) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) · [Set independent X and Y](#topic-levelxy) | 61–65 |
 | [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) | 66–76 |
-| [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Shape a moving tube](#topic-movingarms) · [Mark and turn the stock](#topic-armbends) · [Check the straight at the saw](#topic-armends) · [Place both tracing guides](#topic-armguides) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) | 77–97 |
+| [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Shape a moving tube](#topic-movingarms) · [Mark and turn the stock](#topic-armbends) · [Check the straight at the saw](#topic-armends) · [Place both tracing guides](#topic-armguides) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) · [Rehearse the arm bends](#topic-armrehearse) · [Read one length for each side](#topic-armlengths) · [Share a bar between moving arms](#topic-armstock) · [Keep each arm with its job](#topic-armjob) | 77–101 |
+| [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) | 102–103 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -134,9 +135,9 @@ Try the four straight-gauge stays in Stock practice. All four use the same round
 
 **Design → 3D** · PDF p. 10 · [Contents](#contents)
 
-Look at the frame along an axle, from above or in an orbit view. Use the turning controls to explore the layout.
+Open 3D above the drawing. View the frame along an axle, from above or in orbit. Choose Bare frame for a closer look at the joints.
 
-1. **Isolate the frame** — Open the 3D view above the drawing. Select the frame alone to see tube centerlines, offsets and junctions.
+1. **Inspect one cut** — In Tubes choose Inspect cuts in 3D. Select A or B and drag to turn the end. Show receiver brings the mating tube back. A held end stays square.
 2. **Change your viewpoint** — Drag to orbit and use the wheel to zoom. Try the top view to see the rear triangle around the tire.
 3. **Move one part at a time** — Compare steering, crank rotation and fork positions. Return to the original pose before comparing another frame.
 
@@ -1505,5 +1506,105 @@ On Horst practice start with Practice graph. For your own reference, open a loca
 ![Trace an exported graph](images/traceGraph.png)
 
 > **Remember** — A picture limits precision. The practice curve is synthetic and intentionally different. Images stay in the view and never enter the project.
+
+<a name="topic-armrehearse"></a>
+
+### Rehearse the arm bends
+
+**Suspension → Arms → Bender → Rehearse** · PDF p. 98 · [Contents](#contents)
+
+Use Moving arm practice. Follow AB on the drive side from raw A toward B. Leave the die in one position while you turn the stock.
+
+1. **Choose Step 2** — Before turn shows the end of the last bend. Align the new mark after feeding the listed straight.
+2. **Read both stripes** — Indexed shows the rotation looking along the feed. The single and double stripes have separate destinations. Compare both with the stock.
+3. **Check the result** — Select Bent. Orbit to see the previous leg, then compare Non-drive. Read that side’s own turn and feed.
+
+![Rehearse the arm bends](images/armRehearse.png)
+
+> **Remember** — The view shows ideal bends. Check clamps, clearance and springback on an offcut before using the actual tube.
+
+<a name="topic-armlengths"></a>
+
+### Read one length for each side
+
+**Tubes → Tube lengths → BC · Non-drive** · PDF p. 99 · [Contents](#contents)
+
+Open Moving arm practice. Compare the front triangle and each moving member in millimeters. Pick BC on the non-drive side to see its reference edges.
+
+1. **Find the raw end** — Follow raw B at zero toward C. Keep that reference even if the mill starts at C.
+2. **Read the row** — Use the developed path for the centerline. Compare the long tips and deepest points with the rough length, which includes the end allowances.
+3. **Check the stock** — The sample needs a 419.78 mm rough cut. Choose Edit arm to check the selected side, or open Stock planner for the bar layout.
+
+![Read one length for each side](images/armLengths.png)
+
+> **Remember** — If a joint is unresolved, correct it before sizing the blank. The straight distance between pivots cannot replace the developed length.
+
+<a name="topic-armstock"></a>
+
+### Share a bar between moving arms
+
+**Tube lengths → Stock planner → Bar layout** · PDF p. 100 · [Contents](#contents)
+
+In Moving arm practice, add one lot for AB and another for BC. Use 1,000 mm bars and 10 mm total unusable length. Enter the measured saw kerf.
+
+1. **Match each lot** — Choose Blanks, review a hand and choose Add to rack. Check OD, wall, material and supplier number before saving the lot.
+2. **Read from the usable edge** — For a 2.125 mm kerf the layout reserves 2.13 mm per cut. BC drive starts at 0. BC non-drive starts at 421.91 mm.
+3. **Check the remainder** — The BC bar has 146.18 mm left after both cuts. Stock CSV records the two hands and the layout kerf.
+
+![Share a bar between moving arms](images/armStock.png)
+
+> **Remember** — Unassigned blanks remain on the list. A trial layout is a usable arrangement with no guarantee of the best yield. Verify the actual bar.
+
+<a name="topic-armjob"></a>
+
+### Keep each arm with its job
+
+**Build tools → Fabrication → Physical part** · PDF p. 101 · [Contents](#contents)
+
+Use Moving arm practice. Give the job a number, save the drawing and choose BC on the non-drive side. Compare the guide and the first joint before starting.
+
+1. **Choose C first** — Select Arm guide cards & STL if needed. Start the job. The saw order is C then B. The raw measuring edge stays at B.
+2. **Review one operation** — Select the C joint. Check the side, end at the saw, angle and stripe positions. Record the actual result or mark it for rework.
+3. **Print the bench copy** — Use Traveler + templates PDF for one hand. Print → All arms PDF includes the full set and the rack layout.
+
+![Keep each arm with its job](images/armJob.png)
+
+> **Remember** — Keep the latest job revision with the parts. Stop on any rework notice. Print at actual size and measure both scale axes.
+
+<a name="chapter-11"></a>
+
+## 11. Tools and artwork
+
+<a name="topic-familiar"></a>
+
+### Find familiar BikeCAD tasks
+
+**Find a tool → BikeCAD shortcuts** · PDF p. 102 · [Contents](#contents)
+
+Press Ctrl+K, then choose BikeCAD shortcuts. The right side takes you to the same task on the open design. Use Open file for an existing .bcad drawing.
+
+1. **Start with geometry** — Choose the controlling dimensions under Geometry. Select a tube in the side drawing to edit it. Use Tube lengths to compare lengths.
+2. **Shape the rear end** — Stays shows the bend marks and rotations. On a suspension bike, open Arms for moving members. Route brakes or shifting under Cable routing.
+3. **Move to the bench** — Find miter templates under Notching. Fixture gives jig readings. The print packet puts selected drawings in one PDF.
+
+![Find familiar BikeCAD tasks](images/familiar.png)
+
+> **Remember** — When importing a .bcad file, review the warnings and save a .velo copy. Check the converted dimensions and parts before working from that copy.
+
+<a name="topic-decal"></a>
+
+### Import a down tube logo
+
+**Finish → Decals → Down tube** · PDF p. 103 · [Contents](#contents)
+
+Try Samples / Ridge.svg or your own outlined SVG. The artwork travels with the design. Switching back to Text restores the wordmark.
+
+1. **Choose your file** — Use Import SVG decal. Supply a static SVG up to 512 KB with a viewBox or pixel size. Convert lettering to paths and expand linked objects first.
+2. **Set the size** — Type a width or height in millimeters. The other dimension follows. From BB sets the center along the tube. Rotate to adjust the reading angle.
+3. **Choose a finish** — Keep SVG colors or use One color to match Lettering. Check the drive side in 3D. Use Export → Image for a color PNG or SVG.
+
+![Import a down tube logo](images/decal.png)
+
+> **Remember** — The tube clips the artwork. The line drawing leaves decoration out. Check the decal against the actual curved surface before making a transfer.
 
 Continue with [connecting Codex](mcp.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).

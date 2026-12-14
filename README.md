@@ -2,11 +2,17 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download RC18 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Velodraft-1.0.0-rc.18-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Velodraft-Quick-Start-RC18.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+**[Download RC19 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-1.0.0-rc.19-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-Quick-Start-RC19.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
-**[Start here](docs/README.md)** · [95 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+**[Start here](docs/README.md)** · [101 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-**New in RC18** · [Shape and check a moving rear end](docs/moving-arms.md). Compare both sides, mark each bend from the same edge and swap ends in the 3D mill view. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-A4.pdf) · [Split STL guides](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-guides.zip) · [Complete workshop PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-packet-Letter.pdf)
+**New in RC19** · [Find familiar BikeCAD tools, inspect a miter in 3D and import a down tube SVG](docs/drawing-studio.md). Try **Ctrl+K → BikeCAD shortcuts** or **Finish → Decals → Down tube** with the included [Ridge.svg](packaging/Ridge.svg).
+
+![Fitted edges at the seat tube, head tube and bottom bracket](docs/images/joints-detail.png)
+
+**At the bench** · [Track four moving tubes from two bars to the vise](docs/arm-work.md). Rehearse the turns and print by hand or as one job. [Letter job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Moving-arm-job-Letter.pdf) · [A4 job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Moving-arm-job-A4.pdf) · [Stock CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Moving-arm-stock.csv)
+
+**RC18 moving tubes** · [Shape and check a moving rear end](docs/moving-arms.md). Compare both sides, mark each bend from the same edge and swap ends in the 3D mill view. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-A4.pdf) · [Split STL guides](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-guides.zip) · [Complete workshop PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-packet-Letter.pdf)
 
 **RC17 hardware** · [Check an assembled rocker](docs/axle-trials.md). Try extended inner rings, unequal spacers, loose shims and measured axle hardware. [Practice PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Axle-practice-Letter.pdf) · [Axle CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Axle-stacks.csv)
 
@@ -37,6 +43,9 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Design a Horst, single pivot, short link, high pivot, floating or six-bar bike | New bike → Rear suspension, then Suspension |
 | Compare a shifted boss with measured spacers, bolts and receivers | [Suspension → Rockers → Axles & shims](docs/axle-trials.md) |
 | Draw two matching plates, choose bearings and check spacers | [Suspension → Rockers](docs/rockers.md) |
+| Check a miter with and without the receiving tube | [Tubes → Inspect cuts in 3D → A or B](docs/drawing-studio.md#look-at-the-joint-from-both-sides) |
+| Put a logo on the down tube | [Finish → Decals → Down tube → Import SVG decal](docs/drawing-studio.md#add-your-own-down-tube-decal) |
+| Print a job with both hands and stock cuts | [Build tools → Fabrication → Print → All arms PDF](docs/arm-work.md) |
 | Compare both moving tubes and trace the ends | Suspension → Arms → Bender, Ends & wraps, Guides and Lengths |
 | Compare reservoir positions | Suspension → Hardware → Compare shocks |
 | Review a packet with an AI assistant | [Workshop packet → Packet check](docs/packet-review.md) |
@@ -113,7 +122,7 @@ For the **Rocker practice** bike, open **Suspension → Rockers** to see a pair 
 
 The [RC13 comparison worksheets](docs/suspension.md#record-an-x3-comparison-for-horst-practice) include a local readings table and fillable Letter and A4 sheets. Use them with the original **Horst practice** drawing before trying your own pivots.
 
-Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require at least version 3 and RC13 or newer. Projects with plate settings, bearing overrides or a shock drawing need version 4 and RC14 or newer. A [through opening](docs/rockers.md#add-a-through-opening) retained in either rocker needs version 5 and RC15 or newer. [Extended bearings or axle measurements](docs/axle-trials.md) require version 6 and RC17 or newer. Custom moving arms or non-drive arm cable anchors need version 7 and RC18 or newer.
+Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require at least version 3 and RC13 or newer. Projects with plate settings, bearing overrides or a shock drawing need version 4 and RC14 or newer. A [through opening](docs/rockers.md#add-a-through-opening) retained in either rocker needs version 5 and RC15 or newer. [Extended bearings or axle measurements](docs/axle-trials.md) require version 6 and RC17 or newer. Custom moving arms or non-drive arm cable anchors need version 7 and RC18 or newer. A [supplier number on a moving tube](docs/arm-work.md) raises this to version 8 and RC19 or newer. Save a copy before editing.
 
 ![Horst four-bar editor with a draggable pivot, stroke control and pinned comparison tools](docs/images/linkage.png)
 
@@ -141,6 +150,10 @@ The [arm sheets](docs/moving-arms.md) cover round tubes against measured transve
 **Parts → Seatpost** sets the seat clamp separately from the dropper seal. Clamp depth extends below the tube rim and clamp lip extends above it. Enter the outside diameter of the band without the bolt. Zero estimates it. In RC10 and earlier, **Seat tube → Collar OD** changed the stem. Older drawings keep that stem value. Check **Parts → Cockpit → Stem collar OD** if you used the old field.
 
 [See the seat clamp](docs/images/collar.png) · [Check the 3D view](docs/images/collar-3d.png) · [See a line drawing](docs/images/line-drawing.png)
+
+For an outlined logo, open **Finish → Decals → Down tube**. Import [Ridge.svg](packaging/Ridge.svg) or a static SVG of your own. Try **SVG colors**, **One color** and **Text**. [See the sizing and export steps](docs/drawing-studio.md).
+
+![Drive side in 3D with a custom decal](docs/images/decal-3d.png)
 
 Choose **Line drawing** on the canvas or in **Export → Image** for unpainted outlines. SVG and PNG use the same drawing. Image exports omit dimensions, grid, reference photos and editing tools.
 

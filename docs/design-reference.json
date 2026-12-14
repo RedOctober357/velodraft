@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.18"
+    "version": "1.0.0-rc.19"
   },
   "inputs": {
     "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
@@ -10,6 +10,7 @@
     "bridges": "g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
     "cables": "Side-view cable sketches. Read group cables and routes before editing. Replace complete named runs, null restores automatic. frontBrake, brake (rear), shift, dropper, power (user endpoints). pins are drawing-only, up to 64 per run. target free uses BB-relative x,y in mm. Tube, fork crown-to-axle or moving bar code uses at 0-1 from A and signed left-normal offset in mm. For moving tubes use AB for drive, ABL for non-drive and similarly for other codes. Station follows developed length. port flips inside/outside in the drawing only. order interleaves pins with guides/ports of this service, starting at 1. manual true suppresses suggested waypoints. bow 0-200 percent, default 100. hidden omits one run on the bike. The global cable layer is off by default. These are projections, not hose cut lengths or clearance checks.",
     "customComponents": "Research a specific part and variant with an external search tool. Use component_fields, then preview_custom_component with just the confirmed values and source. Do not invent unavailable dimensions. Check retained fields. For desktop library review start with read_open_bike then send the previewId to propose_custom_component. This does not apply or save anything automatically.",
+    "downTubeDecal": "For a user-supplied logo, read the SVG as text in the client. Use preview_changes with patch.style.decalSvg and decalHeight. The read-only preview returns downTubeDecal with the artboard width and height. For original colors choose decalMode original. Use ink for the lettering color or text to keep the logo and switch to the wordmark. Null decalSvg removes it. Check clipping in Finish before making a transfer.",
     "forkBuild": "Read fork_setup. Preview patch {forkBuild:{kind:unicrown}}. g.forkMode axial is parallel to steerer, direct is axle to race diagonal. g.rake is perpendicular offset. g.frontHub is spacing. Use tubes.fb for both blades A dropout to B crown. fbL is the non-drive member. fs steerer A bottom B top. fc and fcL segmented crown A steerer B blade. Null forkBuild removes custom stock. Do not infer scale zero.",
     "g": {
       "bbMode": {

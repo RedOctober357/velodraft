@@ -1,0 +1,76 @@
+# From a BikeCAD drawing to a fitted frame
+
+[Open or import a bike](README.md#first-five-minutes) · [3D controls](framebuilders-guide.md#topic-three) · [Practice SVG](../packaging/Ridge.svg) · [AI preview](#try-a-logo-through-mcp)
+
+## Find the familiar tools
+
+Press **Ctrl+K**, type **BikeCAD**, then pick **Find familiar BikeCAD tasks**. The ten shortcuts on the right work on the design you already have open. Use **Open file** only when you want to switch drawings. When you import a .bcad file, read the conversion warnings and use **Ctrl+Shift+S** to save a separate .velo copy. Check the dimensions, stock and parts on that copy.
+
+![Search for BikeCAD to find the ten task shortcuts](images/familiar.png)
+
+| If you want to… | Go here |
+| --- | --- |
+| Choose reach and stack, or front-center and head tube | Geometry → Front constraint |
+| Compare the blank, tips and roots | Tubes → Tube lengths |
+| Read the turn between two bends | Stays → Bends, or Suspension → Arms → Bender for a moving member |
+| Check the opposite end in the vise | Notching → Mill setup |
+| Print a cutout or a full set of drawings | Notching → Paper wrap, or Print packet |
+| Place a logo or route the rear brake | Finish → Decals, or Cable routing |
+
+## Look at the joint from both sides
+
+![Seat cluster, head tube and bottom bracket with the visible edge of each fitted tube](images/joints-detail.png)
+
+1. Open **Strato 29** and choose **Tubes → Down tube → Inspect cuts in 3D**. Select **A · BB shell**. Drag to orbit and look at the small relief where this tube also meets the seat tube.
+2. Choose **Show receiver**. The gray pieces show what each part of that edge meets. Turn the view to check the back of the joint. Use **Hide receiver** to see the bare end again.
+3. Choose **B · Head tube** and inspect that end. Return to **Whole tube** to compare the two ends without losing track of A and B. Open **Notching** for the selected end to read the saw and setup.
+4. Return to **Assembly** or **2D drawing**. The drawing projects the solved edges. A tube in front can hide part of a joint. A side view alone cannot show the entire cut.
+
+| Down tube, end A | With its receiving parts |
+| --- | --- |
+| ![Down tube alone, including the seat tube relief](images/tube-end.png) | ![The same cut against the BB shell and seat tube](images/tube-fit.png) |
+
+The fitted edge represents the **finished** profile. A saw pass can leave extra material, especially on a taper. Use the setup, wrap and measured mating parts for the actual check. An unresolved end stays square. Review the hold before using a template. For a suspension linkage tube use [Arms → Ends & wraps](moving-arms.md).
+
+## Add your own down tube decal
+
+1. Use **Finish → Decals → Down tube → Import SVG decal**. For a first try, choose **Samples → Ridge.svg** in the extracted folder.
+2. Type **244 mm** for **Logo width**. With the sample artwork the height follows to about **31.66 mm**. **From BB** is the center of the design as a percentage of the tube path, starting at the bottom bracket. **Rotate** adjusts the artwork relative to the tube at that point.
+3. Choose **SVG colors** for the original palette or **One color** for the bike’s **Lettering** color. If the edges disappear, reduce the height or shift the center. Trim unwanted margins in the source artboard before importing.
+4. Use **3D → Bare frame**, turn to the drive side and check the curved surface. Choose **Export → Image** for a color SVG or PNG. The SVG keeps vector shapes. **Line drawing** omits the decoration.
+5. Save the .velo file. The artwork is embedded, so the original file can stay on your computer. **Text** restores the wordmark and keeps the SVG available. **Remove SVG** clears the artwork. Check what you are sharing before sending a drawing to someone else.
+
+![Down tube logo with the original SVG colors and linked size controls](images/decal.png)
+
+![The same artwork on the drive side in the 3D preview](images/decal-3d.png)
+
+### If the logo will not import
+
+Export a plain, static SVG up to **512 KiB**. Include a positive-size `viewBox` or explicit pixel dimensions. Convert text to paths, expand symbols and linked copies, and remove embedded images, links, scripts and live effects. Simple paths, geometric shapes, groups, fills, strokes, basic gradients and clip paths work. Reduce complex files to at most 2,048 elements and 20 levels of nesting. If you see a different result from your graphics editor, expand the appearance into simple colored paths. An unsuccessful replacement leaves the existing logo in the drawing.
+
+The visible area is clipped by the tube. The 3D preview shows the drive side. Check the physical wrap and its seam on the real tube before ordering transfers. This feature creates an illustration, without a production transfer pattern.
+
+## Try a logo through MCP
+
+With an RC19 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
+
+```json
+{
+  "patch": {
+    "style": {
+      "decalSvg": "<svg viewBox='0 0 80 8'><path fill='#ffefcb' d='M0 8L6 0H80L74 8Z'/></svg>",
+      "decalMode": "original",
+      "decalHeight": 23,
+      "decalOffset": 52,
+      "decalAngle": 0
+    }
+  }
+}
+```
+
+Read `downTubeDecal` in the result. This example has a 230 × 23 mm artboard centered 52% from the BB. Check `tubeInstalled` and the placement message. Use `patch_design` with the reviewed patch to change the private copy, then use the [normal delivery workflow](ai-start.md#instructions-for-the-mcp-client). Inspect the rendering in the desktop app.
+
+- `decalMode` takes `original`, `ink` or `text`. Importing new art defaults to `original`. Use `ink` with the lettering color to recolor.
+- Send `{"patch":{"style":{"decalMode":"text"}}}` to keep the art while displaying text.
+- Send `{"patch":{"style":{"decalSvg":null}}}` to remove the art. A failed preview makes no change.
+- The stored `decalArt` is structured data. Send `decalSvg` for an import. Avoid copying the full artwork into chat or a public log.

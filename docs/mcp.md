@@ -1,6 +1,6 @@
 # Velodraft with Codex
 
-[RC18 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [55-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
+[RC19 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [55-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
 
 The optional server uses standard input and output. It uses the same geometry engine as the editor. There is no HTTP service. The Windows application and the server need to run as the same Windows account for sharing.
 
@@ -16,7 +16,7 @@ codex mcp get velodraft
 
 Use a fresh Codex session after registration. Keep the executable at the registered location. If the entry is already in use by another server, inspect it before changing the configuration. [Codex MCP reference](https://developers.openai.com/codex/mcp/)
 
-For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh RC18 connection should identify version `1.0.0-rc.18` and return 55 tools including `pivot_board`, `check_graph`, `pivot_bearings`, `rocker_study`, `shock_fit`, `arm_study`, `export_arm_guide` and `packet_review`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
+For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh RC19 connection should identify version `1.0.0-rc.19` and return 55 tools including `pivot_board`, `check_graph`, `pivot_bearings`, `rocker_study`, `shock_fit`, `arm_study`, `export_arm_guide` and `packet_review`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
 
 For a first read-only test, ask the client to call `list_standards` with `{"category":"hub"}` and confirm Boost is listed. Then ask for `list_open_bikes`. An empty window list is expected until sharing is on. The [AI guide](ai-start.md) includes a complete example without a desktop window.
 
@@ -84,6 +84,8 @@ Read `orientationChanges` and `holds` first. Changed blanks include nominal star
 | Review components and tube profiles | `component_fields`, `preview_custom_component`, `propose_custom_component`, `preview_tube_profile`, `propose_tube_profile` |
 | Compare whole builds | `compare_build` |
 | Study rear suspension | `suspension_report`, `preview_pivot`, `preview_flip_chip`, `tune_linkage` |
+| [Preview a supplied SVG](drawing-studio.md#try-a-logo-through-mcp) | `get_design` group `style`, `preview_changes` with `patch.style.decalSvg`, then `patch_design` for an approved edit |
+| [Read moving tube lengths](arm-work.md#read-the-same-lengths-through-mcp) | `measurements` without `keys` includes stock numbers, raw end, blank and rough cut by hand |
 | [Compare moving tubes](moving-arms.md) | `arm_study` and `export_arm_guide` for STL files |
 | Try [rocker plates and shock positions](rockers.md) | `pivot_bearings`, `rocker_study`, `shock_fit` |
 | Review [shared print checks](packet-review.md) | `packet_review` with a separate preview ticket |
@@ -99,4 +101,4 @@ Use `tools/list` for the installed schemas. Check solver warnings, missing surfa
 
 For the pinned Stay Slayer and actual dropouts on a dummy axle, start with `stay_slayer` and `{"pinned":true,"rod":false}`. Enter the dimensions of the actual fixture. Check the reference, pivot, sides and holds for each pair. [See the workshop exercise](framebuilders-guide.md#topic-slayer).
 
-For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [RC18 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.
+For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [RC19 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.

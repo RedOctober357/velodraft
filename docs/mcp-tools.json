@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.18"
+    "version": "1.0.0-rc.19"
   },
   "protocolVersion": "2025-11-25",
   "instructions": "Use new_bike, load_project or read_open_bike for design work. For anonymous packet checks, call packet_review directly. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
@@ -2948,6 +2948,7 @@
                 "type": "array"
               },
               "style": {
+                "description": "Partial finish settings. Optional decalSvg takes static SVG text up to 512 KiB with outlined paths, never a URL or file path. Null removes the decal. decalMode is original, ink or text. decalHeight is mm. decalOffset is percent from the BB. decalAngle is degrees.",
                 "type": "object"
               },
               "tubes": {
@@ -4473,6 +4474,7 @@
                 "type": "array"
               },
               "style": {
+                "description": "Partial finish settings. Optional decalSvg takes static SVG text up to 512 KiB with outlined paths, never a URL or file path. Null removes the decal. decalMode is original, ink or text. decalHeight is mm. decalOffset is percent from the BB. decalAngle is degrees.",
                 "type": "object"
               },
               "tubes": {
@@ -5253,6 +5255,7 @@
                 "type": "array"
               },
               "style": {
+                "description": "Partial finish settings. Optional decalSvg takes static SVG text up to 512 KiB with outlined paths, never a URL or file path. Null removes the decal. decalMode is original, ink or text. decalHeight is mm. decalOffset is percent from the BB. decalAngle is degrees.",
                 "type": "object"
               },
               "tubes": {

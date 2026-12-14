@@ -2,7 +2,7 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-**RC18, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
+**RC19, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
 | Phase | Where to try it | What has been checked |
 | --- | --- | --- |
@@ -12,6 +12,12 @@
 | [4](#4-estimate-build-cost) | Build tools → Estimate | Supplier history, labor time, waste, missing rates, frozen totals and customer export |
 | [5](#5-track-fabrication) | Build tools → Fabrication | Actual costs and hours, correction history, mill order, independent parts, setup changes and reprints |
 | [6](#6-design-full-suspension) | Suspension | Seven mechanisms, analytic and public references, hardware, sweeps, PDF, CSV, DXF and AI |
+
+## RC19 drawings and jobs
+
+[Drawing tools](drawing-studio.md) add a BikeCAD task finder, fitted tube edges in the drawing, an isolated cut view with optional receivers and static SVG artwork on the down tube. [Moving arm jobs](arm-work.md) add bend rehearsal, stock numbers, length summaries, shared bars, costs and per-hand work records. The 30-page sample checks four physical parts against two bars and the 12 full-size sheets in both paper sizes.
+
+Remaining validation includes physical arm fit, measured tooling, transfer placement and independent Linkage X3 readings. The examples are mock-ups. The app does not certify strength or fatigue life.
 
 ## RC18 moving tubes
 

@@ -2,7 +2,7 @@
 
 [16 pages on Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-Letter.pdf) · [16 pages on A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-A4.pdf) · [Full workshop packet](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-packet-Letter.pdf) · [Split STL kit](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-guides.zip) · [CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms.csv) · [DXF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms.dxf)
 
-Press **Ctrl+K** and open **Moving arm practice**. Save a working copy with **Ctrl+Shift+S**. Go to **Suspension → Arms**. The four tubes, six bends and eight joints are invented examples for a mock-up. See pages 88–91 of the [illustrated guide](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Velodraft-Quick-Start-RC18.pdf).
+Press **Ctrl+K** and open **Moving arm practice**. Save a working copy with **Ctrl+Shift+S**. Go to **Suspension → Arms**. The four tubes, six bends and eight joints are invented examples for a mock-up. See pages 88–91 of the [illustrated guide](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-Quick-Start-RC19.pdf).
 
 ## Read the letters first
 
@@ -27,6 +27,8 @@ D or N after the two joint letters identifies the side. The letter after the spa
 
 ![Side and outward views of two separate AB paths with tangent limits](images/movingArms.png)
 
+See [Four moving tubes from the rack to the vise](arm-work.md) to rehearse turns, assign stock, record each hand and print the job on Letter or A4.
+
 ### Which length goes on the stock?
 
 Use **Lengths** to compare every custom hand. Values below are for the AB drive tube in the original example, in mm.
@@ -39,7 +41,8 @@ Use **Lengths** to compare every custom hand. Values below are for the AB drive 
 | Tip to tip | 363.07 | Developed length left between the longest points of the two lips |
 | Root to root | 353.99 | Developed length left between the deepest points |
 | Center trim | 356.49 | Developed length between contacts on the tube axis |
-| **Blank** | **429.04** | Developed length plus 24 at A and 15 at B |
+| Blank | 429.04 | Developed length plus 24 at A and 15 at B, displayed to the nearest hundredth |
+| **Rough cut** | **429.05** | Unrounded blank rounded up to the next hundredth for the rack. Keep the extra at B. |
 
 The long tips can be on different stripes. A caliper across the bent part may read a different distance. Gross mass here is 156.69 g for the axis-to-axis tube before trimming. Lead, tail and separate hardware are excluded from this value.
 
@@ -104,4 +107,4 @@ Choose **Place on tube**. With 30 mm grip, mark the two flat backs on AB drive a
 - **Mock-up** identifies a complete nominal pair of end contacts. Review the separate **Clearances** sweep at every reported minimum. A clear end does not guarantee a clear assembly. The study uses sampled positions, rounded tube envelopes and simplified parts. Check travel, tires, controls, chain, fasteners, bearings, joints, flex and stops on the physical assembly.
 - Moving tube cuts assume constant round stock and transverse cylindrical surfaces. They omit weld preparation, springback without matched tooling, bridge miters, stepped clevises, strength and fatigue analysis. Keep separate drawings for your actual supports. Check the physical load path and mounting hardware independently.
 
-Save a new copy before adding custom arms or non-drive cable anchors. Those projects require RC18 or later. Previous versions can still open the original drawing.
+Save a new copy before adding custom arms or non-drive cable anchors. Those projects require RC18 or later. A supplier number on either hand requires RC19 and project version 8. Previous versions can still open the original drawing.

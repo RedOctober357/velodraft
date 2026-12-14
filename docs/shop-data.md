@@ -52,6 +52,12 @@ In **Compare finishes**, filter by design, scale or process. Each serial counts 
 
 Review the units, part number, material and revision. A stock rate per meter can match a different length of the same section. A custom item uses its category, unit and normalized description. A match cannot verify a vendor’s SKU, tax, shipping, availability or packaging. Prices are never converted across currencies.
 
+## Use one bar for two hands
+
+On [Moving arm practice](arm-work.md), the AB pair uses one 19 mm bar and the BC pair uses one 16 mm bar. Check **Tube lengths → Stock planner** before refreshing **Estimate**. Use the actual material, cross section, supplier number, remaining quantity, unusable length and kerf. Include each shared bar once. Check any basic arm pairs, bridge and brake arm separately.
+
+**Build tools → Fabrication** keeps a record for every physical moving tube. Changing the first joint leaves the raw end unchanged. Use **Print → All arms PDF** to include the cut list, the current rack, job notes and full-size templates. Keep these records private and review the whole rack before reprinting a single part.
+
 ## Record actual usage
 
 Use **Estimate → Actuals** for a working estimate. Use **Fabrication → Job costs** when the numbers need to stay with a particular build. These records are independent. The app never copies estimate actuals into a new job or marks fabrication steps complete from a cost entry.

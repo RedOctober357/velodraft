@@ -1,6 +1,6 @@
 # Coverage and workshop checks
 
-[RC18 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[RC19 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
 
@@ -12,7 +12,15 @@ Velodraft is a working design tool. It does not implement every BikeCAD feature.
 - The 3D inspection view uses modeled tube paths with schematic components. These are fit and assembly aids. [Moving rear assemblies](suspension.md) use planar mechanisms with lateral hardware envelopes. Arbitrary freeform solid modeling and full-bike 3D interchange remain outside this implementation.
 - Wheel spoke, gearing and rider estimates require verified inputs. The tire envelope smooths over individual knobs. Chainring and crank checks use simplified swept envelopes. Verify runout, steering, flex and dynamic travel separately.
 
+### Fitted edges and artwork
+
+The side and 3D views follow sampled miter edges for supported tube ends. A held end stays square. A foreground part can hide the joint in an assembly. Use [Inspect cuts in 3D](drawing-studio.md#look-at-the-joint-from-both-sides) to reveal the reliefs. The views show the nominal finished edge. Check the wrap, cutter and any remaining handwork separately.
+
+[SVG decals](drawing-studio.md#add-your-own-down-tube-decal) accept a static subset up to 512 KiB on the down tube. The side view clips to the visible tube and the 3D preview wraps on the drive side. Use outlined text and expanded shapes. This is an appearance check. It does not calculate a transfer pattern or a paint mask.
+
 ## Rear suspension
+
+For [moving arm jobs](arm-work.md), the raw zero is the first letter of the member even when the other end is milled first. Each hand needs both mating barrels for a rough cut and a matching lot for a bar assignment. The rack rounds cuts and kerf up to 0.01 mm and flags a trial if it reaches its search limit. Recheck actual availability, setup and holds when reprinting.
 
 Start with **Horst practice** or choose a layout in **New bike**. The seven [linkage studies](suspension.md) cover pivot entry, travel, gearing, brake response, spring rate, sampled clearances, hardware and coordinate exports. The solver flags limits such as a toggle or short stroke. Read the completion status before comparing two travel curves. A separate Horst reference checks the solver against independent data. Its parts and frame can conflict.
 

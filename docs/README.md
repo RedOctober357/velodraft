@@ -1,21 +1,24 @@
 # Velodraft documentation
 
-**Windows x64 · 1.0.0-rc.18** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Velodraft-1.0.0-rc.18-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Velodraft-Quick-Start-RC18.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.0.0-rc.19** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-1.0.0-rc.19-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-Quick-Start-RC19.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
 | Install the app or update an older version | [First five minutes](#first-five-minutes) |
 | Design my own rigid fork | [Crown, blades, Cobra jig and workshop sheets](custom-forks.md) |
+| Find a BikeCAD tool or check the end of a tube | [Task shortcuts and 3D joint inspection](drawing-studio.md) |
+| Put a logo on the frame | [Down tube SVG](drawing-studio.md#add-your-own-down-tube-decal) · [Practice artwork](../packaging/Ridge.svg) |
 | See tube lengths or model supplier stock | [Length table and measured section profiles](stock-profiles.md) |
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [95 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [101 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
 | Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Check a linkage on paper | [Pivot board and pin readings](suspension.md#build-a-pivot-board) · [Graph comparison](suspension.md#read-an-exported-graph) |
+| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Moving-arm-job-A4.pdf) |
 | Shape both sides and mark moving tubes | [Bends, true saw views, paper wraps and split guides](moving-arms.md) · [AI example](ai-start.md#check-a-moving-tube) |
 | Check bearings, bolts and measured spacers | [Axles & shims](axle-trials.md) · [AI practice](ai-start.md#check-a-measured-pivot-stack) |
 | Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |
@@ -44,6 +47,8 @@
 | [Suspension](suspension.md) | Seven editable layouts, motion plots, independent readings, gear sweeps, brake and idler options, mounting stacks, gaps, flip chips, targets and study sheets | New designs, `get_design` group `linkage`, motion reports, exact readings, pivot and chip previews, bounded search and reviewed patches. |
 | [Build tools](framebuilders-guide.md#chapter-5) | Test bends, scale readings, whole builds, private estimating, frozen quotes and fabrication records | `compare_build` for part changes. The private record book and physical work status are local to the editor. |
 | [Shop comparisons](shop-data.md) | Lot repeatability, finish weight, supplier history, operation times and estimated versus actual costs by job setup | Review a CSV only if the builder shares it. The workshop log stays local. |
+| [Drawings and finish](drawing-studio.md) | Fitted edges, 3D cut inspection with receiver, embedded down tube SVG in full color and 3D | `preview_changes` and `patch_design` take `style.decalSvg` as text. Inspect placement on the desktop. |
+| [Moving arm jobs](arm-work.md) | Feed rehearsal, lengths, shared bar cuts, estimating and private travelers with first joint per hand | `measurements` gives `movingTubes` including rough cut, stock number and holds. The job and rack stay on the desktop. |
 | [Moving tubes](moving-arms.md) | Independent hands, tangent bends, saw setup, true rims, tracing guides, layouts, sweep, prints and CAD | `arm_study` previews both sides. `export_arm_guide` writes a new STL or split pair for a committed design. |
 | [Suspension checks](suspension.md#build-a-pivot-board) | Printable moving cards, measurement deltas, CSV comparison, exported graphs and NormCalc reference | `pivot_board` and `check_graph` use numerical inputs. The desktop handles images and paper. |
 | [Suspension hardware](rockers.md) | Matched plate pairs, bearing survey and measured banks, [extended rings and axle trials](axle-trials.md), shock fitting trials, full-size paper mock-ups and nominal CAD profiles | `rocker_study`, `pivot_bearings`, `shock_fit` and reviewed `linkage.hardware` patches. |
@@ -72,7 +77,7 @@
 
 ## Practice files in the ZIP
 
-Find the bike under **Example designs** and matching output under **Samples**. The sample PDFs use Letter paper. Regenerate a packet for your printer when needed.
+Find the bike under **Example designs** and matching output under **Samples**. Most sample PDFs use Letter paper. The moving tube set also includes A4. Regenerate a packet for your printer when needed.
 
 | Practice bike | Open in Samples | What to compare |
 | --- | --- | --- |
@@ -80,6 +85,8 @@ Find the bike under **Example designs** and matching output under **Samples**. T
 | Horst practice | `Horst-board-Letter.pdf`, `Horst-board.csv` | Pivot board and pin coordinates |
 | Moving arm practice | `Moving-arms-Letter.pdf`, `Moving-arms-A4.pdf`, `Moving-arms.dxf`, `Moving-arms.csv` | Four round tubes, six bends and eight joint profiles |
 | Moving arm practice | `Moving-arm-guides.zip` and `Moving-arm-packet-Letter.pdf` | Split guides with placement cards and the complete 37-page bench example |
+| Moving arm practice | `Moving-arm-job-Letter.pdf`, `Moving-arm-job-A4.pdf` and `Moving-arm-stock.csv` | Two shared bars, four work records, 12 full-size sheets and an independent first joint per hand |
+| Any bike with a down tube | `Ridge.svg` | Try original or single-color artwork in the side and 3D views |
 | Hardware practice | `Axle-practice-Letter.pdf`, `Axle-stacks.csv` | Each spacer, contact face, grip and thread interval |
 | Rocker practice, Through opening on | `Open-rocker-Letter.pdf`, `Open-rocker.dxf`, `Open-rocker.csv`, `Opening-corners.csv` | Appearance, paper patterns, centers and tangent arcs |
 | Horst reference | `Horst-reference.csv` | Choose Shock in mm and BB to axle change in Check data. This numerical example deliberately has hardware conflicts. |
@@ -102,6 +109,7 @@ Use **Slider practice** in the editor to try the [sliding dropout exercise](fram
 
 - Save open work and exit the old app. Keep project files outside the extracted program folder. Back up projects and [shop settings](framebuilders-guide.md#topic-backup) separately. Extract the new version into its own folder, then open a copy of a familiar bike. Check **Settings → What’s new**.
 - Local settings, previous saves, recovery data and AI projects live under `%LOCALAPPDATA%\Velodraft`. A workshop backup is separate from your project drawings. It can include measured stock and setup history, customer and supplier text, prices, quotes and work logs with packet records. Keep it private. If using MCP, check that the registered path points to the intended server and start a fresh session.
+- **A supplier number on a moving tube** requires version 8 and RC19 or newer. Keep an earlier copy. The SVG preview also needs RC19 to display the artwork. Private workshop backups with the new arm jobs should be restored with RC19 or later.
 - **Custom moving tubes or non-drive arm cable anchors** require version 7 and RC18 or newer. Save a separate copy.
 - **Extended ring geometry or saved axle trials** require version 6 and RC17 or newer. Keep an earlier copy before you add them.
 - **Workshop comparisons** need RC16 or newer for backups with lot numbers, scale IDs, supplier rates or actual job costs. Older drawings use the same format as before.
