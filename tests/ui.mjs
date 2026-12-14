@@ -794,7 +794,16 @@ try{
    await p.getByTitle('Fit view',{exact:true}).click()
    await click('On bike');await wait();await checkFrame()
    await click('Mill setup')
-   assert.ok((await p.locator('.faceCue.pair').allInnerTexts()).includes('Away from you'))
+   const pair=p.locator('.operatorMarks .stripe.double')
+   await pair.last().waitFor()
+   const bFace=pair.last().locator('../..')
+   assert.equal(await bFace.locator('strong').innerText(),'Away from you')
+   const face=p.locator('.clockPanel').last()
+   assert.match(await face.innerText(),/From B toward A/)
+   for(const word of ['Top','You','Table','Away'])await face.getByText(word,{exact:true}).waitFor()
+   await click('Show clock',face)
+   assert.match(await bFace.locator('b').innerText(),/9:00.*270/)
+   await click('Show faces',face)
  })
  await run('Line drawing uses unpainted fork, steerer, rear dropout, bridge and fitting contours',async()=>{
    for(const fork of ['fox32tc-700-40-45','road','fox40-29-203-52','foxpodium-29-160-44','wren32-80']){
