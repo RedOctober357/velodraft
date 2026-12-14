@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react'
-import {ArrowRight,FileDown,History,Plus,Save,ClipboardCheck} from 'lucide-react'
+import {Calculator,ArrowRight,FileDown,History,Plus,Save,ClipboardCheck} from 'lucide-react'
 import {useV} from './studio'
 import {Button,Hint,Select,Segment} from './Controls'
 import {Check,Field,Tiles} from './Measurements'
@@ -14,7 +14,8 @@ import {Batch} from './print/book'
 import {pdfFile} from './print/pdf'
 import {RevisionPlan,revisionPlan,sheetCode} from './print/changes'
 import {traveler} from './print/traveler'
-import {cash,costSummary} from './cost'
+import {cash,costSummary,enrichDraft,initialEstimate,refresh} from './cost'
+import {JobCosts} from './JobUsage'
 import {WorkOrder,Edition,Method,Preparation,Position,State,stateName,statuses,lastSetup,tag,newJob,changeJob,prepareJob,recordWork,setupDiff,standardMethod} from './jobs'
 
 const time=(s:string)=>!Number.isFinite(Date.parse(s))?'Unknown date':new Date(s).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
@@ -48,7 +49,7 @@ function HistoryList({job}:{job:WorkOrder}){
    <details><summary>Setup and build records</summary>
     <p>Die library · {edition.shop.dies.map(d=>d.name).join(' / ')||'None'}</p>
     <p>Components · {edition.hardware.filter(h=>h.ref).map(h=>h.ref).join(' / ')||'Custom'}</p>
-    <p>Private estimate at setup · {pinned?cash(costSummary(pinned).cost,pinned.money)+' · Rev '+pinned.revision:'No estimate recorded'}</p>
+    <p>Private estimate {edition.pricedAt?'attached '+time(edition.pricedAt):'at setup'} · {pinned?(costSummary(pinned).unpriced.length?'Partial · ':'')+cash(costSummary(pinned).cost,pinned.money)+' · Rev '+pinned.revision:'No estimate recorded'}</p>
     <div className="benchRows"><table className="benchTable"><thead><tr><th>Part</th><th>First end</th><th>Last recorded state at this setup</th></tr></thead>
      <tbody>{[...new Set(edition.ops.map(o=>o.tube))].map(id=>{
        const lines=statuses(job,edition).filter(l=>l.op.tube===id)
@@ -112,7 +113,11 @@ export function Fabrication(){
  const id=[part,prior?.tube,ids[0]].find(k=>k&&ids.includes(k))||''
  const lines=job?statuses(job):[],group=lines.filter(l=>l.op.tube===id)
  const line=group.find(l=>l.op.id===step)??group.find(l=>l.state!=='done')??group.at(-1)
- const estimate=book.drafts?.find(e=>e.project===project)
+ const draft=book.drafts?.find(e=>e.project===project)
+ const fresh=useMemo(()=>draft&&runs.st&&!other?refresh(initialEstimate(doc,path),{doc,s,runs,rack:prefs.stockRack}):undefined,
+   [draft,doc,s,runs,prefs.stockRack,path,other])
+ const stale=!!draft&&!!fresh&&(draft.basis!==fresh.basis||draft.revision!==doc.revision||draft.name!==doc.name)
+ const estimate=useMemo(()=>stale||!fresh?undefined:enrichDraft(draft,fresh),[stale,draft,fresh])
  const count=lines.filter(l=>l.state==='done').length
  const selectJob=(key:string,tab='work')=>{select(key);edit(undefined);go(tab);stepId('');partId('');setRef('')}
  const save=(record:WorkOrder)=>{
@@ -121,7 +126,7 @@ export function Fabrication(){
  }
  const commit=()=>{
    if(!live||other||unsaved||!path)return
-   const setup={...live.setup,...pin&&estimate?{estimate}:{}}
+   const setup={...live.setup,...pin&&estimate?{estimate:structuredClone(estimate)}:{}}
    const next=job?changeJob(job,setup):newJob(doc,path,ref,setup)
    save(next);selectJob(next.key);partId(id)
    v.say(job?'Setup saved · prior entries retained':'Job started · no work signed off','ok')
@@ -151,6 +156,8 @@ export function Fabrication(){
  const invalid=!ref.trim()||jobs.some(j=>j.ref.toLowerCase()===ref.trim().toLowerCase())
  const page=other||tab==='history'&&job?'history':!current?'setup':tab
  const diagram=current&&line?live?.diagrams.get(line.op.id):undefined
+ if(tab==='costs'&&job)return <JobCosts key={job.key} job={job} current={current} estimate={estimate} stale={stale} save={save}
+   close={()=>go(current?'work':other?'history':'setup')}/>
  return <div className="deskSplit fabrication">
   <aside className="deskRail">
    <div className="benchHead"><h3>Fabrication jobs</h3><Button icon={Plus} kind="subtle" onClick={()=>selectJob('')}>New job</Button></div>
@@ -159,6 +166,7 @@ export function Fabrication(){
     <div className="jobProgress"><div style={{width:(100*count/lines.length)+'%'}}/></div>
     <small>{count} of {lines.length} steps recorded done · {lines.filter(r=>r.state==='review'||r.state==='hold'||r.state==='rework').length} need attention</small>
     <Segment label="Job view" value={page} options={other?[['history','History']]:current?[['work','At bench'],['setup','Setup'],['pages','Print'],['history','History']]:[['setup','Setup'],['history','History']]} onChange={go}/>
+    <Button icon={Calculator} onClick={()=>go('costs')}>Job costs</Button>
    </>:<Field label="Job number" value={ref} set={setRef} length={32} placeholder="e.g. 26-014"/>}
    {!other&&ids.length>0&&<>
     <hr/><Select label="Physical part" value={id} set={k=>{partId(k);stepId('')}} options={ids.map(i=>[i,shopName(i)+(job?' · '+tag(job,i):'')])}/>
@@ -183,6 +191,7 @@ export function Fabrication(){
        edit({orders,paired})
       }}/>}
       {method.paired&&<Hint>The drive-side end order applies to the pair. Log each side separately. The fixture must be confirmed first.</Hint>}
+      {stale&&<Hint warning>This bill is out of date. Refresh it in Estimate or start without prices.</Hint>}
       {estimate&&<Check label="Pin a private copy of this drawing’s estimate" value={pin} on={setPin}/>}
       {pending&&<Button kind="subtle" onClick={()=>edit(undefined)}>Reset staged changes</Button>}
     </>}

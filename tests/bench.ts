@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Doc,firstPrefs} from '../ui/types'
 import {partKey} from '../ui/cost'
 import {buildSpec} from '../ui/print/spec'
+import {checkJobCosts} from './jobCosts'
 import {checkRates} from './rates'
 import {newLot} from '../ui/rack'
 import {costSummary,charge,numeric,initialEstimate,refresh,estimateCsv,freeze,publicQuote,lineCost,stockMode,emptyLine} from '../ui/cost'
@@ -61,6 +62,7 @@ function costs(){
 }
 costs()
 checkRates(call)
+await checkJobCosts(call)
 import {newJob,prepareJob,lastSetup,standardMethod,recordWork,statuses,setupDiff,tag,changeJob,jobSteps} from '../ui/jobs'
 import {revisionPlan} from '../ui/print/changes'
 import {traveler} from '../ui/print/traveler'

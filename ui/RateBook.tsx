@@ -7,8 +7,8 @@ import {today} from './bench'
 import {Field,Tiles} from './Measurements'
 import {Entry} from './ShopAmounts'
 import {type CostLine,type Estimate,groups,formatCost,costSummary,cash,scoped,quantity,lineCost} from './cost'
-import {type RateSample,type RateInput,type RateSource,type RateChoice,rateKinds,ratesFor,usesHours,ageInDays,initialValues,
-  makeSample,addSamples,applyRates,priceChange,historyCsv,matchesRate,newestFirst,dateValid} from './rateHistory'
+import {type RateSample,type RateInput,type RateSource,type RateChoice,rateKinds,rateIndex,priceKey,rateIndexKey,usesHours,ageInDays,initialValues,
+  makeSample,addSamples,applyRates,priceChange,historyCsv,newestFirst,dateValid} from './rateHistory'
 import './rates.css'
 
 type Sources={estimate:Estimate,rates:RateSample[],keep:(r:RateSample[])=>void,apply:(e:Estimate)=>void}
@@ -50,8 +50,10 @@ export function RateBook({estimate:e,rates,apply,keep,tabs}:Sources&{tabs:React.
  const [tab,go]=useState<Tab>(rates.length?'use':'save'),[query,type]=useState(''),[group,filter]=useState('All')
  const [focus,inspect]=useState<RateSample>()
  const scopedLines=useMemo(()=>scoped(e),[e])
+ const todayDate=today()
+ const searchRates=useMemo(()=>rateIndex(rates,e.money,todayDate),[rates,e.money,todayDate])
  const rows=scopedLines.filter(l=>(group==='All'||group===l.group)&&(includes(query,l.label,l.ref,l.source,l.group)||
-   tab==='use'&&ratesFor(l,rates,e.money).some(r=>includes(query,r.source,r.note))))
+   tab==='use'&&searchRates(l).some(r=>includes(query,r.source,r.note))))
  const view=(tab:Tab)=>{go(tab);filter('All');type('');inspect(undefined)}
  const save=(records:RateSample[])=>{
     const {samples,added,skipped}=addSamples(rates,records)
@@ -79,7 +81,7 @@ export function RateBook({estimate:e,rates,apply,keep,tabs}:Sources&{tabs:React.
    <div className="deskMain rbBook" key={tab}>
     <div className="benchHead">{tabs}<small>{e.name} · Rev {e.revision}</small></div>
     {tab==='save'?<RecordRates key={e.key+e.money+e.scope} estimate={e} rows={rows} save={save}/>:
-     tab==='use'?<OfferRates key={e.key+e.money+e.scope} estimate={e} rows={rows} rates={rates} apply={apply} record={()=>view('save')} inspect={inspect}/>:
+     tab==='use'?<OfferRates lookup={searchRates} key={e.key+e.money+e.scope} estimate={e} rows={rows} rates={rates} apply={apply} record={()=>view('save')} inspect={inspect}/>:
      <RateHistory entries={rates} rows={scopedLines} group={group} query={query} money={e.money} keep={keep} inspect={inspect}/>}
    </div>
  </div>
@@ -148,10 +150,10 @@ function RecordRates({estimate:e,rows,save}:{estimate:Estimate,rows:CostLine[],s
  </section>
 }
 type Preview={line:CostLine,options:RateSample[],choice:RateChoice,entry:RateSample,next:CostLine}
-function OfferRates({estimate:e,apply,rows,rates,record,inspect}:Pick<Sources,'estimate'|'apply'|'rates'>&{rows:CostLine[],record:()=>void,inspect:Inspect}){
+function OfferRates({estimate:e,apply,rows,rates,record,inspect,lookup}:Pick<Sources,'estimate'|'apply'|'rates'>&{rows:CostLine[],record:()=>void,inspect:Inspect,lookup:ReturnType<typeof rateIndex>}){
  const [choices,stage]=useState<Record<string,RateChoice>>({})
  const preview:Preview[]=rows.flatMap(line=>{
-   const options=ratesFor(line,rates,e.money),stored=choices[line.key]
+   const options=lookup(line),stored=choices[line.key]
    const entry=options.find(s=>s.key===stored?.sample)??options[0]
    if(!entry)return []
    const choice=entry.key===stored?.sample?stored:{line:line.key,sample:entry.key,rate:false,time:false}
@@ -211,9 +213,10 @@ function RateHistory({entries,rows,group,query,money,keep,inspect}:{entries:Rate
  const [shown,show]=useState(60)
  const date=today()
  const ordered=useMemo(()=>entries.slice().sort(newestFirst),[entries])
+ const matches=new Set(rows.map(l=>priceKey(l,money)))
  const history=ordered.filter(s=>(group==='All'||s.group===group)&&includes(query,s.label,s.ref,s.source,s.note,s.money)&&
    (which==='all'||(which==='retired'?!!s.retired:which==='upcoming'?s.date>date&&!s.retired:
-     !s.retired&&s.date<=date&&rows.some(l=>matchesRate(l,s,money)))))
+     !s.retired&&s.date<=date&&matches.has(rateIndexKey(s)))))
  const latest=new Map<string,RateSample>()
  const difference=new Map<string,number>()
  for(const r of ordered.slice().reverse()){
@@ -245,7 +248,7 @@ function RateHistory({entries,rows,group,query,money,keep,inspect}:{entries:Rate
    <thead><tr><th>Item</th><th className="start">Effective · source</th><th>Unit rate</th><th>Hours</th><th>Status</th></tr></thead>
    <tbody>{history.slice(0,shown).map(r=>{
      const delta=difference.get(r.key)
-     const present=rows.some(l=>matchesRate(l,r,money))
+     const present=matches.has(rateIndexKey(r))
      return <tr key={r.key} data-retired={!!r.retired}>
       <td><button type="button" className="rbDetail" onClick={()=>inspect(r)}>{r.label}</button><small>{r.group} · {rateKinds[r.kind]}</small>{r.ref&&<small>{r.ref}</small>}</td>
       <td className="start"><b>{r.source}</b><small>{r.date}</small><small>{r.note}</small></td>

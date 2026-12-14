@@ -43,6 +43,7 @@ export function checkRates(call:(cmd:string,args:any)=>any){
  assert.deepEqual(ratesFor(labor,samples,'USD','2024-12-05'),[])
  assert.equal(addSamples(samples,[{...zero,key:'r'},open]).added,0)
  assert.equal(addSamples(samples,[{...open,key:'r',source:'Kit vendor'}]).added,1)
+ assert.equal(initialValues({...labor,rate:null,qty:0},'estimate').hours,null)
  assert.equal(initialValues({...labor,rate:100},'actual').rate,null)
  assert.throws(()=>price(chainstay,when,700,1200))
  assert.throws(()=>price(labor,'2026-02-29'))

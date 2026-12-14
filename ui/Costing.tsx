@@ -7,7 +7,7 @@ import {saveOutput} from './bridge'
 import {Field,Tiles} from './Measurements'
 import {compact,fmt} from './math'
 import {journal,fileKey,uid} from './bench'
-import {CostLine,Estimate,groups,units,currencyCodes,formatCost,cash,quantity,scoped,lineCost,costSummary,emptyLine,initialEstimate,refresh,stockMode,freeze,estimateCsv,publicQuote} from './cost'
+import {CostLine,Estimate,groups,units,currencyCodes,formatCost,cash,quantity,scoped,lineCost,costSummary,emptyLine,initialEstimate,refresh,enrichDraft,stockMode,freeze,estimateCsv,publicQuote} from './cost'
 import {customerPdf} from './print/quote'
 
 import {Entry} from './ShopAmounts'
@@ -24,16 +24,7 @@ export function Costing(){
  const current=drafts.find(e=>e.project===key)
  const ctx=useMemo(()=>({doc,s,runs,rack:v.prefs.stockRack}),[doc,s,runs,v.prefs.stockRack])
  const fresh=useMemo(()=>runs.st?refresh(initialEstimate(doc,v.path),ctx):undefined,[ctx,v.path])
- // Older drafts do not have the stricter price match. Enrich only a bill
- // that still belongs to the exact drawing and stock plan.
- const live=useMemo(()=>{
-   if(!current||!fresh||current.basis!==fresh.basis)return current
-   const known=new Map(fresh.rows.map(l=>[l.key,l]))
-   return {...current,rows:current.rows.map(l=>{
-     const item=known.get(l.key)
-     return !l.match&&item?.match&&item.identity===l.identity?{...l,match:item.match}:l
-   })}
- },[current,fresh])
+ const live=useMemo(()=>enrichDraft(current,fresh),[current,fresh])
  const e=quote?.record??live??fresh
  if(!fresh||!e)return <section className="deskMain"><p>Reading tube lengths and the stock rack…</p></section>
  const pinned=!!quote,stale=!quote&&(e.basis!==fresh.basis||e.revision!==doc.revision||e.name!==doc.name)
@@ -131,7 +122,7 @@ export function Costing(){
    <section className="benchCard">
      <div className="benchHead"><h3>{scopeText} · {e.money}</h3><small>{pinned?quote.ref:scope.length+' lines · '+t.unpriced.length+' unpriced'} · {e.stock==='allocated'?'Consumed':'Purchased'} stock</small></div>
      <Tiles cells={actual?[
-       ['Estimated cost',formatCost(cost)],['Recorded actual',formatCost(t.actual),t.unrecorded.length+' missing'],['Actual − estimate',formatCost(actualDelta)],['Quoted price',formatCost(quote?.price??prior?.price??null)]
+       [t.unpriced.length?'Partial estimate':'Estimated cost',formatCost(cost)],['Recorded actual',formatCost(t.actual),t.unrecorded.length+' missing'],['Actual − estimate',formatCost(actualDelta)],['Quoted price',formatCost(quote?.price??prior?.price??null)]
      ]:[
       ['Priced lines',formatCost(t.subtotal),t.unpriced.length?t.unpriced.length+' open':'All priced'],
       ['Stock allowance',formatCost(t.waste),compact(e.waste/100)+'% of stock'],

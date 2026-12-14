@@ -28,15 +28,28 @@ export const dateValid=(date:string)=>{
 }
 export const ageInDays=(r:RateSample,asOf=today())=>Math.round((Date.parse(asOf)-Date.parse(r.date))/86400000)
 export const newestFirst=(a:RateSample,b:RateSample)=>b.date.localeCompare(a.date)||b.at.localeCompare(a.at)
+export const rateIndexKey=(l:Pick<RateSample,'match'|'money'|'group'|'unit'>)=>[l.money,l.group,l.unit,l.match].join('|')
+export const priceKey=(l:CostLine,money:string)=>rateIndexKey({...l,money,match:rateMatch(l)})
+export function rateIndex(rates:RateSample[],money:string,asOf=today()){
+ const index=new Map<string,RateSample[]>()
+ for(const row of rates){
+    if(row.retired||row.date>asOf||row.money!==money)continue
+    const key=rateIndexKey(row)
+    const values=index.get(key)
+    if(values)values.push(row)
+    else index.set(key,[row])
+ }
+ for(const list of index.values())list.sort(newestFirst)
+ return (line:CostLine)=>index.get(priceKey(line,money))??[]
+}
 export function ratesFor(row:CostLine,rates:RateSample[],money:string,asOf=today()){
- const match=rateMatch(row)
- return rates.filter(p=>!p.retired&&p.date<=asOf&&p.money===money&&p.group===row.group&&p.unit===row.unit&&match===p.match).sort(newestFirst)
+ return rateIndex(rates,money,asOf)(row)
 }
 export function initialValues(l:CostLine,kind:RateSource):RateInput{
  if(kind==='manual')return {rate:null,hours:null,source:l.source}
  const actual=kind==='actual'
  // A missing receipt should not be presented as the paid rate.
- return {rate:actual?l.actualRate:l.rate,hours:usesHours(l)?actual?l.actualQty:l.qty:null,source:l.source}
+ return {rate:actual?l.actualRate:l.rate,hours:usesHours(l)?actual?l.actualQty:l.qty||null:null,source:l.source}
 }
 export function sampleKey(p:RateSample){
  return stamp([p.group,p.match,p.date,p.unit,p.money,p.rate,p.hours,clean(p.source),clean(p.note)])

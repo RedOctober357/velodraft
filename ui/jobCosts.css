@@ -1,0 +1,40 @@
+.deskSplit.jobCosts{grid-template-columns:clamp(238px,23vw,300px) minmax(0,1fr)}
+.jobCosts .deskRail{overflow-wrap:anywhere}
+.jobCosts .deskRail .selectwrap{max-width:100%}
+.jobCosts .deskRail small,.jcInput small,.jcSpec{line-height:1.45}
+.jcInput,.jcSpec{display:grid;gap:10px}
+.jcSpec{gap:5px;padding:12px;background:var(--paper);border:1px solid var(--soft);border-radius:10px;font-size:12px;overflow-wrap:anywhere}
+.jcSpec h3{font-size:15px}
+.jcInput>.benchHead{font-variant-numeric:tabular-nums}
+.jcQuick{margin-top:-5px}
+.jcQuick .linkBtn{font-size:12px}
+.jcMain{container-type:inline-size}
+.jcMain .jcRows{flex:1;min-height:345px}
+.jcRows>.benchRows{flex:1;min-height:165px}
+.jcRows th{position:sticky;top:0;z-index:1;box-shadow:0 1px 0 var(--soft)}
+.jcRows input[type=checkbox]{margin:0;accent-color:var(--brand);cursor:pointer}
+.jcRows .benchTable td{font-variant-numeric:tabular-nums}
+.jcRows .benchTable td:not(.start):not(:first-child){white-space:nowrap}
+.jcRows .benchTable td.start{min-width:132px;overflow-wrap:anywhere}
+.jcRows .benchTable .jcPick{display:block;width:100%;text-align:left;padding:4px 0;overflow-wrap:anywhere;line-height:1.35}
+.jcRows .jcPick b{font-weight:600}
+.jcRows tr[data-chosen=true],.jcBatch{background:var(--tint)}
+.jcRows .jcPick[aria-pressed=true] b,.jcRows .jcPick:hover b{color:var(--brand)}
+.jcBatch{padding:7px 11px;border-radius:8px;font-size:12px}
+.jcFilters .selectfield{max-width:156px}
+.jcFilters .benchInput{width:clamp(128px,30%,245px);margin-left:auto}
+.jcMain .benchTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jcMain .benchTiles small{overflow-wrap:anywhere}
+@container (max-width:700px){
+ .jcMain .benchTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .jcMain .benchTiles>div{padding:7px 10px}
+ .jcMain .benchTiles b{font-size:15px}
+ .jcMain .benchTable :is(th,td){font-size:11.8px;padding:6px}
+ .jcMain .segments button{font-size:12px;padding:7px}
+ .jcMain .jcFilters .selectfield{max-width:108px}
+}
+@container (max-width:600px){
+ .jcMain .jcDetail :is(td,th):nth-last-child(3){display:none}
+ .jcRows .benchTable td.start{min-width:104px}
+}
+@media(max-width:760px){.jcMain .jcRows{flex:none;min-height:320px;max-height:540px}}

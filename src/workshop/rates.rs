@@ -38,6 +38,29 @@ fn valid_day(date: &str) -> bool {
     year >= 1900 && (1..=last).contains(&day)
 }
 
+pub(super) fn timestamp(v: &Value, k: &str) -> Check {
+    let s = text(v, k, 24, true)?;
+    let b = s.as_bytes();
+    if !matches!(b.len(), 20 | 24)
+        || !s.is_ascii()
+        || !valid_day(&s[..10])
+        || b[10] != b'T'
+        || b[13] != b':'
+        || b[16] != b':'
+        || b.last() != Some(&b'Z')
+        || b.len() == 24 && (b[19] != b'.' || !b[20..23].iter().all(u8::is_ascii_digit))
+        || ![&b[11..13], &b[14..16], &b[17..19]]
+            .iter()
+            .all(|part| part.iter().all(u8::is_ascii_digit))
+        || &s[11..13] > "23"
+        || &s[14..16] > "59"
+        || &s[17..19] > "59"
+    {
+        return Err(format!("Invalid timestamp for {k}."));
+    }
+    Ok(())
+}
+
 pub(super) fn validate(v: &Value) -> Check {
     let mut keys = HashSet::new();
     for p in v.as_array().ok_or("Check the rate book.")? {
@@ -50,7 +73,7 @@ pub(super) fn validate(v: &Value) -> Check {
         if !keys.insert(text(p, "key", 160, true)?) {
             return Err("Repeated price record.".into());
         }
-        text(p, "at", 64, true)?;
+        timestamp(p, "at")?;
         text(p, "label", 1000, true)?;
         text(p, "source", 1000, true)?;
         text(p, "ref", 1000, false)?;

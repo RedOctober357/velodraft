@@ -20,11 +20,11 @@ export const standardMethod:Method={orders:{},paired:false}
 export type Operation={id:string,tube:string,title:string,details:string[],hold:string,hash:string}
 export type Edition=Method&{
  key:string,at:string,signature:string,shop:Shop,print:Print,record:PacketRecord,ops:Operation[],
- hardware:{slot:string,ref:string,identity:string}[],estimate?:import('./cost').Estimate
+ hardware:{slot:string,ref:string,identity:string}[],estimate?:import('./cost').Estimate,pricedAt?:string
 }
 export type State='active'|'done'|'hold'|'rework'
 export type Entry={key:string,at:string,edition:string,op:string,state:State,reading:string,note:string}
-export type WorkOrder={key:string,ref:string,project:string,date:string,editions:Edition[],entries:Entry[]}
+export type WorkOrder={key:string,ref:string,project:string,date:string,editions:Edition[],entries:Entry[],usage?:import('./jobCosts').Usage[]}
 export type BenchState=State|'todo'|'review'|'blocked'
 export const stateName:Record<BenchState,string>={active:'Started',done:'Done',hold:'Hold',rework:'Rework',todo:'To do',review:'Review',blocked:'Blocked'}
 export const tag=(job:WorkOrder,id:string)=>job.ref+'-'+(({cs:'CS-R',ss:'SS-R',csL:'CS-L',ssL:'SS-L',fb:'FB-R',fbL:'FB-L',fc:'FC-R',fcL:'FC-L'} as Record<string,string>)[id]||id.toUpperCase())

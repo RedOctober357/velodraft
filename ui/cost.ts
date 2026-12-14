@@ -55,7 +55,7 @@ export function costSummary(e:Estimate){
  const add=(a:CostLine[],actual=false)=>a.reduce((n,r)=>n+(lineCost(r,actual)??0),0)
  const subtotal=add(lines),actual=add(lines,true),stock=add(lines.filter(l=>l.group==='Stock'))
  const waste=extend(stock,e.waste,10000)
- const overflow=lines.some(l=>l.rate!=null&&lineCost(l)===null)||!Number.isSafeInteger(subtotal)||!Number.isSafeInteger(actual)||waste==null
+ const overflow=lines.some(l=>l.rate!=null&&lineCost(l)===null)||!Number.isSafeInteger(subtotal)||!Number.isSafeInteger(actual)||waste==null||!Number.isSafeInteger(subtotal+waste)
  const cost=overflow?null:subtotal+waste
  const price=cost==null||unpriced.length?null:charge(cost,e.mode,e.percent)
  return {subtotal,actual,stock,waste,cost,price,overflow,unpriced,unrecorded,held:lines.filter(r=>r.hold),
@@ -195,6 +195,17 @@ export function refresh(e:Estimate,ctx:CostContext):Estimate{
  return {...e,basis:basis(ctx),name:ctx.doc.name,revision:ctx.doc.revision,date:today(),
    rows:[...next,...e.rows.filter(l=>l.custom)]}
 }
+// Older drafts do not have the stricter price match. Enrich only a bill
+// that still belongs to the exact drawing and stock plan.
+export function enrichDraft(current?:Estimate,fresh?:Estimate){
+  if(!current||!fresh||current.basis!==fresh.basis)return current
+  const known=new Map(fresh.rows.map(l=>[l.key,l]))
+  return {...current,rows:current.rows.map(l=>{
+    const item=known.get(l.key)
+    return !l.match&&item?.match&&item.identity===l.identity?{...l,match:item.match}:l
+  })}
+}
+
 export const stockMode=(e:Estimate,stock:Estimate['stock'])=>({...e,stock,rows:e.rows.map(l=>l.length!=null?{...l,qty:stock==='allocated'?l.allocated!:l.length}:l)})
 export function freeze(e:Estimate):Quote{
  const {cost,price}=costSummary(e)

@@ -1,5 +1,6 @@
 .deskSplit.rateMode{grid-template-columns:clamp(222px,23vw,285px) minmax(0,1fr)}
 .rbBook{container-type:inline-size}
+.rbBook .benchHead .selectfield.inline{width:auto;flex:0 1 245px}
 .rbBook>.benchCard{flex:1;min-height:395px}
 .rbBook .benchCard>.benchRows{flex:1 1 auto;min-height:175px}
 .rbNav,.rbTrend{display:grid;gap:5px;min-width:0}

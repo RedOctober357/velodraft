@@ -74,7 +74,7 @@ pub(super) fn validate(v: &Value) -> Check {
         fields(
             job,
             "fabrication job",
-            "key ref project date editions entries",
+            "key ref project date editions entries usage",
         )?;
         let reference = text(job, "ref", 32, true)?.trim().to_lowercase();
         if !refs.insert(reference) || !keys.insert(text(job, "key", 160, true)?) {
@@ -83,6 +83,7 @@ pub(super) fn validate(v: &Value) -> Check {
         text(job, "date", 30, true)?;
         text(job, "project", 100, true)?;
         let mut versions = HashMap::new();
+        let mut bills = HashMap::new();
         for setup in job["editions"]
             .as_array()
             .filter(|a| !a.is_empty())
@@ -91,7 +92,7 @@ pub(super) fn validate(v: &Value) -> Check {
             fields(
                 setup,
                 "job setup",
-                "key at signature shop print record ops hardware orders paired estimate",
+                "key at signature shop print record ops hardware orders paired estimate pricedAt",
             )?;
             let key = text(setup, "key", 160, true)?;
             text(setup, "at", 64, true)?;
@@ -101,10 +102,27 @@ pub(super) fn validate(v: &Value) -> Check {
                 &json!({"format":"velodraft.workshop","version":1,"shop":setup["shop"],"print":setup["print"]}),
             )?;
             packet(&setup["record"])?;
+            if setup.get("pricedAt").is_some() {
+                super::rates::timestamp(setup, "pricedAt")?;
+                if setup["estimate"].is_null() {
+                    return Err("No pinned estimate.".into());
+                }
+            }
             if let Some(e) = setup.get("estimate") {
                 estimate(e, None)?;
                 if e["project"] != job["project"] {
                     return Err("Estimate belongs to another job.".into());
+                }
+                // Earlier versions could pin a stale draft. Keep it readable,
+                // but never post new expenses to a different revision.
+                if e["revision"] == setup["record"]["revision"] {
+                    for line in e["rows"].as_array().unwrap() {
+                        if e["scope"] == "full" || line["group"] != "Components" {
+                            bills.insert((key, text(line, "key", 256, true)?), line);
+                        }
+                    }
+                } else if setup.get("pricedAt").is_some() {
+                    return Err("A late estimate needs the same saved revision.".into());
                 }
             }
             fields(&setup["orders"], "first ends", TUBES)?;
@@ -157,6 +175,53 @@ pub(super) fn validate(v: &Value) -> Check {
             let id = text(e, "op", 80, true)?;
             if !keys.insert(key) || !versions.get(version).is_some_and(|a| a.contains(id)) {
                 return Err("Job log has an unknown operation, setup or repeated entry.".into());
+            }
+        }
+        if let Some(log) = job.get("usage") {
+            let mut filled = HashSet::new();
+            for e in log.as_array().ok_or("Check the job cost history.")? {
+                fields(
+                    e,
+                    "recorded job cost",
+                    "key at edition line identity unit qty rate source note planned",
+                )?;
+                if !keys.insert(text(e, "key", 160, true)?) {
+                    return Err("Duplicate job cost entry.".into());
+                }
+                super::rates::timestamp(e, "at")?;
+                let version = text(e, "edition", 160, true)?;
+                let id = text(e, "line", 256, true)?;
+                let l = bills
+                    .get(&(version, id))
+                    .ok_or("Cost belongs to an unknown setup or item.")?;
+                flags(e, "?planned")?;
+                if e["identity"] != l["identity"]
+                    || e["unit"] != l["unit"]
+                    || ["qty", "rate", "source", "note"]
+                        .iter()
+                        .any(|k| e.get(*k).is_none())
+                {
+                    return Err("Cost details do not match this item.".into());
+                }
+                text(e, "source", 1000, false)?;
+                text(e, "note", 300, e["qty"].is_null())?;
+                if e["qty"].is_null() {
+                    if e["planned"] == true
+                        || !e["rate"].is_null()
+                        || !filled.remove(&(version, id))
+                    {
+                        return Err("Only a recorded job cost can be cleared.".into());
+                    }
+                } else {
+                    let qty = super::minor(e, "qty", 1_000_000_000)?;
+                    if qty > 0 || !e["rate"].is_null() || e["planned"] == true {
+                        super::minor(e, "rate", 1_000_000_000)?;
+                    }
+                    if e["planned"] == true && l["rate"] != e["rate"] {
+                        return Err("The planned rate differs from the saved setup.".into());
+                    }
+                    filled.insert((version, id));
+                }
             }
         }
     }

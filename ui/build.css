@@ -1,5 +1,5 @@
 .modal.wide.buildDesk{width:min(1230px,96vw);height:min(870px,95vh)}
-.buildDesk .modalBody{display:flex;flex-direction:column;overflow:hidden}
+.buildDesk .modalBody{flex:1;display:flex;flex-direction:column;overflow:hidden}
 .buildDesk .modalHead{padding:12px 20px}
 .buildDesk .modalHead>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 15px;flex-direction:row-reverse}
 .buildDesk .modalHead .overline{margin:0}
