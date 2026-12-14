@@ -1,3 +1,4 @@
+import type {ShockFit,Reservoir,Envelope} from './fit'
 import type {Bank,Joint,Plate,PlateSetup,HardwareChange} from './plates'
 import type {Doc,V,Patch,Scene} from '../types'
 import {pt,fmt} from '../math'
@@ -14,7 +15,7 @@ export type Points=Record<string,Pair>
 export type Maybe=number|null|undefined
 export type Kit={
  banks?:Record<string,Bank>,plates?:PlateSetup,
- shock:string,bodyAtF:boolean,bodyDia:number,bodyLen:number,shaftDia:number,piggy:boolean,canDia:number,canLen:number,canOffset:number,canSide:number,
+ shockFit?:ShockFit,shock:string,bodyAtF:boolean,bodyDia:number,bodyLen:number,shaftDia:number,piggy:boolean,canDia:number,canLen:number,canOffset:number,canSide:number,
  trunnion:boolean,tab:number,boltE:number,boltF:number,gapE:number,gapF:number,widthE:number,widthF:number,spacerE:number,spacerF:number,
  bearingId:number,bearingOd:number,bearingWidth:number,bearingCount:number,offsets:Points,flareAt:number,spread:Pair,upperSpread:Pair,od:number,wall:number,rocker:number,density:number,
  bridge:boolean,bridgeAt:number,bridgeOd:number,hose:boolean,hoseAnchor:Pair,hoseEnd:Pair,hoseFree:number,hoseSide:number,minimum:number
@@ -26,7 +27,7 @@ export type Assembly={
 }
 export type Edit=Partial<Omit<Assembly,'hardware'>>&{hardware?:HardwareChange}
 export type Bar={part:string,code:string,side:string,class:string,start:V,end:V,length:number,radius:number}
-export type Frame={joints?:Joint[],points:Points,pivots:string[],bars:Bar[],shock:Bar[],idler:number|null,chain:boolean,front?:Pair}
+export type Frame={reservoir?:Reservoir|null,joints?:Joint[],points:Points,pivots:string[],bars:Bar[],shock:Bar[],idler:number|null,chain:boolean,front?:Pair}
 export type Pose='unloaded'|'sagged'|'bottomOut'
 export type Ground={bb:number,pedal:number,fork:number,head:number,seat:number,pitch:number,reach:number,stack:number,trail:number,wheelbase:number,front:Pair}
 export type Row={
@@ -40,7 +41,7 @@ export type Report={
  eye:number,stroke:number,mean:number,start:number,end:number,path:number,travel:number,progression:number,rearward:number,rearwardAt:number,
  setup:{front:Pair,rear:Pair,frontRadius:number,rearRadius:number,hub:number,forkSag:number,forkTravel:number,ring:number,pitch:number,points:Points},
  bike:Ground[],rows:Row[],sag:Row,travelSag:Row,readings:Row[],gears:{cog:number,values:[Maybe,Maybe][]}[],gaps:Gap[],gapFrames?:Frame[],
- hardware:{eyes:{eye:'E'|'F',gap:number,width:number,spacer:number,bolt:number,trunnion:boolean,grip:number|null,residual:number}[],
+ hardware:{shockFit?:Envelope|null,eyes:{eye:'E'|'F',gap:number,width:number,spacer:number,bolt:number,trunnion:boolean,grip:number|null,residual:number}[],
  hardwareMass:{bearings:number,pivots:number,eyes:number,total:number,legacy:boolean,scaledCount:number},
  pivots:Joint[],rockers:Plate[],holds:string[],bars:Bar[],bottom:number,room:number,bearings:number,tubeMass:number,plateMass:number}
 }

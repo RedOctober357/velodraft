@@ -2,6 +2,7 @@ import {Doc,G,V,Prefs,Scene,Pattern,Schedule,Tube,activeIds,tubeLabel,shortName,
 import {fmt,compact,pt,clamp,mid,signed,cos,sin,angle,off,rot,dist,mul,sub,add,xy} from '../math'
 import {PrintCtx,Sheet,C,head,foot,gauge,note,table,pageMargin,newSheet,Box} from './draft'
 import {block,cardRow} from './frame'
+import {fitting,modelName} from '../linkage/fit'
 import {customTitle} from '../customParts'
 import {selectedPart,Family,titles,cogList,gearData,rings} from '../partData'
 import {seatCollar} from '../seatCollar'
@@ -25,7 +26,7 @@ export function buildSpec(ctx:Scene){
  if(doc.design.linkage){
    const a=doc.design.linkage,k=a.hardware
    push('Suspension',a.layout+' · '+fmt(m.rearTravel)+' mm rear',fmt(a.sag)+'% shock sag · '+fmt(m.averageLeverage,3)+' mean leverage')
-   push('Shock',k.shock,fmt(m.shockEye)+' x '+fmt(a.stroke)+' · '+(k.trunnion?'Trunnion at '+(k.bodyAtF?'F':'E'):'Through-bolt')+' · '+fmt(k.widthE)+' / '+fmt(k.widthF)+' wide')
+   push('Shock',modelName(k),fmt(m.shockEye)+' x '+fmt(a.stroke)+' · '+(fitting(k)?'Trunnion at '+(k.bodyAtF?'F':'E'):'Through-bolt')+' · '+fmt(k.widthE)+' / '+fmt(k.widthF)+' wide')
    const joints=s.motion?.unloaded.joints||[],families=bearingGroups(joints)
    const summary=families.map(v=>v.count+' × '+(v.joint.code?partName(v.joint):bdims(v.joint.bearing)+' mm')).join(' · ')
    push('Pivots',joints.reduce((n,j)=>n+j.count,0)+' bearings · '+joints.length+' pivots',summary.length<49?summary:families.length+' sizes · see suspension sheet for each pivot')

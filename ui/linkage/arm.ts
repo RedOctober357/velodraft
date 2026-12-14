@@ -3,7 +3,8 @@ import {pt,fmt,compact,mid,clamp} from '../math'
 import {Sheet,C,PrintCtx} from '../print/draft'
 import {Report} from '../print/report'
 import type {Bar,Gap,Pair} from './model'
-export type ArmSweep={plates?:{key:string,r0:number,r1:number,z0:number,z1:number}[],bars:Bar[],outline:Pair[],origin:string,gap:Gap}
+type Band={key:string,r0:number,r1:number,z0:number,z1:number}
+export type ArmSweep={plates?:Band[],shock?:Band[],bars:Bar[],outline:Pair[],origin:string,gap:Gap}
 
 export function armMap(scene:Scene,item:ArmSweep,full:boolean){
  const {bars,outline,gap}=item,g=scene.doc.design.g
@@ -32,7 +33,12 @@ export function armMap(scene:Scene,item:ArmSweep,full:boolean){
    art.line(X(r0),Y(lo-gap.minimum),X(r1),Y(lo-gap.minimum),.42,C.orange,[1.1,.65])
  }
  art.lines(outline.map(([r,z])=>pt(X(r),Y(z))),.55,C.blue)
- const link=gap.detail.split(' ')[0]
+ const damper=/reservoir|shock/i.test(gap.check)
+ const link=damper?gap.detail.split(' · ')[0]:gap.detail.split(' ')[0]
+ if(damper)for(const p of item.shock||[]){
+   const z=dir>0?p.z1:-p.z0,selected=p.key===link
+   art.box(X(p.r0),Y(z),k*(p.r1-p.r0),k*z,.24,selected?C.green:C.muted,selected?'#9BD5CB':C.soft)
+ }
  for(const p of item.plates||[]){
    const selected=p.key===link
    art.box(X(p.r0),Y(p.z1),k*(p.r1-p.r0),k*(p.z1-p.z0),.24,selected?C.green:C.muted,selected?'#9BD5CB':C.soft)
@@ -53,7 +59,7 @@ export function armMap(scene:Scene,item:ArmSweep,full:boolean){
  q.text(left,6,gap.side+' offset from center plane (mm)',3,C.navy,'bold')
  q.text(160,6,link+'   /   '+fmt(gap.value,2)+' mm at '+fmt(gap.compression,2)+' mm shock',3,col,'bold','end',82)
  q.text(left,89,'Crank envelope',2.9,C.blue,'bold')
- q.text(49,89,(gap.check==='Crank / plates'?'Plate ':'Link ')+link,2.9,C.green,'bold')
+ q.text(49,89,damper?link:(gap.check==='Crank / plates'?'Plate ':'Link ')+link,2.9,C.green,'bold','start',23)
  q.text(73,89,'Target '+compact(gap.minimum),2.9,C.orange,'bold')
  q.text(160,89,'BB radius (mm)',2.9,C.muted,'bold','end')
  return q
@@ -65,7 +71,7 @@ export function armSheets(ctx:PrintCtx){
    const a=ctx.s.motion?.arms?.[id]
    if(!a)return []
    const {gap:q}=a
-   const book=new Report(ctx,'Crank / moving links',q.side+'  /  '+q.detail+'  /  '+fmt(q.compression,2)+' mm shock','Sweep   /   mm','Planning estimate   /   Verify both arms through travel')
+   const book=new Report(ctx,/reservoir|shock/i.test(q.check)?'Crank / shock envelope':'Crank / moving links',q.side+'  /  '+q.detail+'  /  '+fmt(q.compression,2)+' mm shock','Sweep   /   mm','Planning estimate   /   Verify both arms through travel')
    book.heading(q.side+'  /  '+fmt(q.value,2)+' mm gap  /  '+fmt(q.minimum,2)+' mm target')
    const cols=a.outline.length>18?4:2,rows=Math.ceil(a.outline.length/cols)
    const k=Math.min(book.w/164,1.3,Math.max(.60,(book.remaining()-83-(rows+1)*6)/92))

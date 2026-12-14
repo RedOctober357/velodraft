@@ -11,6 +11,7 @@ import {Start} from './Start'
 import {LayoutDesk} from './Design'
 import {CoordinateEditor} from './Coordinates'
 import {Curves} from './Curves'
+import {ShockDesk} from './ShockDesk'
 import {Hardware,Clearances} from './Hardware'
 import {RockerOutputs,Rockers} from './Rockers'
 import {Targets} from './Targets'
@@ -59,7 +60,7 @@ export function Linkage(){
  const seek=(x:number)=>{play(false);set(clamp(x,0,100))}
  const show=(t:Tab)=>{open(t);coordinates(false);play(false)}
  useEffect(()=>{
-   const target:Record<string,Tab>={'suspension-rockers':'Rockers','suspension-sweep':'Clearances','suspension-hardware':'Hardware','suspension-curves':'Curves','suspension-targets':'Targets','suspension-readings':'Check data'}
+   const target:Record<string,Tab>={'suspension-fit':'Shock fit','suspension-rockers':'Rockers','suspension-sweep':'Clearances','suspension-hardware':'Hardware','suspension-curves':'Curves','suspension-targets':'Targets','suspension-readings':'Check data'}
    if(target[v.sub]){
     show(target[v.sub]);chooser(false);v.setSub('suspension-layout')
    }
@@ -96,16 +97,17 @@ export function Linkage(){
     if(saved)v.say('Saved '+saved,'ok')
   }catch(e){v.problem(e)}
  }
+ const activeTab=tab==='Shock fit'?'Hardware':tab
  const count=held(r).length+r.hardware.holds.length+r.warnings.length
  return <SessionContext.Provider value={ctx}>
  <div className="motion" data-testid="suspension" data-layout={current.a.layout} aria-busy={busy}>
   <div className="motionHeader">
     <button className="motionTitle" onClick={ctx.editLayout} title="Change suspension layout">{r.name}<ChevronDown size={15}/></button>
-    <div className="motionTabs">{tabs.map(t=><button className={t===tab?'active':''} key={t} aria-pressed={t===tab} onClick={()=>show(t)}>{t}
+    <div className="motionTabs">{tabs.map(t=><button className={t===activeTab?'active':''} key={t} aria-pressed={t===activeTab} onClick={()=>show(t)}>{t}
       {t==='Clearances'&&held(r).length>0&&<i>{held(r).length}</i>}
       {t==='Hardware'&&r.hardware.holds.length>0&&<i>{r.hardware.holds.length}</i>}</button>)}</div>
     <div className="grow"/>
-    {tab==='Rockers'?<RockerOutputs/>:<>
+    {tab==='Shock fit'?<small>Fitment preview</small>:tab==='Rockers'?<RockerOutputs/>:<>
     <Button className="motionPin" disabled={busy} onClick={()=>compare(pin?undefined:current)} icon={pin?PinOff:Pin} title={pin?'Clear reference curves':'Freeze this layout for comparison while editing'}>{pin?'Unpin':'Pin'}</Button>
     <Button icon={Download} disabled={busy} onClick={()=>save(false)} title="Save full suspension curves as CSV">CSV</Button>
     <Button icon={FileText} disabled={busy} onClick={()=>save(true)} title="Save suspension study as PDF" kind="primary">PDF</Button>
@@ -115,12 +117,12 @@ export function Linkage(){
     ['Wheel travel',val(r.travel),'mm'],['Shock',compact(r.eye,1)+' × '+compact(r.stroke),'mm'],
     ['Avg. leverage',val(r.mean,3),'×'],['Progression',val(r.progression),'%'],
     ['Anti-squat · sag',val(r.sag.force.drive?.squat),'%'],['Anti-rise · sag',val(r.sag.force.rise),'%'],
-    ['Tightest gap',val(r.gaps[0]?.value,2),'mm']
+    [tab==='Shock fit'?'Current bike gap':'Tightest gap',val(r.gaps[0]?.value,2),'mm']
    ].map(([key,x,u])=><div key={key}><small>{key}</small><strong>{x} <span>{x==='—'?'':u}</span></strong></div>)}
   </div>
   {v.failure&&<div className="motionAlert" role="alert"><AlertTriangle size={14}/>{v.failure}<button onClick={()=>v.setFailure('')}>Dismiss</button></div>}
   <div className={'motionBody'+(busy?' working':'')} inert={busy}>
-   {tab==='Layout'?(enter?<CoordinateEditor back={()=>coordinates(false)}/>:<LayoutDesk edit={()=>{play(false);coordinates(true)}}/>):tab==='Curves'?<Curves/>:tab==='Hardware'?<Hardware/>:tab==='Clearances'?<Clearances/>:tab==='Rockers'?<Rockers key={current.a.layout}/>:tab==='Targets'?<Targets/>:<CheckData/>}
+   {tab==='Layout'?(enter?<CoordinateEditor back={()=>coordinates(false)}/>:<LayoutDesk edit={()=>{play(false);coordinates(true)}}/>):tab==='Curves'?<Curves/>:tab==='Shock fit'?<ShockDesk key={JSON.stringify([current.a.layout,current.a.hardware.bodyAtF,current.a.hardware.shockFit])}/>:tab==='Hardware'?<Hardware/>:tab==='Clearances'?<Clearances/>:tab==='Rockers'?<Rockers key={current.a.layout}/>:tab==='Targets'?<Targets/>:<CheckData/>}
   </div>
   {!enter&&['Layout','Curves','Hardware'].includes(tab)&&<Playback/>}
   <div className="motionFoot">

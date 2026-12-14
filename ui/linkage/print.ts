@@ -1,11 +1,26 @@
+import {shockPage} from './shockPrint'
+import {modelName,headAt} from './fit'
 import {Report as Book} from '../print/report'
 import {PrintCtx,C,Sheet} from '../print/draft'
 import {pt,compact,fmt} from '../math'
 import {fixture} from '../jig'
-import {Row,Study,Report,Assembly,Pair,nodeName,val,held,xyz} from './model'
+import {Bar,Row,Study,Report,Assembly,Pair,nodeName,val,held,xyz} from './model'
 import {bdims,partName} from './plates'
 import {extent,tone,channels,Var} from './Plot'
 
+// A pair can share one line only when the entire 3D segment reflects
+// across the center plane. Match once so repeated bends retain their rows.
+export function memberRows(bars:Bar[]){
+ const taken=new Set<number>()
+ return bars.flatMap((q,i)=>{
+  if(taken.has(i))return []
+  const mirror=(a:Bar['start'],b:Bar['start'])=>Math.hypot(a.x-b.x,a.y-b.y,a.z+b.z)<1e-7
+  const other=q.side==='Drive'?bars.findIndex((x,j)=>!taken.has(j)&&x.side==='Non-drive'&&x.code===q.code&&x.class===q.class&&x.part===q.part&&x.radius===q.radius&&mirror(x.start,q.start)&&mirror(x.end,q.end)):-1
+  if(other>=0)taken.add(other)
+  const z=(n:number)=>other>=0?'±'+val(Math.abs(n),2):val(n,2)
+  return [[q.code,other>=0?'Pair':q.side,q.part,q.class,val(q.length,2),z(q.start.z),z(q.end.z)]]
+ })
+}
 function layout(book:Book,r:Report,a:Assembly){
  const h=Math.min(93,Math.max(58,book.remaining()-r.nodes.length*6.6-59))
  const {q,m:x,y,w}=book,top=r.rows[0],bottom=r.rows.at(-1)!
@@ -121,14 +136,17 @@ export function motionSheets(ctx:PrintCtx,r:Report):Sheet[]{
  b.paragraph('A minimum can occur between plotted positions. Initial 61-position rear sweep with refinement, separate front travel and simplified envelopes. X, Y and Z are relative to the BB, +Z toward the drive side.')
  b.table(['Pair','Side','Detail','Gap','Shock','Fork','Review'],[32,17,34,13,14,12,16],
   r.gaps.map(g=>({values:[g.check,g.side,g.detail,val(g.value,2),val(g.compression,2),val(g.fork,2),g.status],color:g.value<g.minimum?C.red:C.ink})),6.5,[0,1,2])
+ b.ensure(58)
  b.heading('Closest locations  /  first five pairs')
  b.table(['Pair','Side','Point 1  /  X, Y, Z','Point 2  /  X, Y, Z'],[29,15,42,42],r.gaps.slice(0,5).map(g=>[g.check,g.side,...[g.start,g.end].map(p=>[p.x,p.y,p.z].map(n=>val(n,2)).join(', '))]))
  b.paragraph('Round tire sections and simplified component envelopes. Verify both sides throughout travel, including the lowered saddle, cables, reservoir, crank rotation, tire deflection, fasteners, welds and mud room.',C.orange)
  if(k.hose)b.paragraph(`Hose free length ${compact(k.hoseFree)} mm, Z ${compact(k.hoseSide)} mm. Chord allowance only. Check the installed route and bend radius.`)
+ if(h.shockFit)shockPage(b,a,r)
  b.next()
  b.heading('Shock and mounting hardware')
- b.paragraph(`${k.shock} / body at ${k.bodyAtF?'F':'E'} / OD ${compact(k.bodyDia)} / length ${compact(k.bodyLen)} / shaft OD ${compact(k.shaftDia)} / collapsed ${val(h.bottom,2)} / room ${val(h.room,2)} after 20 mm eye allowance.`)
- if(k.piggy)b.paragraph(`Reservoir OD ${compact(k.canDia)}, length ${compact(k.canLen)}, normal offset ${compact(k.canOffset)}, Z ${compact(k.canSide)}.`)
+ if(h.shockFit)b.paragraph(`${modelName(k)} / reservoir at ${headAt(k)} / collapsed ${val(h.bottom,2)} / room ${val(h.room,2)} after stack allowances. Check the shock fit page.`)
+ else b.paragraph(`${k.shock} / body at ${k.bodyAtF?'F':'E'} / OD ${compact(k.bodyDia)} / length ${compact(k.bodyLen)} / shaft OD ${compact(k.shaftDia)} / collapsed ${val(h.bottom,2)} / room ${val(h.room,2)} after 20 mm eye allowance.`)
+ if(!h.shockFit&&k.piggy)b.paragraph(`Reservoir OD ${compact(k.canDia)}, length ${compact(k.canLen)}, normal offset ${compact(k.canOffset)}, Z ${compact(k.canSide)}.`)
  b.table(['End','Type','Gap','Mount','Spacer each','Bolt OD','Grip','Residual'],[10,22,14,14,18,14,14,16],h.eyes.map(q=>[q.eye,q.trunnion?'Trunnion':'Through',...[q.gap,q.width,q.spacer,q.bolt,q.grip,q.residual].map(n=>val(n,2))]),6.5,[0,1])
  b.paragraph(`Tab thickness ${compact(k.tab)} mm. ${h.rockers.length?'F grip spans the plates, including stand-offs. E grip spans tabs and gap.':'Grip spans the tabs and gap.'} Verify engagement, threads, seals and spacer positions.`)
  b.heading(h.bearings+' bearings  /  ~ '+val(h.hardwareMass.bearings,1)+' g  /  nominal bore × outside diameter × width')
@@ -136,9 +154,13 @@ export function motionSheets(ctx:PrintCtx,r:Report):Sheet[]{
  b.paragraph('Bank is the nominal bearing width per side. Inside and outside are measured between race faces. Z gives the center of each bank.')
  for(const p of h.rockers)b.paragraph(`${p.key}  /  2 × ${compact(p.thickness)} mm plates, ${compact(p.gap)} mm between plates, ${compact(p.outer)} mm overall. See the rocker sheets for face orientation, pocket depths and spacers.`)
  for(const issue of h.holds)b.paragraph(issue,C.red)
+ const links=memberRows(h.bars)
+ const need=8+21+5.8*(links.length+1)+3+11
+ if(need<=b.q.h-b.m*2-36)b.ensure(need)
+ else b.ensure(48)
  b.heading('Link stock  /  planning dimensions')
- b.paragraph(`Tube ${compact(k.od)} OD x ${compact(k.wall)} wall, ${compact(k.density)} g/cm³. Rocker ${compact(k.rocker)} thick${k.plates?.enabled?', '+compact(k.plates.density)+' g/cm³':''}. Estimated tube ${val(h.tubeMass,0)} g, plates ${val(h.plateMass,0)} g. Flare at ${val(100*k.flareAt)}% from inboard. Lateral changes split the centerline into segments. Plate edges belong to one plate per side.`)
- b.table(['Link','Side','Part','Class','Segment','Start Z','End Z'],[11,17,23,15,17,16,16],h.bars.map(q=>[q.code,q.side,q.part,q.class,val(q.length,2),val(q.start.z,2),val(q.end.z,2)]),5.8,[0,1,2,3])
+ b.paragraph(`Tube ${compact(k.od)} OD x ${compact(k.wall)} wall, ${compact(k.density)} g/cm³. Rocker ${compact(k.rocker)} thick${k.plates?.enabled?', '+compact(k.plates.density)+' g/cm³':''}. Estimated tube ${val(h.tubeMass,0)} g, plates ${val(h.plateMass,0)} g. Flare at ${val(100*k.flareAt)}% from inboard. A pair shares a length, with +Z drive and −Z non-drive. Flares split into segments. Three edges form one plate.`)
+ b.table(['Link','Side','Part','Class','Segment','Start Z','End Z'],[11,17,23,15,17,16,16],links,5.8,[0,1,2,3])
  b.paragraph('Use the measured parts for final design. No allowance is included for bosses, joint machining, welds or cut length. Verify the mechanism through full travel before fabricating any moving members.',C.orange)
  return b.pages
 }

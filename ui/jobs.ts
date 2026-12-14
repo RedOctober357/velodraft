@@ -1,3 +1,4 @@
+import {modelName,fitStatus} from './linkage/fit'
 import {bearingList,plateIssues,plateStock} from './linkage/plates'
 import {forkZero} from './fork/drawing'
 import {forkId,Doc,Shop,Print,activeIds,shopName,profile} from './types'
@@ -172,7 +173,8 @@ export function jobSteps(ctx:Batch,method:Method){
      'Measure '+p.ties.map(t=>t.ends+' '+fmt(t.length,2)).join(', ')+' mm. Check '+fmt(p.gap,2)+' mm between plates.',
      'Record actual bores, floors and axial clearance on both sides. Confirm bearing retention and fits separately.'],plateIssues(p).join(' '))
    inspect('stack','Check mounts & bearings',[h.eyes,h.pivots,k,r.stroke],[
-     k.shock+' · '+fmt(r.eye,2)+' × '+fmt(r.stroke,2)+' mm. Verify the body, mounts and spacers.',
+     modelName(k)+' · '+fmt(r.eye,2)+' × '+fmt(r.stroke,2)+' mm. Verify the body, mounts and spacers.',
+     ...h.shockFit?[fitStatus(h.shockFit)||'Confirm the actual shock, envelope and travel on the mock-up.']:[],
      h.bearings+' bearings · '+bearingList(h.pivots)+'. Check actual shoulders and engagement.'],h.holds.join(' '))
    const blocked=r.gaps.filter(q=>q.value<q.minimum)
    inspect('sweep','Verify physical sweep',[r.gaps,r.bike,r.travel],[

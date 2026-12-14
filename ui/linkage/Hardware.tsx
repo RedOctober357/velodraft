@@ -9,6 +9,8 @@ import {Diagram} from './Diagram'
 import {Viewer} from '../scene/Viewer'
 import {assembly,viewCamera,Viewpoint} from '../scene/assembly'
 import {frameAt} from './Art'
+import {ShockSummary} from './ShockDesk'
+import {fitting,modelName,shortName} from './fit'
 import {Plot} from './Plot'
 
 type Scalar={[K in keyof Kit]-?:Kit[K] extends number?K:never}[keyof Kit]
@@ -60,24 +62,24 @@ function Structure(){
  </>
 }
 function ShockKit(){
- const {a,r,change}=useStudy(),h=a.hardware
+ const {a,r,change,show}=useStudy(),h=a.hardware
  const [name,setName]=useState(h.shock)
  useEffect(()=>{setName(h.shock)},[h.shock])
  return <>
   <Section title="Shock envelope">
-   <label className="fieldLabel">Shock model<input className="field" maxLength={90} value={name} onChange={e=>setName(e.target.value)} onBlur={()=>{if(name.trim()&&name.trim()!==h.shock)change({hardware:{shock:name.trim()}});else setName(h.shock)}}/></label>
+   {r.hardware.shockFit?<><b>{shortName(r.hardware.shockFit.spec)}</b><Button className="wideButton" onClick={()=>show('Shock fit')}>Edit shock fit</Button></>:<label className="fieldLabel">Shock model<input className="field" maxLength={90} value={name} onChange={e=>setName(e.target.value)} onBlur={()=>{if(name.trim()&&name.trim()!==h.shock)change({hardware:{shock:name.trim()}});else setName(h.shock)}}/></label>}
    <ShockControls/>
-   <Select label="Body end" value={h.bodyAtF?'F':'E'} set={id=>change({hardware:{bodyAtF:id==='F'}})} options={['E','F']}/>
-   <Dim label="Body OD" id="bodyDia" min={1} max={160}/><Dim label="Body length" id="bodyLen" min={5} max={550}/>
+   <Select label={h.shockFit?"Reservoir end":"Body end"} value={h.bodyAtF?'F':'E'} set={id=>change({hardware:{bodyAtF:id==='F'}})} options={['E','F']}/>
+   {!h.shockFit&&<><Dim label="Body OD" id="bodyDia" min={1} max={160}/><Dim label="Body length" id="bodyLen" min={5} max={550}/>
    <Dim label="Shaft OD" id="shaftDia" min={1} max={120}/>
    <Switch label="Piggyback reservoir" value={h.piggy} set={piggy=>change({hardware:{piggy}})}/>
    {h.piggy&&<>
     <Dim label="Reservoir OD" id="canDia" min={1} max={150}/><Dim label="Reservoir length" id="canLen" min={1} max={300}/>
     <Dim label="Normal offset" id="canOffset" min={-300} max={300}/><Dim label="Lateral Z" id="canSide" min={-200} max={200}/>
-   </>}
+   </>}</>}
   </Section>
   <Section title="Eye hardware">
-   <Switch label="Trunnion at body" value={h.trunnion} set={trunnion=>change({hardware:{trunnion}})}/>
+   {h.shockFit?<Metric label="Mount" value={fitting(h)?(h.bodyAtF?"Trunnion F":"Trunnion E"):"Eyelets"}/>:<Switch label="Trunnion at body" value={h.trunnion} set={trunnion=>change({hardware:{trunnion}})}/>}
    <Dim label="Tab thickness" id="tab" min={1} max={45}/>
    {(['E','F'] as const).map(id=><div key={id}>
     <Dim label={id+' · tab gap'} id={`gap${id}`} min={1} max={200}/>
@@ -119,7 +121,7 @@ function Spring(){
 }
 function SpatialCheck(){
  const {scene,witness,gap}=useStudy()
- const [pose,orient]=useState<Viewpoint>('orbit')
+ const [pose,orient]=useState<Viewpoint>('orbit'),[box,outline]=useState(true)
  const {parts}=useMemo(()=>{
    if(!gap||!witness)return {parts:[]}
    const {s}=scene,p={...s.p,rear:xyz(witness.points.R)}
@@ -129,13 +131,21 @@ function SpatialCheck(){
  },[scene,witness,gap])
  const camera=useMemo(()=>viewCamera(parts,pose,gap?{point:mid(gap.start,gap.end),span:Math.max(220,Math.abs(gap.value)*4)}:undefined),[parts,pose,gap])
  if(!gap||!witness)return null
+ const env=/reservoir/i.test(gap.check)?witness.reservoir:null
  return <div className="motionSpatial">
   <Viewer camera={camera} parts={parts} label="Suspension gap" ground={false} orientation={pose+gap.check+gap.side}
    markers={[{at:gap.start,text:'1',dx:-33,dy:28},{at:gap.end,text:'2',dx:31,dy:-24}]}
    overlay={project=>{
     const a=project(gap.start),b=project(gap.end)
-    return <g stroke="#e56834" strokeWidth={2.5} fill="white"><line x1={a.x} y1={a.y} x2={b.x} y2={b.y}/><circle cx={a.x} cy={a.y} r={4}/><circle cx={b.x} cy={b.y} r={4}/></g>
+    const ends=env&&box?[env.lo,env.hi].map(z=>env.corners.map(q=>project({...q,z}))):null
+    return <g stroke="#e56834" strokeWidth={2.5} fill="white">
+     {ends&&<g data-envelope="bounds" stroke="#159889" strokeDasharray="5 3" strokeWidth={1.6} fill="#4cdec218">
+       {ends.map((pts,i)=><polygon key={i} points={pts.map(q=>[q.x,q.y].join(',')).join(' ')}/>)}
+       {ends[0].map((p,i)=><line key={i} x1={p.x} y1={p.y} x2={ends[1][i].x} y2={ends[1][i].y}/>)}
+     </g>}
+     <line x1={a.x} y1={a.y} x2={b.x} y2={b.y}/><circle cx={a.x} cy={a.y} r={4}/><circle cx={b.x} cy={b.y} r={4}/></g>
    }}/>
+  {env&&<button className="sfBounds" aria-pressed={box} onClick={()=>outline(!box)}>{box?'Hide':'Show'} reservoir box</button>}
   <div className="motionViewSwitcher"><Segment value={pose} onChange={orient} options={[['orbit','Orbit'],['top','Top'],['back','Rear'],['drive','Side']]}/></div>
  </div>
 }
@@ -171,7 +181,7 @@ export function Clearances(){
      </div>
      <div className="motionPaper"><h3>Review the physical assembly</h3>
       <p>Points use the BB frame in mm, +Z toward the drivetrain. The result comes from the clearance envelopes. The artwork shows approximate parts. The drawn supports connect to the closest tube for illustration only. Design and verify the actual mount tabs separately. Overlap is a hold, and a positive gap below your minimum needs review.</p>
-      <p>Tires use round sections. Link tubes and shock parts use rounded envelopes. Cranks use the rotating arm envelope. A hose check reports free length left after spanning the two anchors. Allow for tolerances, mud, deflection, cables and actual fasteners.</p>
+      <p>Tires use round sections. Link tubes use rounded envelopes. {r.hardware.shockFit?'Drawing-based shocks use flat ends and a reservoir box. Crank and ring checks use bounding boxes for the shock.':'Generic shock parts have rounded envelopes.'} Cranks use the rotating arm envelope. A hose check reports free length left after spanning the two anchors. Allow for tolerances, mud, deflection, cables and actual fasteners.</p>
      </div>
    </>}
   </div>
@@ -189,11 +199,12 @@ export function Hardware(){
  return <div className="motionColumns hardware">
   <div className="motionSidebar"><ShockKit/></div>
   <div className="motionScroll motionKit">
+   <ShockSummary/>
    {h.holds.map(q=><Hint warning key={q}>{q}</Hint>)}
    <div className="motionKitArt"><Diagram/></div>
    <div className="motionPaper">
-    <h3>{k.shock} · {val(r.eye,1)} × {val(r.stroke,1)}</h3>
-    <small>At bottom-out · {val(h.bottom,2)} mm between eyes · {val(h.room,2)} mm remaining after body and 20 mm eye allowance.</small>
+    <h3>{modelName(k)} · {val(r.eye,1)} × {val(r.stroke,1)}</h3>
+    <small>At bottom-out · {val(h.bottom,2)} mm between eyes · {val(h.room,2)} mm remaining after {h.shockFit?'the selected stack and end allowances':'body and 20 mm eye allowance'}.</small>
     <table className="motionTable"><thead><tr><th>End</th><th>Gap</th><th>Width</th><th>Each spacer</th><th>Bolt Ø</th><th>Grip</th><th>Residual</th></tr></thead>
      <tbody>{h.eyes.map(q=><tr key={q.eye}><td>{q.eye}{q.trunnion?' · trunnion':''}</td>
       {[q.gap,q.width,q.spacer,q.bolt,q.grip,q.residual].map((n,i)=><td key={i}>{val(n,2)}</td>)}</tr>)}</tbody></table>

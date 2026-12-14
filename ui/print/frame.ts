@@ -203,6 +203,7 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
       q.layer='SUSPENSION'
       const f=s.motion.unloaded,h=doc.design.linkage.hardware
       for(const m of supports(ctx,f))if(m.d>.01)strokes(m.outline,.19,thin,[1,.7],true)
+      if(f.reservoir)strokes(f.reservoir.corners.map(xy),.24,C.orange,[1.4,.65],true)
       for(const b of [...f.shock,...elevation(f)]){
         const u=xy(b.start),v=xy(b.end),n=mul(perp(unit(sub(v,u))),b.radius)
         if(dist(u,v)<.01)ring(u,b.radius,.25,thin)

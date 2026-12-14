@@ -1,3 +1,4 @@
+import {fitting,headAt,reservoirParts,winding} from '../linkage/fit'
 import {Cheek,cheeks,linkPaint,rim} from '../linkage/shapes'
 import {boredPlate,rockerHardware} from './rockers'
 import {bearingAt} from '../linkage/plates'
@@ -89,6 +90,11 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
      for(let i=0;i<pieces.length;i++){
        const b=pieces[i],next=pieces[i+1]
        if(b.class==='plate'||b.class==='ear'||b.length<=.01)continue
+       if(b.code==='COIL'){
+         const {points,wire}=winding(b)
+         pipe(shell,points.map(q=>[q,wire]),'#df692e',10)
+         continue
+       }
        const tone=b.class==='body'?b.code==='ROD'?'#c69957':color.dark:linkPaint(k,b)
        if(next&&next.code===b.code&&next.side===b.side&&dist(next.start,b.end)<.001){
          // A lateral flare is one continuous tube, with no internal end caps.
@@ -96,9 +102,10 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
          i++
        }else shell.cylinder(b.start,b.end,b.radius,tone,24)
      }
-     if(h.piggy&&frame.shock[2])shell.cylinder(frame.shock[0].start,frame.shock[2].start,6.5,color.dark,16)
+     if(frame.reservoir)for(const part of reservoirParts(frame.reservoir))shell.cylinder(part.a,part.b,part.r,part.c,30)
+     if(h.piggy&&frame.shock[2]?.code==='RES')shell.cylinder(frame.shock[0].start,frame.shock[2].start,6.5,color.dark,16)
      const p=frame.points
-     shell.cylinder(xyz(p.E),xyz(p.F),Math.min(7.5,h.shaftDia/2),color.dark,20)
+     shell.cylinder(xyz(p.E),xyz(p.F),Math.min(7.5,frame.shock.find(v=>v.code==='ROD')?.radius??h.shaftDia/2),color.dark,20)
      for(const id of frame.pivots){
        if(matched.has(id))continue
        const joint=frame.joints?.find(j=>j.id===id),bearing=joint?.bearing||bearingAt(h,id)
@@ -120,7 +127,10 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
        const pad=id==='F'&&faces.some(f=>f.id.includes(id))?h.rocker/2:h.tab/2
        shell.cylinder(off(q,0,0,-gap),off(q,0,0,gap),10,color.band,20)
        for(const z of [a,-b])annulus(shell,q,10,h[id==='E'?'boltE':'boltF']/2,z,pad*2+1.5,color.dark,identity,24)
-       shell.cylinder(off(q,0,0,-b-pad-1.5),off(q,0,0,a+pad+1.5),h[id==='E'?'boltE':'boltF']/2,color.steel,12)
+       const rad=h[id==='E'?'boltE':'boltF']/2
+       if(fitting(h)&&headAt(h)===id){
+          for(const z of [a,-b])shell.cylinder(off(q,0,0,z+Math.sign(z)*(pad+1.5)),off(q,0,0,z-Math.sign(z)*pad),rad,color.steel,12)
+       }else shell.cylinder(off(q,0,0,-b-pad-1.5),off(q,0,0,a+pad+1.5),rad,color.steel,12)
      }
      for(const z of [-1,1])annulus(shell,xyz(p.R),g.rearAxle/2+9,g.rearAxle/2,z*(g.hubWidth/2+3),6,k.accent,identity,40)
      if(frame.idler)annulus(shell,xyz(p.I),Math.abs(frame.idler)*g.chainPitch/(Math.PI*2),6,g.chainLine,7,color.dark,identity,32)

@@ -27,7 +27,7 @@ const aliases:Record<string,string>={
  changes:'reprint compare reference old pdf job ID binder badge save changes list previous revision',
  pairs:'pair review drive left right bridge end cut held receiver',offcuts:'test bend calibration springback measured clr pointer cobra offcut',scaleLog:'finish paint scale weight log',assemblies:'parts builds comparison forks fixed welds variants',
  costs:'job estimate price pricing labor labour bill of materials quote margin',traveler:'job traveler traveller status progress rework hold work order fabrication',
- linkage:'horst four bar single pivot twin floating six bar suspension',response:'leverage anti squat rise pedal kickback growth progression forces',shockKit:'trunnion shock bearings spacer mounting kit linkage hardware',movingGaps:'moving clearance sweep',tuning:'target optimization flip chip',checkData:'linkage x3 reference data validate curves',
+ linkage:'horst four bar single pivot twin floating six bar suspension',response:'leverage anti squat rise pedal kickback growth progression forces',shockKit:'trunnion shock bearings spacer mounting kit linkage hardware fitment reservoir head can size clearance fox float x2 dhx2 rockshox super deluxe',movingGaps:'moving clearance sweep',tuning:'target optimization flip chip',checkData:'linkage x3 reference data validate curves',
  printers:'calibration print measure 1:1 actual size paper margin tile overlap scale test',
  rack:'tube rack inventory butt limits balance offcuts measure blank stock position',
  barCuts:'shared bar layout allocation cutting order saw width kerf remnant',

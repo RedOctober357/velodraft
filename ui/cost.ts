@@ -1,3 +1,4 @@
+import {modelName,fitting} from './linkage/fit'
 import type {Doc,Schedule,Scene} from './types'
 import {profile,shopName} from './types'
 import {fileKey,stamp,today,uid} from './bench'
@@ -95,8 +96,8 @@ export function partKey(doc:Doc,slot:string){
   const detail:Record<string,[string,unknown]>={
     linkStock:[`${a.layout} · ${k.od} × ${k.wall} mm · paired stock`,[a.layout,k.od,k.wall,k.density,a.points,g.chainX,g.drop,g.hubWidth,k.offsets,k.flareAt,k.spread,k.upperSpread,k.bridge,k.bridgeAt,k.bridgeOd,a.brake]],
     rockers:[`${a.layout} · ${k.rocker} mm plate${matched?a.layout==='six'?' · two pairs':' · one pair':''}`,[a.layout,k.rocker,k.bearingOd,...rockerSeats,...'CDFGHJ'.split('').map(id=>a.points[id])]],
-    shock:[`${k.shock} · ${compact(eye,2)} × ${a.stroke} mm`,[k.shock,compact(eye,4),a.stroke,k.piggy,k.trunnion,k.bodyAtF,k.boltE,k.boltF,k.widthE,k.widthF]],
-    pivotHardware:[custom?'Individual pivot sizes · see suspension sheet':`${k.bearingCount} per pivot · ${k.bearingId} × ${k.bearingOd} × ${k.bearingWidth} mm`,[a.layout,k.bearingCount,k.bearingId,k.bearingOd,k.bearingWidth,k.tab,k.trunnion,k.gapE,k.gapF,k.spacerE,k.spacerF,k.offsets,...components]],
+    shock:[`${modelName(k)} · ${compact(eye,2)} × ${a.stroke} mm`,[k.shock,compact(eye,4),a.stroke,k.piggy,fitting(k),k.bodyAtF,...k.shockFit?[k.shockFit.reference]:[],k.boltE,k.boltF,k.widthE,k.widthF]],
+    pivotHardware:[custom?'Individual pivot sizes · see suspension sheet':`${k.bearingCount} per pivot · ${k.bearingId} × ${k.bearingOd} × ${k.bearingWidth} mm`,[a.layout,k.bearingCount,k.bearingId,k.bearingOd,k.bearingWidth,k.tab,fitting(k),k.gapE,k.gapF,k.spacerE,k.spacerF,k.offsets,...components]],
     idler:[`${a.idlerTeeth} T · ${a.chain}`,[a.chain,a.idlerTeeth,a.under]]
   }
   const [ref,item]=detail[slot]
