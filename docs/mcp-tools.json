@@ -1282,6 +1282,11 @@
                         "null"
                       ]
                     },
+                    "spec": {
+                      "description": "Optional supplier / stock number. Match product, material and section in the shop. A nonempty number requires project version 8.",
+                      "maxLength": 240,
+                      "type": "string"
+                    },
                     "start": {
                       "additionalProperties": false,
                       "description": "Shift only this tube end outward from its pivot plane. Target is the measured transverse barrel, never the bearing. Center is outward from frame CL. Null center follows the tube end. Null target removes this cut.",
@@ -1448,6 +1453,11 @@
                         "number",
                         "null"
                       ]
+                    },
+                    "spec": {
+                      "description": "Optional supplier / stock number. Match product, material and section in the shop. A nonempty number requires project version 8.",
+                      "maxLength": 240,
+                      "type": "string"
                     },
                     "start": {
                       "additionalProperties": false,
@@ -3112,7 +3122,7 @@
     },
     {
       "name": "measurements",
-      "description": "Return solved measurements, coordinates, fabrication estimates and issues. Omit keys for tube lengths. Chord is joint-to-joint straight line. Developed follows bends. TipToTip and miterToMiter span longest and deepest edges along the tube. A single notch uses rootToEnd. Empty receivers use end datums. Request bend_schedule for rough stock with allowances.",
+      "description": "Return solved measurements, coordinates, fabrication estimates and issues. Omit keys for tube lengths. Chord is joint-to-joint straight line. Developed follows bends. TipToTip and miterToMiter span longest and deepest edges along the tube. A single notch uses rootToEnd. Empty receivers use end datums. Request bend_schedule for rough stock with allowances. Custom movingTubes use actual joint letters, with roughCut rounded up at the tail only. Use arm_study for detailed targets.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {

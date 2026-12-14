@@ -30,7 +30,9 @@ import {forkDxf,reliefDxf,fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} fr
 import {scaleTest} from '../ui/print/packet'
 import {rackSheets} from '../ui/print/rack'
 import {stockCard,stockPages,cutList} from '../ui/print/stock'
-import {rackPlan,newLot,stockCSV} from '../ui/rack'
+import {armPacket} from '../ui/print/armTraveler'
+import {newJob,prepareJob} from '../ui/jobs'
+import {armNeed,rackPlan,newLot,stockCSV} from '../ui/rack'
 import {guideNote} from '../ui/shop'
 import {guideArchive} from '../ui/guideKit'
 import {guideJob} from '../ui/print/packet'
@@ -118,7 +120,17 @@ async function build(){
    const table=memberTable(setup,motion),cards=movingSheets(setup,motion,'guides')
    if(doc.version!==7||cards.length!==4||cards.flatMap(q=>q.armGuides??[]).some(g=>g.hold)||
       !motion.armTubes.every(m=>m.wrapReady)||table.rows.some(row=>row.length!==table.columns.length))throw Error('Check moving arm trial')
+   const rack={kerf:2.125,items:[0,2].map((i,j)=>({...newLot(armNeed(motion.armTubes[i]).t),key:'practice'+j,name:'Practice '+(i?'16':'19'),length:1000,loss:10}))}
+   const plan=rackPlan({...setup,rack})
+   if(plan.bars.length!==2||plan.bars[0].left!==127.71||plan.bars[1].left!==146.18)throw Error('Moving tube stock mismatch')
+   await save('Moving-arm-stock.csv',stockCSV(plan))
    for(const paper of ['Letter','A4']){
+     const context={...setup,rack,print:{...setup.print,paper}}
+     const proof=await prepareJob(context,{orders:{},paired:false,armFirst:{'BC-N':'C','AB-D':'B'},armKit:true})
+     const job=newJob(doc,'Practice.velo','SHOP-19',proof.setup)
+     const work=armPacket(context,job)
+     if(work.length!==30||work[0].links.length!==7)throw Error('Check the '+paper+' arm shop packet')
+     await save('Moving-arm-job-'+paper+'.pdf',await pdfFile(work,doc,'Arm shop packet'))
      const pages=movingSheets({...setup,print:{...setup.print,paper}},motion)
      if(pages.length!==16)throw Error('Missing arm sheets on '+paper)
      await save('Moving-arms-'+paper+'.pdf',await pdfFile(pages,doc,'Moving arm practice'))
@@ -262,6 +274,8 @@ async function build(){
    'Horst-board belongs to Horst practice. Print at 100%. Check both scale directions before joining the board.',
    'Moving-arms layouts show all four tubes and eight end wraps for Moving arm practice.',
    'Use Moving-arm-packet for the full bench set or Moving-arm-guides for split STL guides with placement cards.',
+   'Moving-arm-job includes handwritten checklists, stock cuts, joint drawings and wraps. Check the page 4 bar positions against Moving-arm-stock.csv.',
+   'Two invented bars supply four arms. The three fixed tubes are unassigned. BC non-drive uses C first and always measures from B.',
    'Guide backs measure from raw stock before bending. Verify 1:1 gauges. Fit on scrap. Remove guides before cutting.',
    'Axle-practice and Axle-stacks show Hardware practice. All measurements are examples. Verify actual parts.',
    'Open-rocker and Opening-corners show Rocker practice with Through opening enabled. Check W labels by face.',

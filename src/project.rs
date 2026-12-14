@@ -118,7 +118,7 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !(raw["version"]==1||raw["version"]==2||raw["version"]==3||raw["version"]==4||raw["version"]==5||raw["version"]==6||raw["version"]==7){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=8)){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
     if raw["version"]==7 && !raw["design"]["linkage"]["hardware"]["members"].as_object().is_some_and(|m|!m.is_empty())
         && !raw["design"]["cables"].as_object().is_some_and(|c|c.values().any(|r|
             r["pins"].as_array().is_some_and(|pins|pins.iter().any(|p|p["target"].as_str().is_some_and(crate::routes::other_arm))))) {
@@ -168,6 +168,9 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     let mut design:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|format!("Invalid design. {e}"))?;
     for profile in design.tubes.values_mut(){profile.sync_sections();}
     design.validate()?;
+    if raw["version"]==8 && design.version()<8 {
+        return Err("Missing moving tube stock number in the v8 drawing.".into())
+    }
     doc["version"]=json!(design.version());
     doc["design"]=json!(design);
     let defaults=style();

@@ -7,7 +7,7 @@ import {hardware,condition} from '../print/gaps'
 import {fixture} from '../jig'
 import {forkAxes,readings,kindNames} from '../fork/drawing'
 import {forkReference} from '../fork/marks'
-import {tubeLengths} from '../lengths'
+import {tubeLengths,armLengths} from '../lengths'
 import {roughLength,commonCrop,stateName} from '../stockFit'
 import {endNames,checkProfile} from '../stock'
 import {hasCutter,filePeaks,sawNote,dieInfo,ang,wrap,passName,markDescription,blankAlert,extension,tiltWords,receiverOffset,materialToAxis,stripeWord,doubleWord,turnWords} from '../shop'
@@ -166,7 +166,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
  if(name==='clearance')return table(['Stay','Against','Status','Gap mm','Target mm','Station from A mm','X mm','Y mm','Z mm','Inboard face Z mm','Inner radius mm','Outer radius mm','Arm basis','Arm radius / inner distance mm'],s.gaps.map(c=>[shopName(c.id),hardware(b,c),condition(b,c),c.valid?c.gap:null,g.minGap,c.valid?c.station:null,c.valid?c.center.x:null,c.valid?c.center.y:null,c.valid?c.center.z:null,c.kind==='tire'?null:c.face,c.low,c.high,c.origin||'',c.outline?.map(p=>p.join('/')).join(' | ')||'']))
  if(name==='stock'){
    return table(['Tube','A','B','Material','Stock ID','A height mm','A width mm','B height mm','B width mm','A wall mm','Center wall mm','B wall mm','Chord mm','Developed mm','A trim mm','B trim mm','Tip length mm','Usable mm','Crop A mm','Crop B mm','Estimated mass g','Review','Blank with allowances mm','Feed end','Lead mm','Tail allowance mm','A tip from A edge mm','B tip from B edge mm','A tip vs joint','B tip vs joint','Stock placement','Material before A blank mm','Material after B blank mm','Min A crop mm','Max A crop mm','Proposed A crop mm','Requested full butt mm','A full butt retained mm','B full butt retained mm','Rough cut mm','Miter to miter or root to end mm','A cut depth mm','B cut depth mm','End reference','Sections from usable A (mm · shape H x W R)','Drawing zero','Drawing reference','Drawing page','Basis'],
-   ids.map(id=>{
+   [...ids.map(id=>{
     const m=s.tubes[id],t=profile(doc.design,id),a=m.stock_plan,valid=m.form_ok&&m.pattern_ok&&m.blank>0
     const dims=tubeLengths(b,id,b.runs[id])
     const sc=b.runs[id],ready=valid&&sc&&!sc.error&&!sc.provisional
@@ -180,7 +180,13 @@ export function tableData(b:Batch,name:TableName):DataTable{
      pos?pos.balance!=null&&!bounds?'Check pair':stateName(pos):null,t.stock?pos?.roughA:null,t.stock?pos?.roughB:null,bounds?.lo,bounds?.hi,bounds?.balance,
      pos?.margin,t.stock?pos?.retainedA:null,t.stock?pos?.retainedB:null,ready?roughLength(sc):null,dims.count?dims.span:null,dims.a,dims.b,dims.datum?'Joint datum':dims.fixed?'Shell':dims.count===1?'Root to end':'Root to root',
      t.sections?.map(q=>[q.at,q.shape,q.h+' x '+q.w,q.radius==null?'':'R'+q.radius].filter(x=>x!=='').join(' ')).join(' | '),t.sectionRef?.from,t.sectionRef?.source,t.sectionRef?.page,t.sectionRef?.edited?'edited':t.sectionRef?.basis]
-   }))
+   }),...(s.motion?.armTubes??[]).map(m=>{
+     const d=armLengths(m),where=(n:number|null)=>n==null?'':Math.abs(n)<1e-7?'At joint':n>0?'Inside':'Past'
+     return [d.name,...d.ends,m.material,m.spec??'',m.od,m.od,m.od,m.od,m.wall,m.wall,m.wall,m.chord,m.developed,
+      d.trimA,d.trimB,d.tips,null,null,null,m.grams,d.warning||'Mock-up',d.rough==null?null:m.blank,m.code[0],m.lead,m.tail,
+      d.trimA==null?null:m.lead+d.trimA,d.trimB==null?null:m.tail+d.trimB,where(d.trimA),where(d.trimB),
+      null,null,null,null,null,null,null,null,null,d.rough,d.span,d.a,d.b,'Root to root · '+m.code,'','Raw '+m.code[0],'','','Moving arm']
+   })])
  }
  if(name==='bends'){
    const rows:Cell[][]=[]

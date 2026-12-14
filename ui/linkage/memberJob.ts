@@ -34,17 +34,17 @@ export function movingOperations(m:Arm,shop:Shop,method:Method){
    hash=stamp([hash,code,input,hold])
    ops.push({id:id+'.'+code,tube:id,title,hash,details:details.filter(Boolean),hold})
  }
- add('identify','Identify stock',[m.material,m.od,m.wall],[
+ add('identify','Identify stock',[m.material,m.od,m.wall,m.spec??'',m.density],[
    stock+' · Mark both joint letters.',
-   (m.material||'Round stock')+' · Ø'+mm(m.od,3)+' × '+mm(m.wall,3)+' wall.',
+   (m.material||'Round stock')+(m.spec?' · '+m.spec:'')+' · Ø'+mm(m.od,3)+' × '+mm(m.wall,3)+' wall.',
    'First cut at '+first+'. Keep raw '+a+' as zero for all marks.'
  ])
  const hold=memberHold(m)
  const guides=method.armKit?([0,1] as const).map(i=>armGuidePlan(m,i,shop.guide,true)):[]
  const invalid=m.developed==null||m.blank==null
- add('layout','Mark blank',[m.lead,m.tail,m.developed,m.blank,m.bends.map(q=>[q.mark,q.endMark]),
+ add('layout','Mark blank',[m.lead,m.tail,m.developed,m.blank,m.roughCut,m.bends.map(q=>[q.mark,q.endMark]),
      guides.map(g=>[g.hold,g.raw,g.back])],invalid?[]:[
-   'Blank '+mm(m.blank)+' · raw '+a+' edge at zero. Single stripe on top, double toward you with '+a+' at left.',
+   (m.roughCut==null?'Layout only. Check both ends before cutting.':'Rough cut '+mm(m.roughCut)+' · leave rounding at '+b+'.')+' Keep the raw '+a+' edge at zero. Single stripe on top, double toward you with '+a+' at left.',
    'Axis '+a+' at '+mm(m.lead)+' · '+b+' at '+mm(m.lead+m.developed!)+' · tail '+mm(m.tail)+'.',
    ...m.bends.map(q=>'Bend '+q.ordinal+' · start '+mm(q.mark)+' · end '+mm(q.endMark)+' from raw '+a+'.'),
    ...guides.map(g=>g.hold?g.id+' · guide unavailable. '+g.hold:g.id+' · guide back '+mm(g.raw)+' from raw '+a+'.')

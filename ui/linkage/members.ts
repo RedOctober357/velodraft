@@ -5,7 +5,7 @@ import type {V,Formed} from '../types'
 export type Barrel={diameter:number,width:number,center?:number|null}
 export type TubeEnd={shift:number,target?:Barrel|null}
 export type Control={at:number,rise:number,outward:number,radius:number,die?:string}
-export type Stock={lead?:number,tail?:number,dieClock?:number,material?:string,od?:number|null,wall?:number|null,density?:number|null,start:TubeEnd,finish:TubeEnd,bends:Control[]}
+export type Stock={lead?:number,tail?:number,dieClock?:number,material?:string,spec?:string,od?:number|null,wall?:number|null,density?:number|null,start:TubeEnd,finish:TubeEnd,bends:Control[]}
 export type PairSpec={drive:Stock,left?:Stock|null}
 export type Target={code:string,joint:string,side:1|-1,diameter:number,low:number,high:number}
 export type Contact={
@@ -18,7 +18,7 @@ export type Corner={geometry:Formed,straight:number,plane:number,ordinal:number,
 export type Node={run:number,point:V}
 export type Arm={
  code:string,side:'Drive'|'Non-drive',shared:boolean,od:number,wall:number,density:number,
- material:string,dieClock:number,lead:number,tail:number,blank:number|null,remaining:number|null,
+ material:string,spec?:string,dieClock:number,lead:number,tail:number,blank:number|null,roughCut:number|null,remaining:number|null,
  projected:number,chord:number,developed:number|null,centerTrim:number|null,tipSpan:number|null,
  rootSpan:number|null,grams:number|null,path:Node[],controls:V[],bends:Corner[],cuts:[EndCut,EndCut],
  holds:string[],missing:string[],issues:string[],wrapReady:boolean

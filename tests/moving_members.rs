@@ -726,3 +726,27 @@ fn agree_on_centered_and_shared_lugs() {
             .all(|m| !m.holds.join(" ").contains("overlapping supports"))
     );
 }
+
+#[test]
+fn moving_stock_numbers_are_specific_to_the_hand_and_require_version_eight() {
+    let q = baseline();
+    let numbered = patch(&q, json!({"AB":{"left":{"spec":"Test · Ø19-090"}}, "BC":{"drive":{"spec":"Set 2"}}}));
+    assert_eq!(numbered["version"], 8);
+    assert_eq!(normalize(numbered.clone()).unwrap(), numbered);
+    let rows = study(&numbered);
+    assert!(rows[0].spec.is_empty());
+    assert_eq!(rows[1].spec, "Test · Ø19-090");
+    assert_eq!(rows[2].spec, "Set 2");
+    assert_eq!(rows[3].spec, "Set 2");
+    let c = patch(&numbered, json!({"BC":{"drive":{"spec":""}}}));
+    assert_eq!(c["version"], 8);
+    let reset = patch(&c, json!({"AB":{"left":{"spec":""}}}));
+    assert_eq!(reset, q);
+    let mut bad = q.clone();
+    bad["version"] = json!(8);
+    assert!(normalize(bad).unwrap_err().contains("stock number"));
+    for spec in ["Ø".repeat(121), "bad\nrow".to_string()] {
+        let data = json!({"linkage":{"hardware":{"members":{"AB":{"drive":{"spec":spec}}}}}});
+        assert!(update(&q, &data).unwrap_err().contains("stock number"));
+    }
+}

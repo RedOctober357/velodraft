@@ -19,6 +19,7 @@ import {Batch} from './print/book'
 import {pdfFile} from './print/pdf'
 import {RevisionPlan,revisionPlan,sheetCode} from './print/changes'
 import {traveler} from './print/traveler'
+import {armPacket} from './print/armTraveler'
 import {cash,costSummary,enrichDraft,initialEstimate,refresh} from './cost'
 import {JobCosts} from './JobUsage'
 import {WorkOrder,Edition,Method,Preparation,Position,State,stateName,statuses,lastSetup,tag,newJob,changeJob,prepareJob,recordWork,setupDiff,standardMethod} from './jobs'
@@ -150,13 +151,13 @@ export function Fabrication(){
    }catch(e){v.problem(e)}
  }
  const kit=live&&kitSummary(live.proof.pages)
- const print=async(kind:'part'|'bundle'|'all'|'packet'|'changes'|'kit')=>{
+ const print=async(kind:'part'|'bundle'|'arms'|'all'|'packet'|'changes'|'kit')=>{
     if(!current||!ctx||!job||!live)return
     work(true)
     try{
       const proof=kind==='packet'||kind==='kit'?live.proof:kind==='changes'?plan?.proof:undefined
-      const pages=proof?.pages??traveler(ctx,job,kind==='part'||kind==='bundle'?id:undefined,kind==='bundle')
-      const title=kind==='bundle'?tag(job,id)+' work sheets':(kind==='part'?tag(job,id):job.ref)+' '+(kind==='packet'?'packet':kind==='changes'?'changed pages':'traveler')
+      const pages=kind==='arms'?armPacket({...ctx,rack:prefs.stockRack},job):proof?.pages??traveler(ctx,job,kind==='part'||kind==='bundle'?id:undefined,kind==='bundle')
+      const title=kind==='arms'?job.ref+' arm shop packet':kind==='bundle'?tag(job,id)+' work sheets':(kind==='part'?tag(job,id):job.ref)+' '+(kind==='packet'?'packet':kind==='changes'?'changed pages':'traveler')
       const name=kind==='kit'?job.ref+' packet and guides':title
       const pdf=await pdfFile(pages,doc,name,proof?.record)
       const data=kind==='kit'?await guideArchive(doc,pages,pdf,()=>{},guideFiles,movingGuide):pdf
@@ -250,7 +251,7 @@ export function Fabrication(){
      </>:page==='pages'&&job?<>
       <section className="benchCard">
        <h3>Print · {job.ref} · {sheetCode(live.proof.record.id)}</h3>
-       <p>The traveler records physical progress. The workshop packet contains the current setup sheets in part order. Only the recorded job packet uses these end choices.</p>
+       <p>The traveler records physical progress. The workshop packet contains the current setup sheets in part order. The job printouts follow the first end chosen at setup.</p>
        <div className="benchBtns">
         <Button icon={FileDown} disabled={busy} onClick={()=>print('all')}>Traveler PDF</Button>
         <Button icon={FileDown} disabled={busy} onClick={()=>print('part')}>Part traveler PDF</Button>
@@ -259,6 +260,8 @@ export function Fabrication(){
         {kit&&kit.count>0&&<Button icon={FileDown} disabled={busy} onClick={()=>print('kit')}>Job PDF + {kit.files} STL files</Button>}
         {plan?.updated&&<Button icon={FileDown} disabled={busy} onClick={()=>print('changes')}>Changed pages PDF</Button>}
        </div>
+       {!!motion?.armTubes?.length&&<div className="benchBtns"><Button icon={FileDown} disabled={busy} onClick={()=>print('arms')}>All arms PDF</Button>
+        <small>Current whole-frame stock plan, scale checks and all moving tube travelers with templates. Check rack quantities before reprinting. Includes private work notes.</small></div>}
        {!!kit?.held&&<Hint warning>{kit.held} tracing guides omitted. Check the placement cards.</Hint>}
        <small>Keep the log with your own shop paperwork. Handwritten notes and recorded measurements may be private.</small>
       </section>

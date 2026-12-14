@@ -184,12 +184,14 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  const withFork=!!doc.design.forkBuild&&ids.some(i=>i.startsWith('f'))
  if(withFork&&pack.fork)group('Fork setup',forkSheets(ctx))
  if(pack.jig)group('Frame jig setup',[fixtureSheet(ctx)])
- if(pack.cut)group('Tube cut list',[cutList(ctx,ids)])
+ if(pack.cut)group('Tube cut list',[cutList(ctx,scoped?ids:undefined)])
  if(pack.rack){
-   const plan=rackPlan(ctx,ids)
+   const plan=rackPlan(ctx,scoped?ids:undefined)
    if(!plan.needs.length)issues.push(['Omitted','Stock plan','Use individual stock reports for the head tube and BB shell.'])
    else{
      group('Stock planner',rackSheets(ctx,ids,plan))
+     for(const row of plan.needs)if(row.blocked&&row.arm)issues.push(['HOLD',pairName(row.arm),row.reason||'Check both arm ends.','movingSheets','linkage'])
+     if(plan.bars.some(b=>b.trial))issues.push(['Review','Trial stock layout','Check other arrangements for a better yield.'])
      const review=plan.needs.filter(r=>!r.blocked&&!r.group&&r.message!=='Fits')
      if(review.length)issues.push(['Review','Stock plan',review.length+' tubes need a measured blank or a stock check. Verify the saw, offcuts and the physical taper.'])
    }

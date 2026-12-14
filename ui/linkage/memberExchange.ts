@@ -15,7 +15,7 @@ export const requireArms=(r?:Report)=>{
 }
 export function memberTable(ctx:PrintCtx,r?:Report):DataTable{
  const arms=requireArms(r),{doc,shop}=ctx
- const common=['Bike','Revision','Arm','Part','Hand','Input','Status','Hold or review','Record','Index','Start at','Finish at','Material','OD mm','Wall mm','Density g/cm3',
+ const common=['Bike','Revision','Arm','Part','Hand','Input','Status','Hold or review','Record','Index','Start at','Finish at','Material','OD mm','Wall mm','Density g/cm3','Stock ID','Rough cut mm',
    'Pivot line mm','3D chord mm','Developed mm','Tip span mm','Root span mm','Center trim mm','Gross g','Lead mm','Tail mm','Blank mm','After last arc mm','Die position CW deg']
  const bends=['Feed mm','Start from raw mm','End from raw mm','Stock turn','Stock CW deg','Single stripe CW deg','Finished turn deg','CLR mm',
    'Arc mm','Die ID','Die name','Local pointer mm','Local stop deg','Die review','Intersection X mm','Rise mm','From center mm']
@@ -26,7 +26,7 @@ export function memberTable(ctx:PrintCtx,r?:Report):DataTable{
    const local=armAxes(m)
    const record=(name:string,index?:number)=>[
       doc.name,doc.revision,m.code,armTitle(r!,m.code),m.side,m.shared?'Shared':'Separate',armState(m),
-      [...m.holds,...m.missing.map(k=>'Measure '+k),...m.issues,...profileCheck(shop,m)].join(' / '),name,index,m.code[0],m.code[1],m.material,m.od,m.wall,m.density,
+      [...m.holds,...m.missing.map(k=>'Measure '+k),...m.issues,...profileCheck(shop,m)].join(' / '),name,index,m.code[0],m.code[1],m.material,m.od,m.wall,m.density,m.spec??'',m.roughCut,
       m.projected,m.chord,m.developed,m.tipSpan,m.rootSpan,m.centerTrim,m.grams,m.lead,m.tail,m.blank,m.remaining,m.dieClock]
    const space=(list:string[])=>list.map(()=>null)
    rows.push([...record('Tube'),...space(bends),...space(faces)])

@@ -123,10 +123,13 @@ export function MaterialInputs({m,stock,edit}:{m:Arm,stock:Stock,edit:EditStock}
   <Section title="Round stock">
     <Select inline label="Material" value={m.material} options={materials.map(s=>[s,s||'Unspecified'] as const)}
      set={material=>edit({material,density:nominalMaterials[material]??(material?m.density:null)})}/>
+    <label className="fieldLabel">Supplier / stock number<input key={m.code+m.side+(m.spec??'')} defaultValue={m.spec??''} placeholder="Optional" className="field" maxLength={90}
+      onBlur={e=>{const spec=e.target.value.trim();if(spec!==(m.spec??''))edit({spec})}}
+      onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}/></label>
     <NumberBox label="Outside diameter" v={m.od} min={4} max={120} step={.1} digits={3} set={od=>edit({od})}/>
     <NumberBox label="Wall" v={m.wall} min={.1} max={20} step={.1} digits={3} set={wall=>edit({wall})}/>
     <NumberBox label="Density" v={m.density} unit="g/cm³" min={.1} max={30} step={.1} digits={3} set={density=>edit({density})}/>
-    {stock.od!=null||stock.wall!=null||stock.density!=null?<button className="rpLink" onClick={()=>edit({material:'',od:null,wall:null,density:null})}>Use shared linkage stock</button>:<small>Using the default linkage dimensions.</small>}
+    {stock.od!=null||stock.wall!=null||stock.density!=null||stock.spec||stock.material?<button className="rpLink" onClick={()=>edit({material:'',spec:'',od:null,wall:null,density:null})}>Use shared linkage stock</button>:<small>Using the default linkage dimensions.</small>}
   </Section>
   <Section title="Bender setup">
     <NumberBox label={'Lead beyond '+m.code[0]} v={m.lead} min={0} max={2000} set={lead=>edit({lead})}/>

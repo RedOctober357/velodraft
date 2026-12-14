@@ -7,10 +7,12 @@ import {pairedStock,shopName,shortName,Tube} from './types'
 import {fmt,compact} from './math'
 import {endNames} from './stock'
 import {cropRange,edgeText,endButts,planNote,variableOD} from './stockFit'
+import {blankArt} from './linkage/memberPrint'
+import {mm} from './linkage/members'
 import {stockArt} from './print/stock'
 import {SheetPreview} from './print/svg'
 import {saveOutput} from './bridge'
-import {emptyRack,StockRack,Lot,rackPlan,sectionText,sourceName,validateLot,match,follows,takeLot,newLot,Requirement,Use,Bar,Plan,positionLot,rackLength,stockCSV,isSingle} from './rack'
+import {emptyRack,StockRack,Lot,rackPlan,sectionText,sourceName,validateLot,match,follows,takeLot,newLot,Requirement,Use,Bar,Plan,feedEdge,edgeNames,positionLot,rackLength,stockCSV,isSingle} from './rack'
 import './rack.css'
 
 type View='blanks'|'stock'|'cuts'
@@ -28,6 +30,34 @@ function Matrix({plan,current,select}:{plan:Plan,current:string,select:(id:strin
     <span className={'lotStatus '+tone(r)}>{r.message}</span>
    </button>)}
  </div>
+}
+function ArmDetail({r,add,showCuts,plan}:{r:Requirement,add:()=>void,showCuts:()=>void,plan:Plan}){
+ const v=useV(),m=r.arm!,piece=r.group&&plan.bars[r.group-1].parts.find(p=>p.item===r)
+ const open=()=>{v.dismiss();v.go('Suspension');v.setSub('suspension-members|'+r.id)}
+ const [a,b]=m.code
+ return <aside className="rackSide" data-testid="arm-stock">
+  <div className="row"><h3>{shopName(r.id)}</h3><span className="grow"/><Button icon={ArrowUpRight} onClick={open}>Edit arm</Button></div>
+  <p>{m.material||'Unspecified'}{m.spec?' · '+m.spec:''} · Ø{mm(m.od,3)} × {mm(m.wall,3)} wall</p>
+  <div className="rackBrief"><span>Rough blank<b>{r.blocked?'Hold':num(rackLength(r.length))+' mm'}</b></span><span>Feed from<b>Raw {a}</b></span>
+   <span>Tip to tip<b>{mm(m.wrapReady?m.tipSpan:null)}</b></span></div>
+  {r.blocked?<Hint warning>{r.reason}</Hint>:piece?<>
+    <div className="rackZero"><small>{sourceName(r)} · from one usable end</small>
+     <strong>{a} {num(piece.at)} → {b} {num(piece.end)} mm</strong>
+     <small>Write {m.code} and {m.side} on this piece.</small>
+    </div>
+    <Button icon={Scissors} onClick={showCuts}>Show cut {r.group} on the bar</Button>
+   </>:<Hint>{plan.kerf?'Add a matching length. Check quantity, material, stock number, OD, wall and density.':'Set saw kerf above to plan shared cuts.'}</Hint>}
+  <div className="rackTry">
+    <b>Reset zero at raw {a}</b>
+    <small>Keep that zero for all bend and guide marks, even if {b} goes to the mill first. Leave rounding at the {b} tail.</small>
+    <Stat label={'Lead to '+a} n={num(m.lead)}/>
+    <Stat label="Developed" n={m.developed==null?'—':num(m.developed)}/>
+    <Stat label={'Tail past '+b} n={num(m.tail)}/>
+    {m.bends.map(q=><Stat key={q.ordinal} label={'Bend '+q.ordinal+' from '+a} n={num(q.mark)}/>)}
+  </div>
+  <Button icon={Plus} disabled={!m.material||m.material.length>48||m.material==='Custom'&&!m.spec} onClick={add}>Add to rack</Button>
+  <small>A bar can supply either or both hands. Each keeps its own allowances and finished lengths. Check actual stock and grip on a mock-up.</small>
+ </aside>
 }
 function Detail({r,ctx,add,showCuts,plan}:{r:Requirement,ctx:Use,add:()=>void,showCuts:()=>void,plan:Plan}){
  const v=useV(),{t,id,pair,sc}=r,model=ctx.s.tubes[id],p=sc?.placement
@@ -147,13 +177,15 @@ function RackTable({rack,plan,edit,remove,copy,add}:{rack:StockRack,plan:Plan,ed
  </div>
 }
 function BarDiagram({bar,n}:{bar:Bar,n:number}){
+ const mixed=bar.parts.some(r=>!!r.item.arm)
  const usable=bar.lot.length-bar.lot.loss,percent=(a:number)=>a/usable*100+'%'
  return <div className="rackItem">
   <div className="rackSub"><h3>Cut {n} · {bar.lot.name} #{bar.number}</h3><b>{compact(usable,3)} mm usable</b></div>
-  <p>{sectionText(bar.lot)} · {compact(bar.lot.length,3)} raw − {compact(bar.lot.loss,3)} loss</p>
+  {bar.trial&&<Hint warning>Trial layout. Check other arrangements for a better yield.</Hint>}
+  <p>{bar.lot.spec&&bar.lot.spec+' · '}{sectionText(bar.lot)} · {compact(bar.lot.length,3)} raw − {compact(bar.lot.loss,3)} loss</p>
   <div className="rackGraph" aria-hidden="true">{bar.parts.map(t=><span key={t.item.id} style={{left:percent(t.at),width:percent(t.end-t.at)}}>{shortName(t.item.id)}</span>)}{bar.left/usable>.11&&<i style={{width:percent(bar.left)}}>Save</i>}</div>
-  <table className="table"><thead><tr><th>Tube</th><th>Start A</th><th>End B</th><th>Blank</th><th>Feed</th></tr></thead>
-   <tbody>{bar.parts.map(({item,at,end})=><tr key={item.id}><td>{shopName(item.id)}</td><td>{num(at)}</td><td>{num(end)}</td><td>{num(rackLength(item.length))}</td><td>{item.sc?.from}</td></tr>)}</tbody></table>
+  <table className="table"><thead><tr><th>Tube</th><th>{mixed?'Start':'Start A'}</th><th>{mixed?'Finish':'End B'}</th><th>Blank</th><th>Feed</th></tr></thead>
+   <tbody>{bar.parts.map(({item,at,end})=><tr key={item.id}><td>{shopName(item.id)}</td><td>{mixed&&edgeNames(item)[0]+' '}{num(at)}</td><td>{mixed&&edgeNames(item)[1]+' '}{num(end)}</td><td>{num(rackLength(item.length))}</td><td>{feedEdge(item)}</td></tr>)}</tbody></table>
   <div className="rackSub"><small>{num(bar.used)} in blanks · {num(bar.waste)} kerf loss</small><b>{num(bar.left)} mm remnant</b></div>
  </div>
 }
@@ -167,7 +199,8 @@ export function StockPlanner(){
  const ctx:Use={...v.data,runs,rack}
  const plan=useMemo(()=>rackPlan(ctx),[v.data,runs,rack])
  const current=plan.needs.find(r=>r.id===focus)||plan.needs[0]
- const art=useMemo(()=>current?stockArt(ctx,current.id,current.sc):null,[v.data,current?.id,current?.sc])
+ const art=useMemo(()=>current?.arm?current.arm.blank!=null&&!current.arm.holds.length?blankArt(current.arm):null:
+   current?stockArt(ctx,current.id,current.sc):null,[v.data,current?.id,current?.sc,current?.arm])
  const view=(t:View)=>{pick(t);write(undefined)}
  const name=(l:Lot)=>{
     const base=l.name.slice(0,90)
@@ -215,7 +248,8 @@ export function StockPlanner(){
       {art&&<div className="rackOutline"><SheetPreview sheet={art}/></div>}
       <small>Blank includes the current feed allowances. First confirm grip, finishing stock and both tip positions. Check shells in Individual stock reports.</small>
      </div>
-     <Detail key={current.id} r={current} ctx={ctx} plan={plan} add={()=>add()} showCuts={()=>view('cuts')}/>
+     {current.arm?<ArmDetail key={current.id} r={current} plan={plan} add={()=>add()} showCuts={()=>view('cuts')}/>:
+       <Detail key={current.id} r={current} ctx={ctx} plan={plan} add={()=>add()} showCuts={()=>view('cuts')}/>}
     </>:tab==='stock'?<>
      <div className="rackMain"><RackTable rack={rack} plan={plan} edit={lot=>write({lot})} remove={remove}
        copy={l=>write({lot:name({...l,key:newLot(current.t).key})})} add={()=>add()}/></div>
@@ -241,8 +275,9 @@ export function StockPlanner(){
      </div>
      <aside className="rackSide">
       <h3>Mark from one zero</h3>
-      <p>Start at the usable end of each bar. Mark both coordinates from that end, then label each tube A and B before separating it.</p>
-      <Stat label="Cutting width" n={compact(rack.kerf,3)}/>
+      <p>Start at the usable end of each bar. Mark both coordinates from that end, then label the hand and both end letters before separating it.</p>
+      <Stat label="Measured kerf" n={compact(rack.kerf,3)}/>
+      {rackLength(rack.kerf)!==rack.kerf&&<Stat label="Kerf in layout" n={num(rackLength(rack.kerf))}/> }
       <Stat label="Usable remnants" n={num(plan.offcut)}/>
       <Hint>The blank includes the drawing’s allowances. Keep the saw on the waste side. Feed from the letter on each record.</Hint>
       <p>Only straight-gauge stock with the same shape, material, wall and stock ID can share a bar. This layout covers this job alone.</p>

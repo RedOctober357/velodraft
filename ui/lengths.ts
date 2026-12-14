@@ -1,3 +1,5 @@
+import {Arm,pathKey} from './linkage/members'
+import {armNeed} from './rack'
 import {Scene,Schedule,profile,Pattern,shopName} from './types'
 import {endNames,checkProfile} from './stock'
 import {needsMove,roughLength,stateName} from './stockFit'
@@ -25,6 +27,18 @@ export function tubeLengths(scene:Scene,id:string,sc?:Schedule){
   usable:t.stock>0?plan.usable:null,stock:t.stock>0?t.stock:null,
   trimA:valid?m.trim_a:null,trimB:valid?m.trim_b:null,deepA:valid?plan.deep_a:null,deepB:valid?plan.deep_b:null,
   ends,notches,count,fixed,datum,status,warning,bent:m.bends.length>0,valid}
+}
+
+// The physical first and second ends can be B and C (or R and F).
+// A held target must never leak a plausible finished length into a cut list.
+export function armLengths(m:Arm):LengthRow{
+ const id=pathKey(m),[a,b]=m.cuts.map(q=>q.contact),req=armNeed(m)
+ const valid=!!(m.wrapReady&&a&&b),warning=req.reason||''
+ return {id,name:shopName(id),chord:m.chord,developed:m.developed,tips:valid?m.tipSpan:null,span:valid?m.rootSpan:null,
+   rough:m.roughCut,a:valid?a!.root-a!.tip:null,b:valid?b!.root-b!.tip:null,
+   usable:null,stock:null,trimA:valid?a!.tip:null,trimB:valid?b!.tip:null,deepA:valid?a!.root:null,deepB:valid?b!.root:null,
+   ends:['Pivot '+m.code[0],'Pivot '+m.code[1]],notches:[true,true],count:2,fixed:false,datum:false,
+   status:warning?'Hold':'Mock-up',warning,bent:m.bends.length>0,valid}
 }
 
 // A direct caliper reading along one straight generator is distinct from

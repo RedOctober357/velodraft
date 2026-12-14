@@ -28,10 +28,15 @@ pub struct Member {
     pub wall: f64,
     pub density: f64,
     pub material: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub spec: String,
     pub lead: f64,
     pub tail: f64,
     pub die_clock: f64,
     pub blank: Option<f64>,
+    /// Saw length, rounded outwards once. Only the trailing end gets
+    /// the excess. All layout coordinates stay at exact model positions.
+    pub rough_cut: Option<f64>,
     pub remaining: Option<f64>,
     pub projected: f64,
     pub chord: f64,
@@ -189,10 +194,12 @@ impl Member {
             wall,
             density,
             material: source.material.clone(),
+            spec: source.spec.clone(),
             lead: source.lead,
             tail: source.tail,
             die_clock: source.die_clock,
             blank: developed.map(|l| l + source.lead + source.tail),
+            rough_cut: None,
             remaining: developed
                 .map(|l| l + source.tail - prev + if bends.is_empty() { source.lead } else { 0. }),
             projected: delta.side().len(),
@@ -321,7 +328,9 @@ pub fn study(a: &Assembly, p: &Pose, hub: f64, detail: bool) -> Vec<Member> {
     pivot_conflicts(&mut rows);
     for m in &mut rows {
         m.wrap_ready = m.holds.is_empty() && m.missing.is_empty() && m.tip_span.is_some();
-        if !m.wrap_ready {
+        if m.wrap_ready {
+            m.rough_cut = m.blank.map(|x| (x * 100. - 1e-6).ceil() / 100.);
+        } else {
             for h in &mut m.cuts {
                 if let Some(c) = h.contact.as_mut() {
                     c.wrap.clear()

@@ -488,6 +488,9 @@ async def run(exe):
                 preview=await call('arm_study',members=sample_arms)
                 assert not preview['saved'] and preview['preview'] and len(preview['armTubes'])==4
                 assert not preview['holds'] and all(m['wrapReady'] for m in preview['armTubes'])
+                assert (await call('measurements'))['movingTubes']=={}
+                custom=await call('arm_study',members={'AB':{'drive':{'spec':'Trial A'}}})
+                assert custom['armTubes'][0]['spec']=='Trial A' and custom['armTubes'][0]['roughCut'] is None
                 d,n=preview['armTubes'][:2]
                 assert 'path' not in d and 'wrap' not in n['cuts'][0]['contact']
                 assert abs(d['blank']-429.040685)<1e-5 and abs(d['bends'][1]['stockTurn']-88.48177)<1e-4
@@ -502,9 +505,14 @@ async def run(exe):
                 await call('preview_changes',patch=preview['patch'])
                 await call('patch_design',patch=preview['patch'])
                 assert (await call('suspension_report',samples=3))['armTubes']==preview['armTubes']
+                lengths=(await call('measurements'))['movingTubes']
+                assert sorted(lengths)==['AB-D','AB-N','BC-D','BC-N']
+                assert lengths['BC-N']['feedFrom']=='B' and lengths['BC-N']['finishAt']=='C'
+                assert lengths['AB-D']['roughCut']==429.05 and lengths['AB-N']['roughCut']==428.98
+                assert lengths['AB-D']['tipToTip']==d['tipSpan'] and lengths['AB-D']['miterToMiter']==d['rootSpan']
                 assert len((await call('arm_study',members={'AB':None}))['armTubes'])==2
                 held=await call('arm_study',members={'AB':{'drive':{'start':{'target':{'width':2}}}}})
-                assert held['holds'] and not held['armTubes'][0]['wrapReady']
+                assert held['holds'] and not held['armTubes'][0]['wrapReady'] and held['armTubes'][0]['roughCut'] is None
                 for bad in [dict(arm='../AB'),dict(side='None'),dict(joint='A'),dict(body=180),dict(wall=.5),dict(split='yes')]:
                     await call('export_arm_guide',fail=True,**(detail|bad))
                 split=await call('export_arm_guide',split=True,**detail)

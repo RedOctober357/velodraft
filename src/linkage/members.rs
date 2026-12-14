@@ -59,6 +59,9 @@ pub struct Stock {
     pub die_clock: f64,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub material: String,
+    /// Stock number used to match shop inventory, separate from material.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub spec: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub od: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -126,6 +129,10 @@ pub fn validate(a: &Assembly) -> Result<()> {
             check(
                 section.material.len() <= 90 && !section.material.chars().any(char::is_control),
                 "Check the moving tube material.",
+            )?;
+            check(
+                section.spec.len() <= 240 && !section.spec.chars().any(char::is_control),
+                "Check the moving tube stock number.",
             )?;
             for end in [&section.start, &section.finish] {
                 validate_number(end.shift, -250., 250., "tube end shift")?;

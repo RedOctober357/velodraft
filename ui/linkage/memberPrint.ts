@@ -43,13 +43,14 @@ export function memberRecord(ctx:PrintCtx,r:Report,m:Arm,first?:string){
    armState(m)+'   /   mm','Check stock, tools and all joints with a mock-up. No strength assessment.')
  const shop=ctx.shop
  const gaps=held(r)
+ if(m.spec)b.paragraph('Supplier / stock number   /   '+m.spec,C.navy)
  for(const text of m.holds)b.paragraph('HOLD   /   '+text,C.red)
  if(m.missing.length)b.paragraph('Layout only   /   Measure the outside diameter and width at '+m.missing.join(' and ')+'. Both ends are required for wraps.',C.orange)
  const related=r.hardware.holds.filter(s=>!s.startsWith(m.code+' '+m.side+' · '))
  if(gaps.length||related.length)b.paragraph('Review the suspension study before use   /   '+gaps.length+' gaps below target   /   '+related.length+' other hardware holds.',C.orange)
- b.table(['Pivot line','3D chord','Developed','Tip to tip','Root to root','Center trim','Blank','Gross g'],
-   [17,17,20,19,21,20,18,17],[[m.projected,m.chord,m.developed,m.tipSpan,m.rootSpan,m.centerTrim,m.blank,m.grams].map(n)],7,[])
- b.paragraph('Developed follows the tube between pivot axes. Tip, root and center spans subtract the two shortest, deepest and centerline trims respectively. Gross mass is before trimming.')
+ b.table(['Pivot line','3D chord','Developed','Tip to tip','Root to root','Center trim','Rough cut','Gross g'],
+   [17,17,20,19,21,20,18,17],[[m.projected,m.chord,m.developed,...m.wrapReady?[m.tipSpan,m.rootSpan,m.centerTrim]:[null,null,null],m.roughCut,m.grams].map(n)],7,[])
+ b.paragraph('Developed runs between axes. Tip, root and center spans subtract the shortest, deepest and centerline trims. Mass is before trimming. Round up only at the '+m.code[1]+' tail.')
  if(m.developed!=null){
    b.ensure(m.bends.length?29+6.2*(1+m.bends.length):17)
    b.heading('Raw '+m.code[0]+' edge at zero   /   '+m.code[0]+' axis '+n(m.lead)+'   /   '+m.code[1]+' axis '+n(m.lead+m.developed)+'   /   tail '+n(m.tail))
@@ -136,7 +137,7 @@ export function blankArt(m:Arm,dense=false){
  const total=m.blank,w=Math.max(132,total+12)
  const q=new Sheet(w,dense?26:52),x=6,base=dense?14:32
  if(!dense){
- q.text(2,4,'Bend strip   /   '+info(m)+'   /   '+n(total)+' mm blank',3.65,C.navy,'bold','start',w-4)
+ q.text(2,4,'Bend strip   /   '+info(m)+'   /   '+(m.roughCut==null?'Cut on hold':'Rough cut '+n(m.roughCut)+' mm'),3.65,C.navy,'bold','start',w-4)
  q.text(2,10,'Zero at raw '+m.code[0]+' edge. Mark the single stripe under this line. Record both virtual pivot axes before bending.',3.15,C.ink,'plain','start',w-4)
  }
  q.layer='RAW'

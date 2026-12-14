@@ -1,9 +1,11 @@
+import {cutGroups} from './rackSearch'
+import {Arm,pathKey,armCodes} from './linkage/members'
 import {pairedStock,Tube,Scene,Schedule,profile,activeIds,shopName} from './types'
 import {commonCrop,endButts,variableOD,stateName} from './stockFit'
 import {formatOD,diameters} from './stock'
 import {compact} from './math'
 import {stockError,crossSize,stationCross} from './sections'
-import {csv} from './output/tables'
+import {csv} from './output/csv'
 
 export type Section=Pick<Tube,'material'|'spec'|'customDensity'|'h'|'w'|'h2'|'w2'|'wall'|'wa'|'wb'|'la'|'lb'|'ta'|'tb'|'sections'>
 export type Lot=Section&{key:string,name:string,length:number,loss:number,qty:number}
@@ -23,7 +25,7 @@ export const ident=(v:Section)=>{
  // Keep oval orientation, material, spec and nominal butt wall gauges.
  // Permit a measured butt length to differ from a design datum length.
  const normal=(s:string)=>s.trim().toLowerCase()
- return JSON.stringify([normal(v.material),normal(v.spec),v.customDensity,v.h,v.w,v.h2,v.w2,v.wall,
+ return JSON.stringify([normal(v.material),normal(v.spec),v.customDensity||baseDensity(v.material),v.h,v.w,v.h2,v.w2,v.wall,
     v.la||v.ta?v.wa:null,v.lb||v.tb?v.wb:null,v.sections?.map(s=>[s.at,s.shape,s.h,s.w,s.radius??null])??null])
 }
 export function validateLot(l:Lot){
@@ -49,17 +51,45 @@ export const takeLot=(l:Lot):Partial<Tube>=>({
  la:l.la,lb:l.lb,ta:l.ta,tb:l.tb,...l.la||l.ta?{wa:l.wa}:{},...l.lb||l.tb?{wb:l.wb}:{}
 })
 export type Requirement={
- id:string,t:Tube,sc?:Schedule,length:number,single:boolean,assigned:boolean,blocked:boolean,
+ id:string,t:Tube,sc?:Schedule,arm?:Arm,reason?:string,length:number,single:boolean,assigned:boolean,blocked:boolean,
  message:string,pair?:ReturnType<typeof commonCrop>,source?:{lot:Lot,number:number,proposal:boolean},group?:number,
 }
 export type Piece={item:Requirement,at:number,end:number}
-export type Bar={lot:Lot,number:number,used:number,waste:number,left:number,parts:Piece[]}
+export type Bar={trial?:boolean,lot:Lot,number:number,used:number,waste:number,left:number,parts:Piece[]}
 export type Use=Scene&{runs:Record<string,Schedule>,rack?:StockRack}
 export type Plan={needs:Requirement[],bars:Bar[],assigned:number,unmatched:number,held:number,sourceCount:number,kerf:number,offcut:number,used:number}
+
+// Match the engine's Tube::density default in g/cm³. An explicitly
+// measured gauge can use the same rack profile as the nominal value.
+function baseDensity(k:string){
+ return ({Steel:7.85,Stainless:7.95,Aluminium:2.70,Aluminum:2.70,Titanium:4.51,Carbon:1.55} as Record<string,number>)[k]??0
+}
+export const edgeNames=(r:Requirement)=>r.arm?.code||'AB'
+export const feedEdge=(r:Requirement)=>r.arm?.code[0]??r.sc?.from??'—'
+export function armNeed(arm:Arm):Requirement{
+ const id=pathKey(arm),{material,od,wall,density,spec}=arm
+ const t:Tube={label:shopName(id),material,spec:spec??'',customDensity:density===baseDensity(material)?0:density,
+   h:od,w:od,h2:od,w2:od,wall,wa:wall,wb:wall,ta:0,tb:0,la:0,lb:0,taper:0,taperStart:0,crop:0,
+   stock:0,loss:0,rawButts:false,reverse:false,mode:'',bends:[]}
+ const reason=arm.holds[0]||(arm.missing.length?'Measure targets at '+arm.missing.join(' and ')+'.':'')||
+   (!arm.wrapReady||!arm.blank?'Check the tube path and both end setups.':
+   !material.trim()||material.length>48?'Set a material on this arm (up to 48 characters).':
+   material==='Custom'&&!t.spec.trim()?'Name the custom stock in Supplier / stock number.':'')
+ return {id,arm,t,length:arm.blank||0,assigned:false,single:false,blocked:!!reason,reason,message:reason?'Hold':'Need stock'}
+}
+// Covered arms are already priced as separate blanks or shares of a bar.
+// The remaining basic members have no independently verified blank yet.
+export function unplannedLinks(doc:Use['doc'],needs:Requirement[]){
+ const a=doc.design.linkage
+ if(!a)return []
+ const pairs=armCodes(a.layout).filter(code=>!needs.some(r=>r.arm?.code===code))
+ return [...pairs.map(p=>p+' pair'),...a.hardware.bridge?['Bridge']:[],...a.brake==='arm'?['Brake arm + rod']:[]]
+}
 
 // Start with a measured blank and the same physical tip offsets as
 // the native schedule. Nothing in the project changes during review.
 export function positionLot(ctx:Use,r:Requirement,l:Lot){
+ if(r.arm)return
  const {doc,s,runs}=ctx
  const linked=pairedStock(r.id,doc.design.g.asymmetric)
  const ids=linked?[r.id.slice(0,2),r.id.slice(0,2)+'L']:[r.id]
@@ -94,24 +124,40 @@ export function positionLot(ctx:Use,r:Requirement,l:Lot){
 const up=(mm:number)=>Math.ceil(mm*100-1e-6),down=(mm:number)=>Math.floor(mm*100+1e-6)
 const usable=(l:Lot)=>down(l.length-l.loss)
 type Choice={bars:number,total:number,prev?:Choice,lot?:Lot,subset?:number,number?:number}
-// Exact subset DP for the frame and a five-piece segmented fork.
+// Exact subset DP for short lists. For large lists use a bounded
+// search of interchangeable bar groups and mark any unproven result.
 // Each physical length may be used once. With the same coverage prefer
 // fewer full lengths and then consume the smallest usable total.
 export function packUniform(needs:Requirement[],lots:Lot[],saw:number){
- const n=needs.length,top=(1<<n)-1,kerf=up(saw)
+ const n=needs.length,kerf=up(saw)
  if(!n||!lots.length)return []
- if(n>15)throw Error('Select at most fifteen frame and fork tubes per profile.')
- // Paired blades, crown tubes and stays often have identical cut lengths.
- // For each length only consider coverage in reverse input order. The identities
- // still matter on the cutting sheet, but interchanging equal pieces can
- // never improve the material total.
- const sizes=needs.map(r=>up(r.length)),after=sizes.map((s,i)=>sizes.indexOf(s,i+1))
- const count=[0],length=[0],valid=[true]
+ function layout(lot:Lot,number:number,work:Requirement[]):Bar{
+   let x=0,used=0
+   const parts=work.sort((a,b)=>b.length-a.length).map(item=>{
+     const at=x,len=up(item.length),end=x+len
+     used+=len;x=end+kerf
+     return {item,at:at/100,end:end/100}
+   })
+   const left=Math.max(0,usable(lot)-x)
+   return {lot,number,used:used/100,waste:(usable(lot)-used-left)/100,left:left/100,parts}
+ }
+ const sizes=needs.map(r=>up(r.length))
+ if(n>10){
+    const stock=lots.flatMap(lot=>Array.from({length:Math.min(n,lot.qty)},(_,j)=>({lot,number:j+1})))
+    const {groups,complete}=cutGroups(sizes,stock.map(s=>usable(s.lot)),kerf)
+    return groups.map(({bar,parts})=>{
+       const {lot,number}=stock[bar]
+       const out=layout(lot,number,parts.map(j=>needs[j]))
+       if(!complete)out.trial=true
+       return out
+    })
+ }
+ const top=(1<<n)-1
+ const count=[0],length=[0]
  for(let j=1;j<=top;j++){
-    const bit=j&-j,i=31-Math.clz32(bit)
-    count[j]=count[j^bit]+1
-    length[j]=length[j^bit]+sizes[i]
-    valid[j]=n<=10||valid[j^bit]&&(after[i]<0||!!(j&(1<<after[i])))
+   const bit=j&-j,i=31-Math.clz32(bit)
+   count[j]=count[j^bit]+1
+   length[j]=length[j^bit]+sizes[i]
  }
  const dp:(Choice|undefined)[]=Array(top+1);dp[0]={bars:0,total:0}
  const inventory=[...lots].sort((a,b)=>usable(a)-usable(b))
@@ -127,7 +173,7 @@ export function packUniform(needs:Requirement[],lots:Lot[],saw:number){
          const before=dp[mask];if(!before)continue
          const free=(top^mask)&fits
          for(let add=free;add;add=(add-1)&free){
-            if(!valid[mask|add]||length[add]+(count[add]-1)*kerf>size)continue
+            if(length[add]+(count[add]-1)*kerf>size)continue
             const old=dp[mask|add],bars=before.bars+1,total=before.total+size
             if(old&&(bars>old.bars||bars===old.bars&&total>=old.total))continue
             improved=true;dp[mask|add]={bars,total,prev:before,lot,number,subset:add}
@@ -147,15 +193,7 @@ export function packUniform(needs:Requirement[],lots:Lot[],saw:number){
  let cursor=dp[best]
  while(cursor?.lot&&cursor.subset){
     const {lot,subset}=cursor
-    const work=needs.filter((_,i)=>subset&(1<<i)).sort((a,b)=>b.length-a.length)
-    let x=0
-    const parts=work.map(item=>{
-       const at=x,end=at+up(item.length)
-       x=end+kerf
-       return {item,at:at/100,end:end/100}
-    })
-    const left=Math.max(0,usable(lot)-x),used=length[subset]
-    out.push({lot,number:cursor.number!,used:used/100,waste:(usable(lot)-used-left)/100,left:left/100,parts})
+    out.push(layout(lot,cursor.number!,needs.filter((_,i)=>subset&(1<<i))))
     cursor=cursor.prev
  }
  return out.reverse()
@@ -164,7 +202,7 @@ export function packUniform(needs:Requirement[],lots:Lot[],saw:number){
 export function rackPlan(ctx:Use,selection?:string[]):Plan{
  const rack=ctx.rack??emptyRack
  const {doc,s,runs}=ctx
- const all=(selection??activeIds(doc.design,s)).filter(id=>id!=='ht'&&id!=='bb')
+ const all=activeIds(doc.design,s).filter(id=>id!=='ht'&&id!=='bb'&&(!selection||selection.includes(id)))
  const needs:Requirement[]=all.map(id=>{
    const t=profile(doc.design,id),m=s.tubes[id],sc=runs[id],p=sc?.placement
    const blocked=!sc||!!sc.error||sc.provisional||!m.form_ok||!m.pattern_ok||!p||sc.total<=0
@@ -173,6 +211,7 @@ export function rackPlan(ctx:Use,selection?:string[]):Plan{
    const message=blocked?'Hold':p?.balance!=null&&!pair?'Check pair':assigned&&p?stateName(p):single?'Need blank':'Need stock'
    return {id,t,sc,blocked,message,single,assigned,pair,length:blocked?0:sc.total}
  })
+ for(const m of s.motion?.armTubes??[])if(!selection||selection.includes(pathKey(m)))needs.push(armNeed(m))
  const items=rack.items.filter(l=>!validateLot(l)).sort((a,b)=>usable(a)-usable(b))
  const used=new Map<Lot,number>()
  // A stock length already entered on the drawing is a dedicated blank.
@@ -233,11 +272,12 @@ export const sectionText=(t:Section)=>[t.material,t.sections?.length?crossSize(s
 export const sourceName=(r:Requirement)=>r.source?r.source.lot.name+' #'+r.source.number:r.assigned?'In drawing':'—'
 export const rackLength=(mm:number)=>up(mm)/100
 export function stockCSV(plan:Plan){
- return csv({title:'Stock planner',columns:['Tube','Status','Source','Material','Stock ID','Section','Blank mm','A from start of bar mm','B from start of bar mm','Feed end','Kerf mm','Crop A to tip mm','Crop B to tip mm','Usable A to blank mm','Usable B to blank mm','Proposed A crop mm','Minimum butt mm','Check'],
+ const moving=plan.needs.some(r=>r.arm)
+ return csv({title:'Stock planner',columns:['Tube','Status','Source','Material','Stock ID','Section','Blank mm',moving?'Start on bar mm':'A from start of bar mm',moving?'Finish on bar mm':'B from start of bar mm','Feed end','Kerf mm','Crop A to tip mm','Crop B to tip mm','Usable A to blank mm','Usable B to blank mm','Proposed A crop mm','Minimum butt mm','Check',...moving?['Start letter','Finish letter']:[],'Layout kerf mm'],
   rows:plan.needs.map(r=>{
     const p=r.assigned&&!r.blocked?r.sc?.placement:null
     const part=r.group?plan.bars[r.group-1].parts.find(x=>x.item===r):undefined
-    return [shopName(r.id),r.message,sourceName(r),r.t.material,r.t.spec,sectionText(r.t),!r.blocked?rackLength(r.length):null,part?.at,part?.end,r.sc?.from,part?plan.kerf:null,
-     p?.current,p?.cropB,p?.roughA,p?.roughB,r.pair?.balance,p?.margin,r.blocked?r.sc?.error||'Resolve contours':r.source?.proposal?'Confirm actual profile and position before use.':p?.note||'Verify material and stock.']
+    return [shopName(r.id),r.message,sourceName(r),r.t.material,r.t.spec,sectionText(r.t),!r.blocked?rackLength(r.length):null,part?.at,part?.end,feedEdge(r),part?plan.kerf:null,
+     p?.current,p?.cropB,p?.roughA,p?.roughB,r.pair?.balance,p?.margin,r.blocked?r.reason||r.sc?.error||'Resolve contours':r.group&&plan.bars[r.group-1].trial?'Trial layout. Check other stock combinations.':r.source?.proposal?'Confirm actual profile and position before use.':p?.note||'Verify material and stock.',...moving?[...edgeNames(r)]:[],part?rackLength(plan.kerf):null]
   })})
 }

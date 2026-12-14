@@ -2,7 +2,7 @@ import {modelName,fitting} from './linkage/fit'
 import type {Doc,Schedule,Scene} from './types'
 import {profile,shopName} from './types'
 import {fileKey,stamp,today,uid} from './bench'
-import {Plan,rackPlan,rackProfile,sectionText,StockRack} from './rack'
+import {Plan,rackPlan,rackProfile,unplannedLinks,sectionText,StockRack} from './rack'
 import {compact} from './math'
 import {csv} from './output/tables'
 import {selectedPart,Family} from './partData'
@@ -118,6 +118,7 @@ export function initialEstimate(doc:Doc,path:string|undefined):Estimate{
 }
 type CostContext=Scene&{runs:Record<string,Schedule>,rack?:StockRack}
 export const basis=(ctx:CostContext)=>stamp([ctx.doc.design,ctx.doc.hardware.choices,ctx.rack,
+ ...ctx.s.motion?.armTubes?.length?['individual moving stock 1']:[],
  Object.entries(ctx.runs).map(([id,sc])=>[id,sc.cutLength,sc.total,sc.provisional]).sort()])
 const mm=(v:number)=>compact(v,2)+' mm'
 const lengthQ=(n:number)=>Math.max(0,Math.ceil(n-1e-7))
@@ -160,18 +161,24 @@ export function makeLines(ctx:CostContext,plan:Plan=rackPlan(ctx)){
  for(const r of plan.needs){
     if(r.group)continue
     const stockLot=r.source?.lot
-    const sc=ctx.runs[r.id],length=r.length||sc?.cutLength||s.tubes[r.id].length
+    const sc=ctx.runs[r.id],length=r.arm?r.length:r.length||sc?.cutLength||s.tubes[r.id].length
     const paid=stockLot?.length||r.t.stock||length
-    const held=r.blocked?'Unresolved drawing. Confirm the billable length.':paid+.001<length?'Purchased length is shorter than this blank.':
+    const held=r.blocked?r.reason||'Unresolved drawing. Confirm the billable length.':paid+.001<length?'Purchased length is shorter than this blank.':
       !stockLot&&!r.t.stock?'No purchased length recorded. Using blank length.':r.source?.proposal?'Rack proposal. Confirm stock.':''
     const loss=stockLot?.loss??(r.t.stock?r.t.loss:0)
-    stock('tube.'+r.id,shopName(r.id),sectionText(r.t)+' · '+mm(length)+' blank',stockLot?.name??(r.t.spec||'Drawing'),paid,length+loss,
+    stock('tube.'+r.id,shopName(r.id),sectionText(r.t)+(r.arm?.spec?' · '+r.arm.spec:'')+' · '+(length?mm(length):'Unknown')+' blank',stockLot?.name??(r.t.spec||'Drawing'),paid,length+loss,
        [sectionText(r.t),r.t.spec,stockLot?.key],rackProfile(stockLot??r.t),held)
  }
  for(const i of s.weights.items){
     if(i.key.startsWith('tube.')&&!['tube.bb','tube.ht'].includes(i.key))continue
     if(i.key==='joining'||['frameExtra','extras'].includes(i.key)&&!i.grams)continue
     const part=partKey(doc,i.key)
+    if(i.key==='linkStock'&&plan.needs.some(n=>n.arm)){
+      const basic=unplannedLinks(doc,plan.needs)
+      if(basic.length)output.push({...emptyLine('Frame','Other moving tubes',rev,i.key,'Drawing'),
+        identity:stamp([part.identity,basic]),ref:basic.join(' · ')+' · Excludes blanks in Stock'})
+      continue
+    }
     const tube=i.key.startsWith('tube.')?profile(doc.design,i.key.slice(5)):undefined
     const group=i.frame?(i.key==='finish'?'Services':'Frame'):'Components'
     const line=emptyLine(group,i.key==='fork'&&doc.design.forkBuild?'Fork hardware':i.label,rev,i.key,tube?.spec||'Drawing')

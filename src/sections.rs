@@ -299,7 +299,10 @@ impl Member {
 
 impl Design {
     pub fn version(&self) -> u8 {
-        if self.linkage.as_ref().is_some_and(|a|!a.hardware.members.is_empty())
+        if self.linkage.as_ref().is_some_and(|a|a.hardware.members.values().any(|m|
+            !m.drive.spec.is_empty() || m.left.as_ref().is_some_and(|l|!l.spec.is_empty()))) {
+            8
+        } else if self.linkage.as_ref().is_some_and(|a|!a.hardware.members.is_empty())
             || self.cables.values().any(|r|r.pins.iter().any(|p|crate::routes::other_arm(&p.target))){
             7
         } else if self.linkage.as_ref().is_some_and(|a|a.hardware.banks.values().any(|b|b.extension.is_some()) ||

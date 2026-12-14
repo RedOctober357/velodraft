@@ -4603,6 +4603,7 @@
           "projected": 386.50485119853283,
           "remaining": 144.9234589852269,
           "rootSpan": 353.99460588233666,
+          "roughCut": 429.05,
           "shared": true,
           "side": "Drive",
           "tail": 15.0,
@@ -4716,6 +4717,7 @@
           "projected": 386.50485119853283,
           "remaining": 144.9234589852269,
           "rootSpan": 353.99460588233666,
+          "roughCut": 429.05,
           "shared": true,
           "side": "Non-drive",
           "tail": 15.0,
@@ -4802,7 +4804,7 @@
         "travel": 0.0,
         "value": 7.0
       },
-      "units": "mm, degrees, grams before end cuts. Top-out BB origin, X forward, Y up, Z drive. Developed follows the centerline between pivot axes. Marks follow the raw blank from its start. Positive stockTurn is clockwise looking from start along the feed. Use stockTurn to index a fixed die. Geometry turn is bend angle, rotation is a plane change. No springback correction.",
+      "units": "mm, degrees, grams before end cuts. Top-out BB origin, X forward, Y up, Z drive. Developed follows the centerline between pivot axes. Marks follow the raw blank from its start. RoughCut rounds the nominal blank upward to 0.01 mm at the finish only. Missing or held ends withhold roughCut. Positive stockTurn is clockwise looking from start along the feed. Use stockTurn to index a fixed die. Geometry turn is bend angle, rotation is a plane change. No springback correction.",
       "warnings": []
     },
     "board": {

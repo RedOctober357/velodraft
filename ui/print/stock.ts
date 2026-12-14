@@ -2,7 +2,7 @@ import {Scene,V,Tube,TubeModel,profile,tubeLabel,shortName,activeIds} from '../t
 import {shopName} from '../types'
 import {fmt,compact,pt,clamp,mid,times} from '../math'
 import {crossLoop,crossSize,crossName,stationCross,stockAt,sectionAt} from '../sections'
-import {tubeLengths} from '../lengths'
+import {armLengths,tubeLengths} from '../lengths'
 import {roughLength,commonCrop,cropRange,edgeText,needsMove,planNote,stateName} from '../stockFit'
 import {endNames,gauge,checkProfile,formatOD,diameters,gageText} from '../stock'
 import {PrintCtx,Sheet,C,head,foot,newSheet,pageMargin,note,keyRow,table} from './draft'
@@ -76,6 +76,8 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
  const q=newSheet(ctx,'Cut list',true),m=pageMargin(ctx),w=q.w-m*2
  const all=activeIds(ctx.doc.design,ctx.s)
  const ids=only??all,subset=all.length!==ids.length
+ const arms=only?[]:ctx.s.motion?.armTubes??[]
+ const mixed=arms.length>0
  const y=head(q,ctx,subset?'Tube cut list · selected tubes':'Tube cut list','Tips and miters span the longest and deepest edges. A single cut uses the opposite end. Rough includes allowances, rounded up to 0.01 mm. HT and BB use finished lengths.','mm   /   g')
  const rows=ids.map(id=>{
    const model=ctx.s.tubes[id],p=profile(ctx.doc.design,id)
@@ -87,16 +89,24 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
     valid?tipOffset(model.trim_a):'—',valid?tipOffset(model.trim_b):'—',valid?fmt(model.blank,2):'Hold',
     dims.count?(dims.span==null?'Hold':fmt(dims.span,2)):'—',valid&&sc&&!sc.error&&!sc.provisional?fmt(roughLength(sc),2):'Hold',p.stock>0?fmt(p.stock-p.loss,1):'—',fmt(model.mass,0),n||(dims.datum?'Datum':'')]
  })
- let end=table(q,m,y,w,[['Tube',-17],['Material',-24],['OD · H × W',-44],['Walls',-34],['Chord',19],['Developed',23],['A tip',23],['B tip',23],['Tip to tip',23],['Miters',21],['Rough',21],['Usable',18],['Mass',15],['Check',-17]],rows,
+ for(const arm of arms){
+   const d=armLengths(arm)
+   const value=(x:number|null)=>x==null?'Hold':fmt(x,2)
+   rows.push([d.id,arm.material||'—','Ø'+compact(arm.od,3),compact(arm.wall,3),fmt(arm.chord),value(d.developed),
+     d.trimA==null?'—':tipOffset(d.trimA),d.trimB==null?'—':tipOffset(d.trimB),value(d.tips),value(d.span),
+     value(d.rough),'—',arm.grams==null?'—':fmt(arm.grams,0),d.warning?'Hold':''])
+ }
+ let end=table(q,m,y,w,[['Tube',-17],['Material',-24],['OD · H × W',-44],['Walls',-34],['Chord',19],['Developed',23],[mixed?'First tip':'A tip',23],[mixed?'Last tip':'B tip',23],['Tip to tip',23],['Miters',21],['Rough',21],['Usable',18],['Mass',15],['Check',-17]],rows,
  {warn:rows.flatMap((a,i)=>a.at(-1)?[i]:[]),accent:[10],size:3.05,h:Math.min(7.8,(q.h-2*m-70)/(rows.length+1))})
  end+=6
  q.text(m,end+1,'End references',3.65,C.ink,'bold')
- q.text(m+w,end+1,subset||ids.includes('fb')?`Selected tube mass  ${fmt(ids.reduce((n,id)=>n+ctx.s.tubes[id].mass,0)/1000,3)} kg`:`Tube mass estimate  ${fmt(ctx.s.m.frameMass/1000,3)} kg`,3.5,C.navy,'bold','end')
+ const listed=ids.reduce((n,id)=>n+ctx.s.tubes[id].mass,0)+arms.reduce((n,t)=>n+(t.grams??0),0)
+ q.text(m+w,end+1,mixed?(arms.some(t=>t.grams==null)?'Listed mass incomplete':'Listed tubes '+fmt(listed/1000,3)+' kg'):subset||ids.includes('fb')?`Selected tube mass  ${fmt(ids.reduce((n,id)=>n+ctx.s.tubes[id].mass,0)/1000,3)} kg`:`Tube mass estimate  ${fmt(ctx.s.m.frameMass/1000,3)} kg`,3.5,C.navy,'bold','end')
  end+=5
  const forkLine='Fork   Blades run from axle ends to crown. Crown tubes run from steerer to blade. Steerer runs from base to stem end.'
  const lines:string[]=ids.every(k=>k.startsWith('f'))?[forkLine,'Right is the drive side. Read the lettered ends before turning either blade. Use the jig sheet to locate the crown.']:[
  'TT   Seat to head      /      DT   BB to head      /      ST   BB to collar      /      HT   Lower to upper      /      BB   Non-drive to drive',
- 'CS   Dropout to BB or yoke      /      SS   Dropout to seat cluster or TT      /      Cross brace   ST to DT      /      Bridges   Drive to left',
+ mixed?'Use the first two letters of each arm code as its start and finish. The suffix D is drive and N is non-drive. Verify the arm templates.':'CS   Dropout to BB or yoke      /      SS   Dropout to seat cluster or TT      /      Cross brace   ST to DT      /      Bridges   Drive to left',
  ...ids.includes('fb')?[forkLine]:[]
  ]
  if(q.h-m-end>49+(lines.length-2)*5.5){
@@ -104,7 +114,7 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
   end+=3+lines.length*5.5
  }
  note(q,{x:m,y:end,w,h:22},'Before cutting',[
-  'Read A and B separately in mm. “Inside” points toward the other end. “Past” extends beyond the joint datum. Keep that material.',
+  mixed?'For moving arms, feed and measure from the first letter even when milling the other end first. Leave rounding at the tail.':'Read A and B separately in mm. “Inside” points toward the other end. “Past” extends beyond the joint datum. Keep that material.',
   'Hold indicates a bend or contour conflict. Datum uses an unmodeled end. Check dropouts, tabs and yokes. Usable stock excludes the stated loss.',
   'Tube mass uses the modeled profiles before notching and excludes dropouts, bosses, welds and paint. Verify butt positions on the actual stock.'
  ])

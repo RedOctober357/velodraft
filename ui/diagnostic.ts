@@ -7,6 +7,8 @@ import releases from './releases.json'
 import practice from '../packaging/hardware-practice.json'
 import {guideArchive} from './guideKit'
 import armPractice from '../packaging/arm-practice.json'
+import {armPacket} from './print/armTraveler'
+import {armNeed,newLot,rackPlan} from './rack'
 import {movingSheets} from './linkage/memberPrint'
 import {memberDxf} from './linkage/memberExchange'
 import {armGuidePlan,checkArmGuide} from './linkage/memberGuidePlan'
@@ -168,6 +170,21 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const trialGuide=armGuidePlan(arm,1,{...firstPrefs.shop.guide,split:true,body:30,ring:false})
  const armGuide=checkArmGuide(trialGuide,await movingGuide(armsFile.doc,trialGuide.query))
  if(armGuide.files.length!==2||armGuide.joint!=='B'||armGuide.bands!==2)throw Error('Moving tube guide check failed.')
+ const numbered=await rpc<Doc>('update',{doc:bent,patch:{linkage:{hardware:{members:{BC:{drive:{spec:'Sample 16'}}}}}}})
+ const savedArm=await rpc<FileResult>('open',{target:await rpc<string>('save',{doc:numbered,path:''})})
+ const model=savedArm.doc.design
+ const proof=await solveLinkage(savedArm.doc,{gears:false}),members=proof.armTubes!
+ if(savedArm.doc.version!==8||members[3]?.spec!=='Sample 16'||members[0]?.roughCut!==429.05)throw Error('Moving stock file check failed.')
+ const rack={kerf:2.125,items:[0,2].map(i=>({...newLot(armNeed(members[i]).t),key:'bar-'+i,length:1000,loss:10}))}
+ const bench={...mock,doc:savedArm.doc,s:await solveDesign(savedArm.doc),motion:proof,rack,
+   ...await rpc<import('./slayer').ShopCuts>('shop_miters',{design:model,saws:shop.saws,slayer:shop.slayer}),
+   runs:await rpc<Record<string,Schedule>>('schedules',{design:model,options:shop.schedule})}
+ const operation=await prepareJob(bench,{orders:{},paired:false,armFirst:{'AB-D':'B','BC-N':'C'},armKit:true})
+ const practiceJob=newJob(savedArm.doc,savedArm.path,'CHECK-02',operation.setup)
+ const workPages=armPacket(bench,practiceJob)
+ const bars=rackPlan(bench).bars
+ if(workPages.length!==30||workPages[0].links.length!==7||bars.length!==2||bars[0].left!==127.71||bars[1].left!==146.18)
+    throw Error('Moving stock and shop packet check failed.')
  const fork=await rpc<Doc>('new',{bike:'trail',name:'Fork self check',patch:{forkBuild:{kind:'unicrown',dropout:'barrel',lower:true}}})
  const landed=await solveDesign(fork),inputs=fork.design
  const blades={...ctx,doc:fork,s:landed,pats:await rpc<Pattern[]>('patterns',{design:inputs}),runs:await rpc<Record<string,Schedule>>('schedules',{design:inputs,options:shop.schedule})}
@@ -182,6 +199,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

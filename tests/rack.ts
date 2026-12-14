@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {Doc,firstPrefs,profile,Schedule,ScheduleOpt} from '../ui/types'
+import {cutGroups} from '../ui/rackSearch'
 import {Lot,Requirement,packUniform,rackPlan,stockCSV,positionLot,takeLot,match,newLot,validateLot} from '../ui/rack'
 import {commonCrop,cropRange} from '../ui/stockFit'
 import {rackSheets} from '../ui/print/rack'
@@ -112,6 +113,13 @@ export function checkRack(call:(cmd:string,args:Record<string,unknown>)=>any){
      }
    }
    test(0,0,0)
+   const result=cutGroups(parts.map(p=>Math.round(p.length*10)),slots,kerf)
+   assert.ok(result.complete)
+   const singles=result.groups.flatMap(q=>q.parts)
+   assert.equal(new Set(singles).size,singles.length)
+   const optimum=[singles.length,singles.reduce((s,i)=>s+Math.round(parts[i].length*10),0),
+     -result.groups.length,-result.groups.reduce((s,r)=>s+slots[r.bar],0)]
+   assert.ok(optimum.every((n,i)=>n===best[i]),'group packing '+optimum+' vs '+best)
    const bars=packUniform(parts,lengths,kerf/10)
    const actual=[bars.flatMap(b=>b.parts).length,Math.round(bars.reduce((a,b)=>a+b.used,0)*10),-bars.length,-Math.round(10*bars.reduce((a,b)=>a+b.lot.length-b.lot.loss,0))]
    assert.ok(actual.every((n,i)=>n===best[i]),'packing '+actual+' vs '+best)
@@ -129,6 +137,27 @@ export function checkRack(call:(cmd:string,args:Record<string,unknown>)=>any){
  assert.equal(shared.length,3)
  assert.equal(new Set(shared.flatMap(b=>b.parts.map(p=>p.item.id))).size,15)
  assert.equal(packUniform(combined,[],2).length,0)
+ const engine=Array.from({length:19},(_,i)=>({...tt,id:'P'+i,length:328+i*2}))
+ const long=packUniform(engine,[{...bar,length:8200,loss:10,qty:1}],2.125)
+ assert.equal(long.length,1)
+ assert.equal(long[0].parts.length,19)
+ assert.ok(!long[0].trial)
+ const whole={...plan,bars:long,needs:engine}
+ for(const paper of ['Letter','A4'] as const){
+   const pages=rackSheets({...stock,print:{...stock.print,paper,margin:22}},undefined,whole)
+   assert.ok(pages.length>2)
+   for(const sheet of pages)for(const t of sheet.items)if(t.type==='text')assert.ok(t.y>21&&t.y<sheet.h-21)
+ }
+ const shortage=Array.from({length:17},(_,i)=>({...tt,id:'p'+i,length:i%2?310:260}))
+ const three=packUniform(shortage,[{...bar,length:1170,loss:0,qty:3}],1)
+ assert.equal(three.length,3)
+ assert.equal(three.flatMap(p=>p.parts).length,12)
+ assert.equal(three.reduce((s,b)=>s+b.used,0),6*310+6*260)
+ assert.equal(new Set(three.map(p=>p.number)).size,3)
+ const trial=cutGroups([1,2,3,4,5],[4,7,3],1,3)
+ assert.ok(!trial.complete&&trial.groups.length)
+ for(const g of trial.groups)assert.ok(g.parts.reduce((s,i)=>s+i+2,-1)<=[4,7,3][g.bar])
+
  const exact=[{...tt,length:10.0001},{...tt,length:12.001}]
  assert.equal(packUniform(exact,[{...bar,length:27.02999}],.001)[0].parts.length,1)
  assert.equal(packUniform(exact,[{...bar,length:27.03}],.001)[0].parts.length,2)

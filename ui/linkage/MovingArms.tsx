@@ -7,7 +7,7 @@ import {SheetPreview} from '../print/svg'
 import {useStudy} from './session'
 import {Diagram} from './Diagram'
 import {held} from './model'
-import {Arm,Stock,PairSpec,Control,armCodes,stockFor,armTitle,armStatus,armState,mm,deg,pairName,joinName} from './members'
+import {Arm,Stock,PairSpec,Control,armCodes,stockFor,armTitle,armStatus,armState,mm,deg,pathKey,pairName,joinName} from './members'
 import {feedPlace} from '../shop'
 import {bendHint,memberSetting,profileCheck,spin,clockLabel,visibility,millHint,limits} from './memberShop'
 import {angleText,clockText,cue,ends,memberSpindle,stripeArt} from './memberMill'
@@ -32,7 +32,7 @@ export function ArmOutputs(){
 const dim=(n:number|null,d=2)=>n==null?'—':fmt(n,d)
 function Summary({m}:{m:Arm}){
  return <div className="maStats" title="Lengths in millimeters">
-    {([['Pivot line',m.projected],['3D chord',m.chord],['Developed',m.developed],['Tip to tip',m.tipSpan],['Blank',m.blank]] as const).map(([name,n])=>
+    {([['Pivot line',m.projected],['3D chord',m.chord],['Developed',m.developed],['Tip to tip',m.wrapReady?m.tipSpan:null],['Rough cut',m.roughCut]] as const).map(([name,n])=>
       <div key={name}><small>{name}</small><strong>{dim(n)}{n!=null&&<em> mm</em>}</strong></div>)}
  </div>
 }
@@ -48,7 +48,7 @@ function Schedule({m,detail=true,index=0,select}:{m:Arm,detail?:boolean,index?:n
       <ArmRehearsal m={m} index={index} select={select}/>
       {warnings.map(q=><Hint key={q} warning>{q}</Hint>)}
    </>:m.developed==null?<Hint warning>Fix the tangent layout before using a bend schedule.</Hint>:<>
-   <small>Start at the raw {a} edge. The {a} pivot line is {mm(m.lead)} in. {b} has {mm(m.tail)} extra past its axis.</small>
+   <small>{m.roughCut!=null?'Rough cut '+mm(m.roughCut)+'. Leave rounding at '+b+'.':'Layout only. Check both ends.'} Start at the raw {a} edge. The {a} pivot line is {mm(m.lead)} in. {b} has {mm(m.tail)} extra past its axis.</small>
    {m.bends.length>0&&<>
     <div className="maScroll"><table className="motionTable" data-testid="member-bends">
      <thead><tr><th>Bend</th><th>Feed</th><th>Start mark</th><th>End mark</th><th>Turn stock</th><th>Single stripe</th><th>Angle</th><th>CLR</th>{detail&&<th>Arc</th>}</tr></thead>
@@ -114,28 +114,30 @@ function EndTable({m}:{m:Arm}){
 }
 
 function Lengths({m,go}:{m:Arm,go:(a:Arm)=>void}){
- const {r}=useStudy()
+ const {r}=useStudy(),v=useV()
  return <div className="motionPaper maCard">
-   <div className="maFlex"><h3>Arm lengths · mm</h3><small>Select a side to inspect it</small></div>
+   <div className="maFlex"><h3>Arm lengths · mm</h3><small>Select a side to inspect it</small>
+     <Button onClick={()=>{v.setSub(pathKey(m));v.setModal('rack')}}>Stock planner</Button></div>
    <div className="maScroll"><table className="motionTable" data-testid="member-lengths">
-     <thead><tr><th>Hand</th><th>Status</th><th>Ø × wall</th><th>3D chord</th><th>Developed</th><th>Tip to tip</th><th>Root to root</th><th>Center trim</th><th>Blank</th><th>Gross g</th></tr></thead>
+     <thead><tr><th>Hand</th><th>Status</th><th>Ø × wall</th><th>3D chord</th><th>Developed</th><th>Tip to tip</th><th>Root to root</th><th>Center trim</th><th>Rough cut</th><th>Gross g</th></tr></thead>
      <tbody>{r.armTubes?.map(arm=><tr key={pairName(arm)} className={m===arm?'maThis':''}>
        <td><button onClick={()=>go(arm)}>{pairName(arm)}<ChevronRight size={13}/></button></td>
        <td className={arm.holds.length?'flagged':''} title={armStatus(arm)}>{armState(arm)}</td>
        <td>{compact(arm.od,3)} × {compact(arm.wall,3)}</td>
-       {[arm.chord,arm.developed,arm.tipSpan,arm.rootSpan,arm.centerTrim,arm.blank,arm.grams].map((n,i)=><td key={i}>{dim(n)}</td>)}
+       {[arm.chord,arm.developed,...arm.wrapReady?[arm.tipSpan,arm.rootSpan,arm.centerTrim]:[null,null,null],arm.roughCut,arm.grams].map((n,i)=><td key={i}>{dim(n)}</td>)}
      </tr>)}</tbody></table></div>
-   <p><b>3D chord</b> is the straight distance between the end centers. <b>Developed</b> follows the curved centerline from axis to axis. <b>Blank</b> adds lead and tail.</p>
+   <p><b>3D chord</b> is the straight distance between the end centers. <b>Developed</b> follows the curved centerline from axis to axis. <b>Rough cut</b> adds lead and tail, rounded up to 0.01 mm at the tail. Keep the first letter at zero.</p>
    <p><b>Tip</b> uses the longest part of each lip. <b>Root</b> uses the deepest part of each cut. <b>Center trim</b> runs between the two contacts on the centerline. These are developed spans. The two tips can fall on different stripes.</p>
    <small>Gross mass uses the developed tube before trimming. Verify the actual stock, supports and hardware separately.</small>
  </div>
 }
 
 type Page='Shape'|'Bender'|'Ends'|'Lengths'|'Guides'
-export function MovingArms(){
+export function MovingArms({initial=''}:{initial?:string}){
  const {a,r,change,show}=useStudy(),h=a.hardware
- const ids=armCodes(a.layout),[code,choose]=useState(()=>r.armTubes?.[0]?.code||ids[0])
- const [side,hand]=useState<Arm['side']>('Drive'),[selection,select]=useState(0)
+ const chosen=r.armTubes?.find(m=>pathKey(m)===initial)
+ const ids=armCodes(a.layout),[code,choose]=useState(()=>chosen?.code||r.armTubes?.[0]?.code||ids[0])
+ const [side,hand]=useState<Arm['side']>(chosen?.side||'Drive'),[selection,select]=useState(0)
  const [compare,overlay]=useState(false),[confirm,ask]=useState(''),[page,open]=useState<Page>('Shape')
  const entry=h.members?.[code],title=armTitle(r,code)
  const m=r.armTubes?.find(q=>q.code===code&&q.side===side),other=r.armTubes?.find(q=>q.code===code&&q.side!==side)

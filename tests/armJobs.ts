@@ -5,6 +5,7 @@ import {lastSetup,newJob,changeJob,prepareJob,standardMethod,recordWork,statuses
 import {movingMethod} from '../ui/linkage/memberJob'
 import {kitSummary} from '../ui/print/guides'
 import {revisionPlan} from '../ui/print/changes'
+import {armPacket} from '../ui/print/armTraveler'
 import {traveler} from '../ui/print/traveler'
 import {Report} from '../ui/linkage/model'
 
@@ -22,7 +23,7 @@ export async function checkArmJobs(call:(s:string,args:Record<string,unknown>)=>
  assert.ok(!setup.ops.filter(o=>armId(o.tube)).some(o=>o.hold))
  assert.deepEqual(arm('BC-N').map(o=>o.title),['Identify stock','Mark blank','Form bend 1','Mill C','Mill B','Dry fit'])
  assert.equal(arm('BC-D')[3].title,'Mill B')
- assert.match(arm('AB-D')[1].details.join(' '),/429.04.*110.76.*272.68.*73.98.*367.97/)
+ assert.match(arm('AB-D')[1].details.join(' '),/429.05.*110.76.*272.68.*73.98.*367.97/)
  assert.match(arm('BC-N')[1].details.join(' '),/raw B/)
  assert.match(arm('AB-D')[4].details.join(' '),/B at saw.*Ø32 mm.*Single You.*Double Top/)
  assert.deepEqual(movingMethod(method),standardMethod)
@@ -105,6 +106,15 @@ export async function checkArmJobs(call:(s:string,args:Record<string,unknown>)=>
    const bad=traveler({...issue,print:page.print},newJob(doc,'trial.velo','Hold',(await prepareJob(issue,method)).setup),'AB-D',true)
    assert.ok(!bad.some(p=>p.name.includes('End wraps')))
    assert.match(JSON.stringify(bad[0]),/Measure target OD/)
+   const full=armPacket(page,fresh)
+   assert.equal(full.length,29)
+   assert.equal(full.filter(q=>q.name.startsWith('Scale check')).length,2)
+   assert.deepEqual(full[0].links.map(l=>l.index),[1,2,3,5,11,17,23])
+   for(const sheet of full.slice(1))assert.equal(sheet.links.at(-1)!.index,0)
+   const stopped=recordWork(fresh,'BC-N.joint.C','rework','','Review the hand')
+   const parts=armPacket(page,stopped)
+   for(const sheet of parts.slice(-6))assert.match(JSON.stringify(sheet),/STOP · REWORK.*Trial-BCN/)
+   assert.ok(!JSON.stringify(parts.slice(5,-6)).includes('STOP · REWORK'))
    assert.throws(()=>traveler({...page,motion:radius.motion},job,'AB-D'),/Check the current setup/)
    assert.throws(()=>traveler({...page,motion:undefined},job,'AB-D'),/suspension study/)
  }

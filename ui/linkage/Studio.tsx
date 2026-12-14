@@ -4,6 +4,7 @@ import {Button,IconButton,Hint} from '../Controls'
 import {useV} from '../studio'
 import {errorText,saveOutput} from '../bridge'
 import {clamp,compact} from '../math'
+import {armId} from '../types'
 import type {Scene,Patch} from '../types'
 import {Study,pct,val,held} from './model'
 import {Session,SessionContext,tabs,Tab,useStudy} from './session'
@@ -30,6 +31,7 @@ export function Linkage(){
  const [percent,set]=useState(0),[playing,play]=useState(false),[gapIndex,selectGap]=useState(0)
  const [enter,coordinates]=useState(false)
  const [moving,setMoving]=useState(false)
+ const [startArm,focusArm]=useState({id:'',revision:0})
  const a=doc.design.linkage,ref=useRef(doc)
  ref.current=doc
  useEffect(()=>{
@@ -63,8 +65,10 @@ export function Linkage(){
  const show=(t:Tab)=>{open(t);coordinates(false);play(false)}
  useEffect(()=>{
    const target:Record<string,Tab>={'suspension-members':'Arms','suspension-board':'Pivot board','suspension-fit':'Shock fit','suspension-rockers':'Rockers','suspension-sweep':'Clearances','suspension-hardware':'Hardware','suspension-curves':'Curves','suspension-targets':'Targets','suspension-readings':'Check data'}
-   if(target[v.sub]){
-    show(target[v.sub]);chooser(false);v.setSub('suspension-layout')
+   const [area,id]=v.sub.split('|')
+   if(target[area]){
+    focusArm(old=>({id:area==='suspension-members'&&armId(id)?id:'',revision:old.revision+1}))
+    show(target[area]);chooser(false);v.setSub('suspension-layout')
    }
  },[v.sub])
  const back=()=>{chooser(false);show('Layout');seek(0)}
@@ -125,7 +129,7 @@ export function Linkage(){
   </div>
   {v.failure&&<div className="motionAlert" role="alert"><AlertTriangle size={14}/>{v.failure}<button onClick={()=>v.setFailure('')}>Dismiss</button></div>}
   <div className={'motionBody'+(busy?' working':'')} inert={busy}>
-   {tab==='Layout'?(enter?<CoordinateEditor back={()=>coordinates(false)}/>:<LayoutDesk edit={()=>{play(false);coordinates(true)}}/>):tab==='Curves'?<Curves/>:tab==='Shock fit'?<ShockDesk key={JSON.stringify([current.a.layout,current.a.hardware.bodyAtF,current.a.hardware.shockFit])}/>:tab==='Hardware'?<Hardware/>:tab==='Clearances'?<Clearances/>:tab==='Rockers'?<Rockers key={current.a.layout}/>:tab==='Arms'?<MovingArms key={current.a.layout}/>:tab==='Pivot board'?<PivotBoard key={JSON.stringify([scene.doc.name,scene.doc.revision,r.setup.points,r.layout,r.stroke,current.a.sag])}/>:tab==='Targets'?<Targets/>:<CheckData/>}
+   {tab==='Layout'?(enter?<CoordinateEditor back={()=>coordinates(false)}/>:<LayoutDesk edit={()=>{play(false);coordinates(true)}}/>):tab==='Curves'?<Curves/>:tab==='Shock fit'?<ShockDesk key={JSON.stringify([current.a.layout,current.a.hardware.bodyAtF,current.a.hardware.shockFit])}/>:tab==='Hardware'?<Hardware/>:tab==='Clearances'?<Clearances/>:tab==='Rockers'?<Rockers key={current.a.layout}/>:tab==='Arms'?<MovingArms key={current.a.layout+startArm.revision} initial={startArm.id}/>:tab==='Pivot board'?<PivotBoard key={JSON.stringify([scene.doc.name,scene.doc.revision,r.setup.points,r.layout,r.stroke,current.a.sag])}/>:tab==='Targets'?<Targets/>:<CheckData/>}
   </div>
   {!enter&&['Layout','Curves','Hardware','Pivot board'].includes(tab)&&<Playback/>}
   <div className="motionFoot">

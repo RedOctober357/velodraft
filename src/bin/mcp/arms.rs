@@ -27,7 +27,7 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
     let stock = json!({"type":"object","additionalProperties":false,
         "description":"Round stock. Lead and tail extend past pivot axes. Die clock clockwise from top facing feed. Material is a label. Density g/cm3. Null OD, wall or density follows hardware. Supply the whole bends array.",
         "properties":{"od":optional(4.,120.),"wall":optional(0.1,20.),"density":optional(0.1,30.),
-            "material":{"type":"string","maxLength":90},"lead":num(0.,2000.),"tail":num(0.,2000.),
+            "material":{"type":"string","maxLength":90},"spec":{"type":"string","maxLength":240,"description":"Optional supplier / stock number. Match product, material and section in the shop. A nonempty number requires project version 8."},"lead":num(0.,2000.),"tail":num(0.,2000.),
             "dieClock":num(0.,360.),"start":end,"finish":end,
             "bends":{"type":"array","maxItems":6,"items":bend}}});
     let mut left = stock.clone();
@@ -60,6 +60,29 @@ fn selected<'a>(args: &'a Value, key: &str) -> Result<Option<&'a str>, String> {
                 .ok_or_else(|| format!("Supply {key} as a string."))
         })
         .transpose()
+}
+
+/// A short, keyed companion to the fixed-frame cut list. A broken path
+/// may still have nominal dimensions in the study. Suppress held cuts.
+pub fn lengths(motion: Option<&Value>) -> Value {
+    let mut out = json!({});
+    if let Some(rows) = motion.and_then(|s|s["armTubes"].as_array()) {
+        for r in rows {
+            let Some(code) = r["code"].as_str() else {continue};
+            let tag = if r["side"] == "Drive" { "D" } else { "N" };
+            let allowed = |field:&str| (r["wrapReady"] == true).then_some(&r[field]);
+            out[format!("{code}-{tag}")] = json!({
+                "code":code, "side":r["side"], "material":r["material"], "spec":r["spec"],
+                "od":r["od"],"wall":r["wall"],"density":r["density"],
+                "feedFrom":r["cuts"][0]["joint"],"finishAt":r["cuts"][1]["joint"],
+                "chord":r["chord"],"projected":r["projected"],"developed":r["developed"],
+                "tipToTip":allowed("tipSpan"),"miterToMiter":allowed("rootSpan"),"centerTrim":allowed("centerTrim"),
+                "blankWithAllowances":r["blank"],"roughCut":r["roughCut"],"grams":r["grams"],
+                "missing":r["missing"],"holds":r["holds"],"issues":r["issues"]
+            });
+        }
+    }
+    out
 }
 
 /// Avoid embedding thousands of unnecessary outline samples in an ordinary
@@ -182,7 +205,7 @@ pub fn study(doc: &Value, args: &Value) -> Result<Value, String> {
         json!({"layout":a.layout,"available":available,"preview":!patch.is_null(),"patch":patch,"saved":false,
         "armTubes":rows,"holds":data["hardware"]["holds"],"warnings":data["warnings"],
         "tightest":gaps.first(),"belowTarget":misses,
-        "units":"mm, degrees, grams before end cuts. Top-out BB origin, X forward, Y up, Z drive. Developed follows the centerline between pivot axes. Marks follow the raw blank from its start. Positive stockTurn is clockwise looking from start along the feed. Use stockTurn to index a fixed die. Geometry turn is bend angle, rotation is a plane change. No springback correction.",
+        "units":"mm, degrees, grams before end cuts. Top-out BB origin, X forward, Y up, Z drive. Developed follows the centerline between pivot axes. Marks follow the raw blank from its start. RoughCut rounds the nominal blank upward to 0.01 mm at the finish only. Missing or held ends withhold roughCut. Positive stockTurn is clockwise looking from start along the feed. Use stockTurn to index a fixed die. Geometry turn is bend angle, rotation is a plane change. No springback correction.",
         "orientation":"Start is the first letter. For each notch put that cut under the vertical spindle, stock to the right and drive up. Follow localStraight for the straight beside the saw. The other tip may bend the opposite way. From the cut end 12 is spindle, 3 toward you, 6 toward the vise table, 9 away. Stripe clocks are clockwise degrees from 12. Wrap pairs are [arc from single toward double, axial distance from this joint into stock].",
         "next":"Use members with drive for each code, including both measured target diameters and widths for wraps. Inspect holds, missing targets, bend fit and all gaps. This is nominal mock-up geometry. Call preview_changes with the patch before changing the private design. Use export_arm_guide only after review."}),
     )
