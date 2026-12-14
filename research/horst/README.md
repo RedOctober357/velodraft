@@ -6,7 +6,22 @@
 
 ![The study showing a chain-driven anti-squat curve and an editable Horst four-bar](../../docs/images/horst-study.png)
 
-## Try it in five minutes
+## New desktop comparison worksheets
+
+For **Horst practice.velo** in the Windows release, use the [separate RC12 worksheets](../../docs/suspension.md#record-an-x3-comparison-for-horst-practice). The calculations on those sheets use the full bike in the desktop example. The interactive sheet has independent shock and wheel tables and sends only entered rows to the clipboard or a CSV file. The PDFs provide a printable form with 35 fields for each paper size. The worksheets are separate release assets.
+
+To rebuild from the repository root, extract the [RC12 ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-1.0.0-rc.12-Windows-x64.zip) into `.test-output/RC12` and run the following with the normal development dependencies.
+
+```powershell
+npm run build
+cargo build --locked --no-default-features --bin engine
+node research/horst/checksheet.mjs .test-output/RC12/Velodraft/Samples/Horst-curves.csv .test-output/worksheets
+node research/horst/checksheet.test.mjs .test-output/worksheets
+```
+
+The [builder](checksheet.mjs) checks the source CSV digest before filling the [template](desktop-check.html). This prevents pairing the preset instructions with another frame. The [tests](checksheet.test.mjs) reopen both forms, exercise offline use, save and copy sample data, and replay it through the desktop. They also insert a deliberate discrepancy. These checks exercise the transfer without claiming any X3 values.
+
+## Try the original browser study in five minutes
 
 1. Open **Design**. The numbers initially correspond to 30% of the shock stroke. Select **of wheel travel** to put the cursor at the same percentage of vertical rear travel. Check how the values change.
 2. Choose **Anti-squat**, then **Pin current**. Change the sprocket from 21 to 52 teeth and press Enter. The dashed line keeps the previous setup. Check **Anti-rise** and **Leverage ratio**. Changing gears alone leaves those two curves unchanged here.

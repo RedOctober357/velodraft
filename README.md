@@ -62,6 +62,8 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 
 ### Start a rear suspension design
 
+The [RC12 comparison worksheets](docs/suspension.md#record-an-x3-comparison-for-horst-practice) include a local readings table and fillable Letter and A4 sheets. Use them with the original **Horst practice** drawing before trying your own pivots.
+
 Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Suspension drawings use version 2 and require RC12 or newer. Hardtails still use version 1.
 
 ![Horst four-bar editor with a draggable pivot, stroke control and pinned comparison tools](docs/images/linkage.png)

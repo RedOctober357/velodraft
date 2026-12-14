@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Horst practice · Linkage X3 check sheet · Velodraft RC12</title>
+<style>
+@font-face{font-family:Inter;src:url("data:font/woff2;base64,FONT_DATA") format("woff2");font-weight:100 900}
+*{box-sizing:border-box}
+:root{font:14px/1.4 Inter,Segoe UI,sans-serif;color:#182b46;--sub:#485f78;--border:#d7e0ea;--accent:#104fb4;--wash:#f0f5fc}
+body{background:#f2f4f8;margin:0}
+[hidden]{display:none!important}
+main{max-width:980px;margin:22px auto;background:white;border:1px solid var(--border);border-radius:14px;padding:26px 32px}
+header,.tools,.heading,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{font-weight:700;font-size:16px;letter-spacing:-.02em;border-bottom:1px solid var(--border);padding-bottom:12px;gap:7px}
+header>svg{width:24px;height:24px}
+header b,footer b{margin-left:auto;text-transform:uppercase;color:#a43c1b;font-size:11px;letter-spacing:.08em}
+section{margin-top:22px}
+h1,h2,p{margin:0}
+h1{font-size:27px;letter-spacing:-.04em;margin-top:16px}
+h2{font-size:17px;letter-spacing:-.02em}
+p{color:var(--sub);margin-top:5px}
+.how{display:grid;grid-template-columns:1fr 1fr 1.12fr;gap:18px;margin-top:9px;align-items:center}
+.how svg{width:100%;height:auto;background:#f6f9fd;border-radius:8px}
+ul{padding:0;list-style:none;margin:0}
+li{margin:6px 0}
+li:first-child{margin-top:0}
+li:last-child{margin-bottom:0}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:right;font-variant-numeric:tabular-nums}
+th{color:#374b69;font-weight:650}
+th,td{padding:5px 9px;border-bottom:1px solid var(--border);white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+thead th{background:var(--wash)}
+.pivots td,.pivots th{padding:3px 7px}
+.pivots td:first-child,.pivots th:first-child{width:23%;font-weight:700}
+.measured th:first-child,.measured td:first-child{width:6%;background:white;font-weight:600;color:var(--sub)}
+.measured td{padding:3px}
+.measured th:nth-child(2){background:#dbe8fc;color:var(--accent)}
+.measured td:nth-child(2) input{background:#f0f6ff;color:var(--accent);font-weight:650}
+.measured input{width:100%;height:34px;padding:3px 6px;border-radius:5px;border:1px solid #b7c7da;text-align:right;font:inherit;font-variant-numeric:tabular-nums;color:inherit;background:white}
+.measured input[aria-invalid="true"]{border:2px solid #b5231b;background:#fff2ee}
+input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6c9aea;outline-offset:1px}
+.heading label,.heading span,.heading button{margin-left:auto}
+.heading label{font-weight:550}
+.tools{margin-top:13px;gap:9px}
+button,select{background:white;border:1px solid #adbed1;color:inherit;font:inherit;font-weight:600;border-radius:7px;padding:8px 13px;cursor:pointer}
+select{margin-left:5px}
+button:hover,select:hover{background:#eef3fb}
+button.primary{background:#182b46;color:white;border-color:#182b46}
+button.primary:hover{background:#253e64}
+button:disabled{opacity:.55;cursor:default}
+input::selection,textarea::selection{background:#d7e6ff}
+#status{color:#116550;font-size:13px;font-weight:600}
+#status.error{color:#ae2816}
+textarea{width:100%;min-height:94px;font-size:14px;padding:8px;border:1px solid var(--border);border-radius:7px}
+.note{border-left:3px solid #dd6433;padding:9px 12px;background:#fff5ef;color:#42291e;margin:13px 0 0}
+.small{font-size:12.5px;color:var(--sub)}
+.scroll{overflow-x:auto;margin-top:10px}
+.scroll table{min-width:645px}
+.compare tr:nth-child(even){background:#f7f9fc}
+.compare tr.sag{background:#e5f6f2;color:#075947;font-weight:650}
+footer{margin-top:19px;border-top:1px solid var(--border);padding-top:11px;font-size:12px;color:var(--sub)}
+.paper{display:none}
+@media screen and (max-width:840px){
+ main{margin:0;border:none;border-radius:0;padding:16px}
+ .how{grid-template-columns:1fr 1fr}
+ ul{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+ li{margin:1px 0}
+ .heading label{margin-left:0}
+}
+@media screen and (max-width:535px){
+ .how{grid-template-columns:1fr}.how svg{max-height:190px}ul{display:block}li{margin:5px 0}
+ header b,footer b{margin:0}h1{font-size:23px}
+}
+@page{margin:0}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ :root{font-size:11.5px;line-height:1.25}
+ body{background:white}
+ main{border:none;margin:0;border-radius:0;padding:34px 38px 28px}
+ .screen{display:none!important}.paper{display:block}
+ header{padding:0 0 9px;font-size:15px}
+ header>svg{width:21px;height:21px}
+ header b,footer b{font-size:9.8px}
+ h1{font-size:23px;margin-top:13px}h2{font-size:14.5px}p{margin-top:4px}
+ section{margin-top:15px}
+ .how{gap:14px;margin-top:6px}
+ .pivots td,.pivots th{padding:3px 5px}
+ ul{font-size:11.2px}li{margin:5px 0}
+ .heading{min-height:18px}
+ .scroll{overflow:visible;margin-top:7px}
+ .scroll table{min-width:0}
+ .small{font-size:10.8px}
+ .measured td{padding:0 2px;border:1px solid #bdcce0}
+ .measured td:first-child{padding-left:7px}
+ .measured input{height:27px;color:#122b49;border:none;border-radius:0;font-size:12px}
+ .measured th{border:1px solid #bdcce0}
+ th,td{padding:4px 7px}
+ .note{margin-top:9px;padding:7px 9px}
+ footer{margin-top:13px;padding-top:8px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><!--LOGO--> Velodraft <b>Horst practice &nbsp; / &nbsp; RC12</b></header>
+<h1>Check a Horst four-bar against Linkage X3</h1>
+<p>Use the unchanged <b>Horst practice.velo</b> from the desktop examples. The browser study and Horst reference use a different frame.</p>
+<section>
+<h2>1 &nbsp; Match the two bikes at full extension</h2>
+<div class="how">
+<!--SCHEMATIC-->
+<table class="pivots" aria-label="Pivot centers in millimeters"><thead><tr><th>ID</th><th>X mm</th><th>Y mm</th></tr></thead>
+<tbody><!--PIVOTS--></tbody></table>
+<ul>
+<li><b>BB at (0, 0).</b> X forward, Y up. Wheel radii 372 mm. Wheelbase 1225.987 mm.</li>
+<li><b>A, D, E</b> fixed to the frame. B, C and R share the brake carrier. C, D and F share the rocker.</li>
+<li><b>210 × 55 mm</b> shock E–F. Fork extended. Direct upper chain run, 32 × 21 teeth.</li>
+<li><b>CG height 1100 mm</b> above level tire contacts. Rear brake on the carrier.</li>
+</ul>
+</div>
+</section>
+<section>
+<div class="heading"><h2>2 &nbsp; Record the readings from X3</h2>
+<label class="screen">Match by <select id="axis"><option value="shock">Shock · mm</option><option value="travel">Vertical travel · mm</option></select></label>
+<span class="paper" id="paperAxis"></span>
+</div>
+<p>The blue column sets the position. Use vertical wheel travel in the frame axes, chain-driven anti-squat (AS), anti-rise (AR) and positive ΔX forward. Leave unknowns blank.</p>
+<div class="scroll" id="readings"></div>
+<p class="screen small">Edit a blue position to match a reading. Each axis has its own entries. Only the current table is exported. Save your CSV before closing this local page.</p>
+<div class="tools screen">
+<button class="primary" id="copy" disabled>Copy readings</button><button id="save" disabled>Save CSV</button><button id="print">Print sheet</button>
+<span role="status" aria-live="polite" id="status"></span>
+</div>
+<textarea class="screen" hidden readonly aria-label="Select and copy readings" id="manual"></textarea>
+<p class="paper small">Use the header <b id="typed"></b> followed by one row per position. Omit empty rows.</p>
+<p class="note">In Velodraft open <b>Suspension → Check data</b>. Set <b>Match by</b> to <strong id="which"></strong>. Paste the header and your readings, then choose <b>Compare readings</b>. The difference is Velodraft minus your reading.</p>
+</section>
+<section>
+<div class="heading"><h2>3 &nbsp; Compare with the original Velodraft predictions</h2></div>
+<p>At 30% shock sag the wheel has moved 45.62 mm, about 32.62% of its travel. The 37% row samples the farthest rearward position.</p>
+<div class="scroll">
+<table class="compare" aria-label="RC12 calculated reference">
+<thead><tr><th>Stroke</th><th>Shock mm</th><th>Wheel mm</th><th>Leverage</th><th>AS %</th><th>AR %</th><th>ΔX mm</th></tr></thead>
+<tbody><!--PREDICTIONS--></tbody></table></div>
+<p class="small">A good match depends on the axes, mass height, gear and brake mount. A blank reading is unknown. These predictions are calculated from the practice drawing. They do not establish X3 agreement or physical fit.</p>
+</section>
+<footer>Velodraft &nbsp; / &nbsp; Rear suspension &nbsp; / &nbsp; All lengths in mm <b>Design study only</b></footer>
+</main>
+<!--LICENSE-->
+<script>
+'use strict'
+const axes=['shock','travel']
+const byId=id=>document.getElementById(id)
+const choice=byId('axis')
+const baselines=/*POSITIONS*/
+const names={shock:'Shock mm',travel:'Wheel mm',lr:'Leverage',squat:'AS %',rise:'AR %',dx:'ΔX mm'}
+const headers={shock:'shock [mm]',travel:'travel [mm]',lr:'lr',squat:'squat [%]',rise:'rise [%]',dx:'dx [mm]'}
+const tables={}
+const statusLine=byId('status')
+let csv='',revision=0
+
+function status(text,error=false){
+  statusLine.textContent=text
+  statusLine.className=error?'error':''
+}
+function make(axis){
+  const other=axis==='shock'?'travel':'shock'
+  const keys=[axis,other,'lr','squat','rise','dx']
+  const body=document.createElement('table')
+  body.className='measured'
+  body.setAttribute('aria-label','Enter X3 readings at '+names[axis])
+  const head=body.createTHead().insertRow()
+  for(const label of ['Row',...keys.map(k=>names[k])]){
+    const cell=document.createElement('th')
+    cell.textContent=label
+    head.append(cell)
+  }
+  const group=body.createTBody()
+  const fields=baselines[axis].map((at,i)=>{
+    const row=group.insertRow()
+    row.insertCell().textContent=String(i+1)
+    return keys.map((key,j)=>{
+      const input=document.createElement('input')
+      input.id=axis+'-'+i+'-'+key
+      input.type='text'
+      input.inputMode='decimal'
+      input.autocomplete='off'
+      input.spellcheck=false
+      input.setAttribute('aria-label','Row '+(i+1)+' '+names[key])
+      input.value=j===0?at:''
+      input.addEventListener('input',refresh)
+      row.insertCell().append(input)
+      return input
+    })
+  })
+  byId('readings').append(body)
+  return {body,keys,fields}
+}
+function refresh(){
+  revision++
+  byId('manual').hidden=true
+  byId('manual').value=''
+  const axis=choice.value
+  const {keys,fields}=tables[axis]
+  for(const id of axes)tables[id].body.hidden=id!==axis
+  const label=choice.selectedOptions[0].textContent
+  byId('which').textContent=label
+  byId('typed').textContent=keys.join(',')
+  byId('paperAxis').textContent='Match by '+label
+  const out=[keys.map(k=>headers[k]).join(',')]
+  const max=axis==='shock'?55:139.86497211888
+  let error=''
+  fields.forEach((row,i)=>{
+    const active=row.slice(1).some(el=>el.value.trim())
+    const numbers=row.map((input,j)=>{
+      const s=input.value.trim().replace('−','-').replace(',','.')
+      const value=Number(s)
+      let issue=''
+      if(!s&&active&&j===0)issue='enter the position'
+      if(s&&(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)||!Number.isFinite(value)))issue='enter one number in '+names[keys[j]]
+      if(!issue&&s&&j===0&&(value<0||value>max))issue='position outside this stroke'
+      input.setAttribute('aria-invalid',String(Boolean(issue)))
+      if(issue&&!error)error='Row '+(i+1)+' — '+issue+'.'
+      return s?String(value):''
+    })
+    if(active)out.push(numbers.join(','))
+  })
+  csv=error||out.length===1?'':out.join('\r\n')
+  byId('copy').disabled=byId('save').disabled=!csv
+  const count=out.length-1
+  status(error||(count?count+(count===1?' row':' rows')+' ready':'Enter a reading in a white cell.'),Boolean(error))
+}
+for(const id of axes)tables[id]=make(id)
+choice.addEventListener('change',refresh)
+byId('copy').onclick=async()=>{
+  if(!csv)return
+  const pending=revision
+  try{
+    await navigator.clipboard.writeText(csv)
+    if(pending===revision)status('Copied. Paste into Check data.')
+  }catch{
+    if(pending!==revision)return
+    const el=byId('manual')
+    el.value=csv
+    el.hidden=false
+    el.focus()
+    el.select()
+    status('Press Ctrl+C to copy the selected text.')
+  }
+}
+byId('save').onclick=()=>{
+  if(!csv)return
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([csv+'\r\n'],{type:'text/csv;charset=utf-8'}))
+  link.download='Horst-practice-readings-'+choice.value+'.csv'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),15000)
+}
+byId('print').onclick=()=>window.print()
+refresh()
+</script>
+</html>

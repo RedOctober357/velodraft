@@ -81,6 +81,19 @@ These are calculated values for the unchanged trail starter. Its force calculati
 
 ## Compare Linkage X3 or independent readings
 
+### Record an X3 comparison for Horst practice
+
+[Interactive offline worksheet](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Horst-check-RC12.html) · [Fillable Letter PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Horst-check-RC12-Letter.pdf) · [Fillable A4 PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.12/Velodraft-Horst-check-RC12-A4.pdf)
+
+These supplemental files match the **unchanged desktop Horst practice** starter. The browser experiment uses different pivot locations and a different mass height. If you edited the bike, take its actual coordinates and settings from its own study sheets.
+
+1. Open the downloaded HTML file in a browser. Set up the same top-out bike in the comparison program using the diagram and coordinates on the sheet. Keep the fork extended and check the gear and brake mounting.
+2. Pick **Shock · mm** or **Vertical travel · mm**. The blue cells are positions in the chosen units. You can adjust them to the positions you actually read. Enter the available values in white cells. Leave an unknown blank and enter a measured zero as `0`. The two axes keep separate entries while this page stays open.
+3. Click **Copy readings**. In Velodraft open **Horst practice → Suspension → Check data**, choose the same **Match by** axis, paste and press **Compare readings**. Save both your input CSV and the differences before leaving. The worksheet exports only the active table, skips empty rows and does not upload or retain data after closing.
+4. On paper or in the PDF, record readings at the seven indicated shock positions. To paste them into Velodraft, use the printed header and enter one row per position. For example, `16.5,,,108,,` means that only anti-squat was read at 16.5 mm. The 108% value here illustrates the format. The worksheet’s last table gives Velodraft predictions only.
+
+### Repeat the independent data check
+
 Open **Horst reference** and choose **Suspension → Check data**. This example uses the [public reference fixture](../research/horst/reference/NOTICE.txt) and deliberately shows physical conflicts with the host frame. Its geometry differs from Horst practice. Do not build it.
 
 1. Choose **Shock · mm** and **BB to axle Δ** for the growth channel. Open `Samples/Horst-reference.csv` in a text editor, copy its contents including the header and paste. Click **Compare readings**. Expect **201 rows, 1,608 readings, 0 to review** against this rounded example.
