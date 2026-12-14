@@ -206,6 +206,7 @@ export function Tubes(){
   <div className="pinControls">
    <Select value={id} aria="Tube to edit" set={part=>{v.setId(part);pick(0)}} options={items.map(k=>[k,tubeLabel[k]+(k==='cs'||k==='ss'?' · drive':'')] as const)}/>
    <LengthLink id={id} summary/>
+   {v.view!=='spatial'&&(m.target_a||m.target_b)&&<Button icon={Box} onClick={()=>{v.setId(id);v.setSub('tube-only');v.setView('spatial')}}>Inspect cuts in 3D</Button>}
    {forkId(id)&&<><Button icon={Route} kind="subtle" onClick={()=>v.go('Fork builder')}>Open fork builder</Button>
    {id!=='fs'&&<Hint>Both sides use the same stock. End A is {id.startsWith('fb')?'at the dropout':'at the steerer'}.</Hint>}</>}
   </div>

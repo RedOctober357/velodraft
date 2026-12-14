@@ -3,6 +3,8 @@ import {Check,BookmarkPlus,ChevronDown,ChevronUp,Eye,Brush,Copy,Paintbrush,Rotat
 import {useV} from './studio'
 import {Style,Doc,tubeLabel,activeIds} from './types'
 import {Button,IconButton,Section,NumberBox,Stat,Select,Segment,Switch,Hint} from './Controls'
+import {DecalControls} from './DecalControls'
+import {hasLogo} from './Decal'
 import {tubePaint} from './paint'
 import {compact,fmt} from './math'
 
@@ -48,6 +50,13 @@ export function Finish(){
  const set=(values:Partial<Style>,record=true)=>v.paint(values,record)
  const [tube,select]=useState('tt'),[mark,where]=useState('dt'),[name,title]=useState('')
  const [replace,ask]=useState('')
+ const decal=useRef<HTMLDivElement>(null)
+ const [decalVisit,openDecal]=useState(0)
+ useEffect(()=>{
+    if(v.sub!=='find-decal')return
+    where('dt');openDecal(n=>n+1);v.setSub('')
+    requestAnimationFrame(()=>decal.current?.scrollIntoView({block:'start'}))
+ },[v.sub])
  const group='Color scheme',saved=v.prefs.parts.filter(p=>p.category===group),key=name.trim(),exists=saved.find(p=>p.name===key)
  const items=activeIds(v.doc.design,v.s).filter(k=>!k.endsWith('L'))
  const id=items.includes(tube)?tube:items[0]
@@ -63,7 +72,7 @@ export function Finish(){
   <Section name="Paint schemes">
    <div className="colorpalettes">{samples.map(([n,frame,accent,ink,fork,sidewall,finish])=>
     <button key={n} className={k.frame===frame&&k.accent===accent?'hot':''} aria-label={n} title={n} onClick={()=>set({frame,accent,ink,fork,sidewall,finish,paintTubes:{},stripeColor:ink})}><i style={{background:`linear-gradient(116deg,${frame} 0% 60%,${accent} 60% 85%,${ink} 85%)`}}/>{k.frame===frame&&k.accent===accent&&<Check size={12}/>}</button>)}</div>
-   {saved.length>0&&<Select label="My colors" value="" options={[['','Select a scheme…'],...saved.map((p,i)=>[String(i),p.name] as const)]} set={n=>{if(n!=='')set(saved[+n].patch.style!)}}/>}
+   {saved.length>0&&<Select label="My colors" value="" options={[['','Select a scheme…'],...saved.map((p,i)=>[String(i),p.name] as const)]} set={n=>{if(n!=='')set({decalArt:null,decalMode:'text',decalHeight:22,...saved[+n].patch.style})}}/>}
    <Select label="Pattern" inline value={k.finish} options={[['solid','Solid'],['contrast','Head badge'],['rear','Rear stays'],['split','Split'],['fade','Fade']]} set={finish=>set({finish})}/>
    {k.finish==='fade'&&<NumberBox label="Fade position" v={k.fadeAt} set={fadeAt=>set({fadeAt})} unit="%" min={0} max={100}/>}
    <ColorField label="Frame" color={k.frame} change={frame=>set({frame})}/>
@@ -72,27 +81,26 @@ export function Finish(){
    <Segment label="Surface" value={k.surface} options={[['matte','Matte'],['satin','Satin'],['gloss','Gloss'],['flat','Flat']]} onChange={surface=>set({surface})}/>
    {v.model!=='bike'&&<Button icon={Eye} onClick={()=>v.setModel('bike')}>Review complete bike</Button>}
   </Section>
-  <Section name="Decals">
+  <div ref={decal} className="decalGroup"><Section key={decalVisit} name="Decals">
    <Segment label="Decal tube" value={mark} onChange={where} options={[['dt','Down tube'],['tt','Top tube']]}/>
    {mark==='dt'?<>
-    <label className="fitname"><span>Wordmark</span><input value={k.wordmark} aria-label="Wordmark" onChange={e=>set({wordmark:e.target.value})} maxLength={90}/></label>
-    <NumberBox v={k.decalSize} label="Letter size" min={1} max={140} set={decalSize=>set({decalSize})}/>
+    <DecalControls/>
     <NumberBox v={k.decalOffset} label="From BB" unit="%" min={0} max={100} set={decalOffset=>set({decalOffset})}/>
-    <NumberBox v={k.decalWidth} label="Width" unit="%" min={20} max={400} set={decalWidth=>set({decalWidth})}/>
+    {!hasLogo(k)&&<NumberBox v={k.decalWidth} label="Width" unit="%" min={20} max={400} set={decalWidth=>set({decalWidth})}/>}
     <NumberBox v={k.decalAngle} label="Rotate" unit="°" min={-180} max={180} set={decalAngle=>set({decalAngle})}/>
    </>:<>
     <label className="fitname"><span>Model name</span><input value={k.topLabel} aria-label="Model name" onChange={e=>set({topLabel:e.target.value})} maxLength={90}/></label>
     <NumberBox label="Letter size" v={k.topSize} min={1} max={100} set={topSize=>set({topSize})}/>
     <NumberBox label="From seat" v={k.topAt} min={0} max={100} unit="%" set={topAt=>set({topAt})}/>
    </>}
-   <Select label="Type style" inline value={k.decalStyle} set={decalStyle=>set({decalStyle})} options={[['italic','Slanted'],['bold','Heavy'],['spaced','Spaced'],['light','Light']]}/>
+   {(mark!=='dt'||!hasLogo(k))&&<Select label="Type style" inline value={k.decalStyle} set={decalStyle=>set({decalStyle})} options={[['italic','Slanted'],['bold','Heavy'],['spaced','Spaced'],['light','Light']]}/>}
    <Select label="Seat band" inline value={k.stripeType} set={stripeType=>set({stripeType})} options={[['double','Double'],['single','Single'],['none','None']]}/>
    {k.stripeType!=='none'&&<>
     <NumberBox v={k.stripeWidth} label="Band width" min={1} max={300} set={stripeWidth=>set({stripeWidth})}/>
     <NumberBox v={k.stripeAt} label="From BB" min={0} max={100} unit="%" set={stripeAt=>set({stripeAt})}/>
     <ColorField label="Band color" color={k.stripeColor} change={stripeColor=>set({stripeColor})}/>
    </>}
-  </Section>
+  </Section></div>
   <Section name="Single tube" open={false}>
    <Select aria="Select tube to paint" value={id} set={select} options={items.map(n=>[n,tubeLabel[n]+(k.paintTubes[n]?' · custom':'')] as const)}/>
    <ColorField label="Tube color" color={tubePaint(k,id)} change={c=>set({paintTubes:{...k.paintTubes,[id]:c}})}/>
@@ -106,7 +114,7 @@ export function Finish(){
   <Section name="Save scheme">
    <label className="fitname"><span>Scheme name</span><input placeholder="Save to My library" aria-label="Scheme name" value={name} maxLength={100} onChange={e=>{title(e.target.value);ask('')}}/></label>
    <Button icon={BookmarkPlus} disabled={!key} onClick={save}>{exists?(replace===key?'Confirm replacement':'Update scheme'):'Save scheme'}</Button>
-   <Hint>Includes lettering, layout, tube colors and components. Your frame geometry stays unchanged.</Hint>
+   <Hint>Includes lettering, SVG artwork, layout, tube colors and components. Your frame geometry stays unchanged.</Hint>
   </Section>
  </>
 }

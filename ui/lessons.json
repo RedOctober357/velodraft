@@ -139,10 +139,10 @@
         "three",
         "Inspect the assembled bike",
         "Design  /  3D",
-        "Look at the frame along an axle, from above or in an orbit view. Use the turning controls to explore the layout.",
+        "Open 3D above the drawing. View the frame along an axle, from above or in orbit. Choose Bare frame for a closer look at the joints.",
         [
-          "Isolate the frame",
-          "Open the 3D view above the drawing. Select the frame alone to see tube centerlines, offsets and junctions."
+          "Inspect one cut",
+          "In Tubes choose Inspect cuts in 3D. Select A or B and drag to turn the end. Show receiver brings the mating tube back. A held end stays square."
         ],
         [
           "Change your viewpoint",
@@ -1851,6 +1851,125 @@
           "Check the pixel allowance and match both definitions of travel, force and gearing. Save Graph CSV before leaving. Use a numerical table if one is available."
         ],
         "A picture limits precision. The practice curve is synthetic and intentionally different. Images stay in the view and never enter the project."
+      ],
+      [
+        "armRehearse",
+        "Rehearse the arm bends",
+        "Suspension  /  Arms  /  Bender  /  Rehearse",
+        "Use Moving arm practice. Follow AB on the drive side from raw A toward B. Leave the die in one position while you turn the stock.",
+        [
+          "Choose Step 2",
+          "Before turn shows the end of the last bend. Align the new mark after feeding the listed straight."
+        ],
+        [
+          "Read both stripes",
+          "Indexed shows the rotation looking along the feed. The single and double stripes have separate destinations. Compare both with the stock."
+        ],
+        [
+          "Check the result",
+          "Select Bent. Orbit to see the previous leg, then compare Non-drive. Read that side’s own turn and feed."
+        ],
+        "The view shows ideal bends. Check clamps, clearance and springback on an offcut before using the actual tube."
+      ],
+      [
+        "armLengths",
+        "Read one length for each side",
+        "Tubes  /  Tube lengths  /  BC · Non-drive",
+        "Open Moving arm practice. Compare the front triangle and each moving member in millimeters. Pick BC on the non-drive side to see its reference edges.",
+        [
+          "Find the raw end",
+          "Follow raw B at zero toward C. Keep that reference even if the mill starts at C."
+        ],
+        [
+          "Read the row",
+          "Use the developed path for the centerline. Compare the long tips and deepest points with the rough length, which includes the end allowances."
+        ],
+        [
+          "Check the stock",
+          "The sample needs a 419.78 mm rough cut. Choose Edit arm to check the selected side, or open Stock planner for the bar layout."
+        ],
+        "If a joint is unresolved, correct it before sizing the blank. The straight distance between pivots cannot replace the developed length."
+      ],
+      [
+        "armStock",
+        "Share a bar between moving arms",
+        "Tube lengths  /  Stock planner  /  Bar layout",
+        "In Moving arm practice, add one lot for AB and another for BC. Use 1,000 mm bars and 10 mm total unusable length. Enter the measured saw kerf.",
+        [
+          "Match each lot",
+          "Choose Blanks, review a hand and choose Add to rack. Check OD, wall, material and supplier number before saving the lot."
+        ],
+        [
+          "Read from the usable edge",
+          "For a 2.125 mm kerf the layout reserves 2.13 mm per cut. BC drive starts at 0. BC non-drive starts at 421.91 mm."
+        ],
+        [
+          "Check the remainder",
+          "The BC bar has 146.18 mm left after both cuts. Stock CSV records the two hands and the layout kerf."
+        ],
+        "Unassigned blanks remain on the list. A trial layout is a usable arrangement with no guarantee of the best yield. Verify the actual bar."
+      ],
+      [
+        "armJob",
+        "Keep each arm with its job",
+        "Build tools  /  Fabrication  /  Physical part",
+        "Use Moving arm practice. Give the job a number, save the drawing and choose BC on the non-drive side. Compare the guide and the first joint before starting.",
+        [
+          "Choose C first",
+          "Select Arm guide cards & STL if needed. Start the job. The saw order is C then B. The raw measuring edge stays at B."
+        ],
+        [
+          "Review one operation",
+          "Select the C joint. Check the side, end at the saw, angle and stripe positions. Record the actual result or mark it for rework."
+        ],
+        [
+          "Print the bench copy",
+          "Use Traveler + templates PDF for one hand. Print → All arms PDF includes the full set and the rack layout."
+        ],
+        "Keep the latest job revision with the parts. Stop on any rework notice. Print at actual size and measure both scale axes."
+      ]
+    ]
+  ],
+  [
+    "Tools and artwork",
+    [
+      [
+        "familiar",
+        "Find familiar BikeCAD tasks",
+        "Find a tool  /  BikeCAD shortcuts",
+        "Press Ctrl+K, then choose BikeCAD shortcuts. The right side takes you to the same task on the open design. Use Open file for an existing .bcad drawing.",
+        [
+          "Start with geometry",
+          "Choose the controlling dimensions under Geometry. Select a tube in the side drawing to edit it. Use Tube lengths to compare lengths."
+        ],
+        [
+          "Shape the rear end",
+          "Stays shows the bend marks and rotations. On a suspension bike, open Arms for moving members. Route brakes or shifting under Cable routing."
+        ],
+        [
+          "Move to the bench",
+          "Find miter templates under Notching. Fixture gives jig readings. The print packet puts selected drawings in one PDF."
+        ],
+        "When importing a .bcad file, review the warnings and save a .velo copy. Check the converted dimensions and parts before working from that copy."
+      ],
+      [
+        "decal",
+        "Import a down tube logo",
+        "Finish  /  Decals  /  Down tube",
+        "Try Samples / Ridge.svg or your own outlined SVG. The artwork travels with the design. Switching back to Text restores the wordmark.",
+        [
+          "Choose your file",
+          "Use Import SVG decal. Supply a static SVG up to 512 KB with a viewBox or pixel size. Convert lettering to paths and expand linked objects first."
+        ],
+        [
+          "Set the size",
+          "Type a width or height in millimeters. The other dimension follows. From BB sets the center along the tube. Rotate to adjust the reading angle."
+        ],
+        [
+          "Choose a finish",
+          "Keep SVG colors or use One color to match Lettering. Check the drive side in 3D. Use Export → Image for a color PNG or SVG."
+        ],
+        "The tube clips the artwork. The line drawing leaves decoration out. Check the decal against the actual curved surface before making a transfer."
       ]
     ]
   ]

@@ -21,7 +21,7 @@ def verify(folder):
         if f.is_symlink() or not (f.is_dir() or f.is_file()):
             raise ValueError(f)
         if f.is_dir():continue
-        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f not in (folder/'Samples'/'Stock-practice.csv',folder/'Samples'/'Revision-practice.csv',folder/'Samples'/'Horst-reference.csv',folder/'Samples'/'Horst-curves.csv',folder/'Samples'/'Rocker-practice.csv',folder/'Samples'/'Bearing-banks.csv',folder/'Samples'/'Shock-fit.csv',folder/'Samples'/'Pivot-bearings.csv',folder/'Samples'/'Horst-board.csv',folder/'Samples'/'Open-rocker.csv',folder/'Samples'/'Opening-corners.csv',folder/'Samples'/'Axle-stacks.csv',folder/'Samples'/'Moving-arms.csv',folder/'Samples'/'Moving-arm-stock.csv'):
+        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f not in (folder/'Samples'/'Ridge.svg',folder/'Samples'/'Stock-practice.csv',folder/'Samples'/'Revision-practice.csv',folder/'Samples'/'Horst-reference.csv',folder/'Samples'/'Horst-curves.csv',folder/'Samples'/'Rocker-practice.csv',folder/'Samples'/'Bearing-banks.csv',folder/'Samples'/'Shock-fit.csv',folder/'Samples'/'Pivot-bearings.csv',folder/'Samples'/'Horst-board.csv',folder/'Samples'/'Open-rocker.csv',folder/'Samples'/'Opening-corners.csv',folder/'Samples'/'Axle-stacks.csv',folder/'Samples'/'Moving-arms.csv',folder/'Samples'/'Moving-arm-stock.csv'):
             raise ValueError(f)
         data=f.read_bytes().lower()
         # Rust diagnostic paths should be remapped in release binaries.
@@ -49,6 +49,7 @@ def check_archive(zip_path,scratch):
     print('Extracted package',test)
     assert test['result']=='ready' and test['data']['testReach']==454
     assert abs(test['data']['motionTravel']-139.865)<0.01 and test['data']['motionPages']>=5
+    assert test['data']['fittedEnds']>=7 and test['data']['decal'] is True
     assert test['data']['manual'] and test['data']['examples']==15 and test['data']['forkPages']>=20 and test['data']['guideKitBytes']>100000
     history=json.loads((root/'ui'/'releases.json').read_text('utf8'))
     assert test['data']['version']==history[0]['version'] and test['data']['releases']==len(history)
@@ -62,7 +63,7 @@ def check_archive(zip_path,scratch):
     assert (app/'Samples'/'Revision-practice.csv').is_file() and (app/'Samples'/'Revision-practice-Letter.pdf').is_file()
     assert test['data']['rockerPages']>=4 and test['data']['shockPositions']==4
     assert test['data']['patternPages']==test['data']['rockerPages']+1 and test['data']['boardPages']>=5
-    for name in ('Moving-arm-job-Letter.pdf','Moving-arm-job-A4.pdf','Moving-arm-stock.csv','Moving-arms-Letter.pdf','Moving-arms-A4.pdf','Moving-arm-packet-Letter.pdf','Moving-arms.csv','Moving-arms.dxf','Moving-arm-guides.zip','Axle-practice-Letter.pdf','Axle-stacks.csv','Horst-board-Letter.pdf','Horst-board.csv','Open-rocker-Letter.pdf','Open-rocker.dxf','Open-rocker.csv','Opening-corners.csv','Rocker-practice-Letter.pdf','Suspension-bench-Letter.pdf','Rocker-practice.dxf','Rocker-practice.csv','Pivot-bearings.pdf','Pivot-bearings.csv','Shock-fit.csv','Bearing-banks.csv'):
+    for name in ('Ridge.svg','Moving-arm-job-Letter.pdf','Moving-arm-job-A4.pdf','Moving-arm-stock.csv','Moving-arms-Letter.pdf','Moving-arms-A4.pdf','Moving-arm-packet-Letter.pdf','Moving-arms.csv','Moving-arms.dxf','Moving-arm-guides.zip','Axle-practice-Letter.pdf','Axle-stacks.csv','Horst-board-Letter.pdf','Horst-board.csv','Open-rocker-Letter.pdf','Open-rocker.dxf','Open-rocker.csv','Opening-corners.csv','Rocker-practice-Letter.pdf','Suspension-bench-Letter.pdf','Rocker-practice.dxf','Rocker-practice.csv','Pivot-bearings.pdf','Pivot-bearings.csv','Shock-fit.csv','Bearing-banks.csv'):
         assert (app/'Samples'/name).is_file(),name
     if args.mcp_python:
         run(args.mcp_python.resolve(),'tests/mcp_smoke.py',app/'velodraft-mcp.exe')
@@ -84,6 +85,7 @@ def release(scratch,dest):
     verify_examples(examples)
     run(py,'packaging/notices.py',folder/'Third-party notices.txt')
     run('node','packaging/samples.mjs',examples,folder/'Samples')
+    shutil.copyfile(root/'packaging'/'Ridge.svg',folder/'Samples'/'Ridge.svg')
     run('node','research/pivots/study.mjs',folder/'Samples'/'Pivot-bearings.pdf')
     shutil.copyfile(root/'research'/'pivots'/'survey.csv',folder/'Samples'/'Pivot-bearings.csv')
     ref=root/'research'/'horst'/'reference'

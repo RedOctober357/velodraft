@@ -4,6 +4,8 @@ import {IconButton,Button,Select,Switch,Segment} from './Controls'
 import {shopName} from './types'
 import {fmt,compact,pt,clamp,mid,add,mul,sub,len,unit,O,cos,sin,vec} from './math'
 import {useV} from './studio'
+import {TubeView} from './scene/TubeView'
+import {useTransfer} from './scene/Transfer'
 import {Viewer} from './scene/Viewer'
 import {usePatterns} from './Notching'
 import {motionScene} from './linkage/model'
@@ -23,12 +25,18 @@ export function Spatial(){
  const [tools,config]=useState(false),[info,explain]=useState(false),[rotated,mark]=useState(false)
  const [close,detail]=useState(false)
  const active=v.panel==='Tubes'?v.id:''
+ const [solo,isolate]=useState(v.sub==='tube-only')
+ React.useEffect(()=>{
+    if(v.sub==='tube-only'){isolate(true);v.setSub('')}
+    else if(!active)isolate(false)
+ },[v.sub,active])
  const pats=usePatterns()
+ const {texture,failed,source}=useTransfer(doc.style)
  const scene=useMemo(()=>motionScene(v.data,v.sim),[v.data,v.sim])
  const travel=clamp(sag??(v.s.motion?v.sim==='bottomOut'?g.travel:v.sim==='unloaded'?0:g.sag:g.sag),0,g.travel)
  const current=useMemo<Show>(()=>({group,tires,drive,spokes,labels,angle,travel,crank:crank??g.crankAngle,active}),[group,tires,drive,spokes,labels,angle,travel,crank,g.crankAngle,active])
  const opt=useDeferredValue(current)
- const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt),[scene,pats,opt])
+ const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt,texture),[scene,pats,opt,texture])
  const selection=ids.includes(active)?scene.s.tubes[active]:undefined
  const center=selection?mid(selection.a,selection.b):O
  const point=active.startsWith('f')?steer(scene,opt.travel,opt.angle).move(center):center
@@ -39,7 +47,9 @@ export function Spatial(){
  const side=()=>{v.setView('side');v.fit()}
  const preview=opt.angle!==0||sag!==undefined||crank!==undefined
  const hasFront=group!=='rear'&&group!=='frame',hasRear=group!=='front'&&group!=='frame'
+ if(solo&&active&&s.tubes[active])return <div className="spatial" data-ui={v.prefs.theme}>{source}<TubeView key={active} scene={scene} id={active} patterns={pats} texture={texture} exit={()=>{isolate(false);choose('frame');detail(false)}}/></div>
  return <div className="spatial" data-ui={v.prefs.theme}>
+  {source}
   <div className="viewRow">
    {v.collapsed&&<IconButton title="Open inspector" icon={PanelLeftOpen} onClick={()=>v.setCollapsed(false)}/>}
    <Button icon={ArrowLeft} kind="subtle" onClick={side}>2D drawing</Button>
@@ -52,9 +62,11 @@ export function Spatial(){
    <Viewer parts={parts} camera={cam} orientation={pose+group+v.zoomReset+String(close)+active} label="Frame inspection" markers={markers} onRotate={mark}/>
    <div className="viewStamp"><Box size={16}/>{rotated?'Free orbit':directions[pose]}{(preview||!pats)&&<b>{pats?'Preview':'Updating cuts'}</b>}</div>
    <div className="viewFlags">
+    {failed&&<button onClick={()=>v.inspect('Finish')}><TriangleAlert size={14}/>Check decal in Finish</button>}
     {invalid.length>0&&<button onClick={()=>v.setModal('issues')}><TriangleAlert size={14}/>{invalid.length} unresolved · check bends and cuts</button>}
     {selection&&<button onClick={()=>detail(!close)}><Focus size={15}/>{close?'Show all':'Focus '+shopName(active)}</button>}
-    {selection&&v.s.tubes[active]?.target_b&&<button onClick={()=>{v.setNotch(active);v.go('Notching')}}><ScanLine size={15}/>Notching</button>}
+    {selection&&<button onClick={()=>isolate(true)}><Box size={15}/>Tube only</button>}
+    {selection&&(selection.target_a||selection.target_b)&&<button onClick={()=>{v.setNotch(active);v.setEnd(selection.target_a?'A':'B');v.go('Notching')}}><ScanLine size={15}/>Notching</button>}
    </div>
    {tools&&<div className="pop spatialPop">
      <Switch label="Hub & width labels" value={labels} set={tag}/>
@@ -77,7 +89,7 @@ export function Spatial(){
     <span>{group==='frame'?'Tube centerlines, profiles and notches':'Preview only · component positions reset on exit'}</span>
     <span className="grow"/><button onClick={()=>v.go('Clearance')}>Check clearance <ChevronRight size={15}/></button>
   </div>
-  {info&&<div className="spatialAbout">The frame uses solved dimensions and available notch outlines. {doc.design.forkBuild?'The fork blades follow the solved bends. Dropouts, yokes, crown hardware,':'Dropouts, yokes, fork legs,'} grips, saddle, hub bodies, cassette, chain path and cranks are schematic. Cuts on hold are shown square. Movements hold the frame fixed. Check rear travel in Suspension or hardtail gaps in Clearance before making parts.</div>}
+  {info&&<div className="spatialAbout">The frame uses solved dimensions and available notch outlines. {texture?'The SVG follows the drive side of the down tube. Check actual wrap and position on the tube. ':''}{doc.design.forkBuild?'The fork blades follow the solved bends. Dropouts, yokes, crown hardware,':'Dropouts, yokes, fork legs,'} grips, saddle, hub bodies, cassette, chain path and cranks are schematic. Cuts on hold are shown square. Movements hold the frame fixed. Check rear travel in Suspension or hardtail gaps in Clearance before making parts.</div>}
  </div>
 }
 

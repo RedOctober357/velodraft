@@ -13,7 +13,7 @@ import {flangeMesh} from './flange'
 import {wheel,fork,controls,steer,identity,crankset,annulus,pipe} from './parts'
 import {tubePaint} from '../paint'
 import type {Camera,Marker} from './Viewer'
-import type {Chunk} from './render'
+import type {Chunk,Texture} from './render'
 
 export type Viewpoint='orbit'|'top'|'drive'|'other'|'front'|'back'
 export const viewBasis=(pose:Viewpoint):Basis=>({
@@ -45,7 +45,7 @@ function plate(shell:Shell,face:Cheek,tone:string){
  }
 }
 
-export function assembly(scene:Scene,pats:Pattern[],opt:Show){
+export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture){
  const {s,doc}=scene,k=doc.style,g=doc.design.g
  const {p,m}=s
  const {group,tires,drive,spokes,travel,angle,crank,active}=opt
@@ -62,7 +62,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show){
    if(!tube.form_ok||!tube.pattern_ok)invalid.push(shopName(id))
    const short=nose&&id!=='ht'&&!id.startsWith('f'),trim=short?Math.max(0,tube.length-135):0
    const patterns=pats.filter(p=>p.id===id&&!p.issue&&(!short||p.end==='B'))
-   member(shell,scene,id,{tone,patterns,fitted:true,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
+   member(shell,scene,id,{tone,patterns,fitted:true,decal:id==='dt'?decal:undefined,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
  }
  if(!nose){
    for(const pat of pats)if(pat.hood)flangeMesh(shell,pat.hood,pat.issue?'#d88727':k.accent)

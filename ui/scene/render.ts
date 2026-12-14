@@ -1,11 +1,16 @@
 import {V} from '../types'
 import {cos,sin,pt,add,mul,len} from '../math'
 export type Spin={yaw:number,pitch:number,zoom:number,basis?:number[],width?:number,depth?:number}
-export type Chunk={data:Float32Array,shift:V,ink:number[]}
+export type Texture={width:number,height:number,pixels:Uint8Array}
+export type Chunk={data:Float32Array,shift:V,ink:number[],art?:{uv:Float32Array,texture:Texture}}
 export type Mesh={parts:Chunk[],center:V,extent:number}
 const vertex=`
 attribute vec3 position;
 attribute vec3 normal;
+#ifdef DECAL
+attribute vec2 texcoord;
+varying vec2 uv;
+#endif
 uniform vec3 shift;
 uniform mat3 basis;
 uniform vec3 project;
@@ -14,18 +19,33 @@ void main(){
  vec3 view=basis*(position+shift);
  gl_Position=vec4(view*project,1.);
  facing=basis*normal;
+#ifdef DECAL
+ uv=texcoord;
+#endif
 }`
 const fragment=`
 precision mediump float;
 varying vec3 facing;
 uniform vec3 ink;
+#ifdef DECAL
+varying vec2 uv;
+uniform bool painted;
+uniform sampler2D decal;
+#endif
 void main(){
  vec3 n=normalize(facing);
  float light=max(0.,dot(normalize(vec3(-.43,.73,.46)),n));
  float reflected=max(0.,dot(normalize(vec3(.83,.28,.45)),n));
  float hi=pow(max(0.,dot(normalize(vec3(-.25,.39,.89)),n)),19.);
  float edge=pow(1.-abs(n.z),2.);
- vec3 col=ink*(.51+.53*light+.17*reflected)+vec3(.32*hi+.11*edge);
+ vec3 base=ink;
+#ifdef DECAL
+ if(painted && min(uv.x,uv.y)>=0. && max(uv.x,uv.y)<=1.){
+    vec4 face=texture2D(decal,uv);
+    base=mix(base,face.rgb,face.a);
+ }
+#endif
+ vec3 col=base*(.51+.53*light+.17*reflected)+vec3(.32*hi+.11*edge);
  gl_FragColor=vec4(col,1.);
 }`
 
@@ -37,9 +57,10 @@ const frame=(a:Spin)=>{
 export function glScene(canvas:HTMLCanvasElement,mesh:Mesh){
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true})
  if(!gl)return null
+ const textured=mesh.parts.some(p=>p.art)
  const shader=(type:number,src:string)=>{
   const s=gl.createShader(type)!
-  gl.shaderSource(s,src);gl.compileShader(s)
+  gl.shaderSource(s,(textured?'#define DECAL\n':'')+src);gl.compileShader(s)
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s)||'Cannot show the model')
   return s
  }
@@ -51,6 +72,22 @@ export function glScene(canvas:HTMLCanvasElement,mesh:Mesh){
  const uniform=(name:string)=>gl.getUniformLocation(pr,name)
  const pos=gl.getAttribLocation(pr,'position'),norm=gl.getAttribLocation(pr,'normal')
  const buffers=mesh.parts.map(part=>{const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,part.data,gl.STATIC_DRAW);return buf})
+ const coords=textured?gl.getAttribLocation(pr,'texcoord'):-1
+ const artwork=mesh.parts.map(({art})=>{
+    if(!art)return null
+    const buffer=gl.createBuffer(),texture=gl.createTexture(),{width,height,pixels}=art.texture
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+    gl.bufferData(gl.ARRAY_BUFFER,art.uv,gl.STATIC_DRAW)
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D,texture)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    return {buffer,texture}
+ })
  gl.enable(gl.DEPTH_TEST);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(norm)
  const draw=(spin:Spin,spread:boolean)=>{
    const W=canvas.width,H=canvas.height
@@ -62,6 +99,16 @@ export function glScene(canvas:HTMLCanvasElement,mesh:Mesh){
    gl.uniform3f(uniform('project'),k/W,k/H,-.45/(spin.depth||d))
    mesh.parts.forEach((part,i)=>{
      const p=add(mesh.center,mul(part.shift,spread?1:0))
+     if(textured){
+       const art=artwork[i]
+       gl.uniform1i(uniform('painted'),art?1:0)
+       if(art){
+          gl.bindTexture(gl.TEXTURE_2D,art.texture)
+          gl.bindBuffer(gl.ARRAY_BUFFER,art.buffer)
+          gl.enableVertexAttribArray(coords)
+          gl.vertexAttribPointer(coords,2,gl.FLOAT,false,0,0)
+       }else gl.disableVertexAttribArray(coords)
+     }
      gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i])
      gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0)
      gl.vertexAttribPointer(norm,3,gl.FLOAT,false,24,12)
@@ -70,7 +117,10 @@ export function glScene(canvas:HTMLCanvasElement,mesh:Mesh){
      gl.drawArrays(gl.TRIANGLES,0,part.data.length/6)
    })
  }
- const clean=()=>{buffers.forEach(buf=>gl.deleteBuffer(buf));gl.deleteProgram(pr);gl.deleteShader(vs);gl.deleteShader(fs)}
+ const clean=()=>{
+   if(textured)gl.disableVertexAttribArray(coords)
+   for(const item of artwork)if(item){gl.deleteBuffer(item.buffer);gl.deleteTexture(item.texture)}
+   buffers.forEach(buf=>gl.deleteBuffer(buf));gl.deleteProgram(pr);gl.deleteShader(vs);gl.deleteShader(fs)}
  return {draw,clean}
 }
 // Software rasterizer keeps end inspection available with GPU disabled.
@@ -98,12 +148,24 @@ export function software(canvas:HTMLCanvasElement,mesh:Mesh){
       const n=(j:number)=>v(a[i+3],a[i+4],a[i+5],j)
       const light=.54+.5*Math.max(0,-.4*n(0)+.7*n(1)+.5*n(2))+.12*Math.max(n(0),0)
       const rgb=part.ink.map(c=>255*c*light)
+      const uv=part.art?.uv,at=i/3
       for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
         const dx=x-p.x,dy=y-p.y,s=(by*dx-bx*dy)/den,t=(ax*dy-ay*dx)/den
         if(s<0||t<0||s+t>1)continue
         const ix=y*W+x,h=p.z+(q.z-p.z)*s+(r.z-p.z)*t
         if(h<=z[ix])continue
-        z[ix]=h;f.data[ix*4]=rgb[0];f.data[ix*4+1]=rgb[1];f.data[ix*4+2]=rgb[2];f.data[ix*4+3]=255
+        z[ix]=h
+        if(uv){
+           const u=(1-s-t)*uv[at]+s*uv[at+2]+t*uv[at+4],v=(1-s-t)*uv[at+1]+s*uv[at+3]+t*uv[at+5]
+           if(u>=0&&u<1&&v>=0&&v<1){
+              const {width,height,pixels}=part.art!.texture
+              const j=4*(Math.floor(v*height)*width+Math.floor(u*width)),mix=pixels[j+3]/255
+              for(let c=0;c<3;c++)f.data[ix*4+c]=rgb[c]*(1-mix)+pixels[j+c]*mix*light
+              f.data[ix*4+3]=255
+              continue
+           }
+        }
+        f.data[ix*4]=rgb[0];f.data[ix*4+1]=rgb[1];f.data[ix*4+2]=rgb[2];f.data[ix*4+3]=255
       }
     }
   }

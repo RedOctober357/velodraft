@@ -210,6 +210,61 @@ def guide_check(rows, data, packet):
     print("PASS 16 closed STL halves, 5760 rim samples, raw marks, bands, cards and combined packet")
 
 
+def job_check(rows, read):
+    """Check the combined work packet independently of the layout engine."""
+    stock = list(csv.DictReader(read("Moving-arm-stock.csv").decode("utf-8-sig").splitlines()))
+    parts = [r for r in stock if r["Start on bar mm"]]
+    require(len(stock) == 7 and len(parts) == 4, "Four moving blanks plus three unassigned main tubes")
+    samples = [r for r in rows if r["Record"] == "Tube"]
+    for paper in ("Letter", "A4"):
+        source = PdfReader(io.BytesIO(read("Moving-arms-"+paper+".pdf")))
+        doc = PdfReader(io.BytesIO(read("Moving-arm-job-"+paper+".pdf")))
+        require(len(doc.pages) == 30, "Whole arm job")
+        number = {page.indirect_reference.idnum: n for n, page in enumerate(doc.pages, 1)}
+        for i, page in enumerate(doc.pages):
+            refs = [link.get_object() for link in page.get("/Annots", [])]
+            dests = [number[obj["/Dest"][0].idnum] for obj in refs]
+            require(dests == ([2, 3, 5, 7, 13, 19, 25] if not i else [1]), "Packet navigation")
+        cover = doc.pages[0].extract_text()
+        layout = doc.pages[3].extract_text()
+        require("2 bars 3 unresolved" in cover and "Layout kerf 2.13 mm" in layout, "Rack status")
+        require("Portrait" in doc.pages[4].extract_text() and
+                "Landscape" in doc.pages[5].extract_text(), "Both calibration pages")
+        finish = 0
+        for i, (stock_row, arm) in enumerate(zip(parts, samples)):
+            code, hand = arm["Arm"], arm["Hand"]
+            a, b = code
+            label = code + ("D" if hand == "Drive" else "N")
+            order = (b + " -> " + a) if i in (0, 3) else (a + " -> " + b)
+            offset = 6 + i*6
+            traveler = doc.pages[offset].extract_text()
+            require("SHOP-19-"+label in traveler and "Mill "+order in traveler and
+                    "Raw "+a+" zero" in traveler, "Raw edge remains fixed after swapping ends")
+            require(stock_row["Tube"] == code+" · "+hand and stock_row["Feed end"] == a and
+                    stock_row["Start letter"] == a and stock_row["Finish letter"] == b, "Hand and stock labels")
+            kerf = float(stock_row["Layout kerf mm"])
+            raw = float(stock_row["Blank mm"])
+            start = float(stock_row["Start on bar mm"])
+            close(kerf, math.ceil(float(stock_row["Kerf mm"])*100)/100, "Conservative kerf")
+            close(raw, math.ceil(float(arm["Blank mm"])*100)/100, "Rough cut rounds up")
+            close(raw, float(arm["Rough cut mm"]), "Arm table and rack agree")
+            close(start, finish+kerf if i%2 else 0, "Start measured from usable edge")
+            finish = float(stock_row["Finish on bar mm"])
+            close(finish-start, raw, "Actual assigned length")
+            require(f"{a} {start:.2f} {b} {finish:.2f} {raw:.2f}" in layout and
+                    f"Rough cut {raw:.2f} mm" in traveler, "Cut map and work traveler agree")
+            if i%2:
+                require(f"Remnant {990-finish-kerf:.2f}" in layout, "Remnant accounts for the tail cut")
+            for j in range(3):
+                src = Tile(source.pages[i*4+1+j])
+                page = doc.pages[offset+3+j]
+                actual = Tile(page)
+                require(src.clip == actual.clip and src.paths == actual.paths,
+                        "Combining sheets changed the physical strip or wrap")
+                require("PRINT 100%" in page.extract_text(), "Scale reminder on each template")
+        print("PASS", paper, "30 sheets, 36 links, 4 ordered travelers, 2 bars and 12 exact 1:1 template pages")
+
+
 def check_source(read):
     rows = list(csv.DictReader(read("Moving-arms.csv").decode("utf-8-sig").splitlines()))
     cad = ezdxf.read(io.StringIO(read("Moving-arms.dxf").decode("cp1252"), newline=None))
@@ -218,6 +273,7 @@ def check_source(read):
         check(rows, pdf, cad)
     packet = PdfReader(io.BytesIO(read("Moving-arm-packet-Letter.pdf")))
     guide_check(rows, read("Moving-arm-guides.zip"), packet)
+    job_check(rows, read)
 
 
 if __name__ == "__main__":

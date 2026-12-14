@@ -10,7 +10,7 @@ pub fn style()->Value{
     json!({"frame":"#e46532","accent":"#253441","fork":"#e46532","tire":"#232832","sidewall":"#be9061",
         "rim":"#252e39","ink":"#fff7e8","wordmark":"STRATO","finish":"solid","decalSize":22,"decalOffset":50,
         "surface":"satin","stripeColor":"#f7f3df","stripeAt":71,"stripeWidth":8,"stripeType":"double",
-        "decalAngle":0,"decalWidth":100,"decalStyle":"italic","topLabel":"","topSize":12,"topAt":65,"fadeAt":50,
+        "decalArt":null,"decalHeight":22,"decalMode":"text","decalAngle":0,"decalWidth":100,"decalStyle":"italic","topLabel":"","topSize":12,"topAt":65,"fadeAt":50,
         "paintTubes":{},"bar":"#232832","saddle":"#232832","post":"#333a45","tape":"#252e39","silver":"#b2bfcb","spoke":"#77828d"})
 }
 pub fn new_doc(name:&str,design:&Design)->Value{
@@ -182,6 +182,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
             if !(color.len()==7&&color.starts_with('#')&&color[1..].bytes().all(|b|b.is_ascii_hexdigit())){doc["style"][k]=sample.clone();}
         }
     }
+    crate::decal::verify(&doc["style"])?;
     if let Some(colors)=doc["style"]["paintTubes"].as_object_mut(){
         colors.retain(|key,val| ["ht","st","dt","tt","cs","ss","brace","bb","cbr","sbr"].contains(&key.as_str()) &&
             val.as_str().is_some_and(|s|s.len()==7&&s.starts_with('#')&&s[1..].bytes().all(|b|b.is_ascii_hexdigit())));
@@ -369,7 +370,18 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     crate::fork::sync(&mut doc,patch)?;
     if let Some(value)=patch.get("linkage"){crate::linkage::editing::merge_spec(&mut doc,value)?;}
     for key in ["name","notes","revision"]{if let Some(value)=patch.get(key){doc[key]=value.clone();}}
-    if let Some(v)=patch.get("style"){copy_known(&mut doc["style"],v,&style())?;}
+    if let Some(v)=patch.get("style"){
+        let mut fields=v.clone();
+        if let Some(svg)=fields.as_object_mut().and_then(|m|m.remove("decalSvg")){
+            if fields.get("decalArt").is_some(){return Err("Use decalSvg alone to supply the artwork.".into())}
+            let (art,mode)=if svg.is_null(){(Value::Null,"text")}else{
+                (crate::decal::import(&json!({"text":svg,"name":"Decal.svg"}))?,"original")
+            };
+            fields["decalArt"]=art;
+            if fields.get("decalMode").is_none(){fields["decalMode"]=json!(mode)}
+        }
+        copy_known(&mut doc["style"],&fields,&style())?;
+    }
     let doc=normalize(doc)?;
     let result=solve_doc(&doc)?;
     crate::linkage::editing::locked(previous,&doc,&result)?;

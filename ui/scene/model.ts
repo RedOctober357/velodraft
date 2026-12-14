@@ -6,7 +6,7 @@ import {crossPoint,formed,mixCross} from '../sections'
 import {gauge} from '../stock'
 import {crossBridge} from '../shop'
 import {pt,add,sub,dot,len,dist,mul,unit,perp,mid,O,cos,sin,clamp,along} from '../math'
-import {Chunk} from './render'
+import type {Chunk,Texture} from './render'
 export const X=pt(1,0),Y=pt(0,1),Z=pt(0,0,1)
 export const cross=(a:V,b:V)=>pt(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x)
 export const reject=(u:V,n:V)=>sub(u,mul(n,dot(u,n)))
@@ -45,6 +45,8 @@ export const ends=(tube:TubeModel,pats:Pattern[])=>{
 
 export class Shell{
  private triangles=new Map<string,number[]>()
+ private surfaces:Chunk[]=[]
+ surface(c:Chunk){this.surfaces.push(c)}
  private bin(name:string){
    let batch=this.triangles.get(name)
    if(!batch){batch=[];this.triangles.set(name,batch)}
@@ -74,7 +76,7 @@ export class Shell{
      this.tri(col,p[k],p[i],a);this.tri(col,q[i],q[k],b)
    }
  }
- parts():Chunk[]{return [...this.triangles].map(([col,items])=>({data:new Float32Array(items),shift:O,ink:RGB(col)}))}
+ parts():Chunk[]{return [...this.triangles].map<Chunk>(([col,items])=>({data:new Float32Array(items),shift:O,ink:RGB(col)})).concat(this.surfaces)}
 }
 export const tubeDir=(tube:TubeModel,i:number)=>{
  const u=tube.stations
@@ -109,7 +111,7 @@ export function skinPoint(base:ReturnType<typeof section>,edge:Pattern|Rim|undef
  return {face,center,box,c,s,u,v,distance}
 }
 export function member(shell:Shell,scene:Scene,id:string,options:{
-  move?:(p:V)=>V,patterns?:Pattern[],fitted?:boolean,tone?:string,mark?:boolean,low?:boolean,wall?:boolean,start?:number,end?:number
+  move?:(p:V)=>V,patterns?:Pattern[],decal?:Texture,fitted?:boolean,tone?:string,mark?:boolean,low?:boolean,wall?:boolean,start?:number,end?:number
 }={}){
  const tube=scene.s.tubes[id]
  const t=profile(scene.doc.design,id)
@@ -119,16 +121,29 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
  const tone=options.tone||color.aluminum
  const atA=options.start??0,atB=options.end??tube.length
  const inner=options.wall!==false
- const n=tube.stations.some(formed)?(options.low?144:240):(options.low?72:180)
+ const compactRim=(a&&'depths' in a)||(b&&'depths' in b)
+ const n=compactRim&&!options.low?144:tube.stations.some(formed)?(options.low?144:240):(options.low?72:180)
  const highA=a?.hi??atA,lowB=tube.length-(b?.hi??tube.length-atB)
  if(atB-atA<.0001||highA>=lowB)return
  const step=360/n
+ const style=scene.doc.style,art=style.decalArt
+ const transfer=options.decal&&art?{
+    shell:new Shell(),uv:[] as number[],texture:options.decal,center:tube.length*style.decalOffset/100,
+    h:style.decalHeight,w:style.decalHeight*art.view[2]/art.view[3],
+    c:cos(style.decalAngle),s:sin(style.decalAngle)
+ }:null
  const create=(d:number,p?:Pattern|Rim,endB=false)=>{
     const base=section(tube,d)
     const outer:V[]=[],inside:V[]=[]
+    const radius:V[]=[],run:number[]=[],across:number[]=[],uv:number[][]=[]
     for(let i=0;i<n;i++){
        const {face,center,box,c,s,u,v,distance}=skinPoint(base,p,endB,i,n)
        outer.push(face)
+       if(transfer&&i<=n/2){
+          radius.push(sub(face,center))
+          run.push(d+distance-transfer.center)
+          across.push(i?across[i-1]+dist(radius[i-1],radius[i]):0)
+       }
        if(inner){
          const g=gauge(t,tube,d+distance)
          if(box){
@@ -140,7 +155,13 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
          }
        }
     }
-    return options.move?{outer:outer.map(options.move),inside:inside.map(options.move)}:{outer,inside}
+    // Zero lies on the drive-facing generator. Measure around the actual
+    // section, not across its chord. This follows tapers and bent down tubes.
+    if(transfer)for(let i=0;i<=n/2;i++){
+       const x=run[i],y=across[n/4]-across[i],{c,s,w,h}=transfer
+       uv.push([.5+(x*c+y*s)/w,.5-(y*c-x*s)/h])
+    }
+    return options.move?{outer:outer.map(options.move),inside:inside.map(options.move),uv}:{outer,inside,uv}
  }
  const start=create(atA,a),finish=create(atB,b,true)
  if(inner){shell.join(start.inside,start.outer,color.edge);shell.join(finish.outer,finish.inside,color.edge)}
@@ -171,7 +192,14 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
  const link=(next:ReturnType<typeof create>,at:number)=>{
    const inside=(at+from)/2
    const band=marks.some(([x,y])=>inside>x&&inside<y)
-   shell.join(old.outer,next.outer,i=>{const c=stripe(i);return band&&c===tone?color.band:c})
+   if(transfer){
+      for(let i=0;i<n;i++){
+         const j=(i+1)%n,near=i<n/2
+         const target=near?transfer.shell:shell
+         target.quad(tone,old.outer[i],old.outer[j],next.outer[j],next.outer[i])
+         if(near)transfer.uv.push(...old.uv[i],...old.uv[j],...next.uv[j],...next.uv[j],...next.uv[i],...old.uv[i])
+      }
+   }else shell.join(old.outer,next.outer,i=>{const c=stripe(i);return band&&c===tone?color.band:c})
    if(inner)shell.join(next.inside,old.inside,color.inside)
    old=next;from=at
  }
@@ -179,5 +207,6 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
    if(at>from+.0001&&at<lowB-.0001)link(create(at),at)
  }
  link(finish,lowB)
+ if(transfer)shell.surface({...transfer.shell.parts()[0],art:{texture:transfer.texture,uv:new Float32Array(transfer.uv)}})
 }
 

@@ -110,6 +110,19 @@ async def run(exe):
                 base=start["measurements"]["reach"]
                 g=(await call('get_design',group='g'))["g"]
                 assert (await call('get_design',group='hoods'))['hoods']==[]
+                style=(await call('get_design',group='style'))['style']
+                stamp={'style':{'decalSvg':'<svg viewBox="0 0 80 8"><path d="M0 0L1 3L4 3Z"/></svg>','decalHeight':23,'decalOffset':52}}
+                proof=(await call('preview_changes',patch=stamp))['downTubeDecal']
+                assert proof['artChanged'] and proof['widthMm']==230 and proof['fromBbPercent']==52
+                assert (await call('get_design',group='style'))['style']==style
+                await call('patch_design',patch=stamp)
+                art=(await call('get_design',group='style'))['style']
+                assert art['decalArt']['root']['children'][0]['tag']=='path' and art['decalMode']=='original' and 'decalSvg' not in art
+                await call('patch_design',patch={'style':{'decalSvg':'<svg viewBox="0 0 1 1"><script/></svg>'}},fail=True)
+                assert (await call('get_design',group='style'))['style']==art
+                assert (await call('preview_changes',patch={'style':{'decalSvg':None}}))['downTubeDecal']['widthMm'] is None
+                await call('undo_change')
+                assert (await call('get_design',group='style'))['style']==style
                 weights=await call('get_design',group='weights')
                 estimate=weights['estimate']
                 assert weights['weights']=={} and weights['unit']=='g'

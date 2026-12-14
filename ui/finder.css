@@ -29,4 +29,10 @@
 .finderEmpty{text-align:center;flex:1;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .finderEmpty>svg{color:var(--muted)}
 .finderEmpty>div{display:flex;gap:8px;margin-top:13px}
-@media(max-width:1040px),(max-height:800px){.finderPane{padding:18px 22px}.finderStep{margin-top:12px}.finderStep p,.finderPane>p{font-size:12.5px}.finderTop{min-height:46px}.finderTop input{height:34px}.toolList button{padding:9px 8px}}
+@media(max-width:1040px),(max-height:800px){.finderPane{padding:18px 22px}.finderStep{margin-top:12px}.finderStep p,.finderPane>p{font-size:12.5px}.finderTop{min-height:46px}.finderTop input{height:34px}.toolList button{padding:9px 8px}}.finderMap{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--stroke);padding:7px 10px;border-radius:8px;color:var(--blue);font-size:12px;font-weight:600}
+.familiarTools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.familiarTools button{display:flex;align-items:center;justify-content:space-between;text-align:left;border:1px solid var(--stroke);background:var(--paper);color:var(--ink);font-size:13px;font-weight:635;border-radius:10px;padding:10px 13px;line-height:1.35}
+.familiarTools small{display:block;color:var(--muted);font-weight:450;margin-top:2px;font-size:11.5px}
+.familiarTools svg{color:var(--blue)}
+.familiarTools button:hover,.finderMap:hover{background:var(--tint);border-color:var(--blue)}
+@media(max-width:760px){.familiarTools{grid-template-columns:1fr}}

@@ -12,6 +12,10 @@ type Lesson=[string,string,string,string,Step,Step,Step,string]
 type Result={key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
+ familiar:'bikecad shortcuts bikecad pro bcad workflow new to velodraft coming from bike cad file open import where familiar',
+ decal:'svg logo decal decals down tube downtube artwork graphics paint sticker import upload custom wordmark lettering branding design',
+ armRehearse:'moving arm tube bend step rotation clock stripe direction bender preview',armLengths:'arm moving rough length tip stock diameter feed rough cut letters',
+ armStock:'moving arms shared bar stock planner kerf fit raw supplier lot matching',armJob:'moving arms job traveler traveler templates operation sheets batch print order rework',
  frontFit:'why front constraint cockpit hands reach stack bar height',
  forkBuild:'unicrown fork blade steerer segmented custom rake drop crown fork ends',forkJig:'cobra creator fork fixture jig parallel fork axle crown offset',
  forkBends:'rake bend left right fork dies toob bender shoulder',forkMarks:'mill notching fork blade roll drive straight stripes rotate vise',
@@ -49,14 +53,14 @@ const aliases:Record<string,string>={
  three:'3d orbit rotate spinning spatial frame assembly',post:'oneup dropper insertion travel stop v3 seatpost diameter',bars:'oneup cockpit grip stem backsweep rise trim width handlebars',
  sag:'fork sag compress bottom out travel',gap:'clearance overlap closest tire chainring crank hits rubs collision tyre tire clearance',
  relief:'chainstay seatstay dimple carve cutout cope scallop tire crank chainring bend curved notch diameter width depth',
- routes:'internal hose brake routing external fittings clamps dropper holes frame bag single boss zip tie mark',mounts:'bottle water cage rivnut mounting bosses cargo place drill hole',cs:'bend start distance mark feed bend end chainstay length straight',ss:'seatstay views rear triangle orientation left right projection',installed:'section installed cross section tire pair',
+ routes:'internal hose brake routing external fittings clamps dropper holes frame bag single boss zip tie mark',mounts:'bottle water cage rivnut mounting bosses cargo place drill hole',cs:'chain stay bends bend marks rotations chainstays bend start distance mark feed bend end chainstay length straight',ss:'seat stay bends seatstays marks rotations seatstay views rear triangle orientation left right projection',installed:'section installed cross section tire pair',
  dies:'die radius cobra toob bender tools die library defaults bend radius groove',test:'springback compensate overbend calibrate angle pointer offcut bend allowance',
  bend:'rehearse rotate rotation bend sequence roll turn bender marks index directions die clock',feed:'reverse stock direction bender from b rotate', 
  'stay-pdf':'print chainstay seatstay stay drawing pdf full size tile map 1 1 actual',
  'mill-a':'mill angle 87 3 degrees square negative bridgeport notch miter mitre tilt upside down cutter single double stripe', 
  passes:'pass order check my marks upside down end for end orientation which way clock stripes tilt rotation Bridgeport relief roll',
  'mill-b':'flip upside down reversed other end miter mitre turn head tube top tube spindle',clock:'bb seat tube relief second pass notch end view cut clock rotation down tube',
- wrap:'notch miter paper template taped wrap print cutout continuous full length both ends one piece strip',guide:'stl 3d print tracing guide notch miter collar fit ring template sleeve',
+ wrap:'miter templates mitre template tube miters tube mitres templates fishmouth coping notch miter paper template taped wrap print cutout continuous full length both ends one piece strip',guide:'stl 3d print tracing guide notch miter collar fit ring template sleeve',
  slider:'axle dropouts dso 22 sliding slot paragon tension single speed gear belt',flange:'round hood flange pad ends dropout seatstay',
  jig:'jig creator cobra independent level xy anvil arctos sputnik pithy engin benchmark axis readings axle center tooling spacer adapter',profiles:'fixture calibration custom jig scale offset custom zero',
  slayer:'cobra stay slayer chainstay seatstay notch bridgeport axle rod pointer offset plate kurt vise grabber spacer pin',saws:'taper effective angle hole saw cutter stock rack file diameter',packet:'workshop packet all reports print book mass batch combined setup ctrl shift p',backup:'backup restore transfer setup shop equipment settings',codex:'ai mcp server proposal share codex chatgpt'
@@ -68,6 +72,11 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  familiar:['Open file',()=>{v.dismiss();void v.open()}],
+  decal:['Open decals',()=>{panel('Finish');v.setSub('find-decal')}],
+  armRehearse:['Open arms',()=>{page('Suspension');v.setSub('suspension-members')}],
+  armLengths:['Tube lengths',()=>dialog('lengths','BC-N')],
+  armStock:['Bar layout',()=>dialog('rack','cuts')],armJob:['Fabrication',()=>dialog('traveler')],
   forkBuild:['Fork builder',()=>page('Fork builder')],
   forkJig:['Fork jig',()=>{page('Fork builder');v.setSub('find-fork/jig')}],
   forkBends:['Blade records',()=>{page('Fork builder');v.setSub('find-fork/bench')}],
@@ -146,6 +155,11 @@ const actions=(v:Studio)=>{
  add('fork-builder','Fork builder','rigid custom fork unicrown steerer crown blades segmented lugged socket cobra jig axle barrel length fork legs rake','Design  /  Fork builder','Lay out a rigid fork, check the tire and print the fork jig and blade drawings.',()=>page('Fork builder'))
  add('cable-editor','Cable routing','brake hoses cable shift wire guides ports line path draw dropper routing','Design  /  Cable routing','Place points on the bike and check the route through travel.',()=>page('Cable routing'))
  add('parts','Set up a drivetrain','gear crank 8 bolt cranks chainline chain ring cassette transmission eagle gx x0 xx wireless shift AXS Di2 derailleur cable wired XPLR','Design  /  Parts','Choose chainring and crank dimensions, then review ring clearance on the drive side.',()=>{panel('Parts');v.setTopic('Drivetrain')})
+ add('cut-preview','Inspect cuts in 3D','mitered mitred joints fishmouth end view both ends 3d connection receiver tube edges show hide isolated assembly','Design  /  Tubes  /  Inspect cuts in 3D','Choose A or B, turn the cut and show its receiver. A held cut stays square until its geometry is resolved.',()=>{
+    panel('Tubes')
+    v.setId(v.s.tubes[v.id]&&(v.s.tubes[v.id].target_a||v.s.tubes[v.id].target_b)?v.id:v.g.topPresent?'tt':'st')
+    v.setSub('tube-only');v.setView('spatial')
+ },'Inspect cuts')
  add('paint','Change paint and finishes','finish color paint decals logo','Design  /  Finish','Choose colors for the frame and components. Review the side view before exporting the drawing.',()=>panel('Finish'))
  add('draw','Annotate the drawing','dimensions labels notes annotation reference photo drawing','Design  /  Drawing','Set drawing annotations and reference points. Check your dimensions before exporting.',()=>panel('Drawing'))
  add('lengths','Tube lengths','miter to miter tip to tip overall root length finished cut rough blank chord developed tube dimension measurements','Workshop  /  Tubes','Compare the developed, miter, tip, straight-line and rough lengths for every installed tube.',()=>dialog('lengths',v.page==='Notching'?v.notch:v.page==='Stays'?v.stay:v.id))
@@ -176,13 +190,14 @@ function score(row:Result,q:string){
 export function Finder(){
  const v=useV(),[query,search]=useState(''),[index,set]=useState(0)
  const input=useRef<HTMLInputElement>(null),menu=useRef<HTMLDivElement>(null)
- const normalized=plain(query).replace(/\s+/g,' ').trim()
- const results=actions(v).map(row=>({row,weight:score(row,normalized)})).filter(x=>x.weight>=0).sort((a,b)=>b.weight-a.weight).map(x=>x.row)
+ const normalized=plain(query).replace(/\s+/g,' ').trim().replace(/^bike cad\b/,'bikecad').replace(/^bikecad (?:pro )?(?!(?:shortcuts|pro)$)/,'')
+ const tools=actions(v)
+ const results=tools.map(row=>({row,weight:score(row,normalized)})).filter(x=>x.weight>=0).sort((a,b)=>b.weight-a.weight).map(x=>x.row)
  const selected=results[index],lesson=selected?.extra
  const change=(q:string)=>{search(q);set(0)}
  useEffect(()=>{input.current?.focus()},[])
  useEffect(()=>{menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})},[index,normalized])
- const exercise=({movingArms:'Moving arm practice',armBends:'Moving arm practice',armEnds:'Moving arm practice',armGuides:'Moving arm practice',raceFit:'Hardware practice',axleFit:'Hardware practice',threadFit:'Hardware practice',rockerWindow:'Rocker practice',pivotBoard:'Horst practice',pivotMeasure:'Horst practice',traceGraph:'Horst practice',shockFit:'Rocker practice',rockerPair:'Rocker practice',rockerStack:'Rocker practice',bearingStudy:'Rocker practice',packetCheck:'Rocker practice',forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
+ const exercise=({armRehearse:'Moving arm practice',armLengths:'Moving arm practice',armStock:'Moving arm practice',armJob:'Moving arm practice',movingArms:'Moving arm practice',armBends:'Moving arm practice',armEnds:'Moving arm practice',armGuides:'Moving arm practice',raceFit:'Hardware practice',axleFit:'Hardware practice',threadFit:'Hardware practice',rockerWindow:'Rocker practice',pivotBoard:'Horst practice',pivotMeasure:'Horst practice',traceGraph:'Horst practice',shockFit:'Rocker practice',rockerPair:'Rocker practice',rockerStack:'Rocker practice',bearingStudy:'Rocker practice',packetCheck:'Rocker practice',forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
  const files=v.state.exercises??['Pine Ridge 29','Slider practice']
  const practice=async(exercise:string)=>{
     try{const f=await rpc<FileResult>('practice',{exercise});v.launch(f)}catch(e){v.problem(e)}
@@ -203,6 +218,7 @@ export function Finder(){
  </>}>
  <div className="finderTop">
   <Search size={18}/><input type="text" aria-label="Search tools and instructions" ref={input} placeholder="Try “bend start”, “upside down” or “OneUp”" value={query} onChange={e=>change(e.target.value)} onKeyDown={onKey} role="combobox" aria-controls="toolList" aria-expanded="true" aria-autocomplete="list" aria-activedescendant={selected?'found-'+selected.key:undefined}/>
+  {!query&&<button className="finderMap" onClick={()=>{change('BikeCAD');input.current?.focus()}}>BikeCAD shortcuts <ArrowRight size={13}/></button>}
   {query&&<IconButton title="Clear search" icon={X} onClick={()=>{change('');input.current?.focus()}}/>}
   <span aria-live="polite">{results.length} {results.length===1?'tool':'tools'}</span>
  </div>
@@ -216,11 +232,26 @@ export function Finder(){
     <article className="scroll finderPane" key={selected.key}>
      <div className="overline">{selected.label}</div>
      <h2>{selected.title}</h2>
-     {lesson&&<div className="practiceCue"><BookOpen size={13}/>{exercise} · Example only. Read your values in the tool.</div>}
+     {lesson&&selected.key!=='familiar'&&<div className="practiceCue"><BookOpen size={13}/>{exercise} · Example only. Read your values in the tool.</div>}
      <p>{selected.desc}</p>
-     {lesson&&<>{(lesson.slice(4,7) as Step[]).map(([title,detail],n)=><div className="finderStep" key={title}><b>{n+1}</b><div><h3>{title}</h3><p>{detail}</p></div></div>)}
+     {selected.key==='familiar'&&<div className="familiarTools">{[
+        ['geo','Frame dimensions','Geometry'],
+        ['tubeTable','Tube lengths','Tubes'],
+        v.doc.design.linkage?['movingArms','Moving tubes','Suspension → Arms']:['cs','Chainstay bends','Stays → Bends'],
+        v.doc.design.linkage?['armJob','Arm jobs','Fabrication']:['ss','Seatstay bends','Stays → Bends'],
+        ['wrap','Miter templates','Notching → Paper wrap'],
+        ['operator','Hole saw angles','Notching → Mill setup'],
+        ['jig','Frame jig','Fixture'],
+        ['packet','Print drawings','Print packet'],
+        ['decal','Down tube decal','Finish → Decals'],
+        ['routeSketch','Hoses and guides','Cable routing']
+     ].map(([key,name,place])=><button key={key} onClick={()=>tools.find(t=>t.key===key)?.run()}>
+       <span>{name}<small>{place}</small></span><ArrowRight size={14}/>
+     </button>)}</div>}
+     {lesson&&selected.key!=='familiar'&&<>{(lesson.slice(4,7) as Step[]).map(([title,detail],n)=><div className="finderStep" key={title}><b>{n+1}</b><div><h3>{title}</h3><p>{detail}</p></div></div>)}
      <div className="finderNote">{lesson[7]}</div></>}
-     {v.state.hasExamples&&<div className="finderPractice"><span>Practice with a copy</span>
+     {lesson&&selected.key==='familiar'&&<div className="finderNote">{lesson[7]}</div>}
+     {v.state.hasExamples&&selected.key!=='familiar'&&<div className="finderPractice"><span>Practice with a copy</span>
      {[...new Set([exercise,...files])].filter(file=>files.includes(file)).map(file=><button key={file} className="textlink" onClick={()=>practice(file)}><FilePlus2 size={15}/>{file}</button>)}</div>}
     </article>
   </div>:<div className="finderEmpty"><Search size={27}/><h3>No matching tools</h3><p>Try a shorter phrase or choose one of these topics.</p>

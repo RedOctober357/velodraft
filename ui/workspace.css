@@ -61,7 +61,7 @@
 .workspace .inspecttitle h2{font-weight:670;font-size:19px;letter-spacing:-.53px}
 .workspace .unitchip{background:var(--base);border:1px solid var(--stroke);color:var(--muted);border-radius:7px;padding:3px 7px}
 .workspace .inspector>.scroll{padding:1px 9px 12px 13px;scrollbar-gutter:stable}
-.workspace .inspector>.scroll>.section,.workspace .inspector .partsFields>.section{background:var(--base);border:1px solid var(--stroke);border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow);padding:0 14px}
+.workspace .inspector>.scroll>.section,.workspace .inspector .decalGroup>.section,.workspace .inspector .partsFields>.section{background:var(--base);border:1px solid var(--stroke);border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow);padding:0 14px}
 .workspace .inspector .sectiontoggle{font-size:13.25px;letter-spacing:-.17px;font-weight:655}
 .workspace .sectiontitle{min-height:43px}
 .workspace .sectionbody{gap:7px;padding-bottom:14px}
@@ -196,7 +196,7 @@
  .workspace .overview .metric{padding-left:12px}
  .workspace .inspecttitle{padding-left:17px}
  .workspace .inspector>.scroll{padding-left:9px;padding-right:6px}
- .workspace .inspector>.scroll>.section,.workspace .inspector .partsFields>.section{padding-inline:12px}
+ .workspace .inspector>.scroll>.section,.workspace .inspector .decalGroup>.section,.workspace .inspector .partsFields>.section{padding-inline:12px}
  .reportCard{padding:16px 18px}
 }
 @media(max-width:1190px){
@@ -206,7 +206,7 @@
  .workspace .overview .metric{padding:0 5px 0 10px}
  .workspace .overview .metric span{font-size:11px}
  .workspace .overview .metric b{font-size:16px}
- .workspace .inspector>.scroll>.section,.workspace .inspector .partsFields>.section{padding-inline:10px}
+ .workspace .inspector>.scroll>.section,.workspace .inspector .decalGroup>.section,.workspace .inspector .partsFields>.section{padding-inline:10px}
  .workspace .inspector .sectiontoggle{font-size:12.75px}
  .reportDesk{padding:18px}
  .reportBoard,.reportColumn{gap:13px}
@@ -283,3 +283,6 @@
 .reprintEmpty>svg{width:32px;height:32px;color:var(--blue);stroke-width:1.65}
 .reprintEmpty h3{font-size:19px;letter-spacing:-.035em}
 .reprintEmpty p{max-width:365px;color:var(--muted);font-size:13px;line-height:1.6}
+.decalBadge{display:flex;align-items:center;gap:8px;min-width:0}
+.decalBadge svg{flex:0 0 82px;width:82px;height:42px;border-radius:7px;padding:5px}
+.decalBadge span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink);font-size:12px}

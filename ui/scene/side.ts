@@ -36,5 +36,5 @@ export function fittedSide(t:TubeModel,side=1){
 export function sideOrder(g:G,side=1){
  const far=side===1?['ssL','csL']:['ss','cs']
  const near=side===1?['cs','ss']:['csL','ssL']
- return [...far,'ht',...g.stFirst?['st','dt']:['dt','st'],'tt','brace',...near]
+ return [...far,'ht',...(g.stFirst?['st','dt']:['dt','st']),'tt','brace',...near]
 }

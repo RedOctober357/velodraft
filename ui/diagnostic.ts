@@ -1,5 +1,7 @@
 // Runs only for a hidden Windows test launch with an isolated data folder.
 // Exercise the real WebView-to-native bridge, renderer, file IO and exports.
+import type {Decal} from './Decal'
+import {fittedSide} from './scene/side'
 import {report as solveLinkage} from './linkage/connect'
 import {motionSheets} from './linkage/print'
 import {passes,assess} from './passPlan'
@@ -38,6 +40,8 @@ import {readPacketRecord} from './print/pdf'
 export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exercises?:string[],hasGuide?:boolean}={}){
  if(opts.version&&opts.version!==releases[0].version)throw Error('Desktop and release history versions differ.')
  const doc=await rpc<Doc>('new',{bike:'trail',name:'Workshop check'})
+ doc.style.decalArt=await rpc<Decal>('import_decal',{name:'Test.svg',text:'<svg viewBox="0 0 30 10"><path fill="#efefef" d="M0 0H20L0 10Z"/></svg>'})
+ doc.style.decalMode='original'
  const path=await rpc<string>('save',{doc,path:''})
  const read=await rpc<FileResult>('open',{target:path})
  const current=read.doc
@@ -45,6 +49,8 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const next=await rpc<Doc>('update',{doc:current,patch:{revision:'B',g:{reach:454}}})
  await rpc('save',{doc:next,path})
  const repeat=await rpc<FileResult>('open',{target:path})
+ const decal=repeat.doc.style.decalArt?.root.children[0].attrs.fill==='#efefef'&&repeat.doc.style.decalMode==='original'
+ if(!decal)throw Error('SVG decal changed across a save.')
  if(repeat.doc.revision!=='B'||repeat.doc.design.g.reach!==454)throw Error('Second revision mismatch.')
  const versions=await rpc<{id:string,legacy:boolean}[]>('previousList',{path})
  if(versions.length!==1||versions[0].legacy)throw Error('Missing prior file.')
@@ -199,6 +205,11 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ const fittedEnds=Object.values(s.tubes).reduce((n,t)=>{
+     const skin=fittedSide(t)
+     return n+Number(skin.a.length===73)+Number(skin.b.length===73)
+ },0)
+ if(fittedEnds<7)throw Error('Frame miter previews missing.')
+ return {fittedEnds,decal,armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 
