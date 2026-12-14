@@ -5,6 +5,7 @@
 | I want to… | Start here |
 | --- | --- |
 | Install the app or update an older version | [First five minutes](#first-five-minutes) |
+| Locate stay ends on custom hardware | [Dropouts, yokes, side drawings, mesh projection and depth](custom-hardware.md) |
 | Design my own rigid fork | [Crown, blades, Cobra jig and workshop sheets](custom-forks.md) |
 | Find a BikeCAD tool or check the end of a tube | [Task shortcuts and 3D joint inspection](drawing-studio.md) |
 | Put a logo on the frame | [Down tube SVG](drawing-studio.md#add-your-own-down-tube-decal) · [Head badge](drawing-studio.md#apply-a-head-badge) · [Practice artwork](../packaging/Ridge.svg) |
@@ -12,7 +13,7 @@
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [102 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [103 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
 | Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |

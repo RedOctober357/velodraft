@@ -49,6 +49,7 @@ def check_archive(zip_path,scratch):
     print('Extracted package',test)
     assert test['result']=='ready' and test['data']['testReach']==454
     assert abs(test['data']['motionTravel']-139.865)<0.01 and test['data']['motionPages']>=5
+    assert test['data']['hardwarePoints']==4
     assert test['data']['fittedEnds']>=7 and test['data']['decal'] is True and test['data']['badge'] is True
     assert test['data']['manual'] and test['data']['examples']==15 and test['data']['forkPages']>=20 and test['data']['guideKitBytes']>100000
     history=json.loads((root/'ui'/'releases.json').read_text('utf8'))

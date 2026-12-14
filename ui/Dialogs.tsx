@@ -15,6 +15,7 @@ import {ReliefDialog} from './Reliefs'
 import {FittingDialog} from './Routes'
 import {useV} from './studio'
 import {BuildDesk} from './BuildDesk'
+import {HardwarePoints} from './HardwarePoints'
 import {FlangeDialog} from './Flange'
 import {SliderDialog} from './Slider'
 import {nextRevision} from './revisions'
@@ -336,6 +337,7 @@ export function Dialogs(){
   case 'close':case 'discard':return <ExitPrompt/>
   case 'name':return <ProjectDetails/>
   case 'flange':return <FlangeDialog/>
+  case 'hardwarePoints':return <HardwarePoints/>
   case 'slider':return <SliderDialog/>
   case 'printers':return <PrinterProfiles back={()=>v.setModal('settings')} cancel="Settings"/>
   case 'rack':return <StockPlanner/>

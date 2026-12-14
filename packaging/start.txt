@@ -25,6 +25,11 @@ logo, convert text to outlines first. See Quick start.pdf pages 102-104.
 Use Head badge for a separate SVG, PNG, JPEG or WebP mark. Try Crest.svg
 from Samples, then Inspect badge in 3D to see the front of the tube.
 
+Use Stays > Joints > Locate hardware points for custom dropouts and yokes.
+Open a flat drawing or an STL or OBJ projection. Confirm scale and depth.
+The bike saves the attachment dimensions. Check the mating surface separately.
+See Quick start.pdf page 105.
+
 SUSPENSION MOCK-UPS
 
 Open Rocker practice from Ctrl+K. In Suspension > Rockers inspect the two

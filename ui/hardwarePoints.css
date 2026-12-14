@@ -1,0 +1,40 @@
+.hardwareDialog .axleGrid{grid-template-columns:minmax(0,1fr) 340px}
+.hardwareDialog .axleParams{gap:10px}
+.hardwareDialog .axleMain{gap:10px}
+.hardwareDialog .axleParams>*{flex:none}
+.hardwareDialog .axleParams .hint{font-size:12px}
+.hardwareDialog .axleMain .segments{width:min(315px,58%)}
+.hardwareScope{font-weight:610;color:var(--muted);font-size:12px}
+.mapEmpty,.hwPointCanvas{display:flex;flex:1 0 220px;min-height:220px;border:1px solid var(--stroke);border-radius:12px}
+.mapEmpty{min-height:356px;background:var(--paper);align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center}
+.mapEmpty p{max-width:332px;margin:0 18px 6px}
+.mapIcon{color:var(--blue);background:var(--tint);border:1px solid var(--stroke);display:grid;place-items:center;width:68px;height:68px;border-radius:18px}
+.hwPointCanvas{display:block;overflow:auto;scrollbar-width:thin;background:#fff}
+.hwPointCanvas svg{display:block;user-select:none}
+.mapHeader,.mapPrompt{display:flex;align-items:center;gap:7px;font-size:12px}
+.mapHeader b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mapPrompt{font-weight:590;color:var(--blue);gap:6px}
+.mapSteps{display:grid;gap:5px}
+.mapSteps>div{display:flex;align-items:center;gap:6px}
+.mapSteps button:first-child{flex:1;background:var(--base);padding:6px 9px;border:1px solid var(--stroke);border-radius:7px;font-size:12px}
+.mapSteps i{width:19px;height:19px;border-radius:50%;color:white;display:grid;place-items:center;font-size:11px;font-style:normal;font-weight:660}
+.mapSteps button.active{border-color:var(--blue);background:var(--tint);color:var(--blue)}
+.mapOutput{display:grid;gap:7px;font-size:12px;overflow-x:auto}
+.hardwareDialog .mapOutput .table :is(td,th){font-size:12px;padding:6px 8px}
+@media(max-width:1130px){.hardwareDialog .axleGrid{grid-template-columns:minmax(0,1fr) 306px}.hardwareDialog .axleMain .segments{width:56%}}
+@media(max-width:900px){.hardwareDialog .axleGrid{display:block;overflow:auto}.hardwareDialog .axleMain{min-height:430px}.hardwareDialog .hwPointCanvas{flex-basis:320px}.hardwareDialog .axleParams{border-left:0}.hardwareDialog .hardwareScope{white-space:normal}}
+.hardwareDialog .modalFoot .switchrow{width:auto;gap:12px;margin-right:10px}
+.hardwareDialog .hwPointCanvas{flex:0 0 clamp(220px,calc(94vh - 492px),415px)}
+@media(max-width:900px){.hardwareDialog .hardwareScope{display:none}.hardwareDialog .hwPointCanvas{flex-basis:320px}}
+.hardwareDialog .mapHeader .switchrow{width:auto;gap:8px;font-size:12px;margin-right:6px}
+.mapMesh{display:flex;align-items:center;gap:18px;justify-content:space-between}
+.mapMesh .selectfield{gap:14px}
+.mapMesh .switchrow{gap:9px;width:auto}
+.hardwareDialog .hwPointCanvas.meshView{flex-basis:clamp(220px,calc(94vh - 545px),375px)}
+.mapMesh .switchrow{white-space:nowrap;flex:none}
+.hardwareDialog .mapOutput td:has(.numeric){padding-block:3px}
+.hardwareDialog .mapOutput .numeric{justify-content:end}
+.hardwareDialog .mapOutput .numeric>span,.hardwareDialog .mapOutput .well small{display:none}
+.hardwareDialog .mapOutput .well{width:82px;height:27px;background:var(--base)}
+.hardwareDialog .mapOutput .well input{font-size:12px}
+.hardwareDialog .mapOutput td{white-space:nowrap}

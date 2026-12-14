@@ -2,40 +2,13 @@ import React,{useRef,useState} from 'react'
 import {ImagePlus,RefreshCw,Trash2,Box,AlignVerticalJustifyCenter} from 'lucide-react'
 import {useV} from './studio'
 import {Button,NumberBox,Hint,Segment,IconButton} from './Controls'
-import {Decal,Photo,Logo,hasBadge} from './Decal'
+import {Logo,hasBadge} from './Decal'
 import {badgePosition} from './Badge'
 import {clamp,compact} from './math'
 import {tubePaint} from './paint'
-import {rpc,errorText} from './bridge'
+import {errorText} from './bridge'
 
-// Re-encode local photos without names of source folders, EXIF or links.
-// Only validated bitmap formats go to the decoder. SVG uses the native
-// static path importer, including for a file with a misleading extension.
-async function picture(file:File):Promise<Photo>{
- if(file.size>12*1024*1024)throw Error('Choose an image up to 12 MB.')
- const head=new Uint8Array(await file.slice(0,12).arrayBuffer())
- const matches=(offset:number,...bytes:number[])=>bytes.every((v,i)=>head[i+offset]===v)
- const type=matches(0,137,80,78,71,13,10,26,10)?'image/png':matches(0,255,216,255)?'image/jpeg':
-     matches(0,82,73,70,70)&&matches(8,87,69,66,80)?'image/webp':''
- if(!type)throw Error('Choose a static SVG, PNG, JPEG or WebP badge.')
- const source=await createImageBitmap(file.slice(0,file.size,type)).catch(()=>{throw Error('Check the image or export a fresh PNG.')})
- try{
-    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
-    if(!ctx)throw Error('Unable to prepare the image.')
-    const {width:w,height:h}=source
-    if(w<1||h<1||Math.max(w/h,h/w)>100)throw Error('Use a cropped image with a visible badge.')
-    for(let scale=Math.min(1,1200/Math.max(w,h));scale>0;scale*=.75){
-       canvas.width=Math.max(1,Math.round(w*scale))
-       canvas.height=Math.max(1,Math.round(h*scale))
-       ctx.imageSmoothingQuality='high'
-       ctx.drawImage(source,0,0,canvas.width,canvas.height)
-       const png=canvas.toDataURL('image/png').split(',')[1]
-       if(png&&png.length<=1048576)return {png,name:file.name,view:[0,0,canvas.width,canvas.height]}
-       if(Math.max(canvas.width,canvas.height)<200)break
-    }
-    throw Error('Try a smaller badge image.')
- }finally{source.close()}
-}
+import {readLocalArt} from './localArt'
 
 export function HeadBadge(){
  const v=useV(),{doc,s}=v,k=doc.style,t=s.tubes.ht
@@ -48,9 +21,7 @@ export function HeadBadge(){
  const upload=async(f:File)=>{
    report('');lock(true)
    try{
-     const svg=/\.svg$/i.test(f.name)||f.type==='image/svg+xml'
-     if(svg&&f.size>524288)throw Error('Choose an SVG no larger than 512 KB.')
-     const badgeArt=svg?await rpc<Decal>('import_decal',{name:f.name,text:await f.text()}):await picture(f)
+     const badgeArt=await readLocalArt(f)
      const size='fileHeight' in badgeArt?badgeArt.fileHeight:undefined
      await v.patch({style:{badgeArt,badgeMode:'original',badgeHeight:size??auto(badgeArt.view[2]/badgeArt.view[3])}},true,doc)
      v.setModel('bike')

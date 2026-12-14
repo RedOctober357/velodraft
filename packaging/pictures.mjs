@@ -397,6 +397,23 @@ try{
   await choose('Show compared items','Differences',jc)
   await shot('jobCompare')
  })
+ await run('hardwarePoints',async()=>{
+  await click('Stays');await click('Joints');await click('Locate hardware points')
+  await click('Try a practice dropout',dialog)
+  const drawing=dialog.getByLabel('Hardware side drawing')
+  await drawing.waitFor()
+  for(const pair of [[22,40],[49,43],[35,17]]){
+    const [a,b]=await drawing.evaluate((e,[x,y])=>{
+       const point=new DOMPoint(x,y).matrixTransform(e.getScreenCTM())
+       return [point.x,point.y]
+    },pair)
+    await p.mouse.click(a,b)
+  }
+  await field('Chainstay inset',-3.25,dialog)
+  await field('Seatstay inset',1.25,dialog)
+  await dialog.getByRole('switch',{name:'I checked scale, side and depth'}).click()
+  await shot('hardwarePoints')
+ })
  await run('artwork',async()=>{
   await p.keyboard.press('Control+k');await click('BikeCAD shortcuts',dialog)
   await dialog.locator('.familiarTools').waitFor()

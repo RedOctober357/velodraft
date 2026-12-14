@@ -1989,6 +1989,25 @@
           "Replace head badge also accepts a PNG, JPEG or WebP. Use a transparent PNG to keep the frame color visible. One color needs an outlined SVG."
         ],
         "The side drawing shows the visible portion of the badge. This models a decal. Allow for curvature and check an actual badge separately."
+      ],
+      [
+        "hardwarePoints",
+        "Locate hardware points",
+        "Stays  /  Joints  /  Locate hardware points",
+        "Try a practice dropout. For your own hardware, open a side drawing or an STL or OBJ mesh. Choose a projection with the part upright and mounted as it sits on the bike.",
+        [
+          "Check the scale",
+          "Set the direction of the front wheel. Mark a known span or verify the SVG size or mesh units. A circle in a vector drawing can snap to its center."
+        ],
+        [
+          "Pick the attachment points",
+          "Pick the axle, then either stay or both. On a yoke pick the BB and the chainstay socket. Enter the measured depth separately."
+        ],
+        [
+          "Review the change",
+          "Check the new lengths, side, clearance and bends. Apply points updates the bike. Undo restores the previous layout. The source artwork stays local."
+        ],
+        "Only dimensions transfer. Measure the flange in Dropout flange. Check the actual yoke fit by hand. Resolve any layout errors before cutting."
       ]
     ]
   ]

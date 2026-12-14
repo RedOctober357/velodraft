@@ -11,6 +11,7 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 
 - Open Tubes → Inspect cuts in 3D. Turn either end, then show its receiver. The side view, illustration, frame drawings and DXF now use the solved contours at fitted joints.
 - Import a down tube SVG under Finish → Decals. Scale in millimeters, place it from the BB, choose its colors and inspect it on the drive side in 3D. Try Samples / Ridge.svg. Add a separate head badge from Crest.svg or a PNG, JPEG or WebP and check it from the front.
+- In Stays → Joints → Locate hardware points, open a side drawing or project an STL or OBJ. Mark dropout or yoke connections, enter depth and preview tube lengths. Only dimensions transfer. Verify the real flange or socket separately.
 - Press Ctrl+K and choose BikeCAD shortcuts for direct routes to geometry, stay bends, wrap templates, fixture readings and prints.
 - In Moving arm practice rehearse the turn at each bend and check both stripes. Tube lengths, Stock planner, Estimate and the measurements tool now include each moving tube.
 - Start a fabrication job by hand and choose the first end independently of the raw measuring edge. Print the current arm job, stock layout, travelers, templates and guide cards together. Rework warnings repeat on the affected sheets.

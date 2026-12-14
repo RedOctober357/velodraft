@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-Quick-Start-RC19.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 102 lessons follow the Windows RC19 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 103 lessons follow the Windows RC19 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -18,7 +18,7 @@ These 102 lessons follow the Windows RC19 guide. Page numbers refer to **Quick s
 | [Rear ends and fixtures](#chapter-8) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) · [Set independent X and Y](#topic-levelxy) | 61–65 |
 | [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) | 66–76 |
 | [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Shape a moving tube](#topic-movingarms) · [Mark and turn the stock](#topic-armbends) · [Check the straight at the saw](#topic-armends) · [Place both tracing guides](#topic-armguides) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) · [Rehearse the arm bends](#topic-armrehearse) · [Read one length for each side](#topic-armlengths) · [Share a bar between moving arms](#topic-armstock) · [Keep each arm with its job](#topic-armjob) | 77–101 |
-| [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) | 102–104 |
+| [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) · [Locate hardware points](#topic-hardwarepoints) | 102–105 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -1619,6 +1619,24 @@ Start with the Ridge logo on the down tube. Choose Head badge and import Samples
 2. **Check the wrap** — Inspect badge in 3D looks straight at it. Drag to check both edges. Show whole frame brings the rest of the bike into view.
 3. **Try a photo** — Replace head badge also accepts a PNG, JPEG or WebP. Use a transparent PNG to keep the frame color visible. One color needs an outlined SVG.
 
+![Apply a head badge](images/badge.png)
+
 > **Remember** — The side drawing shows the visible portion of the badge. This models a decal. Allow for curvature and check an actual badge separately.
+
+<a name="topic-hardwarepoints"></a>
+
+### Locate hardware points
+
+**Stays → Joints → Locate hardware points** · PDF p. 105 · [Contents](#contents)
+
+Try a practice dropout. For your own hardware, open a side drawing or an STL or OBJ mesh. Choose a projection with the part upright and mounted as it sits on the bike.
+
+1. **Check the scale** — Set the direction of the front wheel. Mark a known span or verify the SVG size or mesh units. A circle in a vector drawing can snap to its center.
+2. **Pick the attachment points** — Pick the axle, then either stay or both. On a yoke pick the BB and the chainstay socket. Enter the measured depth separately.
+3. **Review the change** — Check the new lengths, side, clearance and bends. Apply points updates the bike. Undo restores the previous layout. The source artwork stays local.
+
+![Locate hardware points](images/hardwarePoints.png)
+
+> **Remember** — Only dimensions transfer. Measure the flange in Dropout flange. Check the actual yoke fit by hand. Resolve any layout errors before cutting.
 
 Continue with [connecting Codex](mcp.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).

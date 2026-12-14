@@ -17,6 +17,8 @@
 
 [Drawing tools](drawing-studio.md) add a BikeCAD task finder, fitted tube edges in the drawing, an isolated cut view with optional receivers and separate artwork for a down tube logo and a head badge. [Moving arm jobs](arm-work.md) add bend rehearsal, stock numbers, length summaries, shared bars, costs and per-hand work records. The 30-page sample checks four physical parts against two bars and the 12 full-size sheets in both paper sizes.
 
+[Custom hardware](custom-hardware.md) now accepts side drawings and STL or OBJ projections for dropout and yoke centers. The next step is to place a reusable reference mesh in the bike, with explicit origin axes and mounting depth. Check clearance independently before treating a new receiving surface as a cut target.
+
 Remaining validation includes physical arm fit, measured tooling, transfer placement and independent Linkage X3 readings. The examples are mock-ups. The app does not certify strength or fatigue life.
 
 ## RC18 moving tubes

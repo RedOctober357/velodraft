@@ -12,6 +12,10 @@ Velodraft is a working design tool. It does not implement every BikeCAD feature.
 - The 3D inspection view uses modeled tube paths with schematic components. These are fit and assembly aids. [Moving rear assemblies](suspension.md) use planar mechanisms with lateral hardware envelopes. Arbitrary freeform solid modeling and full-bike 3D interchange remain outside this implementation.
 - Wheel spoke, gearing and rider estimates require verified inputs. The tire envelope smooths over individual knobs. Chainring and crank checks use simplified swept envelopes. Verify runout, steering, flex and dynamic travel separately.
 
+### Dropouts and yokes
+
+[Locate hardware points](custom-hardware.md) transfers centers from a scaled side drawing or STL or OBJ projection. The depth is a separate measurement. Applying the points returns affected dropout flanges to draft. Verify flange coverage, fixed datums on sliders and any yoke joint against the real part. The source shape is a temporary reference.
+
 ### Fitted edges and artwork
 
 The side and 3D views follow sampled miter edges for supported tube ends. A held end stays square. A foreground part can hide the joint in an assembly. Use [Inspect cuts in 3D](drawing-studio.md#look-at-the-joint-from-both-sides) to reveal the reliefs. The views show the nominal finished edge. Check the wrap, cutter and any remaining handwork separately.

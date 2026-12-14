@@ -42,7 +42,7 @@ export const Logo=React.memo(function Logo({style:s,id,badge=false}:{style:Style
  const k=(badge?s.badgeHeight:s.decalHeight)/h,ink=(badge?s.badgeMode:s.decalMode)==='ink'&&/^#[0-9a-f]{6}$/i.test(s.ink)?s.ink:''
  if('png' in art){
     if(typeof art.png!=='string'||art.png.length>1048576||!art.png.startsWith('iVBORw0KGgo')||!/^[A-Za-z0-9+/]+=*$/.test(art.png))return null
-    return <image data-badge="picture" href={'data:image/png;base64,'+art.png} x={-k*w/2} y={-k*h/2} width={k*w} height={k*h} transform="scale(1 -1)"/>
+    return <image data-badge="picture" preserveAspectRatio="none" href={'data:image/png;base64,'+art.png} x={-k*w/2} y={-k*h/2} width={k*w} height={k*h} transform="scale(1 -1)"/>
  }
  return <g data-decal={badge?undefined:'vector'} data-badge={badge?'vector':undefined} transform={`scale(${k} ${-k}) translate(${-x-w/2} ${-y-h/2})`}
     fill={ink||'#000000'} color={ink||'#000000'} stroke="none" strokeLinejoin="miter">

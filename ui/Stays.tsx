@@ -1,6 +1,6 @@
 import {roughLength} from './stockFit'
 import React,{useState,useRef,useEffect} from 'react'
-import {FlipHorizontal2,ChevronRight,ArrowRight,Route,Printer,Axis3D,Layers3,Plus,SlidersHorizontal,ArrowDownUp,Radius,Move3d,Eye,Settings2,PanelLeftClose,PanelLeft,ArrowLeftRight,Link2,Unlink2,ScanLine,Box,Bike,Cylinder} from 'lucide-react'
+import {FlipHorizontal2,ChevronRight,ArrowRight,Route,Printer,Axis3D,Layers3,Plus,SlidersHorizontal,ArrowDownUp,Radius,Move3d,Eye,Settings2,PanelLeftClose,PanelLeft,ArrowLeftRight,Link2,Unlink2,ScanLine,Box,Bike,Cylinder,Crosshair} from 'lucide-react'
 import {RearView} from './RearView'
 import {BridgeBoard,BridgeControls} from './Bridges'
 import {useV} from './studio'
@@ -19,6 +19,7 @@ function Joints(){
  const bridge=cs?'bridgeCS':'bridgeSS'
  return <>
   <div className="pinControls"><Button icon={Route} kind="subtle" onClick={()=>v.setModal('jointFit')}>Compare stay options</Button><Button onClick={()=>v.setModal('pairReview')}>Review pair</Button></div>
+  <Button icon={Crosshair} onClick={()=>v.setModal('hardwarePoints')}>Locate hardware points</Button>
   <Section name="A · Dropout">
    <Button icon={ArrowLeftRight} kind="subtle" onClick={()=>v.setModal('slider')}>Sliding dropouts</Button>
    <Button icon={ScanLine} onClick={()=>v.setModal('slayer')}>Cobra Stay Slayer</Button>
