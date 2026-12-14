@@ -302,6 +302,10 @@ checkShims()
 await checkAxles(call)
 import {checkMovingArms} from './movingArms'
 await checkMovingArms(call)
+import {checkArmJobs} from './armJobs'
+await checkArmJobs(call)
+import {checkArmReplay} from './armRehearsal'
+checkArmReplay(call)
 import {checkBoard} from './pivotBoard'
 checkBoard(call)
 import {checkTrace} from './trace'

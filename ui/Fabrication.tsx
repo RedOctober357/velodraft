@@ -4,11 +4,16 @@ import {useV} from './studio'
 import {Button,Hint,Select,Segment} from './Controls'
 import {Check,Field,Tiles} from './Measurements'
 import {fileKey,journal} from './bench'
-import {shopName} from './types'
+import {armId,shopName} from './types'
 import {useShopCuts} from './Notching'
 import {useSchedule} from './Bends'
 import {PassStep} from './PassOrder'
-import {saveOutput,errorText} from './bridge'
+import {saveOutput,errorText,movingGuide,guideFiles} from './bridge'
+import {firstJoint,armOrder} from './linkage/memberJob'
+import {pathKey} from './linkage/members'
+import {JobArmStep} from './linkage/JobArmStep'
+import {guideArchive} from './guideKit'
+import {kitSummary} from './print/guides'
 import {usePacketMotion} from './linkage/useReport'
 import {Batch} from './print/book'
 import {pdfFile} from './print/pdf'
@@ -53,7 +58,7 @@ function HistoryList({job}:{job:WorkOrder}){
     <div className="benchRows"><table className="benchTable"><thead><tr><th>Part</th><th>First end</th><th>Last recorded state at this setup</th></tr></thead>
      <tbody>{[...new Set(edition.ops.map(o=>o.tube))].map(id=>{
        const lines=statuses(job,edition).filter(l=>l.op.tube===id)
-       return <tr key={id}><td>{tag(job,id)}</td><td>{id==='linkage'?'—':edition.orders[id]||'A'}</td><td>{lines.filter(l=>l.state==='done').length} / {lines.length} done</td></tr>
+       return <tr key={id}><td>{tag(job,id)}</td><td>{id==='linkage'?'—':armId(id)?firstJoint(id,edition):edition.orders[id]||'A'}</td><td>{lines.filter(l=>l.state==='done').length} / {lines.length} done</td></tr>
      })}</tbody></table></div>
    </details>
   </section>
@@ -91,7 +96,7 @@ export function Fabrication(){
  const {motion,error:motionFailure}=usePacketMotion(doc)
  const ctx=useMemo(()=>cuts&&runs.st&&!other&&(!doc.design.linkage||motion||motionFailure)?{doc,s,motion,shop:prefs.shop,print:prefs.print,...cuts,runs}:undefined,[doc,s,motion,motionFailure,cuts,runs,prefs.shop,prefs.print,other])
  const method=useMemo(()=>{
-  const base=pending??(prev?{orders:prev.orders,paired:prev.paired}:standardMethod)
+  const base=pending??(prev?{orders:prev.orders,paired:prev.paired,...prev.armFirst?{armFirst:prev.armFirst}:{},...prev.armKit?{armKit:true}:{}}:standardMethod)
   return doc.design.linkage?{...base,paired:false}:base
  },[pending,prev,doc.design.linkage])
  const previous=job?.editions.at(-2)
@@ -144,18 +149,23 @@ export function Fabrication(){
      v.say(tag(job,id)+' · '+line.op.title+' · '+stateName[state],'ok')
    }catch(e){v.problem(e)}
  }
- const print=async(kind:'part'|'all'|'packet'|'changes')=>{
+ const kit=live&&kitSummary(live.proof.pages)
+ const print=async(kind:'part'|'bundle'|'all'|'packet'|'changes'|'kit')=>{
     if(!current||!ctx||!job||!live)return
     work(true)
     try{
-      const proof=kind==='packet'?live.proof:kind==='changes'?plan?.proof:undefined
-      const pages=proof?.pages??traveler(ctx,job,kind==='part'?id:undefined)
-      const title=(kind==='part'?tag(job,id):job.ref)+' '+(kind==='packet'?'packet':kind==='changes'?'changed pages':'traveler')
-      if(await saveOutput(title,'pdf',await pdfFile(pages,doc,title,proof?.record)))v.say('Saved '+title,'ok')
+      const proof=kind==='packet'||kind==='kit'?live.proof:kind==='changes'?plan?.proof:undefined
+      const pages=proof?.pages??traveler(ctx,job,kind==='part'||kind==='bundle'?id:undefined,kind==='bundle')
+      const title=kind==='bundle'?tag(job,id)+' work sheets':(kind==='part'?tag(job,id):job.ref)+' '+(kind==='packet'?'packet':kind==='changes'?'changed pages':'traveler')
+      const name=kind==='kit'?job.ref+' packet and guides':title
+      const pdf=await pdfFile(pages,doc,name,proof?.record)
+      const data=kind==='kit'?await guideArchive(doc,pages,pdf,()=>{},guideFiles,movingGuide):pdf
+      if(await saveOutput(name,kind==='kit'?'zip':'pdf',data))v.say('Saved '+name,'ok')
     }catch(e){v.problem(e)}finally{work(false)}
  }
  const invalid=!ref.trim()||jobs.some(j=>j.ref.toLowerCase()===ref.trim().toLowerCase())
  const page=other||tab==='history'&&job?'history':!current?'setup':tab
+ const arm=motion?.armTubes?.find(m=>pathKey(m)===id)
  const diagram=current&&line?live?.diagrams.get(line.op.id):undefined
  if(tab==='costs'&&job)return <JobCosts compareFirst={startCosts==='compare'} key={job.key} job={job} current={current} estimate={estimate} stale={stale} save={save}
    close={()=>go(current?'work':other?'history':'setup')}/>
@@ -175,7 +185,16 @@ export function Fabrication(){
      {group.map(l=><button key={l.op.id} aria-pressed={line===l} data-op={l.op.id} data-state={l.state} onClick={()=>{stepId(l.op.id);partId(id)}}>
       <span>{l.op.title}</span><b>{stateName[l.state]}</b></button>)}
     </div>:page==='setup'&&<>
-      {id==='linkage'?<Hint>Log a physical motion mock-up and measured results. See Suspension → Arms for individual tube mock-ups and end templates.</Hint>:<>
+      {id==='linkage'?<Hint>Log a physical motion mock-up and measured results. See Suspension → Arms for individual tube mock-ups and end templates.</Hint>:armId(id)?<>
+       <h3>End order · {shopName(id)}</h3>
+       <Segment label="First joint" value={firstJoint(id,method)} options={id.slice(0,2).split('').map(k=>[k,k+' first'] as [string,string])}
+         onChange={joint=>{
+           const armFirst={...method.armFirst}
+           if(joint===id[0])delete armFirst[id];else armFirst[id]=joint
+           partId(id);edit({...method,armFirst})
+         }}/>
+       <small>Only the mill order changes. Mark from raw {id[0]}. Bend from {id[0]} toward {id[1]}.</small>
+      </>:<>
       <h3>End order · {shopName(id)}</h3>
       <Segment label="First end" value={method.orders[id]||'A'} options={[['A','A first'],['B','B first']]} onChange={end=>{
        const orders={...method.orders}
@@ -184,6 +203,7 @@ export function Fabrication(){
        partId(id);edit({...method,orders})
       }}/>
       <small>Changes end preparation and relief sequence for this part. Feed direction stays with the bender schedule.</small></>}
+      {!!motion?.armTubes?.length&&<Check label="Arm guide cards & STL" value={!!method.armKit} on={armKit=>edit({...method,armKit})}/>}
       {!doc.design.linkage&&<Check label="Use Stay Slayer for paired stay cuts" value={method.paired} on={paired=>{
        const orders={...method.orders}
        if(paired)for(const side of ['cs','ss']){
@@ -197,6 +217,7 @@ export function Fabrication(){
       {pending&&<Button kind="subtle" onClick={()=>edit(undefined)}>Reset staged changes</Button>}
     </>}
    </>}
+   {current&&page==='work'&&arm&&<Button icon={FileDown} disabled={busy} onClick={()=>print('bundle')}>Traveler + templates PDF</Button>}
    {current&&page==='work'&&<Button icon={FileDown} disabled={busy} onClick={()=>print('part')}>Part traveler PDF</Button>}
   </aside>
   <main className="deskMain" key={page+'-'+(page==='work'?line?.op.id||'':'')}>
@@ -218,7 +239,7 @@ export function Fabrication(){
         <tbody>{ids.map(i=>{
          const list=live.setup.ops.filter(o=>o.tube===i)
          return <tr key={i} className={i===id?'chosenPart':''}><td><button className="linkBtn" onClick={()=>partId(i)}>{shopName(i)}</button></td>
-           <td>{list.filter(o=>/^[AB]/.test(o.id.split('.')[1])).map(o=>o.id.split('.')[1]).join(' → ')}</td><td>{list.filter(o=>o.hold).length||'—'}</td>
+           <td>{armId(i)?armOrder(i,live.setup):list.filter(o=>/^[AB]/.test(o.id.split('.')[1])).map(o=>o.id.split('.')[1]).join(' → ')}</td><td>{list.filter(o=>o.hold).length||'—'}</td>
            <td>{changed?[...changed.changed,...changed.added].filter(o=>o.tube===i).length:list.length}</td></tr>
         })}</tbody></table></div>
        {changed&&[...changed.changed,...changed.added,...changed.removed].length>0&&<details><summary>Affected steps</summary>
@@ -233,9 +254,12 @@ export function Fabrication(){
        <div className="benchBtns">
         <Button icon={FileDown} disabled={busy} onClick={()=>print('all')}>Traveler PDF</Button>
         <Button icon={FileDown} disabled={busy} onClick={()=>print('part')}>Part traveler PDF</Button>
+        {arm&&<Button icon={FileDown} disabled={busy} onClick={()=>print('bundle')}>Traveler + templates PDF</Button>}
         <Button icon={FileDown} kind="primary" disabled={busy} onClick={()=>print('packet')}>Job packet PDF</Button>
+        {kit&&kit.count>0&&<Button icon={FileDown} disabled={busy} onClick={()=>print('kit')}>Job PDF + {kit.files} STL files</Button>}
         {plan?.updated&&<Button icon={FileDown} disabled={busy} onClick={()=>print('changes')}>Changed pages PDF</Button>}
        </div>
+       {!!kit?.held&&<Hint warning>{kit.held} tracing guides omitted. Check the placement cards.</Hint>}
        <small>Keep the log with your own shop paperwork. Handwritten notes and recorded measurements may be private.</small>
       </section>
       {plan?<Changes plan={plan} live={live}/>:<Hint>This is the original setup. The next saved setup will list page changes.</Hint>}
@@ -243,7 +267,7 @@ export function Fabrication(){
        <section className="benchCard">
         <div className="benchHead"><h3>{tag(job,id)} · {shopName(id)} / {line.op.title}</h3><b className="jobState">{stateName[line.state]}</b></div>
         {line.changed&&<Hint warning>Previous work needs review. Verify the physical part against this setup and record the result again.</Hint>}
-        {line.block?<Hint warning>{line.block}</Hint>:diagram?<PassStep local key={line.op.id} {...diagram}/>:<div className="stepInstructions">{line.op.details.map((s,i)=><p key={i}>{s}</p>)}</div>}
+        {line.block?<Hint warning>{line.block}</Hint>:arm?<JobArmStep key={line.op.id} arm={arm} line={line} shop={prev!.shop}/>:diagram?<PassStep local key={line.op.id} {...diagram}/>:<div className="stepInstructions">{line.op.details.map((s,i)=><p key={i}>{s}</p>)}</div>}
         {line.entry&&<p>Last entry · {time(line.entry.at)} · {stateName[line.entry.state]} · {line.entry.reading} {line.entry.note}</p>}
        </section>
        <EntryForm key={line.op.id+'-'+job.entries.length} line={line} record={record}/>

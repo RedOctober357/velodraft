@@ -1,10 +1,72 @@
 //! Workshop-only physical job records. Validate relationships before
 //! showing a restored log or comparing an archived packet.
-use super::{check, estimate, fields, flags, options, range, text, Check};
-use serde_json::{json, Value};
+use super::{Check, check, estimate, fields, flags, options, range, text};
+use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
 
 const TUBES: &str = "tt dt st ht bb cs csL ss ssL brace cbr sbr fs fb fbL fc fcL";
+
+// Versioned shop data can predate the separate arm log. Only accept a
+// moving component with a real joint pair, its hand and an intact sequence.
+fn arm_key(key: &str) -> Option<&str> {
+    use crate::linkage::{Layout, members::codes};
+    let (pair, side) = key.split_once('-')?;
+    (matches!(side, "D" | "N")
+        && [
+            Layout::Horst,
+            Layout::Direct,
+            Layout::Twin,
+            Layout::Floating,
+            Layout::Six,
+        ]
+        .into_iter()
+        .any(|layout| codes(layout).contains(&pair)))
+    .then_some(pair)
+}
+
+fn arm_orders(setup: &Value, arms: &HashMap<&str, Vec<&str>>) -> Check {
+    if let Some(kit) = setup.get("armKit") {
+        if !kit.is_boolean() || arms.is_empty() {
+            return Err("Check the moving arm guide setting.".into());
+        }
+    }
+    if let Some(first) = setup.get("armFirst") {
+        for (key, end) in first.as_object().ok_or("Check the moving arm order.")? {
+            let pair = arm_key(key).ok_or("Unknown moving arm hand.")?;
+            if !arms.contains_key(key.as_str())
+                || !end
+                    .as_str()
+                    .is_some_and(|s| s == &pair[0..1] || s == &pair[1..])
+            {
+                return Err("Use a joint on the selected moving tube.".into());
+            }
+        }
+    }
+    for (&key, ops) in arms {
+        let pair = arm_key(key).ok_or("Unknown tube in setup.")?;
+        let (a, b) = pair.split_at(1);
+        let (start, finish) = if setup["armFirst"][key] == b {
+            (b, a)
+        } else {
+            (a, b)
+        };
+        let count = ops.len();
+        if !(5..=11).contains(&count)
+            || ops[0] != "identify"
+            || ops[1] != "layout"
+            || ops[count - 1] != "fit"
+            || ops[count - 3] != format!("joint.{start}")
+            || ops[count - 2] != format!("joint.{finish}")
+            || ops[2..count - 3]
+                .iter()
+                .enumerate()
+                .any(|(i, step)| *step != format!("bend.{}", i + 1))
+        {
+            return Err(format!("Check the bend numbers and first joint on {key}."));
+        }
+    }
+    Ok(())
+}
 
 fn strings<'a>(a: &'a Value, max: usize, n: usize) -> Result<Vec<&'a str>, String> {
     let list = a
@@ -92,7 +154,7 @@ pub(super) fn validate(v: &Value) -> Check {
             fields(
                 setup,
                 "job setup",
-                "key at signature shop print record ops hardware orders paired estimate pricedAt",
+                "key at signature shop print record ops hardware orders paired estimate pricedAt armFirst armKit",
             )?;
             let key = text(setup, "key", 160, true)?;
             text(setup, "at", 64, true)?;
@@ -139,6 +201,7 @@ pub(super) fn validate(v: &Value) -> Check {
                 text(h, "identity", 100, true)?;
             }
             let mut ops = HashSet::new();
+            let mut arms: HashMap<&str, Vec<&str>> = HashMap::new();
             for op in setup["ops"]
                 .as_array()
                 .filter(|a| !a.is_empty())
@@ -146,7 +209,14 @@ pub(super) fn validate(v: &Value) -> Check {
             {
                 fields(op, "job operation", "id tube title details hold hash")?;
                 let id = text(op, "id", 80, true)?;
-                options(op, "tube", &format!("{TUBES} linkage"))?;
+                let tube = text(op, "tube", 12, true)?;
+                if arm_key(tube).is_some() {
+                    arms.entry(tube)
+                        .or_default()
+                        .push(id.split_once('.').ok_or("Missing arm step.")?.1);
+                } else {
+                    options(op, "tube", &format!("{TUBES} linkage"))?;
+                }
                 if !ops.insert(id) || id.split_once('.').map(|p| p.0) != op["tube"].as_str() {
                     return Err("Invalid physical part or operation ID.".into());
                 }
@@ -155,6 +225,7 @@ pub(super) fn validate(v: &Value) -> Check {
                 text(op, "hash", 64, true)?;
                 strings(&op["details"], 32, 4096)?;
             }
+            arm_orders(setup, &arms)?;
             if versions.insert(key, ops).is_some() {
                 return Err("Duplicate setup in a job.".into());
             }

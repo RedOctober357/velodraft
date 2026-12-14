@@ -72,8 +72,9 @@ export function inspectArm(m:Arm,i:EndIndex,pose:Pose,show:boolean){
  return {camera,parts,markers}
 }
 
-export function MemberInspect({m,offSquare,marks}:{m:Arm,offSquare:boolean,marks:boolean}){
- const [i,select]=useState<EndIndex>(0),[pose,change]=useState<Pose>('mill')
+export function MemberInspect({m,offSquare,marks,locked}:{m:Arm,offSquare:boolean,marks:boolean,locked?:EndIndex}){
+ const [chosen,select]=useState<EndIndex>(0),[pose,change]=useState<Pose>('mill')
+ const i=locked??chosen
  const [show,toggle]=useState(true),[free,rotate]=useState(false)
  const item=useMemo(()=>inspectArm(m,i,pose,show),[m,i,pose,show])
  const c=m.cuts[i],d=c.contact
@@ -83,7 +84,7 @@ export function MemberInspect({m,offSquare,marks}:{m:Arm,offSquare:boolean,marks
  const label=free?'Free orbit · reset to use setup':mill?'Operator · drive up':front?'From '+c.joint+' along its straight':pose==='detail'?'Joint '+c.joint+' · oblique':'Drive side view'
  return <div className="motionPaper maCard" data-testid="inspect-arm">
     <div className="maFlex"><h3>{pairName(m)} · {c.joint} at saw</h3>
-      <Button icon={ArrowRightLeft} onClick={()=>select(i?0:1)}>Swap to {m.code[1-i]}</Button>
+      {locked==null?<Button icon={ArrowRightLeft} onClick={()=>select(i?0:1)}>Swap to {m.code[1-i]}</Button>:<b>{m.code[1-i]} to right</b>}
     </div>
     <div className="maFlex">
       <Segment label="Arm camera" value={pose} options={modes} onChange={change}/>

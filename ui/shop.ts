@@ -9,6 +9,15 @@ export const plane=(b:Bend)=>wrap(b.roll+(b.angle<0?180:0))
 export function namePlane(n:number,stay:boolean){
  return (stay?['Outward','Down','Inward','Up']:['Up','Drive side','Down','Left side'])[Math.round(wrap(n)/90)%4]
 }
+// Operator facing in the feed direction. The workbench clock at the
+// mill uses a different viewpoint, so these cues are specific to the bender.
+export function feedPlace(angle:number){
+ const q=wrap(angle),i=Math.round(q/90),offset=delta(q-i*90)
+ const names=['Up','Right','Down','Left']
+ const base=names[i%4]
+ if(Math.abs(offset)<.005)return base
+ return base+' · '+compact(Math.abs(offset),2)+'° '+names[(i+(offset>0?1:3))%4].toLowerCase()
+}
 export function turnWords(turn:number,digits=1){
  const amt=Math.abs(delta(turn))
  return amt<.5*10**(-digits)?'Hold':amt>180-.5*10**(-digits)?'Flip 180°':fmt(amt,digits)+'° '+(delta(turn)>0?'CW':'CCW')

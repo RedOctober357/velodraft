@@ -85,3 +85,27 @@
  .maBar .segments{flex-basis:100%}
  .maBar .segments button{padding-inline:4px}
 }
+
+.armBend{display:grid;gap:11px;min-width:0;container-type:inline-size;font-variant-numeric:tabular-nums;font-size:12.5px}
+.armBend small{font-size:11.7px;line-height:1.48;color:var(--muted)}
+.abStage{display:grid;grid-template-columns:minmax(0,1fr) clamp(185px,24cqw,227px);gap:14px}
+.abObject{display:grid;gap:11px;min-width:0;grid-template-rows:minmax(228px,1fr) auto}
+.abIndex{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:10px 6px;text-align:center;background:var(--paper);border:1px solid var(--stroke);border-radius:9px}
+.abIndex b,.abIndex small{display:block}
+.abIndex b{color:#185693;margin:0 0 4px}
+.abIndex .stockDial{height:clamp(134px,18cqw,168px);width:100%}
+.abFinish{font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-top:7px;color:var(--muted)}
+.abStripe{font-size:12px;font-weight:620;color:#135abb;margin-top:4px}
+.abStripe.double{color:#9f4808}
+.abReads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:9px 13px;background:#f2f6fb;border-radius:8px;color:#193754}
+.abReads b{display:block;font-size:13.5px}
+@container(max-width:650px){
+ .abReads{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .abReads b{font-size:12.6px}
+}
+@container(max-width:570px){
+ .abStage{grid-template-columns:minmax(0,1fr)}
+ .abIndex{display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+ .abIndex .stockDial{grid-row:1/3;grid-column:1}
+ .abIndex strong{align-self:end}.abIndex div{align-self:start}
+}

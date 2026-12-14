@@ -7,7 +7,12 @@ import {X,Y,Z,cross,Shell,Basis,axisCamera,turn,transform,fromBasis,section} fro
 import type {Camera} from './Viewer'
 export type Stage='angle'|'flat'|'from'
 const circle=(a:number)=>pt(0,cos(a),sin(a))
-const basis=(r:Row):Basis=>{
+// A forming plan describes the incoming local blank. The first raw end
+// may carry any pivot letter. Its direction here is always forward.
+type BendRow=Pick<Row,'i'|'start'|'corner'|'center'|'radius'|'turn'|'mark'|'finish'|'blankClock'|'roll'>&{indexTurn?:number}
+export type BendPlan=Pick<Schedule,'from'|'total'|'lead'|'developed'|'trim'>&{rows:BendRow[]}
+type BendStock=TubeModel|{od:number,wall:number}
+const basis=(r:BendRow):Basis=>{
  const t=unit(sub(r.corner,r.start)),n=unit(sub(r.center,r.start))
  return [t,n,cross(t,n)]
 }
@@ -21,8 +26,8 @@ const advance=(base:V,local:Basis,r:number,step:number,limit:number,clock:number
  const single=pair(normal,w,-clock)
  return {center,axis,single,edge:cross(axis,single)}
 }
-export const rotationAt=(die:number,row:Row)=>row.i===1?delta(die-row.blankClock):row.roll
-export function forming(sc:Schedule,index:number,die:number,progress:number){
+export const rotationAt=(die:number,row:BendRow)=>row.indexTurn??(row.i===1?delta(die-row.blankClock):row.roll)
+export function forming(sc:BendPlan,index:number,die:number,progress:number){
  const row=sc.rows[index],sign=sc.from==='A'?1:-1
  const roll=rotationAt(die,row)
  const remain=(1-clamp(progress,0,1))*roll
@@ -48,12 +53,17 @@ export function forming(sc:Schedule,index:number,die:number,progress:number){
  return {row,sign,theta,roll,stripe,clockDouble,remain,at,position,N,W,machine}
 }
 import {crossPoint} from '../sections'
-export function bendMesh(t:TubeModel,sc:Schedule,index:number,die:number,progress:number,view:Stage){
+// Show the working arc plus a short lead-in and lead-out. A fixed
+// angular extension would dwarf the entire tube on a large-radius bend.
+function dieSpan(row:BendRow,total:number){
+ const margin=Math.min(14,Math.max(18,total*.11)/(row.radius*rad))
+ return {start:-margin,end:row.turn+Math.min(margin,Math.max(.01,180-row.turn))}
+}
+export function bendMesh(t:BendStock,sc:BendPlan,index:number,die:number,progress:number){
  const state=forming(sc,index,die,progress)
- const {row,sign,theta,at,position,N,W,machine}=state
+ const {row,sign,theta,at,position,N,W}=state
  const shell=new Shell(),blue='#1867D4',gold='#E87916',dark='#354D6D'
  const design=[0,sc.total]
- const target:V[]=[]
  for(const r of sc.rows){
    if(r.i<=row.i){
      const limit=r.i<row.i?r.turn:theta
@@ -62,8 +72,8 @@ export function bendMesh(t:TubeModel,sc:Schedule,index:number,die:number,progres
    }
    for(const m of [r.mark,r.finish])design.push(m-.85,m,m+.85)
  }
- if(t.stockOrigin!=null)for(const s of t.stations)design.push(sc.from==='A'?s.d-sc.trim+sc.lead:sc.developed-s.d-sc.trim+sc.lead)
- const dmax=Math.max(...t.stations.map(p=>Math.max(p.h,p.w)))
+ if('stations' in t&&t.stockOrigin!=null)for(const s of t.stations)design.push(sc.from==='A'?s.d-sc.trim+sc.lead:sc.developed-s.d-sc.trim+sc.lead)
+ const crossAt=(d:number)=>'stations' in t?section(t,d):{h:t.od,b:t.od,shape:{h:t.od,w:t.od}}
  // Include regularly spaced samples for changing cross sections.
  const n=clamp(Math.ceil(sc.total/22),1,160)
  for(let i=1;i<n;i++)design.push(sc.total*i/n)
@@ -72,8 +82,7 @@ export function bendMesh(t:TubeModel,sc:Schedule,index:number,die:number,progres
  let before:V[]|undefined,prev=0
  for(const m of steps){
    const q=at(m)
-   target.push(q.center)
-   const {h,b,shape}=section(t,position(m))
+   const {h,b,shape}=crossAt(position(m))
    const outer=(wall:number)=>rings.map(v=>{
      const [u,w]=crossPoint(shape,v.y,v.z,wall)
      return add(add(q.center,mul(q.single,u)),mul(q.edge,w))
@@ -87,18 +96,18 @@ export function bendMesh(t:TubeModel,sc:Schedule,index:number,die:number,progres
      shell.join(before,circle,i=>i===0||i===55?blue:i===side-2||i===side+1?gold:main)
    }
    if(m===0||m===sc.total){
-     const inside=outer(Math.min(1.4,Math.min(h,b)*.15))
+     const inside=outer('wall' in t?t.wall:Math.min(1.4,Math.min(h,b)*.15))
      shell.join(circle,inside,'#E3EBF4')
      const q2=at(m===0?Math.min(16,sc.total/2):Math.max(0,sc.total-16))
      shell.join(inside,inside.map(v=>add(v,sub(q2.center,q.center))),'#344860')
    }
    before=circle;prev=m
  }
- const r=row.radius,d=section(t,position(row.mark)),half=Math.max(d.h,d.b)*.5
+ const r=row.radius,d=crossAt(position(row.mark)),half=Math.max(d.h,d.b)*.5
  // A centerline reference segment only. No particular machine or clamp
  // envelope is implied. An outline continues to the release angle.
  const center=mul(N,r)
- const aMax=Math.min(177,Math.max(17,row.turn+6)),aMin=-Math.min(14,aMax*.41)
+ const {start:aMin,end:aMax}=dieSpan(row,sc.total)
  const thickness=Math.min(r*.16,half*.95)
  const circlePoint=(a:number,radius:number,z:number)=>add(add(center,mul(pair(N,X,-a),-radius)),mul(W,z))
  const profile=(a:number)=>{
@@ -112,7 +121,7 @@ export function bendMesh(t:TubeModel,sc:Schedule,index:number,die:number,progres
    const a=aMin+(aMax-aMin)*i/bounds
    const face=profile(a)
    shell.join(beforeDie,face,k=>k===0?'#758395':k===2?'#324D68':dark)
-   beforeDie=face;target.push(...face)
+   beforeDie=face
  }
  shell.quad(dark,beforeDie[0],beforeDie[1],beforeDie[2],beforeDie[3])
  const graduation=(a:number,col:string,size:number)=>{
@@ -123,13 +132,44 @@ export function bendMesh(t:TubeModel,sc:Schedule,index:number,die:number,progres
  }
  for(let a=5;a<aMax;a+=5)graduation(a,'#AFBCCF',.36)
  graduation(0,gold,.8);graduation(row.turn,'#3AA58B',.65)
- const axes:Basis=view==='flat'?machine:view==='from'?axisCamera(mul(X,-1),Y):turn(machine,24,31)
- const range=(v:V)=>{
-   const a=target.map(p=>dot(v,p)),lo=Math.min(...a),hi=Math.max(...a)
-   return {size:hi-lo,center:(hi+lo)/2}
- }
- const [rx,ry,rz]=axes.map(range)
- const camera:Camera={basis:axes,width:Math.max(dmax*3,rx.size+dmax+16),height:Math.max(dmax*3,ry.size+dmax+17),origin:fromBasis(axes,pt(rx.center,ry.center,rz.center)),depth:Math.max(3000,sc.total*2.2)}
- return {state,camera,parts:shell.parts(),start:at(0).center,end:at(sc.total).center,bendEnd:at(row.finish).center,center,O}
+ return {state,parts:shell.parts(),start:at(0).center,end:at(sc.total).center,bendEnd:at(row.finish).center,center,O}
 }
 
+// Keep the die fixed on screen while the blank turns. Sample the
+// incoming arm during the roll and the outgoing tangent during the bend.
+// The view is independent of the playhead, including while scrubbing.
+export function bendCamera(t:BendStock,sc:BendPlan,index:number,die:number,view:Stage):Camera{
+ const pose=forming(sc,index,die,2),{machine,row}=pose
+ const axes:Basis=view==='flat'?machine:view==='from'?axisCamera(mul(X,-1),Y):turn(machine,24,31)
+ const lo=[0,0,0],hi=[0,0,0]
+ const include=(p:V)=>{
+   for(let i=0;i<3;i++){
+     const d=dot(axes[i],p)
+     lo[i]=Math.min(lo[i],d);hi[i]=Math.max(hi[i],d)
+   }
+ }
+ const dmax='stations' in t?Math.max(...t.stations.map(p=>Math.max(p.h,p.w))):t.od
+ const prior=[0,row.mark]
+ for(const b of sc.rows.slice(0,index)){
+   const samples=Math.max(2,Math.ceil(b.turn/4))
+   for(let j=0;j<=samples;j++)prior.push(b.mark+(b.finish-b.mark)*j/samples)
+ }
+ const steps=Math.max(1,Math.ceil(Math.abs(pose.roll)/5))
+ for(let j=0;j<=steps;j++){
+   const before=forming(sc,index,die,j/steps)
+   for(const station of prior)include(before.at(station).center)
+ }
+ const count=Math.max(2,Math.ceil(row.turn/4))
+ for(let j=0;j<=count;j++){
+   include(forming(sc,index,die,1+j/count).at(sc.total).center)
+   include(pose.at(row.mark+(row.finish-row.mark)*j/count).center)
+ }
+ const r=row.radius,{start,end}=dieSpan(row,sc.total)
+ for(let i=0;i<=60;i++){
+   const a=start+(end-start)*i/60
+   include(add(mul(X,r*sin(a)),mul(pose.N,r*(1-cos(a)))))
+ }
+ const mid=hi.map((v,i)=>(v+lo[i])/2)
+ const span=(i:number)=>Math.max(dmax*3,hi[i]-lo[i]+dmax*1.4+17+sc.total*.003)
+ return {basis:axes,width:span(0),height:span(1),origin:fromBasis(axes,pt(mid[0],mid[1],mid[2])),depth:Math.max(3000,sc.total*2.2)}
+}

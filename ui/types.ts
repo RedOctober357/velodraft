@@ -95,7 +95,8 @@ export function activeIds(d:Design,s:Solution){
 export const forkId=(id:string)=>/^(fs|fbL?|fcL?)$/.test(id)
 export const pairedStock=(id:string,asymmetric:boolean)=>/^(fb|fc)L?$/.test(id)||!asymmetric&&/^(cs|ss)L?$/.test(id)
 export function profile(d:Design,id:string){return d.tubes[id.endsWith('L')&&pairedStock(id,d.g.asymmetric)?id.slice(0,-1):id]??d.tubes[id.slice(0,2)]}
-export const shopName=(id:string)=>/^(cs|ss)/.test(id)?tubeLabel[id.slice(0,2)]+(id.endsWith('L')?' · Non-drive':' · Drive'):tubeLabel[id]
+export const armId=(id:string)=>/^(?:AB|BC|AR|RF|AF|BR|CR|AE|JH)-[DN]$/.test(id)
+export const shopName=(id:string)=>armId(id)?id.slice(0,2)+' · '+(id.endsWith('N')?'Non-drive':'Drive'):/^(cs|ss)/.test(id)?tubeLabel[id.slice(0,2)]+(id.endsWith('L')?' · Non-drive':' · Drive'):tubeLabel[id]
 export const shortName=(id:string)=>({fs:'Steerer',fb:'FB · R',fbL:'FB · L',fc:'FC · R',fcL:'FC · L',cs:'CS · R',ss:'SS · R',csL:'CS · L',ssL:'SS · L',brace:'Brace',cbr:'CS br.',sbr:'SS br.'} as Record<string,string>)[id]??id.toUpperCase()
 export const makerDie=(name:string,radius:number,diameter=0,id=name):Die=>({id,name,radius,diameter,material:'Any',comp:0,percent:0,adjust:0})
 export const firstPrefs:Prefs={

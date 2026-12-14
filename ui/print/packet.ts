@@ -75,7 +75,7 @@ import {boardTemplates,boardInstructions} from '../linkage/boardPrint'
 import {paperWarnings} from '../linkage/board'
 import {movingGuideCard} from '../linkage/memberGuidePlan'
 import {memberRecord,memberTemplates} from '../linkage/memberPrint'
-import {pairName} from '../linkage/members'
+import {pairName,pathKey} from '../linkage/members'
 import {profileCheck} from '../linkage/memberShop'
 import {rockerFull,rockerSummary} from '../linkage/platePrint'
 import {plateIssues} from '../linkage/plates'
@@ -163,7 +163,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
    if(pack.movingWraps&&!m.wrapReady)issues.push(['Omitted',pairName(m)+' wraps',m.missing.length?'Measure the targets at '+m.missing.join(' and ')+'.':'Clear this arm’s holds.','movingSheets','linkage'])
    if((pack.movingFull||pack.movingMarks)&&m.developed==null)issues.push(['Omitted',pairName(m)+' layout','Correct the bend stations and radii.','movingSheets','linkage'])
  }
- if(moving.length&&pack.moving)group('Moving arm records',moving.flatMap(m=>memberRecord(ctx,ctx.motion!,m)))
+ if(moving.length&&pack.moving)group('Moving arm records',moving.flatMap(m=>memberRecord(ctx,ctx.motion!,m,ctx.armFirst?(ctx.armFirst[pathKey(m)]||m.code[0]):undefined)))
  if(moving.length&&pack.movingGuides){
     const guides=moving.map(m=>movingGuideCard(ctx,m))
     for(const q of guides)for(const g of q.armGuides??[]){

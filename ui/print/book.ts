@@ -72,7 +72,7 @@ export const jobs={
 }
 export type Job=keyof typeof jobs
 export type Layout={armMode?:ArmMode,armPick?:string,boardSet?:BoardSet,rockerFull?:boolean,tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
-export type Batch=PrintCtx&{motion?:import("../linkage/model").Report,pairedJob?:boolean,orders?:Record<string,'A'|'B'>,rack?:import('../rack').StockRack,slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
+export type Batch=PrintCtx&{motion?:import("../linkage/model").Report,pairedJob?:boolean,armFirst?:Record<string,string>,orders?:Record<string,'A'|'B'>,rack?:import('../rack').StockRack,slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
  if(kind==='Rack')return all.filter(id=>id!=='ht'&&id!=='bb')

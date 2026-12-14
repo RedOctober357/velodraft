@@ -1,7 +1,8 @@
+import {movingMethod,movingOperations} from './linkage/memberJob'
 import {modelName,fitStatus} from './linkage/fit'
 import {bearingList,plateIssues,plateStock} from './linkage/plates'
 import {forkZero} from './fork/drawing'
-import {forkId,Doc,Shop,Print,activeIds,shopName,profile} from './types'
+import {armId,forkId,Doc,Shop,Print,activeIds,shopName,profile} from './types'
 import type {Batch,Layout} from './print/book'
 import {packDefault,makePacket} from './print/packet'
 import {PacketRecord,packetLayout,packetProof} from './print/changes'
@@ -15,7 +16,7 @@ import {fmt} from './math'
 
 // Only an explicit entry can represent work in the shop. The cumulative
 // fingerprints below describe dependencies within ONE physical tube.
-export type Method={orders:Record<string,End>,paired:boolean}
+export type Method={orders:Record<string,End>,paired:boolean,armFirst?:Record<string,string>,armKit?:boolean}
 export const standardMethod:Method={orders:{},paired:false}
 export type Operation={id:string,tube:string,title:string,details:string[],hold:string,hash:string}
 export type Edition=Method&{
@@ -27,7 +28,7 @@ export type Entry={key:string,at:string,edition:string,op:string,state:State,rea
 export type WorkOrder={key:string,ref:string,project:string,date:string,editions:Edition[],entries:Entry[],usage?:import('./jobCosts').Usage[]}
 export type BenchState=State|'todo'|'review'|'blocked'
 export const stateName:Record<BenchState,string>={active:'Started',done:'Done',hold:'Hold',rework:'Rework',todo:'To do',review:'Review',blocked:'Blocked'}
-export const tag=(job:WorkOrder,id:string)=>job.ref+'-'+(({cs:'CS-R',ss:'SS-R',csL:'CS-L',ssL:'SS-L',fb:'FB-R',fbL:'FB-L',fc:'FC-R',fcL:'FC-L'} as Record<string,string>)[id]||id.toUpperCase())
+export const tag=(job:WorkOrder,id:string)=>job.ref+'-'+(armId(id)?id.replace('-',''):({cs:'CS-R',ss:'SS-R',csL:'CS-L',ssL:'SS-L',fb:'FB-R',fbL:'FB-L',fc:'FC-R',fcL:'FC-L'} as Record<string,string>)[id]||id.toUpperCase())
 export const lastSetup=(job:WorkOrder)=>job.editions[job.editions.length-1]
 export const newJob=(doc:Doc,path:string,ref:string,setup:Edition):WorkOrder=>({
  key:uid(),ref:ref.trim(),project:fileKey(doc,path),date:today(),editions:[setup],entries:[]
@@ -58,6 +59,12 @@ export function statuses(job:WorkOrder,current:Edition=lastSetup(job)):Position[
  const held=new Map<string,string>(),recheck=new Map<string,number>()
  return current.ops.map(op=>{
     const i=last.get(op.id)??-1,entry=job.entries[i],tube=op.tube
+    // A physical hold or rework on one moving part also affects the
+    // sweep of the completed assembly, never an unrelated blank.
+    if(op.id==='linkage.sweep'){
+       for(const [key,message] of held)if(armId(key)&&!held.has(tube))held.set(tube,shopName(key)+' · '+message)
+       for(const [key,when] of recheck)if(armId(key)&&when>(recheck.get(tube)??-1))recheck.set(tube,when)
+    }
     const since=entry?index.get(entry.edition)!:history.length-1
     const changed=!!entry&&(hashes.slice(since).some(m=>m.get(op.id)!==op.hash)||(recheck.get(tube)??-1)>i)
     const block=op.hold||held.get(tube)||''
@@ -159,12 +166,15 @@ export function jobSteps(ctx:Batch,method:Method){
  }
  const a=doc.design.linkage,r=ctx.motion
  if(a&&r){
+   const hands=(r.armTubes??[]).flatMap(m=>movingOperations(m,shop,method))
+   ops.push(...hands)
    let hash=stamp(['moving rear inspection',a.layout])
    const inspect=(code:string,title:string,settings:unknown,details:string[],hold='')=>{
      hash=stamp([hash,code,settings,hold])
      ops.push({id:'linkage.'+code,tube:'linkage',title,hash,details,hold})
    }
    const h=r.hardware,k=a.hardware
+   const {members,...mounts}=k
    inspect('pivots','Confirm pivot datums',[r.setup.points,r.members,k.offsets,r.setup.hub,doc.design.g.headAngle,shop.jig],[
      r.name+' · BB origin at full extension. Record measured centers from a physical mock-up.',
      'Top-out spacing '+fmt(r.setup.hub,2)+' mm · check both pivot planes and the actual axle carrier.'])
@@ -173,24 +183,27 @@ export function jobSteps(ctx:Batch,method:Method){
      'Measure '+p.ties.map(t=>t.ends+' '+fmt(t.length,2)).join(', ')+' mm. Check '+fmt(p.gap,2)+' mm between plates.',
      ...p.window?['Through opening R'+fmt(p.window.radius,2)+' mm. Check the rim and the remaining web at each bore on both plates.']:[],
      'Record actual bores, floors and axial clearance on both sides. Confirm bearing retention and fits separately.'],plateIssues(p).join(' '))
-   inspect('stack','Check mounts & bearings',[h.eyes,h.pivots,k,r.stroke],[
+   inspect('stack','Check mounts & bearings',[h.eyes,h.pivots,mounts,r.stroke],[
      modelName(k)+' · '+fmt(r.eye,2)+' × '+fmt(r.stroke,2)+' mm. Verify the body, mounts and spacers.',
      ...h.shockFit?[fitStatus(h.shockFit)||'Confirm the actual shock, envelope and travel on the mock-up.']:[],
-     h.bearings+' bearings · '+bearingList(h.pivots)+'. Check actual shoulders and engagement.'],h.holds.join(' '))
+     h.bearings+' bearings · '+bearingList(h.pivots)+'. Check actual shoulders and engagement.'],h.holds.filter(s=>!/^([A-Z]{2}) (Drive|Non-drive) · /.test(s)).join(' ').slice(0,4096))
    const blocked=r.gaps.filter(q=>q.value<q.minimum)
-   inspect('sweep','Verify physical sweep',[r.gaps,r.bike,r.travel],[
+   inspect('sweep','Verify physical sweep',[r.gaps,r.bike,r.travel,...hands.filter(o=>o.id.endsWith('.fit')).map(o=>o.hash)],[
      'Remove load and check the mock-up through full travel. Inspect both sides, steering, cranks, tire, saddle and hoses.',
      'Study minimum '+fmt(r.gaps[0]?.value,2)+' mm. Record the actual minimum and where it occurs.'],
-     blocked.map(g=>g.check+' · '+g.side+' '+fmt(g.value,2)+' mm, needs '+fmt(g.minimum,1)+' mm.').join(' '))
+     blocked.map(g=>g.check+' · '+g.side+' '+fmt(g.value,2)+' mm, needs '+fmt(g.minimum,1)+' mm.').join(' ').slice(0,4096))
    inspect('review','Record independent review',[r.warnings,r.setup.ring,r.setup.pitch,a.chain,a.cog,a.hub,a.brake,a.sag,a.center,a.cgX,a.cgHeight,a.reference,a.fork,a.spring,a.rate,a.preload,a.curve,a.idlerTeeth,a.under],[
      'Record checks of load paths, fasteners, stops and independent geometry. Confirm each moving part independently before assembly.'])
  }
  return {ops,diagrams}
 }
 export async function prepareJob(ctx:Batch,method:Method){
- const pack={...packDefault,byTube:true,passes:true,weights:true,slayer:method.paired}
+ const arms=ctx.motion?.armTubes??[]
+ method=movingMethod(method,arms)
+ const pack={...packDefault,byTube:true,passes:true,weights:true,slayer:method.paired,
+    ...arms.length?{movingFull:true,movingMarks:true,movingWraps:true,movingGuides:!!method.armKit}:{}}
  const {ops,diagrams}=jobSteps(ctx,method)
- const sheets=makePacket({...ctx,orders:method.orders,pairedJob:method.paired},{kind:'Pack',pack} as Layout)
+ const sheets=makePacket({...ctx,orders:method.orders,armFirst:arms.length?method.armFirst??{}:undefined,pairedJob:method.paired},{kind:'Pack',pack} as Layout)
  const proof=await packetProof(sheets,ctx.doc,'All tubes',packetLayout(pack,ctx.print))
  const hardware=ctx.s.weights.items.filter(i=>!i.key.startsWith('tube.')).map(i=>({slot:i.key,...partKey(ctx.doc,i.key)}))
  const signature=stamp([ops.map(o=>o.hash),hardware,proof.record.id,method])

@@ -5,10 +5,10 @@ import {ModalBox,Button,IconButton,Select,Hint,Segment} from './Controls'
 import {useV} from './studio'
 import {Schedule,shopName,profile} from './types'
 import {carryLine} from './fork/marks'
-import {dieInfo,wrap,turnWords,markDescription,blankAlert,extension,stripeWord} from './shop'
+import {dieInfo,wrap,turnWords,feedPlace,markDescription,blankAlert,extension,stripeWord} from './shop'
 import {compact,fmt,clock,sin,cos,times,clamp,O} from './math'
 import {useSchedule} from './Bends'
-import {bendMesh,Stage} from './scene/forming'
+import {bendCamera,bendMesh,Stage} from './scene/forming'
 import {Viewer} from './scene/Viewer'
 const navy='#33506F',blue='#1263DA',orange='#EB7A19'
 export function StockDial({stripe,double,die,target,move}:{stripe:number,double:number,die:number,target:number,move:number}){
@@ -20,12 +20,12 @@ export function StockDial({stripe,double,die,target,move}:{stripe:number,double:
  }
  const arc=(a:number,b:number,r:number)=>`M${p(a,r).join(' ')} A${r} ${r} 0 0 ${b>a?1:0} ${p(b,r).join(' ')}`
  const dir=move>0?1:-1
- return <svg className="stockDial" aria-label="Looking down the incoming straight" viewBox="0 0 204 183">
+ return <svg className="stockDial" aria-label="Looking down the incoming straight" viewBox="-15 0 234 183">
   <circle cx="102" cy="91" r="73" fill="white" stroke="#D6E0EC"/>
   {times(60).map(i=><g key={i}>{line(i*6,71,i%5===0?64:68,i%5===0?navy:'#B7C6D6',i%5===0?1.6:.85)}</g>)}
   {times(4).map(i=>{
-    const [x,y]=p(i*90,82)
-    return <text key={i} x={x} y={y+4} textAnchor="middle" fontSize={12} fontWeight={680} fill={navy}>{3*i||12}</text>
+    const [x,y]=p(i*90,i%2?95:82)
+    return <text key={i} x={x} y={y+4} textAnchor="middle" fontSize={12} fontWeight={680} fill={navy}>{feedPlace(i*90)}</text>
   })}
   <circle cx="102" cy="91" r="44.5" fill="#BDCEE0" stroke={navy}/>
   <circle cx="102" cy="91" r="34.5" fill="#F9FBFE" stroke="#6D879F"/>
@@ -48,7 +48,8 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
  const [progress,seek]=useState(2),[playing,play]=useState(false)
  const [view,look]=useState<Stage>('angle')
  const d=dieInfo(shop,t,r,tube,sc),end=index===sc.rows.length-1
- const mesh=useMemo(()=>bendMesh(tube,sc,index,die,progress,view),[tube,sc,index,die,progress,view])
+ const mesh=useMemo(()=>bendMesh(tube,sc,index,die,progress),[tube,sc,index,die,progress])
+ const framing=useMemo(()=>bendCamera(tube,sc,index,die,view),[tube,sc,index,die,view])
  const state=mesh.state
  const move=(n:number)=>{play(false);seek(n)}
  const step=(i:number)=>{play(false);seek(2);choose(i)}
@@ -99,7 +100,7 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
      <Segment label="Viewing direction" value={view} onChange={look} options={[[ 'angle','3D'],['flat','Bend plane'],['from','Along feed']]}/>
     </div>
     <div className="rehearseCanvas">
-     <Viewer key={planId} orientation={planId} camera={mesh.camera} parts={mesh.parts} label={main+' at the bender'} markers={showMark?[
+     <Viewer key={planId} orientation={planId} camera={framing} parts={mesh.parts} label={main+' at the bender'} markers={showMark?[
        {at:mesh.start,text:sc.from,dx:-21,dy:0},{at:mesh.end,text:sc.to,dx:21,dy:0},
        {at:O,text:'Start  '+fmt(r.mark,2),dy:40,ink:'#985313'},
        ...(r.arc>0.01?[{at:mesh.bendEnd,text:'End  '+fmt(r.finish,2),dy:-44,ink:'#235A8E'}]:[])
@@ -129,11 +130,11 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
         <strong>{Math.abs(rot)<.05?'Hold':fmt(Math.abs(rot),2)+'°'}</strong>
         <b>{side}</b>
         <div className="dialTargets">After turn</div>
-        <div className="single">Single <b>{clock(d.stripeClock)}</b></div>
-        <div className="double">Double <b>{clock(dbl)}</b></div>
+        <div className="single">Single <b>{clock(d.stripeClock)}</b></div><div>{feedPlace(d.stripeClock)}</div>
+        <div className="double">Double <b>{clock(dbl)}</b></div><div>{feedPlace(dbl)}</div>
        </div>
      </div>
-     <div className="rLook">{index?'Turn from the previous setting.':'Start the single stripe at 12.'} Die at {clock(die)}.</div>
+     <div className="rLook">{index?'Turn from the previous setting.':'Start with the single stripe up.'} Die {feedPlace(die).toLowerCase()} at {clock(die)}.</div>
      <div className="rBottom">
        <div><span>Finished bend</span><b>{fmt(r.turn,2)}°</b></div>
        <div><span>Centerline radius</span><b>{compact(r.radius,3)} mm</b></div>

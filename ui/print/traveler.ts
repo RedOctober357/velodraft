@@ -1,19 +1,22 @@
 import {WorkOrder,statuses,stateName,lastSetup,tag} from '../jobs'
-import {shopName} from '../types'
+import {armId,shopName} from '../types'
+import {armTraveler,JobContext} from './armTraveler'
 import {sheetCode} from './changes'
 import {Report} from './report'
-import {C,PrintCtx} from './draft'
+import {C} from './draft'
 
-export function traveler(ctx:PrintCtx,job:WorkOrder,only?:string){
+export function traveler(ctx:JobContext,job:WorkOrder,only?:string,templates=false){
  const setup=lastSetup(job),rows=statuses(job)
+ const tubes=[...new Set(rows.map(r=>r.op.tube))].filter(id=>!only||id===only)
+ const arms=tubes.filter(armId).flatMap(id=>armTraveler(ctx,job,rows.filter(r=>r.op.tube===id),templates))
+ if(tubes.every(armId))return arms
  const packet=sheetCode(setup.record.id)
  const report=new Report(ctx,'Fabrication · '+job.ref,'Setup '+job.editions.length+'    /    Packet '+packet+'    /    '+setup.at.slice(0,10),
    'Bench copy    /    mm','Check the current setup sheets and both marks before cutting    /    '+packet)
- const tubes=[...new Set(rows.map(r=>r.op.tube))].filter(id=>!only||id===only)
  report.paragraph('Record each step on the physical part. Check the State column for each completion. A changed setup requires a fresh check. Match the packet code and revision first.')
  report.paragraph((setup.paired?'Stay Slayer for paired stay cuts. Check each side separately. ':'Single-tube mill setups. ')+
    (setup.shop.angle==='off'?'Zero is square.':'90° included is square.')+' Read the clocks looking into the cutter end with the straight at right. Verify the fixture on scrap.')
- for(const tube of tubes){
+ for(const tube of tubes.filter(k=>!armId(k))){
    const list=rows.filter(r=>r.op.tube===tube)
    const order=setup.orders[tube]||'A'
    const title=tag(job,tube)+'    /    '+shopName(tube)+(tube==='linkage'?'    /    verification': '    /    '+order+' first')
@@ -35,5 +38,5 @@ export function traveler(ctx:PrintCtx,job:WorkOrder,only?:string){
    }
    report.y+=3
  }
- return report.pages
+ return [...report.pages,...arms]
 }

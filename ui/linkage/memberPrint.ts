@@ -17,13 +17,13 @@ const flow=(m:Arm)=>m.code[0]+' to '+m.code[1]
 const title=(m:Arm)=>m.code+'  /  '+m.side
 const info=(m:Arm)=>title(m)+'  /  '+size(m)+'  /  '+flow(m)+'  /  '+armState(m)
 
-function faceRow(book:Book,m:Arm,i:EndIndex){
+export function faceRow(book:Book,m:Arm,i:EndIndex,column=i,ordered=false){
  const c=m.cuts[i],d=c.contact,off=book.ctx.shop.angle==='off'
  const art=memberSpindle(m,i),dial=stripeArt(c)
- const space=book.w/2-2,x=book.m+i*(space+4),y=book.y
+ const space=book.w/2-2,x=book.m+column*(space+4),y=book.y
  const w=space*.665,k=w/326,h=202*k,q=book.q
  q.fill(x,y,space,h+24,C.sheet)
- q.text(x+2,y+4.2,c.joint+' at saw   /   '+m.code[1-i]+' to right   /   '+riseText(c),3.15,C.navy,'bold','start',space-4)
+ q.text(x+2,y+4.2,(ordered?(column+1)+' · ':'')+c.joint+' at saw   /   '+m.code[1-i]+' to right   /   '+riseText(c),3.15,C.navy,'bold','start',space-4)
  if(art){
    q.place(art,x+.5,y+5.7,k)
    const scale=(space-w-1)/dial.w
@@ -38,7 +38,7 @@ function faceRow(book:Book,m:Arm,i:EndIndex){
  return h+24
 }
 
-export function memberRecord(ctx:PrintCtx,r:Report,m:Arm){
+export function memberRecord(ctx:PrintCtx,r:Report,m:Arm,first?:string){
  const b=new Book(ctx,title(m)+'   /   '+armTitle(r,m.code),flow(m)+'   /   '+size(m)+'   /   '+(m.material||'Round tube')+'   /   '+compact(m.density,3)+' g/cm³   /   '+(m.shared?'Shared inputs':'Independent input'),
    armState(m)+'   /   mm','Check stock, tools and all joints with a mock-up. No strength assessment.')
  const shop=ctx.shop
@@ -65,12 +65,14 @@ export function memberRecord(ctx:PrintCtx,r:Report,m:Arm){
  }
  if(m.developed!=null){
  b.ensure(34+202*(b.w/2-2)*.665/326)
- b.heading((m.wrapReady?'Mill':'Layout only')+'   /   '+millHint)
- faceRow(b,m,0)
- b.y+=faceRow(b,m,1)+3
+ const sequence:EndIndex[]=first===m.code[1]?[1,0]:[0,1]
+ const ordered=!!first&&m.wrapReady
+ b.heading(ordered?'Mill '+first+' first   /   Feed stays '+flow(m)+'   /   Drive up, straight at right':(m.wrapReady?'Mill':'Layout only')+'   /   '+millHint)
+ faceRow(b,m,sequence[0],0,ordered)
+ b.y+=faceRow(b,m,sequence[1],1,ordered)+3
  b.table(['End','Target Ø','Width','Center*','Tip','Root','Axis trim','Inside','Outside','To bend'],[11,18,14,17,14,15,17,16,16,17],
-   m.cuts.map(c=>{
-      const d=c.contact
+   sequence.map(i=>{
+      const c=m.cuts[i],d=c.contact
       return [c.joint,...[d?.diameter,d?.width,d?.center,d?.tip,d?.root,d?.axisTrim,d?.innerRoom,d?.outerRoom,d?.beforeBend].map(n)]
    }),6.25)
  b.paragraph('* Target center measured out from frame center. Tip and root from each axis. Inside and outside are face margins. To bend measures straight past the deepest cut.')

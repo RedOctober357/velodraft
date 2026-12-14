@@ -8,9 +8,11 @@ import {useStudy} from './session'
 import {Diagram} from './Diagram'
 import {held} from './model'
 import {Arm,Stock,PairSpec,Control,armCodes,stockFor,armTitle,armStatus,armState,mm,deg,pairName,joinName} from './members'
+import {feedPlace} from '../shop'
 import {bendHint,memberSetting,profileCheck,spin,clockLabel,visibility,millHint,limits} from './memberShop'
 import {angleText,clockText,cue,ends,memberSpindle,stripeArt} from './memberMill'
 import {BendInputs,EndInputs,MaterialInputs,NewArms} from './MemberInputs'
+import {ArmRehearsal} from './ArmRehearsal'
 import {MemberInspect} from './MemberInspect'
 import {MemberGuide} from './MemberGuide'
 import {MemberPlot} from './MemberPlot'
@@ -34,13 +36,18 @@ function Summary({m}:{m:Arm}){
       <div key={name}><small>{name}</small><strong>{dim(n)}{n!=null&&<em> mm</em>}</strong></div>)}
  </div>
 }
-function Schedule({m,detail=true}:{m:Arm,detail?:boolean}){
+function Schedule({m,detail=true,index=0,select}:{m:Arm,detail?:boolean,index?:number,select?:(i:number)=>void}){
+ const [mode,set]=useState('schedule')
+ const show=detail&&m.developed!=null&&m.bends.length>0
  const {prefs:{shop}}=useV()
  const [a,b]=m.code
  const warnings=profileCheck(shop,m)
  return <div className="motionPaper maCard">
-   <div className="maFlex"><h3>Bend from {a} toward {b}</h3><b>{m.bends.length?'Die at '+clockLabel(m.dieClock):m.developed==null?'Check path':'Straight'}</b></div>
-   {m.developed==null?<Hint warning>Fix the tangent layout before using a bend schedule.</Hint>:<>
+   <div className="maFlex"><h3>Bend from {a} toward {b}</h3>{show&&<Segment label="Bender display" value={mode} options={[['schedule','Table'],['replay','Rehearse']]} onChange={set}/>}<b>{m.bends.length?'Die at '+clockLabel(m.dieClock):m.developed==null?'Check path':'Straight'}</b></div>
+   {show&&mode==='replay'?<>
+      <ArmRehearsal m={m} index={index} select={select}/>
+      {warnings.map(q=><Hint key={q} warning>{q}</Hint>)}
+   </>:m.developed==null?<Hint warning>Fix the tangent layout before using a bend schedule.</Hint>:<>
    <small>Start at the raw {a} edge. The {a} pivot line is {mm(m.lead)} in. {b} has {mm(m.tail)} extra past its axis.</small>
    {m.bends.length>0&&<>
     <div className="maScroll"><table className="motionTable" data-testid="member-bends">
@@ -57,7 +64,7 @@ function Schedule({m,detail=true}:{m:Arm,detail?:boolean}){
        const setup=memberSetting(shop,m,q)
        return <div key={q.ordinal}>
         <strong>{q.ordinal} · {setup.tool?.name??'Custom R'+compact(q.geometry.radius,3)}</strong>
-        <span>Stripe {clockLabel(q.stripeClock)}</span>
+        <span>Single · {feedPlace(q.stripeClock)}<br/>{clockLabel(q.stripeClock)}</span>
         {setup.warning?<b className="flagged">{setup.warning}</b>:setup.pointer!=null&&setup.advance!=null?
           <b>Pointer {mm(setup.pointer)} · stop {deg(setup.advance)}</b>:<small>Nominal only</small>}
        </div>
@@ -189,7 +196,7 @@ export function MovingArms(){
      <Summary m={m}/>
      {m.holds.map(q=><Hint key={q} warning>{q}</Hint>)}
      {m.missing.length>0&&page!=='Ends'&&<button className="maPrompt" onClick={()=>open('Ends')}>{armStatus(m)} Set up ends <ArrowRight size={13}/></button>}
-     {page==='Shape'?<>{plot}<Schedule m={m} detail={false}/></>:page==='Bender'?<><Schedule m={m}/>{plot}</>:page==='Ends'?<EndTable m={m}/>:page==='Guides'?<MemberGuide key={pairName(m)} m={m}/>:<Lengths m={m} go={row=>go(row.code,row.side)}/>}
+     {page==='Shape'?<>{plot}<Schedule m={m} detail={false}/></>:page==='Bender'?<><Schedule m={m} index={selected} select={select}/>{plot}</>:page==='Ends'?<EndTable m={m}/>:page==='Guides'?<MemberGuide key={pairName(m)} m={m}/>:<Lengths m={m} go={row=>go(row.code,row.side)}/>}
      <div className="maFlex"><small>{limits}</small>
        <button className={gaps.length?'rpLink flagged':'rpLink'} onClick={()=>show('Clearances')}>{gaps.length?gaps.length+' gaps to review':'Inspect sweep'} <ArrowRight size={13}/></button>
      </div>

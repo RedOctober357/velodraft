@@ -90,6 +90,11 @@
 .fabrication .passHeadline:has(>.grow:only-child){display:none}
 .fabrication .passHeadline:not(:has(.passBadge)){display:none}
 .fabrication .passDiagram svg{height:clamp(155px,22vh,210px)}
+.jobArmStep{display:grid;gap:10px;min-width:0;margin-top:10px}
+.jobArmStep>.sheetArt{background:#fff;border:1px solid var(--stroke);border-radius:8px;padding:6px}
+.jobArmStep>.sheetArt svg{display:block;width:100%;height:auto;max-height:295px}
+.jobArmStep>.maCard{padding:10px;align-content:start;font-size:12.4px}
+.jobArmStep .maOrbit{height:clamp(170px,25vh,245px)}
 .stepInstructions p{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);margin:4px 0}
 .fabrication .benchCard p,.fabrication .benchHead h3{overflow-wrap:anywhere}
 .fabrication .deskRail>.segments button{font-size:12px;padding:6px}
