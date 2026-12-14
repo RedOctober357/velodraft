@@ -20,7 +20,7 @@ const shot=async name=>{
  await r.shot(name)
 }
 const esc=async()=>{await p.keyboard.press('Escape');await wait(200)}
-const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice','Horst practice','Horst reference']
+const files=['Pine Ridge 29','Switchback MX','Cedar XC','Ridgeline 32','Overlook 160','All-road 700','Atlas expedition','Crest 120','Cross-country 32','Granite','Shop run','Track','Slider practice','Cable practice','Full wrap practice','Relief practice','Tracing practice','Stock practice','Joint practice','Horst practice','Horst reference','Section practice']
 const key=name=>'Example designs/'+name+'.velo'
 async function open(name){
  await r.load()
@@ -344,6 +344,52 @@ try{
   await studio.getByTestId('deltas').waitFor()
   if(!/201 rows · 1608 readings · 0 to review/.test(await studio.innerText()))throw Error('Horst practice comparison failed')
   await shot('checkData')
+ })
+ await run('rc13',async()=>{
+   await click('Parts');await choose('Component group','Cockpit')
+   const fold=btn('Handlebar')
+   if(await fold.getAttribute('aria-expanded')==='true')await fold.click()
+   const constraint=btn('Front constraint')
+   if(await constraint.getAttribute('aria-expanded')==='false')await constraint.click()
+   await p.getByLabel('Cockpit constraint').waitFor()
+   await shot('frontFit')
+   await open('Cable practice');await click('Cable routing')
+   await p.locator('[data-service="brake"]').click()
+   await p.locator('[data-stop="1"]').click()
+   await shot('routeSketch')
+   await open('Section practice')
+   await click('Tubes');await choose('Tube to edit','cs')
+   await click('Tube lengths')
+   await dialog.locator('[data-length="cs"]').click()
+   await shot('tubeTable');await esc()
+   await click('Edit 6 sections')
+   await dialog.getByText('Square · 1').waitFor()
+   await wait(360);await shot('tubeSections')
+   await open('Pine Ridge 29');await click('Fixture');await choose('Fixture system','anvil')
+   await p.getByText('Keep the fixture axes level').waitFor()
+   await shot('levelXY')
+   await click('Notching');await choose('Notch tube','tt')
+   await p.locator('.operatorMarks').first().waitFor();await shot('operator')
+   await open('Pine Ridge 29')
+   await click('Share with Codex');await dialog.getByRole('switch',{name:/Share this design/}).click()
+   await click('Done');await wait(550)
+   const examples=JSON.parse(await readFile('docs/mcp-examples.json','utf8'))
+   const part=examples.preview_custom_component
+   const {values,...meta}=part
+   const component={...meta,category:'Headset',checks:[],omitted:['lowerStack'],patch:{g:{...values,headset:meta.name}}}
+   const offer=async extra=>{
+     memory.proposal={doc:memory.shared,id:'practice'+Object.keys(extra)[0],window:'test',token:'demo',note:'Review dimensions',...extra}
+     await click('Review proposed changes')
+     await btn('Save to library').waitFor()
+     await wait(440)
+     if(await btn('Save to library').isDisabled())throw Error('Review preview failed')
+   }
+   await offer({component});await shot('partReview');await click('Dismiss proposal');await wait()
+   const {name,basis,page,notes,from,source,stock,partNumber,wall,material,sections}=examples.preview_tube_profile
+   const cs={sectionRef:{name,basis,page,notes,from,source,edited:false},spec:partNumber,stock,material,loss:0,crop:0,
+     customDensity:0,rawButts:true,wall,wa:wall,wb:wall,la:0,lb:0,ta:0,tb:0,taperStart:0,taper:0,
+     sections:sections.reverse().map(q=>({...q,at:stock-q.at}))}
+   await offer({tubeProfile:{group:'tube',tube:'cs',patch:{tubes:{cs}}}});await shot('tubeReview')
  })
  if(r.errors.length)throw Error(r.errors.join('\n'))
 }finally{await r.close()}

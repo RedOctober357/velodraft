@@ -15,6 +15,19 @@ Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
+TUBES, ROUTING AND FIXTURES
+
+Open Section practice and choose Tubes > Chainstay > Edit 6 sections.
+Compare the square end, oval and round end with Section-practice-Letter.pdf.
+Tube lengths shows tip to tip, miter to miter, chord and rough blank.
+A .velo file containing measured sections needs RC13 or newer. Keep a copy
+of an older drawing before updating.
+
+Choose Cable routing to sketch hose paths and locate mounts. The main
+drawing starts with cables hidden. Use Layers > Cables to show them.
+Under Fixture choose your system before calibrating it. Creator uses the
+head axis. Independent fixtures use level X and Y with BB at zero.
+
 REAR SUSPENSION AND BUILD TOOLS
 
 Choose New bike > Rear suspension > Horst four-bar or open Horst practice.
@@ -119,6 +132,9 @@ OPTIONAL CODEX CONNECTION
 After the Velodraft MCP server is registered, start a fresh Codex session.
 Click the robot icon to share one window. Share workshop settings separately
 if you want to include them. Review proposals in the editor, then save.
+Ask a PDF-aware assistant to read a supplier drawing or product page,
+then propose dimensions. Check the source, any retained settings, H and W,
+corner radii and butt direction before you save or apply anything.
 Information returned to Codex can become part of your chat.
 Keep the registered executable at its configured location.
 

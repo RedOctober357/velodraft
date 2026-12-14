@@ -20,7 +20,7 @@ import {packDefault,setupOnly,stayJob,millJob} from '../ui/print/packet'
 import {reliefDxf,fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
 import {scaleTest} from '../ui/print/packet'
 import {rackSheets} from '../ui/print/rack'
-import {stockCard,cutList} from '../ui/print/stock'
+import {stockCard,stockPages,cutList} from '../ui/print/stock'
 import {rackPlan,newLot,stockCSV} from '../ui/rack'
 import {guideNote} from '../ui/shop'
 import {guideArchive} from '../ui/guideKit'
@@ -130,8 +130,17 @@ async function build(){
  const packet=await pdfFile(kit,training,'Tapered stay exercise',tracing)
  await save('Tracing-practice-Letter.pdf',packet)
  await save('Tracing-practice.zip',await guideArchive(training,kit,packet,()=>{},async(doc,p,options)=>call('guide',{design:doc.design,id:p.id,end:p.end,options})))
+ {
+    const name='Section practice.velo',source=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
+    const input={...ctx,doc:source,s:solve(source),pats:call('patterns',{design:source.design}),runs:call('schedules',{design:source.design,options:shop.schedule})}
+    const sheets=stockPages(input,'cs')
+    if(sheets.length!==2||!input.s.tubes.cs.stock_plan.stock_ok)throw Error('Measured stock failed to place.')
+    await save('Section-practice-Letter.pdf',await pdfFile(sheets,source,'Tube sections'))
+    await pdf('Fixture-independent',produce({...ctx,shop:{...shop,jig:{...shop.jig,system:'anvil'}}},{kind:'Fixture'}))
+ }
  const cables=call('read',{name:'Cable practice.velo',text:await readFile(path.join(root,'Cable practice.velo'),'utf8')})
  const cableCtx={...ctx,doc:cables,s:solve(cables)}
+ await save('Cable-routing-Letter.pdf',await pdfFile(produce(cableCtx,{kind:'Cables'}),cables,'Routing'))
  const guides=['Fittings','Bands'].flatMap(kind=>produce(cableCtx,{kind,id:'all',mode:'both',end:'A',both:true,record:false,onlyRecord:false,notch:false}))
  await save('Cable-fittings-Letter.pdf',await pdfFile(guides,cables,'Cable fittings'))
  await save('Cable-bands.dxf',fittingDxf(cableCtx).file())
@@ -174,6 +183,9 @@ async function build(){
    'Stay Slayer uses example fixture dimensions. Measure the actual setup and rebuild the packet.',
    'Fork-and-wheel-trial is a mixed-wheel comparison with a 150 mm fork.',
    'Stay-reliefs matches Relief practice.velo. Compare the flat chord and curved edge span on page 2.',
+   'Section-practice shows a chainstay changing from square to oval to round. Reference the usable ends before bending.',
+   'Fixture-independent uses level axes from BB zero. Verify fixture-specific scales and tooling separately.',
+   'Cable-routing is a projected path only. Check steering, suspension travel and slack on the bike.',
    'Cable-fittings and Cable-bands match Cable practice.velo. Dashed envelopes are not hole sizes.',
    'Full-wrap matches Full wrap practice.velo. Match the crosses on the three pages before trimming.',
    'The fourth sheet shows both seam positions and all seven center marks. Use it to check your orientation.',

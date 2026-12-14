@@ -198,6 +198,25 @@
         "The bend origin is an estimate unless measured. Use the actual bar profile, manufacturer markings, control lengths and clamp limits before deciding on a cut."
       ],
       [
+        "frontFit",
+        "Choose what stays fixed",
+        "Parts  /  Cockpit  /  Front constraint",
+        "The control here is the same one you see in Geometry. It determines which dimensions stay put when you change a cockpit part.",
+        [
+          "Hold the frame",
+          "Choose Reach + stack. Change the stem length. The bars move and the frame reach and stack stay fixed."
+        ],
+        [
+          "Hold a rider position",
+          "Choose Handlebar X + Y or BB to hands + angle. Try the stem change again. Watch the head tube move to keep the target."
+        ],
+        [
+          "Compare",
+          "Inspect the frame in Geometry and the rider in Fit. Undo the experiment before leaving the example."
+        ],
+        "Editing reach here changes the actual frame. It does not adjust a separate cockpit reach."
+      ],
+      [
         "forks",
         "Compare suspension forks",
         "Parts  /  Fork  /  Compare suspension forks",
@@ -310,6 +329,25 @@
           "Copy at a pitch or mirror to the opposite side. Save Layout PDF for the schedule and eligible bands. Apply layout to keep it."
         ],
         "Print at actual size. Verify the hardware and cable path. The cross marks a center. The dashed envelope does not specify a drill size. Seat tube ports can limit post insertion."
+      ],
+      [
+        "routeSketch",
+        "Sketch a hose on the bike",
+        "Cable routing  /  Select a run",
+        "Open Cable practice. The main canvas starts with cables hidden. Use Layers → Cables to see them while fitting parts.",
+        [
+          "Pick a service",
+          "Select a hose, remote or shift line. Wireless shifting keeps the saved shift path available for a later mechanical build."
+        ],
+        [
+          "Place and adjust",
+          "Choose Point, then click a tube. Drag a numbered point or change its order. Alt-click places a free point. Esc finishes placement."
+        ],
+        [
+          "Specify a fitting",
+          "Select the point and choose Make guide or Make port. Check the tube, clock, insertion room and marks before printing."
+        ],
+        "Print routing sheets for the projected path. Use the fitting schedule for marks. Check real hose length through full steering and travel."
       ],
       [
         "rows",
@@ -512,6 +550,25 @@
         "An unmodeled dropout needs a measured receiver. A better gap on one side can still leave the other side held."
       ],
       [
+        "tubeTable",
+        "Read the cut lengths together",
+        "Tubes, Stays or Notching  /  Tube lengths",
+        "Choose a tube in the table. Follow its A and B labels from the diagram to the stock and mill sheets.",
+        [
+          "Compare the axes",
+          "Chord connects the joint centers directly. Developed follows the centerline through every bend."
+        ],
+        [
+          "Compare the cuts",
+          "Tip to tip spans the two longest projections. Miter to miter uses the deepest cut at each end. Check one stripe to measure along the same line."
+        ],
+        [
+          "Select stock",
+          "Use the rough length for a blank with the selected allowances. Check the actual tips, butt stock and any held cuts."
+        ],
+        "A single modeled end uses the other end datum. Verify an unmodeled dropout, tab or yoke on the actual part."
+      ],
+      [
         "offcuts",
         "Check a bender on scrap",
         "Build tools  /  Test bends",
@@ -529,6 +586,25 @@
           "Choose Fresh check and record another bend. Compare the suggested feed and setting with your offcut before saving and linking."
         ],
         "Use the fit only within the observed range and with matching hardware. Retire questionable readings. The workshop backup includes this log."
+      ],
+      [
+        "tubeSections",
+        "Model square and oval stock",
+        "Tubes  /  Profile  /  Section editor",
+        "Open Section practice and select Chainstay. Choose Edit 6 sections. The small end sits at the dropout.",
+        [
+          "Orient the stock",
+          "Read from usable end A. Height is visible from the side. Width runs across the bike. R is the outside corner radius."
+        ],
+        [
+          "Inspect the transition",
+          "Select section 3. The 23 × 15 mm oval is taller than it is wide. Swap its axes to see both the plan and side views change."
+        ],
+        [
+          "Check the cut",
+          "Adjust A to finished tip. Check the remaining stock at B, then print Stock report. The second page gives distances from both ends."
+        ],
+        "Measure each position before bending. Repeat a size to keep a straight section. A shaped transition through a notch can put the cut on hold."
       ],
       [
         "scaleLog",
@@ -729,6 +805,25 @@
           "The plot estimates material left along the tube, clockwise into the cut end. Use the paper wrap or tracing sleeve and hand file the remaining stock."
         ],
         "The calculation samples the tube skin. It does not include runout, contact across wall thickness or irregularities in the actual part. A profile cut needs a separate approach."
+      ],
+      [
+        "operator",
+        "Read the setup from the vise",
+        "Notching  /  Mill setup",
+        "Face the mill with the vertical spindle on the left. Read the colored end label at the saw before adjusting tilt or turning the tube.",
+        [
+          "Identify both ends",
+          "Use the at-saw label and follow the arrow toward the free end. Level, up and down refer to the free end."
+        ],
+        [
+          "Find the stripes",
+          "Top faces up, You faces the operator, Away faces the opposite side and Table faces down. Show clock adds the angular positions."
+        ],
+        [
+          "Inspect the cut",
+          "Click the picture to hide the saw. Compare the lips and the target contour. Check the recommended saw diameter and any cleanup note."
+        ],
+        "A 3° tilt and an 87° included angle describe the same departure from square. Verify both marks again after turning the tube."
       ],
       [
         "mill-a",
@@ -943,6 +1038,25 @@
           "Check the result at another known distance. Set travel limits and save the profile only after you understand any discrepancy."
         ],
         "Corrections change the scale readings. The actual design distances remain the same. An offset cannot correct an inaccurate scale factor, flex or poor squareness."
+      ],
+      [
+        "levelXY",
+        "Set independent X and Y",
+        "Fixture  /  Fixture system",
+        "For a level jig, choose Independent or the matching fixture family. The bottom bracket is the origin.",
+        [
+          "Set the rear axle",
+          "Check width, side and dummy axle hardware. Use R1 and R2 for the rear reference. Anvil 2 uses its own arm readings."
+        ],
+        [
+          "Locate the head",
+          "Select the head datum. Compare H1 and H2 with the physical face or tooling center. H3 is the head angle."
+        ],
+        [
+          "Calibrate and save",
+          "Use Calibrate to enter measured corrections. Save the fixture profile and recheck a known frame before printing."
+        ],
+        "The level readings are geometric references. Confirm the model, scale zeros and tooling. A Creator-style fixture uses a vertical head axis."
       ]
     ]
   ],
@@ -1083,6 +1197,25 @@
         "Turn sharing off when finished. Details returned to Codex enter the conversation. The AI projects folder is a separate place for files you deliberately make available."
       ],
       [
+        "partReview",
+        "Review a sourced component",
+        "Share with Codex  /  Review proposed changes",
+        "Share a copy and name an exact part and variant. Ask the AI for a custom component preview and the manufacturer's source.",
+        [
+          "Confirm identity",
+          "Review the part number and interfaces. Similar names can have different stack heights or crown races."
+        ],
+        [
+          "Read the changes",
+          "Inspect the values that will change. Retained settings come from this bike and stay out of the new preset."
+        ],
+        [
+          "Choose where to use it",
+          "Save to library leaves this bike alone. Apply once changes only this drawing. Save & apply does both."
+        ],
+        "Check the physical part independently. A headset proposal leaves frame tubes untouched. Verify the finished bores and fit."
+      ],
+      [
         "weights",
         "Estimate frame and bike weight",
         "Overview  /  Estimated weight  /  View breakdown",
@@ -1100,6 +1233,25 @@
           "Choose Print / PDF or CSV. Add Estimated weight to a workshop packet, or open Parts → Weight to copy the complete total to Fit once."
         ],
         "Estimates include pedals by default and exclude rider, water and cargo. Published values use matching presets. References use a similar component. Check your actual build on a scale."
+      ],
+      [
+        "tubeReview",
+        "Review a supplier tube drawing",
+        "Share with Codex  /  Review tube profile",
+        "Ask a PDF-aware assistant to open the product page and check the exact drawing. Only transcribed dimensions go to the local MCP tool.",
+        [
+          "Confirm the reference",
+          "Check the part code, units and page. If the drawing starts at B, both station distances and butt ends reverse for the table."
+        ],
+        [
+          "Identify gaps",
+          "Ask for missing callouts. Check taper lengths, oval locations, outside corner radii and the finished wall. A missing value needs a measurement."
+        ],
+        [
+          "Save a reusable profile",
+          "Check the proposed crop and remaining stock. Save to library, or apply to the active tube. The bike keeps its bend layout."
+        ],
+        "The Columbus example lists thickness before tapering. The finished wall is an estimate. Save designs with measured sections for RC13 or later."
       ]
     ]
   ],

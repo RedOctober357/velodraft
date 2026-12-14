@@ -139,4 +139,63 @@ other['style']['frame']='#1e766f'
 rr=call('suspension',design=other['design'],samples=3,gears=False)
 assert abs(rr['setup']['front'][0]-793)<.000001 and abs(rr['travel']-139.29)<.01 and rr['gaps'][0]['value']<0
 save(other)
+profile={
+  "spec": "Shop sample · 460",
+  "stock": 460,
+  "loss": 0,
+  "crop": 10,
+  "taper": 0,
+  "taperStart": 0,
+  "wall": 0.8,
+  "rawButts": True,
+  "wa": 0.8,
+  "wb": 0.8,
+  "la": 0,
+  "lb": 0,
+  "sections": [
+    {
+      "at": 0,
+      "shape": "box",
+      "h": 16,
+      "w": 16,
+      "radius": 2.5
+    },
+    {
+      "at": 36,
+      "shape": "box",
+      "h": 16,
+      "w": 16,
+      "radius": 2.5
+    },
+    {
+      "at": 155,
+      "shape": "oval",
+      "h": 23,
+      "w": 15
+    },
+    {
+      "at": 320,
+      "shape": "oval",
+      "h": 23,
+      "w": 15
+    },
+    {
+      "at": 376,
+      "shape": "round",
+      "h": 22.2,
+      "w": 22.2
+    },
+    {
+      "at": 460,
+      "shape": "round",
+      "h": 22.2,
+      "w": 22.2
+    }
+  ]
+}
+sections=call('new',bike='trail',name='Section practice',patch={'tubes':{'cs':profile},'g':{'csRoot':18}})
+sections['notes']='Synthetic stock exercise. Open Tubes > Chainstay > Edit 6 sections. The dropout end is 16 mm square with 2.5 mm corners. It changes into a 23 x 15 oval and a round 22.2 mm end. Test the crop and swap the oval axes. Compare the results with Samples / Section-practice-Letter.pdf. Use measured stock for your own bike.'
+sections['style']['frame']='#326458'
+assert sections['version']==3
+save(sections)
 print(len(verified),'synthetic examples reopened and verified')
