@@ -1,10 +1,10 @@
-# RC16 MCP tool directory
+# RC17 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect Codex](mcp.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. RC16 advertises 53 tools. Of these, 42 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. RC17 advertises 53 tools. Of these, 42 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -388,7 +388,9 @@ This is a bounded grid search around one unlocked pivot. Goals use vertical trav
 {"brand":"Yeti","model":"SB140","zone":"upper","sources":true}
 ```
 
-No drawing is required. Filter the local [bearing study](../research/pivots/README.md) by brand, model, zone, code or dimensions. `scope` is the denominator before size filters. `builds` counts models and materials, `inventories` collapses repeated combinations of sizes and quantities. Ask for `sources` to inspect placements and distinguish an explicit service part from a general supplier relationship. Confirm the exact part, variant and width. Only families marked `preset` can be used by code.
+No drawing is required. Filter the local [bearing study](../research/pivots/README.md) by brand, model, zone, code or dimensions. `scope` is the denominator before size filters. `builds` counts models and materials, `inventories` collapses repeated combinations of sizes and quantities. Ask for `sources` to inspect placements and distinguish an explicit service part from a general supplier relationship. Confirm the exact part, variant and width. Within the frame survey only families marked `preset` can be used by code.
+
+Use `{"extended":true,"code":"6902"}` to request `extended.parts` as a second, independent product list. Code, bore, OD and width filters apply to it. Width may match the body or span. The frame filters have no effect on this product list. An extended code requires an explicit projection split. See [extended rings](design-inputs.md#extended-rings-and-axle-trials).
 
 ### rocker_study
 
@@ -399,6 +401,8 @@ No drawing is required. Filter the local [bearing study](../research/pivots/READ
 ```
 
 Start with the Horst practice layout. With `{}` inspect the existing design. With `hardware` inspect a trial and use `patch` for an optional `preview_changes` call. Read `holds`, `belowTarget`, `plateGaps` and each pair’s `templateStatus`. Pick a side and face in `views` before using a center. Stack values are drive first, then non-drive. A negative spacer is an overlap. The trial above shifts the frame support 2 mm toward drive. See [plate coordinates and checks](rockers.md). To try the paired opening, include `"window":{"rim":14,"seatWeb":7,"radius":7}` in `hardware.plates` and inspect `views[].windowCenters`. Match each W label to the chosen side and face.
+
+For [the axle exercise](ai-start.md#check-a-measured-pivot-stack), use `horst.hardwareTrial.arguments` in [design-reference.json](design-reference.json). Each enabled `rockers[].holes[].axle` returns `ends` for drive and non-drive, `paths` for one through bolt or a pair of shorter bolts, `parts` in signed Z, `holds` and `notes`. Compare `fit` to `measuredFit`. Inspect `plateGaps` even when `holds` is empty.
 
 ### shock_fit
 

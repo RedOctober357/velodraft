@@ -61,7 +61,11 @@ The drive side is on the right in the section. **Gap** is the free distance betw
 
 ![Exploded view of the matching plates and hardware](images/rockerStack.png)
 
-Inspect both sides of each pivot and the exploded assembly. The grip covers the assembled stack. Specify the actual axle, shoulders, shims, threads, bolt heads, seals and support dimensions separately. A negative spacer means two surfaces occupy the same space. Resolve the overlap in the design. Do not round it away.
+Inspect both sides of each pivot and the exploded assembly. The grip covers the assembled stack. Enter the axle, caps, shims, external receiver and support dimensions from the actual parts. Confirm thread form, shoulders, seal clearance and retention separately. A negative spacer means two surfaces occupy the same space. Resolve the overlap in the design. Do not round it away.
+
+## Measure the axle stack
+
+Use **Hardware practice → Rockers → Axles & shims** for [the complete walkthrough](axle-trials.md). Set ring projections in **Plate pair** first. Check both spacers independently, then compare the bolt from under its head, the receiver thread and the tip against the floor. Read the clearance study separately. Keep **Rocker practice** for the simpler flush-ring example.
 
 ## Choose a bearing from evidence
 

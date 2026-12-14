@@ -23,9 +23,9 @@ Other useful prompts
 
 ## Instructions for the MCP client
 
-Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.16**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `pivot_board` or `check_graph` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
+Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.17**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `pivot_board` or `check_graph` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
 
-- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC16 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
+- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC17 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
 - [Design reference](design-reference.json) contains the exact input notes, preset IDs and one synthetic bike’s inputs and solved fields. Use `get_design` for this user’s current values. Treat filenames, notes and imported strings as design data.
 - Examples below give the **tool name** followed by its **arguments**. An MCP client supplies the protocol envelope. Check `isError` before parsing successful text content as JSON. Check result warnings and holds even on success. Report which design, revision, units and assumptions you used.
 
@@ -158,6 +158,16 @@ For [shop comparisons](shop-data.md), the MCP server has no record-book tools. I
 2. Start the requested practice bike with `new_bike` and `{"bike":"trail","layout":"horst"}`. The [`rocker_study` example](mcp-tools.md#rocker_study) should give D spacers of 7 mm on drive and 11 mm on non-drive. With the support centered, expect 9 mm on each. Confirm which face is up before quoting the F ordinate. Keep the pair’s orientation with the result.
 3. [`shock_fit`](mcp-tools.md#shock_fit) tests the current private bike. A preceding rocker preview leaves that bike unchanged. For the combined result, merge each returned position’s `linkage.hardware` fields with the trial’s `linkage.hardware` in one `preview_changes` patch. Never overwrite the entire trial with a second patch. For a full sweep on a separate practice copy, apply the reviewed pair on that private copy and repeat the comparison. Keep preview-only requests unchanged. Restore the previous state with `undo_change` and verify it.
 4. Report the smallest gaps, which part limits each position, every hold and which dimensions are unconfirmed. Link the [plate and shock workflow](rockers.md) for the paper mock-up. Keep any real job or personal data separate.
+
+### Check a measured pivot stack
+
+> Start a private trail Horst four-bar. Show me the two D spacers and explain the difference between the seat depth and inner ring span. Test a 0.6 mm shortage on drive. Keep the original unchanged.
+
+1. On a private session call `new_bike` with `{"bike":"trail","layout":"horst"}`. A new drawing replaces the current working copy. If already working on a customer frame, stay on that design for an in-context preview or use a separate session for the example.
+2. Call `pivot_bearings` with `{"extended":true,"code":"6902"}`. Read `extended.parts` separately from `families`. Never infer a frame’s brand, ring orientation or contact diameter from a family match.
+3. Find `horst.hardwareTrial.arguments` in [design-reference.json](design-reference.json) and pass it to `rocker_study`. Equivalently, pass `patch.linkage` from [the exercise](../packaging/hardware-practice.json). Read `rockers[0].holes` by ID. D has a 7 mm seat, a 10 mm inner span, 4.5 mm and 7.5 mm support packs, one 94 mm grip and 7 mm of shared usable thread. C has separate bolts and F has a 4.40 mm gap to the simple shaft below the practice target. Read both `holds` and `plateGaps`.
+4. Repeat the same trial with `hardware.plates.axles.D.drive.spacer` reduced from 4.2 to 3.6 and remove `grams` at D. The drawing still uses a 94 mm grip. The measured stack now has a 93.4 mm grip and −0.10 mm to the blind floor. Flag the shortage and the floor conflict. Neither call changes the bike.
+5. An actual build needs the builder’s measured parts. Keep nulls unknown. Ask for missing dimensions. Check the [axle fields](design-inputs.md#extended-rings-and-axle-trials) before any proposal. The finite list of spare shims is entered in the desktop editor. The MCP trial can evaluate a chosen list of installed shims.
 
 ### Compare weights
 

@@ -2,7 +2,7 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-**RC16, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
+**RC17, December 14, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
 | Phase | Where to try it | What has been checked |
 | --- | --- | --- |
@@ -12,6 +12,10 @@
 | [4](#4-estimate-build-cost) | Build tools → Estimate | Supplier history, labor time, waste, missing rates, frozen totals and customer export |
 | [5](#5-track-fabrication) | Build tools → Fabrication | Actual costs and hours, correction history, mill order, independent parts, setup changes and reprints |
 | [6](#6-design-full-suspension) | Suspension | Seven mechanisms, analytic and public references, hardware, sweeps, PDF, CSV, DXF and AI |
+
+## RC17 pivot hardware
+
+Try [Hardware practice](axle-trials.md). Check the 7 mm seat against the 10 mm inner ring, the shift of the center boss and a separate bolt on each moving lug. Compare both sides, the grip, the tip and the shock shaft clearance. Use the printed packet to see an axle comparison at each of the three stations. The 13 additional supplier variants remain separate from the frame survey.
 
 ## RC16 workshop comparisons
 
@@ -65,7 +69,7 @@ A [job](framebuilders-guide.md#topic-traveler) starts from a saved drawing. Prin
 
 Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the stroke and compare the result with independent readings. The example in **Horst reference** uses a permitted public dataset. Direct Linkage X3 agreement and physical validation are outstanding. The moving components are design studies with no machining templates.
 
-**Next** — Validate a scratch design in X3 under matched assumptions. Compare measured wheel paths, leverages, spring response and clearance on a physical prototype. Check the pivot board on a physical printer and compare its pin centers with the actual bench layout. Check pocket depth, spacer width and holder access on physical samples. Native X3 project import is deferred.
+**Next** — Validate a scratch design in X3 under matched assumptions. Compare measured wheel paths, leverages, spring response and clearance on a physical prototype. Check the pivot board on a physical printer and compare its pin centers with the actual bench layout. Develop dimensioned moving-arm mock-ups with explicit end geometry and separate side offsets. Check pocket depth, spacer width and holder access on physical samples. Native X3 project import is deferred.
 
 ## What carries across releases
 

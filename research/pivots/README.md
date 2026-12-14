@@ -42,6 +42,28 @@ Each size counts once per configuration, no matter how many bearings it takes. C
 
 The dimensional lookup uses Enduro examples plus RAAW’s 6906 specification. A code may have radial, angular, extended, flanged or single-seal variants. [Pivot’s Switchblade schematic](https://portal.pivotcycles.com/portalimages/TechSpec/Small%20Parts%20Schematic_SWBV6_13_11_23.pdf) differentiates extended and standard 6902s. Preserve split widths such as 10/11 mm in the data. The [608 page](https://cycling.endurobearings.com/products/608-llu-max) has inconsistent bore text, so the sample records the heading’s 8 mm bore using the [SKF size reference](https://www.skf.com/id/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-608-2RSH) and [distributor listing](https://www.wychbearings.co.uk/608-llu-max_enduro_bearing.html) and leaves it out of automated selection.
 
+## Extended rings in RC17
+
+[Thirteen catalog entries](races.json) supplement the frame study. Each link below leads to the supplier’s product page. The two widths in the product heading give the body and total span. No installation direction or projecting diameter is inferred. The example in [Hardware practice](../../docs/axle-trials.md) uses invented projection and support details. The counts in the study and CSV stay the same.
+
+| Trial code | Supplier part | Bore × OD × body / span, mm | Ring evidence |
+| --- | --- | --- | --- |
+| `6902-E` | [6902 LLU MAX-E](https://cycling.endurobearings.com/products/6902-llu-max-e) | 15 × 28 × 7 / 10 | Inner ring named |
+| `6902-E-BO` | [6902 LLU MAX-E BO](https://cycling.endurobearings.com/products/6902-llu-max-e-bo) | 15 × 28 × 7 / 10 | Inner ring named |
+| `6902-E-BOSL` | [6902 LLU MAX-E BOSL](https://cycling.endurobearings.com/products/6902-llu-max-e-bosl) | 15 × 28 × 7 / 10 | Inner ring named |
+| `6901-E` | [6901 LLU MAX-E](https://cycling.endurobearings.com/products/bb-6901-llu-max-e) | 12 × 24 × 6 / 9 | Inner ring named |
+| `6903-E` | [6903 LLU MAX-E](https://cycling.endurobearings.com/products/6903-llu-max-e) | 17 × 30 × 7 / 10 | Inner ring named |
+| `6900-E` | [6900 LLU MAX-E](https://cycling.endurobearings.com/products/6900-llu-max-e) | 10 × 22 × 6 / 9 | Inner ring named |
+| `6900-E-BO` | [6900 LLU MAX-E BO](https://cycling.endurobearings.com/products/6900-llu-max-e-bo) | 10 × 22 × 6 / 9 | Inner ring named |
+| `6800-E` | [6800 LLU MAX-E](https://cycling.endurobearings.com/products/6800-llu-max-e) | 10 × 19 × 5 / 8 | Inner ring named |
+| `6802-E-BO` | [6802 LLU MAX-E BO](https://cycling.endurobearings.com/products/6802-llu-max-e-bo) | 15 × 24 × 5 / 7 | Inner ring named |
+| `3802-E` | [3802 LLU MAX-E](https://cycling.endurobearings.com/products/3802-llu-max-e) | 15 × 24 × 7 / 10 | Check which ring projects |
+| `3802-E-BO` | [3802 LLU MAX-E BO](https://cycling.endurobearings.com/products/3802-llu-max-e-bo) | 15 × 24 × 7 / 10 | Check which ring projects |
+| `398-E` | [398 LLU MAX-E](https://cycling.endurobearings.com/en-ca/products/398-llu-max-e) | 8 × 19 × 10 / 11 | Inner ring named |
+| `DR10177-E` | [DR 10177 2RS MAX](https://cycling.endurobearings.com/products/dr-10177-2rs-max) | 10 × 17 × 6 / 7 | Inner ring named |
+
+For the 6902-E BO use the product heading and part number on the page. The browser title also mentions the BOSL variant. A shared envelope does not resolve the finish, seal, lubricant or installed clearance. The two 3802 products above stay on hold for ring identification. Use measured geometry after checking an actual part. A standard 3802 in a service inventory alone does not establish that either extended product was fitted.
+
 ## Rebuild
 
 Run `node research/pivots/study.mjs --check` for the count and CSV checks. Add `--write` after editing `survey.json`. Run `node research/pivots/study.mjs` to make a six-page Letter PDF at `dist/Pivot bearings.pdf`. The generator uses a local headless Chromium and checks page bounds. The CSV expands each placement for every listed configuration, retains both source URLs where available, and stores widths in separate columns. The reference ships no third-party drawings.

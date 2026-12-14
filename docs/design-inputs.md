@@ -160,7 +160,7 @@ For bulk coordinates preview this patch on the unmodified Horst starter.
 
 If R must also move, the same patch can include `"g":{"rearMode":"horizontal","chainX":455,"bbMode":"drop","drop":12}` for an axle at [−455,12]. Any dimension changes must satisfy the frame’s active constraints and locks. Keep the patch returned by the solver for pivot and chip previews. A full report and hardware checks are still required after a trial.
 
-A rear assembly needs at least version 2. Custom forks or measured sections need at least version 3. A retained plate specification, a per-pivot bearing selection or a shock drawing raises this to version 4 (RC14 or newer). A saved through opening, even on a disabled pair, needs version 5 (RC15 or newer). Older projects keep the lowest applicable version. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)
+A rear assembly needs at least version 2. Custom forks or measured sections need at least version 3. A retained plate specification, a per-pivot bearing selection or a shock drawing raises this to version 4 (RC14 or newer). A saved through opening, even on a disabled pair, needs version 5 (RC15 or newer). An extended bearing or axle trial requires version 6 (RC17 or newer), even if the plate pair is disabled. Older projects keep the lowest applicable version. Hardtail-only tools such as the Stay Slayer, joint-tail adjustment and stay reliefs cannot operate on a moving link. Review all held steps in the desktop editor. [Tool examples](mcp-tools.md#design-rear-suspension)
 
 ### Through openings in paired plates
 
@@ -185,3 +185,49 @@ Start from the Horst practice layout. This `preview_changes` example activates t
 - `banks` is keyed by the layout’s A/B/C/D/G/H/J pivot letters. Specify a `bearing` by supported code or an object such as `{"id":15,"od":28,"width":7}`. `count` is the joint total. A bearing seat in each plate needs two. `gramsEach` is one measured unit. Changing the part clears a stale reading. Use `null` on a field to restore its default. [Surveyed codes and exclusions](../research/pivots/README.md)
 - `shockFit.reference` selects the drawing. `bodyAtF` chooses the mount end and `shockFit.flipped` rolls it 180°. `shockFit.measures` accepts measured dimensions keyed by the drawing. For example `{"drive":32.7,"other":35.2}` gives the reaches from center in the initial roll. Change one to `null` to clear it. A different drawing clears previous measurements. `shockFit:null` restores the generic shock. Keep the original force law, eye spacing and stroke unless explicitly changing them.
 - [Check suspension hardware](mcp-tools.md#check-suspension-hardware) gives dedicated previews. Check both the local trial and full `suspension_report`. Inspect the desktop drawing before using its paper outputs.
+
+### Extended rings and axle trials
+
+Use `rocker_study` with a `hardware` argument on a compatible suspension bike. A trial is read-only. For the complete worked input, use `patch.linkage` in [hardware-practice.json](../packaging/hardware-practice.json). See the [step-by-step comparison](axle-trials.md). The following subset exercises only D on a fresh trail Horst.
+
+```json
+{
+  "hardware": {
+    "banks": {
+      "D": {
+        "bearing": "6902-E-BO",
+        "count": 2,
+        "extension": {"inside": 3, "outside": 0, "diameter": 18}
+      }
+    },
+    "plates": {
+      "enabled": true,
+      "gap": 76,
+      "seats": {"D": {"supportWidth": 58, "shift": 1.5}},
+      "axles": {
+        "D": {
+          "drive": {"spacer": 4.2, "spacerOd": 17.5, "shims": [0.1, 0.2], "cap": 2, "capOd": 17.5},
+          "left": {"spacer": 7.25, "spacerOd": 17.5, "shims": [0.25], "cap": 2, "capOd": 17.5},
+          "bolt": {"diameter": 15, "headOd": 22, "headHeight": 5, "length": 104,
+                   "start": 89, "end": 102, "nutOd": 21, "nutHeight": 11,
+                   "inset": 1, "depth": 8, "bottom": 10.5, "target": 6}
+        }
+      }
+    }
+  }
+}
+```
+
+All lengths use mm. The hardware is illustrative.
+
+| Field | Meaning |
+| --- | --- |
+| `banks.<pivot>.extension` | `inside` points toward center and `outside` away from center on **each** side. The sum equals `span - width` for a [listed variant](../research/pivots/races.json). Use a measured bearing object for custom geometry. `diameter` is the projecting inner ring OD, strictly between bore and bearing OD. Omit when unknown. One bearing per side. Measure ambiguous rings before release. |
+| `plates.axles.<pivot>` | `{}` starts a trial. `null` removes one. D, G and F use a through bolt. C, J and H use two lug bolts. Supply only letters present in the plate pair. F trunnions need a separate interface. |
+| `drive` and `left` | Supply a complete pack on first use. Initial omission or explicit `left:null` mirrors drive. Omission during partial edits preserves the existing pack. `left` means non-drive. Positive head and receiver Z values are on drive. |
+| `spacer`, `shims` and `spacerOd` | Base, ordered list of up to 16 installed thicknesses and shared pack OD. Use an explicit zero base for shims alone. To clear the measurement send `{"spacer":null,"shims":[]}`. F uses the stand-off outside the mount. |
+| `cap` and `capOd` | Total thickness and diameter between the free race and the bolt or receiver. F uses the outer plate face. |
+| `bolt` | Give shank OD, head OD and height, under-head length to tip, usable thread `start` and `end` from under the head. Give the external receiver OD, height, thread `inset` and usable `depth` from the start of its usable thread. `bottom` measures from the contact face to the blind floor. Omit initially or clear to `null` for an open nut. `target` is a user-specified overlap. Clear `bolt` to `null` for a spacer-only study. |
+| `headOnDrive`, `tolerance`, `grams` | The through bolt defaults to head on drive. Lug bolts have fixed head sides. Tolerance is applied independently per side. A scale measurement is for the entire set excluding bearings, plates and shock. Reweigh after changing parts. |
+
+A positive `ends[].residual` is a shortage. A path’s `fit.overlap` is the intersection length of usable threads. Negative `bottomRoom` means the tip would pass the floor. `measuredFit` stays empty until the base on each side of that bolt is known. A mass or a target never certifies fit or strength.

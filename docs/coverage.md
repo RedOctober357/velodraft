@@ -1,6 +1,6 @@
 # Coverage and workshop checks
 
-[RC16 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[RC17 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
 
@@ -23,6 +23,8 @@ The [pivot board](suspension.md#build-a-pivot-board) uses flat cards, fixed cent
 **Rocker practice** adds [bearing seats, spacers and shock positions](rockers.md). Check the actual parts against the [bearing study](../research/pivots/README.md) and [shock drawings](../research/shocks/README.md). The pair outline, face-specific hole centers and plate section describe nominal mock-up geometry. The sweep treats each plate as solid. A hole in a plate does not give clearance credit to another component. Standoffs and bearing retainers require a separate physical review.
 
 A moving rear assembly changes the applicable drawings. Fixed-stay cut lengths and miters cannot describe these links. Use the study sheets for mockup and verify joint paths, shock clearance, both crank sides, brake hose travel, bearing and fastener access with real hardware. This release does not produce machining drawings for moving links or assess strength or fatigue.
+
+[Hardware practice](axle-trials.md) includes the two contact faces of each extended bearing, an independent spacer stack per side, an external receiver and overlap checks. The sampled sweep includes exposed hardware with known diameters. It excludes buried shafts, unmeasured parts and intended local contacts. No analysis of thread strength, engagement requirements, installation preload, deflection or fatigue is included. A check against a user-entered target applies only to that measurement.
 
 ## Custom rigid forks and cable sketches
 

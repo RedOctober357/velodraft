@@ -2,11 +2,13 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download RC16 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.16/Velodraft-1.0.0-rc.16-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.16/Velodraft-Quick-Start-RC16.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+**[Download RC17 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Velodraft-1.0.0-rc.17-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Velodraft-Quick-Start-RC17.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
 **[Start here](docs/README.md)** · [88 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-**New in RC16** · [Compare offcut batches, finish weights and job costs](docs/shop-data.md). Review a supplier offer before using it on another build. Earlier setups and quotes keep their own values.
+**New in RC17** · [Check an assembled rocker](docs/axle-trials.md). Try extended inner rings, unequal spacers, loose shims and measured axle hardware. [Practice PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Axle-practice-Letter.pdf) · [Axle CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Axle-stacks.csv)
+
+**RC16 workshop tools** · [Compare offcut batches, finish weights and job costs](docs/shop-data.md). Review a supplier offer before using it on another build. Earlier setups and quotes keep their own values.
 
 **Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 53 tools, tested examples and design inputs.
 
@@ -31,6 +33,7 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Task | In the app |
 | --- | --- |
 | Design a Horst, single pivot, short link, high pivot, floating or six-bar bike | New bike → Rear suspension, then Suspension |
+| Compare a shifted boss with measured spacers, bolts and receivers | [Suspension → Rockers → Axles & shims](docs/axle-trials.md) |
 | Draw two matching plates, choose bearings and check spacers | [Suspension → Rockers](docs/rockers.md) |
 | Compare reservoir positions | Suspension → Hardware → Compare shocks |
 | Review a packet with an AI assistant | [Workshop packet → Packet check](docs/packet-review.md) |
@@ -93,13 +96,17 @@ Try the [moving paper model](docs/suspension.md#build-a-pivot-board). **Horst pr
 
 ![Horst paper links and gauge](docs/images/pivotBoard.png)
 
+Open **Hardware practice → Suspension → Rockers → Axles & shims**. The two matching plates take different spacer stacks at D. Inspect the grip across both plates, the separate bolts at C and the shaft clearance at F. See pages 85–87 in the guide and the [worked example](docs/axle-trials.md).
+
+![Rocker section with the bearing projections and a separate spacer for each side](docs/images/axleFit.png)
+
 For the **Rocker practice** bike, open **Suspension → Rockers** to see a pair of matching plates, check both sides of each bearing and compare spacers. Try **Hardware → Compare shocks** for four positions of the same shock. Use the [walkthrough](docs/rockers.md), [bearing study PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.14/Pivot-bearings.pdf) or [sample rocker sheets](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.14/Rocker-practice-Letter.pdf). The paper templates and DXF show nominal mock-up geometry. Establish fits, loads, retention and fatigue limits independently.
 
 ![Drive and non-drive rocker plates with the chosen bearing stack](docs/images/rockerStack.png)
 
 The [RC13 comparison worksheets](docs/suspension.md#record-an-x3-comparison-for-horst-practice) include a local readings table and fillable Letter and A4 sheets. Use them with the original **Horst practice** drawing before trying your own pivots.
 
-Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require at least version 3 and RC13 or newer. Projects with plate settings, bearing overrides or a shock drawing need version 4 and RC14 or newer. A [through opening](docs/rockers.md#add-a-through-opening) retained in either rocker needs version 5 and RC15 or newer.
+Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require at least version 3 and RC13 or newer. Projects with plate settings, bearing overrides or a shock drawing need version 4 and RC14 or newer. A [through opening](docs/rockers.md#add-a-through-opening) retained in either rocker needs version 5 and RC15 or newer. [Extended bearings or axle measurements](docs/axle-trials.md) require version 6 and RC17 or newer.
 
 ![Horst four-bar editor with a draggable pivot, stroke control and pinned comparison tools](docs/images/linkage.png)
 

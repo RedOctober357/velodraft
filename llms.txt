@@ -1,6 +1,6 @@
 # Velodraft
 
-> Local Windows frame design and workshop planning. This index covers v1.0.0-rc.16. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
+> Local Windows frame design and workshop planning. This index covers v1.0.0-rc.17. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
 
 ## Start here
 
@@ -31,7 +31,7 @@
 - [Fixture systems](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/fixture-systems.md) explains independent BB-relative X/Y and calibrated Creator datums.
 - [Cable routing](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/cable-routing.md) distinguishes the sketch from the fitting schedule.
 
-- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 53 RC16 tools, effects and response fields.
+- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 53 RC17 tools, effects and response fields.
 - [MCP input schemas](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.json) is a snapshot of the packaged server.
 - [Example arguments](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-examples.json) maps each tool to an independent example. Substitute local file and window IDs. Do not execute the file as a batch.
 - [Design inputs](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-inputs.md) covers geometry modes, tube ends, arrays and angle conventions.
@@ -39,9 +39,10 @@
 - [Standards](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/standards.md) lists 12 starter designs and 323 component choices.
 - [Preset values](https://raw.githubusercontent.com/RedOctober357/velodraft/main/src/catalog.json) and [component references](https://raw.githubusercontent.com/RedOctober357/velodraft/main/src/sources.json) document the shipped data.
 - [Private shop comparisons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/shop-data.md) explains lot and scale matching, supplier rates, job costs and corrections. These editor records are outside MCP. A user may provide selected CSV rows for analysis.
-- [Workshop lessons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/framebuilders-guide.md) covers the 88 lessons in the illustrated guide.
+- [Workshop lessons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/framebuilders-guide.md) covers the 91 lessons in the illustrated guide.
 - [Changelog](https://raw.githubusercontent.com/RedOctober357/velodraft/main/CHANGELOG.md) records shipped features and reprint warnings.
 - [Pivot board and graph guide](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/suspension.md) covers pivot_board for measured versus expected pin centers and check_graph for calibrated pixels. Neither tool accepts image files. Report the force convention and direction of differences.
+- [Axle and shim trials](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/axle-trials.md) covers extended inner races, support stacks, receiver engagement, mass and external clearance. Use horst.hardwareTrial.arguments in design-reference.json as an example on the trail Horst starter. Check both holds and belowTarget.
 - [Rocker pairs](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/rockers.md) explains faces, offsets, bearing banks and shock projections. Use pivot_bearings with sources for [bearing evidence](https://raw.githubusercontent.com/RedOctober357/velodraft/main/research/pivots/README.md), rocker_study for stacks and shock_fit for four trials. Review all holds before using a trial patch.
 - [Packet review](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/packet-review.md) explains the separately shared packet_review ticket. Request no drawing for a print-only review.
 - [Rear suspension](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/suspension.md) covers seven layouts, curve definitions, hardware, the independent fixture and desktop exports.
