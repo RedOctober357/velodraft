@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.17 · Check extended bearings, pivot spacers and axle hardware
+
+2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.17) · [Source changes from v1.0.0-rc.16](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.16...v1.0.0-rc.17)
+
+- Open Hardware practice under Ctrl+K. Inspect a pair of matching Horst rocker plates, a shifted center boss, two separate lug bolts and a shock eye.
+- Suspension → Rockers separates the pocket depth from the inner ring span. Try either direction or a measured split. Compare 13 Enduro catalog entries separately from the bike survey.
+- Axles & shims compares each side, finds a combination from spare pieces and checks a through bolt or two lug bolts against an external receiver. Inspect the tip, usable thread overlap and blind floor on the drawing and with measured stacks.
+- Check measured external hardware through travel. Print the axle sheets in the rocker PDF or packet. Export the readings as CSV. Added three illustrated lessons and updated the MCP bearing and rocker tools.
+
+**At the bench**
+
+Save projects with extended rings or axle trials as new copies. These features need RC17 or later. The example measurements and targets are invented. Verify the actual assembly, fits, threads, preload and strength independently.
+
 ## v1.0.0-rc.16 · Compare real shop costs, bending batches and finish weights
 
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.16) · [Source changes from v1.0.0-rc.15](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.15...v1.0.0-rc.16)

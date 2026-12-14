@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.16/Velodraft-Quick-Start-RC16.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Velodraft-Quick-Start-RC17.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 88 lessons follow the Windows RC16 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 91 lessons follow the Windows RC17 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -17,7 +17,7 @@ These 88 lessons follow the Windows RC16 guide. Page numbers refer to **Quick st
 | [Notching and tracing](#chapter-7) | [Locate both stays together](#topic-slayer) · [Choose a hole saw](#topic-saws) · [Read the setup from the vise](#topic-operator) · [Mark the near end first](#topic-mill-a) · [Turn the top tube end for end](#topic-mill-b) · [Check each pass before changing ends](#topic-passes) · [Check a relief pass](#topic-clock) · [Wrap a paper contour](#topic-wrap) · [Print a tracing sleeve](#topic-guide) · [Read the ID on the printed guide](#topic-raised) | 51–60 |
 | [Rear ends and fixtures](#chapter-8) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) · [Set independent X and Y](#topic-levelxy) | 61–65 |
 | [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) | 66–76 |
-| [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) | 77–90 |
+| [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) | 77–93 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -1298,11 +1298,59 @@ On Rocker practice choose D for the frame pivot, C for the moving arm or F for t
 
 > **Remember** — Exploded distances are visual. Read the numerical section for the actual stack. Measure the specific bearing, seals, spacers and retention system.
 
+<a name="topic-racefit"></a>
+
+### Read an extended inner ring
+
+**Suspension → Rockers → Plate pair** · PDF p. 85 · [Contents](#contents)
+
+Open Hardware practice. The two D bearings have a 7 mm body and span 10 mm across the inner ring. The 7 mm body sets the pocket.
+
+1. **Inspect D** — Choose Edit projection. Each ring projects 3 mm toward bike center. The two parts face opposite ways on the bike.
+2. **Try a flip** — Choose Away from bike center. The required spacers change from 4.5 and 7.5 mm to 7.5 and 10.5 mm. Cancel to leave the example unchanged.
+3. **Verify the part** — Measure both faces, projecting OD and relief. Enter Both faces for a split. See Bearing study for service data and the separate Enduro sizes.
+
+![Read an extended inner ring](images/raceFit.png)
+
+> **Remember** — Practice dimensions only. A suffix or shared part size cannot confirm the installed ring, seal, orientation or fit.
+
+<a name="topic-axlefit"></a>
+
+### Match spacers and shims
+
+**Suspension → Rockers → Axles & shims** · PDF p. 86 · [Contents](#contents)
+
+Open Hardware practice. D has one through bolt. C uses a separate bolt at each lug. F separates the shock mount from its stand-offs.
+
+1. **Read D across the bike** — At D the boss shifts 1.5 mm toward drive. The drive side needs 4.5 mm and the other needs 7.5 mm. The total alone can hide an error.
+2. **Find a shim** — Remove the 0.2 mm drive shim. In Find a combination enter 0.1 0.15 0.1. Two 0.1 mm pieces fill the gap. Use combination adds both.
+3. **Check each side** — Use Match both sides only with matched parts. A blank length leaves the stack unmeasured. Enter zero for shims alone.
+
+![Match spacers and shims](images/axleFit.png)
+
+> **Remember** — An entered tolerance compares readings only. Check both contact faces, the bore, seals and hardware through travel on a physical mock-up.
+
+<a name="topic-threadfit"></a>
+
+### Check bolt and receiver
+
+**Suspension → Rockers → Axles & shims** · PDF p. 87 · [Contents](#contents)
+
+Open Hardware practice. Choose D and scroll to Thread overlap. Grip runs from under the bolt head to the receiver face.
+
+1. **Read the intervals** — The example grip is 94 mm. The bolt threads run from 89 to 102 mm. Usable receiver threads run from 95 to 103 mm. They share 7 mm.
+2. **Test the floor** — The tip has 0.5 mm left. Shorten the drive spacer by 0.6 mm on a copy. Compare the measured stack. Its tip would pass the floor by 0.1 mm. Undo.
+3. **Keep the setup** — Plate PDF adds a sheet per configured axle. Review both sides and the closest pose. A measured set weight counts once for the whole pivot.
+
+![Check bolt and receiver](images/threadFit.png)
+
+> **Remember** — The target is an example. Confirm thread type, usable engagement, retention, preload and loads independently. This model assumes an external receiver.
+
 <a name="topic-pivotboard"></a>
 
 ### Assemble a pivot board
 
-**Suspension → Pivot board → Board PDF** · PDF p. 85 · [Contents](#contents)
+**Suspension → Pivot board → Board PDF** · PDF p. 88 · [Contents](#contents)
 
 Open Horst practice. The fixed board uses the bottom bracket as zero. Paper pieces show which pins move as a group.
 
@@ -1318,7 +1366,7 @@ Open Horst practice. The fixed board uses the bottom bracket as zero. Paper piec
 
 ### Compare a measured pin
 
-**Suspension → Pivot board → Check a pin** · PDF p. 86 · [Contents](#contents)
+**Suspension → Pivot board → Check a pin** · PDF p. 89 · [Contents](#contents)
 
 Use the BB as zero with forward and up positive. On Horst practice choose Sag, inspect R, then choose Check a pin.
 
@@ -1334,7 +1382,7 @@ Use the BB as zero with forward and up positive. On Horst practice choose Sag, i
 
 ### Look up a pivot bearing
 
-**Suspension → Rockers → Bearing study** · PDF p. 87 · [Contents](#contents)
+**Suspension → Rockers → Bearing study** · PDF p. 90 · [Contents](#contents)
 
 Open Rocker practice. Pick a pivot and search the offline service drawings and frame specifications by brand, bearing code or dimensions.
 
@@ -1350,7 +1398,7 @@ Open Rocker practice. Pick a pivot and search the offline service drawings and f
 
 ### Try a pivot or flip chip
 
-**Suspension → Targets** · PDF p. 88 · [Contents](#contents)
+**Suspension → Targets** · PDF p. 91 · [Contents](#contents)
 
 Compare small, bounded changes with a pinned baseline. Keep the original drawing available while you inspect each result.
 
@@ -1366,7 +1414,7 @@ Compare small, bounded changes with a pinned baseline. Keep the original drawing
 
 ### Check independent readings
 
-**Suspension → Check data** · PDF p. 89 · [Contents](#contents)
+**Suspension → Check data** · PDF p. 92 · [Contents](#contents)
 
 Compare measured points or a matching Linkage X3 design. Try Horst reference with Samples / Horst-reference.csv first.
 
@@ -1382,7 +1430,7 @@ Compare measured points or a matching Linkage X3 design. Try Horst reference wit
 
 ### Trace an exported graph
 
-**Suspension → Check data → Trace a graph** · PDF p. 90 · [Contents](#contents)
+**Suspension → Check data → Trace a graph** · PDF p. 93 · [Contents](#contents)
 
 On Horst practice start with Practice graph. For your own reference, open a local PNG, JPEG or BMP, or paste a screenshot. Use straight linear axes.
 

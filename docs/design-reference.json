@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.16"
+    "version": "1.0.0-rc.17"
   },
   "inputs": {
     "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
@@ -69,7 +69,7 @@
       "seatMode": "cc or ct controls interpretation of seatLength"
     },
     "hoods": "Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
-    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Use shock_fit to list shock projection IDs or pass a reference to compare mounting positions. Check trial dimensions before preview_changes. Search offline sources with pivot_bearings. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Optional plates.window and six-bar plates.secondWindow use rim, seatWeb and radius in mm. Null restores solid stock. Use hardware.banks to specify bearing and count at a pivot. Use check_graph with numeric chart ticks and pixel points to compare a linear graph. Use pivot_board for fixed anchors, rigid card centers and checks of measured pivot XY. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
+    "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Use shock_fit to list shock projection IDs or pass a reference to compare mounting positions. Check trial dimensions before preview_changes. Search offline sources with pivot_bearings. Set extended true for extended race examples. Set hardware.banks by pivot with bearing code, count 2 and extension inside, outside and measured diameter. Confirm projection direction first. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Optional plates.window and six-bar plates.secondWindow use rim, seatWeb and radius in mm. Null restores solid stock. Use hardware.banks to specify bearing and count at a pivot. Use check_graph with numeric chart ticks and pixel points to compare a linear graph. Use pivot_board for fixed anchors, rigid card centers and checks of measured pivot XY. Nominal paper and DXF mock-ups in the desktop only. Moving members do not use hardtail tube cuts.",
     "mounts": "Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "reliefs": "Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "routes": "Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. Use service bottle only with kind boss. For rows, repeat with the required pitch and use (360 - clock) mod 360 for opposite stays. ST ports and bosses reduce available post insertion unless flush is measured.",
@@ -4493,7 +4493,7 @@
           "width": 30.0
         }
       ],
-      "units": "mm, degrees and grams. Plate mass is for two plates. Opening area is per plate in square mm, saved grams per pair. Window webs follow the hole order. W1 onwards mark tangent arc centers in physical order, mirrored on a face flip. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside."
+      "units": "mm, degrees and grams. Plate mass is for two plates. Opening area is per plate in square mm, saved grams per pair. Window webs follow the hole order. W1 onwards mark tangent arc centers in physical order, mirrored on a face flip. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside. Axle paths use signed Z from bike center, positive drive. Spacer residual above zero is short. Measured grip assumes the entered parts touch. Compare it with the required grip. Thread intervals are geometric only."
     },
     "board": {
       "alignment": "Use the printed side. On each card the first pin is zero and the next is to its right. Keep all other pins on that card rigid. E to F is the variable eye distance.",
@@ -6724,6 +6724,1705 @@
       },
       "units": "mm from BB, +X forward, +Y up, degrees, percent, N and N/mm. Leverage uses vertical motion per mm compression. Gear values are [squat %, kick degrees]. Gaps are sampled screening estimates. No fabrication approval.",
       "warnings": []
+    },
+    "hardwareTrial": {
+      "arguments": {
+        "hardware": {
+          "plates": {
+            "gap": 76,
+            "seats": {
+              "D": {
+                "shift": 1.5
+              }
+            },
+            "axles": {
+              "D": {
+                "drive": {
+                  "spacer": 4.2,
+                  "spacerOd": 17.5,
+                  "shims": [
+                    0.1,
+                    0.2
+                  ],
+                  "cap": 2,
+                  "capOd": 17.5
+                },
+                "left": {
+                  "spacer": 7.25,
+                  "spacerOd": 17.5,
+                  "shims": [
+                    0.25
+                  ],
+                  "cap": 2,
+                  "capOd": 17.5
+                },
+                "bolt": {
+                  "diameter": 15,
+                  "headOd": 22,
+                  "headHeight": 5,
+                  "length": 104,
+                  "start": 89,
+                  "end": 102,
+                  "nutOd": 21,
+                  "nutHeight": 11,
+                  "inset": 1,
+                  "depth": 8,
+                  "bottom": 10.5,
+                  "target": 6
+                },
+                "grams": 39.5
+              },
+              "C": {
+                "drive": {
+                  "spacer": 8,
+                  "spacerOd": 17.5,
+                  "shims": [
+                    0.5
+                  ],
+                  "cap": 2,
+                  "capOd": 17.5
+                },
+                "bolt": {
+                  "diameter": 15,
+                  "headOd": 22,
+                  "headHeight": 5,
+                  "length": 44.5,
+                  "start": 29.5,
+                  "end": 42.5,
+                  "nutOd": 21,
+                  "nutHeight": 11,
+                  "inset": 1,
+                  "depth": 8,
+                  "bottom": 10.5,
+                  "target": 6
+                },
+                "grams": 32.3
+              },
+              "F": {
+                "drive": {
+                  "spacer": 23,
+                  "spacerOd": 13,
+                  "cap": 1,
+                  "capOd": 14
+                },
+                "bolt": {
+                  "diameter": 8,
+                  "headOd": 14,
+                  "headHeight": 5,
+                  "length": 104,
+                  "start": 89,
+                  "end": 102,
+                  "nutOd": 14,
+                  "nutHeight": 11,
+                  "inset": 1,
+                  "depth": 8,
+                  "bottom": 10.5,
+                  "target": 6
+                },
+                "grams": 27.9
+              }
+            }
+          },
+          "banks": {
+            "D": {
+              "bearing": "6902-E-BO",
+              "extension": {
+                "inside": 3,
+                "outside": 0,
+                "diameter": 18
+              }
+            }
+          }
+        }
+      },
+      "result": {
+        "bearingCount": 8,
+        "belowTarget": 2,
+        "hardwareMass": {
+          "bearings": 100.02,
+          "eyes": 48.9,
+          "legacy": false,
+          "pivots": 103.8,
+          "scaledCount": 4,
+          "total": 252.72
+        },
+        "holds": [],
+        "layout": "horst",
+        "next": "Read the holds, then preview_changes with patch before any private change. Use the desktop Rockers tab for a 1:1 paper mock-up and DXF.",
+        "note": "Mock-up dimensions only. Check both plate faces against the physical assembly. Verify loads, fasteners, fit, seals, clearance and retention separately. No structural approval.",
+        "orientation": "Place the first letter of the key at zero, the second to the right. Read +Y up on the selected face. Stack pairs are [drive, non-drive]. The section seen from behind puts drive on the right. Reverse pockets open on the other face. Negative spacer means interference.",
+        "patch": {
+          "linkage": {
+            "hardware": {
+              "banks": {
+                "D": {
+                  "bearing": "6902-E-BO",
+                  "extension": {
+                    "diameter": 18,
+                    "inside": 3,
+                    "outside": 0
+                  }
+                }
+              },
+              "plates": {
+                "axles": {
+                  "C": {
+                    "bolt": {
+                      "bottom": 10.5,
+                      "depth": 8,
+                      "diameter": 15,
+                      "end": 42.5,
+                      "headHeight": 5,
+                      "headOd": 22,
+                      "inset": 1,
+                      "length": 44.5,
+                      "nutHeight": 11,
+                      "nutOd": 21,
+                      "start": 29.5,
+                      "target": 6
+                    },
+                    "drive": {
+                      "cap": 2,
+                      "capOd": 17.5,
+                      "shims": [
+                        0.5
+                      ],
+                      "spacer": 8,
+                      "spacerOd": 17.5
+                    },
+                    "grams": 32.3
+                  },
+                  "D": {
+                    "bolt": {
+                      "bottom": 10.5,
+                      "depth": 8,
+                      "diameter": 15,
+                      "end": 102,
+                      "headHeight": 5,
+                      "headOd": 22,
+                      "inset": 1,
+                      "length": 104,
+                      "nutHeight": 11,
+                      "nutOd": 21,
+                      "start": 89,
+                      "target": 6
+                    },
+                    "drive": {
+                      "cap": 2,
+                      "capOd": 17.5,
+                      "shims": [
+                        0.1,
+                        0.2
+                      ],
+                      "spacer": 4.2,
+                      "spacerOd": 17.5
+                    },
+                    "grams": 39.5,
+                    "left": {
+                      "cap": 2,
+                      "capOd": 17.5,
+                      "shims": [
+                        0.25
+                      ],
+                      "spacer": 7.25,
+                      "spacerOd": 17.5
+                    }
+                  },
+                  "F": {
+                    "bolt": {
+                      "bottom": 10.5,
+                      "depth": 8,
+                      "diameter": 8,
+                      "end": 102,
+                      "headHeight": 5,
+                      "headOd": 14,
+                      "inset": 1,
+                      "length": 104,
+                      "nutHeight": 11,
+                      "nutOd": 14,
+                      "start": 89,
+                      "target": 6
+                    },
+                    "drive": {
+                      "cap": 1,
+                      "capOd": 14,
+                      "spacer": 23,
+                      "spacerOd": 13
+                    },
+                    "grams": 27.9
+                  }
+                },
+                "gap": 76,
+                "seats": {
+                  "D": {
+                    "shift": 1.5
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pivots": [
+          {
+            "bank": 6.0,
+            "bearing": {
+              "id": 12.0,
+              "od": 24.0,
+              "width": 6.0
+            },
+            "code": null,
+            "count": 2,
+            "drive": 30.0,
+            "gramsEach": 11.0,
+            "id": "A",
+            "inner": 54.0,
+            "left": 30.0,
+            "massSource": "scaled",
+            "outer": 66.0,
+            "paired": false
+          },
+          {
+            "bank": 6.0,
+            "bearing": {
+              "id": 12.0,
+              "od": 24.0,
+              "width": 6.0
+            },
+            "code": null,
+            "count": 2,
+            "drive": 68.0,
+            "gramsEach": 11.0,
+            "id": "B",
+            "inner": 130.0,
+            "left": 68.0,
+            "massSource": "scaled",
+            "outer": 142.0,
+            "paired": false
+          },
+          {
+            "bank": 7.0,
+            "bearing": {
+              "id": 15.0,
+              "od": 24.0,
+              "width": 7.0
+            },
+            "code": "3802",
+            "count": 2,
+            "drive": 41.5,
+            "gramsEach": 10.51,
+            "id": "C",
+            "inner": 76.0,
+            "left": 41.5,
+            "massSource": "Enduro",
+            "outer": 90.0,
+            "paired": true
+          },
+          {
+            "bank": 7.0,
+            "bearing": {
+              "id": 15.0,
+              "od": 28.0,
+              "width": 7.0
+            },
+            "code": "6902-E-BO",
+            "count": 2,
+            "drive": 41.5,
+            "extension": {
+              "diameter": 18.0,
+              "inside": 3.0,
+              "outside": 0.0
+            },
+            "gramsEach": 17.5,
+            "id": "D",
+            "inner": 70.0,
+            "left": 41.5,
+            "massSource": "Enduro",
+            "outer": 90.0,
+            "paired": true
+          }
+        ],
+        "plateGaps": [
+          {
+            "check": "Plate hardware / shock",
+            "compression": 22.458333333333332,
+            "detail": "F-stand-off · Shock shaft",
+            "end": {
+              "x": 0.6516855185619954,
+              "y": 344.45902769469825,
+              "z": 10.712253307159733
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": 0.006863561642211025,
+              "y": 345.22398084713666,
+              "z": 15.0
+            },
+            "status": "Review",
+            "travel": 61.227847232531786,
+            "value": 4.402921800749354
+          },
+          {
+            "check": "Plate hardware / shock",
+            "compression": 22.458333333333332,
+            "detail": "F-stand-off · Shock shaft",
+            "end": {
+              "x": 0.6516855185619954,
+              "y": 344.45902769469825,
+              "z": -10.712253307159733
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": 0.006863561642211025,
+              "y": 345.22398084713666,
+              "z": -15.0
+            },
+            "status": "Review",
+            "travel": 61.227847232531786,
+            "value": 4.402921800749354
+          },
+          {
+            "check": "Plate / arm",
+            "compression": 0.0,
+            "detail": "DCF · BC Axle carrier",
+            "end": {
+              "x": -208.0,
+              "y": 303.0,
+              "z": 53.5
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -208.0,
+              "y": 303.0,
+              "z": 46.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 7.5
+          },
+          {
+            "check": "Plate / arm",
+            "compression": 0.0,
+            "detail": "DCF · BC Axle carrier",
+            "end": {
+              "x": -208.0,
+              "y": 303.0,
+              "z": -53.5
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": -208.0,
+              "y": 303.0,
+              "z": -46.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 7.5
+          },
+          {
+            "check": "Plate hardware / frame",
+            "compression": 0.0,
+            "detail": "D-spacer · Seat tube",
+            "end": {
+              "x": -57.914285223461704,
+              "y": 268.48023871303093,
+              "z": -16.993573411530072
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": -55.52573806687081,
+              "y": 269.0316782744912,
+              "z": -27.5
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 10.78861635095575
+          },
+          {
+            "check": "Tire / plate hardware",
+            "compression": 22.0,
+            "detail": "C-head",
+            "end": {
+              "x": -206.50518069368448,
+              "y": 332.05153599357675,
+              "z": 22.20397755207354
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -200.7347875028904,
+              "y": 337.99446510802727,
+              "z": 31.0
+            },
+            "status": "Sampled",
+            "travel": 60.04236344103313,
+            "value": 12.082460632676309
+          },
+          {
+            "check": "Tire / plate hardware",
+            "compression": 22.0,
+            "detail": "C-head",
+            "end": {
+              "x": -206.50518069368448,
+              "y": 332.05153599357675,
+              "z": -22.20397755207354
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": -200.7347875028904,
+              "y": 337.99446510802727,
+              "z": -31.0
+            },
+            "status": "Sampled",
+            "travel": 60.04236344103313,
+            "value": 12.082460632676309
+          },
+          {
+            "check": "Tire / plates",
+            "compression": 22.0,
+            "detail": "DCF · full face",
+            "end": {
+              "x": -210.35616744247966,
+              "y": 328.08540396200397,
+              "z": 26.337129983593336
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -205.61109676947518,
+              "y": 332.9723532079778,
+              "z": 38.0
+            },
+            "status": "Sampled",
+            "travel": 60.04236344103313,
+            "value": 13.506313547527647
+          },
+          {
+            "check": "Tire / plates",
+            "compression": 22.0,
+            "detail": "DCF · full face",
+            "end": {
+              "x": -210.35616744247966,
+              "y": 328.08540396200397,
+              "z": -26.337129983593336
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": -205.61109676947518,
+              "y": 332.9723532079778,
+              "z": -38.0
+            },
+            "status": "Sampled",
+            "travel": 60.04236344103313,
+            "value": 13.506313547527647
+          },
+          {
+            "check": "Plate hardware / frame",
+            "compression": 0.0,
+            "detail": "D-spacer · Seat tube",
+            "end": {
+              "x": -58.27734441810847,
+              "y": 268.3964198934913,
+              "z": 17.07622515585523
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -55.52573806687081,
+              "y": 269.0316782744912,
+              "z": 30.5
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 13.71760262542606
+          },
+          {
+            "check": "Plate / shock",
+            "compression": 55.0,
+            "detail": "DCF · Shock body",
+            "end": {
+              "x": 37.43811237428617,
+              "y": 308.0118403629555,
+              "z": 22.76563171759144
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": 32.00103718367371,
+              "y": 314.42033471567953,
+              "z": 38.0
+            },
+            "status": "Sampled",
+            "travel": 139.86497211887854,
+            "value": 17.398751778829556
+          },
+          {
+            "check": "Plate / shock",
+            "compression": 55.0,
+            "detail": "DCF · Shock body",
+            "end": {
+              "x": 37.43811237428617,
+              "y": 308.0118403629555,
+              "z": -22.76563171759144
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": 32.00103718367371,
+              "y": 314.42033471567953,
+              "z": -38.0
+            },
+            "status": "Sampled",
+            "travel": 139.86497211887854,
+            "value": 17.398751778829556
+          },
+          {
+            "check": "Plate / frame",
+            "compression": 0.0,
+            "detail": "DCF · Seat tube",
+            "end": {
+              "x": -63.31387191409568,
+              "y": 274.24250870342274,
+              "z": 17.45
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -63.31387191409568,
+              "y": 274.24250870342274,
+              "z": 38.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 20.55
+          },
+          {
+            "check": "Plate / frame",
+            "compression": 0.0,
+            "detail": "DCF · Seat tube",
+            "end": {
+              "x": -63.31387191409568,
+              "y": 274.24250870342274,
+              "z": -17.45
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": -63.31387191409568,
+              "y": 274.24250870342274,
+              "z": -38.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 20.55
+          },
+          {
+            "check": "Plate hardware / hardware",
+            "compression": 1.1458333333333333,
+            "detail": "F-cap · D-head",
+            "end": {
+              "x": -44.51383596649494,
+              "y": 281.7153622616553,
+              "z": 47.0
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -28.234485069197685,
+              "y": 351.8793337045264,
+              "z": 47.0
+            },
+            "status": "Sampled",
+            "travel": 3.291312044611267,
+            "value": 72.02777349240615
+          },
+          {
+            "check": "Plate hardware / hardware",
+            "compression": 1.375,
+            "detail": "F-cap · D-receiver",
+            "end": {
+              "x": -44.595620809576296,
+              "y": 281.2210058560133,
+              "z": -47.0
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": -27.98759516072818,
+              "y": 351.8216532454882,
+              "z": -47.0
+            },
+            "status": "Sampled",
+            "travel": 3.9472426880971874,
+            "value": 72.52777349240615
+          },
+          {
+            "check": "Crank / plates",
+            "compression": 0.0,
+            "detail": "DCF · SRAM arm envelope",
+            "end": {
+              "x": -30.758552725435315,
+              "y": 177.35250614027595,
+              "z": 73.5
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -43.92414472745647,
+              "y": 253.2647493859724,
+              "z": 46.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 81.80618245192396
+          },
+          {
+            "check": "Crank / plates",
+            "compression": 0.0,
+            "detail": "DCF · SRAM arm envelope",
+            "end": {
+              "x": -30.758552725435315,
+              "y": 177.35250614027595,
+              "z": -73.5
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": -43.92414472745647,
+              "y": 253.2647493859724,
+              "z": -46.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 81.80618245192396
+          },
+          {
+            "check": "Crank / plate hardware",
+            "compression": 0.0,
+            "detail": "D-receiver · SRAM arm envelope",
+            "end": {
+              "x": -30.758552725435305,
+              "y": 177.35250614027592,
+              "z": -73.5
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": -45.205751091016275,
+              "y": 260.65443714181725,
+              "z": -58.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 85.95454176016528
+          },
+          {
+            "check": "Crank / plate hardware",
+            "compression": 0.0,
+            "detail": "D-head · SRAM arm envelope",
+            "end": {
+              "x": -30.758552725435315,
+              "y": 177.35250614027592,
+              "z": 73.5
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -45.120310666778956,
+              "y": 260.16179129142756,
+              "z": 52.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 86.75187489853168
+          },
+          {
+            "check": "Plate hardware / arm",
+            "compression": 55.0,
+            "detail": "D-head · BC Drive",
+            "end": {
+              "x": -157.07650756921163,
+              "y": 380.5189035317684,
+              "z": 61.61141246180818
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -54.79790005576545,
+              "y": 278.7583989791898,
+              "z": 52.0
+            },
+            "status": "Sampled",
+            "travel": 139.86497211887854,
+            "value": 144.59769393457123
+          },
+          {
+            "check": "Plate hardware / arm",
+            "compression": 55.0,
+            "detail": "D-receiver · BC Non-drive",
+            "end": {
+              "x": -157.13359029392848,
+              "y": 380.4392028064928,
+              "z": -61.946389682085815
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Non-drive",
+            "start": {
+              "x": -54.448063934907495,
+              "y": 278.40110421636734,
+              "z": -58.0
+            },
+            "status": "Sampled",
+            "travel": 139.86497211887854,
+            "value": 144.8159690056322
+          },
+          {
+            "check": "Ring / plates",
+            "compression": 0.0,
+            "detail": "DCF · ring 1",
+            "end": {
+              "x": -11.753968666690497,
+              "y": 67.77288316325797,
+              "z": 53.0
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -43.92414472745647,
+              "y": 253.2647493859724,
+              "z": 46.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 188.39095695538592
+          },
+          {
+            "check": "Ring / plate hardware",
+            "compression": 0.0,
+            "detail": "D-head · ring 1",
+            "end": {
+              "x": -11.753968666690497,
+              "y": 67.77288316325796,
+              "z": 53.0
+            },
+            "fork": 0.0,
+            "minimum": 6.0,
+            "side": "Drive",
+            "start": {
+              "x": -45.120310666778956,
+              "y": 260.16179129142756,
+              "z": 52.0
+            },
+            "status": "Sampled",
+            "travel": 0.0,
+            "value": 195.26342399234974
+          }
+        ],
+        "preview": true,
+        "rockers": [
+          {
+            "area": 16374.242783762253,
+            "axis": 168.75852123237354,
+            "cutHolds": [],
+            "eye": {
+              "boss": 23.0,
+              "occupied": 30.0,
+              "residual": 0.0,
+              "spacer": 0.0,
+              "trunnion": false
+            },
+            "fitHolds": [],
+            "gap": 76.0,
+            "high": [
+              182.1493222648208,
+              18.0
+            ],
+            "holes": [
+              {
+                "axle": {
+                  "ends": [
+                    {
+                      "capClearance": 1.0,
+                      "capFace": 47.0,
+                      "face": 45.0,
+                      "measured": true,
+                      "required": 4.5,
+                      "residual": -2.220446049250313e-16,
+                      "shims": 0.30000000000000004,
+                      "side": "Drive",
+                      "spacer": 4.2
+                    },
+                    {
+                      "capClearance": 1.0,
+                      "capFace": 47.0,
+                      "face": 45.0,
+                      "measured": true,
+                      "required": 7.5,
+                      "residual": 0.0,
+                      "shims": 0.25,
+                      "side": "Non-drive",
+                      "spacer": 7.25
+                    }
+                  ],
+                  "holds": [],
+                  "notes": [
+                    "D check actual threads, contact diameters, sleeves, retention, clearances and loads separately."
+                  ],
+                  "parts": [
+                    {
+                      "bore": 15.0,
+                      "kind": "cap",
+                      "od": 17.5,
+                      "side": 1,
+                      "z0": 45.0,
+                      "z1": 47.0
+                    },
+                    {
+                      "bore": 15.0,
+                      "kind": "cap",
+                      "od": 17.5,
+                      "side": -1,
+                      "z0": -47.0,
+                      "z1": -45.0
+                    },
+                    {
+                      "bore": 0.0,
+                      "kind": "head",
+                      "od": 22.0,
+                      "side": 1,
+                      "z0": 47.0,
+                      "z1": 52.0
+                    },
+                    {
+                      "bore": 0.0,
+                      "kind": "shaft",
+                      "od": 15.0,
+                      "side": 0,
+                      "z0": -57.0,
+                      "z1": 47.0
+                    },
+                    {
+                      "bore": 15.0,
+                      "kind": "receiver",
+                      "od": 21.0,
+                      "side": -1,
+                      "z0": -58.0,
+                      "z1": -47.0
+                    }
+                  ],
+                  "paths": [
+                    {
+                      "fit": {
+                        "bottomRoom": 0.5,
+                        "overlap": 7.0,
+                        "shoulderRoom": 6.0,
+                        "tail": -1.0,
+                        "targetMargin": 1.0
+                      },
+                      "grip": 94.0,
+                      "head": 47.0,
+                      "measuredFit": {
+                        "bottomRoom": 0.5,
+                        "overlap": 7.0,
+                        "shoulderRoom": 6.0,
+                        "tail": -1.0,
+                        "targetMargin": 1.0
+                      },
+                      "measuredGrip": 94.0,
+                      "receiver": -47.0,
+                      "side": "Through"
+                    }
+                  ],
+                  "spec": {
+                    "bolt": {
+                      "bottom": 10.5,
+                      "depth": 8.0,
+                      "diameter": 15.0,
+                      "end": 102.0,
+                      "headHeight": 5.0,
+                      "headOd": 22.0,
+                      "inset": 1.0,
+                      "length": 104.0,
+                      "nutHeight": 11.0,
+                      "nutOd": 21.0,
+                      "start": 89.0,
+                      "target": 6.0
+                    },
+                    "drive": {
+                      "cap": 2.0,
+                      "capOd": 17.5,
+                      "shims": [
+                        0.1,
+                        0.2
+                      ],
+                      "spacer": 4.2,
+                      "spacerOd": 17.5
+                    },
+                    "grams": 39.5,
+                    "headOnDrive": true,
+                    "left": {
+                      "cap": 2.0,
+                      "capOd": 17.5,
+                      "shims": [
+                        0.25
+                      ],
+                      "spacer": 7.25,
+                      "spacerOd": 17.5
+                    },
+                    "tolerance": 0.0
+                  },
+                  "split": false
+                },
+                "bearing": {
+                  "bank": 7.0,
+                  "bearing": {
+                    "id": 15.0,
+                    "od": 28.0,
+                    "width": 7.0
+                  },
+                  "code": "6902-E-BO",
+                  "count": 2,
+                  "drive": 41.5,
+                  "extension": {
+                    "diameter": 18.0,
+                    "inside": 3.0,
+                    "outside": 0.0
+                  },
+                  "gramsEach": 17.5,
+                  "id": "D",
+                  "inner": 70.0,
+                  "left": 41.5,
+                  "massSource": "Enduro",
+                  "outer": 90.0,
+                  "paired": true
+                },
+                "depth": 7.0,
+                "diameter": 28.0,
+                "edge": 4.0,
+                "face": "inside",
+                "floor": 1.0,
+                "id": "D",
+                "land": 1.5,
+                "local": [
+                  0.0,
+                  0.0
+                ],
+                "recess": 0.0,
+                "stack": {
+                  "boss": true,
+                  "contact": [
+                    30.5,
+                    27.5
+                  ],
+                  "free": [
+                    7.5,
+                    10.5
+                  ],
+                  "join": "inboard",
+                  "raceIn": 35.0,
+                  "raceOut": 45.0,
+                  "reachIn": -3.0,
+                  "reachOut": 1.0,
+                  "shift": 1.5,
+                  "spacer": [
+                    4.5,
+                    7.5
+                  ],
+                  "supportWidth": 58.0
+                },
+                "through": 25.0,
+                "world": [
+                  -47.0,
+                  271.0
+                ]
+              },
+              {
+                "axle": {
+                  "ends": [
+                    {
+                      "capClearance": 2.0,
+                      "capFace": 36.0,
+                      "face": 38.0,
+                      "measured": true,
+                      "required": 8.5,
+                      "residual": 0.0,
+                      "shims": 0.5,
+                      "side": "Drive",
+                      "spacer": 8.0
+                    },
+                    {
+                      "capClearance": 2.0,
+                      "capFace": 36.0,
+                      "face": 38.0,
+                      "measured": true,
+                      "required": 8.5,
+                      "residual": 0.0,
+                      "shims": 0.5,
+                      "side": "Non-drive",
+                      "spacer": 8.0
+                    }
+                  ],
+                  "holds": [],
+                  "notes": [
+                    "C check actual threads, contact diameters, sleeves, retention, clearances and loads separately."
+                  ],
+                  "parts": [
+                    {
+                      "bore": 15.0,
+                      "kind": "cap",
+                      "od": 17.5,
+                      "side": 1,
+                      "z0": 36.0,
+                      "z1": 38.0
+                    },
+                    {
+                      "bore": 15.0,
+                      "kind": "cap",
+                      "od": 17.5,
+                      "side": -1,
+                      "z0": -38.0,
+                      "z1": -36.0
+                    },
+                    {
+                      "bore": 0.0,
+                      "kind": "head",
+                      "od": 22.0,
+                      "side": 1,
+                      "z0": 31.0,
+                      "z1": 36.0
+                    },
+                    {
+                      "bore": 0.0,
+                      "kind": "shaft",
+                      "od": 15.0,
+                      "side": 1,
+                      "z0": 36.0,
+                      "z1": 80.5
+                    },
+                    {
+                      "bore": 15.0,
+                      "kind": "receiver",
+                      "od": 21.0,
+                      "side": 1,
+                      "z0": 70.5,
+                      "z1": 81.5
+                    },
+                    {
+                      "bore": 0.0,
+                      "kind": "head",
+                      "od": 22.0,
+                      "side": -1,
+                      "z0": -36.0,
+                      "z1": -31.0
+                    },
+                    {
+                      "bore": 0.0,
+                      "kind": "shaft",
+                      "od": 15.0,
+                      "side": -1,
+                      "z0": -80.5,
+                      "z1": -36.0
+                    },
+                    {
+                      "bore": 15.0,
+                      "kind": "receiver",
+                      "od": 21.0,
+                      "side": -1,
+                      "z0": -81.5,
+                      "z1": -70.5
+                    }
+                  ],
+                  "paths": [
+                    {
+                      "fit": {
+                        "bottomRoom": 0.5,
+                        "overlap": 7.0,
+                        "shoulderRoom": 6.0,
+                        "tail": -1.0,
+                        "targetMargin": 1.0
+                      },
+                      "grip": 34.5,
+                      "head": 36.0,
+                      "measuredFit": {
+                        "bottomRoom": 0.5,
+                        "overlap": 7.0,
+                        "shoulderRoom": 6.0,
+                        "tail": -1.0,
+                        "targetMargin": 1.0
+                      },
+                      "measuredGrip": 34.5,
+                      "receiver": 70.5,
+                      "side": "Drive"
+                    },
+                    {
+                      "fit": {
+                        "bottomRoom": 0.5,
+                        "overlap": 7.0,
+                        "shoulderRoom": 6.0,
+                        "tail": -1.0,
+                        "targetMargin": 1.0
+                      },
+                      "grip": 34.5,
+                      "head": -36.0,
+                      "measuredFit": {
+                        "bottomRoom": 0.5,
+                        "overlap": 7.0,
+                        "shoulderRoom": 6.0,
+                        "tail": -1.0,
+                        "targetMargin": 1.0
+                      },
+                      "measuredGrip": 34.5,
+                      "receiver": -70.5,
+                      "side": "Non-drive"
+                    }
+                  ],
+                  "spec": {
+                    "bolt": {
+                      "bottom": 10.5,
+                      "depth": 8.0,
+                      "diameter": 15.0,
+                      "end": 42.5,
+                      "headHeight": 5.0,
+                      "headOd": 22.0,
+                      "inset": 1.0,
+                      "length": 44.5,
+                      "nutHeight": 11.0,
+                      "nutOd": 21.0,
+                      "start": 29.5,
+                      "target": 6.0
+                    },
+                    "drive": {
+                      "cap": 2.0,
+                      "capOd": 17.5,
+                      "shims": [
+                        0.5
+                      ],
+                      "spacer": 8.0,
+                      "spacerOd": 17.5
+                    },
+                    "grams": 32.3,
+                    "headOnDrive": true,
+                    "tolerance": 0.0
+                  },
+                  "split": true
+                },
+                "bearing": {
+                  "bank": 7.0,
+                  "bearing": {
+                    "id": 15.0,
+                    "od": 24.0,
+                    "width": 7.0
+                  },
+                  "code": "3802",
+                  "count": 2,
+                  "drive": 41.5,
+                  "gramsEach": 10.51,
+                  "id": "C",
+                  "inner": 76.0,
+                  "left": 41.5,
+                  "massSource": "Enduro",
+                  "outer": 90.0,
+                  "paired": true
+                },
+                "depth": 7.0,
+                "diameter": 24.0,
+                "edge": 6.0,
+                "face": "inside",
+                "floor": 1.0,
+                "id": "C",
+                "land": 1.5,
+                "local": [
+                  164.1493222648208,
+                  0.0
+                ],
+                "recess": 0.0,
+                "stack": {
+                  "boss": false,
+                  "contact": [
+                    53.5,
+                    53.5
+                  ],
+                  "free": [
+                    7.5,
+                    7.5
+                  ],
+                  "join": "outboard",
+                  "raceIn": 38.0,
+                  "raceOut": 45.0,
+                  "reachIn": 0.0,
+                  "reachOut": 1.0,
+                  "shift": 0.0,
+                  "spacer": [
+                    8.5,
+                    8.5
+                  ],
+                  "supportWidth": 17.0
+                },
+                "through": 21.0,
+                "world": [
+                  -208.0,
+                  303.0
+                ]
+              },
+              {
+                "axle": {
+                  "ends": [
+                    {
+                      "capClearance": 1.0,
+                      "capFace": 47.0,
+                      "face": 46.0,
+                      "measured": true,
+                      "required": 23.0,
+                      "residual": 0.0,
+                      "shims": -0.0,
+                      "side": "Drive",
+                      "spacer": 23.0
+                    },
+                    {
+                      "capClearance": 1.0,
+                      "capFace": 47.0,
+                      "face": 46.0,
+                      "measured": true,
+                      "required": 23.0,
+                      "residual": 0.0,
+                      "shims": -0.0,
+                      "side": "Non-drive",
+                      "spacer": 23.0
+                    }
+                  ],
+                  "holds": [],
+                  "notes": [
+                    "F check actual threads, contact diameters, sleeves, retention, clearances and loads separately."
+                  ],
+                  "parts": [
+                    {
+                      "bore": 8.0,
+                      "kind": "cap",
+                      "od": 14.0,
+                      "side": 1,
+                      "z0": 46.0,
+                      "z1": 47.0
+                    },
+                    {
+                      "bore": 8.0,
+                      "kind": "cap",
+                      "od": 14.0,
+                      "side": -1,
+                      "z0": -47.0,
+                      "z1": -46.0
+                    },
+                    {
+                      "bore": 0.0,
+                      "kind": "head",
+                      "od": 14.0,
+                      "side": 1,
+                      "z0": 47.0,
+                      "z1": 52.0
+                    },
+                    {
+                      "bore": 0.0,
+                      "kind": "shaft",
+                      "od": 8.0,
+                      "side": 0,
+                      "z0": -57.0,
+                      "z1": 47.0
+                    },
+                    {
+                      "bore": 8.0,
+                      "kind": "receiver",
+                      "od": 14.0,
+                      "side": -1,
+                      "z0": -58.0,
+                      "z1": -47.0
+                    }
+                  ],
+                  "paths": [
+                    {
+                      "fit": {
+                        "bottomRoom": 0.5,
+                        "overlap": 7.0,
+                        "shoulderRoom": 6.0,
+                        "tail": -1.0,
+                        "targetMargin": 1.0
+                      },
+                      "grip": 94.0,
+                      "head": 47.0,
+                      "measuredFit": {
+                        "bottomRoom": 0.5,
+                        "overlap": 7.0,
+                        "shoulderRoom": 6.0,
+                        "tail": -1.0,
+                        "targetMargin": 1.0
+                      },
+                      "measuredGrip": 94.0,
+                      "receiver": -47.0,
+                      "side": "Through"
+                    }
+                  ],
+                  "spec": {
+                    "bolt": {
+                      "bottom": 10.5,
+                      "depth": 8.0,
+                      "diameter": 8.0,
+                      "end": 102.0,
+                      "headHeight": 5.0,
+                      "headOd": 14.0,
+                      "inset": 1.0,
+                      "length": 104.0,
+                      "nutHeight": 11.0,
+                      "nutOd": 14.0,
+                      "start": 89.0,
+                      "target": 6.0
+                    },
+                    "drive": {
+                      "cap": 1.0,
+                      "capOd": 14.0,
+                      "shims": [],
+                      "spacer": 23.0,
+                      "spacerOd": 13.0
+                    },
+                    "grams": 27.9,
+                    "headOnDrive": true,
+                    "tolerance": 0.0
+                  },
+                  "split": false
+                },
+                "bearing": null,
+                "depth": 0.0,
+                "diameter": 8.0,
+                "edge": 14.0,
+                "face": "through",
+                "floor": 0.0,
+                "id": "F",
+                "land": 0.0,
+                "local": [
+                  -1.4803594474058812,
+                  -90.01560162497651
+                ],
+                "recess": 0.0,
+                "stack": null,
+                "through": 8.0,
+                "world": [
+                  -28.0,
+                  359.0
+                ]
+              }
+            ],
+            "included": 90.94217781836092,
+            "key": "DCF",
+            "low": [
+              -19.48035944740588,
+              -108.01560162497651
+            ],
+            "mass": 660.299004644651,
+            "outer": 92.0,
+            "perimeter": 555.7843779736304,
+            "radius": 18.0,
+            "templateStatus": "Nominal mock-up only",
+            "thickness": 8.0,
+            "ties": [
+              {
+                "ends": "DC",
+                "length": 164.1493222648208,
+                "web": 138.1493222648208
+              },
+              {
+                "ends": "CF",
+                "length": 188.5099466871708,
+                "web": 172.5099466871708
+              },
+              {
+                "ends": "FD",
+                "length": 90.02777349240621,
+                "web": 72.02777349240621
+              }
+            ],
+            "views": [
+              {
+                "centers": [
+                  {
+                    "id": "D",
+                    "pivotSpacer": 4.5,
+                    "seat": "opens here",
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  {
+                    "id": "C",
+                    "pivotSpacer": 8.5,
+                    "seat": "opens here",
+                    "x": 164.1493222648208,
+                    "y": 0.0
+                  },
+                  {
+                    "id": "F",
+                    "pivotSpacer": null,
+                    "seat": "through",
+                    "x": -1.4803594474058812,
+                    "y": 90.01560162497651
+                  }
+                ],
+                "faceUp": "inside",
+                "side": "drive"
+              },
+              {
+                "centers": [
+                  {
+                    "id": "D",
+                    "pivotSpacer": 4.5,
+                    "seat": "reverse",
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  {
+                    "id": "C",
+                    "pivotSpacer": 8.5,
+                    "seat": "reverse",
+                    "x": 164.1493222648208,
+                    "y": 0.0
+                  },
+                  {
+                    "id": "F",
+                    "pivotSpacer": null,
+                    "seat": "through",
+                    "x": -1.4803594474058812,
+                    "y": -90.01560162497651
+                  }
+                ],
+                "faceUp": "outside",
+                "side": "drive"
+              },
+              {
+                "centers": [
+                  {
+                    "id": "D",
+                    "pivotSpacer": 7.5,
+                    "seat": "opens here",
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  {
+                    "id": "C",
+                    "pivotSpacer": 8.5,
+                    "seat": "opens here",
+                    "x": 164.1493222648208,
+                    "y": 0.0
+                  },
+                  {
+                    "id": "F",
+                    "pivotSpacer": null,
+                    "seat": "through",
+                    "x": -1.4803594474058812,
+                    "y": -90.01560162497651
+                  }
+                ],
+                "faceUp": "inside",
+                "side": "non-drive"
+              },
+              {
+                "centers": [
+                  {
+                    "id": "D",
+                    "pivotSpacer": 7.5,
+                    "seat": "reverse",
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  {
+                    "id": "C",
+                    "pivotSpacer": 8.5,
+                    "seat": "reverse",
+                    "x": 164.1493222648208,
+                    "y": 0.0
+                  },
+                  {
+                    "id": "F",
+                    "pivotSpacer": null,
+                    "seat": "through",
+                    "x": -1.4803594474058812,
+                    "y": 90.01560162497651
+                  }
+                ],
+                "faceUp": "outside",
+                "side": "non-drive"
+              }
+            ],
+            "volume": 122277.59345271313,
+            "warnings": [
+              "D mirror the inner rings. Verify projection, seal clearance and contact on both parts.",
+              "D check actual threads, contact diameters, sleeves, retention, clearances and loads separately.",
+              "C check actual threads, contact diameters, sleeves, retention, clearances and loads separately.",
+              "F check actual threads, contact diameters, sleeves, retention, clearances and loads separately."
+            ]
+          }
+        ],
+        "saved": false,
+        "screening": "Plate sweep treats each outline as solid across its holes and openings. Sleeves and spacer diameters, fasteners, loads and detailed lug shapes are not validated. See suspension_report for other checks.",
+        "settings": {
+          "axles": {
+            "C": {
+              "bolt": {
+                "bottom": 10.5,
+                "depth": 8.0,
+                "diameter": 15.0,
+                "end": 42.5,
+                "headHeight": 5.0,
+                "headOd": 22.0,
+                "inset": 1.0,
+                "length": 44.5,
+                "nutHeight": 11.0,
+                "nutOd": 21.0,
+                "start": 29.5,
+                "target": 6.0
+              },
+              "drive": {
+                "cap": 2.0,
+                "capOd": 17.5,
+                "shims": [
+                  0.5
+                ],
+                "spacer": 8.0,
+                "spacerOd": 17.5
+              },
+              "grams": 32.3,
+              "headOnDrive": true,
+              "tolerance": 0.0
+            },
+            "D": {
+              "bolt": {
+                "bottom": 10.5,
+                "depth": 8.0,
+                "diameter": 15.0,
+                "end": 102.0,
+                "headHeight": 5.0,
+                "headOd": 22.0,
+                "inset": 1.0,
+                "length": 104.0,
+                "nutHeight": 11.0,
+                "nutOd": 21.0,
+                "start": 89.0,
+                "target": 6.0
+              },
+              "drive": {
+                "cap": 2.0,
+                "capOd": 17.5,
+                "shims": [
+                  0.1,
+                  0.2
+                ],
+                "spacer": 4.2,
+                "spacerOd": 17.5
+              },
+              "grams": 39.5,
+              "headOnDrive": true,
+              "left": {
+                "cap": 2.0,
+                "capOd": 17.5,
+                "shims": [
+                  0.25
+                ],
+                "spacer": 7.25,
+                "spacerOd": 17.5
+              },
+              "tolerance": 0.0
+            },
+            "F": {
+              "bolt": {
+                "bottom": 10.5,
+                "depth": 8.0,
+                "diameter": 8.0,
+                "end": 102.0,
+                "headHeight": 5.0,
+                "headOd": 14.0,
+                "inset": 1.0,
+                "length": 104.0,
+                "nutHeight": 11.0,
+                "nutOd": 14.0,
+                "start": 89.0,
+                "target": 6.0
+              },
+              "drive": {
+                "cap": 1.0,
+                "capOd": 14.0,
+                "shims": [],
+                "spacer": 23.0,
+                "spacerOd": 13.0
+              },
+              "grams": 27.9,
+              "headOnDrive": true,
+              "tolerance": 0.0
+            }
+          },
+          "density": 2.7,
+          "edge": 4.0,
+          "enabled": true,
+          "gap": 76.0,
+          "minimumWeb": 3.0,
+          "seats": {
+            "D": {
+              "face": "inside",
+              "join": null,
+              "land": 1.5,
+              "recess": 0.0,
+              "shift": 1.5,
+              "supportWidth": null
+            }
+          },
+          "secondGap": 44.0
+        },
+        "shockEnds": [
+          {
+            "bolt": 8.0,
+            "eye": "E",
+            "gap": 30.0,
+            "grip": 40.0,
+            "residual": 0.0,
+            "spacer": 0.0,
+            "trunnion": false,
+            "width": 30.0
+          },
+          {
+            "bolt": 8.0,
+            "eye": "F",
+            "gap": 30.0,
+            "grip": 94.0,
+            "residual": 0.0,
+            "spacer": 0.0,
+            "trunnion": false,
+            "width": 30.0
+          }
+        ],
+        "units": "mm, degrees and grams. Plate mass is for two plates. Opening area is per plate in square mm, saved grams per pair. Window webs follow the hole order. W1 onwards mark tangent arc centers in physical order, mirrored on a face flip. Hole world coordinates are top-out BB X forward and Y up. Local coordinates are drive outside. Axle paths use signed Z from bike center, positive drive. Spacer residual above zero is short. Measured grip assumes the entered parts touch. Compare it with the required grip. Thread intervals are geometric only."
+      }
     },
     "create": {
       "bike": "trail",

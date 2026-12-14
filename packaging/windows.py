@@ -50,6 +50,7 @@ def check_archive(zip_path,scratch):
     assert test['data']['version']==history[0]['version'] and test['data']['releases']==len(history)
     assert history[0]['version'] in (app/'Changelog.txt').read_text('utf8')
     assert test['data']['laborCents']==21375
+    assert test['data']['axlePages']==test['data']['rockerPages']+3
     assert test['data']['paperCodes']==test['data']['pages']
     assert test['data']['previous']=='A' and test['data']['comparison']>1 and test['data']['changes']>0
     assert (app/'Samples'/'Unicrown-practice-Letter.pdf').is_file() and (app/'Samples'/'Unicrown-practice.dxf').is_file()

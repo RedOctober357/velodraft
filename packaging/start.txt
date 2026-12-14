@@ -28,8 +28,15 @@ by letter. Use Check a pin to compare measured points with the drawing.
 Use Check data with local CSVs and PNG, JPG or BMP graphs. Save the
 comparisons before leaving. The board and graphs are practice tools.
 
+Open Hardware practice to compare a through bolt at D, two lug bolts
+at C and shock stand-offs at F. In Suspension > Rockers > Axles & shims
+check the drive and non-drive spacers, caps and receiver. See pages 85-87
+of Quick start.pdf and Samples > Axle-practice-Letter.pdf. The example
+uses invented measurements. It flags a 4.40 mm gap at F for review.
+
 Projects with a measured shock projection, individual bearings or paired
 plates need RC14 or later. An opening in a rocker needs RC15 or later.
+Extended bearing rings and axle trials need RC17 or later.
 Keep an older copy for previous versions.
 These are nominal layouts. Verify motion and actual parts on a mock-up.
 Check fits, loads, alignment, frame flex and hardware independently.

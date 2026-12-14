@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.16"
+    "version": "1.0.0-rc.17"
   },
   "protocolVersion": "2025-11-25",
   "instructions": "Use new_bike, load_project or read_open_bike for design work. For anonymous packet checks, call packet_review directly. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
@@ -496,7 +496,7 @@
     },
     {
       "name": "pivot_bearings",
-      "description": "Search the offline pivot bearing study before or after opening a design. Brand and model are substrings, code is an exact family. Dimensions in mm. Zone upper includes rocker hardware. Returns prevalence, dimensions and supplier evidence, never an engineering recommendation. Enable sources for frame-level citations.",
+      "description": "Search the offline pivot bearing study before or after opening a design. Brand and model are substrings, code is an exact family. Dimensions in mm. Zone upper includes rocker hardware. Returns prevalence, dimensions and supplier evidence, never an engineering recommendation. Enable sources for frame-level citations. Set extended true for a separate Enduro product list, filtered by part code or family, id, od and body width or span. The product list makes no frame assignments.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -509,6 +509,9 @@
             "maxLength": 80,
             "minLength": 1,
             "type": "string"
+          },
+          "extended": {
+            "type": "boolean"
           },
           "id": {
             "maximum": 80.0,
@@ -559,7 +562,7 @@
     },
     {
       "name": "rocker_study",
-      "description": "Inspect the current suspension pivots and optional paired plates. Supply hardware to preview a change without applying it. For a first Horst study try hardware.plates.enabled true. Returns a candidate patch, actual bearing banks, both faces per hand with any opening, bolt and spacer stacks, holds and sampled plate clearances. Check physical loads and fit. No fabrication approval.",
+      "description": "Inspect the current suspension pivots and optional paired plates. Supply hardware to preview a change without applying it. For a first Horst study try hardware.plates.enabled true. Returns a candidate patch, actual bearing banks, both faces per hand with any opening, bolt and spacer stacks, optional plates.axles trials for external receivers, holds and sampled plate clearances. Check physical loads and fit. No fabrication approval.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -588,7 +591,20 @@
                             "6903",
                             "6904",
                             "7903",
-                            "MR17287"
+                            "MR17287",
+                            "6902-E",
+                            "6902-E-BO",
+                            "6902-E-BOSL",
+                            "6901-E",
+                            "6903-E",
+                            "6900-E",
+                            "6900-E-BO",
+                            "6800-E",
+                            "6802-E-BO",
+                            "3802-E",
+                            "3802-E-BO",
+                            "398-E",
+                            "DR10177-E"
                           ],
                           "type": "string"
                         },
@@ -628,6 +644,38 @@
                       "minimum": 1,
                       "type": [
                         "integer",
+                        "null"
+                      ]
+                    },
+                    "extension": {
+                      "additionalProperties": false,
+                      "description": "Mirrored inner race projection in mm beyond each outer ring face. Inside faces the bicycle center. Enter both projections explicitly for an extended preset. Optional diameter is the projecting ring OD. Count two per pivot. Null clears measured extension.",
+                      "properties": {
+                        "diameter": {
+                          "maximum": 130,
+                          "minimum": 2,
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "inside": {
+                          "maximum": 50.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "outside": {
+                          "maximum": 50.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "inside",
+                        "outside"
+                      ],
+                      "type": [
+                        "object",
                         "null"
                       ]
                     },
@@ -705,6 +753,214 @@
                 "additionalProperties": false,
                 "description": "Matched pairs. Enable with enabled true. D/G are frame bosses. C/H/J are moving lugs. F is the shock eye. Gap is inside to inside, land is radial and shift is positive toward drive. Density in g per cubic cm.",
                 "properties": {
+                  "axles": {
+                    "additionalProperties": {
+                      "additionalProperties": false,
+                      "description": "One trial per plate hole. Empty object enables a spacer check. Null deletes it. Left omitted initially or set to null mirrors drive. Independent left is a complete pack. Use headOnDrive for through bolts only. Grams covers both sides together without bearings. Tolerance applies to each spacer separately.",
+                      "properties": {
+                        "bolt": {
+                          "additionalProperties": false,
+                          "description": "External receiver only. Measure length to tip, first usable thread start and last usable thread end from under head. Receiver inset, thread depth and optional blind bottom measured from its seat. Target is your overlap requirement. Supply all dimensions on first entry. Partial edits are allowed afterwards. Null clears.",
+                          "properties": {
+                            "bottom": {
+                              "maximum": 180.0,
+                              "minimum": 0.01,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "depth": {
+                              "maximum": 180.0,
+                              "minimum": 0.01,
+                              "type": "number"
+                            },
+                            "diameter": {
+                              "maximum": 80.0,
+                              "minimum": 1.0,
+                              "type": "number"
+                            },
+                            "end": {
+                              "maximum": 800.0,
+                              "minimum": 0.1,
+                              "type": "number"
+                            },
+                            "headHeight": {
+                              "maximum": 120.0,
+                              "minimum": 0.1,
+                              "type": "number"
+                            },
+                            "headOd": {
+                              "maximum": 180.0,
+                              "minimum": 1.0,
+                              "type": "number"
+                            },
+                            "inset": {
+                              "maximum": 180.0,
+                              "minimum": 0.0,
+                              "type": "number"
+                            },
+                            "length": {
+                              "maximum": 800.0,
+                              "minimum": 0.1,
+                              "type": "number"
+                            },
+                            "nutHeight": {
+                              "maximum": 180.0,
+                              "minimum": 0.1,
+                              "type": "number"
+                            },
+                            "nutOd": {
+                              "maximum": 180.0,
+                              "minimum": 1.0,
+                              "type": "number"
+                            },
+                            "start": {
+                              "maximum": 800.0,
+                              "minimum": 0.0,
+                              "type": "number"
+                            },
+                            "target": {
+                              "maximum": 180.0,
+                              "minimum": 0.001,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "drive": {
+                          "additionalProperties": false,
+                          "description": "Measured spacer or F stand-off plus individual shim thicknesses. Null spacer is unmeasured and requires empty shims. Cap is an axial collar at the opposite ring face or an outer washer at F. Enter maximum contacting ODs.",
+                          "properties": {
+                            "cap": {
+                              "maximum": 100.0,
+                              "minimum": 0.0,
+                              "type": "number"
+                            },
+                            "capOd": {
+                              "maximum": 180.0,
+                              "minimum": 1.0,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "shims": {
+                              "items": {
+                                "maximum": 25.0,
+                                "minimum": 0.001,
+                                "type": "number"
+                              },
+                              "maxItems": 16,
+                              "type": "array"
+                            },
+                            "spacer": {
+                              "maximum": 360.0,
+                              "minimum": 0.0,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "spacerOd": {
+                              "maximum": 180.0,
+                              "minimum": 1.0,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "grams": {
+                          "maximum": 5000.0,
+                          "minimum": 0.01,
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "headOnDrive": {
+                          "type": "boolean"
+                        },
+                        "left": {
+                          "additionalProperties": false,
+                          "description": "Measured spacer or F stand-off plus individual shim thicknesses. Null spacer is unmeasured and requires empty shims. Cap is an axial collar at the opposite ring face or an outer washer at F. Enter maximum contacting ODs.",
+                          "properties": {
+                            "cap": {
+                              "maximum": 100.0,
+                              "minimum": 0.0,
+                              "type": "number"
+                            },
+                            "capOd": {
+                              "maximum": 180.0,
+                              "minimum": 1.0,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "shims": {
+                              "items": {
+                                "maximum": 25.0,
+                                "minimum": 0.001,
+                                "type": "number"
+                              },
+                              "maxItems": 16,
+                              "type": "array"
+                            },
+                            "spacer": {
+                              "maximum": 360.0,
+                              "minimum": 0.0,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "spacerOd": {
+                              "maximum": 180.0,
+                              "minimum": 1.0,
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "tolerance": {
+                          "maximum": 5.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "propertyNames": {
+                      "enum": [
+                        "C",
+                        "D",
+                        "F",
+                        "G",
+                        "H",
+                        "J"
+                      ]
+                    },
+                    "type": "object"
+                  },
                   "density": {
                     "maximum": 25.0,
                     "minimum": 0.1,

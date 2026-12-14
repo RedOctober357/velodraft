@@ -2,7 +2,7 @@
 
 Needs pypdf and ezdxf. Takes a Windows release ZIP or extracted Samples
 folder. Reads the vector output directly without loading the native solver.
-This is a regression check of these two Letter exercises, not a general
+This is a regression check of these Letter exercises, not a general
 PDF/CAD parser or verification of a physical printer.
 """
 import argparse
@@ -237,6 +237,96 @@ def opening_check(holes, corners, document, dxf):
     print("PASS both plate hands, pocket and through diameters, 12 arcs and full-size PDF outlines")
 
 
+def section_blocks(page):
+    """Read filled, outlined rectangles in the section, in paper mm."""
+    colors = {"cfdfef": "plate", "58677d": "head", "8470a9": "receiver",
+              "e7ecf2": "bolt", "188379": "projection", "b8571e": "shim",
+              "699d7a": "cap", "ef9a58": "spacer"}
+    matrix = (1, 0, 0, 1, 0, 0)
+    stack, path, blocks = [], [], []
+    color = ""
+    for args, cmd in page.get_contents().operations:
+        if cmd == b"q":
+            stack.append((matrix, color))
+        elif cmd == b"Q":
+            matrix, color = stack.pop()
+        elif cmd == b"rg":
+            color = "".join("%02x" % round(255*float(v)) for v in args)
+        elif cmd == b"cm":
+            matrix = multiply(tuple(map(float, args)), matrix)
+        elif cmd in (b"m", b"l"):
+            if cmd == b"m":
+                path = []
+            x, y = map(float, args)
+            a, b, c, d, e, f = matrix
+            path.append(((a*x+c*y+e)*MM, (b*x+d*y+f)*MM))
+        elif cmd == b"B" and color in colors and len(path) == 4:
+            xs, ys = zip(*path)
+            blocks.append((colors[color], min(xs), max(xs), max(ys)-min(ys)))
+    return blocks
+
+
+def axle_check(rows, pdf):
+    require(len(rows) == 6 and len(pdf.pages) == 8, "Axle exercise length")
+    require(len(rows[0]) == 49, "Axle CSV header")
+    indexes = {(r["Pivot"], r["Side"]): r for r in rows}
+    require(abs(sum(float(r["Set weight g (once)"] or 0) for r in rows)-99.7) < EPS,
+            "Weight must be counted once per station")
+    # Independent dimensions from the three practice assemblies.
+    for i, pivot in enumerate("DCF"):
+        page = pdf.pages[i+3]
+        text = " ".join(page.extract_text().split())
+        require(pivot+" / Axle and shims" in text, "Wrong axle sheet")
+        blocks = section_blocks(page)
+        plate = [(low, high) for key, low, high, _ in blocks if key == "plate"]
+        center = .5 * (min(low for low, _ in plate) + max(high for _, high in plate))
+        scale = (max(high for _, high in plate)-center)/46  # 76 inside + two 8 plates
+        require(.3 < scale < 1.2, "Invalid section scale")
+
+        def rect(kind, start, end, height, count):
+            x, y = sorted([center+scale*start, center+scale*end])
+            hits = sum(key == kind and max(abs(low-x), abs(high-y), abs(h-scale*height)) < .002
+                       for key, low, high, h in blocks)
+            require(hits == count, f"{pivot} {kind} expected {count}, found {hits}")
+
+        eye = pivot == "F"
+        split = pivot == "C"
+        for hand, sign in (("Drive", 1), ("Non-drive", -1)):
+            row = indexes[pivot, hand]
+            need = 23 if eye else 8.5 if split else 38-3-(29+sign*1.5)
+            shims = sum(float(x) for x in row["Shim stack mm"].split(" + ") if x)
+            base = float(row["Measured base mm"])
+            require(need == float(row["Required mm"]) and abs(need-base-shims) < EPS,
+                    f"{pivot} {hand} pack")
+            require(f"{hand} {need:g} {base:g} {shims:g} {need:g} On size" in text, "Pack text")
+            if pivot == "D":
+                rect("projection", sign*35, sign*38, 1.5, 2)
+                rect("spacer", sign*(29+sign*1.5), sign*(35-shims), 1.25, 2)
+            if sign == -1 and not split:
+                require(not row["Grip mm"] and row["Path"] == "Shared through bolt",
+                        "Shared bolt listed twice")
+                continue
+            head = 36*sign if split else 47
+            seat = 70.5*sign if split else -47
+            direction = sign if split else -1
+            grip = abs(seat-head)
+            length = 44.5 if split else 104
+            shank = 8 if eye else 15
+            overlap = min(grip+9, length-2)-max(grip+1, length-15)
+            require(float(row["Grip mm"]) == float(row["Measured grip mm"]) == grip, "Grip")
+            require(float(row["Overlap mm"]) == float(row["Measured overlap mm"]) == overlap,
+                    "Receiver overlap")
+            require(float(row["To blind floor mm"]) == grip+10.5-length, "Floor clearance")
+            contact = hand if split else "Through"
+            for state in ("Drawing", "Measured"):
+                require(f"{contact} {state} {grip:g} {overlap:g} 6 -1 0.5" in text, "Grip text")
+            rect("head", head, head-direction*5, 14 if eye else 22, 1)
+            rect("bolt", head, head+direction*length, shank, 1)
+            rect("receiver", seat, seat+direction*11, 3, 2)
+            rect("receiver", seat+direction*10.5, seat+direction*11, shank, 1)
+    print("PASS 6 spacer rows, 4 bolt paths and receiver floors in 3 independent PDF sections")
+
+
 def check(read):
     def table(stem):
         return list(csv.DictReader(read(stem+".csv").decode("utf-8-sig").splitlines()))
@@ -244,6 +334,7 @@ def check(read):
     def pdf(stem):
         return PdfReader(io.BytesIO(read(stem+"-Letter.pdf")))
 
+    axle_check(table("Axle-stacks"), pdf("Axle-practice"))
     board_check(table("Horst-board"), pdf("Horst-board"))
     source = io.StringIO(read("Open-rocker.dxf").decode("cp1252"), newline=None)
     opening_check(table("Open-rocker"), table("Opening-corners"), pdf("Open-rocker"), ezdxf.read(source))

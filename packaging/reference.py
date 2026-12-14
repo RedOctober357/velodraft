@@ -72,6 +72,20 @@ async def run(client):
             study['graph']=result
         if name=='suspension_report':
             study['report']=result
+    # Keep the paired and the measured examples distinct. Both must be
+    # read-only previews on the exact same Horst baseline.
+    hardware=read(root/'packaging/hardware-practice.json')['patch']['linkage']['hardware']
+    trial={'hardware':hardware}
+    validate(trial,next(t.inputSchema for t in tools if t.name=='rocker_study'))
+    sample=await call('rocker_study',**trial)
+    assert not sample['holds'] and sample['belowTarget']>=2
+    holes={h['id']:h for h in sample['rockers'][0]['holes']}
+    assert holes['D']['axle']['paths'][0]['fit']['overlap']==7
+    assert len(holes['C']['axle']['paths'])==2 and sample['shockEnds'][1]['grip']==94
+    study['hardwareTrial']={'arguments':trial,'result':sample}
+    extra=await call('pivot_bearings',extended=True,code='6902')
+    parts=extra['extended']['parts']
+    assert len(parts)==3 and any(b['code']=='6902-E-BO' and b['span']==10 and b['width']==7 for b in parts)
     assert (await call('get_design',group='linkage'))['linkage']==study['linkage']
     study['create']={'bike':'trail','layout':'horst'}
     ref=dict(server=out['server'],inputs=fields,standards=standards,example=example,horst=study)

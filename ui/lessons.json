@@ -1606,6 +1606,63 @@
         "Exploded distances are visual. Read the numerical section for the actual stack. Measure the specific bearing, seals, spacers and retention system."
       ],
       [
+        "raceFit",
+        "Read an extended inner ring",
+        "Suspension  /  Rockers  /  Plate pair",
+        "Open Hardware practice. The two D bearings have a 7 mm body and span 10 mm across the inner ring. The 7 mm body sets the pocket.",
+        [
+          "Inspect D",
+          "Choose Edit projection. Each ring projects 3 mm toward bike center. The two parts face opposite ways on the bike."
+        ],
+        [
+          "Try a flip",
+          "Choose Away from bike center. The required spacers change from 4.5 and 7.5 mm to 7.5 and 10.5 mm. Cancel to leave the example unchanged."
+        ],
+        [
+          "Verify the part",
+          "Measure both faces, projecting OD and relief. Enter Both faces for a split. See Bearing study for service data and the separate Enduro sizes."
+        ],
+        "Practice dimensions only. A suffix or shared part size cannot confirm the installed ring, seal, orientation or fit."
+      ],
+      [
+        "axleFit",
+        "Match spacers and shims",
+        "Suspension  /  Rockers  /  Axles & shims",
+        "Open Hardware practice. D has one through bolt. C uses a separate bolt at each lug. F separates the shock mount from its stand-offs.",
+        [
+          "Read D across the bike",
+          "At D the boss shifts 1.5 mm toward drive. The drive side needs 4.5 mm and the other needs 7.5 mm. The total alone can hide an error."
+        ],
+        [
+          "Find a shim",
+          "Remove the 0.2 mm drive shim. In Find a combination enter 0.1 0.15 0.1. Two 0.1 mm pieces fill the gap. Use combination adds both."
+        ],
+        [
+          "Check each side",
+          "Use Match both sides only with matched parts. A blank length leaves the stack unmeasured. Enter zero for shims alone."
+        ],
+        "An entered tolerance compares readings only. Check both contact faces, the bore, seals and hardware through travel on a physical mock-up."
+      ],
+      [
+        "threadFit",
+        "Check bolt and receiver",
+        "Suspension  /  Rockers  /  Axles & shims",
+        "Open Hardware practice. Choose D and scroll to Thread overlap. Grip runs from under the bolt head to the receiver face.",
+        [
+          "Read the intervals",
+          "The example grip is 94 mm. The bolt threads run from 89 to 102 mm. Usable receiver threads run from 95 to 103 mm. They share 7 mm."
+        ],
+        [
+          "Test the floor",
+          "The tip has 0.5 mm left. Shorten the drive spacer by 0.6 mm on a copy. Compare the measured stack. Its tip would pass the floor by 0.1 mm. Undo."
+        ],
+        [
+          "Keep the setup",
+          "Plate PDF adds a sheet per configured axle. Review both sides and the closest pose. A measured set weight counts once for the whole pivot."
+        ],
+        "The target is an example. Confirm thread type, usable engagement, retention, preload and loads independently. This model assumes an external receiver."
+      ],
+      [
         "pivotBoard",
         "Assemble a pivot board",
         "Suspension  /  Pivot board  /  Board PDF",

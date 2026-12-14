@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.0.0-rc.17",
+    "title": "Check extended bearings, pivot spacers and axle hardware",
+    "changes": [
+      "Open Hardware practice under Ctrl+K. Inspect a pair of matching Horst rocker plates, a shifted center boss, two separate lug bolts and a shock eye.",
+      "Suspension → Rockers separates the pocket depth from the inner ring span. Try either direction or a measured split. Compare 13 Enduro catalog entries separately from the bike survey.",
+      "Axles & shims compares each side, finds a combination from spare pieces and checks a through bolt or two lug bolts against an external receiver. Inspect the tip, usable thread overlap and blind floor on the drawing and with measured stacks.",
+      "Check measured external hardware through travel. Print the axle sheets in the rocker PDF or packet. Export the readings as CSV. Added three illustrated lessons and updated the MCP bearing and rocker tools."
+    ],
+    "print": "Save projects with extended rings or axle trials as new copies. These features need RC17 or later. The example measurements and targets are invented. Verify the actual assembly, fits, threads, preload and strength independently.",
+    "date": "2026-12-14"
+  },
+  {
     "version": "1.0.0-rc.16",
     "title": "Compare real shop costs, bending batches and finish weights",
     "changes": [

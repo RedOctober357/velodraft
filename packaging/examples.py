@@ -138,11 +138,20 @@ assert not study['hardware']['holds'] and len(study['hardware']['shockFit']['unk
 assert len(study['hardware']['rockers'])==1 and study['gaps'][0]['value']>=6
 save(paired)
 fit=call('new',bike='trail',**json.loads((root/'packaging/hardware-practice.json').read_text('utf8')))
-fit['notes']='Illustrative measurements only. In Suspension > Rockers > Axles & shims, compare the 94 mm through grip at D with two 34.5 mm grips at C. The D bearing is a catalog example. Projection direction, neck OD, spacers, bolts and all readings are invented. Verify your parts.'
+fit['notes']='Illustrative measurements only. In Suspension > Rockers > Axles & shims, compare the 94 mm through grip at D with two 34.5 mm grips at C. The D bearing is a catalog example. Check the 4.40 mm shaft gap at F against the example 6 mm clearance goal. Projection direction, neck OD, spacers, bolts and all readings are invented. Verify your parts.'
 fitted=call('suspension',design=fit['design'],samples=7,gears=False)
 assert not fitted['hardware']['holds'] and len(fitted['hardware']['rockers'])==1
 assert fitted['hardware']['rockers'][0]['holes'][0]['axle']['paths'][0]['grip']==94
-assert min(g['value'] for g in fitted['gaps'] if 'hardware' in g['check'])>12
+# Independently check the C heads against the tire and the F stand-offs
+# against the rounded end of the simplified shock shaft, on both sides.
+for kind,part,expected in (
+    ('Tire / plate hardware','C-head',math.hypot(math.hypot(247,291)-11-341.5,31)-30.5),
+    ('Plate hardware / shock','F-stand-off',math.hypot(10-6.5,15)-11)):
+    checks=[g for g in fitted['gaps'] if g['check']==kind]
+    assert {g['side']for g in checks}=={'Drive','Non-drive'}
+    assert all(g['detail'].startswith(part) and abs(g['value']-expected)<1e-6 for g in checks)
+    assert all(g['status']==('Review' if part=='F-stand-off' else 'Sampled') for g in checks)
+assert not any(g['value']<0 for g in fitted['gaps'] if 'hardware' in g['check'])
 save(fit)
 ref=json.loads((root/'research/horst/reference/trail-29.json').read_text('utf8'))
 xy=ref['hard_points_mm']

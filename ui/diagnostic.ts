@@ -4,6 +4,7 @@ import {report as solveLinkage} from './linkage/connect'
 import {motionSheets} from './linkage/print'
 import {passes,assess} from './passPlan'
 import releases from './releases.json'
+import practice from '../packaging/hardware-practice.json'
 import {guideArchive} from './guideKit'
 import {solveDesign,rpc,saveOutput,FileResult,guideFiles} from './bridge'
 import {Scene,firstPrefs,Doc,Pattern,Schedule} from './types'
@@ -139,6 +140,14 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  if(half==null||Math.abs(half-90.44533128)>.0001)throw Error('Comparison force check failed.')
  const copyPlate=await rpc<FileResult>('open',{target:await rpc<string>('save',{doc:patterned,path:''})})
  if(copyPlate.doc.version!==5||!copyPlate.doc.design.linkage?.hardware.plates?.window)throw Error('Rocker opening save check failed.')
+ const assembly=await rpc<Doc>('new',{bike:'trail',...practice})
+ const reread=await rpc<FileResult>('open',{target:await rpc<string>('save',{doc:assembly,path:''})})
+ const checked=await solveLinkage(reread.doc,{samples:7,gears:false})
+ const axlePages=rockerSheets({...mock,s:await solveDesign(reread.doc),doc:reread.doc},checked)
+ const axle=checked.hardware.rockers[0].holes.find(h=>h.id==='D')?.axle
+ const d=axle?.paths[0]
+ if(reread.doc.version!==6||checked.hardware.holds.length||d?.grip!==94||d.measuredFit?.overlap!==7||d.fit?.bottomRoom!==.5||
+    axlePages.length!==plateCards.length+3||!checked.gaps.some(q=>q.check==='Tire / plate hardware'))throw Error('Measured pivot file, sweep or sheet check failed.')
  const fork=await rpc<Doc>('new',{bike:'trail',name:'Fork self check',patch:{forkBuild:{kind:'unicrown',dropout:'barrel',lower:true}}})
  const landed=await solveDesign(fork),inputs=fork.design
  const blades={...ctx,doc:fork,s:landed,pats:await rpc<Pattern[]>('patterns',{design:inputs}),runs:await rpc<Record<string,Schedule>>('schedules',{design:inputs,options:shop.schedule})}
@@ -153,6 +162,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
    if(file.path||!file.source?.endsWith('.velo')||file.doc.name!==exercise)throw Error('Practice file is not an independent copy.')
    examples++
  }
- return {laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 
