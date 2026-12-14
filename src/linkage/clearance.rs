@@ -27,6 +27,8 @@ pub struct Gap {
     pub minimum: f64,
     pub status: &'static str,
 }
+#[path="plate_sweep.rs"]
+mod plate_sweep;
 type Distance = (f64, V, V);
 fn pick(best: &mut Distance, d: Distance) {
     if best.0 > d.0 {
@@ -411,7 +413,11 @@ fn rear(cfg: &Fixture, m: &Mechanism, p: &State, rows: &mut Rows) {
             tire_gap(part),
         );
     }
+    plate_sweep::sweep(cfg,&mut scan,a,&bars,&damper);
     for bar in &bars {
+        // Matched rockers have a true solid-face sweep, including the
+        // center of the triangle. Do not also check the old edge capsules.
+        if bar.class=="plate"&&plates::active(a).is_some(){continue}
         let side = bar.side;
         let desc = || format!("{} · {}", bar.code, bar.part);
         scan.add(
@@ -707,14 +713,14 @@ pub fn component_checks(d: &Design, s: &mut Solved) -> Result<()> {
             );
         }
         let (key, drive) = match g.check.as_str() {
-            "Crank / links" => {
+            "Crank / links" | "Crank / plates" => {
                 if g.side == "Drive" {
                     ("csArmGap", true)
                 } else {
                     ("csLArmGap", false)
                 }
             }
-            "Ring / links" => ("ringGap", true),
+            "Ring / links" | "Ring / plates" => ("ringGap", true),
             _ => continue,
         };
         if g.value >= s.m[key] {

@@ -1,4 +1,4 @@
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::f64::consts::PI;
 use velodraft::{
     linkage::{hardware, motion::Mechanism, plates, *},
@@ -283,5 +283,46 @@ fn keep_geometry_and_assembly_holds_separate() {
     }
     for (r, k) in [(&q[0], J), (&q[1], H), (&q[0], C)] {
         assert_eq!(at(r, k).stack.as_ref().unwrap().free, [3.5; 2])
+    }
+}
+
+#[test]
+fn six_bar_stack_clearance_does_not_replace_a_full_sweep() {
+    let doc = trail("six");
+    let a = patch(
+        &doc,
+        json!({"plates":{"gap":104,"secondGap":40},"offsets":{"C":[72,72],"J":[40,40],"H":[40,40]}}),
+    );
+    let b = patch(
+        &doc,
+        json!({"plates":{"gap":76,"secondGap":64,"seats":{"J":{"join":"outboard"}}},"offsets":{"J":[62,62],"H":[62,62]}}),
+    );
+    for (test, should_touch) in [(&a, true), (&b, false)] {
+        let s = solve_doc(test).unwrap();
+        let spec = config(test);
+        let model = Mechanism::new(&spec, s.p["rear"]).unwrap();
+        let plates = plates::reports(&spec, &model.base);
+        assert!(
+            plates
+                .iter()
+                .all(|p| p.cut_holds.is_empty() && p.fit_holds.is_empty())
+        );
+        let design = serde_json::from_value(test["design"].clone()).unwrap();
+        let gaps = clearance::evaluate(&design, &s, &model).unwrap();
+        for side in ["Drive", "Non-drive"] {
+            let related: Vec<_> = gaps
+                .iter()
+                .filter(|g| g.side == side && g.check.to_lowercase().contains("plate"))
+                .collect();
+            assert!(related.len() >= 6);
+            let shock = *related.iter().find(|g| g.check == "Plate / shock").unwrap();
+            assert_eq!(shock.value < 0., should_touch);
+            assert!(shock.detail.starts_with("GHF"));
+            if should_touch {
+                assert!(shock.value < -1. && shock.value > -2.)
+            } else {
+                assert!(related.iter().all(|g| g.value >= g.minimum), "{related:?}")
+            }
+        }
     }
 }
