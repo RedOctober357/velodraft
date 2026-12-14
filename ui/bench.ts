@@ -33,7 +33,7 @@ export type Calibration={key:string,date:string,samples:string[],prior:Die,profi
 export const inclusions=['Dropouts','Axles','Hanger','Cable fittings','Bottle bolts','Bearings','Collar','Link hardware','Shock']
 export type ScaleLog={
  key:string,date:string,serial:string,bike:string,frame:string,revision:string,stage:'metal'|'finished'|'complete',grams:number,
- items:string[],note:string,retired?:string,estimate:number
+ items:string[],note:string,retired?:string,estimate:number,scaleId?:string,process?:string,allowance?:number
 }
 export type Book={
  version:1,bends:BendLog[],scale:ScaleLog[],calibrations:Calibration[],
@@ -90,7 +90,7 @@ export function correction(die:Die,r:Rig,fit:NonNullable<ReturnType<typeof fitRi
     window:{low,high,clock:r.clock,from:r.from,plane:r.plane,width:r.width}}
 }
 export const matching=(a:ScaleLog,b:ScaleLog)=>!a.retired&&!b.retired&&a.stage==='metal'&&b.stage==='finished'&&
- a.frame===b.frame&&a.serial.trim()!==''&&a.serial.trim()===b.serial.trim()&&a.date<=b.date&&
+ a.frame===b.frame&&(a.scaleId?.trim()??'')===(b.scaleId?.trim()??'')&&a.serial.trim()!==''&&a.serial.trim()===b.serial.trim()&&a.date<=b.date&&
  stamp([...a.items].sort())===stamp([...b.items].sort())&&b.grams>=a.grams
 export function retireBend(prefs:Prefs,k:string){
  const book=journal(prefs),shop=prefs.shop

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Doc,firstPrefs} from '../ui/types'
 import {partKey} from '../ui/cost'
 import {buildSpec} from '../ui/print/spec'
+import {checkWeights} from './finishStudy'
 import {checkRepeatability} from './repeats'
 import {checkJobCosts} from './jobCosts'
 import {checkRates} from './rates'
@@ -65,6 +66,7 @@ costs()
 checkRates(call)
 await checkJobCosts(call)
 checkRepeatability(call)
+checkWeights(call)
 import {newJob,prepareJob,lastSetup,standardMethod,recordWork,statuses,setupDiff,tag,changeJob,jobSteps} from '../ui/jobs'
 import {revisionPlan} from '../ui/print/changes'
 import {traveler} from '../ui/print/traveler'

@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react'
-import {ClipboardPlus,Scale} from 'lucide-react'
+import {ClipboardPlus,Scale,Download} from 'lucide-react'
 import {Button,Hint,Select,NumberBox,Segment} from './Controls'
 import {useV} from './studio'
 import {useSchedule} from './Bends'
@@ -7,19 +7,14 @@ import {pairedStock,profile,shopName,Schedule,Die,Patch,Doc} from './types'
 import {bendOrder,dieInfo} from './shop'
 import {savedDie} from './tooling'
 import {compact,fmt,signed} from './math'
-import {rpc,solveDesign,errorText} from './bridge'
+import {rpc,solveDesign,errorText,saveOutput} from './bridge'
 import {Repeatability} from './Repeatability'
-import {BendLog,Rig,ScaleLog,fitRig,fitGroup,lotOf,rigKey,retireBend,badSample,extent,today,uid,journal,correction,frameKey,matching,inclusions} from './bench'
+import {BendLog,Rig,ScaleLog,fitRig,fitGroup,lotOf,rigKey,retireBend,badSample,extent,today,uid,journal,correction,frameKey,inclusions} from './bench'
 
-export function Field({label,value,set,length=100,type='text',placeholder,disabled=false}:{label:string,value:string,set:(s:string)=>void,length?:number,type?:string,placeholder?:string,disabled?:boolean}){
- return <label className="benchField"><span>{label}</span><input disabled={disabled} type={type} value={value} aria-label={label} maxLength={length} onChange={e=>set(e.target.value)} placeholder={placeholder}/></label>
-}
-export function Check({value,on,label,disabled=false}:{value:boolean,on:(b:boolean)=>void,label:string,disabled?:boolean}){
- return <label className="benchCheck"><input type="checkbox" checked={value} disabled={disabled} onChange={e=>on(e.currentTarget.checked)}/>{label}</label>
-}
-export function Tiles({cells}:{cells:readonly (readonly [string,React.ReactNode,React.ReactNode?])[]}){
- return <div className="benchTiles">{cells.map(([label,v,sub])=><div key={label}><small>{label}</small><b>{v}</b>{sub!=null&&<small>{sub}</small>}</div>)}</div>
-}
+import {Field,Check,Tiles} from './BenchFields'
+import {FinishHistory} from './FinishHistory'
+import {finishLog,pairsFrom,scalesCsv} from './finishStudy'
+export {Field,Check,Tiles}
 function Retire({act,title}:{act:()=>void,title:string}){
  const [pending,ask]=useState(false)
  return pending?<div className="benchBtns"><button type="button" className="linkBtn benchBad" onClick={act}>Confirm retirement</button><button className="linkBtn" onClick={()=>ask(false)}>Keep</button></div>:<button type="button" className="linkBtn" aria-label={'Retire '+title} onClick={()=>ask(true)}>Retire</button>
@@ -30,29 +25,35 @@ export function ScaleLogView(){
  const [serial,setSerial]=useState(v.doc.name),[stage,choose]=useState<ScaleLog['stage']>('metal')
  const [date,day]=useState(today),[grams,weigh]=useState(0),[items,set]=useState<string[]>([]),[note,annotate]=useState('')
  const [all,showAll]=useState(false),[checked,accept]=useState(false)
+ const [view,pick]=useState('serial'),[scale,device]=useState(''),[process,coat]=useState('')
  const rows=book.scale.filter(s=>all||s.serial===serial.trim())
- const selected=book.scale.filter(s=>!s.retired&&s.serial===serial.trim()&&s.frame===frame)
- const finished=selected.filter(s=>s.stage==='finished')
- const pairs=finished.flatMap(f=>{
-    const a=selected.find(a=>matching(a,f))
-    return a?[{a,f,diff:f.grams-a.grams}]:[]
- })
+ const log=useMemo(()=>finishLog(book.scale),[book.scale])
+ const latest=log.find(({f})=>f.serial===serial.trim()&&f.frame===frame)
+ const allowance=w.items.find(i=>i.key==='finish')?.grams??0
+ const exportRows=async()=>{
+   try{
+    if(await saveOutput('Private scale history','csv',scalesCsv(rows)))v.say('Saved private scale history','ok')
+   }catch(e){v.problem(e)}
+ }
  const est=stage==='complete'?w.complete:stage==='finished'?w.calculatedFrame:w.calculatedFrame-(w.items.find(i=>i.key==='finish')?.grams??0)
  const record=()=>{
     if(!serial.trim()||!date||grams<=0)return
-    const row:ScaleLog={serial:serial.trim(),date,grams,stage,key:uid(),bike:v.doc.name,revision:v.doc.revision,frame,items,note,estimate:est}
+    const row:ScaleLog={serial:serial.trim(),date,grams,stage,key:uid(),bike:v.doc.name,revision:v.doc.revision,frame,items,note,estimate:est,scaleId:scale.trim()||undefined,
+       process:stage==='finished'?process.trim()||undefined:undefined,allowance:stage==='finished'?allowance:undefined}
     v.pref({book:{...book,scale:[row,...book.scale]}})
     if(stage==='metal')choose('finished')
     weigh(0);annotate('');accept(false)
  }
  const retire=(key:string)=>{v.pref({book:{...book,scale:book.scale.map(r=>r.key===key?{...r,retired:today()}:r)}});accept(false)}
- const best=pairs[0]
+ const best=latest&&pairsFrom([latest])[0]
  return <div className="deskSplit">
    <aside className="deskRail">
     <h3>New weigh-in</h3>
     <Field label="Frame serial or shop ID" value={serial} set={s=>{setSerial(s);accept(false)}} length={200}/>
     <Field type="date" label="Weigh-in date" value={date} set={day}/>
     <Select label="On the scale" options={Object.entries(stageNames)} value={stage} set={n=>choose(n as ScaleLog['stage'])}/>
+    <Field label="Scale ID" value={scale} set={device} length={100} placeholder="Optional · match both readings"/>
+    {stage==='finished'&&<Field label="Finish process" value={process} set={coat} length={120} placeholder="e.g. Clear over powder"/>}
     <NumberBox label="Scale reading" unit="g" v={grams} digits={1} min={0} max={100000} set={weigh}/>
     <small>Current estimate · {fmt(est,1)} g {grams>0?' · '+signed(grams-est,1)+' g on the scale':''}</small>
     <hr/><h3>Included hardware</h3>
@@ -61,26 +62,31 @@ export function ScaleLogView(){
     <Button icon={ClipboardPlus} kind="primary" disabled={!date||!serial.trim()||grams<=0} onClick={record}>Record weight</Button>
     <small>Logging a reading leaves the drawing unchanged. Use the same serial and the same checklist before and after paint.</small>
    </aside>
-   <div className="deskMain">
+   <div className="deskMain" key={view}>
+    <div className="benchHead">
+      <Segment label="Scale view" value={view} onChange={pick} options={[[ 'serial','Weigh-ins'],['finishes','Compare finishes']]}/>
+      {view==='serial'&&<Button icon={Download} disabled={!rows.length} onClick={exportRows}>Scale CSV</Button>}
+    </div>
+    {view==='finishes'?<FinishHistory history={log} frame={frame} allowance={allowance}/>:<>
     <section className="benchCard">
       <div className="benchHead"><h3>Finish allowance</h3><Button icon={Scale} onClick={()=>v.setModal('weights')}>Weight breakdown</Button></div>
       <Tiles cells={[[w.weighedFrame?'Frame on scale':'Frame estimate',fmt(w.frame,1)+' g'],['Complete estimate',fmt(w.complete,1)+' g'],['Finish on drawing',fmt(w.items.find(i=>i.key==='finish')?.grams??0,1)+' g'],['Matched finish',best?fmt(best.diff,1)+' g':'—']]}/>
-      {best?<><p>{best.a.date} · {fmt(best.a.grams,1)} g bare → {best.f.date} · {fmt(best.f.grams,1)} g finished. Included hardware · {best.f.items.join(', ')||'None listed'}.</p>
+      {best?<><p>{best.a.date} · {fmt(best.a.grams,1)} g bare → {best.f.date} · {fmt(best.f.grams,1)} g finished. {best.f.process&&best.f.process+' · '}{best.f.scaleId||'No scale ID'}. Included hardware · {best.f.items.join(', ')||'None listed'}.</p>
        <Check value={checked} on={accept} label="I confirmed the same frame, hardware and scale conditions."/>
        <div className="benchBtns"><Button disabled={!checked||w.weighedFrame} onClick={()=>v.patch({weights:{finish:best.diff}},true,v.doc)}>Apply finish allowance</Button>
         <Button disabled={!checked} onClick={()=>v.patch({weights:{frame:best.f.grams}},true,v.doc)}>Use finished total</Button></div>
-      </>:<Hint>Match bare and finished readings on this design, with the same serial and hardware. The finished reading must be at least the bare weight. Complete bikes are recorded separately.</Hint>}
+      </>:<Hint warning={!!latest}>{latest?.issue} Match bare and finished readings on this design, with the same serial, scale and hardware. The finished reading must be at least the bare weight. Complete bikes are recorded separately.</Hint>}
       {w.weighedFrame&&<Hint>Whole frame weight replaces individual items including finish. <button type="button" className="linkBtn" onClick={()=>v.patch({weights:{frame:null}},true,v.doc)}>Return to estimate</button></Hint>}
     </section>
     <section className="benchCard">
      <div className="benchHead"><h3>Scale history · {rows.length}</h3><Check label="Show all frames" value={all} on={showAll}/></div>
      {rows.length?<div className="benchRows"><table className="benchTable"><thead><tr><th>Frame / date</th><th>Stage</th><th>Estimate</th><th>Actual</th><th>Difference</th><th/></tr></thead>
-     <tbody>{rows.map(r=><tr key={r.key} data-retired={!!r.retired}><td><b>{r.serial}</b> · {r.revision}<small>{r.date} · {r.items.join(', ')||'No hardware listed'}{r.frame!==frame?' · Other design':''}</small><small>{r.note}</small></td>
+     <tbody>{rows.map(r=><tr key={r.key} data-retired={!!r.retired}><td><b>{r.serial}</b> · {r.revision}<small>{r.date} · {r.items.join(', ')||'No hardware listed'}{r.frame!==frame?' · Other design':''}</small><small>{[r.scaleId,r.process,r.note].filter(Boolean).join(' · ')}</small></td>
       <td>{stageNames[r.stage]}</td><td>{fmt(r.estimate,1)} g</td><td>{fmt(r.grams,1)} g</td><td>{signed(r.grams-r.estimate,1)} g</td>
       <td>{r.retired?'Retired '+r.retired:<Retire act={()=>retire(r.key)} title={r.serial+' '+stageNames[r.stage]}/>}</td></tr>)}</tbody></table></div>:
       <p>Record the first weight for this serial to start its history. Only a matched pair can set the finish allowance.</p>}
       <p>Retiring a reading excludes it from future comparisons. Existing drawings and frozen records keep their values.</p>
-    </section>
+    </section></>}
    </div>
  </div>
 }

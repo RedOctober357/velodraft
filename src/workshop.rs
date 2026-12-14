@@ -354,7 +354,10 @@ fn book(v:&Value)->Check{
                     }
                 },
                 "scale"=>{
-                    fields(row,"scale reading","key date serial bike frame revision stage grams items note retired estimate")?;
+                    fields(row,"scale reading","key date serial bike frame revision stage grams items note retired estimate scaleId process allowance")?;
+                    text(row,"scaleId",100,false)?;
+                    text(row,"process",120,false)?;
+                    if row.get("allowance").is_some(){range(row,"allowance",0.,1e8)?;}
                     for n in ["serial","bike","frame","revision"]{text(row,n,256,n!="revision")?;}
                     text(row,"note",500,false)?;
                     options(row,"stage","metal finished complete")?;
