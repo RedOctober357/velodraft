@@ -98,7 +98,7 @@ export function LibraryDialog(){
      if(item.doc)next=await rpc<Doc>('read',{text:JSON.stringify(item.doc),name:item.label})
      else if(item.starter)next=await rpc<Doc>('new',{bike:item.starter,name:item.label})
      else if(item.part)next=await rpc<Doc>('component',{doc,category:item.part.category,file:item.part.file})
-     else if(item.component)next=await applyComponent(doc,item.component)
+     else if(item.component)next=await applyComponent(doc,item.component,rpc)
      else next=await rpc<Doc>('update',{doc,patch:item.patch})
      if(!live)return
      const s=await solveDesign(next)

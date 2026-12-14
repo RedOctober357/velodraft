@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react'
 import {Check,BookmarkPlus,ArrowRight,FileText} from 'lucide-react'
 import {Button,Hint,ModalBox} from './Controls'
 import {useV} from './studio'
-import {solveDesign,errorText} from './bridge'
+import {solveDesign,errorText,rpc} from './bridge'
 import {compact,signed} from './math'
 import {Doc,Scene,G} from './types'
 import {metricsList,metricUnit} from './Dialogs'
@@ -46,7 +46,7 @@ export function ComponentReview({part}:{part:CustomPart}){
  useEffect(()=>{
    let live=true
    fail('')
-   applyComponent(doc,part).then(async next=>{
+   applyComponent(doc,part,rpc).then(async next=>{
      const s=await solveDesign(next)
      if(live)show({scene:{s,doc:next},original:doc})
    }).catch(e=>{if(live)fail(errorText(e))})

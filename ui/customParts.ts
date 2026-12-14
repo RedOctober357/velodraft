@@ -1,5 +1,4 @@
 import type {Doc,Patch,G} from './types'
-import {rpc} from './bridge'
 import groups from '../src/component_fields.json'
 
 export type CustomPart={
@@ -29,7 +28,7 @@ export function componentChecks(part:CustomPart,doc:Doc){
 }
 // Rebuild exclusively from scoped fields on the open drawing. Never install the
 // proposal's entire document, including any unrelated edits or drawing marks.
-export async function applyComponent(doc:Doc,c:CustomPart){
+export async function applyComponent(doc:Doc,c:CustomPart,rpc:typeof import('./bridge').rpc){
  const info=groups[c.group]
  const g=c.patch?.g, weights=c.patch?.weights
  const text=[c.name,c.source,c.category,c.notes,c.partNumber]
