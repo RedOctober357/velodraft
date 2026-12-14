@@ -133,6 +133,9 @@ pub fn plan(d:&Design,s:&Solved,pats:&[Pattern],o:&Options,pair:&str)->Plan{
         let setup=pat.and_then(|p|p.setups.first());
         let saw=setup.and_then(|q|match q.hole_saw{Some(HoleSaw::Exact{diameter})=>Some(diameter),_=>None});
         if !m.form_ok {holds.push(format!("{label} bend geometry is unresolved."))}
+        if s.stay_joints.iter().any(|f|f.spec.id==id&&!f.holds.is_empty()){
+            holds.push(format!("{label} plug or socket is on hold. Check Hardware fit."));
+        }
         if !invalid{
             if let Some(reason)=pat.and_then(|p|p.issue.as_ref()){holds.push(format!("{label} B · {reason}"))}
             else if saw.is_none()||pat.is_some_and(|p|p.approximation){

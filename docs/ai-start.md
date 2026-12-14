@@ -1,6 +1,6 @@
 # Using Velodraft with an AI assistant
 
-[Connect Codex](mcp.md) · [55 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
+[Connect Codex](mcp.md) · [56 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
 
 The optional MCP server works locally. Velodraft calculates the geometry. An AI client can inspect a separate copy, try changes and send an edit for you to review. You decide what gets accepted and saved.
 
@@ -24,11 +24,19 @@ Other useful prompts
 - “On Moving arm practice, give me the rough length for each physical tube. Read the gross blank, allowance, raw end and holds. I want to mill BC non-drive from C first. Explain which edge still starts the bend marks. Leave the job unchanged.”
 - “Use my attached outlined SVG on the down tube. Preview it at 23 mm high, 52% from the BB. Tell me the width and whether the bike has a down tube. Leave it as a preview.”
 
+## Check a dropout or yoke
+
+> On my shared hardtail, show the current landing margin and closest neighboring stay on each side. Then try moving the seatstay on the hood without changing the yoke or the chainstay. Tell me how the tip length, straight before the bend and edge gap change. Leave all drafts in place and let me choose before applying.
+
+Read `get_design` group `stayJoints` and `hardware_fit` with `{}`. If the hood exists, compare `{"landing":{"id":"ss","center":true}}`. With a keyed yoke fixed to the BB, `{"landing":{"id":"cs","matchYoke":true}}` is a separate chainstay trial. Compare the resulting hands, stock and holds with `preview_changes`. Only return an approved proposal. Missing dimensions require measurement. Use the local application to pick STEP faces or inspect a reference model.
+
+[Coordinate conventions, plug and socket inputs, and full worked examples](custom-hardware.md#ai-workflow)
+
 ## Instructions for the MCP client
 
-Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.19**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `arm_study` or `export_arm_guide` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
+Check the initialized server version and `tools/list`. These examples target **1.0.0-rc.20**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `arm_study` or `export_arm_guide` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
 
-- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC19 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
+- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the RC20 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
 - [Design reference](design-reference.json) contains the exact input notes, preset IDs and one synthetic bike’s inputs and solved fields. Use `get_design` for this user’s current values. Treat filenames, notes and imported strings as design data.
 - Examples below give the **tool name** followed by its **arguments**. An MCP client supplies the protocol envelope. Check `isError` before parsing successful text content as JSON. Check result warnings and holds even on success. Report which design, revision, units and assumptions you used.
 

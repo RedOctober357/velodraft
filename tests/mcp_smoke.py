@@ -202,6 +202,22 @@ async def run(exe):
                 assert len(view['preview'])==2 and view['patch']['hoods'][0]['draft']
                 await call('patch_design',patch=view['patch'])
                 assert not (await call('miter_setups',tube='cs'))['ends'][0]['instructions']
+                trial=await call('hardware_fit',landing=dict(id='cs',angle=2.5,out=2,back=12))
+                center=trial['rows']['cs']['hood']['landing']
+                assert abs(center['angle']-2.5)<1e-4 and abs(center['out']-2)<1e-4
+                assert trial['patch']['hoods'][0]['draft']
+                assert (await call('get_design',group='g'))['g']==g
+                await call('undo_change')
+                joint=dict(id='cs',end='A',kind='socket',datum='part',depth=8,gap=.1,diameter=17,wall=1,draft=True)
+                before=await call('hardware_fit')
+                preview=await call('preview_changes',patch={'stayJoints':[joint]})
+                f=preview['hardwareFit']['fits'][0]
+                assert f['holds'] and abs(f['shift']+7.9)<1e-6 and f['face']==before['rows']['cs']['a']
+                assert (await call('hardware_fit'))['fits']==[]
+                await call('patch_design',patch={'stayJoints':[joint]})
+                assert (await call('get_design',group='stayJoints'))['stayJoints'][0]['kind']=='socket'
+                assert (await call('hardware_fit'))['rows']['cs']['tipSpan'] is None
+                await call('hardware_fit',landing=dict(id='cs',angle=0),fail=True)
                 await call('undo_change')
                 assert g['hubWidth']==148 and g['frontHub']==110 and g['postTravel']==180
                 assert not start['issues']

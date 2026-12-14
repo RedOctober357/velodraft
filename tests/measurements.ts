@@ -1,4 +1,5 @@
 import {execFileSync} from 'node:child_process'
+import {checkStep} from './stepFaces'
 import {checkHardwareMap} from './hardwareMap'
 import {checkFittedSide} from './fittedSide'
 import {checkDrawing} from './drawing'
@@ -37,6 +38,7 @@ checkRockerSolid(call)
 checkDrawing(call)
 checkFittedSide(call)
 checkHardwareMap(call)
+checkStep(call)
 checkSeatCollars(call)
 checkPrinters(call)
 checkRack(call)

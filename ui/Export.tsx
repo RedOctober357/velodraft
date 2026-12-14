@@ -98,10 +98,10 @@ export function Export(){
  const cuts=useShopCuts(),pats=cuts?.pats,runs=useSchedule()
  const [category,selectCategory]=useState<OutputType>(v.sub==='image'||v.sub==='cad'||v.sub==='data'?v.sub:v.sub.startsWith('data|')?'data':v.sub.startsWith('cad|')?'cad':'paper')
  const [requested,tubePick,expectedId]=(v.sub==='Fork builder'?'Fork':v.sub==='Cable routing'?'Cables':v.sub).split('|')
- const allowed=(kind:string)=>kind==='Arms'?!!doc.design.linkage?.hardware.members:kind==='Rockers'?!!s.motion?.rockers?.length:kind==='Fork'||kind==='ForkFull'?!!doc.design.forkBuild:s.motion?!['Clearance','Rear','RearFull','Stays','Reliefs','Slayer','Bridges'].includes(kind):kind!=='Suspension'&&kind!=='Board'
+ const allowed=(kind:string)=>kind==='Hardware'?!s.motion&&!!(s.stayJoints?.length||doc.design.hoods?.length):kind==='Arms'?!!doc.design.linkage?.hardware.members:kind==='Rockers'?!!s.motion?.rockers?.length:kind==='Fork'||kind==='ForkFull'?!!doc.design.forkBuild:s.motion?!['Clearance','Rear','RearFull','Stays','Reliefs','Slayer','Bridges'].includes(kind):kind!=='Suspension'&&kind!=='Board'
  const {motion,error:motionError}=usePacketMotion(doc,true)
  const first=(Object.keys(jobs).includes(requested)&&allowed(requested)?requested:'Design') as Job
- const pick=(kind:Job)=>kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
+ const pick=(kind:Job)=>kind==='Hardware'?'all':kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
  const activePair=v.stay.slice(0,2) as StayPair
  const [opt,change]=useState<Layout>({kind:first,armMode:first==='Arms'&&tubePick==='guides'?'guides':undefined,armPick:first==='Arms'?expectedId:undefined,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:first==='Pack'&&tubePick==='rockers'?rockerJob:first==='Pack'&&tubePick==='fork'?forkJob:first==='Pack'&&tubePick==='stay'?stayJob:first==='Pack'&&tubePick==='mill'?millJob:{...packDefault,...prefs.packet},id:first==='Pack'?v.notch:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
@@ -111,18 +111,18 @@ export function Export(){
  const pair=opt.pair??activePair
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
  const [missing,omit]=useState<{doc:Doc,layout:string,indexes:Set<number>}>()
- const usesTubes=['Strips','Bends','Stays','Notching','Contacts','Guides','Stock','Wrap','Sleeve','Bridges'].includes(kind)
+ const usesTubes=['Hardware','Strips','Bends','Stays','Notching','Contacts','Guides','Stock','Wrap','Sleeve','Bridges'].includes(kind)
  const updateFrame=(partial:Partial<FrameOptions>)=>set({frame:{...frame,...partial}})
  const updatePack=(partial:Partial<PackOptions>)=>set({pack:{...pack,...partial}})
  const set=(p:Partial<Layout>)=>{change(old=>({...old,...p}));show(0);choose(false);if(p.kind)toggle(p.kind==='Full'||p.kind==='RearFull')}
  const paper=(p:Partial<Print>)=>v.pref({print:{...print,...p}})
  const options=eligible(ctx,kind)
- const multi:[string,string][]=kind==='Bridges'?[['all','All bridges']]:[...(kind==='Stays'?[['stays','Both drive-side stays']]:[['main','Front triangle']]) as [string,string][],['all',kind==='Stays'?'All four stays':'All tubes']]
+ const multi:[string,string][]=kind==='Hardware'?[['all','All hardware ends']]:kind==='Bridges'?[['all','All bridges']]:[...(kind==='Stays'?[['stays','Both drive-side stays']]:[['main','Front triangle']]) as [string,string][],['all',kind==='Stays'?'All four stays':'All tubes']]
  const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi,...options.some(k=>k.startsWith('f'))&&kind!=='Sleeve'?[['fork','Fork only'] as [string,string]]:[],...!s.motion&&['Guides','Notching','Contacts','Wrap'].includes(kind)?[['stays','Rear triangle'] as [string,string]]:[]]
  const current=targets.some(t=>t[0]===id)?id:options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
    if(s.motion&&!motion&&(kind==='Suspension'||kind==='Board'||kind==='Rockers'||kind==='Arms'||kind==='Pack'&&(doc.design.linkage?.hardware.members&&(pack.moving!==false||pack.movingFull||pack.movingWraps||pack.movingMarks||pack.movingGuides)||pack.pivotBoard||pack.gaps!==false||s.motion.rockers?.length&&(pack.rockers!==false||pack.rockerFull))))return {pages:[],error:motionError||''}
-   if((['Slayer','Pack','Wrap','Sleeve','Notching','Contacts','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Stock','Rack','Guides','Fork'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
+   if((['Hardware','Slayer','Pack','Wrap','Sleeve','Notching','Contacts','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Stock','Rack','Guides','Fork'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
    try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt,current,motionError])
  const [calibrating,calibrate]=useState(false)
@@ -260,6 +260,7 @@ export function Export(){
        <Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:rockerJob})}>Suspension bench packet</Button>
      </>}
      {kind==='Pack'&&<PacketPicker pack={pack} update={updatePack}/>}
+     {kind==='Hardware'&&<Hint>Square cuts, stop gaps and engagement marks for plugs and sockets. Hooded dropouts include the contact chart. Resolve every hold before cutting.</Hint>}
      {kind==='Slayer'&&<Hint>Both pairs use the saved fixture dimensions. Includes dropout cuts when flanges are defined. Review each hold before setup.</Hint>}
      {kind==='Clearance'&&<Select label="Highlight" value={s.gaps.some(c=>gapKey(c)===opt.gap)?opt.gap!:'min'} set={gap=>set({gap})} options={[['min','Lowest clearance'],...s.gaps.map(c=>[gapKey(c),names(c.id)+' · '+hardware(ctx,c)] as [string,string])]}/>}
      {kind==='Reliefs'&&<Hint warning={s.reliefs.some(x=>x.spec.enabled&&x.holds.length>0)}>Records include every active relief. A hold omits the 1:1 relief outline of that stay. The regular bend drawing shows the unmodified tube.</Hint>}

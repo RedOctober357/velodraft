@@ -1,0 +1,73 @@
+.hfDialog{width:min(1160px,96vw)}
+.hfDialog .axleGrid{grid-template-columns:minmax(0,1fr) 344px}
+.hfDialog .axleParams{gap:10px;padding:18px 19px}
+.hfDialog .axleParams>*{flex:none}
+.hfDialog .axleMain{gap:12px;padding:18px 20px}
+.hfDialog .axleParams h3 span{font-size:13px;color:var(--muted);font-weight:500}
+.hardwareIntro{display:block;font-size:11.5px;color:var(--muted);text-align:center;margin:-3px 0 7px}
+.hfNav,.hfTitle,.hfSub{display:flex;align-items:center;gap:9px;font-size:13px}
+.hfNav .segments:first-child{flex:1}
+.hfNav .segments:last-child:not(:first-child){width:34%}
+.hfTitle{font-size:14px}
+.hfStatus{font-size:11.5px;font-weight:600;color:#096250;background:#e5f6ef;border-radius:6px;padding:4px 10px}
+.hfStatus.draft{background:var(--tint);color:var(--blue)}
+.hfStatus.warning{background:#fff2e6;color:#a34817}
+.jointSketch{width:100%;height:auto;display:block;user-select:none;touch-action:none;font-size:12px;overflow:hidden;border-radius:11px;border:1px solid var(--stroke)}
+.jointSketch text{pointer-events:none}
+.hfSection.sheetArt{height:auto;position:relative;display:block;width:100%;aspect-ratio:186/63;border:1px solid var(--stroke);overflow:hidden;border-radius:11px}
+.hfSection.sheetArt svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.hfDialog details{font-size:12.5px;border-block:1px solid var(--stroke);padding:10px 0}
+.hfDialog details + h3{border-top:none!important;padding-top:3px!important}
+.hfDialog summary{cursor:pointer;color:var(--blue);font-weight:580}
+.hfFields,.hfCheck{display:grid;gap:10px;padding:10px 0 3px}
+.hfName{display:flex;flex-direction:column;gap:5px}
+.hfName input{border:1px solid var(--stroke);border-radius:8px;padding:7px 9px;font:inherit}
+.hfCheck{border-top:1px solid var(--stroke)}
+.hfDialog .hfCheck .switchrow{font-weight:620}
+.hfDialog .axleReadings{padding:9px 0}
+.hfDialog .axleReadings .metric:last-child{min-width:132px}
+.hfDialog .axleReadings .metric:last-child b{white-space:nowrap;font-size:16px}
+.hfDialog .hfTitle .segments{width:auto}
+.hfDialog .hfTitle .segments button{font-size:11px;padding:3px 12px;min-height:22px}
+.hfDialog .modalFoot .switchrow{width:auto;gap:9px;padding:0;margin-inline:5px}
+.hfDialog .hfCheck small{font-size:11.4px}
+.hfDialog .axleMain .hint{line-height:1.45}
+.hfDialog .axleParams .hfFields .well{max-width:119px}
+@media(max-width:980px){.hfDialog .modalFoot .hfDraftCount{display:none}.hfDialog .hfTitle{flex-wrap:wrap}.hfDialog .modalFoot .btn.quiet:nth-child(2){display:none}}
+@media(max-height:820px){.hfDialog .axleMain{gap:8px;padding-block:12px}.hfDialog .axleReadings{padding:6px 0}.hfDialog .axleMain .table :is(td,th){padding:5px 7px}}
+.hfDialog .hfEmpty{display:flex;gap:11px;align-items:center;padding:11px 13px;border:1px solid var(--stroke);border-radius:10px;color:var(--blue)}
+.hfEmpty svg{flex:none}
+.hfEmpty span{display:grid;color:var(--ink);gap:4px;font-size:13px}
+.hfSub,.hfDraftCount{font-size:12px;color:var(--muted)}
+.hfSub b{color:var(--ink)}
+.hfLengths button{font-size:12px;font-weight:590;padding:0;color:var(--blue);white-space:nowrap}
+.hfLengths .active td{background:var(--tint)}
+.hfDialog .axleParams .segments button{font-size:11.5px;padding-inline:5px}
+.hfDialog .axleParams small{font-size:11.75px}
+.hfDialog .axleMain .table :is(td,th){font-size:12px}
+@media(max-width:1110px){.hfDialog .axleGrid{grid-template-columns:minmax(0,1fr) 305px}.hfDialog .axleParams,.hfDialog .axleMain{padding:13px}.hfDialog .axleParams .segments button{padding-inline:3px}.hfNav .segments button{padding-inline:4px;font-size:11.5px}}
+@media(max-width:900px){.hfDialog .axleGrid{display:block;overflow:auto}.hfDialog .axleParams{border-left:0}.hfDraftCount{display:none}.hfNav{flex-wrap:wrap}.hfDialog .axleMain{overflow:visible}}
+
+.squareGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,418px),1fr));gap:16px;align-items:start}
+.squareEnd{display:flex;flex-direction:column;gap:16px;border:1px solid var(--stroke);border-radius:13px;background:var(--base);padding:16px;min-width:0}
+.squareEnd>.hfNav{justify-content:space-between;flex-wrap:wrap}
+.squareEnd .hfNav>.btn{flex:1}
+.squareEnd>small{color:var(--muted);font-size:12px}
+.squareEnd>.hfSection{max-width:780px;align-self:center}
+
+.hoodView{display:grid;gap:9px}
+.hoodView .hfNav .segments{flex:none;width:min(255px,50%);font-size:12px}
+.hoodView .hfNav .switchrow{width:auto;gap:8px;margin-inline:6px}
+.hoodModel{height:clamp(230px,30vh,365px);border:1px solid var(--stroke);overflow:hidden;border-radius:11px}
+.hoodModel .objectView>canvas{cursor:crosshair}
+.hoodView .hfSub{flex-wrap:wrap}
+.hfTrial{display:flex;min-height:350px}
+.partViewer .modelViewport{position:relative}
+.partViewer .viewStamp{z-index:1}
+.hfDialog .hfTitle{flex-wrap:wrap}
+
+.meshSample{font-size:12px;display:flex;gap:8px;align-items:center;color:#255868;background:#ecf7f7;padding:7px 10px;border-radius:7px;line-height:1.45}
+.meshSample.mismatch{color:#7d3e11;background:#fff2e2;font-weight:570}
+.meshSample svg{flex:none}
+.padUse{display:grid;gap:4px;font-size:12px;border-left:2px solid var(--stroke);padding:4px 10px;color:var(--muted)}
+.padUse b{color:var(--ink)}

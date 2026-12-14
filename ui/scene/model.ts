@@ -111,13 +111,15 @@ export function skinPoint(base:ReturnType<typeof section>,edge:Pattern|Rim|undef
  return {face,center,box,c,s,u,v,distance}
 }
 export function member(shell:Shell,scene:Scene,id:string,options:{
-  move?:(p:V)=>V,patterns?:Pattern[],decal?:Texture,fitted?:boolean,tone?:string,mark?:boolean,low?:boolean,wall?:boolean,start?:number,end?:number
+  move?:(p:V)=>V,patterns?:Pattern[],decal?:Texture,fitted?:boolean,tone?:string,mark?:boolean,low?:boolean,wall?:boolean,cutaway?:boolean,start?:number,end?:number
 }={}){
  const tube=scene.s.tubes[id]
  const t=profile(scene.doc.design,id)
  const cuts=ends(tube,options.patterns||[])
- const a=cuts.a??(options.fitted&&!options.start?tube.rimA:undefined)
- const b=cuts.b??(options.fitted&&options.end===undefined?tube.rimB:undefined)
+ // A local section ends in a square display cut. Do not pull the mesh
+ // back to the other end just because both patterns were supplied.
+ const a=(options.start??0)>0?undefined:cuts.a??(options.fitted?tube.rimA:undefined)
+ const b=(options.end??tube.length)<tube.length?undefined:cuts.b??(options.fitted?tube.rimB:undefined)
  const tone=options.tone||color.aluminum
  const atA=options.start??0,atB=options.end??tube.length
  const inner=options.wall!==false
@@ -173,7 +175,14 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
     return options.move?{outer:outer.map(options.move),inside:inside.map(options.move),uv}:{outer,inside,uv}
  }
  const start=create(atA,a),finish=create(atB,b,true)
- if(inner){shell.join(start.inside,start.outer,color.edge);shell.join(finish.outer,finish.inside,color.edge)}
+ const join=(a:V[],b:V[],c:string|((i:number)=>string))=>{
+    if(!options.cutaway){shell.join(a,b,c);return}
+    for(let i=n/2;i<n;i++){
+      const j=(i+1)%n
+      shell.quad(typeof c==='string'?c:c(i),a[i],a[j],b[j],b[i])
+    }
+ }
+ if(inner){join(start.inside,start.outer,color.edge);join(finish.outer,finish.inside,color.edge)}
  const all:number[]=[]
  let previous=highA
  tube.stations.forEach((s,i)=>{
@@ -208,8 +217,14 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
          target.quad(tone,old.outer[i],old.outer[j],next.outer[j],next.outer[i])
          if(near)transfer.uv.push(...old.uv[i],...old.uv[i+1],...next.uv[i+1],...next.uv[i+1],...next.uv[i],...old.uv[i])
       }
-   }else shell.join(old.outer,next.outer,i=>{const c=stripe(i);return band&&c===tone?color.band:c})
-   if(inner)shell.join(next.inside,old.inside,color.inside)
+   }else join(old.outer,next.outer,i=>{const c=stripe(i);return band&&c===tone?color.band:c})
+   if(inner){
+     join(next.inside,old.inside,color.inside)
+     if(options.cutaway){
+       shell.quad(color.edge,next.outer[0],old.outer[0],old.inside[0],next.inside[0])
+       shell.quad(color.edge,old.outer[n/2],next.outer[n/2],next.inside[n/2],old.inside[n/2])
+     }
+   }
    old=next;from=at
  }
  for(const at of all.sort((x,y)=>x-y)){

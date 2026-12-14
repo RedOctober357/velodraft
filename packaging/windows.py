@@ -21,7 +21,7 @@ def verify(folder):
         if f.is_symlink() or not (f.is_dir() or f.is_file()):
             raise ValueError(f)
         if f.is_dir():continue
-        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f not in (folder/'Samples'/'Crest.svg',folder/'Samples'/'Ridge.svg',folder/'Samples'/'Stock-practice.csv',folder/'Samples'/'Revision-practice.csv',folder/'Samples'/'Horst-reference.csv',folder/'Samples'/'Horst-curves.csv',folder/'Samples'/'Rocker-practice.csv',folder/'Samples'/'Bearing-banks.csv',folder/'Samples'/'Shock-fit.csv',folder/'Samples'/'Pivot-bearings.csv',folder/'Samples'/'Horst-board.csv',folder/'Samples'/'Open-rocker.csv',folder/'Samples'/'Opening-corners.csv',folder/'Samples'/'Axle-stacks.csv',folder/'Samples'/'Moving-arms.csv',folder/'Samples'/'Moving-arm-stock.csv'):
+        if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f not in (folder/'occt-wasm.wasm',folder/'Samples'/'Practice hood.step',folder/'Samples'/'Practice plug yoke.step',folder/'Samples'/'Practice socket yoke.step',folder/'Samples'/'Crest.svg',folder/'Samples'/'Ridge.svg',folder/'Samples'/'Stock-practice.csv',folder/'Samples'/'Revision-practice.csv',folder/'Samples'/'Horst-reference.csv',folder/'Samples'/'Horst-curves.csv',folder/'Samples'/'Rocker-practice.csv',folder/'Samples'/'Bearing-banks.csv',folder/'Samples'/'Shock-fit.csv',folder/'Samples'/'Pivot-bearings.csv',folder/'Samples'/'Horst-board.csv',folder/'Samples'/'Open-rocker.csv',folder/'Samples'/'Opening-corners.csv',folder/'Samples'/'Axle-stacks.csv',folder/'Samples'/'Moving-arms.csv',folder/'Samples'/'Moving-arm-stock.csv'):
             raise ValueError(f)
         data=f.read_bytes().lower()
         # Rust diagnostic paths should be remapped in release binaries.
@@ -34,6 +34,12 @@ def verify(folder):
     assert {f.name for f in folder.rglob('*.exe')}=={'Velodraft.exe','velodraft-mcp.exe'}
     assert (folder/'Quick start.pdf').stat().st_size>1_000_000
     assert (folder/'Third-party notices.txt').stat().st_size>100_000
+    assert hashlib.sha256((folder/'occt-wasm.wasm').read_bytes()).hexdigest()=='b57f8cb0e6c4ff33d69f589c6cae048eeba6283d3107490a4fa759ca185dfc1f'
+    notice=(folder/'Third-party notices.txt').read_text(encoding='utf-8')
+    assert 'Open CASCADE exception (version 1.0)' in notice and 'Velodraft-STEP-source-5.27.0.zip' in notice
+    for name in ('Practice hood','Practice plug yoke','Practice socket yoke'):
+        part=(folder/'Samples'/(name+'.step')).read_text(encoding='utf-8')
+        assert part.startswith('ISO-10303-21;') and 'END-ISO-10303-21;' in part and 'CYLINDRICAL_SURFACE' in part
 
 def check_archive(zip_path,scratch):
     with zipfile.ZipFile(zip_path,'r') as archive:
@@ -49,9 +55,9 @@ def check_archive(zip_path,scratch):
     print('Extracted package',test)
     assert test['result']=='ready' and test['data']['testReach']==454
     assert abs(test['data']['motionTravel']-139.865)<0.01 and test['data']['motionPages']>=5
-    assert test['data']['hardwarePoints']==4
+    assert test['data']['hardwarePoints']==4 and test['data']['stepTriangles']>0
     assert test['data']['fittedEnds']>=7 and test['data']['decal'] is True and test['data']['badge'] is True
-    assert test['data']['manual'] and test['data']['examples']==15 and test['data']['forkPages']>=20 and test['data']['guideKitBytes']>100000
+    assert test['data']['manual'] and test['data']['examples']==17 and test['data']['forkPages']>=20 and test['data']['guideKitBytes']>100000
     history=json.loads((root/'ui'/'releases.json').read_text('utf8'))
     assert test['data']['version']==history[0]['version'] and test['data']['releases']==len(history)
     assert history[0]['version'] in (app/'Changelog.txt').read_text('utf8')
@@ -64,7 +70,8 @@ def check_archive(zip_path,scratch):
     assert (app/'Samples'/'Revision-practice.csv').is_file() and (app/'Samples'/'Revision-practice-Letter.pdf').is_file()
     assert test['data']['rockerPages']>=4 and test['data']['shockPositions']==4
     assert test['data']['patternPages']==test['data']['rockerPages']+1 and test['data']['boardPages']>=5
-    for name in ('Crest.svg','Ridge.svg','Moving-arm-job-Letter.pdf','Moving-arm-job-A4.pdf','Moving-arm-stock.csv','Moving-arms-Letter.pdf','Moving-arms-A4.pdf','Moving-arm-packet-Letter.pdf','Moving-arms.csv','Moving-arms.dxf','Moving-arm-guides.zip','Axle-practice-Letter.pdf','Axle-stacks.csv','Horst-board-Letter.pdf','Horst-board.csv','Open-rocker-Letter.pdf','Open-rocker.dxf','Open-rocker.csv','Opening-corners.csv','Rocker-practice-Letter.pdf','Suspension-bench-Letter.pdf','Rocker-practice.dxf','Rocker-practice.csv','Pivot-bearings.pdf','Pivot-bearings.csv','Shock-fit.csv','Bearing-banks.csv'):
+    for name in ('Hood-practice-Letter.pdf','Hood-practice-A4.pdf','Socket-practice-Letter.pdf','Socket-practice-A4.pdf',
+                 'Crest.svg','Ridge.svg','Moving-arm-job-Letter.pdf','Moving-arm-job-A4.pdf','Moving-arm-stock.csv','Moving-arms-Letter.pdf','Moving-arms-A4.pdf','Moving-arm-packet-Letter.pdf','Moving-arms.csv','Moving-arms.dxf','Moving-arm-guides.zip','Axle-practice-Letter.pdf','Axle-stacks.csv','Horst-board-Letter.pdf','Horst-board.csv','Open-rocker-Letter.pdf','Open-rocker.dxf','Open-rocker.csv','Opening-corners.csv','Rocker-practice-Letter.pdf','Suspension-bench-Letter.pdf','Rocker-practice.dxf','Rocker-practice.csv','Pivot-bearings.pdf','Pivot-bearings.csv','Shock-fit.csv','Bearing-banks.csv'):
         assert (app/'Samples'/name).is_file(),name
     if args.mcp_python:
         run(args.mcp_python.resolve(),'tests/mcp_smoke.py',app/'velodraft-mcp.exe')
@@ -80,12 +87,14 @@ def release(scratch,dest):
     folder.mkdir()
     for name in ('Velodraft.exe','velodraft-mcp.exe'):
         shutil.copyfile(root/'target'/'release'/name,folder/name)
+    shutil.copyfile(root/'dist'/'occt-wasm.wasm',folder/'occt-wasm.wasm')
     shutil.copyfile(root/'packaging'/'start.txt',folder/'START HERE.txt')
     run('node','packaging/history.mjs','--portable',folder/'Changelog.txt')
     run(py,'packaging/examples.py',examples)
     verify_examples(examples)
     run(py,'packaging/notices.py',folder/'Third-party notices.txt')
     run('node','packaging/samples.mjs',examples,folder/'Samples')
+    run('node','packaging/hardware-models.mjs',folder/'Samples')
     for logo in ('Crest.svg','Ridge.svg'):
         shutil.copyfile(root/'packaging'/logo,folder/'Samples'/logo)
     run('node','research/pivots/study.mjs',folder/'Samples'/'Pivot-bearings.pdf')

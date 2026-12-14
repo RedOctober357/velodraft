@@ -22,7 +22,7 @@ export function slotDrawing(scene:Scene,r:Slide,left=false,w=200,h=77){
  q.text(midX+5,6,'MINIMUM TIRE GAP',2.95,C.navy,'bold')
  q.text(w-4,6,'mm',2.85,C.muted,'plain','end')
  // The two body axes rotate with the slot. The axle moves, the stay datums stay put.
- const ends=ids.map(id=>s.tubes[id].a)
+ const ends=ids.map(id=>s.p[id+'ReferenceA']||s.tubes[id].a)
  const points=ids.map(id=>{
     const m=s.tubes[id],a=m.a
     const tangent=sub(m.stations[1].p,a)

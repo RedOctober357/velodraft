@@ -13,7 +13,9 @@ type Result={key:string,title:string,category:string,label:string,alias:string,d
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
  familiar:'bikecad shortcuts bikecad pro bcad workflow new to velodraft coming from bike cad file open import where familiar',
- hardwarePoints:'custom dropout yoke machine machined hardware import reference drawing upload picture stl obj svg photo map measure attachment point axle socket',
+ hardwareFit:'dropouts attach socket plug spigot hood machined part yoke strato DSO 22 3d landing fit socket shoulder match yoke axis lock stay ends hooded engagement bore slip fit',
+ hardwareEnds:'plug socket shoulder socket mouth insertion overlap joint machining engagement square cut end fit',
+ hardwarePoints:'custom dropout yoke machine machined hardware import reference drawing upload picture step stp cad stl obj svg photo map measure attachment point axle socket',
  badge:'headbadge head badge crest logo shield headtube head tube graphics art emblem stickers jpg jpeg png svg webp photo image upload',
  decal:'svg logo decal decals down tube downtube artwork graphics paint sticker import upload custom wordmark lettering branding design',
  armRehearse:'moving arm tube bend step rotation clock stripe direction bender preview',armLengths:'arm moving rough length tip stock diameter feed rough cut letters',
@@ -75,6 +77,8 @@ const actions=(v:Studio)=>{
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
   familiar:['Open file',()=>{v.dismiss();void v.open()}],
+  hardwareFit:['Hardware fit',()=>{stay('joints');v.setEnd('A');dialog('hardwareFit','find-stay/joints')}],
+  hardwareEnds:['Check yoke joint',()=>{stay('joints','cs');v.setEnd('B');dialog('hardwareFit','find-stay/joints')}],
   hardwarePoints:['Locate hardware points',()=>{stay('joints');dialog('hardwarePoints','find-stay/joints')}],
   badge:['Open head badge',()=>{panel('Finish');v.setSub('find-badge')}],
   decal:['Open decals',()=>{panel('Finish');v.setSub('find-decal')}],
@@ -201,7 +205,7 @@ export function Finder(){
  const change=(q:string)=>{search(q);set(0)}
  useEffect(()=>{input.current?.focus()},[])
  useEffect(()=>{menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})},[index,normalized])
- const exercise=({armRehearse:'Moving arm practice',armLengths:'Moving arm practice',armStock:'Moving arm practice',armJob:'Moving arm practice',movingArms:'Moving arm practice',armBends:'Moving arm practice',armEnds:'Moving arm practice',armGuides:'Moving arm practice',raceFit:'Hardware practice',axleFit:'Hardware practice',threadFit:'Hardware practice',rockerWindow:'Rocker practice',pivotBoard:'Horst practice',pivotMeasure:'Horst practice',traceGraph:'Horst practice',shockFit:'Rocker practice',rockerPair:'Rocker practice',rockerStack:'Rocker practice',bearingStudy:'Rocker practice',packetCheck:'Rocker practice',forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
+ const exercise=({hardwareFit:'Hood practice',hardwareEnds:'Socket practice',armRehearse:'Moving arm practice',armLengths:'Moving arm practice',armStock:'Moving arm practice',armJob:'Moving arm practice',movingArms:'Moving arm practice',armBends:'Moving arm practice',armEnds:'Moving arm practice',armGuides:'Moving arm practice',raceFit:'Hardware practice',axleFit:'Hardware practice',threadFit:'Hardware practice',rockerWindow:'Rocker practice',pivotBoard:'Horst practice',pivotMeasure:'Horst practice',traceGraph:'Horst practice',shockFit:'Rocker practice',rockerPair:'Rocker practice',rockerStack:'Rocker practice',bearingStudy:'Rocker practice',packetCheck:'Rocker practice',forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
  const files=v.state.exercises??['Pine Ridge 29','Slider practice']
  const practice=async(exercise:string)=>{
     try{const f=await rpc<FileResult>('practice',{exercise});v.launch(f)}catch(e){v.problem(e)}

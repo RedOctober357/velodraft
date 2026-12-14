@@ -19,7 +19,7 @@ export function FlangeDialog(){
  const existing=doc.design.hoods||[]
  const saved=existing.find(x=>x.id===id),second=existing.find(x=>x.id===other)
  const initial=saved||padSeed(data,id,strato)
- const same=!!saved&&!!second&&(['x','y','od','width','inner','arc','clock','thickness','draft'] as const).every(k=>second[k]===saved[k])
+ const same=!!saved&&!!second&&(['x','y','od','width','inner','arc','clock','thickness','draft','reserve'] as const).every(k=>second[k]===saved[k])
  const [fields,edit]=useState<Hood>(initial),[mirror,match]=useState(!g.asymmetric&&(!second||same))
  const [down,setDown]=useState(initial.clock<0)
  const [trial,ready]=useState<FlangeTrial>(),[busy,load]=useState(true),[error,fail]=useState('')
@@ -47,7 +47,7 @@ export function FlangeDialog(){
  const hit=trial?.results.find(a=>a.pat.id===id),peer=mirror&&trial?.results.find(a=>a.pat.id===other)
  const p=hit?.pat,h=p?.hood,setup=p?.setups[0]
  const held=!hit||!!p?.issue||!!(peer&&peer.pat.issue)
- const box=(k:Exclude<keyof Hood,'id'|'draft'>,label:string,min:number,max:number,u='mm',digits=3)=>
+ const box=(k:Exclude<keyof Hood,'id'|'draft'|'reserve'>,label:string,min:number,max:number,u='mm',digits=3)=>
     <NumberBox label={label} v={fields[k]} unit={u} min={min} max={max} digits={digits} set={n=>edit(old=>({...old,[k]:n}))}/>
  const out=async()=>{
    if(!hit)return
@@ -111,6 +111,7 @@ export function FlangeDialog(){
    <div className="fieldpair"><label>From forward</label><Segment label="Arc direction" options={[['up','Up'],['down','Down']]} value={down?'down':'up'} onChange={choice=>{setDown(choice==='down');edit(old=>({...old,clock:Math.abs(old.clock)*(choice==='down'?-1:1)}))}}/></div>
    <NumberBox label="Arc midpoint" unit="°" v={Math.abs(fields.clock)} set={n=>edit(old=>({...old,clock:n*(down?-1:1)}))} min={0} max={360} digits={3}/>
    {box('arc','Usable arc',1,360,'°')}
+   <NumberBox label="Minimum edge margin" v={fields.reserve||0} set={reserve=>edit(old=>({...old,reserve}))} min={0} max={100} digits={3}/>
    <Switch label="Also use on other side" sub={second?'Replaces the current opposite flange.':'Mirror the pad across the frame.'} value={mirror} set={match}/>
    <Hint>Save draft keeps this end on hold. Use measured flange enables the mill card, wrap and tracing guide for the entered dimensions.</Hint>
    {strato&&<button className="textlink" onClick={()=>rpc('openReference',{key:'dso22'}).catch(v.problem)}>Strato reference ↗</button>}

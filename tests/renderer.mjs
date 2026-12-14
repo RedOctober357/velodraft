@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 import path from 'node:path'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
-export async function renderer({width=1536,height=960,dir='.test-output',launch,engine='target/debug/engine.exe'}={}){
+export async function renderer({kernel=false,width=1536,height=960,dir='.test-output',launch,engine='target/debug/engine.exe'}={}){
  await mkdir(dir,{recursive:true})
  const child=spawn(path.resolve(engine),[],{windowsHide:true,stdio:['pipe','pipe','inherit']})
  const lines=createInterface({input:child.stdout})
@@ -68,6 +68,17 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
      memory.previousShop={shop:args.prefs.shop,print:args.prefs.print}
      return 'Workshop backups/before.json'
    }
+   if(cmd==='keepHardware'){
+      memory.references??=new Map()
+      const key='test-'+(memory.referenceId=(memory.referenceId||0)+1)
+      memory.references.set(key,structuredClone(args.models))
+      return {key,count:args.models.length}
+   }
+   if(cmd==='readHardware'){
+      if(!memory.references?.has(args.key))throw Error('Saved model unavailable.')
+      return structuredClone(memory.references.get(args.key))
+   }
+   if(cmd==='retireHardware'){memory.references?.delete(args.key);return null}
    if(cmd==='photo')return memory.photo||null
    if(cmd==='collection'){
      if(args.action==='clear')memory.cards=[]
@@ -89,7 +100,15 @@ export async function renderer({width=1536,height=960,dir='.test-output',launch,
    await page.screenshot({path:filepath,animations:'disabled'})
    console.log(path.basename(filepath));return filepath
  }
- const load=async()=>{await page.goto(pathToFileURL(path.resolve('dist/index.html')).href);await page.locator('#design-svg').waitFor()}
+ // A test-only origin serves exactly the same worker and module as
+ // the local Windows protocol. Every request is intercepted in memory.
+ if(kernel)await page.route('**/*',async route=>{
+    const f=new URL(route.request().url()),name=f.pathname.slice(1)
+    if(f.origin!=='https://velodraft.test'||!['app.js','index.html','app.css','step-worker.js','occt-wasm.wasm'].includes(name))return route.abort()
+    const headers=name==='step-worker.js'?{'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-eval'; connect-src 'self'"}:{}
+    await route.fulfill({path:path.resolve('dist',name),headers})
+ })
+ const load=async()=>{await page.goto(kernel?'https://velodraft.test/index.html':pathToFileURL(path.resolve('dist/index.html')).href);await page.locator('#design-svg').waitFor()}
  const close=async()=>{child.stdin.end();await browser.close()}
  return {page,memory,call,shot,close,load,errors}
 }

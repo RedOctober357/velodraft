@@ -4,7 +4,8 @@ GET STARTED
 
 1. Extract the entire ZIP to a folder where you can save files.
 2. Open the Velodraft folder. Double-click Velodraft.exe.
-   The separate velodraft-mcp.exe is for Codex.
+   The separate velodraft-mcp.exe is for Codex. Keep occt-wasm.wasm
+   beside Velodraft.exe to import STEP models.
 3. Press Ctrl+K, type "bend start", and click Pine Ridge 29 under
    Practice with a copy. Or use Ctrl+O to open a .velo or .bcad file.
 4. Save your working copy with Ctrl+Shift+S. Give it a distinct name.
@@ -14,6 +15,24 @@ GET STARTED
 Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
+
+CUSTOM DROPOUTS AND YOKES
+
+Press Ctrl+K and type "hardware fit". Open Hood practice for a plug yoke
+or Socket practice for a bore. In Stays > Joints > Hardware fit, try
+3D landing, Match yoke axis and Trial PDF. See Hood-practice and
+Socket-practice in Samples for both Letter and A4 hardware sheets.
+
+Stays > Joints > Locate hardware points opens a drawing, STEP, STL or OBJ.
+Try Samples/Practice hood.step. Use the 12 mm bore as the axle center,
+then assign the 36 mm outer cylinder to each stay. For these examples
+set Datum from hub to -14 mm. Apply and review fit.
+Practice plug yoke.step and Practice socket yoke.step use the XY side view.
+Check your part's datums, actual dimensions, clocking and tube stock.
+The sample hardware is for learning only.
+
+STEP import uses facilities of the Open CASCADE Technology software.
+See Third-party notices.txt for the source and build instructions.
 
 COMING FROM BIKECAD?
 
@@ -67,6 +86,10 @@ Projects with a measured shock projection, individual bearings or paired
 plates need RC14 or later. An opening in a rocker needs RC15 or later.
 Extended bearing rings and axle trials need RC17 or later.
 Custom arms or non-drive arm cable anchors need RC18 or later.
+Stay plug and socket contacts, split or locked yokes, a separate F
+offset and hood edge reserves require RC20 and project version 9.
+A saved 3D reference travels with your .velo file. Remove sensitive
+geometry from a copy before sharing it.
 A supplier number on a moving tube requires RC19 or later.
 Keep an older copy for previous versions.
 These are nominal layouts. Verify motion and actual parts on a mock-up.

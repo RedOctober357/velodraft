@@ -299,7 +299,9 @@ impl Member {
 
 impl Design {
     pub fn version(&self) -> u8 {
-        if self.linkage.as_ref().is_some_and(|a|a.hardware.members.values().any(|m|
+        if !self.stay_joints.is_empty() || self.hoods.iter().any(|h|h.reserve>0.) || self.g.yoke_split || self.g.yoke_fixed || self.g.left_yoke_fixed || self.g.yoke_offset!=0. || self.g.left_yoke_offset!=0. {
+            9
+        } else if self.linkage.as_ref().is_some_and(|a|a.hardware.members.values().any(|m|
             !m.drive.spec.is_empty() || m.left.as_ref().is_some_and(|l|!l.spec.is_empty()))) {
             8
         } else if self.linkage.as_ref().is_some_and(|a|!a.hardware.members.is_empty())

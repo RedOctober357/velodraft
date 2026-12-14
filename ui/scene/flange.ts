@@ -4,7 +4,7 @@ import {pt,cos,sin} from '../math'
 
 // Both sides use the same drive-side elevation. Reverse the order of the
 // width stations on the left to preserve outward-facing surface normals.
-export function flangeMesh(mesh:Shell,h:HoodReport,tone:string){
+export function flangeMesh(mesh:Shell,h:Pick<HoodReport,'spec'|'center'|'axis'|'to'|'from'>,tone:string){
  const d=h.spec,a=h.axis+d.clock-d.arc/2
  const upper=d.id.endsWith('L')?-h.from:h.to
  const lower=d.id.endsWith('L')?-h.to:h.from

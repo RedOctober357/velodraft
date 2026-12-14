@@ -7,6 +7,7 @@ import {Button,ModalBox,IconButton,Segment,Select,Hint,Switch} from './Controls'
 import {Doc,Solution,Patch,shortName,Scene} from './types'
 import {fmt,compact,signed,clamp} from './math'
 import {solveDesign,rpc,errorText,saveOutput} from './bridge'
+import {transferPart,modelSet,keepModels,modelDelta} from './hardwareShelf'
 import {collectPart,partGroups,CustomGroup} from './presets'
 import {inputDiff} from './Dialogs'
 import {MiniBike} from './Canvas'
@@ -64,6 +65,8 @@ function Thumbnail({file:c}:{file:Card}){
 function Transfer({item,back}:{item:Card,back:()=>void}){
  const v=useV()
  const [kind,pick]=useState<CustomGroup>('Stay set')
+ const [include,withModel]=useState(false),[saving,lock]=useState(false)
+ const trialKey=kind+(include?'/3d':'/params')
  const [source,read]=useState<Scene>(),[trial,show]=useState<{key:string,base:Doc,scene:Scene}>()
  const [error,report]=useState('')
  useEffect(()=>{
@@ -79,28 +82,32 @@ function Transfer({item,back}:{item:Card,back:()=>void}){
    let active=true
    report('')
    const patch=collectPart(source.doc,kind,source.s.m)
-   rpc<Doc>('update',{doc:v.doc,patch}).then(async doc=>{
+   transferPart(v.doc,kind,patch,include?modelSet(source.doc,kind):undefined).then(async doc=>{
      const s=await solveDesign(doc)
-     if(active)show({key:kind,base:v.doc,scene:{doc,s}})
+     if(active)show({key:trialKey,base:v.doc,scene:{doc,s}})
    }).catch(e=>{if(active)report(errorText(e))})
    return()=>{active=false}
- },[source,kind,v.doc])
- const ready=trial?.key===kind&&trial.base===v.doc&&!error?trial.scene:undefined
- const changes=ready?inputDiff(v.doc,ready.doc):[]
+ },[source,kind,v.doc,trialKey])
+ const ready=trial?.key===trialKey&&trial.base===v.doc&&!error?trial.scene:undefined
+ const changes=ready?[...inputDiff(v.doc,ready.doc),...modelDelta(v.doc,ready.doc)]:[]
  const diff=ready?['reach','stack','chainstay','seatAngle','wheelbase','ringGap','chainstayGap','seatstayGap','postMargin','bareFrameMass','completeBikeMass'].map(k=>[k,v.m[k],ready.s.m[k]] as const).filter(([_,a,b])=>Math.abs(a-b)>.0001):[]
- const save=()=>{
-   if(!source)return
+ const save=async()=>{
+   if(!source||saving)return
    const key=label(item)+' · '+kind
    const patch=collectPart(source.doc,kind,source.s.m)
    const name=(i:number):string=>key+(i?' ('+(i+1)+')':'')
    let n=0
    while(v.prefs.parts.some(p=>p.category===kind&&p.name===name(n)))n++
-   v.pref({parts:[{name:name(n),category:kind,patch},...v.prefs.parts]})
-   v.say('Saved to your component library.','ok')
+   lock(true)
+   try{
+     const reference=include?await keepModels(modelSet(source.doc,kind)):undefined
+     v.pref({parts:[{name:name(n),category:kind,patch,reference},...v.prefs.parts]})
+     v.say('Saved to your component library.','ok')
+   }catch(e){v.problem(e)}finally{lock(false)}
  }
  return <ModalBox title="Reuse components" tag="Design folder   /   Preview" extra="transfer" foot={<>
   <Button icon={ArrowLeft} onClick={back}>Designs</Button><span className="grow"/>
-  <Button icon={Bookmark} disabled={!source} onClick={save}>Save as preset</Button>
+  <Button icon={Bookmark} disabled={!source||saving} onClick={save}>Save as preset</Button>
   <Button kind="primary" icon={Check} disabled={!ready||!changes.length} onClick={()=>{if(ready){v.commit(ready);v.dismiss();v.say('Applied '+kind.toLowerCase()+'. Undo with Ctrl+Z.','ok')}}}>Apply to current bike</Button>
  </>}>
   <div className="transferBody">
@@ -112,7 +119,8 @@ function Transfer({item,back}:{item:Card,back:()=>void}){
    </div>
    <div className="copyPanel">
     <span className="subcap">From design</span><h3>{pretty(item)}</h3>
-    <Select label="Copy from this bike" value={kind} options={partGroups} set={k=>pick(k as CustomGroup)}/>
+    <Select label="Copy from this bike" value={kind} options={partGroups} set={k=>{pick(k as CustomGroup);withModel(false)}}/>
+    {!!modelSet(source?.doc,kind).length&&<Switch label="Copy hardware model" value={include} set={withModel} sub="Copy matching 3D references, including hidden ones. A saved bike contains the mesh."/>}
     {kind==='Stay set'&&<Hint>Copies both stay shapes, bends, yoke and endpoints. Your current rear center and hub width stay fixed. Bridge settings are separate.</Hint>}
     {kind==='Fit coordinates'&&<Hint>Uses the other bike’s handlebar and saddle positions as constraints.</Hint>}
     {ready&&!changes.length&&<p>This selection already matches the open design.</p>}

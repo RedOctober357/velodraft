@@ -1,6 +1,7 @@
 import React,{useState,useEffect,useMemo} from 'react'
 import {Search,ChevronRight,ChevronDown,BookOpen,BookmarkPlus,Trash2,Check,CircleDot,Box,Boxes,Save,FolderOpen,ArrowRight,Plus,ArrowUpRight,Archive,ClipboardCheck,Undo2,Eye,FilePlus2,SlidersHorizontal,Settings2} from 'lucide-react'
-import {Button,IconButton,ModalBox,Hint,Stat,Metric,Section,Segment,Select,nameDim} from './Controls'
+import {modelSet,keepModels,saveParts,transferPart,modelDelta} from './hardwareShelf'
+import {Switch,Button,IconButton,ModalBox,Hint,Stat,Metric,Section,Segment,Select,nameDim} from './Controls'
 import {Doc,Prefs,Scene,Solution,G,Patch,Part,references,profile,tubeLabel} from './types'
 import {useV} from './studio'
 import {fmt,compact,signed,fmtU} from './math'
@@ -18,7 +19,8 @@ const partHint:Partial<Record<CustomGroup,string>>={
  'Main tubes':'Includes all four front triangle profiles, stock, tapers and bends. Frame angles and lengths stay with the bike.',
  'Stay set':'Includes bends, offsets, yoke and stay connections. Check both planes when changing axle or tire dimensions.',
  'Fit coordinates':'Restores saddle and bar X + Y from the BB. This sets both frame constraints and may change the seat angle, reach and stack.',
- 'Dropout pair':'Stores both mounting patterns and axle thread. Hub spacing and stays remain separate.'
+ 'Dropout pair':'Saves axle settings, stay references and hood, plug or socket dimensions. Hub spacing and tubes stay with the destination. Recheck each end.',
+ 'Chainstay yoke':'Saves mounting positions and both yoke ends. Confirm the hardware and tube fit on the next bike.'
 }
 const forkHint='Includes the blade and steerer stock, dies, fork length, offset, axle, hub spacing and race seat. The steerer cut follows the receiving bike’s headset, stem and spacers.'
 export function SaveCustom({single}:{single?:CustomGroup}){
@@ -26,20 +28,28 @@ export function SaveCustom({single}:{single?:CustomGroup}){
  const [group,select]=useState<CustomGroup>(single||'Crankset'),[name,edit]=useState(''),[confirm,ask]=useState(false)
  const key=name.trim()
  const existing=prefs.parts.find(p=>p.category===group&&p.name===key)
- const save=()=>{
-  if(!key)return
+ const [embed,store]=useState(false),[busy,lock]=useState(false)
+ const shapes=modelSet(doc,group)
+ const save=async()=>{
+  if(!key||busy)return
   if(existing&&!confirm){ask(true);return}
   const patch=collectPart(doc,group,m)
-  v.pref({parts:[{category:group,name:key,patch},...prefs.parts.filter(p=>p!==existing)]})
-  v.say('Saved “'+key+'” on this PC.','ok')
-  edit('');ask(false)
+  lock(true)
+  try{
+    const reference=embed?await keepModels(shapes):undefined
+    await saveParts(prefs,[{category:group,name:key,patch,reference},...prefs.parts.filter(p=>p!==existing)],v.pref,existing?.reference)
+    v.say('Saved “'+key+'” on this PC.','ok')
+    edit('');ask(false);store(false)
+  }catch(e){v.problem(e)}finally{lock(false)}
  }
  return <>
-  {!single&&<Select label="Save current" value={group} set={n=>{select(n as CustomGroup);ask(false)}} options={partGroups}/>}
+  {!single&&<Select label="Save current" value={group} set={n=>{select(n as CustomGroup);ask(false);store(false)}} options={partGroups}/>}
   <label className="fitname"><span>Preset name</span><input value={name} onChange={e=>{edit(e.target.value);ask(false)}} maxLength={110} placeholder="Name your setup"/></label>
   {group==='Fork'&&doc.design.forkBuild&&<Hint>{forkHint}</Hint>}
   {partHint[group]&&<Hint>{partHint[group]}</Hint>}
-  <Button onClick={save} disabled={!key} icon={BookmarkPlus}>{existing?confirm?'Confirm replacement':'Update preset':'Save preset'}</Button>
+  {!!shapes.length&&<Switch label="Store model with preset" value={embed} set={b=>{store(b);ask(false)}} sub="Keep a local copy of the visible and hidden reference geometry for this part."/>}
+  {existing?.reference&&confirm&&<Hint warning>Replacing this preset removes its old library model. Saved bikes keep their copies.</Hint>}
+  <Button onClick={save} disabled={!key||busy} icon={BookmarkPlus}>{existing?confirm?'Confirm replacement':'Update preset':'Save preset'}</Button>
  </>
 }
 export function Library(){
@@ -78,6 +88,7 @@ export function LibraryDialog(){
  const [source,filter]=useState(sub==='forkPresets'?'custom':sub.startsWith('cat/')?'catalog':sub||'all'),[category,group]=useState(sub==='forkPresets'?'Fork':sub.startsWith('cat/')?sub.slice(4):'all')
  const [term,query]=useState(''),[key,pick]=useState(''),[show,tab]=useState('inputs'),[confirm,ask]=useState('')
  const [proposed,propose]=useState<Scene>(),[error,fail]=useState(''),[resolved,accept]=useState('')
+ const [withModel,include]=useState('')
  const all=useMemo(()=>libraryRows(parts,prefs),[parts,prefs.parts,prefs.templates])
  const subset=useMemo(()=>all.filter(q=>source==='all'||source===q.type||source==='custom'&&q.type==='template'),[all,source])
  const groups=Array.from(new Set(subset.map(p=>p.category))).sort()
@@ -86,7 +97,9 @@ export function LibraryDialog(){
    return subset.filter(q=>(category==='all'||q.category===category)&&matchLibrary(q,tokens))
  },[category,subset,term])
  const selected=results.find(q=>q.key===key)||results[0]
- const ready=!!selected&&selected.key===resolved
+ const embed=!!selected?.reference&&withModel===selected.key
+ const trialKey=selected?.key+(embed?'/3d':'/params')
+ const ready=!!selected&&trialKey===resolved
  const bike=!!(selected?.doc||selected?.starter||selected?.part?.category==='BIKE')
  const removable=selected&&(selected.type==='template'||selected.type==='custom')
  useEffect(()=>{
@@ -101,15 +114,15 @@ export function LibraryDialog(){
      else if(item.starter)next=await rpc<Doc>('new',{bike:item.starter,name:item.label})
      else if(item.part)next=await rpc<Doc>('component',{doc,category:item.part.category,file:item.part.file})
      else if(item.component)next=await applyComponent(doc,item.component,rpc)
-     else next=await rpc<Doc>('update',{doc,patch:item.patch})
+     else next=await transferPart(doc,item.category,item.patch,embed?item.reference:undefined)
      if(!live)return
      const s=await solveDesign(next)
-     if(live){propose({doc:next,s});accept(item.key)}
+     if(live){propose({doc:next,s});accept(trialKey)}
     }catch(e){if(live)fail(errorText(e))}
    },55)
    return()=>{live=false;clearTimeout(timer)}
- },[selected,doc])
- const changes=useMemo(()=>proposed&&ready?inputDiff(doc,proposed.doc):[],[proposed,doc,ready])
+ },[selected,doc,trialKey])
+ const changes=useMemo(()=>proposed&&ready?[...inputDiff(doc,proposed.doc),...modelDelta(doc,proposed.doc)]:[],[proposed,doc,ready])
  const metrics=useMemo(()=>proposed?Object.keys(metricsList).filter(k=>Number.isFinite(v.m[k])&&Number.isFinite(proposed.s.m[k])&&Math.abs(proposed.s.m[k]-v.m[k])>=.005):[],[proposed,v.s])
  const apply=()=>{
    if(!ready||!proposed)return
@@ -118,10 +131,10 @@ export function LibraryDialog(){
     v.dismiss();v.confirm(()=>void v.load({path:'',doc:copy},false).catch(v.problem))
    }else{v.commit(proposed);v.dismiss();v.say('Applied '+selected.label+'. Undo restores the previous setup.','ok')}
  }
- const remove=()=>{
+ const remove=async()=>{
    if(!selected)return
    if(confirm!==selected.key){ask(selected.key);return}
-   if(selected.type==='custom')v.pref({parts:prefs.parts.filter((_,i)=>i!==selected.index)})
+   if(selected.type==='custom')try{await saveParts(prefs,prefs.parts.filter((_,i)=>i!==selected.index),v.pref,selected.reference)}catch(e){v.problem(e);return}
    if(selected.type==='template')v.pref({templates:prefs.templates.filter((_,i)=>i!==selected.index)})
    ask('');pick('')
  }
@@ -149,6 +162,9 @@ export function LibraryDialog(){
    </div>
    <div className="libpreview scroll">
     {selected&&<div><div className="overline">{selected.category}</div><h2>{selected.label}</h2></div>}
+    {selected?.reference&&<Switch label="Include saved model" value={embed} set={b=>include(b?selected.key:'')} sub="Adds the preset’s 3D reference to the bike file. Anyone with the file can recover the mesh."/>}
+    {!!selected&&!!modelSet(doc,selected.category).length&&selected.patch&&<Hint warning>{embed?'Replaces the matching reference. Undo restores it.':'Only the dimensions will change. Check the existing model against the new hardware.'}</Hint>}
+    {selected?.reference&&confirm===selected.key&&<Hint warning>Removing this preset also removes its library model. Saved bikes keep their copies.</Hint>}
     {error?<Hint warning>{error}</Hint>:ready&&proposed?<>
       <div className="libbike dotgrid">
        <MiniBike scene={proposed} uid="proposedLibrary"/>

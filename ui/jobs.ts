@@ -124,6 +124,16 @@ export function jobSteps(ctx:Batch,method:Method){
    for(const end of (order==='A'?['A','B']:['B','A']) as End[]){
      const name=end+' · '+ends[end==='A'?0:1],pattern=pat.find(p=>p.end===end)
      const tips=end==='A'
+     const connection=s.stayJoints?.find(f=>f.spec.id===id&&f.spec.end===end)
+     if(connection){
+       const f=connection,j=f.spec,plug=j.kind==='plug',hold=f.holds.join(' · ')||(!m.pattern_ok||!m.stock_plan.stock_ok?'Check the opposite end and the tube stock.':'')
+       add(end,'Square cut '+name,[f,m.length,m.blank],hold?[]:[
+         (plug?'Slide tube over plug':'Insert tube into socket')+' · no hole saw · '+(j.name||'confirm hardware'),
+         'Mark '+fmt(f.engagement,3)+' mm from '+end+' for the '+(plug?'hidden tip':'mouth')+' · leave '+fmt(j.gap,3)+' mm at the stop.',
+         (plug?'Plug OD ':'Socket ID ')+fmt(j.diameter,3)+' mm · check the full overlap against the part.',axis
+       ],hold)
+       continue
+     }
      if(pair&&(!tips||pair.sides.some(o=>o.tip))){
        const r=slayerReadout(shop,pair,tips)
        const hold=r.holds.join(' · ')||(r.held?'Check both stays.':pair.preview?'Confirm fixture measurements in Stay Slayer.':'')||(pattern?.issue||'')

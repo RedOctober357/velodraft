@@ -77,6 +77,7 @@
     "source": "Check imported data against the source drawing. Original comments are private.",
     "stock": "Verify the measured blank, end lengths, profile and workholding allowances.",
     "profile": "Check the stock section and contour before cutting this tube.",
+    "joint": "Verify the bore, axis, stop and engagement in Stays > Joints > Hardware fit.",
     "contour": "Review the joint, mating tube and physical end. Do not use a held contour.",
     "oval": "A changing oval makes the flat wrap approximate. Verify the formed section on scrap.",
     "fixture": "Check the actual fixture, datums and tooling measurements.",

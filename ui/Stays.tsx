@@ -1,3 +1,4 @@
+import {fromDrawing} from './hardwareFit'
 import {roughLength} from './stockFit'
 import React,{useState,useRef,useEffect} from 'react'
 import {FlipHorizontal2,ChevronRight,ArrowRight,Route,Printer,Axis3D,Layers3,Plus,SlidersHorizontal,ArrowDownUp,Radius,Move3d,Eye,Settings2,PanelLeftClose,PanelLeft,ArrowLeftRight,Link2,Unlink2,ScanLine,Box,Bike,Cylinder,Crosshair} from 'lucide-react'
@@ -15,31 +16,38 @@ import {localViews,pair,stayOutline,stayEnd,markDescription,dieInfo,turnWords,an
 function Joints(){
  const v=useV(),{g,m,stay:id,geo}=v
  const left=g.asymmetric&&id.endsWith('L'),cs=id.startsWith('cs'),yoke=cs&&g.yoke&&(!id.endsWith('L')||!g.yokeDs)
+ const detected=fromDrawing(v.doc,v.doc.design).label
  const enable=cs?g.enableCSBridge:g.enableSSBridge
  const bridge=cs?'bridgeCS':'bridgeSS'
  return <>
   <div className="pinControls"><Button icon={Route} kind="subtle" onClick={()=>v.setModal('jointFit')}>Compare stay options</Button><Button onClick={()=>v.setModal('pairReview')}>Review pair</Button></div>
   <Button icon={Crosshair} onClick={()=>v.setModal('hardwarePoints')}>Locate hardware points</Button>
+  {!!v.doc.drawing.models?.length&&<Button icon={Box} onClick={()=>v.setModal('hardwareModels')}>Placed hardware</Button>}
+  <Button icon={Box} kind="subtle" onClick={()=>{v.setEnd('A');v.setModal('hardwareFit')}}>Hardware fit</Button>
+  <small className="hardwareIntro">{detected?'From BikeCAD · '+detected:'Plugs, sockets, hooded ends & yokes'}</small>
+  {(v.s.stayJoints?.some(f=>f.spec.id===id)||v.doc.design.hoods?.some(h=>h.id===id))&&<Button icon={Box} onClick={()=>{v.inspect('Tubes');v.setId(id);v.setSub('joint-only');v.setView('spatial')}}>Inspect joint in 3D</Button>}
+  {!!(v.s.stayJoints?.length||v.doc.design.hoods?.length)&&<Button icon={Printer} onClick={()=>{v.setSub('Hardware');v.setModal('export')}}>Dropouts & yokes PDF</Button>}
   <Section name="A · Dropout">
    <Button icon={ArrowLeftRight} kind="subtle" onClick={()=>v.setModal('slider')}>Sliding dropouts</Button>
    <Button icon={ScanLine} onClick={()=>v.setModal('slayer')}>Cobra Stay Slayer</Button>
-   <Button icon={Cylinder} onClick={()=>v.setModal('flange')}>Dropout flange</Button>
+   {v.s.stayJoints?.some(f=>f.spec.id===id&&f.spec.end==='A')?<Button icon={Cylinder} onClick={()=>{v.setEnd('A');v.setModal('hardwareFit')}}>Check square end A</Button>:<Button icon={Cylinder} onClick={()=>v.setModal('flange')}>Dropout flange</Button>}
    <Num k={cs?left?'leftCsX':'csEndX':left?'leftSsX':'ssEndX'} label="Forward of axle"/>
    <Num k={cs?left?'leftCsY':'csEndY':left?'leftSsY':'ssEndY'} label="Above axle"/>
    <Num k={cs?left?'leftCsInset':'csInset':left?'leftSsInset':'ssInset'} label="In from hub face"/>
-   <Stat label="From center plane" n={Math.abs(v.s.tubes[id].a.z)}/>
+   <Stat label="From center plane" n={Math.abs((v.s.p[id+'ReferenceA']||v.s.tubes[id].a).z)}/>
    <Switch label="Independent left stays" value={g.asymmetric} set={asymmetric=>geo({asymmetric})} sub={g.asymmetric?'Switch off to use mirrored drive-side shapes.':'Both sides share profile, bends and axle offsets.'}/>
   </Section>
   <Section name={'B · '+stayEnd(v.data,id)}>
    {cs?<><Select label="Stay ends at" inline value={g.csDatum} set={csDatum=>geo({csDatum})} options={[['surface','BB surface'],['axis','BB axis']]} disabled={yoke}/>
-    <Num k="csShift" label="Rise at BB"/>
+    {(!yoke||!(g.yokeSplit&&id==='csL'?g.leftYokeFixed:g.yokeFixed))&&<Num k="csShift" label="Rise at BB"/>}
     {!yoke&&<Num k="csRoot" label="From center plane" min={0}/>}
     <Num k="bbWidth" label="Shell width" min={10}/>
+    <Button icon={Box} onClick={()=>{v.setEnd('B');v.setModal('hardwareFit')}}>Design yoke joint</Button>
     <Switch label="Chainstay yoke" value={g.yoke} set={yoke=>geo({yoke})}/>
     {g.yoke&&<><Switch label="Drive side only" value={g.yokeDs} set={yokeDs=>geo({yokeDs})}/>
-     <Num k="yokeLength" label="Length from BB" min={0}/>
-     <Num k="yokeWidth" label="Side offset" min={0}/>
-     <Num k="yokeRise" label="Rise"/>
+     {yoke&&<><Num k={g.yokeSplit&&id==='csL'?'leftYokeLength':'yokeLength'} label="Length from BB" min={0}/>
+     <Num k={g.yokeSplit&&id==='csL'?'leftYokeWidth':'yokeWidth'} label="Side offset" min={0}/>
+     <Num k={g.yokeSplit&&id==='csL'?'leftYokeRise':'yokeRise'} label="Rise"/></>}
     </>}</>:<>
     <Select value={g.ssMount} set={ssMount=>geo({ssMount})} options={[['top','Below seat tube top'],['joint','Below TT junction'],['axis','Seat axis from top'],['topTube','Forward on top tube']]}/>
     <Num k="ssDrop" label={g.ssMount==='topTube'?'Forward distance':'Drop from reference'}/>

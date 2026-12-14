@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.19"
+    "version": "1.0.0-rc.20"
   },
   "protocolVersion": "2025-11-25",
   "instructions": "Use new_bike, load_project or read_open_bike for design work. For anonymous packet checks, call packet_review directly. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
@@ -2774,6 +2774,11 @@
                     "od": {
                       "type": "number"
                     },
+                    "reserve": {
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "number"
+                    },
                     "thickness": {
                       "type": "number"
                     },
@@ -2947,6 +2952,110 @@
                 "maxItems": 64,
                 "type": "array"
               },
+              "stayJoints": {
+                "description": "Whole list. Use hardware_fit first. Do not duplicate a hood at this end.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "elevation": {
+                          "description": "Up from forward at A or up from rearward at B.",
+                          "maximum": 180,
+                          "minimum": -180,
+                          "type": "number"
+                        },
+                        "splay": {
+                          "description": "Positive outward on either side. Omit axis to follow the tube.",
+                          "exclusiveMaximum": 90,
+                          "exclusiveMinimum": -90,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "elevation",
+                        "splay"
+                      ],
+                      "type": "object"
+                    },
+                    "datum": {
+                      "description": "cut preserves the tube end. part identifies the plug shoulder or socket mouth.",
+                      "enum": [
+                        "cut",
+                        "part"
+                      ]
+                    },
+                    "depth": {
+                      "description": "Full projection or depth to stop.",
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "diameter": {
+                      "description": "Measured plug OD or socket ID, zero if unknown.",
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "draft": {
+                      "default": true,
+                      "description": "Keep true until the physical part and axis are verified.",
+                      "type": "boolean"
+                    },
+                    "end": {
+                      "description": "A dropout or B chainstay yoke.",
+                      "enum": [
+                        "A",
+                        "B"
+                      ]
+                    },
+                    "gap": {
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "id": {
+                      "enum": [
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL"
+                      ]
+                    },
+                    "kind": {
+                      "enum": [
+                        "plug",
+                        "socket"
+                      ]
+                    },
+                    "name": {
+                      "maxLength": 100,
+                      "type": "string"
+                    },
+                    "tubeLimit": {
+                      "description": "Measured minimum tube ID for plug, maximum OD for socket. Zero uses modeled profile.",
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "wall": {
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "end",
+                    "kind",
+                    "datum"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 6,
+                "type": "array"
+              },
               "style": {
                 "description": "Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees.",
                 "type": "object"
@@ -3065,6 +3174,7 @@
               "cables",
               "reliefs",
               "hoods",
+              "stayJoints",
               "style",
               "notes",
               "hardware",
@@ -4300,6 +4410,11 @@
                     "od": {
                       "type": "number"
                     },
+                    "reserve": {
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "number"
+                    },
                     "thickness": {
                       "type": "number"
                     },
@@ -4471,6 +4586,110 @@
                   "type": "object"
                 },
                 "maxItems": 64,
+                "type": "array"
+              },
+              "stayJoints": {
+                "description": "Whole list. Use hardware_fit first. Do not duplicate a hood at this end.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "elevation": {
+                          "description": "Up from forward at A or up from rearward at B.",
+                          "maximum": 180,
+                          "minimum": -180,
+                          "type": "number"
+                        },
+                        "splay": {
+                          "description": "Positive outward on either side. Omit axis to follow the tube.",
+                          "exclusiveMaximum": 90,
+                          "exclusiveMinimum": -90,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "elevation",
+                        "splay"
+                      ],
+                      "type": "object"
+                    },
+                    "datum": {
+                      "description": "cut preserves the tube end. part identifies the plug shoulder or socket mouth.",
+                      "enum": [
+                        "cut",
+                        "part"
+                      ]
+                    },
+                    "depth": {
+                      "description": "Full projection or depth to stop.",
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "diameter": {
+                      "description": "Measured plug OD or socket ID, zero if unknown.",
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "draft": {
+                      "default": true,
+                      "description": "Keep true until the physical part and axis are verified.",
+                      "type": "boolean"
+                    },
+                    "end": {
+                      "description": "A dropout or B chainstay yoke.",
+                      "enum": [
+                        "A",
+                        "B"
+                      ]
+                    },
+                    "gap": {
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "id": {
+                      "enum": [
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL"
+                      ]
+                    },
+                    "kind": {
+                      "enum": [
+                        "plug",
+                        "socket"
+                      ]
+                    },
+                    "name": {
+                      "maxLength": 100,
+                      "type": "string"
+                    },
+                    "tubeLimit": {
+                      "description": "Measured minimum tube ID for plug, maximum OD for socket. Zero uses modeled profile.",
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "wall": {
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "end",
+                    "kind",
+                    "datum"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 6,
                 "type": "array"
               },
               "style": {
@@ -5081,6 +5300,11 @@
                     "od": {
                       "type": "number"
                     },
+                    "reserve": {
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "number"
+                    },
                     "thickness": {
                       "type": "number"
                     },
@@ -5252,6 +5476,110 @@
                   "type": "object"
                 },
                 "maxItems": 64,
+                "type": "array"
+              },
+              "stayJoints": {
+                "description": "Whole list. Use hardware_fit first. Do not duplicate a hood at this end.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "axis": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "elevation": {
+                          "description": "Up from forward at A or up from rearward at B.",
+                          "maximum": 180,
+                          "minimum": -180,
+                          "type": "number"
+                        },
+                        "splay": {
+                          "description": "Positive outward on either side. Omit axis to follow the tube.",
+                          "exclusiveMaximum": 90,
+                          "exclusiveMinimum": -90,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "elevation",
+                        "splay"
+                      ],
+                      "type": "object"
+                    },
+                    "datum": {
+                      "description": "cut preserves the tube end. part identifies the plug shoulder or socket mouth.",
+                      "enum": [
+                        "cut",
+                        "part"
+                      ]
+                    },
+                    "depth": {
+                      "description": "Full projection or depth to stop.",
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "diameter": {
+                      "description": "Measured plug OD or socket ID, zero if unknown.",
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "draft": {
+                      "default": true,
+                      "description": "Keep true until the physical part and axis are verified.",
+                      "type": "boolean"
+                    },
+                    "end": {
+                      "description": "A dropout or B chainstay yoke.",
+                      "enum": [
+                        "A",
+                        "B"
+                      ]
+                    },
+                    "gap": {
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "id": {
+                      "enum": [
+                        "cs",
+                        "csL",
+                        "ss",
+                        "ssL"
+                      ]
+                    },
+                    "kind": {
+                      "enum": [
+                        "plug",
+                        "socket"
+                      ]
+                    },
+                    "name": {
+                      "maxLength": 100,
+                      "type": "string"
+                    },
+                    "tubeLimit": {
+                      "description": "Measured minimum tube ID for plug, maximum OD for socket. Zero uses modeled profile.",
+                      "maximum": 300,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "wall": {
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "end",
+                    "kind",
+                    "datum"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 6,
                 "type": "array"
               },
               "style": {
@@ -5640,6 +5968,61 @@
       }
     },
     {
+      "name": "hardware_fit",
+      "description": "Inspect hardtail plug and socket fit, fixed body X/Y/Z, hood contact and usable margins. Returns cut, face and stop points with holds. Optional landing moves the actual centerline on a saved hood in a private trial, returning a draft patch. Verify the real geometry before changing dimensions.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "landing": {
+            "additionalProperties": false,
+            "properties": {
+              "angle": {
+                "description": "Degrees above the forward body axis.",
+                "type": "number"
+              },
+              "back": {
+                "description": "Reference distance behind the surface along the stay.",
+                "maximum": 300,
+                "minimum": 0,
+                "type": "number"
+              },
+              "center": {
+                "description": "Try to maximize the minimum margin on this stay. Recheck the other side and all clearances.",
+                "type": "boolean"
+              },
+              "id": {
+                "enum": [
+                  "cs",
+                  "csL",
+                  "ss",
+                  "ssL"
+                ]
+              },
+              "matchYoke": {
+                "description": "Find a chainstay landing that matches the actual terminal straight to the fixed plug or socket. Set yokeFixed and a measured axis first. Use only with id and optional back.",
+                "type": "boolean"
+              },
+              "out": {
+                "description": "Millimeters outward from the hub face.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "preview_flange",
       "description": "Check the finite width and arc of a stay dropout pad. X along the fixed body, Y above. Inner edge measured outward from hub face. Clock is the arc midpoint in degrees CCW from forward. Returns a draft patch for review.",
       "inputSchema": {
@@ -5673,6 +6056,11 @@
                 "type": "number"
               },
               "od": {
+                "type": "number"
+              },
+              "reserve": {
+                "maximum": 100,
+                "minimum": 0,
                 "type": "number"
               },
               "thickness": {

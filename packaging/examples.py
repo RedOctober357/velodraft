@@ -239,4 +239,39 @@ assert fork['version']==3
 report=call('fork_setup',design=fork['design'])
 assert report['custom'] and report['lengthReading'] is None and len(report['members']['fb']['bends'])==2
 save(fork)
+# The sample parts share one shoulder/mouth datum and a bent seatstay.
+# Start from the ordinary trail bike and solve both landings on the actual tubes.
+def practice_fit():
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(['node',str(root/'packaging/practice-fit.mjs'),tmp],cwd=root,check=True)
+        refs=json.loads((Path(tmp)/'references.json').read_text('utf8'))
+    for plug in [True,False]:
+        kind='plug' if plug else 'socket'
+        name='Hood practice' if plug else 'Socket practice'
+        p={'h':19,'w':19,'h2':19,'w2':19,'taper':0,'taperStart':0,
+           'wall':.9,'wa':.9,'wb':.9,'la':0,'lb':0}
+        g={'yoke':True,'yokeFixed':True,'yokeLength':96,'yokeRise':12,'yokeWidth':48}
+        axis={'elevation':7.499259358,'splay':4.747745181}
+        joint={'end':'B','kind':kind,'datum':'part','diameter':17.04 if plug else 19.2,
+            'depth':18 if plug else 14,'axis':axis,'wall':0 if plug else 1.9,'draft':False}
+        hood={'x':36,'y':0,'od':36,'inner':-14,'width':25,'clock':0,'arc':180,'thickness':2,'draft':False}
+        patch={'g':g,'tubes':{'cs':dict(p,bends=[]),'ss':dict(p,h=15.9,h2=15.9,w=15.9,w2=15.9)},
+            'stayJoints':[dict(joint,id=a) for a in ['cs','csL']],
+            'hoods':[dict(hood,id=a) for a in ['cs','csL','ss','ssL']]}
+        bike=call('new',bike='trail',name=name,patch=patch)
+        for goal in [{'id':'cs','matchYoke':True},{'id':'ss','center':True}]:
+            trial=call('hardware_fit',design=bike['design'],landing=goal)
+            # Confirm these synthetic surfaces only. Real imported parts remain drafts.
+            patch['g'].update(trial['patch']['g'])
+            bike=call('new',bike='trail',name=name,patch=patch)
+        report=call('hardware_fit',design=bike['design'])
+        assert len(report['fits'])==2 and all(not f['holds'] for f in report['fits'])
+        assert all(row['hood']['fit']['complete'] and row['hood']['fit']['neighbor']['gap']>0
+            for row in report['rows'].values())
+        assert bike['version']==9 and len(bike['design']['tubes']['ss']['bends'])==2
+        bike['drawing']['models']=[refs['Practice '+kind+' yoke'],refs['Practice hood']]
+        bike['notes']='Synthetic '+kind+' and hood example. Open Stays, then Joints and Hardware fit. Move the seatstay on the shared hood in 3D. Compare the footprints, then check the yoke in section and print the six hardware sheets. Try the STEP parts in Samples. Educational geometry only. Do not cut or build from this example.'
+        save(bike)
+practice_fit()
 print(len(verified),'synthetic examples reopened and verified')

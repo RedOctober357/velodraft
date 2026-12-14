@@ -1,8 +1,69 @@
-# Place the stay ends on custom hardware
+# Custom dropouts and yokes
 
-[Workshop lesson](framebuilders-guide.md#topic-hardwarepoints) · [Stay checks](coverage.md) · [Project inputs](design-inputs.md) · [AI tools](mcp-tools.md)
+[Locate a part](framebuilders-guide.md#topic-hardwarepoints) · [Land a stay](framebuilders-guide.md#topic-hardwarefit) · [Plug or socket](framebuilders-guide.md#topic-hardwareends) · [AI workflow](#ai-workflow)
 
-In a hardtail drawing, open **Stays → Joints → Locate hardware points**. You can also press **Ctrl+K** and type **custom dropout**. Pick the centers from a reference, enter the missing depth and check the resulting stay lengths. Applying the measurements changes the bike in one undo step.
+In a **hardtail** open **Stays → Joints → Hardware fit**. End **A** is the dropout. End **B** on a chainstay is the yoke when enabled. Select **Chainstay A**, **Seatstay A** or **Yoke B**, then **Drive** or **Non-drive**. You can work from dimensions alone. To locate the part from CAD first, open **Stays → Joints → Locate hardware points**.
+
+| What the tube meets | Choose | What to measure | What changes |
+|---|---|---|---|
+| A curved flange | Hood | Cylinder OD or twice its radius, center, usable width, wall, arc and clock | A fishmouth follows the actual terminal straight. The saw matches the measured cylinder diameter. |
+| A male spigot | Plug | OD, length from shoulder to tip, shoulder gap and axis | A square tube slides over the plug. The tightest bore along the overlap limits the fit. |
+| A female counterbore | Socket | Bore ID, wall, usable depth to the stop, bottom gap and axis | A square tube slides inside the bore. The largest outside section along the overlap limits the fit. |
+| A construction center | Point only | Three coordinates for the stay end | Lays out a centerline. A point alone supplies no joining surface. |
+
+## Try the fitted examples
+
+1. Press **Ctrl+K** and type **hardware fit**. Open **Hood practice** under **Practice with a copy**. Save a working copy with **Ctrl+Shift+S**. Both example bikes have bent seatstays on a shared hood. Their 36 mm hood and 40 mm BB bore are synthetic training geometry.
+2. Open **Hardware fit → Seatstay A → 3D landing**. Click the green area. Change **Angle on hood** to move around the radius or **Landing out from hub** to move across the width. The dropout body stays put. On the **Map** view you can also drag C or S, or click on the unrolled surface.
+3. Read **Footprint**, the edge and arc margins and the gap to the other stay. Set your required **Minimum edge margin**. **Find a centered landing** searches for a better minimum clearance while holding the other stay fixed. Check both stays again. This search is not a guarantee of a global optimum.
+4. Choose **Chainstay A → Match yoke axis**. With the yoke locked to the BB and its axis fixed, the solver moves the dropout landing while retaining the bend schedule. If the fixed axis misses the usable pad, revise the hardware position or bends. Centering the footprint and matching a fixed yoke are different trials.
+5. Compare **Path now**, **Trial path** and **Tip to tip**. Check the actual tube and all contact limits. Confirm measured ends only after review. **Trial PDF** prints the current trial including draft warnings. Apply the layout in one edit or cancel it. For the applied design choose **Export → Dropouts & yokes** or include hardware in the shop packet.
+
+![Pick a point on the shared hood and inspect the two stay footprints](images/hardwareFit.png)
+
+The hood check traces 720 samples around the cutting edge. Width is measured from the inner to the outer edge. The arc margin measures distance along the cylinder to the nearer arc end. Different stays on the same cylinder can fit the two boundaries individually and still overlap each other. The neighbor check uses both outlines on the unrolled surface, including across the angular seam. Different cylinders, welds and arbitrary nearby solids need separate review.
+
+## Understand the two square joints
+
+Open **Socket practice → Stays → Joints → Hardware fit → Yoke B → Section**. The example bore measures 19.20 mm for a 19.00 mm round tube. The 0.20 mm difference is **on diameter**, giving 0.10 mm per side when concentric. Compare **Hood practice**, where a 17.04 mm plug enters a nominal 17.20 mm bore. These numbers explain the drawing. Choose the fit for the real part independently.
+
+![Socket depth, physical cut, stop and axis in section](images/hardwareEnds.png)
+
+- **Picked point** tells the solver what your coordinates mean. Choose **Square cut** to leave the existing cut plane fixed and infer the part position. Choose **Plug shoulder** or **Socket mouth** to fix the part and move the tube cut.
+- A 14 mm socket with a 0.20 mm gap takes 13.80 mm of tube past its mouth. A plug of the same length and gap puts the cut 0.20 mm away from the shoulder with 13.80 mm of plug inside. The example assumes square end faces and straight cylindrical engagement.
+- Enter the actual stop gap, dimensions and, when available, the limiting measured tube ID or OD. Check the straight available after any opposing overlap or miter. Butt changes and section transitions in the overlap count. A round envelope for shaped stock can only screen the fit.
+- **Fixed hardware axis** measures from the part into the tube. Elevation is from forward at A, rearward at B. Splay is positive outward on either side. A reversed axis can point 180° away from the stay. Correct which end is the shoulder or mouth. Changing the hardware axis to match the stay edits the assumption and cannot rotate a machined seat.
+- Inspect **Notching → 3D cutaway**. Compare the fitted, cutaway and separated views. These ends have no hole saw, wrap or miter angle. A missing diameter, insufficient straight, bad bend or unresolved axis holds the affected shop outputs. Check the opposite end and stock before treating any length as a cut instruction.
+
+## Use a BikeCAD drawing
+
+Open a copy of a .bcad design. In **Hardware fit**, choose **Use BikeCAD references** when offered. The importer adds provisional interfaces only where the drawing has an unassigned end. It keeps the existing points, inclinations, tube specifications and defined contacts. An active socket source supplies initial depth and wall. Verify the actual bore. To deliberately start over, choose a hardware preset. A preset replaces the associated positions.
+
+BikeCAD uses [C and S coordinates](https://bikecad.ca/node/127100) for chainstay and seatstay positions, with the [hub seating face as a lateral reference](https://www.bikecad.ca/dropout_spacing_new). In this editor X is forward and Y is up in the dropout body. On a slider X follows the slot. Positive Z points outward on each hand. In the point picker, positive **inset** points inward. Check the insert, axle position and which face the measurement starts from.
+
+| Starting point | Nominal values in mm | Still required |
+|---|---|---|
+| [Strato DSO-22](https://stratocycles.com/products/strato-dso-22-dropouts) | C (44, −13, 19), S (45, 17, 18) in the body frame. 20 travel, 22 usable width, 90° arc, 2 wall. 1 3/8″ saw, equivalent to 34.925 mm. | Check the insert and slot datums. Cylinder center, lateral bounds and midpoint clock are estimates. Confirm the actual surface and both landings. |
+| [Strato MTB yoke](https://stratocycles.com/products/strato-mtb-yoke) | X 95.583, Z 48, F 0 | Plug OD, projection, actual axis and shoulder position for your version. |
+| [Strato Gravel yoke](https://stratocycles.com/products/strato-gravel-yoke) | X 107.88, Z 41, F 0 | The same measurements on the actual gravel part. |
+
+The C/S and X/Z positions are BikeCAD 24.5 starting references. Manufacturer pages describe the hood and tube compatibility. The 19 mm × 0.9 mm tubing callout on the yokes supplies neither the actual plug OD nor the engagement length. Zero means unknown in the starter. No listed part is treated as a confirmed fit.
+
+[Length X and offset Z](https://bikecad.ca/yokes) describe the yoke. [F](https://www.bikecad.ca/yoke_f_dim) is the signed offset from its front reference to the BB. For the pre-mitered examples F is zero. Velodraft stores the effective length as X + F. Lock the yoke to the BB to set its pitch independently of the stays. Check the pitch and the separate rise when registering a part. You can split the left and right geometry or use a drive-only yoke.
+
+## Pick surfaces on STEP parts
+
+The Windows package contains three practice models under **Samples**. In **Locate hardware points**, open one at a time. The practice parts use XY, with +X forward and +Y up. Choose the listed feature from **STEP cylinder**, then assign its role. Check that the origin, front wheel direction and depth correspond to your part.
+
+| Practice STEP file | Registration | Contact |
+|---|---|---|
+| Practice hood.step | Use the 12 mm bore as axle center. With the inner datum, set **Datum from hub** to −14 mm. | Pick the 36 mm outer cylinder, width 25. Assign it to both stays. |
+| Practice plug yoke.step | Choose **Chainstay yoke**. Set the BB center on the 40 mm bore. Use the complete yoke, mid-depth on the center plane. | Pick the outer Ø17.04 projection on the positive Z side. Select the end at the shoulder, close to the BB. |
+| Practice socket yoke.step | Use the same BB and complete yoke references. | Choose the Ø19.20 bore on the positive Z side. Put the mouth at the end toward the axle. The practice wall is 1.90 mm. |
+
+Verify the yoke shoulder or mouth at 96 mm behind the BB, 12 mm up and 48 mm out. In the examples the yoke is locked at zero pitch. If the arrow points through the body correct the shoulder or mouth. Check real wall thickness independently. Partial cylinders, slots, counterbores and fillets can make a highlighted surface larger than the available material.
+
+Use **Keep 3D model** to embed a triangle copy and **Preview in 3D** to inspect it. Check the scale and side, then **Apply & review fit**. For other dimensions and drawings see the point workflow below.
 
 ![A practice dropout with the axle and both stay centers marked](images/hardwarePoints.png)
 
@@ -17,11 +78,11 @@ In a hardtail drawing, open **Stays → Joints → Locate hardware points**. You
 
 A flange on a changed dropout end goes back to draft for a fresh contact check. Use **A · Dropout → Dropout flange** to enter the measured round seating surface, width, thickness and usable arc. Marking a stay center does not establish where its edge contacts the flange. On a sliding dropout the stay point is relative to the current axle. The flange uses the fixed body datum. Match the axle position in both drawings.
 
-## Use a chainstay yoke
+## Register a yoke point without a model
 
 Select **Chainstay yoke**. Pick the center of the BB, then the center of the chainstay socket at its joint. Enter **From center plane** as the positive lateral distance. With the practice drawing expect **108 mm behind the BB and 10 mm up**. The fitted length and rise use the stay axis and include the existing **Rise at BB** setting. Check them again if you change the axle or dropout.
 
-The yoke settings apply to both chainstays unless **Drive side only** is on. With independent stays, the selected side sets the length and rise. The other side uses those values on its own axis. A drive-only yoke always uses the drive side. Review the gap to the tire, chain, chainring and crank. The yoke socket still requires a separate fit check. RC19 cannot calculate a miter against an arbitrary machined surface.
+Shared yoke settings apply to both chainstays unless **Drive side only** is on. Split the yoke to enter separate positions. With independent stays, the selected side sets the length and rise. The other side uses those values on its own axis. A drive-only yoke always uses the drive side. Review the gap to the tire, chain, chainring and crank. Open **Hardware fit → Yoke B** to specify the actual plug or socket. An arbitrary machined surface cannot be used as a miter.
 
 ## Bring a reference from CAD
 
@@ -30,17 +91,66 @@ The yoke settings apply to both chainstays unless **Drive side only** is on. Wit
 | STL or OBJ | Use a single part or a registered assembly. Choose the horizontal and vertical axes that show the hardware as installed. **Invert up** changes the model's vertical direction. **Front →** or **← Front** identifies the bike's forward direction. Recheck scale after changing axes. |
 | Outlined SVG | Keep visible geometry as simple vector paths, circles and ellipses. Convert labels to outlines or remove them. Verify any physical page size shown in the app. |
 | PNG, JPEG or WebP | Export a flat side view without perspective. Include two identifiable points a known distance apart. Avoid oblique camera photos. |
-| STEP, DXF or a PDF | In RC19, export a supported side view or a mesh first. Keep the axle or BB origin visible. |
+| STEP or STP | Keep the local occt-wasm.wasm beside Velodraft.exe. Use the CAD unit scale and verify a second known distance. |
+| DXF or a PDF | Export a supported side view or mesh first. Keep the axle or BB origin visible. |
 
 - Choose **1 model unit = 1 mm** only after checking units and the displayed overall size. Otherwise type **Known distance** in millimeters and pick both ends of that span. A long reference reduces sensitivity to click position. Check a second dimension independently.
 - STL accepts binary or ordinary ASCII facets. OBJ uses vertex positions and triangle or quad faces, including relative indices. Materials and external files are ignored. Export triangles for complex faces. The import limits are 16 MB and 200,000 triangles, 512 KiB for static SVG and 12 MB for an image. Simplify dense meshes before importing.
-- In RC19 these files are temporary orthographic references. The design keeps the joint dimensions. It does not retain the mesh, source path or artwork, test collisions against its triangles or generate CNC instructions. The 3D hardware is schematic. For moving rear members use **Suspension → Arms** and measure the actual cylindrical receivers.
 
-## Reuse the dimensions
+### What stays with the drawing
 
-Open **Library → My presets**. Set **Save current** to **Dropout pair** for mounting coordinates and axle details or **Stay set** for the stay profiles, bends, connections and yoke. Give the preset a name including the part revision and choose **Save preset**. On another bike, recheck the hub spacing, independent left setting, axle position and flange contacts. A preset has different consequences from importing one point.
+- **Keep 3D model** is off by default. Turning it on saves a normalized triangle copy inside the .velo file. File names, paths, STEP feature trees, colors and OBJ materials are omitted. Anyone who receives the file can recover the stored geometry. Remove confidential parts before sending a project. Hiding a model keeps it in the file.
+- The maximum is 200,000 triangles per part and 350,000 retained triangles in the whole drawing. For STEP use a complete plain-text file up to 16 MB. The local importer stops after 45 seconds and lists up to 384 cylindrical faces before joining compatible fragments. For a large assembly, export the one part you are locating.
+- **Placed hardware** controls visibility, translation, rotation and depth direction of each reference. These edits move the reference alone. Correct stay dimensions in **Hardware fit**. A hidden model is omitted from the comparison. The hardtail data remains stored while a suspension layout is active. Use **Suspension → Arms** for moving members.
+- The side illustration and line drawing use projected outlines. The 3D view shows the actual retained triangles. A visible reference can be compared to 720 hood-edge samples or five rings of 96 samples on a plug or socket. The check looks up to 0.15 mm along the local surface normal for a nearby face. Check interrupted surfaces and coarse facets. It may miss thin features between samples. This is a model comparison, separate from fit tolerance, tool access and structural assessment.
+- Purple marks in the landing view indicate samples without a matching face. Hardware sheets repeat the warning. Hidden, missing or overly complex models cannot clear the measured contact. Verify the real surface even when every sample matches.
 
-## Work with an AI assistant
+## Reuse hardware
+
+In **Library → My presets** choose **Dropout pair**, **Chainstay yoke** or **Stay set**. Use a name that includes the part revision. The first two keep the opposite end on the destination bike. A stay set also brings the stay profiles and bends. Check which hand and slider position apply.
+
+**Store model with preset** keeps an optional copy in the local hardware library. On the destination bike **Include saved model** starts off. Choose it if you want the triangles too. Review every contact again, including the opposite leg and any asymmetric dimensions. **Ctrl+Z** undoes the transfer.
+
+## AI workflow
+
+Use `get_design` with `{"group":"stayJoints"}` to read both arrays and any source socket measurements. Ask `hardware_fit` with `{}` to see the current state. Check `referenceA` and `referenceB` against the resulting `a` and `b`. A draft can have a developed length while its tip span is withheld.
+
+For a hardtail with an existing shared round hood, try one of these **separate** `hardware_fit` requests. No design data changes until you preview and apply the returned patch.
+
+```json
+{"landing":{"id":"ss","center":true}}
+```
+
+```json
+{"landing":{"id":"cs","angle":-20,"out":1.5,"back":12}}
+```
+
+```json
+{"landing":{"id":"cs","matchYoke":true}}
+```
+
+The last request needs a locked yoke with a defined axis. `back` locates the construction point behind the physical landing along the first straight. Inspect `hood.fit.coverage`, `edge`, `arcMargin` in degrees, `neighbor`, form, `fits` and `issues`. Trials do not include a mesh comparison. Live AI sharing omits retained reference triangles. The desktop retains the local model while reviewing dimensional proposals.
+
+For a fresh hardtail without other joints, these `preview_changes` arguments try two example plug shoulders. They are deliberately drafts. Use measured values for real parts.
+
+```json
+{
+  "patch": {
+    "g": {
+      "yoke": true, "yokeFixed": true, "yokePitch": 0,
+      "yokeLength": 96, "yokeOffset": 0, "yokeRise": 12, "yokeWidth": 48
+    },
+    "stayJoints": [
+      {"id":"cs","end":"B","kind":"plug","datum":"part","diameter":17.04,"depth":18,"gap":0,"draft":true},
+      {"id":"csL","end":"B","kind":"plug","datum":"part","diameter":17.04,"depth":18,"gap":0,"draft":true}
+    ]
+  }
+}
+```
+
+Use `datum:"cut"` when a point is already the physical cut. A measured axis is `{"elevation":7.5,"splay":4.75}` in degrees. Omitting the axis follows the solved straight. For a socket, `diameter` means bore ID. Also supply `wall`. `tubeLimit` can tighten the calculated tube limit. Arrays replace previous rows, so merge with existing `stayJoints` and `hoods` by ID and end. Keep unrelated entries. Do not set a measurement confirmation on the builder's behalf.
+
+### Set construction points only
 
 Use `read_open_bike` for an explicitly shared design or `load_project` for a saved copy. The following `preview_changes` request reproduces the practice coordinates for a mirrored pair on a hardtail with no saved flanges. Check dimensions with the builder. Do not send private part drawings to an external service without permission.
 

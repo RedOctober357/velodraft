@@ -119,7 +119,7 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=8)){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=9)){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
     if raw["version"]==7 && !raw["design"]["linkage"]["hardware"]["members"].as_object().is_some_and(|m|!m.is_empty())
         && !raw["design"]["cables"].as_object().is_some_and(|c|c.values().any(|r|
             r["pins"].as_array().is_some_and(|pins|pins.iter().any(|p|p["target"].as_str().is_some_and(crate::routes::other_arm))))) {
@@ -169,6 +169,9 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     let mut design:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|format!("Invalid design. {e}"))?;
     for profile in design.tubes.values_mut(){profile.sync_sections();}
     design.validate()?;
+    if raw["version"]==9 && design.version()<9 {
+        return Err("Missing stay hardware data in the v9 drawing.".into())
+    }
     if raw["version"]==8 && design.version()<8 {
         return Err("Missing moving tube stock number in the v8 drawing.".into())
     }
@@ -192,6 +195,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
         return Err("Check project annotations and component information.".into())
     }
     check_drawing(&doc["drawing"])?;
+    crate::reference_mesh::verify(&doc["drawing"])?;
     Ok(doc)
 }
 /// A mode change captures the old measurements at solver precision. Patch
@@ -240,8 +244,8 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){
-        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"routes"|"cables"|"reliefs"|"weights"|"linkage"|"forkBuild"){
-            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, cables, reliefs, weights, linkage, forkBuild, hoods, choices, name, notes, revision or style."))
+        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"stayJoints"|"routes"|"cables"|"reliefs"|"weights"|"linkage"|"forkBuild"){
+            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, cables, reliefs, weights, linkage, forkBuild, hoods, stayJoints, choices, name, notes, revision or style."))
         }
     }
     let mut base=json!({"g":{},"tubes":{}});
@@ -357,6 +361,10 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
         if !routes.is_array(){return Err("Supply a list of fittings.".into())}
         base["routes"]=routes.clone();
     }
+    if let Some(joints)=patch.get("stayJoints"){
+        if !joints.is_array(){return Err("Supply a list of stay plugs and sockets.".into())}
+        base["stayJoints"]=joints.clone();
+    }
     if let Some(hoods)=patch.get("hoods"){
         if !hoods.is_array(){return Err("Supply a list of stay flanges.".into())}
         base["hoods"]=hoods.clone();
@@ -368,6 +376,7 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
         base["g"]["bottleSt"]=json!(false);
     }
     merge(&mut doc["design"],&base);
+    crate::connections::recheck(previous,&mut doc,patch);
     crate::fork::sync(&mut doc,patch)?;
     if let Some(value)=patch.get("linkage"){crate::linkage::editing::merge_spec(&mut doc,value)?;}
     for key in ["name","notes","revision"]{if let Some(value)=patch.get(key){doc[key]=value.clone();}}
@@ -391,6 +400,9 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
         }
         copy_known(&mut doc["style"],&fields,&style())?;
     }
+    // A deliberate edit can remove the last v9 feature. Retain strict
+    // checks on disk reads and compute the new version from the edited design.
+    if doc["version"]==9 {doc["version"]=json!(1);}
     let doc=normalize(doc)?;
     let result=solve_doc(&doc)?;
     crate::linkage::editing::locked(previous,&doc,&result)?;

@@ -28,6 +28,7 @@ import {fixtureSheet} from './fixture'
 import {wrapPages} from './wraps'
 import {wrapIssue} from '../endStock'
 import {sawList} from './sawList'
+import {hardwareSheets} from './hardware'
 import {slayerSheet} from './slayer'
 import {contactSheet} from './contact'
 import {passSheet} from './passes'
@@ -112,7 +113,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
    .map(a=>[a.level==='error'||a.target==='suspension-hardware'||a.target==='suspension-overlap'?'HOLD':'Review',tubeLabel[a.area]?shortName(a.area):a.area,a.text,
      a.target==='suspension-hardware'?armNote(a.text)?'moving':isPlate(a.text)?'plates':'shock':
       a.target==='suspension-overlap'?'overlap':a.target==='suspension-sweep'?'clearance':
-      a.area==='fork'?'fork':a.area==='linkage'?'suspension':undefined,a.area])
+      a.target?.startsWith('joint/')?'joint':a.area==='fork'?'fork':a.area==='linkage'?'suspension':undefined,a.area])
  for(const warning of new Set(doc.sourceWarnings||[]))issues.push(['Import','Source',warning])
  const group=(title:string,list:Sheet[])=>{if(list.length)groups.push({title,pages:list})}
  const series=(title:string,list:string[],make:(i:string)=>Sheet[],operation='')=>group(title,list.flatMap(i=>{
@@ -215,6 +216,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.jig)for(const label of rig.warnings)issues.push(['Review','Fixture',label])
  if(pack.jig&&(rig.adapter||rig.j.raw||rig.j.left||rig.j.right||rig.j.bare))group('Fixture tooling',[stackSheet(ctx)])
  if(pack.rear)group('Installed stay pairs',[...hasPair('cs')?rearSheets(ctx,'cs'):[],...hasPair('ss')?rearSheets(ctx,'ss'):[]])
+ if(!s.motion&&(pack.hardware||pack.rear))group('Dropout and yoke joints',hardwareSheets(ctx,ctx.pats,ids))
  if(pack.hardware){
     group('Bosses, guides and stay reliefs',[...bossSheets(local),...fittingLayout(local),...reliefRecords(local)])
     series('Bridge placement',ids.filter(id=>id==='cbr'||id==='sbr'),i=>[bridgeSheet(ctx,i)],'bridge')

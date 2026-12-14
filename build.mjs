@@ -1,10 +1,26 @@
 import {build} from 'esbuild'
 import {Resvg} from '@resvg/resvg-js'
-import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {PNG} from 'pngjs'
 
 await mkdir('dist',{recursive:true})
-await copyFile('ui/index.html','dist/index.html')
+// Preserve timestamps when an asset is unchanged. The release build
+// watches the icon, and regenerating it invalidates the Rust solver too.
+async function replaceChanged(name,data){
+ const prior=await readFile(name).catch(e=>{if(e.code!=='ENOENT')throw e})
+ if(!prior?.equals(data))await writeFile(name,data)
+}
+async function bundle(options){
+ const result=await build({...options,write:false})
+ for(const file of result.outputFiles)await replaceChanged(file.path,file.contents)
+}
+await replaceChanged('dist/index.html',await readFile('ui/index.html'))
+await replaceChanged('dist/occt-wasm.wasm',await readFile('node_modules/occt-wasm/dist/occt-wasm.wasm'))
+await bundle({
+ entryPoints:['ui/stepWorker.ts'],bundle:true,outfile:'dist/step-worker.js',platform:'browser',format:'iife',target:['chrome112'],
+ define:{'globalThis.process':'undefined','import.meta.url':'self.location.href'},external:['node:*'],
+ minify:true,legalComments:'external',logLevel:'info'
+})
 const logo=await readFile('ui/brand.svg')
 const sizes=[16,24,32,48,64,128,256]
 const icons=sizes.map(value=>new Resvg(logo,{fitTo:{mode:'width',value}}).render().asPng())
@@ -21,9 +37,9 @@ for(const [i,size] of sizes.entries()){
   dir.writeUInt32LE(offset,d+12)
   offset+=icons[i].length
 }
-await writeFile('dist/brand.ico',Buffer.concat([dir,...icons]))
-await writeFile('dist/brand.rgba',PNG.sync.read(icons[5]).data)
-await build({
+await replaceChanged('dist/brand.ico',Buffer.concat([dir,...icons]))
+await replaceChanged('dist/brand.rgba',PNG.sync.read(icons[5]).data)
+await bundle({
  entryPoints:['ui/app.tsx'],bundle:true,outdir:'dist',platform:'browser',format:'iife',target:['chrome112'],
  loader:{'.woff':'binary','.woff2':'dataurl','.svg':'dataurl'},
  define:{'process.env.NODE_ENV':'"production"'},

@@ -38,3 +38,31 @@
 .hardwareDialog .mapOutput .well{width:82px;height:27px;background:var(--base)}
 .hardwareDialog .mapOutput .well input{font-size:12px}
 .hardwareDialog .mapOutput td{white-space:nowrap}
+
+.partViewer{display:flex;flex-direction:column;flex:1 0 330px;min-height:330px;gap:10px;min-width:0}
+.partViewer .modelViewport{flex:1;min-height:257px;border:1px solid var(--stroke);border-radius:10px;overflow:hidden}
+.partViewer>.hfNav{flex-wrap:wrap;gap:5px}
+.partViewer .hfNav>.segments{width:auto!important}
+.partViewer small{font-size:11.5px;color:var(--muted);line-height:1.45}
+.modelManager .axleMain{gap:14px}
+.modelManager .axleParams{gap:12px}
+.modelManager .axleParams>*{flex:none}
+.modelManager .axleGrid{grid-template-columns:minmax(0,1fr) 340px}
+
+.hardwareDialog .stepPicker{display:grid;grid-template-columns:minmax(0,1fr) minmax(158px,.7fr);gap:8px 16px;align-items:center;background:var(--paper);border:1px solid var(--stroke);padding:11px;border-radius:10px}
+.stepPicker>.selectfield{grid-column:1/-1;gap:10px;min-width:0}
+.stepPicker>.selectfield>span{flex:none;font-size:12px}
+.stepPicker .selectwrap{min-width:0}
+.stepPicker .stepActions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;grid-column:1/-1}
+.stepPicker .stepActions .btn{min-height:29px;font-size:12px}
+.hardwareDialog .stepPicker .segments{width:100%;grid-column:1/-1}
+.stepPicker>.numeric{grid-column:1/-1;max-width:320px}
+.stepPicker>small{font-size:11.5px;grid-column:1/-1}
+.stepProjection .faceHit{cursor:pointer;pointer-events:stroke}
+.stepProjection .faceHit:hover{stroke:#08968785}
+.hardwareDialog .axleMain:has(.stepPicker) .hwPointCanvas{flex-basis:clamp(200px,calc(94vh - 652px),360px)}
+
+.stepReading{display:flex;flex-wrap:wrap;gap:7px 16px;align-items:center;font-size:12px}
+.stepReading .textlink{font-weight:630}
+@media(max-width:1150px){.hardwareDialog .modalFoot:has(.stepReview) .hardwareScope{display:none}}
+@media(max-width:900px){.hardwareDialog .modalFoot:has(.stepReview){flex-wrap:wrap}}

@@ -2,15 +2,21 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It works locally and can open supported BikeCAD drawings without a BikeCAD installation.
 
-**[Download RC19 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-1.0.0-rc.19-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-Quick-Start-RC19.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+**[Download RC20 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Velodraft-1.0.0-rc.20-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Velodraft-Quick-Start-RC20.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
-**[Start here](docs/README.md)** · [103 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+**[Start here](docs/README.md)** · [105 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-**New in RC19** · [Find familiar BikeCAD tools, inspect a miter in 3D and add a down tube logo or head badge](docs/drawing-studio.md). Try **Ctrl+K → BikeCAD shortcuts** or **Finish → Decals → Down tube** with the included [Ridge.svg](packaging/Ridge.svg).
+**New in RC20** · [Move a stay on a hood, fit a tube to a plug or socket and check both ends](docs/custom-hardware.md). Open **Hood practice** or **Socket practice**. In **Stays → Joints → Hardware fit**, try **3D landing** and **Match yoke axis**. See the [plug sheets](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Hood-practice-Letter.pdf) or [socket sheets](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Socket-practice-Letter.pdf).
+
+![Check the landing of a bent seatstay and a chainstay on a shared hood](docs/images/hardwareFit.png)
+
+**Custom parts** · Use **Locate hardware points** to import a STEP, STL, OBJ, SVG or side image. Register the axle or BB and check the physical fit. A saved .velo file can include the triangles. Keep the entire extracted Windows folder together. The local STEP reader uses facilities of the Open CASCADE Technology software. [Corresponding source and build notes](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Velodraft-STEP-source-5.27.0.zip).
+
+**Drawing tools** · [Find familiar BikeCAD tools, inspect a miter in 3D and add a down tube logo or head badge](docs/drawing-studio.md). Try **Ctrl+K → BikeCAD shortcuts** or **Finish → Decals → Down tube** with the included [Ridge.svg](packaging/Ridge.svg).
 
 ![Fitted edges at the seat tube, head tube and bottom bracket](docs/images/joints-detail.png)
 
-**At the bench** · [Track four moving tubes from two bars to the vise](docs/arm-work.md). Rehearse the turns and print by hand or as one job. [Letter job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Moving-arm-job-Letter.pdf) · [A4 job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Moving-arm-job-A4.pdf) · [Stock CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Moving-arm-stock.csv)
+**At the bench** · [Track four moving tubes from two bars to the vise](docs/arm-work.md). Rehearse the turns and print by hand or as one job. [Letter job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Moving-arm-job-Letter.pdf) · [A4 job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Moving-arm-job-A4.pdf) · [Stock CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Moving-arm-stock.csv)
 
 **RC18 moving tubes** · [Shape and check a moving rear end](docs/moving-arms.md). Compare both sides, mark each bend from the same edge and swap ends in the 3D mill view. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-A4.pdf) · [Split STL guides](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-guides.zip) · [Complete workshop PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-packet-Letter.pdf)
 
@@ -18,7 +24,7 @@ Design a bicycle, check how the parts fit and take the same measurements to the 
 
 **RC16 workshop tools** · [Compare offcut batches, finish weights and job costs](docs/shop-data.md). Review a supplier offer before using it on another build. Earlier setups and quotes keep their own values.
 
-**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 55 tools, tested examples and design inputs.
+**Using an AI assistant?** [Connect Codex](docs/mcp.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 56 tools, tested examples and design inputs.
 
 **[Build a unicrown fork](docs/custom-forks.md)** · [Cable routing](docs/cable-routing.md) · [Tube lengths and shapes](docs/stock-profiles.md) · [Frame fixtures](docs/fixture-systems.md)
 
@@ -44,7 +50,7 @@ Press **Ctrl+K** to find a tool by task. Search for *bend start*, *upside down*,
 | Compare a shifted boss with measured spacers, bolts and receivers | [Suspension → Rockers → Axles & shims](docs/axle-trials.md) |
 | Draw two matching plates, choose bearings and check spacers | [Suspension → Rockers](docs/rockers.md) |
 | Check a miter with and without the receiving tube | [Tubes → Inspect cuts in 3D → A or B](docs/drawing-studio.md#look-at-the-joint-from-both-sides) |
-| Place stay ends from a dropout or yoke drawing, STL or OBJ | [Stays → Joints → Locate hardware points](docs/custom-hardware.md) |
+| Place stay ends from a drawing, STEP, STL or OBJ | [Stays → Joints → Locate hardware points](docs/custom-hardware.md) |
 | Fit a separate SVG, PNG, JPEG or WebP head badge | [Finish → Decals → Head badge → Inspect badge in 3D](docs/drawing-studio.md#apply-a-head-badge) |
 | Put a logo on the down tube | [Finish → Decals → Down tube → Import SVG decal](docs/drawing-studio.md#add-your-own-down-tube-decal) |
 | Print a job with both hands and stock cuts | [Build tools → Fabrication → Print → All arms PDF](docs/arm-work.md) |
@@ -124,7 +130,7 @@ For the **Rocker practice** bike, open **Suspension → Rockers** to see a pair 
 
 The [RC13 comparison worksheets](docs/suspension.md#record-an-x3-comparison-for-horst-practice) include a local readings table and fillable Letter and A4 sheets. Use them with the original **Horst practice** drawing before trying your own pivots.
 
-Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require at least version 3 and RC13 or newer. Projects with plate settings, bearing overrides or a shock drawing need version 4 and RC14 or newer. A [through opening](docs/rockers.md#add-a-through-opening) retained in either rocker needs version 5 and RC15 or newer. [Extended bearings or axle measurements](docs/axle-trials.md) require version 6 and RC17 or newer. Custom moving arms or non-drive arm cable anchors need version 7 and RC18 or newer. A [supplier number on a moving tube](docs/arm-work.md) raises this to version 8 and RC19 or newer. Save a copy before editing.
+Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot near the dropout and compare the axle path, leverage and force curves at sag. For your own drawing use **Enter coordinates** to paste the full set of points. Save it as a new .velo file. Classic hardtails use version 1. Rear suspension needs version 2 or later. Custom forks and measured tube sections require at least version 3 and RC13 or newer. Projects with plate settings, bearing overrides or a shock drawing need version 4 and RC14 or newer. A [through opening](docs/rockers.md#add-a-through-opening) retained in either rocker needs version 5 and RC15 or newer. [Extended bearings or axle measurements](docs/axle-trials.md) require version 6 and RC17 or newer. Custom moving arms or non-drive arm cable anchors need version 7 and RC18 or newer. A [supplier number on a moving tube](docs/arm-work.md) raises this to version 8 and RC19 or newer. [Plug and socket contacts, fixed or split yokes, a nonzero F or a hood reserve](docs/custom-hardware.md) use version 9 and RC20. Save a copy before editing.
 
 ![Horst four-bar editor with a draggable pivot, stroke control and pinned comparison tools](docs/images/linkage.png)
 
@@ -342,9 +348,12 @@ python tests/mcp_smoke.py target/debug/velodraft-mcp.exe
 python packaging/reference.py target/debug/velodraft-mcp.exe
 python packaging/windows.py --out dist/Velodraft-Windows-x64.zip
 python tests/check_horst_export.py dist/Velodraft-Windows-x64.zip
+python tests/check_stay_hardware.py dist/Velodraft-Windows-x64.zip
 ```
 
 The packager uses locked release dependencies, remaps local compiler paths, produces synthetic designs, composes the guide from captured UI states and generates drawings through the shipping exporters. It creates third-party notices, tests a clean extraction in an isolated data directory, and emits a SHA-256 checksum. Pass `--mcp-python` with a Python interpreter containing the SDK to also test the extracted MCP server. The package builder expects a new output file. The [Horst export check](tests/check_horst_export.py) accepts this Windows ZIP or its `Samples/Horst-curves.csv` file. It uses only the Python standard library.
+
+The STEP reader adds a replaceable WebAssembly file to the package. To redistribute a release with this module, include its notices and the corresponding source archive alongside the application. Use `python packaging/kernel-source.py --help` for the pinned source bundle and retain its build instructions.
 
 ### Maintaining the changelog
 
@@ -363,6 +372,7 @@ After updating `ui/lessons.json`, run `node packaging/guide-index.mjs --write` t
 
 - `src/weights.rs` combines the modeled tube cuts, hardware, selected preset references and item weights in grams.
 - `src/solve.rs`, `src/form.rs` and `src/math.rs` contain the frame constraints and spatial tube paths. Distances are millimeters. The bottom bracket is the origin with X forward, Y up and Z toward the drive side.
+- `src/connections.rs`, `src/hood` and `ui/HardwareFitDialog.tsx` connect physical hardware, stay positions, draft checks and shop sheets. `ui/stepWorker.ts` reads local STEP files in a disposable worker.
 - `src/shop.rs`, `src/miter.rs`, `src/miter/surface.rs`, `src/hood.rs` and `src/guide.rs` implement fabrication calculations, including finite receiver surfaces and tracing meshes.
 - `src/bcad.rs`, `src/project.rs`, `src/collection.rs` and `src/library.rs` handle projects and local compatibility. `src/catalog.json` and `src/sources.json` contain the built-in choices and references.
 - `src/desktop.rs` handles native dialogs, opening and saving. `src/storage.rs` and `src/bin/velodraft-mcp.rs` implement the local collaboration boundary.

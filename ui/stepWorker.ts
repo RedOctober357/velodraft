@@ -1,0 +1,26 @@
+// One STEP read per dedicated worker. The worker has no bridge to
+// desktop paths or IPC. All kernel objects die along with its WASM memory.
+import {OcctKernel} from 'occt-wasm'
+import {tessellate} from './stepGeometry'
+const fail=(message:string):never=>{throw new Error(message)}
+async function decode(file?:ArrayBuffer){
+ let reason='The STEP module could not load. Keep occt-wasm.wasm next to Velodraft.exe.'
+ try{
+   const response=await fetch('./occt-wasm.wasm',{cache:'no-store',credentials:'omit',redirect:'error'})
+   if(!response.ok)fail(reason)
+   const wasm=await response.arrayBuffer()
+   if(wasm.byteLength>96*1024*1024||wasm.byteLength<8)fail(reason)
+   const kernel=await OcctKernel.init({wasm})
+   reason='Open CASCADE could not read this STEP part. Export a single solid or use STL or OBJ.'
+   // The hidden package test uses an original annulus. Exercise the same
+   // STEP parser, tessellator and surface extraction as an imported file.
+   const source=file||kernel.exportStep(kernel.cut(kernel.makeCylinder(11,18),kernel.makeCylinder(9,18)))
+   const part=kernel.importStep(source)
+   const result=tessellate(kernel,part)
+   self.postMessage({ok:result},{transfer:[result.xyz.buffer]})
+ }catch(error){
+   const why=error instanceof Error&&/^(Use a simpler|The model has|No measurable)/.test(error.message)?error.message:reason
+   self.postMessage({error:why})
+ }
+}
+self.onmessage=(event:MessageEvent<{file?:ArrayBuffer}>)=>void decode(event.data.file)

@@ -165,8 +165,15 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         g.ss_drop=n(&format!("Seat stay junction{attach}"),45.);
         g.yoke=src.idx("Chain stay trad wish yoke")==2;
         g.yoke_ds=false;
-        g.yoke_length=n("CHAINSTAY_X",110.)+n("yoke to BB",0.);
+        g.yoke_offset=if g.yoke{n("yoke to BB",0.)}else{0.};
+        g.yoke_length=n("CHAINSTAY_X",110.)+g.yoke_offset;
         g.yoke_width=n("CHAINSTAY_Z",48.);
+        if g.yoke&&src.yes("CHAINSTAYASYMMETRIC")&&p.contains_key("nCHAINSTAY_X"){
+            g.left_yoke_offset=n("nyoke to BB",g.yoke_offset);
+            g.left_yoke_length=n("nCHAINSTAY_X",g.yoke_length-g.yoke_offset)+g.left_yoke_offset;
+            g.left_yoke_width=n("nCHAINSTAY_Z",g.yoke_width);
+            g.yoke_split=g.left_yoke_length!=g.yoke_length||g.left_yoke_width!=g.yoke_width||g.left_yoke_offset!=g.yoke_offset;
+        }
         if src.idx("Chain stay trad wish yoke")==1 || src.yes("Seat stay wishbone"){warnings.push("A wishbone assembly is shown as two separate stays.".into())}
         g.asymmetric=src.yes("CHAINSTAYASYMMETRIC") || src.idx("SEATSTAYSYMMETRY")==0&&p.contains_key("SEATSTAYSYMMETRY");
         for id in ["cs","ss"]{
@@ -191,7 +198,7 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
                 warnings.push(format!("{name} bridge · using centered round stock. Check the shaped profile or offset before cutting."));
             }
         }
-        if g.yoke {warnings.push("Yoke interfaces use their joint coordinates. Confirm the actual tab shape and mating angle.".into());}
+        if g.yoke {warnings.push("Yoke coordinates include the front offset F. Check the joint type, depth and angle in Stays → Joints → Hardware fit.".into());}
         g.seat_slot=n("ST_slot_depth",35.);g.slot_dia=n("ST_slot_hole_dia",4.);
         g.bottle_dt=false;g.bottle_st=false;
         g.saddle_height=n("Saddle height",g.saddle_height);
@@ -256,7 +263,7 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         (g.ss_end_x,g.ss_end_y,g.ss_inset)=mount(3);
         (g.left_cs_x,g.left_cs_y,g.left_cs_inset)=mount(if p.contains_key("Dropout joint 21"){21}else{0});
         (g.left_ss_x,g.left_ss_y,g.left_ss_inset)=mount(if p.contains_key("Dropout joint 24"){24}else{3});
-        g.dropout_type=if slider{"slider"}else if !full{
+        g.dropout_type=if slider{"slider"}else if !full||src.get("DropoutParamOrStatic")=="0"&&matches!(src.get("DROPOUT STYLE"),"SOCKET_STYLE_DROPOUT"|"HOODED_DROPOUT"){
             match src.get("DROPOUT STYLE"){"SOCKET_STYLE_DROPOUT"=>"socket","HOODED_DROPOUT"=>"hooded",_=>if n("Dropout joint 9",0.)==180.{"track"}else{"plate"}}
         }else if g.hub_width>=142.{"thru"}else{"qr"}.into();
     }
@@ -438,7 +445,14 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
             }
         }
     }
-    let hardware=json!({"sourcePost":src.get("Seatpost type"),"dropout":src.get("StaticDropout"),"yoke":src.get("Yoke type"),"count":p.len()});
+    let mut hardware=json!({"sourcePost":src.get("Seatpost type"),"dropout":src.get("StaticDropout"),"yoke":src.get("Yoke type"),"count":p.len()});
+    // Parametric dropout controls can also be present but inactive on
+    // a static drawing. Keep the actual centers and offer measured data
+    // as a starting point, never invent an ID or infer a hood radius.
+    if src.idx("DropoutParamOrStatic")==0&&src.get("DROPOUT STYLE")=="SOCKET_STYLE_DROPOUT"{
+        hardware["socket"]=json!({"depth":n("Dropout joint 12",0.).clamp(0.,300.),"wall":n("Dropout joint 13",0.).clamp(0.,100.)});
+        if full{warnings.push("Socket dropout. Stays → Joints → Hardware fit offers the imported depth and wall. Check the bore and end reference before using the length.".into());}
+    }
     if full{
         let visible=!p.contains_key("Display CABLE_GUIDES")||src.yes("Display CABLE_GUIDES");
         for (tube,word) in [("dt","DOWNTUBE"),("st","SEATTUBE"),("tt","TOPTUBE"),("cs","dCSSIDE"),("csL","nCSSIDE"),("ss","dSSSIDE"),("ssL","nSSSIDE")]{

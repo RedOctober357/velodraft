@@ -66,7 +66,8 @@ These are independent previews. A change to a fork, headset or tire can move dep
 | `cables` | Partial map of [routing sketches](cable-routing.md). Set one service to `null` to clear its sketch. Its pins are independent of physical fittings. |
 | `routes` | Complete fitting list. Use `preview_fittings` for an addition and review the result, including post insertion. |
 | `reliefs` | Complete list of stay layout marks. Start with `preview_reliefs`. Clearance and mass use uncut stays. |
-| `hoods` | Complete list of dropout flanges. `preview_flange` creates a draft for inspection. Check both sides and the fixed datum on a slider. |
+| `stayJoints` | Complete plug and socket list. IDs are `cs`, `csL`, `ss` or `ssL`. A is at the dropout. B requires a yoke on that chainstay. Read [joint conventions](custom-hardware.md#ai-workflow) and use `hardware_fit` first. New shapes start as drafts. |
+| `hoods` | Complete list of dropout flanges. `od` is cylinder diameter. `reserve` is a minimum edge margin in mm. `hardware_fit` previews a new landing on an existing hood. `preview_flange` creates a draft for inspection. Check both sides and the fixed datum on a slider. |
 | `style` | Appearance fields from `get_design` group `style`. For an [SVG preview](drawing-studio.md#try-a-logo-through-mcp), pass SVG text to `decalSvg`. Use `decalHeight` in mm, `decalOffset` from BB in percent, `decalAngle` in degrees and `decalMode` of `original`, `ink` or `text`. Null `decalSvg` removes the art. For a separate head badge use `badgeSvg`, `badgeFace`, `badgeHeight`, `badgeAt` as percent from top, `badgeAngle` and `badgeMode`. [Front placement](drawing-studio.md#apply-a-head-badge). |
 
 Use the groups directly inside `patch`. `hardware` is readable separately. There is no patch group called `design` or `hardware`. **Arrays replace every item**, including the list of bends, fitting rows and measured crank profiles. Read the complete array and preserve unrelated items. An empty array clears the list. When a preview tool supplies `patch`, pass its contents as the value of the next call’s `patch` key.
@@ -245,3 +246,10 @@ All lengths use mm. The hardware is illustrative.
 | `headOnDrive`, `tolerance`, `grams` | The through bolt defaults to head on drive. Lug bolts have fixed head sides. Tolerance is applied independently per side. A scale measurement is for the entire set excluding bearings, plates and shock. Reweigh after changing parts. |
 
 A positive `ends[].residual` is a shortage. A path’s `fit.overlap` is the intersection length of usable threads. Negative `bottomRoom` means the tip would pass the floor. `measuredFit` stays empty until the base on each side of that bolt is known. A mass or a target never certifies fit or strength.
+
+
+## Stay hardware in project version 9
+
+The nonzero hood reserve, split or fixed yoke, separate front reference F, and plug or socket interfaces use version 9. Effective length is `yokeLength`. X is `yokeLength - yokeOffset` and F is `yokeOffset`. Use `yokeWidth` for positive distance from the center plane. A fixed yoke pivots around the BB by `yokePitch`, positive toward a raised rear. `yokeRise` offsets its axis. A drive-only yoke leaves the other stay at the shell. Split settings use the left-prefixed fields.
+
+The hardware dialog measures Z outward from each hub face. In geometry fields `csInset` and `ssInset` are positive inward. On sliders body coordinates differ from axle coordinates. Use the current `hardware_fit` result and the returned trial patch. Keep model geometry in the desktop workflow. Stored triangles are optional drawing data and do not define a cutting surface.

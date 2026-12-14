@@ -9,7 +9,8 @@ import {xyz} from '../linkage/model'
 import {V,Pattern,TubeModel,Scene,activeIds,shopName} from '../types'
 import {add,sub,mul,len,pt,mid,unit,off,dist,cos,sin,clamp,O,fmt,compact} from '../math'
 import {asBuilt,X,Y,Z,axisCamera,Shell,member,transform,turn,Basis,fromBasis,color} from './model'
-import {flangeMesh} from './flange'
+import {rearHardware,visualContour} from './stayHardware'
+import {references} from './reference'
 import {wheel,fork,controls,steer,identity,crankset,annulus,pipe} from './parts'
 import {tubePaint} from '../paint'
 import type {Camera,Marker} from './Viewer'
@@ -25,7 +26,7 @@ export const viewBasis=(pose:Viewpoint):Basis=>({
  front:axisCamera(X,Y),
 })[pose]
 export type Group='bike'|'frame'|'rear'|'rolling'|'front'
-export type Show={group:Group,tires:boolean,drive:boolean,spokes:boolean,travel:number,angle:number,crank:number,active:string,labels:boolean}
+export type Show={reference?:boolean,group:Group,tires:boolean,drive:boolean,spokes:boolean,travel:number,angle:number,crank:number,active:string,labels:boolean}
 // Join both faces of the rounded plate, including the change in lateral
 // offset between bosses. The small chamfer and bolt caps are visual cues.
 function plate(shell:Shell,face:Cheek,tone:string){
@@ -61,12 +62,12 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
    const tube=s.tubes[id],tone=active===id?'#137AF5':tube.form_ok?(id.startsWith('f')?k.fork:tubePaint(k,id)):'#DE8135'
    if(!tube.form_ok||!tube.pattern_ok)invalid.push(shopName(id))
    const short=nose&&id!=='ht'&&!id.startsWith('f'),trim=short?Math.max(0,tube.length-135):0
-   const patterns=pats.filter(p=>p.id===id&&!p.issue&&(!short||p.end==='B'))
+   const patterns=pats.filter(p=>p.id===id&&(!short||p.end==='B')).map(visualContour).filter(p=>!p.issue)
    member(shell,scene,id,{tone,patterns,fitted:true,decal:id==='dt'?decal:id==='ht'?badge:undefined,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
  }
  if(badgeFocus)return {parts:shell.parts(),invalid,ids}
  if(!nose){
-   for(const pat of pats)if(pat.hood)flangeMesh(shell,pat.hood,pat.issue?'#d88727':k.accent)
+   const custom=references(shell,scene,opt.reference!==false)
    const frame=s.pose||s.motion?.unloaded,h=doc.design.linkage?.hardware
    if(frame&&h){
      for(const m of supports(scene,frame)){
@@ -158,17 +159,15 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
      for(const z of [-1,1])annulus(shell,xyz(p.R),g.rearAxle/2+9,g.rearAxle/2,z*(g.hubWidth/2+3),6,k.accent,identity,40)
      if(frame.idler)annulus(shell,xyz(p.I),Math.abs(frame.idler)*g.chainPitch/(Math.PI*2),6,g.chainLine,7,color.dark,identity,32)
    }else for(const suffix of ['','L']){
-     const a=s.tubes['cs'+suffix].a,b=s.tubes['ss'+suffix].a
      const z=(suffix?-1:1)*(g.hubWidth/2+3)
      const center=off(p.rear,0,0,z)
-     annulus(shell,p.rear,g.rearAxle/2+9,g.rearAxle/2,z,6,k.accent,identity,40)
-     for(const joint of [a,b]){
-       const toward=unit(sub(joint,center))
-       if(dist(center,joint)>g.rearAxle/2+5)shell.cylinder(add(center,mul(toward,g.rearAxle/2+5)),joint,6,k.accent,10)
+     if(!custom('dropout',suffix)){
+        annulus(shell,p.rear,g.rearAxle/2+9,g.rearAxle/2,z,6,k.accent,identity,40)
+        for(const pair of ['cs','ss'])rearHardware(shell,scene,pair+suffix,'A',center,6,k.accent)
      }
-     if(g.yoke&&(!suffix||!g.yokeDs)){
-       const start=s.tubes['cs'+suffix].b,seat=pt(-g.bbWidth*.21,0,(suffix?-1:1)*g.bbWidth*.33)
-       shell.cylinder(start,seat,9.5,k.accent,12,11)
+     if(g.yoke&&(!suffix||!g.yokeDs)&&!custom('yoke',suffix)){
+       const seat=pt(-g.bbWidth*.21,0,(suffix?-1:1)*g.bbWidth*.33)
+       rearHardware(shell,scene,'cs'+suffix,'B',seat,9.5,k.accent)
      }
    }
    for(const row of s.routes.filter(x=>x.spec.enabled&&use(x.spec.tube))){

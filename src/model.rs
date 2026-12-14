@@ -6,6 +6,7 @@ use serde::{Serialize,Deserialize};
 pub struct Design {
     #[serde(default,rename="forkBuild",skip_serializing_if="Option::is_none")] pub fork_build:Option<crate::fork::Fork>,
     #[serde(default,skip_serializing_if="Option::is_none")] pub linkage:Option<crate::linkage::Assembly>,
+    #[serde(default,rename="stayJoints",skip_serializing_if="Vec::is_empty")] pub stay_joints:Vec<crate::connections::Joint>,
     pub g: Geometry,
     #[serde(default,skip_serializing_if="BTreeMap::is_empty")] pub weights:BTreeMap<String,f64>,
     #[serde(default,skip_serializing_if="Vec::is_empty")] pub hoods:Vec<crate::hood::Hood>,
@@ -160,6 +161,19 @@ pub struct Geometry {
     pub yoke_length: f64,
     pub yoke_width: f64,
     pub yoke_rise: f64,
+    // Length includes F. A pre-machined yoke has F = 0.
+    #[serde(default)] pub yoke_offset:f64,
+    #[serde(default)] pub yoke_split:bool,
+    // With a registered part, moving a stay must not rotate the shoulder
+    // around the bottom bracket. Pitch is positive up toward the axle.
+    #[serde(default)] pub yoke_fixed:bool,
+    #[serde(default)] pub yoke_pitch:f64,
+    #[serde(default)] pub left_yoke_fixed:bool,
+    #[serde(default)] pub left_yoke_pitch:f64,
+    #[serde(default)] pub left_yoke_length:f64,
+    #[serde(default)] pub left_yoke_width:f64,
+    #[serde(default)] pub left_yoke_rise:f64,
+    #[serde(default)] pub left_yoke_offset:f64,
     pub asymmetric: bool,
     pub left_cs_x: f64,
     pub left_cs_y: f64,
@@ -416,6 +430,7 @@ impl Design{
         crate::relief::validate(self)?;
         crate::slider::validate(self)?;
         crate::hood::validate(self)?;
+        crate::connections::validate(self)?;
         let data=serde_json::to_value(g).map_err(|e|e.to_string())?;
         for (key,item) in data.as_object().unwrap(){
             if item.is_null()||item.as_f64().is_some_and(|n|n.abs()>20000.){
@@ -535,6 +550,7 @@ impl Member{
 pub struct Solved {
     #[serde(skip_serializing_if="Option::is_none")]
     pub motion:Option<serde_json::Value>,
+    #[serde(rename="stayJoints",skip_serializing_if="Vec::is_empty")] pub stay_joints:Vec<crate::connections::Fit>,
     pub weights:crate::weights::Estimate,
     pub p:BTreeMap<String,V>, pub m:BTreeMap<String,f64>,pub tubes: BTreeMap<String, Member>,
     pub issues:Vec<Issue>,

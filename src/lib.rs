@@ -35,6 +35,8 @@ pub mod saddle;
 pub mod swap;
 pub mod build_trial;
 pub mod hood;
+pub mod connections;
+pub mod reference_mesh;
 use model::Design;
 use serde_json::{Value,json};
 
@@ -43,7 +45,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
     // Design for every arm of this match, including unused commands.
     let design=||serde_json::from_value::<Box<Design>>(args["design"].clone()).map_err(|e|format!("Invalid project. {e}"));
     let moving=args["design"]["linkage"].is_object()||args["doc"]["design"]["linkage"].is_object();
-    if moving&&(matches!(cmd,"hood_trial"|"slider_range"|"fit_limits"|"stay_trials"|"fit_tail"|"frame_swap"|"travel_curve")
+    if moving&&(matches!(cmd,"hardware_fit"|"hood_trial"|"slider_range"|"fit_limits"|"stay_trials"|"fit_tail"|"frame_swap"|"travel_curve")
         ||matches!(cmd,"convert"|"miter_setups"|"guide")&&linkage::stay(args.get("id").or_else(||args.get("tube")).and_then(Value::as_str).unwrap_or(""))){
         return Err(linkage::REAR_HOLD.into())
     }
@@ -77,6 +79,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
             let index=args["row"].as_u64().filter(|n|*n>0&&*n<=24).ok_or("Choose a boss row starting at 1.")?-1;
             mounts::positions(&d,&s,index as usize,args["target"].as_f64().unwrap_or(d.g.min_gap))
         },
+        "hardware_fit"=>hood::landing::preview(&*design()?,args,true),
         "hood_trial"=>hood::preview(&*design()?),
         "slider_range"=>{let d=design()?;let s=solve::solve(&d)?;slider::preview(&d,&s,args)},
         "fit_limits"=>{let d=design()?;let s=solve::solve(&d)?;clearance::limits(&d,&s,args)},

@@ -51,6 +51,16 @@ async def run(client):
     example=dict(bike='trail',choices={'hub':'boost'},g=(await call('get_design',group='g'))['g'],
                  tubes=(await call('get_design',group='tubes'))['tubes'],measurements=solved['measurements'],
                  points=solved['points'],weights=await call('get_design',group='weights'))
+    # Exercise the same draft-only, reversible hardware workflow as the guide.
+    fixed=await call('hardware_fit',**examples['hardware_fit'])
+    assert not fixed['fits'] and len(fixed['rows'])==4
+    pad=await call('preview_flange',**examples['preview_flange'])
+    await call('patch_design',patch=pad['patch'])
+    landing=await call('hardware_fit',landing={'id':'cs','angle':2.5,'out':2,'back':12})
+    assert abs(landing['rows']['cs']['hood']['landing']['angle']-2.5)<.0001
+    assert landing['patch']['hoods'][0]['draft']
+    await call('undo_change')
+    assert not (await call('get_design',group='stayJoints'))['hoods']
     await call('compare_build',**examples['compare_build'])
     await call('new_bike',bike='trail',layout='horst')
     study=await call('get_design',group='linkage')

@@ -1994,20 +1994,58 @@
         "hardwarePoints",
         "Locate hardware points",
         "Stays  /  Joints  /  Locate hardware points",
-        "Try a practice dropout. For your own hardware, open a side drawing or an STL or OBJ mesh. Choose a projection with the part upright and mounted as it sits on the bike.",
+        "Try a practice dropout. Import a side drawing, STEP, STL or OBJ. Choose a projection that shows the part upright as installed.",
         [
           "Check the scale",
           "Set the direction of the front wheel. Mark a known span or verify the SVG size or mesh units. A circle in a vector drawing can snap to its center."
         ],
         [
           "Pick the attachment points",
-          "Pick the axle, then either stay or both. On a yoke pick the BB and the chainstay socket. Enter the measured depth separately."
+          "Mark the axle or BB and the stay centers. For STEP choose a cylinder, then a hood, plug shoulder or socket mouth. Verify depth."
         ],
         [
           "Review the change",
-          "Check the new lengths, side, clearance and bends. Apply points updates the bike. Undo restores the previous layout. The source artwork stays local."
+          "Keep 3D model saves a copy of the triangles in the bike file. Preview the fit. Check the lengths, side and bends. Undo restores the previous layout."
         ],
-        "Only dimensions transfer. Measure the flange in Dropout flange. Check the actual yoke fit by hand. Resolve any layout errors before cutting."
+        "Verify actual part dimensions in Hardware fit. Leave Keep 3D model off if the project will travel without the part geometry."
+      ],
+      [
+        "hardwareFit",
+        "Move a stay on a hood",
+        "Stays  /  Joints  /  Hardware fit",
+        "Open Hood practice. The blue chainstay and orange seatstay share a curved face. Position each tube without moving the hood.",
+        [
+          "Set the surface",
+          "Check the measured diameter, width, clock and usable arc. Use BikeCAD references preserves the imported points. A DSO-22 starter needs measurements."
+        ],
+        [
+          "Choose a landing",
+          "Select 3D landing and click the green area. Adjust the angle and distance from the hub. Find a centered landing considers the neighboring stay."
+        ],
+        [
+          "Read the footprint",
+          "Check the entire cut, edge reserve, gap and change in length. Match yoke axis moves the chainstay to line up with a locked yoke. Inspect both sides."
+        ],
+        "Check the surface against the actual part. Sampled points can miss slots. Confirm measured contacts only after checking the real fit."
+      ],
+      [
+        "hardwareEnds",
+        "Fit a plug or socket",
+        "Stays  /  Joints  /  Hardware fit  /  Yoke B",
+        "In Socket practice choose Yoke B and Section. The tube enters the bore. In Hood practice the chainstay slides over a plug.",
+        [
+          "Choose the joint",
+          "End A is at the dropout. End B is at the yoke. Use the shoulder or mouth to place the part. Square cut keeps an existing tube end fixed."
+        ],
+        [
+          "Check the full overlap",
+          "Set diameter, length or depth and gap at the stop. Compare the tightest tube section, clearance on diameter and straight length before the bend."
+        ],
+        [
+          "Confirm both ends",
+          "Verify the axis, stock and opposite end. Review the 3D cutaway. Trial PDF gives the current hardware sheets. Apply changes saves the edit to the design."
+        ],
+        "A plug or socket needs a square cut here. Verify the required clearance, overlap and stop on the real hardware. Check every draft before printing for the bench."
       ]
     ]
   ]

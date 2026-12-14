@@ -14,6 +14,7 @@ import {tubePaint} from './paint'
 import {Logo,hasLogo,hasBadge} from './Decal'
 import {SideBadge} from './Badge'
 import {fittedSide,sideOrder} from './scene/side'
+import {RearParts,hasRearParts} from './RearParts'
 function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id:string,mark:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
  const a=xy(t.a),b=xy(t.b),d=angle(sub(b,a)),v=unit(perp(sub(b,a))),av=mid(a,b)
  const height=Math.max(1,(t.stations[0].h+t.stations.at(-1)!.h)/2)
@@ -264,6 +265,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
  const drive=full&&layers.drive&&g.bbPresent
  const ids=activeIds(doc.design,s).filter(k=>!k.startsWith('f')||layers.fork)
  const line='#607695'
+ const measured=hasRearParts(scene)
  const crankSolution=crank==null?s:{...s,p:{...p,pedal:vec(crank,g.crank),pedalL:vec(crank+180,g.crank)}}
  const part=(key:string)=>pick?{onClick:(e:React.MouseEvent)=>{e.stopPropagation();pick(key)},className:'tubeSelectable','data-part':key}:{}
  const tube=(id:string)=>ids.includes(id)?<TubeSurface key={id} t={s.tubes[id]} c={tubePaint(k,id)} id={uid+'-t-'+id} mark={k} selected={selected===id} onPick={pick} mode={mode}/>:null
@@ -284,9 +286,10 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
   {full&&layers.fork&&layers.brakes&&<Brake scene={scene} front={front} isFront/>}
   {collar&&<g {...part('post')}><Saddle scene={scene} c={collar}/></g>}
   {layers.frame&&<>
-   {g.asymmetric&&<g opacity=".55">{tube('ssL')}{tube('csL')}</g>}
+   {(g.asymmetric||g.yokeSplit)&&!s.motion&&<g opacity=".55">{g.asymmetric&&tube('ssL')}{tube('csL')}</g>}
+   {measured&&<g {...part('dropout')}><RearParts scene={scene} ink={ink}/></g>}
    {sideOrder(g).slice(2).map(tube)}
-   {!s.motion&&g.yoke&&(ink?<At p={p.csB} a={angle(sub(O,p.csB))}><rect x={-15.5} y={-15.5} width={dist(xy(p.csB),O)+31} height={31} rx={15.5} fill="white" stroke="#38475a" strokeWidth={1.5}/></At>:<Line a={p.csB} b={O} w={31} c={k.accent}/>)}
+   {!s.motion&&!measured&&g.yoke&&(ink?<At p={p.csB} a={angle(sub(O,p.csB))}><rect x={-15.5} y={-15.5} width={dist(xy(p.csB),O)+31} height={31} rx={15.5} fill="white" stroke="#38475a" strokeWidth={1.5}/></At>:<Line a={p.csB} b={O} w={31} c={k.accent}/>)}
    {!s.motion&&g.enableCSBridge&&<Disc p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
    {!s.motion&&g.enableSSBridge&&<Disc p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
    {layers.extras&&s.routes.map((r,i)=>r.spec.enabled&&<FittingDrawing key={i} p={r} ink={ink}/>)}
@@ -295,7 +298,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
     <Disc r={doc.design.tubes.bb.h/2} fill={ink?'#fff':tubePaint(k,'bb')} stroke={ink?line:shade(k.frame,-.34)} w={2.2}/>
     <Disc r={doc.design.tubes.bb.h/2-doc.design.tubes.bb.wall} stroke={ink?line:k.accent} w={2.4}/>
    </g>}
-   {s.motion?<g {...part('linkage')}><LinkageArt scene={scene} ink={ink} uid={uid+'-link'}/></g>:<At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k} ink={ink}/></At>}
+   {s.motion?<g {...part('linkage')}><LinkageArt scene={scene} ink={ink} uid={uid+'-link'}/></g>:measured?<g {...part('dropout')}><RearParts scene={scene} ink={ink} front/></g>:<At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k} ink={ink}/></At>}
   </>}
   {collar&&layers.frame&&<g {...part('post')}><FrameCollar c={collar} uid={uid}/></g>}
   {full&&layers.cables&&<CableArt scene={scene} front={front} layers={layers}/>}

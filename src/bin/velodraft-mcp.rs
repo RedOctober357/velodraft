@@ -24,8 +24,20 @@ fn tools()->Value{
     let choices=json!({"type":"object","description":"Standard IDs, grouped by front, rear (both use wheel IDs), hub, shell, fork, crank, gearing, post, brake, headset, hanger, bar, stem.","additionalProperties":{"type":"string"}});
     let pad=json!({"type":"object","additionalProperties":false,"properties":{
         "id":{"type":"string","enum":["cs","csL","ss","ssL"]},"od":{"type":"number"},"width":{"type":"number"},"inner":{"type":"number"},
-        "x":{"type":"number"},"y":{"type":"number"},"clock":{"type":"number"},"arc":{"type":"number"},"thickness":{"type":"number"},"draft":{"type":"boolean"}},
+        "x":{"type":"number"},"y":{"type":"number"},"clock":{"type":"number"},"arc":{"type":"number"},"thickness":{"type":"number"},"reserve":{"type":"number","minimum":0,"maximum":100},"draft":{"type":"boolean"}},
         "required":["id","od","width","inner","x","y","clock","arc","thickness"]});
+    let joint=json!({"type":"object","additionalProperties":false,"required":["id","end","kind","datum"],"properties":{
+        "id":{"enum":["cs","csL","ss","ssL"]},"end":{"enum":["A","B"],"description":"A dropout or B chainstay yoke."},
+        "kind":{"enum":["plug","socket"]},"datum":{"enum":["cut","part"],"description":"cut preserves the tube end. part identifies the plug shoulder or socket mouth."},
+        "diameter":{"type":"number","minimum":0,"maximum":300,"description":"Measured plug OD or socket ID, zero if unknown."},
+        "depth":{"type":"number","minimum":0,"maximum":300,"description":"Full projection or depth to stop."},
+        "gap":{"type":"number","minimum":0,"maximum":300},"wall":{"type":"number","minimum":0,"maximum":100},
+        "tubeLimit":{"type":"number","minimum":0,"maximum":300,"description":"Measured minimum tube ID for plug, maximum OD for socket. Zero uses modeled profile."},
+        "axis":{"type":"object","additionalProperties":false,"required":["elevation","splay"],"properties":{
+            "elevation":{"type":"number","minimum":-180,"maximum":180,"description":"Up from forward at A or up from rearward at B."},
+            "splay":{"type":"number","exclusiveMinimum":-90,"exclusiveMaximum":90,"description":"Positive outward on either side. Omit axis to follow the tube."}}},
+        "name":{"type":"string","maxLength":100},"draft":{"type":"boolean","default":true,"description":"Keep true until the physical part and axis are verified."}
+    }});
     let reliefs=json!({"type":"array","maxItems":32,"items":{"type":"object","additionalProperties":false,"properties":{
         "tube":{"type":"string","enum":["cs","csL","ss","ssL"]},"enabled":{"type":"boolean"},"fromB":{"type":"boolean"},
         "outside":{"type":"boolean"},"widthMode":{"type":"boolean"},"offset":{"type":"number","minimum":0,"maximum":10000},
@@ -51,7 +63,7 @@ fn tools()->Value{
         "properties":{"frontBrake":line,"brake":line,"shift":line,"dropper":line,"power":line}});
     let patch=json!({"type":"object","additionalProperties":false,
         "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
-        "properties":{"forkBuild":{"type":["object","null"],"description":"Custom rigid fork. Set kind to unicrown, segmented or socket. Empty object starts a unicrown at the drawn length. Null removes fabrication. Use fork_setup for inputs, measures and warnings."},"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Use arm_study for hardware.members. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"cables":cables,"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object","description":"Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees."},"name":s,"revision":s,"notes":s}});
+        "properties":{"forkBuild":{"type":["object","null"],"description":"Custom rigid fork. Set kind to unicrown, segmented or socket. Empty object starts a unicrown at the drawn length. Null removes fabrication. Use fork_setup for inputs, measures and warnings."},"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Use arm_study for hardware.members. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"cables":cables,"stayJoints":{"type":"array","maxItems":6,"items":joint,"description":"Whole list. Use hardware_fit first. Do not duplicate a hood at this end."},"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object","description":"Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees."},"name":s,"revision":s,"notes":s}});
     let mut out=vec![];
     let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
         out.push(json!({"name":name,"description":desc,
@@ -72,7 +84,7 @@ fn tools()->Value{
     add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
     add("list_projects","List .velo and .bcad files inside the dedicated local AI projects folder.",json!({}),&[],true);
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
-    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","cables","reliefs","hoods","style","notes","hardware","linkage","forkBuild","all"]},"tube":tube}),&[],true);
+    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","cables","reliefs","hoods","stayJoints","style","notes","hardware","linkage","forkBuild","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return solved measurements, coordinates, fabrication estimates and issues. Omit keys for tube lengths. Chord is joint-to-joint straight line. Developed follows bends. TipToTip and miterToMiter span longest and deepest edges along the tube. A single notch uses rootToEnd. Empty receivers use end datums. Request bend_schedule for rough stock with allowances. Custom movingTubes use actual joint letters, with roughCut rounded up at the tail only. Use arm_study for detailed targets.",json!({"keys":{"type":"array","items":s}}),&[],true);
     add("preview_reliefs","Preview circular reliefs in the leveled plan of each stay. Offset follows the chosen edge from dropout A or front joint B. Size is diameter unless widthMode uses chord width. Returns the complete reliefs patch. No structural or clearance credit.",json!({"add":reliefs}),&[],true);
@@ -112,6 +124,13 @@ fn tools()->Value{
         "face":{"enum":["bottom","middle","top"]},"extension":{"type":"number","minimum":-500,"maximum":500},"normal":{"type":"number","minimum":-500,"maximum":500}}),&[],true);
     add("preview_die_setup","Preview dies, linked shop corrections and resulting clearances. Provide die IDs in A-to-B order, or useDefaults to try saved assignments. Omit both for current links. No changes until you apply the returned patch.",json!({"tube":tube,"dies":{"type":"array","maxItems":3,"items":s},"useDefaults":{"type":"boolean"},"reverse":{"type":"boolean"},"lead":{"type":"number","minimum":0,"maximum":2000},"extra":{"type":"number","minimum":0,"maximum":2000},"fromTips":{"type":"boolean"},"reserve":{"type":"number","minimum":0,"maximum":500},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
     add("bend_schedule","Get bend starts on flat stock, straight feeds, clocking and rotation. Give dieClock in degrees clockwise from 12, looking from the feed end. Lead and extra are minimum allowances in mm from the selected datum. With fromTips false the blank extends to cover both tips. Use actual lead and extra. Total is exact, cutLength rounds rough stock up to 0.01 mm. Placement checks butt retention with optional minimum reserve in mm. Shell lengths are fixed. Do not cut provisional records.",json!({"tube":tube,"reverse":{"type":"boolean"},"lead":{"type":"number"},"extra":{"type":"number"},"fromTips":{"type":"boolean"},"reserve":{"type":"number","minimum":0,"maximum":500},"dieClock":{"type":"number","minimum":0,"maximum":360}}),&["tube"],true);
+    add("hardware_fit","Inspect hardtail plug and socket fit, fixed body X/Y/Z, hood contact and usable margins. Returns cut, face and stop points with holds. Optional landing moves the actual centerline on a saved hood in a private trial, returning a draft patch. Verify the real geometry before changing dimensions.",json!({"landing":{"type":"object","additionalProperties":false,"required":["id"],"properties":{
+        "id":{"enum":["cs","csL","ss","ssL"]},"angle":{"type":"number","description":"Degrees above the forward body axis."},
+        "out":{"type":"number","description":"Millimeters outward from the hub face."},
+        "back":{"type":"number","minimum":0,"maximum":300,"description":"Reference distance behind the surface along the stay."},
+        "matchYoke":{"type":"boolean","description":"Find a chainstay landing that matches the actual terminal straight to the fixed plug or socket. Set yokeFixed and a measured axis first. Use only with id and optional back."},
+        "center":{"type":"boolean","description":"Try to maximize the minimum margin on this stay. Recheck the other side and all clearances."}
+    }}}),&[],true);
     add("preview_flange","Check the finite width and arc of a stay dropout pad. X along the fixed body, Y above. Inner edge measured outward from hub face. Clock is the arc midpoint in degrees CCW from forward. Returns a draft patch for review.",json!({"pad":pad,"mirror":{"type":"boolean"}}),&["pad"],true);
     add("stay_slayer","Paired Cobra Stay Slayer layouts on a vertical spindle. Dummy axle and pinned vise by default. Millimeters. scale is pointer to dummy axle center or to tip rod center. Positive raise lifts A. Positive screenX places the spindle to the right of level zero, with the table moving the opposite way. Confirm fixture dimensions and all holds. Measurements do not change the bike.",json!({"rod":{"type":"boolean"},"pinned":{"type":"boolean"},"left":{"type":"boolean"},"flip":{"type":"boolean"},"driveDown":{"type":"boolean"},"rodOd":{"type":"number"},"post":{"type":"number"},"inset":{"type":"number"},"forward":{"type":"number"},"plate":{"type":"number"},"station":{"type":"number"}}),&[],true);
     add("miter_setups","Paired Bridgeport setup data with positive included and off-square angles, free-stock direction, cutter passes, holeSaw and clock positions. Exact diameter in mm, taper gives min/max contact OD with hand filing, profile has no matching round saw, null means hold. Trial shows the effective taper setup, axial cleanup estimate and selected hole saw. Default metric rounds the midpoint down to whole mm. rack uses measured diameters in mm. passOrder steps start at firstEnd (A by default) and keep relief after the primary pass. A swap changes viewpoint before any roll. A null roll means initial or unresolved.",json!({"tube":tube,"firstEnd":{"type":"string","enum":["A","B"]},"saws":{"type":"object","properties":{"mode":{"type":"string","enum":["metric","inch","midpoint","minimum","rack"]},"rack":{"type":"array","items":{"type":"number"}}}}}),&["tube"],true);
@@ -132,6 +151,7 @@ fn describe()->Value{
     "hubWidth":"rear dropout spacing. hub preset boost sets rear 148 and front 110."},
     "bridges":"g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
     "tubes":"tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. cbr and sbr are round stay bridges, end A drive and B non-drive. Set all four OD fields together. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
+    "stayJoints":"Complete list of plugs and sockets. Read hardware_fit and get_design group stayJoints first. End A is a dropout, B is a chainstay yoke. Use draft true and measured values. When the reference is the finished tube end never add insertion depth again.",
     "hoods":"Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
     "headBadge":"Use preview_changes with patch.style.badgeSvg for a separate head tube design. Check headBadge and review from the front. Do not replace the down tube graphic.",
     "downTubeDecal":"For a user-supplied logo, read the SVG as text in the client. Use preview_changes with patch.style.decalSvg and decalHeight. The read-only preview returns downTubeDecal with the artboard width and height. For original colors choose decalMode original. Use ink for the lettering color or text to keep the logo and switch to the wordmark. Null decalSvg removes it. Check clipping in Finish before making a transfer.",
@@ -157,6 +177,10 @@ fn compare(a:&Value,b:&Value,args:&Value,live:Option<&(String,String)>)->Result<
         }}
     }
     let mut result=json!({"changed":diff,"result":brief(b)?});
+    if !b["design"]["linkage"].is_object()&&(!s.stay_joints.is_empty()||b["design"]["hoods"].is_array()||!base.stay_joints.is_empty()){
+        let d:Design=serde_json::from_value(b["design"].clone()).map_err(|e|e.to_string())?;
+        result["hardwareFit"]=velodraft::hood::landing::study(&d,&s,false)?;
+    }
     let finish=&b["style"];
     if ["decalArt","decalMode","decalHeight","decalOffset","decalAngle","ink"].iter()
         .any(|k|a["style"][*k]!=finish[*k]){
@@ -245,7 +269,7 @@ impl State{
 
 
         if doc["design"]["linkage"].is_object()&&(
-           matches!(name,"preview_reliefs"|"preview_flange"|"stay_slayer"|"slider_range"|"fit_limits"|"travel_curve"|"frame_swap"|"preview_stay_joint"|"preview_stay_tail")
+           matches!(name,"hardware_fit"|"preview_reliefs"|"preview_flange"|"stay_slayer"|"slider_range"|"fit_limits"|"travel_curve"|"frame_swap"|"preview_stay_joint"|"preview_stay_tail")
            ||matches!(name,"preview_die_setup"|"bend_schedule"|"miter_setups"|"export_guide"|"preview_tube_profile")&&velodraft::linkage::stay(a["tube"].as_str().unwrap_or(""))){
             return Err(velodraft::linkage::REAR_HOLD.into())
         }
@@ -263,6 +287,8 @@ impl State{
                 "tubes"=>if let Some(key)=a["tube"].as_str(){
                     Ok(json!({"tube":key,"profile":doc["design"]["tubes"].get(if matches!(key,"fbL"|"fcL"){&key[..2]}else{key}).ok_or("Select an available tube.")?}))
                 }else{Ok(json!({"tubes":doc["design"]["tubes"]}))},
+                "stayJoints"=>Ok(json!({"stayJoints":doc["design"].get("stayJoints").cloned().unwrap_or(json!([])),
+                    "hoods":doc["design"].get("hoods").cloned().unwrap_or(json!([])),"socketSource":doc["hardware"]["socket"]})),
                 "hoods"=>Ok(json!({"hoods":doc["design"].get("hoods").cloned().unwrap_or(json!([]))})),
                 "reliefs"=>Ok(json!({"reliefs":doc["design"].get("reliefs").cloned().unwrap_or(json!([]))})),
                 "cables"=>Ok(json!({"cables":doc["design"].get("cables").cloned().unwrap_or(json!({})), "routes":doc["design"].get("routes").cloned().unwrap_or(json!([]))})),
@@ -303,7 +329,7 @@ impl State{
                        "cutDepthA":(valid&&ma).then_some(t.stock_plan.deep_a-t.trim_a),"cutDepthB":(valid&&mb).then_some(t.stock_plan.deep_b-t.trim_b)});
                 }
                 let moving=arms::lengths(s.motion.as_ref());
-                Ok(json!({"measurements":values,"points":s.p,"tubes":members,"movingTubes":moving,"mounts":s.mounts,"routes":s.routes,"reliefs":s.reliefs,"issues":s.issues}))
+                Ok(json!({"measurements":values,"points":s.p,"tubes":members,"movingTubes":moving,"stayJoints":s.stay_joints,"mounts":s.mounts,"routes":s.routes,"reliefs":s.reliefs,"issues":s.issues}))
             },
             "fork_setup"=>{
                 let mut settings=shop_tools::source(self.live.as_ref())?;
@@ -415,6 +441,10 @@ impl State{
             "propose_changes"=>{
                 let (window,token)=self.live.as_ref().ok_or("Use read_open_bike before editing to identify the destination window.")?;
                 propose(window,token,doc,arg("summary")?)
+            }
+            "hardware_fit"=>{
+                let d:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
+                velodraft::hood::landing::preview(&d,a,false)
             }
             "preview_flange"=>{
                 let mut pad:velodraft::hood::Hood=serde_json::from_value(a["pad"].clone()).map_err(|e|e.to_string())?;

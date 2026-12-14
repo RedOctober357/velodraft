@@ -4,7 +4,7 @@ import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projectio
 import {startingFit,FitOptions} from './fitMath'
 import {compact} from './math'
 import {fileKey} from './bench'
-export type Modal='sections'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwarePoints'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
+export type Modal='sections'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={hasGuide?:boolean,hasExamples?:boolean,exercises?:string[],collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={tubeProfile?:import('./SectionEditor').TubeOffer,component?:import('./customParts').CustomPart,id:string,window:string,note:string,token:string,doc:Doc}
@@ -65,17 +65,18 @@ export function useStudio(state:Boot,first:Bundle){
     const s=await solveDesign(doc)
     commit({doc,s},record)
  }
- const patch=(values:Patch,record=true,expected?:Doc)=>action(async()=>{
+ const patch=(values:Patch,record=true,expected?:Doc,local?:Partial<Drawing>)=>action(async()=>{
    const previous=ref.current.doc
    if(expected&&previous!==expected)throw Error('The drawing changed. Check the proposal again before applying it.')
    let next:Doc
-   if(values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.choices||values.hoods||values.reliefs||values.cables||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||['ring','ring2','ring3'].includes(k))){
+   if(values.g&&(previous.design.hoods?.length||previous.design.stayJoints?.length)||values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.choices||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||k.toLowerCase().includes('yoke')||['ring','ring2','ring3'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})
    }else{
     const {g,style,...rest}=values
     next={...previous,...rest,design:{...previous.design,g:{...previous.design.g,...g}},style:{...previous.style,...style}}
    }
-   if(values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
+   if(local)next={...next,drawing:{...next.drawing,...local}}
+   if(values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.stayJoints||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
  })
  const geo=(v:Partial<G>,record=true)=>patch({g:v},record)
@@ -206,7 +207,8 @@ export function useStudio(state:Boot,first:Bundle){
  })
  return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
  model,setModel,view,setView,focus,setFocus,modal,setModal:(name?:Modal)=>{
-  if(doc.design.linkage&&name&&['sag','limits','fitStay','slayer','flange','hardwarePoints','pairReview','jointFit','slider','reliefs'].includes(name)){go('Suspension');return}
+  if(doc.design.linkage&&name&&['sag','limits','fitStay','slayer','flange','hardwareFit','hardwarePoints','hardwareModels','pairReview','jointFit','slider','reliefs'].includes(name)){go('Suspension');return}
+  if(name==='flange'&&doc.design.stayJoints?.some(j=>j.end==='A')){setEnd('A');setModal('hardwareFit');return}
   setModal(name)
  },message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
  savedVersion:saved.current,snapshot,previewSaved:(expected:Doc,saved:Scene,reference:string)=>action(()=>{if(ref.current.doc!==expected)throw Error('The drawing changed. Select the reference again.');setSnapshot({...saved,reference});setGhost(true)}),ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,

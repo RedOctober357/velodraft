@@ -84,7 +84,15 @@ pub fn apply(doc:&Value,category:&str,file:&str)->Result<Value,String>{
     }
     if !current["hardware"]["installed"].is_object(){current["hardware"]["installed"]=json!({})}
     current["hardware"]["installed"][category]=json!(name);
-    if category=="REARDROPOUTS"{current["hardware"]["dropout"]=imported.hardware["dropout"].clone();}
+    if category=="REARDROPOUTS"{
+        current["hardware"]["dropout"]=imported.hardware["dropout"].clone();
+        current["hardware"]["socket"]=imported.hardware["socket"].clone();
+        for key in ["hoods","stayJoints"]{
+            if let Some(rows)=current["design"][key].as_array_mut(){
+                for r in rows{if key=="hoods"||r["end"]=="A"{r["draft"]=json!(true);}}
+            }
+        }
+    }
     project::normalize(current)
 }
 
@@ -103,7 +111,7 @@ pub fn merge_component(doc:&mut Value,source:&Value,category:&str)->Result<(),St
         "PEDALS"=>("pedalStack pedalWidth",""),
         "SADDLE"=>("saddleDepth saddleLength saddleTilt saddleShift saddleRails saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLimits saddleMinSlide saddleMaxSlide",""),
         "SEATPOST"=>("postDia postLength postSetback postType postTravel postShim postStack","post"),
-        "REARDROPOUTS"=>("csEndX csEndY csInset ssEndX ssEndY ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset dropoutType",""),
+        "REARDROPOUTS"=>("csEndX csEndY csInset ssEndX ssEndY ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset dropoutType sliderModel sliderAxis sliderLift sliderTravel sliderPosition",""),
         "FRONTDISCBRAKE"=>("frontRotor frontRotorBolts","brake"),
         "REARDISCBRAKE"=>("rearRotor rearRotorBolts","brake"),
         "FRONTBRAKE"|"REARBRAKE"=>("","brake"),

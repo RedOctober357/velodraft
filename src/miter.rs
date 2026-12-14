@@ -171,6 +171,9 @@ pub fn pattern(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize)->Optio
     pattern_with_saws(data,sol,id,end_b,samples,&Value::Null)
 }
 pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize,saws:&Value)->Option<Pattern>{
+    pattern_pass(data,sol,id,end_b,samples,saws,true)
+}
+fn pattern_pass(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize,saws:&Value,neighbors:bool)->Option<Pattern>{
     let m=sol.tubes.get(id)?;
     let (a,b)=if crate::fork::member(id){crate::fork::targets(data,id)}else{targets(&data.g,id)};
     let mut hood=if !end_b{crate::hood::Report::new(data,sol,id)}else{None};
@@ -298,6 +301,14 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
     let mut setups=vec![primary.setting(surf.local,dir,normal,lateral,end,into)];
     if let Some(ref mut pad)=hood{
         if let Some(why)=pad.finish(samples){issue=Some(why)}
+        if neighbors&&pad.count==samples
+            &&let Some(second)=crate::hood::neighbor::other(data,pad)
+            &&let Some(peer)=pattern_pass(data,sol,second,false,samples,&Value::Null,false).and_then(|p|p.hood){
+            pad.neighbor=crate::hood::neighbor::compare(pad,&peer,samples);
+            if issue.is_none()&&pad.neighbor.as_ref().is_some_and(|n|n.overlap){
+                issue=Some("Stay footprints touch or overlap on the same hood. Separate the chainstay and seatstay landings.".into());
+            }
+        }
     }
     if !m.form_ok || target.is_some_and(|m|!m.form_ok) {issue=Some(if bridge{"Check both stays and bridge placement before making a wrap."}else{"Fix this tube's bends before making a wrap."}.into())}
     if let Some((key,other_surf))=second{
@@ -318,7 +329,10 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
         issue=Some("The cut needs material beyond the defined taper. Check the stock profile and joint position.".into())
     }
     if issue.is_none()&&hood.as_ref().is_some_and(|p|p.spec.draft){
-        issue=Some("Draft flange. Confirm measurements in Stays → Joints → Dropout flange.".into())
+        issue=Some("Draft flange. Confirm measurements in Stays → Joints → Hardware fit.".into())
+    }
+    if issue.is_none()&&sol.stay_joints.iter().any(|f|f.spec.id==id&&!f.holds.is_empty()){
+        issue=Some("Resolve the opposite plug or socket in Stays → Joints → Hardware fit before cutting.".into())
     }
     if into=="tt"&&!data.g.top_present{issue=Some("The top tube is absent. Choose an installed receiver for the seatstays.".into())}
     if m.stock_origin.is_some()&&(

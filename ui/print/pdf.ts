@@ -26,8 +26,12 @@ async function fonts(pdf:PDFDocument){
  return {plain:await load(plain),bold:await load(bold),mono:await load(mono)}
 }
 type Assets=Awaited<ReturnType<typeof fonts>>
-const symbols:Record<string,string>={'→':'->','←':'<-','↑':'UP','↓':'DOWN','↔':'to','⌀':'Ø','−':'-','×':'x','′':"'",'″':'"','≥':'>=','≤':'<=','°':' deg','•':'·','…':'...','–':'-','—':'-','’':"'",' ':' ',' ':' ','“':'"','”':'"','Δ':'Delta','≈':'~','₁':'1','₂':'2','µ':'u','±':'+/-','π':'pi'}
-export const normalText=(str:string,set:Set<number>)=>Array.from(str).map(c=>set.has(c.codePointAt(0)!)?c:(symbols[c]??c.normalize('NFKD').replace(/[^ -~]/g,''))||'?').join('')
+const symbols:Record<string,string>={'⁄':'/','→':'->','←':'<-','↑':'UP','↓':'DOWN','↔':'to','⌀':'Ø','−':'-','×':'x','′':"'",'″':'"','≥':'>=','≤':'<=','°':' deg','•':'·','…':'...','–':'-','—':'-','’':"'",' ':' ',' ':' ','“':'"','”':'"','Δ':'Delta','≈':'~','₁':'1','₂':'2','µ':'u','±':'+/-','π':'pi'}
+// Unicode compatibility decomposition uses U+2044. Stripping that slash
+// turns a 1 3/8 inch cutter into "138". Spell mixed fractions explicitly.
+export const fractions=(s:string)=>s.replace(/[¼½¾⅐-⅞]/g,(c,i)=>
+ (i&&/[0-9]/.test(s[i-1])?' ':'')+c.normalize('NFKD').replace('⁄','/'))
+export const normalText=(str:string,set:Set<number>)=>Array.from(fractions(str)).map(c=>set.has(c.codePointAt(0)!)?c:(symbols[c]??c.normalize('NFKD').replace(/[^ -~]/g,''))||'?').join('')
 function draw(q:Sheet,page:PDFPage,fonts:Assets,ox=0,oy=0,k=1){
  const height=page.getHeight()
  const X=(x:number)=>(ox+x*k)*mm,Y=(y:number)=>height-(oy+y*k)*mm

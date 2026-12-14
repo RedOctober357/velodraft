@@ -1,6 +1,6 @@
 # Coverage and workshop checks
 
-[RC19 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[RC20 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
 
@@ -114,6 +114,8 @@ Single circular reliefs on chainstays and seatstays can be positioned from eithe
 ## Joint checks
 
 For a held cut the inspection view fixes the single stripe at 12 and reads into the selected end. The double stripe appears at 3 on A and 9 on B. A mill setup can require a different orientation. Each marked sector spans a set of unsuccessful samples, including half a sample at each boundary. The model uses 720 evenly spaced parameter samples and measures along the actual round or elliptical section at the joint datum. Reported distances follow the rim. They are not axial cut depth, weld contact area or a gap in millimeters. Unresolved bends, draft parts and absent receivers can prevent a map.
+
+[Custom hardware](custom-hardware.md) covers hardtail stay ends. Register a drawing or model at the axle or BB. Round hoods accept a movable landing and a sampled cylindrical miter. Plugs and sockets use a physical square cut with insertion and section checks. Only contacts on one shared cylinder are compared for footprint overlap. Reference triangles can flag a sampled miss, but cannot certify material between points, load capacity, welding allowance or collision-free travel. The desktop supports STEP face selection. Arbitrary freeform cutting surfaces and positioning separate models on moving suspension arms remain open.
 
 The stay search compares attachment positions with the original dropout coordinates, die radii and section dimensions. It can move the roots inward or shift the seatstay along its receiver. It does not substitute a modeled yoke, edit dropout hardware, change the actual stock or size unknown tabs. A shared root can move independent stays together. In feed mode a straight feed can change. Point mode preserves corner offsets but can change bend angles. The solver evaluates both sides again, including end contours and estimates for tire, chainring and cranks. A conservative center plane check screens the uncut stay at the sampled stations. The search has finite range and may miss possibilities requiring other edits.
 

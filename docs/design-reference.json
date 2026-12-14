@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.19"
+    "version": "1.0.0-rc.20"
   },
   "inputs": {
     "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
@@ -76,6 +76,7 @@
     "reliefs": "Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "routes": "Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. Use service bottle only with kind boss. For rows, repeat with the required pitch and use (360 - clock) mod 360 for opposite stays. ST ports and bosses reduce available post insertion unless flush is measured.",
     "shifting": "Use list_standards gearing. g.shiftControl is mechanical, wireless, wired (a connection to the rear), unknown, or none for a single cog. Select Full Mount with choices.hanger=full. Use udh or a hanger for conventional models. An explicit control change can use mechModel set to the empty string for a custom build. Review active service=shift guides on wireless builds before setting enabled to false. Keep other services as drawn.",
+    "stayJoints": "Complete list of plugs and sockets. Read hardware_fit and get_design group stayJoints first. End A is a dropout, B is a chainstay yoke. Use draft true and measured values. When the reference is the finished tube end never add insertion depth again.",
     "tubeDrawings": "Read the exact drawing using a PDF-aware client. Send only dimensions, page and source to preview_tube_profile, in mm from the named physical end. Include all intermediate section locations, h in the side plane and w across the frame. Report missing callouts instead of guessing. Butts follow source order. Crop always references A. Inspect the result, then propose_tube_profile for a human decision. No downloads or automatic library changes.",
     "tubes": "tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. cbr and sbr are round stay bridges, end A drive and B non-drive. Set all four OD fields together. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
     "units": "mm, degrees, grams for frameMass (pre-cut tube estimate), bareFrameMass, componentMass and completeBikeMass. Coordinates from BB, X forward, Y up, Z right/drive.",
@@ -1634,6 +1635,12 @@
       "leftSsInset": -9.0,
       "leftSsX": 8.0,
       "leftSsY": 16.0,
+      "leftYokeFixed": false,
+      "leftYokeLength": 120.0,
+      "leftYokeOffset": 0.0,
+      "leftYokePitch": 0.0,
+      "leftYokeRise": 0.0,
+      "leftYokeWidth": 48.0,
       "legacyRingProfile": false,
       "lowerBore": 56.0,
       "lowerExt": 41.0,
@@ -1775,8 +1782,12 @@
       "wristRise": 24.0,
       "yoke": false,
       "yokeDs": false,
+      "yokeFixed": false,
       "yokeLength": 120.0,
+      "yokeOffset": 0.0,
+      "yokePitch": 0.0,
       "yokeRise": 0.0,
+      "yokeSplit": false,
       "yokeWidth": 48.0
     },
     "tubes": {

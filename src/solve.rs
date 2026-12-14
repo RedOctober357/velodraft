@@ -42,7 +42,7 @@ pub fn solve(data:&Design)->Result<Solved,String>{
 }
 pub fn with_parts(data:&Design,choices:&serde_json::Value)->Result<Solved,String>{
     data.validate()?;
-    if data.version()==3{return crate::sections::solve(data,choices)}
+    if data.fork_build.is_some()||data.tubes.values().any(|t|!t.sections.is_empty()){return crate::sections::solve(data,choices)}
     pass(data,choices)
 }
 pub(crate) fn pass(data:&Design,choices:&serde_json::Value)->Result<Solved,String>{
@@ -316,6 +316,7 @@ pub(crate) fn pass(data:&Design,choices:&serde_json::Value)->Result<Solved,Strin
     crate::fork::build(data,&mut out)?;
     miter::lengths(data,&mut out);
     crate::stock::evaluate(data,&mut out);
+    crate::connections::evaluate(data,&mut out);
     crate::fork::finish(data,&mut out);
     crate::mounts::evaluate(data,&mut out);
     crate::routes::evaluate(data,&mut out);
@@ -375,13 +376,21 @@ pub(crate) fn rebuild_stays(data:&Design,out:&mut Solved){
         let line_origin=cs_axis.perp()*g.cs_shift;
         let yoke=g.yoke&&(!left||!g.yoke_ds);
         let cs_surface=if g.bb_present&&g.cs_datum=="surface"{leg(data.tubes["bb"].h/2.,g.cs_shift)}else{0.};
-        let cs_end=if yoke{line_origin-cs_axis*g.yoke_length+cs_axis.perp()*g.yoke_rise+Z*(side*g.yoke_width)}
+        let (length,rise,width)=if left&&g.yoke_split{
+            (g.left_yoke_length,g.left_yoke_rise,g.left_yoke_width)
+        }else{(g.yoke_length,g.yoke_rise,g.yoke_width)};
+        let cs_end=if yoke{
+            let (base,axis)=crate::connections::fixed_pitch(g,left)
+                .map_or((line_origin,cs_axis),|pitch|(O,unit(-pitch)));
+            base-axis*length+axis.perp()*rise+Z*(side*width)
+        }
                    else{line_origin-cs_axis*cs_surface+Z*(side*g.cs_root)};
         let ss_end=root+Z*(side*z);
         for (part,start,end) in [("cs",a,cs_end),("ss",b,ss_end)]{
             let id=if left{format!("{part}L")}else{part.into()};
             let prof=if independent{data.tubes.get(&id).unwrap_or(&data.tubes[part])}else{&data.tubes[part]};
-            let member=build(&id,start,end,prof,g,&mut out.issues);
+            let member=crate::connections::build_stay(data,&id,prof,start,end,out);
+            let (start,end)=(member.a,member.b);
             let plane=(end-start).side().norm();
             let mark=(start-rear).dot(plane);
             out.set(&format!("{id}Origin"),mark);
@@ -395,7 +404,7 @@ pub(crate) fn rebuild_stays(data:&Design,out:&mut Solved){
     if !g.yoke&&g.cs_root+data.tubes["cs"].w2/2.>g.bb_width/2.+1.{
         out.warn("cs","The chainstay extends beyond the BB shell face. Check shell width and lateral position.")
     }
-    if g.yoke&&g.yoke_length+5.>out.m["chainstay"]{
+    if g.yoke&&(g.yoke_length+5.>out.m["chainstay"]||(!g.yoke_ds&&g.yoke_split&&g.left_yoke_length+5.>out.m["chainstay"])){
         out.error("cs","The yoke reaches the rear axle. Shorten the yoke or lengthen the rear center.")
     }
 }

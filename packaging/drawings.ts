@@ -34,6 +34,7 @@ import {armPacket} from '../ui/print/armTraveler'
 import {newJob,prepareJob} from '../ui/jobs'
 import {armNeed,rackPlan,newLot,stockCSV} from '../ui/rack'
 import {guideNote} from '../ui/shop'
+import {hardwareSheets} from '../ui/print/hardware'
 import {guideArchive} from '../ui/guideKit'
 import {guideJob} from '../ui/print/packet'
 import {zipSync,strToU8} from 'fflate'
@@ -103,6 +104,16 @@ async function build(){
    await save('Open-rocker.dxf',rockerDxf(opened).file())
    await save('Open-rocker.csv',csv(rockerTable(ctxOpen,opened)))
    await save('Opening-corners.csv',csv(windowTable(ctxOpen,opened)))
+ }
+ for(const [name,key] of [['Hood practice','Hood'],['Socket practice','Socket']]){
+   const doc=call('read',{name:name+'.velo',text:await readFile(path.join(root,name+'.velo'),'utf8')})
+   const s=solve(doc),pats=call('patterns',{design:doc.design})
+   if(s.issues.length||s.stayJoints.length!==2||!s.stayJoints.every(f=>!f.holds.length))throw Error('Check '+name)
+   for(const paper of ['Letter','A4']){
+     const pages=hardwareSheets({...ctx,s,doc,pats,print:{...ctx.print,paper}},pats)
+     if(pages.length!==6)throw Error('Incomplete hardware sheets for '+name)
+     await save(key+'-practice-'+paper+'.pdf',await pdfFile(pages,doc,name))
+   }
  }
  {
    const name='Hardware practice.velo',doc=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
@@ -277,6 +288,9 @@ async function build(){
    'Moving-arm-job includes handwritten checklists, stock cuts, joint drawings and wraps. Check the page 4 bar positions against Moving-arm-stock.csv.',
    'Two invented bars supply four arms. The three fixed tubes are unassigned. BC non-drive uses C first and always measures from B.',
    'Guide backs measure from raw stock before bending. Verify 1:1 gauges. Fit on scrap. Remove guides before cutting.',
+   'In Hood practice the tube slides over a yoke plug. In Socket practice it slips into a bore.',
+   'Hood-practice and Socket-practice contain the six sheets for each bike. Check the physical part.',
+   'Use the three Practice STEP files in Stays, Joints, Locate hardware points. See the guide for mounting datums.',
    'Axle-practice and Axle-stacks show Hardware practice. All measurements are examples. Verify actual parts.',
    'Open-rocker and Opening-corners show Rocker practice with Through opening enabled. Check W labels by face.',
    'Rocker-practice is the smaller paired-plate set with separate DXF and coordinates. All sizes are nominal.',

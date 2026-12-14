@@ -26,6 +26,16 @@ export function solveDesign(doc:Doc,design=doc.design){
  return rpc<import('./types').Solution>('solve',{design,choices:doc.hardware.choices})
 }
 export async function rpc<T=unknown>(cmd:string,args:unknown={}):Promise<T>{
+ // A geometric patch cannot edit a drawing overlay. Keep the cached
+ // mesh in the renderer during adjustments and omit it from live sharing.
+ if((cmd==='update'||cmd==='share')&&args&&typeof args==='object'&&'doc' in args){
+   const doc=args.doc as Doc
+   if(doc?.drawing?.models?.length){
+     const {models,...drawing}=doc.drawing
+     const reply=await rpc<Doc>(cmd,{...args,doc:{...doc,drawing}})
+     return (cmd==='update'?{...reply,drawing:{...reply.drawing,models}}:reply) as T
+   }
+ }
  if(window.testBridge)return await window.testBridge(cmd,args) as T
  if(!window.ipc)throw Error('Open Velodraft.exe to use the desktop engine.')
  const id=++number

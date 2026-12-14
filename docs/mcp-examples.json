@@ -213,6 +213,7 @@
     "reserve": 5,
     "dieClock": 270
   },
+  "hardware_fit": {},
   "preview_flange": {
     "pad": {
       "id": "cs",

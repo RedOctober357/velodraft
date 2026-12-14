@@ -11,7 +11,8 @@ export function tubeLengths(scene:Scene,id:string,sc?:Schedule){
  const notches=[!!m.target_a,!!m.target_b]
  const count=notches.filter(Boolean).length
  const fixed=id==='ht'||id==='bb'
- const datum=!fixed&&((id==='cs'||id==='csL'||id==='ss'||id==='ssL')&&(!notches[0]||!notches[1])||
+ const fittings=scene.s.stayJoints?.filter(j=>j.spec.id===id)||[]
+ const datum=!fixed&&((id==='cs'||id==='csL'||id==='ss'||id==='ssL')&&notches.some((n,i)=>!n&&!fittings.some(j=>j.spec.end===(i?'B':'A')))||
    id==='dt'&&!notches[0]||id==='st'&&!notches[0])
  const formed=m.form_ok,valid=formed&&m.pattern_ok&&m.blank>0
  const tips=valid?m.blank:null
@@ -19,7 +20,7 @@ export function tubeLengths(scene:Scene,id:string,sc?:Schedule){
  const span=root!=null&&root>=0?root:null
  const ready=valid&&sc&&!sc.error&&!sc.provisional
  const rough=ready?roughLength(sc):null
- const warning=!formed?'Bends':!valid?'Contour':root!=null&&root<0?'Overlapping cuts':checkProfile(t,m)||(
+ const warning=!formed?'Bends':!valid?fittings.some(j=>j.holds.length)?'Joint':'Contour':root!=null&&root<0?'Overlapping cuts':checkProfile(t,m)||(
     sc?.stockWarning?'Short stock':sc?.cropWarning?'Crop':needsMove(sc?.placement)?stateName(sc!.placement!):sc?.error||sc?.provisional?'Schedule':'')
  const status=warning?'Review':datum?'Datum':fixed?'Fixed':!sc?'…':''
  return {id,name:shopName(id),chord:m.chord,developed:formed?m.length:null,tips,span,rough,

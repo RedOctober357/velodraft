@@ -59,7 +59,7 @@ impl<'a> Track<'a>{
         for (name,value) in gaps{readings[name]=json!(value)}
         let mut joints=json!({});
         for id in ["cs","ss","csL","ssL"]{
-            let v=self.s.tubes[id].a-k.rear;
+            let v=crate::connections::reference(self.s,id,false)-k.rear;
             joints[id]=json!({"x":v.dot(self.u)-t,"y":v.dot(self.u.perp())-self.lift,"z":v.z,"local":v,"actual":rotate(v,Z,-k.tilt.to_radians())});
         }
         Ok(json!({"position":t,"point":k.rear,"pitch":k.tilt,"wheelbase":k.base,"chainstay":k.rear.len(),"drop":k.local.y,
@@ -96,10 +96,11 @@ impl<'a> Track<'a>{
             "barAngle":g.bar_angle-k.tilt,"saddleTilt":g.saddle_tilt-k.tilt}));
         if !g.saddle_rails{fields["saddleAxisPitch"]=json!(g.saddle_axis_pitch-k.tilt);}
         for (id,x,y) in [("cs","csEndX","csEndY"),("ss","ssEndX","ssEndY"),("csL","leftCsX","leftCsY"),("ssL","leftSsX","leftSsY")]{
-            let p=rot(s.tubes[id].a-k.rear);
+            let p=rot(crate::connections::reference(s,id,false)-k.rear);
             fields[x]=json!(p.x);
             fields[y]=json!(p.y);
         }
+        crate::connections::rotate_patch(self.d,&mut patch,&mut fields,-k.tilt);
         // Radially dimensioned bridges must stay attached to the same
         // developed stations when the wheel moves.
         for (key,on) in [("bridgeCS",g.enable_c_s_bridge),("bridgeSS",g.enable_s_s_bridge)]{

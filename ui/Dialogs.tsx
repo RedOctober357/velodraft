@@ -15,7 +15,9 @@ import {ReliefDialog} from './Reliefs'
 import {FittingDialog} from './Routes'
 import {useV} from './studio'
 import {BuildDesk} from './BuildDesk'
+import {HardwareFit} from './HardwareFitDialog'
 import {HardwarePoints} from './HardwarePoints'
+import {ModelManager} from './HardwareModels'
 import {FlangeDialog} from './Flange'
 import {SliderDialog} from './Slider'
 import {nextRevision} from './revisions'
@@ -142,6 +144,7 @@ function Checks(){
  const go=(area:string,target='')=>{
    v.dismiss()
    if(area==='linkage'){v.go(target==='suspension-sweep'||target==='suspension-overlap'?'Clearance':'Suspension');if(target==='suspension-hardware')v.setSub(target);if(target==='shock-size'||target==='shock-measure')v.setSub('suspension-fit');return}
+   if(target.startsWith('joint/')){v.setStay(area);v.setEnd(target.endsWith('/B')?'B':'A');v.setModal('hardwareFit');return}
    if(target.startsWith('cut/')){
      v.setNotch(area);v.setEnd(target.endsWith('/A')?'A':'B')
      v.go('Notching');v.setSub('find-notch/mill');return
@@ -337,7 +340,9 @@ export function Dialogs(){
   case 'close':case 'discard':return <ExitPrompt/>
   case 'name':return <ProjectDetails/>
   case 'flange':return <FlangeDialog/>
+  case 'hardwareFit':return <HardwareFit/>
   case 'hardwarePoints':return <HardwarePoints/>
+  case 'hardwareModels':return <ModelManager/>
   case 'slider':return <SliderDialog/>
   case 'printers':return <PrinterProfiles back={()=>v.setModal('settings')} cancel="Settings"/>
   case 'rack':return <StockPlanner/>

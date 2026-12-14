@@ -43,14 +43,39 @@ export function useProject(camera:Camera,w:number,h:number){
  return {basis,scale,center,project,zoom,reset,handlers,spin,changed:Math.abs(spin.yaw)+Math.abs(spin.pitch)>.03}
 }
 
-export function Viewer({camera,parts,markers=[],label,overlay,onRotate,orientation,ground=true}:
+export function Viewer({camera,parts,markers=[],label,overlay,onRotate,orientation,ground=true,onSurface}:
  {camera:Camera,parts:Chunk[],markers?:Marker[],label:string,
-  overlay?:(p:Project,w:number,h:number,scale:number,basis:Basis)=>React.ReactNode,onRotate?:(changed:boolean)=>void,orientation:string,ground?:boolean}){
+  overlay?:(p:Project,w:number,h:number,scale:number,basis:Basis)=>React.ReactNode,onRotate?:(changed:boolean)=>void,orientation:string,ground?:boolean,onSurface?:(origin:V,toward:V)=>void}){
  const {el,w,h}=useBox(),ref=useRef<HTMLCanvasElement>(null)
  const api=useRef<ReturnType<typeof glScene>>(null)
  const [error,setError]=useState(false)
  const [fallback,softwareUsed]=useState(false)
  const view=useProject(camera,w,h)
+ const pick=useRef<V|null>(null)
+ const gestures=onSurface?{
+   onPointerDown:(e:React.PointerEvent<HTMLCanvasElement>)=>{
+      pick.current=e.isPrimary&&e.button===0&&!e.shiftKey?pt(e.clientX,e.clientY):null
+      view.handlers.onPointerDown(e)
+   },
+   onPointerMove:(e:React.PointerEvent<HTMLCanvasElement>)=>{
+      const first=pick.current
+      if(first&&Math.hypot(first.x-e.clientX,first.y-e.clientY)<4)return
+      pick.current=null
+      view.handlers.onPointerMove(e)
+   },
+   onPointerUp:(e:React.PointerEvent<HTMLCanvasElement>)=>{
+      view.handlers.onPointerUp()
+      const first=pick.current
+      pick.current=null
+      if(!first||Math.hypot(first.x-e.clientX,first.y-e.clientY)>=4)return
+      const rect=e.currentTarget.getBoundingClientRect()
+      const x=(e.clientX-rect.left)*w/rect.width-w/2,y=h/2-(e.clientY-rect.top)*h/rect.height
+      const origin=sub(fromBasis(view.basis,pt(x/view.scale,y/view.scale)),view.center)
+      onSurface(origin,view.basis[2])
+   },
+   onDoubleClick:undefined,
+   onLostPointerCapture:()=>{pick.current=null;view.handlers.onLostPointerCapture()}
+ }:undefined
  const {project,scale,basis}=view
  const dpi=Math.min(fallback?1:1.85,window.devicePixelRatio||1)
  const mesh=useMemo(()=>({center:O,parts,extent:1}),[parts])
@@ -85,7 +110,7 @@ export function Viewer({camera,parts,markers=[],label,overlay,onRotate,orientati
  },[])
  return <div className="objectView" ref={el}>
    {ground&&<div className="objectGrid"/>}
-   <canvas ref={ref} width={Math.max(1,w*dpi)} height={Math.max(1,h*dpi)} aria-label={label} {...view.handlers}/>
+   <canvas ref={ref} width={Math.max(1,w*dpi)} height={Math.max(1,h*dpi)} aria-label={label} {...view.handlers} {...gestures}/>
    {!error&&<svg role="presentation" className="objectMarks" viewBox={`0 0 ${Math.max(w,1)} ${Math.max(h,1)}`}>
     {overlay?.(project,w,h,scale,basis)}
     {markers.map((m,k)=>{
@@ -106,7 +131,7 @@ export function Viewer({camera,parts,markers=[],label,overlay,onRotate,orientati
     <IconButton title="Enlarge view" icon={ZoomIn} onClick={()=>view.zoom(1.22)}/>
     <IconButton title="Reduce view" icon={ZoomOut} onClick={()=>view.zoom(.82)}/>
    </div>
-   <div className="objectCaption"><Rotate3d size={15}/>{view.changed?'Rotated · double-click to reset':'Drag to orbit · wheel zoom · Shift + drag to pan'}</div>
+   <div className="objectCaption"><Rotate3d size={15}/>{onSurface?'Click to place · drag to orbit · wheel zoom':view.changed?'Rotated · double-click to reset':'Drag to orbit · wheel zoom · Shift + drag to pan'}</div>
  </div>
 }
 

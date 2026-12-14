@@ -5,6 +5,21 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.20 · Place stays on hoods, plugs and sockets
+
+2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.20) · [Source changes from v1.0.0-rc.19](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.19...v1.0.0-rc.20)
+
+- Open Hood practice or Socket practice. In Stays → Joints → Hardware fit, choose each stay and side. Position it on a curved hood, slide it over a plug or insert it in a socket. Review the new path length, tip span, fit and straight available before the bend.
+- Use BikeCAD references keeps the imported points for recognized DSO-22 dropouts, Strato yokes and active socket inputs. Starting surfaces are drafts. Measure the part before confirming each contact.
+- Click the hood in 3D, move the landing on the unrolled surface or set its coordinates. Compare the two footprints, edge margins and hole saw. Match yoke axis aligns a chainstay to a fixed plug or socket while keeping the bends.
+- Import STEP parts locally. Pick cylinders for the axle, BB, hood, plug shoulder or socket mouth. Keep 3D model can embed triangles from STEP, STL or OBJ in the bike and in a local preset. The AI sharing switch omits these reference triangles.
+- Check both sides in the 3D model, inspect square joints in section or pull them apart. A sampled model check can flag holes and misplaced parts. Save the hardware sheets on their own or add them to the shop packet.
+- The PDF now separates the whole number and fraction in hole saw sizes. A one and three eighths inch saw reads 1 3/8″.
+
+**At the bench**
+
+Use RC20 for project version 9. Keep occt-wasm.wasm beside the app for STEP import. Save a new copy and reprint the affected stay sheets. Check all measured surfaces, engagement, clearances and bends on the real part. The examples and sampled model checks are for layout only.
+
 ## v1.0.0-rc.19 · Inspect fitted joints and plan each moving tube
 
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.19) · [Source changes from v1.0.0-rc.18](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.18...v1.0.0-rc.19)

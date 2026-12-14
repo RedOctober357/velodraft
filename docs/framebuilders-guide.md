@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.19/Velodraft-Quick-Start-RC19.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.20/Velodraft-Quick-Start-RC20.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 103 lessons follow the Windows RC19 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 105 lessons follow the Windows RC20 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -18,7 +18,7 @@ These 103 lessons follow the Windows RC19 guide. Page numbers refer to **Quick s
 | [Rear ends and fixtures](#chapter-8) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) · [Set independent X and Y](#topic-levelxy) | 61–65 |
 | [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Ask Codex for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) | 66–76 |
 | [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Shape a moving tube](#topic-movingarms) · [Mark and turn the stock](#topic-armbends) · [Check the straight at the saw](#topic-armends) · [Place both tracing guides](#topic-armguides) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) · [Rehearse the arm bends](#topic-armrehearse) · [Read one length for each side](#topic-armlengths) · [Share a bar between moving arms](#topic-armstock) · [Keep each arm with its job](#topic-armjob) | 77–101 |
-| [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) · [Locate hardware points](#topic-hardwarepoints) | 102–105 |
+| [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) · [Locate hardware points](#topic-hardwarepoints) · [Move a stay on a hood](#topic-hardwarefit) · [Fit a plug or socket](#topic-hardwareends) | 102–107 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -1629,14 +1629,46 @@ Start with the Ridge logo on the down tube. Choose Head badge and import Samples
 
 **Stays → Joints → Locate hardware points** · PDF p. 105 · [Contents](#contents)
 
-Try a practice dropout. For your own hardware, open a side drawing or an STL or OBJ mesh. Choose a projection with the part upright and mounted as it sits on the bike.
+Try a practice dropout. Import a side drawing, STEP, STL or OBJ. Choose a projection that shows the part upright as installed.
 
 1. **Check the scale** — Set the direction of the front wheel. Mark a known span or verify the SVG size or mesh units. A circle in a vector drawing can snap to its center.
-2. **Pick the attachment points** — Pick the axle, then either stay or both. On a yoke pick the BB and the chainstay socket. Enter the measured depth separately.
-3. **Review the change** — Check the new lengths, side, clearance and bends. Apply points updates the bike. Undo restores the previous layout. The source artwork stays local.
+2. **Pick the attachment points** — Mark the axle or BB and the stay centers. For STEP choose a cylinder, then a hood, plug shoulder or socket mouth. Verify depth.
+3. **Review the change** — Keep 3D model saves a copy of the triangles in the bike file. Preview the fit. Check the lengths, side and bends. Undo restores the previous layout.
 
 ![Locate hardware points](images/hardwarePoints.png)
 
-> **Remember** — Only dimensions transfer. Measure the flange in Dropout flange. Check the actual yoke fit by hand. Resolve any layout errors before cutting.
+> **Remember** — Verify actual part dimensions in Hardware fit. Leave Keep 3D model off if the project will travel without the part geometry.
+
+<a name="topic-hardwarefit"></a>
+
+### Move a stay on a hood
+
+**Stays → Joints → Hardware fit** · PDF p. 106 · [Contents](#contents)
+
+Open Hood practice. The blue chainstay and orange seatstay share a curved face. Position each tube without moving the hood.
+
+1. **Set the surface** — Check the measured diameter, width, clock and usable arc. Use BikeCAD references preserves the imported points. A DSO-22 starter needs measurements.
+2. **Choose a landing** — Select 3D landing and click the green area. Adjust the angle and distance from the hub. Find a centered landing considers the neighboring stay.
+3. **Read the footprint** — Check the entire cut, edge reserve, gap and change in length. Match yoke axis moves the chainstay to line up with a locked yoke. Inspect both sides.
+
+![Move a stay on a hood](images/hardwareFit.png)
+
+> **Remember** — Check the surface against the actual part. Sampled points can miss slots. Confirm measured contacts only after checking the real fit.
+
+<a name="topic-hardwareends"></a>
+
+### Fit a plug or socket
+
+**Stays → Joints → Hardware fit → Yoke B** · PDF p. 107 · [Contents](#contents)
+
+In Socket practice choose Yoke B and Section. The tube enters the bore. In Hood practice the chainstay slides over a plug.
+
+1. **Choose the joint** — End A is at the dropout. End B is at the yoke. Use the shoulder or mouth to place the part. Square cut keeps an existing tube end fixed.
+2. **Check the full overlap** — Set diameter, length or depth and gap at the stop. Compare the tightest tube section, clearance on diameter and straight length before the bend.
+3. **Confirm both ends** — Verify the axis, stock and opposite end. Review the 3D cutaway. Trial PDF gives the current hardware sheets. Apply changes saves the edit to the design.
+
+![Fit a plug or socket](images/hardwareEnds.png)
+
+> **Remember** — A plug or socket needs a square cut here. Verify the required clearance, overlap and stop on the real hardware. Check every draft before printing for the bench.
 
 Continue with [connecting Codex](mcp.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).

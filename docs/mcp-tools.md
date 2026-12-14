@@ -1,10 +1,10 @@
-# RC19 MCP tool directory
+# RC20 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect Codex](mcp.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. RC19 advertises 55 tools. Of these, 43 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. RC20 advertises 56 tools. Of these, 44 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -19,7 +19,7 @@ The installed server’s `tools/list` is authoritative. RC19 advertises 55 tools
 | Check suspension hardware | [`pivot_bearings`](#pivot_bearings) · [`rocker_study`](#rocker_study) · [`shock_fit`](#shock_fit) |
 | Review a print preview | [`packet_review`](#packet_review) |
 | Place fittings and reliefs | [`preview_fittings`](#preview_fittings) · [`boss_layout`](#boss_layout) · [`preview_reliefs`](#preview_reliefs) |
-| Lay out stays and tooling | [`list_tooling`](#list_tooling) · [`fixture_setup`](#fixture_setup) · [`fork_setup`](#fork_setup) · [`preview_die_setup`](#preview_die_setup) · [`bend_schedule`](#bend_schedule) · [`preview_stay_joint`](#preview_stay_joint) · [`preview_stay_tail`](#preview_stay_tail) · [`preview_flange`](#preview_flange) · [`stay_slayer`](#stay_slayer) |
+| Lay out stays and tooling | [`list_tooling`](#list_tooling) · [`fixture_setup`](#fixture_setup) · [`fork_setup`](#fork_setup) · [`preview_die_setup`](#preview_die_setup) · [`bend_schedule`](#bend_schedule) · [`preview_stay_joint`](#preview_stay_joint) · [`preview_stay_tail`](#preview_stay_tail) · [`hardware_fit`](#hardware_fit) · [`preview_flange`](#preview_flange) · [`stay_slayer`](#stay_slayer) |
 | Read notches and create guides | [`miter_setups`](#miter_setups) · [`export_guide`](#export_guide) |
 | Edit and deliver | [`preview_changes`](#preview_changes) · [`patch_design`](#patch_design) · [`compare_design`](#compare_design) · [`undo_change`](#undo_change) · [`save_copy`](#save_copy) · [`propose_changes`](#propose_changes) |
 
@@ -556,6 +556,18 @@ Check `provisional`, `stockWarning`, `cropWarning`, `placement` and the returned
 ```
 
 `tail` is the straight from the last bend to the B joint before trimming. Check `mirrored`, `result` and the proposed `patch`. Recheck the actual cut and clearance.
+
+### hardware_fit
+
+**Read only** · [Directory](#directory)
+
+```json
+{}
+```
+
+Use a hardtail. Read `rows` for the four stays. Each row separates `referenceA` and `referenceB` from the physical ends `a` and `b`, gives both terminal directions, and reports the developed length. A held tip span may be null. Review `fits` for plug and socket engagement, available straight, clearance on diameter, axis error, `holds` and `notes`. The result excludes local model triangles and sampled mesh comparisons.
+
+With a measured round hood installed, pass `{"landing":{"id":"cs","angle":-20,"out":1.5}}` for an explicit position, `{"landing":{"id":"ss","center":true}}` for a centering trial or `{"landing":{"id":"cs","matchYoke":true}}` for a locked, keyed yoke. The angle starts at forward in the fixed dropout body. Out is positive away from the hub face. Review `rows.cs.hood`, both hands, `issues` and the proposed `patch`. A draft holds shop outputs. [Joint examples](custom-hardware.md#ai-workflow).
 
 ### preview_flange
 

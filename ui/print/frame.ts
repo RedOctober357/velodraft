@@ -6,6 +6,7 @@ import {cheeks,elevation,rim,visibleJoint,pairFor,openingPath} from '../linkage/
 import {supports} from '../linkage/supports'
 import {envelope} from '../fork/drawing'
 import {sideOrder,fittedSide} from '../scene/side'
+import {jointLines,hardwareAnchor,hoodOutline,locateHood} from '../scene/stayHardware'
 import {seatCollar} from '../seatCollar'
 import {transmission} from '../chain'
 import {markData,markLabel} from '../marks'
@@ -29,7 +30,11 @@ export function extent(ctx:Scene,opt:FrameOptions){
        for(const c of [e.start,e.end])points.push(add(c,mul(e.normal,e.width/2)),sub(c,mul(e.normal,e.width/2)))
     }
  }
- if(opt.view!=='triangle')points.push(off(p.rear,-25,-25),off(p.rear,30,25))
+ if(opt.view!=='triangle'){
+    points.push(off(p.rear,-25,-25),off(p.rear,30,25))
+    if(!s.motion)for(const h of doc.design.hoods||[])points.push(...hoodOutline(locateHood(ctx,h)))
+    for(const fit of s.stayJoints||[]){const l=jointLines(fit);points.push(...l.base,...l.part)}
+ }
  if(opt.view==='bike'||opt.view==='rider'){
     for(const key of ['front','rear'] as const){
       const r=g[`${key}Dia`]/2
@@ -146,7 +151,7 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
  for(const id of sideOrder(g)){
    if(!ids.includes(id))continue
    const t=s.tubes[id],other=id.endsWith('L')
-   if(other&&!g.asymmetric)continue
+   if(other&&!g.asymmetric&&!(id==='csL'&&(g.yokeSplit||g.yokeDs)))continue
    const color=doc.style.paintTubes?.[id]||((doc.style.finish==='contrast'&&id==='ht'||doc.style.finish==='rear'&&['cs','ss'].includes(id)||doc.style.finish==='split'&&['ht','tt','ss'].includes(id))?doc.style.accent:doc.style.frame)
    strokes(fittedSide(t).outline,full?.36:other?.22:.29,other?soft:edge,other?[3,2]:[],true,full||other?'':opt.paint?color:'#ebf2fa')
  }
@@ -233,7 +238,27 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
     }
     if(!s.motion&&g.enableCSBridge)ring(p.bridgeCS,doc.design.tubes.cbr.h/2,.22,thin)
     if(!s.motion&&g.enableSSBridge)ring(p.bridgeSS,doc.design.tubes.sbr.h/2,.22,thin)
-    if(!s.motion&&g.yoke)item(p.bb,p.csB,full?.38:.85,C.muted)
+    if(!s.motion&&g.yoke)item(p.bb,hardwareAnchor(ctx,'cs','B'),full?.38:.85,C.muted)
+    if(!s.motion){
+      q.layer='STAY_HARDWARE'
+      for(const h of doc.design.hoods||[]){
+        const left=h.id.endsWith('L')
+        if(left&&!g.asymmetric&&doc.design.hoods?.some(p=>p.id===h.id.slice(0,2)))continue
+        strokes(hoodOutline(locateHood(ctx,h)),.25,left?thin:edge,left?[2,1]:[],true)
+        if(opt.centers)axis(locateHood(ctx,h).center)
+      }
+      for(const f of s.stayJoints||[]){
+         const j=f.spec,{base,part,inner}=jointLines(f),left=j.id.endsWith('L')
+         if(left&&!(j.end==='A'?g.asymmetric:g.yokeSplit)&&s.stayJoints?.some(p=>p.spec.id===j.id.slice(0,2)&&p.spec.end===j.end))continue
+         const dash=left?[2,1]:[]
+         strokes(base,.22,left?thin:edge,dash,true)
+         if(j.diameter&&j.depth){
+           strokes(part,.22,j.kind==='plug'?thin:edge,j.kind==='plug'||!j.wall?[1.8,1.2]:dash,true)
+           if(full&&inner&&j.wall)strokes(inner,.16,thin,[1.8,1.2],true)
+         }
+         if(opt.centers)axis(f.cut)
+      }
+    }
     ring(p.rear,g.rearAxle/2,.32,edge,full?'':C.paper)
  }
  if(opt.centers){

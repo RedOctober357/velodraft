@@ -15,7 +15,7 @@ fn extension(path:&Path)->String{
 fn beside_app(name:&str)->Option<PathBuf>{
     std::env::current_exe().ok()?.parent().map(|dir|dir.join(name))
 }
-const PRACTICE:[&str;15]=["Pine Ridge 29","Slider practice","Cable practice","Full wrap practice","Relief practice","Tracing practice","Stock practice","Joint practice","Horst practice","Rocker practice","Hardware practice","Moving arm practice","Horst reference","Section practice","Unicrown practice"];
+const PRACTICE:[&str;17]=["Pine Ridge 29","Slider practice","Cable practice","Full wrap practice","Relief practice","Tracing practice","Stock practice","Joint practice","Horst practice","Rocker practice","Hardware practice","Moving arm practice","Horst reference","Section practice","Unicrown practice","Hood practice","Socket practice"];
 fn practice(name:&str)->Option<PathBuf>{
     if !PRACTICE.contains(&name){return None}
     beside_app("Example designs").map(|p|p.join(format!("{name}.velo"))).filter(|p|p.is_file()&&!p.is_symlink())
@@ -293,6 +293,12 @@ impl Desktop{
                     let file=data.join("Drafts").join(format!("{key}.json"));
                     if file.exists(){fs::remove_file(file).map_err(explain)?;}
                 }
+            }
+            "keepHardware"=>return velodraft::reference_mesh::store(&data,&a["models"]),
+            "readHardware"=>return velodraft::reference_mesh::recall(&data,a["key"].as_str().unwrap_or_default()),
+            "retireHardware"=>{
+                velodraft::reference_mesh::retire(&data,a["key"].as_str().unwrap_or_default())?;
+                return Ok(Value::Null)
             }
             "prefs"=>{if a["prefs"].is_object(){save_json(&data.join("settings.json"),&a["prefs"],true)?;}}
             "packetShare"=>return self.checks.publish(&a["manifest"]),

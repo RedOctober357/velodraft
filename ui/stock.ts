@@ -9,6 +9,11 @@ export function endNames(scene:Scene,id:string){
  }
  if(id.startsWith('fc'))return ['Steerer','Blade']
  if(id==='fs')return ['Lower end','Stem end']
+ if(/^(cs|ss)L?$/.test(id)){
+  const ends=[scene.doc.design.hoods?.some(h=>h.id===id)?'Dropout hood':'Dropout',stayEnd(scene,id)]
+  for(const {spec:j} of scene.s.stayJoints||[])if(j.id===id)ends[+(j.end==='B')]+=' '+j.kind
+  return ends
+ }
  return ({
   tt:['Seat tube','Head tube'],dt:['BB shell','Head tube'],st:['BB shell','Seat collar'],ht:['Lower','Upper'],
   bb:['Non-drive','Drive'],brace:['Seat tube','Down tube'],cbr:['Drive stay','Left stay'],sbr:['Drive stay','Left stay']
@@ -22,9 +27,9 @@ export function gauge(t:Tube,m:TubeModel,d:number){
  if(t.tb>0&&d>b-t.tb)return t.wb+(t.wall-t.wb)*(b-d)/t.tb
  return t.wall
 }
-export const millimeterParts=[9.5,12.7,14.3,15.875,16,17.5,19.05,22.2,22.225,25.4,28.575,28.6,30,31.75,31.8,33,34.9,35,36,38.1,40,41.275,41.3,42,44,44.45,45,46,47.6,48.6,50,50.8,54,56,57.15,60,63.5,70]
+export const millimeterParts=[9.5,12.7,14.3,15.875,16,17.5,19.05,22.2,22.225,25.4,28.575,28.6,30,31.75,31.8,33,34.9,34.925,35,36,38.1,40,41.275,41.3,42,44,44.45,45,46,47.6,48.6,50,50.8,54,56,57.15,60,63.5,70]
 export const odName=(n:number)=>{
- const found=({12.7:'½',15.875:'⅝',19.05:'¾',22.225:'⅞',25.4:'1',28.575:'1⅛',31.75:'1¼',38.1:'1½',41.275:'1⅝',44.45:'1¾',50.8:'2',57.15:'2¼',63.5:'2½'} as Record<number,string>)[n]
+ const found=({12.7:'½',15.875:'⅝',19.05:'¾',22.225:'⅞',25.4:'1',28.575:'1⅛',31.75:'1¼',34.925:'1⅜',38.1:'1½',41.275:'1⅝',44.45:'1¾',50.8:'2',57.15:'2¼',63.5:'2½'} as Record<number,string>)[n]
  return compact(n,3)+' mm'+(found?' · '+found+'″':'')
 }
 export const formatOD=(h:number,w:number)=>Math.abs(h-w)<.001?'Ø '+compact(h,3):compact(h,3)+' × '+compact(w,3)

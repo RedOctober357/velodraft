@@ -1,3 +1,4 @@
+import {testKernel} from './stepImport'
 // Runs only for a hidden Windows test launch with an isolated data folder.
 // Exercise the real WebView-to-native bridge, renderer, file IO and exports.
 import {mapHardware,verifyHardware} from './hardwareMap'
@@ -224,6 +225,7 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  if(!projection.png.startsWith('iVBOR')||!map||map.patch.g?.csEndX!==27||map.patch.g.ssEndY!==23)throw Error('Hardware preview missing.')
  const changed=await rpc<Doc>('update',{doc:next,patch:map.patch})
  verifyHardware({doc:changed,s:await solveDesign(changed)},map.points,false)
- return {hardwarePoints:map.affected.length,fittedEnds,decal,badge,armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ const stepTriangles=await testKernel()
+ return {stepTriangles,hardwarePoints:map.affected.length,fittedEnds,decal,badge,armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

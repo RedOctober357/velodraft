@@ -1,6 +1,8 @@
 import type {Photo} from './Decal'
 
-export type HardwareMesh={name:string,xyz:Float64Array,min:number[],max:number[]}
+import type {V} from './types'
+export type Surface={a:V,b:V,out:V,diameter:number,arc:number,inward:boolean,partial:boolean,count:number}
+export type HardwareMesh={name:string,xyz:Float64Array,min:number[],max:number[],surfaces?:Surface[],skipped?:boolean}
 const maxTriangles=200000,maxSize=16*1024*1024
 const malformed=()=>Error('Check the mesh. Export a triangulated STL or OBJ with finite vertex coordinates.')
 const tooLarge=()=>Error('Use a mesh up to 16 MB and 200,000 triangles. Simplify small details first.')
@@ -77,7 +79,7 @@ export async function readHardwareMesh(file:File){
 }
 
 export const planeOptions=['XY','XZ','YZ','YX','ZX','ZY'].map(k=>[k,k[0]+' right · '+k[1]+' up'] as const)
-function axes(mesh:HardwareMesh,plane:string){
+export function axes(mesh:HardwareMesh,plane:string){
  const x='XYZ'.indexOf(plane[0]),y='XYZ'.indexOf(plane[1])
  if(x<0||y<0||x===y)throw malformed()
  const z=3-x-y,sign=(x+1)%3===y?1:-1

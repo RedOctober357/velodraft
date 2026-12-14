@@ -32,6 +32,28 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
     let web=WebViewBuilder::new_with_web_context(&mut context)
      .with_devtools(false).with_background_color((245,247,250,255))
      .with_custom_protocol("velodraft".into(),|_,r|{
+       // Only the CAD worker can compile WASM. Its CSP permits loading
+       // the kernel from this local protocol. No external origins.
+       if r.uri().path()=="/step-worker.js" {
+          return Response::builder().header("Content-Type","text/javascript; charset=utf-8")
+              .header("Cache-Control","no-store")
+              .header("Content-Security-Policy","default-src 'none'; script-src 'unsafe-eval'; connect-src 'self'")
+              .body(Cow::Borrowed(&include_bytes!("../dist/step-worker.js")[..])).unwrap()
+       }
+       if r.uri().path()=="/occt-wasm.wasm" {
+          let module=std::env::current_exe().ok().and_then(|exe|{
+              let root=exe.parent()?;
+              let mut path=root.join("occt-wasm.wasm");
+              if !path.exists() && root.parent()?.ends_with("target") {
+                  path=root.parent()?.parent()?.join("dist").join("occt-wasm.wasm");
+              }
+              if !fs::metadata(&path).is_ok_and(|m|m.is_file()&&m.len()<=96*1024*1024){return None}
+              fs::read(path).ok()
+          });
+          return Response::builder().status(if module.is_some(){200}else{404})
+             .header("Content-Type","application/wasm").header("Cache-Control","no-store")
+             .body(Cow::Owned(module.unwrap_or_default())).unwrap()
+       }
        let (mime,data):(&str,&'static [u8])=match r.uri().path(){
         ""|"/"|"/index.html"=>("text/html; charset=utf-8",include_bytes!("../dist/index.html")),
         "/app.js"=>("text/javascript; charset=utf-8",include_bytes!("../dist/app.js")),
