@@ -6,6 +6,8 @@ The optional server uses standard input and output. It uses the same geometry en
 
 ## Connect
 
+For step-by-step Windows instructions, see [Connect your AI](connect-ai.md).
+
 In a Codex installation with the MCP CLI, check `codex mcp list` first. If an entry named `velodraft` already points to the correct file you are ready. If it is absent, open PowerShell in the extracted Velodraft folder and run the following once.
 
 ```powershell

@@ -5,6 +5,7 @@
 | I want to… | Start here |
 | --- | --- |
 | Install the app or update an older version | [First five minutes](#first-five-minutes) |
+| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) |
 | Measure from a side drawing | [Trace a hood or a plug](custom-hardware.md#trace-a-round-hood) · [Practice DXF](../packaging/Round-hood-tracing.dxf) · [1:1 check sheets](custom-hardware.md#print-a-full-size-hardware-check) |
 | Locate stay ends on custom hardware | [STEP registration, plugs, sockets and adjustable hood miters](custom-hardware.md) |
 | Design my own rigid fork | [Crown, blades, Cobra jig and workshop sheets](custom-forks.md) |
