@@ -69,9 +69,20 @@ pub(crate) fn pass(data:&Design,choices:&serde_json::Value)->Result<Solved,Strin
     let uh=up(h);let fh=forward(h);
     let head_rel=uh*(axial-sh+g.lower_stack)-fh*g.rake;
     let head_y=front_y+head_rel.y;
-    let steer_height=g.spacers+g.upper_stack+g.collar/2.-g.collar_dia/2.*g.stem_angle.to_radians().tan()+g.stem_offset;
-    let stem=unit(90.-h+g.stem_angle)*g.stem;
-    let handlebar=uh*steer_height+stem;
+    // A tabulated bar center is referenced to the lower face of the
+    // stem. Keep the published nominal length and angle for identification.
+    // Clamp height still controls steerer cut length, independently of rise.
+    let foot=g.spacers+g.upper_stack;
+    let slope=g.stem_angle.to_radians().tan();
+    let (steer_height,handlebar)=if g.stem_reach>0. {
+        let along=foot+g.stem_stack+g.stem_offset;
+        (along-g.stem_reach*slope,fh*g.stem_reach+uh*along)
+    }else{
+        let base=foot+g.collar/2.-g.collar_dia/2.*slope+g.stem_offset;
+        (base,uh*base+unit(90.-h+g.stem_angle)*g.stem)
+    };
+    out.set("stemFitReach",handlebar.dot(fh));
+    out.set("stemFitStack",handlebar.dot(uh)-foot);
     let hand=grip(g);
     let st=&data.tubes["st"];let ht=&data.tubes["ht"];
     let tt=&data.tubes["tt"];let dt=&data.tubes["dt"];
@@ -225,7 +236,7 @@ pub(crate) fn pass(data:&Design,choices:&serde_json::Value)->Result<Solved,Strin
     for (key,point) in [
         ("bb",O),("stBase",st_base),("seatOrigin",origin),("rear",rear),("front",front),("stTop",st_top),
         ("htTop",top),("htBottom",bottom),("crown",crown),("ttA",tt_a),("ttB",tt_b),("dtA",dt_a),("dtB",dt_b),
-        ("steerTop",top+uh*(g.spacers+g.upper_stack+g.collar)),("bar",bar),("stemBase",stem_base),("hands",hands),
+        ("steerTop",top+uh*(g.spacers+g.upper_stack+g.collar)),("stemFoot",top+uh*foot),("bar",bar),("stemBase",stem_base),("hands",hands),
         ("saddle",saddle),("saddleBase",saddle-body_ref),("post",saddle_post),("clamp",saddle_clamp),("contact",xy(front.x,-height)),("trail",xy(front.x+trail,-height)),
         ("pedal",unit(g.crank_angle)*g.crank),("pedalL",unit(g.crank_angle)*-g.crank)
     ]{out.pt(key,point);}
@@ -322,6 +333,14 @@ pub(crate) fn pass(data:&Design,choices:&serde_json::Value)->Result<Solved,Strin
     crate::routes::evaluate(data,&mut out);
     if data.linkage.is_none(){crate::relief::evaluate(data,&mut out);}
     crate::mtb::evaluate(data,&mut out);
+    if g.stem_reach>0. && choices["stem"].as_str().is_some_and(|id|id.starts_with("enve-aero-")) {
+        if g.spacers>40. {
+            out.warn("cockpit","The Aero Road IN-Route specification lists 40 mm maximum spacer height. Check the stem, cover and fork together.")
+        }
+        if (g.steerer-28.6).abs()>0.1 {
+            out.error("cockpit","The Aero Road IN-Route stem needs a 1 1/8 inch upper steerer. Check its diameter.")
+        }
+    }
     fit(data,&mut out);
     if let Some(a)=&original.linkage{crate::linkage::apply(original,a,&mut out)?;}
     let mass=out.tubes.values().filter(|t|!crate::fork::member(&t.id)&&!(t.id=="bb"&&!g.bb_present||t.id=="tt"&&!g.top_present||t.id=="dt"&&!g.down_present)).map(|t|t.mass).sum::<f64>();

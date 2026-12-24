@@ -1,4 +1,5 @@
 import {seatCollar} from '../seatCollar'
+import {stemShape} from '../stemShape'
 import {forkLeg} from '../forkParts'
 import {tensionParts,armStyle,armPaint} from '../driveParts'
 import {transmission} from '../chain'
@@ -419,9 +420,35 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
  const {g}=scene.doc.design,k=scene.doc.style,{p}=scene.s
  const {move,tangent}=steer(scene,0,angle)
  const at=(p:V,d:number)=>move(off(p,0,0,d))
- shell.cylinder(move(p.stemBase),move(p.bar),Math.min(17,g.barClamp/2),k.bar,24)
- shell.cylinder(axis(p.stemBase,tangent,-15),axis(p.stemBase,tangent,15),g.steerer/2+5,k.bar)
- shell.cylinder(at(p.bar,-g.stemFace/2),at(p.bar,g.stemFace/2),g.barClamp/2+3,k.accent)
+ if(g.stemReach>0){
+    const {up,forward,stations}=stemShape(p,g)
+    let last:V[]=[]
+    const round=(q:number)=>Math.sign(q)*Math.pow(Math.abs(q),.73)
+    for(const {center,h,w} of stations){
+       const ring=Array.from({length:32},(_,i)=>at(axis(center,up,h*round(cos(i*360/32))),w*round(sin(i*360/32))))
+       if(last.length)shell.join(last,ring,k.bar)
+       last=ring
+    }
+    shell.cylinder(p.stemFoot,p.steerTop,g.collarDia/2,k.bar,48)
+    shell.cylinder(p.steerTop,axis(p.steerTop,tangent,3),g.collarDia*.44,'#172333',48)
+    shell.cylinder(axis(p.steerTop,tangent,3),axis(p.steerTop,tangent,3.5),4,'#698096',6)
+    const r=g.stemClamp/2+4,w=g.stemFace/2
+    shell.cylinder(at(p.bar,-w),at(p.bar,w),r,k.bar,48)
+    for(const s of [-1,1]){
+       shell.cylinder(at(p.bar,w*s),at(p.bar,(w+.8)*s),r-.6,'#5c6977',48)
+       const boss=axis(p.bar,up,(r-2)*s)
+       for(const z of [-12,12]){
+          const tip=at(axis(boss,forward,8),z)
+          shell.cylinder(at(axis(boss,forward,-8),z),tip,4.8,k.bar,20)
+          shell.cylinder(tip,at(axis(boss,forward,9),z),3.4,'#8999a8',16)
+          shell.cylinder(at(axis(boss,forward,9),z),at(axis(boss,forward,9.3),z),2,'#131f2c',6)
+       }
+    }
+ }else{
+    shell.cylinder(move(p.stemBase),move(p.bar),Math.min(17,g.barClamp/2),k.bar,24)
+    shell.cylinder(axis(p.stemBase,tangent,-15),axis(p.stemBase,tangent,15),g.steerer/2+5,k.bar)
+    shell.cylinder(at(p.bar,-g.stemFace/2),at(p.bar,g.stemFace/2),g.barClamp/2+3,k.accent)
+ }
  const W=g.barWidth/2
  for(const sign of [-1,1]){
    const b=(v:V,x:number)=>at(v,x*sign)

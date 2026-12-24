@@ -1,5 +1,6 @@
 #![cfg_attr(target_os="windows",windows_subsystem="windows")]
 mod desktop;
+mod updater;
 use std::{borrow::Cow,fs,path::PathBuf,time::{Instant,Duration},panic::AssertUnwindSafe};
 use serde_json::{json,Value};
 use tao::{dpi::LogicalSize,event::{Event, WindowEvent},event_loop::{ControlFlow,EventLoopBuilder},window::{WindowBuilder,Icon}};
@@ -11,19 +12,20 @@ fn main(){
     if let Err(e)=run(){
         let message=format!("Velodraft could not start.\n\n{e}\n\nCheck that the Microsoft Edge WebView2 Runtime is available.");
         let _=save_json(&data_dir().join("startup-error.json"),&json!({"error":message}),true);
-        if !std::env::args().any(|a|a=="--self-test"){
+        if !std::env::args().any(|a|a=="--self-test")&&updater::restart::pending().is_none(){
             rfd::MessageDialog::new().set_title("Velodraft").set_description(&message).set_level(rfd::MessageLevel::Error).show();
         }
     }
 }
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let test=std::env::args().any(|x|x=="--self-test");
-    let launch=std::env::args_os().skip(1).map(PathBuf::from).find(|p|p.is_file()||p.is_dir());
+    let mut restart=updater::restart::pending();
+    let launch=std::env::args_os().skip(1).filter(|a|a!="--after-update"&&a!="--self-test").map(PathBuf::from).find(|p|p.is_file()||p.is_dir());
     let start=Instant::now();let timeout=start+Duration::from_secs(38);
     let event_loop=EventLoopBuilder::<Ui>::with_user_event().build();
     let ipc=event_loop.create_proxy();let drop_proxy=event_loop.create_proxy();
     let icon=Icon::from_rgba(include_bytes!("../dist/brand.rgba").to_vec(),128,128).ok();
-    let window=WindowBuilder::new().with_title("Velodraft").with_visible(!test).with_window_icon(icon)
+    let window=WindowBuilder::new().with_title("Velodraft").with_visible(!test&&restart.is_none()).with_window_icon(icon)
         .with_inner_size(LogicalSize::new(1450,920)).with_min_inner_size(LogicalSize::new(970,640))
         .with_maximized(!test).build(&event_loop)?;
     fs::create_dir_all(data_dir())?;
@@ -78,7 +80,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
         if !app.ready&&Instant::now()>timeout {
             app.ready=true;
             let _=save_json(&data_dir().join("startup-error.json"),&json!({"error":"Editor startup timed out","address":web.url().ok()}),true);
-            if test{app.exit=true;}
+            if test||restart.is_some(){app.exit=true;}
         }
         match evt{
             Event::UserEvent(Ui::Call(payload))=>{
@@ -87,6 +89,11 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
                     let cmd=v["cmd"].as_str().unwrap_or("");
                     let r=std::panic::catch_unwind(AssertUnwindSafe(||app.handle(cmd,&v["args"],&window)))
                       .unwrap_or_else(|_|Err("Unable to process this input. Your previous design is still open.".into()));
+                    if matches!(cmd,"ready"|"failed")&&let Some(signal)=restart.take(){
+                        if cmd=="ready"&&r.is_ok()&&updater::restart::acknowledge(&signal){
+                            if !test{window.set_visible(true);}
+                        }else{app.exit=true}
+                    }
                     let reply=match r{Ok(data)=>json!({"value":data}),Err(error)=>json!({"error":error})};
                     let _=web.evaluate_script(&format!("window.vdReply({id},{reply});"));
                 }

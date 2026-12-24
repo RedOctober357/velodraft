@@ -1,0 +1,167 @@
+import assert from 'node:assert/strict'
+import {renderer} from './renderer.mjs'
+import path from 'node:path'
+
+const ui=await renderer({width:1264,height:832,dir:'.test-output/updates'})
+const {page:p,memory,shot}=ui
+const dialog=p.getByRole('dialog')
+const button=(name,where=dialog)=>where.getByRole('button',{name,exact:true})
+const click=(name,where)=>button(name,where).click()
+const key=key=>p.keyboard.press(key)
+const phase=s=>dialog.locator('[data-phase="'+s+'"]').waitFor()
+const copied=()=>p.evaluate(()=>window.exampleClipboard)
+const open=async()=>{await key('Control+,');await click('App updates');await dialog.locator('.updateNotice').waitFor()}
+const fits=async()=>assert(await dialog.evaluate(d=>[d,...d.querySelectorAll('.modalBody,.modalFoot')].every(n=>n.clientWidth+1>=n.scrollWidth)))
+const choose=async v=>dialog.getByLabel('AI app').selectOption(v)
+
+let state='idle',fail=false
+const calls=[]
+const testVersion='1.0.0-rc.99'
+memory.onUpdate=(cmd,args)=>{
+ calls.push({cmd,args})
+ if(cmd==='updateCheck')state='checking'
+ if(cmd==='updateDownload')state='downloading'
+ if(cmd==='updateCancel')state='idle'
+ if(cmd==='updateLocal')state='verifying'
+ if(cmd==='updateInstall'){
+    if(fail){state='error';throw Error('A package file changed. Your bike is safe.')}
+    return true
+ }
+ return {state,channel:'Preview and stable',message:state==='error'?'GitHub could not be reached.':null,
+   ...(['available','downloading','verifying','testing','ready'].includes(state)?{version:testVersion,size:39496242,bytes:15111320,files:14}:{bytes:0})}
+}
+try{
+ // The test never changes the Windows clipboard or registers a real server.
+ await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+   writeText:async text=>{if(window.denyClipboard)throw Error('manual');window.exampleClipboard=text}
+ }}))
+ memory.mcpPath=String.raw`C:\Bike projects\Builder's shop\Velodraft\velodraft-mcp.exe`
+ await ui.load()
+ await click('AI access off',p)
+ await click('Connect your AI')
+ await click('Copy path')
+ assert.equal(await copied(),memory.mcpPath)
+ await fits()
+ await shot('connect')
+ await click('Copy setup link')
+ assert.equal(await copied(),'https://github.com/RedOctober357/velodraft/blob/main/docs/connect-ai.md')
+ await choose('claude')
+ await click('Copy JSON')
+ assert.deepEqual(JSON.parse(await copied()),{mcpServers:{velodraft:{command:memory.mcpPath,args:[]}}})
+ await shot('claude')
+ await choose('cli')
+ await click('Copy command')
+ assert.equal(await copied(),"codex mcp add velodraft -- '"+memory.mcpPath.replaceAll("'","''")+"'")
+ await choose('vscode')
+ await click('Copy command')
+ assert.equal(await copied(),'"'+memory.mcpPath+'"')
+ await choose('other')
+ await click('Copy prompt')
+ assert.match(await copied(),/list_standards/)
+ assert(!memory.shared)
+ await p.evaluate(()=>window.denyClipboard=true)
+ await click('Copy path')
+ const manual=dialog.getByLabel('Copy manually')
+ await manual.waitFor()
+ assert.equal(await manual.inputValue(),memory.mcpPath)
+ await p.waitForTimeout(80)
+ assert(await manual.evaluate(e=>e.selectionStart===0&&e.selectionEnd===e.value.length))
+ await click('AI access')
+ await dialog.getByRole('switch',{name:/Share this design/}).click()
+ await p.waitForTimeout(100)
+ assert(memory.shared)
+ await key('Escape')
+ memory.mcpPath=undefined
+ await ui.load()
+ await key('Control+k')
+ await p.getByLabel('Search tools and instructions').fill('connect your ai')
+ await click('Connect your AI')
+ await dialog.getByText(/Couldn’t find velodraft-mcp.exe/).waitFor()
+ assert.equal(await button('Copy path').count(),0)
+ await key('Escape')
+ assert.deepEqual(calls,[])
+ console.log('PASS client setup, paths, offline help, no auto-share, manual copy, missing server')
+ await open()
+ await phase('idle')
+ assert(calls.every(c=>c.cmd==='updateStatus'))
+ await shot('idle')
+ await click('Check for updates')
+ await phase('checking')
+ state='current'
+ await phase('current')
+ await click('Check for updates')
+ await phase('checking')
+ state='error'
+ await phase('error')
+ await dialog.getByText(/GitHub could not/).waitFor()
+ await click('Try again')
+ await phase('checking')
+ state='available'
+ await phase('available')
+ await shot('available')
+ await click('Download & verify')
+ await phase('downloading')
+ assert(await dialog.getByRole('progressbar').isVisible())
+ await click('Cancel')
+ await phase('idle')
+ await click('Install from ZIP…')
+ await phase('verifying')
+ state='testing'
+ await phase('testing')
+ await key('Escape')
+ state='ready'
+ await open()
+ await phase('ready')
+ await click('Discard download')
+ await phase('idle')
+ await key('Escape')
+ console.log('PASS no network at launch, manual consent, current, retry, download, cancel, local ZIP and reopen')
+ const reach=p.getByLabel('Reach',{exact:true}).first()
+ await reach.fill('467');await reach.press('Enter')
+ await p.waitForTimeout(250)
+ assert(memory.title.dirty)
+ state='ready'
+ await p.setViewportSize({width:970,height:640})
+ await key('Control+k')
+ await p.getByLabel('Search tools and instructions').fill('check for updates')
+ await click('App updates')
+ await phase('ready')
+ await fits()
+ await shot('save-first')
+ assert.equal(await button('Install & restart').count(),0)
+ memory.cancelSave=true
+ await click('Save bike')
+ await p.waitForTimeout(130)
+ assert(await button('Save bike').isVisible())
+ assert(!calls.some(c=>c.cmd==='updateInstall'))
+ memory.cancelSave=false
+ await click('Save bike')
+ await button('Install & restart').waitFor()
+ assert.equal(memory.saved.design.g.reach,467)
+ assert(!calls.some(c=>c.cmd==='updateInstall'))
+ await fits()
+ await p.setViewportSize({width:1264,height:832})
+ await shot('ready')
+ fail=true
+ await click('Install & restart')
+ await phase('error')
+ await dialog.getByText(/package file changed/).waitFor()
+ assert.equal(memory.saved.design.g.reach,467)
+ await key('Escape')
+ fail=false;state='ready'
+ await open()
+ await click('Install & restart')
+ await dialog.getByText(/Backing up and restarting/).waitFor()
+ await key('Escape')
+ assert(await dialog.isVisible())
+ const installs=calls.filter(c=>c.cmd==='updateInstall')
+ assert.equal(installs.length,2)
+ for(const {args} of installs)assert.deepEqual(args,{version:testVersion,path:path.join(memory.dir,'drawing.velo')})
+ memory.updated=true
+ memory.launch={doc:memory.saved,path:installs[0].args.path}
+ await ui.load()
+ await p.getByText(/Updated to Velodraft/).waitFor()
+ assert.equal(await reach.inputValue(),'467')
+ assert.deepEqual(ui.errors,[])
+ console.log('PASS compact layout, unsaved guard, canceled save, separate restart, rollback message, reopen')
+}finally{await ui.close()}

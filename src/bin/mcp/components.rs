@@ -131,6 +131,28 @@ pub fn preview(doc: &Value, a: &Value) -> Result<(Preview, Value), String> {
         return Err("Provide forkLength with forkMode.".into());
     }
     let mut patch = json!({"g":supplied});
+    if id=="stem" {
+        if supplied.contains_key("stemReach")!=supplied.contains_key("stemStack"){
+            return Err("Provide both stemReach and stemStack, or omit both.".into())
+        }
+        let table=supplied.get("stemReach").and_then(Value::as_f64).unwrap_or(0.)>0.;
+        if table && !(supplied.contains_key("stem") && supplied.contains_key("stemAngle")){
+            return Err("Include nominal stem and stemAngle with the stem reach and stack.".into())
+        }
+        // A new component with conventional dimensions must not inherit a
+        // previous part's bar coordinates. Reflect the reset in the review.
+        if !table && !supplied.contains_key("stemReach") &&
+            (supplied.contains_key("stem")||supplied.contains_key("stemAngle")) {
+            for key in ["stemReach","stemStack"]{
+                let old=retained.as_object_mut().unwrap().remove(key).unwrap_or_default();
+                inputs[key]=json!({"before":old,"proposed":0});
+                patch["g"][key]=json!(0);
+            }
+        }
+        if table && !supplied.contains_key("stemOffset") && doc["design"]["g"]["stemOffset"].as_f64()!=Some(0.){
+            checks.push("Existing rise offset adds to the supplied stem stack. Confirm or set stemOffset to zero.".to_owned());
+        }
+    }
     if id == "headset" {
         patch["g"]["headset"] = json!(name);
         if retained.as_object().is_some_and(|m| !m.is_empty()) {

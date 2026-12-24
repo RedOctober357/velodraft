@@ -380,7 +380,12 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
         "stem",
         "Stem",
         steering,
-        catalog(&settings, choices, "stem", &["stem", "stemAngle", "stemClamp", "collar", "stemFace"], "onestem")
+        match choices["stem"].as_str(){
+            Some(id) if id.starts_with("enve-")=>catalog(&settings,choices,"stem",
+                &["stem","stemAngle","stemClamp","stemFace","stemReach","stemStack","stemOffset"],
+                if id.starts_with("enve-aero-"){"enveAero"}else{"enveHigh"}),
+            _=>catalog(&settings, choices, "stem", &["stem", "stemAngle", "stemClamp", "collar", "stemFace"], "onestem")
+        }
             .unwrap_or_else(|| {
                 guess(if mtb { 160. } else { 135. }, format!("{} mm extension with bolts", g.stem))
             }),

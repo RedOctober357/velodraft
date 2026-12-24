@@ -12,6 +12,7 @@ export function Versions(){
  const updates=n<1?history:history.slice(0,n)
  const caution=n<0||/^1\.0\.0-rc\.[1-4]$/.test(since)
  return <ModalBox title="What’s new" tag={'Installed · '+v.state.version+' · Windows x64'} extra="versionDialog" foot={<>
+    <Button onClick={()=>v.setModal('updates')}>App updates</Button>
     <Button icon={ExternalLink} onClick={()=>rpc('openReleases').catch(v.problem)}>GitHub releases</Button>
     <span className="grow"/><Button kind="primary" onClick={v.dismiss}>Done</Button>
  </>}>

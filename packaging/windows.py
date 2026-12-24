@@ -1,11 +1,13 @@
 """Stage a clean Windows release, then verify a fresh extraction. Run from any folder."""
-import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, time, zipfile
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, zipfile
+from update_sign import inventory, sign, INDEX
 from pathlib import Path
 
 root=Path(__file__).resolve().parents[1]
 py=sys.executable
 args=argparse.ArgumentParser()
 args.add_argument('--skip-build',action='store_true',help='Use a verified local Release build')
+args.add_argument('--sign-update',action='store_true',help='Sign the package inventory and ZIP with the pinned Windows CNG release key')
 args.add_argument('--out',type=Path,default=root/'dist'/'Velodraft-Windows-x64.zip')
 args.add_argument('--mcp-python',type=Path,help='Interpreter with MCP SDK to verify the extracted server')
 args=args.parse_args()
@@ -21,6 +23,7 @@ def verify(folder):
         if f.is_symlink() or not (f.is_dir() or f.is_file()):
             raise ValueError(f)
         if f.is_dir():continue
+        if f==folder/INDEX and args.sign_update:continue
         if f.suffix.lower() not in {'.exe','.pdf','.txt','.velo','.dxf','.stl','.zip'} and f not in (folder/'occt-wasm.wasm',folder/'Samples'/'Practice hood.step',folder/'Samples'/'Practice plug yoke.step',folder/'Samples'/'Practice socket yoke.step',folder/'Samples'/'Crest.svg',folder/'Samples'/'Ridge.svg',folder/'Samples'/'Stock-practice.csv',folder/'Samples'/'Revision-practice.csv',folder/'Samples'/'Horst-reference.csv',folder/'Samples'/'Horst-curves.csv',folder/'Samples'/'Rocker-practice.csv',folder/'Samples'/'Bearing-banks.csv',folder/'Samples'/'Shock-fit.csv',folder/'Samples'/'Pivot-bearings.csv',folder/'Samples'/'Horst-board.csv',folder/'Samples'/'Open-rocker.csv',folder/'Samples'/'Opening-corners.csv',folder/'Samples'/'Axle-stacks.csv',folder/'Samples'/'Moving-arms.csv',folder/'Samples'/'Moving-arm-stock.csv'):
             raise ValueError(f)
         data=f.read_bytes().lower()
@@ -29,6 +32,8 @@ def verify(folder):
             if any(word.encode(enc) in data for enc in ['utf-8','utf-16le']):
                 raise ValueError(f'Local path embedded in {f.name}. Check release flags.')
         if not data:raise ValueError(f)
+    instructions=(folder/'Connect your AI.txt').read_text('utf8')
+    assert all(text in instructions for text in ('velodraft-mcp.exe','list_standards','148 mm','read_open_bike','Copy setup link'))
     verify_examples(folder/'Example designs')
     assert len(list((folder/'Samples').glob('*.pdf')))>=7
     assert {f.name for f in folder.rglob('*.exe')}=={'Velodraft.exe','velodraft-mcp.exe'}
@@ -58,6 +63,8 @@ def check_archive(zip_path,scratch):
     test=json.loads((db/'self-test.json').read_text('utf-8'))
     print('Extracted package',test)
     assert test['result']=='ready' and test['data']['testReach']==454
+    assert test['data']['serverPresent'] and test['data']['updateState']=='idle'
+    assert abs(test['data']['stemFitStack']-46.2)<.001
     assert abs(test['data']['motionTravel']-139.865)<0.01 and test['data']['motionPages']>=5
     assert test['data']['hardwarePoints']==4 and test['data']['stepTriangles']>0
     assert test['data']['fittedEnds']>=7 and test['data']['decal'] is True and test['data']['badge'] is True
@@ -93,6 +100,12 @@ def release(scratch,dest):
         shutil.copyfile(root/'target'/'release'/name,folder/name)
     shutil.copyfile(root/'dist'/'occt-wasm.wasm',folder/'occt-wasm.wasm')
     shutil.copyfile(root/'packaging'/'start.txt',folder/'START HERE.txt')
+    guide=(root/'docs'/'connect-ai.md').read_text('utf8')
+    guide=re.sub(r'^!\[.*?\]\(.*?\)\n\n|^\| ---.*?\n|^#{1,2} ', '',guide,flags=re.M)
+    guide=re.sub(r'\[([^\]]+)\]\((https://[^)]+)\)', r'\1 (\2)',guide)
+    with (folder/'Connect your AI.txt').open('x',encoding='utf8',newline='\r\n') as out:
+        out.write('Online guide to share with other builders\nhttps://github.com/RedOctober357/velodraft/blob/main/docs/connect-ai.md\n\n')
+        out.write(guide.replace('```powershell\n','').replace('```json\n','').replace('```','').replace('`','').replace('**',''))
     run('node','packaging/history.mjs','--portable',folder/'Changelog.txt')
     run(py,'packaging/examples.py',examples)
     verify_examples(examples)
@@ -111,6 +124,8 @@ def release(scratch,dest):
     run('node','packaging/pictures.mjs',examples)
     run('node','packaging/manual.mjs',folder/'Quick start.pdf')
     verify(folder)
+    if args.sign_update:
+        inventory(folder, json.loads((root/'package.json').read_text('utf8'))['version'])
     temp=scratch/'Velodraft.zip'
     with zipfile.ZipFile(temp,'x',zipfile.ZIP_DEFLATED,compresslevel=8) as z:
         for f in sorted(folder.rglob('*')):
@@ -122,11 +137,15 @@ def release(scratch,dest):
     checksum=hashlib.sha256(dest.read_bytes()).hexdigest()
     print(checksum,dest.name)
     dest.with_suffix('.sha256').write_text(checksum+'  '+dest.name+'\n',encoding='ascii')
+    if args.sign_update:
+        sign(dest, dest.with_suffix('.zip.sig'))
 
 if __name__=='__main__':
     if sys.platform!='win32':sys.exit('Run this builder from a Windows x64 machine.')
     if args.out.suffix.lower()!='.zip':sys.exit('Use a .zip output path.')
     if args.out.exists():raise FileExistsError(args.out)
+    if args.out.with_suffix('.sha256').exists():raise FileExistsError(args.out.with_suffix('.sha256'))
+    if args.sign_update and args.out.with_suffix('.zip.sig').exists():raise FileExistsError(args.out.with_suffix('.zip.sig'))
     if not args.skip_build:build()
     tmp=root/'.test-output'
     tmp.mkdir(exist_ok=True)

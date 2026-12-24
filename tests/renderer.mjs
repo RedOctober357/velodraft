@@ -23,7 +23,8 @@ export async function renderer({kernel=false,width=1536,height=960,dir='.test-ou
  const version=JSON.parse(await readFile('package.json','utf8')).version
  const memory={exports:[],launch,dir}
  await page.exposeFunction('testBridge',async(cmd,args)=>{
-   if(cmd==='boot')return {version,recent:[],prefs:memory.prefs||{},hasExamples:!!memory.example,exercises:memory.example?[memory.example,memory.slider,...memory.exercises||[]].filter(Boolean).map(d=>d.name):[],hasGuide:!!memory.guide,launch:memory.launch,test:true,aiFolder:'AI projects'}
+   if(cmd.startsWith('update')&&cmd!=='update'&&memory.onUpdate)return memory.onUpdate(cmd,args)
+   if(cmd==='boot')return {version,mcpPath:memory.mcpPath,updated:memory.updated,recent:[],prefs:memory.prefs||{},hasExamples:!!memory.example,exercises:memory.example?[memory.example,memory.slider,...memory.exercises||[]].filter(Boolean).map(d=>d.name):[],hasGuide:!!memory.guide,launch:memory.launch,test:true,aiFolder:'AI projects'}
    if(cmd==='export'){
     const out=path.join(dir,args.name+'.'+args.ext)
     await writeFile(out,Buffer.from(args.base64,'base64'));memory.exports.push(out);return out
@@ -44,6 +45,7 @@ export async function renderer({kernel=false,width=1536,height=960,dir='.test-ou
    if(cmd==='poll')return memory.proposal||null
    if(cmd==='resolve'){memory.proposal=null;return true}
    if(cmd==='save'){
+     if(memory.cancelSave)return null
      if(args.path&&memory.lastSave){
        memory.history??=[]
        memory.history.unshift({doc:memory.lastSave,id:'save'+memory.history.length,archivedAt:Date.now(),legacy:false})
@@ -89,7 +91,7 @@ export async function renderer({kernel=false,width=1536,height=960,dir='.test-ou
    if(cmd==='practice')return {doc:[memory.example,memory.slider,...memory.exercises||[]].find(d=>d?.name===args.exercise),source:'Example.velo',path:''}
    if(cmd==='open')return args.target&&memory.projects?.[args.target]?{doc:memory.projects[args.target],source:args.target,path:''}:memory.open||null
    if(cmd==='ready'){memory.ready=true;return true}
-   if(['shareOff','openFolder','openReference','openReleases','quit','report'].includes(cmd))return true
+   if(['shareOff','openFolder','openReference','openReleases','openAISetup','quit','report'].includes(cmd))return true
    if(cmd==='solve'&&memory.solveDelay)await new Promise(done=>setTimeout(done,memory.solveDelay))
    return call(cmd,args)
  })

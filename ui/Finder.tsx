@@ -12,6 +12,9 @@ type Lesson=[string,string,string,string,Step,Step,Step,string]
 type Result={key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
+ stemFit:'stem high rise hi rise hi-rise high-rise in route inroute aero road gravel 31.8 cockpit stack reach enve',
+ connectAI:'mcp server setup install claude desktop codex chatgpt vscode copilot configure stdio',
+ updates:'check for updates version upgrade install download release backup roll back zip',
  familiar:'bikecad shortcuts bikecad pro bcad workflow new to velodraft coming from bike cad file open import where familiar',
  hardwareFit:'dropouts attach socket plug spigot hood machined part yoke strato DSO 22 3d landing fit socket shoulder match yoke axis lock stay ends hooded engagement bore slip fit',
  hardwareEnds:'plug socket shoulder socket mouth insertion overlap joint machining engagement square cut end fit',
@@ -79,6 +82,8 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  stemFit:['Compare stems',()=>dialog('stemFit')],connectAI:['Connect your AI',()=>dialog('connectAI')],
+  updates:['App updates',()=>dialog('updates')],
   familiar:['Open file',()=>{v.dismiss();void v.open()}],
   hardwareFit:['Hardware fit',()=>{stay('joints');v.setEnd('A');dialog('hardwareFit','find-stay/joints')}],
   hardwareEnds:['Check yoke joint',()=>{stay('joints','cs');v.setEnd('B');dialog('hardwareFit','find-stay/joints')}],
@@ -103,7 +108,7 @@ const actions=(v:Studio)=>{
   }],
   tubeTable:['View lengths',()=>dialog('lengths',v.page==='Notching'?v.notch:v.page==='Stays'?v.stay:v.id)],
   operator:['Mill setup',()=>notch('mill')],levelXY:['Fixture setup',()=>page('Fixture')],
-  tubeReview:['Share with Codex',()=>dialog('share')],partReview:['Share with Codex',()=>dialog('share')],
+  tubeReview:['Share with AI',()=>dialog('share')],partReview:['Share with AI',()=>dialog('share')],
   pairs:['Review pair',()=>dialog('pairReview')], offcuts:['Test bends',()=>dialog('measure')],
   scaleLog:['Scale log',()=>dialog('weigh')], assemblies:['Compare builds',()=>dialog('assemblies')],
   repeats:['Compare offcuts',()=>dialog('measure','desk-repeats')],finishes:['Compare finishes',()=>dialog('weigh','desk-finishes')],
@@ -150,7 +155,7 @@ const actions=(v:Studio)=>{
   jig:['Fixture setup',()=>page('Fixture')],profiles:['My fixtures',()=>dialog('jigs')],
   changes:['Reprint changes',()=>dialog('export','Pack|changes')],blank:['Tube cut list',()=>dialog('export','Cut')],raised:['3D guide',()=>notch('guide')],kit:['Guide kit',()=>dialog('export','Guides|all')],
   passes:['Pass order',()=>dialog('passes')],
-  slayer:['Cobra Stay Slayer',()=>dialog('slayer')],saws:['Check saws',()=>notch('mill')],packet:['Workshop packet',()=>dialog('export','Pack')],backup:['Shop backups',()=>dialog('workshop')],codex:['Share with Codex',()=>dialog('share')]
+  slayer:['Cobra Stay Slayer',()=>dialog('slayer')],saws:['Check saws',()=>notch('mill')],packet:['Workshop packet',()=>dialog('export','Pack')],backup:['Shop backups',()=>dialog('workshop')],codex:['Share with AI',()=>dialog('share')]
  }
  const all:Result[]=[]
  for(const [category,items] of lessons as unknown as [string,Lesson[]][])for(const row of items){

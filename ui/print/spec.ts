@@ -35,7 +35,7 @@ export function buildSpec(ctx:Scene){
  }
  push('Fork',doc.design.forkBuild?'Custom '+(doc.design.forkBuild.kind==='socket'?'socket crown':doc.design.forkBuild.kind):label('fork','FORK'),`A–C ${fmt(m.forkAC)} · axial ${fmt(m.forkAxial)} · offset ${c(g.rake)} · ${g.forkType==='suspension'?c(g.travel)+' travel / '+c(g.sag)+' sag · '+forkFinish(g):'rigid'}`)
  push('Headset',label('headset','HEADSET',g.headset),`Stacks ${c(g.upperStack)} / ${c(g.lowerStack)} · crown seat Ø${c(g.crownRace)}`)
- push('Stem',label('stem','STEM'),`${c(g.stem)} × ${c(g.stemAngle)}° · clamp Ø${c(g.stemClamp)} · ${c(g.spacers)} spacers`)
+ push('Stem',label('stem','STEM'),g.stemReach>0?`Reach ${c(m.stemFitReach)} · stack ${c(m.stemFitStack)} · Ø${c(g.stemClamp)} · ${c(g.spacers)} spacers`:`${c(g.stem)} × ${c(g.stemAngle)}° · clamp Ø${c(g.stemClamp)} · ${c(g.spacers)} spacers`)
  push('Handlebar',label('bar','HANDLEBAR',g.barStyle),g.barStyle==='drop'?`Width ${c(g.barWidth)} · reach ${c(g.barReach)} · drop ${c(g.barDrop)}`:`Width ${c(g.barWidth)} · rise ${c(g.barRise)} · ${c(g.barSweep)}° back / ${c(g.barUpsweep)}° up`)
  push('Seatpost',label('post','SEATPOST',g.postType),`Ø${c(g.postDia)} × ${c(g.postLength)} · ${g.postType==='dropper'?c(g.postTravel)+' travel / '+c(g.postShim)+' shim':c(g.postSetback)+' setback'}`)
  const band=seatCollar(ctx)

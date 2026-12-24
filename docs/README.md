@@ -1,11 +1,12 @@
 # Velodraft documentation
 
-**Windows x64 · 1.0.0-rc.21** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Velodraft-1.0.0-rc.21-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Velodraft-Quick-Start-RC21.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.0.0-rc.22** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Velodraft-1.0.0-rc.22-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Velodraft-Quick-Start-RC22.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
-| Install the app or update an older version | [First five minutes](#first-five-minutes) |
-| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) |
+| Install the app or update an older version | [First five minutes](#first-five-minutes) · [App updates, recovery and signatures](updates.md) |
+| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Velodraft-Connect-your-AI.pdf) |
+| Compare Aero Road and High Rise | [ENVE bar fit, dimensions and MCP examples](stems.md) |
 | Measure from a side drawing | [Trace a hood or a plug](custom-hardware.md#trace-a-round-hood) · [Practice DXF](../packaging/Round-hood-tracing.dxf) · [1:1 check sheets](custom-hardware.md#print-a-full-size-hardware-check) |
 | Locate stay ends on custom hardware | [STEP registration, plugs, sockets and adjustable hood miters](custom-hardware.md) |
 | Design my own rigid fork | [Crown, blades, Cobra jig and workshop sheets](custom-forks.md) |
@@ -15,13 +16,13 @@
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [108 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [111 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
-| Find specific models and sizes | [12 bikes and 323 component choices](standards.md) · [References](../src/sources.json) |
+| Find specific models and sizes | [12 bikes and 335 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Check a linkage on paper | [Pivot board and pin readings](suspension.md#build-a-pivot-board) · [Graph comparison](suspension.md#read-an-exported-graph) |
-| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Moving-arm-job-A4.pdf) |
+| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Moving-arm-job-A4.pdf) |
 | Shape both sides and mark moving tubes | [Bends, true saw views, paper wraps and split guides](moving-arms.md) · [AI example](ai-start.md#check-a-moving-tube) |
 | Check bearings, bolts and measured spacers | [Axles & shims](axle-trials.md) · [AI practice](ai-start.md#check-a-measured-pivot-stack) |
 | Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |
@@ -34,7 +35,7 @@
 
 ## First five minutes
 
-1. **Extract the entire ZIP** into its own folder. Open **Velodraft.exe** from the extracted folder. This unsigned Windows 11 preview uses Microsoft Edge WebView2. The second executable, `velodraft-mcp.exe`, is for an AI client. No development tools are required to run the editor.
+1. **Extract the entire ZIP** into its own folder. Open **Velodraft.exe** from the extracted folder. This Windows 11 preview uses Microsoft Edge WebView2. The second executable, `velodraft-mcp.exe`, is for an AI client. No development tools are required to run the editor.
 2. **Try a practice bike.** Press **Ctrl+K**, type *bend start* and open **Pine Ridge 29**. Press **Ctrl+Shift+S** to save a copy in your own project folder. **Ctrl+K** also finds tools by workshop terms such as *upside down*, *die radius* and *printer*.
 3. **Start your own frame.** In **New bike**, choose the frame type, wheels, hubs, crank and fork. Boost sets rear spacing to 148 mm and front to 110 mm. Pick your driving dimensions under **Geometry**. For an existing file use **Ctrl+O** or drop a .velo or supported .bcad on the window.
 4. **Check the model.** For an import, review warnings, both stays, tire OD, crank and chainline, dropouts and attachment points. Compare the original dimensions. Save the result as a separate .velo file. Keep the .bcad for reference.
@@ -46,6 +47,8 @@
 
 | Task | In the editor | Through MCP |
 | --- | --- | --- |
+| [Stem comparison](stems.md) | Compare twelve ENVE sizes and check the bar center on the current bike. | Choose a stem ID or preview a measured reach and stack pair. |
+| [App updates](updates.md) | Optional GitHub check or signed local ZIP. Backup and restart require a user action. | The design server cannot install software. |
 | Create and import | [Starting dimensions](framebuilders-guide.md#topic-new), mixed wheels, 32-inch options, supported .bcad imports, .velo projects, folder search and workshop review with **Ctrl+B** | New bike, shared snapshot or a file in AI projects. No general folder scan. |
 | [Suspension](suspension.md) | Seven editable layouts, motion plots, independent readings, gear sweeps, brake and idler options, mounting stacks, gaps, flip chips, targets and study sheets | New designs, `get_design` group `linkage`, motion reports, exact readings, pivot and chip previews, bounded search and reviewed patches. |
 | [Build tools](framebuilders-guide.md#chapter-5) | Test bends, scale readings, whole builds, private estimating, frozen quotes and fabrication records | `compare_build` for part changes. The private record book and physical work status are local to the editor. |
@@ -113,7 +116,9 @@ Use **Slider practice** in the editor to try the [sliding dropout exercise](fram
 
 ## Updating and recovering
 
-- Save open work and exit the old app. Keep project files outside the extracted program folder. Back up projects and [shop settings](framebuilders-guide.md#topic-backup) separately. Extract the new version into its own folder, then open a copy of a familiar bike. Check **Settings → What’s new**.
+- In RC22 or newer, use [Settings → App updates](updates.md). Verify the release, save your edits and choose **Install & restart**. App backups hold the old program files. Keep project files and [workshop backups](framebuilders-guide.md#topic-backup) separately.
+- For RC21 or earlier, keep the old folder and extract the complete new ZIP into a fresh folder once. Verify the version under **Settings → What’s new**. Update the path in your AI client when you move the server.
+- [Measured stem coordinates](stems.md) need project version 10 and RC22 or newer. Confirm steerer clamp height independently of bar stack.
 - Local settings, previous saves, recovery data and AI projects live under `%LOCALAPPDATA%\Velodraft`. A workshop backup is separate from your project drawings. It can include measured stock and setup history, customer and supplier text, prices, quotes and work logs with packet records. Keep it private. If using MCP, check that the registered path points to the intended server and start a fresh session.
 - Keep `occt-wasm.wasm` beside the app to import STEP. Use **RC20 or later** with [version 9 stay contacts](custom-hardware.md). Stored models can travel with the .velo file. Remove confidential geometry before sharing it. Model copies in the local hardware library are separate from the drawing.
 - **A supplier number on a moving tube** requires version 8 and RC19 or newer. Keep an earlier copy. The SVG preview also needs RC19 to display the artwork. Private workshop backups with the new arm jobs should be restored with RC19 or later.

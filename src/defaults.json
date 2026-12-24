@@ -155,6 +155,8 @@
     "leftSsInset": -9,
     "collarDia": 38.1,
     "stemOffset": 0,
+    "stemReach": 0,
+    "stemStack": 0,
     "gripX": 40,
     "gripY": 11,
     "steerAngle": 0,

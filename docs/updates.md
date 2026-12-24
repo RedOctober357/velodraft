@@ -1,0 +1,58 @@
+# Update Velodraft on Windows
+
+[Windows releases](https://github.com/RedOctober357/velodraft/releases) · [Changes by version](../CHANGELOG.md) · [Workshop backups](framebuilders-guide.md#topic-backup) · [AI connection](connect-ai.md)
+
+## Which version do I have?
+
+Press **Ctrl+,** to open Settings. Look for the version near **What’s new**.
+
+**RC21 or earlier** needs a one-time manual update. Download the latest Windows x64 ZIP and use **Extract All** into a fresh, empty folder. Leave the old folder intact. Open **Velodraft.exe** in the new folder. Verify a familiar bike and your shop settings. If your AI app points to the previous folder, change its command to the new **velodraft-mcp.exe** and restart the AI app.
+
+**RC22 or later** includes App updates. Keep the whole extracted folder together, including **Velodraft.update.json**. A shortcut to **Velodraft.exe** keeps working across in-place updates. If you use several copies, only the folder you opened gets updated.
+
+## Install a newer release
+
+1. Open **Settings → App updates**. You can also press **Ctrl+K**, type *check for updates* and choose **App updates**.
+2. Choose **Check for updates**. Preview builds look for newer release candidates and stable versions. Stable builds look for newer stable versions.
+3. If a release appears, choose **Download & verify**. Close the panel to keep working and reopen it to check progress. The new version runs a startup test with a temporary profile.
+4. Review pending AI proposals. Save your changes if prompted. If you have an imported working copy that you want reopened, save it as a .velo first.
+5. Choose **Install & restart**. Leave the window open while Velodraft backs up the current package and starts the replacement. The current saved .velo reopens. Sharing is off in the new window. Restart your AI app to reload the tools.
+
+![App updates showing the installed version and choices](images/updates.png)
+
+**Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. An update check never starts on its own.
+
+### Using a downloaded ZIP
+
+Download both files from the same [GitHub release](https://github.com/RedOctober357/velodraft/releases). Keep their original names in the same local folder.
+
+- `Velodraft-<version>-Windows-x64.zip`
+- `Velodraft-<version>-Windows-x64.zip.sig`
+
+In **App updates**, choose **Install from ZIP…** and pick the ZIP. Leave the signature beside it. You still decide when to restart. The optional `.sha256` checksum is separate from the signature. This method works without a network connection on the destination PC.
+
+## Files and recovery
+
+- **Your work.** Velodraft replaces only package files authenticated by the release inventory. It checks the existing copies before staging and again at installation. An unexpected filename collision, a changed example or a missing managed file stops the update. Unrelated files and retired package files remain in place.
+- **Your settings.** Shop records, previous saves, local component data, drafts and AI projects are separate from the app package. Keep normal backups of project files and use **Shop backups** for workshop data. The app backup covers program files only.
+- **Your previous version.** Choose **App backups** to open `%LOCALAPPDATA%\Velodraft\App backups`. Each completed backup has its own **Velodraft.exe**. Run it there if needed. A previously running process may leave an additional `.previous` file. Leave that file alone. Under a custom data directory, look for **App backups** in that directory instead.
+- **A failed update.** If a file swap fails or the new editor cannot confirm startup, the installer attempts to restore the previous package. A last-second conflict can prevent full restoration. Read the message for the verified backup location. If a power interruption leaves a mixed installation, keep the folder and open the backup or extract a fresh release separately. Save any personal edits before moving files.
+- **A changed example.** Keep your edited copy. Extract into a fresh folder if the installed package no longer matches its inventory. Avoid overwriting shipped examples with active builds.
+- **A file is busy.** Close other copies of the app and any viewer using its PDFs. Try again. For a read-only, linked or cloud-placeholder directory, extract the ZIP into a writable local folder.
+- **An older app cannot read a newer design.** Open it with the version that created the file or a newer one. For example, a tabulated stem center requires RC22. Opening an old app is separate from reverting project changes.
+
+## What gets checked?
+
+Only an explicit check or download calls GitHub’s public release service. The request includes no project data, filenames, settings, API token or machine identifier. A local update reads the selected ZIP and signature. Version and platform checks reject older or unrelated archives.
+
+The updater verifies a detached P-256 signature over the ZIP before unpacking. It also verifies the signed inventory, allowed paths, sizes and SHA-256 digests, then tests the staged application. The ZIP signature protects future in-app updates. Windows Authenticode signing for the executables is a separate step. These preview executables have no Windows publisher certificate.
+
+## Building and testing releases
+
+For the maintainer, the [Windows build](../README.md#development) is unsigned by default. The official signing step uses the current user's matching Windows CNG key and the [pinned public key](../packaging/update-public-key.txt). The private key stays outside the repository. Keep an encrypted recovery plan for that key. Changing the public key alone will strand existing installations. Forks should use their own publisher key and release feed.
+
+1. Build from a reviewed release commit using locked dependencies. Run `npm test` and the MCP smoke test. Confirm the package version matches the release history.
+2. On the release host with PowerShell 7 and the matching key, use `python packaging/windows.py --sign-update --out dist/Velodraft-<version>-Windows-x64.zip`, substituting the actual version. The script verifies each signature as it signs. Use the exact filename and keep the matching `.zip.sig`.
+3. In PowerShell, set `$env:VELODRAFT_TEST_ZIP` to the full ZIP path. Run `cargo test --locked --bin velodraft packaged_update -- --ignored --nocapture`. This verifies an isolated install, startup and backup against the pinned public key.
+4. Publish a GitHub release tagged `v<version>` with the ZIP with its notices, signature, checksum, matching STEP source archive and guides. Keep incomplete releases as drafts. Confirm the uploaded assets match the local digests.
+5. Run `cargo test --locked --bin velodraft published_update -- --ignored --nocapture` against the newest release. This downloads the public ZIP and signature, verifies the digest and repeats the temporary installation. These release tests never select the user's real app directory.

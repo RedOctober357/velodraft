@@ -92,7 +92,7 @@ function Rail(){
    {nav('Build tools',Workflow,false,()=>v.setModal('measure'))}
    {nav('Print packet',Printer,false,()=>{v.setSub('Pack');v.setModal('export')})}
   </nav>
-  <div className="railfoot"><IconButton title="Share with Codex" icon={Bot} size={20} active={v.sharing} onClick={()=>v.setModal('share')}/>
+  <div className="railfoot"><IconButton title="Share with AI" icon={Bot} size={20} active={v.sharing} onClick={()=>v.setModal('share')}/>
    <IconButton title="Help & shortcuts" icon={HelpCircle} size={19} onClick={()=>v.setModal('help')}/>
    <IconButton title="Settings" icon={Settings} size={19} onClick={()=>v.setModal('settings')}/></div>
  </aside>
@@ -118,7 +118,7 @@ function Footer(){
   <span className="grow"/>
   {(v.doc.design.linkage||g.forkType==='suspension')&&v.page==='Design'&&<label className="sagSelect"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {v.doc.design.linkage?compact(v.doc.design.linkage.sag)+'% rear':compact(g.sag/g.travel*100,0)+'%'}</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}
   <div className="rule"/><button onClick={()=>v.setModal('compare')}><GitCompare size={14}/> Compare</button>
-  <div className="rule"/><button onClick={()=>v.setModal('share')}><Bot size={15}/>{v.sharing?'Sharing with Codex':'AI access off'}</button>
+  <div className="rule"/><button onClick={()=>v.setModal('share')}><Bot size={15}/>{v.sharing?'Sharing with AI':'AI access off'}</button>
  </footer>
 }
 function StudioUI({state,first}:{state:Boot,first:Bundle}){

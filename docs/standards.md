@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Design inputs](design-inputs.md) · [Source dimensions](../src/catalog.json) · [References](../src/sources.json)
 
-RC21 ships 12 starting designs and 323 component choices. This index uses the IDs reported by `list_standards`. The names describe presets. Check the actual year, size, interface and dimensions against your parts. See [component assumptions](coverage.md#component-assumptions). The [bearing survey](../research/pivots/README.md) and [shock projections](../research/shocks/README.md) are separate references. Use `pivot_bearings` and `shock_fit` to list those options.
+RC22 ships 12 starting designs and 335 component choices. This index uses the IDs reported by `list_standards`. The names describe presets. Check the actual year, size, interface and dimensions against your parts. See [component assumptions](coverage.md#component-assumptions). The [bearing survey](../research/pivots/README.md) and [shock projections](../research/shocks/README.md) are separate references. Use `pivot_bearings` and `shock_fit` to list those options.
 
 In the desktop app start in **New bike** or change parts under **Design → Parts**. With MCP, call `list_standards` with `{}` for all names, then supply a category such as `{"category":"fork"}` for values. On an existing welded frame use `frame_swap` to evaluate fork and wheel changes.
 
@@ -28,7 +28,7 @@ Use the ID from the matching category. For example, `trail` can mean the bike te
 | [Brakes](#presets-brake) | 12 | `brake` | `choices.brake` |
 | [Seatposts](#presets-post) | 36 | `post` | `choices.post` |
 | [Handlebars](#presets-bar) | 39 | `bar` | `choices.bar` |
-| [Stems](#presets-stem) | 20 | `stem` | `choices.stem` |
+| [Stems](#presets-stem) | 32 | `stem` | `choices.stem` |
 
 <a name="presets-bikes"></a>
 
@@ -459,10 +459,22 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 
 ## Stems
 
-[All categories](#built-in-bikes-and-components)
+[All categories](#built-in-bikes-and-components) · [IN-Route size tables and comparison](stems.md)
 
 | Preset | ID |
 | --- | --- |
+| ENVE IN-Route Aero · 80 × −7° | `enve-aero-80` |
+| ENVE IN-Route Aero · 90 × −7° | `enve-aero-90` |
+| ENVE IN-Route Aero · 100 × −7° | `enve-aero-100` |
+| ENVE IN-Route Aero · 110 × −7° | `enve-aero-110` |
+| ENVE IN-Route Aero · 120 × −7° | `enve-aero-120` |
+| ENVE IN-Route Aero · 130 × −7° | `enve-aero-130` |
+| ENVE IN-Route High Rise · 80 × +12° | `enve-high-80` |
+| ENVE IN-Route High Rise · 90 × +12° | `enve-high-90` |
+| ENVE IN-Route High Rise · 100 × +12° | `enve-high-100` |
+| ENVE IN-Route High Rise · 110 × +12° | `enve-high-110` |
+| ENVE IN-Route High Rise · 120 × +12° | `enve-high-120` |
+| ENVE IN-Route High Rise · 130 × +12° | `enve-high-130` |
 | OneUp · 35 × 0° | `one-35` |
 | OneUp · 42 × 0° | `one-42` |
 | OneUp · 50 × 0° | `one-50` |

@@ -1,4 +1,5 @@
 import {LinkageArt} from './linkage/Art'
+import {StemArt} from './StemArt'
 import React,{memo} from 'react'
 import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
@@ -216,10 +217,12 @@ function Cockpit({scene,shift,brakes}:{scene:Scene,shift:boolean,brakes:boolean}
   <rect x={g.spacers+g.upperStack} y={-g.collarDia/2} width={g.collar} height={g.collarDia} fill={k.bar} rx="4"/>
   <rect x={g.spacers+g.upperStack+g.collar-.8} y="-17" width="5" height="34" rx="2" fill="#151e26"/>
  </At>
+ {g.stemReach>0?<StemArt scene={scene}/>:<>
  <Line a={p.stemBase} b={p.bar} w={29} c={k.bar}/>
  <Line a={off(p.stemBase,1,8)} b={off(p.bar,0,9)} w={5} c={shade(k.bar,.19)}/>
  <Disc p={p.bar} r={g.barClamp/2+4} fill={k.bar} stroke="#151e26" w={2}/>
  <Bolt p={p.stemBase} r={5.5}/>
+ </>}
  {drop?<At p={p.bar} a={g.barAngle}>
   <path d={`M0 0 C${g.barReach*.5} -11 ${g.barReach} 15 ${g.barReach} ${-g.barDrop*.37} S${g.barReach*.23} ${-g.barDrop} -42 ${-g.barDrop}`} stroke={k.tape} fill="none" strokeWidth="25" strokeLinecap="round"/>
   {levers&&<><path d={`M${g.barReach-15} -21 l18 27 20 22 16 -3 -7 -30 -30 -28Z`} fill={k.tape} stroke="#131c28" strokeWidth="3"/>

@@ -303,7 +303,7 @@ try{
    assert.deepEqual(await save(),initial)
  })
  await run('Revision preview of an AI proposal requires a live matching token',async()=>{
-   await click('Share with Codex')
+   await click('Share with AI')
    await dialog.getByRole('switch',{name:/Share this design/}).click()
    await poll(()=>memory.shared,'published')
    await click('Done')
@@ -589,7 +589,7 @@ try{
     assert.equal((await save()).design.g.sliderModel,'fixed')
  })
  await run('per-window sharing requires a separate workshop opt-in',async()=>{
-    await click('Share with Codex')
+    await click('Share with AI')
     const toggle=name=>dialog.getByRole('switch',{name}).click()
     await toggle(/Share this design/)
     await poll(()=>memory.shared,'published')

@@ -262,7 +262,7 @@ impl State{
             "read_open_bike"=>{
                 let all=sessions();
                 let window=a["window"].as_str().or_else(||if all.len()==1{all[0]["window"].as_str()}else{None})
-                    .ok_or("Turn on Share with Codex in Velodraft. If several designs are shared, specify a window from list_open_bikes.")?;
+                    .ok_or("Turn on Share this design in Velodraft. If several designs are shared, specify a window from list_open_bikes.")?;
                 let current=session(window)?;
                 return self.start(normalize(current["doc"].clone())?,Some((window.to_string(),current["token"].as_str().ok_or("Missing token.")?.to_owned())))
             }

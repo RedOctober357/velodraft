@@ -11,7 +11,7 @@
 
 ## Ask an AI assistant
 
-Keep the packet preview open and choose **Share checks with AI**. Select **Copy request**, then paste the request into your connected client. The full drawing can stay private. If **Share with Codex** is already enabled separately, turn it off first to limit the shared information to the packet review.
+Keep the packet preview open and choose **Share checks with AI**. Select **Copy request**, then paste the request into your connected client. The full drawing can stay private. If **Share with AI** is already enabled separately, turn it off first to limit the shared information to the packet review.
 
 > Review my shared print packet. Start with holds by part and physical end. Tell me which templates were omitted and which tiles I excluded. Give the preview and output page numbers, then the scale checks I still need. Leave my bike and job records unchanged.
 

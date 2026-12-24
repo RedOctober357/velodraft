@@ -1,8 +1,14 @@
 # Coverage and workshop checks
 
-[RC21 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[RC22 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
+
+## Cockpit and app updates in RC22
+
+- [ENVE stems](stems.md) use tabulated bar centers, nominal dimensions and size-specific masses. The test set covers both families at three head angles, fixed bar coordinates, custom fit pairs, grip and steerer positions, weight, manual edits, save and reopen. Verify clamp height, faceplate and internal routing on the actual build.
+- [Connect your AI](connect-ai.md) supplies a local executable path and setup instructions. Sharing is a separate choice. The client needs support for a local Windows process.
+- [App updates](updates.md) use a signed inventory and signed archive. Tests cover modified or missing package files, collisions during the swap, incompatible releases, interruption, failed restart, user data preservation and switching running Windows images. There is no background download on launch. A power loss may require opening the previous copy manually.
 
 ## Custom stays in RC21
 

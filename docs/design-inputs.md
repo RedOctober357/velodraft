@@ -1,10 +1,16 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [RC13 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [RC22 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
 Use millimeters and degrees. Weight results use grams. Coordinates are relative to the bottom bracket. X is forward, Y up, Z toward the drive side. A clock depends on where the observer stands. An input angle, stock rotation, spindle angle and frame pitch can all have different reference directions.
+
+## Stem coordinates and project version 10
+
+The ordinary calculation uses `g.stem` and `g.stemAngle`. For tabulated or measured centers, supply `g.stemReach` and `g.stemStack` together. Reach is positive and perpendicular to the steerer. Stack runs along the steerer from the lower face of the stem. `g.stemOffset` adds to stack. `g.collar` is the separate steerer clamp height. A nonzero measured reach requires project version 10 and RC22 or newer.
+
+`stemFitReach` and `stemFitStack` report the resolved coordinates. `barX` and `barY` use the bike axes. Changing nominal length or angle alone clears a measured pair. Set both coordinates to zero to restore length and angle explicitly. See [the ENVE example](stems.md#through-mcp) before proposing a component.
 
 ## Read before patching
 

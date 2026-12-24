@@ -6,7 +6,7 @@ const {version}=JSON.parse(await readFile('package.json','utf8'))
 const release='RC'+version.split('.').at(-1)
 const dest='docs/framebuilders-guide.md'
 const ids=new Set()
-const shots=new Set(('revisions forks drivePicker joints pairs offcuts repeats scaleLog finishes assemblies costs rates traveler jobCosts jobCompare bend mill-a passes raised checklist weights '+
+const shots=new Set(('stemFit connectAI updates revisions forks drivePicker joints pairs offcuts repeats scaleLog finishes assemblies costs rates traveler jobCosts jobCompare bend mill-a passes raised checklist weights '+
  'linkage pivotBoard pivotMeasure traceGraph rockerWindow response movingGaps shockKit shockFit rockerPair rockerStack raceFit axleFit threadFit movingArms armBends armEnds armGuides armRehearse armLengths armStock armJob familiar decal badge hardwarePoints hardwareFit hardwareEnds traceHood traceJoint hardwareTop bearingStudy packetCheck tuning checkData frontFit routeSketch forkBuild forkJig forkBends forkMarks tubeTable tubeSections operator levelXY partReview tubeReview').split(' '))
 const pictures={overview:'home',saws:'heldRim'}
 const format=s=>s.replaceAll('hub=148 reach>=440','`hub=148 reach>=440`')
@@ -44,7 +44,7 @@ for(const [i,[chapter,rows]] of chapters.entries()){
  }
 }
 const warning='> [!WARNING]\n> If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.'
-const out=[header+'\n'+toc.join('\n'),warning,...body,'Continue with [connecting Codex](mcp.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).'].join('\n\n')+'\n'
+const out=[header+'\n'+toc.join('\n'),warning,...body,'Continue with [connecting your AI](connect-ai.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).'].join('\n\n')+'\n'
 if(process.argv.includes('--write'))await writeFile(dest,out)
 else assert.ok(out===(await readFile(dest,'utf8')).replaceAll('\r',''),'Run node packaging/guide-index.mjs --write')
 console.log(count+' lessons, '+page+' PDF pages, '+ids.size+' unique anchors')

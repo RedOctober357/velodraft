@@ -198,6 +198,25 @@
         "The bend origin is an estimate unless measured. Use the actual bar profile, manufacturer markings, control lengths and clamp limits before deciding on a cut."
       ],
       [
+        "stemFit",
+        "Compare ENVE stems",
+        "Parts  /  Cockpit  /  Stem & spacers",
+        "Compare the two IN-Route models on this bike. Reach and stack place the bar center relative to the steerer.",
+        [
+          "Select a stem",
+          "Press Ctrl+K, search ENVE and choose Compare stems. Switch between Aero Road and High Rise. Pick a length from 80 to 130 mm."
+        ],
+        [
+          "Read the changes",
+          "Check the change in bar position and steerer length below the sketch. If the hands or bar position drive the frame, check the frame dimensions too."
+        ],
+        [
+          "Use the part",
+          "Choose Apply stem, check for a 31.8 mm bar and confirm the cover, hose routing and steerer fit. Undo restores the previous setup."
+        ],
+        "Verify the High Rise clamp height on the part before cutting. A stem with tabulated reach and stack uses project version 10. Open it in RC22 or later."
+      ],
+      [
         "frontFit",
         "Choose what stays fixed",
         "Parts  /  Cockpit  /  Front constraint",
@@ -1373,13 +1392,32 @@
         "Workshop backups exclude project files and your original BikeCAD files. Back up those folders separately. Use a known reference to recheck a restored setup."
       ],
       [
+        "connectAI",
+        "Connect your AI",
+        "AI access  /  Connect your AI",
+        "Choose an AI app that can start a local MCP server on this Windows PC. You can try it without sharing a bike.",
+        [
+          "Copy the command",
+          "Choose your AI app. Copy the path or configuration for velodraft-mcp.exe. To help a friend, use Copy setup link instead of sending a path from your PC."
+        ],
+        [
+          "Start the server",
+          "In your AI app, add a local STDIO server named velodraft. Follow the instructions for your app. A URL field needs a different type of connection."
+        ],
+        [
+          "Test it",
+          "Restart the AI app. Use Copy prompt and paste it in a new chat. Check that list_standards ran and reported 148 mm for the rear Boost spacing."
+        ],
+        "Use the server in the same folder as Velodraft.exe. The optional Share this design switch controls access to the open bike. Your AI provider may receive the data it reads."
+      ],
+      [
         "codex",
-        "Ask Codex for a trial",
-        "Share with Codex  /  Share this design",
-        "The Velodraft connection lets Codex read dimensions and propose changes to a local working copy.",
+        "Ask AI for a trial",
+        "Share with AI  /  Share this design",
+        "Use the Velodraft connection to review a bike or try changes on a working copy.",
         [
           "Share one window",
-          "After registration restart Codex. Use the robot icon and enable Share this design. Workshop settings are a separate opt-in."
+          "Click AI access off, then enable Share this design. Workshop settings are a separate choice. Keep the window open."
         ],
         [
           "Request a bounded change",
@@ -1387,14 +1425,14 @@
         ],
         [
           "Review any edits",
-          "For a change, ask Codex to submit a proposal. Compare the values in Velodraft, accept or reject, then save the design separately."
+          "Ask your AI to submit a proposal. Compare the values in Velodraft, accept or reject, then save the design separately."
         ],
-        "Turn sharing off when finished. Details returned to Codex enter the conversation. The AI projects folder is a separate place for files you deliberately make available."
+        "Turn sharing off when finished. Details returned to your AI enter the conversation. The AI projects folder holds separate files you choose to make available."
       ],
       [
         "partReview",
         "Review a sourced component",
-        "Share with Codex  /  Review proposed changes",
+        "Share with AI  /  Review proposed changes",
         "Share a copy and name an exact part and variant. Ask the AI for a custom component preview and the manufacturer's source.",
         [
           "Confirm identity",
@@ -1432,7 +1470,7 @@
       [
         "tubeReview",
         "Review a supplier tube drawing",
-        "Share with Codex  /  Review tube profile",
+        "Share with AI  /  Review tube profile",
         "Ask a PDF-aware assistant to open the product page and check the exact drawing. Only transcribed dimensions go to the local MCP tool.",
         [
           "Confirm the reference",
@@ -1447,6 +1485,25 @@
           "Check the proposed crop and remaining stock. Save to library, or apply to the active tube. The bike keeps its bend layout."
         ],
         "The Columbus example lists thickness before tapering. The finished wall is an estimate. Save designs with measured sections for RC13 or later."
+      ],
+      [
+        "updates",
+        "App updates",
+        "Settings  /  App updates",
+        "Check for newer Windows versions when you choose. The app can keep a previous copy and reopen a saved design.",
+        [
+          "Check the release",
+          "Press Ctrl+comma. Select App updates, then Check for updates. For a local update, keep the Windows ZIP and matching .zip.sig together."
+        ],
+        [
+          "Verify the package",
+          "Choose Download & verify. The new version runs a startup test with a temporary profile. Changed package files stop the update."
+        ],
+        [
+          "Restart when ready",
+          "Save any drawing changes. Choose Install & restart to back up and update this copy. Restart your AI app to refresh the tools."
+        ],
+        "App backups opens earlier versions. Save your own work under a different name from the included examples. Older versions may be unable to open a drawing that uses a newer feature."
       ]
     ]
   ],

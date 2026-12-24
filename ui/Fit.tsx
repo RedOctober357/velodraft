@@ -92,6 +92,7 @@ function Contacts(){
    <Select label="Frame driven by" value={g.frontMode} options={frontMethods as [string,string][]} set={frontMode=>geo({frontMode})}/>
    {fieldPairs[g.frontMode].map(([k,label,u])=><Num key={k} k={k} label={label} unit={u}/>)}
    {drive&&<Hint>Changing the cockpit can move the head tube in this mode.</Hint>}
+   {g.stemReach>0&&<Hint>Bar position uses {g.stemReach} mm reach and {g.stemStack} mm stack. Editing length or angle switches back to nominal geometry.</Hint>}
    <Num k="stem" label="Stem length" min={0}/>
    <Num k="stemAngle" label="Stem angle" unit="°"/>
    <Num k="spacers" label="Spacers" min={0}/>

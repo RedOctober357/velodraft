@@ -139,6 +139,26 @@
     "url": "https://int.oneupcomponents.com/products/e-carbon-handlebar",
     "note": "Use the printed trim markings and check cable routing."
   },
+  "enveAero": {
+    "title": "ENVE · IN-Route Aero Road",
+    "url": "https://enve.com/pages/spec-sheet-aero-road-stem-in-route-compatible-xlsx",
+    "note": "Aero Road · −7°. ENVE lists reach, stack and mass by length. ENVE specifies a 1 1/8 inch steerer and 40 mm maximum spacer height. Confirm cover and routing. Collar OD is for illustration."
+  },
+  "enveHigh": {
+    "title": "ENVE · IN-Route High Rise",
+    "url": "https://enve.com/products/high-rise-in-route-stem",
+    "note": "High Rise · +12°. Reach, stack and mass follow the size table. ENVE gives a ±5 g tolerance. Check the actual steerer clamp height and cover before sizing a steerer."
+  },
+  "enveHighTable": {
+    "title": "ENVE · High Rise size table",
+    "url": "https://enve.com/pages/riser-in-route-stem-length-stack",
+    "note": "ENVE lists reach, stack and weight for all six High Rise lengths from 80 through 130 mm."
+  },
+  "enveClamps": {
+    "title": "ENVE · IN-Route clamps",
+    "url": "https://support.enve.com/hc/en-us/articles/7684651293339-ENVE-Stem-stack-and-clamp-width-dimensions",
+    "note": "The IN-Route family lists a 39.5 mm steerer clamp height and 42 mm face width. The table does not distinguish High Rise. Measure your clamp independently of bar stack."
+  },
   "onestem": {
     "title": "OneUp · Stem",
     "url": "https://www.oneupcomponents.com/products/stem",

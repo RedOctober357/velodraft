@@ -90,7 +90,7 @@ fn pending(id:&str)->Result<PathBuf,String>{Ok(current(id)?.with_extension("prop
 fn active(path:&Path)->bool{
     fs::metadata(path.with_extension("heartbeat")).and_then(|m|m.modified()).ok().and_then(|m|m.elapsed().ok()).is_some_and(|d|d.as_secs()<45)
 }
-fn missing()->String{"Open a design in Velodraft and turn on Share with Codex. Reload the current revision after any manual edits.".into()}
+fn missing()->String{"Open a design in Velodraft and turn on Share this design. Reload the current revision after any manual edits.".into()}
 pub fn session(id:&str)->Result<Value,String>{
     let path=current(id)?;
     if !active(&path){return Err(missing())}

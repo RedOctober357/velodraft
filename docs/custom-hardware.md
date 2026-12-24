@@ -69,8 +69,8 @@ In **Hardware fit**, **1:1 check** prints the current trial without applying it.
 
 | Example | Letter | A4 |
 |---|---|---|
-| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Hood-check-A4.pdf) |
-| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.21/Socket-check-A4.pdf) |
+| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Hood-check-A4.pdf) |
+| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Socket-check-A4.pdf) |
 
 ## Try the fitted examples
 

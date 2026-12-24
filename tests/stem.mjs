@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import {renderer} from './renderer.mjs'
+const ui=await renderer({width:1360,height:880,dir:'.test-output/stems'})
+const {page:p,memory,call,shot}=ui
+const dialog=p.getByRole('dialog')
+const el=name=>p.getByRole('button',{name,exact:true})
+const click=name=>el(name).click()
+const save=async()=>{
+ memory.saved=undefined
+ await p.keyboard.press('Control+s')
+ for(let i=0;i<80&&!memory.saved;i++)await p.waitForTimeout(60)
+ return memory.saved
+}
+async function open(){
+ await p.keyboard.press('Control+k')
+ await p.getByLabel('Search tools and instructions').fill('enve')
+ await click('Compare stems')
+ await dialog.getByRole('img',{name:'Bar center in steerer coordinates'}).waitFor()
+}
+try{
+ const doc=await call('new',{name:'Road fit',bike:'road',choices:{stem:'enve-aero-100'}})
+ memory.launch={doc,path:''}
+ await ui.load()
+ await open()
+ await click('High Rise · +12°')
+ await p.locator('.stemChange').waitFor()
+ await shot('compare')
+ const values=await p.locator('.stemChange b').allTextContents()
+ assert.ok(values[1].startsWith('+'),values)
+ for(const family of ['High Rise','Aero']){
+   if(family==='Aero')await click('Aero Road · −7°')
+   for(const n of [80,90,100,110,120,130]){
+      await click('ENVE IN-Route '+family+' · '+n+' × '+(family==='Aero'?'−7°':'+12°'))
+      await p.locator('.stemChange').waitFor()
+      assert.equal(await p.locator('.stemSizes button[aria-pressed=true]').count(),2)
+   }
+ }
+ await click('Cancel')
+ await p.locator('g[data-stem-profile="aero"]').first().waitFor()
+ await open()
+ await click('High Rise · +12°')
+ await click('Apply stem')
+ await p.locator('g[data-stem-profile="rise"]').first().waitFor()
+ const file=await save()
+ assert.equal(file.version,10)
+ assert.equal(file.design.g.stemReach,97.3)
+ assert.equal(file.design.g.stemStack,46.2)
+ assert.equal(file.hardware.choices.stem,'enve-high-100')
+ await shot('bike')
+ await p.keyboard.press('Control+z')
+ await p.locator('g[data-stem-profile="aero"]').first().waitFor()
+ assert.equal((await save()).design.g.stemStack,8.2)
+ console.log('PASS ENVE presets, cancel, 12 size previews, bar center motion, SVG, apply, save and undo')
+ memory.launch={doc:await call('read',{text:JSON.stringify(file),name:'Reopened'}),path:''}
+ await ui.load()
+ await p.getByTitle('Inspect frame in 3D').click()
+ await p.locator('canvas').first().waitFor()
+ await p.waitForTimeout(550)
+ await shot('orbit')
+ await ui.load()
+ await p.setViewportSize({width:970,height:640})
+ await open()
+ await shot('compact')
+ assert(await dialog.evaluate(n=>n.scrollWidth<=n.clientWidth+1))
+ await click('Cancel')
+ await click('Parts')
+ const stem=p.getByLabel('Stem reach',{exact:true})
+ if(!await stem.isVisible())await click('Stem & spacers')
+ await stem.fill('96.7');await stem.press('Enter')
+ await p.waitForTimeout(310)
+ const edited=await save()
+ assert.equal(edited.design.g.stemReach,96.7)
+ assert.equal(edited.design.g.stemStack,46.2)
+ await p.getByLabel('Angle',{exact:true}).first().fill('6')
+ await p.getByLabel('Angle',{exact:true}).first().press('Enter')
+ await stem.waitFor({state:'hidden'})
+ const regular=await save()
+ assert.equal(regular.design.g.stemReach,0)
+ assert.ok(regular.version<10)
+ memory.launch={doc:await call('new',{bike:'road',name:'Large spacer test',choices:{stem:'enve-high-100'},patch:{g:{spacers:41,steerer:31.8}}}),path:''}
+ await ui.load()
+ await open()
+ assert.equal(await dialog.getByText(/40 mm maximum/).count(),0)
+ await click('Aero Road · −7°')
+ await dialog.getByText(/40 mm maximum/).waitFor()
+ await dialog.getByText(/upper steerer/).waitFor()
+ await click('Apply stem')
+ await p.locator('g[data-stem-profile="aero"]').first().waitFor()
+ const checked=await save()
+ assert.equal(checked.design.g.spacers,41)
+ assert.equal(checked.design.g.steerer,31.8)
+ const fitted=await call('solve',{design:checked.design,choices:checked.hardware.choices})
+ assert.equal(fitted.issues.filter(i=>i.text.includes('Aero Road')).length,2)
+ console.log('PASS Aero Road spacer and steer tube warnings preserve actual settings')
+ assert.deepEqual(ui.errors,[])
+ console.log('PASS ENVE 3D, compact layout, projection edit and return to nominal stem')
+}finally{await ui.close()}

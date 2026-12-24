@@ -51,6 +51,10 @@ pub fn standard_patch(choices:&Value)->Result<Value,String>{
             },
             "hub"|"shell"|"crank"|"fork"|"gearing"|"post"|"brake"|"headset"|"hanger"|"bar"|"stem"=>{
                 let item=select(key,id)?;
+                if key=="stem"{
+                    patch["g"]["stemReach"]=json!(0.);
+                    patch["g"]["stemStack"]=json!(0.);
+                }
                 if key=="gearing"{patch["g"]["driveWidth"]=json!(if item["g"]["drive"]=="belt"{11.}else{6.6});}
                 if key=="fork"{
                     let model=if id.starts_with("wren"){"wren"}else if item["source"]=="fork27"{
@@ -119,7 +123,11 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=9)){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=10)){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["version"]==10 && !(raw["design"]["g"]["stemReach"].as_f64().is_some_and(|n|n>0.)
+        &&raw["design"]["g"]["stemStack"].is_number()){
+        return Err("Missing the stem reach or stack in this v10 drawing.".into())
+    }
     if raw["version"]==7 && !raw["design"]["linkage"]["hardware"]["members"].as_object().is_some_and(|m|!m.is_empty())
         && !raw["design"]["cables"].as_object().is_some_and(|c|c.values().any(|r|
             r["pins"].as_array().is_some_and(|pins|pins.iter().any(|p|p["target"].as_str().is_some_and(crate::routes::other_arm))))) {
@@ -273,7 +281,17 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
         }
         Ok(())
     };
-    if let Some(v)=patch.get("g"){copy_known(&mut base["g"],v,&doc["design"]["g"])?;}
+    if let Some(v)=patch.get("g"){
+        let table=v.get("stemReach").is_some();
+        if table!=v.get("stemStack").is_some(){
+            return Err("Set stemReach and stemStack together. Set both to zero to use length and angle.".into())
+        }
+        if !table && (v.get("stem").is_some() || v.get("stemAngle").is_some()){
+            base["g"]["stemReach"]=json!(0.);
+            base["g"]["stemStack"]=json!(0.);
+        }
+        copy_known(&mut base["g"],v,&doc["design"]["g"])?;
+    }
     {
         let original=&doc["design"]["g"];
         for (teeth,diameter) in [("ring","ringDia"),("ring2","innerRingDia"),("ring3","thirdRingDia")]{
@@ -400,9 +418,9 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
         }
         copy_known(&mut doc["style"],&fields,&style())?;
     }
-    // A deliberate edit can remove the last v9 feature. Retain strict
+    // A deliberate edit can remove the last versioned feature. Retain strict
     // checks on disk reads and compute the new version from the edited design.
-    if doc["version"]==9 {doc["version"]=json!(1);}
+    if doc["version"]==9||doc["version"]==10 {doc["version"]=json!(1);}
     let doc=normalize(doc)?;
     let result=solve_doc(&doc)?;
     crate::linkage::editing::locked(previous,&doc,&result)?;
@@ -426,7 +444,7 @@ pub fn brief(doc:&Value)->Result<Value,String>{
     let s=inspect_doc(doc)?;
     let g=&doc["design"]["g"];
     let mut rows=json!({});
-    for key in ["reach","stack","wheelbase","headLength","seatAngle","headAngle","seatCT","actualTop","topLength","chainstay","frontCenter","drop","bbHeight","trail","standover","frameMass","bareFrameMass","componentMass","completeBikeMass","wheelGap","chainstayGap","seatstayGap","frontGap","crankGap","ringGap","toeClearance","saddleDrop","shockEye","shockStroke","rearTravel","rearSag","averageLeverage","progression"]{
+    for key in ["reach","stack","wheelbase","headLength","seatAngle","headAngle","seatCT","actualTop","topLength","chainstay","frontCenter","drop","bbHeight","trail","standover","frameMass","bareFrameMass","componentMass","completeBikeMass","wheelGap","chainstayGap","seatstayGap","frontGap","crankGap","ringGap","toeClearance","saddleDrop","barX","barY","stemFitReach","stemFitStack","shockEye","shockStroke","rearTravel","rearSag","averageLeverage","progression"]{
         if !s.m.contains_key(key){continue}
         if key.ends_with("Gap")&&(s.m[key]==999.||key=="frontGap"&&g["downPresent"]==false){rows[key]=Value::Null;continue}
         rows[key]=json!((s.m[key]*1000.).round()/1000.);

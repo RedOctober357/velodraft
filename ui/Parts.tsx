@@ -118,13 +118,24 @@ function Seatpost(){
  </>
 }
 export function StemControls(){
- const {g,m,geo}=useV()
+ const {g,m,geo,setModal,prefs,doc}=useV()
+ const measured=g.stemReach>0
+ const high=doc.hardware.choices?.stem?.startsWith('enve-high-')
  return <>
   <FamilySelect category="stem"/>
+  <Button icon={ArrowLeftRight} onClick={()=>setModal('stemFit')}>Compare ENVE stems</Button>
+  {measured&&<Hint>Using bar center coordinates. Editing length or angle returns to nominal geometry.</Hint>}
   <Num k="stem" label="Length" min={0}/>
   <Num k="stemAngle" label="Angle" unit="°"/>
+  <Switch value={measured} label="Use stem reach & stack" set={yes=>geo(yes?{stemReach:Math.max(1,m.stemFitReach),stemStack:m.stemFitStack-g.stemOffset}:{stemReach:0,stemStack:0})}/>
+  {measured&&<>
+   <NumberBox label="Stem reach" v={g.stemReach} convert={prefs.unit} min={.01} max={500} digits={3} set={stemReach=>geo({stemReach,stemStack:g.stemStack})} help="Across the steerer to the bar center."/>
+   <NumberBox label="Stem stack" v={g.stemStack} convert={prefs.unit} min={-500} max={500} digits={3} set={stemStack=>geo({stemStack,stemReach:g.stemReach})} help="Up the steerer from the base of the stem to the bar center, before rise offset."/>
+  </>}
   <Num k="collar" label="Steerer stack" min={0}/>
+  {measured&&high&&<Hint>Check the High Rise clamp before cutting. The default 39.5 mm is the family reference.</Hint>}
   <Num k="spacers" label="Spacers below" min={0}/>
+  {measured&&doc.hardware.choices?.stem?.startsWith('enve-aero-')&&<Hint warning={g.spacers>40}>ENVE lists a 40 mm maximum spacer height for the Aero Road.</Hint>}
   <Num k="stemClamp" label="Bar clamp OD" min={1}/>
   <Num k="stemFace" label="Clamp width" min={1}/>
   <Num k="stemOffset" label="Rise offset"/>

@@ -41,8 +41,13 @@ import {revisionData,sheetChanges} from './revisions'
 import {revisionSheets} from './print/revision'
 import {packetProof,revisionPlan,packetLayout} from './print/changes'
 import {readPacketRecord} from './print/pdf'
-export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exercises?:string[],hasGuide?:boolean}={}){
+export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exercises?:string[],hasGuide?:boolean,mcpPath?:string}={}){
  if(opts.version&&opts.version!==releases[0].version)throw Error('Desktop and release history versions differ.')
+ const appUpdates=await rpc<{state:string}>('updateStatus')
+ if(appUpdates.state!=='idle')throw Error('Unexpected updater activity on launch.')
+ const fitBike=await rpc<Doc>('new',{bike:'road',name:'Cockpit check',choices:{stem:'enve-high-100'}})
+ const fitStem=await solveDesign(fitBike)
+ if(fitBike.version!==10||Math.abs(fitStem.m.stemFitStack-46.2)>.001||Math.abs(fitStem.m.stemFitReach-97.3)>.001)throw Error('Stem fit check failed.')
  const doc=await rpc<Doc>('new',{bike:'trail',name:'Workshop check'})
  doc.style.decalArt=await rpc<Decal>('import_decal',{name:'Test.svg',text:'<svg viewBox="0 0 30 10"><path fill="#efefef" d="M0 0H20L0 10Z"/></svg>'})
  doc.style.decalMode='original'
@@ -226,6 +231,6 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const changed=await rpc<Doc>('update',{doc:next,patch:map.patch})
  verifyHardware({doc:changed,s:await solveDesign(changed)},map.points,false)
  const stepTriangles=await testKernel()
- return {stepTriangles,hardwarePoints:map.affected.length,fittedEnds,decal,badge,armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ return {serverPresent:!!opts.mcpPath,updateState:appUpdates.state,stemFitStack:fitStem.m.stemFitStack,stepTriangles,hardwarePoints:map.affected.length,fittedEnds,decal,badge,armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

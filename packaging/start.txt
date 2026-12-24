@@ -4,7 +4,7 @@ GET STARTED
 
 1. Extract the entire ZIP to a folder where you can save files.
 2. Open the Velodraft folder. Double-click Velodraft.exe.
-   The separate velodraft-mcp.exe is for Codex. Keep occt-wasm.wasm
+   Your AI app can start velodraft-mcp.exe. Keep occt-wasm.wasm
    beside Velodraft.exe to import STEP models.
 3. Press Ctrl+K, type "bend start", and click Pine Ridge 29 under
    Practice with a copy. Or use Ctrl+O to open a .velo or .bcad file.
@@ -15,6 +15,22 @@ GET STARTED
 Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
+
+APP UPDATES
+
+From RC22 onward, open Settings > App updates. Choose Check for updates,
+then Download & verify. After the startup test, save any bike edits and
+choose Install & restart. The update checks the signature, backs up this
+app and leaves personal files in place. Keep Velodraft.update.json beside
+the executable. App backups opens earlier versions. If you edited a file
+that came with the app, keep it and extract into a separate folder.
+
+ENVE IN-ROUTE STEMS
+
+Press Ctrl+K and type ENVE. Compare Aero Road and High Rise from 80 to
+130 mm. Verify the bar clamp, steerer, spacers, routing and cover. Confirm
+the High Rise clamp height before cutting. A measured stem reach and stack
+requires project version 10. Use RC22 or later to open these projects.
 
 CUSTOM DROPOUTS AND YOKES
 
@@ -245,15 +261,16 @@ setup. Use Shop backups > Include private shop records to save this data.
 Use RC16 or later for backups containing the new records. Send customers
 only the reviewed customer PDF. The internal CSVs contain private data.
 
-OPTIONAL CODEX CONNECTION
+OPTIONAL AI CONNECTION
 
-After the Velodraft MCP server is registered, start a fresh Codex session.
-Click the robot icon to share one window. Share workshop settings separately
+Open AI access off > Connect your AI. Choose your AI app and follow the
+steps. Use Copy setup link to help a friend or read Connect your AI.txt.
+In AI access, turn on Share this design. Share workshop settings separately
 if you want to include them. Review proposals in the editor, then save.
 Ask a PDF-aware assistant to read a supplier drawing or product page,
 then propose dimensions. Check the source, any retained settings, H and W,
 corner radii and butt direction before you save or apply anything.
-Information returned to Codex can become part of your chat.
+Information returned to your AI client can become part of your chat.
 Keep the registered executable at its configured location.
 
 Velodraft is an independent implementation. Manufacturer and product names

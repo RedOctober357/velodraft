@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.0-rc.21"
+    "version": "1.0.0-rc.22"
   },
   "inputs": {
     "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
@@ -1267,6 +1267,54 @@
     ],
     "stem": [
       {
+        "id": "enve-aero-80",
+        "title": "ENVE IN-Route Aero · 80 × −7°"
+      },
+      {
+        "id": "enve-aero-90",
+        "title": "ENVE IN-Route Aero · 90 × −7°"
+      },
+      {
+        "id": "enve-aero-100",
+        "title": "ENVE IN-Route Aero · 100 × −7°"
+      },
+      {
+        "id": "enve-aero-110",
+        "title": "ENVE IN-Route Aero · 110 × −7°"
+      },
+      {
+        "id": "enve-aero-120",
+        "title": "ENVE IN-Route Aero · 120 × −7°"
+      },
+      {
+        "id": "enve-aero-130",
+        "title": "ENVE IN-Route Aero · 130 × −7°"
+      },
+      {
+        "id": "enve-high-80",
+        "title": "ENVE IN-Route High Rise · 80 × +12°"
+      },
+      {
+        "id": "enve-high-90",
+        "title": "ENVE IN-Route High Rise · 90 × +12°"
+      },
+      {
+        "id": "enve-high-100",
+        "title": "ENVE IN-Route High Rise · 100 × +12°"
+      },
+      {
+        "id": "enve-high-110",
+        "title": "ENVE IN-Route High Rise · 110 × +12°"
+      },
+      {
+        "id": "enve-high-120",
+        "title": "ENVE IN-Route High Rise · 120 × +12°"
+      },
+      {
+        "id": "enve-high-130",
+        "title": "ENVE IN-Route High Rise · 130 × +12°"
+      },
+      {
         "id": "one-35",
         "title": "OneUp · 35 × 0°"
       },
@@ -1766,6 +1814,8 @@
       "stemClamp": 35.0,
       "stemFace": 55.0,
       "stemOffset": 0.0,
+      "stemReach": 0.0,
+      "stemStack": 0.0,
       "thirdRingDia": 0.0,
       "tibia": 442.0,
       "topAngle": 8.0,
@@ -2305,6 +2355,8 @@
       "standGap": 8.706010220089354,
       "standover": 824.2939897799106,
       "steererLength": 209.0820789602785,
+      "stemFitReach": 42.0,
+      "stemFitStack": 19.5,
       "straightSeatDepth": 418.0,
       "toeClearance": 128.44421054864807,
       "topAngle": 23.552165544169597,
@@ -2688,6 +2740,11 @@
       "stemBase": {
         "x": 427.30695602620267,
         "y": 675.7392274074531,
+        "z": 0.0
+      },
+      "stemFoot": {
+        "x": 435.2383205661808,
+        "y": 657.9250909834225,
         "z": 0.0
       },
       "toe": {

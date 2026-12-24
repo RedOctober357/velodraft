@@ -269,7 +269,7 @@ async function checkSaved(pair){
  await click('Seatstay A')
  await compare(720)
  await click('Cancel',dialog)
- await click('Share with Codex')
+ await click('Share with AI')
  await toggle(/Share this design/)
  assert(memory.shared)
  assert(!memory.shared.drawing?.models)

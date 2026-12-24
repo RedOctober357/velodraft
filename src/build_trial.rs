@@ -88,7 +88,7 @@ fn measured(old:&Value,new:&Value,redesign:bool)->BTreeSet<String>{
       ("gearing","cassette drive shiftControl mechModel freehub","cassette rearMech frontMech chain shift rearWheel"),
       ("post","postType postLength postTravel postDia postShim","post remote"),
       ("bar","barStock barWidth barClamp barRise","bar grips"),
-      ("stem","stem stemClamp stemAngle","stem"),
+      ("stem","stem stemClamp stemAngle stemReach stemStack","stem"),
       ("brake","frontRotor rearRotor brakes","brakes frontRotor rearRotor")
     ];
     let mut set=BTreeSet::new();

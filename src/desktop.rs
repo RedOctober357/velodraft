@@ -44,6 +44,8 @@ fn set_extension(mut path:PathBuf,ext:&str)->Result<PathBuf,String>{
     Ok(path)
 }
 pub struct Desktop{
+    updates:crate::updater::Updates,
+    dirty:bool,
     pub live:WindowShare,
     checks:velodraft::packet_review::Lease,
     pub test:bool,
@@ -66,7 +68,7 @@ impl Desktop{
         let live=WindowShare::default();
         let draft=data_dir().join("Drafts").join(format!("{}.json",live.id));
         let folder=read_json(&data_dir().join("design-folder.json")).ok().and_then(|v|v.as_str().map(PathBuf::from));
-        Self{live,test,checks:Default::default(),projects:Collection::default(),folder,ready:false,exit:false,known:HashMap::new(),recent,last_dir,launch,draft,keep_draft:false}
+        Self{live,test,updates:Default::default(),dirty:false,checks:Default::default(),projects:Collection::default(),folder,ready:false,exit:false,known:HashMap::new(),recent,last_dir,launch,draft,keep_draft:false}
     }
     pub fn browse(&mut self,path:PathBuf)->Result<Value,String>{
         self.projects.begin(path.clone())?;
@@ -116,7 +118,7 @@ impl Desktop{
     fn remove_draft(&self){
         if self.draft.is_file(){let _=fs::remove_file(&self.draft);}
     }
-    pub fn finish(&mut self){self.checks.close();self.live.stop();if !self.keep_draft{self.remove_draft();}}
+    pub fn finish(&mut self){self.updates.shutdown();self.checks.close();self.live.stop();if !self.keep_draft{self.remove_draft();}}
     fn save(&mut self,args:&Value,window:&Window)->Result<Value,String>{
         let doc=normalize(args["doc"].clone())?;
         solve_doc(&doc)?;
@@ -186,6 +188,8 @@ impl Desktop{
                 let recover=if launch.is_null(){self.drafts()}else{vec![]};
                 return Ok(json!({"collection":collection,"launch":launch,"error":error,"prefs":prefs,"test":self.test,"diagnostic":self.test&&std::env::var_os("VELODRAFT_DATA_DIR").is_some(),"recent":self.recent,
                     "hasGuide":beside_app("Quick start.pdf").is_some_and(|p|p.is_file()),"hasExamples":!exercises.is_empty(),"exercises":exercises,
+                    "updated":std::env::args_os().any(|a|a=="--after-update"),
+                    "mcpPath":beside_app("velodraft-mcp.exe").filter(|p|p.is_file()&&!p.is_symlink()),
                     "aiFolder":documents(),"version":env!("CARGO_PKG_VERSION"),"recover":recover}))
             }
             "ready"|"failed"=>{
@@ -194,6 +198,7 @@ impl Desktop{
             }
             "title"=>{
                 let title=a["name"].as_str().unwrap_or("Drawing").replace(['\n','\r','\0']," ");
+                self.dirty=a["dirty"]==true;
                 window.set_title(&format!("{title}{}  —  Velodraft",if a["dirty"]==true{" *"}else{""}))
             }
             "collection"=>{
@@ -271,6 +276,31 @@ impl Desktop{
                 let folder=match a["kind"].as_str(){Some("workshop")=>data.join("Workshop backups"),Some("history")=>data.join("Previous"),Some("drafts")=>data.join("Drafts"),_=>documents()};
                 fs::create_dir_all(&folder).map_err(explain)?;
                 if !self.test{Command::new("explorer.exe").arg(folder).spawn().map_err(explain)?;}
+            }
+            "updateStatus"=>return Ok(self.updates.status()),
+            "updateCheck" if !self.test=>return self.updates.check(),
+            "updateDownload" if !self.test=>return self.updates.download(),
+            "updateCancel"=>return Ok(self.updates.cancel()),
+            "updateLocal" if !self.test=>{
+                if self.updates.running(){return Ok(self.updates.status())}
+                let file=FileDialog::new().set_parent(window).set_title("Choose the signed Velodraft Windows ZIP")
+                    .add_filter("Velodraft Windows package",&["zip"]).pick_file();
+                return match file{Some(file)=>self.updates.local(file),None=>Ok(self.updates.status())}
+            }
+            "updateBackups" if !self.test=>self.updates.backups()?,
+            "updateInstall" if !self.test=>{
+                if self.dirty{return Err("Save the current bike before restarting.".into())}
+                let path=a["path"].as_str().filter(|s|!s.is_empty()).map(PathBuf::from);
+                if let Some(p)=&path{
+                    if !self.known.contains_key(p)||extension(p)!="velo"||self.known.get(p)!=Some(&stamp_file(p)?){
+                        return Err("The saved drawing has changed. Reopen it or save a copy before restarting.".into())
+                    }
+                }
+                self.updates.install(a["version"].as_str().unwrap_or_default(),path.as_deref())?;
+                self.exit=true;
+            }
+            "openAISetup"=>{
+                if !self.test{Command::new("explorer.exe").arg("https://github.com/RedOctober357/velodraft/blob/main/docs/connect-ai.md").spawn().map_err(explain)?;}
             }
             "openReleases"=>{
                 if !self.test{Command::new("explorer.exe").arg("https://github.com/RedOctober357/velodraft/releases").spawn().map_err(explain)?;}

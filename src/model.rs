@@ -183,6 +183,10 @@ pub struct Geometry {
     pub left_ss_inset: f64,
     pub collar_dia: f64,
     pub stem_offset: f64,
+    // Optional bar center, measured from the foot of the stem in
+    // steerer coordinates. A zero pair keeps the nominal-angle model.
+    #[serde(default)] pub stem_reach: f64,
+    #[serde(default)] pub stem_stack: f64,
     pub grip_x: f64,
     pub grip_y: f64,
     pub steer_angle: f64,
@@ -449,6 +453,10 @@ impl Design{
             ("fork",&g.fork_mode,&["direct","axial"]),("saddle",&g.saddle_mode,&["xy","polar"])
         ]{
             if !allowed.contains(&v){return Err(format!("Unknown {k} measurement mode."))}
+        }
+        if !(0.0..=500.).contains(&g.stem_reach)||!(-500.0..=500.).contains(&g.stem_stack)
+            ||g.stem_reach==0.&&g.stem_stack!=0.||g.stem_reach>0.&&(g.stem_angle.abs()>=85.||g.stem<=0.) {
+            return Err("Check the stem reach and stack. Enter a positive reach with the stack, or zero both for a conventional stem.".into())
         }
         if g.saddle_limits&&g.saddle_min_slide>g.saddle_max_slide{return Err("Check the marked rail limits.".into())}
         if g.saddle_rails&&(g.saddle_depth<0.||g.saddle_rail_angle.abs()>90.||g.saddle_shift.abs()>500.||g.saddle_length<=0.){return Err("Check the saddle length, depth, slide and rail angle.".into())}

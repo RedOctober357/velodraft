@@ -171,6 +171,8 @@ export function LibraryDialog(){
       </div>
       {selected.component&&<ComponentInfo part={selected.component} doc={doc} compact/>}
       {selected.type==='installed'&&!bike&&<Hint>Reads compatible fields from the local file. The preview lists the values that will change. Some shape and appearance settings may be unavailable.</Hint>}
+      {selected.part?.category==='STEM'&&proposed.doc.sourceWarnings?.filter(w=>w.startsWith('Imported stem label differs')&&w.includes(selected.label)).map(w=><Hint warning key={w}>{w}</Hint>)}
+      {selected.target==='stem'&&proposed.doc.design.g.stemReach>0&&<Hint>Bar center · {proposed.doc.design.g.stemReach} mm across the steerer and {proposed.doc.design.g.stemStack} mm up from the stem base. Check the 31.8 mm bar clamp and actual steerer stack.</Hint>}
       {bike&&<Hint>This is a complete bike. Start a separate copy to edit it.</Hint>}
       {selected.patch?.forkBuild&&<Hint>{forkHint}</Hint>}
       {doc.design.forkBuild&&!proposed.doc.design.forkBuild&&!bike&&<Hint warning>Applying this selection will remove your custom fork build. Undo restores it.</Hint>}

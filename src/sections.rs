@@ -299,6 +299,7 @@ impl Member {
 
 impl Design {
     pub fn version(&self) -> u8 {
+        if self.g.stem_reach>0. {return 10}
         if !self.stay_joints.is_empty() || self.hoods.iter().any(|h|h.reserve>0.) || self.g.yoke_split || self.g.yoke_fixed || self.g.left_yoke_fixed || self.g.yoke_offset!=0. || self.g.left_yoke_offset!=0. {
             9
         } else if self.linkage.as_ref().is_some_and(|a|a.hardware.members.values().any(|m|

@@ -7,6 +7,8 @@ import {TubeLengths} from './TubeLengths'
 import {SectionEditor,checkedStock} from './SectionEditor'
 import {ComponentReview} from './ComponentReview'
 import {DrivePicker} from './DrivePicker'
+import {ConnectAI} from './ConnectAI'
+import {Updates} from './Updates'
 import {ArmSetup} from './ArmSetup'
 import {ForkPicker} from './ForkPicker'
 import {PassOrder} from './PassOrder'
@@ -99,7 +101,7 @@ function Compare({proposal=false}:{proposal?:boolean}){
     </div><MiniBike scene={data} uid="emptyCompare"/></div>:
    <RevisionView a={a} b={b} reference={proposal?'':snapshot?.reference} proposal={proposal} changes={changed.length}
     warning={<>{proposal&&<p className="message">{v.proposal?.note}</p>}
-     {stale&&<Hint warning>Your open design has changed. Dismiss the proposal and ask Codex to load the current revision.</Hint>}</>}
+     {stale&&<Hint warning>Your open design has changed. Dismiss the proposal and ask your AI to load the current revision.</Hint>}</>}
     inputs={<>
       <table className="table revisionInputs"><thead><tr><th>Input</th><th>{from}</th><th>{to}</th></tr></thead><tbody>
        {changed.map((q,i)=><tr key={i}><td>{q.name}</td><td>{q.a}</td><td>{q.b}</td></tr>)}
@@ -213,13 +215,13 @@ function Preferences(){
    <p>New projects, named templates, die settings and print preferences are local. Save keeps the previous file on this PC when replacing a project. Use Compare to view earlier revisions.</p>
    <div className="row"><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'history'}).catch(v.problem)}>Previous versions</Button><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'drafts'}).catch(v.problem)}>Drafts</Button></div>
    {prefs.templates.length>0&&<><h3>Saved templates</h3>{prefs.templates.map((item,i)=><div className="row" key={i}><span className="grow">{item.name}</span><IconButton title="Remove template" icon={Trash2} onClick={()=>pref({templates:prefs.templates.filter((_,j)=>j!==i)})}/></div>)}</>}
-   <div className="row"><p className="grow">Velodraft {v.state.version} · Windows x64</p><Button onClick={()=>v.setModal('versions')}>What’s new</Button></div>
+   <div className="row"><p className="grow">Velodraft {v.state.version} · Windows x64</p><Button onClick={()=>v.setModal('versions')}>What’s new</Button><Button icon={RefreshCcw} onClick={()=>v.setModal('updates')}>App updates</Button></div>
   </div>
  </ModalBox>
 }
 function Help(){
  const v=useV()
- return <ModalBox title="Working in Velodraft" foot={<><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>References</Button><Button onClick={()=>v.setModal('versions')}>What’s new</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
+ return <ModalBox title="Working in Velodraft" foot={<><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>References</Button><Button onClick={()=>v.setModal('versions')}>What’s new</Button><Button onClick={()=>v.setModal('updates')}>App updates</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
   <div className="pad stack">
    <div className="toolTips"><Button kind="subtle" icon={BookOpen} onClick={()=>v.setModal('finder')}>Find a tool · Ctrl+K</Button>{v.state.hasGuide&&<Button onClick={()=>rpc('guideBook').catch(v.problem)}>Framebuilder’s guide</Button>}</div>
     <h3>From design to drawing</h3>
@@ -243,16 +245,17 @@ function Sources(){
 }
 function AI(){
  const v=useV()
- return <ModalBox title="Share with Codex" foot={<><Button onClick={()=>rpc('openFolder',{kind:'ai'}).catch(v.problem)} icon={FolderOpen}>AI projects</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
+ return <ModalBox title="Share with AI" foot={<><Button onClick={()=>rpc('openFolder',{kind:'ai'}).catch(v.problem)} icon={FolderOpen}>AI projects</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
   <div className="pad stack">
+    <div className="row"><h3 className="grow">Local MCP server</h3><Button icon={Bot} onClick={()=>v.setModal('connectAI')}>Connect your AI</Button></div>
     <Switch value={v.sharing} set={v.share} label="Share this design" sub={v.sharing?'Live until you stop sharing or close this file':'Turn on for this window only'}/>
     {v.sharing&&<Switch value={v.includeShop} set={v.shareShop} label="Include workshop settings" sub="Die names, test readings, defaults, feed settings and the active fixture. Die notes and other fixtures stay private."/>}
     <Hint>Sharing makes the current design, notes and settings available to a local Velodraft MCP client. Reference images and sketches stay in this window. Data a client reads may be sent to its AI service.</Hint>
-    <h3>Try this in Codex</h3>
+    <h3>Try this in your AI app</h3>
     <p className="message">{v.sharing&&v.includeShop?'Use Velodraft to preview my chainstay dies on this frame. Check both sides, list the feed marks, and flag any clearance or jig problems.':'Use Velodraft to read the shared bike. Try a 5 mm shorter chainstay. Compare tire, crank and chainring clearance, then send the change for review.'}</p>
     <p>The local server edits a private copy. Proposals require review. Accepting an edit adds an undo step. Saving to disk is separate.</p>
     {v.proposal&&<Button icon={Bot} onClick={()=>v.setModal('proposal')}>Review pending changes</Button>}
-    <p>Restart Codex after the server is registered. To work offline on separate .velo or .bcad copies, use the AI projects folder.</p>
+    <p>To work with separate .velo or .bcad copies, use the AI projects folder.</p>
     <div className="filedetail">{v.state.aiFolder}</div>
   </div>
  </ModalBox>
@@ -301,10 +304,12 @@ import {Dies} from './DieLab'
 import {Finder} from './Finder'
 import {RailFit} from './RailFit'
 import {Weights} from './Weights'
+import {StemFit} from './StemFit'
 export function Dialogs(){
  const v=useV()
  switch(v.modal){
   case 'measure':case 'assemblies':case 'costs':case 'traveler':case 'weigh':return <BuildDesk/>
+  case 'stemFit':return <StemFit/>
   case 'photo':return <PhotoDialog/>
   case 'library':return <LibraryDialog/>
   case 'wheel':return <WheelDialog/>
@@ -353,6 +358,8 @@ export function Dialogs(){
   case 'finder':return <Finder/>
   case 'help':return <Help/>
   case 'share':return <AI/>
+  case 'connectAI':return <ConnectAI/>
+  case 'updates':return <Updates/>
   case 'sources':return <Sources/>
   default:return null
  }

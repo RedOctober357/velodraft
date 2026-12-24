@@ -84,6 +84,21 @@ pub fn apply(doc:&Value,category:&str,file:&str)->Result<Value,String>{
     }
     if !current["hardware"]["installed"].is_object(){current["hardware"]["installed"]=json!({})}
     current["hardware"]["installed"][category]=json!(name);
+    if category=="STEM"{
+        let flat=name.to_ascii_lowercase().replace([' ','-'],"");
+        if flat.starts_with("enveinroute") {
+            let g=&current["design"]["g"];
+            let high=flat.contains("rise");
+            let wanted=if high{12.}else{-7.};
+            let size=flat.split(|c:char|!c.is_ascii_digit()).find_map(|s|s.parse::<u16>().ok());
+            if g["stemAngle"].as_f64()!=Some(wanted)||size.is_some_and(|n|g["stem"].as_f64()!=Some(n as f64)){
+                let hint=format!("Imported stem label differs from its data. {} reads {} mm at {}°. Check the part or choose a built-in ENVE IN-Route preset.",name,g["stem"],g["stemAngle"]);
+                if let Some(notes)=current["sourceWarnings"].as_array_mut(){
+                    if !notes.iter().any(|note|note==&hint){notes.push(json!(hint))}
+                }
+            }
+        }
+    }
     if category=="REARDROPOUTS"{
         current["hardware"]["dropout"]=imported.hardware["dropout"].clone();
         current["hardware"]["socket"]=imported.hardware["socket"].clone();
@@ -120,6 +135,11 @@ pub fn merge_component(doc:&mut Value,source:&Value,category:&str)->Result<(),St
     };
     for field in fields.split_ascii_whitespace(){
         if let Some(n)=source["g"].get(field){doc["design"]["g"][field]=n.clone();}
+    }
+    if category=="STEM"{
+        for k in ["stemReach","stemStack","stemOffset"]{doc["design"]["g"][k]=json!(0.);}
+        if doc["version"]==10 {doc["version"]=json!(1);}
+        if let Some(parts)=doc["hardware"]["components"].as_object_mut(){parts.remove("stem");}
     }
     if category=="HEADTUBE"{
         doc["design"]["tubes"]["ht"]=source["tubes"]["ht"].clone();

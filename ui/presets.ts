@@ -4,7 +4,7 @@ export const customGroups={
   'Fork':'forkModel forkTrim forkBsd forkMaxEdge forkLength forkMode rake forkType travel sag crownDepth stanchion forkMaxDiameter forkMaxWidth forkMinBrake forkMaxBrake forkHub forkAxle frontBrakeMount frontNativeRotor',
   'Headset':'headset headProfile headWaist headFlat headTransition upperStack lowerStack lowerBore upperBore steerer crownRace',
   'Handlebar':'barStyle barMethod barStock barWidth barMinWidth barSweep barUpsweep barClamp barRise barReach barDrop barAngle barStraight barClampMax handPosition gripWidth gripX gripY flare',
-  'Stem':'stem stemAngle collar collarDia stemOffset stemClamp stemFace',
+  'Stem':'stem stemAngle collar collarDia stemOffset stemClamp stemFace stemReach stemStack',
   'Crankset':'crankMount armMode armRight armLeft armBoot armBootSpan armGuard chainlineMid legacyRingProfile referenceCrank ringDia innerRingDia thirdRingDia crankCheckStart crankCheckEnd chainLine qFactor crankBolts crankBcd spindle ring ring2 ring3 pedalHoles holeStep ringOffset crank crankThick ringThick ringSpacing',
   'Drivetrain':'cassette gearCount smallCog bigCog sprocket drive chainPitch driveWidth freehub derailleur shiftControl mechModel',
   'Seatpost':'postDia postSetback postLength postType postTravel postStack postShim postMinimum',
@@ -91,6 +91,7 @@ export function libraryRows(parts:Part[],prefs:Prefs):LibraryRow[]{
 }
 export const plain=(q:string)=>q.toLowerCase().normalize('NFKC').replace(/[×*]/g,'x').replace(/[^a-z0-9\u0080-\uffff]/g,'')
 export const matchLibrary=(row:LibraryRow,tokens:string[])=>{
- const hay=plain(row.category+row.label+(row.part?.category||'')+(row.component?.partNumber||'')+(row.component?.name||''))
+ const aliases=row.target==='stem'&&row.label.startsWith('ENVE')?(row.label.includes('High Rise')?' hi rise ':' aero road '):''
+ const hay=plain(row.category+row.label+aliases+(row.part?.category||'')+(row.component?.partNumber||'')+(row.component?.name||''))
  return tokens.every(n=>hay.includes(n))
 }

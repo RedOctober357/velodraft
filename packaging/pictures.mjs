@@ -30,6 +30,11 @@ async function open(name){
 }
 try{
  memory.cards=[];memory.projects={}
+ memory.mcpPath='C:\\Bikes\\Velodraft\\velodraft-mcp.exe'
+ memory.onUpdate=cmd=>{
+    if(cmd!=='updateStatus')throw Error('Guide capture cannot run an update')
+    return {state:'idle',channel:'Preview and stable',bytes:0}
+ }
  for(const name of files){
   const file=await call('read',{name:name+'.velo',text:await readFile(path.join(root,name+'.velo'),'utf8')})
   memory.projects[key(name)]=file
@@ -41,6 +46,36 @@ try{
   console.log('Preparing',label)
   await open(files[0]);await f()
  }
+ await run('release',async()=>{
+  const panel=async name=>{
+   await p.mouse.move(1,1)
+   await p.evaluate(()=>document.fonts.ready)
+   await wait(180)
+   const b=await dialog.boundingBox()
+   if(!b||b.width>982||b.height>868)throw Error('Check the setup dialog before capture')
+   const clip={x:Math.floor(b.x-10),y:Math.floor(b.y-10),width:Math.ceil(b.width+20),height:Math.ceil(b.height+20)}
+   await p.screenshot({path:path.join(dir,name+'.png'),clip,animations:'disabled'})
+  }
+  await click('Share with AI')
+  await click('Connect your AI')
+  await panel('connectAI')
+  await esc()
+  await p.keyboard.press('Control+,')
+  await click('App updates',dialog)
+  await panel('updates')
+  await esc()
+  const doc=await call('new',{name:'Road fit',bike:'road',choices:{stem:'enve-aero-100'}})
+  memory.launch={doc,path:''}
+  await r.load()
+  memory.launch=undefined
+  await p.keyboard.press('Control+k')
+  await p.getByLabel('Search tools and instructions').fill('enve')
+  await click('Compare stems')
+  await click('High Rise · +12°')
+  await dialog.locator('.stemChange').waitFor()
+  await panel('stemFit')
+  await esc()
+ })
  await run('intro',async()=>{
   await shot('home')
   await p.getByTitle('Browse design folder (Ctrl+B)').click()
@@ -194,7 +229,7 @@ try{
  })
  await run('save',async()=>{
   await click('Settings');await click('Shop backups');await shot('backup');await esc()
-  await click('Share with Codex');await dialog.getByRole('switch',{name:/Share this design/}).click()
+  await click('Share with AI');await dialog.getByRole('switch',{name:/Share this design/}).click()
   await shot('codex')
  })
  await run('report',async()=>{
@@ -679,7 +714,7 @@ try{
    await click('Notching');await choose('Notch tube','tt')
    await p.locator('.operatorMarks').first().waitFor();await shot('operator')
    await open('Pine Ridge 29')
-   await click('Share with Codex');await dialog.getByRole('switch',{name:/Share this design/}).click()
+   await click('Share with AI');await dialog.getByRole('switch',{name:/Share this design/}).click()
    await click('Done');await wait(550)
    const examples=JSON.parse(await readFile('docs/mcp-examples.json','utf8'))
    const part=examples.preview_custom_component

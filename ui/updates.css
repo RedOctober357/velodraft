@@ -1,0 +1,17 @@
+.modal.updateDialog{width:min(556px,95vw)}
+.updateSteps{display:grid;gap:17px;line-height:1.5}
+.updateVersions,.updateActions,.updateDialog .modalFoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.updateVersions{justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.updateVersions strong{color:var(--ink);margin-left:3px;font-weight:610}
+.updateNotice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;background:var(--paper);border:1px solid var(--stroke);border-radius:10px;padding:16px}
+.updateNotice>div:first-child{color:var(--blue);display:flex}
+.updateNotice:is([data-phase=ready],[data-phase=current])>div:first-child{color:var(--success)}
+.updateNotice[data-phase=error]>div:first-child{color:var(--error)}
+.updateNotice h3{margin:0 0 5px;font-size:15px;line-height:1.4}
+.updateSteps p,.updateActions small{color:var(--muted);margin:0;line-height:1.5;overflow-wrap:anywhere;user-select:text}
+.updateNotice p{font-size:13px}
+.updateNotice progress{display:block;margin-top:13px;width:100%;height:7px;accent-color:var(--blue)}
+.updateInfo{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start}
+.updateInfo svg{color:var(--muted);margin-top:1px}
+.updateActions{border-top:1px solid var(--stroke);padding-top:15px}
+.updateActions small{font-size:12px;width:100%}

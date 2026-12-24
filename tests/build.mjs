@@ -757,7 +757,7 @@ try{
     assert.equal((await save()).design.tubes.cs.crop,10)
  })
  await run('AI tube · source order, declined stale proposal, save without applying and re-use on another tube',async()=>{
-   await click('Share with Codex')
+   await click('Share with AI')
    await dialog.getByRole('switch',{name:/Share this design/}).click();await poll(()=>memory.shared,'shared')
    await click('Done')
    const original=memory.shared
@@ -806,7 +806,7 @@ try{
    assert.equal(memory.prefs.parts.length,1)
  })
  await run('AI component · keep unsourced data local, preview, store separately and reuse',async()=>{
-   await click('Share with Codex')
+   await click('Share with AI')
    await dialog.getByRole('switch',{name:/Share this design/}).click()
    await poll(()=>memory.shared,'shared')
    await click('Done')

@@ -106,6 +106,26 @@ async def run(exe):
                 await call("describe_inputs")
                 presets=await call('list_standards')
                 print(len(presets['bikes']),"templates",sum(len(rows)for k,rows in presets.items()if k!='bikes'),"presets")
+                hubs=(await call('list_standards',category='hub'))['options']
+                assert next(row for row in hubs if row['id']=='boost')['g']['hubWidth']==148
+                stems=(await call('list_standards',category='stem'))['options']
+                sizes={row['id']:row['g'] for row in stems if row['id'].startswith('enve-')}
+                assert set(sizes)=={f'enve-{family}-{size}' for family in ['aero','high'] for size in range(80,131,10)}
+                aero=await call('new_bike',name='Fit check',bike='road',choices={'stem':'enve-aero-100'})
+                assert aero['measurements']['stemFitStack']==8.2
+                trial=await call('preview_changes',patch={'choices':{'stem':'enve-high-100'}})
+                assert trial['result']['measurements']['stemFitReach']==97.3
+                assert trial['result']['measurements']['stemFitStack']==46.2
+                assert trial['result']['measurements']['barY']>aero['measurements']['barY']
+                assert (await call('get_design',group='g'))['g']['stemStack']==8.2
+                spec=dict(group='stem',name='Test rise',basis='measured',source='Bench sample')
+                for bad in [dict(stemReach=91),dict(stemStack=35),dict(stemReach=91,stemStack=35)]:
+                    await call('preview_custom_component',**spec,values=bad,fail=True)
+                conventional=await call('preview_custom_component',**spec,values=dict(stem=90,stemAngle=6))
+                assert conventional['component']['patch']['g']['stemReach']==0
+                assert conventional['component']['patch']['g']['stemStack']==0
+                exact=await call('preview_custom_component',**spec,values=dict(stem=90,stemAngle=6,stemReach=91,stemStack=35))
+                assert exact['component']['patch']['g']['stemReach']==91 and not exact['saved']
                 start=await call('new_bike',name="Test bike",bike="trail")
                 base=start["measurements"]["reach"]
                 g=(await call('get_design',group='g'))["g"]

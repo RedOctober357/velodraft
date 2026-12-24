@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.22 · Compare ENVE stems, connect your AI and update in place
+
+2026-12-24 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.22) · [Source changes from v1.0.0-rc.21](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.21...v1.0.0-rc.22)
+
+- Compare the ENVE IN-Route Aero Road and High Rise stems from 80 to 130 mm in Parts → Cockpit → Stem & spacers. See the bar center, how far the bars move on your bike and the effect on steerer length before applying a size.
+- Open AI access → Connect your AI to copy the path or configuration for this PC. Test the server before sharing a design. Copy setup link gives another builder the public instructions. The 58 MCP tools now see all 335 component presets and can preview measured stem reach and stack together.
+- Use Settings → App updates to check GitHub when you choose. A new Windows package must pass signature, file and startup checks before installation. Save a changed drawing first, then choose Install & restart. Find the previous app under App backups.
+- RC21 and earlier need one full ZIP extraction into a separate folder. Keep Velodraft.update.json beside the program. Projects with a measured stem reach and stack use version 10. Existing projects keep their earlier format until a feature requires a newer one.
+
+**At the bench**
+
+Check bar clamp diameter, cover, steerer clamp height and routing on your parts before cutting. The High Rise clamp height is an estimate. Reprint affected fit, build and steerer sheets after a stem change.
+
 ## v1.0.0-rc.21 · Measure custom hardware and move stays in two views
 
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.21) · [Source changes from v1.0.0-rc.20](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.20...v1.0.0-rc.21)
