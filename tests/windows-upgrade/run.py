@@ -85,7 +85,10 @@ def worker(name):
             del os.environ[key]
     profile = root / "Profile"
     profile.mkdir()
-    os.environ["VELODRAFT_DATA_DIR"] = str(profile)
+    # Keep both versions' restart tickets and WebView caches inside this test.
+    temporary = root / "Temp"
+    temporary.mkdir()
+    os.environ.update(TEMP=str(temporary), TMP=str(temporary), VELODRAFT_DATA_DIR=str(profile))
     os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = "--force-renderer-accessibility"
     (profile / "settings.json").write_text('{"checkUpdates":false,"unit":"mm"}', "utf8")
     old, new = archive(previous, extract=True), archive(incoming)
@@ -137,6 +140,23 @@ def worker(name):
     print("PASS updated editor, saved bike, settings, packet history, personal files and backup")
 
 
+def release_scratch(scratch):
+    # The browser process may hold files briefly after WM_CLOSE. On Windows,
+    # TemporaryDirectory may wrap a sharing violation in NotADirectoryError
+    # when its cleanup fallback tries to scan a locked file as a directory.
+    for attempt in range(25):
+        try:
+            scratch.cleanup()
+            return
+        except OSError as exc:
+            cause = exc
+            while getattr(cause, "winerror", None) == 267 and cause.__context__ is not None:
+                cause = cause.__context__
+            if getattr(cause, "winerror", None) not in (5, 32, 145) or attempt == 24:
+                raise
+            time.sleep(.4)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("previous", type=Path)
@@ -151,15 +171,7 @@ def main():
         os.environ.update(VD_PREVIOUS=previous.name, VD_INCOMING=incoming.name, VD_ONLINE=str(int(args.online)))
         desktop.launch(root, script)
     finally:
-        # The runtime can still hold a temporary cache for a moment after WM_CLOSE.
-        for attempt in range(25):
-            try:
-                scratch.cleanup()
-                break
-            except OSError as exc:
-                if getattr(exc, "winerror", None) not in (5, 32, 145) or attempt == 24:
-                    raise
-                time.sleep(.4)
+        release_scratch(scratch)
 
 
 if __name__ == "__main__":
