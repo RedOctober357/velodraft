@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.0.1",
+    "title": "Restart reliably after an update",
+    "changes": [
+      "Fix the restart timeout that could roll an update back to RC22, RC23 or 1.0.0. Check for updates again to get this fix.",
+      "Keep the editor responsive during installation. Velodraft waits for the new editor to open the saved bike before handing over.",
+      "Keep print packet history and the preference to remember packets in your usual Windows profile."
+    ],
+    "print": "Your frame geometry, drawings and print scales are unchanged. There is no need to reprint setup sheets for this update.",
+    "date": "2026-12-25"
+  },
+  {
     "version": "1.0.0",
     "title": "First stable Windows release",
     "changes": [

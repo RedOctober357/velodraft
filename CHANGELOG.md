@@ -5,6 +5,18 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.1 · Restart reliably after an update
+
+2026-12-25 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.1) · [Source changes from v1.0.0](https://github.com/RedOctober357/velodraft/compare/v1.0.0...v1.0.1)
+
+- Fix the restart timeout that could roll an update back to RC22, RC23 or 1.0.0. Check for updates again to get this fix.
+- Keep the editor responsive during installation. Velodraft waits for the new editor to open the saved bike before handing over.
+- Keep print packet history and the preference to remember packets in your usual Windows profile.
+
+**At the bench**
+
+Your frame geometry, drawings and print scales are unchanged. There is no need to reprint setup sheets for this update.
+
 ## v1.0.0 · First stable Windows release
 
 2026-12-25 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0) · [Source changes from v1.0.0-rc.23](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.23...v1.0.0)

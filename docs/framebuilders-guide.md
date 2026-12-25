@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Velodraft-Quick-Start-1.0.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Velodraft-Quick-Start-1.0.1.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 113 lessons follow the Windows 1.0.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 113 lessons follow the Windows 1.0.1 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -1214,7 +1214,7 @@ Velodraft checks for updates at startup. Read the changes and choose Later or do
 
 ![App updates](images/updates.png)
 
-> **Remember** — App backups opens earlier versions. Save your own work under a different name from the included examples. Older versions may be unable to open a drawing that uses a newer feature.
+> **Remember** — If you see “The previous app was restored,” save your work and check again for a newer release. App backups opens earlier versions. Keep separate copies of your drawings.
 
 <a name="chapter-10"></a>
 

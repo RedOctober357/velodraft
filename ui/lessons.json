@@ -1503,7 +1503,7 @@
           "Restart when ready",
           "Save any drawing changes. Choose Install & restart to back up and update this copy. Restart your AI app to refresh the tools."
         ],
-        "App backups opens earlier versions. Save your own work under a different name from the included examples. Older versions may be unable to open a drawing that uses a newer feature."
+        "If you see “The previous app was restored,” save your work and check again for a newer release. App backups opens earlier versions. Keep separate copies of your drawings."
       ]
     ]
   ],

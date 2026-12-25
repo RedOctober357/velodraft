@@ -3,13 +3,14 @@
 mod feed;
 mod install;
 mod package;
+pub(crate) mod profile;
 pub(crate) mod restart;
 #[cfg(test)]
 mod tests;
 
 use serde_json::{Value, json};
 use std::{
-    path::{Path, PathBuf},
+    path::PathBuf,
     process::Command,
     sync::{
         Arc, Mutex,
@@ -201,29 +202,25 @@ impl Updates {
             "files":self.plan.as_ref().map(|p|p.changed.len()),
             "backup":install::backup_root(),"channel":if feed::version(CURRENT).is_some_and(|v|v.pre.is_empty()){"Stable"}else{"Preview and stable"}})
     }
-    pub fn install(&mut self, requested: &str, reopen: Option<&Path>) -> Result<()> {
+    // Take the verified plan exactly once. Only filesystem work and the
+    // restart handshake move to the worker, never the window or WebView.
+    pub fn take_install(
+        &mut self,
+        requested: &str,
+        reopen: Option<PathBuf>,
+    ) -> Result<Installation> {
         let root = root()?;
-        let next = self
-            .plan
-            .as_ref()
-            .filter(|p| p.target == requested)
-            .ok_or("Verify the update first.")?;
-        let result = install::apply(next, &root, &install::backup_root(), CURRENT, |exe| {
-            let mut cmd = Command::new(exe);
-            cmd.current_dir(&root);
-            if let Some(file) = reopen {
-                cmd.arg(file);
-            }
-            restart::start(&mut cmd, requested)?;
-            Ok(())
-        });
-        self.plan = None;
-        if let Err(error) = result {
-            self.message = Some(error.clone());
-            return Err(error);
+        if self.running() || !self.plan.as_ref().is_some_and(|p| p.target == requested) {
+            return Err("Verify the update first.".into());
         }
-        Ok(())
+        let plan = self.plan.take().ok_or("Verify the update first.")?;
+        Ok(Installation { root, plan, reopen })
     }
+
+    pub fn install_failed(&mut self, error: &str) {
+        self.message = Some(error.to_owned());
+    }
+
     pub fn backups(&self) -> Result<()> {
         let path = install::backup_root();
         package::create_dir(&path)?;
@@ -231,6 +228,25 @@ impl Updates {
             .arg(path)
             .spawn()
             .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+}
+
+pub struct Installation {
+    root: PathBuf,
+    plan: install::Prepared,
+    reopen: Option<PathBuf>,
+}
+
+impl Installation {
+    pub fn run(self) -> Result<()> {
+        install::apply(
+            &self.plan,
+            &self.root,
+            &install::backup_root(),
+            CURRENT,
+            |exe| restart::open(exe, self.reopen.as_deref(), &self.plan.target),
+        )?;
         Ok(())
     }
 }

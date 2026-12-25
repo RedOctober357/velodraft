@@ -38,7 +38,9 @@ startup checks off or check manually, including on RC22 and RC23.
 After the startup test, save any bike edits and
 choose Install & restart. The update checks the signature, backs up this
 app and leaves personal files in place. Keep Velodraft.update.json beside
-the executable. App backups opens earlier versions. If you edited a file
+the executable. If an older update said the previous app was restored,
+check again for 1.0.1 or later. Keep your old folder if you extract a new ZIP.
+App backups opens earlier versions. If you edited a file
 that came with the app, keep it and extract into a separate folder.
 
 COMPARE STEMS

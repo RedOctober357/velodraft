@@ -11,6 +11,7 @@ use std::{
     collections::BTreeMap,
     fs,
     io::{Cursor, Write},
+    path::Path,
     time::Duration,
 };
 use tempfile::{TempDir, tempdir};
@@ -752,6 +753,10 @@ fn replace_a_running_windows_app_and_mcp_without_terminating_either() {
 #[test]
 fn simulate_new_editor() {
     if let Some(path) = restart::pending() {
+        assert_eq!(
+            restart::legacy_parent(),
+            std::env::var_os("VELODRAFT_TEST_LEGACY").is_some()
+        );
         assert!(restart::acknowledge(&path));
         assert!(!restart::acknowledge(&path));
     }
@@ -772,4 +777,76 @@ fn startup_confirmation_requires_a_new_ready_editor() {
         .args(["--exact", "updater::tests::unavailable", "--"])
         .stdout(Stdio::null());
     assert!(restart::start(&mut stopped, CURRENT).is_err());
+}
+
+#[test]
+fn a_restart_must_load_the_requested_bike_before_signaling() {
+    let file = Path::new("Frame projects").join("Trial 29 – 445.velo");
+    let saved = json!({"error":null,"launch":{"doc":{"name":"Trial 29"},"path":file}});
+    let starter = json!({"error":null,"launch":null});
+    assert!(restart::loaded(&starter, None));
+    assert!(restart::loaded(&saved, Some(&file)));
+    assert!(!restart::loaded(&starter, Some(&file)));
+    assert!(!restart::loaded(
+        &saved,
+        Some(Path::new("Another bike.velo"))
+    ));
+    assert!(!restart::loaded(
+        &json!({"launch":{"path":file}}),
+        Some(&file)
+    ));
+    assert!(!restart::loaded(&json!({"error":"Cannot open file"}), None));
+}
+
+#[test]
+fn legacy_restart_with_shared_profile_uses_a_one_time_bridge() {
+    for inherited in [None, Some("token-from-another-updater")] {
+        let ticket = tempfile::Builder::new()
+            .prefix("Velodraft-restart-")
+            .rand_bytes(20)
+            .tempdir()
+            .unwrap();
+        let token = ticket
+            .path()
+            .file_name()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .strip_prefix("Velodraft-restart-")
+            .unwrap();
+        let mut command = Command::new(std::env::current_exe().unwrap());
+        command
+            .args([
+                "--exact",
+                "updater::tests::simulate_new_editor",
+                "--",
+                "--after-update",
+            ])
+            .env("VELODRAFT_RESTART_TOKEN", token)
+            .env("VELODRAFT_TEST_LEGACY", "1")
+            .env_remove("VELODRAFT_RESTART_RESPONSIVE")
+            .stdout(std::process::Stdio::null());
+        if let Some(prior) = inherited {
+            command.env("VELODRAFT_RESTART_RESPONSIVE", prior);
+        }
+        let mut probe = command.spawn().unwrap();
+        assert!(probe.wait().unwrap().success());
+        assert!(
+            ticket
+                .path()
+                .join(format!("ready-{}-{CURRENT}", probe.id()))
+                .is_file()
+        );
+    }
+}
+
+#[test]
+fn installer_failure_can_be_retried_without_exiting() {
+    let mut updates = Updates::default();
+    updates.install_failed("The previous app was restored.");
+    assert!(!updates.running());
+    let status = updates.status();
+    assert_eq!(status["state"], "error");
+    assert_eq!(status["message"], "The previous app was restored.");
+    assert_eq!(updates.cancel()["state"], "idle");
 }

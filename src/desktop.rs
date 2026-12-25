@@ -173,6 +173,18 @@ impl Desktop{
         }
         Ok(json!(path))
     }
+    pub fn install_failed(&mut self,error:&str){self.updates.install_failed(error)}
+    pub fn installation(&mut self,a:&Value)->Result<crate::updater::Installation,String>{
+        if self.test{return Err("Updates are unavailable during diagnostics.".into())}
+        if self.dirty{return Err("Save the current bike before restarting.".into())}
+        let path=a["path"].as_str().filter(|s|!s.is_empty()).map(PathBuf::from);
+        if let Some(p)=&path{
+            if !self.known.contains_key(p)||extension(p)!="velo"||self.known.get(p)!=Some(&stamp_file(p)?){
+                return Err("The saved drawing has changed. Reopen it or save a copy before restarting.".into())
+            }
+        }
+        self.updates.take_install(a["version"].as_str().unwrap_or_default(),path)
+    }
     pub fn handle(&mut self,cmd:&str,a:&Value,window:&Window)->Result<Value,String>{
         let data=data_dir();
         match cmd{
@@ -288,17 +300,6 @@ impl Desktop{
                 return match file{Some(file)=>self.updates.local(file),None=>Ok(self.updates.status())}
             }
             "updateBackups" if !self.test=>self.updates.backups()?,
-            "updateInstall" if !self.test=>{
-                if self.dirty{return Err("Save the current bike before restarting.".into())}
-                let path=a["path"].as_str().filter(|s|!s.is_empty()).map(PathBuf::from);
-                if let Some(p)=&path{
-                    if !self.known.contains_key(p)||extension(p)!="velo"||self.known.get(p)!=Some(&stamp_file(p)?){
-                        return Err("The saved drawing has changed. Reopen it or save a copy before restarting.".into())
-                    }
-                }
-                self.updates.install(a["version"].as_str().unwrap_or_default(),path.as_deref())?;
-                self.exit=true;
-            }
             "openAISetup"=>{
                 if !self.test{Command::new("explorer.exe").arg("https://github.com/RedOctober357/velodraft/blob/main/docs/connect-ai.md").spawn().map_err(explain)?;}
             }

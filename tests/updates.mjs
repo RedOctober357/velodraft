@@ -16,7 +16,7 @@ const choose=async v=>dialog.getByLabel('AI app').selectOption(v)
 
 let state='idle',fail=false
 const calls=[]
-const testVersion='1.0.1'
+const testVersion='1.0.2'
 const notes=['Compare local and saved stems on the same drawing.', 'Opening a recovered drawing keeps its original fit.', 'Review the updated fabrication notes before you print.']
 memory.onUpdate=(cmd,args)=>{
  calls.push({cmd,args})

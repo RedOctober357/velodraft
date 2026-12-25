@@ -1,6 +1,6 @@
 # Coverage and workshop checks
 
-[1.0.0 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[1.0.1 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Import coverage depends on the drawing and the features it uses. Test with a duplicate of a familiar design before adopting a layout.
 
