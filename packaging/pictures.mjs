@@ -3,6 +3,7 @@ import {renderer} from '../tests/renderer.mjs'
 import {feedbackDesk,drag} from '../tests/feedback-desk.mjs'
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
+const {version}=JSON.parse(await readFile('package.json','utf8'))
 const dir='.test-output/manual'
 const root=process.argv[2]||'dist/Example designs'
 const r=await renderer({dir,width:1440,height:920,engine:'target/release/engine.exe'})
@@ -34,7 +35,7 @@ try{
  memory.mcpPath='C:\\Bikes\\Velodraft\\velodraft-mcp.exe'
  memory.onUpdate=cmd=>{
     if(cmd!=='updateStatus')throw Error('Guide capture cannot run an update')
-    return {state:'idle',channel:'Preview and stable',bytes:0}
+    return {state:'idle',channel:version.includes('-rc.')?'Preview and stable':'Stable',bytes:0}
  }
  for(const name of files){
   const file=await call('read',{name:name+'.velo',text:await readFile(path.join(root,name+'.velo'),'utf8')})
@@ -547,7 +548,7 @@ try{
   await shot('hardwareEnds')
  })
  await run('artwork',async()=>{
-  await p.keyboard.press('Control+k');await click('BikeCAD shortcuts',dialog)
+  await p.keyboard.press('Control+k');await click('Task shortcuts',dialog)
   await dialog.locator('.familiarTools').waitFor()
   await shot('familiar')
   await dialog.locator('.familiarTools').getByRole('button',{name:/Down tube decal/}).click()

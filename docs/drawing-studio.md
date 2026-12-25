@@ -1,12 +1,12 @@
-# From a BikeCAD drawing to a fitted frame
+# From an imported drawing to a fitted frame
 
 [Open or import a bike](README.md#first-five-minutes) · [3D controls](framebuilders-guide.md#topic-three) · [Practice SVG](../packaging/Ridge.svg) · [AI preview](#try-a-logo-through-mcp)
 
 ## Find the familiar tools
 
-Press **Ctrl+K**, type **BikeCAD**, then pick **Find familiar BikeCAD tasks**. The ten shortcuts on the right work on the design you already have open. Use **Open file** only when you want to switch drawings. When you import a .bcad file, read the conversion warnings and use **Ctrl+Shift+S** to save a separate .velo copy. Check the dimensions, stock and parts on that copy.
+Press **Ctrl+K**, then choose **Task shortcuts**. The ten shortcuts on the right work on the design you already have open. Use **Open file** only when you want to switch drawings. When you import a drawing, read the conversion warnings and use **Ctrl+Shift+S** to save a separate .velo copy. Check the dimensions, stock and parts on that copy.
 
-![Search for BikeCAD to find the ten task shortcuts](images/familiar.png)
+![The ten workshop shortcuts in the tool finder](images/familiar.png)
 
 | If you want to… | Go here |
 | --- | --- |
@@ -71,7 +71,7 @@ Use an outlined SVG for sharp edges and the **One color** option. The editor als
 
 ## Try a logo through MCP
 
-With an RC23 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
+With a 1.0.0 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
 
 ```json
 {

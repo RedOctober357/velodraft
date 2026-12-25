@@ -2,7 +2,7 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-**RC23, December 25, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
+**1.0.0, December 25, 2026.** The six work areas below are included in the stable Windows release. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
 | Phase | Where to try it | What has been checked |
 | --- | --- | --- |
@@ -13,9 +13,13 @@
 | [5](#5-track-fabrication) | Build tools → Fabrication | Actual costs and hours, correction history, mill order, independent parts, setup changes and reprints |
 | [6](#6-design-full-suspension) | Suspension | Seven mechanisms, analytic and public references, hardware, sweeps, PDF, CSV, DXF and AI |
 
-## RC23 feedback
+## First stable release
 
-[Feedback](feedback.md) includes marked captures, private delivery, local receipts and a maintainer inbox with optional private GitHub tracking. The sender chooses whether the maintainer may use the read-only AI review. Reproduce reports on practice data, link repeats, verify a fix and record the first published Windows version. Builders can check a receipt, opt into checks on launch or reopen a problem.
+[App updates](updates.md) checks at startup, shows release highlights and lets builders defer the download. [Compare stems](stems.md) now includes OneUp, ENVE, generic sizes, saved presets and installed local stems.
+
+## 1.0.0 feedback
+
+[Feedback](feedback.md) includes marked captures, private delivery, local receipts and a maintainer inbox with automatic private GitHub tracking. The sender chooses whether the maintainer may use the read-only AI review. Reproduce reports on practice data, link repeats, verify a fix and record the first published Windows version. Builders can check a receipt, opt into checks on launch or reopen a problem.
 
 ## RC22 cockpit, updates and AI setup
 
@@ -35,7 +39,7 @@ Possible follow-up work includes separate models on moving links, comparison aga
 
 ## RC19 drawings and jobs
 
-[Drawing tools](drawing-studio.md) add a BikeCAD task finder, fitted tube edges in the drawing, an isolated cut view with optional receivers and separate artwork for a down tube logo and a head badge. [Moving arm jobs](arm-work.md) add bend rehearsal, stock numbers, length summaries, shared bars, costs and per-hand work records. The 30-page sample checks four physical parts against two bars and the 12 full-size sheets in both paper sizes.
+[Drawing tools](drawing-studio.md) add a workshop task finder, fitted tube edges in the drawing, an isolated cut view with optional receivers and separate artwork for a down tube logo and a head badge. [Moving arm jobs](arm-work.md) add bend rehearsal, stock numbers, length summaries, shared bars, costs and per-hand work records. The 30-page sample checks four physical parts against two bars and the 12 full-size sheets in both paper sizes.
 
 
 Remaining validation includes physical arm fit, measured tooling, transfer placement and independent Linkage X3 readings. The examples are mock-ups. The app does not certify strength or fatigue life.

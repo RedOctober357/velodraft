@@ -97,7 +97,7 @@ function Compare({proposal=false}:{proposal?:boolean}){
  </>}>
   {!a||!b?<div className="revisionBlank"><div>
     <h3>{proposal?'Calculating the proposed geometry…':'Choose a reference'}</h3>
-    {!proposal&&<><p>Pick a previous save, open another .bcad or .velo, or capture this bike before trying an edit.</p>
+    {!proposal&&<><p>Pick a previous save, open another drawing, or capture this bike before trying an edit.</p>
       <p>Compare parts, bend starts and both sides of every miter. Preview which sheets would change. The working bike stays as it is until you choose Restore snapshot.</p></>}
     </div><MiniBike scene={data} uid="emptyCompare"/></div>:
    <RevisionView a={a} b={b} reference={proposal?'':snapshot?.reference} proposal={proposal} changes={changed.length}
@@ -136,7 +136,7 @@ function ProjectDetails(){
      {nextRevision(revision)&&<Button onClick={()=>rev(nextRevision(revision))}>Next · {nextRevision(revision)}</Button>}
    </div>
    <label className="fieldLabel">Build notes<textarea className="field" rows={6} value={notes} maxLength={12000} onChange={e=>memo(e.target.value)}/></label>
-   {doc.hardware.bikecad&&<Hint>Imported from BikeCAD {doc.hardware.bikecad}. The original remains unchanged.</Hint>}
+   {doc.hardware.importVersion&&<Hint>Imported drawing · format {doc.hardware.importVersion}. The original remains unchanged.</Hint>}
    <p>Templates preserve the design and finish. Notes, sketches and reference photos are left out.</p>
   </div>
  </ModalBox>
@@ -226,7 +226,7 @@ function Help(){
   <div className="pad stack">
    <div className="toolTips"><Button kind="subtle" icon={BookOpen} onClick={()=>v.setModal('finder')}>Find a tool · Ctrl+K</Button>{v.state.hasGuide&&<Button onClick={()=>rpc('guideBook').catch(v.problem)}>Framebuilder’s guide</Button>}</div>
     <h3>From design to drawing</h3>
-   <p>Start a new bike, drag a .bcad file into the window or choose Open. The editable copy saves as .velo. Click a part in the side view to inspect it.</p>
+   <p>Start a new bike, drag a drawing into the window or choose Open. The editable copy saves as .velo. Click a part in the side view to inspect it.</p>
    <p>Pick a measurement method in Geometry. Changing methods captures the current shape at full precision. Select a blue dimension to edit it, or turn on drag handles in Layers.</p>
    <p>Use Stays for tube shape, feed marks and bend rotations. In Notching, identify A and B before moving stock. Use the reference stripes on the clock, paper wrap and tracing collar.</p>
    <p>Compare your bike to an open-file reference or a snapshot. Changing a value recalculates the entire design, including the shop sheets.</p>
@@ -256,7 +256,7 @@ function AI(){
     <p className="message">{v.sharing&&v.includeShop?'Use Velodraft to preview my chainstay dies on this frame. Check both sides, list the feed marks, and flag any clearance or jig problems.':'Use Velodraft to read the shared bike. Try a 5 mm shorter chainstay. Compare tire, crank and chainring clearance, then send the change for review.'}</p>
     <p>The local server edits a private copy. Proposals require review. Accepting an edit adds an undo step. Saving to disk is separate.</p>
     {v.proposal&&<Button icon={Bot} onClick={()=>v.setModal('proposal')}>Review pending changes</Button>}
-    <p>To work with separate .velo or .bcad copies, use the AI projects folder.</p>
+    <p>To work with separate copies of your drawings, use the AI projects folder.</p>
     <div className="filedetail">{v.state.aiFolder}</div>
   </div>
  </ModalBox>

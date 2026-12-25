@@ -1,20 +1,20 @@
 # Coverage and workshop checks
 
-[RC23 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[1.0.0 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
-Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
+Import coverage depends on the drawing and the features it uses. Test with a duplicate of a familiar design before adopting a layout.
 
-## Feedback in RC23
+## Feedback in 1.0.0
 
-[Feedback](feedback.md) captures the visible Velodraft content or a supplied image. External Windows dialogs require a pasted snip. Local notes work offline. Sending, looking up a receipt and opening the maintainer inbox need a connection. The hosted note and image are available for up to 90 days. The private issue mirror requires a separate maintainer sync. Submission does not generate a public issue.
+[Feedback](feedback.md) captures the visible Velodraft content or a supplied image. External Windows dialogs require a pasted snip. Local notes work offline. Sending, looking up a receipt and opening the maintainer inbox need a connection. The hosted note and image are available for up to 90 days. Private submissions automatically open or update a private GitHub issue with tracking fields. The inbox can accept a report while GitHub is unavailable. The maintainer can retry a queued update.
 
 The Windows startup test checks capture, local storage and export on a synthetic profile. Renderer tests cover 100%, 125%, 150% and 200% display scaling, a moving linkage, a 3D view, a print preview and a partially typed dimension. The MCP checks cover consent, explicit image retrieval, expiry and revocation. Simulated scaling does not exercise every physical monitor, graphics driver or printer.
 
-## Cockpit and app updates in RC22
+## Cockpit and app updates
 
-- [ENVE stems](stems.md) use tabulated bar centers, nominal dimensions and size-specific masses. The test set covers both families at three head angles, fixed bar coordinates, custom fit pairs, grip and steerer positions, weight, manual edits, save and reopen. Verify clamp height, faceplate and internal routing on the actual build.
+- [Compare stems](stems.md) includes OneUp, Generic, ENVE, saved presets and installed local stems. The 12 ENVE choices use tabulated bar centers, nominal dimensions and size-specific masses. The test set covers both families at three head angles, fixed bar coordinates, custom fit pairs, grip and steerer positions, weight, manual edits, save and reopen. Verify clamp height, faceplate and internal routing on the actual build.
 - [Connect your AI](connect-ai.md) supplies a local executable path and setup instructions. Sharing is a separate choice. The client needs support for a local Windows process.
-- [App updates](updates.md) use a signed inventory and signed archive. Tests cover modified or missing package files, collisions during the swap, incompatible releases, interruption, failed restart, user data preservation and switching running Windows images. There is no background download on launch. A power loss may require opening the previous copy manually.
+- [App updates](updates.md) use a signed inventory and signed archive. Tests cover modified or missing package files, collisions during the swap, incompatible releases, interruption, failed restart, user data preservation and switching running Windows images. Startup retrieves release details and prompts only for newer versions. Download and restart are separate choices. A power loss may require opening the previous copy manually.
 
 ## Custom stays in RC21
 
@@ -24,7 +24,7 @@ Hardtails support [measured contacts](custom-hardware.md) from numeric input, a 
 
 - The parametric model supports independent wheel and tire sizing, mixed wheels, 32-inch examples, front and rear spacing, fork length and sag, headset stack, crank and chainline choices, a bottom bracket, dropouts and conventional double-triangle frames.
 - Multiple pairs can drive the front triangle. Converting the current drawing to a new pair captures the solved numbers before the next edit. Check the effect of later component changes.
-- The component library combines built-in standards, user presets and selected local BikeCAD component properties. Check the source in **Help → References**, your item revision and the measured part. “8-bolt” refers to the direct-mount chainring interface when selected on a crank. It does not by itself specify chainline, axle or frame clearance.
+- The component library combines built-in standards, user presets and supported local component properties. Check the source in **Help → References**, your item revision and the measured part. “8-bolt” refers to the direct-mount chainring interface when selected on a crank. It does not by itself specify chainline, axle or frame clearance.
 - The 3D inspection view uses modeled tube paths with schematic components. These are fit and assembly aids. [Moving rear assemblies](suspension.md) use planar mechanisms with lateral hardware envelopes. Arbitrary freeform solid modeling and full-bike 3D interchange remain outside this implementation.
 - Wheel spoke, gearing and rider estimates require verified inputs. The tire envelope smooths over individual knobs. Chainring and crank checks use simplified swept envelopes. Verify runout, steering, flex and dynamic travel separately.
 
@@ -125,7 +125,7 @@ Each printer profile records prior measurements by orientation, paper, margin an
 
 ## Stay reliefs
 
-Single circular reliefs on chainstays and seatstays can be positioned from either end of the inside or outside profile. The modern chainstay cutout inputs in .bcad drawings use A for the inside and B for the outside. The leveled plan uses the dropout end face and the front joint plane. The dimension follows the edge, so a flat chord does not determine the edge span on a bend. Projected runs and the estimated developed centerline station are shown separately. Opposite sides have independent entries. A hold suppresses the corresponding full-size relief drawing and DXF profile. Standard bend records, material, clearance, joint computations and the assembly view still represent the original tube. These outlines do not describe a crushed section, weld or reinforcement.
+Single circular reliefs on chainstays and seatstays can be positioned from either end of the inside or outside profile. The modern chainstay cutout inputs in imported drawings use A for the inside and B for the outside. The leveled plan uses the dropout end face and the front joint plane. The dimension follows the edge, so a flat chord does not determine the edge span on a bend. Projected runs and the estimated developed centerline station are shown separately. Opposite sides have independent entries. A hold suppresses the corresponding full-size relief drawing and DXF profile. Standard bend records, material, clearance, joint computations and the assembly view still represent the original tube. These outlines do not describe a crushed section, weld or reinforcement.
 
 ## Joint checks
 
@@ -177,4 +177,4 @@ Pay attention to warnings for wishbones, yokes, unusual seat offsets, bends in t
 
 ## References
 
-Inspect the model-specific sources in [the reference list](../src/sources.json), including [OneUp V3](https://www.oneupcomponents.com/products/dropper-post-v3), [Cobra TOOB Bender](https://cobraframebuilding.com/product/toob-bender/), [Creator fixture resources](https://cobraframebuilding.com/creator/resources/) and [SRAM UDH](https://www.universalderailleurhanger.com/). The [BikeCAD user guide](https://www.bikecad.ca/user_guide) describes the original program. Product names identify compatibility. The project does not redistribute the other application, customer files or its component libraries.
+Inspect the model-specific sources in [the reference list](../src/sources.json), including [OneUp V3](https://www.oneupcomponents.com/products/dropper-post-v3), [Cobra TOOB Bender](https://cobraframebuilding.com/product/toob-bender/), [Creator fixture resources](https://cobraframebuilding.com/creator/resources/) and [SRAM UDH](https://www.universalderailleurhanger.com/). Product names identify compatibility. Customer files and local component libraries stay on your PC.

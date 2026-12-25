@@ -7,5 +7,5 @@
   "pithy": {"name":"Pithy PB Jig V2.3","mode":"level","hint":"Use head bottom Y and rear axle height. The reference limits assume the standard upper seat clamp. Verify cone spacing on your fixture.","url":"https://pithybikes.com/products/pb-jigv2-3-full-kit","limits":{"headAngle":{"lo":50,"hi":90},"seatAngle":{"lo":64,"hi":90},"day":{"lo":-160,"hi":170}},"maxHead":250},
   "sputnik": {"name":"Sputnik style","mode":"level","hint":"Independent BB-centered dimensions. Verify the head support datum and axle inserts on your fixture. Calibrate scale zeros on a known frame.","url":"https://www.sputniktool.com/frame-fixture/"},
   "engin": {"name":"Engin Process 2.0","mode":"level","hint":"Compare the BB-centered coordinates with your fixture worksheet. Use the maker’s setup sheet for caliper readings at the angle plate.","url":"https://engincycles.com/process-frame-fixture","limits":{"headAngle":{"lo":62}}},
-  "benchmark": {"name":"Benchmark style","mode":"level","hint":"Use the horizontal chainstay length, rear axle height and head bottom X/Y. Read absolute angles from horizontal.","url":"https://www.bikecad.ca/benchmark_tooling"}
+  "benchmark": {"name":"Benchmark style","mode":"level","hint":"Use the horizontal chainstay length, rear axle height and head bottom X/Y. Read absolute angles from horizontal."}
 }

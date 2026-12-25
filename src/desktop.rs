@@ -1,4 +1,4 @@
-//! Desktop-only file boundary. All original BikeCAD files are read-only.
+//! Desktop-only file boundary. All imported source files are read-only.
 //! Exports go through a native Save dialog. No listening socket is required.
 use base64::{Engine,engine::general_purpose::STANDARD};
 use std::{fs,collections::HashMap,path::{Path,PathBuf},process::Command,time::SystemTime};
@@ -34,7 +34,7 @@ fn safe_stem(s:&str)->String{
     if ensure_name(&stem).is_ok(){stem}else{"Bike".into()}
 }
 fn set_extension(mut path:PathBuf,ext:&str)->Result<PathBuf,String>{
-    if extension(&path)=="bcad"{return Err("BikeCAD source files are protected. Choose a new name.".into())}
+    if extension(&path)=="bcad"{return Err("Imported source drawings are protected. Choose a new name.".into())}
     if extension(&path)!=ext{
         let mut name=path.file_name().ok_or("Choose a file name.")?.to_os_string();
         name.push(format!(".{ext}"));path.set_file_name(name);
@@ -83,7 +83,7 @@ impl Desktop{
     }
     pub fn open(&mut self,path:&Path)->Result<Value,String>{
         let ext=extension(path);
-        if !matches!(ext.as_str(),"velo"|"bcad"){return Err("Open a .velo project or .bcad design.".into())}
+        if !matches!(ext.as_str(),"velo"|"bcad"){return Err("Open a .velo project or a supported drawing.".into())}
         let doc=read_doc(path)?;
         solve_doc(&doc)?;
         self.remember(path);
@@ -234,7 +234,7 @@ impl Desktop{
                     if !self.recent.contains(&p)&&!self.known.contains_key(&p)&&!(self.projects.contains(&p)&&!p.is_symlink())&&!p.starts_with(documents()){return Err("Use Open to choose this project.".into())}p
                 }else{
                     let mut d=self.suggest(window).set_title("Open design").add_filter("Bicycle designs",&["velo","bcad"])
-                        .add_filter("Velodraft",&["velo"]).add_filter("BikeCAD",&["bcad"]);
+                        .add_filter("Velodraft",&["velo"]).add_filter("Imported drawing",&["bcad"]);
                     if a["ai"]==true{fs::create_dir_all(documents()).map_err(explain)?;d=d.set_directory(documents());}
                     let Some(file)=d.pick_file()else{return Ok(Value::Null)};file
                 };

@@ -1,12 +1,24 @@
-# Compare ENVE IN-Route stems
+# Compare stems on your bike
 
 [Parts index](standards.md#presets-stem) · [Set up your AI](connect-ai.md) · [Framebuilder’s guide](framebuilders-guide.md#topic-stemfit)
 
 ## Compare two positions
 
-Press **Ctrl+K**, search for **ENVE** and choose **Compare stems**. You can also open **Parts → Cockpit → Stem & spacers → Compare ENVE stems**.
+Press **Ctrl+K**, search for **Compare stems** and choose **Compare stems**. You can also open **Parts → Cockpit → Stem & spacers → Compare stems**.
 
-1. Pick **Aero Road** or **High Rise** and a nominal length. Switching families keeps the selected length.
+The comparison starts on the fitted stem when it can identify a match. The drawing and dimensions under **On this bike** give you the baseline. Changing a preview leaves the bike alone until you choose **Apply stem**.
+
+| Stem family | What you can try |
+| --- | --- |
+| OneUp | Three lengths. Check your bar clamp when switching families. |
+| Generic | Seventeen length and angle combinations. |
+| ENVE IN-Route | Six Aero Road lengths and six High Rise lengths. |
+| My presets | Stems saved in the parts library on this PC. Filter by name. |
+| Local components | Stems available in the installed parts library. Confirm the clamp and face width, which stay at the current settings. |
+
+The last two choices appear when parts are available. For example, open a trail bike with a OneUp 42 mm stem, preview 50 mm and check the change at the grips. Then try a generic stem. Check the clamp warning before changing bars. The spacer stack is kept when comparing built-in stems.
+
+1. For an ENVE comparison, select **ENVE IN-Route** and a length. Switching between **Aero Road** and **High Rise** keeps that length.
 2. Read the sketch in steerer coordinates. Stem reach runs perpendicular to the steering axis. Stem stack runs up the steerer from the bottom face of the stem to the height of the bar center. Both values are in millimeters.
 3. Read the changes below the sketch in bike coordinates. A positive X change moves the bar forward. A negative change brings it closer. A positive Y change raises it. The figures compare the selection with the bike as you opened the tool.
 4. Choose **Apply stem** to make one undoable change. To leave the bike alone, choose **Cancel**.
@@ -14,6 +26,12 @@ Press **Ctrl+K**, search for **ENVE** and choose **Compare stems**. You can also
 ![Comparing the High Rise with an Aero Road on the road starter](images/stemFit.png)
 
 On the Road starter with a 72.5° head angle and 15 mm of spacers, swapping the 100 mm Aero Road for the 100 mm High Rise moves the bar center **13.5 mm back and 35.6 mm up**. Both use the same provisional clamp height, so the indicated steerer length stays the same. The result depends on your head angle and fit constraints. If you use handlebar coordinates, hand position or compartment length to drive the design, review frame reach, stack and head tube length before accepting the change.
+
+### OneUp example
+
+With the trail starter, a 66° head angle and the default reach and stack constraints, changing from 42 to 50 mm moves the bar center about 7.3 mm forward and 3.3 mm up. Both stems use a 35 mm bar clamp and the same steerer clamp height.
+
+![Comparing a 50 mm OneUp to a 42 mm OneUp](images/stemOneUp.png)
 
 ## Size reference
 
@@ -40,7 +58,7 @@ A drawing with these coordinates uses project version 10 and opens in RC22 or ne
 
 ## Through MCP
 
-Ask your AI to list `list_standards` for `category: "stem"`. Use `enve-aero-80` through `enve-aero-130` or `enve-high-80` through `enve-high-130` in 10 mm increments. For a private practice bike, pass this to `new_bike`.
+Ask your AI to run `list_standards` for `category: "stem"`. OneUp presets are `one-35`, `one-42` and `one-50`. Ask it to compare the bar center and steerer length with fixed frame reach, stack and spacers. For ENVE, use `enve-aero-80` through `enve-aero-130` or `enve-high-80` through `enve-high-130` in 10 mm increments. For a private practice bike, pass this to `new_bike`.
 
 ```json
 {"bike":"road","choices":{"stem":"enve-aero-100"}}

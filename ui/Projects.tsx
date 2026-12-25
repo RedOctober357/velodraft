@@ -23,7 +23,7 @@ export type Card={
 type Catalog={folder:string|null,run:string,offset:number,count:number,busy:boolean,list:Card[],skipped:number}
 const initial:Catalog={run:'',folder:'',offset:0,count:0,busy:false,list:[],skipped:0}
 const date=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'})
-const format=(c:Card)=>c.path.toLowerCase().endsWith('.bcad')?'BikeCAD':'Velodraft'
+const format=(c:Card)=>c.path.toLowerCase().endsWith('.bcad')?'Imported':'Velodraft'
 const leaf=(name:string)=>name.split(/[\\/]/).at(-1)??name
 const label=(c:Card)=>leaf(c.relative).replace(/\.(bcad|velo)$/i,'')
 const pretty=(c:Card)=>c.name&&c.name!=='Untitled'?c.name:label(c)
@@ -202,7 +202,7 @@ export function Projects(){
    if(filter==='held'&&!c.error&&!c.errors)return false
    if(filter==='mixed'&&(c.error||c.wheel[0]===c.wheel[1]))return false
    if(filter==='bent'&&(c.error||!(c.sets.cs?.length||c.sets.ss?.length)))return false
-   if(filter==='velo'&&format(c)!=='Velodraft'||filter==='bcad'&&format(c)!=='BikeCAD')return false
+   if(filter==='velo'&&format(c)!=='Velodraft'||filter==='bcad'&&format(c)!=='Imported')return false
    return !query||matches(c,query)
  }),sort),[list,query,filter,sort,v.prefs.starred])
  const batch=view==='tiles'?9:16,total=Math.max(1,Math.ceil(items.length/batch)),currentPage=Math.min(page,total-1)
@@ -243,13 +243,13 @@ export function Projects(){
    {!folder?<div className="folderIntro">
       <div className="bigArchive"><FolderSearch size={37}/></div>
       <h2>{waiting?'Reading the design folder…':'Browse bikes on this PC'}</h2>
-      <p>Choose a folder or drop it on the window. Velodraft finds .bcad and .velo files in its subfolders. See geometry, reuse components and compare with the current bike.</p>
+      <p>Choose a folder or drop it on the window. Velodraft finds projects and supported drawings in its subfolders. See geometry, reuse components and compare with the current bike.</p>
       <Button kind="primary" icon={FolderOpen} disabled={waiting} onClick={select}>Choose design folder</Button>
       <small>Read-only scan · Only the location and your stars are remembered.</small>
     </div>:<>
     <div className="folderBar">
      <label className="folderSearch"><Search size={16}/><input type="search" value={query} aria-label="Search designs" onChange={e=>{ask(e.target.value);top()}} placeholder="Name, R115, reach>=450 …"/></label>
-     <Select aria="Filter designs" options={[[ 'all','All designs'],['starred','Starred'],['bent','Bent stays'],['mixed','Mixed wheels'],['held','Errors'],['bcad','BikeCAD'],['velo','Velodraft']]} value={filter} set={n=>{match(n);top()}}/>
+     <Select aria="Filter designs" options={[[ 'all','All designs'],['starred','Starred'],['bent','Bent stays'],['mixed','Mixed wheels'],['held','Errors'],['bcad','Imported'],['velo','Velodraft']]} value={filter} set={n=>{match(n);top()}}/>
      <Select aria="Sort designs" options={[[ 'recent','Last modified'],['name','Name'],['reach','Reach'],['stack','Stack'],['headAngle','Head angle'],['chainstay','Chainstay'],['wheelbase','Wheelbase']]} value={sort} set={n=>{order(n);top()}}/>
      <Button kind={explain?'subtle':'quiet'} onClick={()=>help(!explain)}>Filters</Button>
      <span className="grow"/>
@@ -270,10 +270,10 @@ export function Projects(){
         <div className="grow"/><Button icon={ClipboardCheck} kind="subtle" disabled={waiting||!items.length} onClick={()=>openReview(true)}>Workshop review</Button>
       </div>
       <div ref={ref} className="folderScroll">
-       {!shown.length?<div className="badThumb">{waiting?'Reading local drawings…':list.length?'No matches. Clear the search or change filters.':'No .bcad or .velo drawings here.'}</div>:
+       {!shown.length?<div className="badThumb">{waiting?'Reading local drawings…':list.length?'No matches. Clear the search or change filters.':'No supported drawings here.'}</div>:
         view==='tiles'?<div className="folderTiles">{shown.map(c=><div className={'folderTile'+(item===c?' picked':'')} key={c.path}>
            <button className="pickCard" aria-label={'Select '+pretty(c)} onClick={()=>pick(c.path)} onDoubleClick={()=>go(c)} title={c.relative}>
-             <div className="thumb"><Thumbnail file={c}/><span>{format(c)==='BikeCAD'?'BCAD':'VELO'}</span></div>
+             <div className="thumb"><Thumbnail file={c}/><span>{format(c)==='Imported'?'IMPORT':'VELO'}</span></div>
              <b>{pretty(c)}</b>
              {!c.error&&<small>{compact(c.dims.reach,1)} / {compact(c.dims.stack,1)} · {compact(c.head,1)}° · {compact(c.hub)} mm</small>}
            </button>{favorites(c)}

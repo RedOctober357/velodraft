@@ -25,7 +25,9 @@ export async function renderer({kernel=false,width=1536,height=960,scale=1,dir='
  await page.exposeFunction('testBridge',async(cmd,args)=>{
    if(cmd.startsWith('feedback')&&memory.onFeedback)return memory.onFeedback(cmd,args)
    if(cmd.startsWith('update')&&cmd!=='update'&&memory.onUpdate)return memory.onUpdate(cmd,args)
-   if(cmd==='boot')return {version,mcpPath:memory.mcpPath,updated:memory.updated,recent:[],prefs:memory.prefs||{},hasExamples:!!memory.example,exercises:memory.example?[memory.example,memory.slider,...memory.exercises||[]].filter(Boolean).map(d=>d.name):[],hasGuide:!!memory.guide,launch:memory.launch,test:!memory.checkStartup,aiFolder:'AI projects'}
+   if(cmd==='feedbackList')return {items:[]}
+   if(cmd==='updateCheck')return {state:'current',bytes:0}
+   if(cmd==='boot')return {version,recover:memory.recover,mcpPath:memory.mcpPath,updated:memory.updated,recent:[],prefs:memory.prefs||{},hasExamples:!!memory.example,exercises:memory.example?[memory.example,memory.slider,...memory.exercises||[]].filter(Boolean).map(d=>d.name):[],hasGuide:!!memory.guide,launch:memory.launch,test:!memory.checkStartup,aiFolder:'AI projects'}
    if(cmd==='export'){
     const out=path.join(dir,args.name+'.'+args.ext)
     await writeFile(out,Buffer.from(args.base64,'base64'));memory.exports.push(out);return out

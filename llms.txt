@@ -1,6 +1,6 @@
 # Velodraft
 
-> Local Windows frame design and workshop planning. This index covers v1.0.0-rc.23. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
+> Local Windows frame design and workshop planning. This index covers v1.0.0. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
 
 ## Start here
 
@@ -36,7 +36,7 @@
 - [Fixture systems](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/fixture-systems.md) explains independent BB-relative X/Y and calibrated Creator datums.
 - [Cable routing](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/cable-routing.md) distinguishes the sketch from the fitting schedule.
 
-- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 60 RC23 tools, effects and response fields.
+- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 60 1.0.0 tools, effects and response fields.
 - [MCP input schemas](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.json) is a snapshot of the packaged server.
 - [Example arguments](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-examples.json) maps each tool to an independent example. Substitute local file and window IDs. Do not execute the file as a batch.
 - [Design inputs](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-inputs.md) covers geometry modes, tube ends, arrays and angle conventions.
@@ -51,7 +51,7 @@
 - [Axle and shim trials](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/axle-trials.md) covers extended inner races, support stacks, receiver engagement, mass and external clearance. Use horst.hardwareTrial.arguments in design-reference.json as an example on the trail Horst starter. Check both holds and belowTarget.
 - [Moving tube jobs](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/arm-work.md) explains measurements.movingTubes, spec, raw zero, rough cuts, turns, two-bar layout and print holds. Rack allocation and job records stay in the desktop app.
 - [Dropout and yoke references](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/custom-hardware.md) covers DXF tracing, STEP registration, contact types, local axes, picked points, overlap and landing trials. On a hardtail, use get_design group stayJoints and hardware_fit before changing contacts. Use trace_hood for calibrated arc points and trace_joint for pairs of 3D centers. Review hand scope, replacements, pair limits and all holds. Keep unmeasured inputs in draft. Live sharing omits model triangles. Never infer a machined surface from one view.
-- [BikeCAD shortcuts, fitted joints and SVG](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/drawing-studio.md) shows how to preview approved SVG text through patch.style.decalSvg and read downTubeDecal. Use patch.style.badgeSvg and headBadge separately on the head tube. No file paths. Verify the visible edges on the desktop.
+- [Task shortcuts, fitted joints and SVG](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/drawing-studio.md) shows how to preview approved SVG text through patch.style.decalSvg and read downTubeDecal. Use patch.style.badgeSvg and headBadge separately on the head tube. No file paths. Verify the visible edges on the desktop.
 - [Moving tubes](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/moving-arms.md) covers arm_study, bend turn direction, cylindrical supports, raw marks, guide placement and geometric limits.
 - [Rocker pairs](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/rockers.md) explains faces, offsets, bearing banks and shock projections. Use pivot_bearings with sources for [bearing evidence](https://raw.githubusercontent.com/RedOctober357/velodraft/main/research/pivots/README.md), rocker_study for stacks and shock_fit for four trials. Review all holds before using a trial patch.
 - [Packet review](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/packet-review.md) explains the separately shared packet_review ticket. Request no drawing for a print-only review.

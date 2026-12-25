@@ -1,4 +1,4 @@
-use velodraft::{model::Design,solve::solve,math::*,miter,guide,bcad};
+use velodraft::{model::Design,solve::solve,math::*,miter,guide,interchange};
 fn close(v:f64,target:f64){assert!((v-target).abs()<1e-6,"{v} vs {target}")}
 #[test]
 fn built_in_frame_has_no_conflicts(){
@@ -145,7 +145,7 @@ fn guides_have_oppositely_paired_edges_and_print_flat(){
 }
 #[test]
 fn malformed_input_is_rejected(){
-    assert!(bcad::properties(r#"<!DOCTYPE properties [<!ENTITY test "x">]><properties/>"#).is_err());
+    assert!(interchange::properties(r#"<!DOCTYPE properties [<!ENTITY test "x">]><properties/>"#).is_err());
     let mut d=Design::default();d.g.stack=100.;
     assert!(solve(&d).is_err());
     d.g.stack=610.;d.g.chainstay=30.;

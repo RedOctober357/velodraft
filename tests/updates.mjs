@@ -16,7 +16,8 @@ const choose=async v=>dialog.getByLabel('AI app').selectOption(v)
 
 let state='idle',fail=false
 const calls=[]
-const testVersion='1.0.0-rc.99'
+const testVersion='1.0.1'
+const notes=['Compare local and saved stems on the same drawing.', 'Opening a recovered drawing keeps its original fit.', 'Review the updated fabrication notes before you print.']
 memory.onUpdate=(cmd,args)=>{
  calls.push({cmd,args})
  if(cmd==='updateCheck')state='checking'
@@ -27,7 +28,7 @@ memory.onUpdate=(cmd,args)=>{
     if(fail){state='error';throw Error('A package file changed. Your bike is safe.')}
     return true
  }
- return {state,channel:'Preview and stable',message:state==='error'?'GitHub could not be reached.':null,
+ return {state,channel:'Stable',changes:notes,message:state==='error'?'GitHub could not be reached.':null,
    ...(['available','downloading','verifying','testing','ready'].includes(state)?{version:testVersion,size:39496242,bytes:15111320,files:14}:{bytes:0})}
 }
 try{
@@ -115,7 +116,7 @@ try{
  await click('Discard download')
  await phase('idle')
  await key('Escape')
- console.log('PASS no network at launch, manual consent, current, retry, download, cancel, local ZIP and reopen')
+ console.log('PASS no network in diagnostic mode, manual consent, current, retry, download, cancel, local ZIP and reopen')
  const reach=p.getByLabel('Reach',{exact:true}).first()
  await reach.fill('467');await reach.press('Enter')
  await p.waitForTimeout(250)
@@ -164,4 +165,88 @@ try{
  assert.equal(await reach.inputValue(),'467')
  assert.deepEqual(ui.errors,[])
  console.log('PASS compact layout, unsaved guard, canceled save, separate restart, rollback message, reopen')
+ const checks=()=>calls.filter(c=>c.cmd==='updateCheck').length
+ const untilCheck=async()=>{
+   for(let i=0;i<50&&!checks();i++)await p.waitForTimeout(60)
+   assert.equal(checks(),1)
+ }
+ calls.length=0
+ memory.checkStartup=true
+ await ui.load()
+ await p.waitForTimeout(1250)
+ assert.equal(checks(),0,'skip first launch after restart')
+ memory.updated=false
+ state='idle'
+ await ui.load()
+ await untilCheck()
+ state='available'
+ await phase('available')
+ assert.equal(await dialog.getByRole('heading',{name:'What’s new in '+testVersion}).count(),1)
+ assert.deepEqual(await dialog.locator('.updateChanges li').allTextContents(),notes)
+ await fits()
+ await shot('startup')
+ assert(!calls.some(c=>['updateInstall','updateDownload'].includes(c.cmd)))
+ await click('Later')
+ await p.waitForTimeout(1200)
+ assert.equal(await dialog.count(),0)
+ assert.equal(checks(),1)
+ await open()
+ await phase('available')
+ const toggle=dialog.getByRole('switch',{name:/Check for updates at startup/})
+ assert.equal(await toggle.getAttribute('aria-checked'),'true')
+ await toggle.click()
+ await p.waitForTimeout(600)
+ assert.equal(memory.prefs.checkUpdates,false)
+ state='idle';calls.length=0
+ await ui.load()
+ await p.waitForTimeout(1350)
+ assert.deepEqual(calls,[])
+ await open()
+ await phase('idle')
+ await click('Check for updates')
+ await phase('checking')
+ state='current'
+ await phase('current')
+ await toggle.click()
+ await p.waitForTimeout(600)
+ assert.equal(memory.prefs.checkUpdates,true)
+ console.log('PASS startup highlights, Later, opt out persists, manual check still works')
+ for(const outcome of ['current','error']){
+    calls.length=0
+    await ui.load()
+    await untilCheck()
+    state=outcome
+    await p.waitForTimeout(1300)
+    assert.equal(await dialog.count(),0)
+    assert.equal(checks(),1)
+    assert.deepEqual(calls.map(c=>c.cmd),['updateCheck','updateStatus'])
+ }
+ calls.length=0
+ await ui.load()
+ await untilCheck()
+ await reach.focus()
+ state='available'
+ await p.waitForTimeout(1100)
+ assert.equal(await dialog.count(),0,'do not steal focus')
+ await reach.blur()
+ await key('Control+,')
+ await button('App updates').waitFor()
+ await p.waitForTimeout(1150)
+ assert.equal(await dialog.locator('.updateNotice').count(),0,'keep Settings open')
+ await key('Escape')
+ await p.locator('main').evaluate(()=>document.activeElement.blur())
+ await phase('available')
+ assert.equal(checks(),1)
+ await key('Escape')
+ memory.recover=[memory.launch];memory.launch=undefined
+ calls.length=0
+ await ui.load()
+ await untilCheck()
+ state='available'
+ await p.waitForTimeout(1250)
+ assert.equal(await dialog.count(),1)
+ assert.equal(await dialog.locator('.updateNotice').count(),0,'do not interrupt recovery')
+ assert(!calls.some(c=>['updateInstall','updateDownload'].includes(c.cmd)))
+ assert.deepEqual(ui.errors,[])
+ console.log('PASS silent current/offline startup, active input, settings and recovery take priority')
 }finally{await ui.close()}

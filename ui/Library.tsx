@@ -61,7 +61,7 @@ export function Library(){
    <div className="librarycounts">
     <button onClick={()=>show('catalog')}><Box size={15}/>Built-in <b>{builtIn.length}</b><ChevronRight size={14}/></button>
     <button onClick={()=>show('custom')}><BookmarkPlus size={15}/>My library <b>{prefs.parts.length+prefs.templates.length}</b><ChevronRight size={14}/></button>
-    <button onClick={()=>show('installed')}><Boxes size={15}/>BikeCAD 24.5 <b>{parts.length}</b><ChevronRight size={14}/></button>
+    <button onClick={()=>show('installed')}><Boxes size={15}/>Local components <b>{parts.length}</b><ChevronRight size={14}/></button>
    </div>
    <Hint>Review dimensions and changes before applying a part. A complete bike opens in a new copy.</Hint>
   </Section>
@@ -79,7 +79,7 @@ export function Library(){
   </Section>
  </>
 }
-const sourceName={installed:'BikeCAD 24.5',custom:'My library',catalog:'Built-in',template:'My library'}
+const sourceName={installed:'Local components',custom:'My library',catalog:'Built-in',template:'My library'}
 function nameEdit(key:string){
  return key.replace(/^g · /,'').replaceAll(' · ', ' / ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase())
 }
@@ -149,7 +149,7 @@ export function LibraryDialog(){
    <div className="libindex">
     <div className="libsearch">
      <label><Search size={16}/><input autoFocus type="search" placeholder="Search parts, standards and bikes" aria-label="Search parts" value={term} onChange={e=>{query(e.target.value);pick('')}}/></label>
-     <div><Select aria="Library source" value={source} options={[['all','All sources'],['catalog','Built-in'],['custom','My library'],['installed','BikeCAD 24.5']]} set={changeSource}/>
+     <div><Select aria="Library source" value={source} options={[['all','All sources'],['catalog','Built-in'],['custom','My library'],['installed','Local components']]} set={changeSource}/>
      <Select aria="Part category" value={category} options={[['all','All categories'],...groups]} set={n=>{group(n);pick('')}}/></div>
      <small>{results.length} {results.length===1?'result':'results'}</small>
     </div>
@@ -157,7 +157,7 @@ export function LibraryDialog(){
      {results.map(q=><button className={q===selected?'current':''} onClick={()=>pick(q.key)} key={q.key}>
       <span>{q.label}</span><small>{q.category} · {sourceName[q.type]}</small>
      </button>)}
-     {!results.length&&<div className="pad"><Hint>{source==='installed'&&!parts.length?'No local BikeCAD 24.5 configuration found. Built-in presets are available offline.':source==='custom'&&!subset.length?'Save a bike template or a part in My presets first.':'No matches. Try fewer words or change the category.'}</Hint></div>}
+     {!results.length&&<div className="pad"><Hint>{source==='installed'&&!parts.length?'No compatible component library found on this PC. Built-in presets are available offline.':source==='custom'&&!subset.length?'Save a bike template or a part in My presets first.':'No matches. Try fewer words or change the category.'}</Hint></div>}
     </div>
    </div>
    <div className="libpreview scroll">

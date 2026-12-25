@@ -1,6 +1,6 @@
 //! Reads components already installed on the user's PC. Only named part
 //! categories and .bcad files directly in those directories are enumerated.
-use crate::{storage::*,project,bcad};
+use crate::{storage::*,project,interchange};
 use std::{path::PathBuf,fs};
 use serde_json::{Value,json};
 
@@ -13,9 +13,26 @@ pub const CATEGORIES:&[(&str,&str)]=&[
     ("REARBRAKE","Rear rim brakes")
 ];
 pub fn root()->Option<PathBuf>{
-    let path=std::env::var_os("VELODRAFT_PARTS_DIR").map(PathBuf::from).or_else(||
-        std::env::var_os("USERPROFILE").map(|p|PathBuf::from(p).join("BikeCAD_24.5_configuration")))?;
-    path.is_dir().then_some(path)
+    if let Some(path)=std::env::var_os("VELODRAFT_PARTS_DIR").map(PathBuf::from){
+        return path.is_dir().then_some(path)
+    }
+    discover(&PathBuf::from(std::env::var_os("USERPROFILE")?))
+}
+// A configuration must have the expected directory layout. Check only direct
+// children, and prefer the most recent compatible version on this PC.
+fn discover(home:&std::path::Path)->Option<PathBuf>{
+    fs::read_dir(home).ok()?.flatten().filter_map(|entry|{
+        let name=entry.file_name();
+        let (_,version)=name.to_str()?.strip_suffix("_configuration")?.rsplit_once('_')?;
+        let (major,minor)=version.split_once('.')?;
+        let v=(major.parse::<u16>().ok()?,minor.parse::<u16>().ok()?);
+        let p=entry.path();
+        if !entry.file_type().ok()?.is_dir()||p.is_symlink()||!["STEM","CRANKS","FORK"].iter().all(|category|{
+            let dir=p.join(category);
+            !dir.is_symlink()&&dir.is_dir()
+        }){return None}
+        Some((v,p))
+    }).max().map(|(_,p)|p)
 }
 pub fn display_name(n:&str)->String{
     let mut b=vec![];
@@ -49,14 +66,14 @@ pub fn list()->Value{
 pub fn apply(doc:&Value,category:&str,file:&str)->Result<Value,String>{
     ensure_name(file)?;
     if !file.to_lowercase().ends_with(".bcad")||!CATEGORIES.iter().any(|(c,_)|*c==category){return Err("Select an installed component.".into())}
-    let path=root().ok_or("This PC has no installed BikeCAD 24.5 component folder.")?.join(category).join(file);
+    let path=root().ok_or("No compatible local component folder was found.")?.join(category).join(file);
     if path.is_symlink(){return Err("Select a regular component file.".into())}
     let name=display_name(path.file_stem().and_then(|n|n.to_str()).ok_or("Check component name.")?);
     let text=read(&path)?;
     if category=="BIKE"{return project::parse_doc(&text,&name)}
     let base=serde_json::from_value(doc["design"].clone()).map_err(|e|format!("Invalid frame. {e}"))?;
     let mut current=doc.clone();
-    let imported=bcad::read(&text,Some(base))?;
+    let imported=interchange::read(&text,Some(base))?;
     // Some stock fork and paint files carry a complete old frame.
     // A part operation must never replace unrelated frame or rider settings.
     merge_component(&mut current,&json!(imported.design),category)?;
@@ -65,7 +82,7 @@ pub fn apply(doc:&Value,category:&str,file:&str)->Result<Value,String>{
         "PAINT"=>project::merge(&mut current["style"],&imported.style),
         "RACK"|"FRONTRACK"=>{
             let end=if category=="RACK"{"rear"}else{"front"};
-            let props=bcad::properties(&text)?;
+            let props=interchange::properties(&text)?;
             g[format!("{end}Rack")]=json!(true);
             for (key,val) in props{
                 let k=key.to_ascii_lowercase();
@@ -167,4 +184,16 @@ mod tests{
       if category=="PAINT"{assert_eq!(local["design"],d["design"])}
    }
  }
+}
+
+#[test]
+fn discover_local_catalog_by_structure_and_version(){
+    let root=tempfile::tempdir().unwrap();
+    for tag in ["10.9","24.5","8.1","24.12","35.0"]{
+        for part in ["STEM","CRANKS","FORK"]{
+            if tag=="35.0"&&part=="FORK"{continue}
+            fs::create_dir_all(root.path().join(format!("catalog_{tag}_configuration")).join(part)).unwrap();
+        }
+    }
+    assert_eq!(discover(root.path()),Some(root.path().join("catalog_24.12_configuration")));
 }

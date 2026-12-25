@@ -2,12 +2,12 @@
   "dso22": {
     "title": "Strato Cycles · DSO-22",
     "url": "https://stratocycles.com/products/strato-dso-22-dropouts",
-    "note": "20 mm travel, 22 mm wide flanges and a 1⅜ in cutter. The 22.28 mm layout datum comes from the BikeCAD 24.5 insert convention. Verify against your insert."
+    "note": "20 mm travel, 22 mm wide flanges and a 1⅜ in cutter. The insert layout uses a provisional 22.28 mm reference. Verify against your insert."
   },
   "ds0001": {
     "title": "Paragon Machine Works · DS0001",
     "url": "https://www.paragonmachineworks.com/files/public-docs/DR4005_Flanged.PDF",
-    "note": "The DS0001 and DR4005 drawing shows 20.3 mm of adjustment. Confirm actual stops with the installed inserts. The 22.28 mm reference is the BikeCAD 24.5 layout datum."
+    "note": "The DS0001 and DR4005 drawing shows 20.3 mm of adjustment. Confirm actual stops with the installed inserts. The 22.28 mm reference is a provisional layout datum."
   },
   "fork27": {
     "title": "RockShox · MY27 technical specifications",
@@ -183,11 +183,6 @@
     "title": "Custom Framebuilding Forum · Tapered head tubes",
     "url": "https://forum.customframeforum.com/t/tapered-headtube-secrets-how-to-slay-the-tapered-headtube/1134",
     "note": "Builder practice informs the midpoint saw target and effective angle. The clearance estimate compares the round cut with the design contour. Verify with actual parts and an offcut."
-  },
-  "taperEdge": {
-    "title": "BikeCAD · Tapered head tube reference",
-    "url": "https://bikecad.ca/mitering_to_tapered_ht",
-    "note": "The smaller contact diameter provides another reference for roughing. Check the actual edges and file to the final contour."
   },
   "ringdatum": {
     "title": "Park Tool · Chainline concepts",

@@ -17,7 +17,7 @@ pub mod weights;
 pub mod packet_review;
 pub mod feedback;
 pub mod miter;
-pub mod bcad;
+pub mod interchange;
 mod decal;
 pub mod guide;
 pub mod project;
@@ -117,7 +117,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         }
         "bcad"=>{
             let text=args["text"].as_str().ok_or("Missing source file.")?;
-            let got=bcad::read(text,if args["design"].is_null(){None}else{Some(*design()?)})?;
+            let got=interchange::read(text,if args["design"].is_null(){None}else{Some(*design()?)})?;
             Ok(json!(got))
         }
         "default"=>Ok(json!(Design::default())),

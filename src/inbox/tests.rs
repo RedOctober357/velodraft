@@ -16,7 +16,7 @@ fn sample() -> Payload {
     Payload {
         version: env!("CARGO_PKG_VERSION").into(),
         kind: "Idea".into(),
-        note: "Synthetic RC23 delivery test. No action required.".into(),
+        note: "Synthetic delivery test. No action required.".into(),
         expected: "Confirm receipt, then close.".into(),
         priority: false,
         ai: true,
@@ -149,15 +149,27 @@ fn published_feedback_roundtrip() {
         .deliver(&json!({"id":code,"rev":1,"confirmed":true}))
         .unwrap();
     assert_eq!(delivered["report"]["state"], "New");
+    // This test never calls desktop sync. Verify hosted delivery before
+    // a receipt retry or an inbox refresh could wake the fallback queue.
+    let wait_for = |state: &str| {
+        for _ in 0..30 {
+            let (r, payload) = remote::read_owner(code).unwrap();
+            assert_eq!(sample().note, payload.note);
+            assert!(payload.image.is_some());
+            if r["issue"].is_number() && r["trackerPending"] == false && r["state"] == state {
+                println!("Automatic tracker issue {} at {state}", r["issue"]);
+                return r;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(1250));
+        }
+        panic!("Private tracker did not reach {state}. Inspect this synthetic report in the inbox.")
+    };
+    let r = wait_for("New");
     let record = db.read(code).unwrap();
     let same = remote::send(&record).unwrap();
     assert_eq!(record.remote.as_ref(), Some(&same));
-    println!("Delivery and retry confirmed");
-    let (r, payload) = remote::read_owner(code).unwrap();
-    assert_eq!(sample().note, payload.note);
-    assert!(payload.image.is_some());
-    assert_eq!(r["state"], "New");
     let first = remote::owner("set", &json!({"id":code,"rev":r["rev"],"state":"Fixed"})).unwrap();
+    assert_eq!(wait_for("Fixed")["issue"], r["issue"]);
     assert_eq!(
         db.refresh(code, "status", true).unwrap()["report"]["unread"],
         true
@@ -166,35 +178,22 @@ fn published_feedback_roundtrip() {
         db.refresh(code, "reopen", false).unwrap()["report"]["state"],
         "Reopened"
     );
-    let (r, _) = remote::read_owner(code).unwrap();
-    assert_ne!(first["rev"], r["rev"]);
-    let closed = remote::owner("set", &json!({"id":code,"rev":r["rev"],"state":"Closed"})).unwrap();
+    let reopened = wait_for("Reopened");
+    assert_eq!(reopened["issue"], r["issue"]);
+    assert_ne!(first["rev"], reopened["rev"]);
+    remote::owner(
+        "set",
+        &json!({"id":code,"rev":reopened["rev"],"state":"Closed"}),
+    )
+    .unwrap();
+    assert_eq!(wait_for("Closed")["issue"], r["issue"]);
     assert_eq!(
         db.refresh(code, "status", false).unwrap()["report"]["state"],
         "Closed"
     );
-    let removed = db.refresh(code, "remove", false).unwrap();
-    assert!(removed["report"]["removed"].is_number());
+    assert!(db.refresh(code, "remove", false).unwrap()["report"]["removed"].is_number());
     assert!(remote::read_owner(code).is_err());
-    println!("Reviewer, status, reopening, closure and private content removal confirmed");
-    let get = || {
-        list_owner().unwrap()["items"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|v| v["id"] == code)
-            .unwrap()
-            .clone()
-    };
-    let row = get();
-    assert_eq!(row["state"], closed["state"]);
-    let sync = github::sync(&[row]).unwrap();
-    let second = github::sync(&[get()]).unwrap();
-    assert_eq!(sync, second);
-    println!(
-        "Private GitHub issue {} linked once",
-        sync["links"][0]["issue"]
-    );
+    println!("Hosted sync, receipt retry, reopen, closure and removal confirmed")
 }
 
 #[test]
@@ -280,6 +279,7 @@ fn no_send_in_test_or_without_confirmation() {
         "feedbackInspect",
         "feedbackInbox",
         "feedbackSync",
+        "feedbackIssue",
     ] {
         assert!(
             desk.run(

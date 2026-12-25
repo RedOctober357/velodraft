@@ -17,3 +17,14 @@
 .stemChange small{color:var(--muted);margin-bottom:3px}
 .stemChange b{font-size:15px;font-weight:600}
 @media(max-width:745px){.stemChooser{grid-template-columns:1fr}}
+
+.sizeList{max-height:min(316px,39vh);overflow:auto;overscroll-behavior:contain;scroll-padding-top:35px}
+.sizeList>div{position:sticky;top:0;z-index:1;box-shadow:0 1px var(--stroke)}
+.stemNames{scroll-padding-top:0}
+.stemNames button{grid-template-columns:1fr;min-height:42px;height:auto;padding-block:9px;overflow-wrap:anywhere}
+.stemNames p{padding:14px}
+.stemFind{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--base);border-radius:8px;border:1px solid var(--stroke)}
+.stemFind input{min-width:0;flex:1;background:none;color:var(--ink);border:none}
+.stemCurrent{border-left:2px solid var(--stroke);padding:2px 12px;overflow-wrap:anywhere}
+.stemCurrent b{color:var(--ink)}
+.stemTrial strong{overflow-wrap:anywhere}

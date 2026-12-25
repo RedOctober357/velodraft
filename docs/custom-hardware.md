@@ -69,8 +69,8 @@ In **Hardware fit**, **1:1 check** prints the current trial without applying it.
 
 | Example | Letter | A4 |
 |---|---|---|
-| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Hood-check-A4.pdf) |
-| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Socket-check-A4.pdf) |
+| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Hood-check-A4.pdf) |
+| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Socket-check-A4.pdf) |
 
 ## Try the fitted examples
 
@@ -96,11 +96,11 @@ Open **Socket practice → Stays → Joints → Hardware fit → Yoke B → Sect
 - **Fixed hardware axis** measures from the part into the tube. Elevation is from forward at A, rearward at B. Splay is positive outward on either side. A reversed axis can point 180° away from the stay. Correct which end is the shoulder or mouth. Changing the hardware axis to match the stay edits the assumption and cannot rotate a machined seat.
 - Inspect **Notching → 3D cutaway**. Compare the fitted, cutaway and separated views. These ends have no hole saw, wrap or miter angle. A missing diameter, insufficient straight, bad bend or unresolved axis holds the affected shop outputs. Check the opposite end and stock before treating any length as a cut instruction.
 
-## Use a BikeCAD drawing
+## Use an imported drawing
 
-Open a copy of a .bcad design. In **Hardware fit**, choose **Use BikeCAD references** when offered. The importer adds provisional interfaces only where the drawing has an unassigned end. It keeps the existing points, inclinations, tube specifications and defined contacts. An active socket source supplies initial depth and wall. Verify the actual bore. To deliberately start over, choose a hardware preset. A preset replaces the associated positions.
+Open a copy of a source drawing. In **Hardware fit**, choose **Use imported references** when offered. The importer adds provisional interfaces only where the drawing has an unassigned end. It keeps the existing points, inclinations, tube specifications and defined contacts. An active socket source supplies initial depth and wall. Verify the actual bore. To deliberately start over, choose a hardware preset. A preset replaces the associated positions.
 
-BikeCAD uses [C and S coordinates](https://bikecad.ca/node/127100) for chainstay and seatstay positions, with the [hub seating face as a lateral reference](https://www.bikecad.ca/dropout_spacing_new). In this editor X is forward and Y is up in the dropout body. On a slider X follows the slot. Positive Z points outward on each hand. In the point picker, positive **inset** points inward. Check the insert, axle position and which face the measurement starts from.
+The C and S coordinates locate the chainstay and seatstay. The hub seating face sets the lateral reference. In this editor X is forward and Y is up in the dropout body. On a slider X follows the slot. Positive Z points outward on each hand. In the point picker, positive **inset** points inward. Check the insert, axle position and which face the measurement starts from.
 
 | Starting point | Nominal values in mm | Still required |
 |---|---|---|
@@ -108,9 +108,9 @@ BikeCAD uses [C and S coordinates](https://bikecad.ca/node/127100) for chainstay
 | [Strato MTB yoke](https://stratocycles.com/products/strato-mtb-yoke) | X 95.583, Z 48, F 0 | Plug OD, projection, actual axis and shoulder position for your version. |
 | [Strato Gravel yoke](https://stratocycles.com/products/strato-gravel-yoke) | X 107.88, Z 41, F 0 | The same measurements on the actual gravel part. |
 
-The C/S and X/Z positions are BikeCAD 24.5 starting references. Manufacturer pages describe the hood and tube compatibility. The 19 mm × 0.9 mm tubing callout on the yokes supplies neither the actual plug OD nor the engagement length. Zero means unknown in the starter. No listed part is treated as a confirmed fit.
+The C/S and X/Z positions are initial layout references. Manufacturer pages describe the hood and tube compatibility. The 19 mm × 0.9 mm tubing callout on the yokes supplies neither the actual plug OD nor the engagement length. Zero means unknown in the starter. No listed part is treated as a confirmed fit.
 
-[Length X and offset Z](https://bikecad.ca/yokes) describe the yoke. [F](https://www.bikecad.ca/yoke_f_dim) is the signed offset from its front reference to the BB. For the pre-mitered examples F is zero. Velodraft stores the effective length as X + F. Lock the yoke to the BB to set its pitch independently of the stays. Check the pitch and the separate rise when registering a part. You can split the left and right geometry or use a drive-only yoke.
+Length X and offset Z describe the yoke. F is the signed offset from its front reference to the BB. For the pre-mitered examples F is zero. Velodraft stores the effective length as X + F. Lock the yoke to the BB to set its pitch independently of the stays. Check the pitch and the separate rise when registering a part. You can split the left and right geometry or use a drive-only yoke.
 
 ## Pick surfaces on STEP parts
 

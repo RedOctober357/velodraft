@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import {Archive,Bell,Bot,Check,ChevronRight,Copy,FileDown,FileInput,Flag,GitPullRequestArrow,ImageIcon,Inbox,LockKeyhole,MessageSquarePlus,RefreshCw,Trash2,Undo2,X} from 'lucide-react'
+import {Archive,Bell,Bot,Check,ChevronRight,Copy,ExternalLink,FileDown,FileInput,Flag,GitPullRequestArrow,ImageIcon,Inbox,LockKeyhole,MessageSquarePlus,RefreshCw,Trash2,Undo2,X} from 'lucide-react'
 import {Content,Report,Index,Lease,place,code,version,when,recheck,filterReports,spec} from './model'
 export function Details({content:p}:{content:Content}){
  const [big,zoom]=useState(false)
@@ -44,7 +44,7 @@ export function Browser({index,reports,owner,change,selected,toggle,clear,share,
         <strong>{r.kind}</strong>{r.area&&<span>{r.area}</span>}{r.picture&&<ImageIcon size={13}/>}{!r.ai&&<span className="fbLock"><LockKeyhole size={12}/>Human only</span>}
        </div>
        {r.preview&&<span className="fbPreview">{r.preview}</span>}
-       <div className="fbHint">{code(r.id)} · {version(r.version)} · {when(r.created)}{r.imported?' · Imported':''}{r.issue?' · GitHub #'+r.issue:''}{r.removed?' · Hosted content removed':''}</div>
+       <div className="fbHint">{code(r.id)} · {version(r.version)} · {when(r.created)}{r.imported?' · Imported':''}{owner&&r.issue?' · GitHub #'+r.issue:''}{owner&&r.trackerPending?' · GitHub queued':''}{r.removed?' · Hosted content removed':''}</div>
       </div>
       <span className={'fbState'+(r.state==='Released'?' released':'')}>{r.unread&&<Bell size={13}/>}{r.release?'Fixed in '+version(r.release):r.pending?'Retry delivery':r.state}</span>
       <ChevronRight size={16}/>
@@ -53,7 +53,7 @@ export function Browser({index,reports,owner,change,selected,toggle,clear,share,
    </div>
    {!owner&&index.skipped>0&&<p className="fbWarn">{index.skipped} saved notes could not be read. The originals are still on disk.</p>}
    {!owner&&<label className="fbCheck"><input type="checkbox" checked={index.alerts} onChange={e=>alerts(e.target.checked)}/>Check my sent reports for fixes when Velodraft starts</label>}
-   {owner&&<div className="fbHint">Select reports to sync their tracking details. Only approved reports can go to AI.</div>}
+   {owner&&<div className="fbHint">{index.cloud?'Private GitHub tracking is automatic. Use Sync GitHub to retry.':'Select reports to sync their tracking details.'} Only approved reports can go to AI.</div>}
    {selected.length>0&&<div className="fbRow fbBatch">
     <strong>{selected.length} selected</strong><button title="Clear selection" aria-label="Clear selection" onClick={clear}><X size={14}/></button><span className="grow"/>
     <button className="fbBtn" disabled={!exportable} onClick={()=>exportNotes(selected)}><FileDown size={14}/>Export ZIP</button>
@@ -75,9 +75,9 @@ export function LiveSharing({lease,stop}:{lease:Lease,stop:()=>void}){
   {manual&&<textarea aria-label="Copy prompt manually" className="fbManual" readOnly value={message} ref={el=>{el?.focus();el?.select()}}/>}
  </div>
 }
-type ItemProps={row:Report,payload?:Content,owner:boolean,all:Report[],back:()=>void,edit:()=>void,send:()=>void,remove:()=>void,remote:(action:string)=>void,
+type ItemProps={openIssue:(issue:number)=>void,row:Report,payload?:Content,owner:boolean,all:Report[],back:()=>void,edit:()=>void,send:()=>void,remove:()=>void,remote:(action:string)=>void,
  share:()=>void,download:()=>void,sync:()=>void,updates?:()=>void,change:(state:string,release:string,duplicate:string)=>void}
-export function Receipt({row:r,owner,all,payload,back,edit,send,remove,remote,download,share,sync,change,updates}:ItemProps){
+export function Receipt({openIssue,row:r,owner,all,payload,back,edit,send,remove,remote,download,share,sync,change,updates}:ItemProps){
  const [state,choose]=useState(r.state),[release,update]=useState(r.release||''),[parent,setParent]=useState(r.duplicate||'')
  const editable=!owner&&!r.sent&&!r.pending&&!r.imported
  const ready=state!=='Released'||/^\d+\.\d+\.\d+(-rc\.\d+)?$/.test(release)
@@ -96,13 +96,14 @@ export function Receipt({row:r,owner,all,payload,back,edit,send,remove,remote,do
      <h3>Review progress</h3>
      <div className="fbRow">
       <select value={state} aria-label="Report status" onChange={e=>choose(e.target.value)}>{spec.states.map(k=><option key={k}>{k}</option>)}</select>
-      {state==='Released'&&<input className="grow" aria-label="Published release version" placeholder="1.0.0-rc.23" value={release} onChange={e=>update(e.target.value.replace(/^v/,''))}/>}
+      {state==='Released'&&<input className="grow" aria-label="Published release version" placeholder="1.0.0" value={release} onChange={e=>update(e.target.value.replace(/^v/,''))}/>}
       {state==='Duplicate'&&<select aria-label="Original report" onChange={e=>setParent(e.target.value)} value={parent}><option value="">Original report…</option>{all.filter(x=>x.id!==r.id&&!x.duplicate).map(x=><option value={x.id} key={x.id}>{code(x.id)} · {x.area} · {x.kind}</option>)}</select>}
       <button className="fbBtn primary" disabled={!ready||!changed||(state==='Duplicate'&&!parent)} onClick={()=>change(state,release,parent)}>Save status</button>
      </div>
      {state==='Released'&&<small>Use a published Windows release. The reporter will see the version when they check.</small>}
      {r.history&&<div className="fbHint">{r.history.map(h=>h.state+(h.release?' '+version(h.release):'')+' · '+when(h.at)).join(' → ')}</div>}
-     <div className="fbRow"><button className="fbBtn" onClick={sync}><GitPullRequestArrow size={15}/>Sync GitHub</button><span className="fbHint">{r.issue?'Linked to private issue #'+r.issue:'Private tracking fields only'}</span></div>
+     <div className="fbRow"><button className="fbBtn" onClick={sync}><GitPullRequestArrow size={15}/>Sync GitHub</button>{r.issue&&<button className="fbLink" onClick={()=>openIssue(r.issue!)}>Open private issue #{r.issue}<ExternalLink size={14}/></button>}
+       {r.trackerPending?<span className="fbHint">GitHub queued · Refresh inbox to check</span>:!r.issue&&<span className="fbHint">Private tracking fields only</span>}</div>
     </div>
    </>}
    <div className="fbRow fbUtilities">

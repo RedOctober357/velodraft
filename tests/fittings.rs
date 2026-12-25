@@ -1,4 +1,4 @@
-use velodraft::{bcad,model::Design,solve::solve,shop,math::*,routes::Fitting,project,mounts::Mount};
+use velodraft::{interchange,model::Design,solve::solve,shop,math::*,routes::Fitting,project,mounts::Mount};
 use serde_json::json;
 fn eq(x:f64,y:f64){assert!((x-y).abs()<1e-6,"{x} != {y}")}
 fn sample()->Design{
@@ -81,7 +81,7 @@ fn hidden_groups_remain_disabled_and_port_dimensions_are_separate(){
       <entry key="CblGuide nCSSIDE0 X">85</entry><entry key="CblGuide nCSSIDE0 THETA">270</entry>
       <entry key="CblGuide nCSSIDE0 SWCH">true</entry><entry key="CblGuide nCSSIDE0 STYLE">1</entry>
       <entry key="CblGuide nCSSIDE0 D2">8</entry><entry key="CblGuide nCSSIDE0 L2">24</entry></properties>"#;
-    let a=bcad::read(xml,None).unwrap();let r=&a.design.routes[0];
+    let a=interchange::read(xml,None).unwrap();let r=&a.design.routes[0];
     assert_eq!(r.tube,"csL");assert!(r.from_b&&r.side&&!r.enabled);assert_eq!(r.kind,"port");
     eq(r.clock,180.);eq(r.width,8.);eq(r.length,24.);
 }

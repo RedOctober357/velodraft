@@ -13,12 +13,12 @@ type Lesson=[string,string,string,string,Step,Step,Step,string]
 type Result={key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
- stemFit:'stem high rise hi rise hi-rise high-rise in route inroute aero road gravel 31.8 cockpit stack reach enve',
+ stemFit:'stem high rise hi rise hi-rise high-rise in route inroute aero road gravel 31.8 cockpit stack reach enve oneup generic',
  connectAI:'mcp server setup install claude desktop codex chatgpt vscode copilot configure stdio',
  feedback:'report bug screenshot capture snip highlight annotate feedback comment issue error confusing suggestion idea ctrl shift k',
  feedbackInbox:'my feedback saved notes reports status fix follow up receipt maintainer private github share AI export ZIP',
  updates:'check for updates version upgrade install download release backup roll back zip',
- familiar:'bikecad shortcuts bikecad pro bcad workflow new to velodraft coming from bike cad file open import where familiar',
+ familiar:'task shortcuts workflow new to velodraft file open import where familiar quick links workshop map',
  hardwareFit:'dropouts attach socket plug spigot hood machined part yoke strato DSO 22 3d landing fit socket shoulder match yoke axis lock stay ends hooded engagement bore slip fit',
  hardwareEnds:'plug socket shoulder socket mouth insertion overlap joint machining engagement square cut end fit',
  traceHood:'import DXF arc circle trace round hood radius dso 22 calibrate measure drawing change stay land hardware',
@@ -62,7 +62,7 @@ const aliases:Record<string,string>={
  weights:'weight mass grams kg lb scale complete bike build parts component weights tubing pedals paint finish',
  overview:'dashboard frames build home summary status project start',
  rows:'repeat rows bottle boss pair pattern mirror bungs cages guides pitch spacing',checklist:'stay bench packet tube operation sheets pair print mill batch setup',
- library:'sample files practice example import open folder recent bcad reuse designs',new:'boost 32 inch wheels standards start from scratch template',tubes:'oval taper butts thickness trim profile mass steel titanium',
+ library:'sample files practice example import open folder recent imported reuse designs',new:'boost 32 inch wheels standards start from scratch template',tubes:'oval taper butts thickness trim profile mass steel titanium',
  three:'3d orbit rotate spinning spatial frame assembly',post:'oneup dropper insertion travel stop v3 seatpost diameter',bars:'oneup cockpit grip stem backsweep rise trim width handlebars',
  sag:'fork sag compress bottom out travel',gap:'clearance overlap closest tire chainring crank hits rubs collision tyre tire clearance',
  relief:'chainstay seatstay dimple carve cutout cope scallop tire crank chainring bend curved notch diameter width depth',
@@ -220,7 +220,7 @@ function score(row:Result,q:string){
 export function Finder(){
  const v=useV(),[query,search]=useState(''),[index,set]=useState(0)
  const input=useRef<HTMLInputElement>(null),menu=useRef<HTMLDivElement>(null)
- const normalized=plain(query).replace(/\s+/g,' ').trim().replace(/^bike cad\b/,'bikecad').replace(/^bikecad (?:pro )?(?!(?:shortcuts|pro)$)/,'')
+ const normalized=plain(query).replace(/\s+/g,' ').trim()
  const tools=actions(v)
  const results=tools.map(row=>({row,weight:score(row,normalized)})).filter(x=>x.weight>=0).sort((a,b)=>b.weight-a.weight).map(x=>x.row)
  const selected=results[index],lesson=selected?.extra
@@ -248,7 +248,7 @@ export function Finder(){
  </>}>
  <div className="finderTop">
   <Search size={18}/><input type="text" aria-label="Search tools and instructions" ref={input} placeholder="Try “bend start”, “upside down” or “OneUp”" value={query} onChange={e=>change(e.target.value)} onKeyDown={onKey} role="combobox" aria-controls="toolList" aria-expanded="true" aria-autocomplete="list" aria-activedescendant={selected?'found-'+selected.key:undefined}/>
-  {!query&&<button className="finderMap" onClick={()=>{change('BikeCAD');input.current?.focus()}}>BikeCAD shortcuts <ArrowRight size={13}/></button>}
+  {!query&&<button className="finderMap" onClick={()=>{change('Task shortcuts');input.current?.focus()}}>Task shortcuts <ArrowRight size={13}/></button>}
   {query&&<IconButton title="Clear search" icon={X} onClick={()=>{change('');input.current?.focus()}}/>}
   <span aria-live="polite">{results.length} {results.length===1?'tool':'tools'}</span>
  </div>

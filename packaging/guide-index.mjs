@@ -3,7 +3,7 @@ import {readFile,writeFile,access} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const chapters=JSON.parse(await readFile('ui/lessons.json','utf8'))
 const {version}=JSON.parse(await readFile('package.json','utf8'))
-const release='RC'+version.split('.').at(-1)
+const release=version.includes('-rc.')?'RC'+version.split('.').at(-1):version
 const dest='docs/framebuilders-guide.md'
 const ids=new Set()
 const shots=new Set(('feedback feedbackInbox stemFit connectAI updates revisions forks drivePicker joints pairs offcuts repeats scaleLog finishes assemblies costs rates traveler jobCosts jobCompare bend mill-a passes raised checklist weights '+

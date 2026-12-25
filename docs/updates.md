@@ -12,6 +12,14 @@ Press **Ctrl+,** to open Settings. Look for the version near **What’s new**.
 
 [Feedback notes and private receipts](feedback.md) live in the Windows profile. Installing a newer package leaves them in place. Close or save any unfinished note first. Feedback status checks are independent and start off. The maintainer checks the public release before assigning a released fix to a report.
 
+## See what changed at startup
+
+Starting with 1.0.0, Velodraft checks GitHub for a newer stable Windows version each time you open the editor. The check runs in the background and waits for an open dialog or active field before showing a prompt. It stays quiet when you are current or offline. The first relaunch after installing an update skips the check.
+
+If a new version is available, review the version number, download size and **What’s new** list. **GitHub releases** opens the full notes. Choose **Later** to dismiss the prompt until your next launch. You can return to **App updates** during this session. **Download & verify** starts the download. **Install & restart** is a separate choice.
+
+To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get 1.0.0.
+
 ## Install a newer release
 
 1. Open **Settings → App updates**. You can also press **Ctrl+K**, type *check for updates* and choose **App updates**.
@@ -45,9 +53,9 @@ In **App updates**, choose **Install from ZIP…** and pick the ZIP. Leave the s
 
 ## What gets checked?
 
-The updater calls GitHub’s public release service only on an explicit check or download. The request includes no project data, filenames, settings, API token or machine identifier. A local update reads the selected ZIP and signature. Version and platform checks reject older or unrelated archives.
+With startup checks enabled, the updater requests public release details from GitHub at launch. It also contacts GitHub for a manual check or a requested download. The request includes no project data, filenames, settings, API token or machine identifier. A local update reads the selected ZIP and signature. Version and platform checks reject older or unrelated archives.
 
-The updater verifies a detached P-256 signature over the ZIP before unpacking. It also verifies the signed inventory, allowed paths, sizes and SHA-256 digests, then tests the staged application. The ZIP signature protects future in-app updates. Windows Authenticode signing for the executables is a separate step. These preview executables have no Windows publisher certificate.
+The updater verifies a detached P-256 signature over the ZIP before unpacking. It also verifies the signed inventory, allowed paths, sizes and SHA-256 digests, then tests the staged application. The ZIP signature protects future in-app updates. Windows Authenticode signing for the executables is a separate step. These executables have no Windows publisher certificate.
 
 ## Building and testing releases
 
@@ -56,5 +64,5 @@ For the maintainer, the [Windows build](../README.md#development) is unsigned by
 1. Build from a reviewed release commit using locked dependencies. Run `npm test` and the MCP smoke test. Confirm the package version matches the release history.
 2. On the release host with PowerShell 7 and the matching key, use `python packaging/windows.py --sign-update --out dist/Velodraft-<version>-Windows-x64.zip`, substituting the actual version. The script verifies each signature as it signs. Use the exact filename and keep the matching `.zip.sig`.
 3. In PowerShell, set `$env:VELODRAFT_TEST_ZIP` to the full ZIP path. Run `cargo test --locked --bin velodraft packaged_update -- --ignored --nocapture`. This verifies an isolated install, startup and backup against the pinned public key.
-4. Publish a GitHub release tagged `v<version>` with the ZIP with its notices, signature, checksum, matching STEP source archive and guides. Keep incomplete releases as drafts. Confirm the uploaded assets match the local digests.
+4. Publish a GitHub release tagged `v<version>` with the ZIP with its notices, signature, checksum, matching STEP source archive and guides. Keep incomplete releases as drafts. Confirm the uploaded assets match the local digests. Put a short bulleted **What’s new** section above installation instructions. The updater shows up to eight plain text highlights for the offered version.
 5. Run `cargo test --locked --bin velodraft published_update -- --ignored --nocapture` against the newest release. This downloads the public ZIP and signature, verifies the digest and repeats the temporary installation. These release tests never select the user's real app directory.

@@ -1,6 +1,6 @@
 # Velodraft with a local AI assistant
 
-[RC23 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [60-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
+[1.0.0 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [60-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
 
 The optional server uses standard input and output. It uses the same geometry engine as the editor. The MCP server has no HTTP listener. Only the desktop app contacts the private feedback service. The Windows application and the server need to run as the same Windows account for sharing.
 
@@ -22,7 +22,7 @@ codex mcp get velodraft
 
 Use a fresh Codex session after registration. Keep the executable at the registered location. If the entry is already in use by another server, inspect it before changing the configuration. [Codex MCP reference](https://developers.openai.com/codex/mcp/)
 
-For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh RC23 connection should identify version `1.0.0-rc.23` and return 60 tools including `list_feedback`, `read_feedback`, `trace_hood`, `trace_joint`, `hardware_fit`, `pivot_board`, `check_graph`, `pivot_bearings`, `rocker_study`, `shock_fit`, `arm_study`, `export_arm_guide` and `packet_review`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
+For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh 1.0.0 connection should identify version `1.0.0` and return 60 tools including `list_feedback`, `read_feedback`, `trace_hood`, `trace_joint`, `hardware_fit`, `pivot_board`, `check_graph`, `pivot_bearings`, `rocker_study`, `shock_fit`, `arm_study`, `export_arm_guide` and `packet_review`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
 
 For a first read-only test, ask the client to call `list_standards` with `{"category":"hub"}` and confirm Boost is listed. Then ask for `list_open_bikes`. An empty window list is expected until sharing is on. The [AI guide](ai-start.md) includes a complete example without a desktop window.
 
@@ -42,9 +42,9 @@ Try these prompts with the practice copies.
 - “Preview 5 mm more reach. Hold stack, check the front-center, and show a change table. Submit a proposal after the checks.”
 - “Use the active shop profile to review the fixture readings and die assignments. Do not change the drawing.”
 
-## Compare ENVE stems
+## Compare stems
 
-Use [the measured stem workflow](stems.md#through-mcp) for all twelve ENVE IN-Route sizes. The server can also propose local stem presets with a measured reach and stack pair. Your AI client reads a supplied product page or drawing, then passes the dimensions to Velodraft. An approved personal preset stays in your library.
+Use `list_standards` with `category: "stem"` to see all 32 built-in choices. For example, hold the rest of the trail bike fixed and compare `one-42` with `one-50`. See [the stem workflow](stems.md#through-mcp) for the fit measurements and twelve ENVE IN-Route sizes. The server can also propose local stem presets with a measured reach and stack pair. Your AI client reads a supplied product page or drawing, then passes the dimensions to Velodraft. An approved personal preset stays in your library.
 
 ## Reusable components, tube drawings and forks
 
@@ -64,7 +64,7 @@ Start with the [Horst example](ai-start.md#design-a-horst-four-bar) or [compare 
 - The **Include workshop settings** switch is separate. It shares the active fixture, die parameters and calibration data, defaults and feed settings. It omits die notes and unrelated fixture profiles.
 - File work is confined to copies placed in the **AI projects** folder under `%LOCALAPPDATA%\Velodraft`. The button in the sharing dialog opens that folder. Do not point it at a customer archive.
 - The client maintains a private drawing in the current server process. A live proposal is tied to the shared revision. If the drawing changed, load it again. Pending proposals must be resolved before sending another.
-- `save_copy` uses a new name. `export_guide` creates tracing geometry. Neither replaces an existing user project. Opening the original .bcad in an editor or enabling sharing is separate from distributing it.
+- `save_copy` uses a new name. `export_guide` creates tracing geometry. Neither replaces an existing user project. Opening a source drawing in an editor or enabling sharing is separate from distributing it.
 - The default model uses millimeters and degrees. Names, notes, design inputs and measurements can be sensitive. A private drawing can persist in a running client after sharing stops. End the client session when needed.
 
 ## Matching the workshop
@@ -113,4 +113,4 @@ Use `tools/list` for the installed schemas. Check solver warnings, missing surfa
 
 For the pinned Stay Slayer and actual dropouts on a dummy axle, start with `stay_slayer` and `{"pinned":true,"rod":false}`. Enter the dimensions of the actual fixture. Check the reference, pivot, sides and holds for each pair. [See the workshop exercise](framebuilders-guide.md#topic-slayer).
 
-For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [RC23 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.
+For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [1.0.0 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.

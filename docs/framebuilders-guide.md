@@ -1,15 +1,15 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Velodraft-Quick-Start-RC23.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Velodraft-Quick-Start-1.0.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 113 lessons follow the Windows RC23 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 113 lessons follow the Windows 1.0.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
 | Chapter | Lessons | PDF pages |
 | --- | --- | --- |
 | [Getting started](#chapter-1) | [Open a practice frame](#topic-library) · [Project overview](#topic-overview) · [Choose the driving dimensions](#topic-new) · [Compare saved frame revisions](#topic-revisions) · [Check the stock at both ends](#topic-tubes) · [Stock planner](#topic-rack) · [Cut several stays from one bar](#topic-barcuts) · [Inspect the assembled bike](#topic-three) | 3–10 |
-| [Components and fit](#chapter-2) | [Fit a OneUp V3](#topic-post) · [Try a bar before trimming](#topic-bars) · [Compare ENVE stems](#topic-stemfit) · [Choose what stays fixed](#topic-frontfit) · [Compare suspension forks](#topic-forks) · [Compare fork positions](#topic-sag) · [Compare drivetrains](#topic-drivepicker) · [Check crank arms](#topic-arms) · [Find the tightest local gap](#topic-gap) · [Place cable guides and ports](#topic-routes) · [Sketch a hose on the bike](#topic-routesketch) · [Repeat a row of fittings](#topic-rows) · [Place bottle and cargo bosses](#topic-mounts) | 11–23 |
+| [Components and fit](#chapter-2) | [Fit a OneUp V3](#topic-post) · [Try a bar before trimming](#topic-bars) · [Compare stems](#topic-stemfit) · [Choose what stays fixed](#topic-frontfit) · [Compare suspension forks](#topic-forks) · [Compare fork positions](#topic-sag) · [Compare drivetrains](#topic-drivepicker) · [Check crank arms](#topic-arms) · [Find the tightest local gap](#topic-gap) · [Place cable guides and ports](#topic-routes) · [Sketch a hose on the bike](#topic-routesketch) · [Repeat a row of fittings](#topic-rows) · [Place bottle and cargo bosses](#topic-mounts) | 11–23 |
 | [Stay layout and bending](#chapter-3) | [Find the marks on the blank](#topic-cs) · [Check the blank before bending](#topic-blank) · [Choose the right stay view](#topic-ss) · [Compare stay options](#topic-joints) · [Inspect both stays on the bike](#topic-installed) · [Save your Cobra die rack](#topic-dies) · [Calibrate on an offcut](#topic-test) | 24–30 |
 | [Custom rigid forks](#chapter-4) | [Build a unicrown fork](#topic-forkbuild) · [Set the fork jig](#topic-forkjig) · [Lay out both blades](#topic-forkbends) · [Match blade marks to the vise](#topic-forkmarks) | 31–34 |
 | [Build tools](#chapter-5) | [Review a stay pair](#topic-pairs) · [Read the cut lengths together](#topic-tubetable) · [Check a bender on scrap](#topic-offcuts) · [Compare bends across stock lots](#topic-repeats) · [Model square and oval stock](#topic-tubesections) · [Measure finish weight](#topic-scalelog) · [Compare finish weight](#topic-finishes) · [Compare complete builds](#topic-assemblies) · [Prepare a customer quote](#topic-costs) · [Save prices and operation times](#topic-rates) · [Track fabrication by part](#topic-traveler) · [Record actual shop costs](#topic-jobcosts) · [Compare costs across jobs](#topic-jobcompare) | 35–47 |
@@ -18,7 +18,7 @@ These 113 lessons follow the Windows RC23 guide. Page numbers refer to **Quick s
 | [Rear ends and fixtures](#chapter-8) | [Move the axle along the slot](#topic-slider) · [Verify the dropout surface](#topic-flange) · [Set the fixture references](#topic-jig) · [Calibrate your own jig](#topic-profiles) · [Set independent X and Y](#topic-levelxy) | 62–66 |
 | [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Connect your AI](#topic-connectai) · [Ask AI for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) · [App updates](#topic-updates) | 67–79 |
 | [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Shape a moving tube](#topic-movingarms) · [Mark and turn the stock](#topic-armbends) · [Check the straight at the saw](#topic-armends) · [Place both tracing guides](#topic-armguides) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) · [Rehearse the arm bends](#topic-armrehearse) · [Read one length for each side](#topic-armlengths) · [Share a bar between moving arms](#topic-armstock) · [Keep each arm with its job](#topic-armjob) | 80–104 |
-| [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) · [Locate hardware points](#topic-hardwarepoints) · [Move a stay on a hood](#topic-hardwarefit) · [Fit a plug or socket](#topic-hardwareends) · [Trace a hood from a drawing](#topic-tracehood) · [Measure a plug or socket](#topic-tracejoint) · [Move stays and check at 1:1](#topic-hardwaretop) | 105–113 |
+| [Tools and artwork](#chapter-11) | [Find workshop shortcuts](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) · [Locate hardware points](#topic-hardwarepoints) · [Move a stay on a hood](#topic-hardwarefit) · [Fit a plug or socket](#topic-hardwareends) · [Trace a hood from a drawing](#topic-tracehood) · [Measure a plug or socket](#topic-tracejoint) · [Move stays and check at 1:1](#topic-hardwaretop) | 105–113 |
 | [Feedback](#chapter-12) | [Report a bug or suggest a change](#topic-feedback) · [Track feedback and share with AI](#topic-feedbackinbox) | 114–115 |
 
 > [!WARNING]
@@ -40,7 +40,7 @@ Open Pine Ridge 29 first. Its geometry matches the sample PDFs, DXFs and tracing
 2. **Keep a working copy** — Open Pine Ridge 29 and press Ctrl+Shift+S. Give your copy a new name and place it in your own project folder.
 3. **Find a similar frame** — Try the Table view. Search for `hub=148 reach>=440` to see frames that satisfy both conditions.
 
-> **Remember** — Opening a BikeCAD file imports supported measurements. Save to a new .velo file. Keep the original for comparison, including any drawing notes and unsupported parts.
+> **Remember** — Importing a drawing brings in the supported measurements. Save to a new .velo file. Keep the original for comparison, including any drawing notes and unsupported parts.
 
 <a name="topic-overview"></a>
 
@@ -178,17 +178,17 @@ The picture shows a 50 mm rise bar with a proposed 760 mm width. Compare the han
 
 <a name="topic-stemfit"></a>
 
-### Compare ENVE stems
+### Compare stems
 
 **Parts → Cockpit → Stem & spacers** · PDF p. 13 · [Contents](#contents)
 
-Compare the two IN-Route models on this bike. Reach and stack place the bar center relative to the steerer.
+Compare stems on this bike. Reach and stack locate the bar center relative to the steerer.
 
-1. **Select a stem** — Press Ctrl+K, search ENVE and choose Compare stems. Switch between Aero Road and High Rise. Pick a length from 80 to 130 mm.
+1. **Select a stem** — Press Ctrl+K and choose Compare stems. Pick OneUp, ENVE IN-Route, Generic or a saved or local stem. Try another length.
 2. **Read the changes** — Check the change in bar position and steerer length below the sketch. If the hands or bar position drive the frame, check the frame dimensions too.
-3. **Use the part** — Choose Apply stem, check for a 31.8 mm bar and confirm the cover, hose routing and steerer fit. Undo restores the previous setup.
+3. **Use the part** — Check the bar clamp, cover, hose routing and steerer fit. Choose Apply stem. Undo restores the previous setup.
 
-![Compare ENVE stems](images/stemFit.png)
+![Compare stems](images/stemFit.png)
 
 > **Remember** — Verify the High Rise clamp height on the part before cutting. A stem with tabulated reach and stack uses project version 10. Open it in RC22 or later.
 
@@ -1120,7 +1120,7 @@ Back up dies, corrections, jig profiles, packet presets and print settings after
 2. **Review before restoring** — Check the die count, assignments, fixture and named packets. Older backups without packet settings keep your local presets.
 3. **Keep projects separately** — Store .velo files with the project records. If offered a recovery draft, inspect it and use Save as before replacing a good drawing.
 
-> **Remember** — Workshop backups exclude project files and your original BikeCAD files. Back up those folders separately. Use a known reference to recheck a restored setup.
+> **Remember** — Workshop backups exclude project files and original source drawings. Back up those folders separately. Use a known reference to recheck a restored setup.
 
 <a name="topic-connectai"></a>
 
@@ -1206,9 +1206,9 @@ Ask a PDF-aware assistant to open the product page and check the exact drawing. 
 
 **Settings → App updates** · PDF p. 79 · [Contents](#contents)
 
-Check for newer Windows versions when you choose. The app can keep a previous copy and reopen a saved design.
+Velodraft checks for updates at startup. Read the changes and choose Later or download the update.
 
-1. **Check the release** — Press Ctrl+comma. Select App updates, then Check for updates. For a local update, keep the Windows ZIP and matching .zip.sig together.
+1. **Check the release** — Open Settings → App updates to check manually or turn startup checks off. For a local update, keep the ZIP and .zip.sig together.
 2. **Verify the package** — Choose Download & verify. The new version runs a startup test with a temporary profile. Changed package files stop the update.
 3. **Restart when ready** — Save any drawing changes. Choose Install & restart to back up and update this copy. Restart your AI app to refresh the tools.
 
@@ -1626,19 +1626,19 @@ Use Moving arm practice. Give the job a number, save the drawing and choose BC o
 
 <a name="topic-familiar"></a>
 
-### Find familiar BikeCAD tasks
+### Find workshop shortcuts
 
-**Find a tool → BikeCAD shortcuts** · PDF p. 105 · [Contents](#contents)
+**Find a tool → Task shortcuts** · PDF p. 105 · [Contents](#contents)
 
-Press Ctrl+K, then choose BikeCAD shortcuts. The right side takes you to the same task on the open design. Use Open file for an existing .bcad drawing.
+Press Ctrl+K, then choose Task shortcuts. The right side takes you to the same task on the open design. Use Open file for an existing drawing.
 
 1. **Start with geometry** — Choose the controlling dimensions under Geometry. Select a tube in the side drawing to edit it. Use Tube lengths to compare lengths.
 2. **Shape the rear end** — Stays shows the bend marks and rotations. On a suspension bike, open Arms for moving members. Route brakes or shifting under Cable routing.
 3. **Move to the bench** — Find miter templates under Notching. Fixture gives jig readings. The print packet puts selected drawings in one PDF.
 
-![Find familiar BikeCAD tasks](images/familiar.png)
+![Find workshop shortcuts](images/familiar.png)
 
-> **Remember** — When importing a .bcad file, review the warnings and save a .velo copy. Check the converted dimensions and parts before working from that copy.
+> **Remember** — When importing a drawing, review the warnings and save a .velo copy. Check the converted dimensions and parts before working from that copy.
 
 <a name="topic-decal"></a>
 
@@ -1696,7 +1696,7 @@ Try a practice dropout. Import a side drawing, STEP, STL or OBJ. Choose a projec
 
 Open Hood practice. The blue chainstay and orange seatstay share a curved face. Position each tube without moving the hood.
 
-1. **Set the surface** — Check the measured diameter, width, clock and usable arc. Use BikeCAD references preserves the imported points. A DSO-22 starter needs measurements.
+1. **Set the surface** — Check the measured diameter, width, clock and usable arc. Choose Use imported references to keep the original points. A DSO-22 starter needs measurements.
 2. **Choose a landing** — Select 3D landing and click the green area. Adjust the angle and distance from the hub. Find a centered landing considers the neighboring stay.
 3. **Read the footprint** — Check the entire cut, edge reserve, gap and change in length. Match yoke axis moves the chainstay to line up with a locked yoke. Inspect both sides.
 
@@ -1786,7 +1786,7 @@ Keep the problem on screen, even in a dialog. Press Ctrl+Shift+K. Drag a rectang
 
 ![Report a bug or suggest a change](images/feedback.png)
 
-> **Remember** — Only the Velodraft window is captured. Check the image before sending. Neither a bike file nor raw logs are attached.
+> **Remember** — Only the app window is captured. A private GitHub issue tracks the receipt and progress. Your note and image stay out of GitHub.
 
 <a name="topic-feedbackinbox"></a>
 

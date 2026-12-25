@@ -19,7 +19,7 @@
           "Find a similar frame",
           "Try the Table view. Search for hub=148 reach>=440 to see frames that satisfy both conditions."
         ],
-        "Opening a BikeCAD file imports supported measurements. Save to a new .velo file. Keep the original for comparison, including any drawing notes and unsupported parts."
+        "Importing a drawing brings in the supported measurements. Save to a new .velo file. Keep the original for comparison, including any drawing notes and unsupported parts."
       ],
       [
         "overview",
@@ -199,12 +199,12 @@
       ],
       [
         "stemFit",
-        "Compare ENVE stems",
+        "Compare stems",
         "Parts  /  Cockpit  /  Stem & spacers",
-        "Compare the two IN-Route models on this bike. Reach and stack place the bar center relative to the steerer.",
+        "Compare stems on this bike. Reach and stack locate the bar center relative to the steerer.",
         [
           "Select a stem",
-          "Press Ctrl+K, search ENVE and choose Compare stems. Switch between Aero Road and High Rise. Pick a length from 80 to 130 mm."
+          "Press Ctrl+K and choose Compare stems. Pick OneUp, ENVE IN-Route, Generic or a saved or local stem. Try another length."
         ],
         [
           "Read the changes",
@@ -212,7 +212,7 @@
         ],
         [
           "Use the part",
-          "Choose Apply stem, check for a 31.8 mm bar and confirm the cover, hose routing and steerer fit. Undo restores the previous setup."
+          "Check the bar clamp, cover, hose routing and steerer fit. Choose Apply stem. Undo restores the previous setup."
         ],
         "Verify the High Rise clamp height on the part before cutting. A stem with tabulated reach and stack uses project version 10. Open it in RC22 or later."
       ],
@@ -1389,7 +1389,7 @@
           "Keep projects separately",
           "Store .velo files with the project records. If offered a recovery draft, inspect it and use Save as before replacing a good drawing."
         ],
-        "Workshop backups exclude project files and your original BikeCAD files. Back up those folders separately. Use a known reference to recheck a restored setup."
+        "Workshop backups exclude project files and original source drawings. Back up those folders separately. Use a known reference to recheck a restored setup."
       ],
       [
         "connectAI",
@@ -1490,10 +1490,10 @@
         "updates",
         "App updates",
         "Settings  /  App updates",
-        "Check for newer Windows versions when you choose. The app can keep a previous copy and reopen a saved design.",
+        "Velodraft checks for updates at startup. Read the changes and choose Later or download the update.",
         [
           "Check the release",
-          "Press Ctrl+comma. Select App updates, then Check for updates. For a local update, keep the Windows ZIP and matching .zip.sig together."
+          "Open Settings → App updates to check manually or turn startup checks off. For a local update, keep the ZIP and .zip.sig together."
         ],
         [
           "Verify the package",
@@ -1992,9 +1992,9 @@
     [
       [
         "familiar",
-        "Find familiar BikeCAD tasks",
-        "Find a tool  /  BikeCAD shortcuts",
-        "Press Ctrl+K, then choose BikeCAD shortcuts. The right side takes you to the same task on the open design. Use Open file for an existing .bcad drawing.",
+        "Find workshop shortcuts",
+        "Find a tool  /  Task shortcuts",
+        "Press Ctrl+K, then choose Task shortcuts. The right side takes you to the same task on the open design. Use Open file for an existing drawing.",
         [
           "Start with geometry",
           "Choose the controlling dimensions under Geometry. Select a tube in the side drawing to edit it. Use Tube lengths to compare lengths."
@@ -2007,7 +2007,7 @@
           "Move to the bench",
           "Find miter templates under Notching. Fixture gives jig readings. The print packet puts selected drawings in one PDF."
         ],
-        "When importing a .bcad file, review the warnings and save a .velo copy. Check the converted dimensions and parts before working from that copy."
+        "When importing a drawing, review the warnings and save a .velo copy. Check the converted dimensions and parts before working from that copy."
       ],
       [
         "decal",
@@ -2073,7 +2073,7 @@
         "Open Hood practice. The blue chainstay and orange seatstay share a curved face. Position each tube without moving the hood.",
         [
           "Set the surface",
-          "Check the measured diameter, width, clock and usable arc. Use BikeCAD references preserves the imported points. A DSO-22 starter needs measurements."
+          "Check the measured diameter, width, clock and usable arc. Choose Use imported references to keep the original points. A DSO-22 starter needs measurements."
         ],
         [
           "Choose a landing",
@@ -2183,7 +2183,7 @@
           "Choose where it goes",
           "Ctrl+Enter saves locally. To send, review the exact note and final image and select Send privately. Leave AI review off for human review only."
         ],
-        "Only the Velodraft window is captured. Check the image before sending. Neither a bike file nor raw logs are attached."
+        "Only the app window is captured. A private GitHub issue tracks the receipt and progress. Your note and image stay out of GitHub."
       ],
       [
         "feedbackInbox",

@@ -32,7 +32,7 @@ export function feedbackDesk({page:p,memory}){
     case 'feedbackRead':local.report.unread=false;return local
     case 'feedbackPoll':{
       if(!data.alerts)throw Error('Polling is off')
-      Object.assign(local.report,{state:'Released',release:'1.0.0-rc.24',rev:local.report.rev+1,unread:true})
+      Object.assign(local.report,{state:'Released',release:'1.0.0',rev:local.report.rev+1,unread:true})
       return local.report
     }
     case 'feedbackDelete':data.local.delete(a.id);return null
@@ -47,6 +47,7 @@ export function feedbackDesk({page:p,memory}){
      if(data.offline)throw Error('Offline. Check the network, then retry this receipt.')
      r.pending=false;r.sent=true;r.state='New'
      const {preview,sent,...report}=r
+     report.trackerPending=true
      put(data.inbox,{report:{...report,history:[{state:'New',at:tick()}]},payload:local.payload})
      return local
     }
@@ -57,7 +58,8 @@ export function feedbackDesk({page:p,memory}){
      Object.assign(local.report,{state:r.state,rev:local.report.rev+1,release:r.release,removed:r.removed})
      return local
     }
-    case 'feedbackInbox':return {items:describe(data.inbox)}
+    case 'feedbackIssue':return null
+    case 'feedbackInbox':return {items:describe(data.inbox),cloud:true}
     case 'feedbackInspect':return foreign
     case 'feedbackResolve':{
      const r=foreign.report
@@ -67,7 +69,7 @@ export function feedbackDesk({page:p,memory}){
     }
     case 'feedbackSync':
      if(!a.confirmed)throw Error('No confirmation')
-     for(const id of a.ids)data.inbox.get(id).report.issue=7
+     for(const id of a.ids)Object.assign(data.inbox.get(id).report,{issue:7,trackerPending:false})
      return null
     case 'feedbackExport':return {base64:'UEsDBA=='}
     case 'feedbackImport':return data.imported??null

@@ -6,9 +6,9 @@ export type Context={area:string,tool:string,end:string,units:string,scale:numbe
 export type Content={kind:string,note:string,expected:string,context:Context|null,priority:boolean,ai:boolean,version:string,image:string|null}
 export type Report={id:string,created:number,updated:number,state:string,kind:string,version:string,rev:number,priority:boolean,ai:boolean,area:string,picture:boolean,
  removed?:number|null,release?:string|null,history?:{at:number,state:string,release?:string|null}[],issue?:number|null,duplicate?:string|null,
- preview?:string,imported?:boolean,pending?:boolean,sent?:boolean,unread?:boolean}
+ trackerPending?:boolean,preview?:string,imported?:boolean,pending?:boolean,sent?:boolean,unread?:boolean}
 export type Entry={payload:Content,report:Report}
-export type Index={items:Report[],skipped:number,alerts:boolean,owner:boolean}
+export type Index={cloud?:boolean,items:Report[],skipped:number,alerts:boolean,owner:boolean}
 export type Lease={ticket:string,expires:number,ids:string[]}
 export const code=(id:string)=>'VD-'+id.slice(0,10).toUpperCase()
 export const version=(s:string)=>s.startsWith('1.0.0-rc.')?'RC'+s.slice(9):s

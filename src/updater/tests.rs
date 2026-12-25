@@ -174,6 +174,46 @@ fn offers_use_numeric_releases_and_require_a_signed_windows_asset() {
     assert!(select(stable.clone(), "1.1.0").unwrap().is_none());
     assert_eq!(select(stable, OLD).unwrap().unwrap().version, "1.2.0-rc.6");
     assert!(feed::newer(NEW, "1.0.0"));
+    let mut public = release("1.0.1");
+    public["body"] = json!(
+        "An intro.\r\n## What’s new in 1.0.1\r\n- **Stems** from [local presets](https://example.org/profile).\r\n* Fix `reach`\u{202e}.\n- ![photo](file.jpg)\n- <img>\n```\n- irrelevant\n```\n## Install\n- Use this link"
+    );
+    let mut preview = release("1.0.2-rc.1");
+    preview["body"] = json!("Unreleased");
+    let chosen = select(json!([public, preview]), "1.0.0").unwrap().unwrap();
+    assert_eq!(chosen.changes, ["Stems from local presets.", "Fix reach."]);
+    let mut updates = Updates {
+        offer: Some(chosen),
+        ..Updates::default()
+    };
+    assert_eq!(updates.status()["changes"][1], "Fix reach.");
+    assert!(
+        select(json!([release("1.0.1")]), "1.0.0")
+            .unwrap()
+            .unwrap()
+            .changes
+            .is_empty()
+    );
+    public["body"] = Value::Null;
+    assert!(
+        select(json!([public]), "1.0.0")
+            .unwrap()
+            .unwrap()
+            .changes
+            .is_empty()
+    );
+    public["body"] = json!(format!("Faster {}", "二".repeat(500)));
+    let note = select(json!([public]), "1.0.0").unwrap().unwrap().changes;
+    assert!(note[0].ends_with('…') && note[0].chars().count() <= 240);
+    public["body"] = json!("- Excellent change\n".repeat(10));
+    assert_eq!(
+        select(json!([public]), "1.0.0")
+            .unwrap()
+            .unwrap()
+            .changes
+            .len(),
+        8
+    );
     for rejected in [
         "1.0.0-alpha",
         "1.0.0-rc.010",
@@ -593,7 +633,7 @@ fn production_archive(download: feed::Download) {
     raw.personal()
 }
 #[test]
-#[ignore = "requires VELODRAFT_TEST_ZIP pointing at the official RC package"]
+#[ignore = "requires VELODRAFT_TEST_ZIP pointing at the official Windows package"]
 fn packaged_update() {
     let zip = PathBuf::from(std::env::var_os("VELODRAFT_TEST_ZIP").unwrap());
     production_archive(feed::from_disk(&zip, OLD).unwrap());
@@ -604,6 +644,11 @@ fn published_update() {
     let p = Progress::default();
     let offer = feed::check(OLD, &p).unwrap().unwrap();
     assert_eq!(offer.version, CURRENT);
+    assert!(
+        !offer.changes.is_empty(),
+        "Add release highlights for the update prompt"
+    );
+    println!("{} release highlights for {}", offer.changes.len(), CURRENT);
     let download = feed::download(&offer, &p).unwrap();
     assert_eq!(offer.bytes, p.bytes.load(Ordering::Relaxed));
     production_archive(download);

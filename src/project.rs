@@ -1,6 +1,6 @@
 //! Shared document model. The desktop and stdio clients both use these
 //! transactions, including transitions between constraint systems.
-use crate::{model::{Design, Solved}, solve::with_parts, bcad};
+use crate::{model::{Design, Solved}, solve::with_parts, interchange};
 use serde_json::{Value,json};
 use std::sync::LazyLock;
 
@@ -111,11 +111,11 @@ pub fn new_bike(args:&Value)->Result<Value,String>{
 }
 pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     if text.trim_start_matches('\u{feff}').trim_start().starts_with('<'){
-        let imported=bcad::read(text,None)?;
+        let imported=interchange::read(text,None)?;
         let mut doc=new_doc(filename,&imported.design);
         merge(&mut doc["style"],&imported.style);
         doc["hardware"]=imported.hardware;
-        doc["hardware"]["bikecad"]=json!(imported.version);
+        doc["hardware"]["importVersion"]=json!(imported.version);
         doc["sourceWarnings"]=json!(imported.warnings);
         return normalize(doc)
     }
@@ -123,7 +123,7 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=10)){return Err("Select a Velodraft project or a complete BikeCAD design.".into())}
+    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=10)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
     if raw["version"]==10 && !(raw["design"]["g"]["stemReach"].as_f64().is_some_and(|n|n>0.)
         &&raw["design"]["g"]["stemStack"].is_number()){
         return Err("Missing the stem reach or stack in this v10 drawing.".into())
@@ -155,9 +155,21 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if raw["design"]["g"].get("shiftControl").is_none(){
         doc["design"]["g"]["shiftControl"]=json!(if doc["design"]["g"]["drive"]=="derailleur"{"unknown"}else{"none"});
     }
-    if raw["hardware"].get("bikecad").is_some()&&raw["design"]["g"].get("legacyRingProfile").is_none(){
+    // Pre-1.0 XML imports stored the version under a source-specific CAD key.
+    // Recognize only the old importer envelope, leaving custom hardware alone.
+    if let Some(hw)=doc["hardware"].as_object_mut(){
+        if !hw.contains_key("importVersion") && hw.contains_key("sourcePost") && hw.contains_key("count"){
+            let old=hw.iter().find(|(key,v)|key.ends_with("cad") &&
+                (v.is_number() || v.as_str().is_some_and(|s|s.is_empty()||s.parse::<f64>().is_ok())))
+                .map(|(k,_)|k.clone());
+            if let Some(k)=old{
+                if let Some(version)=hw.remove(&k){hw.insert("importVersion".into(),version);}
+            }
+        }
+    }
+    if doc["hardware"].get("importVersion").is_some()&&raw["design"]["g"].get("legacyRingProfile").is_none(){
         if let Some(notes)=doc["sourceWarnings"].as_array_mut(){
-            notes.push(json!("Earlier BikeCAD import. Check drive type, pitch, crank chainline and ring OD. The prior importer treated belts as chains and shifted the ring inward by half its thickness. Your saved settings are unchanged."));
+            notes.push(json!("Earlier drawing import. Check drive type, pitch, crank chainline and ring OD. The prior importer treated belts as chains and shifted the ring inward by half its thickness. Your saved settings are unchanged."));
         }
     }
     // Old v1 drawings used one OD and a developed station for both bridges.

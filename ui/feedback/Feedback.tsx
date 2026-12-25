@@ -57,7 +57,11 @@ export function FeedbackButton(){
  }
  const refresh=async(which=owner)=>{
    const saved=await listLocal();setIndex(saved)
-   if(which&&saved.owner)setInbox((await rpc<{items:Report[]}>('feedbackInbox')).items)
+   if(which&&saved.owner){
+     const inbox=await rpc<{items:Report[],cloud?:boolean}>('feedbackInbox')
+     setInbox(inbox.items)
+     setIndex(s=>({...s,cloud:inbox.cloud}))
+   }
    if(!saved.owner)admin(false)
    return saved
  }
@@ -197,7 +201,7 @@ export function FeedbackButton(){
   if(!active)return
   const report=await rpc<Report>('feedbackResolve',{id:active.report.id,rev:active.report.rev,state,release,duplicate})
   show({...active,report});setInbox(items=>items.map(r=>r.id===report.id?report:r))
-  tell(report.issue?'Status saved. Sync GitHub to update the linked issue.':'Status saved. The builder can now check this receipt.')
+  tell(report.trackerPending?'Status saved. The private GitHub update is queued.':'Status saved. The builder can now check this receipt.')
  })
  const check=()=>void task('Checking reports',async()=>{
   if(owner){await refresh(true);tell('Inbox refreshed.');return}
@@ -311,7 +315,7 @@ export function FeedbackButton(){
        <Details content={preview}/>
        <div className="fbPrivacy">
         <strong><LockKeyhole size={15}/>Private to the Velodraft maintainer</strong>
-        <p>Check the note and image for names and private dimensions. No bike file or raw log is attached. The private GitHub tracker receives status details only.</p>
+        <p>Check the note and image for names and private dimensions. No bike file or raw log is attached. A private GitHub issue automatically tracks the receipt, version, screen, type, priority, AI permission and progress. Your note and picture stay out of GitHub.</p>
         <p>The hosted note and image are available for up to 90 days. You can remove them earlier from My feedback. A receipt stays on this PC.</p>
        </div>
        <label className="fbCheck"><input type="checkbox" checked={consent} disabled={previous?.pending} onChange={e=>allow(e.target.checked)}/>Allow the maintainer to review this report with AI</label>
@@ -329,6 +333,7 @@ export function FeedbackButton(){
         try{await rpc('feedbackAlerts',{on})}catch(e){setIndex(s=>({...s,alerts:!on}));throw e}
        })}/>}
      {mode==='detail'&&active&&<Receipt key={active.report.id+'-'+active.report.rev} row={active.report} payload={active.payload} owner={owner} all={loaded}
+       openIssue={issue=>void task('Opening private issue',async()=>{await rpc('feedbackIssue',{issue})})}
        back={()=>openList(owner)} edit={edit} send={()=>reviewExisting(active as Entry)} remove={remove} remote={remote}
        share={()=>offer([active.report.id])} download={()=>archive([active.report.id])} sync={()=>sync([active.report.id])} change={change} updates={v.modal?undefined:()=>{done();v.setModal('updates')}}/>}
     </div>

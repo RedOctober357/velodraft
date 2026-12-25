@@ -50,7 +50,7 @@ fn legacy_flip_uses_the_other_end_and_only_enabled_rows_flag(){
      <entry key="carve nCSAUX1 X">70</entry><entry key="carve nCSAUX1 D">34</entry>
      <entry key="carve nCSAUX1 Y">4</entry><entry key="carve nCSAUX1 flip">true</entry>
      <entry key="carve nCSAUX1 WorD">1</entry><entry key="carve nCSAUX1 show">false</entry></properties>"#;
-    let d=velodraft::bcad::read(xml,None).unwrap().design;
+    let d=velodraft::interchange::read(xml,None).unwrap().design;
     assert_eq!(d.reliefs.len(),2);
     let a=&d.reliefs[0];let b=&d.reliefs[1];
     assert!(a.enabled&&!a.outside&&!a.from_b&&!a.width_mode&&a.offset==150.);

@@ -1,5 +1,5 @@
 use serde_json::{Value,json};
-use velodraft::{bcad,math::*,model::Design,project,solve::solve,saddle,mtb};
+use velodraft::{interchange,math::*,model::Design,project,solve::solve,saddle,mtb};
 fn eq(a:f64,b:f64){assert!((a-b).abs()<1e-6,"{a} vs {b}");}
 fn measured()->Design{
     let mut d=Design::default();let g=&mut d.g;
@@ -70,7 +70,7 @@ fn dropper_import_uses_the_stored_dimensions(){
         <entry key="Seatpost TRAVEL">180</entry><entry key="Seatpost type">Example 200mm</entry>
         <entry key="Saddle P">-4</entry><entry key="Saddle thickness">41</entry>
         <entry key="Saddle ANGLE_SYMB">9</entry><entry key="SEATRAILSHIFT">6</entry></properties>"#;
-    let f=bcad::read(xml,Some(Design::default())).unwrap();
+    let f=interchange::read(xml,Some(Design::default())).unwrap();
     let g=f.design.g;
     assert!(g.saddle_rails);eq(g.saddle_shift,6.);eq(g.saddle_rail_angle,9.);
     assert_eq!(g.post_type,"dropper");eq(g.post_stack,30.);eq(g.post_travel,180.);

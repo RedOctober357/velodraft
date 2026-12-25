@@ -1,4 +1,4 @@
-//! Optional owner-initiated mirror. Only generated status fields go to a
+//! Windows fallback for the automatic private issue tracker. Tracking fields go to a
 //! separate private repository. The desktop never asks GitHub for a credential.
 use super::*;
 use std::{
@@ -68,7 +68,7 @@ fn gh(route: &str, method: &str, body: Option<&Value>) -> Result<Value> {
 }
 pub fn verify_release(version: &str) -> Result<()> {
     if !valid_version(version) {
-        return Err("Enter the published version, for example 1.0.0-rc.23.".into());
+        return Err("Enter the published version, for example 1.0.0.".into());
     }
     let no = "Use a published Velodraft release with a Windows download. Mark work as Fixed or Verified until it ships.";
     let release = gh(
@@ -154,12 +154,12 @@ fn body(item: &Value, previous: Option<&str>) -> Result<Value> {
         json!({"title":title,"body":body,"state":if matches!(state,"Released"|"Closed"|"Duplicate"){"closed"}else{"open"}}),
     )
 }
-pub fn sync(items: &[Value]) -> Result<Value> {
-    if items.is_empty() || items.len() > 12 {
-        return Err("Select up to 12 reports.".into());
-    }
+fn post_claimed(item: &Value, claimed: Instant) -> Result<u64> {
     let repo = gh(TRACKER, "GET", None)?;
-    if repo["private"] != true
+    if repo["id"] != 1510773795u64
+        || repo["archived"] != false
+        || repo["disabled"] == true
+        || repo["private"] != true
         || repo["visibility"] != "private"
         || repo["full_name"] != "RedOctober357/velodraft-feedback"
         || repo["has_issues"] != true
@@ -169,9 +169,10 @@ pub fn sync(items: &[Value]) -> Result<Value> {
     }
     let mut found = Vec::new();
     for page in 1..=50 {
-        if items.iter().all(|r| r["issue"].as_u64().is_some()) {
+        if item["issue"].as_u64().is_some() {
             break;
         }
+        check_deadline(claimed)?;
         let r = gh(
             &format!("{TRACKER}/issues?state=all&per_page=100&page={page}"),
             "GET",
@@ -186,71 +187,135 @@ pub fn sync(items: &[Value]) -> Result<Value> {
             return Err("The index is too large for a complete duplicate check.".into());
         }
     }
+    let id = id(item)?;
+    let marker = format!("<!-- velodraft-feedback {id} -->");
+    let mut matching = found
+        .iter()
+        .filter(|x| x["body"].as_str().is_some_and(|s| s.starts_with(&marker)));
+    // A just-created issue may not be visible in list responses yet.
+    // For a stored link, read its exact issue number and verify the marker.
+    let linked = if let Some(n) = item["issue"].as_u64() {
+        let target = gh(&format!("{TRACKER}/issues/{n}"), "GET", None)?;
+        if target["number"] != n
+            || !target["pull_request"].is_null()
+            || !target["body"]
+                .as_str()
+                .is_some_and(|s| s.starts_with(&marker))
+        {
+            return Err("The linked issue ID has changed. Review the tracker.".into());
+        }
+        Some(target)
+    } else {
+        None
+    };
+    let scan = matching.next();
+    let existing = linked.as_ref().or(scan);
+    if matching.next().is_some() {
+        return Err(
+            "More than one private issue has this ID. Review the tracker before continuing.".into(),
+        );
+    }
+    let issue = existing.and_then(|x| x["number"].as_u64());
+    if !item["issue"].is_null() && item["issue"].as_u64() != issue {
+        return Err("The private issue reference changed. No new issue was created.".into());
+    }
+    let data = body(item, existing.and_then(|x| x["body"].as_str()))?;
+    check_deadline(claimed)?;
+    let number = if let Some(n) = issue {
+        if existing.is_some_and(|x| ["title", "body", "state"].iter().any(|&k| x[k] != data[k])) {
+            gh(&format!("{TRACKER}/issues/{n}"), "PATCH", Some(&data))?;
+        }
+        n
+    } else {
+        let created = gh(
+            &format!("{TRACKER}/issues"),
+            "POST",
+            Some(&json!({"title":data["title"],"body":data["body"]})),
+        )?;
+        let n = created["number"]
+            .as_u64()
+            .filter(|v| *v > 0)
+            .ok_or(CLOSED)?;
+        if created["body"] != data["body"] {
+            return Err(CLOSED.into());
+        }
+        if data["state"] == "closed" {
+            gh(
+                &format!("{TRACKER}/issues/{n}"),
+                "PATCH",
+                Some(&json!({"state":"closed"})),
+            )?;
+        }
+        n
+    };
+    Ok(number)
+}
+
+// A 150 s server lease spans the list/issue write. Leave room for the last
+// CLI call, even if the repo has grown past one page of issues.
+fn check_deadline(start: Instant) -> Result<()> {
+    if start.elapsed().as_secs() >= 100 {
+        return Err("Tracker lookup took too long. Refresh the inbox to retry.".into());
+    }
+    Ok(())
+}
+fn deliver(requested: Option<&str>) -> Result<Option<Value>> {
+    let started = Instant::now();
+    let q = requested.map_or_else(|| json!({}), |v| json!({"id":v}));
+    let job = remote::owner("claim", &q)?;
+    let item = &job["item"];
+    if item.is_null() {
+        return Ok(None);
+    }
+    let key = id(item)?;
+    if requested.is_some_and(|r| r != key) {
+        return Err(CLOSED.into());
+    }
+    let lease = job["lease"]
+        .as_str()
+        .filter(|l| l.len() == 36)
+        .ok_or(CLOSED)?;
+    let rev = item["rev"].as_u64().ok_or(CLOSED)?;
+    let issue = match post_claimed(item, started) {
+        Ok(issue) => issue,
+        Err(e) => {
+            let _ = remote::owner("defer", &json!({"id":key,"lease":lease}));
+            return Err(e);
+        }
+    };
+    let saved = remote::owner(
+        "ack",
+        &json!({"id":key,"rev":rev,"issue":issue,"lease":lease}),
+    )?;
+    if saved["issue"] != issue {
+        return Err(CLOSED.into());
+    }
+    Ok(Some(json!({"id":key,"issue":issue})))
+}
+
+pub fn sync(items: &[Value]) -> Result<Value> {
+    if items.is_empty() || items.len() > MAX_SHARED {
+        return Err("Select up to 12 reports.".into());
+    }
     let mut links = vec![];
     for item in items {
-        let id = id(item)?;
-        let marker = format!("<!-- velodraft-feedback {id} -->");
-        let mut matching = found
-            .iter()
-            .filter(|x| x["body"].as_str().is_some_and(|s| s.starts_with(&marker)));
-        // A just-created issue may not be visible in list responses yet.
-        // For a stored link, read its exact issue number and verify the marker.
-        let linked = if let Some(n) = item["issue"].as_u64() {
-            let target = gh(&format!("{TRACKER}/issues/{n}"), "GET", None)?;
-            if target["number"] != n
-                || !target["pull_request"].is_null()
-                || !target["body"]
-                    .as_str()
-                    .is_some_and(|s| s.starts_with(&marker))
-            {
-                return Err("The linked issue ID has changed. Review the tracker.".into());
-            }
-            Some(target)
-        } else {
-            None
-        };
-        let scan = matching.next();
-        let existing = linked.as_ref().or(scan);
-        if matching.next().is_some() {
-            return Err(
-                "More than one private issue has this ID. Review the tracker before continuing."
-                    .into(),
-            );
-        }
-        let issue = existing.and_then(|x| x["number"].as_u64());
-        if !item["issue"].is_null() && item["issue"].as_u64() != issue {
-            return Err("The private issue reference changed. No new issue was created.".into());
-        }
-        let data = body(item, existing.and_then(|x| x["body"].as_str()))?;
-        let number = if let Some(n) = issue {
-            if existing.is_some_and(|x| ["title", "body", "state"].iter().any(|&k| x[k] != data[k]))
-            {
-                gh(&format!("{TRACKER}/issues/{n}"), "PATCH", Some(&data))?;
-            }
-            n
-        } else {
-            let created = gh(
-                &format!("{TRACKER}/issues"),
-                "POST",
-                Some(&json!({"title":data["title"],"body":data["body"]})),
-            )?;
-            let n = created["number"].as_u64().ok_or(CLOSED)?;
-            if data["state"] == "closed" {
-                gh(
-                    &format!("{TRACKER}/issues/{n}"),
-                    "PATCH",
-                    Some(&json!({"state":"closed"})),
-                )?;
-            }
-            n
-        };
-        if item["issue"].is_null() {
-            remote::owner("link", &json!({"id":id,"rev":item["rev"],"issue":number}))?;
-        }
-        links.push(json!({"id":id,"issue":number}))
+        let result = deliver(Some(id(item)?))?
+            .ok_or("This report is already syncing. Refresh the inbox in a moment.")?;
+        links.push(result)
     }
     Ok(json!({"links":links}))
 }
+
+// Only the maintainer profile can pick up a delayed delivery. Work once at
+// launch, independently of UI requests. Most launches have nothing to do.
+pub fn resume_pending() {
+    for _ in 0..MAX_SHARED {
+        if !matches!(deliver(None), Ok(Some(_))) {
+            break;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

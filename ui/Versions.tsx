@@ -26,7 +26,7 @@ export function Versions(){
      <ul>{r.changes.map(t=><li key={t}>{t}</li>)}</ul>
      <div className="versionBench"><b>At the bench</b><p>{r.print}</p></div>
    </section>)}
-   <small>This history is included with the app. GitHub lists newer downloads. Earlier builds showed 1.0.0 in Settings. Check the original ZIP name to find the RC number.</small>
+   <small>This history is included with the app. GitHub lists newer downloads. Some early previews also showed 1.0.0 in Settings. Check the original ZIP name and the newest entry above.</small>
   </div>
  </ModalBox>
 }

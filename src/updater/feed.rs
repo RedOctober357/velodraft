@@ -22,6 +22,8 @@ struct Release {
     draft: bool,
     prerelease: bool,
     assets: Vec<Asset>,
+    #[serde(default)]
+    body: Option<String>,
 }
 #[derive(Deserialize)]
 struct Asset {
@@ -34,6 +36,7 @@ struct Asset {
 pub struct Offer {
     pub version: String,
     pub bytes: u64,
+    pub changes: Vec<String>,
     hash: String,
 }
 
@@ -61,10 +64,104 @@ pub fn archive(v: &str) -> String {
     format!("Velodraft-{v}-Windows-x64.zip")
 }
 
+// Only return bounded plain text for display. Release descriptions may
+// also contain installation instructions, images or hosted downloads.
+fn highlights(body: &str) -> Vec<String> {
+    fn clean(line: &str) -> Option<String> {
+        let line = line.trim();
+        if line.is_empty()
+            || line.contains(['<', '>'])
+            || line.contains("![")
+            || line.starts_with('|')
+        {
+            return None;
+        }
+        let mut text = String::new();
+        let mut rest = line;
+        while let Some((start, link)) = rest.split_once("](") {
+            let (before, label) = start.rsplit_once('[')?;
+            text.push_str(before);
+            text.push_str(label);
+            rest = link.split_once(')')?.1;
+        }
+        text.push_str(rest);
+        let text = text.replace("**", "").replace("__", "").replace('`', "");
+        let mut words = text
+            .split_whitespace()
+            .filter(|w| !w.contains("://"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        words.retain(|c| !c.is_control() && !matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}' | '\u{200b}'..='\u{200f}'));
+        if let Some((limit, _)) = words.char_indices().nth(237) {
+            words.truncate(limit);
+            words.push('…');
+        }
+        words.chars().any(char::is_alphanumeric).then_some(words)
+    }
+    let mut plain = Vec::new();
+    let mut bullets = Vec::new();
+    let mut preferred = false;
+    let mut fenced = false;
+    for line in body.lines().take(240).map(str::trim) {
+        if line.starts_with("```") || line.starts_with("~~~") {
+            fenced = !fenced;
+            continue;
+        }
+        if fenced || line.is_empty() {
+            continue;
+        }
+        if line.starts_with('#') {
+            if preferred && (!bullets.is_empty() || !plain.is_empty()) {
+                break;
+            }
+            let title = line.trim_start_matches('#').trim().to_lowercase();
+            if [
+                "what's new",
+                "what’s new",
+                "highlights",
+                "changes",
+                "changelog",
+                "release highlights",
+            ]
+            .iter()
+            .any(|s| title.starts_with(s))
+            {
+                preferred = true;
+                bullets.clear();
+                plain.clear();
+            } else if !bullets.is_empty()
+                || ["download", "install", "update from", "assets", "checksums"]
+                    .iter()
+                    .any(|s| title.starts_with(s))
+            {
+                break;
+            }
+            continue;
+        }
+        if let Some(item) = line
+            .strip_prefix("- ")
+            .or_else(|| line.strip_prefix("* "))
+            .or_else(|| line.strip_prefix("+ "))
+        {
+            if let Some(change) = clean(item) {
+                bullets.push(change);
+                if bullets.len() == 8 {
+                    break;
+                }
+            }
+        } else if plain.len() < 3
+            && let Some(sentence) = clean(line)
+        {
+            plain.push(sentence);
+        }
+    }
+    if bullets.is_empty() { plain } else { bullets }
+}
+
 pub fn latest(data: &[u8], current: &str) -> Result<Option<Offer>> {
     let releases: Vec<Release> = serde_json::from_slice(data).map_err(|_| INVALID)?;
     let stable = version(current).ok_or(INVALID)?.pre.is_empty();
-    let mut best = None;
+    let mut best: Option<(Version, u64, Option<String>, Option<String>)> = None;
     let mut recognized = false;
     for r in releases {
         if r.draft || stable && r.prerelease {
@@ -88,10 +185,7 @@ pub fn latest(data: &[u8], current: &str) -> Result<Option<Offer>> {
         else {
             continue;
         };
-        if best
-            .as_ref()
-            .is_none_or(|(old, _, _): &(Version, u64, Option<String>)| v > *old)
-        {
+        if best.as_ref().is_none_or(|(old, ..)| v > *old) {
             let signed = r
                 .assets
                 .iter()
@@ -106,16 +200,18 @@ pub fn latest(data: &[u8], current: &str) -> Result<Option<Offer>> {
                 v,
                 a.size,
                 hash.filter(|_| valid).map(str::to_ascii_lowercase),
+                r.body,
             ));
         }
     }
     match best {
-        Some((v, bytes, Some(hash))) => Ok(Some(Offer {
+        Some((v, bytes, Some(hash), body)) => Ok(Some(Offer {
             version: v.to_string(),
             bytes,
+            changes: highlights(body.as_deref().unwrap_or_default()),
             hash,
         })),
-        Some((v, _, None)) => Err(format!(
+        Some((v, _, None, _)) => Err(format!(
             "Version {v} is listed but its signed update is unavailable. Check again later. Nothing was installed."
         )),
         None if recognized => Ok(None),

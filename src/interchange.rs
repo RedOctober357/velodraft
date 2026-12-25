@@ -1,5 +1,4 @@
-//! Interchange with BikeCAD Java properties files. No Java code or BikeCAD
-//! resources are required to open a design. Unknown fields stay in the source.
+//! Import XML properties without changing the source drawing.
 use crate::{form::rotate,math::*,model::*,solve::solve};
 use std::collections::BTreeMap;
 use serde::Serialize;
@@ -7,7 +6,7 @@ use serde_json::{Value,json};
 
 type Props=BTreeMap<String,String>;
 pub fn properties(input:&str)->Result<Props,String>{
-    if input.len()>32*1024*1024{return Err("This BCAD exceeds 32 MB.".into())}
+    if input.len()>32*1024*1024{return Err("This drawing exceeds 32 MB.".into())}
     let mut data=input.trim_start_matches('\u{feff}').trim().to_owned();
     if let Some(n)=data.find("<!DOCTYPE"){
         let end=data[n..].find('>').ok_or("Incomplete XML declaration.")?+n;
@@ -16,14 +15,14 @@ pub fn properties(input:&str)->Result<Props,String>{
         data.replace_range(n..=end,"");
     }
     let xml=roxmltree::Document::parse_with_options(&data,roxmltree::ParsingOptions{nodes_limit:300000,..Default::default()})
-        .map_err(|e|format!("Cannot parse BCAD XML. {e}"))?;
+        .map_err(|e|format!("Cannot parse the drawing XML. {e}"))?;
     if !xml.root_element().has_tag_name("properties"){
-        return Err("Expected BikeCAD XML properties.".into())
+        return Err("Expected a drawing with XML properties.".into())
     }
     let props:Props=xml.root_element().children().filter(|n|n.has_tag_name("entry")).filter_map(|n|{
         Some((n.attribute("key")?.to_owned(),n.text().unwrap_or_default().to_owned()))
     }).collect();
-    if props.is_empty(){Err("The file contains no BikeCAD settings.".into())}else{Ok(props)}
+    if props.is_empty(){Err("The file contains no design settings.".into())}else{Ok(props)}
 }
 struct Reader<'a>(&'a Props);
 impl Reader<'_>{
@@ -113,7 +112,7 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
     let version=n("Version",24.5);
     if full{
         if version<15.{warnings.push("This file predates version 15. Check tube sections and the fork datum.".into());}
-        if version>24.5 {warnings.push("A newer BikeCAD version wrote this design. Check its controlling dimensions.".into())}
+        if version>24.5 {warnings.push("This drawing uses a newer file format. Check its controlling dimensions.".into())}
         g.head_angle=n("Head angle",g.head_angle);g.seat_angle=n("Seat angle",g.seat_angle);
         let mut m=src.idx("Top tube front center measure style");
         if version<20.7&&m>=2{m+=1;}

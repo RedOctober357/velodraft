@@ -1,10 +1,10 @@
-# RC23 MCP tool directory
+# 1.0.0 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect your AI](connect-ai.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. RC23 advertises 60 tools. Of these, 48 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. 1.0.0 advertises 60 tools. Of these, 48 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -64,7 +64,7 @@ Use a name from `files` within `folder`. This cannot browse an arbitrary project
 {"file":"Trail practice B.velo"}
 ```
 
-This example requires a copy previously created with `save_copy`. A supported .bcad imports into a fresh drawing. Check `importNotes`. Loading from disk clears the live destination.
+This example requires a copy previously created with `save_copy`. A supported XML drawing imports into a fresh drawing. Check `importNotes`. Loading from disk clears the live destination.
 
 ### new_bike
 

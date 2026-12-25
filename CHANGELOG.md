@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0 · First stable Windows release
+
+2026-12-25 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0) · [Source changes from v1.0.0-rc.23](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.23...v1.0.0)
+
+- See what changed before you update. Velodraft checks for new stable versions at startup and shows the release highlights. Choose Later or Download & verify. Adjust this in Settings → App updates.
+- Compare OneUp, ENVE and generic stems in Parts → Cockpit → Stem & spacers. Try 32 built-in options or your own saved and local stems. Check bar position, clamp size and steerer length before applying one.
+- Reports sent privately now open or update a private GitHub issue automatically. Only tracking details go to GitHub. Notes and screenshots stay in the feedback inbox. Local notes stay on your PC.
+- Use the updated workshop guide, task shortcuts and AI instructions. Existing projects and local component libraries still open.
+
+**At the bench**
+
+This version keeps the same geometry and print calculations as RC23. Check the clamp, steerer and rider fit after changing stems. Reprint setup pages if your dimensions change.
+
 ## v1.0.0-rc.23 · Mark a screenshot and follow a fix
 
 2026-12-25 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.23) · [Source changes from v1.0.0-rc.22](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.22...v1.0.0-rc.23)
@@ -49,7 +62,7 @@ Print the hardware checks at 100% and measure both scales. Treat the DSO-22 and 
 2026-12-14 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.20) · [Source changes from v1.0.0-rc.19](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.19...v1.0.0-rc.20)
 
 - Open Hood practice or Socket practice. In Stays → Joints → Hardware fit, choose each stay and side. Position it on a curved hood, slide it over a plug or insert it in a socket. Review the new path length, tip span, fit and straight available before the bend.
-- Use BikeCAD references keeps the imported points for recognized DSO-22 dropouts, Strato yokes and active socket inputs. Starting surfaces are drafts. Measure the part before confirming each contact.
+- Use imported references keeps the original points for recognized DSO-22 dropouts, Strato yokes and active socket inputs. Starting surfaces are drafts. Measure the part before confirming each contact.
 - Click the hood in 3D, move the landing on the unrolled surface or set its coordinates. Compare the two footprints, edge margins and hole saw. Match yoke axis aligns a chainstay to a fixed plug or socket while keeping the bends.
 - Import STEP parts locally. Pick cylinders for the axle, BB, hood, plug shoulder or socket mouth. Keep 3D model can embed triangles from STEP, STL or OBJ in the bike and in a local preset. The AI sharing switch omits these reference triangles.
 - Check both sides in the 3D model, inspect square joints in section or pull them apart. A sampled model check can flag holes and misplaced parts. Save the hardware sheets on their own or add them to the shop packet.
@@ -66,7 +79,7 @@ Use RC20 for project version 9. Keep occt-wasm.wasm beside the app for STEP impo
 - Open Tubes → Inspect cuts in 3D. Turn either end, then show its receiver. The side view, illustration, frame drawings and DXF now use the solved contours at fitted joints.
 - Import a down tube SVG under Finish → Decals. Scale in millimeters, place it from the BB, choose its colors and inspect it on the drive side in 3D. Try Samples / Ridge.svg. Add a separate head badge from Crest.svg or a PNG, JPEG or WebP and check it from the front.
 - In Stays → Joints → Locate hardware points, open a side drawing or project an STL or OBJ. Mark dropout or yoke connections, enter depth and preview tube lengths. Only dimensions transfer. Verify the real flange or socket separately.
-- Press Ctrl+K and choose BikeCAD shortcuts for direct routes to geometry, stay bends, wrap templates, fixture readings and prints.
+- Press Ctrl+K and choose Task shortcuts for direct routes to geometry, stay bends, wrap templates, fixture readings and prints.
 - In Moving arm practice rehearse the turn at each bend and check both stripes. Tube lengths, Stock planner, Estimate and the measurements tool now include each moving tube.
 - Start a fabrication job by hand and choose the first end independently of the raw measuring edge. Print the current arm job, stock layout, travelers, templates and guide cards together. Rework warnings repeat on the affected sheets.
 
@@ -299,7 +312,7 @@ Compare a fresh import if an older copy has drivetrain assumptions. Verify chain
 
 2026-12-13 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.1)
 
-- Create a frame from standards or open a supported BikeCAD drawing as a working copy. Edit geometry, compare parts and use custom tooling profiles.
+- Create a frame from standards or open a supported drawing as a working copy. Edit geometry, compare parts and use custom tooling profiles.
 - Rehearse bend starts and rotations, print tiled stays and inspect A/B notch clocks. Export paper wraps and tracing sleeves.
 - Find a workflow or practice design with Ctrl+K. The optional local MCP server can propose changes for review.
 

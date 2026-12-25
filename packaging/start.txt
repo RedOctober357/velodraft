@@ -7,7 +7,7 @@ GET STARTED
    Your AI app can start velodraft-mcp.exe. Keep occt-wasm.wasm
    beside Velodraft.exe to import STEP models.
 3. Press Ctrl+K, type "bend start", and click Pine Ridge 29 under
-   Practice with a copy. Or use Ctrl+O to open a .velo or .bcad file.
+   Practice with a copy. Or use Ctrl+O to open a project or drawing.
 4. Save your working copy with Ctrl+Shift+S. Give it a distinct name.
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
@@ -22,6 +22,8 @@ Press Ctrl+Shift+K while the issue is visible. Drag to capture. Add an
 arrow or box and cover private details. Text only skips the picture.
 Ctrl+Enter saves a local note. To send it, review the crop and text,
 then choose Send privately. There is no sign-in. AI review is optional.
+Only tracking details go to a private GitHub issue. The note and image
+stay out of GitHub.
 Open Feedback > My feedback for saved notes, receipts, status checks
 and reopening. Remove hosted content before deleting a receipt. Hosted
 notes and images are available for up to 90 days. See Quick start.pdf,
@@ -30,16 +32,19 @@ https://github.com/RedOctober357/velodraft/blob/main/docs/feedback.md
 
 APP UPDATES
 
-From RC22 onward, open Settings > App updates. Choose Check for updates,
-then Download & verify. After the startup test, save any bike edits and
+At startup, Velodraft checks for newer stable versions. Read the changes.
+Choose Later or Download & verify. Settings > App updates lets you turn
+startup checks off or check manually, including on RC22 and RC23.
+After the startup test, save any bike edits and
 choose Install & restart. The update checks the signature, backs up this
 app and leaves personal files in place. Keep Velodraft.update.json beside
 the executable. App backups opens earlier versions. If you edited a file
 that came with the app, keep it and extract into a separate folder.
 
-ENVE IN-ROUTE STEMS
+COMPARE STEMS
 
-Press Ctrl+K and type ENVE. Compare Aero Road and High Rise from 80 to
+Press Ctrl+K and type Compare stems. Choose OneUp, Generic or a saved
+or local stem. For ENVE IN-Route, try Aero Road and High Rise from 80 to
 130 mm. Verify the bar clamp, steerer, spacers, routing and cover. Confirm
 the High Rise clamp height before cutting. A measured stem reach and stack
 requires project version 10. Use RC22 or later to open these projects.
@@ -76,9 +81,9 @@ The sample hardware is for learning only.
 STEP import uses facilities of the Open CASCADE Technology software.
 See Third-party notices.txt for the source and build instructions.
 
-COMING FROM BIKECAD?
+FIND WORKSHOP TOOLS
 
-Press Ctrl+K and type BikeCAD for ten shortcuts on your current design.
+Press Ctrl+K and choose Task shortcuts for ten shortcuts on your current design.
 In Tubes choose Inspect cuts in 3D. Select A or B. Try Show receiver.
 In Finish > Decals > Down tube choose Import SVG decal. Try Samples >
 Ridge.svg. Switch between SVG colors, One color and Text. For your own
@@ -247,7 +252,7 @@ Use tracing sleeves only to mark the tube. Remove before any work on the part.
 
 YOUR FILES
 
-The app reads supported .bcad fields and saves editable projects as .velo.
+The app imports supported drawing fields and saves editable projects as .velo.
 Keep your originals. A .velo file may contain notes and reference images.
 Use Ctrl+B to browse designs and Ctrl+P to preview or save drawings.
 Press Ctrl+Shift+P for a single workshop PDF. Try Stay bench for four stays

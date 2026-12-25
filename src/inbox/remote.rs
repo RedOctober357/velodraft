@@ -212,7 +212,11 @@ pub fn update(record: &Local, action: &str) -> Result<Receipt> {
     )
 }
 pub fn owner(action: &str, args: &Value) -> Result<Value> {
-    if !matches!(action, "read" | "list" | "set" | "link" | "erase") || !configured() {
+    if !matches!(
+        action,
+        "read" | "list" | "set" | "link" | "erase" | "claim" | "defer" | "ack"
+    ) || !configured()
+    {
         return Err("This PC has no maintainer access.".into());
     }
     let secret = key(&std::fs::read(owner_path()).map_err(|_| KEY)?)?;

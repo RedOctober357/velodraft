@@ -57,7 +57,7 @@ pub fn workspace_doc(name:&str)->Result<PathBuf,String>{
     let root=documents().canonicalize().map_err(explain)?;
     let file=root.join(name);
     let suffix=file.extension().and_then(|e|e.to_str()).unwrap_or("").to_ascii_lowercase();
-    if !matches!(suffix.as_str(),"velo"|"bcad")||file.is_symlink(){return Err("Choose a .velo or .bcad file in the AI projects folder.".into())}
+    if !matches!(suffix.as_str(),"velo"|"bcad")||file.is_symlink(){return Err("Choose a project or a supported drawing in the AI projects folder.".into())}
     let canon=file.canonicalize().map_err(explain)?;
     if canon.parent()!=Some(root.as_path()){return Err("That file is outside the AI projects folder.".into())}
     Ok(canon)

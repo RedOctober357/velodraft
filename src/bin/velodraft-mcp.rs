@@ -86,7 +86,7 @@ fn tools()->Value{
     add("new_bike","Start a private bike using a template ID, optional component choices, then a patch. Replaces the server's working copy only.",json!({"bike":s,"layout":{"type":"string","enum":["hardtail","horst","direct","driven","twin","high","floating","six"]},"name":s,"choices":choices,"patch":patch}),&[],false);
     add("list_open_bikes","List Velodraft desktop windows currently sharing a bike with Codex.",json!({}),&[],true);
     add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
-    add("list_projects","List .velo and .bcad files inside the dedicated local AI projects folder.",json!({}),&[],true);
+    add("list_projects","List projects and supported drawings inside the dedicated local AI projects folder.",json!({}),&[],true);
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
     add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","cables","reliefs","hoods","stayJoints","style","notes","hardware","linkage","forkBuild","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
@@ -119,7 +119,7 @@ fn tools()->Value{
     add("patch_design","Apply a validated partial patch to the private copy. Arrays such as bends are replaced in full. Set mode fields first or in the same patch.",json!({"patch":patch}),&["patch"],false);
     add("compare_design","Compare the current copy to the starting bike, or to a named file from AI projects. Set workshop true for setup differences, optionally filter by tube.",json!({"file":s,"workshop":compare_shop,"tube":tube,"saws":compare_saws}),&[],true);
     add("undo_change","Undo the last successful modification to the private working copy.",json!({}),&[],false);
-    add("find_components","Search locally installed BikeCAD component presets by category or substring.",json!({"query":s,"category":s}),&[],true);
+    add("find_components","Search local component presets by category or substring.",json!({"query":s,"category":s}),&[],true);
     add("apply_component","Apply one installed part returned by find_components to the private copy. Full-bike replacements are excluded.",json!({"category":s,"file":s}),&["category","file"],false);
     add("list_tooling","List available die IDs, calibration and the active fixture. Built-in defaults apply unless the open bike is explicitly sharing its workshop. Read only.",json!({}),&[],true);
     add("fork_setup","Inspect fork geometry, Cobra or generic jig readings, tip coordinates, mirrored blades, steerer cut, stock holds and clearances. Omit reference for the shared workshop. Supply axial or direct for an uncalibrated comparison. Call before starting a custom rigid fork for an example.",json!({"reference":{"type":"string","enum":["axial","direct"]}}),&[],true);

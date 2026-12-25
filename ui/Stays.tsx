@@ -24,7 +24,7 @@ function Joints(){
   <Button icon={Crosshair} onClick={()=>v.setModal('hardwarePoints')}>Locate hardware points</Button>
   {!!v.doc.drawing.models?.length&&<Button icon={Box} onClick={()=>v.setModal('hardwareModels')}>Placed hardware</Button>}
   <Button icon={Box} kind="subtle" onClick={()=>{v.setEnd('A');v.setModal('hardwareFit')}}>Hardware fit</Button>
-  <small className="hardwareIntro">{detected?'From BikeCAD · '+detected:'Plugs, sockets, hooded ends & yokes'}</small>
+  <small className="hardwareIntro">{detected?'Imported · '+detected:'Plugs, sockets, hooded ends & yokes'}</small>
   {(v.s.stayJoints?.some(f=>f.spec.id===id)||v.doc.design.hoods?.some(h=>h.id===id))&&<Button icon={Box} onClick={()=>{v.inspect('Tubes');v.setId(id);v.setSub('joint-only');v.setView('spatial')}}>Inspect joint in 3D</Button>}
   {!!(v.s.stayJoints?.length||v.doc.design.hoods?.length)&&<Button icon={Printer} onClick={()=>{v.setSub('Hardware');v.setModal('export')}}>Dropouts & yokes PDF</Button>}
   <Section name="A · Dropout">

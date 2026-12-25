@@ -23,12 +23,12 @@ These are dimension conventions. Each named setup starts with zero calibration. 
 
 ## Calibrating the tooling
 
-1. Select the correct face. Under **Calibrate → Head support**, positive **Along steerer** extends toward the fork. Positive **Across steerer** is perpendicular, toward the front. A cap attached to the tilted head assembly moves with it. Fixed errors on the fixture rulers go under **Scale zero**. Count each offset once. See [head support offsets](https://bikecad.ca/head_tube_bottom_extension).
+1. Select the correct face. Under **Calibrate → Head support**, positive **Along steerer** extends toward the fork. Positive **Across steerer** is perpendicular, toward the front. A cap attached to the tilted head assembly moves with it. Fixed errors on the fixture rulers go under **Scale zero**. Count each offset once.
 2. Set the BB and axle tooling in **Tooling**. Check shell width, spacers, axle opening and inserts.
 3. Use **My fixtures** with a known frame. A scale correction equals observed reading minus signed reference. Enter the actual minimum and maximum if known. Save a separate named profile for each physical setup. Switching systems remembers the last settings for each one. Include workshop settings when backing up the PC.
 4. Print **Setup PDF** or include **Fixture** in a print packet. Verify the profile, side, face, axis convention and zero before transferring any numbers.
 
-The [Pithy V2.3 specifications](https://pithybikes.com/products/pb-jigv2-3-full-kit) supply initial head and seat angle limits, rear height range and a cone spacing check. The [Engin Process 2.0 description](https://engincycles.com/process-frame-fixture) supplies the lower head angle reference. A missing warning cannot establish fit. Check the [Sputnik tooling](https://www.sputniktool.com/frame-fixture/) and [Benchmark dimension conventions](https://www.bikecad.ca/benchmark_tooling) against your hardware.
+The [Pithy V2.3 specifications](https://pithybikes.com/products/pb-jigv2-3-full-kit) supply initial head and seat angle limits, rear height range and a cone spacing check. The [Engin Process 2.0 description](https://engincycles.com/process-frame-fixture) supplies the lower head angle reference. A missing warning cannot establish fit. Check the [Sputnik tooling](https://www.sputniktool.com/frame-fixture/) and Benchmark dimension conventions against your hardware.
 
 ## AI access
 

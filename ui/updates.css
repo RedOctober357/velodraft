@@ -15,3 +15,12 @@
 .updateInfo svg{color:var(--muted);margin-top:1px}
 .updateActions{border-top:1px solid var(--stroke);padding-top:15px}
 .updateActions small{font-size:12px;width:100%}
+
+.updateChanges{min-width:0;user-select:text}
+.updateChanges h3{margin:0 0 7px;font-size:14px}
+.updateChanges ul{overflow-y:auto;max-height:clamp(96px,21vh,196px);margin:0;padding:0 8px 0 19px;font-size:13px;overflow-wrap:anywhere}
+.updateChanges li+li{margin-top:6px}
+.updateChanges li::marker{color:var(--blue)}
+.updateSteps>.switchrow{text-align:left;gap:12px}
+.updateSteps>.switchrow small{white-space:normal}
+@media(max-height:700px){.updateSteps{gap:12px}.updateNotice{padding:12px}}

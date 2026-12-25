@@ -29,7 +29,7 @@ The conversion starts from the current crown and axle. On a hardtail that includ
 
 ## Match a Cobra or custom fixture
 
-The crown-race plane is the length reference. The two lengths follow [BikeCAD’s fork dimension convention](https://www.bikecad.ca/fork_length). Offset is perpendicular to the steering axis. Dimensions in this table come from **Unicrown practice**.
+The crown-race plane is the length reference. Offset is perpendicular to the steering axis. Dimensions in this table come from **Unicrown practice**.
 
 | Dimension | How to read it | Example |
 | --- | --- | ---: |

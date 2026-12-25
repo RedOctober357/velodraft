@@ -31,6 +31,7 @@ import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select} from './Controls'
 import {fmt,fmtU,compact} from './math'
 import {ProjectOverview} from './ProjectOverview'
 import './workspace.css'
+import {StartupUpdates} from './Updates'
 import {FeedbackButton} from './feedback/Feedback'
 const panels:[Panel,any][]=[['Geometry',Triangle],['Tubes',Cylinder],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
 const pages:[Page,any][]=[['Stays',Route],['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound],['Clearance',ScanLine]]
@@ -142,6 +143,7 @@ function Workspace(){
    <div className="work">{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>
+  <StartupUpdates/>
   <Dialogs/>
   {v.proposal&&!v.modal&&<button className="proposal" onClick={()=>v.setModal('proposal')}><Bot size={18}/> Review proposed changes <ChevronRight size={16}/></button>}
   {v.message&&<div role="status" className={'toast '+v.message.kind}>{v.message.text}</div>}

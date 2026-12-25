@@ -52,7 +52,7 @@ fn list_owner() -> Result<Value> {
                 .ok_or("Invalid inbox reply.")?,
         );
         if response["next"].is_null() {
-            return Ok(json!({"items":all}));
+            return Ok(json!({"items":all,"cloud":response["cloud"]==true}));
         }
         args["cursor"] = response["next"].take()
     }
@@ -178,6 +178,20 @@ impl Inbox {
                 Ok(Value::Null)
             }
             "feedbackExport" => archive::export(self.selection(a, true)?),
+            "feedbackIssue" => {
+                self.require_owner()?;
+                let number = a["issue"]
+                    .as_u64()
+                    .filter(|n| *n > 0)
+                    .ok_or("Choose a linked issue.")?;
+                let url =
+                    format!("https://github.com/RedOctober357/velodraft-feedback/issues/{number}");
+                std::process::Command::new("explorer.exe")
+                    .arg(url)
+                    .spawn()
+                    .map_err(velodraft::storage::explain)?;
+                Ok(Value::Null)
+            }
             "feedbackInbox" => {
                 self.require_owner()?;
                 list_owner()
@@ -237,6 +251,11 @@ impl Inbox {
 type Job = (u64, String, Value, Option<PathBuf>);
 pub fn start(proxy: tao::event_loop::EventLoopProxy<Ui>, testing: bool) -> mpsc::SyncSender<Job> {
     let (tx, rx) = mpsc::sync_channel::<Job>(12);
+    if !testing && remote::configured() {
+        let _ = std::thread::Builder::new()
+            .name("feedback-retry".into())
+            .spawn(github::resume_pending);
+    }
     std::thread::spawn(move || {
         let mut service = Inbox {
             store: Store::system(),

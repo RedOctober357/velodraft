@@ -1,4 +1,4 @@
-//! Opt-in Windows updates. Only native code can choose the release,
+//! Windows update checks and user-confirmed installs. Only native code can choose the release,
 //! installation directory, signing key or relaunch executable.
 mod feed;
 mod install;
@@ -196,6 +196,7 @@ impl Updates {
             "idle"
         };
         json!({"state":state,"message":self.message,"version":version,
+            "changes":self.offer.as_ref().map(|o| &o.changes),
             "size":self.offer.as_ref().map(|o|o.bytes),"bytes":self.progress.bytes.load(Ordering::Relaxed),
             "files":self.plan.as_ref().map(|p|p.changed.len()),
             "backup":install::backup_root(),"channel":if feed::version(CURRENT).is_some_and(|v|v.pre.is_empty()){"Stable"}else{"Preview and stable"}})

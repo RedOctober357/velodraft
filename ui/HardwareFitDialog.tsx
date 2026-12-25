@@ -230,7 +230,7 @@ export function HardwareFit(){
   </div>
   <div className="axleParams" ref={panel}>
     <h3>{yoke?'Chainstay yoke':'Dropout'} <span>· {end}</span></h3>
-    {detected.label&&<div className="hfFields"><Button kind="subtle" disabled={pending} icon={Plus} onClick={useImported}>Use BikeCAD references</Button><small>Add draft {detected.label} at existing points. Preserves all coordinates and defined joints.</small></div>}
+    {detected.label&&<div className="hfFields"><Button kind="subtle" disabled={pending} icon={Plus} onClick={useImported}>Use imported references</Button><small>Add draft {detected.label} at existing points. Preserves all coordinates and defined joints.</small></div>}
     <Select aria="Hardware starting point" value={preset} set={presetLoad} options={yoke?[['','Use current dimensions'],['mtb','Strato MTB yoke'],['gravel','Strato Gravel yoke']]:[['','Use current dimensions'],['dso','Strato DSO-22 · both dropouts']]}/>
     {preset&&<small>{yoke?'Replaces both yoke joints with draft plugs. Check the actual hardware.':'Resets all four dropout points to nominal locations and adds draft hoods. Keeps the current slot angle when available.'}</small>}
     <Segment label="Connection type" value={kind} onChange={newKind} options={yoke?controls.filter(k=>k[0]!=='hood'):controls}/>
@@ -243,7 +243,7 @@ export function HardwareFit(){
       {numeric('Gap at stop',j.gap,gap=>changeJoint({gap}),0,300,'mm',.05)}
       {j.kind==='socket'&&numeric('Socket wall',j.wall,wall=>changeJoint({wall}),0,100)}
       {j.name.startsWith('Strato')&&<small>Nominal tubing 19 × 0.9 mm. Confirm the actual plug and shoulder. Zero indicates an unknown OD or length.</small>}
-      {!yoke&&doc.hardware.socket&&j.kind==='socket'&&<small>BikeCAD socket · {mm(doc.hardware.socket.depth)} deep and {mm(doc.hardware.socket.wall)} wall. Verify the bore.</small>}
+      {!yoke&&doc.hardware.socket&&j.kind==='socket'&&<small>Imported socket · {mm(doc.hardware.socket.depth)} deep and {mm(doc.hardware.socket.wall)} wall. Verify the bore.</small>}
       <Switch label="Fixed hardware axis" value={!!j.axis} set={locked=>changeJoint({axis:locked?(yoke?row?.anglesB:row?.anglesA):undefined})} sub={j.axis?'Measure into the stay. Locking keeps this angle fixed.':'Follows the terminal straight. Verify the real part.'}/>
       {j.axis&&<>
        {yoke&&pose.fixed&&pad(d,id)&&<button className="textlink" disabled={pending} onClick={()=>{select(id,'A');landing({id,matchYoke:true})}}>Fit dropout landing to this axis</button>}

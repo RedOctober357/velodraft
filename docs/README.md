@@ -1,17 +1,17 @@
 # Velodraft documentation
 
-**Windows x64 · 1.0.0-rc.23** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Velodraft-1.0.0-rc.23-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Velodraft-Quick-Start-RC23.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.0.0** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Velodraft-1.0.0-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Velodraft-Quick-Start-1.0.0.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
 | Install the app or update an older version | [First five minutes](#first-five-minutes) · [App updates, recovery and signatures](updates.md) |
 | Report a problem or suggest a change | [Capture, private reports and receipts](feedback.md) · [Share selected feedback with AI](feedback.md#ask-an-ai-to-review-feedback) |
-| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Velodraft-Connect-your-AI.pdf) |
-| Compare Aero Road and High Rise | [ENVE bar fit, dimensions and MCP examples](stems.md) |
+| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Velodraft-Connect-your-AI.pdf) |
+| Compare OneUp, ENVE, generic or saved stems | [Bar fit, dimensions and MCP examples](stems.md) |
 | Measure from a side drawing | [Trace a hood or a plug](custom-hardware.md#trace-a-round-hood) · [Practice DXF](../packaging/Round-hood-tracing.dxf) · [1:1 check sheets](custom-hardware.md#print-a-full-size-hardware-check) |
 | Locate stay ends on custom hardware | [STEP registration, plugs, sockets and adjustable hood miters](custom-hardware.md) |
 | Design my own rigid fork | [Crown, blades, Cobra jig and workshop sheets](custom-forks.md) |
-| Find a BikeCAD tool or check the end of a tube | [Task shortcuts and 3D joint inspection](drawing-studio.md) |
+| Find a workshop tool or check the end of a tube | [Task shortcuts and 3D joint inspection](drawing-studio.md) |
 | Put a logo on the frame | [Down tube SVG](drawing-studio.md#add-your-own-down-tube-decal) · [Head badge](drawing-studio.md#apply-a-head-badge) · [Practice artwork](../packaging/Ridge.svg) |
 | See tube lengths or model supplier stock | [Length table and measured section profiles](stock-profiles.md) |
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
@@ -23,7 +23,7 @@
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Check a linkage on paper | [Pivot board and pin readings](suspension.md#build-a-pivot-board) · [Graph comparison](suspension.md#read-an-exported-graph) |
-| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Moving-arm-job-A4.pdf) |
+| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Moving-arm-job-A4.pdf) |
 | Shape both sides and mark moving tubes | [Bends, true saw views, paper wraps and split guides](moving-arms.md) · [AI example](ai-start.md#check-a-moving-tube) |
 | Check bearings, bolts and measured spacers | [Axles & shims](axle-trials.md) · [AI practice](ai-start.md#check-a-measured-pivot-stack) |
 | Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |
@@ -36,10 +36,10 @@
 
 ## First five minutes
 
-1. **Extract the entire ZIP** into its own folder. Open **Velodraft.exe** from the extracted folder. This Windows 11 preview uses Microsoft Edge WebView2. The second executable, `velodraft-mcp.exe`, is for an AI client. No development tools are required to run the editor.
+1. **Extract the entire ZIP** into its own folder. Open **Velodraft.exe** from the extracted folder. This Windows 11 app uses Microsoft Edge WebView2. The second executable, `velodraft-mcp.exe`, is for an AI client. No development tools are required to run the editor.
 2. **Try a practice bike.** Press **Ctrl+K**, type *bend start* and open **Pine Ridge 29**. Press **Ctrl+Shift+S** to save a copy in your own project folder. **Ctrl+K** also finds tools by workshop terms such as *upside down*, *die radius* and *printer*.
-3. **Start your own frame.** In **New bike**, choose the frame type, wheels, hubs, crank and fork. Boost sets rear spacing to 148 mm and front to 110 mm. Pick your driving dimensions under **Geometry**. For an existing file use **Ctrl+O** or drop a .velo or supported .bcad on the window.
-4. **Check the model.** For an import, review warnings, both stays, tire OD, crank and chainline, dropouts and attachment points. Compare the original dimensions. Save the result as a separate .velo file. Keep the .bcad for reference.
+3. **Start your own frame.** In **New bike**, choose the frame type, wheels, hubs, crank and fork. Boost sets rear spacing to 148 mm and front to 110 mm. Pick your driving dimensions under **Geometry**. For an existing file use **Ctrl+O** or drop a supported drawing on the window.
+4. **Check the model.** For an import, review warnings, both stays, tire OD, crank and chainline, dropouts and attachment points. Compare the original dimensions. Save the result as a separate .velo file. Keep the original for reference.
 5. **Try the output.** Use **Ctrl+P** for the current view or **Ctrl+Shift+P** for a workshop packet. Print a scale test at 100% and measure both axes. Resolve every relevant hold before using a drawing.
 
 ![The Pine Ridge 29 practice bike and its measurement controls](images/home.png)
@@ -48,9 +48,9 @@
 
 | Task | In the editor | Through MCP |
 | --- | --- | --- |
-| [Stem comparison](stems.md) | Compare twelve ENVE sizes and check the bar center on the current bike. | Choose a stem ID or preview a measured reach and stack pair. |
-| [App updates](updates.md) | Optional GitHub check or signed local ZIP. Backup and restart require a user action. | The design server cannot install software. |
-| Create and import | [Starting dimensions](framebuilders-guide.md#topic-new), mixed wheels, 32-inch options, supported .bcad imports, .velo projects, folder search and workshop review with **Ctrl+B** | New bike, shared snapshot or a file in AI projects. No general folder scan. |
+| [Stem comparison](stems.md) | Compare 32 built-in stems, local parts and saved stems. Check the bar center on this bike. | Choose a stem ID or preview a measured reach and stack pair. |
+| [App updates](updates.md) | Startup checks show the changelog. Choose Later or download and verify. A signed local ZIP also works offline. | The design server cannot install software. |
+| Create and import | [Starting dimensions](framebuilders-guide.md#topic-new), mixed wheels, 32-inch options, imported drawings, .velo projects, folder search and workshop review with **Ctrl+B** | New bike, shared snapshot or a file in AI projects. No general folder scan. |
 | [Suspension](suspension.md) | Seven editable layouts, motion plots, independent readings, gear sweeps, brake and idler options, mounting stacks, gaps, flip chips, targets and study sheets | New designs, `get_design` group `linkage`, motion reports, exact readings, pivot and chip previews, bounded search and reviewed patches. |
 | [Build tools](framebuilders-guide.md#chapter-5) | Test bends, scale readings, whole builds, private estimating, frozen quotes and fabrication records | `compare_build` for part changes. The private record book and physical work status are local to the editor. |
 | [Shop comparisons](shop-data.md) | Lot repeatability, finish weight, supplier history, operation times and estimated versus actual costs by job setup | Review a CSV only if the builder shares it. The workshop log stays local. |
@@ -59,7 +59,7 @@
 | [Moving tubes](moving-arms.md) | Independent hands, tangent bends, saw setup, true rims, tracing guides, layouts, sweep, prints and CAD | `arm_study` previews both sides. `export_arm_guide` writes a new STL or split pair for a committed design. |
 | [Suspension checks](suspension.md#build-a-pivot-board) | Printable moving cards, measurement deltas, CSV comparison, exported graphs and NormCalc reference | `pivot_board` and `check_graph` use numerical inputs. The desktop handles images and paper. |
 | [Suspension hardware](rockers.md) | Matched plate pairs, bearing survey and measured banks, [extended rings and axle trials](axle-trials.md), shock fitting trials, full-size paper mock-ups and nominal CAD profiles | `rocker_study`, `pivot_bearings`, `shock_fit` and reviewed `linkage.hardware` patches. |
-| [Feedback](feedback.md) | Press Ctrl+Shift+K, mark a crop or leave a note. Save, export or submit privately. Follow a fix by receipt. | `list_feedback` and `read_feedback` access only the active feedback selection. No GitHub, delivery or receipt changes. |
+| [Feedback](feedback.md) | Press Ctrl+Shift+K, mark a crop or leave a note. Save, export or submit privately. A private issue tracks progress automatically. Follow a fix by receipt. | `list_feedback` and `read_feedback` access only the active feedback selection. No GitHub, delivery or receipt changes. |
 | [Packet checks](packet-review.md) | Jump to issues, review skipped tiles and scale readings, share the limited report for this preview | `packet_review` with an independent ticket. |
 | Geometry and fit | Nine front constraint pairs, rear length and gap, BB references, [fork and wheel swaps](framebuilders-guide.md#topic-forks), sag, 3D inspection, fit and clearance studies | Read inputs and solved points, preview changes, study tire limits, fork travel, slider positions and fixed-frame swaps. |
 | Parts | [OneUp V3](framebuilders-guide.md#topic-post), [bars and cuts](framebuilders-guide.md#topic-bars), FOX Factory gold stanchions, 8-bolt cranks, chainline and boots, wireless and wired [drivetrains](framebuilders-guide.md#topic-drivepicker) | Look up presets, try choices, compare posts and saddle position, inspect compatible local library items. |
@@ -118,7 +118,7 @@ Use **Slider practice** in the editor to try the [sliding dropout exercise](fram
 
 ## Updating and recovering
 
-- In RC22 or newer, use [Settings → App updates](updates.md). Verify the release, save your edits and choose **Install & restart**. App backups hold the old program files. Keep project files and [workshop backups](framebuilders-guide.md#topic-backup) separately.
+- In RC22 or RC23, use [Settings → App updates](updates.md) to check once manually. Version 1.0.0 enables checks at startup. Verify the release, save your edits and choose **Install & restart**. App backups hold the old program files. Keep project files and [workshop backups](framebuilders-guide.md#topic-backup) separately.
 - For RC21 or earlier, keep the old folder and extract the complete new ZIP into a fresh folder once. Verify the version under **Settings → What’s new**. Update the path in your AI client when you move the server.
 - [Measured stem coordinates](stems.md) need project version 10 and RC22 or newer. Confirm steerer clamp height independently of bar stack.
 - Local settings, previous saves, recovery data and AI projects live under `%LOCALAPPDATA%\Velodraft`. A workshop backup is separate from your project drawings. It can include measured stock and setup history, customer and supplier text, prices, quotes and work logs with packet records. Keep it private. If using MCP, check that the registered path points to the intended server and start a fresh session.

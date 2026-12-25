@@ -46,7 +46,7 @@ function EnvelopeControls({active:q}:{active:Contact}){
       {(g.ring2>0||g.ring3>0)&&<Select label="Chainline to" inline value={g.chainlineMid?'mid':'outer'} set={v=>geo({chainlineMid:v==='mid',chainLine:m.outerRingLine-(v==='mid'?g.ringSpacing*((g.ring2>0?1:0)+(g.ring3>0?1:0))/2:0)})} options={[['mid','Set midpoint'],['outer','Outer ring']]}/>}
       <Num k="chainLine" label="Chainline" min={1}/>
       <Num k="ringThick" label="Ring thickness" min={.1} max={60}/>
-      <Select label="OD estimate" inline value={g.legacyRingProfile?'import':'shop'} set={v=>geo({legacyRingProfile:v==='import'})} options={[['shop','Pitch + 8 mm'],['import','BikeCAD 24.5']]}/>
+      <Select label="OD estimate" inline value={g.legacyRingProfile?'import':'shop'} set={v=>geo({legacyRingProfile:v==='import'})} options={[['shop','Pitch + 8 mm'],['import','Imported profile']]}/>
       {(g.ring2>0||g.ring3>0)&&<Num k="ringSpacing" label="Center spacing" min={0}/>}
      </Section>
      {v.s.gaps.filter(c=>c.kind==='ring').map(c=><Section key={c.index} name={ringName(c)}>

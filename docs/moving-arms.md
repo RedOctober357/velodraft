@@ -2,7 +2,7 @@
 
 [16 pages on Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-Letter.pdf) · [16 pages on A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-A4.pdf) · [Full workshop packet](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-packet-Letter.pdf) · [Split STL kit](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-guides.zip) · [CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms.csv) · [DXF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms.dxf)
 
-Press **Ctrl+K** and open **Moving arm practice**. Save a working copy with **Ctrl+Shift+S**. Go to **Suspension → Arms**. The four tubes, six bends and eight joints are invented examples for a mock-up. See pages 88–91 of the [illustrated guide](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Velodraft-Quick-Start-RC23.pdf).
+Press **Ctrl+K** and open **Moving arm practice**. Save a working copy with **Ctrl+Shift+S**. Go to **Suspension → Arms**. The four tubes, six bends and eight joints are invented examples for a mock-up. See pages 88–91 of the [illustrated guide](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0/Velodraft-Quick-Start-1.0.0.pdf).
 
 ## Read the letters first
 

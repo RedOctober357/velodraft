@@ -8,7 +8,7 @@ fn imported_ring_planes_use_the_center_and_preserve_reference(){
       <entry key="CHNG_CRNK_CLEAR">21</entry><entry key="CHNG_THICK">3</entry>
       <entry key="Number of chainrings">0</entry><entry key="Teeth on chainring 0">32</entry>
       <entry key="Teeth on chainring 1">39</entry><entry key="CHNG_SPACING">8</entry></properties>"#;
-    let import=|bytes:&str|velodraft::bcad::read(bytes,Some(Design::default())).unwrap().design;
+    let import=|bytes:&str|velodraft::interchange::read(bytes,Some(Design::default())).unwrap().design;
     let d=import(xml);let s=solve(&d).unwrap();
     assert_eq!(d.g.chain_line,53.);
     let outer=s.gaps.iter().find(|q|q.kind=="ring").unwrap();
@@ -29,11 +29,13 @@ fn imported_ring_planes_use_the_center_and_preserve_reference(){
     assert_eq!(r[1].face,43.5);
     assert!((r[0].high-12.7/(2.*(std::f64::consts::PI/53.).sin())-3.28).abs()<1e-8);
     let mut doc=velodraft::project::new_doc("test",&d);
-    doc["hardware"]["bikecad"]=json!(24.5);
+    doc["hardware"]=json!({"sourcePost":"","count":80,"legacycad":24.5});
     doc["design"]["g"].as_object_mut().unwrap().remove("legacyRingProfile");
     doc["design"]["g"]["chainLine"]=json!(51.5);
     let old=velodraft::project::normalize(doc).unwrap();
     assert_eq!(old["design"]["g"]["chainLine"],51.5);
+    assert_eq!(old["hardware"]["importVersion"],24.5);
+    assert!(old["hardware"].get("legacycad").is_none());
     assert_eq!(old["sourceWarnings"].as_array().unwrap().len(),1);
     let saved=velodraft::project::normalize(old).unwrap();
     assert_eq!(saved["sourceWarnings"].as_array().unwrap().len(),1);

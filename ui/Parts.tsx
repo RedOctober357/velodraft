@@ -123,7 +123,7 @@ export function StemControls(){
  const high=doc.hardware.choices?.stem?.startsWith('enve-high-')
  return <>
   <FamilySelect category="stem"/>
-  <Button icon={ArrowLeftRight} onClick={()=>setModal('stemFit')}>Compare ENVE stems</Button>
+  <Button icon={ArrowLeftRight} onClick={()=>setModal('stemFit')}>Compare stems</Button>
   {measured&&<Hint>Using bar center coordinates. Editing length or angle returns to nominal geometry.</Hint>}
   <Num k="stem" label="Length" min={0}/>
   <Num k="stemAngle" label="Angle" unit="°"/>

@@ -51,11 +51,11 @@ const output=async(name)=>{
  return readFile(memory.exports.at(-1))
 }
 try{
- await run('Decal import · BikeCAD shortcuts, vectors, exact scale, undo, reopen and exports',async()=>{
+ await run('Decal import · Task shortcuts, vectors, exact scale, undo, reopen and exports',async()=>{
     const art=p.locator('#design-svg [data-decal="vector"]')
     const file=value('Choose down tube SVG')
     await p.keyboard.press('Control+k')
-    await click('BikeCAD shortcuts',dialog)
+    await click('Task shortcuts',dialog)
     const go=dialog.locator('.familiarTools')
     assert.equal(await go.locator('button').count(),10)
     await go.getByRole('button',{name:/Down tube decal/}).click()
@@ -109,7 +109,7 @@ try{
     assert.doesNotMatch((await output('Save SVG')).toString(),/data-decal|shape-sun/)
     await p.keyboard.press('Escape')
     await p.keyboard.press('Control+k')
-    await value('Search tools and instructions').fill('BikeCAD miter templates')
+    await value('Search tools and instructions').fill('miter templates')
     await p.keyboard.press('Enter')
     await p.getByRole('button',{name:'Wrap PDF'}).waitFor()
     await p.keyboard.press('Control+k')
