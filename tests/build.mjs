@@ -929,9 +929,21 @@ try{
    await click('Done',dialog)
    const saved=await save()
    assert.ok(!JSON.stringify(saved).includes('sample-1'))
+   // The bike save and the debounced shop settings write are independent.
+   // Wait for the fifth sample, then verify the same readings after a restart.
+   await poll(()=>memory.prefs?.book?.bends?.length===5,'five offcuts persisted in shop settings')
    assert.equal(memory.prefs.book.bends.length,5)
    assert.equal(memory.prefs.book.calibrations.length,0)
    await call('check_workshop',{format:'velodraft.workshop',version:1,print:memory.prefs.print,shop:memory.prefs.shop,book:memory.prefs.book})
+   memory.launch={doc:saved,path:'',source:'Lot practice.velo'}
+   await ui.load()
+   await click('Build tools')
+   await poll(async()=>await value('Bend plane on blank').inputValue()==='90','reopened calibration setup')
+   await click('Repeatability',dialog)
+   const reopened=(await output('Setup CSV')).toString()
+   assert.equal(reopened,raw)
+   assert.equal((reopened.match(/sample-1/g)||[]).length,3)
+   assert.equal((reopened.match(/sample-2/g)||[]).length,2)
  })
  await run('Measurements · repeated offcuts, check sample, setup limits, retirement and backup',async()=>{
    await open({tubes:{cs:{h:16,w:16,h2:16,w2:16,wa:.8,wb:.8,wall:.8}}},'Calibration practice')
