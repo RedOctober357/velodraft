@@ -12,6 +12,7 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 - See what changed before you update. Velodraft checks for new stable versions at startup and shows the release highlights. Choose Later or Download & verify. Adjust this in Settings → App updates.
 - Compare OneUp, ENVE and generic stems in Parts → Cockpit → Stem & spacers. Try 32 built-in options or your own saved and local stems. Check bar position, clamp size and steerer length before applying one.
 - Reports sent privately now open or update a private GitHub issue automatically. Only tracking details go to GitHub. Notes and screenshots stay in the feedback inbox. Local notes stay on your PC.
+- Ctrl+S now saves the new drawing immediately after a setup dialog closes, including after applying measured yoke points.
 - Use the updated workshop guide, task shortcuts and AI instructions. Existing projects and local component libraries still open.
 
 **At the bench**

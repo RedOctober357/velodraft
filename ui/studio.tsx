@@ -1,4 +1,4 @@
-import {createContext,useContext,useState,useEffect,useCallback,useMemo,useRef} from 'react'
+import {createContext,useContext,useState,useEffect,useLayoutEffect,useCallback,useMemo,useRef} from 'react'
 import {solveDesign,rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
@@ -193,7 +193,9 @@ export function useStudio(state:Boot,first:Bundle){
     let timer=setInterval(()=>rpc<Proposal|null>('poll').then(v=>{if(v&&active)setProposal(prev=>prev?.id===v.id?prev:v)}).catch(problem),2600)
     return()=>{active=false;clearInterval(timer)}
  },[doc,sharing,version,includeShop,includeShop?prefs.shop:null])
- useEffect(()=>{
+ // Switch shortcuts in the same commit as the visible dialog. A save
+ // immediately after Apply must see the new document and closed dialog.
+ useLayoutEffect(()=>{
    const key=(e:KeyboardEvent)=>{
     if(restarting.current){e.preventDefault();return}
     const editing=(e.target as Element)?.matches('input,textarea,select,[contenteditable=true]')

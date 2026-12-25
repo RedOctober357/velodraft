@@ -21,7 +21,12 @@ const practice=async(patch={},name='Workshop sample')=>{const doc=await call('ne
 const round={h:19,w:19,h2:19,w2:19,taper:0,taperStart:0,wall:.9,wa:.9,wb:.9,la:0,lb:0,bends:[]}
 const design={tubes:{cs:round,ss:{...round,h:15.9,h2:15.9,w:15.9,w2:15.9}}}
 const open=async()=>{for(const a of ['Stays','Joints','Hardware fit'])await click(a);await dialog.locator('.hfLengths').waitFor();await wait()}
-const save=async()=>{memory.saved=null;await p.keyboard.press('Control+s');for(let i=0;i<60&&!memory.saved;++i)await wait(75);return memory.saved}
+const savedDrawing=async()=>{
+ for(let i=0;i<60&&!memory.saved;++i)await wait(75)
+ assert(memory.saved?.design,'Save must reach the desktop before reopening')
+ return memory.saved
+}
+const save=async()=>{memory.saved=null;await p.keyboard.press('Control+s');return savedDrawing()}
 
 const near=(a,b,tolerance=1e-5)=>assert(Math.abs(a-b)<=tolerance,a+' versus '+b)
 const toggle=async name=>{await dialog.getByRole('switch',{name}).click();await wait(240)}
@@ -377,9 +382,23 @@ async function flatYoke(type,reference){
  await click('Use measured '+type,dialog)
  await dialog.locator('.stepReading').waitFor()
  await toggle(/I checked scale/)
+ // Send exactly one save as soon as Apply removes the dialog. A
+ // passive effect would still see the previous modal at this point.
+ memory.saved=null
+ await dialog.evaluate(node=>{
+    const observer=new MutationObserver(()=>{
+       if(node.isConnected)return
+       observer.disconnect()
+       const key=new KeyboardEvent('keydown',{key:'s',ctrlKey:true,bubbles:true,cancelable:true})
+       document.body.dispatchEvent(key)
+       window.immediateSaveHandled=key.defaultPrevented
+    })
+    observer.observe(document.body,{subtree:true,childList:true})
+ })
  await dialog.getByRole('button',{name:/^Apply (as layout|points)$/}).click()
  await dialog.waitFor({state:'hidden'})
- const editable=await save(),doc=await call('read',{text:JSON.stringify(editable),name:'Saved.velo'})
+ assert.equal(await p.evaluate(()=>window.immediateSaveHandled),true,'Ctrl+S immediately after Apply')
+ const editable=await savedDrawing(),doc=await call('read',{text:JSON.stringify(editable),name:'Saved.velo'})
  const {g,stayJoints}=doc.design
  assert(g.yokeFixed)
  assert.equal(stayJoints.length,2)

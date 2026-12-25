@@ -252,7 +252,7 @@ export function FeedbackButton(){
   if(mode==='write'&&!confirm)noteRef.current?.focus({preventScroll:true})
   else if(live)dlg.current?.focus({preventScroll:true})
  },[mode,confirm])
- useEffect(()=>{
+ useLayoutEffect(()=>{
   const request=(e:Event)=>start((e as CustomEvent).detail==='inbox')
   const key=(e:KeyboardEvent)=>{
    if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='k'){
