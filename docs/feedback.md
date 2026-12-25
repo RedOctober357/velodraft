@@ -32,7 +32,7 @@ Open **Feedback → My feedback** or press **Ctrl+K** and search for **My feedba
 | Delivery unconfirmed | Reconnect and choose **Review & retry** on this receipt. The original is held unchanged. A retry checks for an earlier successful delivery before uploading again. |
 | New, Reviewed, Planned or Needs details | The maintainer has the report. To add details, send another note mentioning your receipt number. There is no email thread. |
 | Fixed or Verified | Work is being checked. Wait for a released version. |
-| Fixed in RC… | Use **App updates** or **Settings → App updates**. After updating, repeat the original steps. Use **Reopen** if the issue persists. |
+| Fixed in 1.0.0 or another version | Check the version under **Settings → App updates**. Install the fix if needed, then repeat the original steps. Use **Reopen** if the issue persists. |
 | Duplicate | Keep this receipt. When the original is marked Released, the duplicate also shows the released version. |
 | Closed or Reopened | The maintainer has closed the case or the builder has returned it for review. |
 

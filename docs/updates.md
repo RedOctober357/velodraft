@@ -14,7 +14,7 @@ Press **Ctrl+,** to open Settings. Look for the version near **What’s new**.
 
 ## See what changed at startup
 
-Starting with 1.0.0, Velodraft checks GitHub for a newer stable Windows version each time you open the editor. The check runs in the background and waits for an open dialog or active field before showing a prompt. It stays quiet when you are current or offline. The first relaunch after installing an update skips the check.
+Starting with 1.0.0, Velodraft checks GitHub for a newer stable Windows version each time you open the editor. The check runs in the background. If you’re editing a field or using another dialog, Velodraft waits until you’re finished before showing a prompt. It stays quiet when you are current or offline. The first relaunch after installing an update skips the check.
 
 If a new version is available, review the version number, download size and **What’s new** list. **GitHub releases** opens the full notes. Choose **Later** to dismiss the prompt until your next launch. You can return to **App updates** during this session. **Download & verify** starts the download. **Install & restart** is a separate choice.
 
@@ -30,7 +30,7 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 
 ![App updates showing the installed version and choices](images/updates.png)
 
-**Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. An update check never starts on its own.
+**Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
 
 ### Using a downloaded ZIP
 
