@@ -2,7 +2,7 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-**RC22, December 24, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
+**RC23, December 25, 2026.** The six work areas below are available for testing in the Windows preview. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
 | Phase | Where to try it | What has been checked |
 | --- | --- | --- |
@@ -12,6 +12,10 @@
 | [4](#4-estimate-build-cost) | Build tools → Estimate | Supplier history, labor time, waste, missing rates, frozen totals and customer export |
 | [5](#5-track-fabrication) | Build tools → Fabrication | Actual costs and hours, correction history, mill order, independent parts, setup changes and reprints |
 | [6](#6-design-full-suspension) | Suspension | Seven mechanisms, analytic and public references, hardware, sweeps, PDF, CSV, DXF and AI |
+
+## RC23 feedback
+
+[Feedback](feedback.md) includes marked captures, private delivery, local receipts and a maintainer inbox with optional private GitHub tracking. The sender chooses whether the maintainer may use the read-only AI review. Reproduce reports on practice data, link repeats, verify a fix and record the first published Windows version. Builders can check a receipt, opt into checks on launch or reopen a problem.
 
 ## RC22 cockpit, updates and AI setup
 
@@ -111,4 +115,4 @@ Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the str
 
 ## Reporting a gap
 
-Use the [issue tracker](https://github.com/RedOctober357/velodraft/issues) with the build number, a practice bike or synthetic reproduction, the exact control or tool, expected and observed results, dimensions and units. For a shop discrepancy include the physical end, side, clock viewpoint, angle reference and relevant fixture settings. Remove customer identifiers, photos, paths and private drawings before posting.
+Press **Ctrl+Shift+K** for a [private report](feedback.md) with a marked crop and a receipt. For intentionally public, sanitized examples, use the [issue tracker](https://github.com/RedOctober357/velodraft/issues) with the build number, a practice bike or synthetic reproduction, the exact control or tool, expected and observed results, dimensions and units. For a shop discrepancy include the physical end, side, clock viewpoint, angle reference and relevant fixture settings. Remove customer identifiers, photos, paths and private drawings before posting.

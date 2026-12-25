@@ -15,6 +15,7 @@ pub mod relief;
 pub mod stock;
 pub mod weights;
 pub mod packet_review;
+pub mod feedback;
 pub mod miter;
 pub mod bcad;
 mod decal;

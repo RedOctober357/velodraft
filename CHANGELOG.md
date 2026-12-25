@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.0.0-rc.23 · Mark a screenshot and follow a fix
+
+2026-12-25 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.23) · [Source changes from v1.0.0-rc.22](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.22...v1.0.0-rc.23)
+
+- Press Ctrl+Shift+K or click Feedback. Crop the visible app, add a box or arrow and cover private details. Paste a snip or leave a text note. Your design stays open.
+- Save a note on this PC, export a report or review it before sending privately. No sign-in is needed. Flag anything that could affect a cut, setup or printed dimension.
+- Open My feedback to check a receipt, find the release with a fix or reopen an issue. You can remove hosted content separately from the copy on this PC.
+- Share selected notes and marked images with AI for up to 30 minutes. The new read-only feedback tools work with bike sharing off. Human-only submissions stay outside AI review.
+
+**At the bench**
+
+No geometry or print dimensions changed. If a report calls a setup into question, check the part and the measured drawing before cutting.
+
 ## v1.0.0-rc.22 · Compare ENVE stems, connect your AI and update in place
 
 2026-12-24 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.0-rc.22) · [Source changes from v1.0.0-rc.21](https://github.com/RedOctober357/velodraft/compare/v1.0.0-rc.21...v1.0.0-rc.22)

@@ -31,6 +31,7 @@ import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select} from './Controls'
 import {fmt,fmtU,compact} from './math'
 import {ProjectOverview} from './ProjectOverview'
 import './workspace.css'
+import {FeedbackButton} from './feedback/Feedback'
 const panels:[Panel,any][]=[['Geometry',Triangle],['Tubes',Cylinder],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
 const pages:[Page,any][]=[['Stays',Route],['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound],['Clearance',ScanLine]]
 function useCompactRail(){
@@ -119,6 +120,7 @@ function Footer(){
   {(v.doc.design.linkage||g.forkType==='suspension')&&v.page==='Design'&&<label className="sagSelect"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {v.doc.design.linkage?compact(v.doc.design.linkage.sag)+'% rear':compact(g.sag/g.travel*100,0)+'%'}</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}
   <div className="rule"/><button onClick={()=>v.setModal('compare')}><GitCompare size={14}/> Compare</button>
   <div className="rule"/><button onClick={()=>v.setModal('share')}><Bot size={15}/>{v.sharing?'Sharing with AI':'AI access off'}</button>
+  <div className="rule"/><FeedbackButton/>
  </footer>
 }
 function StudioUI({state,first}:{state:Boot,first:Bundle}){

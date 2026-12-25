@@ -10,6 +10,8 @@ Press **Ctrl+,** to open Settings. Look for the version near **What’s new**.
 
 **RC22 or later** includes App updates. Keep the whole extracted folder together, including **Velodraft.update.json**. A shortcut to **Velodraft.exe** keeps working across in-place updates. If you use several copies, only the folder you opened gets updated.
 
+[Feedback notes and private receipts](feedback.md) live in the Windows profile. Installing a newer package leaves them in place. Close or save any unfinished note first. Feedback status checks are independent and start off. The maintainer checks the public release before assigning a released fix to a report.
+
 ## Install a newer release
 
 1. Open **Settings → App updates**. You can also press **Ctrl+K**, type *check for updates* and choose **App updates**.
@@ -43,7 +45,7 @@ In **App updates**, choose **Install from ZIP…** and pick the ZIP. Leave the s
 
 ## What gets checked?
 
-Only an explicit check or download calls GitHub’s public release service. The request includes no project data, filenames, settings, API token or machine identifier. A local update reads the selected ZIP and signature. Version and platform checks reject older or unrelated archives.
+The updater calls GitHub’s public release service only on an explicit check or download. The request includes no project data, filenames, settings, API token or machine identifier. A local update reads the selected ZIP and signature. Version and platform checks reject older or unrelated archives.
 
 The updater verifies a detached P-256 signature over the ZIP before unpacking. It also verifies the signed inventory, allowed paths, sizes and SHA-256 digests, then tests the staged application. The ZIP signature protects future in-app updates. Windows Authenticode signing for the executables is a separate step. These preview executables have no Windows publisher certificate.
 

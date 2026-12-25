@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Velodraft-Quick-Start-RC22.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Velodraft-Quick-Start-RC23.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 111 lessons follow the Windows RC22 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 113 lessons follow the Windows RC23 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -19,6 +19,7 @@ These 111 lessons follow the Windows RC22 guide. Page numbers refer to **Quick s
 | [Export and recovery](#chapter-9) | [Make a revision packet](#topic-packet) · [Check a packet before printing](#topic-packetcheck) · [Print by tube or operation](#topic-checklist) · [Reprint changed sheets](#topic-changes) · [Printer profiles](#topic-printers) · [Save a PDF with matching STLs](#topic-kit) · [Back up the shop setup](#topic-backup) · [Connect your AI](#topic-connectai) · [Ask AI for a trial](#topic-codex) · [Review a sourced component](#topic-partreview) · [Estimate frame and bike weight](#topic-weights) · [Review a supplier tube drawing](#topic-tubereview) · [App updates](#topic-updates) | 67–79 |
 | [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Shape a moving tube](#topic-movingarms) · [Mark and turn the stock](#topic-armbends) · [Check the straight at the saw](#topic-armends) · [Place both tracing guides](#topic-armguides) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) · [Rehearse the arm bends](#topic-armrehearse) · [Read one length for each side](#topic-armlengths) · [Share a bar between moving arms](#topic-armstock) · [Keep each arm with its job](#topic-armjob) | 80–104 |
 | [Tools and artwork](#chapter-11) | [Find familiar BikeCAD tasks](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) · [Locate hardware points](#topic-hardwarepoints) · [Move a stay on a hood](#topic-hardwarefit) · [Fit a plug or socket](#topic-hardwareends) · [Trace a hood from a drawing](#topic-tracehood) · [Measure a plug or socket](#topic-tracejoint) · [Move stays and check at 1:1](#topic-hardwaretop) | 105–113 |
+| [Feedback](#chapter-12) | [Report a bug or suggest a change](#topic-feedback) · [Track feedback and share with AI](#topic-feedbackinbox) | 114–115 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -1766,5 +1767,41 @@ Open Hood practice and select Top. C is the chainstay and S is the seatstay. The
 ![Move stays and check at 1:1](images/hardwareTop.png)
 
 > **Remember** — The plug and socket pair check stops at the end of the available straight or 25 mm past engagement. Check the remaining assembly separately. Placement only.
+
+<a name="chapter-12"></a>
+
+## 12. Feedback
+
+<a name="topic-feedback"></a>
+
+### Report a bug or suggest a change
+
+**Status bar → Feedback → Ctrl+Shift+K** · PDF p. 114 · [Contents](#contents)
+
+Keep the problem on screen, even in a dialog. Press Ctrl+Shift+K. Drag a rectangle over the detail or select Text only.
+
+1. **Point to the problem** — Drag a box or arrow. Use Cover to hide names and private measurements. Paste a snip with Ctrl+V. Undo works until you save.
+2. **Write a short note** — Choose Bug, Confusing or Idea. Describe the last step and what you expected. Flag any concern that could affect a cut, setup or print.
+3. **Choose where it goes** — Ctrl+Enter saves locally. To send, review the exact note and final image and select Send privately. Leave AI review off for human review only.
+
+![Report a bug or suggest a change](images/feedback.png)
+
+> **Remember** — Only the Velodraft window is captured. Check the image before sending. Neither a bike file nor raw logs are attached.
+
+<a name="topic-feedbackinbox"></a>
+
+### Track feedback and share with AI
+
+**Status bar → Feedback → My feedback** · PDF p. 115 · [Contents](#contents)
+
+Open My feedback to see this PC’s notes and receipts. Search by the report code or a word from your note.
+
+1. **Follow a fix** — Select Check status. You can turn on checks at launch. Follow the release number to Settings and App updates. Reopen a report if a fix did not work.
+2. **Control your copies** — Use Remove hosted content before deleting a receipt. The hosted note and image are available for up to 90 days. Your local copy stays until you delete it.
+3. **Ask an AI for help** — Select approved reports, share the selection and copy the prompt. Keep the app open. Stop sharing when done. The review expires after 30 minutes.
+
+![Track feedback and share with AI](images/feedbackInbox.png)
+
+> **Remember** — Feedback sharing is separate from bike sharing. Before sharing, consider whether an AI provider should see the selected notes and pictures.
 
 Continue with [connecting your AI](connect-ai.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).

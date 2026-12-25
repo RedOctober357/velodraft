@@ -1,8 +1,14 @@
 # Coverage and workshop checks
 
-[RC22 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[RC23 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 Velodraft is a working design tool. It does not implement every BikeCAD feature. Test with a duplicate of a familiar design before adopting a layout.
+
+## Feedback in RC23
+
+[Feedback](feedback.md) captures the visible Velodraft content or a supplied image. External Windows dialogs require a pasted snip. Local notes work offline. Sending, looking up a receipt and opening the maintainer inbox need a connection. The hosted note and image are available for up to 90 days. The private issue mirror requires a separate maintainer sync. Submission does not generate a public issue.
+
+The Windows startup test checks capture, local storage and export on a synthetic profile. Renderer tests cover 100%, 125%, 150% and 200% display scaling, a moving linkage, a 3D view, a print preview and a partially typed dimension. The MCP checks cover consent, explicit image retrieval, expiry and revocation. Simulated scaling does not exercise every physical monitor, graphics driver or printer.
 
 ## Cockpit and app updates in RC22
 

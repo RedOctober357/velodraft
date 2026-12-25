@@ -1,4 +1,6 @@
 import {testKernel} from './stepImport'
+import {capture,flatten,fresh} from './feedback/Markup'
+import type {Entry,Lease} from './feedback/model'
 // Runs only for a hidden Windows test launch with an isolated data folder.
 // Exercise the real WebView-to-native bridge, renderer, file IO and exports.
 import {mapHardware,verifyHardware} from './hardwareMap'
@@ -41,6 +43,29 @@ import {revisionData,sheetChanges} from './revisions'
 import {revisionSheets} from './print/revision'
 import {packetProof,revisionPlan,packetLayout} from './print/changes'
 import {readPacketRecord} from './print/pdf'
+// Uses only an isolated --self-test profile. No service request or clipboard access.
+async function feedbackCheck(){
+ const source=await capture()
+ const thumb=document.createElement('canvas')
+ thumb.width=176;thumb.height=104
+ const g=thumb.getContext('2d')!
+ g.drawImage(source,0,0,thumb.width,thumb.height)
+ const rgba=g.getImageData(0,0,thumb.width,thumb.height).data
+ const colors=new Set(new Uint32Array(rgba.buffer))
+ const image=flatten(fresh(thumb))
+ const payload={kind:'Bug',note:'Example — check a setup',expected:'Show both views',version:releases[0].version,context:{area:'Notching',tool:'Top tube',end:'B',units:'mm',scale:125},image,priority:true,ai:false}
+ const local=await rpc<Entry>('feedbackSave',{payload})
+ const id=local.report.id
+ try{
+   if(!local.report.picture||local.report.sent||!local.payload.image)throw Error('Feedback image was not saved locally.')
+   const archive=await rpc<{base64:string}>('feedbackExport',{ids:[id]})
+   if(!archive.base64.startsWith('UEs'))throw Error('Missing offline report.')
+   const lease=await rpc<Lease>('feedbackShare',{ids:[id]})
+   if(lease.ids[0]!==id||lease.expires-Date.now()<1_700_000)throw Error('Invalid feedback review.')
+   await rpc('feedbackUnshare')
+   return {width:source.width,height:source.height,colors:colors.size,archive:archive.base64.length}
+ }finally{await rpc('feedbackDelete',{id,rev:local.report.rev,confirmed:true})}
+}
 export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exercises?:string[],hasGuide?:boolean,mcpPath?:string}={}){
  if(opts.version&&opts.version!==releases[0].version)throw Error('Desktop and release history versions differ.')
  const appUpdates=await rpc<{state:string}>('updateStatus')
@@ -231,6 +256,7 @@ export async function diagnostic(opts:{version?:string,hasExamples?:boolean,exer
  const changed=await rpc<Doc>('update',{doc:next,patch:map.patch})
  verifyHardware({doc:changed,s:await solveDesign(changed)},map.points,false)
  const stepTriangles=await testKernel()
- return {serverPresent:!!opts.mcpPath,updateState:appUpdates.state,stemFitStack:fitStem.m.stemFitStack,stepTriangles,hardwarePoints:map.affected.length,fittedEnds,decal,badge,armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
+ const feedback=window.ipc?await feedbackCheck():null
+ return {feedback,serverPresent:!!opts.mcpPath,updateState:appUpdates.state,stemFitStack:fitStem.m.stemFitStack,stepTriangles,hardwarePoints:map.affected.length,fittedEnds,decal,badge,armWorkPages:workPages.length,armBars:bars.length,armPages:armPages.length,armGuideParts:armGuide.files.length,axlePages:axlePages.length,laborCents:result.recorded,boardPages:boardPages.length,patternPages:patternedSheets.length,rockerPages:plateCards.length,shockPositions:mounts.positions.length,forkPages:checks.length,motionTravel:curve.travel,motionPages:reportPages.length,frameGrams:s.weights.frame,bikeGrams:s.weights.complete,millSteps:sequence.rows.length,changes:changes.rows.length,comparison:report.length,previous:earlier.revision,version:opts.version,releases:releases.length,paperCodes:compare.kept,guideKitBytes:data.byteLength,examples,manual:!!opts.hasGuide,revision:next.revision,testReach:s.m.reach,pages:pages.length,frameEntities:drawing.entities.length,contacts:fits.contacts.length}
 }
 

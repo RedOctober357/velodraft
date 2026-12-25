@@ -1,7 +1,7 @@
 """Exercise the actual executable with the Python MCP SDK in an isolated folder.
 Optional developer dependency: mcp. No customer files are used or changed.
 """
-import asyncio, json, os, sys, tempfile
+import asyncio, base64, json, os, sys, tempfile, time
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -24,6 +24,38 @@ async def run(exe):
                     assert bool(result.isError)==fail,(name,result.content[0].text[:200])
                     if fail:return result.content[0].text
                     return json.loads(result.content[0].text)
+                for tool in ('list_feedback','read_feedback'):
+                    assert next(t for t in listed.tools if t.name==tool).annotations.readOnlyHint
+                assert (await call('list_feedback'))['reports']==[]
+                key='0'*32
+                await call('read_feedback', ticket='missing',id=key,fail=True)
+                folder=root/'Feedback'/'Sharing'
+                folder.mkdir(parents=True,exist_ok=True)
+                now=int(time.time()*1000)
+                lease='01-aabb'
+                sample=folder/(lease+'.json')
+                # The checked-in image contains only the synthetic mill exercise.
+                image=(Path(__file__).resolve().parents[1]/'docs/images/feedback.png').read_bytes()
+                assert image.startswith(b'\x89PNG\r\n\x1a\n') and len(image)>5000
+                crop=base64.b64encode(image).decode('ascii')
+                record=dict(id=key,created=now,state='Local',payload=dict(kind='Idea',note='Keep setup visible',expected='',priority=True,ai=True,version=info.serverInfo.version,context=None,image=crop))
+                data=dict(ticket=lease,expires=now+120000,items=[record])
+                sample.write_text(json.dumps(data))
+                shared=(await call('list_feedback'))['reports']
+                assert len(shared)==1 and shared[0]['id']==key and shared[0]['hasImage'] and crop not in json.dumps(shared)
+                await call('read_feedback', ticket=lease,id='a'*32,fail=True)
+                info_out=await call('read_feedback', ticket=lease,id=key)
+                assert info_out['report']['payload']['note']=='Keep setup visible' and crop not in json.dumps(info_out)
+                pic=await m.call_tool('read_feedback',dict(id=key,ticket=lease,includeImage=True))
+                assert len(pic.content)==2 and pic.content[1].type=='image' and pic.content[1].mimeType=='image/png'
+                assert base64.b64decode(pic.content[1].data,validate=True)==image
+                for consent,expires in [(False,now+120000),(True,now-1),(True,now+3600000)]:
+                    record['payload']['ai']=consent
+                    sample.write_text(json.dumps(dict(data,expires=expires)))
+                    assert (await call('list_feedback'))['reports']==[]
+                    await call('read_feedback',ticket=lease,id=key,fail=True)
+                sample.unlink()
+                await call('read_feedback',ticket=lease,id=key,fail=True)
                 assert next(t for t in listed.tools if t.name=='pivot_board').annotations.readOnlyHint
                 await call('pivot_board',fail=True)
                 assert next(t for t in listed.tools if t.name=='check_graph').annotations.readOnlyHint

@@ -2162,5 +2162,48 @@
         "The plug and socket pair check stops at the end of the available straight or 25 mm past engagement. Check the remaining assembly separately. Placement only."
       ]
     ]
+  ],
+  [
+    "Feedback",
+    [
+      [
+        "feedback",
+        "Report a bug or suggest a change",
+        "Status bar  /  Feedback  /  Ctrl+Shift+K",
+        "Keep the problem on screen, even in a dialog. Press Ctrl+Shift+K. Drag a rectangle over the detail or select Text only.",
+        [
+          "Point to the problem",
+          "Drag a box or arrow. Use Cover to hide names and private measurements. Paste a snip with Ctrl+V. Undo works until you save."
+        ],
+        [
+          "Write a short note",
+          "Choose Bug, Confusing or Idea. Describe the last step and what you expected. Flag any concern that could affect a cut, setup or print."
+        ],
+        [
+          "Choose where it goes",
+          "Ctrl+Enter saves locally. To send, review the exact note and final image and select Send privately. Leave AI review off for human review only."
+        ],
+        "Only the Velodraft window is captured. Check the image before sending. Neither a bike file nor raw logs are attached."
+      ],
+      [
+        "feedbackInbox",
+        "Track feedback and share with AI",
+        "Status bar  /  Feedback  /  My feedback",
+        "Open My feedback to see this PC’s notes and receipts. Search by the report code or a word from your note.",
+        [
+          "Follow a fix",
+          "Select Check status. You can turn on checks at launch. Follow the release number to Settings and App updates. Reopen a report if a fix did not work."
+        ],
+        [
+          "Control your copies",
+          "Use Remove hosted content before deleting a receipt. The hosted note and image are available for up to 90 days. Your local copy stays until you delete it."
+        ],
+        [
+          "Ask an AI for help",
+          "Select approved reports, share the selection and copy the prompt. Keep the app open. Stop sharing when done. The review expires after 30 minutes."
+        ],
+        "Feedback sharing is separate from bike sharing. Before sharing, consider whether an AI provider should see the selected notes and pictures."
+      ]
+    ]
   ]
 ]

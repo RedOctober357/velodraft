@@ -1,11 +1,12 @@
 # Velodraft documentation
 
-**Windows x64 · 1.0.0-rc.22** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Velodraft-1.0.0-rc.22-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Velodraft-Quick-Start-RC22.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.0.0-rc.23** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Velodraft-1.0.0-rc.23-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Velodraft-Quick-Start-RC23.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
 | Install the app or update an older version | [First five minutes](#first-five-minutes) · [App updates, recovery and signatures](updates.md) |
-| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Velodraft-Connect-your-AI.pdf) |
+| Report a problem or suggest a change | [Capture, private reports and receipts](feedback.md) · [Share selected feedback with AI](feedback.md#ask-an-ai-to-review-feedback) |
+| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Velodraft-Connect-your-AI.pdf) |
 | Compare Aero Road and High Rise | [ENVE bar fit, dimensions and MCP examples](stems.md) |
 | Measure from a side drawing | [Trace a hood or a plug](custom-hardware.md#trace-a-round-hood) · [Practice DXF](../packaging/Round-hood-tracing.dxf) · [1:1 check sheets](custom-hardware.md#print-a-full-size-hardware-check) |
 | Locate stay ends on custom hardware | [STEP registration, plugs, sockets and adjustable hood miters](custom-hardware.md) |
@@ -16,13 +17,13 @@
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [111 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [113 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
 | Find specific models and sizes | [12 bikes and 335 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Check a linkage on paper | [Pivot board and pin readings](suspension.md#build-a-pivot-board) · [Graph comparison](suspension.md#read-an-exported-graph) |
-| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Moving-arm-job-A4.pdf) |
+| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Moving-arm-job-A4.pdf) |
 | Shape both sides and mark moving tubes | [Bends, true saw views, paper wraps and split guides](moving-arms.md) · [AI example](ai-start.md#check-a-moving-tube) |
 | Check bearings, bolts and measured spacers | [Axles & shims](axle-trials.md) · [AI practice](ai-start.md#check-a-measured-pivot-stack) |
 | Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |
@@ -58,6 +59,7 @@
 | [Moving tubes](moving-arms.md) | Independent hands, tangent bends, saw setup, true rims, tracing guides, layouts, sweep, prints and CAD | `arm_study` previews both sides. `export_arm_guide` writes a new STL or split pair for a committed design. |
 | [Suspension checks](suspension.md#build-a-pivot-board) | Printable moving cards, measurement deltas, CSV comparison, exported graphs and NormCalc reference | `pivot_board` and `check_graph` use numerical inputs. The desktop handles images and paper. |
 | [Suspension hardware](rockers.md) | Matched plate pairs, bearing survey and measured banks, [extended rings and axle trials](axle-trials.md), shock fitting trials, full-size paper mock-ups and nominal CAD profiles | `rocker_study`, `pivot_bearings`, `shock_fit` and reviewed `linkage.hardware` patches. |
+| [Feedback](feedback.md) | Press Ctrl+Shift+K, mark a crop or leave a note. Save, export or submit privately. Follow a fix by receipt. | `list_feedback` and `read_feedback` access only the active feedback selection. No GitHub, delivery or receipt changes. |
 | [Packet checks](packet-review.md) | Jump to issues, review skipped tiles and scale readings, share the limited report for this preview | `packet_review` with an independent ticket. |
 | Geometry and fit | Nine front constraint pairs, rear length and gap, BB references, [fork and wheel swaps](framebuilders-guide.md#topic-forks), sag, 3D inspection, fit and clearance studies | Read inputs and solved points, preview changes, study tire limits, fork travel, slider positions and fixed-frame swaps. |
 | Parts | [OneUp V3](framebuilders-guide.md#topic-post), [bars and cuts](framebuilders-guide.md#topic-bars), FOX Factory gold stanchions, 8-bolt cranks, chainline and boots, wireless and wired [drivetrains](framebuilders-guide.md#topic-drivepicker) | Look up presets, try choices, compare posts and saddle position, inspect compatible local library items. |

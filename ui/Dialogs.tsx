@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useMemo} from 'react'
+import {openFeedback} from './feedback/model'
 import {History,Bot,ArrowRight,Check,Info,Settings,ChevronRight,ClipboardCheck,BookOpen,FolderOpen,Plus,CircleCheck,AlertTriangle,CircleAlert,Undo,Bookmark,Trash2,RefreshCcw,Printer,Save,ArrowUpRight,ArrowLeftRight,Scan,ExternalLink,X,RotateCcw,Camera,Boxes,Tags,FilePlus2} from 'lucide-react'
 import {Doc,firstPrefs,Prefs,Scene,Solution,G,references,Unit,DimKey,Drawing,GuideOptions,Shop} from './types'
 import {fmt,compact,signed} from './math'
@@ -221,7 +222,7 @@ function Preferences(){
 }
 function Help(){
  const v=useV()
- return <ModalBox title="Working in Velodraft" foot={<><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>References</Button><Button onClick={()=>v.setModal('versions')}>What’s new</Button><Button onClick={()=>v.setModal('updates')}>App updates</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
+ return <ModalBox title="Working in Velodraft" foot={<><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>References</Button><Button onClick={()=>v.setModal('versions')}>What’s new</Button><Button onClick={()=>v.setModal('updates')}>App updates</Button><Button onClick={()=>openFeedback('inbox')}>My feedback</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
   <div className="pad stack">
    <div className="toolTips"><Button kind="subtle" icon={BookOpen} onClick={()=>v.setModal('finder')}>Find a tool · Ctrl+K</Button>{v.state.hasGuide&&<Button onClick={()=>rpc('guideBook').catch(v.problem)}>Framebuilder’s guide</Button>}</div>
     <h3>From design to drawing</h3>
@@ -229,7 +230,7 @@ function Help(){
    <p>Pick a measurement method in Geometry. Changing methods captures the current shape at full precision. Select a blue dimension to edit it, or turn on drag handles in Layers.</p>
    <p>Use Stays for tube shape, feed marks and bend rotations. In Notching, identify A and B before moving stock. Use the reference stripes on the clock, paper wrap and tracing collar.</p>
    <p>Compare your bike to an open-file reference or a snapshot. Changing a value recalculates the entire design, including the shop sheets.</p>
-   <table className="table"><tbody>{[['Ctrl + N / O','New / open'],['Ctrl + S','Save'],['Ctrl + Shift + S','Save as a copy'],['Ctrl + B','Browse a design folder'],['Ctrl + ,','Settings and shop backups'],['Ctrl + P','Export or preview PDF'],['Ctrl + Z / Y','Undo / redo'],['1 – 6','Switch workspaces'],['F / Ctrl + 0','Fit drawing'],['D / G','Dimensions / grid'],['M','Measure between points'],['Esc','Exit tool or close panel'],['Scroll / drag','Zoom / pan'],['Shift while dragging','0.1 mm increments']].map(([k,n])=><tr key={k}><td>{n}</td><td>{k}</td></tr>)}</tbody></table>
+   <table className="table"><tbody>{[['Ctrl + N / O','New / open'],['Ctrl + S','Save'],['Ctrl + Shift + S','Save as a copy'],['Ctrl + B','Browse a design folder'],['Ctrl + Shift + K','Capture feedback or write a note'],['Ctrl + ,','Settings and shop backups'],['Ctrl + P','Export or preview PDF'],['Ctrl + Z / Y','Undo / redo'],['1 – 6','Switch workspaces'],['F / Ctrl + 0','Fit drawing'],['D / G','Dimensions / grid'],['M','Measure between points'],['Esc','Exit tool or close panel'],['Scroll / drag','Zoom / pan'],['Shift while dragging','0.1 mm increments']].map(([k,n])=><tr key={k}><td>{n}</td><td>{k}</td></tr>)}</tbody></table>
   </div>
  </ModalBox>
 }

@@ -1,0 +1,7 @@
+{
+  "kinds": ["Bug", "Confusing", "Idea"],
+  "areas": ["Overview", "Design", "Stays", "Notching", "Fixture", "Fit", "Clearance", "Suspension", "Cable routing", "Fork builder", "Print & export", "Settings", "Help", "Projects", "AI access"],
+  "tools": ["Geometry", "Tubes", "Wheels", "Parts", "Finish", "Drawing", "Library", "Fit", "Top tube", "Down tube", "Head tube", "Seat tube", "Chainstay", "Seatstay", "Fork blade", "Mill setup", "Jig setup", "Other", "Updates", "New bike", "3D view", "Print packet", "Tube lengths", "Hardware", "Setup PDF", "Bender", "Stem comparison", "Component review"],
+  "states": ["New", "Needs details", "Reviewed", "Planned", "Fixed", "Verified", "Released", "Duplicate", "Reopened", "Closed"],
+  "maxPixels": 4000000, "maxBytes": 1572864, "days": 90
+}

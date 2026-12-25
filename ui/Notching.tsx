@@ -141,7 +141,7 @@ export function Notching(){
     </>}
    </div>
   </aside>}
-  <div className="shopspace notching">
+  <div className="shopspace notching" data-feedback-tube={id} data-feedback-end={cut&&!mode&&!dev?cut.selected.end:''}>
    <div className="shopbar">
     <WorkReveal/>{id&&<h2>{tubeLabel[id]}</h2>}<div className="grow"/>
     {only?<strong className="hfTitle">Square ends</strong>:<Segment value={tab} onChange={change} options={[['mill','Mill setup',Drill],['inspect','Check orientation',Eye],['wrap','Paper wrap',FileText],['guide','3D guide',Box]]}/>}

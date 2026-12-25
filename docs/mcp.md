@@ -1,8 +1,12 @@
 # Velodraft with a local AI assistant
 
-[RC22 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [58-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
+[RC23 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [60-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
 
-The optional server uses standard input and output. It uses the same geometry engine as the editor. There is no HTTP service. The Windows application and the server need to run as the same Windows account for sharing.
+The optional server uses standard input and output. It uses the same geometry engine as the editor. The MCP server has no HTTP listener. Only the desktop app contacts the private feedback service. The Windows application and the server need to run as the same Windows account for sharing.
+
+## Read only selected feedback
+
+A builder can open **Feedback → My feedback** and explicitly share up to 12 reports. A maintainer can also select incoming reports approved for AI. This uses a separate 30-minute selection. Bike sharing can stay off. The tools have no access to the private service, GitHub, unrelated drafts or receipt keys. See [feedback permissions](feedback.md#ask-an-ai-to-review-feedback) and [arguments](mcp-tools.md#list_feedback).
 
 ## Connect
 
@@ -18,7 +22,7 @@ codex mcp get velodraft
 
 Use a fresh Codex session after registration. Keep the executable at the registered location. If the entry is already in use by another server, inspect it before changing the configuration. [Codex MCP reference](https://developers.openai.com/codex/mcp/)
 
-For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh RC22 connection should identify version `1.0.0-rc.22` and return 58 tools including `trace_hood`, `trace_joint`, `hardware_fit`, `pivot_board`, `check_graph`, `pivot_bearings`, `rocker_study`, `shock_fit`, `arm_study`, `export_arm_guide` and `packet_review`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
+For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh RC23 connection should identify version `1.0.0-rc.23` and return 60 tools including `list_feedback`, `read_feedback`, `trace_hood`, `trace_joint`, `hardware_fit`, `pivot_board`, `check_graph`, `pivot_bearings`, `rocker_study`, `shock_fit`, `arm_study`, `export_arm_guide` and `packet_review`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
 
 For a first read-only test, ask the client to call `list_standards` with `{"category":"hub"}` and confirm Boost is listed. Then ask for `list_open_bikes`. An empty window list is expected until sharing is on. The [AI guide](ai-start.md) includes a complete example without a desktop window.
 
@@ -109,4 +113,4 @@ Use `tools/list` for the installed schemas. Check solver warnings, missing surfa
 
 For the pinned Stay Slayer and actual dropouts on a dummy axle, start with `stay_slayer` and `{"pinned":true,"rod":false}`. Enter the dimensions of the actual fixture. Check the reference, pivot, sides and holds for each pair. [See the workshop exercise](framebuilders-guide.md#topic-slayer).
 
-For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [RC22 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.
+For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [RC23 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.

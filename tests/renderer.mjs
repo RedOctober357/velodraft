@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 import path from 'node:path'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
-export async function renderer({kernel=false,width=1536,height=960,dir='.test-output',launch,engine='target/debug/engine.exe'}={}){
+export async function renderer({kernel=false,width=1536,height=960,scale=1,dir='.test-output',launch,engine='target/debug/engine.exe'}={}){
  await mkdir(dir,{recursive:true})
  const child=spawn(path.resolve(engine),[],{windowsHide:true,stdio:['pipe','pipe','inherit']})
  const lines=createInterface({input:child.stdout})
@@ -16,15 +16,16 @@ export async function renderer({kernel=false,width=1536,height=960,dir='.test-ou
  const call=(cmd,args={})=>new Promise((ok,no)=>{queue.push([ok,no]);child.stdin.write(JSON.stringify({cmd,args})+'\n')})
  const locations=[process.env.BROWSER_PATH,'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe','C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe']
  const browser=await chromium.launch({headless:true,executablePath:locations.find(f=>f&&existsSync(f))})
- const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1})
+ const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:scale})
  const errors=[]
  page.on('pageerror',e=>{console.error(e);errors.push(e.message)})
  page.on('console',m=>{if(['warning','error'].includes(m.type())){console.log(m.type(),m.text().slice(0,220));if(m.type()==='error')errors.push(m.text())}})
  const version=JSON.parse(await readFile('package.json','utf8')).version
  const memory={exports:[],launch,dir}
  await page.exposeFunction('testBridge',async(cmd,args)=>{
+   if(cmd.startsWith('feedback')&&memory.onFeedback)return memory.onFeedback(cmd,args)
    if(cmd.startsWith('update')&&cmd!=='update'&&memory.onUpdate)return memory.onUpdate(cmd,args)
-   if(cmd==='boot')return {version,mcpPath:memory.mcpPath,updated:memory.updated,recent:[],prefs:memory.prefs||{},hasExamples:!!memory.example,exercises:memory.example?[memory.example,memory.slider,...memory.exercises||[]].filter(Boolean).map(d=>d.name):[],hasGuide:!!memory.guide,launch:memory.launch,test:true,aiFolder:'AI projects'}
+   if(cmd==='boot')return {version,mcpPath:memory.mcpPath,updated:memory.updated,recent:[],prefs:memory.prefs||{},hasExamples:!!memory.example,exercises:memory.example?[memory.example,memory.slider,...memory.exercises||[]].filter(Boolean).map(d=>d.name):[],hasGuide:!!memory.guide,launch:memory.launch,test:!memory.checkStartup,aiFolder:'AI projects'}
    if(cmd==='export'){
     const out=path.join(dir,args.name+'.'+args.ext)
     await writeFile(out,Buffer.from(args.base64,'base64'));memory.exports.push(out);return out

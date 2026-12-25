@@ -16,6 +16,18 @@ Try Ctrl+K and search for "upside down", "die radius", "dropper",
 "bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
 The guide describes the example bikes. The tool uses your open design.
 
+REPORT A PROBLEM OR SUGGEST A CHANGE
+
+Press Ctrl+Shift+K while the issue is visible. Drag to capture. Add an
+arrow or box and cover private details. Text only skips the picture.
+Ctrl+Enter saves a local note. To send it, review the crop and text,
+then choose Send privately. There is no sign-in. AI review is optional.
+Open Feedback > My feedback for saved notes, receipts, status checks
+and reopening. Remove hosted content before deleting a receipt. Hosted
+notes and images are available for up to 90 days. See Quick start.pdf,
+pages 114 and 115, or the full guide at
+https://github.com/RedOctober357/velodraft/blob/main/docs/feedback.md
+
 APP UPDATES
 
 From RC22 onward, open Settings > App updates. Choose Check for updates,

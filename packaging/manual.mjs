@@ -72,7 +72,7 @@ try{
   const result=[]
   for(const el of document.querySelectorAll('section')){
    const footer=el.querySelector('footer')
-   const slack=el.getBoundingClientRect().bottom-footer.getBoundingClientRect().bottom-33
+   const slack=el.getBoundingClientRect().bottom-footer.getBoundingClientRect().bottom-parseFloat(getComputedStyle(el).paddingBottom)
    const first=el.querySelector('h1'),lines=first.offsetHeight/parseFloat(getComputedStyle(first).lineHeight)
    if(slack<-.5||el.scrollWidth>el.clientWidth+1||lines>(el.id==='home'?2.1:1.1))result.push([el.id,slack,lines])
   }

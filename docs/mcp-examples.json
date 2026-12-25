@@ -10,6 +10,12 @@
     }
   },
   "packet_review": {},
+  "list_feedback": {},
+  "read_feedback": {
+    "ticket": "<ticket from list_feedback>",
+    "id": "0123456789abcdef0123456789abcdef",
+    "includeImage": false
+  },
   "list_open_bikes": {},
   "read_open_bike": {
     "window": "<window from list_open_bikes>"

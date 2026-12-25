@@ -64,6 +64,9 @@ def check_archive(zip_path,scratch):
     print('Extracted package',test)
     assert test['result']=='ready' and test['data']['testReach']==454
     assert test['data']['serverPresent'] and test['data']['updateState']=='idle'
+    capture=test['data']['feedback']
+    assert capture['width']>=400 and capture['colors']>15 and capture['archive']>1000
+    assert not list((db/'Feedback'/'Notes').glob('*.json')) and not list((db/'Feedback'/'Sharing').glob('*.json'))
     assert abs(test['data']['stemFitStack']-46.2)<.001
     assert abs(test['data']['motionTravel']-139.865)<0.01 and test['data']['motionPages']>=5
     assert test['data']['hardwarePoints']==4 and test['data']['stepTriangles']>0

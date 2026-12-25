@@ -1,5 +1,6 @@
 // Capture the manual from the compiled UI, using the packaged practice bikes only.
 import {renderer} from '../tests/renderer.mjs'
+import {feedbackDesk,drag} from '../tests/feedback-desk.mjs'
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
 const dir='.test-output/manual'
@@ -46,6 +47,48 @@ try{
   console.log('Preparing',label)
   await open(files[0]);await f()
  }
+ await run('feedback',async()=>{
+  const panel=async name=>{
+   await p.mouse.move(1,1)
+   await p.evaluate(()=>document.fonts.ready)
+   await wait(220)
+   const b=await p.locator('.fbModal').boundingBox()
+   const clip={x:Math.floor(b.x-10),y:Math.floor(b.y-10),width:Math.ceil(b.width+20),height:Math.ceil(b.height+20)}
+   await p.screenshot({path:path.join(dir,name+'.png'),clip,animations:'disabled'})
+  }
+  const desk=feedbackDesk(r)
+  await click('Notching')
+  await choose('Notch tube','tt')
+  const card=p.locator('.setupCard').first()
+  await card.locator('.mill-art').waitFor()
+  await wait(440)
+  const a=await card.boundingBox(),c=await card.locator('.angleMain').boundingBox(),m=await card.locator('.millview').boundingBox()
+  const x=a.x+1,y=a.y+1,w=Math.floor(a.width-2),h=Math.round(m.y+m.height-y+6)
+  if(y+h>=915||w<300)throw Error('Check the mill setup before capture.')
+  await p.keyboard.press('Control+Shift+k')
+  await p.locator('.fbSnip canvas').waitFor()
+  await drag(p,'.fbSnip canvas',[x/1440,y/920],[(x+w)/1440,(y+h)/920])
+  await p.locator('.fbCanvasBox canvas').waitFor()
+  const pt=(x1,y1)=>[(x1-x)/w,(y1-y)/h]
+  await drag(p,'.fbCanvasBox canvas',pt(c.x-5,c.y-7),pt(c.x+c.width+6,c.y+c.height+6))
+  await click('Arrow',dialog)
+  await drag(p,'.fbCanvasBox canvas',[.56,.48],pt(c.x+c.width+8,c.y+c.height+8))
+  await click('Confusing',dialog)
+  await dialog.getByPlaceholder('Describe what you noticed…').fill('Can I make the tilt from square the large number on both ends of the tube?')
+  await dialog.getByLabel(/Could affect/).check()
+  await panel('feedback')
+  await click('Save on this PC',dialog)
+  await p.locator('.fbReceipt').waitFor()
+  const base={...Array.from(desk.local.values())[0].payload,image:null,priority:false}
+  desk.add({...base,kind:'Idea',note:'Show my favorite die first in the bender list.',context:{...base.context,area:'Stays',tool:'Bender',end:''}},{state:'Reviewed',ai:false,sent:true})
+  desk.add({...base,kind:'Bug',note:'The label covers the fork in my side view.',context:{...base.context,area:'Design',tool:'Drawing',end:''}},{state:'Released',ai:true,sent:true,release:base.version})
+  await click('My feedback',dialog)
+  await p.locator('.fbListRow').first().waitFor()
+  await dialog.getByRole('checkbox',{name:/Select VD-/}).first().check()
+  await panel('feedbackInbox')
+  await esc()
+  memory.onFeedback=null
+ })
  await run('release',async()=>{
   const panel=async name=>{
    await p.mouse.move(1,1)

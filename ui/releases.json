@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.0.0-rc.23",
+    "title": "Mark a screenshot and follow a fix",
+    "changes": [
+      "Press Ctrl+Shift+K or click Feedback. Crop the visible app, add a box or arrow and cover private details. Paste a snip or leave a text note. Your design stays open.",
+      "Save a note on this PC, export a report or review it before sending privately. No sign-in is needed. Flag anything that could affect a cut, setup or printed dimension.",
+      "Open My feedback to check a receipt, find the release with a fix or reopen an issue. You can remove hosted content separately from the copy on this PC.",
+      "Share selected notes and marked images with AI for up to 30 minutes. The new read-only feedback tools work with bike sharing off. Human-only submissions stay outside AI review."
+    ],
+    "print": "No geometry or print dimensions changed. If a report calls a setup into question, check the part and the measured drawing before cutting.",
+    "date": "2026-12-25"
+  },
+  {
     "version": "1.0.0-rc.22",
     "title": "Compare ENVE stems, connect your AI and update in place",
     "changes": [

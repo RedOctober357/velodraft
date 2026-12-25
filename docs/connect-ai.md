@@ -2,7 +2,7 @@
 
 Velodraft includes a small program called `velodraft-mcp.exe`. Your AI app starts it when needed. You can test the connection without sharing a drawing.
 
-**In RC22 or newer**, open **AI access off → Connect your AI**. Choose your AI app. Use **Copy path**, **Copy command** or **Copy JSON** for this computer. **Copy setup link** shares this public guide with another builder. The [one-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.22/Velodraft-Connect-your-AI.pdf) is easy to print or forward.
+**In RC22 or newer**, open **AI access off → Connect your AI**. Choose your AI app. Use **Copy path**, **Copy command** or **Copy JSON** for this computer. **Copy setup link** shares this public guide with another builder. The [one-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.23/Velodraft-Connect-your-AI.pdf) is easy to print or forward.
 
 ![Velodraft showing the local setup instructions and test prompt](images/connectAI.png)
 
@@ -69,6 +69,10 @@ Check that the AI actually used **list_standards**. You should see **148 mm**. T
 Only the windows you share appear in the list. Your AI app may send design data and notes to its provider. Workshop settings are optional. Turn sharing off when you're done.
 
 To try a change, ask for a preview and a proposal. **Review** it in Velodraft and accept or reject it. An accepted edit can be undone. Save separately when ready.
+
+## Review a note without sharing a bike
+
+In RC23 or later press **Ctrl+Shift+K** and choose **My feedback**. Select a local note, choose **Share selected with AI** and confirm. Copy the prompt into your AI app. It uses `list_feedback` and `read_feedback`. Use **Stop sharing** when finished. The selection expires after 30 minutes. [What an AI can read](https://github.com/RedOctober357/velodraft/blob/main/docs/feedback.md#ask-an-ai-to-review-feedback)
 
 ## If it doesn't connect
 

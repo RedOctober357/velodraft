@@ -5,6 +5,7 @@ import {FileResult,rpc} from './bridge'
 import {Button,IconButton,ModalBox} from './Controls'
 import {Panel,Page} from './types'
 import lessons from './lessons.json'
+import {openFeedback} from './feedback/model'
 import './finder.css'
 
 type Step=[string,string]
@@ -14,6 +15,8 @@ const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036
 const aliases:Record<string,string>={
  stemFit:'stem high rise hi rise hi-rise high-rise in route inroute aero road gravel 31.8 cockpit stack reach enve',
  connectAI:'mcp server setup install claude desktop codex chatgpt vscode copilot configure stdio',
+ feedback:'report bug screenshot capture snip highlight annotate feedback comment issue error confusing suggestion idea ctrl shift k',
+ feedbackInbox:'my feedback saved notes reports status fix follow up receipt maintainer private github share AI export ZIP',
  updates:'check for updates version upgrade install download release backup roll back zip',
  familiar:'bikecad shortcuts bikecad pro bcad workflow new to velodraft coming from bike cad file open import where familiar',
  hardwareFit:'dropouts attach socket plug spigot hood machined part yoke strato DSO 22 3d landing fit socket shoulder match yoke axis lock stay ends hooded engagement bore slip fit',
@@ -83,6 +86,8 @@ const actions=(v:Studio)=>{
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
   stemFit:['Compare stems',()=>dialog('stemFit')],connectAI:['Connect your AI',()=>dialog('connectAI')],
+  feedback:['Leave feedback',()=>{v.dismiss();requestAnimationFrame(()=>requestAnimationFrame(()=>openFeedback()))}],
+  feedbackInbox:['My feedback',()=>{v.dismiss();requestAnimationFrame(()=>openFeedback('inbox'))}],
   updates:['App updates',()=>dialog('updates')],
   familiar:['Open file',()=>{v.dismiss();void v.open()}],
   hardwareFit:['Hardware fit',()=>{stay('joints');v.setEnd('A');dialog('hardwareFit','find-stay/joints')}],

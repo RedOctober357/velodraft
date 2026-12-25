@@ -75,7 +75,7 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
  const Icon=Math.abs(s.tilt)<.005?ArrowRight:s.rise?ArrowUpRight:ArrowDownRight
  const swap=()=>v.setShop({angle:off?'included':'off'})
  if(p.issue)return <HeldEnd p={p}/>
- return <section className="shopcard setupCard">
+ return <section className="shopcard setupCard" data-feedback-setup={p.end}>
   <div className="setupTitle"><b className="endkey">{p.end}</b><h3>{receive(s.receiver)}{pass?' relief':''}</h3><span className="grow"/>
    {p.setups.length>1&&<Segment value={String(pass)} onChange={n=>setPass(+n)} label="Cutter pass" options={p.setups.map((s,i)=>[String(i),i?'Relief':'1st pass'] as const)}/>}
    {p.setups.length===1&&<span className="badge">End {p.end} · 1 pass</span>}
