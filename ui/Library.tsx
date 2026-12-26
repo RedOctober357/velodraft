@@ -124,12 +124,12 @@ export function LibraryDialog(){
  },[selected,doc,trialKey])
  const changes=useMemo(()=>proposed&&ready?[...inputDiff(doc,proposed.doc),...modelDelta(doc,proposed.doc)]:[],[proposed,doc,ready])
  const metrics=useMemo(()=>proposed?Object.keys(metricsList).filter(k=>Number.isFinite(v.m[k])&&Number.isFinite(proposed.s.m[k])&&Math.abs(proposed.s.m[k]-v.m[k])>=.005):[],[proposed,v.s])
- const apply=()=>{
+ const apply=async()=>{
    if(!ready||!proposed)return
    if(bike){
     const copy={...proposed.doc,name:selected.label+' copy'}
     v.dismiss();v.confirm(()=>void v.load({path:'',doc:copy},false).catch(v.problem))
-   }else{v.commit(proposed);v.dismiss();v.say('Applied '+selected.label+'. Undo restores the previous setup.','ok')}
+   }else if(await v.commit(proposed,true,doc)){v.dismiss();v.say('Applied '+selected.label+'. Undo restores the previous setup.','ok')}
  }
  const remove=async()=>{
    if(!selected)return

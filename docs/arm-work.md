@@ -1,6 +1,6 @@
 # Four moving tubes from the rack to the vise
 
-[Letter job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Moving-arm-job-Letter.pdf) · [A4 job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Moving-arm-job-A4.pdf) · [Stock CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Moving-arm-stock.csv) · [Design the arms](moving-arms.md) · [Guide pages 98–101](framebuilders-guide.md#topic-armrehearse)
+[Letter job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Moving-arm-job-Letter.pdf) · [A4 job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Moving-arm-job-A4.pdf) · [Stock CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Moving-arm-stock.csv) · [Design the arms](moving-arms.md) · [Guide pages 106–109](framebuilders-guide.md#topic-armrehearse)
 
 Open **Ctrl+K → Moving arm practice**, save a working copy and open **Suspension → Arms**. The example uses two AB tubes and two BC tubes. **D** means drive side and **N** means non-drive side. Each physical piece has its own job tag. Keep both joint letters and the side on the stock. All example dimensions below are in mm.
 
@@ -8,7 +8,7 @@ Open **Ctrl+K → Moving arm practice**, save a working copy and open **Suspensi
 
 ## Choose a length
 
-Open **Tubes → Tube lengths → BC · Non-drive**. Compare the front triangle and all four moving tubes. **Edit arm** takes you back to that exact tube.
+Open **Frame → Tubes → Tube lengths → BC · Non-drive**. Compare the front triangle and all four moving tubes. **Edit arm** takes you back to that exact tube.
 
 ![The combined length table with the non-drive BC reference](images/armLengths.png)
 

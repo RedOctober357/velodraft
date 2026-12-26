@@ -43,8 +43,8 @@ export function useProject(camera:Camera,w:number,h:number){
  return {basis,scale,center,project,zoom,reset,handlers,spin,changed:Math.abs(spin.yaw)+Math.abs(spin.pitch)>.03}
 }
 
-export function Viewer({camera,parts,markers=[],label,overlay,onRotate,orientation,ground=true,onSurface}:
- {camera:Camera,parts:Chunk[],markers?:Marker[],label:string,
+export function Viewer({camera,parts,markers=[],label,overlay,onRotate,orientation,ground=true,onSurface,sync=false}:
+ {camera:Camera,parts:Chunk[],markers?:Marker[],label:string,sync?:boolean,
   overlay?:(p:Project,w:number,h:number,scale:number,basis:Basis)=>React.ReactNode,onRotate?:(changed:boolean)=>void,orientation:string,ground?:boolean,onSurface?:(origin:V,toward:V)=>void}){
  const {el,w,h}=useBox(),ref=useRef<HTMLCanvasElement>(null)
  const api=useRef<ReturnType<typeof glScene>>(null)
@@ -93,12 +93,14 @@ export function Viewer({camera,parts,markers=[],label,overlay,onRotate,orientati
  },[mesh])
  useLayoutEffect(()=>{
    if(!ref.current||!api.current)return
-   let id=requestAnimationFrame(()=>{
+   const draw=()=>{
     mesh.center=view.center
     try{
      api.current?.draw({yaw:0,pitch:0,zoom:1,basis:matrix(basis),width:scale*dpi,depth:camera.depth||2000},false)
     }catch{setError(true)}
-   })
+   }
+   if(sync){draw();return}
+   const id=requestAnimationFrame(draw)
    return()=>cancelAnimationFrame(id)
  })
  useEffect(()=>{

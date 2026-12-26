@@ -93,7 +93,9 @@ pub fn preview(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
     let mut fields=json!({});
     let mut patch=json!({});
     if !choices.as_object().unwrap().is_empty(){patch["choices"]=choices.clone();}
-    if moved{
+    // A cockpit-driven constraint or a fixed pedal height must also be
+    // isolated when only the stem, bar or crank changes.
+    if moved||args["captureFrame"]==true && (g.front_mode!="stack" || g.bb_mode=="pedal" || g.rear_mode=="gap" || g.saddle_mode=="xy"){
         let rear=rot(s.p["rear"]);
         let head=rot(s.p["htTop"]);
         project::merge(&mut fields,&json!({

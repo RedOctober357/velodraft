@@ -2,7 +2,7 @@
 
 [Eight-page practice packet](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Axle-practice-Letter.pdf) · [Six spacer readings in CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.17/Axle-stacks.csv) · [Plate layout](rockers.md) · [Worked MCP input](../packaging/hardware-practice.json)
 
-Press **Ctrl+K**, search for **spacer**, then open **Hardware practice** under **Practice with a copy**. Choose **Suspension → Rockers → Axles & shims**. This Horst four-bar has two matching side plates with a bearing in each plate at D and C. Read the section as if you were behind the bike. Drive is on your right. Z starts at bike center and increases toward drive. The drawings retain the required positions even when a measured part comes up short.
+Press **Ctrl+K**, type **Hardware practice** and press **Enter**. Choose **Suspension → Rockers → Axles & shims**. This Horst four-bar has two matching side plates with a bearing in each plate at D and C. Read the section as if you were behind the bike. Drive is on your right. Z starts at bike center and increases toward drive. The drawings retain the required positions even when a measured part comes up short.
 
 ![A shifted boss needs different spacers at the two sides](images/axleFit.png)
 

@@ -16,7 +16,7 @@ export function selectedPart(doc:Doc,category:Family){
  }
  return {id,part,fields,changed:!!fields.length,label:category==='fork'&&doc.design.forkBuild?'Custom '+(doc.design.forkBuild.kind==='socket'?'socket crown':doc.design.forkBuild.kind):part?part.title+(fields.length?' · edited':''):'Custom'}
 }
-export const partTabs=['Cockpit','Seatpost','Saddle','Drivetrain','Dropouts','Fork','Headset','Brakes','Cargo','Cable guides','Weight'] as const
+export const partTabs=['Cockpit','Seatpost','Saddle','Drivetrain','Fork','Headset','Brakes','Cargo','Cable guides','Weight'] as const
 export function currentTab(topic:string){return (partTabs as readonly string[]).includes(topic)?topic:'Cockpit'}
 export function gearTeeth(value:string){return value.trim().split(/[\s\/,;–-]+/).map(x=>+x)}
 export const validCogs=(cogs:number[])=>cogs.length>0&&cogs.length<=20&&cogs.every((x,i)=>Number.isInteger(x)&&x>=5&&x<=120&&(!i||x>cogs[i-1]))

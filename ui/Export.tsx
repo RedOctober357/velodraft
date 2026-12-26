@@ -3,6 +3,8 @@ import {directionsFor,printerState} from './printers'
 import {PacketChanges} from './PacketChanges'
 import {PacketCheck} from './PacketCheck'
 import {PacketProof,PacketRecord,packetProof,packetLayout,copyLayout} from './print/changes'
+import {byFile,issueCards} from './floor/cards'
+import {journal} from './bench'
 import {rememberPacket} from './packetHistory'
 import {History} from 'lucide-react'
 import {wrapIssue} from './endStock'
@@ -174,6 +176,13 @@ export function Export(){
       const zip:Record<string,Uint8Array>={}
       out.forEach((page,i)=>zip['sheet-'+String(kind==='Pack'&&!one?i+1:pages.indexOf(page)+1).padStart(2,'0')+'.svg']=strToU8(sheetSvg(page)))
       path=await saveOutput(name,'zip',zipSync(zip,{level:5}))
+    }
+    if(path&&!preview&&v.path){
+      const refs=out.flatMap(q=>q.cardRefs||[])
+      if(refs.length){
+        const book=journal(v.prefs)
+        v.pref({book:{...book,issued:issueCards(book.issued||[],byFile(v.path||'',doc),refs,new Date().toISOString())}})
+      }
     }
     if(path&&record&&!preview&&(format==='pdf'||includeFiles)){
       try{rememberPacket(record)}catch{v.say('Saved. Open the PDF to compare later. This PC could not remember it.');return}

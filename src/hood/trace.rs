@@ -91,7 +91,7 @@ pub fn measure(g: &Geometry, input: &Value) -> Result<Value, String> {
     let (axis, at, up) = if g.slider_model == "fixed" {
         (0., 0., 0.)
     } else {
-        (g.slider_axis, g.slider_position, g.slider_lift)
+        (g.slider_axis, g.slider_position + g.slider_offset, g.slider_lift)
     };
     let x = center.dot(unit(axis)) - at;
     let y = center.dot(unit(axis).perp()) - up;

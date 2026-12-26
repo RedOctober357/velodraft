@@ -30,7 +30,7 @@ export function modelDatum(scene:Scene,mount:Mount,left:boolean){
  if(mount==='dropout'){
     const track=g.sliderModel!=='fixed'
     const a=track?g.sliderAxis:0
-    const start=track?add(s.p.rear,rot(pt(g.sliderPosition,g.sliderLift),a)):s.p.rear
+    const start=track?add(s.p.rear,rot(pt(g.sliderPosition+(g.sliderOffset||0),g.sliderLift),a)):s.p.rear
     return {start,a,z:g.hubWidth/2}
  }
  const id=left?'csL':'cs'

@@ -1,18 +1,24 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {ArrowRight,BookOpen,ChevronRight,FilePlus2,Search,X} from 'lucide-react'
+import {ArrowRight,BookOpen,ChevronRight,FilePlus2,PanelsTopLeft,Search,Wrench,X} from 'lucide-react'
 import {useV,Modal,Studio} from './studio'
 import {FileResult,rpc} from './bridge'
 import {Button,IconButton,ModalBox} from './Controls'
 import {Panel,Page} from './types'
 import lessons from './lessons.json'
 import {openFeedback} from './feedback/model'
+import {normalizeSearch,pageMatches,searchPages} from './searchPages'
 import './finder.css'
 
 type Step=[string,string]
 type Lesson=[string,string,string,string,Step,Step,Step,string]
-type Result={key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
+type Result={page?:boolean,key:string,title:string,category:string,label:string,alias:string,desc:string,extra?:Lesson,run:()=>void,button:string}
 const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ')
 const aliases:Record<string,string>={
+ rideSettings:'setup configure configurations frame lock unlocked different mullet mx fork sag copy wheels compare overlay',
+ frameHardware:'dropout dropouts slider insert sliders geared udh conventional dso strato paragon plug hood socket parts',
+ frameYoke:'yokes strato cobra bike fab supply plug socket parts',
+ floor:'full screen tube rotation animation flip 3d shop card qr code phone setup measurement logs actual bender bend order bridgeport',
+ phoneCards:'qr sheet scan mobile copy link phone read log measurement actual older changed stale',
  stemFit:'stem high rise hi rise hi-rise high-rise in route inroute aero road gravel 31.8 cockpit stack reach enve oneup generic',
  connectAI:'mcp server setup install claude desktop codex chatgpt vscode copilot configure stdio',
  feedback:'report bug screenshot capture snip highlight annotate feedback comment issue error confusing suggestion idea ctrl shift k',
@@ -85,6 +91,9 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  rideSettings:['Manage setups',()=>{panel('Geometry');dialog('rides','manage')}],
+  frameHardware:['Choose dropouts',()=>panel('Dropouts')],frameYoke:['Choose yoke',()=>panel('Yokes')],
+  floor:['Shop floor',()=>dialog('floor')],phoneCards:['Shop floor',()=>dialog('floor')],
   stemFit:['Compare stems',()=>dialog('stemFit')],connectAI:['Connect your AI',()=>dialog('connectAI')],
   feedback:['Leave feedback',()=>{v.dismiss();requestAnimationFrame(()=>requestAnimationFrame(()=>openFeedback()))}],
   feedbackInbox:['My feedback',()=>{v.dismiss();requestAnimationFrame(()=>openFeedback('inbox'))}],
@@ -105,7 +114,7 @@ const actions=(v:Studio)=>{
   forkJig:['Fork jig',()=>{page('Fork builder');v.setSub('find-fork/jig')}],
   forkBends:['Blade records',()=>{page('Fork builder');v.setSub('find-fork/bench')}],
   forkMarks:['Mark the pair',()=>{page('Fork builder');v.setSub('find-fork/marks')}],
-  frontFit:['Cockpit',()=>{panel('Parts');v.setTopic('Cockpit')}],routeSketch:['Route cables',()=>page('Cable routing')],
+  frontFit:['Geometry',()=>panel('Geometry')],routeSketch:['Route cables',()=>page('Cable routing')],
   tubeSections:['Section editor',()=>{
     const pick=v.page==='Stays'?v.stay:v.page==='Notching'?v.notch:v.id
     const id=(['tt','dt','st','brace','cs','ss','csL','ssL','fb','fbL'].includes(pick)&&v.s.tubes[pick])?pick:'st'
@@ -171,15 +180,15 @@ const actions=(v:Studio)=>{
  const add=(key:string,title:string,alias:string,label:string,desc:string,run:()=>void,button='Open tool')=>all.push({key,title,category:'More tools',label,alias,desc,run,button})
  add('versions','What’s new','updates patch notes changelog change log versions release history reprint updates build rc upgrades','Help  /  What’s new','Compare releases since your last build and check which old sheets to replace.',()=>dialog('versions'),'Show changelog')
  add('geo','Change the measurement method','reach stack front center top tube seat angle trail bb height drop horizontal geometry steering','Design  /  Geometry','Choose which measurements drive the drawing. Use the converted values to preserve the frame when switching pairs.',()=>panel('Geometry'))
- add('rails','Saddle rail layout','rail slide seatpost setback saddle contact fit point clamp tilt','Design  /  Parts  /  Saddle','Match the old fit point with a new saddle or seatpost. Enter the signed rail limits on the actual saddle before relying on the result.',()=>dialog('rails'),'Set up rails')
+ add('rails','Saddle rail layout','rail slide seatpost setback saddle contact fit point clamp tilt','Design  /  Components  /  Saddle','Match the old fit point with a new saddle or seatpost. Enter the signed rail limits on the actual saddle before relying on the result.',()=>dialog('rails'),'Set up rails')
  add('fit','Set the rider position','rider fit body leg inseam proportions hands saddle fit','Fit','Compare body dimensions, saddle and grip position on the current bike.',()=>page('Fit'))
  add('wheels','Lay out wheels and tires','erd spoke wheelset hub boost rims 32 tire bead seat','Design  /  Wheels','Set the bead seat diameter, actual tire size, axle and hub dimensions. Check both wheels separately.',()=>panel('Wheels'))
  add('library-parts','Browse the component library','parts standards preload saved favorites presets','Design  /  Library','Review dimensions before applying a component preset or saved part to the current bike.',()=>panel('Library'))
  add('br','Place a stay bridge','bridge hole seat chain rear tire fender mudguard','Stays  /  Bridge','Choose the stay pair and verify the actual attachment, tire gap and end profiles.',()=>stay('bridge'))
  add('fork-builder','Fork builder','rigid custom fork unicrown steerer crown blades segmented lugged socket cobra jig axle barrel length fork legs rake','Design  /  Fork builder','Lay out a rigid fork, check the tire and print the fork jig and blade drawings.',()=>page('Fork builder'))
  add('cable-editor','Cable routing','brake hoses cable shift wire guides ports line path draw dropper routing','Design  /  Cable routing','Place points on the bike and check the route through travel.',()=>page('Cable routing'))
- add('parts','Set up a drivetrain','gear crank 8 bolt cranks chainline chain ring cassette transmission eagle gx x0 xx wireless shift AXS Di2 derailleur cable wired XPLR','Design  /  Parts','Choose chainring and crank dimensions, then review ring clearance on the drive side.',()=>{panel('Parts');v.setTopic('Drivetrain')})
- add('cut-preview','Inspect cuts in 3D','mitered mitred joints fishmouth end view both ends 3d connection receiver tube edges show hide isolated assembly','Design  /  Tubes  /  Inspect cuts in 3D','Choose A or B, turn the cut and show its receiver. A held cut stays square until its geometry is resolved.',()=>{
+ add('parts','Set up a drivetrain','gear crank 8 bolt cranks chainline chain ring cassette transmission eagle gx x0 xx wireless shift AXS Di2 derailleur cable wired XPLR','Design  /  Components','Choose chainring and crank dimensions, then review ring clearance on the drive side.',()=>{panel('Parts');v.setTopic('Drivetrain')})
+ add('cut-preview','Inspect cuts in 3D','mitered mitred joints fishmouth end view both ends 3d connection receiver tube edges show hide isolated assembly','Frame  /  Tubes  /  Inspect cuts in 3D','Choose A or B, turn the cut and show its receiver. A held cut stays square until its geometry is resolved.',()=>{
     panel('Tubes')
     v.setId(v.s.tubes[v.id]&&(v.s.tubes[v.id].target_a||v.s.tubes[v.id].target_b)?v.id:v.g.topPresent?'tt':'st')
     v.setSub('tube-only');v.setView('spatial')
@@ -198,9 +207,9 @@ const actions=(v:Studio)=>{
  add('help','See keyboard shortcuts','keyboard hotkeys shortcuts commands','Help','Learn the drawing controls and shortcuts.',()=>dialog('help'))
  return all
 }
-function score(row:Result,q:string){
+function score(row:Result,q:string,includeText=true){
  if(!q)return 0
- const title=plain(row.title),alias=plain(row.alias+' '+row.button),label=plain(row.label),desc=plain(row.desc+' '+(row.extra?.slice(4).flat().join(' ')??''))
+ const title=plain(row.title),alias=plain(row.alias+' '+row.button),label=plain(row.label),desc=includeText?plain(row.desc+' '+(row.extra?.slice(4).flat().join(' ')??'')):''
  // Prefer an exact tool, button or destination over two words from
  // unrelated help text, such as suspension hardware and shock fit.
  const exact=(s:string)=>plain(s).replace(/\s+/g,' ').trim()===q
@@ -220,39 +229,81 @@ function score(row:Result,q:string){
 export function Finder(){
  const v=useV(),[query,search]=useState(''),[index,set]=useState(0)
  const input=useRef<HTMLInputElement>(null),menu=useRef<HTMLDivElement>(null)
- const normalized=plain(query).replace(/\s+/g,' ').trim()
- const tools=actions(v)
- const results=tools.map(row=>({row,weight:score(row,normalized)})).filter(x=>x.weight>=0).sort((a,b)=>b.weight-a.weight).map(x=>x.row)
- const selected=results[index],lesson=selected?.extra
- const change=(q:string)=>{search(q);set(0)}
- useEffect(()=>{input.current?.focus()},[])
- useEffect(()=>{menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})},[index,normalized])
- const exercise=({hardwareTop:'Hood practice',hardwareFit:'Hood practice',hardwareEnds:'Socket practice',armRehearse:'Moving arm practice',armLengths:'Moving arm practice',armStock:'Moving arm practice',armJob:'Moving arm practice',movingArms:'Moving arm practice',armBends:'Moving arm practice',armEnds:'Moving arm practice',armGuides:'Moving arm practice',raceFit:'Hardware practice',axleFit:'Hardware practice',threadFit:'Hardware practice',rockerWindow:'Rocker practice',pivotBoard:'Horst practice',pivotMeasure:'Horst practice',traceGraph:'Horst practice',shockFit:'Rocker practice',rockerPair:'Rocker practice',rockerStack:'Rocker practice',bearingStudy:'Rocker practice',packetCheck:'Rocker practice',forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
+ const [guides,showGuides]=useState(false)
  const files=v.state.exercises??['Pine Ridge 29','Slider practice']
  const practice=async(exercise:string)=>{
     try{const f=await rpc<FileResult>('practice',{exercise});v.launch(f)}catch(e){v.problem(e)}
  }
+ const normalized=normalizeSearch(query)
+ const tools=actions(v)
+ const ranked=(full:boolean)=>tools.map(row=>({row,weight:score(row,normalized,full)})).filter(x=>x.weight>=0).sort((a,b)=>b.weight-a.weight).map(x=>x.row)
+ const pages=guides?[]:pageMatches(searchPages(v),normalized)
+ const replaced=new Set(pages.flatMap(p=>p.replaces))
+ const rigidOnly=['cs','ss','br','slider','flange','hardwareTop','hardwareEnds','hardwareFit','hardwarePoints','traceJoint','traceHood','frameYoke','pairs','installed','feed','bend','relief','joints','gap','stay-pdf','slayer']
+ const seen=new Set<string>()
+ const linked=ranked(guides).filter(r=>{
+    if(guides)return true
+    if(replaced.has(r.key)||v.doc.design.linkage&&rigidOnly.includes(r.key))return false
+    if(!v.doc.design.linkage&&['armJob','armStock','armLengths','armRehearse'].includes(r.key))return false
+    if(!normalized&&!['new','library','rideSettings','sag','lengths','versions','updates','setup'].includes(r.key))return false
+    const target=r.button==='Open tool'?r.key:r.button
+    if(seen.has(target))return false
+    seen.add(target);return true
+ })
+ const examples:Result[]=guides||!v.state.hasExamples?[]:files.filter(name=>normalizeSearch(name).includes(normalized)).map((name,i)=>({
+   key:'example-'+i,title:name,category:'Examples',label:'Practice with a copy',alias:'',desc:'',button:'Open example',run:()=>practice(name)
+ }))
+ const results:Result[]=[
+   ...pages.map(p=>({...p,page:true,category:'Pages',button:'Open page'})),
+   ...linked,...examples
+ ]
+ const selected=results[index],lesson=selected?.extra
+ const change=(q:string)=>{search(q);set(0);menu.current?.scrollTo(0,0)}
+ const display=(guide:boolean,q=query)=>{showGuides(guide);change(q);input.current?.focus()}
+ const open=(r:Result)=>{if(!guides&&r.key==='familiar')display(true,'Task shortcuts');else r.run()}
+ useEffect(()=>{input.current?.focus()},[])
+ useEffect(()=>{
+    if(!index)menu.current?.scrollTo(0,0)
+    else menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})
+ },[index,normalized,guides])
+ const exercise=({hardwareTop:'Hood practice',hardwareFit:'Hood practice',hardwareEnds:'Socket practice',armRehearse:'Moving arm practice',armLengths:'Moving arm practice',armStock:'Moving arm practice',armJob:'Moving arm practice',movingArms:'Moving arm practice',armBends:'Moving arm practice',armEnds:'Moving arm practice',armGuides:'Moving arm practice',raceFit:'Hardware practice',axleFit:'Hardware practice',threadFit:'Hardware practice',rockerWindow:'Rocker practice',pivotBoard:'Horst practice',pivotMeasure:'Horst practice',traceGraph:'Horst practice',shockFit:'Rocker practice',rockerPair:'Rocker practice',rockerStack:'Rocker practice',bearingStudy:'Rocker practice',packetCheck:'Rocker practice',forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
  const onKey=(e:React.KeyboardEvent)=>{
-   if(!results.length)return
+   if(!results.length||e.nativeEvent.isComposing)return
    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
      set(i=>(i+(e.key==='ArrowDown'?1:-1)+results.length)%results.length)
-   }else if(e.key==='Enter'&&e.target===input.current&&selected)selected.run()
+   }else if(e.key==='Enter'&&e.target===input.current&&selected)open(selected)
    else return
    e.preventDefault()
  }
- return <ModalBox title="Find a tool" tag="Workshop guide   /   Ctrl + K" extra="finderBox" foot={<>
-  {v.state.hasGuide&&<Button icon={BookOpen} onClick={()=>rpc('guideBook').catch(v.problem)}>Open PDF guide</Button>}
+ return <ModalBox title={guides?'Guides & examples':'Find a page or tool'} tag="Ctrl + K" extra={guides?'finderBox':'finderBox finderQuick'} foot={<>
+  <Button icon={guides?PanelsTopLeft:BookOpen} onClick={()=>display(!guides)}>{guides?'Pages & tools':'Guides & examples'}</Button>
+  {guides&&v.state.hasGuide&&<Button icon={BookOpen} onClick={()=>rpc('guideBook').catch(v.problem)}>Open PDF guide</Button>}
   <div className="grow"/>
   <Button onClick={v.dismiss}>Cancel</Button>
-  {selected&&<Button kind="primary" onClick={selected.run}>{selected.button}<ArrowRight size={15}/></Button>}
+  {selected&&<Button kind="primary" onClick={()=>open(selected)}>{!guides&&selected.key==='familiar'?'Show shortcuts':selected.button}<ArrowRight size={15}/></Button>}
  </>}>
  <div className="finderTop">
-  <Search size={18}/><input type="text" aria-label="Search tools and instructions" ref={input} placeholder="Try “bend start”, “upside down” or “OneUp”" value={query} onChange={e=>change(e.target.value)} onKeyDown={onKey} role="combobox" aria-controls="toolList" aria-expanded="true" aria-autocomplete="list" aria-activedescendant={selected?'found-'+selected.key:undefined}/>
-  {!query&&<button className="finderMap" onClick={()=>{change('Task shortcuts');input.current?.focus()}}>Task shortcuts <ArrowRight size={13}/></button>}
+  <Search size={18}/><input type="text" aria-label="Search tools and instructions" ref={input} placeholder={guides?'Try “upside down” or “bend start”':'Search pages and tools, e.g. “dropout”'} value={query} onChange={e=>change(e.target.value)} onKeyDown={onKey} role="combobox" aria-controls="toolList" aria-expanded={!!selected} aria-autocomplete="list" aria-activedescendant={selected?'found-'+selected.key:undefined}/>
+  {!query&&<button className="finderMap" onClick={()=>display(true,'Task shortcuts')}>Task shortcuts <ArrowRight size={13}/></button>}
   {query&&<IconButton title="Clear search" icon={X} onClick={()=>{change('');input.current?.focus()}}/>}
-  <span aria-live="polite">{results.length} {results.length===1?'tool':'tools'}</span>
+  <span aria-live="polite">{results.length} {results.length===1?'result':'results'}</span>
  </div>
- {selected?<div className="finderGrid">
+ {selected?!guides?<div id="toolList" role="listbox" aria-label="Pages and tools" className="scroll toolList quickList" ref={menu} onKeyDown={onKey}>
+    {results.map((r,i)=>{
+      const example=r.key.startsWith('example-')
+      const Icon=r.page?PanelsTopLeft:example?FilePlus2:r.key==='familiar'?BookOpen:Wrench
+      const name=r.page||example||r.button==='Open tool'||r.key==='familiar'?r.title:r.button
+      const path=r.label.split(/\s+\/\s+/).join(' → ')
+      return <React.Fragment key={r.key}>
+       {(i===0||!!r.page!==!!results[i-1].page||example&&!results[i-1].key.startsWith('example-'))&&<div className="groupName" role="presentation">{r.page?'Pages':example?'Examples':'Tools'}</div>}
+       <button role="option" id={'found-'+r.key} aria-selected={i===index} tabIndex={-1} onClick={()=>open(r)}>
+         <Icon size={17} aria-hidden/>
+         <span className="quickTitle"><b>{name}</b>{r.page&&r.desc&&<small>{r.desc}</small>}</span>
+         <span className="quickPath">{path}</span><ArrowRight size={15} aria-hidden/>
+       </button>
+      </React.Fragment>
+    })}
+ </div>:<div className="finderGrid">
     <div id="toolList" role="listbox" aria-label="Matching tools" className="scroll toolList" ref={menu} onKeyDown={onKey}>
      {results.map((r,i)=><React.Fragment key={r.key}>
       {(!normalized&&r.category!==results[i-1]?.category)&&<div className="groupName">{r.category}</div>}
@@ -284,7 +335,8 @@ export function Finder(){
      {v.state.hasExamples&&selected.key!=='familiar'&&<div className="finderPractice"><span>Practice with a copy</span>
      {[...new Set([exercise,...files])].filter(file=>files.includes(file)).map(file=><button key={file} className="textlink" onClick={()=>practice(file)}><FilePlus2 size={15}/>{file}</button>)}</div>}
     </article>
-  </div>:<div className="finderEmpty"><Search size={27}/><h3>No matching tools</h3><p>Try a shorter phrase or choose one of these topics.</p>
+  </div>:<div className="finderEmpty"><Search size={27}/><h3>No matching tools</h3><p>Try a shorter phrase{!guides&&' or search the guides for instructions'}.</p>
+   {!guides&&<Button icon={BookOpen} onClick={()=>display(true)}>Search guides</Button>}
    <div>{['Die radius','Notch','Dropper','Print'].map(q=><Button key={q} onClick={()=>{change(q);input.current?.focus()}}>{q}</Button>)}</div></div>}
  </ModalBox>
 }

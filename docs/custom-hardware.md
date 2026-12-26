@@ -69,12 +69,12 @@ In **Hardware fit**, **1:1 check** prints the current trial without applying it.
 
 | Example | Letter | A4 |
 |---|---|---|
-| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Hood-check-A4.pdf) |
-| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Socket-check-A4.pdf) |
+| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Hood-check-A4.pdf) |
+| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Socket-check-A4.pdf) |
 
 ## Try the fitted examples
 
-1. Press **Ctrl+K** and type **hardware fit**. Open **Hood practice** under **Practice with a copy**. Save a working copy with **Ctrl+Shift+S**. Both example bikes have bent seatstays on a shared hood. Their 36 mm hood and 40 mm BB bore are synthetic training geometry.
+1. Press **Ctrl+K**, type **Hood practice** and press **Enter**. Save a working copy with **Ctrl+Shift+S**. Both example bikes have bent seatstays on a shared hood. Their 36 mm hood and 40 mm BB bore are synthetic training geometry.
 2. Open **Hardware fit → Seatstay A → 3D landing**. Click the green area. Change **Angle on hood** to move around the radius or **Landing out from hub** to move across the width. The dropout body stays put. On the **Map** view you can also drag C or S, or click on the unrolled surface.
 3. Read **Footprint**, the edge and arc margins and the gap to the other stay. Set your required **Minimum edge margin**. **Find a centered landing** searches for a better minimum clearance while holding the other stay fixed. Check both stays again. This search is not a guarantee of a global optimum.
 4. Choose **Chainstay A → Match yoke axis**. With the yoke locked to the BB and its axis fixed, the solver moves the dropout landing while retaining the bend schedule. If the fixed axis misses the usable pad, revise the hardware position or bends. Centering the footprint and matching a fixed yoke are different trials.

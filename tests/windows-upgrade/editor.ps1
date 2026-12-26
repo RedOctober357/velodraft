@@ -77,7 +77,21 @@ if ($Step -eq 'Remember' -or $Step -eq 'Check') {
     Invoke-EditorButton 'Reprint changes' 50
     Invoke-EditorButton 'On this PC'
     $memory=(Get-EditorControl 'Remember saved packets').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
-    $null=Get-EditorControl 'No sheets changed' 30
+    if ($Step -eq 'Check' -and $Value -eq '1.1.0') {
+        # On the Pine Ridge test bike only the down tube has two passes at one end.
+        # Its A1/A2 labels require a new page plus the packet cover and checklist.
+        $null=Get-EditorControl 'Jump to Insert p. 20 · Mill · Down tube' 30
+        $isButton=[System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+            [System.Windows.Automation.ControlType]::Button)
+        $buttons=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,$isButton)
+        $changed=@($buttons | ForEach-Object {$_.Current.Name} | Where-Object {$_.StartsWith('Jump to Insert p.')})
+        $expected=@('Jump to Insert p. 1 · Workshop packet','Jump to Insert p. 2 · Bench checklist','Jump to Insert p. 20 · Mill · Down tube')
+        if (($changed -join '|') -ne ($expected -join '|')) {throw "Unexpected 1.1.0 replacement sheets $changed"}
+        Write-Output 'Only the cover, checklist and two-pass mill sheet need replacement.'
+    } else {
+        $null=Get-EditorControl 'No sheets changed' 30
+    }
     if ($Step -eq 'Remember') {
         if ($memory.Current.ToggleState -ne 'On') {throw 'Unexpected initial preference'}
         $memory.Toggle()

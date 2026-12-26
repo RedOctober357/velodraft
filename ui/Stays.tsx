@@ -256,6 +256,7 @@ export function Stays(){
      <Button kind="primary" icon={Printer} disabled={!(id.startsWith('cs')?g.enableCSBridge:g.enableSSBridge)} onClick={()=>{v.setSub('Bridges');v.setModal('export')}}>Bridge PDF</Button>
    </>:<><Segment value={view} options={[['both','Both views'],['side','Side'],['plan','Top'],['installed','Installed']]} onChange={project}/>
    {view==='installed'?<WorkPrint what="Rear" label="Rear PDF"/>:<>
+     <IconButton title="Shop floor" icon={Route} onClick={()=>v.setModal('floor')}/>
      <IconButton title="Open Stay Slayer" icon={ScanLine} onClick={()=>v.setModal('slayer')}/>
      <IconButton title="Show opposite stay" active={pairOn} icon={Layers3} onClick={()=>flip(!pairOn)}/>
      <WorkPrint what="Stays" label="Stay PDF"/>

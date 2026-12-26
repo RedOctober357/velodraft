@@ -124,7 +124,7 @@ export function ForkPicker(){
    {model.forkMaxEdge>0&&<Stat label="Max tire edge OD" n={model.forkMaxEdge}/>}
    {error&&<Hint warning>{error}</Hint>}
    {notes.map((n,i)=><Hint key={i} warning>{n.text}</Hint>)}
-   {frontAction(frontMatch(model))&&<small>Apply the fork, then review the suggested front hardware under Parts.</small>}
+   {frontAction(frontMatch(model))&&<small>Apply the fork, then review the suggested front hardware under Components.</small>}
    {tag?<button className="source" onClick={()=>{v.setSub(sel.source!);v.setModal('sources')}}><Info size={14}/>{tag.title}</button>:null}
    <small>Trial values use the preset sag. Verify year, wheel, tire limits, crown clearance and actual hardware. Finish is illustrative.</small>
   </div>

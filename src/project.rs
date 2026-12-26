@@ -123,7 +123,8 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=10)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
+    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=11)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
+    if raw["version"]==11 && !raw["setups"].is_object(){return Err("Missing the riding setups in this v11 drawing.".into())}
     if raw["version"]==10 && !(raw["design"]["g"]["stemReach"].as_f64().is_some_and(|n|n>0.)
         &&raw["design"]["g"]["stemStack"].is_number()){
         return Err("Missing the stem reach or stack in this v10 drawing.".into())
@@ -195,7 +196,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if raw["version"]==8 && design.version()<8 {
         return Err("Missing moving tube stock number in the v8 drawing.".into())
     }
-    doc["version"]=json!(design.version());
+    doc["version"]=json!(if doc.get("setups").is_some(){11}else{design.version()});
     doc["design"]=json!(design);
     let defaults=style();
     for (k,sample) in defaults.as_object().unwrap(){
@@ -214,6 +215,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if !doc["sourceWarnings"].is_array() || !doc["drawing"]["marks"].is_array() || !doc["hardware"].is_object(){
         return Err("Check project annotations and component information.".into())
     }
+    crate::setups::check(&doc)?;
     check_drawing(&doc["drawing"])?;
     crate::reference_mesh::verify(&doc["drawing"])?;
     Ok(doc)
@@ -261,6 +263,28 @@ pub fn constraint_patch(s:&Solved,changes:&Value)->Result<Value,String>{
 
 
 pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
+    if let Some(part)=patch.get("framePart"){
+        if patch.as_object().unwrap().len()!=1{return Err("Apply one frame part at a time, separate from other edits.".into())}
+        return crate::rear_parts::select(previous,part);
+    }
+    let mut doc=crate::setups::update(previous,patch)?;
+    // Leave a selected model identifiable while the builder refines its fit.
+    // A different body or a different yoke layout is a new custom part.
+    let before=&previous["design"]["g"];
+    let after=&doc["design"]["g"];
+    let changed=["sliderModel","dropoutType"].iter().any(|k|before[*k]!=after[*k]);
+    let changed_yoke=after["yoke"]!=before["yoke"]||after["yokeDs"]!=before["yokeDs"];
+    if !changed && (before["sliderTravel"]!=after["sliderTravel"] || before["sliderOffset"]!=after["sliderOffset"]) {
+        crate::inserts::validate_window(&doc)?;
+    }
+    if changed{
+        crate::rear_parts::clear(&mut doc,"dropout");
+        doc["design"]["g"]["sliderOffset"]=json!(0.);
+    }
+    if changed_yoke{crate::rear_parts::clear(&mut doc,"yoke")}
+    Ok(doc)
+}
+pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){

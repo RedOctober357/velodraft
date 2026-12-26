@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.0.1"
+    "version": "1.1.0"
   },
   "inputs": {
     "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
@@ -433,6 +433,92 @@
       {
         "id": "m6200",
         "title": "Deore FC-M6200 · 55 mm"
+      }
+    ],
+    "dropout": [
+      {
+        "id": "dso22",
+        "title": "DSO-22"
+      },
+      {
+        "id": "ds0001",
+        "title": "DS0001 · Flanged Ti"
+      },
+      {
+        "id": "ds1001",
+        "title": "DS1001 · Flanged 19 SS"
+      },
+      {
+        "id": "ds1007",
+        "title": "DS1007 · Flanged 25 SS"
+      },
+      {
+        "id": "ds0004",
+        "title": "DS0004 · Flat Ti"
+      },
+      {
+        "id": "ds1004",
+        "title": "DS1004 · Flat SS"
+      },
+      {
+        "id": "vgs",
+        "title": "VGS · ISO, geared"
+      },
+      {
+        "id": "vgs-pm",
+        "title": "VGS · Post, no hanger"
+      },
+      {
+        "id": "vgs-7005",
+        "title": "VGS 7005 · ISO plate"
+      },
+      {
+        "id": "c4043",
+        "title": "C4043 · Modular"
+      },
+      {
+        "id": "lr29a2",
+        "title": "LR29A-2 · Cast"
+      },
+      {
+        "id": "tange-lr26",
+        "title": "Tange LR26-A-1"
+      },
+      {
+        "id": "ogq",
+        "title": "OGQ · Flat mount"
+      },
+      {
+        "id": "bkc1",
+        "title": "BKC-1"
+      },
+      {
+        "id": "bkc2",
+        "title": "BKC-2"
+      },
+      {
+        "id": "fish14",
+        "title": "Fish Head · BMX 14"
+      },
+      {
+        "id": "fish16",
+        "title": "Fish Head · DJ 16"
+      },
+      {
+        "id": "c82",
+        "title": "RD-C82 · UDH"
+      },
+      {
+        "id": "c101",
+        "title": "RD-C101 · UDH flat"
+      },
+      {
+        "id": "x12",
+        "title": "X-12"
+      },
+      {
+        "id": "udh",
+        "title": "UDH interface"
       }
     ],
     "fork": [
@@ -1496,6 +1582,72 @@
         "id": "26-fat",
         "title": "26″ × 4.8"
       }
+    ],
+    "yoke": [
+      {
+        "id": "strato-mtb-bsa",
+        "title": "MTB · BSA"
+      },
+      {
+        "id": "strato-mtb-t47",
+        "title": "MTB · T47"
+      },
+      {
+        "id": "strato-gravel-bsa",
+        "title": "Gravel · BSA"
+      },
+      {
+        "id": "strato-gravel-t47",
+        "title": "Gravel · T47"
+      },
+      {
+        "id": "jb38",
+        "title": "JB38 V6 · 38.1"
+      },
+      {
+        "id": "jb47",
+        "title": "JB47 V2 · T47"
+      },
+      {
+        "id": "jbypm3019",
+        "title": "JBYPM3019 · Plate"
+      },
+      {
+        "id": "jbypm3022",
+        "title": "JBYPM3022 · Plate"
+      },
+      {
+        "id": "cobra-v9",
+        "title": "Sidewinder V9"
+      },
+      {
+        "id": "cobra-v10",
+        "title": "Sidewinder V10 · Ti"
+      },
+      {
+        "id": "cobra-v11",
+        "title": "Sidewinder V11 · Ti"
+      },
+      {
+        "id": "cobra-v12",
+        "title": "Sidewinder V12"
+      },
+      {
+        "id": "cobra-v16",
+        "title": "Sidewinder V16 · Gravel"
+      },
+      {
+        "id": "cobra-v17",
+        "title": "Sidewinder V17 · Gravel"
+      },
+      {
+        "id": "cobra-v18",
+        "title": "Sidewinder V18 · Gravel"
+      },
+      {
+        "id": "cobra-v19",
+        "title": "Sidewinder V19"
+      }
     ]
   },
   "example": {
@@ -1787,6 +1939,7 @@
       "sliderAxis": 0.0,
       "sliderLift": 0.0,
       "sliderModel": "fixed",
+      "sliderOffset": 0.0,
       "sliderPosition": 0.0,
       "sliderTravel": 20.0,
       "slotDia": 5.0,

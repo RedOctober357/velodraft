@@ -13,7 +13,7 @@ import {Pattern,Setup,TubeModel,Scene,profile,Tube,V,shortName} from './types'
 import {useV} from './studio'
 import {Hint,Button,IconButton,Segment,Metric,Stat} from './Controls'
 import {pt,polar,fmt,signed,compact,cos,sin,linePath,clock,mid,rad,times,off} from './math'
-import {hasCutter,sawSize,sawRange,sawNote,receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,doubleWord,faceCue,clockAt,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
+import {hasCutter,sawSize,sawRange,sawNote,receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,doubleWord,faceCue,clockAt,passCode,passReceiver,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
 
 const blue='#2066da',orange='#d55c19',metal='#394f68'
 export function ClockFace({pat:p,setup:s,tip=false,faces=false}:{pat:Pattern,setup:Setup,tip?:boolean,faces?:boolean}){
@@ -76,8 +76,8 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
  const swap=()=>v.setShop({angle:off?'included':'off'})
  if(p.issue)return <HeldEnd p={p}/>
  return <section className="shopcard setupCard" data-feedback-setup={p.end}>
-  <div className="setupTitle"><b className="endkey">{p.end}</b><h3>{receive(s.receiver)}{pass?' relief':''}</h3><span className="grow"/>
-   {p.setups.length>1&&<Segment value={String(pass)} onChange={n=>setPass(+n)} label="Cutter pass" options={p.setups.map((s,i)=>[String(i),i?'Relief':'1st pass'] as const)}/>}
+  <div className="setupTitle"><b className="endkey">{passCode(p,pass)}</b><h3>{passReceiver(p,pass)}</h3><span className="grow"/>
+   {p.setups.length>1&&<Segment value={String(pass)} onChange={n=>setPass(+n)} label="Cutter pass" options={p.setups.map((s,i)=>[String(i),passCode(p,i)+' · '+passReceiver(p,i)] as const)}/>}
    {p.setups.length===1&&<span className="badge">End {p.end} · 1 pass</span>}
   </div>
   {!hasCutter(p,s)?<ProfileOnly p={p} s={s}/>:<>
@@ -107,7 +107,7 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
    <span>{materialToAxis(p,s,'joint')}</span>
   </div>
   {!p.issue&&(s.shaped||p.approximation)&&<div className="notice"><TriangleAlert size={14}/><span>{sawNote(p,s)} {p.approximation?'Local section estimate. Verify on the actual part.':'Check the wrap.'}</span></div>}
-  {p.setups.length>1&&p.setups.every(r=>hasCutter(p,r))&&<div className="passNote"><ArrowRightLeft size={14}/>{!pass?<>Two cuts at {p.end}. Check the {receive(p.setups[1].receiver).toLowerCase()} relief next.</>:<>Same end. Roll {turnWords(s.stripe-p.setups[0].stripe)} from the first pass.</>}</div>}
+  {p.setups.length>1&&p.setups.every(r=>hasCutter(p,r))&&<div className="passNote"><ArrowRightLeft size={14}/>{!pass?<>Next at this end · {passCode(p,1)} · {passReceiver(p,1)}.</>:<>Same end. Roll {turnWords(s.stripe-p.setups[0].stripe)} from {passCode(p,0)}.</>}</div>}
   </>}
  </section>
 }

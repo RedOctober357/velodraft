@@ -135,11 +135,11 @@ export function SectionEditor({offer}:{offer?:TubeOffer}){
    if(!preview||disabled||save&&(!alias||duplicate))return
    setPending(true)
    try{
+     if(apply&&!await v.commit(preview,true,doc))return
      if(save){
        const values=strip(profile(preview.doc.design,id))
        v.pref({parts:[{category:'Tube stock',name:alias,patch:{tubes:{[key]:values}}},...prefs.parts]})
      }
-     if(apply)v.commit(preview)
      if(offer)await v.removeProposal()
      else v.dismiss()
      v.say((save?'Saved to My tube stock. ':'')+(apply?'Profile applied. Bends retained.':'Drawing unchanged.'),'ok')

@@ -36,3 +36,21 @@
 .familiarTools svg{color:var(--blue)}
 .familiarTools button:hover,.finderMap:hover{background:var(--tint);border-color:var(--blue)}
 @media(max-width:760px){.familiarTools{grid-template-columns:1fr}}
+
+.modal.finderQuick{width:min(720px,95vw)}
+.finderQuick>.modalBody{height:min(552px,calc(93vh - 148px))}
+.finderQuick .finderTop{background:var(--paper);padding-inline:23px}
+.finderQuick .finderTop input{min-width:100px}
+.toolList.quickList{border:0;background:var(--base);padding:10px 14px 15px}
+.quickList .groupName{padding-left:12px}
+.quickList button{align-items:center;gap:13px;padding:12px;font-size:13px}
+.quickList button svg:first-child{opacity:1;color:var(--muted)}
+.quickList button[aria-selected=true] svg:first-child,.quickList button:hover svg{color:var(--blue);opacity:1}
+.quickTitle{flex:1;display:flex;flex-direction:column;gap:2px}
+.quickTitle b{font-weight:600}
+.quickTitle small,.quickPath{font-size:12px;font-weight:450;color:var(--muted);line-height:1.45}
+.quickPath{max-width:47%;text-align:right}
+.quickList [aria-selected=true] .quickPath{color:var(--blue)}
+@media(max-width:680px){.finderTop .finderMap{display:none}.quickList button{padding:9px;gap:8px}.quickPath{max-width:40%}}
+.workspace .finderTop input:focus-visible{outline:none}
+.finderTop:focus-within{box-shadow:inset 0 -2px var(--blue)}

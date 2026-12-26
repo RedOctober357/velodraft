@@ -9,6 +9,7 @@ import {xyz} from '../linkage/model'
 import {V,Pattern,TubeModel,Scene,activeIds,shopName} from '../types'
 import {add,sub,mul,len,pt,mid,unit,off,dist,cos,sin,clamp,O,fmt,compact} from '../math'
 import {asBuilt,X,Y,Z,axisCamera,Shell,member,transform,turn,Basis,fromBasis,color} from './model'
+import {slideGeometry,sliderMesh} from './sliderBody'
 import {rearHardware,visualContour} from './stayHardware'
 import {references} from './reference'
 import {wheel,fork,controls,steer,identity,crankset,annulus,pipe} from './parts'
@@ -162,8 +163,10 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
      const z=(suffix?-1:1)*(g.hubWidth/2+3)
      const center=off(p.rear,0,0,z)
      if(!custom('dropout',suffix)){
-        annulus(shell,p.rear,g.rearAxle/2+9,g.rearAxle/2,z,6,k.accent,identity,40)
-        for(const pair of ['cs','ss'])rearHardware(shell,scene,pair+suffix,'A',center,6,k.accent)
+        const slide=slideGeometry(scene)
+        const start=slide?sliderMesh(shell,slide,scene,suffix?-1:1):center
+        if(!slide)annulus(shell,p.rear,g.rearAxle/2+9,g.rearAxle/2,z,6,k.accent,identity,40)
+        for(const pair of ['cs','ss'])rearHardware(shell,scene,pair+suffix,'A',start,6,slide?k.frame:k.accent,!!slide)
      }
      if(g.yoke&&(!suffix||!g.yokeDs)&&!custom('yoke',suffix)){
        const seat=pt(-g.bbWidth*.21,0,(suffix?-1:1)*g.bbWidth*.33)

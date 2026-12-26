@@ -556,7 +556,7 @@ pub(crate) fn recheck(before: &Value, after: &mut Value, patch: &Value) {
         };
         let u = unit(a);
         [
-            xy(x, y).dot(u) - at,
+            xy(x, y).dot(u) - at - if g["sliderModel"]=="fixed"{0.}else{value(g,"sliderOffset")},
             xy(x, y).dot(u.perp()) - up,
             z,
             0.,

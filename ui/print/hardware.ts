@@ -93,7 +93,7 @@ export function jointSheet(ctx:PrintCtx,f:StayFit){
  if(!b){
    const track=g.sliderModel!=='fixed'
    const local=rot(sub(f.reference,ctx.s.p.rear),track?-g.sliderAxis:0)
-   const a=pt(local.x-(track?g.sliderPosition:0),local.y-(track?g.sliderLift:0),Math.abs(local.z)-g.hubWidth/2)
+   const a=pt(local.x-(track?g.sliderPosition+(g.sliderOffset||0):0),local.y-(track?g.sliderLift:0),Math.abs(local.z)-g.hubWidth/2)
    coord('Body X / Y / out from hub',a,3)
  }else{
    const left=id==='csL'&&g.yokeSplit

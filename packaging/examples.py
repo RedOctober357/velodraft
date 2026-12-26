@@ -70,7 +70,7 @@ save(wrap)
 demo=call('new',bike='trail',name='Cable practice')
 demo=call('update',doc=demo,patch={'routes':[{'tube':'dt','offset':n,'clock':180} for n in [95,280,465,650]]+
      [{'tube':'tt','offset':87,'clock':50,'kind':'port','service':'dropper','length':24,'width':8}]})
-demo['notes']='Practice guide layout. Open Parts, Cable guides, Edit cable layout. Verify the actual hardware and routing before cutting.'
+demo['notes']='Practice guide layout. Open Components, Cable guides, Edit cable layout. Verify the actual hardware and routing before cutting.'
 save(demo)
 doc=call('new',bike='trail',name='Slider practice',choices={'gearing':'single','hanger':'sliding'})
 d=doc['design'];g=d['g']
@@ -229,7 +229,7 @@ profile={
   ]
 }
 sections=call('new',bike='trail',name='Section practice',patch={'tubes':{'cs':profile},'g':{'csRoot':18}})
-sections['notes']='Synthetic stock exercise. Open Tubes > Chainstay > Edit 6 sections. The dropout end is 16 mm square with 2.5 mm corners. It changes into a 23 x 15 oval and a round 22.2 mm end. Test the crop and swap the oval axes. Compare the results with Samples / Section-practice-Letter.pdf. Use measured stock for your own bike.'
+sections['notes']='Synthetic stock exercise. Open Frame > Tubes > Chainstay > Edit 6 sections. The dropout end is 16 mm square with 2.5 mm corners. It changes into a 23 x 15 oval and a round 22.2 mm end. Test the crop and swap the oval axes. Compare the results with Samples / Section-practice-Letter.pdf. Use measured stock for your own bike.'
 sections['style']['frame']='#326458'
 assert sections['version']==3
 save(sections)

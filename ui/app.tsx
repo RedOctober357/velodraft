@@ -1,6 +1,6 @@
 import React,{useState,useEffect,Component} from 'react'
 import {createRoot} from 'react-dom/client'
-import {GitFork,Cable,Search,PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
+import {Drill,GitFork,Cable,Search,PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
 import './app.css'
 import './shop.css'
 import './projects.css'
@@ -15,6 +15,7 @@ import {CableStudio} from './cables/Studio'
 import {Stays} from './Stays'
 import brand from './brand.svg'
 import {Doc,Solution,Panel,Page,Scene} from './types'
+import {RideBar,RideTray} from './Rides'
 import {Canvas} from './Canvas'
 import {Dialogs} from './Dialogs'
 import {Drawing} from './Drawing'
@@ -23,6 +24,7 @@ import {Library} from './Library'
 import {Fit,FitTray} from './Fit'
 import {Wheels,WheelTray} from './Wheels'
 import {Parts} from './Parts'
+import {FrameHardware,GroupPicker,FrameTabs,framePage} from './FrameHardware'
 import {Tubes,TubeTray} from './Tubes'
 import {Geometry} from './Geometry'
 import {solveDesign,rpc,errorText} from './bridge'
@@ -33,7 +35,8 @@ import {ProjectOverview} from './ProjectOverview'
 import './workspace.css'
 import {StartupUpdates} from './Updates'
 import {FeedbackButton} from './feedback/Feedback'
-const panels:[Panel,any][]=[['Geometry',Triangle],['Tubes',Cylinder],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
+const panelName=(p:Panel)=>framePage(p)?'Frame':p==='Parts'?'Components':p==='Fit'?'Rider fit':p
+const panels:[Panel,any][]=[['Geometry',Triangle],['Tubes',Frame],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
 const pages:[Page,any][]=[['Stays',Route],['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound],['Clearance',ScanLine]]
 function useCompactRail(){
  const v=useV()
@@ -58,9 +61,9 @@ function Header({compact}:{compact:boolean}){
     <IconButton title={compact?'Expand navigation':'Collapse navigation'} icon={compact?PanelLeft:PanelLeftClose} onClick={()=>v.pref({compactRail:!compact})}/>
     <button className="project" onClick={()=>show(!menu)} title="Project menu"><span>{doc.name}</span>{v.dirty&&<i/>}<ChevronDown size={14}/></button>
     {v.page!=='Overview'&&<><ChevronRight size={15} className="crumbArrow"/><button className="crumb" onClick={()=>v.go('Overview')} title="Open project overview">Overview</button></>}
-    <ChevronRight size={15} className="crumbArrow"/><span className="crumb current">{v.page==='Design'?v.panel:v.page}</span>
+    <ChevronRight size={15} className="crumbArrow"/><span className="crumb current">{v.page==='Design'?panelName(v.panel):v.page}</span>
    </div>
-   <button className="workspaceSearch" aria-label="Find a tool (Ctrl+K)" title="Find a tool (Ctrl+K)" onClick={()=>setModal('finder')}><Search size={16}/><span>Find a tool</span><kbd>Ctrl K</kbd></button>
+   <button className="workspaceSearch" aria-label="Find a page or tool (Ctrl+K)" title="Find a page or tool (Ctrl+K)" onClick={()=>setModal('finder')}><Search size={16}/><span>Find a page or tool</span><kbd>Ctrl K</kbd></button>
    <div className="actions">
     <IconButton icon={Undo2} disabled={!v.canUndo} title="Undo (Ctrl+Z)" onClick={v.undo}/>
     <IconButton icon={Redo2} disabled={!v.canRedo} title="Redo (Ctrl+Y)" onClick={v.redo}/>
@@ -79,18 +82,19 @@ function Header({compact}:{compact:boolean}){
 }
 function Rail(){
  const v=useV()
- const nav=(label:string,Icon:any,active:boolean,action:()=>void)=><button type="button" title={label} aria-label={label} aria-current={active?'page':undefined} key={label} className={active?'chosen':''} onClick={action}><Icon size={18} strokeWidth={1.8}/><span>{label}</span></button>
+ const nav=(label:string,Icon:any,active:boolean,action:()=>void)=><button type="button" title={label} aria-label={label} aria-current={active?'page':undefined} key={label} className={active?'chosen':''} onClick={action}><Icon size={18} strokeWidth={1.8}/><span>{label}{label==='Frame'&&<small>Tubes, dropouts, yokes</small>}</span></button>
  return <aside className="rail" aria-label="Navigation">
   <nav className="railpart">
    <button className="newbtn" title="New bike (Ctrl+N)" aria-label="New" onClick={()=>v.setModal('new')}><Plus size={18}/><span>New bike</span></button>
    {nav('Overview',PanelsTopLeft,v.page==='Overview',()=>v.go('Overview'))}
    <div className="railLabel">Design</div>
-   {panels.map(([label,Icon])=>nav(label,Icon,label===v.panel&&v.page==='Design',()=>v.inspect(label)))}
+   {panels.map(([label,Icon])=>nav(panelName(label),Icon,(label===v.panel||label==='Tubes'&&framePage(v.panel))&&v.page==='Design',()=>v.inspect(label)))}
    {nav('Suspension',Activity,v.page==='Suspension',()=>v.go('Suspension'))}
    {nav('Fork builder',GitFork,v.page==='Fork builder',()=>v.go('Fork builder'))}
    {nav('Cable routing',Cable,v.page==='Cable routing',()=>v.go('Cable routing'))}
    <div className="railLabel">Workshop</div>
    {pages.filter(([label])=>!v.doc.design.linkage||!['Stays','Clearance'].includes(label)).map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
+   {nav('Shop floor',Drill,false,()=>v.setModal('floor'))}
    {nav('Build tools',Workflow,false,()=>v.setModal('measure'))}
    {nav('Print packet',Printer,false,()=>{v.setSub('Pack');v.setModal('export')})}
   </nav>
@@ -102,8 +106,9 @@ function Rail(){
 function Inspector(){
  const {panel,collapsed,setCollapsed,prefs,pref}=useV()
  return !collapsed?<aside className="inspector">
-   <div className="inspecttitle"><h2>{panel==='Fit'?'Rider fit':panel}</h2><button className="unitchip" title="Switch display units" onClick={()=>pref({unit:prefs.unit==='mm'?'in':'mm'})}>{prefs.unit}</button><IconButton icon={PanelLeftClose} size={16} title="Collapse inspector" onClick={()=>setCollapsed(true)}/></div>
-   <div className="scroll" key={panel}>{panel==='Tubes'?<Tubes/>:panel==='Parts'?<Parts/>:panel==='Wheels'?<Wheels/>:panel==='Fit'?<Fit/>:panel==='Library'?<Library/>:panel==='Finish'?<Finish/>:panel==='Drawing'?<Drawing/>:<Geometry/>}</div>
+   <div className="inspecttitle"><h2>{panelName(panel)}</h2><button className="unitchip" title="Switch display units" onClick={()=>pref({unit:prefs.unit==='mm'?'in':'mm'})}>{prefs.unit}</button><IconButton icon={PanelLeftClose} size={16} title="Collapse inspector" onClick={()=>setCollapsed(true)}/></div>
+   <FrameTabs/><GroupPicker/>
+   <div className="scroll" key={panel}>{panel==='Dropouts'||panel==='Yokes'?<FrameHardware/>:panel==='Tubes'?<Tubes/>:panel==='Parts'?<Parts/>:panel==='Wheels'?<Wheels/>:panel==='Fit'?<Fit/>:panel==='Library'?<Library/>:panel==='Finish'?<Finish/>:panel==='Drawing'?<Drawing/>:<Geometry/>}</div>
  </aside>:null
 }
 function Overview(){
@@ -140,7 +145,7 @@ function Workspace(){
  return <main className={'app workspace'+(compact?' compactRail':'')} data-theme={v.prefs.theme}>
   <Header compact={compact}/><Rail/>
   <div className="desk" data-panel={v.page}>{v.page==='Fork builder'?<ForkStudio/>:v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
-   <div className="work">{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
+   <div className="work">{v.page==='Design'&&<RideBar/>}{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.rideRef&&v.compareRide&&v.view!=='spatial'&&v.page==='Design'?<RideTray base={v.rideRef}/>:v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>
   <StartupUpdates/>

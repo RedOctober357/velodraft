@@ -40,7 +40,7 @@ export function paired(d:Design,id:string,end:End){
  const [a,b]=[id,otherSide(id)].map(k=>hardwareSpec(d,k,end))
  return !a&&!b||!!a&&!!b&&JSON.stringify({...a,id:''})===JSON.stringify({...b,id:''})
 }
-const slot=(g:G)=>g.sliderModel==='fixed'?{at:0,up:0,deg:0}:{at:g.sliderPosition,up:g.sliderLift,deg:g.sliderAxis}
+const slot=(g:G)=>g.sliderModel==='fixed'?{at:0,up:0,deg:0}:{at:g.sliderPosition+(g.sliderOffset||0),up:g.sliderLift,deg:g.sliderAxis}
 export function axlePoint(g:G,id:string){
  const left=id.endsWith('L')&&g.asymmetric,cs=id.startsWith('cs')
  const [x,y,z]=left?cs?[g.leftCsX,g.leftCsY,g.leftCsInset]:[g.leftSsX,g.leftSsY,g.leftSsInset]:cs?[g.csEndX,g.csEndY,g.csInset]:[g.ssEndX,g.ssEndY,g.ssInset]
@@ -132,8 +132,8 @@ export function hoodSeed(g:G,id:string,row?:HardwareRow):Hood{
 // DSO-22 dimensions and nominal center locations are kept separate from
 // estimated pad positions. A preset can never clear a machining hold.
 export function dsoPair(d:Design){
- const slot=d.g.sliderModel!=='fixed'
- let g={...d.g,sliderModel:'dso22',dropoutType:'slider',sliderAxis:slot?d.g.sliderAxis:0,sliderLift:22.28,sliderTravel:20,sliderPosition:slot?clamp(d.g.sliderPosition,0,20):0}
+ const slot=d.g.sliderModel!=='fixed',same=d.g.sliderModel==='dso22'
+ let g={...d.g,sliderModel:'dso22',sliderOffset:same?d.g.sliderOffset||0:0,dropoutType:'slider',sliderAxis:slot?d.g.sliderAxis:0,sliderLift:22.28,sliderTravel:same?d.g.sliderTravel:20,sliderPosition:slot?clamp(d.g.sliderPosition,0,20):0}
  for(const k of fitKeys)g=setBody(g,k,dsoPoint(k))
  return {...d,g,hoods:fitKeys.map(k=>hoodSeed(g,k)),stayJoints:d.stayJoints?.filter(j=>j.end==='B')}
 }

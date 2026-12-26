@@ -9,10 +9,15 @@ import {Slide,SlideRow,Sliding,slotDrawing,slideSheet,sliders,sliderName,limitin
 import {SheetPreview} from './print/svg'
 import {pdfFile} from './print/pdf'
 import {csv} from './output/tables'
+import {hardwareLabel,installedPart,findPair} from './rearPartsData'
 import './slider.css'
 
 export function SliderDialog(){
  const v=useV(),{g,prefs,doc,s}=v
+ const insert=findPair(doc.hardware.choices?.insert),body=installedPart(doc,'dropout')
+ const fixedBody=g.sliderModel!=='fixed'&&body?.travel
+ const limit=insert?.limit||fixedBody||150
+ const nameOfBody=fixedBody?hardwareLabel(doc):''
  const defaults:Sliding={model:g.sliderModel==='fixed'?'custom':g.sliderModel,angle:g.sliderAxis,lift:g.sliderLift,travel:g.sliderTravel,at:g.sliderPosition,position:g.sliderPosition}
  const [params,update]=useState(defaults),[result,ready]=useState<Slide>(),[busy,load]=useState(true)
  const [left,side]=useState(v.stay?.endsWith('L')||false),[view,panel]=useState('details')
@@ -33,7 +38,7 @@ export function SliderDialog(){
  const change=Math.abs(params.position-params.at)>.00001
  const committed=async()=>{
     if(!result?.patch||busy)return
-    await v.patch(result.patch);v.dismiss()
+    if(await v.tryPatch(result.patch,true,doc))v.dismiss()
  }
  const save=async(pdf:boolean)=>{
    if(!result||busy)return
@@ -41,9 +46,9 @@ export function SliderDialog(){
    const keys=Object.keys(result.trial.gaps)
    const rows=[...result.samples,result.base,result.trial].sort((a,b)=>a.position-b.position)
    const path=pdf?await saveOutput(name,'pdf',await pdfFile([slideSheet({...v.data,shop:prefs.shop,print:prefs.print},result)],doc,'Axle trial')):
-    await saveOutput(name,'csv',csv({title:name,columns:['Role','Aft mm','Rear center mm','BB height mm','Wheelbase mm','Head deg','Seat deg','Pitch CW deg','Tire check','Smallest mm','Limit',...keys.map(k=>shopName(k)+' mm'),'Loop pitches for selected cog'],
+    await saveOutput(name,'csv',csv({title:name,columns:['Role','Aft mm','Rear center mm','BB height mm','Wheelbase mm','Head deg','Seat deg','Pitch CW deg','Tire check','Smallest mm','Limit',...keys.map(k=>shopName(k)+' mm'),'Loop pitches for selected cog','Body and inserts','Front stop offset mm'],
        rows:rows.map(row=>[row===result.trial?'Trial':row===result.base?'Saved':'Sample',row.position,row.chainstay,row.bbHeight,row.wheelbase,row.headAngle,row.seatAngle,row.pitch,result.invalid.length?'Hold':'Estimate',
-        result.invalid.length?null:row.gap,result.invalid.length?'':limiting(row.limit),...keys.map(k=>result.invalid.length?null:row.gaps[k]),g.drive==='derailleur'?null:row.links])}))
+        result.invalid.length?null:row.gap,result.invalid.length?'':limiting(row.limit),...keys.map(k=>result.invalid.length?null:row.gaps[k]),g.drive==='derailleur'?null:row.links,nameOfBody||sliderName(result.model),result.offset||0])}))
    if(path)v.say('Axle trial saved.','ok')
  }
  const held=!!result?.invalid.length
@@ -57,7 +62,7 @@ export function SliderDialog(){
  </>}>
  <div className="axleGrid">
   <div className="axleMain">
-    <div className="flexrow"><h3>{sliderName(params.model)}</h3><span className="grow"/>
+    <div className="flexrow"><h3>{nameOfBody||sliderName(params.model)}</h3><span className="grow"/>
      <Segment value={left?'L':'R'} onChange={x=>side(x==='L')} label="Dropout side" options={[['R','Drive side'],['L','Non-drive']]}/>
     </div>
     {error?<Hint warning>{error}</Hint>:!result||!data||!base?<div className="pending">Checking axle travel…</div>:<>
@@ -109,13 +114,14 @@ export function SliderDialog(){
   </div>
   <div className="axleParams">
     <div className="flexrow"><h3>Slot setup</h3><span className="grow"/><Button icon={RotateCcw} onClick={()=>update(defaults)} kind="quiet">Reset</Button></div>
-    <Select label="Dropout body" value={params.model} set={choose} options={sliders}/>
-    <NumberBox label="Usable travel" v={params.travel} set={travel=>set({travel})} min={.1} max={150}/>
+    {fixedBody?<><button className="textlink" onClick={()=>{v.dismiss();v.inspect('Dropouts')}}>Change dropout or inserts →</button>
+    <small>{compact(fixedBody,2)} mm body travel · Position zero is {compact(g.sliderOffset||0,2)} mm aft of the body’s front stop. Verify your hardware.</small></>:<Select label="Dropout body" value={params.model} set={choose} options={sliders}/>}
+    <NumberBox label="Usable travel" v={params.travel} set={travel=>set({travel})} min={.1} max={limit}/>
     <NumberBox label="Current position" v={params.at} set={at=>set({at,position:at})} min={0} max={params.travel}/>
     <NumberBox label="Slot toward front" v={params.angle} set={angle=>set({angle})} unit="°" digits={5} min={-90} max={90}/>
     <NumberBox label="Track datum above axle" v={params.lift} set={lift=>set({lift})} min={-500} max={500}/>
     <small>Positive angles rise toward the head tube. Current position locates the drawn axle within the slot. Confirm both stops with your inserts.</small>
-    {params.model!=='custom'&&<button className="textlink" onClick={()=>rpc('openReference',{key:params.model}).catch(v.problem)}>Manufacturer reference ↗</button>}
+    {!fixedBody&&params.model!=='custom'&&<button className="textlink" onClick={()=>rpc('openReference',{key:params.model}).catch(v.problem)}>Manufacturer reference ↗</button>}
     {result&&data&&min&&<>
       <h3>Travel check</h3>
       <Stat label="Tire target" n={g.minGap}/>

@@ -333,6 +333,7 @@ pub(crate) fn pass(data:&Design,choices:&serde_json::Value)->Result<Solved,Strin
     crate::routes::evaluate(data,&mut out);
     if data.linkage.is_none(){crate::relief::evaluate(data,&mut out);}
     crate::mtb::evaluate(data,&mut out);
+    crate::inserts::check(data,&mut out,choices);
     if g.stem_reach>0. && choices["stem"].as_str().is_some_and(|id|id.starts_with("enve-aero-")) {
         if g.spacers>40. {
             out.warn("cockpit","The Aero Road IN-Route specification lists 40 mm maximum spacer height. Check the stem, cover and fork together.")

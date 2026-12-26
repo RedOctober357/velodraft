@@ -1,12 +1,16 @@
 # Velodraft documentation
 
-**Windows x64 · 1.0.1** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Velodraft-1.0.1-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Velodraft-Quick-Start-1.0.1.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.1.0** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Velodraft-1.1.0-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Velodraft-Quick-Start-1.1.0.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
 | Install the app or update an older version | [First five minutes](#first-five-minutes) · [App updates, recovery and signatures](updates.md) |
+| Jump straight to dropouts, yokes, parts or a tube | [Search pages and tools with Ctrl+K](drawing-studio.md#find-the-familiar-tools) |
 | Report a problem or suggest a change | [Capture, private reports and receipts](feedback.md) · [Share selected feedback with AI](feedback.md#ask-an-ai-to-review-feedback) |
-| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Velodraft-Connect-your-AI.pdf) |
+| Keep one frame and compare equipment | [Lock, sag and setup overlays](frame-setups.md) |
+| Select a sliding dropout or yoke | [Bodies, matched inserts, axle range and fit](rear-hardware.md) |
+| Bring a setup to the mill or bender | [Shop floor, 3D moves, QR cards and readings](shop-floor.md) |
+| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Velodraft-Connect-your-AI.pdf) |
 | Compare OneUp, ENVE, generic or saved stems | [Bar fit, dimensions and MCP examples](stems.md) |
 | Measure from a side drawing | [Trace a hood or a plug](custom-hardware.md#trace-a-round-hood) · [Practice DXF](../packaging/Round-hood-tracing.dxf) · [1:1 check sheets](custom-hardware.md#print-a-full-size-hardware-check) |
 | Locate stay ends on custom hardware | [STEP registration, plugs, sockets and adjustable hood miters](custom-hardware.md) |
@@ -17,13 +21,13 @@
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [113 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [118 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
-| Find specific models and sizes | [12 bikes and 335 component choices](standards.md) · [References](../src/sources.json) |
+| Find specific models and sizes | [12 bikes and 372 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Check a linkage on paper | [Pivot board and pin readings](suspension.md#build-a-pivot-board) · [Graph comparison](suspension.md#read-an-exported-graph) |
-| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.1/Moving-arm-job-A4.pdf) |
+| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Moving-arm-job-A4.pdf) |
 | Shape both sides and mark moving tubes | [Bends, true saw views, paper wraps and split guides](moving-arms.md) · [AI example](ai-start.md#check-a-moving-tube) |
 | Check bearings, bolts and measured spacers | [Axles & shims](axle-trials.md) · [AI practice](ai-start.md#check-a-measured-pivot-stack) |
 | Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |
@@ -37,7 +41,7 @@
 ## First five minutes
 
 1. **Extract the entire ZIP** into its own folder. Open **Velodraft.exe** from the extracted folder. This Windows 11 app uses Microsoft Edge WebView2. The second executable, `velodraft-mcp.exe`, is for an AI client. No development tools are required to run the editor.
-2. **Try a practice bike.** Press **Ctrl+K**, type *bend start* and open **Pine Ridge 29**. Press **Ctrl+Shift+S** to save a copy in your own project folder. **Ctrl+K** also finds tools by workshop terms such as *upside down*, *die radius* and *printer*.
+2. **Try a practice bike.** Press **Ctrl+K**, type *Pine Ridge 29* and press **Enter**. Press **Ctrl+Shift+S** to save a copy in your own project folder. Try **Ctrl+K → dropout → Enter** to [go straight to the selection](drawing-studio.md#find-the-familiar-tools). Choose **Guides & examples** to read instructions for your search.
 3. **Start your own frame.** In **New bike**, choose the frame type, wheels, hubs, crank and fork. Boost sets rear spacing to 148 mm and front to 110 mm. Pick your driving dimensions under **Geometry**. For an existing file use **Ctrl+O** or drop a supported drawing on the window.
 4. **Check the model.** For an import, review warnings, both stays, tire OD, crank and chainline, dropouts and attachment points. Compare the original dimensions. Save the result as a separate .velo file. Keep the original for reference.
 5. **Try the output.** Use **Ctrl+P** for the current view or **Ctrl+Shift+P** for a workshop packet. Print a scale test at 100% and measure both axes. Resolve every relevant hold before using a drawing.

@@ -11,7 +11,7 @@ export const visualContour=(p:Pattern)=>trialContour(p)?{...p,issue:null}:p
 export const atJoint=(s:Scene['s'],id:string,end:string)=>s.stayJoints?.find(f=>f.spec.id===id&&f.spec.end===end)
 export function locateHood({s,doc}:Scene,spec:Hood):LocatedPad{
  const g=doc.design.g,slide=g.sliderModel!=='fixed',axis=slide?g.sliderAxis:0
- const origin=slide?add(s.p.rear,rot(pt(g.sliderPosition,g.sliderLift),axis)):s.p.rear
+ const origin=slide?add(s.p.rear,rot(pt(g.sliderPosition+(g.sliderOffset||0),g.sliderLift),axis)):s.p.rear
  const center=add(origin,rot(pt(spec.x,spec.y),axis)),from=g.hubWidth/2+spec.inner
  return {spec,origin,axis,center,from,to:from+spec.width}
 }
@@ -77,7 +77,7 @@ export function coupling(shell:Shell,f:StayFit,tone:string,cutaway=false,offset=
 }
 // Generic links end behind the measured part so they cannot cap a bore
 // or obscure the stay's miter on the outside of a finite hood.
-export function rearHardware(shell:Shell,scene:Scene,id:string,end:'A'|'B',base:V,rad:number,tone:string){
+export function rearHardware(shell:Shell,scene:Scene,id:string,end:'A'|'B',base:V,rad:number,tone:string,fromBody=false){
  const fit=atJoint(scene.s,id,end),point=hardwareAnchor(scene,id,end)
  const pad=end==='A'&&scene.doc.design.hoods?.find(h=>h.id===id)
  if(fit)coupling(shell,fit,tubeTone(fit,color.steel))
@@ -86,7 +86,7 @@ export function rearHardware(shell:Shell,scene:Scene,id:string,end:'A'|'B',base:
     flangeMesh(shell,h,scene.s.tubes[id].rimA?color.steel:'#d88727')
  }
  const r=fit?Math.min(shoulderRadius(fit),rad):pad?Math.min(6,pad.width*.36,pad.od*.17):rad
- const start=end==='A'?add(base,mul(unit(sub(point,base)),scene.doc.design.g.rearAxle/2+5)):base
+ const start=end==='A'&&!fromBody?add(base,mul(unit(sub(point,base)),scene.doc.design.g.rearAxle/2+5)):base
  if(dist(base,point)>dist(base,start)+.1){
     if(fit){
        const len=Math.min(9,dist(point,start)*.27)

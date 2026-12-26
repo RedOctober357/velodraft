@@ -1,10 +1,16 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.0.1 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.1.0 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
 Use millimeters and degrees. Weight results use grams. Coordinates are relative to the bottom bracket. X is forward, Y up, Z toward the drive side. A clock depends on where the observer stands. An input angle, stock rotation, spindle angle and frame pitch can all have different reference directions.
+
+## Riding setups and frame hardware in 1.1
+
+A design with a named setup or lock uses project version 11. The active equipment lives in the current design. Stored alternatives hold supported part fields. Inspect `get_design` with `group` set to `setups` and edit through `riding_setup`. Each design shares its structural frame. The server rejects structural edits while locked. See [one frame and several setups](frame-setups.md).
+
+Use a single `framePart` operation in `patch_design` for a dropout, insert or yoke. Query `list_standards` first. A slider position measures usable travel from its insert stop. Add `g.sliderOffset` to measure from the body reference. Do not silently replace the manufacturer's travel, the measured stop or stay landings. [Examples](ai-start.md#choose-a-body-and-matched-inserts) cover the two sides of a conventional slider.
 
 ## Stem coordinates and project version 10
 

@@ -57,7 +57,7 @@ export function FitStay(){
  const affected=next?.issues.filter(i=>i.area===id||i.area===id.slice(0,2)||!g.asymmetric&&i.area===pair(id)).slice(0,3)||[]
  const level=(val:number)=>(val===999?'—':fmt(val,2))
  return <ModalBox title={'Adjust '+tubeLabel[id].toLowerCase()+' bends'} tag="Preview · original stays unchanged" extra="adjustbend" foot={<>
-   <Button onClick={v.dismiss}>Cancel</Button><Button icon={Check} kind="primary" disabled={!now||!t?.form_ok} onClick={()=>{if(now&&t?.form_ok){v.commit({doc:now.doc,s:now.s});v.dismiss();v.say('Applied bend changes. Undo restores the previous profile.','ok')}}}>Apply to {g.asymmetric?'this stay':'both stays'}</Button>
+   <Button onClick={v.dismiss}>Cancel</Button><Button icon={Check} kind="primary" disabled={!now||!t?.form_ok} onClick={async()=>{if(now&&t?.form_ok&&await v.commit({doc:now.doc,s:now.s})){v.dismiss();v.say('Applied bend changes. Undo restores the previous profile.','ok')}}}>Apply to {g.asymmetric?'this stay':'both stays'}</Button>
  </>}>
  <div className="formstack">
   <p>{feed?'Change the straight feed to the final bend. Keep die radii, bend angles and rotations.':'Move corner stations to leave enough straight stock. Keep the radii and corner offsets. Bend angles can change.'}</p>

@@ -161,7 +161,8 @@ export function HardwareFit(){
         if(await saveOutput(next.name+(check?' - hardware check':' - stay hardware'),'pdf',bytes))v.say(check?'Saved. Print at 100% and verify both scales.':'Hardware sheets saved.','ok')
         return
       }
-      await v.patch(patch,true,doc);v.setStay(id);v.setEnd(end);v.dismiss()
+      if(!await v.tryPatch(patch,true,doc))return
+      v.setStay(id);v.setEnd(end);v.dismiss()
     }catch(e){fail(errorText(e))}
     finally{wait(false)}
  }

@@ -108,7 +108,7 @@ export function StemFit(){
  return <ModalBox title="Compare stems" extra="stemDialog" tag="Cockpit  /  Compare on this bike" foot={<>
    {ref&&<Button kind="quiet" icon={ExternalLink} onClick={()=>source(ref)}>{enve?'Size table':'Part details'}</Button>}
    <span className="grow"/><Button onClick={v.dismiss}>Cancel</Button>
-   <Button kind="primary" icon={Check} disabled={!next} onClick={()=>{if(next&&active){v.commit(next);v.dismiss();v.say('Applied '+active.label+'. Undo restores the previous stem.','ok')}}}>Apply stem</Button>
+   <Button kind="primary" icon={Check} disabled={!next} onClick={async()=>{if(next&&active&&await v.commit(next)){v.dismiss();v.say('Applied '+active.label+'. Undo restores the previous stem.','ok')}}}>Apply stem</Button>
  </>}>
   <div className="pad stemChooser">
    <div className="stemSizes">

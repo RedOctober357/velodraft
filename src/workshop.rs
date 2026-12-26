@@ -195,7 +195,7 @@ fn rack(v:&Value)->Check{
     }
     Ok(())
 }
-const PACKET_SECTIONS:&str="geometry spec cables fork forkFull pivotBoard rockers rockerFull moving movingFull movingMarks movingWraps movingGuides weights wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills passes contacts guides wraps strips layouts frame";
+const PACKET_SECTIONS:&str="geometry spec cables fork forkFull pivotBoard rockers rockerFull moving movingFull movingMarks movingWraps movingGuides weights wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills cards passes contacts guides wraps strips layouts frame";
 fn packet(v:&Value)->Check{
     let sections=PACKET_SECTIONS;
     fields(v,"packet selection",&format!("{sections} scope byTube longWraps"))?;
@@ -318,8 +318,10 @@ fn costing(v:&Value)->Check{
 }
 mod jobs;
 mod rates;
+mod floor;
 fn book(v:&Value)->Check{
-    fields(v,"workshop records","version bends scale calibrations drafts quotes jobs rates")?;
+    fields(v,"workshop records","version bends scale calibrations drafts quotes jobs rates floor issued")?;
+    floor::validate(v)?;
     if let Some(saved)=v.get("rates"){rates::validate(saved)?;}
     if let Some(jobs)=v.get("jobs"){jobs::validate(jobs)?;}
     costing(v)?;

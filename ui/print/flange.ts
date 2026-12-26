@@ -16,7 +16,7 @@ export function padSeed(scene:Scene,id:string,strato:boolean):Hood{
  const local=rot(sub(a,s.p.rear),-axis),z=Math.abs(a.z)-g.hubWidth/2
  const width=strato?22:Math.ceil(Math.max(m.stations[0].w+6,22))
  const t=m.stations[1].p,theta=Math.atan2(t.y-a.y,t.x-a.x)*180/Math.PI-axis
- return {id,x:strato?36.54:local.x-(g.sliderModel==='fixed'?0:g.sliderPosition),
+ return {id,x:strato?36.54:local.x-(g.sliderModel==='fixed'?0:g.sliderPosition+(g.sliderOffset||0)),
    y:strato?(cs?-5.45:5.45):local.y-(g.sliderModel==='fixed'?0:g.sliderLift),
    width,od:34.925,arc:strato?90:120,clock:strato?(cs?-45:45):theta,thickness:2,inner:z-width/2}
 }

@@ -62,8 +62,8 @@ export function ComponentReview({part}:{part:CustomPart}){
    if(!preview||blocked||save&&noSave)return
    wait(true)
    try{
+     if(apply&&!await v.commit(preview,true,doc))return
      if(save)v.pref({parts:[{category:part.category,name,patch:part.patch,component:part},...prefs.parts]})
-     if(apply)v.commit(preview)
      await v.removeProposal()
      v.say((save?'Saved to My library. ':'')+(apply?'Applied to this drawing. Undo restores the previous setup.':'Your drawing is unchanged.'),'ok')
    }finally{wait(false)}

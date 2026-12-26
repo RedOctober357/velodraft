@@ -1,13 +1,14 @@
 {
   "name": "velodraft",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && node build.mjs",
     "bundle": "node build.mjs",
+    "phone": "node packaging/phone.mjs",
     "desktop": "npm run build && cargo build --release --bin velodraft",
-    "test": "cargo test --no-default-features && npm run build && cargo build --bin engine --no-default-features && node tests/math.mjs && node tests/bench.mjs && node tests/ui.mjs && node tests/build.mjs && node tests/hardware.mjs && node tests/trace.mjs && node tests/stem.mjs && node tests/updates.mjs && node tests/feedback.mjs && node tests/feedback-views.mjs && cargo test --locked --bin velodraft"
+    "test": "cargo test --no-default-features && npm run build && cargo build --bin engine --no-default-features && node tests/math.mjs && node tests/bench.mjs && node tests/ui.mjs && node tests/build.mjs && node tests/hardware.mjs && node tests/frame-hardware.mjs && node tests/page-search.mjs && node tests/rides.mjs && npm run phone && node tests/floor.mjs && node tests/trace.mjs && node tests/stem.mjs && node tests/updates.mjs && node tests/feedback.mjs && node tests/feedback-views.mjs && cargo test --locked --bin velodraft"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",
@@ -19,6 +20,7 @@
     "lucide-react": "1.91.0",
     "occt-wasm": "5.27.0",
     "pdf-lib": "1.17.1",
+    "qrcode-generator": "2.0.4",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -28,6 +30,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
+    "jsqr": "1.4.0",
     "playwright-core": "1.66.0",
     "pngjs": "7.0.0",
     "typescript": "5.9.3"

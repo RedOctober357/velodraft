@@ -3,6 +3,7 @@
 import {type V,type StayFit,type HoodReport,type Pattern,shortName} from '../types'
 import {add,sub,mul,pt,perp,unit,vec,polar,len,compact,clamp,linePath,delta} from '../math'
 import {Sheet,C,type PrintCtx} from './draft'
+import {installedPart,hardwareLabel} from '../rearPartsData'
 import {tile} from './tile'
 import {arcWord,depthText,landingText} from '../hardwareFit'
 
@@ -67,7 +68,7 @@ function drawing(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean,top:b
     }
     if(g.sliderModel!=='fixed'){
        const u=vec(g.sliderAxis)
-       const p=add(origin,mul(u,g.sliderPosition)),q=sub(p,mul(u,g.sliderTravel))
+       const p=add(origin,mul(u,g.sliderPosition+(g.sliderOffset||0))),q=sub(p,mul(u,installedPart(ctx.doc,'dropout')?.travel||g.sliderTravel))
        const fixed=map(add(p,mul(perp(u),g.sliderLift)))
        addLine([map(p),map(q)],.38,C.navy,[1.4,.65])
        mark(map(p),1.6,C.navy);mark(map(q),1.6,C.navy)
@@ -212,7 +213,7 @@ function check(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean){
     q.text(17,y+15.4,third,2.95,ink(p.id),'plain','start',panel-17)
     y+=19
  }
- const detail=yoke?'Check the BB center and shell OD.':g.sliderModel==='fixed'?'Check the fixed axle and hub face.':'Slot '+compact(g.sliderPosition,2)+' of '+compact(g.sliderTravel,2)+' mm. Verify the insert position.'
+ const detail=yoke?'Check the BB center and shell OD.':g.sliderModel==='fixed'?'Check the fixed axle and hub face.':hardwareLabel(ctx.doc)+' · '+compact(g.sliderPosition,2)+' / '+compact(g.sliderTravel,2)+' mm · '+compact(g.sliderOffset||0,2)+' mm stop offset.'
  q.text(0,y+5.4,detail+'   Check both scales, both hands and the actual part.',2.8,C.ink,'bold','start',panel)
  const clash=parts.some(p=>p.f?.pair?.point)
  const review=parts.some(p=>p.f?.pair&&p.f.pair.gapBound==null)

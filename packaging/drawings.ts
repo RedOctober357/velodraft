@@ -278,7 +278,7 @@ async function build(){
    'Pine Ridge 29   /   Sample workshop drawings',
    '',
    'The base example is Pine Ridge 29.velo. All dimensions are in millimeters.',
-   'Estimated-weight shows the bare frame and complete bike. Check real parts and enter weights under Parts > Weight.',
+   'Estimated-weight shows the bare frame and complete bike. Check real parts and enter weights under Components > Weight.',
    'Workshop is a linked packet with a checklist. Setup includes geometry, jig, bend and mill records.',
    'Stay-bench groups the sheets by stay. Mill-by-tube includes full wraps for eligible straight tubes.',
    'Pass-order shows the top tube and two ways to start the down tube. Pages 2 and 3 are alternatives.',

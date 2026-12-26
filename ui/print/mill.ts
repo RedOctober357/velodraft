@@ -6,7 +6,7 @@ import {Pattern,Setup,TubeModel,V,shortName,tubeLabel,profile} from '../types'
 import {shopName} from '../types'
 import {pt,angle,cos,sin,polar,clamp,off,mid,linePath,times,fmt,compact,clock} from '../math'
 import {crossPoint,patternCross} from '../sections'
-import {ang,turnWords,receiverOffset,swapInstruction,tiltWords,tipAngle,passName,angleLabel,angleValue,opposite,materialToAxis,stripeWord,doubleWord,faceCue,receive,finishedLength} from '../shop'
+import {ang,turnWords,receiverOffset,swapInstruction,tiltWords,tipAngle,passCode,passReceiver,angleLabel,angleValue,opposite,materialToAxis,stripeWord,doubleWord,faceCue,receive,finishedLength} from '../shop'
 import {contactPanel} from './contact'
 import {summary} from './stays'
 export function endClock(q:Sheet,x:number,y:number,r:number,p:Pattern,s:Setup){
@@ -46,14 +46,17 @@ function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:n
       'Check the finished contour against the installed marks on an offcut.',
       sawRange(s)?'Some handfile cleanup required.':''
    ].filter(Boolean)
-   note(q,{x,y,w,h},p.end+'   /   '+passName(p,i)+'   /   Profile cut only',lines,true)
+   note(q,{x,y,w,h},passCode(p,i)+'   /   '+passReceiver(p,i)+'   /   Profile cut only',lines,true)
    return
  }
  const dirText=tiltWords(s).toUpperCase(),mark=angleValue(s,off)
  q.box(x,y,w,h,.22,C.line)
  q.fill(x,y,w,9,C.sheet)
- q.tag(x+5,y+4.5,p.end,3,C.dark)
- q.text(x+10,y+5.9,passName(p,i),3.6,C.ink,'bold','start',w*.31)
+ // Keep the single-pass badge geometry identical to earlier print packets.
+ // Only a new A1/A2 or B1/B2 label needs extra space and a changed sheet code.
+ const code=passCode(p,i)
+ q.tag(x+5,y+4.5,code,code.length>1?3.4:3,C.dark)
+ q.text(x+10,y+5.9,passReceiver(p,i),3.6,C.ink,'bold','start',w*.31)
  q.text(x+w*.38,y+5.9,mark+' '+angleLabel(off)+(p.trial?.diameter?' · eff.':''),3.65,C.blue,'bold','start',w*.3)
  q.text(x+w-3,y+5.9,dirText,3.55,C.ink,'bold','end',w*.27)
  const caution=p.issue?'HOLD · '+p.issue:s.shaped?sawNote(p,s,true):p.approximation?'Local profile estimate. Verify the fit against the part.':''

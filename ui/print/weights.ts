@@ -47,6 +47,6 @@ export function weightSheet(ctx:PrintCtx):Sheet{
    'Published weights use matching presets. References use similar builds. Other estimates use typical parts. Verify on a scale.',
    'Entered values replace individual estimates. Zero excludes an item. Check your entries after changing components.'
  ],provisional)
- foot(q,ctx,'Velodraft   /   Estimated weight   /   View individual sources or enter measured grams under Parts → Weight.')
+ foot(q,ctx,'Velodraft   /   Estimated weight   /   View individual sources or enter measured grams under Components → Weight.')
  return q
 }

@@ -63,7 +63,7 @@ fn tools()->Value{
         "properties":{"frontBrake":line,"brake":line,"shift":line,"dropper":line,"power":line}});
     let patch=json!({"type":"object","additionalProperties":false,
         "description":"Partial changes. Example {\"g\":{\"frontMode\":\"stack\",\"reach\":407},\"tubes\":{\"tt\":{\"h\":32,\"h2\":32,\"w\":32,\"w2\":32}}}.",
-        "properties":{"forkBuild":{"type":["object","null"],"description":"Custom rigid fork. Set kind to unicrown, segmented or socket. Empty object starts a unicrown at the drawn length. Null removes fabrication. Use fork_setup for inputs, measures and warnings."},"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Use arm_study for hardware.members. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"cables":cables,"stayJoints":{"type":"array","maxItems":6,"items":joint,"description":"Whole list. Use hardware_fit first. Do not duplicate a hood at this end."},"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object","description":"Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees."},"name":s,"revision":s,"notes":s}});
+        "properties":{"framePart":{"type":"object","description":"Use alone. Get the model id from list_standards dropout or yoke. End fittings are drafts. Yoke id none removes it.","properties":{"slot":{"enum":["dropout","yoke","insert"]},"id":{"type":"string"},"insert":{"type":"string"},"keep":{"enum":["frame","axle"]},"position":{"type":"number"},"offset":{"type":"number"}},"required":["slot","id"],"additionalProperties":false},"forkBuild":{"type":["object","null"],"description":"Custom rigid fork. Set kind to unicrown, segmented or socket. Empty object starts a unicrown at the drawn length. Null removes fabrication. Use fork_setup for inputs, measures and warnings."},"linkage":{"type":["object","null"],"description":"Partial suspension setup. layout horst, direct, driven, twin, high, floating or six. points contains BB-relative XY arrays. lengths replaces locked lengths. Use shock_fit for hardware.shockFit and a four-position reference comparison. Use rocker_study for hardware.banks, hardware.plates and hardware.rocker. Use arm_study for hardware.members. Null restores the hardtail."},"g":{"type":"object"},"weights":{"type":"object","description":"Optional item masses in grams, keyed by get_design group weights. Zero excludes an item. Null restores automatic. A positive frame replaces all frame rows.","additionalProperties":{"type":["number","null"],"minimum":0,"maximum":100000}},"reliefs":reliefs,"routes":fittings,"cables":cables,"stayJoints":{"type":"array","maxItems":6,"items":joint,"description":"Whole list. Use hardware_fit first. Do not duplicate a hood at this end."},"hoods":{"type":"array","items":pad,"maxItems":4},"tubes":{"type":"object"},"mounts":{"type":"array","maxItems":24,"items":{"type":"object"}},"choices":choices,"style":{"type":"object","description":"Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees."},"name":s,"revision":s,"notes":s}});
     let mut out=vec![];
     let mut add=|name:&str,desc:&str,props:Value,required:&[&str],read:bool|{
         out.push(json!({"name":name,"description":desc,
@@ -82,13 +82,13 @@ fn tools()->Value{
       json!({"ticket":{"type":"string","maxLength":64},"id":{"type":"string","pattern":"^[a-f0-9]{32}$"},"includeImage":{"type":"boolean","default":false}}),&["ticket","id"],true);
     components::schemas(&mut add);
     tube_profiles::schemas(&mut add);
-    add("list_standards","List built-in starter bikes and component presets. Request a category for full technical values.",json!({"category":{"type":"string","enum":["bikes","wheel","hub","shell","crank","fork","gearing","post","brake","headset","hanger","bar","stem"]}}),&[],true);
+    add("list_standards","List built-in starter bikes and component presets. Request a category for full technical values.",json!({"category":{"type":"string","enum":["bikes","wheel","hub","shell","crank","fork","gearing","post","brake","headset","hanger","bar","stem","dropout","yoke","insert"]}}),&[],true);
     add("new_bike","Start a private bike using a template ID, optional component choices, then a patch. Replaces the server's working copy only.",json!({"bike":s,"layout":{"type":"string","enum":["hardtail","horst","direct","driven","twin","high","floating","six"]},"name":s,"choices":choices,"patch":patch}),&[],false);
     add("list_open_bikes","List Velodraft desktop windows currently sharing a bike with Codex.",json!({}),&[],true);
     add("read_open_bike","Load a private copy from a sharing desktop window. Supply a window ID if more than one is shared.",json!({"window":s}),&[],false);
     add("list_projects","List projects and supported drawings inside the dedicated local AI projects folder.",json!({}),&[],true);
     add("load_project","Load a private copy by filename in AI projects. No other directories are accessible.",json!({"file":s}),&["file"],false);
-    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","cables","reliefs","hoods","stayJoints","style","notes","hardware","linkage","forkBuild","all"]},"tube":tube}),&[],true);
+    add("get_design","Inspect current inputs. g is the geometry and components. Use group weights for estimated frame and complete bike mass plus per-item grams and sources. Optional tube filters the tubes group.",json!({"group":{"type":"string","enum":["g","tubes","weights","mounts","routes","cables","reliefs","hoods","stayJoints","style","notes","hardware","linkage","forkBuild","setups","all"]},"tube":tube}),&[],true);
     add("describe_inputs","Explain constraint choices, bend conventions and tube fields. Use get_design for actual keys and values.",json!({}),&[],true);
     add("measurements","Return solved measurements, coordinates, fabrication estimates and issues. Omit keys for tube lengths. Chord is joint-to-joint straight line. Developed follows bends. TipToTip and miterToMiter span longest and deepest edges along the tube. A single notch uses rootToEnd. Empty receivers use end datums. Request bend_schedule for rough stock with allowances. Custom movingTubes use actual joint letters, with roughCut rounded up at the tail only. Use arm_study for detailed targets.",json!({"keys":{"type":"array","items":s}}),&[],true);
     add("preview_reliefs","Preview circular reliefs in the leveled plan of each stay. Offset follows the chosen edge from dropout A or front joint B. Size is diameter unless widthMode uses chord width. Returns the complete reliefs patch. No structural or clearance credit.",json!({"add":reliefs}),&[],true);
@@ -116,6 +116,7 @@ fn tools()->Value{
     let compare_shop=json!({"type":"boolean","description":"Include changed blanks, nominal feeds, tilt and stripe changes, and held cuts. Uses shared feed settings if available. Default metric saws unless supplied."});
     let compare_saws=json!({"type":"object","properties":{"mode":{"type":"string","enum":["metric","inch","midpoint","minimum","rack"]},"rack":{"type":"array","items":{"type":"number"}}}});
     add("preview_changes","Solve a proposed partial patch without changing the working copy. Set workshop true for setup differences, optionally filter by tube.",json!({"patch":patch,"workshop":compare_shop,"tube":tube,"saws":compare_saws}),&["patch"],true);
+    add("riding_setup","Lock the welded frame, or manage named equipment and sag combinations in the private copy. Duplicate and switch lock the frame. Switch and remove use a saved name. Inspect via get_design setups.",json!({"action":{"type":"string","enum":["lock","unlock","duplicate","switch","rename","remove"]},"name":{"type":"string"}}),&["action"],false);
     add("patch_design","Apply a validated partial patch to the private copy. Arrays such as bends are replaced in full. Set mode fields first or in the same patch.",json!({"patch":patch}),&["patch"],false);
     add("compare_design","Compare the current copy to the starting bike, or to a named file from AI projects. Set workshop true for setup differences, optionally filter by tube.",json!({"file":s,"workshop":compare_shop,"tube":tube,"saws":compare_saws}),&[],true);
     add("undo_change","Undo the last successful modification to the private working copy.",json!({}),&[],false);
@@ -246,11 +247,17 @@ impl State{
         match name{
             "list_standards"=>{
                 if let Some(key)=a["category"].as_str(){
+                    if key=="insert"{
+                        return Ok(json!({"options":*velodraft::inserts::INSERTS,"patch":{"framePart":{"slot":"insert","id":"DR4137/DR4027","keep":"frame"}},"note":"Choose an insert pair listed for that drive ID. Only conventional sliding bodies. To choose with a new dropout include insert on its framePart patch. DR4145/DR4146 has a 4 mm usable window. Confirm the estimated 9 mm offset. Set keep to axle to move the welds instead."}))
+                    }
+                    if matches!(key,"dropout"|"yoke"){
+                        return Ok(json!({"options":velodraft::rear_parts::list(key)?,"patch":{"framePart":{"slot":key,"id":"<model>"}},"note":"Use framePart alone. Hardware fits start as drafts. Check the physical parts before cutting."}))
+                    }
                     let options=CATALOG.get(key).ok_or("Unknown category.")?;
                     return Ok(json!({"options":options}))
                 }
                 let mut o=json!({});
-                for (k,rows) in CATALOG.as_object().unwrap(){
+                for (k,rows) in CATALOG.as_object().unwrap().iter().chain(velodraft::rear_parts::PARTS.as_object().unwrap().iter()){
                     o[k]=json!(rows.as_array().unwrap().iter().map(|r|json!({"id":r["id"],"title":r["title"]})).collect::<Vec<_>>());
                 }return Ok(o)
             }
@@ -313,6 +320,7 @@ impl State{
                 "mounts"=>Ok(json!({"mounts":solve_doc(doc)?.mounts.into_iter().map(|p|p.spec).collect::<Vec<_>>()})),
                 "style"=>Ok(json!({"style":doc["style"]})),
                 "hardware"=>Ok(json!({"hardware":doc["hardware"]})),
+                "setups"=>Ok(doc.get("setups").cloned().unwrap_or(json!({"locked":false,"active":"Original","saved":[]}))),
                 "notes"=>Ok(json!({"notes":doc["notes"]})),
                 "all"=>Ok(json!({"name":doc["name"],"revision":doc["revision"],"design":doc["design"],"notes":doc["notes"],"hardware":doc["hardware"],"style":doc["style"]})),
                 _=>Err("Unknown group.".into())
@@ -441,6 +449,10 @@ impl State{
                 let result=propose_component(window,token,&draft.doc,&draft.component)?;
                 self.component=None;
                 Ok(result)
+            }
+            "riding_setup"=>{
+                if !matches!(arg("action")?,"lock"|"unlock"|"duplicate"|"switch"|"rename"|"remove"){return Err("Choose a riding setup action.".into())}
+                self.put(velodraft::setups::action(doc,a)?)
             }
             "patch_design"=>self.put(update(doc,&a["patch"])?),
             "preview_changes"=>compare(doc,&update(doc,&a["patch"])?,a,self.live.as_ref()),

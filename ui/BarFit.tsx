@@ -92,7 +92,7 @@ export function BarDialog(){
  return <ModalBox wide extra="barDialog" title="Compare bars & cuts" tag="Cockpit · grip center estimates" foot={<>
    <span className="minor">{b?`Ø${compact(b.barClamp)} mm  ·  ${b.barSweep}° back  ·  ${b.barUpsweep}° up  ·  ${b.barRise} mm rise`:''}</span><div className="grow"/>
    <Button onClick={v.dismiss}>Cancel</Button>
-   <Button kind="primary" disabled={invalid} icon={Check} onClick={()=>{if(data&&!invalid){v.commit({doc:data.doc,s:data.s});v.dismiss()}}}>Use this setup</Button></>}>
+   <Button kind="primary" disabled={invalid} icon={Check} onClick={async()=>{if(data&&!invalid&&await v.commit({doc:data.doc,s:data.s})){v.dismiss()}}}>Use this setup</Button></>}>
  <div className="bardown">
    <div className="baradjust">
     <Select label="Handlebar" value={id} set={choose} options={useStart?[['current','Current bar'],...options]:options}/>

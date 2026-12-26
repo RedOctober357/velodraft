@@ -130,7 +130,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  }
  if(kind==='Fittings'||kind==='Bands'){
     const pages=kind==='Bands'?fittingBands(ctx):fittingLayout(ctx)
-    if(!pages.length)throw Error(kind==='Bands'?'No 1:1 bands available. Check the fitting layout, end cuts and tube sections.':'Enable a fitting in Parts → Cable guides before printing.')
+    if(!pages.length)throw Error(kind==='Bands'?'No 1:1 bands available. Check the fitting layout, end cuts and tube sections.':'Enable a fitting in Components → Cable guides before printing.')
     return pages
  }
  if(kind==='Reliefs'){
@@ -140,7 +140,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  }
  if(kind==='Mounts'){
     const rows=bossSheets(ctx)
-    if(!rows.length)throw Error('Enable a row in Parts → Cargo before printing.')
+    if(!rows.length)throw Error('Enable a row in Components → Cargo before printing.')
     return rows
  }
  if(kind==='Bridges'){

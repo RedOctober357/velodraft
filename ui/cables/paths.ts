@@ -28,15 +28,15 @@ export const allowed=(key:CableKey,l:Layers,wired:boolean)=>{
 function disabled(scene:Scene,key:CableKey){
  const {g}=scene.doc.design
  if(key==='brake'||key==='frontBrake'){
-   if(g.brakes==='none')return 'Brakes are off in Parts.'
-   if(g.brakes==='disc'&&(key==='brake'?g.rearRotor:g.frontRotor)<=0)return 'Select a rotor in Parts.'
+   if(g.brakes==='none')return 'Brakes are off in Components → Brakes.'
+   if(g.brakes==='disc'&&(key==='brake'?g.rearRotor:g.frontRotor)<=0)return 'Select a rotor in Components → Brakes.'
  }
  if(key==='shift'){
-   if(!g.bbPresent||g.drive!=='derailleur')return 'Choose a rear derailleur in Parts.'
+   if(!g.bbPresent||g.drive!=='derailleur')return 'Choose a rear derailleur in Components → Drivetrain.'
    if(g.shiftControl==='wireless')return 'Wireless shifting uses no shift cable.'
-   if(!hasLine(g))return 'Choose cable or wired shifting in Parts.'
+   if(!hasLine(g))return 'Choose cable or wired shifting in Components → Drivetrain.'
  }
- if(key==='dropper'&&g.postType!=='dropper')return 'Choose a dropper seatpost in Parts.'
+ if(key==='dropper'&&g.postType!=='dropper')return 'Choose a dropper in Components → Seatpost.'
  return ''
 }
 

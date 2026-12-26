@@ -240,6 +240,7 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         let swing=n("Dropout joint 20",0.);
         let slider=matches!(src.get("StaticDropout"),"STRATO_DSO-22"|"DS0001")&&src.idx("DropoutParamOrStatic")==1;
         let shift=if slider{22.28}else{0.};
+        g.slider_offset=0.;
         if slider{
             let strato=src.get("StaticDropout")=="STRATO_DSO-22";
             g.slider_model=if strato{"dso22"}else{"ds0001"}.into();
@@ -473,7 +474,7 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
                 });
             }
         }
-        if !design.routes.is_empty(){warnings.push("Check cable fittings in Parts. Imported side distances, guide envelopes and port centers require verification before marking.".into());}
+        if !design.routes.is_empty(){warnings.push("Check fittings in Components → Cable guides. Imported side distances, guide envelopes and port centers require verification before marking.".into());}
         // Hidden placements remain available to the builder. They must
         // not impose a post stop or put holes on the job sheet.
         let visible=src.yes("Display WATERBOTTLES");

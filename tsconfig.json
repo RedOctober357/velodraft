@@ -5,5 +5,5 @@
     "strict":true, "resolveJsonModule":true, "allowSyntheticDefaultImports":true,
     "isolatedModules":true,"skipLibCheck":true,"types":["react","react-dom"]
   },
-  "include":["ui/**/*.ts","ui/**/*.tsx"]
+  "include":["ui/**/*.ts","ui/**/*.tsx","phone/**/*.ts"]
 }

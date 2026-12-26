@@ -4,6 +4,24 @@
 
 ## Find the familiar tools
 
+Click **Find a page or tool** or press **Ctrl+K**. Type *dropout* and press **Enter** to open **Frame → Dropouts** on the current bike. The path on the right shows where each result lives in the editor. A single click opens it. Use **↑** and **↓** to choose a different result or **Esc** to go back.
+
+![Search for dropout with Frame and Stays above the individual tools](images/search.png)
+
+| Search for | Opens |
+| --- | --- |
+| DSO-22, Paragon, UDH or DR4139 | Frame → Dropouts on a hardtail |
+| Sidewinder or JB38 | Frame → Yokes |
+| Down tube | Frame → Tubes with Down tube selected |
+| Drivetrain or dropper | Components with the matching group selected |
+| Fork sag | Sag controls above the drawing on a suspension bike |
+| Custom dropout | The drawing importer for locating hardware points |
+| Paper wrap | Notching → Paper wrap |
+
+Search opens the editor without choosing a new part or changing your measurements. On a moving rear end, the second *dropout* result goes to **Suspension → Arms**. On a hardtail it goes to **Stays → Joints**.
+
+Use **Guides & examples** to read the related instructions. **Pages & tools** switches back with your search intact. You can also search an example by name, such as *Pine Ridge 29*, to open a practice copy.
+
 Press **Ctrl+K**, then choose **Task shortcuts**. The ten shortcuts on the right work on the design you already have open. Use **Open file** only when you want to switch drawings. When you import a drawing, read the conversion warnings and use **Ctrl+Shift+S** to save a separate .velo copy. Check the dimensions, stock and parts on that copy.
 
 ![The ten workshop shortcuts in the tool finder](images/familiar.png)
@@ -11,7 +29,7 @@ Press **Ctrl+K**, then choose **Task shortcuts**. The ten shortcuts on the right
 | If you want to… | Go here |
 | --- | --- |
 | Choose reach and stack, or front-center and head tube | Geometry → Front constraint |
-| Compare the blank, tips and roots | Tubes → Tube lengths |
+| Compare the blank, tips and roots | Frame → Tubes → Tube lengths |
 | Read the turn between two bends | Stays → Bends, or Suspension → Arms → Bender for a moving member |
 | Check the opposite end in the vise | Notching → Mill setup |
 | Print a cutout or a full set of drawings | Notching → Paper wrap, or Print packet |
@@ -21,7 +39,7 @@ Press **Ctrl+K**, then choose **Task shortcuts**. The ten shortcuts on the right
 
 ![Seat cluster, head tube and bottom bracket with the visible edge of each fitted tube](images/joints-detail.png)
 
-1. Open **Strato 29** and choose **Tubes → Down tube → Inspect cuts in 3D**. Select **A · BB shell**. Drag to orbit and look at the small relief where this tube also meets the seat tube.
+1. Open **Strato 29** and choose **Frame → Tubes → Down tube → Inspect cuts in 3D**. Select **A · BB shell**. Drag to orbit and look at the small relief where this tube also meets the seat tube.
 2. Choose **Show receiver**. The gray pieces show what each part of that edge meets. Turn the view to check the back of the joint. Use **Hide receiver** to see the bare end again.
 3. Choose **B · Head tube** and inspect that end. Return to **Whole tube** to compare the two ends without losing track of A and B. Open **Notching** for the selected end to read the saw and setup.
 4. Return to **Assembly** or **2D drawing**. The drawing projects the solved edges. A tube in front can hide part of a joint. A side view alone cannot show the entire cut.
@@ -71,7 +89,7 @@ Use an outlined SVG for sharp edges and the **One color** option. The editor als
 
 ## Try a logo through MCP
 
-With a 1.0.1 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
+With a 1.1.0 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
 
 ```json
 {

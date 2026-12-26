@@ -118,6 +118,7 @@ export function Notching(){
     <Section name="Tube">
      <Select aria="Notch tube" value={id} set={pick} options={list.map(i=>[i,tubeLabel[i]+(i==='cs'||i==='ss'?' · drive':'')] as const)}/>
      <LengthLink id={id}/>
+     <Button icon={Drill} onClick={()=>{v.setNotch(id);v.setModal('floor')}}>Shop floor</Button>
      {id.startsWith('f')&&<Button icon={Cylinder} onClick={()=>v.go('Fork builder')}>Open fork builder</Button>}
      {cut&&!mode&&!dev&&<PickEnd cut={cut}/>}
      {cut&&(mode||tab==='inspect')&&<Button icon={ArrowRightLeft} onClick={()=>{v.setNotch(id);v.setModal('passes')}}>Pass order</Button>}

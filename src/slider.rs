@@ -9,13 +9,13 @@ pub fn validate(d:&Design)->Result<(),String>{
     let g=&d.g;
     if !matches!(g.slider_model.as_str(),"fixed"|"custom"|"dso22"|"ds0001")||
         !(0.1..=150.).contains(&g.slider_travel)||g.slider_axis.abs()>90.||
-        g.slider_lift.abs()>500.||!(0.0..=g.slider_travel).contains(&g.slider_position){
+        g.slider_lift.abs()>500.||g.slider_offset.abs()>150.||!(0.0..=g.slider_travel).contains(&g.slider_position){
         return Err("Check slot travel, angle and current axle position.".into())
     }
     Ok(())
 }
 struct Track<'a>{
-    d:&'a Design,s:&'a Solved,model:&'a str,u:V,angle:f64,lift:f64,travel:f64,at:f64,forward:V
+    d:&'a Design,s:&'a Solved,model:&'a str,u:V,angle:f64,lift:f64,travel:f64,at:f64,offset:f64,forward:V
 }
 struct Step{rear:V,local:V,tilt:f64,base:f64}
 impl<'a> Track<'a>{
@@ -32,7 +32,8 @@ impl<'a> Track<'a>{
         let lift=number("lift",g.slider_lift,-500.,500.)?;
         let at=number("at",g.slider_position,0.,travel)?;
         let u=unit(angle);
-        Ok(Self{d,s,model,u,angle,lift,travel,at,forward:s.p["rear"]+u*at})
+        let offset=if model==g.slider_model{g.slider_offset}else{0.};
+        Ok(Self{d,s,model,u,angle,lift,travel,at,offset,forward:s.p["rear"]+u*at})
     }
     fn step(&self,t:f64)->Result<Step,String>{
         let rear=self.forward-self.u*t;
@@ -60,7 +61,7 @@ impl<'a> Track<'a>{
         let mut joints=json!({});
         for id in ["cs","ss","csL","ssL"]{
             let v=crate::connections::reference(self.s,id,false)-k.rear;
-            joints[id]=json!({"x":v.dot(self.u)-t,"y":v.dot(self.u.perp())-self.lift,"z":v.z,"local":v,"actual":rotate(v,Z,-k.tilt.to_radians())});
+            joints[id]=json!({"x":v.dot(self.u)-t-self.offset,"y":v.dot(self.u.perp())-self.lift,"z":v.z,"local":v,"actual":rotate(v,Z,-k.tilt.to_radians())});
         }
         Ok(json!({"position":t,"point":k.rear,"pitch":k.tilt,"wheelbase":k.base,"chainstay":k.rear.len(),"drop":k.local.y,
             "bbHeight":g.rear_dia/2.-k.local.y,"headAngle":g.head_angle+k.tilt,"seatAngle":self.s.m["seatAngle"]+k.tilt,
@@ -72,14 +73,14 @@ impl<'a> Track<'a>{
         let s=self.s;
         let rot=|p:V|rotate(p,Z,-k.tilt.to_radians());
         let mut fields=json!({"sliderModel":self.model,"sliderAxis":self.angle-k.tilt,"sliderTravel":self.travel,
-            "sliderPosition":t,"sliderLift":self.lift,"dropoutType":"slider"});
+            "sliderPosition":t,"sliderOffset":self.offset,"sliderLift":self.lift,"dropoutType":"slider"});
         // Re-express measured pads when the user changes the slot datum.
         let mut patch=json!({});
         if !self.d.hoods.is_empty(){
             let mut pads=self.d.hoods.clone();
             let (origin,angle)=crate::hood::datum(self.d,s);
             let u=unit(angle);
-            let to=self.forward+self.u.perp()*self.lift;
+            let to=self.forward+self.u*self.offset+self.u.perp()*self.lift;
             for h in &mut pads {
                 let rel=origin+u*h.x+u.perp()*h.y-to;
                 h.x=rel.dot(self.u);
@@ -157,6 +158,19 @@ impl<'a> Track<'a>{
     }
 }
 fn n(v:&Value,k:&str)->f64{v[k].as_f64().unwrap_or(0.)}
+/// Re-index the usable window while holding the slot, pads and welded
+/// stays in place. The old axle may be outside the new window.
+pub fn change_insert(d:&Design,s:&Solved,offset:f64,travel:f64,position:f64)->Result<Value,String>{
+    let fields=json!({});
+    let mut track=Track::new(d,s,&fields)?;
+    track.at+=track.offset-offset;
+    track.forward=s.p["rear"]+track.u*track.at;
+    track.offset=offset;
+    track.travel=travel;
+    let (patch,_)=track.patch(position)?;
+    Ok(patch)
+}
+
 pub fn preview(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
     let track=Track::new(d,s,args)?;
     let t=args.get("position").map_or(Some(track.at),Value::as_f64)
@@ -173,7 +187,7 @@ pub fn preview(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
     };
     let invalid=["st","cs","csL","ss","ssL","cbr","sbr"].into_iter().filter(|&id|s.tubes.get(id).is_some_and(|m|!m.form_ok)).collect::<Vec<_>>();
     Ok(json!({"invalid":invalid,"model":track.model,"at":track.at,"angle":track.angle,"travel":track.travel,"lift":track.lift,
-      "track":track.forward+track.u.perp()*track.lift,"front":track.forward,"back":track.forward-track.u*track.travel,
+      "offset":track.offset,"track":track.forward+track.u*track.offset+track.u.perp()*track.lift,"front":track.forward,"back":track.forward-track.u*track.travel,
       "samples":rows,"base":track.sample(track.at)?,"trial":track.sample(t)?,"patch":patch,"maxDrift":residual,
       "hold":error,"chains":track.chain_positions(),
       "note":"Fixed welds. Position is rearward from the forward stop. Pitch is clockwise. Each tire gap is a sampled geometric estimate. Verify fit at the chosen position. Direct-drive chain or belt positions assume pitch circles and zero slack."}))

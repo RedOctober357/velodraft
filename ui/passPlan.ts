@@ -1,6 +1,6 @@
 import {Pattern,Setup,TubeModel} from './types'
 import {clock,delta} from './math'
-import {hasCutter,passName,turnWords,tiltWords,wrap} from './shop'
+import {hasCutter,passCode,passReceiver,turnWords,tiltWords,wrap} from './shop'
 
 // The two stripes are distinct physical marks. Reading the other end after
 // swinging level stock around a vertical axis mirrors the clock. A roll
@@ -49,7 +49,7 @@ export function passes(tube:Pick<TubeModel,'id'|'form_ok'>,all:Pattern[],bent:bo
  for(const p of pats)p.setups.forEach((s,index)=>{
    const prev=rows.at(-1)
    const move=!prev?'start':prev.p.end===p.end?'same':'swap'
-   const code=p.end+(p.setups.length>1?index+1:'')
+   const code=passCode(p,index)
    const tilt=side(s),oldTilt=prev?.manual?'':prev?.tilt??''
    const manual=!hasCutter(p,s)
    const check=manual?'Profile cut · verify the finished contour.':
@@ -65,7 +65,7 @@ export function passes(tube:Pick<TubeModel,'id'|'form_ok'>,all:Pattern[],bent:bo
    }
    const flip=!!prev&&!manual&&!prev.manual&&tilt!=='Level'&&oldTilt!=='Level'&&oldTilt!==tilt
    const rollText=manual?'Profile cut':roll==null?(move==='start'?'Align stripes':'Check marks'):Math.abs(roll)<.005?(mirror?'No extra roll':'Keep roll'):Math.abs(roll)>=179.995?'180°':turnWords(roll,2)
-   rows.push({p,s,index,step:rows.length+1,code,from:prev?.code,move,roll,rollText,receiver:passName(p,index).replace(/^\d+\s*·\s*/,''),bent,manual,tilt,oldTilt,level:tilt==='Level',flip,check,previousSingle,previousDouble})
+   rows.push({p,s,index,step:rows.length+1,code,from:prev?.code,move,roll,rollText,receiver:passReceiver(p,index),bent,manual,tilt,oldTilt,level:tilt==='Level',flip,check,previousSingle,previousDouble})
  })
  return result
 }

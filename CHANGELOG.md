@@ -5,6 +5,22 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.1.0 · Frame setups, sliding dropouts and shop floor
+
+2026-12-26 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.1.0) · [Source changes from v1.0.1](https://github.com/RedOctober357/velodraft/compare/v1.0.1...v1.1.0)
+
+- Lock the frame on the drawing. Save named wheel, fork and sag setups in one bike, then overlay two rides and compare dimensions.
+- Press Ctrl+K and type dropout, a model number or a component. Matching pages come first. Click once or press Enter to open the selection. Choose Guides & examples for instructions.
+- Open Frame for Tubes, Dropouts and Yokes. Search by manufacturer, model or interface. Preview the stay landings and review the fit before committing.
+- Choose a Paragon conventional body or Strato DSO-22 and pick a drive and brake insert pair. Compare the usable axle range and decide whether to hold the welds or the axle.
+- At Shop floor, step through bender settings, square ends and mill setups. Rehearse supported straight-tube moves in 3D, including the seat tube relief on a down tube.
+- Save tube cards or add them to Print packet. Scan a QR code to view one setup on a phone. Record measurements on the PC and check older card codes after edits.
+- Find parts under Components. The tube and component selectors stay in view as you scroll. Connected AI can list rear hardware and manage riding setups on a private copy.
+
+**At the bench**
+
+Recheck both landing points, the insert stops and brake clearances against your hardware. Drafts require measurement. Match card codes in Shop floor before using a printout or phone copy. Reprint affected sheets after any change.
+
 ## v1.0.1 · Restart reliably after an update
 
 2026-12-25 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.0.1) · [Source changes from v1.0.0](https://github.com/RedOctober357/velodraft/compare/v1.0.0...v1.0.1)

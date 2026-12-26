@@ -40,7 +40,7 @@ export function FlangeDialog(){
  },[doc.design,fields,mirror])
  const save=async(draft=false,remove=false)=>{
     const hoods=next(draft,remove)
-    await v.patch({hoods})
+    if(!await v.tryPatch({hoods}))return
     v.dismiss()
     if(!draft&&!remove){v.setNotch(id);v.setEnd('A');v.go('Notching')}
  }

@@ -4,6 +4,7 @@
     "sliderAxis": 0,
     "sliderTravel": 20,
     "sliderPosition": 0,
+    "sliderOffset": 0,
     "sliderLift": 0,
     "chainlineMid": false,
     "legacyRingProfile": false,

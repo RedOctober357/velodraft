@@ -1,0 +1,101 @@
+.workspace .work:has(>.rideBar){container-type:inline-size}
+.workspace .work>.rideBar:first-child{overflow:visible;z-index:5;border-radius:12px}
+.rideBar,.rideBar>button,.rideFoot,.rideHead,.rideRow,.rideRange>div,.rideTray,.rideCaption,.rideManage{display:flex;align-items:center;gap:8px}
+.rideBar{height:44px;flex-shrink:0;padding:4px 6px;position:relative;gap:4px;background:var(--base);font-size:12.5px}
+.rideBar>button{height:100%;padding:0 10px;border-radius:8px;min-width:0;gap:7px;font-weight:570}
+.rideBar>button>svg,.rideHead svg,.rideRow svg{flex:none}
+.rideBar>button:hover,.rideBar button[aria-expanded=true],.rideRow:is(button):hover{background:var(--hover)}
+.rideBar>button[aria-pressed=true]{background:var(--tint);color:var(--blue)}
+.rideBar>i{height:18px;width:1px;background:var(--stroke);margin-inline:4px}
+.rideBar .rideLock,.rideBar .rideNew,.rideBar .rideSag{flex:none}
+.rideBar .rideNew{color:var(--blue)}
+.rideBar .rideCurrent{font-weight:650}
+.rideBar .rideOverlay,.rideBar .rideCurrent{max-width:25%}
+.rideBar .rideOverlay>span,.rideBar .rideCurrent>span,.rideTray>div>b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rideSag>span{color:var(--muted);font-weight:510}
+.ridePop{position:absolute;right:0;top:calc(100% + 6px);width:min(355px,100%);background:var(--base);color:var(--ink);padding:10px;border:1px solid var(--stroke);border-radius:14px;box-shadow:0 16px 43px #16284320,0 2px 7px #22304b14;max-height:calc(100vh - 180px);overflow:auto}
+.ridePop.setups{left:min(110px,calc(100% - 355px));right:auto}
+.rideChoices{overflow-y:auto;max-height:min(340px,40vh)}
+.rideHead,.rideRange>div,.rideRow.foot{justify-content:space-between}
+.rideHead{padding:5px 7px 10px;font-size:13px}
+.rideRow{width:100%;flex:none;justify-content:flex-start;text-align:left;gap:12px;padding:10px;border-radius:9px}
+.rideRow>div{display:grid;gap:3px;min-width:0;flex:1}
+.rideRow b,.rideCreate h3{overflow-wrap:anywhere;white-space:normal}
+.rideRow.chosen{background:var(--tint);color:var(--blue)}
+.rideRow.chosen span{font-size:11px}
+.rideRow.foot{border-top:1px solid var(--stroke);border-radius:0;margin-top:7px;padding:9px 0 0;gap:4px}
+.ridePop.sag{padding:10px 16px 16px}
+.ridePop.sag .rideHead{padding:0 0 8px 1px}
+.ridePop .segments,.ridePop .segments button{flex:1}
+.rideRange{display:grid;gap:4px;margin:14px 1px 12px}
+.rideRange span,.rideCaption,.rideFoot{font-size:12px;color:var(--muted)}
+.rideRange input[type=range]{flex:1;min-width:0;accent-color:var(--brand)}
+.rideRange .numeric{flex:none}
+.rideRange .numeric .well{width:74px}
+.rideRange .numeric>span{display:none}
+.rideCaption{border-top:1px solid var(--stroke);padding-top:10px;line-height:1.45;gap:16px;margin-top:12px}
+.rideCaption .textlink{font-size:12px}
+.rideTray{flex:none;min-height:86px;padding:12px 6px;border:1px solid var(--stroke);border-radius:14px;background:var(--base);margin-bottom:10px;box-shadow:var(--shadow);gap:0}
+.rideTray>div:first-child{display:grid;flex:0 0 17%;min-width:0;gap:4px;padding:0 10px}
+.rideTray>div>b{color:#2666b6}
+.rideTray button{justify-self:start;font-size:11.5px}
+.rideDelta{display:grid;flex:1;min-width:0;grid-template-columns:repeat(6,1fr)}
+.rideDelta>div{display:grid;gap:3px;border-left:1px solid var(--stroke);padding:0 clamp(8px,1.3cqw,24px)}
+.rideDelta b{font-size:clamp(14px,1.8cqw,20px);letter-spacing:-.4px;line-height:1.22;white-space:nowrap}
+.rideDelta b small{margin-left:3px;letter-spacing:0}
+.rideDelta span{color:var(--muted);font-size:11.5px;font-weight:570}
+.rideDelta .delta{color:#2666b6}
+.workspace .modal.rideDialog:has(.rideCreate){width:min(852px,95vw)}
+.rideDialog .modalBody{padding:16px 22px 22px}
+.rideTitle{display:grid;gap:7px;font-weight:620}
+.rideTitle input{height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--stroke);background:var(--base)}
+.rideCreate{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:start;gap:28px;margin-top:20px}
+.rideCreate>div,.rideCreate label.selectfield{display:grid;gap:10px;min-width:0}
+.rideCreate label.selectfield{gap:5px;font-size:12px}
+.rideCreate .selectwrap{max-width:100%;min-width:0}
+.rideCreate h3{font-size:16px}
+.rideCreate p{font-size:12.5px}
+.rideCreate small{line-height:1.45}
+.ridePreview{padding:13px 16px;border-radius:13px;border:1px solid var(--stroke);background:var(--paper);align-self:stretch;align-content:center}
+.ridePreview .rideHead{padding:0}
+.ridePreview .miniBike{width:100%;height:155px;max-height:22vh}
+.ridePreview .rideDelta{grid-template-columns:repeat(3,1fr);gap:9px 12px}
+.ridePreview .rideDelta>div{padding:0;gap:0;border:0}
+.ridePreview .rideDelta b{font-size:16px}
+.ridePreview .rideAttention,.rideTitle small{color:var(--warning)}
+.rideManage{flex-direction:column;align-items:stretch}
+.rideManage p{margin-bottom:5px}
+.rideManage .rideRow{border:1px solid var(--stroke);gap:8px}
+.rideGhost [stroke]:not([stroke=none]){stroke:#1963bd;stroke-width:1.35px;vector-effect:non-scaling-stroke}
+.rideGhost [fill]:not([fill=none]){fill:none}
+.rideGhost{opacity:.85;pointer-events:none}
+.rideGhost path,.rideGhost circle,.rideGhost line,.rideGhost polygon{stroke-dasharray:5 4}
+.solidLock{border:0;padding:0;margin:0;min-width:0}
+.solidLock:disabled .well,.solidLock:disabled .selectfield,.solidLock:disabled .segments{opacity:.76}
+.solidLock:disabled input,.solidLock:disabled button,.solidLock:disabled select{cursor:default}
+@container (max-width:780px){
+ .rideBar{height:40px;gap:2px;font-size:12px}
+ .rideBar>button{padding:0 7px}
+ .rideBar .rideNew>span{display:none}
+ .rideTray{padding:9px 2px;min-height:74px}
+ .rideDelta>div{padding:0 6px}
+ .rideDelta b{font-size:14px}
+ .rideDelta small{font-size:10.5px}
+}
+@container(max-width:640px){
+ .rideBar .rideOverlay span,.rideBar .rideLock span{display:none}
+ .rideBar .rideCurrent{max-width:36%}
+ .rideTray>div:first-child{flex-basis:23%}
+ .rideDelta{grid-template-columns:repeat(3,1fr);gap:5px}
+ .rideDelta>div{display:flex;flex-wrap:wrap;align-items:baseline}
+ .rideDelta>div>small{width:100%}
+ .rideDelta b small{display:none}
+}
+@media(max-height:810px){
+ .workspace .work:has(>.rideBar){gap:7px}
+ .rideBar{height:38px}
+ .rideTray{min-height:74px;padding-block:8px;margin-bottom:6px}
+}
+@media(max-width:720px){.rideCreate{grid-template-columns:1fr}.rideFoot{display:none}}
+.workspace .solidLock .sectionbody{padding:0}
+.workspace .work>.rideBar:first-child{border-radius:12px;overflow:visible}

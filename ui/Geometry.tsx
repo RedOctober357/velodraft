@@ -5,9 +5,12 @@ import {NumberKey,G} from './types'
 import {Section,Select,Segment,Hint,Num,Stat,Switch,Button,IconButton,fieldPairs,frontMethods,NumberBox} from './Controls'
 import {compact} from './math'
 export function Geometry(){
- const {g,m,geo,prefs,patch,inspect,setTopic,setId}=useV()
+ const {doc,g,m,geo,prefs,patch,inspect,setTopic,setId}=useV()
+ const locked=!!doc.setups?.locked
  return <>
+  {locked&&<Hint>Frame locked. Change wheels, fork or sag to see the new riding geometry. Unlock above the drawing to edit tubing.</Hint>}
   <Section name="Front triangle">
+   <fieldset className="solidLock" disabled={locked}><div className="sectionbody">
    <Select aria="Front end method" accent value={g.frontMode} set={frontMode=>geo({frontMode})} options={frontMethods as [string,string][]}/>
    {fieldPairs[g.frontMode].map(([k,label,u])=><Num key={k} k={k} label={label} unit={u}/>)}
    <Num k="headAngle" label="Head angle" unit="°" min={30} max={115}/>
@@ -15,8 +18,10 @@ export function Geometry(){
    {g.saddleMode==='xy'&&<button className="textlink" onClick={()=>geo({saddleMode:'polar'})}>Drive by seat angle</button>}
    <div className="fieldpair"><label>Seat tube</label><Segment value={g.seatMode} onChange={seatMode=>geo({seatMode})} options={[['cc','C–C'],['ct','C–T']]} label="Seat tube measured to"/></div>
    <Num k="seatLength" label={g.seatMode==='cc'?'Center to center':'Center to top'}/>
+   </div></fieldset>
   </Section>
   <Section name="Rear triangle">
+   <fieldset className="solidLock" disabled={locked}><div className="sectionbody">
    <Select aria="Rear end method" value={g.rearMode} set={rearMode=>geo({rearMode})} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap','Tire gap to seat tube or BB'],['axle','Chainstay + axle to seat']]}/>
    {g.rearMode==='gap'?<Num k="wheelGap" label="Wheel gap"/>:g.rearMode==='horizontal'?<Num k="chainX" label="Horizontal rear"/>:<Num k="chainstay" label="Chainstay"/>}
    {g.rearMode==='axle'&&<Num k="axleToSeat" label="Axle to seat"/>}
@@ -24,12 +29,15 @@ export function Geometry(){
    <Stat label={'Seat tube gap'+(!m.gapAtBB&&g.bbPresent?' · limit':'')} n={m.seatTireGap} warn={m.seatTireGap<g.minGap}/>
    {g.bbPresent&&<Stat label={'BB shell gap'+(m.gapAtBB?' · limit':'')} n={m.bbTireGap} warn={m.bbTireGap<g.minGap}/>}
    {g.rearMode==='gap'&&<Hint>The smaller of these gaps sets the chainstay length. Check the stays separately.</Hint>}
+   </div></fieldset>
   </Section>
   <Section name="Bottom bracket">
+   <fieldset className="solidLock" disabled={locked}><div className="sectionbody">
     <Segment value={g.bbMode} onChange={bbMode=>geo({bbMode})} options={[['drop','Drop'],['height','Height'],['pedal','Pedal']]} label="Bottom bracket reference"/>
     {g.bbMode==='drop'?<Num k="drop" label="BB drop"/>:g.bbMode==='height'?<Num k="bbHeight" label="BB height"/>:<Num k="pedalHeight" label="Pedal axis height"/>}
     <Num k="bbWidth" label="Shell width"/>
     <Stat label={g.bbMode==='height'?'BB drop':'BB height'} n={g.bbMode==='height'?m.drop:m.bbHeight}/>
+   </div></fieldset>
   </Section>
   <Section name="Fork & steering">
    <Select aria="Length reference" set={forkMode=>geo({forkMode})} value={g.forkMode} options={[['direct','Axle to crown · direct'],['axial','Along steering axis']]}/>
@@ -39,6 +47,7 @@ export function Geometry(){
    <button className="textlink" onClick={()=>{inspect('Parts');setTopic('Fork')}}>Fork & headset options <ArrowRight size={14}/></button>
   </Section>
   <Section name="Tube extensions">
+   <fieldset className="solidLock" disabled={locked}><div className="sectionbody">
    <Segment value={g.extMode} onChange={extMode=>geo({extMode})} options={[['center','From center'],['edge','From edge']]}/>
    <Num k="seatExt" label="Seat tube"/>
    <Num k="upperExt" label="Upper head"/>
@@ -46,13 +55,16 @@ export function Geometry(){
    <Num k="seatOffset" label="ST offset at BB" disabled={g.rearMode==='axle'} value={m.seatOffset}/>
    <Num k="downOffset" label="DT offset at BB"/>
    <Hint>Offsets are perpendicular to the tube axis. Switch references without moving the frame.</Hint>
+   </div></fieldset>
   </Section>
   <Section name="Frame layout" open={false}>
+   <fieldset className="solidLock" disabled={locked}><div className="sectionbody">
    <Switch label="Top tube" value={g.topPresent} set={topPresent=>geo({topPresent})}/>
    <Switch label="Down tube" value={g.downPresent} set={downPresent=>geo({downPresent})}/>
    <Switch label="Bottom bracket" value={g.bbPresent} set={bbPresent=>geo({bbPresent})}/>
    <Switch label="Cross brace" value={g.brace} set={brace=>geo({brace})}/>
    {g.brace&&<><Num k="braceA" label="From BB on seat"/><Num k="braceB" label="From BB on down"/><Button onClick={()=>{inspect('Tubes');setId('brace')}}>Edit brace</Button></>}
+   </div></fieldset>
    <Select label="Standover point" value={g.standoverMode} set={standoverMode=>geo({standoverMode})} options={[['percent','Along top tube'],['edges','Midpoint between edges'],['x','Horizontal distance from BB']]}/>
    {g.standoverMode==='x'?<Num k="standoverX" label="Distance from BB"/>:g.standoverMode==='percent'?<Num k="standoverAt" min={0} max={100} label="From seat tube" unit="%"/>:null}
   </Section>

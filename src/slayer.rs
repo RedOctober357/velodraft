@@ -219,7 +219,7 @@ pub fn plan(d:&Design,s:&Solved,pats:&[Pattern],o:&Options,pair:&str)->Plan{
         }
     }
     if d.g.slider_model!="fixed"{
-        notes.push(format!("Use the design axle position at {:.2} mm along the slot.",d.g.slider_position))
+        notes.push(format!("Axle {:.2} mm aft of the pair’s stop ({:.2} mm from body zero).",d.g.slider_position,d.g.slider_position+d.g.slider_offset))
     }
     if !holds.is_empty(){gap=None}
     Plan{pair:pair.into(),receiver:receiver.into(),sides,pivot:adjustment,spacer:gap,holds,notes,tip_holds,preview:!o.confirmed}

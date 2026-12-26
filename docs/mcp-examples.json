@@ -120,6 +120,10 @@
     "workshop": true,
     "tube": "tt"
   },
+  "riding_setup": {
+    "action": "duplicate",
+    "name": "Mullet trial"
+  },
   "patch_design": {
     "patch": {
       "revision": "B",

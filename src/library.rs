@@ -73,6 +73,10 @@ pub fn apply(doc:&Value,category:&str,file:&str)->Result<Value,String>{
     if category=="BIKE"{return project::parse_doc(&text,&name)}
     let base=serde_json::from_value(doc["design"].clone()).map_err(|e|format!("Invalid frame. {e}"))?;
     let mut current=doc.clone();
+    if category=="REARDROPOUTS"{
+        crate::rear_parts::ensure(doc,"dropout")?;
+        crate::rear_parts::clear(&mut current,"dropout");
+    }
     let imported=interchange::read(&text,Some(base))?;
     // Some stock fork and paint files carry a complete old frame.
     // A part operation must never replace unrelated frame or rider settings.
@@ -119,13 +123,10 @@ pub fn apply(doc:&Value,category:&str,file:&str)->Result<Value,String>{
     if category=="REARDROPOUTS"{
         current["hardware"]["dropout"]=imported.hardware["dropout"].clone();
         current["hardware"]["socket"]=imported.hardware["socket"].clone();
-        for key in ["hoods","stayJoints"]{
-            if let Some(rows)=current["design"][key].as_array_mut(){
-                for r in rows{if key=="hoods"||r["end"]=="A"{r["draft"]=json!(true);}}
-            }
-        }
+        crate::rear_parts::imported_contacts(&mut current);
     }
-    project::normalize(current)
+    let next=project::normalize(current)?;
+    crate::setups::adopt(doc,&next)
 }
 
 
@@ -143,7 +144,7 @@ pub fn merge_component(doc:&mut Value,source:&Value,category:&str)->Result<(),St
         "PEDALS"=>("pedalStack pedalWidth",""),
         "SADDLE"=>("saddleDepth saddleLength saddleTilt saddleShift saddleRails saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLimits saddleMinSlide saddleMaxSlide",""),
         "SEATPOST"=>("postDia postLength postSetback postType postTravel postShim postStack","post"),
-        "REARDROPOUTS"=>("csEndX csEndY csInset ssEndX ssEndY ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset dropoutType sliderModel sliderAxis sliderLift sliderTravel sliderPosition",""),
+        "REARDROPOUTS"=>("csEndX csEndY csInset ssEndX ssEndY ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset dropoutType sliderModel sliderAxis sliderLift sliderTravel sliderPosition sliderOffset",""),
         "FRONTDISCBRAKE"=>("frontRotor frontRotorBolts","brake"),
         "REARDISCBRAKE"=>("rearRotor rearRotorBolts","brake"),
         "FRONTBRAKE"|"REARBRAKE"=>("","brake"),

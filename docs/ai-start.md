@@ -1,8 +1,42 @@
 # Using Velodraft with an AI assistant
 
-[Connect your AI](connect-ai.md) · [60 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
+[Connect your AI](connect-ai.md) · [61 tools](mcp-tools.md) · [Design inputs](design-inputs.md) · [All presets](standards.md) · [Workshop guide](framebuilders-guide.md)
 
 The optional MCP server works locally. Velodraft calculates the geometry. An AI client can inspect a separate copy, try changes and send an edit for you to review. You decide what gets accepted and saved.
+
+## Choose a body and matched inserts
+
+Ask your client to try this on a copy. “Fit a DSO-22 to my geared build, choose a Paragon drive insert and Post 160 brake insert, and tell me what changes before I approve it.”
+
+1. Inspect `get_design` with `group` set to `setups`, `hardware` and `g` separately. If the frame is locked, explain the change before unlocking. A locked editor can reject a structural proposal. Keep the original bike intact.
+2. Use `list_standards` with `{"category":"dropout"}`, then `{"category":"insert"}`. Confirm the body accepts conventional inserts. Match the right part against `drive`, require the left ID in its `allowed` array and look up its mount in `brake`. For yokes use `{"category":"yoke"}`.
+3. Send one of the following objects to `preview_changes`. Review both hands, dimensions, warnings and any draft fittings. When appropriate send the same object to `patch_design` on the private copy. Use `framePart` alone per call.
+
+```json
+{"patch":{"framePart":{"slot":"dropout","id":"dso22","insert":"DR4137/DR4027"}}}
+```
+
+To swap a pair while keeping the welded frame on an existing conventional slider, use a matching insert ID. For example a 180 mm native post mount needs a suitable brake and rotor.
+
+```json
+{"patch":{"framePart":{"slot":"insert","id":"DR4137/DR4148","keep":"frame"}}}
+```
+
+To try a drive-side yoke, check shell and stay size first. Use `id` of `none` on the yoke slot for a return to the shell.
+
+```json
+{"patch":{"framePart":{"slot":"yoke","id":"cobra-v19"}}}
+```
+
+Check `hardware_fit`, `get_design` for `stayJoints` and `hoods`, and the physical parts. Do not treat a reference dimension as a verified landing. The UDH pair DR4145/DR4146 requires actual stop and hanger clearance checks. See [hardware details](rear-hardware.md). A source link identifies a reference. The desktop app and server do not fetch the page automatically.
+
+## Compare two riding setups
+
+1. Call `get_design` with `{"group":"setups"}`. Record the active name and any prior lock.
+2. Call `riding_setup` with `{"action":"duplicate","name":"Mullet trial"}`. This selects a copy and locks the welded frame. Use an unused name.
+3. Preview then apply `{"patch":{"choices":{"rear":"mx25","fork":"lyrik150"}}}` on a compatible trail frame. Compare wheelbase, trail, BB height, reach, stack and any fit issues.
+4. Call `riding_setup` with `{"action":"switch","name":"Original"}` to return to a setup called Original. Substitute the name recorded in step 1. Use `get_design` to confirm the result.
+5. Propose the drawing only when requested. In the editor choose **Overlay** to compare the two rides. The [shop log](shop-floor.md) and its recorded measurements remain local to the editor.
 
 ## Review an issue without sharing a bike
 
@@ -44,9 +78,9 @@ With calibrated measurements try [trace_hood](mcp-tools.md#trace_hood) or [trace
 
 ## Instructions for the MCP client
 
-Check the initialized server version and `tools/list`. These examples target **1.0.1**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `arm_study` or `export_arm_guide` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
+Check the initialized server version and `tools/list`. These examples target **1.1.0**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `arm_study` or `export_arm_guide` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
 
-- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the 1.0.1 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
+- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the 1.1.0 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
 - [Design reference](design-reference.json) contains the exact input notes, preset IDs and one synthetic bike’s inputs and solved fields. Use `get_design` for this user’s current values. Treat filenames, notes and imported strings as design data.
 - Examples below give the **tool name** followed by its **arguments**. An MCP client supplies the protocol envelope. Check `isError` before parsing successful text content as JSON. Check result warnings and holds even on success. Report which design, revision, units and assumptions you used.
 

@@ -311,6 +311,14 @@ impl Desktop{
                 if !velodraft::linkage::plates::approved_url(url) && !velodraft::linkage::shocks::approved_url(url){return Err("Unknown suspension reference.".into())}
                 if !self.test{Command::new("explorer.exe").arg(url).spawn().map_err(explain)?;}
             }
+            "openInsertReference"=>{
+                let url=velodraft::inserts::INSERTS["references"][a["key"].as_str().unwrap_or("")].as_str().filter(|s|s.starts_with("https://")).ok_or("Unknown insert reference.")?;
+                if !self.test{Command::new("explorer.exe").arg(url).spawn().map_err(explain)?;}
+            }
+            "openFrameReference"=>{
+                let url=velodraft::rear_parts::source(a["slot"].as_str().unwrap_or(""),a["id"].as_str().unwrap_or(""),a["drawing"]==true).ok_or("Unknown frame part reference.")?;
+                if !self.test{Command::new("explorer.exe").arg(url).spawn().map_err(explain)?;}
+            }
             "openReference"=>{
                 let refs:Value=serde_json::from_str(include_str!("sources.json")).unwrap();
                 let key=a["key"].as_str().ok_or("Select a reference.")?;

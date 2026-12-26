@@ -708,7 +708,7 @@ try{
    await click('Check orientation');await click('B · Head tube')
    assert.match(await p.locator('.poseRead').innerText(),/46.5 mm/)
    await click('Mill setup');await choose('Notch tube','dt')
-   await click('Relief')
+   await click('A2 · Seat tube relief')
    assert.match(await p.locator('.sawBar').first().innerText(),/35 mm/)
    await click('Setup PDF');await pdf(1)
  })
@@ -856,7 +856,7 @@ try{
    })
    const original=await save()
    const solved=await call('solve',{design:original.design})
-   await click('Tubes')
+   await click('Frame',p.locator('.rail'))
    await choose('Tube to edit','st')
    await set('Collar OD',43.5)
    await set('Clamp depth',14)
@@ -867,7 +867,7 @@ try{
    for(const key of ['bar','post','saddle','stTop','dropCollar'])assert.deepEqual(check.p[key],solved.p[key])
    assert.equal(Number(await band.locator('[data-band]').getAttribute('height')),43.5)
    assert.equal(Number(await band.locator('[data-band]').getAttribute('width')),14+original.design.g.seatCollarLip)
-   await click('Parts');await choose('Component group','Seatpost')
+   await click('Components');await choose('Component group','Seatpost')
    assert.equal(await value('Collar OD').inputValue(),'43.5')
    await set('Clamp lip',0)
    await click('Fixed');await seal.waitFor({state:'detached'})
@@ -929,7 +929,7 @@ try{
    const saved=await save()
    assert.equal(saved.design.weights.pedals,0)
    assert.equal(saved.design.g.bikeMass,doc.design.g.bikeMass)
-   await click('Parts',p.locator('.rail'));await choose('Component group','Weight')
+   await click('Components',p.locator('.rail'));await choose('Component group','Weight')
    await click('Use complete weight in Fit')
    const updated=await save()
    near(updated.design.g.bikeMass,Number(((s.weights.complete-370)/1000).toFixed(3)))
@@ -940,7 +940,7 @@ try{
    assert.equal(await value('Pedals weight',dialog).inputValue(),'0')
  })
  await run('OneUp bar width, post envelope, wheel offset and 32-inch preset',async()=>{
-   await click('Parts');await click('Compare bars & cuts')
+   await click('Components');await click('Compare bars & cuts')
    await choose('Handlebar','v2-800-50',dialog)
    await set('Cut width',760,dialog)
    await click('Use this setup');await wait()
@@ -981,7 +981,7 @@ try{
  })
  await run('wheel swap review, replace rim toggle, PDF, apply and undo',async()=>{
    const base=await save()
-   await click('Parts');await choose('Component group','Fork')
+   await click('Components');await choose('Component group','Fork')
    await click('Compare travel positions');await choose('Try a different fork','lyrik150',dialog)
    await choose('front','trail25',dialog);await choose('rear','mx25',dialog)
    await set('Rider sag',37,dialog)
@@ -1005,7 +1005,7 @@ try{
    assert.deepEqual((await save()).design,base.design)
  })
  await run('fork swap, gearing and fit views',async()=>{
-   await click('Parts');await choose('Component group','Fork')
+   await click('Components');await choose('Component group','Fork')
    await click('Compare travel positions');await choose('Try a different fork','lyrik150',dialog)
    await choose('rear','mx25',dialog);await wait()
    await click('Bottom out');await click('Done')
@@ -1035,7 +1035,7 @@ try{
    await click('Clearance PDF');await p.locator('.bookleaf').waitFor();await pdf(1)
  })
  await run('FOX fork browser, finish, fixed frame, front hub suggestion and undo',async()=>{
-   await click('Parts');await choose('Component group','Fork')
+   await click('Components');await choose('Component group','Fork')
    const start=await save()
    await click('Compare suspension forks')
    await click('FOX',dialog)
@@ -1114,7 +1114,7 @@ try{
    assert.match((await output('Save DXF')).toString(),/TIRE_XSEC/)
  })
  await run('cargo fit range, reversed boss datum, placement sheets and DXF',async()=>{
-   await click('Parts')
+   await click('Components')
    await choose('Component group','Cargo')
    await click('Place bosses')
    await set('Boss count',3,dialog)
@@ -1185,7 +1185,7 @@ try{
  })
  await run('Drive picker compares cogs, preserves the current bike and applies in one undo step',async()=>{
    const before=await save()
-   await click('Parts');await choose('Component group','Drivetrain')
+   await click('Components');await choose('Component group','Drivetrain')
    const gear=async(name)=>{await dialog.getByTitle(name,{exact:true}).click();await wait(220)}
    await click('Compare drivetrains')
    await choose('Drive filter','wireless',dialog)
@@ -1219,7 +1219,7 @@ try{
    assert.deepEqual((await save()).design,before.design)
  })
  await run('Crank arm offsets, boot coverage and independent station validation',async()=>{
-   await click('Parts');await choose('Component group','Drivetrain')
+   await click('Components');await choose('Component group','Drivetrain')
    await choose('crank','transmission');await wait()
    await click('Arm shape & boots');await click('Left arm',dialog);await wait()
    await dialog.getByRole('switch',{name:/Add crank boots/}).click();await wait()
@@ -1247,7 +1247,7 @@ try{
    assert.equal(reset.armBoot,0);assert.deepEqual(reset.armLeft,[])
  })
  await run('Wireless retains shift fittings, reversible without losing other services',async()=>{
-   await click('Parts');await choose('Component group','Drivetrain')
+   await click('Components');await choose('Component group','Drivetrain')
    await choose('gearing','eagle90');await wait(240)
    await click('Place shift fittings')
    await dialog.getByTitle('Add fitting').click()
@@ -1285,7 +1285,7 @@ try{
  })
  await run('Bottle pattern mirrors three stations, refuses overflow and prints each side',async()=>{
    const old=await save()
-   await click('Parts');await choose('Component group','Cargo')
+   await click('Components');await choose('Component group','Cargo')
    await click('Add a bottle boss row')
    await choose('Fitting tube','ss',dialog);await wait(200)
    await set('Along tube',85,dialog);await set('Clockwise',68,dialog)
@@ -1307,7 +1307,7 @@ try{
  })
  await run('cable guides, end swap, placement sheet, bands, DXF and undo',async()=>{
    const base=await save()
-   await click('Parts');await choose('Component group','Cable guides');await click('Place cable guides')
+   await click('Components');await choose('Component group','Cable guides');await click('Place cable guides')
    await click('Copy +130 mm')
    await dialog.getByTitle('Add fitting').click()
    await choose('Fitting tube','tt',dialog);await click('Port',dialog)
@@ -1672,7 +1672,7 @@ try{
    assert.match(strFromU8(tables['bends.csv']),/Turn stock/)
  })
  await run('Saddle rail target, limit check, stored rail setup and undo',async()=>{
-   await click('Parts')
+   await click('Components')
    await choose('Component group','Saddle')
    await click('Saddle rail layout')
    await set('Post setback',14,dialog)
@@ -1756,6 +1756,7 @@ try{
    const find=async phrase=>{
     await p.keyboard.press('Control+k')
     await value('Search tools and instructions').fill(phrase)
+    await click('Guides & examples',dialog)
     await p.waitForSelector('.finderPane')
    }
    const enter=async()=>{await p.keyboard.press('Enter');await wait(170)}
@@ -1781,7 +1782,7 @@ try{
    await poll(async()=>await p.locator('.project').innerText()==='Slider practice','practice design')
    await p.keyboard.press('Control+k')
    await value('Search tools and instructions').fill('zzzzzzz');await p.getByText('No matching tools').waitFor()
-   await click('Clear search');await click('Pine Ridge 29')
+   await click('Clear search');await click('Guides & examples',dialog);await click('Pine Ridge 29')
    await poll(async()=>await p.locator('.project').innerText()==='Pine Ridge 29','example copy')
    await find('scallop')
    assert.match(await p.locator('.practiceCue').innerText(),/Relief practice/)

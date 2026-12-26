@@ -34,7 +34,7 @@ export function Start({back}:{back:()=>void}){
  },[id,doc])
  const confirm=async()=>{
   if(!draft||same)return
-  await v.patch(patch,true,doc)
+  if(!await v.tryPatch(patch,true,doc))return
   if(id==='hardtail')v.go('Design')
   else back()
  }

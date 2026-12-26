@@ -6,15 +6,31 @@ GET STARTED
 2. Open the Velodraft folder. Double-click Velodraft.exe.
    Your AI app can start velodraft-mcp.exe. Keep occt-wasm.wasm
    beside Velodraft.exe to import STEP models.
-3. Press Ctrl+K, type "bend start", and click Pine Ridge 29 under
-   Practice with a copy. Or use Ctrl+O to open a project or drawing.
+3. Press Ctrl+K, type "Pine Ridge 29" and press Enter to open an example.
+   Use Ctrl+O to open a project or drawing.
 4. Save your working copy with Ctrl+Shift+S. Give it a distinct name.
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
-Try Ctrl+K and search for "upside down", "die radius", "dropper",
-"bridge", "sliding", "relief", "printer" or "wrap". Press Enter to open the tool.
-The guide describes the example bikes. The tool uses your open design.
+NEW IN 1.1
+
+Lock frame holds the welded shape. Use New setup, Sag and Overlay above
+the drawing to compare equipment. Keep an old copy before saving setups
+if you also use an older editor.
+
+Choose Frame > Tubes, Dropouts or Yokes. Select a sliding body first.
+For a conventional Paragon or Strato DSO-22, use the second menu to
+match both inserts. Measure the actual stops and landing points.
+The UDH start of 9 mm is an estimate.
+
+Open Shop floor for large setup diagrams. Save your bike first to log
+measurements and changes to exported cards. Compare the code on a QR
+card to the current step. Phone snapshots do not refresh after edits.
+
+Press Ctrl+K, type "dropout" and press Enter for Frame > Dropouts.
+Pages appear first. Click a result or use the arrow keys and Enter.
+Try "down tube", "fork sag", "upside down", "die radius" or "wrap".
+Choose Guides & examples for instructions on the same search.
 
 REPORT A PROBLEM OR SUGGEST A CHANGE
 
@@ -27,7 +43,7 @@ stay out of GitHub.
 Open Feedback > My feedback for saved notes, receipts, status checks
 and reopening. Remove hosted content before deleting a receipt. Hosted
 notes and images are available for up to 90 days. See Quick start.pdf,
-pages 114 and 115, or the full guide at
+pages 119 and 120, or the full guide at
 https://github.com/RedOctober357/velodraft/blob/main/docs/feedback.md
 
 APP UPDATES
@@ -53,7 +69,7 @@ requires project version 10. Use RC22 or later to open these projects.
 
 CUSTOM DROPOUTS AND YOKES
 
-Press Ctrl+K and type "hardware fit". Open Hood practice for a plug yoke
+Press Ctrl+K and enter "Hood practice" for a plug yoke
 or Socket practice for a bore. In Stays > Joints > Hardware fit, try
 3D landing, Match yoke axis and Trial PDF. See Hood-practice and
 Socket-practice in Samples for both Letter and A4 hardware sheets.
@@ -71,7 +87,7 @@ Try Samples/Round-hood-tracing.dxf or Try a round hood. Mark the axle.
 Select Trace a hood. Pick the lower outer arc or mark three points on it.
 To measure a socket, choose Chainstay yoke and Try a socket. Pick the BB
 bore, click Measure plug or socket and follow blue, then orange. Confirm
-the sideways change from a top view. See Quick start.pdf pages 108-110.
+the sideways change from a top view. See Quick start.pdf pages 116-118.
 
 Try Samples/Practice hood.step. Use the 12 mm bore as the axle center,
 then assign the 36 mm outer cylinder to each stay. For these examples
@@ -86,17 +102,17 @@ See Third-party notices.txt for the source and build instructions.
 FIND WORKSHOP TOOLS
 
 Press Ctrl+K and choose Task shortcuts for ten shortcuts on your current design.
-In Tubes choose Inspect cuts in 3D. Select A or B. Try Show receiver.
+In Frame > Tubes choose Inspect cuts in 3D. Select A or B. Try Show receiver.
 In Finish > Decals > Down tube choose Import SVG decal. Try Samples >
 Ridge.svg. Switch between SVG colors, One color and Text. For your own
-logo, convert text to outlines first. See Quick start.pdf pages 102-104.
+logo, convert text to outlines first. See Quick start.pdf pages 110-112.
 Use Head badge for a separate SVG, PNG, JPEG or WebP mark. Try Crest.svg
 from Samples, then Inspect badge in 3D to see the front of the tube.
 
 Use Stays > Joints > Locate hardware points for custom dropouts and yokes.
 Open a flat drawing or a STEP, STL or OBJ projection. Confirm scale and depth.
 A 3D model is optional. Check the mating surface separately.
-See Quick start.pdf pages 105-110.
+See Quick start.pdf pages 113-118.
 
 SUSPENSION MOCK-UPS
 
@@ -113,14 +129,14 @@ comparisons before leaving. The board and graphs are practice tools.
 
 Open Hardware practice to compare a through bolt at D, two lug bolts
 at C and shock stand-offs at F. In Suspension > Rockers > Axles & shims
-check the drive and non-drive spacers, caps and receiver. See pages 85-87
+check the drive and non-drive spacers, caps and receiver. See pages 93-95
 of Quick start.pdf and Samples > Axle-practice-Letter.pdf. The example
 uses invented measurements. It flags a 4.40 mm gap at F for review.
 
 Open Moving arm practice. Go to Suspension > Arms. Compare both hands of
 AB, the bend marks and the two end setups. The blue 3D arrow follows the
 straight section next to the saw. Both guide backs measure from raw A.
-See Quick start.pdf pages 88-91 and Samples > Moving-arms-Letter.pdf
+See Quick start.pdf pages 96-99 and Samples > Moving-arms-Letter.pdf
 or Moving-arms-A4.pdf. Print at actual size and verify the gauges.
 Use Moving-arm-guides.zip on scrap first. Trace only. Remove before cutting.
 
@@ -128,7 +144,7 @@ Choose Bender > Rehearse to follow both stripes. Check Tube lengths >
 Stock planner. In Build tools > Fabrication set the first joint on each
 hand. For BC the marks stay at raw B even if you mill C first.
 Use Print > All arms PDF for one private job with the stock plan.
-See Quick start.pdf pages 98-101. The sample Moving-arm-job PDFs include
+See Quick start.pdf pages 106-109. The sample Moving-arm-job PDFs include
 two shared bars on page 4. Compare with Samples > Moving-arm-stock.csv.
 
 Projects with a measured shock projection, individual bearings or paired
@@ -161,7 +177,7 @@ and structural design independently before fabrication.
 
 TUBES, ROUTING AND FIXTURES
 
-Open Section practice and choose Tubes > Chainstay > Edit 6 sections.
+Open Section practice and choose Frame > Tubes > Chainstay > Edit 6 sections.
 Compare the square end, oval and round end with Section-practice-Letter.pdf.
 Tube lengths shows tip to tip, miter to miter, chord and rough blank.
 A .velo file containing measured sections needs RC13 or newer. Keep a copy
@@ -195,7 +211,7 @@ View breakdown to enter actual grams. A whole frame reading replaces
 all frame rows. Zero removes a component from the total. Check saved
 entries after swapping parts. See Samples > Estimated-weight-Letter.pdf.
 
-Parts > Seatpost has the seat collar dimensions. The old Collar OD box
+Components > Seatpost has the seat collar dimensions. The old Collar OD box
 under Seat tube edited the stem. Check Stem collar OD if you used it.
 Use Export > Image > Line drawing to save clean SVG or PNG outlines.
 
@@ -228,7 +244,7 @@ Check real tooling, hardware and material. Do not cut from a held sheet.
 
 TUBE STOCK AND PRINTERS
 
-Use Ctrl+K and search for Stock planner. Open Stock practice for a
+Use Ctrl+K and type Stock planner. Search for Stock practice for a
 measured top tube and four straight-gauge stays. See the cut positions
 in Samples > Stock-practice-Letter.pdf. The exercise uses a 2000 mm bar,
 5 mm total unusable stock, a 2.1 mm kerf and no extra feed allowances.

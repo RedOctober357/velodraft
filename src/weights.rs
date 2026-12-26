@@ -292,8 +292,14 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     let hardware = "Frame hardware";
     let mtb = g.front_tire.max(g.rear_tire) >= 50. || g.travel >= 80. && g.fork_type == "suspension";
     let slider = g.dropout_type == "slider" || g.slider_model != "fixed";
+    let part_mass=|key:&str|->Option<Entry>{
+        let row=crate::rear_parts::builtin(key,choices[key].as_str()?)?;
+        Some(Entry{grams:row["grams"].as_f64()?,basis:"Reference",
+            note:format!("{} {} · supplier estimate",row["brand"].as_str()?,row["title"].as_str()?),source:None})
+    };
     let drops = if g.slider_model == "dso22" {
         reference(190., "dso22", "DSO-22 · assumes pair without inserts")
+    } else if let Some(entry)=part_mass("dropout"){entry
     } else if slider {
         guess(200., "Sliding bodies, pair")
     } else if g.dropout_type == "track" {
@@ -303,7 +309,12 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     };
     add("dropouts", "Dropouts", hardware, drops);
     if slider {
-        add("inserts", "Inserts & bolts", hardware, guess(110., "Pair with adjusters and hanger"))
+        let mass=choices["insert"].as_str().and_then(|code|{
+            let (right,left)=crate::inserts::pair(code)?;
+            Some(Entry{grams:right["grams"].as_f64()?+left["grams"].as_f64()?,basis:"Reference",
+                note:format!("{code} · published pair weights. Verify extra fasteners."),source:None})
+        }).unwrap_or_else(||guess(110., "Pair with adjusters and hanger"));
+        add("inserts", "Inserts & bolts", hardware, mass)
     }
     if let Some(link) = &d.linkage {
         use crate::linkage::{hardware::{tube_mass,plate_mass},plates};
@@ -341,7 +352,7 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
             "yoke",
             "Chainstay yoke",
             hardware,
-            guess(if g.yoke_ds { 95. } else { 175. }, "Replace with your machined weight"),
+            part_mass("yoke").unwrap_or_else(||guess(if g.yoke_ds { 95. } else { 175. }, "Replace with your machined weight")),
         )
     }
     let bosses = s

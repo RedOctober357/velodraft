@@ -4,7 +4,7 @@
 
 ## Compare two positions
 
-Press **Ctrl+K**, search for **Compare stems** and choose **Compare stems**. You can also open **Parts → Cockpit → Stem & spacers → Compare stems**.
+Press **Ctrl+K**, search for **Compare stems** and choose **Compare stems**. You can also open **Components → Cockpit → Stem & spacers → Compare stems**.
 
 The comparison starts on the fitted stem when it can identify a match. The drawing and dimensions under **On this bike** give you the baseline. Changing a preview leaves the bike alone until you choose **Apply stem**.
 

@@ -2,6 +2,7 @@ import React,{useRef,useState,useLayoutEffect,useEffect,useMemo} from 'react'
 import {ChevronDown,Move,MousePointer2,Ruler,Scan,Minus,Plus,Maximize,Layers,Undo2,Grid2x2,Focus,PenLine,Eye,Columns2,GitCompare,Box,ArrowRightLeft,ArrowUpRight,Check,Camera,Move3D,Crosshair,Frame,Component,ChevronRight,Settings2,PanelLeftOpen,SlidersHorizontal} from 'lucide-react'
 import {Scene,V,Prefs,ViewMode,DimKey,NumberKey,Key,Mark,Layers as LayerValues} from './types'
 import {pt,off,mid,mul,sub,add,angle,len,unit,perp,dist,clamp,compact,fmt,fmtU,rot,linePath,polar,O,xy} from './math'
+import {align} from './riding'
 import {motionScene} from './linkage/model'
 import {Bike} from './Bike'
 import {Rider} from './Rider'
@@ -27,13 +28,13 @@ export function useSize<T extends HTMLElement>(){
  useLayoutEffect(()=>{const el=ref.current;if(!el)return;const measure=()=>{const {clientWidth:w,clientHeight:h}=el;if(h&&w)set({w,h})};measure();const res=new ResizeObserver(measure);res.observe(el);return()=>res.disconnect()},[])
  return [ref,size] as const
 }
-export function MiniBike({scene,uid='mini',showGrid=false,mode='bike'}:{scene:Scene,uid?:string,showGrid?:boolean,mode?:ViewMode}){
+export function MiniBike({scene,uid='mini',showGrid=false,mode='bike',pose}:{scene:Scene,uid?:string,showGrid?:boolean,mode?:ViewMode,pose?:import('./linkage/model').Pose}){
  const layers={frame:true,extras:true,cables:false,wheels:true,ground:false,cockpit:true,drive:true,brakes:true,center:false,grid:false,fork:true,clear:false,dims:false,annotations:false,rider:false,handles:false}
- const b=bounds(scene,mode,layers)
+ const b=bounds(scene,mode,layers),current=pose?align(scene,scene,pose):null
  return <svg className="miniBike" viewBox={`${b.left-55} ${-b.top-35} ${b.right-b.left+110} ${b.top-b.bottom+70}`}>
   <g transform="scale(1 -1)">
-   <Line a={pt(b.left,-scene.s.m.bbHeight)} b={pt(b.right,-scene.s.m.bbHeight)} w={2} c="#c0ceda"/>
-   <Bike scene={scene} mode={mode} layers={layers} uid={uid}/>
+   <Line a={pt(b.left,-(current?.bb??scene.s.m.bbHeight))} b={pt(b.right,-(current?.bb??scene.s.m.bbHeight))} w={2} c="#c0ceda"/>
+   <g transform={`rotate(${current?.pitch||0})`}><Bike scene={current?.current||scene} mode={mode} front={current?.front} layers={layers} uid={uid}/></g>
   </g>
  </svg>
 }
@@ -88,6 +89,7 @@ export function Canvas(){
  const cx=w/2-(b.right+b.left)*scale/2+pan.x,cy=h/2+(b.top+b.bottom)*scale/2+pan.y+3
  const atDesign=doc.design.linkage?sim==='unloaded':sim==='sagged'
  const pitch=m[sim+'Pitch']??0
+ const refPose=page==='Design'&&v.compareRide&&v.rideRef?align(data,v.rideRef,sim):undefined
  const toPoint=(x:number,y:number)=>rot(pt((x-cx)/scale,(cy-y)/scale),-pitch)
  const screen=(q:V)=>{let n=rot(q,pitch);return pt(cx+n.x*scale,cy-n.y*scale)}
  useEffect(()=>{move(O);setZoom(1);setMenu('');setEdit(undefined);markStart(undefined)},[zoomReset,page])
@@ -180,13 +182,16 @@ export function Canvas(){
     {v.ghost&&v.snapshot&&<g opacity=".38"><Bike scene={v.snapshot} layers={{...layer,wheels:true}} mode="print" uid="ghost"/></g>}
     {rider&&<Rider scene={data} crank={crank??v.g.crankAngle} u={u} options={v.riding} back/>}
     <Bike scene={motionScene(data,sim)} layers={layer} mode={model} pick={choose} selected={panel==='Tubes'?v.id:''} front={front} crank={crank}/>
+    {refPose&&<g className="rideGhost" aria-label="Setup overlay" data-setup={v.compareRide} transform={`rotate(${-pitch}) translate(${refPose.dx} ${refPose.dy}) rotate(${refPose.pitch})`}>
+      <Bike scene={refPose.current} front={refPose.front} layers={{...layer,wheels:true,extras:false}} mode="print" uid="setup-overlay"/>
+    </g>}
     {rider&&<Rider scene={data} crank={crank??v.g.crankAngle} u={u} options={v.riding}/>}
     {layer.clear&&<Tags/>}
-    {layer.dims&&atDesign&&!rider&&<Dimensions scene={data} prefs={prefs} scale={scale} pick={k=>{if(!isMark&&tool==='select')setEdit(k)}}/>}
+    {layer.dims&&atDesign&&!rider&&<Dimensions scene={data} prefs={prefs} scale={scale} pick={k=>{if(!isMark&&tool==='select'){if(doc.setups?.locked&&!['saddleHeight','forkAC'].includes(k))v.say('Unlock the frame to edit dimensions.');else setEdit(k)}}}/>}
     {layer.annotations&&(!doc.design.linkage||atDesign)&&<DrawMarks scene={data} prefs={prefs} u={u} pick={tool==='select'?id=>{if(!stop.current){inspect('Drawing');v.setSub(id)}}:undefined}/>}
     {start&&hover&&isMark&&<g opacity=".84" pointerEvents="none"><DrawMarks scene={{...data,doc:{...doc,drawing:{...doc.drawing,marks:[{id:'preview',kind:vertex?'angle':tool==='angle'?'line':tool as Mark['kind'],a:start.p,b:vertex?.p||hover,c:vertex?hover:undefined,offset:vertex?100:0,text:tool==='note'?'Note':'',color:prefs.markColor}]}}}} prefs={prefs} u={u}/></g>}
     {isMark&&hover&&<Disc p={hover} r={6*u} stroke="#cc661e" w={1.8*u}/>}
-    {layer.handles&&tool==='select'&&atDesign&&['htTop','bar','rear','saddle'].map(k=><g key={k} data-handle={k} style={{cursor:'move'}}><Disc p={p[k]} r={9*u} fill="#1860dc" stroke="white" w={2*u}/><Disc p={p[k]} r={3*u} fill="white"/></g>)}
+    {!doc.setups?.locked&&layer.handles&&tool==='select'&&atDesign&&['htTop','bar','rear','saddle'].map(k=><g key={k} data-handle={k} style={{cursor:'move'}}><Disc p={p[k]} r={9*u} fill="#1860dc" stroke="white" w={2*u}/><Disc p={p[k]} r={3*u} fill="white"/></g>)}
    </g>
    </g>
   </svg>

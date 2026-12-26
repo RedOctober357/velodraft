@@ -108,7 +108,7 @@ function Transfer({item,back}:{item:Card,back:()=>void}){
  return <ModalBox title="Reuse components" tag="Design folder   /   Preview" extra="transfer" foot={<>
   <Button icon={ArrowLeft} onClick={back}>Designs</Button><span className="grow"/>
   <Button icon={Bookmark} disabled={!source||saving} onClick={save}>Save as preset</Button>
-  <Button kind="primary" icon={Check} disabled={!ready||!changes.length} onClick={()=>{if(ready){v.commit(ready);v.dismiss();v.say('Applied '+kind.toLowerCase()+'. Undo with Ctrl+Z.','ok')}}}>Apply to current bike</Button>
+  <Button kind="primary" icon={Check} disabled={!ready||!changes.length} onClick={async()=>{if(ready&&await v.commit(ready)){v.dismiss();v.say('Applied '+kind.toLowerCase()+'. Undo with Ctrl+Z.','ok')}}}>Apply to current bike</Button>
  </>}>
   <div className="transferBody">
    <div className="previewCopy">

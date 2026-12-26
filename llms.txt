@@ -1,9 +1,10 @@
 # Velodraft
 
-> Local Windows frame design and workshop planning. This index covers v1.0.1. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
+> Local Windows frame design and workshop planning. This index covers v1.1.0. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
 
 ## Start here
 
+- [Page search](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/drawing-studio.md#find-the-familiar-tools) covers Ctrl+K, direct destinations, and how to find guides and practice bikes.
 - [AI assistant guide](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/ai-start.md) gives the workflows, tested inputs, expected outputs, practice cases and recovery steps.
 - [Windows connection guide](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/connect-ai.md) explains how to connect an AI app and test it without a shared design.
 - [Feedback and privacy](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/feedback.md) covers marked screenshots, private receipts and the independent 30-minute AI selection.
@@ -36,16 +37,19 @@
 - [Fixture systems](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/fixture-systems.md) explains independent BB-relative X/Y and calibrated Creator datums.
 - [Cable routing](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/cable-routing.md) distinguishes the sketch from the fitting schedule.
 
-- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 60 1.0.1 tools, effects and response fields.
+- [Setup locks and overlay comparisons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/frame-setups.md) covers riding_setup, active equipment and the shared frame.
+- [Rear hardware](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/rear-hardware.md) covers framePart, allowed insert pairs, draft fittings and the estimated UDH stop.
+- [Shop floor](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/shop-floor.md) covers machine setup previews, QR snapshots and private measurement logs.
+- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 61 1.1.0 tools, effects and response fields.
 - [MCP input schemas](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.json) is a snapshot of the packaged server.
 - [Example arguments](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-examples.json) maps each tool to an independent example. Substitute local file and window IDs. Do not execute the file as a batch.
 - [Design inputs](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-inputs.md) covers geometry modes, tube ends, arrays and angle conventions.
 - [Example field dictionary](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-reference.json) contains input notes, IDs and an example trail frame with solved measurements and points.
 - [Stem fit](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/stems.md) explains the ENVE Aero Road and High Rise presets, measured stemReach and stemStack, separate clamp height and project version 10.
-- [Standards](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/standards.md) lists 12 starter designs and 335 component choices.
+- [Standards](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/standards.md) lists 12 starter designs and 372 component choices.
 - [Preset values](https://raw.githubusercontent.com/RedOctober357/velodraft/main/src/catalog.json) and [component references](https://raw.githubusercontent.com/RedOctober357/velodraft/main/src/sources.json) document the shipped data.
 - [Private shop comparisons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/shop-data.md) explains lot and scale matching, supplier rates, job costs and corrections. These editor records are outside MCP. A user may provide selected CSV rows for analysis.
-- [Workshop lessons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/framebuilders-guide.md) covers the 113 lessons in the illustrated guide.
+- [Workshop lessons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/framebuilders-guide.md) covers the 118 lessons in the illustrated guide.
 - [Changelog](https://raw.githubusercontent.com/RedOctober357/velodraft/main/CHANGELOG.md) records shipped features and reprint warnings.
 - [Pivot board and graph guide](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/suspension.md) covers pivot_board for measured versus expected pin centers and check_graph for calibrated pixels. Neither tool accepts image files. Report the force convention and direction of differences.
 - [Axle and shim trials](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/axle-trials.md) covers extended inner races, support stacks, receiver engagement, mass and external clearance. Use horst.hardwareTrial.arguments in design-reference.json as an example on the trail Horst starter. Check both holds and belowTarget.

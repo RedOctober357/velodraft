@@ -1,0 +1,178 @@
+{
+  "references": {
+    "drive": "https://firsthand.bike/collections/small-frame-parts/products/slider-insert-drive-side-select-version",
+    "brake": "https://firsthand.bike/collections/small-frame-parts/products/slider-insert-non-drive-side-select-version",
+    "doubleNut": "https://firsthand.bike/products/slider-hardware-double-nut-for-sram-udh-insert",
+    "guidance": "https://forum.customframeforum.com/t/conventional-sliding-dropout-inserts-for-sram-t-type/1643"
+  },
+  "drive": [
+    {
+      "id": "DR4137",
+      "title": "Geared",
+      "axle": 12,
+      "hanger": "sliding",
+      "grams": 44,
+      "pitch": 1.5,
+      "allowed": [
+        "DR4027",
+        "DR4148",
+        "DR4041",
+        "DR4075",
+        "DR4074",
+        "DR4050"
+      ]
+    },
+    {
+      "id": "DR4139",
+      "title": "Single speed",
+      "axle": 12,
+      "hanger": "fixed",
+      "grams": 41,
+      "pitch": 1.5,
+      "allowed": [
+        "DR4027",
+        "DR4148",
+        "DR4041",
+        "DR4075",
+        "DR4074",
+        "DR4050"
+      ]
+    },
+    {
+      "id": "DR4145",
+      "title": "UDH / Full Mount",
+      "axle": 12,
+      "hanger": "udh",
+      "pitch": 1,
+      "offset": 9,
+      "limit": 4,
+      "allowed": [
+        "DR4146"
+      ]
+    },
+    {
+      "id": "DR4144",
+      "title": "Shimano Direct Mount",
+      "axle": 12,
+      "hanger": "sliding",
+      "grams": 50,
+      "pitch": 1.5,
+      "allowed": [
+        "DR4027",
+        "DR4148",
+        "DR4041",
+        "DR4075",
+        "DR4074",
+        "DR4050"
+      ]
+    },
+    {
+      "id": "DR4006",
+      "title": "Geared",
+      "axle": 10,
+      "hanger": "sliding",
+      "grams": 39,
+      "allowed": [
+        "DR4009",
+        "DR4025",
+        "DR4013"
+      ]
+    },
+    {
+      "id": "DR4005",
+      "title": "Single speed",
+      "axle": 10,
+      "hanger": "fixed",
+      "grams": 32,
+      "allowed": [
+        "DR4009",
+        "DR4025",
+        "DR4013",
+        "DR4010"
+      ]
+    },
+    {
+      "id": "DR4045",
+      "title": "Shimano Direct Mount",
+      "axle": 10,
+      "hanger": "sliding",
+      "grams": 45,
+      "allowed": [
+        "DR4009",
+        "DR4025",
+        "DR4013"
+      ]
+    }
+  ],
+  "brake": [
+    {
+      "id": "DR4027",
+      "title": "Post 160",
+      "mount": "Post mount",
+      "rotor": 160,
+      "grams": 75
+    },
+    {
+      "id": "DR4148",
+      "title": "Post 180",
+      "mount": "Post mount",
+      "rotor": 180
+    },
+    {
+      "id": "DR4041",
+      "title": "Flat 160",
+      "mount": "Flat mount",
+      "rotor": 160,
+      "grams": 55
+    },
+    {
+      "id": "DR4146",
+      "title": "UDH · Post 160",
+      "mount": "Post mount",
+      "rotor": 160
+    },
+    {
+      "id": "DR4009",
+      "title": "IS",
+      "mount": "IS",
+      "grams": 57
+    },
+    {
+      "id": "DR4010",
+      "title": "Rohloff · IS",
+      "mount": "IS",
+      "grams": 77
+    },
+    {
+      "id": "DR4013",
+      "title": "No disc mount",
+      "grams": 32
+    },
+    {
+      "id": "DR4025",
+      "title": "Post 160",
+      "mount": "Post mount",
+      "rotor": 160,
+      "grams": 73,
+      "legacy": true
+    },
+    {
+      "id": "DR4075",
+      "title": "No disc mount"
+    },
+    {
+      "id": "DR4074",
+      "title": "IS",
+      "mount": "IS",
+      "legacy": true
+    },
+    {
+      "id": "DR4050",
+      "title": "Post 140",
+      "mount": "Post mount",
+      "rotor": 140,
+      "grams": 71,
+      "legacy": true
+    }
+  ]
+}

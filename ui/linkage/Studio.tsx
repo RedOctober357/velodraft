@@ -64,7 +64,7 @@ export function Linkage(){
  const seek=(x:number)=>{play(false);set(clamp(x,0,100))}
  const show=(t:Tab)=>{open(t);coordinates(false);play(false)}
  useEffect(()=>{
-   const target:Record<string,Tab>={'suspension-members':'Arms','suspension-board':'Pivot board','suspension-fit':'Shock fit','suspension-rockers':'Rockers','suspension-sweep':'Clearances','suspension-hardware':'Hardware','suspension-curves':'Curves','suspension-targets':'Targets','suspension-readings':'Check data'}
+   const target:Record<string,Tab>={'find-suspension-layout':'Layout','suspension-members':'Arms','suspension-board':'Pivot board','suspension-fit':'Shock fit','suspension-rockers':'Rockers','suspension-sweep':'Clearances','suspension-hardware':'Hardware','suspension-curves':'Curves','suspension-targets':'Targets','suspension-readings':'Check data'}
    const [area,id]=v.sub.split('|')
    if(target[area]){
     focusArm(old=>({id:area==='suspension-members'&&armId(id)?id:'',revision:old.revision+1}))

@@ -1,3 +1,5 @@
+import {tubeCards} from '../floor/cards'
+import {cardPages} from './cards'
 import {Check,prepareReview} from './packetReview'
 import {directionsFor} from '../printers'
 import {fullWrapPages} from './fullWrap'
@@ -84,7 +86,7 @@ import {plateIssues} from '../linkage/plates'
 import {held,val} from '../linkage/model'
 export const sectionDefaults={
  geometry:true,spec:true,cables:false,fork:true,forkFull:false,pivotBoard:false,moving:true,movingGuides:false,movingFull:false,movingMarks:false,movingWraps:false,rockers:true,rockerFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
- hardwareFull:false,stock:false,rack:false,records:true,saws:true,mills:true,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
+ hardwareFull:false,stock:false,rack:false,records:true,saws:true,mills:true,cards:false,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
@@ -241,6 +243,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.records)series('Bender records',bendIds,i=>[runCard(ctx,ctx.runs[i])],'bend')
  if(pack.contacts)series('Joint checks',jointIds,i=>[contactSheet(ctx,ctx.pats,i)],'contact')
  if(pack.passes)series('Pass order',millIds,i=>[passSheet(ctx,ctx.pats,i,ctx.orders?.[i])],'passes')
+ if(pack.cards)series('Shop cards and QR codes',ids,i=>cardPages(ctx,tubeCards(ctx,i,ctx.orders?.[i])),'cards')
  if(pack.mills)series('Mill setups',millIds,i=>[millCard(ctx,ctx.pats,i,ctx.orders?.[i])],'mill')
  if(pack.guides)series('Tracing guides',jointIds,i=>{
     const card=guideCard(ctx,i)

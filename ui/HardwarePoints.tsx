@@ -363,7 +363,7 @@ export function HardwarePoints(){
  const save=async(review=false)=>{
     if(!mapped||!accepted||!ready||busy||placing||aim||error||tuning||traceIssue||retain&&!registered.models)return
     lock(true)
-    await v.patch(mapped.patch,true,doc,registered.models?{models:registered.models}:undefined)
+    if(!await v.tryPatch(mapped.patch,true,doc,registered.models?{models:registered.models}:undefined)){lock(false);return}
     if(review){
        v.setStay(mapped.points[0].id);v.setEnd(yoke?'B':'A');v.setModal('hardwareFit')
     }else v.dismiss()

@@ -418,7 +418,7 @@ try{
    const top=p.locator('#design-svg [data-part="tt"]')
    const frame=p.locator('#design-svg')
    assert.equal(await top.getAttribute('data-fitted'),'AB')
-   await click('Tubes');await choose('Tube to edit','dt')
+   await click('Frame',p.locator('.rail'));await choose('Tube to edit','dt')
    await click('Inspect cuts in 3D')
    const pane=p.getByTestId('isolated-tube')
    await pane.waitFor()
@@ -438,7 +438,7 @@ try{
    await frame.waitFor()
    assert.equal(await top.getAttribute('data-fitted'),'B')
    assert.equal(await top.locator('[data-held-end="A"]').count(),1)
-   await click('Tubes');await choose('Tube to edit','tt');await click('Inspect cuts in 3D')
+   await click('Frame',p.locator('.rail'));await choose('Tube to edit','tt');await click('Inspect cuts in 3D')
    await pane.getByText('A · On hold').waitFor()
    assert.equal(await p.getByRole('button',{name:'Show receiver'}).isDisabled(),true)
    await click('B · Head tube',group);await click('Show receiver')
@@ -480,7 +480,7 @@ try{
    }
  })
  await run('Tube lengths · linked diagram, cut list and physical operator marks',async()=>{
-   await click('Tubes')
+   await click('Frame',p.locator('.rail'))
    await choose('Tube to edit','dt')
    await click('Tube lengths')
    await dialog.getByText('Along a single line').waitFor()
@@ -713,7 +713,7 @@ try{
  await run('Stock sections · picture, order, invalid corners, edit, undo and two-page report',async()=>{
     const cs={"spec":"Shop sample · 460","stock":460,"loss":0,"crop":10,"taper":0,"taperStart":0,"wall":0.8,"rawButts":true,"wa":0.8,"wb":0.8,"la":0,"lb":0,"sections":[{"at":0,"shape":"box","h":16,"w":16,"radius":2.5},{"at":36,"shape":"box","h":16,"w":16,"radius":2.5},{"at":155,"shape":"oval","h":23,"w":15},{"at":320,"shape":"oval","h":23,"w":15},{"at":376,"shape":"round","h":22.2,"w":22.2},{"at":460,"shape":"round","h":22.2,"w":22.2}]}
     await open({tubes:{cs}},'Measured chainstay')
-    await click('Tubes');await choose('Tube to edit','cs')
+    await click('Frame',p.locator('.rail'));await choose('Tube to edit','cs')
     await click('Edit 6 sections')
     const action=dialog.getByRole('button',{name:'Apply sections'})
     const ready=async()=>poll(async()=>!(await action.isDisabled()),'complete profile')
@@ -788,7 +788,7 @@ try{
    const row=memory.prefs.parts[0]
    assert.equal(row.category,'Tube stock')
    assert.ok(!('bends' in row.patch.tubes.cs)&&!('reverse' in row.patch.tubes.cs))
-   await click('Tubes');await choose('Tube to edit','ss')
+   await click('Frame',p.locator('.rail'));await choose('Tube to edit','ss')
    await click('My tube stock')
    await choose('My tube profiles','0')
    await poll(()=>memory.shared?.design.tubes.ss.sections,'applied from library')
@@ -1245,7 +1245,7 @@ try{
     const find=async(id,phrase)=>{
       await p.keyboard.press('Control+k')
       await value('Search tools and instructions').fill(phrase)
-      await p.locator('.finderPane').waitFor()
+      await p.locator('.quickList').waitFor()
       assert.equal(await p.locator('[role=option][aria-selected=true]').getAttribute('id'),'found-'+id)
       await p.keyboard.press('Enter')
       await dialog.locator('.buildBody').waitFor()
@@ -2560,7 +2560,7 @@ await run('Rocker output · machine layers, paired coordinates, full-size templa
  await run('Suspension · active panels, front notches, shop packet, travel, compact screen',async()=>{
    await enterMotion()
    await click('Geometry')
-   for(const tab of ['Tubes','Wheels','Parts','Finish','Drawing','Library','Notching','Fixture','Fit','Overview','Geometry']){
+   for(const tab of ['Frame','Wheels','Components','Finish','Drawing','Library','Notching','Fixture','Fit','Overview','Geometry']){
     console.log('Checking',tab)
     await click(tab,p.locator('.rail'))
     await wait(390)
@@ -2631,7 +2631,7 @@ await run('Rocker output · machine layers, paired coordinates, full-size templa
    assert.equal(await value('Moving tube',desk).inputValue(),'BC')
    await click('Bender',desk)
    assert.match(await desk.innerText(),/Bend from B toward C/)
-   await click('Tubes')
+   await click('Frame',p.locator('.rail'))
    await click('Tube lengths')
    const row=dialog.locator('[data-length="BC-N"]')
    await row.click()
@@ -2837,7 +2837,7 @@ await run('Rocker output · machine layers, paired coordinates, full-size templa
    const {unzipSync,strFromU8}=await import('fflate')
    const doc=await enterMotion()
    const sweep=await call('suspension',{design:doc.design,samples:3,gears:false})
-   await click('Parts');await choose('Component group','Drivetrain')
+   await click('Components');await choose('Component group','Drivetrain')
    await click('Compare drivetrains')
    await dialog.locator('.driveNumbers').waitFor()
    for(const row of sweep.gaps.filter(q=>/^(Ring|Crank)/.test(q.check))){

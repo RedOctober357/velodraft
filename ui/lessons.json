@@ -36,7 +36,7 @@
         ],
         [
           "Make a working set",
-          "Press Ctrl+Shift+P for the workshop packet. Use Ctrl+K to search for tools by task."
+          "Press Ctrl+Shift+P for the workshop packet. Use Ctrl+K to find a page or tool."
         ],
         "Only the active drawing feeds the workshop packet. Save a named revision before exporting the drawings you plan to use."
       ],
@@ -79,9 +79,28 @@
         "Previous saves previews local backups. Check older name-only copies carefully. Restore snapshot changes the editor only. Undo reverses it. Save deliberately to replace a file."
       ],
       [
+        "rideSettings",
+        "Compare setups on one frame",
+        "Drawing  /  New setup",
+        "Try a different fork or rear wheel without moving the welded joints. Each setup has a name, equipment and sag settings.",
+        [
+          "Name the trial",
+          "Click New setup above the drawing. Enter a name and choose a rear wheel or fork. Check the geometry changes and click Create setup."
+        ],
+        [
+          "Try sag",
+          "Click Adjust sag and move the fork slider. On a suspension frame you can also set shock sag. Compare the ground line and the dashed outline."
+        ],
+        [
+          "Switch back",
+          "Open the setup name to switch. Use Overlay to choose a comparison or turn it off. Save the bike to keep the setups together."
+        ],
+        "New setups lock the frame. Unlock to edit the shared frame. Review every setup after changing tube positions."
+      ],
+      [
         "tubes",
         "Check the stock at both ends",
-        "Design  /  Tubes",
+        "Frame  /  Tubes",
         "Describe the tube that is on the bench. A profile change can affect both the miter and clearance.",
         [
           "Read the end labels",
@@ -100,7 +119,7 @@
       [
         "rack",
         "Stock planner",
-        "Tubes   /   Stock planner   /   Blanks",
+        "Frame   /   Tubes   /   Stock planner   /   Blanks",
         "Position the rough cut so each notch leaves enough full wall. Start with the top tube in Stock practice.",
         [
           "Check the ends",
@@ -142,7 +161,7 @@
         "Open 3D above the drawing. View the frame along an axle, from above or in orbit. Choose Bare frame for a closer look at the joints.",
         [
           "Inspect one cut",
-          "In Tubes choose Inspect cuts in 3D. Select A or B and drag to turn the end. Show receiver brings the mating tube back. A held end stays square."
+          "In Frame → Tubes choose Inspect cuts in 3D. Select A or B and drag to turn the end. Show receiver brings the mating tube back. A held end stays square."
         ],
         [
           "Change your viewpoint",
@@ -162,7 +181,7 @@
       [
         "post",
         "Fit a OneUp V3",
-        "Design  /  Parts  /  Seatpost",
+        "Design  /  Components  /  Seatpost",
         "Use your pedaling rail height, finished bore and measured insertion depth to compare travel options.",
         [
           "Set the rider first",
@@ -181,7 +200,7 @@
       [
         "bars",
         "Try a bar before trimming",
-        "Design  /  Parts  /  Compare bars & cuts",
+        "Design  /  Components  /  Compare bars & cuts",
         "The picture shows a 50 mm rise bar with a proposed 760 mm width. Compare the hand position before saving.",
         [
           "Choose a starting bar",
@@ -200,7 +219,7 @@
       [
         "stemFit",
         "Compare stems",
-        "Parts  /  Cockpit  /  Stem & spacers",
+        "Components  /  Cockpit  /  Stem & spacers",
         "Compare stems on this bike. Reach and stack locate the bar center relative to the steerer.",
         [
           "Select a stem",
@@ -219,11 +238,11 @@
       [
         "frontFit",
         "Choose what stays fixed",
-        "Parts  /  Cockpit  /  Front constraint",
-        "The control here is the same one you see in Geometry. It determines which dimensions stay put when you change a cockpit part.",
+        "Geometry  /  Front triangle",
+        "Choose the front triangle dimensions in Geometry. Your choice determines which dimensions stay put when you change a cockpit part.",
         [
           "Hold the frame",
-          "Choose Reach + stack. Change the stem length. The bars move and the frame reach and stack stay fixed."
+          "Choose Reach + stack. In Components, change the stem length. The bars move while reach and stack stay fixed."
         ],
         [
           "Hold a rider position",
@@ -233,12 +252,12 @@
           "Compare",
           "Inspect the frame in Geometry and the rider in Fit. Undo the experiment before leaving the example."
         ],
-        "Editing reach here changes the actual frame. It does not adjust a separate cockpit reach."
+        "Use Lock frame to preserve welded joints during component changes. Unlock before choosing a different front triangle method."
       ],
       [
         "forks",
         "Compare suspension forks",
-        "Parts  /  Fork  /  Compare suspension forks",
+        "Components  /  Fork  /  Compare suspension forks",
         "See what changes with a different fork, including length, offset and front hub requirements.",
         [
           "Select a chassis",
@@ -257,7 +276,7 @@
       [
         "sag",
         "Compare fork positions",
-        "Design  /  Parts  /  Fork",
+        "Design  /  Components  /  Fork",
         "Compare a candidate fork and wheel at full extension, sag and bottom out. Start with the measured axle-to-crown length.",
         [
           "Choose a candidate",
@@ -276,7 +295,7 @@
       [
         "drivePicker",
         "Compare drivetrains",
-        "Parts  /  Drivetrain  /  Compare drivetrains",
+        "Components  /  Drivetrain  /  Compare drivetrains",
         "Try the cranks, cassette and derailleur together. Side by side keeps the original setup visible.",
         [
           "Try the rear drive",
@@ -295,7 +314,7 @@
       [
         "arms",
         "Check crank arms",
-        "Parts  /  Drivetrain  /  Arm shape and boots",
+        "Components  /  Drivetrain  /  Arm shape and boots",
         "Inspect the swept inside faces of the left and right arms independently.",
         [
           "Choose a reference",
@@ -333,7 +352,7 @@
       [
         "routes",
         "Place cable guides and ports",
-        "Design  /  Parts  /  Cable guides",
+        "Design  /  Components  /  Cable guides",
         "Locate hose guides, port centers and single bosses on a specific tube. Cable practice.velo has four guides and a dropper port.",
         [
           "Set the first center",
@@ -371,7 +390,7 @@
       [
         "rows",
         "Repeat a row of fittings",
-        "Parts  /  Cargo or Cable guides  /  Add a bottle boss row",
+        "Components  /  Cargo or Cable guides  /  Add a bottle boss row",
         "Place a set of bosses or guides at a chosen pitch. Try a mirrored pattern on paired stays.",
         [
           "Locate the first mark",
@@ -390,7 +409,7 @@
       [
         "mounts",
         "Place bottle and cargo bosses",
-        "Design  /  Parts  /  Cargo",
+        "Design  /  Components  /  Cargo",
         "Lay out one or more rows. Use the cross-section and the center positions to check the intended mounting face.",
         [
           "Choose the reference",
@@ -652,7 +671,7 @@
       [
         "tubeTable",
         "Read the cut lengths together",
-        "Tubes, Stays or Notching  /  Tube lengths",
+        "Frame → Tubes, Stays or Notching  /  Tube lengths",
         "Choose a tube in the table. Follow its A and B labels from the diagram to the stock and mill sheets.",
         [
           "Compare the axes",
@@ -709,7 +728,7 @@
       [
         "tubeSections",
         "Model square and oval stock",
-        "Tubes  /  Profile  /  Section editor",
+        "Frame  /  Tubes  /  Profile  /  Section editor",
         "Open Section practice and select Chainstay. Choose Edit 6 sections. The small end sits at the dropout.",
         [
           "Orient the stock",
@@ -1059,6 +1078,44 @@
         "A round joint shows the matching hole saw. For a tapered head tube, read the local minimum and maximum, then check the effective angle, proposed saw and cleanup estimate. Use the wrap for the finished shape."
       ],
       [
+        "floor",
+        "Read a setup at the machine",
+        "Workshop  /  Shop floor",
+        "Choose a tube to see its bender marks and mill passes. Use the step list or Next step. Read dimensions in millimeters and degrees.",
+        [
+          "At the bender",
+          "Choose the feed end. Check the mark, pointer, die and stripe rotation. Compare the loaded angle with the released target."
+        ],
+        [
+          "At the mill",
+          "Identify the end at the cutter. Switch between Included and Off square. Match both stripe positions and the free end direction."
+        ],
+        [
+          "Rehearse the move",
+          "With a straight tube, choose Move from the previous cut. Click Play or drag the slider. Watch both end labels and the clock."
+        ],
+        "The animation shows detached stock, clear of the machine. A bent tube needs a separate orientation check on each local straight."
+      ],
+      [
+        "phoneCards",
+        "Use setup cards and log readings",
+        "Shop floor  /  Phone card",
+        "Save the bike to track exported cards and readings on this PC. Phone cards show one step and stay fixed when the design changes.",
+        [
+          "Send a step",
+          "Scan Phone card with the phone camera. The link contains the step settings. Anyone with it can see them. The viewer needs internet."
+        ],
+        [
+          "Print a set",
+          "Choose Tube cards PDF or select Shop cards & QR codes in Print packet. Match each code with the desktop drawing before use. Replace older sheets."
+        ],
+        [
+          "Check actuals",
+          "Open Measurements, pick a target and enter the actual reading. Record it locally or export the log. A comparison on the phone stays there."
+        ],
+        "Measurements do not approve a cut or edit the design. The PC tracks the latest PDF for each step of the saved file. Older copies still need checking."
+      ],
+      [
         "passes",
         "Check each pass before changing ends",
         "Notching  /  Down tube  /  Pass order",
@@ -1158,6 +1215,44 @@
   [
     "Rear ends and fixtures",
     [
+      [
+        "frameHardware",
+        "Match a dropout and inserts",
+        "Frame  /  Dropouts",
+        "Pick a body first. On a conventional Paragon slider or a Strato DSO-22, a second menu shows matched drive and brake inserts.",
+        [
+          "Find a model",
+          "Type DSO-22, a supplier name or a feature such as hooded. Check the side sketch. Select the insert field to search by use or part number."
+        ],
+        [
+          "Check both sides",
+          "Match the hanger, axle thread and brake to your parts. Choose by part number filters the brake choices for the drive insert."
+        ],
+        [
+          "Inspect the fit",
+          "Choose Use dropout. Open Fit stays to body and measure each landing. When changing inserts, check the new axle range before applying."
+        ],
+        "Verify physical stops and hanger clearance. The 9 mm start for the UDH pair is an estimate. Paragon recommends its own conventional bodies."
+      ],
+      [
+        "frameYoke",
+        "Fit a chainstay yoke",
+        "Frame  /  Yokes",
+        "Choose a drive-side or paired yoke in one menu. The chainstay meets it at end B. The dropout sits at end A.",
+        [
+          "Choose the yoke",
+          "Search for Cobra, Bike Fab Supply, Strato or a size. Check the BB shell, stay diameter and side against your part."
+        ],
+        [
+          "Set the landing",
+          "Choose Use yoke. Open Yoke placement & sides to set the shoulder. Fit yoke to stays lets you check a plug, socket or other end."
+        ],
+        [
+          "Measure the engagement",
+          "Confirm the tube fits over the plug or into the socket for the full depth. Verify the straight section, stop gap and actual part before cutting."
+        ],
+        "A sketch or a supplier diameter cannot locate every joint. Resolve draft fits before using a cut list. No yoke removes the yoke and its end B fittings."
+      ],
       [
         "slider",
         "Move the axle along the slot",
@@ -1463,7 +1558,7 @@
         ],
         [
           "Share the totals",
-          "Choose Print / PDF or CSV. Add Estimated weight to a workshop packet, or open Parts → Weight to copy the complete total to Fit once."
+          "Choose Print / PDF or CSV. Add Estimated weight to a workshop packet, or open Components → Weight to copy the complete total to Fit once."
         ],
         "Estimates include pedals by default and exclude rider, water and cargo. Published values use matching presets. References use a similar component. Check your actual build on a scale."
       ],
@@ -1931,7 +2026,7 @@
       [
         "armLengths",
         "Read one length for each side",
-        "Tubes  /  Tube lengths  /  BC · Non-drive",
+        "Frame  /  Tubes  /  Tube lengths  /  BC · Non-drive",
         "Open Moving arm practice. Compare the front triangle and each moving member in millimeters. Pick BC on the non-drive side to see its reference edges.",
         [
           "Find the raw end",
@@ -1993,8 +2088,8 @@
       [
         "familiar",
         "Find workshop shortcuts",
-        "Find a tool  /  Task shortcuts",
-        "Press Ctrl+K, then choose Task shortcuts. The right side takes you to the same task on the open design. Use Open file for an existing drawing.",
+        "Find a page or tool  /  Task shortcuts",
+        "Press Ctrl+K, type dropout and press Enter to open Frame → Dropouts. Choose Guides & examples to read instructions or Task shortcuts to browse common jobs.",
         [
           "Start with geometry",
           "Choose the controlling dimensions under Geometry. Select a tube in the side drawing to edit it. Use Tube lengths to compare lengths."

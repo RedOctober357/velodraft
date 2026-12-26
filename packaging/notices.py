@@ -33,7 +33,7 @@ for k,value in json.loads((root/'package-lock.json').read_text())['packages'].it
     if not k or value.get('dev'):continue
     name=k.split('node_modules/')[-1]
     add('UI / '+name+' '+value['version'],value['license'],root/k,
-        'fontkit' if name=='@pdf-lib/fontkit' else None)
+        {'@pdf-lib/fontkit':'fontkit','qrcode-generator':'qrcode-generator'}.get(name))
 info=['Velodraft for Windows  /  Third-party notices',
     'Components, fonts and build dependencies for the Windows package.',
     'Identical license texts are grouped. The labels list package versions and declared license identifiers.',

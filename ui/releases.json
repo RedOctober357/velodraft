@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.1.0",
+    "title": "Frame setups, sliding dropouts and shop floor",
+    "changes": [
+      "Lock the frame on the drawing. Save named wheel, fork and sag setups in one bike, then overlay two rides and compare dimensions.",
+      "Press Ctrl+K and type dropout, a model number or a component. Matching pages come first. Click once or press Enter to open the selection. Choose Guides & examples for instructions.",
+      "Open Frame for Tubes, Dropouts and Yokes. Search by manufacturer, model or interface. Preview the stay landings and review the fit before committing.",
+      "Choose a Paragon conventional body or Strato DSO-22 and pick a drive and brake insert pair. Compare the usable axle range and decide whether to hold the welds or the axle.",
+      "At Shop floor, step through bender settings, square ends and mill setups. Rehearse supported straight-tube moves in 3D, including the seat tube relief on a down tube.",
+      "Save tube cards or add them to Print packet. Scan a QR code to view one setup on a phone. Record measurements on the PC and check older card codes after edits.",
+      "Find parts under Components. The tube and component selectors stay in view as you scroll. Connected AI can list rear hardware and manage riding setups on a private copy."
+    ],
+    "print": "Recheck both landing points, the insert stops and brake clearances against your hardware. Drafts require measurement. Match card codes in Shop floor before using a printout or phone copy. Reprint affected sheets after any change.",
+    "date": "2026-12-26"
+  },
+  {
     "version": "1.0.1",
     "title": "Restart reliably after an update",
     "changes": [

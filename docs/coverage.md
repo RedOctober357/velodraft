@@ -1,6 +1,8 @@
 # Coverage and workshop checks
 
-[1.0.1 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[1.1.0 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+
+**In 1.1** · The [frame lock](frame-setups.md) preserves the welded frame under supported equipment edits. [Rear hardware](rear-hardware.md) offers supplier presets, measured interfaces and insert pairings. Reference envelopes, catalog silhouettes and estimated offsets need physical checks. The [Shop floor](shop-floor.md) animation is for resolved rigid stock moves between supported straight-tube passes. The phone viewer shows one fixed setup. It cannot detect future edits on another PC.
 
 Import coverage depends on the drawing and the features it uses. Test with a duplicate of a familiar design before adopting a layout.
 

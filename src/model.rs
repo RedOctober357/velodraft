@@ -23,6 +23,7 @@ pub struct Geometry {
     pub slider_axis: f64,
     pub slider_travel: f64,
     pub slider_position: f64,
+    #[serde(default)] pub slider_offset: f64,
     pub slider_lift: f64,
     pub chainline_mid: bool,
     #[serde(default)] pub legacy_ring_profile: bool,

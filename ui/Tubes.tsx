@@ -1,5 +1,5 @@
 import React,{useState,useMemo,useEffect} from 'react'
-import {Cylinder,ArrowRight,Route,ScanLine,Printer,Box,Save,SlidersHorizontal,BookOpen,Ruler,Check,Settings2,ChevronDown,ArrowRightLeft,Plus,Trash2,BookmarkPlus,FlipHorizontal2,Download,Crosshair,Info,Eye,RotateCw,ClipboardList,ChevronUp} from 'lucide-react'
+import {Cylinder,ArrowRight,ChevronRight,Route,ScanLine,Printer,Box,Save,SlidersHorizontal,BookOpen,Ruler,Check,Settings2,ChevronDown,ArrowRightLeft,Plus,Trash2,BookmarkPlus,FlipHorizontal2,Download,Crosshair,Info,Eye,RotateCw,ClipboardList,ChevronUp} from 'lucide-react'
 import {NumberBox,Num,StandardSelect,Stat,Section,Select,Hint,Switch,Button,IconButton,Segment,Metric,ModalBox} from './Controls'
 import {Tube,TubeModel,forkId,activeIds,tubeLabel,profile,shortName,Prefs,Patch,Standard} from './types'
 import {SectionBadge} from './SectionEditor'
@@ -198,13 +198,15 @@ function SavedShapes(){
 export function Tubes(){
  const {v,id,t,m,items,stay,edit}=useTube()
  const [tab,change]=useState('Profile'),[index,pick]=useState(0)
+ useEffect(()=>pick(0),[id])
  const canBend=!forkId(id)&&!['ht','bb','cbr','sbr'].includes(id)
  const panel=tab==='Bends'&&!canBend?'Profile':tab
  const openStay=()=>{v.setStay(id);v.go('Stays')}
  const g=v.g
  return <>
   <div className="pinControls">
-   <Select value={id} aria="Tube to edit" set={part=>{v.setId(part);pick(0)}} options={items.map(k=>[k,tubeLabel[k]+(k==='cs'||k==='ss'?' · drive':'')] as const)}/>
+   {stay&&!v.s.motion&&<div className="stayEnds"><button onClick={()=>v.inspect('Dropouts')}><b>A</b> Dropout <ChevronRight size={13}/></button>{id.startsWith('cs')&&<button onClick={()=>v.inspect('Yokes')}><b>B</b> {g.yoke&&(!g.yokeDs||!id.endsWith('L'))?'Yoke':'Add yoke'} <ChevronRight size={13}/></button>}</div>}
+   {v.doc.setups?.locked&&<Hint>Frame locked. Unlock above the drawing to change the tubing.</Hint>}
    <LengthLink id={id} summary/>
    {v.view!=='spatial'&&(m.target_a||m.target_b||v.s.stayJoints?.some(f=>f.spec.id===id))&&<Button icon={Box} onClick={()=>{v.setId(id);v.setSub('tube-only');v.setView('spatial')}}>Inspect cuts in 3D</Button>}
    {forkId(id)&&<><Button icon={Route} kind="subtle" onClick={()=>v.go('Fork builder')}>Open fork builder</Button>

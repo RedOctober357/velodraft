@@ -1,10 +1,11 @@
 import {createContext,useContext,useState,useEffect,useLayoutEffect,useCallback,useMemo,useRef} from 'react'
+import {rideScene,named,stored,type RideAction} from './riding'
 import {solveDesign,rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
 import {compact} from './math'
 import {fileKey} from './bench'
-export type Modal='connectAI'|'updates'|'stemFit'|'sections'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
+export type Modal='floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={updated?:boolean,mcpPath?:string,hasGuide?:boolean,hasExamples?:boolean,exercises?:string[],collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={tubeProfile?:import('./SectionEditor').TubeOffer,component?:import('./customParts').CustomPart,id:string,window:string,note:string,token:string,doc:Doc}
@@ -20,6 +21,7 @@ export function useStudio(state:Boot,first:Bundle){
  const [busy,setBusy]=useState(''),[snapshot,setSnapshot]=useState<(Scene&{reference?:string})>(),[ghost,setGhost]=useState(false)
  const [parts,setParts]=useState<Part[]>([]),[recent,setRecent]=useState<string[]>(state.recent??[])
  const [collapsed,setCollapsed]=useState(false),[zoomReset,reset]=useState(0)
+ const [compareRide,setCompareRide]=useState(''),[rideRef,loadRideRef]=useState<Scene>()
  const [riding,setRiding]=useState<FitOptions>(startingFit)
  const fitPrefs=(partial:Partial<FitOptions>)=>setRiding(q=>({...q,...partial}))
  const [playing,play]=useState(false),[tool,setTool]=useState('select'),[angle,setAngle]=useState<number>()
@@ -65,20 +67,68 @@ export function useStudio(state:Boot,first:Bundle){
     const s=await solveDesign(doc)
     commit({doc,s},record)
  }
- const patch=(values:Patch,record=true,expected?:Doc,local?:Partial<Drawing>)=>action(async()=>{
+ const accept=(next:Scene|{doc:Doc,s?:undefined},record=true,expected?:Doc,reviewed=false)=>serial(async()=>{
+    const current=ref.current.doc
+    if(expected&&expected!==current)throw Error('The bike changed. Review the updated preview.')
+    if(reviewed)for(const slot of ['dropout','yoke'] as const){
+      if(!current.drawing.models?.some(m=>m.mount===slot))continue
+      const before=current.hardware.choices,after=next.doc.hardware.choices
+      if(before?.[slot]!==after?.[slot]||slot==='dropout'&&before?.insert!==after?.insert)
+        throw Error('Remove the placed '+slot+' model before replacing this part.')
+    }
+    if(current.setups?.locked){
+      const safe=await rpc<Doc>('ride_setup',{doc:current,action:'adopt',next:next.doc,reviewed})
+      await evaluate(safe,record)
+    }else if(next.s)commit({doc:next.doc,s:next.s},record)
+    else await evaluate(next.doc,record)
+    return true
+ }).catch(e=>{setFailure(errorText(e));problem(e);tick(n=>n+1);return false})
+ // A setup reference follows the shared frame, including changes after an
+ // unlock. It never replaces a pinned or external revision snapshot.
+ const overlay=(name:string)=>{
+   if(name){setGhost(false);setView('side')}
+   setCompareRide(name)
+   if(!name||name!==compareRide)loadRideRef(undefined)
+ }
+ useEffect(()=>{
+   if(!compareRide)return
+   if(ghost||!stored(doc).some(q=>q.name===compareRide)){overlay('');return}
+   let live=true
+   const timer=setTimeout(()=>rideScene(doc,'switch',compareRide).then(value=>{
+      if(live)loadRideRef(value)
+   }).catch(e=>{if(live){overlay('');problem(e)}}),75)
+   return()=>{live=false;clearTimeout(timer)}
+ },[doc,compareRide,ghost])
+ const ride=(op:RideAction,name?:string,changes?:Patch,expected?:Doc)=>serial(async()=>{
+   const current=ref.current
+   if(expected&&current.doc!==expected)throw Error('The bike changed. Check this setup again.')
+   const next=await rideScene(current.doc,op,name,changes)
+   commit(next)
+   if(op==='duplicate'||op==='switch'&&compareRide){
+     const old=named(current.doc)
+     if(op==='duplicate'||name===compareRide){
+       overlay(old)
+       loadRideRef({doc:current.doc,s:current.s})
+     }
+   }else if(op==='remove'&&compareRide===name)overlay('')
+   return true
+ }).catch(e=>{setFailure(errorText(e));problem(e);tick(n=>n+1);return false})
+ const tryPatch=(values:Patch,record=true,expected?:Doc,local?:Partial<Drawing>)=>serial(async()=>{
    const previous=ref.current.doc
    if(expected&&previous!==expected)throw Error('The drawing changed. Check the proposal again before applying it.')
    let next:Doc
-   if(values.g&&(previous.design.hoods?.length||previous.design.stayJoints?.length)||values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.choices||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||k.toLowerCase().includes('yoke')||['ring','ring2','ring3','stem','stemAngle','stemReach','stemStack'].includes(k))){
+   if(previous.setups?.locked||values.framePart||values.g&&(previous.design.hoods?.length||previous.design.stayJoints?.length)||values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.choices||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||k.toLowerCase().includes('yoke')||['ring','ring2','ring3','stem','stemAngle','stemReach','stemStack'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})
    }else{
     const {g,style,...rest}=values
     next={...previous,...rest,design:{...previous.design,g:{...previous.design.g,...g}},style:{...previous.style,...style}}
    }
    if(local)next={...next,drawing:{...next.drawing,...local}}
-   if(values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.stayJoints||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
+   if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.stayJoints||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
- })
+   return true
+ }).catch(e=>{setFailure(errorText(e));problem(e);tick(n=>n+1);return false})
+ const patch=(...args:Parameters<typeof tryPatch>)=>tryPatch(...args).then(()=>{})
  const geo=(v:Partial<G>,record=true)=>patch({g:v},record)
  const tube=(key:string,v:Partial<Tube>)=>patch({tubes:{[key.endsWith('L')&&(key.startsWith('f')||!g.asymmetric)?key.slice(0,2):key]:v}})
  const paint=(v:Partial<Style>,record=true)=>patch({style:v},record)
@@ -96,6 +146,7 @@ export function useStudio(state:Boot,first:Bundle){
  const inspect=(which:Panel)=>{if(page!=='Design')go('Design');if(which==='Finish')setView('side');if(which==='Drawing'){setLoaded(undefined);setView('side')}setPanel(which);setCollapsed(false);setTool('select')}
  const pick=(part:string)=>{
     if(ref.current.doc.design.forkBuild&&['fork','fb','fbL','fs','fc','fcL'].includes(part)){go('Fork builder');return}
+    if(part==='dropout'){inspect('Dropouts');return}
     if(part==='linkage'){go('Suspension');return}
     if(part==='rear'||part==='front'){inspect('Wheels');setTopic(part==='front'?'Front':'Rear')}
     else if(['drive','bar','post','dropout','fork'].includes(part)){
@@ -107,7 +158,7 @@ export function useStudio(state:Boot,first:Bundle){
  const load=(file:FileResult,markSaved=true)=>serial(async()=>{
     const s=await solveDesign(file.doc)
     before.current=[];after.current=[];saved.current=markSaved?file.doc:first.doc
-    set({...file,s});setGhost(false);setSnapshot(undefined);go('Design');setPanel('Geometry');setCollapsed(false)
+    set({...file,s});overlay('');setGhost(false);setSnapshot(undefined);go('Design');setPanel('Geometry');setCollapsed(false)
     setView('side');setModel('bike');setId('tt');setNotch('tt');setEnd('A');selectGap('');setProbe({});setStay('cs');setLoaded(undefined);setFocus(undefined)
     share(false);setProposal(undefined);setTool('select')
     addRecent(file.path||file.source)
@@ -227,8 +278,8 @@ export function useStudio(state:Boot,first:Bundle){
   if(name==='flange'&&doc.design.stayJoints?.some(j=>j.end==='A')){setEnd('A');setModal('hardwareFit');return}
   setModal(name)
  },message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
- savedVersion:saved.current,snapshot,previewSaved:(expected:Doc,saved:Scene,reference:string)=>action(()=>{if(ref.current.doc!==expected)throw Error('The drawing changed. Select the reference again.');setSnapshot({...saved,reference});setGhost(true)}),ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
- draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,geo,tube,paint,commit:(next:Scene,record=true)=>action(()=>commit(next,record)),evaluate:(next:Doc,record=true)=>action(()=>evaluate(next,record)),pick,load,launch,open,save,installUpdate,dismiss,proceed,close,pin,confirm}
+ ride,overlay,rideRef,compareRide,savedVersion:saved.current,snapshot,previewSaved:(expected:Doc,saved:Scene,reference:string)=>action(()=>{if(ref.current.doc!==expected)throw Error('The drawing changed. Select the reference again.');setSnapshot({...saved,reference});setGhost(true)}),ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
+ draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,tryPatch,geo,tube,paint,commit:accept,evaluate:(next:Doc,record=true)=>accept({doc:next},record),pick,load,launch,open,save,installUpdate,dismiss,proceed,close,pin,confirm}
 }
 export type Studio=ReturnType<typeof useStudio>
 export const Ctx=createContext<Studio|null>(null)

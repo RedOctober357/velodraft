@@ -38,6 +38,7 @@ export type ScaleLog={
 export type Book={
  version:1,bends:BendLog[],scale:ScaleLog[],calibrations:Calibration[],
  rates?:import('./rateHistory').RateSample[]
+ floor?:import('./floor/cards').FloorReading[],issued?:import('./floor/cards').Issued[],
  jobs?:import('./jobs').WorkOrder[],drafts?:import('./cost').Estimate[],quotes?:import('./cost').Quote[]
 }
 export const emptyBook:Book={version:1,bends:[],scale:[],calibrations:[]}

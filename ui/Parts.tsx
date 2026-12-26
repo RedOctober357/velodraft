@@ -6,7 +6,7 @@ import {FittingControls} from './Routes'
 import {MountControls} from './Mounts'
 import {WeightPanel} from './Weights'
 import {useV} from './studio'
-import {Num,Select,Segment,NumberBox,Button,IconButton,Hint,Section,Switch,Metric,Stat,ModalBox,fieldPairs,frontMethods} from './Controls'
+import {Num,Select,Segment,NumberBox,Button,IconButton,Hint,Section,Switch,Metric,Stat,ModalBox,frontMethods} from './Controls'
 import {FamilySelect,SeatCollarFields} from './Tubes'
 import {RailTarget,PostStop,obstruction} from './PostFit'
 import {G,NumberKey,profile,series} from './types'
@@ -17,6 +17,7 @@ export function Jump({part,children}:{part:string,children?:React.ReactNode}){
  const v=useV()
  return <button className="textlink" onClick={()=>{
    if(part==='Geometry')v.inspect('Geometry')
+   else if(part==='Dropouts')v.inspect('Dropouts')
    else if(part==='Fit')v.go('Fit')
    else if(part==='Wheels'){v.inspect('Wheels');v.setTopic('Rear')}
    else if(['ht','bb','st','tt','cs'].includes(part)){v.inspect('Tubes');v.setId(part)}
@@ -180,10 +181,9 @@ function Cockpit(){
    <Num k="barStraight" label="Sweep starts at" min={0}/>
    <Hint>Grip locations use a straight sweep from this distance off center. Use grip offsets if you know the actual center of each hand.</Hint>
   </Section>}
-  <Section name="Stem & spacers"><StemControls/><Jump part="Headset">Edit headset</Jump></Section>
-  <Section name="Front constraint" open={drive}>
-   <Select aria="Cockpit constraint" options={frontMethods as [string,string][]} value={g.frontMode} set={frontMode=>geo({frontMode})}/>
-   {fieldPairs[g.frontMode].map(([k,label,u])=><Num key={k} k={k} label={label} unit={u}/>)}
+  <Section name="Stem & spacers">
+   <StemControls/><Jump part="Headset">Edit headset</Jump>
+   <Jump part="Geometry">Geometry · {frontMethods.find(([key])=>g.frontMode===key)?.[1]}</Jump>
    <Jump part="Fit">Rider fit</Jump>
   </Section>
  </>
@@ -193,11 +193,8 @@ function Cockpit(){
 export function Parts(){
  const v=useV(),tab=currentTab(v.topic)
  return <>
- <div className="partselect">
-  <Select aria="Component group" value={tab} options={partTabs} accent set={v.setTopic}/>
- </div>
  <div key={tab} className="partsFields">
- {tab==='Weight'?<WeightPanel/>:tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Dropouts'?<Dropouts/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
+ {tab==='Weight'?<WeightPanel/>:tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
  </div></>
 }
 
@@ -207,7 +204,7 @@ export function ListSetting({k,options,label,inline=false}:{k:keyof G,options:re
  const included=options.some(n=>(typeof n==='string'?n:n[0])===value)
  return <Select value={value} inline={inline} label={label} options={included?options:[value,...options]} set={s=>geo({[k]:s})}/>
 }
-export function DriveHubs(){
+export function DriveHubs({style=true}:{style?:boolean}={}){
  const {g,m,geo}=useV()
  return <>
   <FamilySelect category="hub" label="Hub pair"/>
@@ -215,17 +212,17 @@ export function DriveHubs(){
   <Num k="frontAxle" label="Front axle OD" min={1}/>
   <Num k="hubWidth" label="Rear OLD" min={30}/>
   <Num k="rearAxle" label="Rear axle OD" min={1}/>
-  <ListSetting k="dropoutType" label="Axle type" options={[['qr','Quick release'],['thru','Thru axle'],['solid','Nutted'],['slider','Sliding dropout'],['hooded','Hooded'],['socket','Socket'],['plate','Plate'],['track','Track']]}/>
+  {style&&<ListSetting k="dropoutType" label="Axle type" options={[['qr','Quick release'],['thru','Thru axle'],['solid','Nutted'],['slider','Sliding dropout'],['hooded','Hooded'],['socket','Socket'],['plate','Plate'],['track','Track']]}/>}
  </>
 }
-function Dropouts(){
+export function Dropouts(){
  const {g,m,geo,setSub,setModal,s,go}=useV(),udh=['full','udh'].includes(g.hanger)
  return <>
-  <Section name="Hub spacing"><DriveHubs/>
+  <Section name="Hub spacing" open={false}><DriveHubs style={false}/>
    <Hint>OLD is the assembled hub width. The stay endpoints follow that dimension and their own insets.</Hint>
    <Jump part="Wheels">Wheel & hub dimensions</Jump>
   </Section>
-  <Section name="Dropout interface">
+  <Section name="Dropout interface" open={false}>
    <FamilySelect category="hanger"/>
    <Num k="axleThread" label="Axle pitch" min={0} step={.25}/>
    {udh&&<>
@@ -240,7 +237,7 @@ function Dropouts(){
    </>}
    <Jump part="Drivetrain">Chainline & cranks</Jump>
   </Section>
-  <Section name="Wheel position">
+  <Section name="Wheel position" open={false}>
    {!s.motion&&<Button kind="subtle" icon={ArrowLeftRight} onClick={()=>setModal('slider')}>Sliding dropouts</Button>}
    {g.sliderModel!=='fixed'&&<Stat label="Aft of forward stop" n={g.sliderPosition} d={2}/>} 
    <Stat label="Rear center" n={m.chainstay}/>

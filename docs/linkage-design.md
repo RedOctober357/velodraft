@@ -2,11 +2,11 @@
 
 [Build order](roadmap.md) · [Study files and checks](../research/horst/README.md) · [Current app coverage](coverage.md)
 
-**Status · Windows 1.0.1.** Use the [desktop walkthrough](suspension.md) for the editor, study sheets and full-bike examples. Use the [MCP workflow](ai-start.md#design-a-horst-four-bar) for read-only analysis and reversible edits. This page also preserves the assumptions and evidence from the [original browser study](../research/horst/README.md). Its example geometry differs from the Horst practice desktop starter.
+**Status · Windows 1.1.0.** Use the [desktop walkthrough](suspension.md) for the editor, study sheets and full-bike examples. Use the [MCP workflow](ai-start.md#design-a-horst-four-bar) for read-only analysis and reversible edits. This page also preserves the assumptions and evidence from the [original browser study](../research/horst/README.md). Its example geometry differs from the Horst practice desktop starter.
 
 ## Desktop implementation
 
-| Phase | In 1.0.1 | Verification and boundary |
+| Phase | In 1.1.0 | Verification and boundary |
 | --- | --- | --- |
 | S1 · Editor | Optional version 2 linkage, lettered pivots, coordinate table, drag, point and length locks, UI undo, layout change and hardtail recovery | Round-trip saved copies, reject impossible moves, recover the original after a whole-table edit. Hardtails still use version 1. |
 | S2 · Motion | Shared Rust position and velocity solver, top-out, sag, paired poses, vertical and path leverage, axle path, instant center, travel playback and pinned curves | Closed-form single pivot through compression and return. Check closure, branch continuity, singularities, independent differences and the 201-row fixture below. |
@@ -151,8 +151,8 @@ That is 804 values in each direction from the same two exports. For a negative c
 [The sample checker](../tests/check_paper_models.py) uses `pypdf` and `ezdxf`. It reads the release ZIP or extracted Samples folder directly. With those Python modules available, run the following command from a source checkout.
 
 ```powershell
-python tests/check_arm_models.py "path/to/Velodraft-1.0.1-Windows-x64.zip"
-python tests/check_paper_models.py "path/to/Velodraft-1.0.1-Windows-x64.zip"
+python tests/check_arm_models.py "path/to/Velodraft-1.1.0-Windows-x64.zip"
+python tests/check_paper_models.py "path/to/Velodraft-1.1.0-Windows-x64.zip"
 ```
 
 The check reads vector paths in millimeters and compares the printed sample centers with the coordinate tables. It checks the two-axis grid and gauge, tile coverage, shock stops and link distances over three positions. It also reads both hands of the rocker drawing, the rounded aperture and 12 DXF corner arcs. For [Hardware practice](axle-trials.md) it reconstructs six stacks, four grips, shaft lengths, heads, blind receiver floors and projection positions from the actual cross-section rectangles and CSV. Separate analytic tests check each C head against the tire and each F stand-off against the simple shock. A digitally correct file can still be rescaled or cropped in a printer driver. Check the physical output with a ruler.

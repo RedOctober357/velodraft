@@ -138,6 +138,27 @@ async def run(exe):
                 await call("describe_inputs")
                 presets=await call('list_standards')
                 print(len(presets['bikes']),"templates",sum(len(rows)for k,rows in presets.items()if k!='bikes'),"presets")
+                dropouts=(await call('list_standards',category='dropout'))['options']
+                assert any(r['id']=='dso22' and r['inserts']=='conventional' for r in dropouts)
+                yokes=(await call('list_standards',category='yoke'))['options']
+                assert any(r['id']=='cobra-v19' for r in yokes)
+                inserts=(await call('list_standards',category='insert'))['options']
+                assert sum(len(r['allowed']) for r in inserts['drive'])==29
+                await call('new_bike',bike='trail',name='Sliding dropout')
+                await call('patch_design',patch={'framePart':dict(slot='dropout',id='dso22',insert='DR4137/DR4027')})
+                await call('patch_design',patch={'framePart':dict(slot='insert',id='DR4137/DR4146')},fail=True)
+                assert (await call('get_design',group='hardware'))['hardware']['choices']['insert']=='DR4137/DR4027'
+                await call('patch_design',patch={'framePart':dict(slot='insert',id='DR4145/DR4146',keep='frame')})
+                assert (await call('get_design',group='g'))['g']['sliderTravel']==4
+                await call('patch_design',patch={'framePart':dict(slot='yoke',id='cobra-v19')})
+                await call('riding_setup',action='duplicate',name='Softer fork')
+                setups=await call('get_design',group='setups')
+                assert setups['active']=='Softer fork' and setups['locked']
+                await call('patch_design',patch={'g':{'reach':610}},fail=True)
+                await call('riding_setup',action='switch',name='Original')
+                await call('riding_setup',action='remove',name='Softer fork')
+                await call('riding_setup',action='unlock')
+                assert not (await call('get_design',group='setups'))['locked']
                 hubs=(await call('list_standards',category='hub'))['options']
                 assert next(row for row in hubs if row['id']=='boost')['g']['hubWidth']==148
                 stems=(await call('list_standards',category='stem'))['options']

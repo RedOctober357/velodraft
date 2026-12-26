@@ -1,10 +1,11 @@
 import {V,Patch,Scene,shortName,shopName} from '../types'
 import {pt,fmt,compact,polar,off,dist,mid,unit,perp,sub,add,mul,rot,signed,clamp} from '../math'
+import {hardwareLabel} from '../rearPartsData'
 import {C,Sheet,PrintCtx,newSheet,pageMargin,table,head,note,foot} from './draft'
 
 export type Sliding={model:string,angle:number,lift:number,at:number,travel:number,position:number}
 export type SlideRow={position:number,point:V,pitch:number,wheelbase:number,chainstay:number,drop:number,bbHeight:number,headAngle:number,seatAngle:number,links:number,gaps:Record<string,number>,limit:string,gap:number,joints:Record<string,{x:number,y:number,z:number,actual:V,local:V}>}
-export type Slide={model:string,at:number,angle:number,lift:number,travel:number,track:V,front:V,back:V,samples:SlideRow[],base:SlideRow,trial:SlideRow,patch?:Patch,hold?:string,invalid:string[],maxDrift?:number,chains:{links:number,position:number,chainstay:number}[]}
+export type Slide={model:string,offset?:number,at:number,angle:number,lift:number,travel:number,track:V,front:V,back:V,samples:SlideRow[],base:SlideRow,trial:SlideRow,patch?:Patch,hold?:string,invalid:string[],maxDrift?:number,chains:{links:number,position:number,chainstay:number}[]}
 export const sliders=[['dso22','Strato DSO-22'],['ds0001','Paragon DS0001'],['custom','Custom straight slot']] as const
 export const sliderName=(name:string)=>sliders.find(([k])=>k===name)?.[1]||'Sliding dropout'
 export const limiting=(id:string)=>/^(cs|ss)L?$/.test(id)?shortName(id):shopName(id)
@@ -100,7 +101,7 @@ export function slideSheet(ctx:PrintCtx,r:Slide){
  const q=newSheet(ctx,'Sliding dropouts'),m=pageMargin(ctx),w=q.w-2*m,g=ctx.doc.design.g
  const n=(x:number)=>fmt(x,2)
  const a=r.trial
- const y=head(q,ctx,sliderName(r.model)+'   /   Axle trial',`${n(r.travel)} mm slot   /   ${n(r.angle)}° toward front   /   ${n(r.lift)} mm to track datum   /   ${n(a.position)} mm aft of forward stop`,'Position check   /   mm')
+ const y=head(q,ctx,(r.model===g.sliderModel&&hardwareLabel(ctx.doc)||sliderName(r.model))+'   /   Axle trial',`${n(r.travel)} mm usable   /   ${n(r.angle)}° forward   /   ${n(r.lift)} mm lift   /   ${n(r.offset||0)} mm stop offset   /   ${n(a.position)} mm aft of stop`,'Position check   /   mm')
  const figH=Math.min(83,q.h-2*m-165)
  q.place(slotDrawing(ctx,r,false,w,figH),m,y)
  const rows=['cs','csL','ss','ssL'].map(id=>{

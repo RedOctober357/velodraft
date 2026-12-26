@@ -35,6 +35,9 @@ pub mod slayer;
 pub mod saddle;
 pub mod swap;
 pub mod build_trial;
+pub mod setups;
+pub mod rear_parts;
+pub mod inserts;
 pub mod hood;
 pub mod connections;
 pub mod reference_mesh;
@@ -61,6 +64,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "check_workshop"=>{workshop::check(args)?;Ok(json!(true))},
         "project_card"=>collection::card(&args["doc"]),
         "library"=>Ok(library::list()),
+        "local_frame_parts"=>rear_parts::local(),
         "component"=>library::apply(&args["doc"],args["category"].as_str().ok_or("Pick a category.")?,args["file"].as_str().ok_or("Pick a part.")?),
         "catalog"=>Ok(project::CATALOG.clone()),
         "new"=>project::new_bike(args),
@@ -85,6 +89,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "hood_trial"=>hood::preview(&*design()?),
         "slider_range"=>{let d=design()?;let s=solve::solve(&d)?;slider::preview(&d,&s,args)},
         "fit_limits"=>{let d=design()?;let s=solve::solve(&d)?;clearance::limits(&d,&s,args)},
+        "ride_setup"=>setups::action(&args["doc"],args),
         "build_trial"=>build_trial::preview(&args["doc"],args),
         "frame_swap"=>{let d=design()?;let s=solve::solve(&d)?;swap::preview(&d,&s,args)},
         "travel_curve"=>{let d=design()?;let s=solve::solve(&d)?;mtb::travel_curve(&d,&s,args)},

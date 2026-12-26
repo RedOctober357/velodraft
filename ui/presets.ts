@@ -15,7 +15,7 @@ export const customGroups={
   'Front wheel':'frontBsd frontDia frontTire frontRim frontRimWidth frontSpokes frontErd frontRimOffset frontCross frontCrossNd frontSpokeAdjust frontPattern',
   'Rear wheel':'rearBsd rearDia rearTire rearRim rearRimWidth rearSpokes rearErd rearRimOffset rearCross rearCrossNd rearSpokeAdjust rearPattern',
   'Chainstay yoke':'yoke yokeDs yokeLength yokeWidth yokeRise yokeOffset yokeSplit yokeFixed yokePitch leftYokeFixed leftYokePitch leftYokeLength leftYokeWidth leftYokeRise leftYokeOffset',
-  'Dropout pair':'asymmetric sliderModel sliderAxis sliderTravel sliderPosition sliderLift hanger dropoutType axleThread nonDriveFace csEndX csEndY ssEndX ssEndY csInset ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset plateThick',
+  'Dropout pair':'asymmetric sliderModel sliderAxis sliderTravel sliderPosition sliderOffset sliderLift hanger dropoutType axleThread nonDriveFace csEndX csEndY ssEndX ssEndY csInset ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset plateThick',
   'Brakes':'brakes frontRotor rearRotor frontNativeRotor rearNativeRotor frontBrakeMount rearBrakeMount rotorThick rotorOffset frontRotorMount rearRotorMount frontRotorBolts rearRotorBolts',
   'Stay reliefs':'',
   'Cable layout':'',
@@ -24,7 +24,7 @@ export const customGroups={
   'Color scheme':'',
   'Main tubes':'headProfile headWaist headFlat headTransition',
   'Stay bridges':'bridgeOffset csBridgeFromTyre ssBridgeFromTyre bridgeCS bridgeSS bridgeCSMode bridgeSSMode bridgeCSLeft bridgeSSLeft bridgeCSHole bridgeSSHole bridgeCSDrill bridgeSSDrill enableCSBridge enableSSBridge',
-  'Stay set':'asymmetric csDatum csRoot ssRoot csShift ssDrop ssMount csInset ssInset csEndX csEndY ssEndX ssEndY leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset sliderModel sliderAxis sliderTravel sliderPosition sliderLift hanger dropoutType axleThread nonDriveFace plateThick yoke yokeDs yokeLength yokeWidth yokeRise yokeOffset yokeSplit yokeFixed yokePitch leftYokeFixed leftYokePitch leftYokeLength leftYokeWidth leftYokeRise leftYokeOffset',
+  'Stay set':'asymmetric csDatum csRoot ssRoot csShift ssDrop ssMount csInset ssInset csEndX csEndY ssEndX ssEndY leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset sliderModel sliderAxis sliderTravel sliderPosition sliderOffset sliderLift hanger dropoutType axleThread nonDriveFace plateThick yoke yokeDs yokeLength yokeWidth yokeRise yokeOffset yokeSplit yokeFixed yokePitch leftYokeFixed leftYokePitch leftYokeLength leftYokeWidth leftYokeRise leftYokeOffset',
   'Fit coordinates':'',
 } as const
 export type CustomGroup=keyof typeof customGroups

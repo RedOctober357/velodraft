@@ -63,7 +63,7 @@ try{
  await shot('compact')
  assert(await dialog.evaluate(n=>n.scrollWidth<=n.clientWidth+1))
  await click('Cancel')
- await click('Parts')
+ await click('Components')
  const stem=p.getByLabel('Stem reach',{exact:true})
  if(!await stem.isVisible())await click('Stem & spacers')
  await stem.fill('96.7');await stem.press('Enter')
@@ -97,7 +97,7 @@ try{
  memory.launch={doc:trail,path:''}
  memory.prefs={...memory.prefs,parts:[{name:'Test 46',category:'Stem',patch:{g:{stem:46,stemAngle:5,collar:39,stemReach:0,stemStack:0,stemFace:44,stemClamp:35,stemOffset:0}}}]}
  await ui.load()
- await click('Parts')
+ await click('Components')
  if(!await el('Compare stems').isVisible())await click('Stem & spacers')
  await click('Compare stems')
  const family=p.getByLabel('Stem family',{exact:true})

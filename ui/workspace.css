@@ -86,7 +86,7 @@
 .workspace .modalHead h2{font-size:20px;letter-spacing:-.6px;font-weight:675}
 .workspace .modalHead{padding-block:17px}
 .workspace .work{padding:14px 15px 0 1px;gap:11px}
-.workspace .work>:first-child{border:1px solid var(--stroke);box-shadow:var(--shadow);border-radius:15px;overflow:hidden}
+.workspace .work>:first-child,.workspace .work>.rideBar+*{border:1px solid var(--stroke);box-shadow:var(--shadow);border-radius:15px;overflow:hidden}
 .workspace .overview{box-shadow:var(--shadow);border:1px solid var(--stroke);border-radius:14px;min-height:84px}
 .workspace .overview .metric{padding:0 7px 0 clamp(11px,1.45vw,26px)}
 .workspace .overview .metric span{font-weight:540;font-size:12px}

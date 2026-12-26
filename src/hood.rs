@@ -40,7 +40,7 @@ pub fn datum(d:&Design,s:&Solved)->(V,f64){
     let axle=s.p["rear"];
     if g.slider_model=="fixed"{return (axle,0.)}
     let u=unit(g.slider_axis);
-    (axle+u*g.slider_position+u.perp()*g.slider_lift,g.slider_axis)
+    (axle+u*(g.slider_position+g.slider_offset)+u.perp()*g.slider_lift,g.slider_axis)
 }
 impl Report{
     pub fn new(d:&Design,s:&Solved,id:&str)->Option<Self>{

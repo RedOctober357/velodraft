@@ -1,10 +1,10 @@
-# 1.0.1 MCP tool directory
+# 1.1.0 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect your AI](connect-ai.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. 1.0.1 advertises 60 tools. Of these, 48 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. 1.1.0 advertises 61 tools. Of these, 48 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -22,7 +22,7 @@ The installed server’s `tools/list` is authoritative. 1.0.1 advertises 60 tool
 | Place fittings and reliefs | [`preview_fittings`](#preview_fittings) · [`boss_layout`](#boss_layout) · [`preview_reliefs`](#preview_reliefs) |
 | Lay out stays and tooling | [`list_tooling`](#list_tooling) · [`fixture_setup`](#fixture_setup) · [`fork_setup`](#fork_setup) · [`preview_die_setup`](#preview_die_setup) · [`bend_schedule`](#bend_schedule) · [`preview_stay_joint`](#preview_stay_joint) · [`preview_stay_tail`](#preview_stay_tail) · [`hardware_fit`](#hardware_fit) · [`trace_hood`](#trace_hood) · [`trace_joint`](#trace_joint) · [`preview_flange`](#preview_flange) · [`stay_slayer`](#stay_slayer) |
 | Read notches and create guides | [`miter_setups`](#miter_setups) · [`export_guide`](#export_guide) |
-| Edit and deliver | [`preview_changes`](#preview_changes) · [`patch_design`](#patch_design) · [`compare_design`](#compare_design) · [`undo_change`](#undo_change) · [`save_copy`](#save_copy) · [`propose_changes`](#propose_changes) |
+| Edit and deliver | [`riding_setup`](#riding_setup) · [`preview_changes`](#preview_changes) · [`patch_design`](#patch_design) · [`compare_design`](#compare_design) · [`undo_change`](#undo_change) · [`save_copy`](#save_copy) · [`propose_changes`](#propose_changes) |
 
 ## Choose the drawing
 
@@ -80,6 +80,8 @@ Omit `layout` for a hardtail. The [suspension layouts](design-inputs.md#suspensi
 
 ### list_standards
 
+For `dropout` or `yoke`, inspect the rows and source links. For `insert`, pair an ID from `options.drive` with an ID in its `allowed` list. Match the latter against `options.brake`. [Worked examples](ai-start.md#choose-a-body-and-matched-inserts).
+
 **Read only** · [Directory](#directory)
 
 ```json
@@ -99,6 +101,8 @@ Omit `category` for all IDs and titles. With a category, inspect `options` for d
 Use the returned `g` map to select driving fields. Read `bends`, `tubes` and the group notes before changing shapes or arrays.
 
 ### get_design
+
+Group `setups` includes `active`, `locked` and `saved`. Group `hardware` includes the current dropout, insert and yoke choices.
 
 **Read only** · [Directory](#directory)
 
@@ -669,6 +673,16 @@ Writes new STL files in AI projects. Verify `files`, `raisedId`, `stock` and the
 ```
 
 Read `changed` and `result`. With `workshop` enabled inspect `workshop.holds`, `orientationChanges`, `miters` and `blanks`. This seat-length trial differs from the separate reach example below. For [SVG artwork](drawing-studio.md#try-a-logo-through-mcp), supply `patch.style.decalSvg` as text and check `downTubeDecal` for size, position, mode and tube presence. Read `fileHeightMm` for a recognized physical size. An explicit `decalHeight` overrides it. Null `decalSvg` removes the art. Use `decalMode` set to `text` to keep the artwork hidden. To work on the [head badge](drawing-studio.md#apply-a-head-badge), send `badgeSvg` and check `headBadge` in the response.
+
+### riding_setup
+
+**Edit private copy** · [Directory](#directory)
+
+```json
+{"action":"duplicate","name":"Mullet trial"}
+```
+
+Use `lock` or `unlock` for the current frame. Use `duplicate` to create an active alternative, `rename` for the current setup, or `switch` or `remove` with a saved name. Duplicate and switch lock the shared frame. Inspect `get_design` with group `setups` before and after. At most 12 setups fit in one drawing. Never unlock a user’s design to work around a failed proposal. See [riding setups](frame-setups.md).
 
 ### patch_design
 

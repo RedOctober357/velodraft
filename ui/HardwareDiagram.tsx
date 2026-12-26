@@ -54,7 +54,7 @@ function SideView({d,trial,id,yoke,onPick,onPoint,onLand}:Props){
  const joints=trial.fits.filter(f=>ids.includes(f.spec.id)&&f.spec.end==='A')
  const clash=joints[0]?.pair?.point
  const local=(p:V)=>rot(sub(p,trial.origin),-trial.angle)
- const slide=g.sliderModel!=='fixed',axle=slide?pt(-g.sliderPosition,-g.sliderLift):pt(0,0)
+ const slide=g.sliderModel!=='fixed',axle=slide?pt(-g.sliderPosition-(g.sliderOffset||0),-g.sliderLift):pt(0,0)
  const x0=slide?-g.sliderTravel:0
  const width=h?W*.505:W
  const bounds=[pt(x0-13,axle.y-13),pt(14,axle.y+13),pt(-2,-3)]

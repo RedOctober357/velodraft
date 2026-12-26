@@ -22,6 +22,8 @@ import {HardwareFit} from './HardwareFitDialog'
 import {HardwarePoints} from './HardwarePoints'
 import {ModelManager} from './HardwareModels'
 import {FlangeDialog} from './Flange'
+import {Floor} from './floor/Floor'
+import {Rides} from './Rides'
 import {SliderDialog} from './Slider'
 import {nextRevision} from './revisions'
 import {RevisionView} from './RevisionView'
@@ -51,7 +53,7 @@ export const inputDiff=(a:Doc,b:Doc)=>{
    rows.push({name:key,a:str(x),b:str(y)})
   }
  }
- for(const name of ['name','revision','notes','style','design'] as const)walk(a[name],b[name],name==='design'?'':name)
+ for(const name of ['name','revision','notes','style','design','setups'] as const)walk(a[name],b[name],name==='design'?'':name)
  return rows
 }
 function Compare({proposal=false}:{proposal?:boolean}){
@@ -71,8 +73,8 @@ function Compare({proposal=false}:{proposal?:boolean}){
  const a=proposal?data:snapshot,b=proposal?(target?.doc===v.proposal?.doc?target:undefined):data
  const apply=async()=>{
     if(!b||stale)return
-    if(proposal){await v.commit({...b,doc:{...b.doc,drawing:v.doc.drawing}});await removeProposal();v.say('Applied. Undo restores the prior revision.','ok')}
-    else if(a){await v.commit({doc:a.doc,s:a.s});v.dismiss();v.say('Restored in the editor. Save to keep this version or Undo to go back.','ok')}
+    if(proposal){if(!await v.commit({...b,doc:{...b.doc,drawing:v.doc.drawing}},true,doc,true))return;await removeProposal();v.say('Applied. Undo restores the prior revision.','ok')}
+    else if(a){if(!await v.commit({doc:a.doc,s:a.s}))return;v.dismiss();v.say('Restored in the editor. Save to keep this version or Undo to go back.','ok')}
  }
  const changed=useMemo(()=>a&&b?inputDiff(a.doc,b.doc):[],[a,b])
  const from=proposal?'Now':'Ref',to=proposal?'New':'Current'
@@ -102,6 +104,7 @@ function Compare({proposal=false}:{proposal?:boolean}){
     </div><MiniBike scene={data} uid="emptyCompare"/></div>:
    <RevisionView a={a} b={b} reference={proposal?'':snapshot?.reference} proposal={proposal} changes={changed.length}
     warning={<>{proposal&&<p className="message">{v.proposal?.note}</p>}
+     {proposal&&b&&JSON.stringify(a.doc.setups)!==JSON.stringify(b.doc.setups)&&<Hint warning>Setup change · {b.doc.setups?.active||'Original'} active, {b.doc.setups?.saved.length||0} saved. Frame {b.doc.setups?.locked?'locked':'unlocked'}.</Hint>}
      {stale&&<Hint warning>Your open design has changed. Dismiss the proposal and ask your AI to load the current revision.</Hint>}</>}
     inputs={<>
       <table className="table revisionInputs"><thead><tr><th>Input</th><th>{from}</th><th>{to}</th></tr></thead><tbody>
@@ -224,7 +227,7 @@ function Help(){
  const v=useV()
  return <ModalBox title="Working in Velodraft" foot={<><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>References</Button><Button onClick={()=>v.setModal('versions')}>What’s new</Button><Button onClick={()=>v.setModal('updates')}>App updates</Button><Button onClick={()=>openFeedback('inbox')}>My feedback</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
   <div className="pad stack">
-   <div className="toolTips"><Button kind="subtle" icon={BookOpen} onClick={()=>v.setModal('finder')}>Find a tool · Ctrl+K</Button>{v.state.hasGuide&&<Button onClick={()=>rpc('guideBook').catch(v.problem)}>Framebuilder’s guide</Button>}</div>
+   <div className="toolTips"><Button kind="subtle" icon={BookOpen} onClick={()=>v.setModal('finder')}>Find a page or tool · Ctrl+K</Button>{v.state.hasGuide&&<Button onClick={()=>rpc('guideBook').catch(v.problem)}>Framebuilder’s guide</Button>}</div>
     <h3>From design to drawing</h3>
    <p>Start a new bike, drag a drawing into the window or choose Open. The editable copy saves as .velo. Click a part in the side view to inspect it.</p>
    <p>Pick a measurement method in Geometry. Changing methods captures the current shape at full precision. Select a blue dimension to edit it, or turn on drag handles in Layers.</p>
@@ -349,6 +352,8 @@ export function Dialogs(){
   case 'hardwareFit':return <HardwareFit/>
   case 'hardwarePoints':return <HardwarePoints/>
   case 'hardwareModels':return <ModelManager/>
+  case 'floor':return <Floor/>
+  case 'rides':return <Rides/>
   case 'slider':return <SliderDialog/>
   case 'printers':return <PrinterProfiles back={()=>v.setModal('settings')} cancel="Settings"/>
   case 'rack':return <StockPlanner/>
