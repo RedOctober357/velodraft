@@ -9,7 +9,8 @@ import {xyz} from '../linkage/model'
 import {V,Pattern,TubeModel,Scene,activeIds,shopName} from '../types'
 import {add,sub,mul,len,pt,mid,unit,off,dist,cos,sin,clamp,O,fmt,compact} from '../math'
 import {asBuilt,X,Y,Z,axisCamera,Shell,member,transform,turn,Basis,fromBasis,color} from './model'
-import {slideGeometry,sliderMesh} from './sliderBody'
+import {dropoutBody,dropoutMesh} from './dropoutBody'
+import {yokeMesh} from './yokeBody'
 import {rearHardware,visualContour} from './stayHardware'
 import {references} from './reference'
 import {wheel,fork,controls,steer,identity,crankset,annulus,pipe} from './parts'
@@ -159,18 +160,23 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
      }
      for(const z of [-1,1])annulus(shell,xyz(p.R),g.rearAxle/2+9,g.rearAxle/2,z*(g.hubWidth/2+3),6,k.accent,identity,40)
      if(frame.idler)annulus(shell,xyz(p.I),Math.abs(frame.idler)*g.chainPitch/(Math.PI*2),6,g.chainLine,7,color.dark,identity,32)
-   }else for(const suffix of ['','L']){
-     const z=(suffix?-1:1)*(g.hubWidth/2+3)
-     const center=off(p.rear,0,0,z)
-     if(!custom('dropout',suffix)){
-        const slide=slideGeometry(scene)
-        const start=slide?sliderMesh(shell,slide,scene,suffix?-1:1):center
-        if(!slide)annulus(shell,p.rear,g.rearAxle/2+9,g.rearAxle/2,z,6,k.accent,identity,40)
-        for(const pair of ['cs','ss'])rearHardware(shell,scene,pair+suffix,'A',start,6,slide?k.frame:k.accent,!!slide)
-     }
-     if(g.yoke&&(!suffix||!g.yokeDs)&&!custom('yoke',suffix)){
-       const seat=pt(-g.bbWidth*.21,0,(suffix?-1:1)*g.bbWidth*.33)
-       rearHardware(shell,scene,'cs'+suffix,'B',seat,9.5,k.accent)
+   }else{
+     const arms=yokeMesh(shell,scene,left=>!custom('yoke',left?'L':''))
+     for(const suffix of ['','L']){
+       const z=(suffix?-1:1)*(g.hubWidth/2+3)
+       if(!custom('dropout',suffix)){
+         const body=dropoutBody(scene,!!suffix)
+         if(body)dropoutMesh(shell,scene,body)
+         else{
+           const center=off(p.rear,0,0,z)
+           annulus(shell,p.rear,g.rearAxle/2+9,g.rearAxle/2,z,6,k.accent,identity,40)
+           for(const pair of ['cs','ss'])rearHardware(shell,scene,pair+suffix,'A',center,6,k.accent)
+         }
+       }
+       if(g.yoke&&(!suffix||!g.yokeDs)&&!custom('yoke',suffix)&&!(suffix?arms.left:arms.drive)){
+         const seat=pt(-g.bbWidth*.21,0,(suffix?-1:1)*g.bbWidth*.33)
+         rearHardware(shell,scene,'cs'+suffix,'B',seat,9.5,k.accent)
+       }
      }
    }
    for(const row of s.routes.filter(x=>x.spec.enabled&&use(x.spec.tube))){

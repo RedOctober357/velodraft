@@ -1,6 +1,6 @@
 # Velodraft
 
-> Local Windows frame design and workshop planning. This index covers v1.1.0. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
+> Local Windows frame design and workshop planning. This index covers v1.1.1. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
 
 ## Start here
 
@@ -40,7 +40,7 @@
 - [Setup locks and overlay comparisons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/frame-setups.md) covers riding_setup, active equipment and the shared frame.
 - [Rear hardware](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/rear-hardware.md) covers framePart, allowed insert pairs, draft fittings and the estimated UDH stop.
 - [Shop floor](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/shop-floor.md) covers machine setup previews, QR snapshots and private measurement logs.
-- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 61 1.1.0 tools, effects and response fields.
+- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 61 1.1.1 tools, effects and response fields.
 - [MCP input schemas](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.json) is a snapshot of the packaged server.
 - [Example arguments](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-examples.json) maps each tool to an independent example. Substitute local file and window IDs. Do not execute the file as a batch.
 - [Design inputs](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-inputs.md) covers geometry modes, tube ends, arrays and angle conventions.

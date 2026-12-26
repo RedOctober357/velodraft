@@ -1,6 +1,6 @@
 # Velodraft documentation
 
-**Windows x64 · 1.1.0** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Velodraft-1.1.0-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Velodraft-Quick-Start-1.1.0.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.1.1** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.1.1/Velodraft-1.1.1-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.1/Velodraft-Quick-Start-1.1.1.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
@@ -10,7 +10,7 @@
 | Keep one frame and compare equipment | [Lock, sag and setup overlays](frame-setups.md) |
 | Select a sliding dropout or yoke | [Bodies, matched inserts, axle range and fit](rear-hardware.md) |
 | Bring a setup to the mill or bender | [Shop floor, 3D moves, QR cards and readings](shop-floor.md) |
-| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Velodraft-Connect-your-AI.pdf) |
+| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.1/Velodraft-Connect-your-AI.pdf) |
 | Compare OneUp, ENVE, generic or saved stems | [Bar fit, dimensions and MCP examples](stems.md) |
 | Measure from a side drawing | [Trace a hood or a plug](custom-hardware.md#trace-a-round-hood) · [Practice DXF](../packaging/Round-hood-tracing.dxf) · [1:1 check sheets](custom-hardware.md#print-a-full-size-hardware-check) |
 | Locate stay ends on custom hardware | [STEP registration, plugs, sockets and adjustable hood miters](custom-hardware.md) |
@@ -27,7 +27,7 @@
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Check a linkage on paper | [Pivot board and pin readings](suspension.md#build-a-pivot-board) · [Graph comparison](suspension.md#read-an-exported-graph) |
-| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Moving-arm-job-A4.pdf) |
+| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.1.1/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.1.1/Moving-arm-job-A4.pdf) |
 | Shape both sides and mark moving tubes | [Bends, true saw views, paper wraps and split guides](moving-arms.md) · [AI example](ai-start.md#check-a-moving-tube) |
 | Check bearings, bolts and measured spacers | [Axles & shims](axle-trials.md) · [AI practice](ai-start.md#check-a-measured-pivot-stack) |
 | Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |

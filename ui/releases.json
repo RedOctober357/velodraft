@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.1.1",
+    "title": "Inspect rear hardware in 2D and 3D",
+    "changes": [
+      "Open Frame → Dropouts or Yokes, choose a preset, then select Inspect in 3D. Orbit the part or look from the side, top or rear. Show stays checks the junction before you apply a change.",
+      "Switch between drive and brake sides. Hide the insert to see the body, or compare the hanger, quick-release slot, axle or brake hardware on the selected pair.",
+      "See the yoke arms, bridge, turned ends, dropout hoods and slider hardware on the drawing and assembled bike. Under Stays → Installed, check both sides from above.",
+      "If a bend runs past the joint, open Preview bend adjustment from Frame. Compare the proposed bend positions and gaps before applying. Complete draft hood contours now appear as dashed curves in the drawing."
+    ],
+    "print": "The preset bodies illustrate the assembly. Confirm hood dimensions, shoulder position, engagement and clearances on your own parts. Draft cuts stay on hold. The display update alone requires no reprint. Recheck sheets after any design change.",
+    "date": "2026-12-26"
+  },
+  {
     "version": "1.1.0",
     "title": "Frame setups, sliding dropouts and shop floor",
     "changes": [

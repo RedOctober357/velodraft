@@ -5,6 +5,7 @@ import {pt,off,mid,mul,sub,add,angle,len,unit,perp,dist,clamp,compact,fmt,fmtU,r
 import {align} from './riding'
 import {motionScene} from './linkage/model'
 import {Bike} from './Bike'
+import {useHoodPreview} from './useHoodPreview'
 import {Rider} from './Rider'
 import {anchors,markData,markLabel,pointNames,toolNames} from './marks'
 import {Dimensions,Dimension,Caption,Arrow} from './Dimensions'
@@ -83,6 +84,7 @@ export function Canvas(){
  const drag=useRef<{x:number,y:number,initial:V,handle?:string,moved?:boolean}|undefined>(undefined)
  const stop=useRef(false)
  const rider=page==='Fit'&&layer.rider
+ const trial=useHoodPreview(data,layer.frame)
  const b=bounds(data,model,layer,rider,prefs.dims)
  const scale0=Math.max(.01,Math.min((w-82)/(b.right-b.left),(h-102)/(b.top-b.bottom)))
  const scale=scale0*z,u=1/scale
@@ -181,7 +183,7 @@ export function Canvas(){
     {before&&before.visible&&<image href={before.src} width={before.width} height={before.height} opacity={before.opacity} transform={`translate(${before.x} ${before.y}) rotate(${before.angle}) scale(1 -1)`} x={-before.width/2} y={-before.height/2}/>}
     {v.ghost&&v.snapshot&&<g opacity=".38"><Bike scene={v.snapshot} layers={{...layer,wheels:true}} mode="print" uid="ghost"/></g>}
     {rider&&<Rider scene={data} crank={crank??v.g.crankAngle} u={u} options={v.riding} back/>}
-    <Bike scene={motionScene(data,sim)} layers={layer} mode={model} pick={choose} selected={panel==='Tubes'?v.id:''} front={front} crank={crank}/>
+    <Bike scene={motionScene(data,sim)} trial={trial} layers={layer} mode={model} pick={choose} selected={panel==='Tubes'?v.id:''} front={front} crank={crank}/>
     {refPose&&<g className="rideGhost" aria-label="Setup overlay" data-setup={v.compareRide} transform={`rotate(${-pitch}) translate(${refPose.dx} ${refPose.dy}) rotate(${refPose.pitch})`}>
       <Bike scene={refPose.current} front={refPose.front} layers={{...layer,wheels:true,extras:false}} mode="print" uid="setup-overlay"/>
     </g>}

@@ -2,6 +2,8 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
+**1.1.1, December 26, 2026.** [Rear hardware inspection](rear-hardware.md#inspect-the-junction) adds 2D and 3D preset bodies, a rotating close-up with stays and inserts, installed projections and direct access to bend adjustment.
+
 **1.1.0, December 26, 2026.** This update adds [direct page search](drawing-studio.md#find-the-familiar-tools), [riding setups](frame-setups.md), [grouped bodies, inserts and yokes](rear-hardware.md) and [Shop floor](shop-floor.md). The six work areas below are included in the stable Windows release. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.
 
 | Phase | Where to try it | What has been checked |

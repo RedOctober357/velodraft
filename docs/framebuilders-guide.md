@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.0/Velodraft-Quick-Start-1.1.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.1/Velodraft-Quick-Start-1.1.1.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 118 lessons follow the Windows 1.1.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 118 lessons follow the Windows 1.1.1 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -1000,9 +1000,9 @@ Open Tracing practice and select the drive seatstay. Read the code with the flat
 
 Pick a body first. On a conventional Paragon slider or a Strato DSO-22, a second menu shows matched drive and brake inserts.
 
-1. **Find a model** — Type DSO-22, a supplier name or a feature such as hooded. Check the side sketch. Select the insert field to search by use or part number.
-2. **Check both sides** — Match the hanger, axle thread and brake to your parts. Choose by part number filters the brake choices for the drive insert.
-3. **Inspect the fit** — Choose Use dropout. Open Fit stays to body and measure each landing. When changing inserts, check the new axle range before applying.
+1. **Find a model** — Search the maker, DSO-22 or hooded. Select a pair by use or part number. Open Inspect in 3D to rotate the body.
+2. **Check both sides** — Switch between drive and brake sides. Hide the insert to see the slot. Turn on Show stays to check the hood landings.
+3. **Inspect the fit** — Choose Use dropout. Measure each landing in Fit stays to body. A dashed draft miter stays on hold. Check the axle range.
 
 ![Match a dropout and inserts](images/frameHardware.png)
 
@@ -1016,13 +1016,13 @@ Pick a body first. On a conventional Paragon slider or a Strato DSO-22, a second
 
 Choose a drive-side or paired yoke in one menu. The chainstay meets it at end B. The dropout sits at end A.
 
-1. **Choose the yoke** — Search for Cobra, Bike Fab Supply, Strato or a size. Check the BB shell, stay diameter and side against your part.
-2. **Set the landing** — Choose Use yoke. Open Yoke placement & sides to set the shoulder. Fit yoke to stays lets you check a plug, socket or other end.
+1. **Choose the yoke** — Search for Cobra, Bike Fab Supply or Strato. In Inspect in 3D choose Top and Show stays. Check the shell, side and shoulder.
+2. **Set the landing** — Choose Use yoke. Set the shoulder in Yoke placement & sides. If a bend runs past it, choose Preview bend adjustment.
 3. **Measure the engagement** — Confirm the tube fits over the plug or into the socket for the full depth. Verify the straight section, stop gap and actual part before cutting.
 
 ![Fit a chainstay yoke](images/frameYoke.png)
 
-> **Bench check** — A sketch or a supplier diameter cannot locate every joint. Resolve draft fits before using a cut list. No yoke removes the yoke and its end B fittings.
+> **Bench check** — Presets illustrate the hardware. Confirm dimensions in Fit yoke to stays before cutting. No yoke removes the yoke and its end B fittings.
 
 <a name="topic-slider"></a>
 

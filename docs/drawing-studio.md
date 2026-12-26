@@ -89,7 +89,7 @@ Use an outlined SVG for sharp edges and the **One color** option. The editor als
 
 ## Try a logo through MCP
 
-With a 1.1.0 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
+With a 1.1.1 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
 
 ```json
 {

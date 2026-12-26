@@ -1,9 +1,9 @@
 // Rear triangle reference geometry. World X is forward, Y is up, Z is drive.
 // A top view has its front to the right, so Z grows down the drawing.
 // Sections look from the rear, with +Z to the right and +Y up the drawing.
-import type {V,Scene,TubeModel,G} from './types'
+import type {V,Scene,TubeModel,G,Rim} from './types'
 import {pt,add,sub,mul,dist,unit,dot,off,len,mid,clamp,cos,sin,perp,vec,xy,angle} from './math'
-import {cross,faceNormal} from './scene/model'
+import {cross,faceNormal,section,skinPoint,Y,Z} from './scene/model'
 export type StayPair='cs'|'ss'
 export type ViewLeft='plan'|'side'
 export const pairs:StayPair[]=['cs','ss']
@@ -78,7 +78,7 @@ export function ringsOf(m:TubeModel){
 
 // Support directions are perpendicular to the projected tangent. Round the
 // visible end of each projection using the oblique end ellipse.
-export function projectedTube(m:TubeModel,view:ViewLeft){
+export function projectedTube(m:TubeModel,view:ViewLeft,displayRim?:Rim){
  const project=(p:V)=>projectRear(p,view)
  const bs=ringsOf(m)
  const edge=bs.map(b=>{
@@ -93,6 +93,19 @@ export function projectedTube(m:TubeModel,view:ViewLeft){
     const start=mul(u,sign)
     const turn=dot(project(sub(rimPoint(b,perp(start)),b.p)),outward)<0?-1:1
     return Array.from({length:35},(_,i)=>project(rimPoint(b,vec(angle(start)+turn*(i+1)*5))))
+ }
+ // Only the installed on-screen view passes a display rim. Section
+ // measurements, DXF and paper drawings keep their independent paths.
+ if(displayRim&&m.form_ok&&displayRim.hi<m.length){
+    const base=section(m,0),u=edge[0].u,eye=view==='plan'?Y:Z
+    const sign=dot(add(mul(base.n,-u.y),mul(base.w,u.x)),eye)>0?1:-1
+    const start=angle(u),n=displayRim.depths.length-1
+    const cut=Array.from({length:73},(_,i)=>{
+       const fraction=((start+sign*i*2.5+720)%360)/360
+       return project(skinPoint(base,displayRim,false,Math.round(fraction*n),n).face)
+    })
+    const visible=edge.filter((p,i)=>i&&p.b.d>displayRim.hi)
+    return {axis:bs.map(b=>project(b.p)),outline:[...visible.map(a=>a.hi),...cap(bs.length-1,1),...visible.map(a=>a.lo).reverse(),...cut.slice().reverse()],cut}
  }
  return {axis:bs.map(b=>project(b.p)),outline:[...edge.map(a=>a.hi),...cap(bs.length-1,1),...edge.map(a=>a.lo).reverse(),...cap(0,-1)]}
 }

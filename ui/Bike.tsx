@@ -1,7 +1,7 @@
 import {LinkageArt} from './linkage/Art'
 import {StemArt} from './StemArt'
 import React,{memo} from 'react'
-import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
+import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds,type Rim} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
 import {seatCollar,SeatCollar} from './seatCollar'
 import {Brake,CableArt} from './cables/Art'
@@ -16,11 +16,12 @@ import {Logo,hasLogo,hasBadge} from './Decal'
 import {SideBadge} from './Badge'
 import {fittedSide,sideOrder} from './scene/side'
 import {RearParts,hasRearParts} from './RearParts'
-function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id:string,mark:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
+function TubeSurface({t,c,id,mark,selected,mode,onPick,trial}:{t:TubeModel,trial?:Rim,c:string,id:string,mark:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
  const a=xy(t.a),b=xy(t.b),d=angle(sub(b,a)),v=unit(perp(sub(b,a))),av=mid(a,b)
  const height=Math.max(1,(t.stations[0].h+t.stations.at(-1)!.h)/2)
  const l=add(av,mul(v,-height*.5)),r=add(av,mul(v,height*.5))
- const skin=fittedSide(t)
+ const preview=trial&&t.form_ok&&!t.rimA&&t.target_a==='hood'
+ const skin=fittedSide(preview?{...t,rimA:trial}:t)
  const outline=linePath(skin.outline,true)
  const ink=mode==='print', fade=mark.finish==='fade'&&!mark.paintTubes?.[t.id]&&!ink
  const metallic=t.bends.length===0&&!ink&&mark.surface!=='flat'
@@ -31,7 +32,7 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id
  const tilt=angle(sub(xy(along(t,z+1)),xy(along(t,z-1))))+(top?0:mark.decalAngle)
  const stripe=t.length*mark.stripeAt/100,sw=mark.stripeWidth
  const painted=fade?`url(#${id}-fade)`:metallic?`url(#${id})`:c
- return <g onClick={onPick?ev=>{ev.stopPropagation();onPick(t.id)}:undefined} className={onPick?'tubeSelectable':undefined} data-part={t.id} data-fitted={(skin.a.length?'A':'')+(skin.b.length?'B':'')||undefined}>
+ return <g onClick={onPick?ev=>{ev.stopPropagation();onPick(t.id)}:undefined} className={onPick?'tubeSelectable':undefined} data-part={t.id} data-fitted={(skin.a.length&&!preview?'A':'')+(skin.b.length?'B':'')||undefined}>
   {metallic&&<defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1={l.x} y1={l.y} x2={r.x} y2={r.y}>
    {shades.map((f,i)=><stop key={i} offset={[0,.19,.55,.77,.89,1][i]} stopColor={shade(c,f)}/>)}
   </linearGradient></defs>}
@@ -65,6 +66,7 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick}:{t:TubeModel,c:string,id
   {(['A','B'] as const).map(end=>{
     const b=end==='B',n=t.stations.length
     if(b?!t.target_b||t.rimB:!t.target_a||t.rimA)return null
+    if(!b&&preview&&skin.a.length)return <path key={end} data-held-end={end} data-draft-hood={t.id} d={linePath(skin.a)} fill="none" stroke={ink?'#38475a':'#ad481a'} strokeWidth="1.35" strokeDasharray="3 1.5"><title>Draft hood · Check the landing in Hardware fit. Cutting remains on hold.</title></path>
     const edge=[t.outlines[b?n-1:0],t.outlines[b?n:2*n-1]]
     return <path key={end} data-held-end={end} d={linePath(edge)} stroke={ink?'#38475a':'#B04A12'} strokeWidth={ink?2:3} strokeDasharray="4 2"><title>End {end} · Unresolved cut. Check Notching.</title></path>
   })}
@@ -260,7 +262,7 @@ function Extras({scene,axle}:{scene:Scene,axle:V}){
   })}
  </g>
 }
-export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',pick,crank,front:frontOverride}:{scene:Scene,layers:Layers,mode:ViewMode,uid?:string,selected?:string,pick?:(key:string)=>void,crank?:number,front?:V}){
+export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',pick,crank,front:frontOverride,trial}:{scene:Scene,layers:Layers,mode:ViewMode,trial?:Record<string,Rim>,uid?:string,selected?:string,pick?:(key:string)=>void,crank?:number,front?:V}){
  const {s,doc}=scene,{p}=s,g=doc.design.g,k=doc.style
  const full=mode==='bike',ink=mode==='print'
  const collar=full&&layers.cockpit?seatCollar(scene):null
@@ -271,7 +273,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
  const measured=hasRearParts(scene)
  const crankSolution=crank==null?s:{...s,p:{...p,pedal:vec(crank,g.crank),pedalL:vec(crank+180,g.crank)}}
  const part=(key:string)=>pick?{onClick:(e:React.MouseEvent)=>{e.stopPropagation();pick(key)},className:'tubeSelectable','data-part':key}:{}
- const tube=(id:string)=>ids.includes(id)?<TubeSurface key={id} t={s.tubes[id]} c={tubePaint(k,id)} id={uid+'-t-'+id} mark={k} selected={selected===id} onPick={pick} mode={mode}/>:null
+ const tube=(id:string)=>ids.includes(id)?<TubeSurface key={id} trial={trial?.[id]} t={s.tubes[id]} c={tubePaint(k,id)} id={uid+'-t-'+id} mark={k} selected={selected===id} onPick={pick} mode={mode}/>:null
  return <g data-bike-view={mode} fill="none" strokeLinejoin="round">
   {drive&&<Drivetrain uid={uid} g={g} s={crankSolution} back/>}
   {layers.wheels&&(['rear','front'] as const).map(name=>{
@@ -292,7 +294,6 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    {(g.asymmetric||g.yokeSplit)&&!s.motion&&<g opacity=".55">{g.asymmetric&&tube('ssL')}{tube('csL')}</g>}
    {measured&&<g {...part('dropout')}><RearParts scene={scene} ink={ink}/></g>}
    {sideOrder(g).slice(2).map(tube)}
-   {!s.motion&&!measured&&g.yoke&&(ink?<At p={p.csB} a={angle(sub(O,p.csB))}><rect x={-15.5} y={-15.5} width={dist(xy(p.csB),O)+31} height={31} rx={15.5} fill="white" stroke="#38475a" strokeWidth={1.5}/></At>:<Line a={p.csB} b={O} w={31} c={k.accent}/>)}
    {!s.motion&&g.enableCSBridge&&<Disc p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
    {!s.motion&&g.enableSSBridge&&<Disc p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
    {layers.extras&&s.routes.map((r,i)=>r.spec.enabled&&<FittingDrawing key={i} p={r} ink={ink}/>)}

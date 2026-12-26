@@ -2,6 +2,12 @@ import React,{useState,useMemo,useRef} from 'react'
 import {ArrowDownToLine,ArrowLeftRight,ArrowRight,Box,CircleDot,Crosshair,Layers,MoveHorizontal,Printer,ScanLine,TriangleAlert} from 'lucide-react'
 import {Button,IconButton,Metric,Select,Switch,NumberBox,Stat,Hint,Segment} from './Controls'
 import {useV} from './studio'
+import {useHoodPreview} from './useHoodPreview'
+import {DropoutArt,YokeArt} from './RearArtwork'
+import {yokeArm} from './scene/yokeBody'
+import {dropoutBody} from './scene/dropoutBody'
+import {placedModels} from './partModels'
+import {modelOutline,modelPlan} from './scene/referenceOutline'
 import {Scene,V,shortName,shopName} from './types'
 import {fmt,compact,pt,add,mul,off,clamp,mid,dist,linePath,cos,sin,sub} from './math'
 import {StayPair,Slice,ViewLeft,sectionName,projectedTube,projectRear,tirePlan,rearSlice,referenceStops,trialStation,stationMax} from './rear'
@@ -21,6 +27,29 @@ function Across({a,b,y,text,color=dark,size=7}:{a:number,b:number,y:number,text:
  </g>
 }
 
+// Display only. The section probe still reports the actual stay walls.
+const RearContext=React.memo(function RearContext({scene,plan,chain}:{scene:Scene,plan:boolean,chain:boolean}){
+ const models=placedModels(scene)
+ const covered=(mount:string,left:boolean)=>models.some(p=>p.model.mount===mount&&(p.model.side==='whole'||p.left===left))
+ const drive=chain&&!covered('yoke',false)?yokeArm(scene,false):undefined
+ const far=chain&&(plan||scene.doc.design.g.yokeSplit)&&!covered('yoke',true)?yokeArm(scene,true):undefined
+ return <g data-stay-hardware={plan?'plan':'side'} opacity=".92">
+   {(drive||far)&&<YokeArt scene={scene} drive={drive} left={far} top={plan} sample={false}/>}
+   {(plan?[true,false]:[false]).map(left=>{
+      const body=!covered('dropout',left)&&dropoutBody(scene,left)
+      return body?<DropoutArt scene={scene} body={body} key={String(left)} top={plan} sample/>:null
+   })}
+   {models.map(({model,start,angle,sign,left},i)=>{
+      if(model.mount==='yoke'&&!chain||left&&!plan&&model.side!=='left')return null
+      const path=plan?modelPlan(model,angle):modelOutline(model)
+      if(!path)return null
+      const transform=plan?`translate(${start.x} ${-start.z}) scale(1 ${sign})`:`translate(${start.x} ${start.y}) rotate(${angle})`
+      return <path key={i} data-placed-part={model.mount} transform={transform} d={path} stroke="#576d82" strokeWidth=".8"
+         fill="#b2c2d4" fillRule="evenodd" opacity={!plan&&left?.45:1}/>
+   })}
+ </g>
+})
+
 function Projection({scene,cut,view,go,both,onSide,showTire}:{scene:Scene,cut:Slice,view:ViewLeft,go:(n:number)=>void,both:boolean,onSide:(id:string)=>void,showTire:boolean}){
  const {s,doc}=scene,{g}=doc.design,{p,m,tubes}=s
  const {pair,x}=cut
@@ -29,12 +58,13 @@ function Projection({scene,cut,view,go,both,onSide,showTire}:{scene:Scene,cut:Sl
  const ref=useRef<SVGSVGElement>(null)
  const keys=both?[pair==='cs'?'ss':'cs',pair]:[pair]
  const ids=keys.flatMap(q=>[q+'L',q])
- const parts=useMemo(()=>ids.map(id=>({id,...projectedTube(tubes[id],view)})),[s,both,pair,view])
+ const trial=useHoodPreview(scene)
+ const parts=useMemo(()=>ids.map(id=>({id,...projectedTube(tubes[id],view,tubes[id].rimA||trial[id])})),[s,both,pair,view,trial])
  const surface=parts.flatMap(o=>o.outline)
- const minX=Math.min(p.rear.x-24,...surface.map(q=>q.x-9)),maxX=Math.max(22,...surface.map(q=>q.x+7))
- const half=Math.max(93,g.hubWidth/2+18,...surface.map(v=>Math.abs(v.y)+10))
- const maxY=plan?half:Math.max(...surface.map(q=>q.y),p.rear.y+20)+34
- const minY=plan?-half:Math.min(...surface.map(q=>q.y),-18)-31
+ const minX=Math.min(p.rear.x-48,...surface.map(q=>q.x-9)),maxX=Math.max(31,...surface.map(q=>q.x+7))
+ const half=Math.max(95,g.hubWidth/2+40,...(doc.design.hoods||[]).map(h=>g.hubWidth/2+h.inner+h.width+10),...surface.map(v=>Math.abs(v.y)+10))
+ const maxY=plan?half:Math.max(...surface.map(q=>q.y),p.rear.y+60)+34
+ const minY=plan?-half:Math.min(...surface.map(q=>q.y),-18,p.rear.y-43)-31
  const H=maxY-minY,W=maxX-minX
  const font=Math.max(W/53,H/28)
  const adjust=(e:React.PointerEvent)=>{
@@ -56,6 +86,7 @@ function Projection({scene,cut,view,go,both,onSide,showTire}:{scene:Scene,cut:Sl
    {showTire&&(plan?<path d={linePath(line,true)} stroke="#BCCAD8" strokeWidth={.9} fill="#EDF2F8"/>:<circle cx={p.rear.x} cy={p.rear.y} r={(g.rearDia-g.rearTire)/2} fill="none" stroke="#E5ECF3" strokeWidth={g.rearTire}/>)}
    {plan&&g.bbPresent&&s.gaps.filter(a=>a.kind==='ring').map((a,i)=><rect key={i} x={-a.high} y={-a.face-a.thickness} width={a.high*2} height={a.thickness} fill="#A1AFBF" opacity=".9"/>)}
    <path d={`M${p.rear.x} ${minY}V${maxY}M0 ${minY}V${maxY}M${minX} 0H${maxX}`} fill="none" stroke="#98AEC4" strokeDasharray="6 2 1 2" strokeWidth=".68"/>
+   <RearContext scene={scene} plan={plan} chain={keys.includes('cs')}/>
    {plan?<g>
      <rect x={p.rear.x-g.rearAxle/2} width={g.rearAxle} y={-g.hubWidth/2} height={g.hubWidth} rx="2" fill="#B2BFCE" stroke="#687C95"/>
      {g.bbPresent&&<rect x={-doc.design.tubes.bb.h/2} width={doc.design.tubes.bb.h} y={-g.bbWidth/2} height={g.bbWidth} rx="2" fill="#D0DCE8" stroke="#73879D"/>}
@@ -70,10 +101,11 @@ function Projection({scene,cut,view,go,both,onSide,showTire}:{scene:Scene,cut:Sl
      const a=project(tube.a),b=project(tube.b),w=doc.design.tubes[id].h
      return plan?<line key={id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={soft} strokeWidth={w}/>:<circle key={id} cx={a.x} cy={a.y} r={w/2} fill={soft}/>
    })}
-   {parts.map(({id,axis,outline})=>{
+   {parts.map(({id,axis,outline,cut})=>{
       const t=tubes[id],selected=id.startsWith(pair),left=id.endsWith('L'),i=chooseSide(left),col=t.form_ok?ink[i]:hot
       return <g key={id} opacity={selected?1:.41}>
         <path d={linePath(outline,true)} fill={fill[i]} stroke={col} strokeWidth={.95} strokeDasharray={!selected?'4 2':undefined} fillOpacity=".85"/>
+        {cut&&trial[id]&&<path data-draft-hood={id} d={linePath(cut)} stroke="#ac4919" strokeWidth="1.2" strokeDasharray="3 1.5" fill="none"><title>Draft hood · check the actual flange</title></path>}
         <path d={linePath(axis)} fill="none" stroke={col} strokeWidth=".55" strokeDasharray="6 2 1 2"/>
         {selected&&t.bends.flatMap((b,j)=>[b.start,b.end].map((v,k)=>{
            const a=project(v)

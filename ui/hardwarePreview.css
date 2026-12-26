@@ -1,0 +1,26 @@
+.brPreview{transition:border-color .16s;background:#f7f9fc}
+.brPreview:has(.brOpen:hover),.brPreview:focus-within{border-color:#9eb5d0;background:#f2f6fb}
+.brOpen{display:block;border:none;background:transparent;width:100%;padding:0;cursor:zoom-in;border-radius:4px}
+.brOpen>span,.brOpen>span>span,.brBox>section,.brBox>header,.brBox>footer{display:flex;align-items:center}
+.brOpen>span{justify-content:space-between;font-size:11.5px;gap:3px}
+.brOpen>span>span{gap:4px;font-weight:600;color:var(--link,#1455af)}
+.workspace .inspector .brOpen span svg{height:13px}
+.brOpen .brDiagram{display:block;margin:auto}
+.brOpen b{color:var(--muted);font-weight:510}
+dialog.bodyReview{border:1px solid var(--stroke);border-radius:16px;padding:0;width:min(920px,95vw);max-width:none;max-height:95vh;box-shadow:0 16px 75px #10203938;color:var(--ink);background:white}
+.bodyReview::backdrop{background:#0d1c3361;backdrop-filter:blur(2.5px)}
+.brBox{display:grid;grid-template-rows:auto auto minmax(225px,1fr) auto;height:min(735px,93vh)}
+.brBox>header,.brBox>footer{gap:16px;justify-content:space-between;padding:16px 22px}
+.brBox h2{font-size:21px;margin:4px 0 0;letter-spacing:-.03em}
+.brBox>section{flex-wrap:wrap;padding:0 22px 13px;gap:10px 18px}
+.brBox>section>*:last-child:not(:first-child){margin-left:auto}
+.brBox>footer{border-top:1px solid var(--stroke);font-size:12px;line-height:1.55;color:var(--muted)}
+.brBox>footer strong{font-size:13px;color:var(--ink)}
+.brStage{position:relative;min-height:0;overflow:hidden;border-top:1px solid var(--stroke);background:#f7f9fb}
+.brStage .objectView{height:100%;width:100%;border:0;border-radius:0}
+.brOptions{display:flex;gap:20px;align-items:center}
+.brOptions label{gap:8px}
+.brHint{position:absolute;pointer-events:none;left:18px;top:54px;padding:5px 9px;border-radius:6px;background:#e8f3ff;color:#164f97;font-weight:560;font-size:12px}
+.brHint[data-warning=true]{color:#983202;background:#fff0da}
+.brTag{position:absolute;pointer-events:none;top:14px;left:18px;background:#fff;border:1px solid #dbe3ec;border-radius:7px;padding:6px 10px;color:#33445b;font-size:12px;font-weight:580}
+@media(max-height:640px){.brBox>header,.brBox>footer{padding-block:9px}.brBox>section{padding-bottom:8px}}

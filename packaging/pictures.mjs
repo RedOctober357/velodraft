@@ -153,7 +153,10 @@ try{
    await p.locator('.hnFlyout [data-id=cobra-v19]').click()
    await click('Use yoke')
    await btn('Fit yoke to stays').waitFor()
+   await click('Inspect in 3D')
+   await dialog.locator('canvas[aria-label="Hardware model"]').waitFor()
    await shot('frameYoke')
+   await click('Done',dialog)
  })
  await run('shopFloor',async()=>{
    await click('Shop floor',p.locator('.rail'))

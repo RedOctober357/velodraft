@@ -1222,15 +1222,15 @@
         "Pick a body first. On a conventional Paragon slider or a Strato DSO-22, a second menu shows matched drive and brake inserts.",
         [
           "Find a model",
-          "Type DSO-22, a supplier name or a feature such as hooded. Check the side sketch. Select the insert field to search by use or part number."
+          "Search the maker, DSO-22 or hooded. Select a pair by use or part number. Open Inspect in 3D to rotate the body."
         ],
         [
           "Check both sides",
-          "Match the hanger, axle thread and brake to your parts. Choose by part number filters the brake choices for the drive insert."
+          "Switch between drive and brake sides. Hide the insert to see the slot. Turn on Show stays to check the hood landings."
         ],
         [
           "Inspect the fit",
-          "Choose Use dropout. Open Fit stays to body and measure each landing. When changing inserts, check the new axle range before applying."
+          "Choose Use dropout. Measure each landing in Fit stays to body. A dashed draft miter stays on hold. Check the axle range."
         ],
         "Verify physical stops and hanger clearance. The 9 mm start for the UDH pair is an estimate. Paragon recommends its own conventional bodies."
       ],
@@ -1241,17 +1241,17 @@
         "Choose a drive-side or paired yoke in one menu. The chainstay meets it at end B. The dropout sits at end A.",
         [
           "Choose the yoke",
-          "Search for Cobra, Bike Fab Supply, Strato or a size. Check the BB shell, stay diameter and side against your part."
+          "Search for Cobra, Bike Fab Supply or Strato. In Inspect in 3D choose Top and Show stays. Check the shell, side and shoulder."
         ],
         [
           "Set the landing",
-          "Choose Use yoke. Open Yoke placement & sides to set the shoulder. Fit yoke to stays lets you check a plug, socket or other end."
+          "Choose Use yoke. Set the shoulder in Yoke placement & sides. If a bend runs past it, choose Preview bend adjustment."
         ],
         [
           "Measure the engagement",
           "Confirm the tube fits over the plug or into the socket for the full depth. Verify the straight section, stop gap and actual part before cutting."
         ],
-        "A sketch or a supplier diameter cannot locate every joint. Resolve draft fits before using a cut list. No yoke removes the yoke and its end B fittings."
+        "Presets illustrate the hardware. Confirm dimensions in Fit yoke to stays before cutting. No yoke removes the yoke and its end B fittings."
       ],
       [
         "slider",

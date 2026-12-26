@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.1.1 · Inspect rear hardware in 2D and 3D
+
+2026-12-26 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.1.1) · [Source changes from v1.1.0](https://github.com/RedOctober357/velodraft/compare/v1.1.0...v1.1.1)
+
+- Open Frame → Dropouts or Yokes, choose a preset, then select Inspect in 3D. Orbit the part or look from the side, top or rear. Show stays checks the junction before you apply a change.
+- Switch between drive and brake sides. Hide the insert to see the body, or compare the hanger, quick-release slot, axle or brake hardware on the selected pair.
+- See the yoke arms, bridge, turned ends, dropout hoods and slider hardware on the drawing and assembled bike. Under Stays → Installed, check both sides from above.
+- If a bend runs past the joint, open Preview bend adjustment from Frame. Compare the proposed bend positions and gaps before applying. Complete draft hood contours now appear as dashed curves in the drawing.
+
+**At the bench**
+
+The preset bodies illustrate the assembly. Confirm hood dimensions, shoulder position, engagement and clearances on your own parts. Draft cuts stay on hold. The display update alone requires no reprint. Recheck sheets after any design change.
+
 ## v1.1.0 · Frame setups, sliding dropouts and shop floor
 
 2026-12-26 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.1.0) · [Source changes from v1.0.1](https://github.com/RedOctober357/velodraft/compare/v1.0.1...v1.1.0)

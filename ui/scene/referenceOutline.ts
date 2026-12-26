@@ -1,5 +1,5 @@
 import type {V} from '../types'
-import {pt,linePath} from '../math'
+import {pt,linePath,cos,sin} from '../math'
 import {unpackModel,type PartModel} from '../partModels'
 
 // Orthographic display only. Rasterize the union of projected facets into
@@ -9,12 +9,27 @@ const memo=new WeakMap<PartModel,string>()
 export function modelOutline(model:PartModel){
  const prior=memo.get(model)
  if(prior!==undefined)return prior
- const outline=build(model)
+ const outline=build(unpackModel(model))
  memo.set(model,outline)
  return outline
 }
-function build(model:PartModel){
- const {xyz,indices}=unpackModel(model)
+// Top projections need the part's installed pitch before we discard Y.
+// Placement and handedness stay in the SVG transform so a mirrored pair
+// can share the same silhouette.
+const topMemo=new WeakMap<PartModel,{angle:number,outline:string}>()
+export function modelPlan(model:PartModel,angle:number){
+ const prior=topMemo.get(model)
+ if(prior?.angle===angle)return prior.outline
+ const data=unpackModel(model),{xyz}=data,c=cos(angle),s=sin(angle)
+ for(let i=0;i<xyz.length;i+=3){
+    xyz[i]=xyz[i]*c-xyz[i+1]*s
+    xyz[i+1]=-xyz[i+2]
+ }
+ const outline=build(data)
+ topMemo.set(model,{angle,outline})
+ return outline
+}
+function build({xyz,indices}:ReturnType<typeof unpackModel>){
  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity
  for(let i=0;i<xyz.length;i+=3){
    x0=Math.min(x0,xyz[i]);x1=Math.max(x1,xyz[i])

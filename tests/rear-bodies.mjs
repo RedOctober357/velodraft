@@ -1,0 +1,221 @@
+// Hardware display tests share the desktop solver, without saving a project.
+import assert from 'node:assert/strict'
+import {writeFile} from 'node:fs/promises'
+import {build} from 'esbuild'
+import {PNG} from 'pngjs'
+import {renderer} from './renderer.mjs'
+
+const ui=await renderer({width:1240,height:740})
+const {memory,call,page}=ui
+const testModule=async()=>{
+ const modules=['scene/model','scene/dropoutBody','scene/yokeBody','scene/referenceOutline','rearPartsData','math']
+ const contents=modules.map(file=>"export * from './ui/"+file+"'").join('\n')
+ const bundle=await build({stdin:{resolveDir:process.cwd(),contents},platform:'node',format:'esm',bundle:true,write:false})
+ await writeFile('.test-output/rear-shapes.mjs',bundle.outputFiles[0].contents)
+ return import('../.test-output/rear-shapes.mjs')
+}
+const near=(a,b,why='',eps=1e-5)=>assert.ok(Math.abs(a-b)<eps,why+' ('+a+' vs '+b+')')
+const scene=async doc=>({doc,s:await call('solve',{design:doc.design})})
+const apply=(doc,slot,id,opts={})=>call('update',{doc,patch:{framePart:{slot,id,...opts}}})
+const button=(name,parent=page)=>parent.getByRole('button',{name,exact:true})
+const tap=(name,parent=page)=>button(name,parent).click()
+const rail=name=>tap(name,page.locator('.rail'))
+
+try{
+ const f=await testModule()
+ const base=await call('new',{bike:'trail',choices:{gearing:'eagle'}})
+ const finite=(shell,label)=>{
+   const parts=shell.parts()
+   assert.ok(parts.length>0,label)
+   for(const p of parts){
+     assert.ok(p.data.length>=18&&p.data.length%18===0,label)
+     assert.ok(p.data.every(Number.isFinite),label)
+   }
+ }
+ const bodyCheck=(view,left=false)=>{
+   const body=f.dropoutBody(view,left)
+   assert.ok(body)
+   const label=body.part.id+' '+(body.pair?.id||'')+' '+(left?'brake':'drive')
+   const mesh=new f.Shell()
+   for(const face of body.faces){
+      assert.ok(face.to>face.from,label+' inverted plate')
+      assert.ok(f.faceMesh(mesh,face,body.sign,body.base,'#303840'),label+' '+face.material+' cutouts')
+   }
+   finite(mesh,label)
+   const shell=new f.Shell()
+   f.dropoutMesh(shell,view,body,true)
+   finite(shell,label+' together')
+   return body
+ }
+ let profiles=0,pairs=0
+ for(const part of f.builtin.yoke){
+   const view=await scene(await apply(base,'yoke',part.id))
+   const shell=new f.Shell()
+   const {drive,left}=f.yokeMesh(shell,view,()=>true,true)
+   assert.ok(drive,part.id)
+   assert.equal(!!left,!part.single,part.id+' sides')
+   for(const arm of [drive,left].filter(Boolean)){
+      const {axis,bb,r,rows,stop,shoulderAxis,shoulder}=arm
+      if(part.length)near(f.len(f.xy(f.sub(stop,bb))),part.length,part.id+' shoulder',.001)
+      if(part.width)near(Math.abs(stop.z),part.width,part.id+' width',.001)
+      for(const q of rows.at(-1).ring)near(f.dot(f.sub(q,shoulder),shoulderAxis),0,part.id+' tilt')
+      if(part.id!=='cobra-v18')for(const q of rows[0].ring)near(f.len(f.xy(f.sub(q,bb))),r,part.id+' saddle')
+      if(part.id==='cobra-v19')near(f.dot(f.sub(rows[0].center,bb),arm.up),-6,'offset down')
+      assert.ok(f.dot(axis,f.sub(shoulder,bb))>r)
+   }
+   finite(shell,part.id)
+   profiles++
+ }
+ for(const part of f.builtin.dropout){
+    const view=await scene(await apply(base,'dropout',part.id))
+    for(const left of [true,false])bodyCheck(view,left)
+    profiles++
+    if(!f.allowsInserts(part))continue
+    for(const pair of f.pairs){
+       const v=await scene(await apply(base,'dropout',part.id,{insert:pair.id}))
+       for(const left of [true,false]){
+          const body=bodyCheck(v,left)
+          assert.equal(body.pair.id,pair.id)
+          const plate=body.faces.find(q=>q.material==='insert'&&q.from===0)
+          assert.ok(plate)
+          const atAxle=loop=>f.dist(f.mul(loop.reduce(f.add),1/loop.length),v.s.p.rear)<.01
+          assert.equal(plate.holes.some(atAxle),pair.axle!==10,'Open QR / closed thru-axle '+pair.id)
+          pairs++
+       }
+    }
+ }
+ console.log('PASS '+profiles+' hardware presets and '+pairs+' matched body, side and insert combinations')
+
+ const dso=await apply(base,'dropout','dso22',{insert:'DR4137/DR4027'})
+ const origin=await scene(dso)
+ const slide=await call('slider_range',{design:dso.design,position:20,steps:2})
+ const moved=await scene(await call('update',{doc:dso,patch:slide.patch}))
+ for(const left of [true,false]){
+   const a=bodyCheck(origin,left),b=bodyCheck(moved,left)
+   near(f.dist(a.origin,b.origin),0,'fixed body')
+   for(let i=0;i<a.pads.length;i++)near(f.dist(a.pads[i].center,b.pads[i].center),0,'stationary hood')
+   const fixed=p=>p.faces.filter(q=>!p.accessories.has(q)).flatMap(q=>q.outer)
+   const before=fixed(a),after=fixed(b)
+   assert.equal(before.length,after.length)
+   before.forEach((v,i)=>near(f.dist(v,after[i]),0,'plate motion'))
+   const screws=p=>p.faces.filter(q=>q.material==='bolt'&&q.holes[0]?.length===6)
+   assert.equal(screws(a).length,2)
+   screws(a).forEach((q,i)=>near(f.dist(q.outer[0],screws(b)[i].outer[0]),20,'bolt motion'))
+   for(const t of [-25,0,22.28,48]){
+      const test=structuredClone(origin)
+      Object.assign(test.doc.design.g,{sliderAxis:13,sliderLift:t})
+      bodyCheck(test,left)
+   }
+ }
+ const doc=await apply(dso,'yoke','strato-mtb-bsa')
+ const trial=await scene(doc)
+ assert.ok(trial.s.tubes.cs.overrun>30)
+ const revised=await call('fit_tail',{design:doc.design,id:'cs',tail:38})
+ const fitted=await scene(await call('update',{doc,patch:{tubes:{cs:revised}}}))
+ const saved=JSON.stringify(fitted.doc)
+ for(const left of [false,true]){
+    const arm=f.yokeArm(fitted,left)
+    const tube=fitted.s.tubes[arm.id]
+    assert.equal(tube.form_ok,true)
+    near(f.dist(arm.stop,tube.b),0,'registered stop')
+    near(f.dot(arm.shoulderAxis,arm.fit.axis),1,'end tangent')
+ }
+ assert.equal(JSON.stringify(fitted.doc),saved)
+ const hidden=f.yokeMesh(new f.Shell(),fitted,left=>left)
+ assert.ok(!hidden.drive&&hidden.left,'placed drive model takes priority')
+ const legacy=structuredClone(origin)
+ delete legacy.doc.hardware.choices.dropout
+ legacy.doc.design.hoods=[]
+ assert.equal(bodyCheck(legacy).pads.length,2)
+ assert.equal(legacy.doc.design.hoods.length,0,'no draft cuts invented')
+ const suspension={...origin,s:{...origin.s,motion:{}}}
+ assert.equal(f.dropoutBody(suspension),undefined)
+ assert.equal(f.yokeArm({...fitted,s:{...fitted.s,motion:{}}},false),undefined)
+ console.log('PASS stationary hoods, slide stops, tilted insert, shoulder axis, local overrides and linkage isolation')
+
+ memory.launch={doc,path:''}
+ await ui.load()
+ const drawing=page.locator('#design-svg')
+ const review=page.getByRole('dialog',{name:'Inspect hardware'})
+ const toggle=label=>review.getByRole('switch',{name:label,exact:true}).click()
+ const part=()=>review.locator('canvas[aria-label="Hardware model"]')
+ const open=async()=>{await tap('Inspect in 3D');await part().waitFor()}
+ // Check pixels as well as button states. A stale canvas can keep the
+ // previous part visible while controls and badges update correctly.
+ const coloredPixels=async(match)=>{
+   await page.waitForTimeout(240)
+   const {data}=PNG.sync.read(await part().screenshot())
+   let count=0
+   for(let i=0;i<data.length;i+=4)if(match(data[i],data[i+1],data[i+2]))count++
+   return count
+ }
+ const save=async()=>{
+   memory.saved=null
+   await page.keyboard.press('Control+s')
+   for(let i=0;i<100&&!memory.saved;i++)await page.waitForTimeout(50)
+   assert.ok(memory.saved)
+   return memory.saved
+ }
+ await rail('Frame')
+ await tap('Dropouts')
+ await drawing.locator('[data-body-model="dso22"][data-insert="DR4137/DR4027"]').waitFor()
+ await drawing.locator('[data-yoke-model="strato-mtb-bsa"]').waitFor()
+ const original=await save()
+ await open()
+ await review.getByText(/DR4137/).waitFor()
+ await tap('Brake side',review)
+ await review.getByText(/DR4027/).waitFor()
+ await toggle('Show insert')
+ await review.getByText('Body only').waitFor()
+ const amber=(r,g,b)=>r>80&&r>g*1.28&&g>b*1.45
+ assert.ok(await coloredPixels(amber)<200,'removed insert and adjuster')
+ await toggle('Show stays')
+ await review.getByText(/Bend overrun/).waitFor()
+ assert.ok(await coloredPixels(amber)>400,'unresolved chainstay appears when attached')
+ await tap('Done',review)
+ await tap('Yokes')
+ await open()
+ await tap('Top',review)
+ assert.ok(await coloredPixels((r,g,b)=>g<180&&b>r+8)>1000,'yoke mesh appears')
+ await page.keyboard.press('Escape')
+ await review.waitFor({state:'detached'})
+ await tap('Preview bend adjustment')
+ await page.locator('.adjustbend .trialDrawing').waitFor()
+ await tap('Cancel',page.locator('.adjustbend'))
+ await tap('Yoke model')
+ await page.locator('.hnFlyout [data-id="cobra-v19"]').click()
+ await page.locator('.brDiagram [data-yoke-model="cobra-v19"]').waitFor()
+ await open()
+ await review.getByText('Drive side only').waitFor()
+ assert.equal(await review.getByRole('switch',{name:'Show insert'}).count(),0)
+ await tap('Done',review)
+ await tap('Cancel')
+ const after=await save()
+ assert.deepEqual(after.design,original.design)
+ assert.deepEqual(after.hardware,original.hardware)
+ await tap('Preview bend adjustment')
+ await tap('Apply to both stays',page.locator('.adjustbend'))
+ const curve=drawing.locator('[data-draft-hood="cs"]')
+ await curve.waitFor()
+ assert.equal(await curve.getAttribute('data-held-end'),'A')
+ assert.ok((await curve.getAttribute('d')).length>90,'draft follows a full contour')
+ const confirmed=await save()
+ assert.ok(confirmed.design.hoods.every(h=>h.draft),'view cannot release a held cut')
+ assert.equal(confirmed.design.tubes.cs.bends[0].straight,original.design.tubes.cs.bends[0].straight)
+ assert.ok(confirmed.design.tubes.cs.bends[1].straight<original.design.tubes.cs.bends[1].straight)
+ await tap('Complete bike')
+ await tap('Line drawing')
+ assert.equal(await drawing.locator('[data-outline="dropout"] [data-body-model="dso22"]').count(),1)
+ const fills=await drawing.locator('[data-body-model] path,[data-yoke-model] path').evaluateAll(paths=>paths.map(p=>p.getAttribute('fill')))
+ assert.ok(fills.length>10&&fills.every(c=>!c||c==='none'||c==='white'||c==='#ffffff'))
+ await rail('Stays')
+ await tap('Installed')
+ const plan=page.locator('.stayProjection')
+ assert.equal(await plan.locator('[data-body-plan="dso22"]').count(),2)
+ assert.equal(await plan.locator('[data-yoke-arm]').count(),2)
+ await plan.locator('[data-draft-hood="cs"]').waitFor()
+ await tap('Side',page.getByRole('group',{name:'Installed projection'}))
+ assert.equal(await plan.locator('[data-body-model="dso22"]').count(),1)
+ assert.deepEqual(ui.errors,[])
+ console.log('PASS inspect part, side and insert switches, draft warnings, canceled changes, line mode and installed views')
+}finally{await ui.close()}

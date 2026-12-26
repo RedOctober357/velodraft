@@ -4,6 +4,36 @@
 
 Open **Frame**. The three tabs follow the physical assembly. **Tubes** sets the stock. **Dropouts** sets the rear ends of the stays, marked A. **Yokes** sets the BB end of the chainstays, marked B. A moving suspension rear end uses its own links and axle setup in **Suspension**.
 
+## Inspect the junction
+
+Choose a body or yoke and click **Inspect in 3D** under its drawing. The window displays the pending selection. **Done** takes you back to the chooser. The bike changes only when you apply the selection.
+
+1. Drag to orbit, scroll to zoom or hold Shift while dragging to pan. Choose **Side**, **Top** or **Rear** for a straight view. Double-click to reset the view.
+2. On a slider, compare **Drive side** with **Brake side**. The tag names the selected insert. Turn **Show insert** off to see the plate and slot. The welded body stays with the stays when you move the axle. The insert and its bolts follow the axle.
+3. Turn on **Show stays**. Blue shows the chainstay and green shows the seatstay. The preview includes the bottom bracket shell when you inspect a yoke. Orange identifies a bend problem. A square end on an unresolved hood means the solver lacks a complete cut.
+4. If a bend runs past the joint, apply the part first and open **Preview bend adjustment**. Compare bend positions, final straight and clearance estimates. Cancel to keep the original bends or apply the proposed profile and check both sides again. A shared profile affects both stays.
+5. Open **Stays → Installed → Top** for the whole rear end. Switch to **Side** for the drive-side view. Drag the station line to measure the tubes. Those numbers describe the tubes alone.
+
+| Drive-side junction | Chainstay shoulders |
+| --- | --- |
+| ![DSO-22 flanges, insert, adjuster and stays](images/dsoMounted.png) | ![Paired Strato yoke, shoulders and BB shell](images/yokeMounted.png) |
+
+![Installed chainstays with both dropouts, yoke, tire and shell](images/staysTop.png)
+
+To inspect the mounted parts together, choose **3D** above the bike and set **Assembly** to **Bare frame**. Drag to orbit, scroll to zoom and hold Shift while dragging to center the rear end. Select **Rear end** to put the wheel back in view.
+
+![The mounted slider, brake insert, stays and paired yoke in the bare frame view](images/rearAssembly.png)
+
+This example has a draft landing at each of the four stay ends on the two dropout hoods. The viewer shows the contours and counts all four cuts as unresolved.
+
+**Reading a draft** · The main drawing follows a complete draft hood contour with a dashed edge. Orange dashes in the color view identify a cut on hold. Open **Fit stays to body** to check the landing and verify the flange. A visible curve does not release a wrap, tracing guide or machining sheet.
+
+### Which dimensions can I use?
+
+Velodraft places the bodies at the solved axle or shell, with separate stay ends and slider stops. The catalog models illustrate characteristic features such as the [Strato hood](https://stratocycles.com/products/strato-dso-22-dropouts), [paired yoke](https://stratocycles.com/products/strato-mtb-yoke), [single-sided offset yoke](https://cobraframebuilding.com/product/sidewinder-v19-single-side-chainstay-yoke-offset-1-5-miter-4130-steel/) and [flanged slider](https://firsthand.bike/products/dropout-stainless-conventional-slider-flanged-select-version). Blends, pockets, fasteners and unmeasured sections are approximate. An unmeasured plug may appear in the illustration. Its engagement remains unknown.
+
+For the actual outline, register your own model through **Custom hardware → Locate hardware points**. A visible placed model takes precedence on the side it covers. [Check the measured interfaces](custom-hardware.md) separately. Keep the actual part at hand for the flange, stop, fit and final clearance checks. The artwork does not contribute to collision checks, estimated mass, DXF, mill settings or 1:1 templates.
+
 ## Pick a sliding dropout
 
 1. Open **Dropouts** and type the maker or a model such as **DSO-22**. The menu groups the results by manufacturer. Use the arrow keys and Enter or click a row. Fixed dropouts skip the insert picker.

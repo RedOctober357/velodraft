@@ -9,6 +9,7 @@ import {compact,signed} from './math'
 import {BodyPicker} from './BodyPicker'
 import {InsertPicker,insertPrefs} from './InsertPicker'
 import {HardwareSketch} from './HardwareSketch'
+import {HardwarePreview} from './HardwarePreview'
 import {models,identity,suggestPair,findPair,nameOf,description,allowsInserts,warnings,type LocalRear,type Slot,type RearPart,type Selection} from './rearPartsData'
 import './hardwareNav.css'
 import {Dropouts} from './Parts'
@@ -127,14 +128,23 @@ function ModelPanel({slot,open,edit}:{slot:Slot,open:()=>void,edit:()=>void}){
  const diff=next?['chainstay','wheelbase'].filter(k=>Math.abs(next.m[k]-v.m[k])>.005):[]
  const side=slot==='dropout'?g.hubWidth+' mm hub · End A':'Chainstay · End B'
  const view=candidate||v.data
+ const overruns=(yoke?(view.doc.design.g.yokeDs?['cs']:['cs','csL']):['cs','csL','ss','ssL'])
+    .map(k=>view.s.tubes[k]).filter(t=>t?.overrun>1e-5).sort((a,b)=>b.overrun-a.overrun)
+ const problem=overruns[0]
  return <>
    <Section name={yoke?'Chainstay yoke':'Dropout body'}>
     <div className="hnSummary" ref={top}><span>{side}</span><b data-pending={changed}>{status}</b></div>
     <BodyPicker slot={slot} rows={rows} selected={p} onPick={select}/>
     {error&&<small role="alert">{error}</small>}
     {paired&&<InsertPicker body={p} value={pair} set={change} same={same}/>}
-    {id!=='custom'&&id!=='none'&&(!changed||next)&&<HardwareSketch scene={view} slot={slot} item={p} pair={group}/>}
+    {id!=='custom'&&id!=='none'&&(!changed||next)&&<HardwarePreview scene={view} slot={slot} item={p}>
+       <HardwareSketch scene={view} slot={slot} item={p} pair={group}/>
+    </HardwarePreview>}
     {id==='none'&&<small>Chainstays land directly on the bottom bracket shell.</small>}
+    {problem&&(!changed||candidate)&&<div className="hnWarn">
+       <AlertTriangle size={14}/><span>{tubeLabel[problem.id]} · bend runs {compact(problem.overrun,1)} mm past {problem.id.startsWith('cs')&&view.doc.design.g.yoke&&(!problem.id.endsWith('L')||!view.doc.design.g.yokeDs)?'the yoke shoulder':'the end joint'}.</span>
+    </div>}
+    {problem&&!locked&&!changed&&<Button icon={Route} onClick={()=>{v.setStay(problem.id);v.setModal('fitStay')}}>Preview bend adjustment</Button>}
     {notes.map(t=><div className="hnWarn" key={t}><AlertTriangle size={14}/>{t}</div>)}
     {locked?<div className="hnWarn"><Lock size={14}/>Unlock the frame to change rear hardware.</div>:changed?<div className="hnTrial">
        {trial?.error?<div className="hnWarn" role="alert">{trial.error}</div>:!candidate?<small>Solving the rear end…</small>:<>

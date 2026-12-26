@@ -32,6 +32,10 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
 
+## Updating from 1.1.0 to 1.1.1
+
+The new hardware views are display aids. Installing the update by itself does not change cuts or require a reprint. Applying a different part, moving a landing or adjusting a bend can affect shop sheets. Check the packet after those edits.
+
 ## Print history in 1.1.0
 
 A previous packet can be present even if **Reprint changes** lists replacements. Ends with two passes now use labels such as **A1** and **A2** on the mill sheet, matching Shop floor. After upgrading the Pine Ridge 29 example from 1.0.1, the default 25-sheet packet keeps 22 pages and replaces the cover, checklist and down tube mill sheet. Other designs and saved layouts can vary. Check the old cover code, then compare each page code before keeping a sheet.
