@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Velodraft · Shop floor</title>
+<style>
+:root{--ink:#182338;--muted:#58647b;--surface:#fff;--line:#dce2eb;--orange:#a03b1f;--hint:#fff1e6;--blue:#185ba6;--base:#f4f4f2}
+@media(prefers-color-scheme:dark){:root{--ink:#f1f2f5;--muted:#b5bfce;--surface:#1b2434;--line:#364259;--orange:#ffa17e;--hint:#44281e;--blue:#8ec7ff;--base:#111823}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:16px/1.38 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:9px;background:#263752;color:white;height:55px;padding:0 max(17px,calc((100% - 520px)/2));font-size:19px;letter-spacing:-.6px;font-weight:730}
+header b{width:29px;line-height:29px;background:#e55529;border-radius:8px;text-align:center;font-size:20px;font-style:italic}
+header span{font-size:12px;letter-spacing:1.8px;text-transform:uppercase;margin-left:auto;font-weight:630}
+main{width:min(100%,556px);margin:auto;padding:0 16px max(32px,env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,7.2vw,34px);letter-spacing:-1px;line-height:1.13}
+h2{font-size:clamp(26px,8.5vw,40px);letter-spacing:-1px}
+h3{font-size:16px;letter-spacing:-.2px}
+p{color:var(--muted)}
+.intro{padding:16px 0 14px}
+.intro p{font-size:15px;margin-top:6px}
+.part{font-size:14px;color:var(--orange);font-weight:680;margin-bottom:4px}
+aside{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px}
+aside b{font:700 16px ui-monospace,monospace;white-space:nowrap}
+aside span,.reference span,.targets span,.test p,.end,.marks p{font-size:13px;color:var(--muted)}
+.reference{padding:13px 0 8px}
+.reference span{font-size:15px;font-weight:600}
+.targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.targets div{display:grid;padding:11px 14px;background:var(--surface)}
+.targets b{font-size:clamp(24px,7.2vw,34px);letter-spacing:-.75px}
+.targets small{font-size:.6em;margin-left:3px;letter-spacing:0}
+.targets div:nth-child(odd):last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dial{display:flex;gap:18px;align-items:center;padding:16px 0 0}
+.clock{width:clamp(92px,28vw,134px);aspect-ratio:1;flex:none;border-radius:100%;border:2px solid var(--muted);display:grid;place-items:center;position:relative;background:var(--surface)}
+.clock:before{content:"";position:absolute;inset:11%;border-radius:100%;border:1px solid var(--line)}
+.clock i{position:absolute;bottom:50%;height:47%;width:4px;background:var(--blue);transform-origin:center bottom;clip-path:inset(0 0 44%)}
+.clock .two{width:9px;background:transparent;border-inline:3px solid var(--orange)}
+.clock .tick{width:1px;background:var(--muted);clip-path:inset(0 0 92%)}
+.marks{display:grid;gap:4px}
+.marks h3{font-size:14px}
+.marks>div{font-size:13px;display:flex;align-items:baseline;gap:8px}
+.marks strong{font-size:18px;min-width:48px}
+.single{color:var(--blue)}.double{color:var(--orange)}
+.notes,.test{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.notes p{font-size:15px;margin-top:7px}
+.notes .warning{padding:10px;border-radius:8px;color:var(--orange);background:var(--hint)}
+.test{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.test label,.test p{grid-column:1/-1}
+label{display:grid;font-weight:600;gap:8px}
+select,input,output{background:var(--surface);border-radius:9px;border:1px solid var(--line);padding:11px 9px;font-size:16px;color:inherit;min-width:0;width:100%}
+output{background:transparent;border:none;font-weight:620;overflow-wrap:anywhere}
+.empty,h1:first-child,.end{margin-top:18px}
+.end{line-height:1.5}
+@media(max-width:360px){.dial{gap:10px}.marks>div{gap:4px}.marks span,.marks p{font-size:12px}.targets div{padding:10px}.marks strong{font-size:16px;min-width:42px}}
+</style>
+</head>
+<body>
+<header><b>V.</b> Velodraft <span>Shop floor</span></header>
+<main><noscript>Enable JavaScript to read a setup card. Match its code with the current drawing.</noscript></main>
+<script>"use strict";(()=>{function D(e){let t=JSON.stringify(e,(i,a)=>typeof a=="number"?Number(a.toPrecision(13)):a&&typeof a=="object"&&!Array.isArray(a)?Object.fromEntries(Object.keys(a).sort().map(u=>[u,a[u]])):a)??"",o=2166136261,n=2654435761;for(let i=0;i<t.length;i++){let a=t.charCodeAt(i);o=Math.imul(o^a,16777619),n=Math.imul(n^a,2246822519)}return(o>>>0).toString(16).padStart(8,"0")+(n>>>0).toString(16).padStart(8,"0")}var H="https://redoctober357.github.io/velodraft/",v={tt:"Top tube",dt:"Down tube",st:"Seat tube",brace:"Cross brace",ht:"Head tube",bb:"BB shell",cs:"Chainstay \xB7 Drive",csL:"Chainstay \xB7 Non-drive",ss:"Seatstay \xB7 Drive",ssL:"Seatstay \xB7 Non-drive",cbr:"Chainstay bridge",sbr:"Seatstay bridge",fb:"Fork blade \xB7 Drive",fbL:"Fork blade \xB7 Non-drive",fc:"Crown tube \xB7 Drive",fcL:"Crown tube \xB7 Non-drive",fs:"Steerer"},N={...v,hood:"Dropout flange",forkBoss:"Fork end barrel"},q=e=>Object.hasOwn(v,e)?v[e]:"Tube",ae=e=>Object.hasOwn(N,e)?N[e]:"Receiver";var k=e=>{let t=(Math.round(e*2)%720+720)%720;return(Math.floor(t/60)||12)+":"+String(t%60).padStart(2,"0")},g=(e,t=2)=>Number(e.toFixed(t)).toString(),se=e=>e===0?"At zero":e>0?"Inside":"Outside",P=e=>Math.abs(e)<.005?"Keep roll":Math.abs(e)>=179.995?"Half turn":g(Math.abs(e))+"\xB0 "+(e<0?"CCW":"CW"),K=e=>{let t=e.startsWith("fc")?"steerer up":e.startsWith("fb")?"blade":e==="st"?"rear":"upper",o=e==="fc"?"rear":e==="fcL"||e==="cbr"||e==="sbr"?"front":e.startsWith("fb")?"jig pair":"drive";return{single:t,double:o}},p=(e,t,o=2)=>({name:e,value:t,unit:"mm",digits:o}),b=(e,t)=>({name:e,value:t,unit:"\xB0",digits:2});function O(e){return e[0]==="B"?[p("Bend start",e[4]),b("Released bend",e[8]),p("Pointer",e[5]),b("Loaded bend",e[7]),p("Centerline radius",e[6]),p("Blank",e[13])]:e[0]==="S"?[p("Engagement",e[3],3),p(e[2]?"Plug OD":"Socket ID",e[4],3),p("Stop gap",e[5],3)]:[b("Included angle",e[3]),b("Off square",e[4]),p("Hole saw",e[6],4),p("Cutter offset",Math.abs(e[9])),p("Axis to tip",Math.abs(e[10]))]}function W(e){if(e[0]==="B"){let[,w,h,B,C,L,Y,Z,X,ee,te,ne,E,re,oe]=e,ie=h+" "+(B?"longest tip":"joint datum")+(E?" + "+g(E)+" mm lead":"");return{title:"Bend "+w,subtitle:"Feed from "+h,lead:P(ee),focus:"Looking from "+h+" toward "+(h==="A"?"B":"A"),notes:["Reference "+ie+". Mark from the feed edge of the blank.",(w===1?"Start with single stripe on top. ":"Turn relative to the previous setting. ")+"Single at "+k(te)+" \xB7 die at "+k(ne)+".",oe?"Linked die corrections included. Confirm tooling and material.":"Nominal bend. No die correction. Check springback on test stock."],values:[p("Bend start",C),p("Pointer",L),b("Loaded bend",Z),b("Released bend",X),p("Centerline radius",Y),p("Blank",re)]}}if(e[0]==="S"){let[,w,h,B,C,L]=e;return{title:"End "+w+" \xB7 Square cut",subtitle:h?"Plug":"Socket",lead:"No hole saw",focus:h?"Tube slides over plug":"Tube goes into socket",notes:["Check overlap from the square end to the "+(h?"hidden tip":"socket mouth")+".","Verify fit through the full engagement before assembly."],values:O(["S",w,h,B,C,L])}}let[,t,o,n,i,a,u,s,c,m,l,f,T,x,R,F,V,_,z]=e,M=t[0],I=M==="A"?"B":"A",Q=i<.005?x?"Local straight level":"Level":(x?"Local straight":"Free end")+(a?" up":" down"),G=T===999?"Align both stripes":P(T),A=[(f===2?"Swap ends":f===1?"Keep this end":"Start here")+" \xB7 "+G+". "+(z?"Tilt reverses. ":"")+(x?"Use local marks. Never infer a roll across bends.":"Check both end marks."),"From "+M+" toward "+I+" \xB7 single "+k(s)+" \xB7 double "+k(c)+".",(Math.abs(m)<.005?"Cutter centered":"Cutter "+g(Math.abs(m))+" mm "+(m>0?"toward you":"away from you"))+" \xB7 "+(Math.abs(l)<.005?"axis at longest tip":"axis "+g(Math.abs(l))+" mm "+se(l).toLowerCase()+" longest tip")+"."];return(R||F)&&A.push("Taper \xD8"+g(R)+"\u2013"+g(F)+" mm. Some handfile cleanup required."),V&&A.push("Local section estimate. Verify against the actual joint and outline."),{title:t+" \xB7 "+ae(o)+(_?" relief":""),subtitle:"Spindle left \xB7 "+(x?"local section":"end "+I)+" to the right",lead:Q,focus:"End "+M+" at the saw",notes:A,values:[b("Included angle",n),b("Off square",i),p("Hole saw",u,4),b("Single stripe",s),b("Double stripe",c)]}}var d=(e,t=0,o=1e5)=>typeof e=="number"&&Number.isFinite(e)&&e>=t&&e<=o,S=e=>e===0||e===1;function J(e){if(!e||typeof e.id!="string"||!Object.hasOwn(v,e.id)||typeof e.code!="string"||!/^([A-F0-9]{4}-){1}[A-F0-9]{4}$/.test(e.code))return!1;let t=e.data;if(!Array.isArray(t))return!1;let o=n=>n==="A"||n==="B";return t[0]==="S"?t.length===6&&o(t[1])&&S(t[2])&&t.slice(3).every(n=>d(n)):t[0]==="M"?t.length===19&&typeof t[1]=="string"&&/^[AB][1-9]?$/.test(t[1])&&typeof t[2]=="string"&&Object.hasOwn(N,t[2])&&t.slice(3).every(n=>d(n,-1e5))&&d(t[3],0,90.01)&&d(t[4],0,90.01)&&Math.abs(t[3]+t[4]-90)<.01&&[t[5],t[13],t[16],t[17],t[18]].every(S)&&d(t[6],.001,1500)&&d(t[7],0,360)&&d(t[8],0,360)&&[0,1,2].includes(t[11])&&(t[12]===999||d(t[12],-180,180))&&d(t[14])&&d(t[15]):t[0]==="B"&&t.length===15&&Number.isInteger(t[1])&&d(t[1],1,99)&&o(t[2])&&S(t[3])&&t.slice(4).every((n,i)=>d(n,i===5?-180:0))&&t[4]<=t[13]&&t[5]<=t[13]&&d(t[7],0,180)&&d(t[8],0,180)&&d(t[9],-180,180)&&d(t[10],0,360)&&d(t[11],0,360)&&S(t[14])}function ce(e){if(!J(e))return"";let t=JSON.stringify([e.id,e.code,e.data]),o=btoa(t).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");return H+"#1."+o+"."+D(t).slice(0,8)}function $(e){try{if(e.length>768||!/^#1\.[a-zA-Z0-9_-]+\.[0-9a-f]{8}$/.test(e))return;let[,t,o]=e.split("."),n=atob(t.replaceAll("-","+").replaceAll("_","/"));if(D(n).slice(0,8)!==o)return;let[i,a,u]=JSON.parse(n),s={id:i,code:a,data:u};if(J(s)&&ce(s)===H+e)return s}catch{}}var y=document.querySelector("main"),r=(e,t="",o="")=>{let n=document.createElement(e);return t&&(n.textContent=t),o&&(n.className=o),n};function j(e,t){let o=r("i","",t);return o.style.transform="rotate("+e+"deg)",o}function le(e,t,o,n){let i=r("section","","dial"),a=r("div","","clock"),u=K(n);a.setAttribute("aria-hidden","true"),a.append(r("b",e),j(t,"one"),j(o,"two"));for(let c=0;c<12;c++)a.append(j(30*c,"tick"));let s=r("div","","marks");s.append(r("h3","View from "+e+" toward "+(e==="A"?"B":"A")));for(let[c,m,l]of[[t,"Single \xB7 "+u.single,"single"],[o,"Double \xB7 "+u.double,"double"]]){let f=r("div","",l);f.append(r("strong",k(c)),r("span",m+" \xB7 "+g(c)+"\xB0")),s.append(f)}return s.append(r("p","12 top \xB7 3 you \xB7 6 table \xB7 9 away")),i.append(a,s),i}function de(e){let t=r("div");t.append(r("span",e.name));let o=r("b",g(e.value,e.digits));return o.append(r("small",e.unit)),t.append(o),t}function ue(e){let t=r("section","","test"),o=r("label","Compare a measurement"),n=r("select");for(let s of e)n.append(r("option",s.name+" \xB7 "+g(s.value,s.digits)+" "+s.unit));o.append(n);let i=r("input"),a=r("output");i.setAttribute("aria-label","Actual measurement"),i.type="text",i.inputMode="decimal",i.placeholder="Actual",i.maxLength=12,a.setAttribute("aria-live","polite");function u(){let s=i.value.replace(",",".").trim(),c=e[n.selectedIndex],m=Number(s),l=m-Number(c.value.toFixed(c.digits));a.textContent=s?!/^(?:\d+\.?\d*|\.\d+)$/.test(s)||m>(c.unit==="\xB0"?360:1e5)?"Check entry":(l>.5*10**-c.digits?"+":"")+g(l,c.digits)+" "+c.unit:"Difference"}return n.onchange=()=>{i.value="",u()},i.oninput=u,u(),t.append(o,i,a,r("p","Actual minus displayed target. This reading stays on this screen.")),t}function U(){y.replaceChildren();let e=$(location.hash);if(!e){let l=!!location.hash;y.append(r("h1",l?"Card unavailable":"Shop setup cards"),r("p",l?"The link is incomplete or uses a different format. Scan the current sheet again. Do not work from a partial card.":"In Velodraft, open Shop floor and choose Phone card. Scan its QR code or use the code on a printed setup card.","empty"));return}let{id:t,code:o,data:n}=e,i=W(n),a=r("section","","intro");a.append(r("div",q(t),"part"),r("h1",i.title),r("p",i.subtitle));let u=r("aside");u.append(r("b",o),r("span","Match this code in Shop floor. A snapshot cannot check for changes.")),y.append(a,u);let s=r("section","","reference");s.append(r("span",i.focus),r("h2",i.lead));let c=r("section","","targets");for(let l of i.values.slice(0,n[0]==="M"?3:6))c.append(de(l));y.append(s,c),n[0]==="M"&&y.append(le(n[1][0],n[7],n[8],t));let m=r("section","","notes");if(n[0]==="B"){m.append(r("h3","Feed from "+n[2]+" \xB7 Mark the blank"));for(let[l,f]of i.notes.entries())m.append(r("p",f,l===2&&!n[14]?"warning":""))}else{m.append(r("h3",n[0]==="M"?"Setup checks":"Check the fit"));for(let[l,f]of i.notes.entries())(n[0]!=="M"||l!==1)&&m.append(r("p",f,l>2?"warning":""))}y.append(m,ue(O(n))),y.append(r("p","Check the full drawing, tools and physical part. This snapshot does not approve a cut.","end"))}U();window.addEventListener("hashchange",U);})();
+</script>
+</body>
+</html>
