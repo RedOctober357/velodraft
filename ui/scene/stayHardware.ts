@@ -4,9 +4,17 @@ import {Shell,color,cross} from './model'
 import {flangeMesh} from './flange'
 
 export type LocatedPad=Pick<HoodReport,'spec'|'origin'|'axis'|'center'|'from'|'to'>
-// Only a fully supported trial contour can be previewed against the
-// model. Keep the actual pattern and every export hold intact.
-export const trialContour=(p:Pattern)=>!!(p.hood?.complete&&(p.hood.spec.draft&&p.issue?.startsWith('Draft flange.')||p.issue?.startsWith('Stay footprints'))&&p.points.length===p.hood.count+1)
+// A finite flange can be too narrow even though the full cylinder
+// intersection is known. Display that edge as a warning, without passing
+// it to cutting, stock, or export code. Never bridge a missing sample.
+export function limitedContour(p:Pattern){
+ const h=p.hood,c=p.coverage
+ return !!(p.issue&&h&&!h.complete&&h.coverage>0&&c&&c.samples===h.count&&p.points.length===h.count+1
+    &&c.sectors.length&&c.sectors.every(s=>s.cause==='flange')
+    &&p.hi<=Math.min(p.straight,p.stock.run)+.0001
+    &&(p.lo>=-.0001||!p.stock.heightRate&&!p.stock.widthRate))
+}
+export const trialContour=(p:Pattern)=>limitedContour(p)||!!(p.hood?.complete&&(p.hood.spec.draft&&p.issue?.startsWith('Draft flange.')||p.issue?.startsWith('Stay footprints'))&&p.points.length===p.hood.count+1)
 export const visualContour=(p:Pattern)=>trialContour(p)?{...p,issue:null}:p
 export const atJoint=(s:Scene['s'],id:string,end:string)=>s.stayJoints?.find(f=>f.spec.id===id&&f.spec.end===end)
 export function locateHood({s,doc}:Scene,spec:Hood):LocatedPad{

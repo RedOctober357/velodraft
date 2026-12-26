@@ -254,12 +254,16 @@ function fixedBody(push:Plate,scene:Scene,left:boolean,part:RearPart,contacts:V[
 
 // An imported frame can identify a slider without any measured hood
 // records. Give the preview a flange without creating a cut surface.
-function displayPad(part:RearPart,id:string):Hood|undefined{
+export function displayPad(part:RearPart,id:string):Hood|undefined{
  if(part.kind!=='hood'||!part.travel)return
+ // Use the same provisional dimensions as a new selection in rear_parts.rs.
+ // This also keeps an older slider's drawing and its preview on one cylinder.
  const cs=id.startsWith('cs'),strato=part.id==='dso22'
- const width=part.width||19,od=(cs?part.csOD:part.ssOD)||(cs?44.45:34.925)
- return {id,od,width,arc:90,clock:cs?-45:45,thickness:2,inner:7.5,draft:true,
-   x:strato?36.54:cs?35:38,y:strato?(cs?-5.45:5.45):cs?-7:5}
+ const [x,y,z]=(cs?part.cs:part.ss)||(cs?[44,-13,19]:[45,17,18])
+ const width=part.width||22,od=(cs?part.csOD:part.ssOD)||34.925
+ return {id,od,width,thickness:2,inner:z-width/2,draft:true,
+   arc:strato?90:cs?105:110,clock:strato?(cs?-45:45):cs?0:50,
+   x:strato?36.54:x-od*(cs?.25:.15),y:strato?(cs?-5.45:5.45):cs?y:y-od*.18}
 }
 export function dropoutBody(scene:Scene,left=false){
  const {doc,s}=scene,g=doc.design.g,part=installedPart(doc,'dropout')

@@ -33,11 +33,10 @@ import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select} from './Controls'
 import {fmt,fmtU,compact} from './math'
 import {ProjectOverview} from './ProjectOverview'
 import './workspace.css'
-import {StartupUpdates} from './Updates'
 import {FeedbackButton} from './feedback/Feedback'
 const panelName=(p:Panel)=>framePage(p)?'Frame':p==='Parts'?'Components':p==='Fit'?'Rider fit':p
-const panels:[Panel,any][]=[['Geometry',Triangle],['Tubes',Frame],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
-const pages:[Page,any][]=[['Stays',Route],['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound],['Clearance',ScanLine]]
+const designItems:[Panel|'Stays',any][]=[['Geometry',Triangle],['Tubes',Frame],['Stays',Route],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
+const workshopPages:[Page,any][]=[['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound],['Clearance',ScanLine]]
 function useCompactRail(){
  const v=useV()
  const [media]=useState(()=>window.matchMedia('(max-width: 1299px)'))
@@ -88,12 +87,15 @@ function Rail(){
    <button className="newbtn" title="New bike (Ctrl+N)" aria-label="New" onClick={()=>v.setModal('new')}><Plus size={18}/><span>New bike</span></button>
    {nav('Overview',PanelsTopLeft,v.page==='Overview',()=>v.go('Overview'))}
    <div className="railLabel">Design</div>
-   {panels.map(([label,Icon])=>nav(panelName(label),Icon,(label===v.panel||label==='Tubes'&&framePage(v.panel))&&v.page==='Design',()=>v.inspect(label)))}
+   {designItems.map(([label,Icon])=>{
+     if(label==='Stays')return v.doc.design.linkage?null:nav(label,Icon,v.page===label,()=>v.go(label))
+     return nav(panelName(label),Icon,(label===v.panel||label==='Tubes'&&framePage(v.panel))&&v.page==='Design',()=>v.inspect(label))
+   })}
    {nav('Suspension',Activity,v.page==='Suspension',()=>v.go('Suspension'))}
    {nav('Fork builder',GitFork,v.page==='Fork builder',()=>v.go('Fork builder'))}
    {nav('Cable routing',Cable,v.page==='Cable routing',()=>v.go('Cable routing'))}
    <div className="railLabel">Workshop</div>
-   {pages.filter(([label])=>!v.doc.design.linkage||!['Stays','Clearance'].includes(label)).map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
+   {workshopPages.filter(([label])=>!v.doc.design.linkage||label!=='Clearance').map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
    {nav('Shop floor',Drill,false,()=>v.setModal('floor'))}
    {nav('Build tools',Workflow,false,()=>v.setModal('measure'))}
    {nav('Print packet',Printer,false,()=>{v.setSub('Pack');v.setModal('export')})}
@@ -148,7 +150,6 @@ function Workspace(){
    <div className="work">{v.page==='Design'&&<RideBar/>}{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.rideRef&&v.compareRide&&v.view!=='spatial'&&v.page==='Design'?<RideTray base={v.rideRef}/>:v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>
-  <StartupUpdates/>
   <Dialogs/>
   {v.proposal&&!v.modal&&<button className="proposal" onClick={()=>v.setModal('proposal')}><Bot size={18}/> Review proposed changes <ChevronRight size={16}/></button>}
   {v.message&&<div role="status" className={'toast '+v.message.kind}>{v.message.text}</div>}

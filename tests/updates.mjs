@@ -17,6 +17,7 @@ const choose=async v=>dialog.getByLabel('AI app').selectOption(v)
 let state='idle',fail=false
 const calls=[]
 const testVersion='1.0.2'
+memory.installedVersion='1.0.1'
 const notes=['Compare local and saved stems on the same drawing.', 'Opening a recovered drawing keeps its original fit.', 'Review the updated fabrication notes before you print.']
 memory.onUpdate=(cmd,args)=>{
  calls.push({cmd,args})
@@ -184,7 +185,19 @@ try{
  assert.equal(await dialog.getByRole('heading',{name:'What’s new in '+testVersion}).count(),1)
  assert.deepEqual(await dialog.locator('.updateChanges li').allTextContents(),notes)
  await fits()
+ assert.equal(await dialog.getAttribute('aria-label'),'Velodraft update available')
+ assert.match(await dialog.locator('.updateNotice').innerText(),/Velodraft 1\.0\.2\s+Installed 1\.0\.1 · 37\.7 MB download/)
+ assert.equal(await button('App backups').count(),0)
+ assert.equal(await button('Install & restart').count(),0)
+ assert(await button('Later').evaluate(e=>document.activeElement===e))
+ assert.deepEqual(calls.map(c=>c.cmd),['updateCheck','updateStatus'],'show the checked offer without a second request')
  await shot('startup')
+ await key('Tab')
+ assert(await button('Download & verify').evaluate(e=>document.activeElement===e))
+ await key('Tab')
+ assert(await button('Close').evaluate(e=>document.activeElement===e))
+ await key('Shift+Tab')
+ assert(await button('Download & verify').evaluate(e=>document.activeElement===e))
  assert(!calls.some(c=>['updateInstall','updateDownload'].includes(c.cmd)))
  await click('Later')
  await p.waitForTimeout(1200)
@@ -192,6 +205,8 @@ try{
  assert.equal(checks(),1)
  await open()
  await phase('available')
+ assert.equal(await dialog.getAttribute('aria-label'),'App updates','manual controls restored after Later')
+ assert.equal(await button('App backups').count(),1)
  const toggle=dialog.getByRole('switch',{name:/Check for updates at startup/})
  assert.equal(await toggle.getAttribute('aria-checked'),'true')
  await toggle.click()
@@ -221,6 +236,46 @@ try{
     assert.equal(checks(),1)
     assert.deepEqual(calls.map(c=>c.cmd),['updateCheck','updateStatus'])
  }
+ // An offline request failed. When the OS reconnects, retry once and
+ // offer the new release. A hidden menu must not block the popup.
+ const reconnect=()=>p.evaluate(()=>window.dispatchEvent(new Event('online')))
+ await p.evaluate(()=>{
+   const menu=document.createElement('div')
+   menu.setAttribute('role','menu')
+   menu.hidden=true
+   document.body.append(menu)
+ })
+ const shortNotes=[...notes]
+ notes.push(...Array.from({length:5},()=>notes[0].repeat(5)))
+ await reconnect()
+ await reconnect()
+ for(let i=0;i<50&&checks()<2;i++)await p.waitForTimeout(60)
+ assert.equal(checks(),2)
+ state='available'
+ await phase('available')
+ await p.setViewportSize({width:970,height:580})
+ const longNotes=await dialog.evaluate(d=>{
+    const body=d.querySelector('.modalBody'),list=d.querySelector('.updateChanges ul')
+    return body.scrollHeight>body.clientHeight&&list.scrollHeight<=list.clientHeight+1&&
+      d.querySelector('.modalFoot').getBoundingClientRect().bottom<=window.innerHeight
+ })
+ assert(longNotes,'long notes have one scroll area with the actions always visible')
+ await fits()
+ assert(!calls.some(c=>['updateInstall','updateDownload'].includes(c.cmd)))
+ await click('Download & verify')
+ await phase('downloading')
+ assert.equal(await dialog.getAttribute('aria-label'),'App updates')
+ assert.equal(calls.filter(c=>c.cmd==='updateDownload').length,1)
+ assert(!calls.some(c=>c.cmd==='updateInstall'))
+ await click('Cancel')
+ await phase('idle')
+ await key('Escape')
+ await reconnect()
+ await p.waitForTimeout(900)
+ assert.equal(checks(),2)
+ await p.setViewportSize({width:1264,height:832})
+ notes.splice(0,notes.length,...shortNotes)
+ console.log('PASS offline reconnect, hidden menus, compact prompt, long notes and explicit download')
  calls.length=0
  await ui.load()
  await untilCheck()
@@ -238,6 +293,19 @@ try{
  await phase('available')
  assert.equal(checks(),1)
  await key('Escape')
+ // Starting a manual check takes over. Closing it during a check must
+ // not leave a second modal waiting in the background.
+ calls.length=0
+ await ui.load()
+ await untilCheck()
+ await open()
+ await phase('checking')
+ await key('Escape')
+ state='available'
+ await reconnect()
+ await p.waitForTimeout(1250)
+ assert.equal(await dialog.count(),0)
+ assert.equal(checks(),1)
  memory.recover=[memory.launch];memory.launch=undefined
  calls.length=0
  await ui.load()

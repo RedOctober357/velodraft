@@ -12,7 +12,9 @@ import {Viewer} from './scene/Viewer'
 import {usePatterns} from './Notching'
 import {motionScene} from './linkage/model'
 import {steer} from './scene/parts'
-import {trialContour} from './scene/stayHardware'
+import {limitedContour,trialContour} from './scene/stayHardware'
+import {useDrawingPatterns} from './useHoodPreview'
+import {referenceHood} from './scene/drawingHoods'
 import {assembly,frameMarks,viewCamera,Viewpoint,Group,Show} from './scene/assembly'
 
 const preset:readonly (readonly [Group,string])[]=[['bike','Complete bike'],['rolling','Wheels & frame'],['frame','Bare frame'],['rear','Rear end'],['front','Front end']]
@@ -36,7 +38,8 @@ export function Spatial(){
     if(v.sub==='tube-only'||direct){isolate(true);withReceiver(direct?v.sub:'');v.setSub('')}
     else if(!active)isolate(false)
  },[v.sub,active])
- const pats=usePatterns()
+ const shopPatterns=usePatterns()
+ const pats=useDrawingPatterns(v.data,true,{patterns:shopPatterns})
  const {texture,failed,source}=useTransfer(doc.style)
  const badge=useTransfer(doc.style,true)
  const [framed,showBadge]=useState(v.sub==='badge-view')
@@ -80,7 +83,7 @@ export function Spatial(){
   </div>
   <div className="modelViewport">
    <Viewer parts={parts} camera={cam} orientation={pose+group+v.zoomReset+String(close)+active+(framed?doc.style.badgeFace:'')} label="Frame inspection" markers={markers} onRotate={mark}/>
-   <div className="viewStamp"><Box size={16}/>{rotated?'Free orbit':framed?'Head badge · '+doc.style.badgeFace:directions[pose]}{pats?.some(trialContour)&&group!=='front'&&<b>{pats.some(p=>p.hood?.neighbor?.overlap)?'Stay overlap · review':'Draft hood · preview'}</b>}{(preview||!pats)&&<b>{pats?'Preview':'Updating cuts'}</b>}</div>
+   <div className="viewStamp"><Box size={16}/>{rotated?'Free orbit':framed?'Head badge · '+doc.style.badgeFace:directions[pose]}{pats?.some(trialContour)&&group!=='front'&&<b>{pats.some(limitedContour)?'Check flange margins · cut held':pats.some(p=>p.hood?.neighbor?.overlap)?'Stay overlap · review':pats.some(p=>referenceHood(doc.design,p))?'Preset hood · verify fit':'Draft hood · preview'}</b>}{(preview||!pats)&&<b>{pats?'Preview':'Updating cuts'}</b>}</div>
    <div className="viewFlags">
     {framed&&<button onClick={()=>{showBadge(false);look('orbit');mark(false);v.fit()}}><Focus size={15}/>Show whole frame</button>}
     {(failed||badge.failed)&&<button onClick={()=>v.inspect('Finish')}><TriangleAlert size={14}/>Check decal in Finish</button>}

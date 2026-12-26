@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.1/Velodraft-Quick-Start-1.1.1.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Velodraft-Quick-Start-1.1.2.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 118 lessons follow the Windows 1.1.1 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 118 lessons follow the Windows 1.1.2 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -364,13 +364,15 @@ Lay out one or more rows. Use the cross-section and the center positions to chec
 
 ### Find the marks on the blank
 
-**Stays → Chainstays → Bends** · PDF p. 25 · [Contents](#contents)
+**Design → Stays → Chainstays → Bends** · PDF p. 25 · [Contents](#contents)
 
 For the drive chainstay on Pine Ridge 29, A is the dropout and B is the bottom bracket. Read one column at a time.
 
 1. **Start from one end** — Use the example settings from A with zero lead. The first bend starts at 80.00 mm and ends at 86.02 mm. Its centerline arc uses 6.02 mm.
 2. **Read the next straight** — Feed straight is the distance since the previous bend ended. Add 230.00 mm to 86.02 mm to get the second start at 316.02 mm.
 3. **Check the total** — Bend 2 ends at 348.14 mm. The 75.98 mm straight tail includes 4.00 mm to cover tip B. The blank is 424.12 mm.
+
+![Find the marks on the blank](images/cs.png)
 
 > **Bench check** — Pine Ridge 29 has a 417.78 mm chord and a 420.12 mm developed centerline. Mark the longer blank. Include extra lead and tail for your actual tooling and finishing.
 
@@ -392,13 +394,15 @@ Read the finished tip length and the blank with allowances separately. Match bot
 
 ### Choose the right stay view
 
-**Stays → Seatstays** · PDF p. 27 · [Contents](#contents)
+**Design → Stays → Seatstays** · PDF p. 27 · [Contents](#contents)
 
 A seatstay has its own bend schedule. A is still the dropout. B goes toward the seat cluster.
 
 1. **Read the side view** — The drawing levels the line from A to B. The rise or fall on the assembled bike is shown separately.
 2. **Read the top view** — Look down on the leveled stay with the drive side below. Follow the A and B marks even if you normally feed from B.
 3. **Check the other side** — Switch between drive and non-drive stays. Use the correct side’s feed, rotation and section. Check any bridge location.
+
+![Choose the right stay view](images/ss.png)
 
 > **Bench check** — A projected angle can look smaller than the true bend or almost disappear. Read the finished angle and rotation from the bend record. Keep independent drawings for asymmetric stays.
 
@@ -422,21 +426,23 @@ Inspect a held end and try a different joint position before editing the frame.
 
 ### Inspect both stays on the bike
 
-**Stays → Installed** · PDF p. 29 · [Contents](#contents)
+**Design → Stays → Installed** · PDF p. 29 · [Contents](#contents)
 
-Use this view to understand how the pair passes around the tire at the actual mounting locations.
+Choose Side to inspect the miters. Top shows both stays around the tire. For a dashed hood, use Check landing to review the flagged side.
 
 1. **Start at the tread** — Select Tread and look at the indicated station. The section shows the stay pair and tire at the same plane.
 2. **Move the section** — Move through the area around the closest point. Compare left and right tube heights, lateral positions and section shapes.
 3. **Confirm the limiting gap** — Check the local section against Clearance. Return to Bends for changes, then check the assembled pair again.
 
-> **Bench check** — The narrowest opening between stays can occur away from the widest part of the tire. Keep tire clearance and clearance between the two stays as separate measurements.
+![Inspect both stays on the bike](images/installed.png)
+
+> **Bench check** — Orange dashes flag a draft or preset. Red dashes flag an incomplete landing. An uncut end can mean the cutter misses the tube. Verify the flange before cutting.
 
 <a name="topic-dies"></a>
 
 ### Save your Cobra die rack
 
-**Stays → Manage dies** · PDF p. 30 · [Contents](#contents)
+**Design → Stays → Manage dies** · PDF p. 30 · [Contents](#contents)
 
 Keep a named entry for each die, groove and stock combination you actually use.
 
@@ -536,7 +542,7 @@ Label the left and right legs. A is at the fork end, B at the crown. On a separa
 
 ### Review a stay pair
 
-**Stays → Joints → Review pair** · PDF p. 36 · [Contents](#contents)
+**Design → Stays → Joints → Review pair** · PDF p. 36 · [Contents](#contents)
 
 Try both ends of two stays on a working copy. Read the cause of a held notch before moving the first bend.
 
@@ -748,7 +754,7 @@ See which stock, operations and parts changed between two builds. Each job setup
 
 ### Rehearse each turn
 
-**Stays → Rehearse bends** · PDF p. 49 · [Contents](#contents)
+**Design → Stays → Rehearse bends** · PDF p. 49 · [Contents](#contents)
 
 For Pine Ridge 29, try the drive chainstay from A with the fixed die center at 12 o’clock.
 
@@ -778,7 +784,7 @@ Reversing the feed keeps the physical A and B labels. Velodraft recomputes the a
 
 ### Lay out a stay relief
 
-**Stays → Bends → Stay reliefs** · PDF p. 51 · [Contents](#contents)
+**Design → Stays → Bends → Stay reliefs** · PDF p. 51 · [Contents](#contents)
 
 In Relief practice.velo select relief 2 on the outside of the drive chainstay. Both edges have their own length on a curved stay.
 
@@ -792,7 +798,7 @@ In Relief practice.velo select relief 2 on the outside of the drive chainstay. B
 
 ### Print the stay at true size
 
-**Stays → Stay PDF** · PDF p. 52 · [Contents](#contents)
+**Design → Stays → Stay PDF** · PDF p. 52 · [Contents](#contents)
 
 For a simple chainstay drawing choose drive side, both views, a bend record and the paper loaded in your printer.
 
@@ -810,13 +816,15 @@ For a simple chainstay drawing choose drive side, both views, a bend record and 
 
 ### Locate both stays together
 
-**Stays → Joints → Cobra Stay Slayer** · PDF p. 53 · [Contents](#contents)
+**Design → Stays → Joints → Cobra Stay Slayer** · PDF p. 53 · [Contents](#contents)
 
-Select the pair and the cut end. The default is actual dropouts on the dummy axle with a pinned round grabber for seatstays.
+Check the pair and end. Shading shows saw travel. Defaults use actual dropouts on the dummy axle and a pinned round grabber for seatstays.
 
 1. **Set the reference** — Use the level pointer center as zero. The dummy axle uses the projected distance to that center. Only the rod option adds a half-diameter.
 2. **Check the operator view** — For seatstays, check A up or down and the drive face. Read either the spindle position or the opposite table movement. Never apply both.
 3. **Verify the support** — For the BB shell, read each side of the spacer at the stated station. For the A ends, supply measured flange axes and actual diameters.
+
+![Locate both stays together](images/slayer.png)
 
 > **Bench check** — Measure your hardware first. The initial pivot geometry comes from a builder’s example. Confirm by indicating the pointer at a known angle. Resolve all holds and verify on a test piece.
 
@@ -952,9 +960,11 @@ Try the down tube on Pine Ridge 29 after practicing the top tube. There are two 
 
 Align the tube labels, the lengthwise stripes and one axial measurement before tracing.
 
-1. **Choose the right outline** — Choose tube, end and receiver. Inspect warnings. Save the wrap at actual size and check its scale and printed circumference.
+1. **Choose the right outline** — In Wrap PDF, choose A only, B only or Both ends. Check the tube, end and receiver on each sheet, then verify the scale and circumference.
 2. **Orient the sheet** — Keep print facing out. On separate wraps start both blue edges at the single stripe. A full-length wrap can move the seam to clear fittings.
 3. **Set the axial position** — Use Back from joint or Back from tip as labeled. The shaped edge faces the marked joint. Keep the shaded material.
+
+![Wrap a paper contour](images/wrap.png)
 
 > **Bench check** — For straight, constant sections try Full-length wrap. Join the crosses before trimming. Check tip-to-tip length. Select a center to read its clock from both ends. A tapered wrap has curved reference edges.
 
@@ -969,6 +979,8 @@ The tracing rim follows the modeled tube. Use a ring to check the nominal bore b
 1. **Check the fit** — Choose the correct section. Radial clearance is per side. Print a test ring in millimeters at 100% and try it on the real stock.
 2. **Choose the body** — Use a sleeve for a free end or Split pair for a trapped end. Place the flat back on the print bed. The zip includes Placement.txt.
 3. **Align and trace** — One rib matches the single stripe, two match the double. One base band means A, two mean B. Position the back and trace the inside rim.
+
+![Print a tracing sleeve](images/guide.png)
 
 > **Bench check** — Remove the guide after tracing. Use it only for layout. Keep it clear of machines, cutters, clamping loads and heat. Verify the profile and trial fit on scrap.
 
@@ -1028,7 +1040,7 @@ Choose a drive-side or paired yoke in one menu. The chainstay meets it at end B.
 
 ### Move the axle along the slot
 
-**Stays → Joints → Sliding dropouts** · PDF p. 67 · [Contents](#contents)
+**Design → Stays → Joints → Sliding dropouts** · PDF p. 67 · [Contents](#contents)
 
 Open Slider practice.velo. It has an invented 20 mm slot, a single-speed drivetrain and four round practice pads.
 
@@ -1042,7 +1054,7 @@ Open Slider practice.velo. It has an invented 20 mm slot, a single-speed drivetr
 
 ### Verify the dropout surface
 
-**Stays → Joints → Dropout flange** · PDF p. 68 · [Contents](#contents)
+**Design → Stays → Joints → Dropout flange** · PDF p. 68 · [Contents](#contents)
 
 With Slider practice open, select Seatstays. Review the modeled contact between the tube rim and the finite pad.
 
@@ -1286,9 +1298,9 @@ Ask a PDF-aware assistant to open the product page and check the exact drawing. 
 
 **Settings → App updates** · PDF p. 84 · [Contents](#contents)
 
-Velodraft checks for updates at startup. Read the changes and choose Later or download the update.
+A pop-up shows new releases at startup. Review the changes or choose Later for this session.
 
-1. **Check the release** — Open Settings → App updates to check manually or turn startup checks off. For a local update, keep the ZIP and .zip.sig together.
+1. **Check the release** — Open Settings → App updates to return after Later, check manually or turn startup checks off. Keep a local ZIP and .zip.sig together.
 2. **Verify the package** — Choose Download & verify. The new version runs a startup test with a temporary profile. Changed package files stop the update.
 3. **Restart when ready** — Save any drawing changes. Choose Install & restart to back up and update this copy. Restart your AI app to refresh the tools.
 
@@ -1756,7 +1768,7 @@ Start with the Ridge logo on the down tube. Choose Head badge and import Samples
 
 ### Locate hardware points
 
-**Stays → Joints → Locate hardware points** · PDF p. 113 · [Contents](#contents)
+**Design → Stays → Joints → Locate hardware points** · PDF p. 113 · [Contents](#contents)
 
 Try a practice dropout. Import a side drawing, STEP, STL or OBJ. Choose a projection that shows the part upright as installed.
 
@@ -1772,7 +1784,7 @@ Try a practice dropout. Import a side drawing, STEP, STL or OBJ. Choose a projec
 
 ### Move a stay on a hood
 
-**Stays → Joints → Hardware fit** · PDF p. 114 · [Contents](#contents)
+**Design → Stays → Joints → Hardware fit** · PDF p. 114 · [Contents](#contents)
 
 Open Hood practice. The blue chainstay and orange seatstay share a curved face. Position each tube without moving the hood.
 
@@ -1788,7 +1800,7 @@ Open Hood practice. The blue chainstay and orange seatstay share a curved face. 
 
 ### Fit a plug or socket
 
-**Stays → Joints → Hardware fit → Yoke B** · PDF p. 115 · [Contents](#contents)
+**Design → Stays → Joints → Hardware fit → Yoke B** · PDF p. 115 · [Contents](#contents)
 
 In Socket practice choose Yoke B and Section. The tube enters the bore. In Hood practice the chainstay slides over a plug.
 
@@ -1804,7 +1816,7 @@ In Socket practice choose Yoke B and Section. The tube enters the bore. In Hood 
 
 ### Trace a hood from a drawing
 
-**Stays → Joints → Locate hardware points** · PDF p. 116 · [Contents](#contents)
+**Design → Stays → Joints → Locate hardware points** · PDF p. 116 · [Contents](#contents)
 
 Choose Try a round hood or import Samples → Round-hood-tracing.dxf. The example has two separate 36 mm cylinders.
 
@@ -1820,7 +1832,7 @@ Choose Try a round hood or import Samples → Round-hood-tracing.dxf. The exampl
 
 ### Measure a plug or socket
 
-**Stays → Joints → Locate hardware points** · PDF p. 117 · [Contents](#contents)
+**Design → Stays → Joints → Locate hardware points** · PDF p. 117 · [Contents](#contents)
 
 Choose Chainstay yoke and Try a socket. Mark the BB center on the right. Select Measure plug or socket.
 
@@ -1836,7 +1848,7 @@ Choose Chainstay yoke and Try a socket. Mark the BB center on the right. Select 
 
 ### Move stays and check at 1:1
 
-**Stays → Joints → Hardware fit → Top** · PDF p. 118 · [Contents](#contents)
+**Design → Stays → Joints → Hardware fit → Top** · PDF p. 118 · [Contents](#contents)
 
 Open Hood practice and select Top. C is the chainstay and S is the seatstay. The front of the bike points right.
 

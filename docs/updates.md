@@ -14,9 +14,13 @@ Press **Ctrl+,** to open Settings. Look for the version near **What’s new**.
 
 ## See what changed at startup
 
-Starting with 1.0.0, Velodraft checks GitHub for a newer stable Windows version each time you open the editor. The check runs in the background. If you’re editing a field or using another dialog, Velodraft waits until you’re finished before showing a prompt. It stays quiet when you are current or offline. The first relaunch after installing an update skips the check.
+Velodraft checks GitHub in the background each time you open the editor. A **Velodraft update available** pop-up appears only if a newer Windows release is available on your channel. The pop-up waits while you’re editing a field, recovering a drawing or using another dialog. Velodraft stays quiet when you’re current or offline. If the check fails, it tries once more when Windows reconnects. The first relaunch after installing an update skips the check.
 
-If a new version is available, review the version number, download size and **What’s new** list. **GitHub releases** opens the full notes. Choose **Later** to dismiss the prompt until your next launch. You can return to **App updates** during this session. **Download & verify** starts the download. **Install & restart** is a separate choice.
+Review the new version, your installed version, the download size and **What’s new**. **GitHub releases** opens the full notes. Choose **Later** or press **Esc** to dismiss the pop-up until your next launch. To get back to it sooner, open **Settings → App updates**. **Download & verify** starts the download. **Install & restart** is a separate choice.
+
+![Example of the update pop-up with the 1.1.2 release notes and separate Later and Download and verify buttons](images/update-prompt.png)
+
+*Preview using the 1.1.2 notes. This layout appears in 1.1.2 when a newer release is available.*
 
 To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get the current stable release.
 
@@ -31,6 +35,10 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 ![App updates showing the installed version and choices](images/updates.png)
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
+
+## Updating from 1.1.1 to 1.1.2
+
+**Stays** moved from Workshop to Design, directly below **Frame**. In **Stays → Installed**, check the [dropout landing](rear-hardware.md#check-the-stay-landing) from the side or above. A preset preview leaves your measurements and print status untouched. Check any older single-end wrap against the intended end and receiver. A missing end could previously substitute the opposite wrap. [Print a fresh sheet](rear-hardware.md#print-the-correct-miter) if the label is wrong or unclear. New labels can change page codes, orientation or scale-check sheets even when the contour is unchanged. Refresh the Stay Slayer pages for the updated cutter diagram and saw labels.
 
 ## Updating from 1.1.0 to 1.1.1
 
@@ -88,3 +96,4 @@ For the maintainer, the [Windows build](../README.md#development) is unsigned by
 4. From the repository root, run `python tests/windows-upgrade/run.py PREVIOUS.zip NEW.zip` with the actual filenames and both matching `.zip.sig` files. Start with the previous stable release, then repeat with RC23 and RC22. This [Windows integration test](../tests/windows-upgrade/run.py) needs PowerShell 7.2+, WebView2 and an interactive Windows session. It opens the signed builds on a separate test desktop, without switching away from your workspace. The two editors share a disposable profile. It saves a packet, changes the print history preference, clicks the real update controls and verifies the open drawing, print reference, installed files, previous backup and personal files. The isolated startup test in step 3 cannot detect a blocked handoff between two running editors.
 5. Publish a GitHub release tagged `v<version>` with the ZIP with its notices, signature, checksum, matching STEP source archive and guides. Keep incomplete releases as drafts. Confirm the uploaded assets match the local digests. Put a short bulleted **What’s new** section above installation instructions. The updater shows up to eight plain text highlights for the offered version.
 6. Run `cargo test --locked --bin velodraft published_update -- --ignored --nocapture` against the newest release. This downloads the public ZIP and signature, verifies the digest and repeats the temporary installation. Repeat step 4 with `--online` to test the public **Check for updates** path against the same expected ZIP. These release tests never select the user's real app directory.
+7. Run `python tests/windows-upgrade/run.py PREVIOUS.zip NEW.zip --startup` with the preceding stable release and the current public release. It checks the automatic offer and changelog, chooses **Later**, saves a workshop packet, opens the app again and installs from the second offer. It verifies the original files before restarting and checks the exact replacement pages, saved bike, preferences, personal files and backup after the update.

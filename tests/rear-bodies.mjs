@@ -8,8 +8,8 @@ import {renderer} from './renderer.mjs'
 const ui=await renderer({width:1240,height:740})
 const {memory,call,page}=ui
 const testModule=async()=>{
- const modules=['scene/model','scene/dropoutBody','scene/yokeBody','scene/referenceOutline','rearPartsData','math']
- const contents=modules.map(file=>"export * from './ui/"+file+"'").join('\n')
+ const modules=['scene/model','scene/dropoutBody','scene/yokeBody','scene/referenceOutline','rearPartsData','math','scene/drawingHoods','scene/stayHardware']
+ const contents=modules.map(file=>"export * from './ui/"+file+"'").join('\n')+"\nexport {projectedTube} from './ui/rear'"
  const bundle=await build({stdin:{resolveDir:process.cwd(),contents},platform:'node',format:'esm',bundle:true,write:false})
  await writeFile('.test-output/rear-shapes.mjs',bundle.outputFiles[0].contents)
  return import('../.test-output/rear-shapes.mjs')
@@ -133,6 +133,61 @@ try{
  assert.equal(f.yokeArm({...fitted,s:{...fitted.s,motion:{}}},false),undefined)
  console.log('PASS stationary hoods, slide stops, tilted insert, shoulder axis, local overrides and linkage isolation')
 
+ // Older sliding frames have no recorded flange. Only a temporary copy
+ // may receive a reference contour, and only in the on-screen views.
+ const older=await scene(legacy.doc)
+ const preview=f.drawingHoods(older)
+ assert.equal(preview.hoods.length,4)
+ assert.ok(preview.hoods.every(h=>h.draft))
+ assert.equal(older.doc.design.hoods.length,0)
+ assert.equal(f.drawingHoods({...older,s:{...older.s,motion:{}}}),older.doc.design)
+ assert.equal(f.drawingHoods(origin),origin.doc.design)
+ const project=async (work,design=work.doc.design)=>{
+    const patterns=await call('patterns',{design})
+    return {patterns,...f.drawingRims(work.doc.design,patterns)}
+ }
+ const reference=await project(older,preview)
+ const recorded=await project(origin)
+ const measured=structuredClone(dso)
+ for(const h of measured.design.hoods)h.draft=false
+ const released=await scene(measured)
+ for(const h of preview.hoods){
+   const id=h.id
+   assert.equal(reference.edges[id]?.kind,'reference')
+   assert.equal(recorded.edges[id]?.kind,'draft')
+   for(const work of [older,origin,released]){
+     const tube=work.s.tubes[id]
+     const rim=work===older?reference.edges[id]:work===origin?recorded.edges[id]:tube.rimA
+     const pad=f.locateHood(work,h)
+     const side=f.projectedTube(tube,'side',rim,tube.rimB)
+     assert.equal(side.cut?.length,73)
+     for(const q of side.cut)near(f.dist(q,pad.center),h.od/2,id+' at hood',.005)
+     if(id.startsWith('cs')){
+       assert.ok(side.cutB)
+       for(const q of side.cutB)near(f.dist(q,work.s.p.bb),work.doc.design.tubes.bb.h/2,id+' at BB',.005)
+     }
+     const top=f.projectedTube(tube,'plan',rim,tube.rimB)
+     assert.ok(top.cut&&top.outline.every(q=>Number.isFinite(q.x+q.y)))
+     const raw=f.projectedTube(tube,'plan')
+     assert.ok(!raw.cut&&!raw.cutB&&raw.rawA,'paper and DXF keep their own geometry')
+   }
+ }
+ const narrow=structuredClone(dso)
+ narrow.design.hoods.find(h=>h.id==='csL').width=15
+ const limits=await project(await scene(narrow))
+ const held=limits.patterns.find(p=>p.id==='csL'&&p.end==='A')
+ assert.equal(limits.edges.csL?.kind,'limited')
+ assert.ok(held.issue&&!held.hood.complete)
+ assert.notEqual(f.visualContour(held),held)
+ assert.ok(held.issue,'visual preview must not clear a fabrication hold')
+ const miss=structuredClone(dso)
+ Object.assign(miss.design.hoods.find(h=>h.id==='cs'),{x:10,y:-19})
+ const gap=await project(await scene(miss))
+ assert.ok(!gap.edges.cs&&gap.unresolved.cs?.includes('misses'))
+ assert.ok(!f.limitedContour({...held,points:held.points.slice(1)}))
+ assert.ok(!f.limitedContour({...held,straight:0}))
+ console.log('PASS both ends follow the solved miter on both sides, including legacy and held hood previews')
+
  memory.launch={doc,path:''}
  await ui.load()
  const drawing=page.locator('#design-svg')
@@ -218,4 +273,80 @@ try{
  assert.equal(await plan.locator('[data-body-model="dso22"]').count(),1)
  assert.deepEqual(ui.errors,[])
  console.log('PASS inspect part, side and insert switches, draft warnings, canceled changes, line mode and installed views')
+ const install=async bike=>{
+   memory.launch={doc:bike,path:''}
+   await page.goto('about:blank')
+   await ui.load()
+   await rail('Stays')
+   await tap('Installed')
+   await tap('Side',page.getByRole('group',{name:'Installed projection'}))
+ }
+ await install(legacy.doc)
+ const fallback=plan.locator('[data-draft-hood="cs"][data-hood-state="reference"]')
+ await fallback.waitFor({timeout:5000})
+ assert.ok((await fallback.getAttribute('d')).length>90)
+ assert.equal((await save()).design.hoods.length,0)
+ for(const [bike,selector,side] of [
+    [narrow,'[data-draft-hood="csL"][data-hood-state="limited"]','Non-drive'],
+    [miss,'[data-unresolved-hood="cs"]','Drive']
+ ]){
+   await install(bike)
+   await plan.locator(selector).waitFor({timeout:5000})
+   await tap('Check landing')
+   const dialog=page.getByRole('dialog',{name:'Hardware fit'})
+   await dialog.waitFor({timeout:5000})
+   assert.ok((await dialog.innerText()).includes('Chainstay · '+side))
+ }
+ await install(measured)
+ await plan.locator('[data-body-model="dso22"]').waitFor()
+ assert.equal(await plan.locator('[data-draft-hood],[data-unresolved-hood]').count(),0)
+ assert.equal(await page.locator('.hoodReview').count(),0)
+ assert.deepEqual(ui.errors,[])
+ console.log('PASS Installed opens Hardware fit on the affected stay and side without changing a saved project')
+
+ const wrapDialog=page.getByRole('dialog',{name:'Print & export'})
+ for(const [bike,id] of [[legacy.doc,'cs'],[narrow,'csL']]){
+   memory.launch={doc:bike,path:''}
+   await page.goto('about:blank')
+   await ui.load()
+   await rail('Notching')
+   await page.getByLabel('Notch tube',{exact:true}).selectOption(id)
+   await tap('Paper wrap')
+   if(id==='csL')await page.getByText('Hold this cut',{exact:true}).waitFor()
+   else await page.locator('.flatwrap').waitFor()
+   await tap('Wrap PDF')
+   await wrapDialog.waitFor()
+   if(id==='cs')await tap('A only',wrapDialog)
+   await wrapDialog.locator('.guideError').waitFor({timeout:5000})
+   assert.ok(await button('Save PDF',wrapDialog).isDisabled())
+   assert.ok(await button('Open to print',wrapDialog).isDisabled())
+   const scope=wrapDialog.getByLabel('Tubes to print',{exact:true})
+   await scope.selectOption('all')
+   await wrapDialog.getByText(/Excluded from wraps/).first().waitFor()
+   await scope.selectOption(id)
+   await wrapDialog.locator('.guideError').waitFor({timeout:5000})
+   await tap('B only',wrapDialog)
+   await wrapDialog.getByText('This sheet shows end B only.').waitFor()
+   assert.ok(await button('Save PDF',wrapDialog).isEnabled())
+ }
+ assert.deepEqual(ui.errors,[])
+ console.log('PASS Wrap PDF keeps an unavailable end selected through group changes, with print and save blocked')
+
+ memory.launch={doc:measured,path:''}
+ await page.goto('about:blank')
+ await ui.load()
+ await rail('Notching')
+ await page.getByLabel('Notch tube',{exact:true}).selectOption('cs')
+ await tap('Paper wrap')
+ const ends=page.getByRole('group',{name:'Choose tube end'})
+ const paired=page.getByRole('dialog',{name:'Cobra Stay Slayer'})
+ for(const [index,saw] of ['34.925 mm · 1 3/8″','40 mm'].entries()){
+   await ends.getByRole('button').nth(index).click()
+   await tap('Cobra Stay Slayer')
+   await paired.locator('.slSchematic').waitFor()
+   assert.ok((await paired.locator('.slSummary').innerText()).includes(saw))
+   await tap('Done',paired)
+ }
+ assert.deepEqual(ui.errors,[])
+ console.log('PASS opening Stay Slayer from Notching carries the viewed end and exact saw label')
 }finally{await ui.close()}

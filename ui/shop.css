@@ -787,6 +787,9 @@ tr.hot .gearbar div{background:#175ed4}
 
 
 .rearDeck{container-type:inline-size}
+.hoodReview{display:flex;align-items:center;gap:8px;flex:none;border:1px solid #f0d1a1;border-radius:9px;background:#fff7e9;color:#813d14;padding:9px 14px;font-size:12px}
+.hoodReview svg,.hoodReview button{flex:none}
+.hoodReview .linkBtn{margin-left:auto;display:flex;align-items:center;gap:4px;color:#803b10}
 .rearDeck .shopmetrics,.rearBox,.probeData{flex-shrink:0}
 .rearBox{display:flex;flex-direction:column;overflow:hidden;flex:1 0 366px;min-height:350px}
 .probeNum{display:flex;flex-direction:column;gap:4px;min-width:0}

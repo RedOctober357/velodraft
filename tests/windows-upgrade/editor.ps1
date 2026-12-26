@@ -1,7 +1,7 @@
 #requires -Version 7.2
 # UI Automation for one test instance. No keyboard, cursor or clipboard access.
 param(
-    [Parameter(Mandatory)][ValidateSet('Verify','Save','Remember','Select','Install','Online','Check','Error')][string]$Step,
+    [Parameter(Mandatory)][ValidateSet('Verify','Save','Remember','Select','Install','Online','Later','Startup','Check','Error')][string]$Step,
     [long]$Window,
     [string]$Value
 )
@@ -77,18 +77,30 @@ if ($Step -eq 'Remember' -or $Step -eq 'Check') {
     Invoke-EditorButton 'Reprint changes' 50
     Invoke-EditorButton 'On this PC'
     $memory=(Get-EditorControl 'Remember saved packets').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
-    if ($Step -eq 'Check' -and $Value -eq '1.1.0') {
-        # On the Pine Ridge test bike only the down tube has two passes at one end.
-        # Its A1/A2 labels require a new page plus the packet cover and checklist.
-        $null=Get-EditorControl 'Jump to Insert p. 20 · Mill · Down tube' 30
+    # Check the actual packet retained across the upgrade. On Pine Ridge,
+    # both paired fixtures use B and only the down tube has two passes.
+    $inserts=@()
+    if ($Step -eq 'Check') {
+        $from=[semver]($env:VD_PREVIOUS -replace '^Velodraft-','' -replace '-Windows-x64\.zip$','')
+        $to=[semver]$Value
+        if ($from -lt [semver]'1.1.2' -and $to -ge [semver]'1.1.2') {
+            $inserts+='Jump to Insert p. 12 · Stay Slayer · Chainstays · B'
+            $inserts+='Jump to Insert p. 13 · Stay Slayer · Seatstays · B'
+        }
+        if ($from -lt [semver]'1.1.0' -and $to -ge [semver]'1.1.0') {
+            $inserts+='Jump to Insert p. 20 · Mill · Down tube'
+        }
+    }
+    if ($inserts.Count) {
+        $expected=@('Jump to Insert p. 1 · Workshop packet','Jump to Insert p. 2 · Bench checklist')+$inserts
+        $null=Get-EditorControl $expected[-1] 30
         $isButton=[System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::Button)
         $buttons=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,$isButton)
         $changed=@($buttons | ForEach-Object {$_.Current.Name} | Where-Object {$_.StartsWith('Jump to Insert p.')})
-        $expected=@('Jump to Insert p. 1 · Workshop packet','Jump to Insert p. 2 · Bench checklist','Jump to Insert p. 20 · Mill · Down tube')
-        if (($changed -join '|') -ne ($expected -join '|')) {throw "Unexpected 1.1.0 replacement sheets $changed"}
-        Write-Output 'Only the cover, checklist and two-pass mill sheet need replacement.'
+        if (($changed -join '|') -ne ($expected -join '|')) {throw "Unexpected replacement sheets for $from to $to. Found $changed. Expected $expected."}
+        Write-Output "Verified $($changed.Count) replacement sheets for $from to $to."
     } else {
         $null=Get-EditorControl 'No sheets changed' 30
     }
@@ -101,6 +113,23 @@ if ($Step -eq 'Remember' -or $Step -eq 'Check') {
     Invoke-EditorButton 'Back to packet'
     Invoke-EditorButton 'Close'
     if ($Step -eq 'Remember') {return}
+}
+if ($Step -in 'Later','Startup') {
+    $from=[semver]($env:VD_PREVIOUS -replace '^Velodraft-','' -replace '-Windows-x64\.zip$','')
+    $null=Get-EditorControl "What’s new in $Value" 70
+    if ($from -ge [semver]'1.1.2') {$null=Get-EditorControl 'Velodraft update available'}
+    $null=Get-EditorControl 'Download & verify'
+    $null=Get-EditorControl 'Later'
+    if ($Step -eq 'Later') {
+        Invoke-EditorButton 'Later'
+        Start-Sleep -Milliseconds 1250
+        $button=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'Later')
+        if ($root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$button)) {throw 'Later did not dismiss the offer.'}
+    } else {
+        Invoke-EditorButton 'Download & verify'
+        Invoke-EditorButton 'Install & restart' 150
+    }
+    return
 }
 if ($Step -ne 'Install') {
     Invoke-EditorButton 'Settings'

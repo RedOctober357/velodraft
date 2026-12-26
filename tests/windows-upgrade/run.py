@@ -1,7 +1,7 @@
 """Opt-in release test. Exercise two signed Windows builds with the same live WebView2 profile.
 
-Usage: python tests/windows-upgrade/run.py PREVIOUS.zip NEW.zip [--online]
-Keep both matching .zip.sig files beside their ZIPs. Only --online requests the public feed.
+Usage: python tests/windows-upgrade/run.py PREVIOUS.zip NEW.zip [--online | --startup]
+Keep both matching .zip.sig files beside their ZIPs. Both flags use the public feed.
 """
 import argparse
 import io
@@ -90,7 +90,11 @@ def worker(name):
     temporary.mkdir()
     os.environ.update(TEMP=str(temporary), TMP=str(temporary), VELODRAFT_DATA_DIR=str(profile))
     os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = "--force-renderer-accessibility"
-    (profile / "settings.json").write_text('{"checkUpdates":false,"unit":"mm"}', "utf8")
+    startup = os.environ["VD_STARTUP"] == "1"
+    # Use the actual default for the automatic prompt. All other test paths
+    # disable background checks so they can exercise manual installation.
+    settings = '{"unit":"mm"}' if startup else '{"checkUpdates":false,"unit":"mm"}'
+    (profile / "settings.json").write_text(settings, "utf8")
     old, new = archive(previous, extract=True), archive(incoming)
     folder = root / "Velodraft"
     bike = root / "Trail – 29 & 32.velo"
@@ -100,17 +104,31 @@ def worker(name):
         with path.open("xb") as out:
             out.write(b"Personal data")
         keep[path] = path.read_bytes()
-    app = subprocess.Popen([folder / "Velodraft.exe", bike], cwd=folder, creationflags=subprocess.CREATE_NO_WINDOW)
+    def launch():
+        return subprocess.Popen([folder / "Velodraft.exe", bike], cwd=folder, creationflags=subprocess.CREATE_NO_WINDOW)
+
+    app = launch()
     try:
         (window, owner), = desktop.until(desktop.editors)
         assert owner == app.pid
+        if startup:
+            editor("Later", window, version)
         editor("Save", window)
         desktop.choose(owner, root / "Workshop.pdf")
         paper, = desktop.until(lambda: list(root.glob("*.pdf")))
         keep[paper] = paper.read_bytes()
         assert keep[paper].startswith(b"%PDF-")
         editor("Remember", window)
-        if os.environ["VD_ONLINE"] == "1":
+        if startup:
+            desktop.close()
+            assert app.wait(15) == 0
+            verify(folder, old)
+            assert not (profile / "App backups").exists() or not any((profile / "App backups").iterdir())
+            app = launch()
+            (window, owner), = desktop.until(desktop.editors)
+            assert owner == app.pid
+            editor("Startup", window, version)
+        elif os.environ["VD_ONLINE"] == "1":
             editor("Online", window, version)
         else:
             editor("Select", window)
@@ -161,14 +179,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("previous", type=Path)
     parser.add_argument("incoming", type=Path)
-    parser.add_argument("--online", action="store_true", help="Download via Check for updates and compare to NEW.zip")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--online", action="store_true", help="Download via Check for updates and compare to NEW.zip")
+    mode.add_argument("--startup", action="store_true", help="Dismiss an automatic offer, reopen and update from the next prompt (1.0.0 or later)")
     args = parser.parse_args()
     scratch = tempfile.TemporaryDirectory(prefix="VelodraftQA-")
     root = Path(scratch.name).resolve()
     try:
         previous = signed_copy(args.previous, root)
         incoming = signed_copy(args.incoming, root)
-        os.environ.update(VD_PREVIOUS=previous.name, VD_INCOMING=incoming.name, VD_ONLINE=str(int(args.online)))
+        if args.startup and "-rc." in previous.name:
+            parser.error("Use a stable release with startup checks for --startup.")
+        os.environ.update(VD_PREVIOUS=previous.name, VD_INCOMING=incoming.name,
+                          VD_ONLINE=str(int(args.online)), VD_STARTUP=str(int(args.startup)))
         desktop.launch(root, script)
     finally:
         release_scratch(scratch)

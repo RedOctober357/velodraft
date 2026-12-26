@@ -1,7 +1,7 @@
 import {LinkageArt} from './linkage/Art'
 import {StemArt} from './StemArt'
 import React,{memo} from 'react'
-import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds,type Rim} from './types'
+import {G,Style,V,TubeModel,Scene,Layers,ViewMode,activeIds} from './types'
 import {add,angle,clamp,dist,fmt,len,linePath,mid,mul,off,perp,polar,pt,rot,shade,sub,times,unit,vec,xy,O,along} from './math'
 import {seatCollar,SeatCollar} from './seatCollar'
 import {Brake,CableArt} from './cables/Art'
@@ -16,11 +16,12 @@ import {Logo,hasLogo,hasBadge} from './Decal'
 import {SideBadge} from './Badge'
 import {fittedSide,sideOrder} from './scene/side'
 import {RearParts,hasRearParts} from './RearParts'
-function TubeSurface({t,c,id,mark,selected,mode,onPick,trial}:{t:TubeModel,trial?:Rim,c:string,id:string,mark:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
+import type {HoodRim,PreviewEdges} from './scene/drawingHoods'
+function TubeSurface({t,c,id,mark,selected,mode,onPick,trial}:{t:TubeModel,trial?:HoodRim,c:string,id:string,mark:Style,selected?:boolean,mode:ViewMode,onPick?:(part:string)=>void}){
  const a=xy(t.a),b=xy(t.b),d=angle(sub(b,a)),v=unit(perp(sub(b,a))),av=mid(a,b)
  const height=Math.max(1,(t.stations[0].h+t.stations.at(-1)!.h)/2)
  const l=add(av,mul(v,-height*.5)),r=add(av,mul(v,height*.5))
- const preview=trial&&t.form_ok&&!t.rimA&&t.target_a==='hood'
+ const preview=trial&&t.form_ok&&!t.rimA&&(!t.target_a||t.target_a==='hood')
  const skin=fittedSide(preview?{...t,rimA:trial}:t)
  const outline=linePath(skin.outline,true)
  const ink=mode==='print', fade=mark.finish==='fade'&&!mark.paintTubes?.[t.id]&&!ink
@@ -65,8 +66,8 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick,trial}:{t:TubeModel,trial
    </g></>}
   {(['A','B'] as const).map(end=>{
     const b=end==='B',n=t.stations.length
-    if(b?!t.target_b||t.rimB:!t.target_a||t.rimA)return null
-    if(!b&&preview&&skin.a.length)return <path key={end} data-held-end={end} data-draft-hood={t.id} d={linePath(skin.a)} fill="none" stroke={ink?'#38475a':'#ad481a'} strokeWidth="1.35" strokeDasharray="3 1.5"><title>Draft hood · Check the landing in Hardware fit. Cutting remains on hold.</title></path>
+    if(b?!t.target_b||t.rimB:(!t.target_a&&!preview)||t.rimA)return null
+    if(!b&&preview&&skin.a.length)return <path key={end} data-held-end={end} data-draft-hood={t.id} data-hood-state={trial.kind} d={linePath(skin.a)} fill="none" stroke={ink?'#38475a':'#ad481a'} strokeWidth="1.35" strokeDasharray="3 1.5"><title>{trial.message} Cutting remains on hold.</title></path>
     const edge=[t.outlines[b?n-1:0],t.outlines[b?n:2*n-1]]
     return <path key={end} data-held-end={end} d={linePath(edge)} stroke={ink?'#38475a':'#B04A12'} strokeWidth={ink?2:3} strokeDasharray="4 2"><title>End {end} · Unresolved cut. Check Notching.</title></path>
   })}
@@ -262,7 +263,7 @@ function Extras({scene,axle}:{scene:Scene,axle:V}){
   })}
  </g>
 }
-export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',pick,crank,front:frontOverride,trial}:{scene:Scene,layers:Layers,mode:ViewMode,trial?:Record<string,Rim>,uid?:string,selected?:string,pick?:(key:string)=>void,crank?:number,front?:V}){
+export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',pick,crank,front:frontOverride,trial}:{scene:Scene,layers:Layers,mode:ViewMode,trial?:PreviewEdges,uid?:string,selected?:string,pick?:(key:string)=>void,crank?:number,front?:V}){
  const {s,doc}=scene,{p}=s,g=doc.design.g,k=doc.style
  const full=mode==='bike',ink=mode==='print'
  const collar=full&&layers.cockpit?seatCollar(scene):null

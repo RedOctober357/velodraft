@@ -3,7 +3,7 @@ import {ArrowRightLeft,Check,Cylinder,Download,FileText,Settings2,SlidersHorizon
 import {useV} from './studio'
 import {Button,ModalBox,Hint,Metric,Stat,Switch,NumberBox,Select,Segment,Section} from './Controls'
 import {useShopCuts} from './Notching'
-import {SlayerOptions,SlayerPlan,slayerReadout,defaults,slayerName,size,frameRise,sense,rear,xword} from './slayer'
+import {SlayerOptions,SlayerPlan,slayerReadout,fixtureSettings,slayerName,size,frameRise,sense,rear,xword} from './slayer'
 import {slayerDrawing,slayerLines,slayerSheet} from './print/slayer'
 import {PrintCtx} from './print/draft'
 import {SheetPreview} from './print/svg'
@@ -69,10 +69,10 @@ type Side=SlayerPlan['sides'][number]
 export function SlayerDialog(){
  const v=useV(),{prefs:{shop,print}}=v
  const [pair,choose]=useState(v.stay.startsWith('ss')?'ss':'cs')
- const [end,cut]=useState('B'),tips=end==='A'
+ const [end,cut]=useState<string>(v.page==='Notching'?v.end:'B'),tips=end==='A'
  const [busy,setBusy]=useState(false)
  const ctx={...v.data,shop,print}
- const cfg=shop.slayer??defaults,plans=useShopCuts()?.slayer
+ const cfg=fixtureSettings(shop),plans=useShopCuts()?.slayer
  const p=plans?.find(t=>t.pair===pair)
  const patch=(m:Partial<SlayerOptions>,reset=false)=>v.setShop({slayer:{...cfg,...m,...(reset?{confirmed:false}:{})}})
  const tilt=pair==='ss'&&!tips

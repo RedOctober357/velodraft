@@ -3,6 +3,7 @@ import {ArrowDownToLine,ArrowLeftRight,ArrowRight,Box,CircleDot,Crosshair,Layers
 import {Button,IconButton,Metric,Select,Switch,NumberBox,Stat,Hint,Segment} from './Controls'
 import {useV} from './studio'
 import {useHoodPreview} from './useHoodPreview'
+import type {HoodDrawing} from './scene/drawingHoods'
 import {DropoutArt,YokeArt} from './RearArtwork'
 import {yokeArm} from './scene/yokeBody'
 import {dropoutBody} from './scene/dropoutBody'
@@ -50,7 +51,7 @@ const RearContext=React.memo(function RearContext({scene,plan,chain}:{scene:Scen
  </g>
 })
 
-function Projection({scene,cut,view,go,both,onSide,showTire}:{scene:Scene,cut:Slice,view:ViewLeft,go:(n:number)=>void,both:boolean,onSide:(id:string)=>void,showTire:boolean}){
+function Projection({scene,preview,cut,view,go,both,showTire}:{scene:Scene,preview:HoodDrawing,cut:Slice,view:ViewLeft,go:(n:number)=>void,both:boolean,showTire:boolean}){
  const {s,doc}=scene,{g}=doc.design,{p,m,tubes}=s
  const {pair,x}=cut
  const plan=view==='plan',color=plan?soft:dark
@@ -58,8 +59,8 @@ function Projection({scene,cut,view,go,both,onSide,showTire}:{scene:Scene,cut:Sl
  const ref=useRef<SVGSVGElement>(null)
  const keys=both?[pair==='cs'?'ss':'cs',pair]:[pair]
  const ids=keys.flatMap(q=>[q+'L',q])
- const trial=useHoodPreview(scene)
- const parts=useMemo(()=>ids.map(id=>({id,...projectedTube(tubes[id],view,tubes[id].rimA||trial[id])})),[s,both,pair,view,trial])
+ const {edges:trial,unresolved}=preview
+ const parts=useMemo(()=>ids.map(id=>({id,...projectedTube(tubes[id],view,tubes[id].rimA||trial[id],tubes[id].rimB)})),[s,both,pair,view,trial])
  const surface=parts.flatMap(o=>o.outline)
  const minX=Math.min(p.rear.x-48,...surface.map(q=>q.x-9)),maxX=Math.max(31,...surface.map(q=>q.x+7))
  const half=Math.max(95,g.hubWidth/2+40,...(doc.design.hoods||[]).map(h=>g.hubWidth/2+h.inner+h.width+10),...surface.map(v=>Math.abs(v.y)+10))
@@ -101,11 +102,13 @@ function Projection({scene,cut,view,go,both,onSide,showTire}:{scene:Scene,cut:Sl
      const a=project(tube.a),b=project(tube.b),w=doc.design.tubes[id].h
      return plan?<line key={id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={soft} strokeWidth={w}/>:<circle key={id} cx={a.x} cy={a.y} r={w/2} fill={soft}/>
    })}
-   {parts.map(({id,axis,outline,cut})=>{
+   {parts.map(({id,axis,outline,cut,rawA})=>{
       const t=tubes[id],selected=id.startsWith(pair),left=id.endsWith('L'),i=chooseSide(left),col=t.form_ok?ink[i]:hot
-      return <g key={id} opacity={selected?1:.41}>
+      const draft=!t.rimA&&trial[id]
+      return <g key={id} data-installed-stay={id} opacity={selected?1:.41}>
         <path d={linePath(outline,true)} fill={fill[i]} stroke={col} strokeWidth={.95} strokeDasharray={!selected?'4 2':undefined} fillOpacity=".85"/>
-        {cut&&trial[id]&&<path data-draft-hood={id} d={linePath(cut)} stroke="#ac4919" strokeWidth="1.2" strokeDasharray="3 1.5" fill="none"><title>Draft hood · check the actual flange</title></path>}
+        {cut&&draft&&<path data-draft-hood={id} data-hood-state={draft.kind} d={linePath(cut)} stroke={draft.kind==='limited'?'#bd3321':'#ac4919'} strokeWidth="1.2" strokeDasharray="3 1.5" fill="none"><title>{draft.message} Cutting remains on hold.</title></path>}
+        {rawA&&unresolved[id]&&<path data-unresolved-hood={id} d={linePath(rawA)} stroke="#bd3321" strokeWidth="1.5" strokeDasharray="2 1" fill="none"><title>{unresolved[id]}</title></path>}
         <path d={linePath(axis)} fill="none" stroke={col} strokeWidth=".55" strokeDasharray="6 2 1 2"/>
         {selected&&t.bends.flatMap((b,j)=>[b.start,b.end].map((v,k)=>{
            const a=project(v)
@@ -180,6 +183,12 @@ export function RearView(){
  const current=stops.findIndex(a=>Math.abs(a[1]-at)<.001)
  const over=middle!=null&&Math.abs(middle)>=.005?(middle>0?'drive':'left'):'center'
  const z=(n:number|null)=>n==null?'—':fmt(n,2)
+ const preview=useHoodPreview(v.data)
+ const {edges:trial,unresolved}=preview
+ const other=pair==='cs'?'ss':'cs'
+ const shown=[stay,stay===pair?pair+'L':pair,...both?[other,other+'L']:[]]
+ const review=shown.find(id=>unresolved[id]&&s.tubes[id].form_ok)||shown.find(id=>trial[id]?.kind==='limited')
+    ||shown.find(id=>trial[id]?.kind==='reference')||shown.find(id=>trial[id])
  const toExport=(kind:string)=>{v.setSub(kind);v.setModal('export')}
  return <div className="shopdeck rearDeck">
    <div className="shopmetrics">
@@ -201,7 +210,7 @@ export function RearView(){
      <div className="probeViews">
       <div className="tubeProjection">
        <div className="viewText"><MoveHorizontal size={15}/>{projection==='plan'?'From above':'From drive side'} · drag the cut line</div>
-       <Projection scene={v.data} cut={cut} go={go} view={projection} onSide={v.setStay} both={both} showTire={showTire}/>
+       <Projection scene={v.data} preview={preview} cut={cut} go={go} view={projection} both={both} showTire={showTire}/>
       </div>
       <div className="probeCut">
        <div className="viewText"><ScanLine size={15}/> Section · looking forward</div>
@@ -216,6 +225,14 @@ export function RearView(){
      </div>
      <div className="probeShortcuts">{stops.map(([name,n],i)=><button key={i} onClick={()=>go(n)} className={current===i?'active':''}>{name}</button>)}</div>
    </section>
+   {review&&<div className="hoodReview">
+     <TriangleAlert size={15}/>
+     <span>{unresolved[review]?shopName(review)+' · Uncut end. '+unresolved[review]:
+        trial[review]?.kind==='limited'?shopName(review)+' · '+trial[review]?.message:
+        trial[review]?.kind==='reference'?shopName(review)+' · Preset hood only. Measure the flange before cutting.':
+        'Dashed miters are drafts. Check the flange before cutting.'}</span>
+     <button className="linkBtn" onClick={()=>{v.setStay(review);v.setEnd('A');v.setModal('hardwareFit')}}>Check landing <ArrowRight size={14}/></button>
+   </div>}
    {blocked&&<Hint warning>At least one stay is unresolved. Clear bend errors before using these dimensions.</Hint>}
    <section className="shopcard probeData">
     <table className="table">

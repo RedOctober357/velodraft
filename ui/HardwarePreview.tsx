@@ -1,12 +1,13 @@
-import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
+import React,{useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {Box,X} from 'lucide-react'
-import type {Pattern,Scene,V} from './types'
+import type {Scene,V} from './types'
 import {pt,compact,add,mul} from './math'
 import {IconButton,Segment,Button,Switch} from './Controls'
 import {DropoutArt,YokeArt} from './RearArtwork'
-import {rpc} from './bridge'
-import {trialContour,visualContour} from './scene/stayHardware'
+import {useDrawingPatterns} from './useHoodPreview'
+import {referenceHood} from './scene/drawingHoods'
+import {limitedContour,trialContour,visualContour} from './scene/stayHardware'
 import {Shell,member,turn} from './scene/model'
 import {viewCamera,viewBasis,type Viewpoint} from './scene/assembly'
 import {Viewer} from './scene/Viewer'
@@ -25,23 +26,15 @@ function Inspect({scene,item,slot,close}:Props&{close:()=>void}){
  const [left,side]=useState(false),[pose,look]=useState<Viewpoint>('orbit'),[fitted,show]=useState(()=>!allowsInserts(item)||!!findPair(scene.doc.hardware.choices?.insert))
  const body=useMemo(()=>yoke?undefined:dropoutBody(scene,left),[scene,left,yoke])
  const [stays,attach]=useState(false)
- const [cut,setCut]=useState<{scene:Scene,patterns:Pattern[]}>()
- useEffect(()=>{
-    if(yoke||!stays||cut?.scene===scene)return
-    let live=true
-    rpc<Pattern[]>('patterns',{design:scene.doc.design})
-      .then(patterns=>{if(live)setCut({scene,patterns})})
-      .catch(()=>{if(live)setCut({scene,patterns:[]})})
-    return ()=>{live=false}
- },[yoke,stays,scene,cut])
+ const cuts=useDrawingPatterns(scene,!yoke&&stays)
  const ends=useMemo(()=>yoke?scene.doc.design.g.yokeDs?['cs']:['cs','csL']:body?.ids||[],[scene,yoke,body])
- const patterns=useMemo(()=>cut?.scene===scene?cut.patterns.filter(p=>ends.includes(p.id)&&p.end==='A'):undefined,[cut,scene,ends])
+ const patterns=useMemo(()=>cuts?.filter(p=>ends.includes(p.id)&&p.end==='A'),[cuts,ends])
  const tooLong=ends.reduce((max,id)=>Math.max(max,scene.s.tubes[id]?.overrun||0),0)
  const invalid=ends.some(id=>!scene.s.tubes[id]?.form_ok)
  const hood=!!body?.pads.length
  const prompt=tooLong>1e-5?'Bend overrun · '+compact(tooLong,1)+' mm':invalid?'Check the bend layout':
     !yoke&&hood?(!patterns?'Checking the cuts…':patterns.length<ends.length||patterns.some(p=>p.issue&&!trialContour(p))?'Unresolved cuts shown square':
-     patterns.some(trialContour)?'Draft miter preview':'Solved cuts'):'Stay ends'
+     patterns.some(limitedContour)?'Check flange margins · cut held':patterns.some(p=>referenceHood(scene.doc.design,p))?'Preset hood · verify fit':patterns.some(trialContour)?'Draft miter preview':'Solved cuts'):'Stay ends'
  const parts=useMemo(()=>{
    const shell=new Shell()
    if(yoke)yokeMesh(shell,scene,()=>true,true)
@@ -93,7 +86,7 @@ function Inspect({scene,item,slot,close}:Props&{close:()=>void}){
        <Viewer camera={camera} parts={parts} orientation={[slot,item.id,left,pose,fitted,stays].join('/')} label="Hardware model"/>
        <div className="brTag">{yoke?item.single?'Drive side only':'Both chainstays':!body?.slide?'Axle bore Ø'+compact(scene.doc.design.g.rearAxle)+' mm':
          fitted&&id?id+' · '+(left?body.pair?.brake:body.pair?.drive):fitted?allowsInserts(item)?'Custom insert · example':'Insert fitted':'Body only'}</div>
-       {stays&&<div className="brHint" data-warning={invalid||prompt.startsWith('Unresolved')}>{prompt}</div>}
+       {stays&&<div className="brHint" data-warning={invalid||prompt.startsWith('Unresolved')||patterns?.some(limitedContour)}>{prompt}</div>}
      </div>
      <footer><div><strong>{replaced?'A placed model overrides the preset on the bike.':'Illustrated model'}</strong>
        <div>{stays&&invalid?'Orange marks unresolved bends. Review the stay shape in Frame.':stays?'Blue shows the chainstays. '+(yoke?'':'Green shows the seatstays. ')+'Check fit on the actual part.':'Check the actual part in Hardware fit before cutting. This preview does not change your drawing.'}</div></div>

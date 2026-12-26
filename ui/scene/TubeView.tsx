@@ -11,9 +11,10 @@ import {Shell,member,section,axisCamera,color} from './model'
 import {flangeMesh} from './flange'
 import {annulus} from './parts'
 import {referenceAt,referenceChunk} from './reference'
-import {atJoint,coupling,locateHood,tubeTone,trialContour,visualContour} from './stayHardware'
+import {atJoint,coupling,locateHood,tubeTone,limitedContour,trialContour,visualContour} from './stayHardware'
 import {viewCamera} from './assembly'
 import {Viewer} from './Viewer'
+import {referenceHood} from './drawingHoods'
 import type {Texture} from './render'
 
 type View='whole'|'A'|'B'
@@ -26,8 +27,9 @@ export function TubeView({scene,id,patterns,texture,exit,initialReceiver=false,i
  const rim=b?m.rimB:m.rimA,target=b?m.target_b:m.target_a
  const p=patterns?.find(q=>q.id===id&&q.end===end)
  const f=atJoint(s,id,end)
- const hood=!all&&!b&&doc.design.hoods?.find(h=>h.id===id)
- const blocked=!!(!all&&target&&!rim||f?.holds.length)
+ const preset=p&&referenceHood(doc.design,p)
+ const hood=!all&&!b&&(doc.design.hoods?.find(h=>h.id===id)||p?.hood?.spec)
+ const blocked=!!(!all&&(target||hood)&&!rim||f?.holds.length)
  const model=referenceAt(scene,id,end)
  const receiver=!!model||!!f||!!hood||!!(!all&&rim&&p&&!p.issue)
  const actual=!!(model&&joint&&(mode==='model'||!f&&!hood))
@@ -73,7 +75,7 @@ export function TubeView({scene,id,patterns,texture,exit,initialReceiver=false,i
     <div className="modelViewport" data-testid="isolated-tube">
       <Viewer parts={parts} camera={camera} orientation={id+end+v.zoomReset+mode+joint} label="Isolated tube" markers={all?[{at:m.a,text:'A · '+ends[0],dy:32},{at:m.b,text:'B · '+ends[1],dy:-32}]:[]}/>
       <div className="viewStamp"><Box size={15}/>{shopName(id)}
-       {!all&&<b>{end} · {p&&trialContour(p)?'Draft preview':blocked?'On hold':f?f.spec.kind==='plug'?'Over plug':'Into socket':rim?'Fitted edge':'No cut assigned'}</b>}
+       {!all&&<b>{end} · {p&&limitedContour(p)?'Check flange':p&&trialContour(p)?preset?'Preset preview':'Draft preview':blocked?'On hold':f?f.spec.kind==='plug'?'Over plug':'Into socket':rim?'Fitted edge':'No cut assigned'}</b>}
       </div>
       <div className="viewFlags">
        {(!m.form_ok||blocked||all&&!m.pattern_ok)&&<button onClick={()=>v.setModal('issues')}><TriangleAlert size={14}/>Review issues</button>}
@@ -83,7 +85,7 @@ export function TubeView({scene,id,patterns,texture,exit,initialReceiver=false,i
     </div>
     <div className="spatialDesc">
       <Button kind="subtle" onClick={back}>2D drawing</Button>
-      <span>{all?'Select an end to look at its actual cut.':p&&trialContour(p)?'Draft miter preview · confirm the actual hood dimensions before making a cut.':actual?'Imported model · check position against the measured interfaces. Reference only.':f?(blocked?'On hold · ':'')+(pull?'Separated for inspection · ':'')+fmt(f.engagement,2)+' mm engagement · '+fmt(f.spec.gap,2)+' mm stop gap'+(f.clearance==null?'':' · '+fmt(f.clearance,3)+' mm on diameter')+(f.spec.kind==='socket'&&!f.spec.wall?' · Wall unknown':''):blocked?'Cut unresolved. Square end shown for reference.':rim?'Tip to root '+fmt(rim.hi-(b?m.trim_b:m.trim_a),2)+' mm · Check the wrap for cutting.':'No miter modeled at this end.'}</span>
+      <span>{all?'Select an end to look at its actual cut.':p&&limitedContour(p)?p.issue:p&&trialContour(p)?preset?'Preset hood only. Measure and confirm the landing before cutting.':'Draft miter preview · confirm the actual hood dimensions before making a cut.':actual?'Imported model · check position against the measured interfaces. Reference only.':f?(blocked?'On hold · ':'')+(pull?'Separated for inspection · ':'')+fmt(f.engagement,2)+' mm engagement · '+fmt(f.spec.gap,2)+' mm stop gap'+(f.clearance==null?'':' · '+fmt(f.clearance,3)+' mm on diameter')+(f.spec.kind==='socket'&&!f.spec.wall?' · Wall unknown':''):blocked?'Cut unresolved. Square end shown for reference.':rim?'Tip to root '+fmt(rim.hi-(b?m.trim_b:m.trim_a),2)+' mm · Check the wrap for cutting.':'No miter modeled at this end.'}</span>
     </div>
  </>
 }

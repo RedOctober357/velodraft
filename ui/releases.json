@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.1.2",
+    "title": "Startup updates, Stays and hood miters",
+    "changes": [
+      "A pop-up shows what’s new when a newer release is available at startup. Choose Later to dismiss it for this session or Download & verify to start the download. Restart when ready.",
+      "Find Stays directly below Frame in Design. Search and the collapsed sidebar take you to the same tools.",
+      "Open Stays → Installed and choose Side or Top. The tube outlines follow solved miters at both ends. Older sliding dropouts can show a dashed preset hood without changing your bike.",
+      "Choose Check landing to open Hardware fit on the flagged stay and side. Red dashes warn when a footprint runs off the flange or the cutter misses part of the tube.",
+      "Paper wraps respect A only and B only. A missing notch can no longer print the opposite end. Group selections list excluded ends, and each single-end wrap names the end to use.",
+      "Cobra Stay Slayer follows the end chosen in Notching. Its setup pages show the solved stay outlines, shaded saw travel and the same cutter size as the mill sheet."
+    ],
+    "print": "Check older single-end wraps against the printed tube and joint. Reprint if wrong or unclear. Refresh Stay Slayer sheets for the updated diagrams and saw labels. Preset and draft curves do not release cuts. Verify both flanges on the actual parts.",
+    "date": "2026-12-26"
+  },
+  {
     "version": "1.1.1",
     "title": "Inspect rear hardware in 2D and 3D",
     "changes": [

@@ -21,6 +21,17 @@
 .updateChanges ul{overflow-y:auto;max-height:clamp(96px,21vh,196px);margin:0;padding:0 8px 0 19px;font-size:13px;overflow-wrap:anywhere}
 .updateChanges li+li{margin-top:6px}
 .updateChanges li::marker{color:var(--blue)}
+.updatePrompt .updateNotice{align-items:center;background:var(--tint)}
+.updatePrompt .updateNotice h3{margin:0 0 1px;font-size:17px;font-variant-numeric:tabular-nums}
+/* Keep the buttons in view and use just one scroll area for long notes. */
+.updatePrompt .updateChanges ul{max-height:none;overflow:visible}
+.updatePrompt .updateChanges ul:focus-visible{outline-offset:2px;border-radius:3px}
+@media(max-height:730px){
+ .updatePrompt .modalHead,.updatePrompt .modalFoot{padding-block:10px}
+ .updatePrompt .updateSteps{padding-block:14px;gap:12px}
+ .updatePrompt .updateNotice{padding:11px}
+}
+.updatePrompt .switchrow{border-top:1px solid var(--stroke);padding-top:14px}
 .updateSteps>.switchrow{text-align:left;gap:12px}
 .updateSteps>.switchrow small{white-space:normal}
 @media(max-height:700px){.updateSteps{gap:12px}.updateNotice{padding:12px}}

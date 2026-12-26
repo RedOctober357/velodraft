@@ -2,6 +2,8 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
+**1.1.2, December 26, 2026.** The [startup pop-up](updates.md#see-what-changed-at-startup) shows the changes in a newer release and lets you defer it until the next launch. **Stays** now sits directly below **Frame** in Design. The [installed stay view](rear-hardware.md#check-the-stay-landing) shows solved miters at both ends and opens Hardware fit for a flagged dropout landing. [Single-end wraps](rear-hardware.md#print-the-correct-miter) honor the requested end. The Stay Slayer setup carries over the end selected in Notching.
+
 **1.1.1, December 26, 2026.** [Rear hardware inspection](rear-hardware.md#inspect-the-junction) adds 2D and 3D preset bodies, a rotating close-up with stays and inserts, installed projections and direct access to bend adjustment.
 
 **1.1.0, December 26, 2026.** This update adds [direct page search](drawing-studio.md#find-the-familiar-tools), [riding setups](frame-setups.md), [grouped bodies, inserts and yokes](rear-hardware.md) and [Shop floor](shop-floor.md). The six work areas below are included in the stable Windows release. The steps under “Next” are proposed work. No release date is assigned. Separate [engineering notes](linkage-design.md) track the six stages of the suspension project itself.

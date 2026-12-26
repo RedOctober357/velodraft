@@ -65,10 +65,10 @@ export function Wrap({cut,dev}:{cut:CutView,dev:Development|null}){
    }
    return q
  },[pats,tube,dev,doc.name,selected])
- if(!art)return <Hint warning>{wrapIssue(p)}</Hint>
+ if(!art||!dev&&wrapIssue(p))return <Hint warning>End {p.end} excluded. {wrapIssue(p)}</Hint>
  return <>
    <div className={'shopcard flatwrap'+(dev?' longwrap':'')}>
-    <div className="runTitle"><h3>{dev?'Full-length wrap':continuous(pats,tube)?'One-piece template':'Paper template'}</h3><span>Print 1:1 · screen preview to fit</span><span className="grow"/>
+    <div className="runTitle"><h3>{dev?'Full-length wrap':good.length===1?'Paper template · End '+good[0].end+' only':continuous(pats,tube)?'One-piece template':'Paper template'}</h3><span>Print 1:1 · screen preview to fit</span><span className="grow"/>
     <IconButton title="Zoom in on wrap" icon={ZoomIn} onClick={()=>zoom(clamp(factor+.3,1,3.5))}/>
     <IconButton title="Zoom out of wrap" icon={ZoomOut} onClick={()=>zoom(clamp(factor-.3,1,3.5))}/>
     <IconButton title="Fit both wraps" icon={Maximize2} onClick={()=>zoom(1)}/></div>
@@ -76,7 +76,7 @@ export function Wrap({cut,dev}:{cut:CutView,dev:Development|null}){
      <div style={{width:(factor*100)+'%',height:(factor*100)+'%'}}><SheetPreview sheet={art}/></div>
     </div>
    </div>
-   {pats.some(wrapIssue)&&<Hint warning>Only valid ends are shown. Review the unavailable end in the inspector.</Hint>}
+   {pats.filter(wrapIssue).map(q=><Hint key={q.end} warning>End {q.end} excluded. {wrapIssue(q)}</Hint>)}
    {dev?<FullKey d={dev} active={selected?.name} pick={set}/>:<div className="shopcard axisNote"><ArrowRightLeft size={17}/><span>Cut along the contour. The numbered end on the paper must point toward the matching joint on the bike.</span>
     {good.length===2&&<div className="axisRead">Finished tip to tip <b>{fmt(finishedLength(tube,pats),2)} mm</b></div>}</div>}
  </>

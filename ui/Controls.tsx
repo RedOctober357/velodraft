@@ -101,10 +101,21 @@ export function Stat({label,n,u='mm',warn=false,d=1}:{label:string,n:number|stri
  const imperial=prefs.unit==='in'&&u==='mm'
  return <div className={'stat'+(warn?' warn':'')}><span>{label}</span><b>{typeof n==='number'?(n===999?'—':fmt(n/(imperial?25.4:1),d+(imperial?2:0))):n}<small>{n===999?'':imperial?'in':u}</small></b></div>
 }
-export function ModalBox({title,children,foot,wide=false,small=false,close,x=true,tag,extra=''}:{title:string,children:ReactNode,foot?:ReactNode,wide?:boolean,small?:boolean,close?:()=>void,x?:boolean,tag?:string,extra?:string}){
+function cycleDialogTab(e:React.KeyboardEvent<HTMLDivElement>){
+ if(e.key!=='Tab')return
+ const target=e.currentTarget
+ const tabs=Array.from(target.querySelectorAll<HTMLElement>('button,input,textarea,select,a[href],[tabindex]'))
+   .filter(el=>el.tabIndex>=0&&!el.matches(':disabled')&&el.getClientRects().length>0)
+ const first=tabs[0],last=tabs.at(-1)
+ if(!first||!last||e.target!==(e.shiftKey?first:last))return
+ e.preventDefault()
+ const next=e.shiftKey?last:first
+ next.focus()
+}
+export function ModalBox({title,children,foot,wide=false,small=false,close,x=true,tag,extra='',cycleTab=false}:{title:string,children:ReactNode,foot?:ReactNode,wide?:boolean,small?:boolean,close?:()=>void,x?:boolean,tag?:string,extra?:string,cycleTab?:boolean}){
  const {dismiss}=useV()
  const done=close??dismiss
- return <div className="scrim" onMouseDown={e=>{if(e.target===e.currentTarget&&x)done()}}><div className={`modal ${wide?'wide':''} ${small?'small':''} ${extra}`} role="dialog" aria-modal="true" aria-label={title}>
+ return <div className="scrim" onMouseDown={e=>{if(e.target===e.currentTarget&&x)done()}}><div className={`modal ${wide?'wide':''} ${small?'small':''} ${extra}`} role="dialog" aria-modal="true" aria-label={title} onKeyDown={cycleTab?cycleDialogTab:undefined}>
   <div className="modalHead"><div>{tag&&<div className="overline">{tag}</div>}<h2>{title}</h2></div>{x&&<IconButton title="Close" icon={X} onClick={done}/>}</div>
   <div className="modalBody">{children}</div>{foot&&<div className="modalFoot">{foot}</div>}
  </div></div>

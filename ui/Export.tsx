@@ -7,7 +7,7 @@ import {byFile,issueCards} from './floor/cards'
 import {journal} from './bench'
 import {rememberPacket} from './packetHistory'
 import {History} from 'lucide-react'
-import {wrapIssue} from './endStock'
+import {wrapSelection} from './print/wraps'
 import {movingGuide} from './bridge'
 import {guideArchive} from './guideKit'
 import {kitSummary} from './print/guides'
@@ -19,7 +19,7 @@ import {useSchedule,FeedSettings} from './Bends'
 import {rpc,saveOutput,errorText,guideFiles} from './bridge'
 import {pdfFile} from './print/pdf'
 import {sheetSvg,SheetPreview} from './print/svg'
-import {produce,Layout,jobs,Job,eligible,Batch} from './print/book'
+import {produce,Layout,jobs,Job,eligible,gather,needsNotch,Batch} from './print/book'
 import {StayPair,trialStation,stationMax} from './rear'
 import {tileLabel} from './print/tile'
 import {Button,IconButton,Segment,Switch,NumberBox,Select,ModalBox,Section,Stat,Hint} from './Controls'
@@ -105,7 +105,8 @@ export function Export(){
  const first=(Object.keys(jobs).includes(requested)&&allowed(requested)?requested:'Design') as Job
  const pick=(kind:Job)=>kind==='Hardware'||kind==='HardwareFull'?'all':kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
  const activePair=v.stay.slice(0,2) as StayPair
- const [opt,change]=useState<Layout>({kind:first,armMode:first==='Arms'&&tubePick==='guides'?'guides':undefined,armPick:first==='Arms'?expectedId:undefined,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:first==='Pack'&&tubePick==='rockers'?rockerJob:first==='Pack'&&tubePick==='fork'?forkJob:first==='Pack'&&tubePick==='stay'?stayJob:first==='Pack'&&tubePick==='mill'?millJob:{...packDefault,...prefs.packet},id:first==='Pack'?v.notch:tubePick||pick(first),mode:'both',end:v.end,record:true,onlyRecord:false,both:true,notch:false})
+ const wrapEnd=first==='Wrap'&&(expectedId==='A'||expectedId==='B')?expectedId:undefined
+ const [opt,change]=useState<Layout>({kind:first,armMode:first==='Arms'&&tubePick==='guides'?'guides':undefined,armPick:first==='Arms'?expectedId:undefined,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:first==='Pack'&&tubePick==='rockers'?rockerJob:first==='Pack'&&tubePick==='fork'?forkJob:first==='Pack'&&tubePick==='stay'?stayJob:first==='Pack'&&tubePick==='mill'?millJob:{...packDefault,...prefs.packet},id:first==='Pack'?v.notch:tubePick||pick(first),mode:'both',end:wrapEnd??v.end,record:true,onlyRecord:false,both:!wrapEnd,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  // Saving a named preset changes preferences without changing any sheets.
  const ctx=useMemo<Batch>(()=>({...v.data,shop,print,motion,rack:prefs.stockRack,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,motion,prefs.stockRack,pats,runs,cuts])
@@ -121,11 +122,11 @@ export function Export(){
  const options=eligible(ctx,kind)
  const multi:[string,string][]=kind==='Hardware'||kind==='HardwareFull'?[['all','All hardware ends']]:kind==='Bridges'?[['all','All bridges']]:[...(kind==='Stays'?[['stays','Both drive-side stays']]:[['main','Front triangle']]) as [string,string][],['all',kind==='Stays'?'All four stays':'All tubes']]
  const targets=[...options.map(k=>[k,names(k)] as [string,string]),...kind==='Sleeve'?[]:multi,...options.some(k=>k.startsWith('f'))&&kind!=='Sleeve'?[['fork','Fork only'] as [string,string]]:[],...!s.motion&&['Guides','Notching','Contacts','Wrap'].includes(kind)?[['stays','Rear triangle'] as [string,string]]:[]]
- const current=targets.some(t=>t[0]===id)?id:options[0]
+ const current=targets.some(t=>t[0]===id)?id:needsNotch(kind)?'':options[0]
  const {pages,error}=useMemo<{pages:Sheet[],error:string}>(()=>{
    if(s.motion&&!motion&&(kind==='Suspension'||kind==='Board'||kind==='Rockers'||kind==='Arms'||kind==='Pack'&&(doc.design.linkage?.hardware.members&&(pack.moving!==false||pack.movingFull||pack.movingWraps||pack.movingMarks||pack.movingGuides)||pack.pivotBoard||pack.gaps!==false||s.motion.rockers?.length&&(pack.rockers!==false||pack.rockerFull))))return {pages:[],error:motionError||''}
    if((['Hardware','HardwareFull','Slayer','Pack','Wrap','Sleeve','Notching','Contacts','Guides'].includes(kind)&&!pats)||(['Pack','Stays','Bends','Strips','Cut','Stock','Rack','Guides','Fork'].includes(kind)&&options.length&&!Object.keys(runs).length))return {pages:[],error:''}
-   try{const pages=produce(ctx,kind==='Sleeve'?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
+   try{const pages=produce(ctx,needsNotch(kind)?{...opt,id:current}:opt);return {pages,error:pages.length?'':'This selection has no printable sheets.'}}catch(e){return {pages:[],error:errorText(e)}}
  },[ctx,opt,current,motionError])
  const [calibrating,calibrate]=useState(false)
  const [comparing,compare]=useState(first==='Pack'&&tubePick==='changes')
@@ -205,7 +206,9 @@ export function Export(){
     preserve(ref);updatePack(settings.pack);paper(settings.print);omit(undefined)
    }}/>
  const preparing=kind==='Pack'&&pages.length>1&&!skip.size&&!proof&&!proofIssue
- const endOptions=pats?.filter(p=>p.id===current)||[]
+ const wrapIds=kind==='Wrap'&&pats?gather(ctx,kind,current):[]
+ const selection=wrapSelection(pats||[],wrapIds,opt.both,opt.end)
+ const singleWrap=wrapIds.length===1&&selection.rows[0]?.valid.length===1?selection.rows[0].valid[0]:undefined
  return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
   <Button className={'proofButton'+(profile.warn?' check':'')} icon={profile.warn?AlertCircle:Settings2} title={profile.detail} aria-label="Printer profiles" disabled={!!busy} onClick={showProfile}><span>{profile.short}</span></Button>
   <span className="minor">{one&&pages.length>1?'Sheet '+(index+1)+' only':skip.size?selected.length+' of '+pages.length+' sheets':pages.length?pages.length+(pages.length===1?' sheet':' sheets'):''}{tiled?'  ·  Print at actual size':''}</span><div className="grow"/>
@@ -226,7 +229,7 @@ export function Export(){
     {['Notching','Wrap','Sleeve','Guides'].includes(kind)&&<Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:millJob})}>Mill and wraps packet</Button>}
     <Section name="Drawing">
      <Select value={kind} set={k=>set({kind:k as Job,id:pick(k as Job),frame:initialFrame(k as Job)})} options={jobOptions} aria="Drawing type"/>
-     {usesTubes&&!!options.length&&<Select value={current||''} set={id=>set({id})} options={targets} aria="Tubes to print"/>}
+     {usesTubes&&!!options.length&&<Select value={current||''} set={id=>set({id})} options={current?targets:[['','Choose a notched tube'],...targets]} aria="Tubes to print"/>}
      {(kind==='Design'||kind==='Full')&&<>
        <Select label="View" inline value={frame.view} set={view=>updateFrame({view:view as FrameView})} options={[['bike','Bicycle'],['frame','Frame only'],['triangle','Main triangle'],['rider','With rider']]}/>
        <Switch label="Centerlines" value={frame.centers} set={centers=>updateFrame({centers})}/>
@@ -296,10 +299,13 @@ export function Export(){
       <Segment label="Angle display" value={shop.angle} onChange={angle=>v.setShop({angle})} options={[['included','Included'],['off','Off square']]}/>
       <Switch label="Include paper wraps" value={opt.notch} set={notch=>set({notch})}/>
      </>}
-     {(kind==='Wrap'||kind==='Sleeve')&&<Switch label="Full-length wrap" value={kind==='Sleeve'} set={full=>set({kind:full?'Sleeve':'Wrap',id:options.includes(current)?current:options[0],both:true})}/>}
+     {(kind==='Wrap'||kind==='Sleeve')&&<Switch label="Full-length wrap" value={kind==='Sleeve'} set={full=>set({kind:full?'Sleeve':'Wrap',id:options.includes(current)?current:'',both:true})}/>}
      {kind==='Sleeve'&&<Hint>For straight, constant sections. Match the crosses before trimming. Measure the finished length from the longest tip at each end.</Hint>}
-     {kind==='Wrap'&&endOptions.length>1&&<Segment label="End selection" value={opt.both?'both':opt.end} onChange={q=>set({both:q==='both',end:q==='B'?'B':'A'})} options={[['both','Both ends'],['A','A only'],['B','B only']]}/>}
-     {kind==='Wrap'&&pats?.some(p=>wrapIssue(p)&&(id==='all'||p.id===current))&&<Hint warning>A joint needs review. Only verified ends can be printed.</Hint>}
+     {kind==='Wrap'&&!!wrapIds.length&&<Segment label="End selection" value={opt.both?'both':opt.end} onChange={q=>set({both:q==='both',end:q==='B'?'B':'A'})} options={[['both','Both ends'],['A','A only'],['B','B only']]}/>}
+     {singleWrap&&<Hint>This sheet shows end {singleWrap.end} only.</Hint>}
+     {!!selection.omitted.length&&<Hint warning>{selection.rows.length
+       ?<>Excluded from wraps · {selection.omitted.map(p=>(wrapIds.length>1?shortName(p.id):names(p.id))+' / '+p.end).join(', ')}. {selection.omitted.length===1?selection.omitted[0].reason:'Check each joint in Notching.'}</>
+       :'No wrap for this selection. Check the joint or choose another end.'}</Hint>}
     </Section>
     {kind==='Rack'&&<Button icon={ClipboardCheck} onClick={()=>{v.setSub('');v.setModal('rack')}}>Edit tube rack</Button>}
     {['Stays','Strips','Bends','Cut','Rack','Stock','Guides','Pack'].includes(kind)&&<Section name="Feed & datum" open={false}><FeedSettings/></Section>}

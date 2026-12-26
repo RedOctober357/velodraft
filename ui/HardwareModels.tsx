@@ -2,7 +2,7 @@ import React,{useMemo,useState,useEffect} from 'react'
 import {Box,Eye,Trash2,RotateCcw,Check} from 'lucide-react'
 import type {Scene,Pattern} from './types'
 import {rpc} from './bridge'
-import {trialContour,visualContour} from './scene/stayHardware'
+import {limitedContour,trialContour,visualContour} from './scene/stayHardware'
 import {useV} from './studio'
 import {Button,Hint,IconButton,ModalBox,NumberBox,Select,Segment,Switch} from './Controls'
 import {type PartModel,modelName,placement} from './partModels'
@@ -68,7 +68,7 @@ export function ModelView({scene,part,handLeft}:{scene:Scene,part:PartModel,hand
      <IconButton title={marks?'Hide points':'Show points'} icon={Box} active={marks} onClick={()=>guide(!marks)}/>
    </div>
    <div className="modelViewport">
-     {stays&&(draft||missed||conflict)&&<div className="viewStamp"><b>{conflict?'Overlapping stay footprints':missed?'Unresolved cuts shown square':'Draft miter preview'}</b></div>}
+     {stays&&(draft||missed||conflict)&&<div className="viewStamp"><b>{conflict?'Overlapping stay footprints':visible?.some(limitedContour)?'Check flange margins · cut held':missed?'Unresolved cuts shown square':'Draft miter preview'}</b></div>}
      <Viewer parts={parts} camera={camera} markers={markers} orientation={pose+left+part.side+part.mount} label="Registered hardware"/>
    </div>
    <small>{active?'Gray model · blue chainstay'+(yoke?'':' · orange seatstay')+(yoke?'. Markers show yoke attachment references.':'. Markers show hood landings or attachment references.'):'This yoke is off. The reference is stored with the drawing.'}</small>

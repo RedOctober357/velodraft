@@ -82,7 +82,7 @@ export function wrapDrawing(pats:Pattern[],m:TubeModel,land=37,name=''){
  const center=width/2,start=(width-innerW)/2
  const y=7,tall=Math.max(...panels.map(p=>p.h))
  const notes=tall+y+6
- const isApprox=pats.some(p=>p.approximation)
+ const isApprox=good.some(p=>p.approximation)
  const q=new Sheet(width,notes+28+(isApprox?6:0),shopName(m.id)+' · Wrap')
  let a=start
  for(let i=0;i<panels.length;i++){
@@ -118,16 +118,39 @@ export function wrapDrawing(pats:Pattern[],m:TubeModel,land=37,name=''){
  if(isApprox)q.text(2,notes+29,'Changing oval. Flat outline is approximate. Check the fit with a shaped guide and actual stock.',3,C.orange,'bold','start',width-4)
  return q
 }
+// A tube can have a square or unmodeled end. An explicit request for
+// that end must never fall back to a wrap for the other end.
+export function wrapSelection(all:Pattern[],ids:string[],both:boolean,end:string){
+ const omitted:{id:string,end:string,reason:string}[]=[]
+ const rows=ids.flatMap(id=>{
+   const requested=all.filter(p=>p.id===id&&(both||p.end===end))
+   if(!requested.length){
+     if(!both)omitted.push({id,end,reason:'No modeled notch at end '+end+'.'})
+     return []
+   }
+   const valid=requested.filter(p=>{
+      const reason=wrapIssue(p)
+      if(reason)omitted.push({id,end:p.end,reason})
+      return !reason
+   })
+   return valid.length?[{id,valid,held:valid.length<requested.length}]:[]
+ })
+ return {rows,omitted}
+}
+
 export function wrapPages(ctx:PrintCtx,all:Pattern[],ids:string[],both=true,end='A'){
- return ids.flatMap(id=>{
-  const model=ctx.s.tubes[id],subset=all.filter(p=>p.id===id)
-  if(!subset.length)return []
-  const matching=subset.find(p=>p.end===end)??subset[0]
-  const pair=both?subset:[matching]
-  const full=wrapDrawing(pair,model,37,ctx.doc.name+' · '+shortName(id))
-  const caption=`${shopName(id)}  /  ${pair.filter(p=>!wrapIssue(p)).map(p=>p.end+' to '+receive(p.into)).join('  ·  ')}`
-  const header=pair.some(wrapIssue)?'Only one verified end. Review the other joint in Notching.':'Keep A on the left and B on the right. The printed side faces out.'
-  return tile(full,ctx,caption,header+'    /    '+sawLine(pair))
+ const {rows,omitted}=wrapSelection(all,ids,both,end)
+ if(!rows.length&&omitted.length){
+    const first=omitted[0]
+    throw Error(shopName(first.id)+' · '+first.end+' · '+first.reason)
+ }
+ return rows.flatMap(({id,valid,held})=>{
+  const model=ctx.s.tubes[id]
+  const full=wrapDrawing(valid,model,37,ctx.doc.name+' · '+shortName(id))
+  const caption=`${shopName(id)}  /  ${valid.map(p=>p.end+' to '+receive(p.into)).join('  ·  ')}`
+  const header=valid.length===2?'Keep A on the left and B on the right. The printed side faces out.':
+    'End '+valid[0].end+' only. '+(held?'End '+(valid[0].end==='A'?'B':'A')+' on hold. ':'')+'Printed side out.'
+  return tile(full,ctx,caption,header+'    /    '+sawLine(valid))
  })
 }
 

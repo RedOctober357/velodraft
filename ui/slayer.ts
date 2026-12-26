@@ -1,8 +1,12 @@
 import {Pattern,V,Shop} from './types'
 import {fmt} from './math'
+import {cutterSize} from './shop'
 
 export type SlayerOptions={rod:boolean,pinned:boolean,left:boolean,flip:boolean,driveDown:boolean,confirmed:boolean,rodOd:number,post:number,inset:number,forward:number,plate:number,station:number}
 export const defaults:SlayerOptions={rod:false,pinned:true,left:false,flip:false,driveDown:false,confirmed:false,rodOd:8,post:33,inset:5,forward:40,plate:66,station:90}
+// Saved shops can predate individual fixture options. Match the solver's
+// per-field defaults when drawing or editing a partially specified setup.
+export const fixtureSettings=(shop:Shop):SlayerOptions=>({...defaults,...shop.slayer})
 export type Pivot={levelHeight:number,tiltedHeight:number,towardB:number,screenX:number}
 export type Tip={fromB:number,rise:number,od:number,draft:boolean,issue:string|null}
 export type SlayerSide={
@@ -20,7 +24,7 @@ export const xword=(n:number)=>sense(n,'right','left','No X shift')
 export const frameRise=(n:number)=>sense(n,'frame up','frame down','On stay plane')
 export const rear=(n:number)=>Math.abs(n)<.005?'A level':n>0?'A up':'A down'
 export function slayerReadout(shop:Shop,p:SlayerPlan,tips=false){
- const o=shop.slayer??defaults,ss=p.pair==='ss',tilted=ss&&!tips
+ const o=fixtureSettings(shop),ss=p.pair==='ss',tilted=ss&&!tips
  const a=p.sides[0],first=tips?'A · Dropout flanges':p.receiver==='tt'?'B · Top tube':ss?'B · Seat tube':'B · BB shell'
  const holds=tips?[...p.holds,...p.tipHolds]:p.holds
  const held=!!holds.length||p.sides.length<2
@@ -29,7 +33,8 @@ export function slayerReadout(shop:Shop,p:SlayerPlan,tips=false){
  const status=held?'HOLD':p.preview?'Preview · confirm fixture':'Check on scrap'
  const ref=o.rod?'Tip rod center':'Dummy axle center'
  const scale=held?'HOLD':size(a.scale)
- const saw=held?'HOLD':size(tips?a.tip?.od:a.saw)
+ const diameter=tips?a?.tip?.od:a?.saw
+ const saw=held||!diameter?'HOLD':cutterSize(diameter)
  const off=shop.angle==='off'
  const angle=held?'HOLD':!tilted?'On edge':fmt(off?Math.abs(a.raise):a.angle,2)+'° '+(off?'off square':'included')
  const align=tilted&&a?rear(a.raise):o.driveDown?'Drive down':'Drive up'

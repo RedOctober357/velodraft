@@ -77,6 +77,7 @@ export const jobs={
 export type Job=keyof typeof jobs
 export type Layout={armMode?:ArmMode,armPick?:string,boardSet?:BoardSet,rockerFull?:boolean,tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
 export type Batch=PrintCtx&{motion?:import("../linkage/model").Report,pairedJob?:boolean,armFirst?:Record<string,string>,orders?:Record<string,'A'|'B'>,rack?:import('../rack').StockRack,slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
+export const needsNotch=(kind:Job)=>['Contacts','Notching','Wrap','Sleeve','Guides'].includes(kind)
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
  if(kind==='Rack')return all.filter(id=>id!=='ht'&&id!=='bb')
@@ -84,7 +85,7 @@ export function eligible(ctx:Batch,kind:Job){
  if(kind==='Bridges')return all.filter(i=>i==='cbr'||i==='sbr')
  if(kind==='Hardware'||kind==='HardwareFull')return all.filter(i=>ctx.s.stayJoints?.some(f=>f.spec.id===i)||ctx.doc.design.hoods?.some(h=>h.id===i))
  if(kind==='Stays')return all.filter(i=>/^(cs|ss)/.test(i))
- if(kind==='Contacts'||kind==='Notching'||kind==='Wrap'||kind==='Sleeve'||kind==='Guides')return all.filter(id=>ctx.pats.some(p=>p.id===id))
+ if(needsNotch(kind))return all.filter(id=>ctx.pats.some(p=>p.id===id))
  return all.filter(id=>!['bb','ht','cbr','sbr','fs','fc','fcL'].includes(id))
 }
 export function gather(ctx:Batch,kind:Job,id:string){
@@ -93,10 +94,12 @@ export function gather(ctx:Batch,kind:Job,id:string){
  if(id==='fork')return group.filter(i=>i.startsWith('f'))
  if(id==='main')return group.filter(i=>['tt','dt','st','brace'].includes(i))
  if(id==='stays')return group.filter(i=>kind==='Stays'?['cs','ss'].includes(i):['cs','ss','csL','ssL','cbr','sbr'].includes(i))
- return group.includes(id)?[id]:group.slice(0,1)
+ // A stale tube selection must not silently generate a cut for a different tube.
+ return group.includes(id)?[id]:needsNotch(kind)?[]:group.slice(0,1)
 }
 export function produce(ctx:Batch,opt:Layout):Sheet[]{
  const {kind,id,mode}=opt,ids=gather(ctx,kind,id)
+ if(needsNotch(kind)&&!ids.length)throw Error('No modeled notch for this selection. Choose a tube with a solved joint.')
  if(kind==='Fork')return forkSheets(ctx)
  if(kind==='ForkFull')return forkFull(ctx)
  if(kind==='Design')return [designReport(ctx,opt.frame??frameDefault)]

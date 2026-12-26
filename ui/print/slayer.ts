@@ -1,19 +1,39 @@
-import {slayerName,slayerReadout,size,sense,rear,frameRise,SlayerPlan,xword} from '../slayer'
+import {slayerName,slayerReadout,size,sense,rear,frameRise,SlayerPlan,SlayerSide,fixtureSettings,xword} from '../slayer'
 import {PrintCtx,Sheet,C,head,foot,keyRow,newSheet,note,table,pageMargin} from './draft'
 import {summary} from './stays'
-import {pt,cos,sin,fmt,compact,clamp} from '../math'
+import {pt,cos,sin,fmt,compact,clamp,add,sub,dot,mul,perp} from '../math'
+import {projectedProfile} from '../rear'
+import {cross} from '../scene/model'
 import {V} from '../types'
 
-function spindle(q:Sheet,x:number,y:number){
+// Orient the actual stay in the fixture using the same leveled frame
+// as the solver. X goes right on the sheet and Y goes down. The origin
+// is the B receiver axis, including its setback from the tube datum.
+export function fixtureProfile(ctx:PrintCtx,r:SlayerSide,tilted:boolean){
+ const m=ctx.s.tubes[r.id],o=fixtureSettings(ctx.shop)
+ if(!m?.form_ok||m.stations.length<2||r.aToJoint<=0)return
+ const e=r.direction,n=mul(perp(e),o.flip?1:-1),dir=o.left?-1:1
+ const u=mul(tilted?add(mul(e,cos(r.raise)),mul(n,sin(r.raise))):e,dir)
+ const v=tilted?sub(mul(e,sin(r.raise)),mul(n,cos(r.raise))):pt(0,0,o.driveDown?1:-1)
+ const project=(p:V)=>pt(dot(p,u),dot(p,v))
+ const datum=project(r.joint),local=(p:V)=>sub(p,datum)
+ const shape=projectedProfile(m,project,mul(cross(u,v),-1),m.rimA,m.rimB)
+ return {outline:shape.outline.map(local),cutA:shape.cut?.map(local),cutB:shape.cutB?.map(local)}
+}
+
+// The dashed lines bound the travel of the two saw edges through the
+// pair. Both use the actual cutter radius at the drawing scale.
+function spindle(q:Sheet,x:number,r:number){
+ if(!(r>0))return
+ q.fill(x-r,9,2*r,46,C.soft)
  q.line(x,7,x,55,.23,C.line,[2,1,.4,1])
- q.fill(x-4,6,8,2.5,C.dark)
- q.fill(x-1.5,8.5,3,Math.max(.2,y-14.5),C.muted)
- q.box(x-4,y-5.8,8,10,.25,C.dark,C.sheet)
- for(let i=0;i<4;i++)q.line(x-3.5,y-3+i*1.9,x+3.5,y-5+i*1.9,.36,C.muted)
- q.circle(x,y,.95,.3,C.ink,C.paper)
+ for(const edge of [x-r,x+r])q.line(edge,10,edge,55,.26,C.muted,[1.8,1.2])
+ q.fill(x-1.4,5.3,2.8,2.2,C.muted)
+ q.box(x-r,7.5,2*r,3.6,.25,C.dark,C.paper)
+ for(let i=0;i<3;i++)q.line(x-r+i*2*r/3,10.9,x-r+(i+1)*2*r/3,7.7,.3,C.muted)
 }
 export function slayerDrawing(ctx:PrintCtx,p:SlayerPlan,tips=false){
- const {a,tilted,align,ss,o,held,drive,fromZero,table:travel,offset}=slayerReadout(ctx.shop,p,tips)
+ const {a,tilted,align,o,held,drive,fromZero,table:travel,offset}=slayerReadout(ctx.shop,p,tips)
  const q=new Sheet(190,64,'Stay Slayer · '+slayerName(p)+' · Operator view')
  if(!a){q.text(95,33,'Review both stays',4,C.red,'bold','middle');return q}
  const right=!o.left,dir=right?1:-1
@@ -21,27 +41,29 @@ export function slayerDrawing(ctx:PrintCtx,p:SlayerPlan,tips=false){
  const back=tips
  const sx=(x:number)=>right?x:126-x
  const section=(x:number,y:number,title:string)=>q.text(x,y,title,2.55,C.muted,'bold')
- section(3,4.2,held?'REVIEW ONLY   /   PAIR ON HOLD':'OPERATOR VIEW    /    SCHEMATIC')
+ section(3,4.2,held?'REVIEW ONLY   /   PAIR ON HOLD':'OPERATOR VIEW    /    SHADED SAW TRAVEL')
  q.text(123,4.2,drive,2.85,C.blue,'bold','end')
  q.line(126,3,126,61,.21,C.soft)
- const B=sx(106),A=sx(18)
+ const B=sx(106)
  const axis=tilted?30.5+sin(cut)*Math.min(87,28/Math.max(.001,Math.abs(sin(cut))))/2:33
  if(tilted){
    const length=Math.min(87,28/Math.max(.001,Math.abs(sin(cut))))
    const coord=(run:number,lift:number)=>pt(B+dir*(run*cos(cut)+lift*sin(cut)),axis+run*sin(cut)-lift*cos(cut))
    const edge=(from:number,to:number,h:number,w:number,tone:string)=>q.lines([coord(from,h),coord(to,h)],w,tone)
+   const front=p.sides.find(side=>side.id.endsWith('L')===(o.flip===o.left))??a
+   const skin=fixtureProfile(ctx,front,true)
+   const scale=length/Math.max(1,front.aToJoint)
+   if(!held&&a.saw&&skin?.cutB)spindle(q,B,a.saw*scale/2)
    edge(-length-2,0,-9,3.6,C.dark)
    for(const k of [-.76,-.32]){
      edge(k*length,k*length,-4,6.2,C.line)
      q.lines([coord(k*length,-8),coord(k*length,2.9)],1.5,C.muted)
    }
-   edge(-length,0,0,5.9,C.navy)
-   edge(-length,0,0,4.5,C.pale)
+   if(skin)q.lines(skin.outline.map(v=>pt(B+scale*v.x,axis+scale*v.y)),.37,C.navy,[],true,C.pale)
    q.lines([coord(-length,0),coord(5,0)],.23,C.blue,[2,1])
-   const base=coord(-length,0)
-   q.circle(base.x,base.y,3.35,.5,C.dark,C.paper);q.tag(base.x,base.y,'A',3,C.dark)
+   const base=coord(-length-5,0)
+   q.tag(base.x,base.y,'A',3,C.dark)
    q.line(B,axis,B-dir*44,axis,.2,C.line,[1,1])
-   spindle(q,B,axis)
    q.tag(B+dir*9,axis,'B',3.2,C.blue)
    q.text(3,60,align+'  ·  '+fmt(Math.abs(a.raise),2)+'° from level',3.15,C.navy,'bold')
    q.text(123,60,'Plate below stays',2.8,C.muted,'plain','end')
@@ -68,15 +90,18 @@ export function slayerDrawing(ctx:PrintCtx,p:SlayerPlan,tips=false){
     q.text(130,34,held?'Review joint first.':'Locate after tilting.',3,C.muted)
    }
  }else{
-   const maxz=Math.max(82,...p.sides.flatMap(r=>ctx.s.tubes[r.id].plan.map(v=>Math.abs(v.y))))
-   const k=19/maxz,run=Math.max(1,a.axle,a.aToJoint,...p.sides.map(t=>t.aToJoint))
-   const x=(distance:number)=>B-dir*88*distance/run
+   const profiles=p.sides.map(r=>fixtureProfile(ctx,r,false))
+   const maxz=Math.max(82,...profiles.flatMap(s=>s?.outline.map(v=>Math.abs(v.y))??[]))
+   const run=Math.max(1,a.scale,...p.sides.map(t=>t.aToJoint),...profiles.flatMap(s=>s?.outline.map(v=>Math.abs(v.x))??[]))
+   const k=Math.min(19/maxz,88/run)
+   const x=(distance:number)=>B-dir*k*distance
    const y=(z:number)=>33+(o.driveDown?1:-1)*z*k
    q.line(sx(6),33,sx(119),33,.22,C.line,[2,1,.5,1])
-   q.line(A,11,A,54,.8,C.muted)
-   for(const [i,r] of p.sides.entries()){
-     const skin=ctx.s.tubes[r.id].plan.map(v=>pt(x(r.aToJoint-v.x),y(v.y)))
-     if(skin.length>2)q.lines(skin,.34,i?C.orange:C.blue,[],true,i?'#FDF1E7':C.pale)
+   q.line(x(a.scale),11,x(a.scale),54,.8,C.muted)
+   if(!held&&back&&a.tip&&profiles.every(s=>s?.cutA))spindle(q,x(a.tip.fromB),a.tip.od*k/2)
+   if(!held&&!back&&a.saw&&profiles.every(s=>s?.cutB))spindle(q,B,a.saw*k/2)
+   for(const [i,skin] of profiles.entries()){
+     if(skin)q.lines(skin.outline.map(v=>pt(B+v.x*k,axis+v.y*k)),.34,i?C.orange:C.blue,[],true,i?'#FDF1E7':C.pale)
      q.text(sx(12),y((i?-1:1)*maxz)+1,i?'NDS':'DS',2.9,i?C.orange:C.navy,'bold','middle')
    }
    if(!back&&p.spacer&&o.station<run){
@@ -85,7 +110,6 @@ export function slayerDrawing(ctx:PrintCtx,p:SlayerPlan,tips=false){
      q.arrow(pt(px,y(p.spacer.drive)),pt(px,y(-p.spacer.other)),C.green,.5,1.9,true)
      q.text(px,10,compact(o.station)+' mm',2.8,C.green,'bold','middle')
    }
-   spindle(q,back&&a.tip?x(a.tip.fromB):back?A:B,axis)
    q.tag(sx(7),axis,'A',3.25,C.dark);q.tag(sx(117),axis,'B',3.25,C.blue)
    q.text(3,60,'Plate on edge   /   Spindle parallel to axle',3.15,C.navy,'bold')
    q.text(122,60,right?'B right':'B left',2.8,C.muted,'plain','end')

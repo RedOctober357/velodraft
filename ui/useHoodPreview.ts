@@ -1,35 +1,43 @@
-import {useEffect,useState} from 'react'
-import type {Design,Pattern,Rim,Scene} from './types'
+import {useEffect,useMemo,useState} from 'react'
+import type {Design,Pattern,Scene} from './types'
 import {rpc} from './bridge'
-import {trialContour} from './scene/stayHardware'
+import {drawingHoods,drawingRims,type HoodDrawing} from './scene/drawingHoods'
 
-// Keep display-only contours out of the solved members and shop outputs.
-// Drop the previous result immediately when any design input changes.
-type Edges=Record<string,Rim>
-const empty:Edges={}
-export function useHoodPreview(scene:Scene,enabled=true){
- const [last,set]=useState<{design:Design,edges:Edges}>()
+// UI only. In the assembly, reuse the real shop patterns and append just
+// the missing visual joints. A stale result never belongs to a new bike.
+export function useDrawingPatterns(scene:Scene,enabled:boolean,source?:{patterns?:Pattern[]}){
  const d=scene.doc.design
- const needed=enabled&&!scene.s.motion&&d.hoods?.some(h=>{
-    const t=scene.s.tubes[h.id]
-    return t?.form_ok&&t.target_a==='hood'&&!t.rimA
- })
- const design=needed?d:undefined
+ const [last,set]=useState<{design:Design,patterns:Pattern[]}>()
+ const design=useMemo(()=>enabled?drawingHoods(scene):undefined,[enabled,scene])
+ const pending=source&&design===d?undefined:design
  useEffect(()=>{
-    if(!design)return
+    if(!pending)return
     let live=true
     const timer=setTimeout(()=>{
-       rpc<Pattern[]>('patterns',{design}).then(list=>{
-          if(!live)return
-          const edges:Edges={}
-          for(const p of list)if(p.end==='A'&&trialContour(p)){
-             const depths=p.points.map(v=>v[1])
-             if(depths.length>2&&depths.every(Number.isFinite))edges[p.id]={depths,stock:p.stock,hi:p.hi}
-          }
-          set({design,edges})
-       }).catch(()=>{if(live)set({design,edges:empty})})
-    },90)
+       rpc<Pattern[]>('patterns',{design:pending}).then(patterns=>{
+          if(live)set({design:pending,patterns})
+       }).catch(()=>{if(live)set({design:pending,patterns:[]})})
+    },80)
     return ()=>{live=false;clearTimeout(timer)}
- },[design])
- return design&&last?.design===design?last.edges:empty
+ },[pending])
+ const result=pending&&last?.design===pending?last.patterns:undefined
+ const base=source?.patterns
+ return useMemo(()=>{
+    if(!source)return result
+    if(!base||!result)return base
+    const extra=result.filter(p=>p.end==='A'&&p.hood&&!d.hoods?.some(h=>h.id===p.id)
+        &&!base.some(v=>v.id===p.id&&v.end==='A'))
+    return extra.length?[...base,...extra]:base
+ },[!!source,base,result,d])
+}
+
+const empty:HoodDrawing={edges:{},unresolved:{}}
+export function useHoodPreview(scene:Scene,enabled=true){
+ const d=scene.doc.design
+ const needed=enabled&&!scene.s.motion&&(d.g.sliderModel!=='fixed'||!!d.hoods?.some(h=>{
+    const t=scene.s.tubes[h.id]
+    return t?.form_ok&&t.target_a==='hood'&&!t.rimA
+ }))
+ const patterns=useDrawingPatterns(scene,needed)
+ return useMemo(()=>patterns?drawingRims(d,patterns):empty,[d,patterns])
 }

@@ -5,6 +5,21 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.1.2 · Startup updates, Stays and hood miters
+
+2026-12-26 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.1.2) · [Source changes from v1.1.1](https://github.com/RedOctober357/velodraft/compare/v1.1.1...v1.1.2)
+
+- A pop-up shows what’s new when a newer release is available at startup. Choose Later to dismiss it for this session or Download & verify to start the download. Restart when ready.
+- Find Stays directly below Frame in Design. Search and the collapsed sidebar take you to the same tools.
+- Open Stays → Installed and choose Side or Top. The tube outlines follow solved miters at both ends. Older sliding dropouts can show a dashed preset hood without changing your bike.
+- Choose Check landing to open Hardware fit on the flagged stay and side. Red dashes warn when a footprint runs off the flange or the cutter misses part of the tube.
+- Paper wraps respect A only and B only. A missing notch can no longer print the opposite end. Group selections list excluded ends, and each single-end wrap names the end to use.
+- Cobra Stay Slayer follows the end chosen in Notching. Its setup pages show the solved stay outlines, shaded saw travel and the same cutter size as the mill sheet.
+
+**At the bench**
+
+Check older single-end wraps against the printed tube and joint. Reprint if wrong or unclear. Refresh Stay Slayer sheets for the updated diagrams and saw labels. Preset and draft curves do not release cuts. Verify both flanges on the actual parts.
+
 ## v1.1.1 · Inspect rear hardware in 2D and 3D
 
 2026-12-26 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.1.1) · [Source changes from v1.1.0](https://github.com/RedOctober357/velodraft/compare/v1.1.0...v1.1.1)

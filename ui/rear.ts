@@ -78,8 +78,13 @@ export function ringsOf(m:TubeModel){
 
 // Support directions are perpendicular to the projected tangent. Round the
 // visible end of each projection using the oblique end ellipse.
-export function projectedTube(m:TubeModel,view:ViewLeft,displayRim?:Rim){
- const project=(p:V)=>projectRear(p,view)
+export function projectedTube(m:TubeModel,view:ViewLeft,displayRim?:Rim,displayRimB?:Rim){
+ return projectedProfile(m,p=>projectRear(p,view),view==='plan'?Y:Z,displayRim,displayRimB)
+}
+
+// 'project' must be linear so the same basis works for positions,
+// tangents and normals. Add drawing offsets only after projection.
+export function projectedProfile(m:TubeModel,project:(p:V)=>V,eye:V,displayRim?:Rim,displayRimB?:Rim){
  const bs=ringsOf(m)
  const edge=bs.map(b=>{
     const up=unit(perp(project(b.t)))
@@ -94,20 +99,27 @@ export function projectedTube(m:TubeModel,view:ViewLeft,displayRim?:Rim){
     const turn=dot(project(sub(rimPoint(b,perp(start)),b.p)),outward)<0?-1:1
     return Array.from({length:35},(_,i)=>project(rimPoint(b,vec(angle(start)+turn*(i+1)*5))))
  }
- // Only the installed on-screen view passes a display rim. Section
- // measurements, DXF and paper drawings keep their independent paths.
- if(displayRim&&m.form_ok&&displayRim.hi<m.length){
-    const base=section(m,0),u=edge[0].u,eye=view==='plan'?Y:Z
+ // The assembly and fixture can show both cut faces. Project the visible half
+ // around each end's own tangent, keeping the ring in A-to-B orientation.
+ // Only the assembly may request a temporary draft. Fixture drawings use solved ends.
+ const last=bs.length-1
+ const face=(endB:boolean,rim?:Rim)=>{
+    if(!rim||!m.form_ok||rim.hi>=m.length||rim.depths.length<3)return
+    const base=section(m,endB?m.length:0),u=edge[endB?last:0].u
     const sign=dot(add(mul(base.n,-u.y),mul(base.w,u.x)),eye)>0?1:-1
-    const start=angle(u),n=displayRim.depths.length-1
-    const cut=Array.from({length:73},(_,i)=>{
+    const start=angle(u),n=rim.depths.length-1
+    return Array.from({length:73},(_,i)=>{
        const fraction=((start+sign*i*2.5+720)%360)/360
-       return project(skinPoint(base,displayRim,false,Math.round(fraction*n),n).face)
+       return project(skinPoint(base,rim,endB,Math.round(fraction*n),n).face)
     })
-    const visible=edge.filter((p,i)=>i&&p.b.d>displayRim.hi)
-    return {axis:bs.map(b=>project(b.p)),outline:[...visible.map(a=>a.hi),...cap(bs.length-1,1),...visible.map(a=>a.lo).reverse(),...cut.slice().reverse()],cut}
  }
- return {axis:bs.map(b=>project(b.p)),outline:[...edge.map(a=>a.hi),...cap(bs.length-1,1),...edge.map(a=>a.lo).reverse(),...cap(0,-1)]}
+ const overlap=displayRim&&displayRimB&&displayRim.hi+displayRimB.hi>=m.length
+ const cut=face(false,overlap?undefined:displayRim),cutB=face(true,overlap?undefined:displayRimB)
+ const visible=edge.filter(({b},i)=>(!cut||i>0&&b.d>displayRim!.hi)&&(!cutB||i<last&&b.d<m.length-displayRimB!.hi))
+ const endA=cut?cut.slice().reverse():cap(0,-1)
+ const rawA=cut?undefined:[edge[0].lo,...endA,edge[0].hi]
+ return {axis:bs.map(b=>project(b.p)),cut,cutB,rawA,
+    outline:[...visible.map(a=>a.hi),...cutB||cap(last,1),...visible.map(a=>a.lo).reverse(),...endA]}
 }
 
 type Edge=[V,V]

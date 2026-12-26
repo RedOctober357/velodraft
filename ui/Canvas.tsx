@@ -84,7 +84,7 @@ export function Canvas(){
  const drag=useRef<{x:number,y:number,initial:V,handle?:string,moved?:boolean}|undefined>(undefined)
  const stop=useRef(false)
  const rider=page==='Fit'&&layer.rider
- const trial=useHoodPreview(data,layer.frame)
+ const {edges:trial}=useHoodPreview(data,layer.frame)
  const b=bounds(data,model,layer,rider,prefs.dims)
  const scale0=Math.max(.01,Math.min((w-82)/(b.right-b.left),(h-102)/(b.top-b.bottom)))
  const scale=scale0*z,u=1/scale

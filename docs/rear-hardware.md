@@ -28,6 +28,37 @@ This example has a draft landing at each of the four stay ends on the two dropou
 
 **Reading a draft** · The main drawing follows a complete draft hood contour with a dashed edge. Orange dashes in the color view identify a cut on hold. Open **Fit stays to body** to check the landing and verify the flange. A visible curve does not release a wrap, tracing guide or machining sheet.
 
+### Check the stay landing
+
+Open **Design → Stays**, directly below **Frame**. Choose **Chainstays** or **Seatstays** and open **Installed**. In **Side**, follow the tube edge into the hood. Switch to **Top** to compare both sides. The view follows the solved miter at either end when one is available.
+
+![Stays directly below Frame and the installed chainstay in side view](images/designStays.png)
+
+| 1.1.1 · Point on the slider | 1.1.2 · Preset hood preview |
+| --- | --- |
+| ![Rounded chainstay end overlapping the slider](images/stayPoint111.png) | ![Dashed chainstay miter following the curved hood](images/stayHood112.png) |
+
+The blue dot marks the stay reference point. Its position stays the same even when the tube is trimmed back to the hood.
+
+- **Measured hood** · The solved edge follows the hood surface. Confirm the dimensions against the actual part.
+- **Orange dashes** · A draft or preset curve shows where the tube would meet the hood. An older slider may have a known body but no flange measurements. Previewing it leaves the file unchanged.
+- **Red dashes** · The proposed footprint runs off the flange or the cutter misses the tube. A complete curve can extend past an edge. If the solver cannot trace the full intersection, the view leaves the end uncut.
+
+Choose **Check landing** to open **Hardware fit** at the flagged stay and side. If **Point only** is selected, the bike has no measured hood for this end. Choose **Hood** to try a radius cut. Verify the flange diameter, position, width, inset and arc against the actual part. Cancel to leave your setup untouched. Check the other side before cutting. A preview cannot clear a hold on a wrap, tracing guide or machining sheet.
+
+### Print the correct miter
+
+1. Open **Workshop → Notching** and check the tube and side. On a chainstay, **A** faces the dropout and **B** faces the bottom bracket or yoke. On a seatstay, **A** faces the dropout and **B** faces the seat tube.
+2. Open **Paper wrap → Wrap PDF**. Choose **A only**, **B only** or **Both ends**. The picker lists excluded ends. If an end has no printable contour, the app will never substitute the opposite end. Check the tube, side, end, mating part and scale on every sheet. Changing oval sections carry an approximation warning.
+3. In **3D guide**, use **Guide kit** to match the guide ID to the PDF. A held end has no tracing STL. A point-only joint has no miter. A plug or socket uses the square-end instructions in **Hardware fit**. Check both stripe marks and the actual stock.
+4. Use **Mill setup** for the spindle, stripe orientation and hole saw. The clock on a joint inspection page shows coverage. Use the vise orientation on the mill sheet for setup.
+
+**Cobra Stay Slayer** · Open the fixture from **Notching** to carry over the stay pair and selected end. Check **A · Dropouts** or the **B** receiver before setting the fixture. The shaded column shows the saw travel in the operator view. A held setup omits the cutter. The diagram is a setup reference. Use the dimensions for positioning and the full-size wraps or tracing guides for marking.
+
+![The paired chainstay setup on a sample bike, with the dropout end selected and the hole saw travel shaded](images/stay-slayer.png)
+
+**Earlier single-end prints** · Check the printed letter and receiver against the intended cut. If either is wrong or unclear, reprint the affected wrap. A new label can change a packet page code or its orientation even when the underlying curve is unchanged. Refresh the paired fixture sheets to get the revised diagram and exact saw label.
+
 ### Which dimensions can I use?
 
 Velodraft places the bodies at the solved axle or shell, with separate stay ends and slider stops. The catalog models illustrate characteristic features such as the [Strato hood](https://stratocycles.com/products/strato-dso-22-dropouts), [paired yoke](https://stratocycles.com/products/strato-mtb-yoke), [single-sided offset yoke](https://cobraframebuilding.com/product/sidewinder-v19-single-side-chainstay-yoke-offset-1-5-miter-4130-steel/) and [flanged slider](https://firsthand.bike/products/dropout-stainless-conventional-slider-flanged-select-version). Blends, pockets, fasteners and unmeasured sections are approximate. An unmeasured plug may appear in the illustration. Its engagement remains unknown.

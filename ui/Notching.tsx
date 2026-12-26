@@ -14,6 +14,7 @@ import {LengthLink} from './TubeLengths'
 import {Mill,ClockFace} from './Mill'
 import {Wrap,WrapControls,FullWrapControls} from './Wrap'
 import {tryFull} from './fullWrap'
+import {wrapIssue} from './endStock'
 import {Guide,GuideControls} from './Guide'
 import type {ShopCuts} from './slayer'
 import type {StayFit} from './types'
@@ -107,6 +108,9 @@ export function Notching(){
  const only=!!square.length&&!cut
  const full=React.useMemo(()=>tab==='wrap'&&all&&id?tryFull(v.data,all,id):undefined,[v.data,tab,all,id])
  const dev=wantFull?full?.dev:null
+ // Keep a blocked end selected when opening Print. The operator can then
+ // explicitly choose the other end without mistaking it for this one.
+ const wrapTarget='Wrap|'+id+(cut&&wrapIssue(cut.selected)?'|'+cut.selected.end:'')
  const t=profile(doc.design,id||'tt')
  const a=v.s.tubes[id]?.stations[0],b=v.s.tubes[id]?.stations.at(-1)!
  const pick=(id:string)=>{setNotch(id);v.setEnd('A');if(!all?.some(p=>p.id===id))change('mill')}
@@ -123,7 +127,7 @@ export function Notching(){
      {cut&&!mode&&!dev&&<PickEnd cut={cut}/>}
      {cut&&(mode||tab==='inspect')&&<Button icon={ArrowRightLeft} onClick={()=>{v.setNotch(id);v.setModal('passes')}}>Pass order</Button>}
      {isStay(id)&&<Button icon={ScanLine} kind="subtle" onClick={()=>{v.setStay(id);v.setModal('jointFit')}}>Compare stay options</Button>}
-     {cut&&['cs','csL','ss','ssL'].includes(id)&&<Button icon={Crosshair} onClick={()=>{v.setStay(id);v.setModal('slayer')}}>Cobra Stay Slayer</Button>}
+     {cut&&['cs','csL','ss','ssL'].includes(id)&&<Button icon={Crosshair} onClick={()=>{v.setStay(id);v.setEnd(cut.selected.end);v.setModal('slayer')}}>Cobra Stay Slayer</Button>}
      {isStay(id)&&<Button icon={Cylinder} onClick={()=>{v.setStay(id);v.setEnd(square[0]?.spec.end||'A');v.setModal('hardwareFit')}}>Hardware fit</Button>}
      {!only&&!!square.length&&<WorkPrint what={'Hardware|'+id} label="Hardware PDF"/>}
      <div className="tubeinfo"><span>{t.material}</span><b>{compact(a.h)}{a.h!==a.w||a.flatH||a.flatW?' × '+compact(a.w):''} → {compact(b.h)}{b.h!==b.w||b.flatH||b.flatW?' × '+compact(b.w):''} mm</b></div>
@@ -146,7 +150,7 @@ export function Notching(){
    <div className="shopbar">
     <WorkReveal/>{id&&<h2>{tubeLabel[id]}</h2>}<div className="grow"/>
     {only?<strong className="hfTitle">Square ends</strong>:<Segment value={tab} onChange={change} options={[['mill','Mill setup',Drill],['inspect','Check orientation',Eye],['wrap','Paper wrap',FileText],['guide','3D guide',Box]]}/>}
-    {only?<WorkPrint label="Hardware PDF" what={'Hardware|'+id}/>:<WorkPrint label={mode||tab==='inspect'?'Setup PDF':tab==='guide'?'Guide kit':'Wrap PDF'} what={mode||tab==='inspect'?'Notching':tab==='guide'?'Guides|'+id:dev?'Sleeve|'+id:'Wrap|'+id}/>}
+    {only?<WorkPrint label="Hardware PDF" what={'Hardware|'+id}/>:<WorkPrint label={mode||tab==='inspect'?'Setup PDF':tab==='guide'?'Guide kit':'Wrap PDF'} what={mode||tab==='inspect'?'Notching|'+id:tab==='guide'?'Guides|'+id:dev?'Sleeve|'+id:wrapTarget}/>}
    </div>
    <div className="shopdeck" key={id+tab}>
     {!all?<div className="pending">Calculating contours…</div>:only?null:!cut?<Hint>No tube ends meet a receiver in this frame. Add a tube with an intersecting end.</Hint>:mode?<Mill cut={cut}/>:tab==='inspect'?<Inspection cut={cut}/>:cut.selected.issue&&!(tab==='guide'&&v.prefs.shop.guide.ring)?<HeldEnd p={cut.selected}/>:tab==='guide'?<Guide cut={cut}/>:<Wrap cut={cut} dev={dev??null}/>}

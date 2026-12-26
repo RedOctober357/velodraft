@@ -9,7 +9,7 @@ import {SectionEditor,checkedStock} from './SectionEditor'
 import {ComponentReview} from './ComponentReview'
 import {DrivePicker} from './DrivePicker'
 import {ConnectAI} from './ConnectAI'
-import {Updates} from './Updates'
+import {Updates,useStartupUpdate} from './Updates'
 import {ArmSetup} from './ArmSetup'
 import {ForkPicker} from './ForkPicker'
 import {PassOrder} from './PassOrder'
@@ -310,7 +310,7 @@ import {RailFit} from './RailFit'
 import {Weights} from './Weights'
 import {StemFit} from './StemFit'
 export function Dialogs(){
- const v=useV()
+ const v=useV(),offer=useStartupUpdate()
  switch(v.modal){
   case 'measure':case 'assemblies':case 'costs':case 'traveler':case 'weigh':return <BuildDesk/>
   case 'stemFit':return <StemFit/>
@@ -365,7 +365,7 @@ export function Dialogs(){
   case 'help':return <Help/>
   case 'share':return <AI/>
   case 'connectAI':return <ConnectAI/>
-  case 'updates':return <Updates/>
+  case 'updates':return <Updates initial={offer}/>
   case 'sources':return <Sources/>
   default:return null
  }

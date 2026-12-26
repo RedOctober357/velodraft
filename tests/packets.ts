@@ -5,6 +5,7 @@ import {Batch,Layout} from '../ui/print/book'
 import {makePacket,setupOnly,stayJob,millJob,packDefault,allRecords} from '../ui/print/packet'
 import {scopeContext} from '../ui/print/bench'
 import {listed} from '../ui/fittings'
+import {checkHoodPages} from './hood-pages'
 
 type Engine=(cmd:string,args:Record<string,unknown>)=>any
 export function checkPackets(call:Engine){
@@ -14,6 +15,7 @@ export function checkPackets(call:Engine){
     const runs=call('schedules',{design,options:{}})
     return {doc,s,...cuts,runs,print:firstPrefs.print,shop:firstPrefs.shop,prefs:firstPrefs} as Batch
  }
+ checkHoodPages(call,load)
  const source=call('new',{bike:'trail'})
  const data=load(source)
  let tested=0,links=0

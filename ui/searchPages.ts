@@ -67,7 +67,7 @@ export function searchPages(v:Studio){
  add('routing','Cable routing','Design','Route hoses, wires and housing','cables brake hose shift wire housing ports routing cable guides',()=>page('Cable routing'),'routeSketch','cable-editor')
  if(!moving){
    const stay=(tab:string)=>()=>page('Stays','find-stay/'+tab)
-   add('stays','Stays','Workshop','Chainstay and seatstay bends','bend bends bend start stay bends',stay('bends'))
+   add('stays','Stays','Design','Chainstay and seatstay bends','bend bends bend start stay bends',stay('bends'))
    for(const id of ['cs','ss']){
       const part=id==='cs'?'Chainstay':'Seatstay'
       add('bend-'+id,part+' bends','Stays','',tubeNames[id]+' bend start bends',()=>{

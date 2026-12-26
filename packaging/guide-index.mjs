@@ -6,7 +6,7 @@ const {version}=JSON.parse(await readFile('package.json','utf8'))
 const release=version.includes('-rc.')?'RC'+version.split('.').at(-1):version
 const dest='docs/framebuilders-guide.md'
 const ids=new Set()
-const shots=new Set(('rideSettings frameHardware frameYoke floor phoneCards feedback feedbackInbox stemFit connectAI updates revisions forks drivePicker joints pairs offcuts repeats scaleLog finishes assemblies costs rates traveler jobCosts jobCompare bend mill-a passes raised checklist weights '+
+const shots=new Set(('rideSettings frameHardware frameYoke floor phoneCards feedback feedbackInbox stemFit connectAI updates revisions forks drivePicker cs ss joints installed slayer wrap guide pairs offcuts repeats scaleLog finishes assemblies costs rates traveler jobCosts jobCompare bend mill-a passes raised checklist weights '+
  'linkage pivotBoard pivotMeasure traceGraph rockerWindow response movingGaps shockKit shockFit rockerPair rockerStack raceFit axleFit threadFit movingArms armBends armEnds armGuides armRehearse armLengths armStock armJob familiar decal badge hardwarePoints hardwareFit hardwareEnds traceHood traceJoint hardwareTop bearingStudy packetCheck tuning checkData frontFit routeSketch forkBuild forkJig forkBends forkMarks tubeTable tubeSections operator levelXY partReview tubeReview').split(' '))
 const pictures={overview:'home',saws:'heldRim'}
 const format=s=>s.replaceAll('hub=148 reach>=440','`hub=148 reach>=440`')
