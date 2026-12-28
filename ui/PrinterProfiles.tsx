@@ -91,7 +91,7 @@ export function PrinterProfiles({back,required=[],cancel='Back to export'}:{back
     test({...newTests,[side]:true})
  }
  const clean=previous&&p===previous&&!newTests.portrait&&!newTests.landscape
- return <ModalBox wide title="Printer profiles" tag="Workshop   /   Actual size" extra="printerModal" x={!busy} close={back} foot={<>
+ return <ModalBox units wide title="Printer profiles" tag="Workshop   /   Actual size" extra="printerModal" x={!busy} close={back} foot={<>
    <Button icon={ArrowLeft} disabled={busy} onClick={back}>{cancel}</Button>
    <span className="grow"/>
    {previous&&(!remove?<Button disabled={busy} icon={Trash2} onClick={()=>confirm(true)}>Remove</Button>:

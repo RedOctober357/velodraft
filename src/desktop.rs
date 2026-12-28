@@ -15,7 +15,7 @@ fn extension(path:&Path)->String{
 fn beside_app(name:&str)->Option<PathBuf>{
     std::env::current_exe().ok()?.parent().map(|dir|dir.join(name))
 }
-const PRACTICE:[&str;19]=["Pine Ridge 29","Slider practice","Cable practice","Full wrap practice","Relief practice","Tracing practice","Stock practice","Joint practice","Horst practice","Rocker practice","Hardware practice","Moving arm practice","Horst reference","Section practice","Unicrown practice","Hood practice","Socket practice","Klunker practice","Bikepacking practice"];
+const PRACTICE:[&str;20]=["Pine Ridge 29","Slider practice","Cable practice","Full wrap practice","Relief practice","Tracing practice","Stock practice","Joint practice","Horst practice","Rocker practice","Hardware practice","Moving arm practice","Horst reference","Section practice","Unicrown practice","Hood practice","Socket practice","Klunker practice","Bikepacking practice","Bag designer practice"];
 fn practice(name:&str)->Option<PathBuf>{
     if !PRACTICE.contains(&name){return None}
     beside_app("Example designs").map(|p|p.join(format!("{name}.velo"))).filter(|p|p.is_file()&&!p.is_symlink())
@@ -154,7 +154,7 @@ impl Desktop{
     fn export(&self,args:&Value,window:&Window)->Result<Value,String>{
         let ext=args["ext"].as_str().ok_or("Choose an export format.")?;
         let name=safe_stem(args["name"].as_str().unwrap_or("Frame"));
-        let filetype=match ext{"pdf"=>"PDF drawing","svg"=>"SVG drawing","csv"=>"CSV table","stl"=>"STL guide",
+        let filetype=match ext{"pdf"=>"PDF drawing","svg"=>"SVG drawing","csv"=>"CSV table","stl"=>"STL model",
             "dxf"=>"DXF drawing","step"=>"STEP model","glb"=>"3D assembly (GLB)","png"=>"PNG image","zip"=>"ZIP archive","json"=>"JSON data","txt"=>"Text",
             _=>return Err("Choose a supported format.".into())};
         let bytes=STANDARD.decode(args["base64"].as_str().ok_or("Empty file.")?).map_err(|e|e.to_string())?;

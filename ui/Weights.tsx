@@ -73,7 +73,7 @@ export function Weights(){
     <span>{name}</span><b>{fmt(grams/1000,2)} kg</b><i><span style={{width:pct+'%'}}/></i>
    </button>
  }
- return <ModalBox title="Estimated weight" tag={doc.name} extra="weightDialog" wide foot={<>
+ return <ModalBox units title="Estimated weight" tag={doc.name} extra="weightDialog" wide foot={<>
    <span className="minor">{entered.length?entered.length+' saved '+(entered.length===1?'entry':'entries')+' · ':''}Changes stay with this bike</span>
    <div className="grow"/>
    <Button onClick={()=>v.setModal('weigh')}>Scale log</Button>

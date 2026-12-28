@@ -67,7 +67,16 @@ b,strong{font-weight:635}
 .inspecttitle{height:57px;padding:0 13px 0 19px;gap:11px;border-bottom:1px solid var(--stroke);flex-shrink:0}
 .inspecttitle h2{font-size:16px;letter-spacing:-.45px}
 .inspecttitle .iconbtn{margin-left:auto}
-.unitchip{background:var(--surface);color:var(--muted);font:500 11px var(--mono);padding:2px 6px 3px;border-radius:5px}
+.lengthUnits{display:inline-flex;align-items:center;gap:2px;flex:none;padding:2px;border-radius:8px;background:var(--surface);border:1px solid var(--stroke)}
+.lengthUnits button,.status .lengthUnits button{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:21px;padding:0 6px;border-radius:5px;color:var(--muted);font:600 11px var(--mono);line-height:1}
+.lengthUnits button:hover,.status .lengthUnits button:hover{color:var(--ink);background:var(--base)}
+.lengthUnits button[aria-pressed=true],.status .lengthUnits button[aria-pressed=true]{color:var(--ink);background:var(--base);box-shadow:0 1px 3px #141f3826}
+.lengthUnits button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.modalHead>.lengthUnits,.zipDialog header>.lengthUnits{margin-left:auto}
+.inspecttitle h2{min-width:0;line-height:1.1}
+.status .lengthUnits{padding:1px}
+.status .lengthUnits button{height:19px;min-width:28px}
+@media(max-width:960px){.status:has(.lengthUnits) .status-note{display:none}.status:has(.lengthUnits){gap:9px}}
 .scroll,.modalBody{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#ccd4de transparent;overscroll-behavior:contain}
 .scroll{flex:1;overflow-x:hidden;padding-bottom:38px}
 .section{border-bottom:1px solid var(--stroke);padding:0 18px}

@@ -22,6 +22,7 @@ import {reliefSheets} from './reliefs'
 import {rearSheets} from './rear'
 import {fittingLayout,fittingBands} from './fittings'
 import {bossSheets} from './mounts'
+import {bagSheets} from './bags'
 import {bridgeSheet} from './bridges'
 import {gapsReport} from './gaps'
 import {FrameOptions,designReport,fullFrame,frameDefault,riderReport} from './frame'
@@ -54,6 +55,7 @@ export const jobs={
  Bridges:'Stay bridges',
  Reliefs:'Stay reliefs · reference + 1:1',
  Mounts:'Bottle & cargo bosses',
+ Bags:'Bag drawings & templates',
  Cables:'Cable routing',
  Fittings:'Cable fitting schedule',
  Bands:'Fitting bands · 1:1',
@@ -75,8 +77,8 @@ export const jobs={
  Scale:'Printer scale check'
 }
 export type Job=keyof typeof jobs
-export type Layout={armMode?:ArmMode,armPick?:string,boardSet?:BoardSet,rockerFull?:boolean,tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
-export type Batch=PrintCtx&{motion?:import("../linkage/model").Report,pairedJob?:boolean,armFirst?:Record<string,string>,orders?:Record<string,'A'|'B'>,rack?:import('../rack').StockRack,slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
+export type Layout={bagId?:string,bagMode?:'maker'|'template'|'both',armMode?:ArmMode,armPick?:string,boardSet?:BoardSet,rockerFull?:boolean,tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
+export type Batch=PrintCtx&{bagUnit?:import('../types').Unit,bagDigits?:number,motion?:import("../linkage/model").Report,pairedJob?:boolean,armFirst?:Record<string,string>,orders?:Record<string,'A'|'B'>,rack?:import('../rack').StockRack,slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
 export const needsNotch=(kind:Job)=>['Contacts','Notching','Wrap','Sleeve','Guides'].includes(kind)
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
@@ -140,6 +142,12 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
     const list=reliefSheets(ctx)
     if(!list.length)throw Error('Enable a relief in Stays → Bends → Stay reliefs before printing.')
     return list
+ }
+ if(kind==='Bags'){
+    const pages=ctx.s.bags.flatMap((p,i)=>p.spec.enabled&&(!opt.bagId||opt.bagId==='all'||opt.bagId===String(i+1))?
+        bagSheets(ctx,i,{mode:opt.bagMode??'maker',bike:true,unit:ctx.bagUnit,digits:ctx.bagDigits}):[])
+    if(!pages.length)throw Error('Choose an enabled bag in Components → Bags.')
+    return pages
  }
  if(kind==='Mounts'){
     const rows=bossSheets(ctx)

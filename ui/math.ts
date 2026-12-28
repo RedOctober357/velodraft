@@ -24,7 +24,21 @@ export const clock=(a:number)=>{const t=(((Math.round(a*2)%720)+720)%720);return
 export const fmt=(n:number,d=1)=>!Number.isFinite(n)?'—':(Math.abs(n)<.5*10**-d?0:n).toFixed(d)
 export const compact=(n:number,d=2)=>Number.isFinite(n)?Number(fmt(n,d)).toString():'—'
 export const mm=(v:number,u:Unit)=>v/(u==='in'?25.4:1)
-export const fmtU=(v:number,u:Unit,d=1)=>fmt(mm(v,u),u==='in'?d+2:d)
+// Display precision is independent of the unit. Never round a stored length.
+export const displayDigits=(digits?:number)=>digits!==undefined&&Number.isInteger(digits)&&digits>=0&&digits<=4?digits:2
+export const fmtU=(v:number,u:Unit,d=2)=>fmt(mm(v,u),d)
+export const compactU=(v:number,u:Unit,d=2)=>compact(mm(v,u),d)
+// UI-only lengths. The solver, exports and project files always use mm.
+// A suffix overrides the active unit for this entry only, including fractions.
+export function parseLength(value:string,display:Unit){
+ const raw=value.trim().replaceAll('−','-')
+ const suffix=raw.match(/(mm|millimet(?:er|re)s?|in(?:ch(?:es)?)?|["″])$/i)
+ const measure=suffix?raw.slice(0,-suffix[0].length).trim():raw
+ if(!measure||/[^\d.,+\-*/\s]/.test(measure))return NaN
+ const inch=suffix?!/^m/i.test(suffix[0]):display==='in'
+ const n=parseField(measure)
+ return n*(inch?25.4:1)
+}
 export const signed=(n:number,d=1)=>n>0?'+'+fmt(n,d):fmt(n,d)
 export function along(m:TubeModel,d:number){
  const b=m.bends.find(b=>d>=b.run&&d<=b.run+b.arc)
@@ -49,7 +63,7 @@ export function parseField(val:string){
  const s=val.trim().replaceAll('−','-').replaceAll(',','.').replace(/mm|°/gi,'')
  if(!s)return NaN
  const mixed=s.match(/^([-+]?\d+)\s+(\d+)\/(\d+)\s*"?$/)
- if(mixed)return (Number(mixed[1])+Math.sign(Number(mixed[1])||1)*Number(mixed[2])/Number(mixed[3]))
+ if(mixed)return (Number(mixed[1])+(mixed[1].startsWith('-')?-1:1)*Number(mixed[2])/Number(mixed[3]))
  const fraction=s.match(/^([-+\d.]+)\s*([*/+-])\s*([-+\d.]+)\s*"?$/)
  if(fraction){let a=+fraction[1],b=+fraction[3];return fraction[2]==='/'?a/b:fraction[2]==='*'?a*b:fraction[2]==='+'?a+b:a-b}
  return Number(s.replace('"',''))

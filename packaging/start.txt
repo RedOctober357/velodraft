@@ -12,7 +12,25 @@ GET STARTED
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
-NEW IN 1.2
+NEW IN 1.3
+
+Press Ctrl+K and open "Bag designer practice". In Components > Bags >
+Edit bags, choose Juniper to try a curved frame panel, Divide for the
+front view, or Headwater for paired fork bags. See page 125.
+
+- Drag corners or change the panel depth. Review fit in the 3D view.
+- In Appearance, add a zipper by clicking its pull end and then the stop.
+  Choose the other panel or draw more openings. Add your own artwork.
+- Use My bags to keep a reusable copy on this PC. Apply bags changes
+  the current bike. Bosses change only after explicit insertion.
+- Export the selected bag in the requested formats. The maker draws
+  seam allowances separately. Print templates at actual size and
+  check the 100 mm reference. Try either Juniper sample PDF.
+- Choose 0 to 4 decimal places in Settings or Drawing. New profiles
+  start with two. Switch mm/in in the editor. Enter 35 mm or 1 1/8" in
+  either mode. CAD coordinates and workshop paper scales stay fixed.
+
+MORE WORKFLOWS
 
 Try these on a copy of Pine Ridge 29. Pages refer to Quick start.pdf.
 
@@ -22,7 +40,6 @@ Try these on a copy of Pine Ridge 29. Pages refer to Quick start.pdf.
 - Try a water bottle, carrier or pump in Components > Cargo. Apply layout
   saves a preview. Use Insert Bottle Bosses to commit the active row.
   Select All previews only to insert every active mock-up. Pages 24 and 124.
-- Use Components > Bags to check strapped luggage separately. Page 125.
 - Export > CAD offers a GLB bike with part checkboxes and separate STEP
   solids for the fixed tubing. See pages 126 and 127.
 - Read the version in the bottom bar. Save a separate copy before using new

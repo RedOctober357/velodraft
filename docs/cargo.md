@@ -6,7 +6,7 @@ Use **Components → Cargo** for anything attached to a row of bosses. Use **Com
 
 **Try the included example.** Press Ctrl+K and open **Bikepacking practice**. A pump on a B-RAD 2 sits below the down tube. A bottle above it is a mock-up. Inspect the bottle and both bags, then compare the number of boss placement sheets before and after insertion. Save your own copy with Ctrl+Shift+S.
 
-The example boss sheet shows just the installed pump row. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Bikepacking-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Bikepacking-practice-A4.pdf)
+The example boss sheet shows just the installed pump row. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Bikepacking-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Bikepacking-practice-A4.pdf)
 
 ## Mock up a bottle
 
@@ -53,6 +53,8 @@ The B-RAD presets check a 64 mm mounting pitch. Changing the shift changes the l
 
 ## Strap-mounted bags
 
+See the [bag designer](bag-designer.md) for custom panels, shaped handlebar bags, individual fork sides, direct bolts, cages, artwork, zippers, saved designs and maker files.
+
 Choose **Components → Bags → Add a bag**. Combine up to twelve bag layouts. Select **Side**, **Top** or **3D** and focus the selected bag for a closer look. Use **Apply bags** to save.
 
 ![Frame bag, handlebar roll and saddle pack](images/bag-layout.png)
@@ -65,9 +67,11 @@ Choose **Components → Bags → Add a bag**. Combine up to twelve bag layouts. 
 | Handlebar roll | Set diameter, width across the bars and position relative to bar center. Allow room for controls, cables and front tire travel. |
 | Saddle pack | Set the distances behind the clamp and below the rails. Check the lowered post and rear wheel travel together. |
 
-**Use this bag** controls fit and weight. **Show bags** controls visibility. The weight field is for the empty bag in grams. Zero means unweighed. The liters describe an external envelope. Seams, curved corners and packed contents change the usable space. Clearances use simplified outlines and sampled suspension positions. Check the real straps, compressed shapes, steering and range of movement.
+**Use this bag** controls fit and weight. **Show bags** controls visibility. The weight field is for the empty bag in grams. With zero entered, a bag with fabric data uses its estimated fabric weight. Without fabric data it stays unweighed. The liters describe an external envelope. Seams, curved corners and packed contents change the usable space. Clearances use simplified outlines and sampled suspension positions. Check the real straps, compressed shapes, steering and range of movement.
 
 ## AI workflow
+
+For a custom panel, follow the [bag and zipper schema](design-inputs.md#bag-panels-and-attachments). Draft physical bag mounts with `preview_bag_bosses`. Use `preview_bottle_bosses` for cargo rows.
 
 Use a disposable **trail** bike first. On a real design read `get_design` with `group` set to `mounts` and `bags` separately. Preserve every existing row you want to keep. Array patches replace the entire list.
 

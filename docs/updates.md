@@ -18,9 +18,9 @@ Velodraft checks GitHub in the background each time you open the editor. A **Vel
 
 Review the new version, your installed version, the download size and **What’s new**. **GitHub releases** opens the full notes. Choose **Later** or press **Esc** to dismiss the pop-up until your next launch. To get back to it sooner, open **Settings → App updates**. **Download & verify** starts the download. **Install & restart** is a separate choice.
 
-![Preview of the 1.2.0 update prompt with Later and Download & verify buttons](images/update-prompt.png)
+![Preview of the 1.3.0 update prompt with Later and Download & verify buttons](images/update-prompt.png)
 
-*Preview of the 1.2.0 offer for a builder running 1.1.2. The download begins only when you choose Download & verify.*
+*Preview of the 1.3.0 offer for a builder running 1.2.0. The download begins only when you choose Download & verify.*
 
 To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get the current stable release.
 
@@ -35,6 +35,14 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 ![App updates showing the installed version and choices](images/updates.png)
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
+
+## Updating from 1.2.0 to 1.3.0
+
+Use the startup offer or **Settings → App updates**. Save a separate copy before editing a bike you need to open in an older version. The [inch/mm preference](units.md) lives on this PC. Set **Decimal places** in Settings. A saved drawing preference is retained. New profiles start at two places. Changing the display keeps your original measurements. The updater leaves the [My bags library](bag-designer.md#keep-a-bag-for-later) in your Windows profile.
+
+Older preset bags continue to open. Custom panel points, explicit zipper layouts, fabric, artwork and other extended bag features can require project format 13. A project using only the earlier bag presets can remain at format 12. Older apps reject newer formats. Keep the original if you expect to go back. An app backup and a project backup serve different purposes.
+
+If you connect an AI assistant, restart the client after the update and check for **64 tools**, including `preview_bag_bosses`. All machine-readable lengths remain in mm.
 
 ## Updating from 1.1.2 to 1.2.0
 
@@ -93,6 +101,10 @@ In **App updates**, choose **Install from ZIP…** and pick the ZIP. Leave the s
 With startup checks enabled, the updater requests public release details from GitHub at launch. It also contacts GitHub for a manual check or a requested download. The request includes no project data, filenames, settings, API token or machine identifier. A local update reads the selected ZIP and signature. Version and platform checks reject older or unrelated archives.
 
 The updater verifies a detached P-256 signature over the ZIP before unpacking. It also verifies the signed inventory, allowed paths, sizes and SHA-256 digests, then tests the staged application. The ZIP signature protects future in-app updates. Windows Authenticode signing for the executables is a separate step. These executables have no Windows publisher certificate.
+
+## Checking the practice templates
+
+With Python, pypdf and ezdxf installed, run `python tests/check_bag_templates.py PATH-TO-WINDOWS-ZIP` from the repository. It reads Juniper’s actual Letter and A4 PDF paths and checks dimensions, overlap and scale bars. The other [release checks](reviews/1.3.0.md) cover data retention, signed replacement, markup and bag-only exports.
 
 ## Building and testing releases
 

@@ -1530,7 +1530,8 @@ try{
    await click('Save lot');await click('Blanks')
    await click('Apply measured blank')
    await dialog.getByText('Measurements match the drawing.').waitFor()
-   await poll(async()=>Math.abs(Number(await value('A to finished tip',dialog).inputValue())-53.542)<.001,'balanced crop')
+   // Two decimals on screen. The stock CSV below must still contain 53.542.
+   await poll(async()=>await value('A to finished tip',dialog).inputValue()==='53.54','balanced crop')
    await set('A to finished tip',3,dialog)
    await dialog.getByText('Move cut',{exact:true}).waitFor()
    await click('Balance butts')

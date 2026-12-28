@@ -2382,22 +2382,22 @@
       ],
       [
         "bagLesson",
-        "Lay out bikepacking bags",
-        "Components  /  Bags  /  Add a bag",
-        "Use a partial or full triangle bag, top tube bag, handlebar roll or saddle bag. Combine bags to test a riding setup.",
+        "Draw and save a custom bag",
+        "Components  /  Bags  /  Edit bags",
+        "Open Bag designer practice. Juniper is a frame bag. Divide sits on the bar. Headwater fits both fork legs.",
         [
-          "Compare the outlines",
-          "Add one bag at a time. Select a bag and edit its dimensions. Check the side view, then switch to the top to see the width."
+          "Shape a panel",
+          "Drag points or curve handles. Set the thickness in Dimensions. Use Front for a handlebar bag. Check the sides and wheel travel in 3D."
         ],
         [
-          "Look for conflicts",
-          "Check bag warnings, tire travel, the lowered saddle and access to bottle cages. Compare a partial bag with a full one by switching off the first bag."
+          "Plan the build",
+          "Choose attachments and fabric. In Appearance, add zippers on either panel. Click the pull end first. Use My bags to keep a reusable copy."
         ],
         [
-          "Save and inspect",
-          "Enter the empty bag weight in grams. Choose Apply bags. Orbit the bike in 3D and check that the straps can actually reach the intended mounting points."
+          "Share with a maker",
+          "Use Export for a drawing, fit template or CAD. Choose which details and images to include. Apply bags saves the layout to this bike."
         ],
-        "Volume estimates describe the outside envelope. Verify the packed shape, operating controls, steering clearance and strap paths. Strap layouts do not drill holes."
+        "Use a paper mock-up to check fit. Measure the 100 mm bar. Outlines show finished panels without seam allowances."
       ],
       [
         "bikeLesson",

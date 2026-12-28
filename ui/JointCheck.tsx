@@ -108,7 +108,7 @@ export function JointCheck(){
    v.setStay(id);v.patch(choice.patch,true,doc);v.dismiss()
  }
  const hold=(t:string)=>!v.s.tubes[t].pattern_ok?' · Hold':''
- return <ModalBox title="Compare stay options" wide extra="jointDialog" tag="Trial · original stays unchanged" foot={<>
+ return <ModalBox units title="Compare stay options" wide extra="jointDialog" tag="Trial · original stays unchanged" foot={<>
    <Button icon={Printer} onClick={()=>{v.setSub('Contacts|'+view);v.setModal('export')}} disabled={!r||!sideOf(r.current,view).ends.length}>Current joint PDF</Button>
    <Button icon={FileDown} onClick={save} disabled={busy||!r||(!paired&&!choice)}>{paired?'Pair PDF':'Comparison PDF'}</Button>
    <span className="grow"/>{warning&&<label className="jointAccept"><input type="checkbox" checked={review===choice} onChange={e=>ack(e.currentTarget.checked?choice:undefined)}/>Use with warnings</label>}

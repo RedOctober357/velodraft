@@ -6,10 +6,11 @@ import {Contact,Scene,shopName,shortName,profile} from './types'
 import {WorkPrint,WorkHeader,WorkReveal} from './Stays'
 import {gapKey,gapMap,gapLocation,hardware,condition,gapColor,ringName} from './print/gaps'
 import {SheetPreview} from './print/svg'
-import {compact,fmt,signed,clamp} from './math'
+import {compactU,fmtU} from './math'
 
 function EnvelopeControls({active:q}:{active:Contact}){
  const v=useV(),{m,g,geo}=v
+ const {unit,digits}=v.prefs,length=(n:number)=>compactU(n,unit,digits)+' '+unit
  const [tab,focus]=useState('auto')
  const key=tab==='auto'?q.kind:tab
  const input=(id:string)=>{focus(id);const match=v.s.gaps.find(c=>c.kind===id);if(match&&q.kind!==id)v.selectGap(gapKey(match))}
@@ -46,7 +47,7 @@ function EnvelopeControls({active:q}:{active:Contact}){
       {(g.ring2>0||g.ring3>0)&&<Select label="Chainline to" inline value={g.chainlineMid?'mid':'outer'} set={v=>geo({chainlineMid:v==='mid',chainLine:m.outerRingLine-(v==='mid'?g.ringSpacing*((g.ring2>0?1:0)+(g.ring3>0?1:0))/2:0)})} options={[['mid','Set midpoint'],['outer','Outer ring']]}/>}
       <Num k="chainLine" label="Chainline" min={1}/>
       <Num k="ringThick" label="Ring thickness" min={.1} max={60}/>
-      <Select label="OD estimate" inline value={g.legacyRingProfile?'import':'shop'} set={v=>geo({legacyRingProfile:v==='import'})} options={[['shop','Pitch + 8 mm'],['import','Imported profile']]}/>
+      <Select label="OD estimate" inline value={g.legacyRingProfile?'import':'shop'} set={v=>geo({legacyRingProfile:v==='import'})} options={[['shop','Pitch + '+length(8)],['import','Imported profile']]}/>
       {(g.ring2>0||g.ring3>0)&&<Num k="ringSpacing" label="Center spacing" min={0}/>}
      </Section>
      {v.s.gaps.filter(c=>c.kind==='ring').map(c=><Section key={c.index} name={ringName(c)}>
@@ -55,13 +56,13 @@ function EnvelopeControls({active:q}:{active:Contact}){
       <Stat label={c.measured?'Using measured OD':'Estimated OD'} n={2*c.high} d={2}/>
       <Stat label="Inboard face" n={c.face} d={2}/>
      </Section>)}
-     <Section name="Assumptions"><Hint>{g.legacyRingProfile?'Zero OD uses the imported tooth profile estimate.':'Zero OD uses pitch diameter plus 8 mm.'} The check uses the outer 14 mm band. Changing tooth count clears the measured OD. Confirm chain, spider, bolts and ring profile separately.</Hint></Section>
+     <Section name="Assumptions"><Hint>{g.legacyRingProfile?'Zero OD uses the imported tooth profile estimate.':'Zero OD uses pitch diameter plus '+length(8)+'.'} The check uses the outer {length(14)} band. Changing tooth count clears the measured OD. Confirm chain, spider, bolts and ring profile separately.</Hint></Section>
     </>:<>
      <Section name="Crank arms">
       <Num k="crank" label="Crank length" min={1}/>
       <Num k="qFactor" label="Q factor" min={1}/>
       <Button onClick={()=>v.setModal('arms')}>Arm shape & boots</Button>
-      {q.origin&&<Hint>{q.origin} · {compact(q.low)}–{compact(q.high)} mm from the BB axis. {q.origin.startsWith('SRAM')?'Confirm the drive root and guard separately.':''}</Hint>}
+      {q.origin&&<Hint>{q.origin} · {compactU(q.low,unit,digits)}–{length(q.high)} from the BB axis. {q.origin.startsWith('SRAM')?'Confirm the drive root and guard separately.':''}</Hint>}
       {v.s.issues.filter(i=>i.area==='crank').map((p,i)=><Hint key={i} warning>{p.text}</Hint>)}
       {q.origin==='Flat estimate'&&<>
       <Num k="crankThick" label="Arm thickness" min={1}/>
@@ -71,7 +72,7 @@ function EnvelopeControls({active:q}:{active:Contact}){
       <Num k="crankCheckEnd" label="End radius" min={0}/>
       <Stat label="Effective start" n={g.crankCheckStart||g.crank*.65}/>
       <Stat label="Effective end" n={g.crankCheckEnd||g.crank+15}/>
-      <Hint warning={(g.crankCheckStart||g.crank*.65)>=(g.crankCheckEnd||g.crank+15)}>Set a radius to zero for defaults of 65% of crank length through 15 mm past the pedal axis. Check the actual crank shape.</Hint>
+      <Hint warning={(g.crankCheckStart||g.crank*.65)>=(g.crankCheckEnd||g.crank+15)}>Set a radius to zero for defaults of 65% of crank length through {length(15)} past the pedal axis. Check the actual crank shape.</Hint>
       </>}
      </Section>
     </>}
@@ -81,6 +82,7 @@ function EnvelopeControls({active:q}:{active:Contact}){
 }
 export function Clearance(){
  const v=useV(),{g,doc,s,gapSelection,selectGap}=v
+ const {unit,digits}=v.prefs,length=(n:number)=>fmtU(n,unit,digits),span=(n:number)=>compactU(n,unit,digits)
  const gaps=s.gaps
  const c=gaps.find(a=>gapKey(a)===gapSelection)??gaps.reduce((a,b)=>!a.valid?a:!b.valid||b.gap<a.gap?b:a)
  const [wide,fit]=useState(false)
@@ -103,12 +105,12 @@ export function Clearance(){
     <div className="shopmetrics">
      <div style={{color:c.gap<g.minGap||!c.valid?'var(--error)':'var(--success)'}}><Metric name={condition(v.data,c)} value={c.valid?c.gap:'Hold'} unit={c.valid?'mm':''} digits={2}/></div>
      <Metric name="From dropout A" value={c.valid?c.station:'—'} digits={2}/>
-     <Metric name="Stay H × W" value={compact(c.h)+' × '+compact(c.w)}/>
-     <Metric name={marker} value={c.kind==='tire'?compact(c.thickness)+' × Ø'+compact(c.high*2):c.kind==='ring'?compact(c.high*2):compact(c.low)+' – '+compact(c.high)}/>
+     <Metric name="Stay H × W" value={span(c.h)+' × '+span(c.w)} unit={unit}/>
+     <Metric name={marker} value={c.kind==='tire'?span(c.thickness)+' × Ø'+span(c.high*2):c.kind==='ring'?span(c.high*2):span(c.low)+' – '+span(c.high)} unit={unit}/>
     </div>
     <div className="shopcard gapCard">
      <div className="runTitle gapHead">
-      <b>Closest approach</b>
+      <b>Closest approach{unit==='in'&&' · Maps in mm'}</b>
       <div className="gapLegend"><i/>Stay<i/>Part<i/>Target</div>
       <span className="grow"/>
       <Segment label="Map extent" value={wide?'wide':'detail'} onChange={s=>fit(s==='wide')} options={[['detail','Detail'],['wide','Wider view']]}/>
@@ -119,29 +121,29 @@ export function Clearance(){
      </div>
      <div className="gapCaption">
        <span>{c.valid?'Follow the tube centerline from A. The colored line shows the shortest gap.':'Resolve the stay bends before relying on this estimate.'}</span>
-       <strong>{c.valid?fmt(Math.abs(c.gap-g.minGap),2)+' mm '+(c.gap<g.minGap?'below':'above')+' target':'Hold'}</strong>
+       <strong>{c.valid?length(Math.abs(c.gap-g.minGap))+' '+unit+' '+(c.gap<g.minGap?'below':'above')+' target':'Hold'}</strong>
      </div>
     </div>
     <section className="shopcard">
       <div className="runTitle"><b>Rear triangle</b><span className="minor">Select a row to inspect</span><div className="grow"/><button className="textlink" onClick={()=>selectGap('')}>Show limiting gap</button></div>
       <div className="gapTable">
        <table className="table">
-        <thead><tr><th>Part</th><th>Stay</th><th>From A</th><th>Clearance</th><th>Target margin</th><th>Review</th></tr></thead>
+        <thead><tr><th>Part</th><th>Stay</th><th>From A ({unit})</th><th>Clearance</th><th>Target margin ({unit})</th><th>Review</th></tr></thead>
         <tbody>{gaps.map(a=>{
          const key=gapKey(a),active=key===gapKey(c),bad=!a.valid||a.gap<g.minGap
          return <tr className={active?'active':''} key={key} onClick={()=>selectGap(key)}>
           <td><button aria-label={hardware(v.data,a)+' · '+shopName(a.id)} aria-pressed={active}>{hardware(v.data,a)}</button></td>
           <td>{shopName(a.id)}</td>
-          <td>{a.valid?fmt(a.station,2):'—'}</td>
-          <td><b>{a.valid?fmt(a.gap,2)+' mm':'HOLD'}</b></td>
-          <td>{a.valid?signed(a.gap-g.minGap,2):'—'}</td>
+          <td>{a.valid?length(a.station):'—'}</td>
+          <td><b>{a.valid?length(a.gap)+' '+unit:'HOLD'}</b></td>
+          <td>{a.valid?(a.gap>g.minGap?'+':'')+length(a.gap-g.minGap):'—'}</td>
           <td className={bad?'warn':'good'}>{condition(v.data,a)}</td>
          </tr>
         })}</tbody>
        </table>
       </div>
     </section>
-    <div className="gapFine">Static radial projection in mm. Verify the built frame with the actual components, allowing for flex, movement and mud.</div>
+    <div className="gapFine">Static radial projection. Verify the built frame with the actual components, allowing for flex, movement and mud.</div>
    </div>
   </div>
  </>

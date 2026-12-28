@@ -10,19 +10,21 @@ import {SheetPreview} from './print/svg'
 import {pdfFile} from './print/pdf'
 import {csv} from './output/tables'
 import {saveOutput} from './bridge'
-import {fmt,compact,cos,sin} from './math'
+import {fmt,fmtU,compactU,cos,sin} from './math'
 import './slayer.css'
 
 function Setup({p,ctx,tips}:{p:SlayerPlan,ctx:PrintCtx,tips:boolean}){
- const x=slayerReadout(ctx.shop,p,tips)
+ const {unit,digits}=useV().prefs,length=(n:number|null|undefined)=>size(n,unit,digits),rise=(n:number)=>frameRise(n,unit,digits)
+ const x=slayerReadout(ctx.shop,p,tips,unit,digits)
  const {a,o,holds,held,tilted,drive}=x
  const g=p.spacer,ss=p.pair==='ss',pin=p.pivot
- const read=slayerLines(ctx,p,tips)
+ const read=slayerLines(ctx,p,tips,unit,digits)
  return <>
   <div className="slSummary">
    {[[x.ref,x.scale],['Hole saw',x.saw],['Plate setup',x.angle],['Orientation',held?'HOLD':x.align]].map(([key,v])=><div key={key}><small>{key}</small><b>{v}</b></div>)}
   </div>
   {held&&<Hint warning>HOLD · {holds.join(' ')}</Hint>}
+  {unit==='in'&&<small>Drawing and exports in mm</small>}
   <SheetPreview sheet={slayerDrawing(ctx,p,tips)} className="slSchematic"/>
   {!held&&tilted&&pin&&<div className="slCompare">
     <div><small>Spindle relative to the level zero</small><strong>{x.fromZero}</strong></div>
@@ -31,9 +33,9 @@ function Setup({p,ctx,tips}:{p:SlayerPlan,ctx:PrintCtx,tips:boolean}){
     <span>Choose one reference. Check your DRO direction.</span>
   </div>}
   {!held&&!tips&&g&&<div className="slCompare">
-    <div><small>At {compact(o.station)} mm from the BB axis</small><strong>{size(g.gap)} inside</strong></div>
-    <div><small>Centered stock spacer</small><strong>{g.stock?size(g.stock):'Custom'}</strong></div>
-    <span>{g.stock?'Gaps · '+size(g.extraDrive)+' drive, '+size(g.extraOther)+' non-drive.':'Measure both sides separately.'} Check the actual faces.</span>
+    <div><small>At {compactU(o.station,unit,digits)} {unit} from the BB axis</small><strong>{length(g.gap)} inside</strong></div>
+    <div><small>Centered stock spacer</small><strong>{g.stock?length(g.stock):'Custom'}</strong></div>
+    <span>{g.stock?'Gaps · '+length(g.extraDrive)+' drive, '+length(g.extraOther)+' non-drive.':'Measure both sides separately.'} Check the actual faces.</span>
   </div>}
   <div className="slCard">
    <h3>{held?'Design references only':'Setup sequence'}</h3>
@@ -41,24 +43,24 @@ function Setup({p,ctx,tips}:{p:SlayerPlan,ctx:PrintCtx,tips:boolean}){
    {p.notes.map((n,i)=><Hint warning key={i}>{n}</Hint>)}
   </div>
   <div className="slCard">
-   <h3>Independent readings · mm</h3>
+   <h3>Independent readings · {unit}</h3>
    <div className="slRows">
     <div><span>Leveled projection</span><b>Drive</b><b>Non-drive</b></div>
     {([
-      ['Dummy axle to B axis',v=>size(v.axle)],
-      [ss?'A to B axis · Length 3':'A to BB axis',v=>size(v.aToJoint)],
-      ['Axle center from plate',v=>size(v.axleHeight)],
-      ['Axle vs stay plane',v=>frameRise(v.axleRise)],
+      ['Dummy axle to B axis',v=>length(v.axle)],
+      [ss?'A to B axis · Length 3':'A to BB axis',v=>length(v.aToJoint)],
+      ['Axle center from plate',v=>length(v.axleHeight)],
+      ['Axle vs stay plane',v=>rise(v.axleRise)],
       ...(tips?[
-         ['Flange to B axis',(v:Side)=>size(v.tip?.fromB)],
-         ['Flange vs stay plane',(v:Side)=>v.tip?frameRise(v.tip.rise):'—']
+         ['Flange to B axis',(v:Side)=>length(v.tip?.fromB)],
+         ['Flange vs stay plane',(v:Side)=>v.tip?rise(v.tip.rise):'—']
        ]:tilted?[
          ['Plate tilt from level',(v:Side)=>fmt(Math.abs(v.raise),2)+'° · '+rear(v.raise)]
        ]:[
-         ['BB vs stay plane',(v:Side)=>frameRise(v.cutterRise)],
-         ['Inner face from center',(v:Side)=>size(v.inside)]
+         ['BB vs stay plane',(v:Side)=>rise(v.cutterRise)],
+         ['Inner face from center',(v:Side)=>length(v.inside)]
        ]),
-      ['Out of plane · up / down',v=>fmt(v.above,2)+' / '+fmt(v.below,2)]
+      ['Out of plane · up / down',v=>fmtU(v.above,unit,digits)+' / '+fmtU(v.below,unit,digits)]
     ] as [string,(v:Side)=>string][]).map(([k,f])=><div key={k}><span>{k}</span>{p.sides.map(v=><b key={v.id}>{f(v)}</b>)}</div>)}
    </div>
    <small>A is the design dropout mark. B is the projected receiver axis. These are fixture measurements. Use the bend schedule for stock lengths.</small>
@@ -94,7 +96,7 @@ export function SlayerDialog(){
     }catch(e){v.problem(e)}finally{setBusy(false)}
  }
  const trial=cfg.forward*(cos(20)-1)+(cfg.post+cfg.plate)*sin(20)
- return <ModalBox title="Cobra Stay Slayer" tag="Bridgeport  /  Paired stays" extra="slayerDialog" wide foot={<>
+ return <ModalBox units title="Cobra Stay Slayer" tag="Bridgeport  /  Paired stays" extra="slayerDialog" wide foot={<>
    <Button icon={Download} disabled={!p||busy} onClick={()=>save('csv')}>Setup CSV</Button>
    <Button icon={FileText} disabled={!p||busy} onClick={()=>save('both')}>Both pairs PDF</Button>
    <span className="grow"/>
@@ -130,7 +132,7 @@ export function SlayerDialog(){
      <NumberBox label="Pin toward B" min={-400} max={400} v={cfg.forward} set={forward=>patch({forward},true)}/>
      <NumberBox label="Pin to plate" min={0} max={400} v={cfg.plate} set={plate=>patch({plate},true)}/>
      <Stat label="Pin to level center" n={cfg.post+cfg.plate} d={2}/>
-     <small>Check at 20° with A up · spindle {xword(cfg.left?-trial:trial)} from level pointer zero. Check the actual pin and vise.</small>
+     <small>Check at 20° with A up · spindle {xword(cfg.left?-trial:trial,v.prefs.unit,v.prefs.digits)} from level pointer zero. Check the actual pin and vise.</small>
     </>}
     <Switch label="I checked these dimensions" value={cfg.confirmed} set={confirmed=>patch({confirmed})}/>
     <small>Saved with your workshop. The fixture uses the same angle convention as Notching.</small>

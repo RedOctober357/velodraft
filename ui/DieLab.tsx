@@ -1,8 +1,8 @@
 import React,{useState} from 'react'
 import {Check,Plus,CopyPlus,Trash2,Star,CheckCircle2,LibraryBig,ChevronRight,Radius,Settings2} from 'lucide-react'
-import {Die,DieReading,Shop,shopName,tubeLabel,makerDie,pairedStock,profile,activeIds,shortName} from './types'
+import {Die,DieReading,Shop,shopName,tubeLabel,makerDie,pairedStock,profile,activeIds,shortName,Unit} from './types'
 import {IconButton,Button,NumberBox,Select,Segment,Hint,Switch,ModalBox} from './Controls'
-import {compact,fmt,parseField,signed,clamp,pt,linePath} from './math'
+import {compact,compactU,fmt,fmtU,parseField,parseLength,signed,clamp,pt,linePath} from './math'
 import {cobra,grooves,cobraDie,fitCalibration,radiusFromArc,defaultKeys,savedDie} from './tooling'
 import {bendOrder} from './shop'
 import {useV} from './studio'
@@ -11,7 +11,7 @@ type Update=(patch:Partial<Die>)=>void
 const unique=()=>globalThis.crypto?.randomUUID?.()||'shop-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)
 function CobraRack({add}:{add:(items:Die[])=>void}){
  const [form,pick]=useState(0),[sizes,select]=useState<string[]>([]),[system,change]=useState('nominal')
- const names=grooves.slice(0,cobra[form].count)
+ const names=grooves.slice(0,cobra[form].count),{unit:u,digits}=useV().prefs
  const exact=system==='inch'
  const list=sizes.map(a=>{
   const [i,j]=a.split('/').map(Number)
@@ -22,14 +22,14 @@ function CobraRack({add}:{add:(items:Die[])=>void}){
   <div className="flexrow"><h3>Cobra TOOB Bender</h3><span className="grow"/><Segment label="Cobra dimensions" value={system} onChange={change} options={[[ 'nominal','Nominal mm'],['inch','Exact inch conversion']]}/></div>
   <p>Select your grooves across any of the three forms. You can fine-tune measured dimensions after adding them.</p>
   <div className="dieForms">{cobra.map((f,i)=><button key={i} aria-pressed={i===form} onClick={()=>pick(i)}>
-    <Radius size={19}/><b>{f.inch}″</b><span>R{compact(cobraDie(i,0,exact).radius,4)} mm</span>
+    <Radius size={19}/><b>{f.inch}″</b><span>R{compactU(cobraDie(i,0,exact).radius,u,digits)} {u}</span>
     {sizes.some(a=>a[0]===String(i))&&<CheckCircle2 size={15}/>}
   </button>)}</div>
   <div className="subcap">Groove diameter</div>
   <div className="groovePick">{names.map((a,j)=>{
     const key=form+'/'+j,active=sizes.includes(key)
     return <button key={j} aria-pressed={active} onClick={()=>select(active?sizes.filter(t=>t!==key):sizes.concat(key))}>
-     <span>{a[0]?a[0]+'″':'Metric'}</span><b>{compact(cobraDie(form,j,exact).diameter,5)} mm</b>{active&&<Check size={13}/>}
+     <span>{a[0]?a[0]+'″':'Metric'}</span><b>{compactU(cobraDie(form,j,exact).diameter,u,digits)} {u}</b>{active&&<Check size={13}/>}
     </button>
   })}</div>
   <small>Cobra lists 4.5″ / 115 mm, 6.75″ / 170 mm and 9″ / 230 mm. Measure the released centerline on sample tubing. The first four groove sizes are listed as side-by-side pairs.</small>
@@ -37,19 +37,31 @@ function CobraRack({add}:{add:(items:Die[])=>void}){
   <Button kind="quiet" disabled={!list.length} onClick={()=>select([])}>Clear</Button></div>
  </div>
 }
-function Entry({label,v,set,unit='°',hint}:{label:string,v:string,set:(v:string)=>void,unit?:string,hint:string}){
- return <label className="fieldLabel">{label}<div className="trialNum"><input aria-label={label} className="field" inputMode="decimal" placeholder={hint} value={v} onChange={e=>set(e.target.value)}/><span>{unit}</span></div></label>
+function Entry({label,v,set,unit='°',hint,editing}:{label:string,v:string,set:(v:string)=>void,unit?:string,hint:string,editing?:(v:boolean)=>void}){
+ return <label className="fieldLabel">{label}<div className="trialNum"><input aria-label={label} className="field" inputMode="decimal" placeholder={hint} value={v} onFocus={()=>editing?.(true)} onBlur={()=>editing?.(false)} onChange={e=>set(e.target.value)}/><span>{unit}</span></div></label>
 }
 const asText=(n?:number)=>n!=null?String(n):''
+// These trial fields are allowed to be blank and update their preview as
+// the user types. Keep the entered text and unit separate from the rounded display.
+function useLengthReading(initial?:number){
+ const {unit,digits}=useV().prefs,[active,editing]=useState(false)
+ const [raw,edit]=useState<{text:string,unit:Unit}>({text:asText(initial),unit:'mm'})
+ const value=parseLength(raw.text,raw.unit)
+ const v=(active&&raw.unit===unit)||!Number.isFinite(value)?raw.text:compactU(value,unit,digits)
+ return {value,field:{v,unit,editing,set:(text:string)=>edit({text,unit})}}
+}
 function Offcuts({d,update,view}:{d:Die,update:Update,view:(v:View)=>void}){
+ const {unit:u,digits}=useV().prefs
  const [count,number]=useState(d.test?.second?'2':'1')
  const [usePointer,measure]=useState(!!d.test?.pointer)
- const [seq,edit]=useState([d.test?.first,d.test?.second,d.test?.pointer].flatMap(q=>[asText(q?.set),asText(q?.measured)]))
+ const [seq,edit]=useState([d.test?.first,d.test?.second].flatMap(q=>[asText(q?.set),asText(q?.measured)]))
+ const setting=useLengthReading(d.test?.pointer?.set),start=useLengthReading(d.test?.pointer?.measured)
  const [target,test]=useState(10)
- const entry=(i:number,label:string,hint:string)=><Entry label={label} v={seq[i]} set={n=>edit(old=>old.map((x,k)=>k===i?n:x))} unit={i>=4?'mm':'°'} hint={hint}/>
+ const entry=(i:number,label:string,hint:string)=><Entry label={label} v={seq[i]} set={n=>edit(old=>old.map((x,k)=>k===i?n:x))} hint={hint}/>
  const trial=(i:number):DieReading=>({set:parseField(seq[i]),measured:parseField(seq[i+1])})
- const first=trial(0),second=count==='2'?trial(2):undefined,pointer=usePointer?trial(4):undefined
- const p=fitCalibration(first,second,pointer)
+ const first=trial(0),second=count==='2'?trial(2):undefined,pointer=usePointer?{set:setting.value,measured:start.value}:undefined
+ const p=fitCalibration(first,second,pointer,u,digits)
+ const offset=p.adjust??d.adjust
  const apply=()=>{
    if(p.error)return
    update({percent:p.percent,comp:p.comp,adjust:p.adjust??d.adjust,test:{first,second,pointer}})
@@ -63,14 +75,16 @@ function Offcuts({d,update,view}:{d:Die,update:Update,view:(v:View)=>void}){
   <div className="trialAngle"><span>01</span>{entry(0,'Scale 1','e.g. 12')}{entry(1,'Released 1','e.g. 10')}</div>
   {second&&<div className="trialAngle"><span>02</span>{entry(2,'Scale 2','e.g. 23')}{entry(3,'Released 2','e.g. 20')}</div>}
   <Switch label="Include a pointer check" value={usePointer} set={measure}/>
-  {usePointer&&<><div className="trialAngle"><span>→</span>{entry(4,'Pointer setting','e.g. 100')}{entry(5,'Actual bend start','e.g. 103')}</div>
+  {usePointer&&<><div className="trialAngle"><span>→</span>
+    <Entry label="Pointer setting" {...setting.field} hint={u==='mm'?'e.g. 100':'e.g. 4'}/>
+    <Entry label="Actual bend start" {...start.field} hint={u==='mm'?'e.g. 103':'e.g. 4.125'}/></div>
    <small>Measure both from the same edge of the blank.</small></>}
   <div className="dieFit">
    <div className="flexrow"><h3>{second?'Fitted line':'Constant springback'}</h3><span className="grow"/>
     <NumberBox label="Trial target" v={target} min={0} max={170} set={test} unit="°"/>
    </div>
    {p.error?<p>{p.error}</p>:<>
-   <div className="diePredictions">{[['Springback',signed(p.comp,3)+'°'],['Gain',signed(p.percent,3)+'%'],['Pointer',signed(p.adjust??d.adjust,2)+' mm'],['Set scale',fmt(predict,2)+'°']].map(([a,b])=><div key={a}><span>{a}</span><b>{b}</b></div>)}</div>
+   <div className="diePredictions">{[['Springback',signed(p.comp,3)+'°'],['Gain',signed(p.percent,3)+'%'],['Pointer',(offset>0?'+':'')+fmtU(offset,u,digits)+' '+u],['Set scale',fmt(predict,2)+'°']].map(([a,b])=><div key={a}><span>{a}</span><b>{b}</b></div>)}</div>
    <small>{extrapolate?'The trial target falls outside these readings. ':''}Set angle = finished angle × {compact(1+p.percent/100,6)} {p.comp<0?'−':'+'} {compact(Math.abs(p.comp),5)}°. Confirm on a fresh sample.</small>
    </>}
   </div>
@@ -78,9 +92,10 @@ function Offcuts({d,update,view}:{d:Die,update:Update,view:(v:View)=>void}){
  </div>
 }
 function RadiusTool({d,update,view}:{d:Die,update:Update,view:(v:View)=>void}){
- const [chord,span]=useState(''),[rise,setRise]=useState(''),[face,pick]=useState('center')
+ const {unit:u,digits}=useV().prefs,chord=useLengthReading(),rise=useLengthReading()
+ const [face,pick]=useState('center')
  const [od,diameter]=useState(d.diameter)
- const c=parseField(chord),s=parseField(rise)
+ const c=chord.value,s=rise.value
  const result=radiusFromArc(c,s,face,od)
  const h=result?clamp(320*s/c,8,112):58
  const R=160*160/(2*h)+h/2
@@ -97,10 +112,10 @@ function RadiusTool({d,update,view}:{d:Die,update:Update,view:(v:View)=>void}){
     <path d={`M245 152 V${152-h}m-6 0h12m0 ${h}h-12`} stroke="#BE5F13" strokeWidth="2" fill="none"/>
     <text x="254" y={144-h} fontSize="12" fontWeight="600" fill="#92491B">Rise</text>
   </svg>
-  <div className="trialAngle arc"><Entry unit="mm" label="Chord" v={chord} set={span} hint="e.g. 80"/><Entry unit="mm" label="Rise of arc" v={rise} set={setRise} hint="e.g. 7.2"/>
-    {face!=='center'&&<NumberBox label="Measured OD" v={od} set={diameter} min={0} digits={3}/>}
+  <div className="trialAngle arc"><Entry {...chord.field} label="Chord" hint={u==='mm'?'e.g. 80':'e.g. 3'}/><Entry {...rise.field} label="Rise of arc" hint={u==='mm'?'e.g. 7.2':'e.g. 0.25'}/>
+    {face!=='center'&&<NumberBox label="Measured OD" v={od} set={diameter} min={0}/>}
   </div>
-  <div className="radiusResult"><span>Centerline radius</span><strong>{result?fmt(result,3)+' mm':'—'}</strong><span className="grow"/>
+  <div className="radiusResult"><span>Centerline radius</span><strong>{result?fmtU(result,u,digits)+' '+u:'—'}</strong><span className="grow"/>
     <Button icon={Check} disabled={!result} onClick={()=>{if(result){update({radius:+result.toFixed(4),test:undefined});view('Details')}}}>Use radius</Button>
   </div>
   <small>Radius at the measured surface = chord² ÷ (8 × rise) + rise ÷ 2. A shallow arc magnifies measurement errors. Use a wide chord within the bend and recheck any correction.</small>
@@ -148,7 +163,7 @@ function FromFrame({add,existing}:{add:(items:Die[])=>void,existing:Die[]}){
  </div>
 }
 function Assignments({shop,assign,toggle}:{shop:Shop,assign:(key:string,v:string)=>void,toggle:(set:boolean)=>void}){
- const {chosen,dies}=shop
+ const {chosen,dies}=shop,{unit:u,digits}=useV().prefs
  const choices=dies.filter(d=>!d.window?.retired).map(d=>[d.id,d.name] as const)
  return <div className="formstack">
    <h3>Dies for new bends</h3>
@@ -160,7 +175,7 @@ function Assignments({shop,assign,toggle}:{shop:Shop,assign:(key:string,v:string
        {[0,1,2].map(i=>{
         const key=id+(i?i+1:'')
         const fallback=i?savedDie(shop,id):dies.find(d=>d.id===chosen.all)
-        return <Select key={i} aria={tubeLabel[id]+' die '+(i+1)} value={chosen[key]||''} set={v=>assign(key,v)} options={[[ '',(i?'Same':'Default')+(fallback?' · R'+compact(fallback.radius,3):'')],['skip','As drawn'],...choices]}/>
+        return <Select key={i} aria={tubeLabel[id]+' die '+(i+1)} value={chosen[key]||''} set={v=>assign(key,v)} options={[[ '',(i?'Same':'Default')+(fallback?' · R'+compactU(fallback.radius,u,digits)+' '+u:'')],['skip','As drawn'],...choices]}/>
        })}
      </React.Fragment>)}
    </div>
@@ -170,7 +185,7 @@ function Assignments({shop,assign,toggle}:{shop:Shop,assign:(key:string,v:string
 }
 
 export function Dies(){
- const v=useV(),saved=v.prefs.shop
+ const v=useV(),saved=v.prefs.shop,{unit:u,digits}=v.prefs
  const [list,saveList]=useState(saved.dies),[chosen,prefer]=useState(saved.chosen),[applyShop,toggle]=useState(saved.applyShop)
  const [id,select]=useState(saved.chosen.cs||saved.chosen.all||saved.dies[0]?.id)
  const [tab,view]=useState<View>('Details'),[confirm,ask]=useState(false)
@@ -199,11 +214,11 @@ export function Dies(){
    if(list.some(d=>!d.name.trim())){v.say('Give each die a name.','error');return}
    v.setShop({chosen,dies:list,applyShop});v.dismiss()
  }
- const inputs=(label:string,key:'radius'|'diameter'|'wall'|'before'|'after'|'limit'|'percent'|'comp'|'adjust',min=0,max=20000,unit='mm',digits=3)=>
-  <NumberBox label={label} v={d[key]??0} set={n=>update({[key]:n,...(['radius','diameter','wall','comp','percent','adjust'].includes(key)?{test:undefined}:{})})} unit={unit} min={min} max={max} digits={digits}/>
+ const inputs=(label:string,key:'radius'|'diameter'|'wall'|'before'|'after'|'limit'|'percent'|'comp'|'adjust',min=0,max=20000,unit='mm')=>
+  <NumberBox label={label} v={d[key]??0} set={n=>update({[key]:n,...(['radius','diameter','wall','comp','percent','adjust'].includes(key)?{test:undefined}:{})})} unit={unit} min={min} max={max} digits={unit==='mm'?digits:3}/>
  const reset=()=>update({percent:0,comp:0,adjust:0,test:undefined})
  const disabled=tab==='Cobra'||tab==='Defaults'||tab==='Bike'
- return <ModalBox title="Bending dies" tag="My workshop" extra="toolLibrary" foot={<>
+ return <ModalBox units title="Bending dies" tag="My workshop" extra="toolLibrary" foot={<>
    <Button icon={Plus} onClick={()=>add([makerDie('My die',115,0,unique())])}>Custom die</Button>
    <Button icon={LibraryBig} onClick={()=>view('Cobra')}>Add from Cobra</Button>
    <Button onClick={()=>view('Bike')}>From open bike</Button>
@@ -216,7 +231,7 @@ export function Dies(){
      <div className="subcap">My dies · {list.length}</div>
      {list.map(a=><button className={a.id===d.id&&!disabled?'current':''} key={a.id} onClick={()=>choose(a.id)}>
        <span>{a.name}{Object.values(chosen).includes(a.id)&&<Star size={12} fill="currentColor"/>}</span>
-       <small>R{compact(a.radius,4)}{a.diameter?' · Ø'+compact(a.diameter,4):' mm'}{a.material==='Any'?'':' · '+a.material}</small>
+       <small>R{compactU(a.radius,u,digits)}{a.diameter?' · Ø'+compactU(a.diameter,u,digits):''} {u}{a.material==='Any'?'':' · '+a.material}</small>
      </button>)}
      {!list.length&&<small>Add a Cobra or custom die below.</small>}
    </div>
@@ -233,16 +248,16 @@ export function Dies(){
     <div className="dieFields" key={id+tab}>
      {tab==='Bike'?<FromFrame existing={list} add={add}/>:tab==='Cobra'?<CobraRack add={add}/>:tab==='Defaults'?<Assignments shop={shop} assign={assign} toggle={toggle}/>:!d?<CobraRack add={add}/>:
      d.window?<div className="formstack"><h3>Measured profile · {d.window.retired?'Retired':'Read only'}</h3>
-       <p>{d.material} · {d.diameter} × {d.window.width} mm · {d.wall} mm wall · R{compact(d.radius,4)} mm</p>
+       <p>{d.material} · {compactU(d.diameter,u,digits)} × {compactU(d.window.width,u,digits)} {u} · {d.wall==null?'Wall unspecified':compactU(d.wall,u,digits)+' '+u+' wall'} · R{compactU(d.radius,u,digits)} {u}</p>
        <p>{compact(d.window.low)}° to {compact(d.window.high)}° · from {d.window.from} · blank plane {compact(d.window.plane)}° · die clock {d.window.clock}°</p>
-       <p>Springback {compact(d.comp,4)}° · gain {compact(d.percent,4)}% · pointer {compact(d.adjust,4)} mm</p>
+       <p>Springback {compact(d.comp,4)}° · gain {compact(d.percent,4)}% · pointer {compactU(d.adjust,u,digits)} {u}</p>
        <Hint>Open Build tools → Test bends to inspect the readings or create a replacement version.</Hint></div>:
      tab==='Calibrate'?<Offcuts d={d} update={update} view={view}/>:tab==='Measure'?<RadiusTool d={d} update={update} view={view}/>:<>
        <div className="dieGrid">
          <div className="formstack">
           <div className="subcap">Die & tube</div>
-          {inputs('Centerline radius','radius',1,20000,'mm',4)}
-          {inputs('Groove OD','diameter',0,300,'mm',5)}
+          {inputs('Centerline radius','radius',1)}
+          {inputs('Groove OD','diameter',0,300)}
           <Select label="Material" inline value={d.material} set={material=>update({material,test:undefined})} options={['Any','Steel','Titanium','Aluminium','Carbon','Stainless','Custom']}/>
           {inputs('Wall gauge','wall',0,30)}
           <div className="subcap">Straight stock at die</div>
@@ -256,7 +271,7 @@ export function Dies(){
           {inputs('Springback','comp',-30,30,'°')}
           {inputs('Angle gain','percent',-50,80,'%')}
           {inputs('Pointer offset','adjust',-300,300)}
-          <Hint>At a 100 mm start and a finished 10°, the pointer reads <b>{compact(100+d.adjust)} mm</b> and the scale reads <b>{compact(10*(1+d.percent/100)+d.comp)}°</b>.</Hint>
+          <Hint>At a {compactU(100,u,digits)} {u} start and a finished 10°, the pointer reads <b>{compactU(100+d.adjust,u,digits)} {u}</b> and the scale reads <b>{compact(10*(1+d.percent/100)+d.comp)}°</b>.</Hint>
           <div className="flexrow"><Button kind="subtle" onClick={()=>view('Calibrate')}>{d.test?'Review test':'Use test bends'}</Button>
             <Button kind="quiet" onClick={reset}>Reset</Button>
           </div>

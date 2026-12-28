@@ -299,6 +299,7 @@ impl Member {
 
 impl Design {
     pub fn version(&self) -> u8 {
+        if self.bags.iter().any(|b|b.extended())||self.mounts.iter().any(|r|r.is_fork()){return 13}
         if !self.extra_tubes.is_empty()||!self.bags.is_empty()||self.mounts.iter().any(|r|r.has_accessory_fields()) {return 12}
         if self.g.stem_reach>0. {return 10}
         if !self.stay_joints.is_empty() || self.hoods.iter().any(|h|h.reserve>0.) || self.g.yoke_split || self.g.yoke_fixed || self.g.left_yoke_fixed || self.g.yoke_offset!=0. || self.g.left_yoke_offset!=0. {

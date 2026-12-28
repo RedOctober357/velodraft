@@ -174,7 +174,7 @@ export function SectionEditor({offer}:{offer?:TubeOffer}){
  const span=proposed?.pattern_ok?proposed.blank:undefined
  const extra=span===undefined?undefined:usable-crop-span
  const title=offer?'Review tube profile':'Tube sections'
- return <ModalBox title={title} tag={(offer?'AI proposal  /  ':'')+shopName(id)+'  /  Millimeters'} wide extra="sectionEditor" x={!pending} foot={<>
+ return <ModalBox units title={title} tag={(offer?'AI proposal  /  ':'')+shopName(id)+'  /  Millimeters'} wide extra="sectionEditor" x={!pending} foot={<>
    <Button kind="quiet" disabled={pending} onClick={()=>offer?v.removeProposal().catch(v.problem):v.dismiss()}>{offer?'Dismiss proposal':'Cancel'}</Button>
    {!offer&&!!t.sections?.length&&<Button kind="quiet" onClick={()=>{
      v.tube(key,{sections:[],sectionRef:null,taper:0,taperStart:0})

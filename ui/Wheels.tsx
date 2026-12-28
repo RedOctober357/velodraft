@@ -184,7 +184,7 @@ export function WheelDialog(){
    return d*b/(a*n)*100
  }
  const balanced=alternatives.reduce((best,x)=>Math.abs(ratio(x)-100)<Math.abs(ratio(best)-100)?x:best,0)
- return <ModalBox wide extra="wheelDialog" title="Wheel build & dish" tag="Rim and flange geometry · live edits" foot={<>
+ return <ModalBox units wide extra="wheelDialog" title="Wheel build & dish" tag="Rim and flange geometry · live edits" foot={<>
   <span className="minor">Offset is positive toward the drive side. Spoke model assumes equal counts per flange.</span><span className="grow"/>
   <Button icon={Check} kind="primary" onClick={v.dismiss}>Done</Button></>}>
   <div className="gearlayout">

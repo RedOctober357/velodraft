@@ -2,10 +2,12 @@
 // desktop paths or IPC. All kernel objects die along with its WASM memory.
 import {OcctKernel} from 'occt-wasm'
 import {writeStep} from './output/writeStep'
+import {bagStep} from './output/bagStep'
+import type {BagShape} from './output/bagShape'
 import type {FrameStep} from './output/frameStep'
 import {tessellate} from './stepGeometry'
 const fail=(message:string):never=>{throw new Error(message)}
-async function decode(file?:ArrayBuffer,job?:FrameStep){
+async function decode(file?:ArrayBuffer,job?:FrameStep,bag?:BagShape){
  let reason='The STEP module could not load. Keep occt-wasm.wasm next to Velodraft.exe.'
  try{
    const response=await fetch('./occt-wasm.wasm',{cache:'no-store',credentials:'omit',redirect:'error'})
@@ -13,6 +15,11 @@ async function decode(file?:ArrayBuffer,job?:FrameStep){
    const wasm=await response.arrayBuffer()
    if(wasm.byteLength>96*1024*1024||wasm.byteLength<8)fail(reason)
    const kernel=await OcctKernel.init({wasm})
+   if(bag){
+      reason='Unable to create the bag solid. Check the outline and corner radii.'
+      self.postMessage({step:bagStep(kernel,bag)})
+      return
+   }
    if(job){
       reason='Unable to build the STEP model. Try a smaller group of tubes.'
       const output=writeStep(kernel,job,progress=>self.postMessage({progress}))
@@ -31,4 +38,4 @@ async function decode(file?:ArrayBuffer,job?:FrameStep){
    self.postMessage({error:why})
  }
 }
-self.onmessage=(event:MessageEvent<{file?:ArrayBuffer,job?:FrameStep}>)=>void decode(event.data.file,event.data.job)
+self.onmessage=(event:MessageEvent<{file?:ArrayBuffer,job?:FrameStep,bag?:BagShape}>)=>void decode(event.data.file,event.data.job,event.data.bag)

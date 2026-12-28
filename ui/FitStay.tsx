@@ -4,7 +4,7 @@ import {useV} from './studio'
 import {Doc,Scene,Tube,TubeModel,Solution,profile,tubeLabel,Schedule,Pattern,V} from './types'
 import {localViews,stayEnd,bendOrder,pair,plane,ang} from './shop'
 import {Button,IconButton,Num,Segment,Select,Stat,NumberBox,ModalBox,Hint,Section,Metric} from './Controls'
-import {fmt,compact,linePath,pt,sub,clamp,dot} from './math'
+import {fmt,fmtU,compactU,linePath,pt,sub,clamp,dot} from './math'
 import {solveDesign,rpc,errorText} from './bridge'
 
 function Sketch({candidate,id}:{candidate:Scene,id:string}){
@@ -55,8 +55,8 @@ export function FitStay(){
  const gap=next?.m[id+'Gap']??0,cs=id.startsWith('cs')
  const ring=next?.m.ringGap??999,crank=next?.m.crankGap??999
  const affected=next?.issues.filter(i=>i.area===id||i.area===id.slice(0,2)||!g.asymmetric&&i.area===pair(id)).slice(0,3)||[]
- const level=(val:number)=>(val===999?'—':fmt(val,2))
- return <ModalBox title={'Adjust '+tubeLabel[id].toLowerCase()+' bends'} tag="Preview · original stays unchanged" extra="adjustbend" foot={<>
+ const {unit:u,digits}=prefs,level=(val:number)=>val===999?'—':val
+ return <ModalBox units title={'Adjust '+tubeLabel[id].toLowerCase()+' bends'} tag="Preview · original stays unchanged" extra="adjustbend" foot={<>
    <Button onClick={v.dismiss}>Cancel</Button><Button icon={Check} kind="primary" disabled={!now||!t?.form_ok} onClick={async()=>{if(now&&t?.form_ok&&await v.commit({doc:now.doc,s:now.s})){v.dismiss();v.say('Applied bend changes. Undo restores the previous profile.','ok')}}}>Apply to {g.asymmetric?'this stay':'both stays'}</Button>
  </>}>
  <div className="formstack">
@@ -67,17 +67,17 @@ export function FitStay(){
    <Sketch candidate={now} id={id}/>
    <div className="flexrow"><small>Leveled top · drive below · dashed original</small><span className="grow"/><small>Blue · proposed shape</small></div>
    <div className="shopmetrics">
-     <Metric name="Final straight" value={b?t.length-b.run-b.arc:t.length} digits={2}/>
-     <Metric name="Tire gap" value={level(gap)}/>
-     {cs?<><Metric name="Ring gap" value={level(ring)}/><Metric name="Crank gap" value={level(crank)}/></>:<Metric name="Developed length" value={t.length} digits={2}/>}
+     <Metric name="Final straight" value={b?t.length-b.run-b.arc:t.length} digits={digits}/>
+     <Metric name="Tire gap" value={level(gap)} digits={digits}/>
+     {cs?<><Metric name="Ring gap" value={level(ring)} digits={digits}/><Metric name="Crank gap" value={level(crank)} digits={digits}/></>:<Metric name="Developed length" value={t.length} digits={digits}/>}
    </div>
    <table className="table">
     <thead><tr><th>Bend</th><th>{feed?'Old straight':'Old position'}</th><th>Proposal</th><th>Radius</th><th>New angle</th></tr></thead>
-    <tbody>{proposed.bends.map((b,i)=><tr key={i}><td>{i+1}</td><td>{feed?fmt(input.bends[i].straight,2)+' mm':fmt(input.bends[i].at,2)+'%'}</td><td><b>{feed?fmt(b.straight,2)+' mm':fmt(b.at,2)+'%'}</b></td><td>{compact(b.radius)} mm</td><td>{t.bends[i]?fmt(t.bends[i].turn,2)+'°':'—'}</td></tr>)}</tbody>
+    <tbody>{proposed.bends.map((b,i)=><tr key={i}><td>{i+1}</td><td>{feed?fmtU(input.bends[i].straight,u,digits)+' '+u:fmt(input.bends[i].at,2)+'%'}</td><td><b>{feed?fmtU(b.straight,u,digits)+' '+u:fmt(b.at,2)+'%'}</b></td><td>{compactU(b.radius,u,digits)} {u}</td><td>{t.bends[i]?fmt(t.bends[i].turn,2)+'°':'—'}</td></tr>)}</tbody>
    </table>
    {affected.map((item,i)=><Hint warning key={i}>{item.text}</Hint>)}
    {!t.pattern_ok&&<Hint warning>This end still needs review. No verified wrap is available.</Hint>}
-   {gap>=g.minGap&&!affected.length&&t.pattern_ok&&<Hint>These bends fit between the joints. The estimated tire gap meets the {compact(g.minGap)} mm target. Check actual tooling before cutting.</Hint>}
+   {gap>=g.minGap&&!affected.length&&t.pattern_ok&&<Hint>These bends fit between the joints. The estimated tire gap meets the {compactU(g.minGap,u,digits)} {u} target. Check actual tooling before cutting.</Hint>}
   </>}
  </div>
  </ModalBox>

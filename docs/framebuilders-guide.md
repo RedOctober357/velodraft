@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-Quick-Start-1.2.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Velodraft-Quick-Start-1.3.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 125 lessons follow the Windows 1.2.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 125 lessons follow the Windows 1.3.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -20,7 +20,7 @@ These 125 lessons follow the Windows 1.2.0 guide. Page numbers refer to **Quick 
 | [Rear suspension](#chapter-10) | [Design rear suspension](#topic-linkage) · [Read the suspension curves](#topic-response) · [Find the tightest moving gap](#topic-movinggaps) · [Plan shock and pivot hardware](#topic-shockkit) · [Compare four shock positions](#topic-shockfit) · [Draw matching rocker plates](#topic-rockerpair) · [Open the center of a rocker](#topic-rockerwindow) · [Check spacers on both sides](#topic-rockerstack) · [Read an extended inner ring](#topic-racefit) · [Match spacers and shims](#topic-axlefit) · [Check bolt and receiver](#topic-threadfit) · [Shape a moving tube](#topic-movingarms) · [Mark and turn the stock](#topic-armbends) · [Check the straight at the saw](#topic-armends) · [Place both tracing guides](#topic-armguides) · [Assemble a pivot board](#topic-pivotboard) · [Compare a measured pin](#topic-pivotmeasure) · [Look up a pivot bearing](#topic-bearingstudy) · [Try a pivot or flip chip](#topic-tuning) · [Check independent readings](#topic-checkdata) · [Trace an exported graph](#topic-tracegraph) · [Rehearse the arm bends](#topic-armrehearse) · [Read one length for each side](#topic-armlengths) · [Share a bar between moving arms](#topic-armstock) · [Keep each arm with its job](#topic-armjob) | 85–109 |
 | [Tools and artwork](#chapter-11) | [Find workshop shortcuts](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) · [Locate hardware points](#topic-hardwarepoints) · [Move a stay on a hood](#topic-hardwarefit) · [Fit a plug or socket](#topic-hardwareends) · [Trace a hood from a drawing](#topic-tracehood) · [Measure a plug or socket](#topic-tracejoint) · [Move stays and check at 1:1](#topic-hardwaretop) | 110–118 |
 | [Feedback](#chapter-12) | [Report a bug or suggest a change](#topic-feedback) · [Track feedback and share with AI](#topic-feedbackinbox) | 119–120 |
-| [Frame layouts and CAD](#chapter-13) | [Add a mid tube or connector](#topic-extralesson) · [Compare stay bend plans](#topic-derivelesson) · [Choose a saddle](#topic-saddlelesson) · [Fit a pump or B-RAD mount](#topic-carrylesson) · [Lay out bikepacking bags](#topic-baglesson) · [Export the bike to SolidCraft](#topic-bikelesson) · [Export separate tube solids](#topic-steplesson) | 121–127 |
+| [Frame layouts and CAD](#chapter-13) | [Add a mid tube or connector](#topic-extralesson) · [Compare stay bend plans](#topic-derivelesson) · [Choose a saddle](#topic-saddlelesson) · [Fit a pump or B-RAD mount](#topic-carrylesson) · [Draw and save a custom bag](#topic-baglesson) · [Export the bike to SolidCraft](#topic-bikelesson) · [Export separate tube solids](#topic-steplesson) | 121–127 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -1959,17 +1959,17 @@ Position a strapped load, tool keg, stuff sack or pump on existing or proposed b
 
 <a name="topic-baglesson"></a>
 
-### Lay out bikepacking bags
+### Draw and save a custom bag
 
-**Components → Bags → Add a bag** · PDF p. 125 · [Contents](#contents)
+**Components → Bags → Edit bags** · PDF p. 125 · [Contents](#contents)
 
-Use a partial or full triangle bag, top tube bag, handlebar roll or saddle bag. Combine bags to test a riding setup.
+Open Bag designer practice. Juniper is a frame bag. Divide sits on the bar. Headwater fits both fork legs.
 
-1. **Compare the outlines** — Add one bag at a time. Select a bag and edit its dimensions. Check the side view, then switch to the top to see the width.
-2. **Look for conflicts** — Check bag warnings, tire travel, the lowered saddle and access to bottle cages. Compare a partial bag with a full one by switching off the first bag.
-3. **Save and inspect** — Enter the empty bag weight in grams. Choose Apply bags. Orbit the bike in 3D and check that the straps can actually reach the intended mounting points.
+1. **Shape a panel** — Drag points or curve handles. Set the thickness in Dimensions. Use Front for a handlebar bag. Check the sides and wheel travel in 3D.
+2. **Plan the build** — Choose attachments and fabric. In Appearance, add zippers on either panel. Click the pull end first. Use My bags to keep a reusable copy.
+3. **Share with a maker** — Use Export for a drawing, fit template or CAD. Choose which details and images to include. Apply bags saves the layout to this bike.
 
-> **Remember** — Volume estimates describe the outside envelope. Verify the packed shape, operating controls, steering clearance and strap paths. Strap layouts do not drill holes.
+> **Remember** — Use a paper mock-up to check fit. Measure the 100 mm bar. Outlines show finished panels without seam allowances.
 
 <a name="topic-bikelesson"></a>
 

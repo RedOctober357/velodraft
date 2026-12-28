@@ -12,7 +12,7 @@ import {Corner,outerRim,windowRim} from '../linkage/plates'
 import {forkAxes,forkBounds,envelope} from '../fork/drawing'
 import {Sheet,C} from '../print/draft'
 
-type Path={kind:'poly',points:V[],closed:boolean,arcs?:{p:V,bulge:number}[]}
+type Path={kind:'poly',points:V[],closed:boolean,arcs?:{p:V,bulge:number}[],cubic?:[V,V,V,V]}
 type Ring={kind:'circle',p:V,r:number}
 type Label={kind:'label',p:V,value:string,size:number}
 type Entity=(Path|Ring|Label)&{layer:string,color:number}
@@ -27,10 +27,13 @@ export class Drawing{
    if(closed&&clean.length&&dist(xy(clean[0]),xy(clean.at(-1)!))<1e-6)clean.pop()
    if(clean.length>1)this.entities.push({kind:'poly',layer,points:clean,closed,color})
  }
- // A single closed polyline with true circular bulges. Only the thumbnail
+ // A single polyline with true circular bulges. Only the thumbnail
  // uses samples. Each bulge belongs to the segment leaving its vertex.
- rounded(layer:string,arcs:{p:V,bulge:number}[],preview:V[],color=7){
-   this.entities.push({kind:'poly',layer,points:preview,arcs,closed:true,color})
+ rounded(layer:string,arcs:{p:V,bulge:number}[],preview:V[],color=7,closed=true){
+   this.entities.push({kind:'poly',layer,points:preview,arcs,closed,color})
+ }
+ spline(layer:string,cubic:[V,V,V,V],preview:V[],color=7){
+   this.entities.push({kind:'poly',layer,points:preview,closed:false,color,cubic})
  }
  contour(layer:string,arcs:Corner[],map:(q:[number,number])=>V,color=7){
    if(!arcs.length)return
@@ -121,8 +124,14 @@ export class Drawing{
    end();section('ENTITIES')
    for(const a of this.entities){
     if(a.kind==='poly'){
-     if(a.arcs){
-       entity('LWPOLYLINE',a.layer);add(100,'AcDbPolyline',90,a.arcs.length,70,1)
+     if(a.cubic){
+       // A clamped degree-three B-spline with four control points represents
+       // the exact cubic Bezier. No sampled fit points enter the CAD file.
+       entity('SPLINE',a.layer);add(100,'AcDbSpline',210,0,220,0,230,1,70,8,71,3,72,8,73,4,74,0)
+       for(const t of [0,0,0,0,1,1,1,1])add(40,t)
+       for(const p of a.cubic)pos(10,p)
+     }else if(a.arcs){
+       entity('LWPOLYLINE',a.layer);add(100,'AcDbPolyline',90,a.arcs.length,70,a.closed?1:0)
        for(const {p,bulge} of a.arcs)add(10,n(p.x),20,n(p.y),42,Number(bulge.toFixed(13)))
      }else if(a.points.length===2&&!a.closed){
        entity('LINE',a.layer);add(100,'AcDbLine');pos(10,a.points[0]);pos(11,a.points[1])
@@ -252,7 +261,7 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
  }
  for(const [k,row] of s.mounts.entries()){
    const r=row.spec
-   if(!r.enabled||r.mockup||row.holds.length)continue
+   if(!r.enabled||r.mockup||row.holds.length||r.tube.startsWith('fb'))continue
    const key='BOSS_'+(k+1)+'_'+r.tube.toUpperCase(),c=5
    for(const b of row.marks){
      out.cross(key,b.skin,2.5,c)
@@ -481,6 +490,16 @@ export function forkDxf(scene:Scene,view:'both'|'front'|'side'='both',centers=tr
          for(const v of [b.start,b.end])out.cross(key+'_TANGENT',project(v),2.6,3)
        }
        if(id.startsWith('fb')&&f.kind==='socket')out.cross(pre+'MOUTH',project(p[id+'Mouth']),4,2)
+     }
+   }
+   for(const [k,row] of s.mounts.entries()){
+     const r=row.spec
+     if(!centers||!r.enabled||!r.tube.startsWith('fb')||r.mockup||row.holds.length)continue
+     const key='BOSS_'+(k+1)+'_'+r.tube.toUpperCase()
+     for(const b of row.marks){
+       const skin=project(b.skin),tip=project(add(b.skin,mul(b.normal,r.height+(b.shim??0)+6)))
+       out.cross(pre+key,skin,2.5,5)
+       if(dist(skin,tip)>.001)line(key+'_AXIS',skin,tip)
      }
    }
    const r=f.dropout==='barrel'?f.bossDiameter/2:13.5,width=f.dropout==='barrel'?f.bossWidth:Math.max(8,f.outset+6)

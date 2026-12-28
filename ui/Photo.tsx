@@ -78,7 +78,7 @@ export function PhotoDialog(){
    mag(next)
    if(view)requestAnimationFrame(()=>{view.scrollLeft=(view.scrollLeft+view.clientWidth/2)*next/old-view.clientWidth/2;view.scrollTop=(view.scrollTop+view.clientHeight/2)*next/old-view.clientHeight/2})
  }
- return <ModalBox title="Align a reference photo" tag="Two-point calibration" wide extra="photoDialog" foot={<>
+ return <ModalBox units title="Align a reference photo" tag="Two-point calibration" wide extra="photoDialog" foot={<>
   <span className="minor">Scroll to pan when enlarged. Pick A or B to replace a point.</span><span className="grow"/>
   <Button onClick={v.dismiss}>Cancel</Button><Button disabled={!valid} icon={Check} kind="primary" onClick={()=>{if(result&&valid){v.draw({overlay:{...result,visible:true}});v.dismiss()}}}>Align image</Button>
  </>}>

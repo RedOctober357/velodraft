@@ -1,5 +1,5 @@
-import type {Pattern,GuideOptions,Schedule} from './types'
-import {compact,fmt} from './math'
+import type {Pattern,GuideOptions,Schedule,Unit} from './types'
+import {compactU,fmtU} from './math'
 
 /** All stations below are axial millimeters measured into stock from the joint.
  * Keep the drawing, guide preview and placement instructions on the same datum. */
@@ -16,8 +16,8 @@ export function fromBlank(sc:Schedule|undefined,end:string,behindTip:number){
  return tip==null?null:tip+behindTip
 }
 export const needsSplit=(p:Pattern)=>p.stock.heightRate<0||p.stock.widthRate<0
-export const outlineSize=({h,w,corner}:{h:number,w:number,corner?:number},gap=0)=>corner==null&&Math.abs(h-w)<1e-6?'Ø '+fmt(h+2*gap,2):fmt(h+2*gap,2)+' × '+fmt(w+2*gap,2)+(corner==null?'':' R'+compact(corner+gap,2))
-export function guideFit(p:Pattern,opt:GuideOptions){
+export const outlineSize=({h,w,corner}:{h:number,w:number,corner?:number},gap=0,u:Unit='mm',digits=2)=>corner==null&&Math.abs(h-w)<1e-6?'Ø '+fmtU(h+2*gap,u,digits):fmtU(h+2*gap,u,digits)+' × '+fmtU(w+2*gap,u,digits)+(corner==null?'':' R'+compactU(corner+gap,u,digits))
+export function guideFit(p:Pattern,opt:GuideOptions,u:Unit='mm',digits=2){
  const available=usableGrip(p)
  const maximum=Math.min(180,Math.floor((available+1e-7)*100)/100)
  const back=opt.ring?0:p.hi+opt.body
@@ -28,7 +28,7 @@ export function guideFit(p:Pattern,opt:GuideOptions){
  const profile=p.stock.run<p.straight-1e-6?'profile change':'bend or end'
  const size=opt.ring?9:back-p.lo
  const action=!opt.ring&&!p.issue&&maximum>=5&&(over||split)?{
-   label:over?(split?'Use split pair · ':'Use ')+compact(maximum,2)+' mm grip':'Use split pair',
+   label:over?(split?'Use split pair · ':'Use ')+compactU(maximum,u,digits)+' '+u+' grip':'Use split pair',
    options:{...opt,body:over?maximum:opt.body,split:split||opt.split}
  }:undefined
  return {maximum,available,at,back,size,over,split,varies,profile,action}

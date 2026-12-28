@@ -92,7 +92,7 @@ export function Drawing(){
     <Section name="Dimensions">
      <Switch label="Show dimensions" value={layer.dims} set={dims=>layers({dims})}/>
      <Select label="Dimension set" value={Object.keys(dimSets).find(s=>JSON.stringify(dimSets[s])===JSON.stringify(dims))||'custom'} set={n=>{if(n!=='custom')update(dimSets[n])}} options={[['custom','Custom selection'],...Object.keys(dimSets)]}/>
-     <Select label="Decimals" inline value={String(prefs.digits)} options={['0','1','2','3']} set={d=>pref({digits:+d})}/>
+     <Select label="Decimal places" inline value={String(prefs.digits)} options={['0','1','2','3','4']} set={d=>pref({digits:+d})}/>
      <div className="dimchecks">{(Object.keys(nameDim) as DimKey[]).map(k=><label key={k}><input type="checkbox" checked={dims.includes(k)} onChange={e=>update(e.target.checked?[...dims,k]:dims.filter(n=>n!==k))}/>{nameDim[k]}</label>)}</div>
     </Section>
     <Section name="Layers" open={false}>

@@ -5,14 +5,14 @@ import {NumberBox,Num,Select,IconButton,Button,Stat,Section,Switch,Hint,Segment,
 import {WorkHeader,WorkReveal,WorkPrint} from './Stays'
 import {Jig,JigStyle,Scene,profile} from './types'
 import {fixture,Reading,Adjustment,isUDH,withDir,jigNumber,fixtureOffsets,fixtureOptions,roundTrip} from './jig'
-import {fmt,compact,clamp,signed} from './math'
+import {fmtU,compactU,signed} from './math'
 import {stackDrawing} from './print/tooling'
 import {fixtureDrawing} from './print/fixture'
 import {SheetPreview} from './print/svg'
 
 function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)=>void,tab:string,show:(t:string)=>void}){
- const v=useV(),{g,m,prefs}=v,shop=prefs.shop
- const {j,system,style,vertical,arm,rows,read,axle,head,jigWord,shell,allowance,opening,nds,ds,span,raw,adapter,spacer,shim,count,balance,warnings,postAtZero}=fixture(v.data,shop)
+ const v=useV(),{g,m,prefs}=v,{shop,unit,digits}=prefs
+ const {j,system,style,vertical,arm,rows,read,axle,head,jigWord,shell,allowance,opening,nds,ds,span,raw,adapter,spacer,shim,count,balance,warnings,postAtZero}=fixture(v.data,shop,unit,digits)
  const update=(values:Partial<Jig>)=>v.setShop({jig:{...j,...values}})
  const current=read(edit)||rows[0]
  const degree=current.unit==='°'
@@ -57,9 +57,9 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
   </>:tab==='cal'?<>
    <Section name="Scale zero">
     <Select aria="Choose jig scale" value={current.key} set={k=>set(k as Adjustment)} options={rows.map(r=>[r.key,r.code+' · '+r.title] as const)}/>
-    <div className="datumSample"><small>Design reference</small><b>{withDir(current,false)}</b></div>
+    <div className="datumSample"><small>Design reference</small><b>{withDir(current,false,unit,digits)}</b></div>
     <NumberBox key={system+current.key} label="Add correction" v={current.adjust} unit={current.unit} set={n=>update({[current.key]:n})} min={degree?-90:-2000} max={degree?90:2000} step={.1}/>
-    <div className="datumSample result"><small>Set on fixture</small><b>{withDir(current)}</b></div>
+    <div className="datumSample result"><small>Set on fixture</small><b>{withDir(current,true,unit,digits)}</b></div>
     <Hint>Positive goes {current.positive.toLowerCase()}. Negative goes {current.negative.toLowerCase()}. Enter the difference between the scale and a known reference. This changes the reading only.</Hint>
     <Button icon={Ruler} onClick={()=>v.setModal('jigs')}>Match a known frame</Button>
     <Button icon={RotateCcw} onClick={()=>update({[current.key]:0})}>Clear this correction</Button>
@@ -87,14 +87,14 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
     {adapter>0?<>
       <NumberBox label="Spacer thickness" v={shim} set={shim=>update({shim})} min={.01} max={50} digits={3}/>
       <Stat label="Stack under adapter" n={spacer} warn={spacer<0} d={3}/>
-      {spacer>=0&&<Hint warning={balance>.0001}>{count+' × '+compact(shim,3)+' mm'}{balance>.0001?' plus '+compact(balance,4)+' mm still needed.':' gives the required stack.'} Check adapter seating on the actual shell.</Hint>}
+      {spacer>=0&&<Hint warning={balance>.0001}>{count+' × '+compactU(shim,unit,digits)+' '+unit}{balance>.0001?' plus '+compactU(balance,unit,digits)+' '+unit+' still needed.':' gives the required stack.'} Check adapter seating on the actual shell.</Hint>}
       <small>Half the difference between named adapter width and starting shell width. Facing allowance is separate.</small>
     </>:<small>Enter the marked width for a symmetric shell adapter. Set 0 to omit this check.</small>}
    </Section>
    <Section name="Rear axle stack">
     <Stat label="Hub OLD" n={g.hubWidth}/>
     <Select label="Face reference" value={j.bare?'bare':'hub'} set={k=>update({bare:k==='bare'})} options={[['hub','Hub contact faces'],['bare','Bare dropout faces']]}/>
-    {raw&&<Stat label="Bare opening" n={compact(m.bareFrameMin)+'–'+compact(m.bareFrameMax)}/>}
+    {raw&&<Stat label="Bare opening" n={compactU(m.bareFrameMin,unit,digits)+'–'+compactU(m.bareFrameMax,unit,digits)} u={unit}/>}
     {j.bare&&<NumberBox label="Measured opening" v={j.measured??0} min={0} max={450} set={measured=>update({measured})} help="Zero uses the drawing minimum. Use the actual distance between the inner faces."/>}
     <NumberBox label="Left insert" v={j.left} min={0} max={200} set={left=>update({left})}/>
     <NumberBox label="Drive insert" v={j.right} min={0} max={200} set={right=>update({right})}/>
@@ -109,7 +109,8 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
  </aside>
 }
 export function Fixture(){
- const v=useV(),{prefs,s}=v
+ const v=useV(),{prefs,s}=v,{unit,digits}=prefs
+ const length=(n:number)=>fmtU(n,unit,digits)
  const [tab,show]=useState('setup'),[edit,set]=useState<Adjustment>('htx')
  const {j,style,axes,vertical,rows,read,head,diagonal,opening,span,nds,ds,raw,orientation,warnings}=fixture(v.data,prefs.shop)
  const count=fixtureOffsets(v.data,prefs.shop)
@@ -126,19 +127,19 @@ export function Fixture(){
    </div>
    <div className="shopdeck">
     <section className="shopcard jigview">
-     <div className="runTitle"><h3>{tools?'Tool stack':'Design datums'}</h3><span>{tools?'Seen from rear':orientation} · {j.name||style.name}</span><span className="grow"/>{vertical?<span>Rear to head <b>{fmt(diagonal,2)} mm</b></span>:<span>BB center at <b>0, 0</b></span>}</div>
+     <div className="runTitle"><h3>{tools?'Tool stack':'Design datums'}</h3><span>{tools?'Seen from rear':orientation} · {j.name||style.name}{unit==='in'&&' · Drawing in mm'}</span><span className="grow"/>{vertical?<span>Rear to head <b>{length(diagonal)} {unit}</b></span>:<span>BB center at <b>0, 0</b></span>}</div>
      <div className="drawingstretch"><SheetPreview sheet={art}/></div>
     </section>
     <section className="shopcard scalereads">
-     <div className="runTitle"><h3>Set on fixture</h3><span>{count?'Custom corrections included':'No corrections applied'}</span><span className="grow"/><span className="badge">mm / °</span></div>
+     <div className="runTitle"><h3>Set on fixture</h3><span>{count?'Custom corrections included':'No corrections applied'}</span><span className="grow"/><span className="badge">{unit} / °</span></div>
      <div className={'jiggrid'+(vertical?'':' levelJig')}>{gridRows.map(r=><button className={'jigitem '+(r.warning?'limit ':'' )+(tab==='cal'&&r.key===edit?'picked':'')} key={r.key} onClick={()=>{set(r.key);show('cal');v.setCollapsed(false)}}>
-      <span className="letter">{r.code}</span><span>{r.title}<small>{r.warning?r.warning+' · ':''}{r.dir}{Math.abs(r.adjust)>.001?'  ·  '+signed(r.adjust,2):''}</small></span>
-      <b>{jigNumber(r.read)}{r.unit==='°'?'°':''}</b>
+      <span className="letter">{r.code}</span><span>{r.title}<small>{r.warning?r.warning+' · ':''}{r.dir}{Math.abs(r.adjust)>.001?'  ·  '+(r.unit==='°'?signed(r.adjust,2)+'°':(r.adjust>0?'+':'')+length(r.adjust)):''}</small></span>
+      <b>{r.unit==='°'?jigNumber(r.read)+'°':length(Math.abs(r.read))}</b>
      </button>)}
-     {!vertical&&<div className="jigitem jigCheck"><span className="letter"><Check size={12}/></span><span>Diagonal<small>Rear to head</small></span><b>{fmt(diagonal,2)}</b></div>}</div>
+     {!vertical&&<div className="jigitem jigCheck"><span className="letter"><Check size={12}/></span><span>Diagonal<small>Rear to head</small></span><b>{length(diagonal)}</b></div>}</div>
     </section>
-    <section className="shopcard axisNote"><Crosshair size={17}/><span>Rear tool span <b>{fmt(span,2)} mm</b> · {j.bare?'bare dropout':'hub contact'} faces</span><div className="grow"/>
-     <span>Left {fmt(nds,2)} · Drive {fmt(ds,2)}</span><button className="textlink" onClick={()=>{v.setCollapsed(false);show('tools')}}>Tooling <ChevronRight size={14}/></button></section>
+    <section className="shopcard axisNote"><Crosshair size={17}/><span>Rear tool span <b>{length(span)} {unit}</b> · {j.bare?'bare dropout':'hub contact'} faces</span><div className="grow"/>
+     <span>Left {length(nds)} · Drive {length(ds)} {unit}</span><button className="textlink" onClick={()=>{v.setCollapsed(false);show('tools')}}>Tooling <ChevronRight size={14}/></button></section>
    </div>
   </div>
  </>

@@ -3,7 +3,8 @@ import {openFeedback} from './feedback/model'
 import {History,Bot,ArrowRight,Check,Info,Settings,ChevronRight,ClipboardCheck,BookOpen,FolderOpen,Plus,CircleCheck,AlertTriangle,CircleAlert,Undo,Bookmark,Trash2,RefreshCcw,Printer,Save,ArrowUpRight,ArrowLeftRight,Scan,ExternalLink,X,RotateCcw,Camera,Boxes,Tags,FilePlus2} from 'lucide-react'
 import {Doc,firstPrefs,Prefs,Scene,Solution,G,references,Unit,DimKey,Drawing,GuideOptions,Shop} from './types'
 import {fmt,compact,signed} from './math'
-import {Button,IconButton,ModalBox,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
+import {Button,IconButton,ModalBox,LengthUnits,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
+import {activeAssets} from './bags/history'
 import {TubeLengths} from './TubeLengths'
 import {SectionEditor,checkedStock} from './SectionEditor'
 import {ComponentReview} from './ComponentReview'
@@ -73,7 +74,14 @@ function Compare({proposal=false}:{proposal?:boolean}){
  const a=proposal?data:snapshot,b=proposal?(target?.doc===v.proposal?.doc?target:undefined):data
  const apply=async()=>{
     if(!b||stale)return
-    if(proposal){if(!await v.commit({...b,doc:{...b.doc,drawing:v.doc.drawing}},true,doc,true))return;await removeProposal();v.say('Applied. Undo restores the prior revision.','ok')}
+    if(proposal){
+       const {bagAssets,...local}=v.doc.drawing
+       const current=activeAssets(b.doc.design.bags??[],bagAssets??{})
+       const drawing=Object.keys(current).length?{...local,bagAssets:current}:local
+       if(!await v.commit({...b,doc:{...b.doc,drawing}},true,doc,true))return
+       await removeProposal()
+       v.say('Applied. Undo restores the prior revision.','ok')
+    }
     else if(a){if(!await v.commit({doc:a.doc,s:a.s}))return;v.dismiss();v.say('Restored in the editor. Save to keep this version or Undo to go back.','ok')}
  }
  const changed=useMemo(()=>a&&b?inputDiff(a.doc,b.doc):[],[a,b])
@@ -127,7 +135,15 @@ function ProjectDetails(){
  const save=async(template=false)=>{
     await v.patch({name:name.trim(),revision,notes})
     if(template){
-     let templates=[{...doc,name:name.trim(),notes:'',revision:'A',drawing:{marks:[],overlay:null}},...prefs.templates.filter(t=>t.name!==name.trim())].slice(0,30)
+     const assets=activeAssets(doc.design.bags??[],doc.drawing.bagAssets??{})
+     const drawing:Drawing={marks:[],overlay:null}
+     if(Object.keys(assets).length)drawing.bagAssets=assets
+     const templates=[{...doc,name:name.trim(),notes:'',revision:'A',drawing},...prefs.templates.filter(t=>t.name!==name.trim())].slice(0,30)
+     // Leave room for workshop settings below the desktop's 48 MB limit.
+     if(new Blob([JSON.stringify({...prefs,templates})]).size>44*1024*1024){
+        v.say('Template too large for settings. Save the bike as a project or use My bags for prints.','error')
+        return
+     }
      pref({templates});v.say('Added to New bike starting points','ok')
     }
     v.dismiss()
@@ -140,7 +156,7 @@ function ProjectDetails(){
    </div>
    <label className="fieldLabel">Build notes<textarea className="field" rows={6} value={notes} maxLength={12000} onChange={e=>memo(e.target.value)}/></label>
    {doc.hardware.importVersion&&<Hint>Imported drawing · format {doc.hardware.importVersion}. The original remains unchanged.</Hint>}
-   <p>Templates preserve the design and finish. Notes, sketches and reference photos are left out.</p>
+   <p>Templates include the design, finish and bag prints. Project notes, sketches and reference photos are left out.</p>
   </div>
  </ModalBox>
 }
@@ -209,9 +225,10 @@ function Preferences(){
  return <ModalBox title="Settings" foot={<Button kind="primary" onClick={v.dismiss}>Done</Button>}>
   <div className="pad stack">
    <h3>Drawing</h3>
-   <div className="fieldpair"><label>Length fields</label><Segment value={prefs.unit} options={[['mm','mm'],['in','inch']]} onChange={(unit:Unit)=>pref({unit})}/></div>
-   <Select inline label="Dimension decimals" value={String(prefs.digits)} set={n=>pref({digits:+n})} options={['0','1','2','3']}/>
-   <p>Workshop schedules and files stay in millimeters. Type a fraction or a simple calculation into a numeric field. Shift + ↑ or ↓ changes a value by ten steps.</p>
+   <div className="fieldpair"><label>Default length units</label><LengthUnits/></div>
+   <Select inline label="Decimal places" value={String(prefs.digits)} set={n=>pref({digits:+n})} options={['0','1','2','3','4']}/>
+   <p>Length fields and drawing dimensions use this precision in both mm and inches. Velodraft remembers it on this PC and keeps the full measurement for calculations. Workshop schedules and CAD files keep their marked units.</p>
+   <p>Type a different unit in a length field, like 35 mm or 1 1/8". Shift + ↑ or ↓ changes a value by ten steps.</p>
    <h3>Shop</h3>
    <label className="fieldLabel">Drawing title block<input className="field" value={prefs.print.stamp} maxLength={48} onChange={e=>pref({print:{...prefs.print,stamp:e.target.value}})}/></label>
    <Select label="Preferred paper" value={prefs.print.paper} set={paper=>pref({print:{...prefs.print,paper:paper as any}})} options={['Letter','A4','A3','Tabloid','Roll']}/>

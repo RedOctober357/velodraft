@@ -14,8 +14,8 @@ export type ExtraEnd={tube:string,at:number,fromB?:boolean,angle?:number}
 export type ExtraTube={id:string,a:ExtraEnd,b:ExtraEnd}
 export const extraKeys=Array.from({length:8},(_,index)=>'x'+(index+1))
 export const extraName=(id:string)=>'Extra tube '+id.slice(1)
-export type Mount={tube:'dt'|'st'|'tt'|'brace'|`x${number}`,load?:'bottle'|'bag'|'keg'|'brad'|'pump'|'pockethv',mockup?:boolean,slide?:number,rail?:number,grams?:number,fromB:boolean,below:boolean,offset:number,pitch:number,count:number,enabled:boolean,diameter:number,height:number,flush:boolean,cargo:boolean,length:number,width:number,base:number,lift:number,reverse:boolean,extract:number}
-export type Boss={number:number,a:number,b:number,wall:number,skin:V,normal:V,axis:V}
+export type Mount={tube:'dt'|'st'|'tt'|'brace'|'fb'|'fbL'|`x${number}`,azimuth?:number,load?:'bottle'|'bag'|'keg'|'brad'|'pump'|'pockethv',mockup?:boolean,slide?:number,rail?:number,grams?:number,fromB:boolean,below:boolean,offset:number,pitch:number,count:number,enabled:boolean,diameter:number,height:number,flush:boolean,cargo:boolean,length:number,width:number,base:number,lift:number,reverse:boolean,extract:number}
+export type Boss={shim?:number,number:number,a:number,b:number,wall:number,skin:V,normal:V,axis:V}
 export type MountPlan={spec:Mount,loadGrams?:number,marks:Boss[],proposed?:Boss[],envelope:null|{start:V,end:V,axis:V,normal:V,width:number},holds:string[],gap:number|null,nearest:string,stop:number|null}
 export type Hood={reserve?:number,id:string,x:number,y:number,od:number,width:number,inner:number,clock:number,arc:number,thickness:number,draft?:boolean}
 export type StayAxis={elevation:number,splay:number}
@@ -40,9 +40,9 @@ export type Design={extraTubes?:ExtraTube[],bags?:import('./bagModel').Bag[],for
 export type Style={badgeArt:import('./Decal').Decal|import('./Decal').Photo|null,badgeMode:'off'|'original'|'ink',badgeFace:'front'|'drive'|'left',badgeHeight:number,badgeAt:number,badgeAngle:number,decalArt:import('./Decal').Decal|null,decalMode:'text'|'original'|'ink',decalHeight:number,frame:string,accent:string,fork:string,ink:string,wordmark:string,rim:string,sidewall:string,tire:string,spoke:string,silver:string,post:string,saddle:string,bar:string,tape:string,finish:string,decalOffset:number,decalSize:number,paintTubes:Record<string,string>,surface:string,stripeColor:string,stripeAt:number,stripeWidth:number,stripeType:string,decalAngle:number,decalWidth:number,decalStyle:string,topLabel:string,topSize:number,topAt:number,fadeAt:number}
 export type Mark={id:string,kind:'length'|'h'|'v'|'angle'|'note'|'line'|'circle',a:V,b:V,c?:V,pa?:string,pb?:string,pc?:string,offset:number,text:string,color:string}
 export type Overlay={src:string,x:number,y:number,width:number,height:number,opacity:number,angle:number,visible:boolean}
-export type Drawing={marks:Mark[],overlay:Overlay|null,models?:import('./partModels').PartModel[]}
+export type Drawing={bagAssets?:import('./bagModel').BagAssets,marks:Mark[],overlay:Overlay|null,models?:import('./partModels').PartModel[]}
 export type RidingSetups={locked:boolean,active:string,saved:{name:string,g:Partial<G>,angle:number,rearSag?:number|null,customFork:boolean,hardware:{choices?:Record<string,string>},weights:Record<string,number>}[]}
-export type Doc={setups?:RidingSetups,format:'velodraft',version:1|2|3|4|5|6|7|8|9|10|11|12,name:string,revision:string,design:Design,notes:string,style:Style,drawing:Drawing,hardware:{insert?:import('./rearPartsData').RearPart,localParts?:Record<string,import('./rearPartsData').RearPart>,components?:Record<string,import('./customParts').CustomPart>,sourcePost?:string,bike?:string,importVersion?:string|number,dropout?:string,yoke?:string,socket?:{wall:number,depth:number}|null,choices?:Record<string,string>,installed?:Record<string,string>},sourceWarnings:string[]}
+export type Doc={setups?:RidingSetups,format:'velodraft',version:1|2|3|4|5|6|7|8|9|10|11|12|13,name:string,revision:string,design:Design,notes:string,style:Style,drawing:Drawing,hardware:{insert?:import('./rearPartsData').RearPart,localParts?:Record<string,import('./rearPartsData').RearPart>,components?:Record<string,import('./customParts').CustomPart>,sourcePost?:string,bike?:string,importVersion?:string|number,dropout?:string,yoke?:string,socket?:{wall:number,depth:number}|null,choices?:Record<string,string>,installed?:Record<string,string>},sourceWarnings:string[]}
 export type Endpoints={a:V,b:V}
 export type Section={p:V,d:number,h:number,w:number,flatH?:number,flatW?:number}
 export type Formed={corner:V,start:V,end:V,center:V,radius:number,turn:number,run:number,arc:number,rotation:number}
@@ -110,7 +110,7 @@ export const shopName=(id:string)=>armId(id)?id.slice(0,2)+' · '+(id.endsWith('
 export const shortName=(id:string)=>({fs:'Steerer',fb:'FB · R',fbL:'FB · L',fc:'FC · R',fcL:'FC · L',cs:'CS · R',ss:'SS · R',csL:'CS · L',ssL:'SS · L',brace:'Brace',cbr:'CS br.',sbr:'SS br.'} as Record<string,string>)[id]??id.toUpperCase()
 export const makerDie=(name:string,radius:number,diameter=0,id=name):Die=>({id,name,radius,diameter,material:'Any',comp:0,percent:0,adjust:0})
 export const firstPrefs:Prefs={
- digits:1,snap:true,gridSnap:0,markColor:'#9a491d',unit:'mm',theme:'light',parts:[],templates:[],riders:[],
+ digits:2,snap:true,gridSnap:0,markColor:'#9a491d',unit:'mm',theme:'light',parts:[],templates:[],riders:[],
  layers:{bags:true,bottles:true,grid:true,dims:true,frame:true,fork:true,wheels:true,cockpit:true,drive:true,brakes:true,cables:false,extras:true,center:false,clear:false,annotations:true,rider:true,handles:false,ground:true},
  dims:['reach','stack','wheelbase','headAngle','seatAngle','chainstay'],
  shop:initialShop.shop as Shop,print:initialShop.print as Print

@@ -55,7 +55,7 @@ export function FlangeDialog(){
    const pdf=await pdfFile([flangeSheet(ctx,hit),...(peer?[flangeSheet(ctx,peer)]:[])],doc,'Flange contact')
    if(await saveOutput(doc.name+' - '+id+' flange check','pdf',pdf))v.say('Flange layout saved.','ok')
  }
- return <ModalBox title="Dropout flange" tag={shopName(id)+'  /  End A'} extra="axleDialog flangeDialog" wide foot={<>
+ return <ModalBox units title="Dropout flange" tag={shopName(id)+'  /  End A'} extra="axleDialog flangeDialog" wide foot={<>
    <Button icon={FileText} onClick={()=>out().catch(v.problem)} disabled={busy||!hit}>Trial PDF</Button>
    {saved&&<Button kind="quiet" icon={Trash2} onClick={()=>save(false,true)}>Remove{mirror&&second?' pair':''}</Button>}
    <span className="grow"/>

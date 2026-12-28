@@ -5,22 +5,26 @@ import {Button,ModalBox,Hint} from './Controls'
 import {activeIds,Pattern,shopName,shortName,Schedule} from './types'
 import {useSchedule} from './Bends'
 import {usePatterns} from './Notching'
-import {fmt,compact} from './math'
+import {fmtU} from './math'
 import {stripeWord,doubleWord} from './shop'
 import {Arm,pathKey} from './linkage/members'
 import {usePacketMotion} from './linkage/useReport'
 import {LengthRow,tubeLengths,armLengths,stripeLengths} from './lengths'
 import './lengths.css'
 
-const mm=(v:number|null)=>v==null?'—':fmt(v,2)
+function useLengths(){
+ const {unit:u,digits}=useV().prefs
+ return {u,mm:(v:number|null)=>v==null?'—':fmtU(v,u,digits)}
+}
 export function LengthLink({id,summary=false}:{id:string,summary?:boolean}){
+ const {u,mm}=useLengths()
  const v=useV()
  if(!v.s.tubes[id])return null
  const r=tubeLengths(v.data,id)
  const open=()=>{v.setSub(id);v.setModal('lengths')}
  if(!summary)return <button type="button" className="lengthLink" onClick={open}><Ruler size={14}/>Tube lengths<span className="grow"/><ChevronRight size={14}/></button>
  return <button type="button" aria-label="Tube lengths" className="lengthSummary" onClick={open}>
-   <span><Ruler size={14}/>Tube lengths <small>mm</small><ChevronRight size={14}/></span>
+   <span><Ruler size={14}/>Tube lengths <small>{u}</small><ChevronRight size={14}/></span>
    <div><span>{r.bent?'Developed':'Joint span'}<b>{mm(r.developed)}</b></span>
    {r.fixed?<span>Finished<b>{mm(r.tips)}</b></span>:<>
      <span>{r.count===2?'Tip to tip':'To tip'}<b>{r.valid?mm(r.tips):'Hold'}</b></span>
@@ -30,6 +34,7 @@ export function LengthLink({id,summary=false}:{id:string,summary?:boolean}){
 }
 
 function LengthDiagram({r,pats,sc,arm}:{r:LengthRow,pats?:Pattern[],sc?:Schedule,arm?:Arm}){
+ const {u,mm}=useLengths()
  const len=r.developed!
  if(!r.valid||r.span==null)return <Hint warning>Check the bends and miter contours. Finished lengths are held until both ends resolve.</Hint>
  const aa=r.trimA!,ab=len-r.trimB!,ba=r.deepA!,bb=len-r.deepB!
@@ -63,11 +68,12 @@ function LengthDiagram({r,pats,sc,arm}:{r:LengthRow,pats?:Pattern[],sc?:Schedule
     {r.count>0&&dim(ba,bb,118,(r.count===2?'Miter to miter ':'Root to end ')+mm(r.span),orange)}
     <text x="13" y="78" fontSize="15" fontWeight="700" fill="var(--ink)">{arm?.code[0]||'A'}</text>
     <text x="855" y="78" fontSize="15" textAnchor="end" fontWeight="700" fill="var(--ink)">{arm?.code[1]||'B'}</text>
-    <text x="434" y="78" fontSize="12" fontWeight="600" textAnchor="middle" fill="var(--ink)">{r.bent?'Straightened centerline':'Along tube'} · {mm(len)} mm</text>
+    <text x="434" y="78" fontSize="12" fontWeight="600" textAnchor="middle" fill="var(--ink)">{r.bent?'Straightened centerline':'Along tube'} · {mm(len)} {u}</text>
  </svg>
 }
 
 export function TubeLengths(){
+ const {u,mm}=useLengths()
  const v=useV(),runs=useSchedule(),pats=usePatterns()
  const list=activeIds(v.doc.design,v.s).map(id=>tubeLengths(v.data,id,runs[id]))
  const {motion,error}=usePacketMotion(v.doc)
@@ -77,7 +83,7 @@ export function TubeLengths(){
  const current=list.find(r=>r.id===pick)||list[0]
  const {id}=current,arm=arms.find(m=>pathKey(m)===id),run=runs[id],stripes=!arm&&pats&&stripeLengths(current,pats)
  const open=()=>{v.dismiss();if(arm){v.go('Suspension');v.setSub('suspension-members|'+id)}else{v.setId(id);v.inspect('Tubes')}}
- return <ModalBox wide title="Tube lengths" tag="Workshop  /  millimeters" extra="lengthDialog" foot={<>
+ return <ModalBox units wide title="Tube lengths" tag={'Workshop  /  '+(u==='in'?'inches':'millimeters')} extra="lengthDialog" foot={<>
     <Button icon={Printer} onClick={()=>{v.setSub('Cut');v.setModal('export')}}>Cut list PDF</Button><div className="grow"/>
     {arm?<Button icon={Cylinder} onClick={()=>{v.setSub(id);v.setModal('rack')}}>Stock planner</Button>:!!current.count&&<Button icon={ScanLine} onClick={()=>{v.dismiss();v.setNotch(id);v.go('Notching')}}>Notching</Button>}
     <Button icon={Cylinder} onClick={open}>{arm?'Edit arm':'Edit tube'}</Button>
@@ -87,7 +93,7 @@ export function TubeLengths(){
    <div className="lengthFocus">
     <div className="lengthHeading"><h3>{shopName(id)}</h3><span>{!arm&&'A · '}{current.ends[0]}</span><ArrowRight size={13}/><span>{!arm&&'B · '}{current.ends[1]}</span>
      <div className="grow"/>
-     {current.count>0&&<small>Cut depth · {arm?.code[0]||'A'} {mm(current.a)} / {arm?.code[1]||'B'} {mm(current.b)} mm</small>}
+     {current.count>0&&<small>Cut depth · {arm?.code[0]||'A'} {mm(current.a)} / {arm?.code[1]||'B'} {mm(current.b)} {u}</small>}
     </div>
     {arm&&current.valid&&!arm.cuts[0].contact?.wrap?.length?<Hint warning={!!error}>{error||'Loading the two cut contours…'}</Hint>:<LengthDiagram r={current} sc={run} pats={pats} arm={arm}/>}
     {arm&&<div className="alongMarks"><span>Raw {arm.code[0]} at zero</span>

@@ -1,284 +1,380 @@
-import React,{useState,useEffect,useMemo,useRef} from 'react'
-import {ArrowRight,Check,Focus,Maximize2,Plus,SlidersHorizontal,Trash2} from 'lucide-react'
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
+import {createPortal} from 'react-dom'
+import {ArrowRight,Check,Focus,Maximize2,Plus,Redo2,SlidersHorizontal,Trash2,Undo2} from 'lucide-react'
 import {useV} from './studio'
-import {Button,IconButton,ModalBox,Switch,Section,Select,NumberBox,Segment,Hint,Stat} from './Controls'
-import {firstPrefs} from './types'
-import type {Scene,V,Unit} from './types'
-import type {Bag,BagPlan,BagKind} from './bagModel'
-import {along,clamp,dot,fmt,fmtU,linePath,mid,mul,off,pt,sub,unit,vec,xy} from './math'
+import {Button,IconButton,ModalBox,Switch,Section,Select,Segment,Hint,Stat} from './Controls'
+import type {Design,Scene,Unit} from './types'
+import {bagCount,bagName,bagTitle,drawnBag,type Bag,type BagAssets,type BagKind,type BagPlan} from './bagModel'
+import {compact,fmt,fmtU} from './math'
 import {errorText,solveDesign} from './bridge'
-import {Bike} from './Bike'
-import {BagArtwork} from './BagArtwork'
-import {bagName} from './scene/bags'
-import {Viewer} from './scene/Viewer'
-import {assembly,viewCamera} from './scene/assembly'
+import {useLayout,activeAssets} from './bags/history'
+import {maxBags,preset,panelView,convert,symmetric,type Pose,type Tool} from './bags/panelMath'
+import {pointEditor} from './bags/points'
+import {Shape,Dimensions} from './bags/Inspector'
+import {Appearance} from './bags/Appearance'
+import {Attachments} from './bags/Attachments'
+import {BagExport} from './bags/Export'
+import {BagCanvas} from './bags/Canvas'
+import {BagModel} from './bags/Model'
+import {BagLibrary} from './bags/BagLibrary'
 import './bags.css'
 
-const maxBags=12
-const kinds:BagKind[]=['partial','full','top','bar','saddle']
+const kinds:BagKind[]=['custom','handlebar','fork','partial','full','top','bar','saddle']
+const keys=['Shape','Dimensions','Attachments','Appearance','Export'] as const
+type Tab=typeof keys[number]
 const briefs:Record<BagKind,string>={
- partial:'Partial frame',full:'Full triangle',top:'Top tube',bar:'Handlebar',saddle:'Saddle'
+ custom:'Frame',handlebar:'Handlebar',fork:'Fork',partial:'Partial',full:'Full triangle',top:'Top tube',bar:'Bar roll',saddle:'Saddle'
 }
-const placement:Record<BagKind,string>={
- partial:'Runs back from the head tube under the top tube. The frame can trim its length or depth.',
- full:'Follows the inside of the front triangle. Change the tube gap to leave more room around the edges.',
- top:'Runs back from the head tube along the top of the top tube.',
- bar:'Measure down from the bar center to the center of the roll. Negative values move it up.',
- saddle:'Measure back from the rail clamp, parallel to the saddle.'
-}
-function preset(kind:BagKind):Bag{
- const sizes={
-   partial:[55,400,110,35,8],full:[55,400,110,0,8],top:[55,215,92,45,5],
-   bar:[410,155,155,45,10],saddle:[120,235,105,35,10]
+const rowName=(q:Bag,i:number)=>(i+1)+' · '+bagTitle(q)+(bagCount(q)>1?' × 2':'')
+const volume=(n:number)=>n>0&&n<.01?'<0.01':fmt(n,n<1?2:1)
+const mass=(p:BagPlan)=>p.totalGrams??(p.spec.grams||p.fabricGrams||0)*bagCount(p.spec)
+const count=(rows:Bag[])=>rows.reduce((s,q)=>s+(q.enabled?bagCount(q):0),0)
+
+function FitWarnings({plan,inspect,popup}:{plan:BagPlan,inspect:(t:Tab)=>void,popup:React.RefObject<HTMLDialogElement|null>}){
+ // A paired fork can report the same issue at several straps on each
+ // blade. Keep every affected group and side visible in one warning.
+ const messages=new Map<string,{text:string,rows:string[]}>()
+ for(const warning of plan.warnings){
+   const item=/^Attachment (\d+) · (left|right) · (.+)$/.exec(warning)
+   const key=item?'row:'+item[3]:warning
+   if(!messages.has(key))messages.set(key,{text:item?item[3]:warning,rows:[]})
+   if(item)messages.get(key)!.rows.push(item[1]+(item[2]==='left'?'L':'R'))
  }
- const [width,length,depth,offset,gap]=sizes[kind]
- return {kind,width,length,depth,offset,gap,enabled:true,grams:0}
+ const list=Array.from(messages.values(),({text,rows})=>
+    (rows.length?(rows.length===1?'Attachment ':'Attachments ')+rows.join(', ')+' · ':'')+text)
+ const summary=<div className="bagWarnings" tabIndex={0} aria-label="Fit warnings">
+    <Hint warning>{list.map((text,j)=><span key={j}>{text}</span>)}</Hint></div>
+ const show=(tab:Tab)=>{popup.current?.close();inspect(tab)}
+ return <div className="bagWarningList">
+   {summary}
+   <Button aria-label="View all bag checks" onClick={()=>popup.current?.showModal()}>{list.length>1?'All '+list.length+' checks':'Review'}</Button>
+   {createPortal(<dialog ref={popup} className="bagCheckDialog" aria-label="Bag checks" onKeyDown={e=>e.stopPropagation()}>
+     <header><small>{bagTitle(plan.spec)}</small><h2>Fit checks ({list.length})</h2></header>
+     <ol tabIndex={0}>{list.map((text,j)=><li key={j}>{text}</li>)}</ol>
+     <footer>
+       {list.some(t=>/zipper/i.test(t))&&<Button onClick={()=>show('Appearance')}>Appearance</Button>}
+       {list.some(t=>/attachment|strap|boss/i.test(t))&&<Button onClick={()=>show('Attachments')}>Attachments</Button>}
+       <div className="grow"/><Button kind="primary" onClick={()=>popup.current?.close()}>Done</Button>
+     </footer>
+   </dialog>,document.querySelector('.app')??document.body)}
+ </div>
 }
-const rowName=(q:Bag,i:number)=>(i+1)+' · '+bagName[q.kind]
-const volume=(p:BagPlan)=>p.liters<.01?'<0.01':fmt(p.liters,p.liters<1?2:1)
-const activePlans=(scene:Scene)=>(scene.s.bags??[]).filter(q=>q.spec.enabled)
 
 export function BagControls(){
- const v=useV(),plans=v.s.bags??[],on=activePlans(v.data),checks=on.filter(p=>p.warnings.length)
+ const v=useV(),plans=v.s.bags??[],on=plans.filter(p=>p.spec.enabled),checks=on.filter(p=>p.warnings.length)
  const ready=on.filter(p=>p.outline.length)
- const weighed=on.filter(p=>p.spec.grams>0)
+ const weighed=on.filter(p=>mass(p)>0)
  const enabled=v.layer.bags!==false
  const toggle=(i:number,enabled:boolean)=>v.patch({bags:plans.map((p,j)=>i===j?{...p.spec,enabled}:p.spec)})
- return <Section name="Strap-mounted bags">
+ return <Section name="Bag designer">
    <Button kind="primary" icon={plans.length?SlidersHorizontal:Plus} onClick={()=>v.setModal('bags')}>{plans.length?'Edit bags':'Add a bag'}</Button>
-   {!plans.length&&<Hint>Fit a partial or full frame bag, a top tube bag, a handlebar roll or a saddle pack. Straps leave your tubes undrilled.</Hint>}
+   {!plans.length&&<Hint>Start with a preset or draw a panel on the frame, handlebar or fork. Choose attachments, fabric and artwork, then export the bag.</Hint>}
    {!!plans.length&&<Switch label="Show bags" sub="Visibility only. Fit checks and weight stay the same." value={enabled} set={bags=>v.layers({bags})}/>}
    {plans.map((p,i)=><Switch key={i} label={rowName(p.spec,i)} value={p.spec.enabled} set={enabled=>toggle(i,enabled)}
-      sub={!p.spec.enabled?'Off':!p.outline.length?'Check placement':volume(p)+' L envelope'+(p.warnings.length?' · Review fit':'')}/>)}
+      sub={!p.spec.enabled?'Off':!p.outline.length?'Check placement':volume(p.liters)+' L envelope'+(p.warnings.length?' · Review fit':'')}/>)}
    {!!ready.length&&<Stat label="Envelope volume" n={ready.reduce((a,b)=>a+b.liters,0)} u="L" d={2}/>}
-   {!!on.length&&<Stat label={'Weight entered ('+weighed.length+' of '+on.length+')'} n={weighed.length?weighed.reduce((a,b)=>a+b.spec.grams,0):'—'} u={weighed.length?'g':''} d={0}/>}
-   {!!checks.length&&<Hint warning>Review {checks.length===1?'one bag':checks.length+' bags'} in Edit bags. {checks[0].warnings[0]}</Hint>}
+   {!!on.length&&<Stat label={'Bag weight ('+count(weighed.map(p=>p.spec))+' of '+count(on.map(p=>p.spec))+')'} n={weighed.length?weighed.reduce((a,b)=>a+mass(b),0):'—'} u={weighed.length?'g':''} d={0}/>}
+   {weighed.some(p=>!p.spec.grams)&&<p className="bagGuide">Includes fabric estimates for bags without a finished weight.</p>}
+   {!!checks.length&&<Hint warning>Review {checks.length===1?'one bag':checks.length+' layouts'} in Edit bags. {checks[0].warnings[0]}</Hint>}
    <button className="textlink" onClick={()=>v.setTopic('Cargo')}>Bottles &amp; cargo bosses <ArrowRight size={14}/></button>
  </Section>
 }
 
-function Shape({kind}:{kind:BagKind}){
- const shape={
-    partial:'M5 14L42 6L41 13L29 22L8 24Z',full:'M5 14L42 6L42 12L12 32Z',
+function Icon({kind}:{kind:BagKind}){
+ const paths={
+    custom:'M5 12L41 5L35 16L22 15L13 30Z',handlebar:'M9 9L19 9L23 13L27 9L37 9L37 28L9 28Z',
+    fork:'M16 5L29 8L25 32L12 29Z',partial:'M5 14L42 6L41 13L29 22L8 24Z',full:'M5 14L42 6L42 12L12 32Z',
     top:'M9 21L12 13L18 10L38 6L41 14Z',bar:'M6 10L34 5Q42 4 43 13Q44 22 36 23L11 28Q4 28 4 18Z',
     saddle:'M3 8L27 10L41 16L38 24L23 27L8 22Z'
  }
- return <svg viewBox="0 0 48 36" width={46} height={35} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round">
-   <path d={shape[kind]} fill="currentColor" fillOpacity={.15}/>
-   {kind==='bar'?<><ellipse cx={10} cy={19} rx={6} ry={9}/><path d="M18 8Q25 13 22 26M29 6Q36 12 33 23"/></>
-    :kind==='saddle'?<path d="M15 5H42M33 5L37 13M4 10L8 7L13 23M24 10L18 25"/>
-    :kind==='top'?<path d="M5 26L44 17M16 20L17 26M34 16L35 21"/>
-    :<path d="M3 11L43 2M12 8L14 16M33 4L35 12M13 19L33 15"/>}
+ return <svg viewBox="0 0 48 36" width={34} height={28} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinejoin="round" strokeLinecap="round">
+   <path d={paths[kind]} fill="currentColor" fillOpacity={.12}/>
+   {kind==='custom'?[[5,12],[41,5],[35,16],[22,15],[13,30]].map(([x,y])=><circle key={x} cx={x} cy={y} r={2.25} fill="white"/>):
+    kind==='fork'?<path d="M31 3L26 33M15 13L31 16M14 22L30 25"/>:
+    kind==='handlebar'?<path d="M2 5L14 5L21 8L26 8L33 5L46 5M15 8V28M31 8V28"/>:
+    kind==='bar'?<><ellipse cx={10} cy={19} rx={6} ry={9}/><path d="M18 8Q25 13 22 26M29 6Q36 12 33 23"/></>:
+    kind==='saddle'?<path d="M15 5H42M33 5L37 13M4 10L8 7L13 23M24 10L18 25"/>:
+    kind==='top'?<path d="M5 26L44 17M16 20L17 26M34 16L35 21"/>:
+    <path d="M3 11L43 2M12 8L14 16M33 4L35 12M13 19L33 15"/>}
  </svg>
 }
-
-function bounds(scene:Scene,focus?:BagPlan){
- const {p}=scene.s,{g}=scene.doc.design
- const at=focus?[focus]:activePlans(scene)
- const points=at.flatMap(row=>[...row.outline,...row.anchors])
- if(!focus||!points.length){
-   for(const [c,r] of [[p.front,g.frontDia/2],[p.rear,g.rearDia/2]] as const)points.push(off(c,r,r),off(c,-r,-r))
-   points.push(p.saddle,p.bar,p.barEnd)
- }
- const xs=points.map(p=>p.x),ys=points.map(p=>p.y)
- const lo=pt(Math.min(...xs),Math.min(...ys)),hi=pt(Math.max(...xs),Math.max(...ys))
- const pad=focus?85:60,w=hi.x-lo.x+2*pad,h=hi.y-lo.y+2*pad
- return {viewBox:[lo.x-pad,-hi.y-pad,w,h].join(' '),point:mid(lo,hi),span:Math.max(w,h*1.32,(focus?.spec.width??0)*1.34)}
-}
-
-function moveAxis(scene:Scene,q:Bag){
- if(q.kind==='bar')return pt(0,-1)
- if(q.kind==='saddle')return vec(scene.doc.design.g.saddleTilt+180)
- const tt=scene.s.tubes.tt
- if(!tt)return pt(-1,0)
- const d=clamp(tt.length-q.offset,0,tt.length)
- return unit(xy(sub(along(tt,Math.max(0,d-2)),along(tt,Math.min(tt.length,d+2)))))
-}
-type Drag={i:number,id:number,start:V,axis:V,inverse:DOMMatrix,offset:number,path:string,low:number,high:number}
-const layers={...firstPrefs.layers,bags:false}
-function SideView({scene,i,focus,pick,update}:{scene:Scene,i:number,focus?:BagPlan,pick:(i:number)=>void,update:(n:Partial<Bag>,index:number)=>void}){
- const drag=useRef<Drag|undefined>(undefined)
- const [held,hold]=useState('')
- const [ghost,trace]=useState<{path:string,delta:V}>()
- const frame=bounds(scene,focus)
- const globalPoint=(m:DOMMatrix,e:React.PointerEvent)=>{
-    const d=new DOMPoint(e.clientX,e.clientY).matrixTransform(m)
-    return pt(d.x,-d.y)
- }
- const grip=(e:React.PointerEvent<SVGGElement>,index:number)=>{
-    if(!e.isPrimary||e.button!==0)return
-    const svg=e.currentTarget.ownerSVGElement,inv=svg?.getScreenCTM()?.inverse(),q=scene.s.bags[index]?.spec
-    if(!q||!svg||!inv)return
-    pick(index)
-    if(q.kind==='full')return
-    svg.setPointerCapture(e.pointerId)
-    // Dragging should never pull a valid bag off the end of its host.
-    // Manual numbers remain available for checking an oversized bag.
-    const limit=q.kind==='bar'?500:q.kind==='saddle'?2000:Math.max(0,scene.s.tubes.tt.length-q.length)
-    drag.current={i:index,id:e.pointerId,start:globalPoint(inv,e),axis:moveAxis(scene,q),inverse:inv,offset:q.offset,
-      path:linePath(scene.s.bags[index].outline,true),low:q.kind==='bar'?-500:0,high:Math.min(2000,limit)}
-    hold(frame.viewBox)
- }
- const move=(e:React.PointerEvent<SVGSVGElement>)=>{
-    const d=drag.current
-    if(!d||e.pointerId!==d.id)return
-    const delta=dot(sub(globalPoint(d.inverse,e),d.start),d.axis)
-    const offset=clamp(d.offset+Math.round(delta),d.low,d.high)
-    // A dashed ghost follows the pointer while the exact fit is solving.
-    trace({path:d.path,delta:mul(d.axis,offset-d.offset)})
-    update({offset},d.i)
- }
- const release=(e:React.PointerEvent<SVGSVGElement>)=>{
-    if(e.pointerId!==drag.current?.id)return
-    if(e.type==='pointercancel')update({offset:drag.current.offset},drag.current.i)
-    drag.current=undefined
-    hold('')
-    trace(undefined)
- }
- return <svg className="bagSide" aria-label="Side view of bag layout" viewBox={held||frame.viewBox}
-    onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
-   <g transform="scale(1 -1)">
-      <g opacity=".55" pointerEvents="none"><Bike scene={scene} layers={layers} mode="bike" uid="bag-layout"/></g>
-      <BagArtwork scene={scene} ink={false} selected={i} onGrip={grip}/>
-      {ghost&&<path d={ghost.path} transform={'translate('+ghost.delta.x+' '+ghost.delta.y+')'} pointerEvents="none"
-        fill="#f1783926" stroke="#ec6425" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeDasharray="5 3"/>}
-   </g>
- </svg>
-}
-function BagModel({scene,focus,pose,i}:{scene:Scene,focus?:BagPlan,pose:'orbit'|'top',i:number}){
- const {g}=scene.doc.design
- const {parts}=useMemo(()=>assembly(scene,[],{group:'bike',tires:true,drive:true,spokes:true,angle:0,
-   travel:scene.s.motion?0:g.sag,crank:g.crankAngle,active:'',labels:false,bottles:true,bags:true}),[scene])
- const camera=useMemo(()=>viewCamera(parts,pose,focus?bounds(scene,focus):undefined),[parts,pose,focus])
- return <Viewer parts={parts} camera={camera} ground={false} orientation={pose+(focus?'-'+i:'-all')} label="Bag preview"/>
-}
-
-function Readout({plan,units,target}:{plan:BagPlan,units:Unit,target:number}){
- const width=plan.spec.kind==='bar'?plan.spec.width:plan.length
- const metrics=fmtU(width,units)+' × '+fmtU(plan.depth,units)+' '+units
+function Readout({plan:p,units:u,target}:{plan:BagPlan,units:Unit,target:number}){
+ const digits=useV().prefs.digits
+ const q=p.spec,roll=q.kind==='bar',pair=bagCount(q)===2
+ const size=fmtU(roll?q.width:p.length,u,digits)+' × '+fmtU(p.depth,u,digits)+' '+u
+ const grams=mass(p)
  return <div className="bagReadout">
-   <div><span>{plan.spec.kind==='bar'?'Span × diameter':'Fitted length × depth'}</span><strong>{metrics}</strong></div>
-   <div><span>Envelope volume</span><strong>{volume(plan)} L</strong></div>
+   <div><span>{roll?'Span × diameter':drawnBag(q)?'Panel span × height':'Fitted length × depth'}</span><strong>{size}</strong></div>
+   <div><span>{pair?'Pair volume':'Envelope volume'}</span><strong>{volume(p.liters)} L</strong></div>
+   <div><span>{q.grams?(pair?'Pair weight':'Finished weight'):(pair?'Fabric · pair':'Fabric estimate')}</span><strong>{grams?compact(grams,1)+' g':'—'}</strong></div>
    <div><span>Nearest clearance</span>
-     <strong className={plan.gap!=null&&plan.gap<Math.max(.01,target)?'bagTight':''}>
-       {plan.gap==null?'—':(plan.gap<.01?'Contact':fmtU(plan.gap,units)+' '+units)+' · '+plan.nearest}
+     <strong className={p.gap!=null&&p.gap<Math.max(.01,target)?'bagTight':''}>
+       {p.gap==null?'—':(p.gap<.01?'Contact':fmtU(p.gap,u,digits)+' '+u)+' · '+p.nearest}
      </strong>
    </div>
  </div>
 }
+function Tabs({tab,select,disabled}:{tab:Tab,select:(n:Tab)=>void,disabled:boolean}){
+ return <div className="bagTabs" role="tablist" aria-label="Bag settings">
+    {keys.map((key,i)=><button role="tab" type="button" key={key} id={'tab-bag-'+key}
+      disabled={disabled&&key!=='Shape'} aria-selected={tab===key} aria-controls="bagTabPanel" tabIndex={tab===key?0:-1}
+      onClick={()=>select(key)} onKeyDown={e=>{
+        if(disabled)return
+        const to=e.key==='ArrowRight'?(i+1)%keys.length:e.key==='ArrowLeft'?(i+keys.length-1)%keys.length:e.key==='Home'?0:e.key==='End'?keys.length-1:-1
+        if(to<0)return
+        e.preventDefault()
+        select(keys[to])
+        document.getElementById('tab-bag-'+keys[to])?.focus()
+      }}>{key}</button>)}
+ </div>
+}
+
+function usePreview(base:Scene,rows:Bag[],mounts:Scene['doc']['design']['mounts'],assets:BagAssets){
+ // The solver accepts closed panels. While the first two clicks are being
+ // placed, retain the index for other rows but omit that incomplete shape.
+ const design=useMemo<Design>(()=>({...base.doc.design,g:{...base.doc.design.g,bottleDt:false,bottleSt:false},
+    mounts,bags:rows.map(q=>drawnBag(q)&&(q.points?.length??0)<3?{...preset('full'),enabled:false}:q)}),[base,rows,mounts])
+ const [preview,setPreview]=useState(base)
+ const [failure,fail]=useState<{draft:Design,text:string}>()
+ useEffect(()=>{
+    let valid=true
+    const timer=setTimeout(async()=>{
+       try{
+         const s=await solveDesign(base.doc,design)
+         if(valid)setPreview({doc:{...base.doc,design},s})
+       }catch(e){if(valid)fail({draft:design,text:errorText(e)})}
+    },55)
+    return ()=>{valid=false;clearTimeout(timer)}
+ },[design,base])
+ const scene=useMemo<Scene>(()=>({...preview,doc:{...preview.doc,drawing:{...preview.doc.drawing,bagAssets:assets}}}),[preview,assets])
+ const issue=failure?.draft===design?failure.text:''
+ return {scene,issue,ready:preview.doc.design===design&&!issue}
+}
 
 export function BagDialog(){
- const v=useV(),{doc}=v
- const [rows,change]=useState<Bag[]>(()=>v.s.bags?.map(p=>p.spec)??doc.design.bags??[])
- const [index,pick]=useState(0),[close,zoom]=useState(false)
- const [pose,orient]=useState<'side'|'orbit'|'top'>('side')
- const [scene,show]=useState<Scene>(v.data),[error,fail]=useState(''),[saving,saveNow]=useState(false)
- const design=useMemo(()=>({...doc.design,bags:rows}),[doc,rows])
+ const v=useV(),u=v.prefs.unit,base=useRef(v.data).current
+ const edit=useLayout(base)
+ const {rows,index,q,selection,assets,mounts,firstMounts,update,setAssets,setMounts}=edit
+ const custom=!!q&&drawnBag(q)
+ const [tab,go]=useState<Tab>(!q||custom?'Shape':'Dimensions')
+ const [tool,setTool]=useState<Tool>('edit')
+ const [pose,orient]=useState<Pose>(panelView(q))
+ const [focus,zoom]=useState(custom)
+ const [snap,snapping]=useState(true)
+ const [saving,saveNow]=useState(false),[discard,ask]=useState<'layout'|'window'>()
+ const resume=useRef<HTMLElement|null>(null)
+ const checksDialog=useRef<HTMLDialogElement>(null)
+ const {scene,issue,ready}=usePreview(base,rows,mounts,assets)
+ const plan=scene.s.bags[index],current=plan?.spec.kind===q?.kind&&plan?.spec.enabled&&q?.enabled
+ const ed=custom?pointEditor(q,selection,update,current&&ready?plan:undefined):undefined
+ const checks=scene.s.bags.flatMap((p,i)=>p.spec.enabled&&p.warnings.length?[i]:[])
+ const active=count(rows)
+ const open=edit.details.findIndex(d=>d.open)
+ const empty=custom&&!ed?.n
+ const changedMounts=useMemo(()=>mounts!==firstMounts&&JSON.stringify(mounts)!==JSON.stringify(firstMounts),[mounts,firstMounts])
+ const limit=rows.length>=maxBags
+ const primary=panelView(q)
+ const canvas=pose==='side'||pose==='front'||pose==='fork'
+ const selected=custom&&pose===primary&&tab==='Shape'
+ const poses:readonly (readonly [Pose,string])[]=
+    q?.kind==='handlebar'||q?.kind==='bar'?[['side','Side'],['front','Front'],['orbit','3D'],['top','Top']]:
+    q?.kind==='fork'?[['fork','Panel'],['side','Side'],['orbit','3D'],['top','Top']]:
+    [['side','Side'],['orbit','3D'],['top','Top']]
+ const accept=!issue&&!saving&&open<0
+ // Clicking Apply may finish editing a length. Wait for that exact
+ // revision to solve, never the previous outline or a later edit.
+ const [queued,queue]=useState<{rows:Bag[],mounts:typeof mounts,assets:BagAssets}>()
+ const inspect=(t:Tab)=>{
+    if(t==='Shape'&&custom)orient(primary)
+    go(t)
+ }
+ // Return to the editable view on a different row, including after undo.
  useEffect(()=>{
-   let current=true
-   fail('')
-   const timer=setTimeout(async()=>{
-     try{
-       const s=await solveDesign(doc,design)
-       if(current)show({doc:{...doc,design},s})
-     }catch(e){if(current)fail(errorText(e))}
-   },55)
-   return ()=>{current=false;clearTimeout(timer)}
- },[design,doc])
- const ready=scene.doc.design===design&&!error
- const q=rows[index],plan=scene.s.bags?.[index]
- const active=rows.filter(p=>p.enabled).length
- const checks=(scene.s.bags??[]).flatMap((p,i)=>p.spec.enabled&&p.warnings.length?[i]:[])
- const focus=close&&q?.enabled&&plan?.outline.length?plan:undefined
- const update=(n:Partial<Bag>,i=index)=>change(prev=>{
-   if(!prev[i]||Object.entries(n).every(([k,x])=>prev[i][k as keyof Bag]===x))return prev
-   return prev.map((item,j)=>j===i?{...item,...n}:item)
- })
- const add=(kind:BagKind)=>{
-   if(rows.length>=maxBags)return
-   pick(rows.length)
-   change(prev=>[...prev,preset(kind)])
+    go(custom||!q?'Shape':'Dimensions')
+    setTool(selection?.open?'draw':'edit')
+    zoom(custom)
+    orient(primary)
+ },[index,q?.kind])
+ useEffect(()=>{
+    if(selection?.open){setTool('draw');orient(primary);go('Shape')}
+    else if(tool==='draw')setTool('edit')
+ },[selection?.open])
+ const start=(k:BagKind)=>{
+   const item=preset(k)
+   edit.add(item,undefined,drawnBag(item))
  }
- const remove=()=>{
-   change(prev=>prev.filter((_,i)=>i!==index))
-   pick(Math.max(0,index-1))
+ const convertActive=()=>{
+    if(!q||!plan||!ready||!plan.outline.length)return
+    const next=convert(q,plan)
+    update(next,{open:false,point:0,mirror:next.kind==='handlebar'&&symmetric(next.points??[])})
  }
- const field=(k:'width'|'length'|'depth'|'offset'|'gap',label:string,min:number,max:number)=>
-   <NumberBox label={label} v={q[k]} min={min} max={max} convert={v.prefs.unit} set={n=>update({[k]:n})}/>
- const save=async()=>{
-   if(saving||!ready)return
-   saveNow(true)
-   if(!await v.tryPatch({bags:rows},true,doc)){saveNow(false);return}
-   if(active&&rows.length>(v.s.bags?.length??0)){
-     v.layers({bags:true})
-     if(v.view!=='spatial'){v.setModel('bike');v.setView('side')}
+ // A scrim click or a native window close can precede a number field's blur.
+ const pending=()=>edit.dirty||!!document.activeElement?.closest('.bagDialog .numeric')
+ const requestExit=(where:'layout'|'window')=>{
+   if(saving||discard)return
+   if(!pending()){v.dismiss();return}
+   const target=document.activeElement
+   resume.current=target instanceof HTMLElement&&target.closest('.bagDialog')?target:null
+   ask(where)
+ }
+ const close=()=>requestExit('layout')
+ const keep=()=>{
+   ask(undefined)
+   const target=resume.current?.isConnected?resume.current:document.querySelector<HTMLElement>('.bagDialog .modalHead button')
+   target?.focus({preventScroll:true})
+ }
+ useLayoutEffect(()=>{
+   const keys=(e:KeyboardEvent)=>{
+     const target=e.target as Element
+     if(document.querySelector('dialog[open]')||target?.closest?.('.modal:not(.bagDialog)'))return
+     if(saving)return
+     if(e.key==='Escape'&&!target?.closest?.('.numeric')){
+        e.stopPropagation();e.preventDefault()
+        if(discard)keep()
+        else close()
+        return
+     }
+     if(target?.matches?.('input,textarea,select,[contenteditable=true]'))return
+     if(!e.ctrlKey&&!e.metaKey)return
+     const key=e.key.toLowerCase()
+     if(key==='z'||key==='y'){
+        e.preventDefault();e.stopPropagation()
+        if(key==='y'||e.shiftKey)edit.redo();else edit.undo()
+     }
    }
+   // The studio only knows about applied changes. Check the local draft
+   // before the native event handler can quit or replace the document.
+   v.bagExit.current=event=>{
+      if(saving||document.querySelector('dialog[open]'))return true
+      if(!discard&&!pending())return false
+      if(event==='close')requestExit('window')
+      else v.say('Apply or discard the bag layout before opening another design.')
+      return true
+   }
+   document.addEventListener('keydown',keys,true)
+   return ()=>{
+      document.removeEventListener('keydown',keys,true)
+      v.bagExit.current=undefined
+   }
+ })
+ const save=async()=>{
+   if(!accept)return
+   if(!ready){queue({rows,mounts,assets});return}
+   saveNow(true)
+   const local=activeAssets(rows,assets)
+   const ok=await v.tryPatch({bags:rows,...(changedMounts?{mounts}:{})},true,base.doc,
+       Object.keys(assets).length||base.doc.drawing.bagAssets?{bagAssets:local}:undefined)
+   if(!ok){saveNow(false);return}
+   if(active&&rows.length>(base.s.bags?.length??0)){
+      v.layers({bags:true,frame:true})
+      if(v.view!=='spatial'){v.setModel('bike');v.setView('side')}
+   }
+   if(changedMounts)v.layers({extras:true})
    v.dismiss()
  }
- const status=error?'Preview unavailable':!ready?'Checking fit…':active+' active '+(active===1?'bag':'bags')
- const current=q?.enabled&&plan?.spec.enabled&&q.kind===plan.spec.kind
- const bar=q?.kind==='bar',saddle=q?.kind==='saddle',full=q?.kind==='full'
- const nextCheck=()=>{
-    const next=checks.find(i=>i>index)??checks[0]
-    pick(next)
-    zoom(!!scene.s.bags[next]?.outline.length)
+ useEffect(()=>{
+   if(!queued)return
+   if(queued.rows!==rows||queued.mounts!==mounts||queued.assets!==assets||!accept||discard){queue(undefined);return}
+   if(ready){queue(undefined);void save()}
+ },[queued,rows,mounts,assets,accept,discard,ready])
+ const info=issue?'Check shape':!ready?'Checking fit…':active+' active '+(active===1?'bag':'bags')
+ const openDraft=()=>{edit.pick(open);go('Shape');orient(panelView(rows[open]))}
+ const review=()=>{
+   const next=checks.find(i=>i>index)??checks[0]
+   if(next===index){checksDialog.current?.showModal();return}
+   edit.pick(next);zoom(true)
  }
- const limit=rows.length>=maxBags
- return <ModalBox wide cycleTab extra="bagDialog" title="Bag layout" tag="Components · Bags" x={!saving} foot={<>
-    <span className="minor" role="status">{status}</span>
-    {!!checks.length&&ready&&<button className="textlink bagTight" onClick={nextCheck}>Review {checks.length} {checks.length===1?'bag':'bags'} <ArrowRight size={14}/></button>}
+ const fields={q,plan:current?plan:undefined,ready,u,update,convert:convertActive}
+ const warnings=current&&plan.warnings.length>0
+ const editor=()=>{
+   if(!q)return <div className="bagIntro">
+     <h3>Choose a starting point</h3>
+     <p>Draw on the bike, start from a preset, or add a bag from your library.</p>
+     <p>Use the front view to shape a handlebar bag around the controls. Fork bags can go on one or both sides.</p>
+     <Hint>Adding a bag leaves the frame unchanged. Use Attachments to place hardware.</Hint>
+   </div>
+   if(tab==='Dimensions')return <Dimensions {...fields} mirror={!!ed?.mirror}/>
+   if(tab==='Appearance')return <Appearance key={index} q={q} plan={plan} scene={scene} update={update} assets={assets} setAssets={setAssets}/>
+   if(tab==='Attachments')return selection.open?<><Hint>Close the panel to position straps and hardware.</Hint>
+     <Button onClick={()=>inspect('Shape')}>Return to shape</Button></>:
+     <Attachments key={index} scene={scene} i={index} q={q} update={update} mounts={mounts} setMounts={setMounts} ready={ready}/>
+   if(tab==='Export')return selection.open?<><Hint>Close the panel to preview or export this bag.</Hint>
+     <Button onClick={()=>inspect('Shape')}>Return to shape</Button></>:
+     <BagExport scene={scene} i={index} ready={!!current&&ready}/>
+   if(!q.enabled&&custom)return <Hint>Enable the bag to edit its outline and check the fit.</Hint>
+   return <Shape {...fields} scene={scene} ed={ed??pointEditor(q,selection,update)} tool={tool}
+      setTool={n=>{orient(primary);setTool(n)}} snap={snap} setSnap={snapping} toDimensions={()=>inspect('Dimensions')}/>
+ }
+ return <ModalBox units wide cycleTab extra="bagDialog" title="Bag layout" tag="Components · Bag designer" x={!saving} close={close} foot={discard?<>
+   <b role="alert">{discard==='window'?'Discard bag changes and close Velodraft?':'Discard unsaved bag changes?'}</b><div className="grow"/>
+   <Button autoFocus onClick={keep}>Keep editing</Button>
+   <Button kind="danger" onClick={()=>{v.dismiss();if(discard==='window')v.close()}}>Discard changes</Button>
+ </>:<>
+    <span className="minor" role="status">{info}</span>
+    {open>=0?<button className="textlink bagTight" onClick={openDraft}>Finish bag {open+1}<ArrowRight size={14}/></button>:
+     !!checks.length&&ready&&<button className="textlink bagTight" onClick={review}>Review {checks.length} {checks.length===1?'bag':'layouts'} <ArrowRight size={14}/></button>}
+    {changedMounts&&<span className="bagMountChange">Boss layout changed</span>}
     <div className="grow"/>
-    <Button onClick={v.dismiss} disabled={saving}>Cancel</Button>
-    <Button kind="primary" icon={Check} disabled={!ready||saving} onClick={save}>Apply bags</Button>
+    <Button onClick={close} disabled={saving}>Cancel</Button>
+    <Button kind="primary" icon={Check} disabled={!accept||!!queued} onClick={save}>Apply bags</Button>
  </>}>
    <div className="bagChoices" role="group" aria-label="Add a bag">
-      <div><b>{limit?'Bag limit':'Add a bag'}</b><span>{rows.length} of {maxBags}</span></div>
-      {kinds.map(k=><button type="button" key={k} disabled={limit||saving} onClick={()=>add(k)}
-         aria-label={'Add '+bagName[k].toLowerCase()} title={bagName[k]}>
-         <Shape kind={k}/><span>{briefs[k]}</span><Plus size={14}/>
-      </button>)}
+      <b>Draw</b>
+      {kinds.map((k,i)=><React.Fragment key={k}>
+         {i===3&&<b className="bagPresetTitle">Presets</b>}
+         <button type="button" disabled={limit||saving} onClick={()=>start(k)}
+           aria-label={i<3?'Draw '+(k==='custom'?'frame':k)+' bag':'Add '+bagName[k].toLowerCase()} title={bagName[k]}>
+            <Icon kind={k}/><span>{briefs[k]}</span>
+         </button>
+      </React.Fragment>)}
+      <div className="bagShelf">
+        <BagLibrary plan={plan} q={q&&!selection.open&&ready?q:undefined} assets={assets} insert={(item,images)=>edit.add(item,images)} disabled={limit||saving}/>
+      </div>
+   </div>
+   <div className="bagSettingsBar">
+     <div className="bagPick">
+       {q?<><Select aria="Selected bag" value={String(index)} set={v=>edit.pick(+v)} accent
+          options={rows.map((r,i)=>[String(i),rowName(r,i)+(!r.enabled?' · off':edit.details[i].open?' · drawing':ready&&checks.includes(i)?' · check':'')])}/>
+         <IconButton title="Remove bag" icon={Trash2} onClick={edit.remove} disabled={saving}/></>:
+         <span className="minor">No bags yet</span>}
+     </div>
+     <Tabs tab={tab} select={inspect} disabled={!q}/>
+     <div className="bagUndo">
+       <IconButton title="Undo bag edit" icon={Undo2} disabled={!edit.canUndo||saving} onClick={edit.undo}/>
+       <IconButton title="Redo bag edit" icon={Redo2} disabled={!edit.canRedo||saving} onClick={edit.redo}/>
+     </div>
    </div>
    <div className="bagGrid">
      <div className="bagFields">
-       {!q?<div className="bagStart">
-          <h3>Choose a bag above</h3>
-          <p>Start with a frame bag or pack gear around the bars and saddle. Add several bags to check how they fit together.</p>
-          <Hint>Straps follow the bag position. No drilling or frame edits are needed.</Hint>
-       </div>:<>
-         <div className="bagPick">
-           <Select aria="Selected bag" value={String(index)} set={n=>pick(+n)} accent options={rows.map((r,i)=>[String(i),rowName(r,i)+(!r.enabled?' · off':ready&&checks.includes(i)?' · check':'')])}/>
-           <IconButton title="Remove bag" icon={Trash2} onClick={remove}/>
-         </div>
-         <Switch label="Use this bag" sub="Strap-mounted · no drilling" value={q.enabled} set={enabled=>update({enabled})}/>
-         <div className="bagFieldsMain" key={index+'-'+q.kind}>
-           {field('width',bar?'Across bars':'Width across bike',10,1000)}
-           {!bar&&!full&&field('length','Length',10,2000)}
-           {!full&&field('depth',bar?'Roll diameter':'Depth',10,1000)}
-           {!full&&field('offset',bar?'Below bar center':saddle?'Back from clamp':'Back from head tube',bar?-500:0,bar?500:2000)}
-           {field('gap',bar?'Forward gap':saddle?'Below rails':'Tube gap',0,200)}
-           <NumberBox label="Bag weight" unit="g" min={0} max={50000} v={q.grams} set={grams=>update({grams})} help="Enter the empty bag weight. Zero leaves it unweighed."/>
-         </div>
-         <p className="bagGuide">{placement[q.kind]}</p>
-         {!q.grams&&<p className="bagGuide">Zero grams means unweighed.</p>}
-       </>}
+       <div className="bagTabBody" key={index+'-'+tab} role="tabpanel" id="bagTabPanel" aria-labelledby={'tab-bag-'+tab}>
+         {q&&<Switch label="Use this bag" value={q.enabled} disabled={selection.open||saving} set={enabled=>update({enabled})}/>}
+         {limit&&<Hint>All 12 slots are in use. Remove a bag to add another.</Hint>}
+         {editor()}
+       </div>
      </div>
      <div className="bagPreview">
        <div className="bagViewBar">
-         <Segment label="Bag view" value={pose} onChange={orient} options={[['side','Side'],['orbit','3D'],['top','Top']]}/>
+         <Segment label="Bag view" value={pose} onChange={orient} options={poses}/>
          <div className="grow"/>
-         <Button icon={close?Maximize2:Focus} disabled={!close&&!plan?.outline.length} onClick={()=>zoom(!close)}>{close?'Whole bike':'Focus bag'}</Button>
+         {tab==='Shape'&&custom&&!selected&&<Button onClick={()=>orient(primary)}>Edit points</Button>}
+         {focus||q?<Button icon={focus?Maximize2:Focus} disabled={!focus&&!plan?.outline.length&&!custom} onClick={()=>zoom(!focus)}>
+            {focus?(pose==='front'?'Whole bar':pose==='fork'?'Whole fork':'Whole bike'):'Focus bag'}
+         </Button>:null}
        </div>
-       <div className="bagDrawing" aria-busy={!ready&&!error}>
-         {pose==='side'?<SideView scene={scene} i={index} focus={focus} pick={pick} update={update}/>:<BagModel scene={scene} pose={pose} focus={focus} i={index}/>}
-         {pose==='side'&&q?.enabled&&!full&&!!plan?.outline.length&&<div className="bagDragHelp">{bar?'Drag up or down':'Drag along the '+(saddle?'saddle':'top tube')+' to move'}</div>}
+       <div className="bagDrawing" aria-busy={!ready&&!issue}>
+         {canvas?<BagCanvas key={pose+index+String(focus)+q?.kind} scene={scene} q={q} pose={pose} index={index} ready={ready}
+              issue={!!issue} focus={focus} ed={ed} tool={tool} units={u} shape={tab==='Shape'} snap={snap}
+              update={update} pick={edit.pick} setTool={setTool}/>:
+            <BagModel scene={scene} pose={pose} focus={focus&&current?plan:undefined} i={index}/>}
        </div>
-       {error?<Hint warning>{error}</Hint>:q&&<div className="bagFit" aria-busy={!ready}>
-         {!q.enabled?<Hint>This bag is off. Enable it for the preview, fit checks and weight estimate.</Hint>:
-           current?<>
-             {!!plan.outline.length&&<Readout plan={plan} units={v.prefs.unit} target={v.g.minGap}/>}
-             {!!plan.warnings.length&&<div className="bagWarnings" key={index}><Hint warning>{plan.warnings.map((text,j)=><span key={j}>{text}</span>)}</Hint></div>}
-             <p className="bagGuide">External volume before seams and compression. Side-view estimates omit steering. Check straps, hand room and movement on the bike.</p>
-           </>:<p className="bagGuide">Checking placement…</p>}
+       {q&&<div className={'bagFit'+(selected&&q.enabled?' drawingPanel':'')} aria-busy={!ready&&!issue}>
+         {issue?<div className="bagWarnings" role="alert"><Hint warning>{issue}</Hint></div>:
+          !q.enabled?<Hint>This bag is off. Enable it for the preview, fit checks and weight.</Hint>:
+          current?<>
+             {!!plan.outline.length&&<Readout plan={plan} units={u} target={v.g.minGap}/>}
+             {warnings&&<FitWarnings plan={plan} key={index} inspect={inspect} popup={checksDialog}/>}
+             <p className="bagGuide">{selection.open?'Preview joins the last point to the first. ':''}External volume before seams and compression. Check steering, straps and movement on the bike.</p>
+          </>:<p className="bagGuide">{empty?'Click the drawing or use a starter outline.':ed?.open?'Add at least three points to check fit and volume.':'Checking placement…'}</p>}
        </div>}
      </div>
    </div>

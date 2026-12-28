@@ -1,22 +1,56 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.2.0 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.3.0 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
 Use millimeters and degrees. Weight results use grams. Coordinates are relative to the bottom bracket. X is forward, Y up, Z toward the drive side. A clock depends on where the observer stands. An input angle, stock rotation, spindle angle and frame pitch can all have different reference directions.
 
-## Members, accessories and bags in 1.2
+## Members, accessories and bags in 1.3
 
-The 1.2.0 server exposes 63 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. New extra members, bags, mock-ups and extended mount data can require project version 12.
+The 1.3.0 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
 
 | Group | Inputs and checks |
 | --- | --- |
 | [extraTubes](extra-tubes.md#ai-example) | Ordered members `x1` to `x8` with `id`, `a`, `b`. An attachment uses a host `tube`, centerline station `at` and optional `fromB`. A free B uses chord `at` and angle from forward. Read stock separately in `tubes`. |
 | [mounts](cargo.md#ai-workflow) | Up to 24 rows. Set `mockup` and `cargo` true for previews. `below` selects the face, `fromB` selects the measuring end and `reverse` points the load toward A. `rail` is 0, 2, 3 or 4. `slide` is positive toward B. |
-| [bags](cargo.md#strap-mounted-bags) | Up to 12 strap-mounted items. `kind` is `partial`, `full`, `top`, `bar` or `saddle`. Inspect `fit` and current warnings. Dimensions are in mm and `grams` is the empty weight. |
+| [bags](bag-designer.md) | Up to 12 layouts. Start with `partial`, `full`, `top`, `bar` (roll) or `saddle`, or draw `custom`, `handlebar` and `fork` panels. Inspect the returned `fit` and warnings. `grams` is the empty weight per bag. |
 | [saddle](standards.md#presets-saddle) | Select a preset through `choices.saddle`. Confirm length, width, depth, clamp position and the rail limits. |
 | [stays](derive-stays.md) | Pass `cs`, `ss`, `csL` or `ssL` to `derive_stay_bends`. Inspect each hand before using the returned patch. |
+
+## Bag panels and attachments
+
+Read `get_design` with `{"group":"bags"}` and the separate `mounts` group. Keep the original array order and disabled rows. The solved `fit` describes the current pose, path, area, zippers and attachment stations. Send editable inputs back in the patch. Keep local artwork references intact. Never invent an asset ID or request image bytes.
+
+- **Outline.** Set `points` to 3–64 ordered objects with `x`, `y` and optional corner radius `r`, in mm. Do not duplicate the closing point. A `curve` of four numbers gives the outgoing control point relative to this corner and the incoming control point relative to the next. Leave rounding off both ends of that freeform edge. Set `width` for the thickness perpendicular to the panel.
+- **Placement.** For `custom`, X goes forward and Y up from the BB. For `handlebar`, look toward the rider with the origin at the clamp. Positive X is viewer right and Y is up. For `fork`, use axle zero, X forward and Y up along the fork. Set `side` to `left`, `right` or `both`, `angle` in degrees and `gap` in mm. Use separate layouts for asymmetric designs.
+- **Zippers.** Omit `zippers` to use an automatic opening where possible. An empty array removes all runs. For each of up to 16 straight runs set `face` to `outer` or `inner`, `a` (pull end) and `b` to panel coordinate pairs, `width` to 1–50 mm, and `color` to a six-digit hex color with #. For explicit preset runs, preserve the current `zipperBasis` (X, Y, angle) so placement changes carry the endpoints with the bag.
+- **Attachments.** Omit `attachments` for suggestions or pass an empty array for none. Use `webbing`, `wrap`, `lace`, `bolts` or `cage`. Preserve tube, side, position, width, count and pitch. The limit is 32 groups per bag and 256 active positions across the bike. A pair counts both sides.
+- **Fabric.** `finish` includes face, edge and reinforcement fabric with name, color and g/m². A positive empty weight takes priority over the fabric estimate. Inspect the schema for each required field. The local bag library is separate from the MCP design.
+
+### Try a bag without drilling
+
+On a **new disposable trail bike** use `preview_changes` first. The following `patch_design` arguments replace the entire bag list. They exercise the schema and are not a recommended fit.
+
+```json
+{
+  "patch": {
+    "bags": [{
+      "kind": "custom",
+      "width": 55,
+      "points": [
+        {"x": 65, "y": 260, "r": 9}, {"x": 145, "y": 260, "r": 9},
+        {"x": 155, "y": 355, "r": 9}, {"x": 55, "y": 355, "r": 9}
+      ],
+      "attachments": [
+        {"kind": "bolts", "tube": "dt", "at": 275, "count": 2, "pitch": 64, "width": 26, "color": "#223344"}
+      ]
+    }]
+  }
+}
+```
+
+Inspect `get_design` for `bags`. Expect two ties and a rounded profile. Call [preview_bag_bosses](mcp-tools.md#preview_bag_bosses) with `{"bag":1,"attachment":1}`. On a clean drawing it proposes two bosses. Read `mounts` and confirm that the preview left it unchanged. Only apply the returned patch after checking the actual centers and receiving the builder’s approval. On repeating the preview, an identical row should be reused.
 
 ## Riding setups and frame hardware in 1.1
 

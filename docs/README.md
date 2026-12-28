@@ -2,7 +2,7 @@
 
 [Release roadmap](roadmap.md) · [Possible app names](name-ideas.md) · [Contributing](../CONTRIBUTING.md)
 
-**Windows x64 · 1.2.0** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-1.2.0-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-Quick-Start-1.2.0.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.3.0** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Velodraft-1.3.0-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Velodraft-Quick-Start-1.3.0.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
@@ -13,7 +13,7 @@
 | Open the tubes in SolidCraft | [Save a frame, fork or individual tube as STEP](solidcraft.md#save-a-step-file) |
 | Select a sliding dropout or yoke | [Bodies, matched inserts, axle range and fit](rear-hardware.md) |
 | Bring a setup to the mill or bender | [Shop floor, 3D moves, QR cards and readings](shop-floor.md) |
-| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-Connect-your-AI.pdf) |
+| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Velodraft-Connect-your-AI.pdf) |
 | Compare OneUp, ENVE, generic or saved stems | [Bar fit, dimensions and MCP examples](stems.md) |
 | Measure from a side drawing | [Trace a hood or a plug](custom-hardware.md#trace-a-round-hood) · [Practice DXF](../packaging/Round-hood-tracing.dxf) · [1:1 check sheets](custom-hardware.md#print-a-full-size-hardware-check) |
 | Locate stay ends on custom hardware | [STEP registration, plugs, sockets and adjustable hood miters](custom-hardware.md) |
@@ -23,10 +23,13 @@
 | Add a Klunker mid tube or a head gusset | [Extra tubes and attachment map](extra-tubes.md) |
 | Choose bends and rehearse a stay | [Derive stay bends](derive-stays.md) |
 | Position a bottle, B-RAD mount or pump | [Mock-ups and Insert Bottle Bosses](cargo.md) |
-| Fit a frame bag, handlebar roll or seat pack | [Bag layout](cargo.md#strap-mounted-bags) |
+| Switch units and set decimal places | [Inches, mm, precision, fractions and output units](units.md) |
+| Draw a frame, handlebar or fork bag | [Shape, depth and clearance](bag-designer.md) · [Five quick presets](cargo.md#strap-mounted-bags) |
+| Set materials, artwork and zippers | [Fabric and graphics](bag-designer.md#set-the-fabric-and-graphics) · [Multiple zippers](bag-designer.md#place-more-than-one-zipper) |
+| Send a bag to a maker | [Select the files](bag-designer.md#send-only-what-the-maker-needs) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Juniper-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Juniper-A4.pdf) |
 | Take wheels, fork and other parts into CAD | [Choose GLB or STEP](solidcraft.md#choose-a-format) · [Open two sample bikes in SolidCraft](solidcraft.md#open-an-example-in-solidcraft) |
 | Pick a mountain, road or triathlon saddle | [26 saddle presets](standards.md#presets-saddle) |
-| Find the 1.2 review or the tandem plan | [Review](reviews/1.2.0.md) · [Tandems](tandems.md) |
+| Find the 1.3 review or the tandem plan | [Review](reviews/1.3.0.md) · [Tandems](tandems.md) |
 | See tube lengths or model supplier stock | [Length table and measured section profiles](stock-profiles.md) |
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
@@ -37,7 +40,7 @@
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Check a linkage on paper | [Pivot board and pin readings](suspension.md#build-a-pivot-board) · [Graph comparison](suspension.md#read-an-exported-graph) |
-| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Moving-arm-job-A4.pdf) |
+| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Moving-arm-job-A4.pdf) |
 | Shape both sides and mark moving tubes | [Bends, true saw views, paper wraps and split guides](moving-arms.md) · [AI example](ai-start.md#check-a-moving-tube) |
 | Check bearings, bolts and measured spacers | [Axles & shims](axle-trials.md) · [AI practice](ai-start.md#check-a-measured-pivot-stack) |
 | Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |
@@ -83,6 +86,7 @@
 | [Tube sections](stock-profiles.md) | Round, oval or radiused box stations, crop, stock checks and the combined length table | Preview supplier dimensions, missing callouts, fit and a proposal for local review. |
 | [Cable routing](cable-routing.md) | Ordered, draggable points, physical guides and ports, moving references and projected routing sheets | Read or patch `cables`. Use `preview_fittings` for workshop fittings. |
 | [Extra tubes](extra-tubes.md) | Mid tubes, connectors, gussets, free ends and printed joint stations | Read and preview `extraTubes` with a profile for each member. Check downstream cuts. |
+| [Bag designer](bag-designer.md) | Draw, fit, save, choose materials and zippers, send maker files | Review `bags` in mm and use `preview_bag_bosses` before inserting mounts. |
 | [Bottles and bags](cargo.md) | Mock-ups, boss reuse, carrier shifts, empty bag weights and removal checks | Read `mounts` and `bags`. Use `preview_bottle_bosses` for selected placements. |
 | Fittings and stays | [Boss rows](framebuilders-guide.md#topic-rows), routing, ports, bridges, independent stays, slider trials, [reliefs](framebuilders-guide.md#topic-relief), flange and joint checks | Preview placements, slider range, dropout surfaces, tail length and straight remaining after trimming. |
 | Bending | [Die rack](framebuilders-guide.md#topic-dies), calibration, installed and projected views, feed from either end, rotations, [rehearsal](framebuilders-guide.md#topic-bend), strips and full-size stay sheets | [Derive stay bends](derive-stays.md) and compare schedules against the selected tooling. |
@@ -106,6 +110,7 @@ Find the bike under **Example designs** and matching output under **Samples**. M
 
 | Practice bike | Open in Samples | What to compare |
 | --- | --- | --- |
+| [Bag designer practice](bag-designer.md) | `Juniper-Letter.pdf` and `Juniper-A4.pdf` | Compare two zipper faces, the attachment row, placement on the bike and three 1:1 sheets in each paper size. |
 | Horst practice | `Horst-study-Letter.pdf`, `Horst-crank-Letter.pdf`, `Horst-layout.dxf`, `Horst-curves.csv` | Top-out, sag, motion, jig centers and two crank envelopes |
 | Horst practice | `Horst-board-Letter.pdf`, `Horst-board.csv` | Pivot board and pin coordinates |
 | Moving arm practice | `Moving-arms-Letter.pdf`, `Moving-arms-A4.pdf`, `Moving-arms.dxf`, `Moving-arms.csv` | Four round tubes, six bends and eight joint profiles |

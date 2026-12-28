@@ -30,7 +30,7 @@ import {Tubes,TubeTray} from './Tubes'
 import {Geometry} from './Geometry'
 import {solveDesign,rpc,errorText} from './bridge'
 import {Ctx,useStudio,useV,Boot,Bundle} from './studio'
-import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select} from './Controls'
+import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select,LengthUnits} from './Controls'
 import {fmt,fmtU,compact} from './math'
 import {ProjectOverview} from './ProjectOverview'
 import './workspace.css'
@@ -107,9 +107,9 @@ function Rail(){
  </aside>
 }
 function Inspector(){
- const {panel,collapsed,setCollapsed,prefs,pref}=useV()
+ const {panel,collapsed,setCollapsed}=useV()
  return !collapsed?<aside className="inspector">
-   <div className="inspecttitle"><h2>{panelName(panel)}</h2><button className="unitchip" title="Switch display units" onClick={()=>pref({unit:prefs.unit==='mm'?'in':'mm'})}>{prefs.unit}</button><IconButton icon={PanelLeftClose} size={16} title="Collapse inspector" onClick={()=>setCollapsed(true)}/></div>
+   <div className="inspecttitle"><h2>{panelName(panel)}</h2><LengthUnits/><IconButton icon={PanelLeftClose} size={16} title="Collapse inspector" onClick={()=>setCollapsed(true)}/></div>
    <FrameTabs/><GroupPicker/>
    <div className="scroll" key={panel}>{panel==='Dropouts'||panel==='Yokes'?<FrameHardware/>:panel==='Tubes'?<Tubes/>:panel==='Parts'?<Parts/>:panel==='Wheels'?<Wheels/>:panel==='Fit'?<Fit/>:panel==='Library'?<Library/>:panel==='Finish'?<Finish/>:panel==='Drawing'?<Drawing/>:<Geometry/>}</div>
  </aside>:null
@@ -126,6 +126,7 @@ function Footer(){
   <button className={'valid '+(count?'warn':'')} onClick={()=>v.setModal('issues')}>{count?<TriangleAlert size={14}/>:<CircleCheck size={14}/>}{count?count+(count===1?' check to review':' checks to review'):'No conflicts found'}</button>
   <div className="rule"/><span className="status-note">{v.failure?'Edit rejected · previous geometry kept':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'}</span>
   <span className="grow"/>
+  {(v.collapsed||['Overview','Suspension','Fork builder','Cable routing'].includes(v.page))&&<LengthUnits/>}
   {(v.doc.design.linkage||g.forkType==='suspension')&&v.page==='Design'&&<label className="sagSelect" title="Drawing position"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {v.doc.design.linkage?compact(v.doc.design.linkage.sag,1)+'% rear':compact(g.sag/g.travel*100,1)+'%'}</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}
   <div className="rule"/><button onClick={()=>v.setModal('compare')}><GitCompare size={14}/> Compare</button>
   <div className="rule"/><button onClick={()=>v.setModal('share')}><Bot size={15}/>{v.sharing?'Sharing bike with AI':'Bike AI off'}</button>

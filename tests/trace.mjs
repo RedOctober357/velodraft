@@ -56,6 +56,8 @@ const confirm=async()=>{
 }
 
 async function tracing(){
+ // A 1 3/8 inch hood has three significant decimal places in millimeters.
+ memory.prefs={digits:3}
  const original=await example()
  await arc()
  assert.match(await dialog.innerText(),/Ø36 mm\s+90° arc/)

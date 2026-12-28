@@ -1,5 +1,5 @@
-import {V,Jig,JigStyle,Scene,Shop,firstPrefs} from './types'
-import {pt,rot,dist,mul,add,cos,sin,fmt} from './math'
+import {V,Jig,JigStyle,Scene,Shop,firstPrefs,Unit} from './types'
+import {pt,rot,dist,mul,add,cos,sin,fmt,fmtU,compactU} from './math'
 import styles from '../src/fixtures.json'
 
 export const fixtureOptions=Object.entries(styles).map(([id,v])=>[id,v.name] as const)
@@ -19,7 +19,7 @@ export function switchFixture(shop:Shop,next:Jig):Partial<Shop>{
  return {jig:next,jigMemory:memory}
 }
 export const roundTrip=(shop:Shop,key:JigStyle)=>switchFixture(shop,shop.jigMemory?.[key]||defaultJig(key))
-export function fixture(scene:Scene,shop:Shop){
+export function fixture(scene:Scene,shop:Shop,display:Unit='mm',digits=2){
  const {s,doc}=scene,{m,p}=s,g=doc.design.g,j=shop.jig
  const system=fixtureKind(j),style=styles[system],vertical=style.mode==='head',arm=style.mode==='arm'
  const axes=vertical?'Head axis vertical':'Level X/Y'
@@ -69,7 +69,7 @@ export function fixture(scene:Scene,shop:Shop){
  const balance=spacer-shim*count
  const center=(ds-nds)/2
  const warnings=rows.filter(r=>r.warning).map(r=>r.code+' '+r.warning.toLowerCase())
- if('maxHead' in style&&m.headLength>style.maxHead+1e-6)warnings.push('Head tube exceeds '+style.maxHead+' mm cone spacing')
+ if('maxHead' in style&&m.headLength>style.maxHead+1e-6)warnings.push('Head tube exceeds '+compactU(style.maxHead,display,digits)+' '+display+' cone spacing')
  if(allowance<-.0001)warnings.push('Shell is below finished width')
  if(spacer<-.0001)warnings.push('Adapter is narrower than the blank')
  if(balance>.0001)warnings.push('Exact spacer stack needs another thickness')
@@ -82,9 +82,10 @@ export function fixture(scene:Scene,shop:Shop){
 }
 export const isUDH=(hanger:string)=>['udh','full'].includes(hanger)
 export const jigNumber=(v:number,d=2)=>fmt(Math.abs(v),d)
-export const withDir=(n:Reading,adjusted=true)=>{
+export const withDir=(n:Reading,adjusted=true,display?:Unit,digits=2)=>{
  const amount=adjusted?n.read:n.ref,dir=adjusted?n.dir:n.rawDir
- return jigNumber(amount)+(n.unit==='°'?'°':'')+(dir==='Zero'?'':' '+dir.toLowerCase())
+ const text=n.unit==='°'?jigNumber(amount)+'°':display?fmtU(Math.abs(amount),display,digits)+' '+display:jigNumber(amount)
+ return text+(dir==='Zero'?'':' '+dir.toLowerCase())
 }
 export function fixtureOffsets(scene:Scene,shop:Shop){
  const {j,rows}=fixture(scene,shop)

@@ -64,6 +64,7 @@
       }
     ]
   },
+  "preview_bag_bosses": {"bag":1, "attachment":1},
   "preview_bottle_bosses": {
     "row": 1
   },

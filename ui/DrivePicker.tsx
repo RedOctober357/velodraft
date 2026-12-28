@@ -122,7 +122,7 @@ export function DrivePicker(){
    <div><Portrait scene={a} uid={uid} view={view}/></div>
  </div>
  const commit=async()=>{if(busy||!changed)return;const task=v.patch(patch);v.dismiss();await task;v.pick('drive')}
- return <ModalBox title="Compare drivetrains" tag="Component library" wide extra="drivePicker" foot={<>
+ return <ModalBox units title="Compare drivetrains" tag="Component library" wide extra="drivePicker" foot={<>
     <small>{scene.s.motion?'Ring and arm gaps use the moving links through travel. Verify on the bench.':'Illustrated body and cage positions. Check fit on the bench.'}</small><span className="grow"/>
     <Button onClick={v.dismiss}>Cancel</Button><Button icon={Check} kind="primary" disabled={!changed||busy} onClick={commit}>Apply drivetrain</Button>
  </>}>

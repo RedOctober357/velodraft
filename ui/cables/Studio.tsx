@@ -197,9 +197,9 @@ export function CableStudio(){
       <Board {...{scene,front,rails,run,runs,tool,lock,selected,select,position,save,all,interior,busy,focus,setFocus}} setTool={changeTool}/>
      </div>
      <div className="cableFooter">
-      <div>Projected path<b>{run.length?fmtU(run.length,unit,1)+' '+unit:'—'}</b></div>
-      <div>Outside<b>{run.length?fmtU(run.outside,unit,1)+' '+unit:'—'}</b></div>
-      <div>Inside<b>{run.length?fmtU(run.length-run.outside,unit,1)+' '+unit:'—'}</b></div>
+      <div>Projected path<b>{run.length?fmtU(run.length,unit,v.prefs.digits)+' '+unit:'—'}</b></div>
+      <div>Outside<b>{run.length?fmtU(run.outside,unit,v.prefs.digits)+' '+unit:'—'}</b></div>
+      <div>Inside<b>{run.length?fmtU(run.length-run.outside,unit,v.prefs.digits)+' '+unit:'—'}</b></div>
       <p>Side-view estimate only. Verify cut length, steering slack and suspension clearance on the bike.</p>
      </div>
     </div>

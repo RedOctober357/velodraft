@@ -160,6 +160,41 @@ fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
+// An edit replaces the whole list and may add, remove, rename or reorder
+// bags. Match unchanged geometry, not its index. Within a kind the pitch
+// transform is identical, so duplicate outlines get the same correction.
+fn carry_panels(before: &Value, aligned: &Value, incoming: &mut Value) {
+    let (Some(prior), Some(rotated), Some(rows)) = (
+        before["bags"].as_array(),
+        aligned["bags"].as_array(),
+        incoming.get_mut("bags").and_then(Value::as_array_mut),
+    ) else {
+        return;
+    };
+    for row in rows {
+        for key in ["points", "zippers"] {
+            if !row[key].is_array()
+                || (key == "points" && row["kind"] != "custom")
+                || (key == "zippers" && row.get("zipperBasis").is_some())
+            {
+                continue;
+            }
+            let matches = |bag: &Value| {
+                row["kind"] == bag["kind"]
+                    && (key != "zippers" || bag.get("zipperBasis").is_none())
+                    && same(&row[key], &bag[key])
+            };
+            // A reviewed proposal can already contain the pitched geometry.
+            if rotated.iter().any(matches) {
+                continue;
+            }
+            if let Some(i) = prior.iter().position(matches) {
+                row[key] = rotated[i][key].clone();
+            }
+        }
+    }
+}
+
 // A second check on the actual final solve covers typed fields, presets,
 // imported parts, advisory AI proposals and the full-build comparison alike.
 fn fixed(previous: &Value, patch: &Value, reference: Option<f64>) -> Result<Value, String> {
@@ -206,6 +241,7 @@ fn fixed(previous: &Value, patch: &Value, reference: Option<f64>) -> Result<Valu
     }
     let mut actual = correction.clone();
     project::merge(&mut actual, patch);
+    carry_panels(&doc["design"], &correction, &mut actual);
     if let Some(angle) = reference {
         for k in ["barAngle", "saddleTilt", "saddleAxisPitch"] {
             if k == "saddleAxisPitch" && g.saddle_rails {
@@ -324,6 +360,7 @@ pub fn adopt(doc: &Value, candidate: &Value) -> Result<Value, String> {
         }
     }
     let aligned = fixed(doc, &patch, None)?;
+    carry_panels(base, &aligned["design"], &mut incoming["design"]);
     let target = incoming["design"].as_object_mut().unwrap();
     for k in ["g", "linkage", "hoods", "stayJoints", "extraTubes"] {
         if let Some(value) = aligned["design"].get(k) {

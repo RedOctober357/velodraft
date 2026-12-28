@@ -1,3 +1,4 @@
+import {useBagTextures} from './bags/finish'
 import React,{useState,useMemo,useDeferredValue} from 'react'
 import {Box,PanelLeftOpen,Route,ArrowLeft,ArrowUpRight,Focus,CircleHelp,Check,Eye,RotateCcw,Maximize2,Move3d,ChevronDown,TriangleAlert,Settings2,ScanLine,ChevronRight,Download} from 'lucide-react'
 import {IconButton,Button,Select,Switch,Segment} from './Controls'
@@ -49,6 +50,7 @@ export function Spatial(){
    else if(v.panel!=='Finish'||!hasBadge(doc.style))showBadge(false)
  },[v.sub,v.panel,hasBadge(doc.style)])
  const scene=useMemo(()=>motionScene(v.data,v.sim),[v.data,v.sim])
+ const revision=useBagTextures(scene)
  const travel=clamp(sag??(v.s.motion?v.sim==='bottomOut'?g.travel:v.sim==='unloaded'?0:g.sag:g.sag),0,g.travel)
  const bottles=v.layer.bottles!==false,bags=v.layer.bags!==false
  const current=useMemo<Show>(()=>({bags,bottles,reference,group,tires,drive,spokes,cables,labels,angle,travel,crank:crank??g.crankAngle,active}),[bags,bottles,reference,group,tires,drive,spokes,cables,labels,angle,travel,crank,g.crankAngle,active])
@@ -58,7 +60,7 @@ export function Spatial(){
    v.assemblyView.current=solo&&active&&s.tubes[active]?undefined:{...opt,framed,active:'',labels:false}
    return ()=>{v.assemblyView.current=undefined}
  },[v.assemblyView,solo,active,s,opt,framed])
- const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt,texture,badge.texture,framed),[scene,pats,opt,texture,badge.texture,framed])
+ const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt,texture,badge.texture,framed),[scene,revision,pats,opt,texture,badge.texture,framed])
  const selection=ids.includes(active)?scene.s.tubes[active]:undefined
  const center=selection?mid(selection.a,selection.b):O
  const point=active.startsWith('f')?steer(scene,opt.travel,opt.angle).move(center):center

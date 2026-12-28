@@ -76,7 +76,7 @@ export function DropperDialog(){
   v.dismiss()
  }
  const setFilter=(s:string)=>{change(s);pick('')}
- return <ModalBox wide extra="postDialog" title="OneUp V3 fit check" tag="Seatpost · nominal dimensions" foot={<>
+ return <ModalBox units wide extra="postDialog" title="OneUp V3 fit check" tag="Seatpost · nominal dimensions" foot={<>
   <span className="minor">{selected?'Selected '+compact(selected.od)+' × '+selected.travel+' mm'+(selected.shim?' · reduce by '+selected.shim:''):''}</span>
   <span className="grow"/><Button onClick={v.dismiss}>Cancel</Button>
   <Button kind="primary" onClick={apply} disabled={!selected||!!selected.reasons.length} icon={Check}>Use this post</Button>

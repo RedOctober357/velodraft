@@ -1,3 +1,4 @@
+import {useBagTextures} from '../bags/finish'
 import React,{useMemo,useState} from 'react'
 import {AlertCircle,Box,ChevronRight,LoaderCircle} from 'lucide-react'
 import {Button,Hint,Select,Segment,Switch} from '../Controls'
@@ -32,22 +33,23 @@ export function useBikeAssembly(active:boolean,base:Pattern[]|undefined){
  const [bags,setBags]=useState(view?.bags??v.layer.bags!==false)
  const [bottles,setBottles]=useState(view?.bottles??v.layer.bottles!==false)
  const current=scope==='view'?view:undefined
- const graphic=hasLogo(doc.style)||hasBadge(doc.style)
+ const graphic=hasLogo(doc.style)||hasBadge(doc.style)||bags&&s.bags.some(p=>p.spec.enabled&&p.spec.finish?.print)
  const decal=useTransfer(doc.style,false,active&&art,'export-')
  const badge=useTransfer(doc.style,true,active&&art,'export-')
  const patterns=useDrawingPatterns(v.data,active,{patterns:base})
  const travel=view?.travel??(s.motion&&sim==='bottomOut'?g.travel:s.motion&&sim==='unloaded'?0:g.sag)
  const scene=useMemo(()=>active?motionScene(v.data,sim):v.data,[v.data,sim,active])
+ const bagRevision=useBagTextures(scene)
  const model=useMemo(()=>{
    if(!active||!patterns||decal.pending||badge.pending)return
    try{
      const opt:Show={group:scope==='view'?'bike':scope,angle:view?.angle??0,travel,crank:view?.crank??g.crankAngle,
-       drive:true,tires:true,spokes:true,active:'',labels:false,...current,reference:models,cables,bottles,bags,shopDrawings}
+       drive:true,tires:true,spokes:true,active:'',labels:false,...current,reference:models,cables,bottles,bags,bagArt:art,shopDrawings}
      const result=assembly(scene,patterns,opt,decal.texture,badge.texture,current?.framed,true)
      if(!result.parts.length)throw Error('Choose a different set of parts.')
      return {...result,opt}
    }catch(err){return {opt:undefined,parts:undefined,invalid:undefined,error:err instanceof Error?err.message:'Check the bike geometry.'}}
- },[active,patterns,scene,scope,view,current,models,cables,bottles,bags,shopDrawings,travel,g.crankAngle,decal.texture,badge.texture,decal.pending,badge.pending])
+ },[active,patterns,scene,bagRevision,art,scope,view,current,models,cables,bottles,bags,shopDrawings,travel,g.crankAngle,decal.texture,badge.texture,decal.pending,badge.pending])
  const parts=useMemo(()=>model?.parts?.filter(p=>!hidden.has(p.component!))??[],[model,hidden])
  const names=useMemo(()=>Array.from(new Set(model?.parts?.map(p=>p.component!))),[model])
  const groups=useMemo(()=>Array.from(new Set(names.map(group))).sort((a,b)=>order.indexOf(a)-order.indexOf(b)),[names])
@@ -99,7 +101,7 @@ export function BikeControls({panel:p}:{panel:Panel}){
    {p.view&&<button className="glbReset" onClick={()=>p.reset('view')}>Reset to current 3D view</button>}
    {p.privateDrawing&&<Switch label="Local dropout contours" value={p.shopDrawings} set={p.permit} sub="Embed shapes from this PC’s drawing library. Leave off for a generic dropout."/>}
    {p.custom&&<Switch label="Placed hardware models" value={p.models} set={p.place} sub="Use your placed models in place of the illustrated parts."/>}
-   {p.graphic&&<Switch label="Decals & headbadge" value={p.art} set={p.setArt} sub="Sample artwork as surface colours."/>}
+   {p.graphic&&<Switch label="Decals & headbadge" value={p.art} set={p.setArt} sub="Sample decals and bag prints as surface colors."/>}
    {p.hasBags&&opt?.group==='bike'&&!p.bags&&<Button onClick={()=>p.setBags(true)}>Include hidden bags</Button>}
    {p.cargo&&opt?.group==='bike'&&!p.bottles&&<Button onClick={()=>p.setBottles(true)}>Include hidden bottles & cargo</Button>}
    {opt?.group==='bike'&&<Switch label="Cable routing" value={p.cables} set={p.setCables} sub="Visible external runs, with estimated depth."/>}
