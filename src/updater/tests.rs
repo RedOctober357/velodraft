@@ -583,6 +583,97 @@ fn live_release_feed() {
     }
 }
 
+// Run the packaged editor without showing a window or opening a live user profile.
+fn check_installed_editor(root: &Path, exe: &Path) -> Result<()> {
+    assert_eq!(exe, root.join("Velodraft.exe"));
+    let installed = package::installed(root, CURRENT, &package::public_key())?;
+    package::audit(root, &installed)?;
+    let profile = tempdir().unwrap();
+    let mut cmd = Command::new(exe);
+    cmd.arg("--self-test")
+        .current_dir(root)
+        .env("VELODRAFT_DATA_DIR", profile.path());
+    let mut child = restart::start(&mut cmd, CURRENT)?;
+    let status = child.wait().map_err(|e| e.to_string())?;
+    assert!(status.success());
+    let info = velodraft::storage::read_json(&profile.path().join("self-test.json"))?;
+    assert_eq!(info["result"], "ready");
+    assert_eq!(info["data"]["version"], CURRENT);
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires VELODRAFT_PREVIOUS_ZIP and VELODRAFT_TEST_ZIP with their signatures"]
+fn signed_previous_update() {
+    let scratch = tempdir().unwrap();
+    let root = scratch.path().join("Shop’s Vélo app");
+    let backups = scratch.path().join("App backups");
+    fs::create_dir(&root).unwrap();
+    let key = package::public_key();
+    let progress = Progress::default();
+    let previous_path = PathBuf::from(std::env::var_os("VELODRAFT_PREVIOUS_ZIP").unwrap());
+    let current_path = PathBuf::from(std::env::var_os("VELODRAFT_TEST_ZIP").unwrap());
+    let previous = feed::from_disk(&previous_path, "0.0.0").unwrap();
+    let version = &previous.version;
+    let original = package::unpack(
+        &previous.bytes,
+        &previous.sig,
+        &key,
+        version,
+        &root,
+        &progress,
+    )
+    .unwrap();
+    for name in PERSONAL {
+        assert!(!original.contains_key(name));
+        fs::write(root.join(name), format!("customer copy of {name}")).unwrap();
+    }
+    let check_drawings = || {
+        for name in PERSONAL {
+            assert_eq!(
+                fs::read_to_string(root.join(name)).unwrap(),
+                format!("customer copy of {name}")
+            );
+        }
+    };
+    let next = feed::from_disk(&current_path, version).unwrap();
+    assert_eq!(next.version, CURRENT);
+    let plan = install::prepare(&root, version, next, &key, &progress).unwrap();
+    println!(
+        "{version} to {CURRENT}, {} managed files to {}, {} replaced or added",
+        original.len(),
+        plan.incoming.len(),
+        plan.changed.len()
+    );
+    install::self_test(&plan, &progress).unwrap();
+
+    // Force a failure at the last step, after the real files have been swapped.
+    let failure = install::apply(&plan, &root, &backups, version, |_| {
+        Err("Simulated restart failure.".into())
+    })
+    .unwrap_err();
+    assert!(
+        failure.contains("The previous app was restored."),
+        "{failure}"
+    );
+    package::audit(&root, &original).unwrap();
+    for name in plan.incoming.keys().filter(|n| !original.contains_key(*n)) {
+        assert!(!root.join(name).try_exists().unwrap());
+    }
+    check_drawings();
+
+    // Retry the same verified package and exercise the readiness handshake.
+    let backup = install::apply(&plan, &root, &backups, version, |exe| {
+        check_installed_editor(&root, exe)
+    })
+    .unwrap();
+    package::audit(&backup, &original).unwrap();
+    for name in PERSONAL {
+        assert!(!backup.join(name).try_exists().unwrap());
+    }
+    check_drawings();
+}
+
 fn production_archive(download: feed::Download) {
     assert_eq!(download.version, CURRENT);
     let raw = Fixture::new();
@@ -613,21 +704,7 @@ fn production_archive(download: feed::Download) {
     };
     install::self_test(&plan, &p).unwrap();
     let backup = install::apply(&plan, &raw.root, &raw.backups, OLD, |exe| {
-        assert_eq!(exe, raw.root.join("Velodraft.exe"));
-        let installed = package::installed(&raw.root, CURRENT, &package::public_key())?;
-        package::audit(&raw.root, &installed)?;
-        let profile = tempdir().unwrap();
-        let mut cmd = Command::new(exe);
-        cmd.arg("--self-test")
-            .current_dir(&raw.root)
-            .env("VELODRAFT_DATA_DIR", profile.path());
-        let mut child = restart::start(&mut cmd, CURRENT)?;
-        let status = child.wait().map_err(|e| e.to_string())?;
-        assert!(status.success());
-        let info = velodraft::storage::read_json(&profile.path().join("self-test.json"))?;
-        assert_eq!(info["result"], "ready");
-        assert_eq!(info["data"]["version"], CURRENT);
-        Ok(())
+        check_installed_editor(&raw.root, exe)
     })
     .unwrap();
     raw.verify(&backup, OLD);

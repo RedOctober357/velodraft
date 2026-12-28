@@ -2,7 +2,7 @@
 
 Velodraft includes a small program called `velodraft-mcp.exe`. Your AI app starts it when needed. You can test the connection without sharing a drawing.
 
-**In RC22 or newer**, open **AI access off → Connect your AI**. Choose your AI app. Use **Copy path**, **Copy command** or **Copy JSON** for this computer. **Copy setup link** shares this public guide with another builder. The [one-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Velodraft-Connect-your-AI.pdf) is easy to print or forward.
+Open **Bike AI off → Connect your AI** at the bottom right. Earlier releases label the button **AI access off**. Choose your AI app. Use **Copy path**, **Copy command** or **Copy JSON** for this computer. **Copy setup link** shares this public guide with another builder. The [one-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-Connect-your-AI.pdf) is easy to print or forward.
 
 ![Velodraft showing the local setup instructions and test prompt](images/connectAI.png)
 
@@ -61,7 +61,7 @@ Check that the AI actually used **list_standards**. You should see **148 mm**. T
 ## 4. Share one bike
 
 1. Open **Velodraft.exe** and a bike. Try an example design first.
-2. Click **AI access off** (the robot at the bottom right) and enable **Share this design**. Older versions call this panel **Share with Codex** even when using another AI app.
+2. Click **Bike AI off** (the robot at the bottom right) and enable **Share this design**. Older versions call this panel **Share with Codex** even when using another AI app.
 3. Leave the window open and ask your AI the following.
 
 > Use Velodraft's list_open_bikes and read_open_bike tools. Tell me my bike's name, reach, stack and stem length. Don't make any changes.

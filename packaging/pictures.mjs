@@ -8,6 +8,7 @@ const dir='.test-output/manual'
 const root=process.argv[2]||'dist/Example designs'
 const r=await renderer({dir,width:1440,height:920,kernel:true,engine:'target/release/engine.exe'})
 const {page:p,call,memory}=r
+p.setDefaultTimeout(30000)
 const wait=(n=240)=>p.waitForTimeout(n),btn=(name,where=p)=>where.getByRole('button',{name,exact:true}),click=(name,where)=>btn(name,where).click()
 const choose=(name,value,where=p)=>where.getByLabel(name,{exact:true}).selectOption(value)
 const dialog=p.getByRole('dialog')
@@ -28,7 +29,9 @@ async function open(name){
  await r.load()
  memory.open={doc:memory.projects[key(name)],source:key(name),path:key(name)}
  await p.getByTitle('Open design (Ctrl+O)').click()
- await wait(520)
+ // The project menu changes with the solved drawing. Opening a tool earlier
+ // can leave it on the previous bike when a large example takes longer.
+ await p.getByTitle('Project menu',{exact:true}).getByText(memory.open.doc.name,{exact:true}).waitFor()
 }
 try{
  memory.cards=[];memory.projects={}

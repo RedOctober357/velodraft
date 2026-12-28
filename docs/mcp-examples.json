@@ -64,6 +64,19 @@
       }
     ]
   },
+  "preview_bottle_bosses": {
+    "row": 1
+  },
+  "derive_stay_bends": {
+    "tube": "cs",
+    "count": 2,
+    "radius": 150,
+    "tire": 6,
+    "ring": 4,
+    "arm": 5,
+    "endStraight": 30,
+    "between": 25
+  },
   "boss_layout": {
     "row": 1,
     "target": 5

@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Design inputs](design-inputs.md) · [Source dimensions](../src/catalog.json) · [References](../src/sources.json)
 
-1.1.2 ships 12 starting designs and 372 built-in options, including 21 dropout bodies and 16 yokes. The 29 [matched insert combinations](rear-hardware.md) are an additional table. [Rear catalog](../src/rear_catalog.json) · [Drive and brake insert IDs](../src/slider_inserts.json). This index uses the IDs reported by `list_standards`. The names describe presets. Check the actual year, size, interface and dimensions against your parts. See [component assumptions](coverage.md#component-assumptions). The [bearing survey](../research/pivots/README.md) and [shock projections](../research/shocks/README.md) are separate references. Use `pivot_bearings` and `shock_fit` to list those options.
+1.2.0 ships 12 starting designs and 403 built-in options, including 26 dropout bodies and 16 yokes. The 29 [matched insert combinations](rear-hardware.md) are an additional table. [Rear catalog](../src/rear_catalog.json) · [Drive and brake insert IDs](../src/slider_inserts.json) · [Fittings by family](../src/rear_fittings.json) · [Body and yoke index](rear-hardware.md#catalog-by-family). This index uses the IDs reported by `list_standards`. The names describe presets. Check the actual year, size, interface and dimensions against your parts. See [component assumptions](coverage.md#component-assumptions). The [bearing survey](../research/pivots/README.md) and [shock projections](../research/shocks/README.md) are separate references. Use `pivot_bearings` and `shock_fit` to list those options.
 
 In the desktop app start in **New bike** or change parts under **Design → Parts**. With MCP, call `list_standards` with `{}` for all names, then supply a category such as `{"category":"fork"}` for values. On an existing welded frame use `frame_swap` to evaluate fork and wheel changes.
 
@@ -29,6 +29,7 @@ Use the ID from the matching category. For example, `trail` can mean the bike te
 | [Seatposts](#presets-post) | 36 | `post` | `choices.post` |
 | [Handlebars](#presets-bar) | 39 | `bar` | `choices.bar` |
 | [Stems](#presets-stem) | 32 | `stem` | `choices.stem` |
+| [Saddles](#presets-saddle) | 26 | `saddle` | `choices.saddle` |
 
 <a name="presets-bikes"></a>
 
@@ -495,3 +496,39 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | Generic · 110 × −6° | `s-110` |
 | Generic · 120 × −6° | `s-120` |
 | Generic · 130 × −6° | `s-130` |
+
+<a name="presets-saddle"></a>
+## Saddles
+
+[All categories](#built-in-bikes-and-components)
+
+Choose **Components → Saddle** or search for a model name. Confirm the rail cross section, clamp limits and measured depth. The outline helps compare shapes. Catalog weight depends on the rail version.
+
+| Use | Model | Length × width (mm) | ID |
+| --- | --- | --- | --- |
+| Mountain | WTB Volt · Cromoly · 135 | 265 × 135 | `volt-135` |
+| Mountain | WTB Volt · Cromoly · 142 | 265 × 142 | `volt-142` |
+| Mountain | WTB Volt · Cromoly · 150 | 265 × 150 | `volt-150` |
+| Mountain | WTB Silverado 265 · Cromoly · 142 | 265 × 142 | `silverado-142` |
+| Mountain | WTB Silverado 280 · Cromoly · 135 | 280 × 135 | `silverado-280-135` |
+| Mountain | WTB Silverado 280 · Cromoly · 142 | 280 × 142 | `silverado-280-142` |
+| Mountain | WTB Koda · Cromoly · 145 | 255 × 145 | `koda-145` |
+| Mountain | WTB Koda · Cromoly · 150 | 255 × 150 | `koda-150` |
+| Mountain | SDG Bel-Air V3 · Lux-Alloy · 140 | 260 × 140 | `bel-air-v3-140` |
+| Mountain | Ergon SM Pro Men · S/M · 144 | 269 × 144 | `sm-pro-144` |
+| Mountain | Ergon SM Pro Men · M/L · 160 | 269 × 160 | `sm-pro-160` |
+| Gravel & touring | Fizik Terra Argo X3 · Kium · 140 | 270 × 140 | `terra-argo-x3-140` |
+| Gravel & touring | Fizik Terra Argo X3 · Kium · 150 | 270 × 150 | `terra-argo-x3-150` |
+| Gravel & touring | Fizik Terra Argo X3 · Kium · 160 | 270 × 160 | `terra-argo-x3-160` |
+| Gravel & touring | Brooks C17 Carved · Cambium · 164 | 283 × 164 | `c17-carved-164` |
+| Gravel & touring | Brooks B17 · Leather · 175 | 275 × 175 | `b17-175` |
+| Road | Fizik Tempo Argo R5 · S-Alloy · 150 | 260 × 150 | `tempo-argo-r5-150` |
+| Road | Fizik Tempo Argo R5 · S-Alloy · 160 | 260 × 160 | `tempo-argo-r5-160` |
+| Road | Fizik Vento Argo R3 · Kium · 140 | 265 × 140 | `vento-argo-r3-140` |
+| Road | Fizik Vento Argo R3 · Kium · 150 | 265 × 150 | `vento-argo-r3-150` |
+| Road | Selle Italia SLR Boost TM Superflow · Mn · 130 | 248 × 130 | `slr-boost-tm-130` |
+| Road | Selle Italia SLR Boost TM Superflow · Mn · 145 | 248 × 145 | `slr-boost-tm-145` |
+| Triathlon & TT | Fizik Transiro Aeris R3 · Long · 135 | 242 × 135 | `aeris-ld-r3-135` |
+| Triathlon & TT | Fizik Transiro Aeris R3 · Short · 135 | 243 × 135 | `aeris-sd-r3-135` |
+| Triathlon & TT | ISM PS 1.0 · Stainless · 130 | 250 × 130 | `ism-ps-1-130` |
+| Triathlon & TT | ISM PN 3.0 · Stainless · 120 | 255 × 120 | `ism-pn-3-120` |
