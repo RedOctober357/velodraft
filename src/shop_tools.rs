@@ -172,7 +172,15 @@ pub fn fixture_preview(doc:&Value,shop:&Value,options:&Value)->Result<Value,Stri
         if let Some(v)=options.get(key){next["jig"][key]=v.clone();}
     }
     workshop::check_jig(&next["jig"])?;
-    fixture(doc,&next)
+    let mut layout=fixture(doc,&next)?;
+    if let Some(measured)=options.get("measurements"){
+        let mut query=json!({"doc":doc,"jig":next["jig"],"readings":measured});
+        for k in ["stage","levelDatum","freeRear","tolerance","angleTolerance"]{
+            if let Some(v)=options.get(k){query[k]=v.clone();}
+        }
+        layout["study"]=crate::as_built::study(&query)?;
+    }
+    Ok(layout)
 }
 
 pub fn fixture(doc:&Value,s:&Value)->Result<Value,String>{
