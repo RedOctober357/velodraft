@@ -5,6 +5,21 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.3.1 · Frame Bags, shaped handlebar bags and right-click editing
+
+2026-12-28 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.3.1) · [Source changes from v1.3.0](https://github.com/RedOctober357/velodraft/compare/v1.3.0...v1.3.1)
+
+- Open Frame Bags directly below Fork builder. Keep the drawing, navigation and Feedback button in view. Ctrl+Shift+K also works inside the library, zipper editor and sheet preview.
+- Draw a handlebar bag from the front, then choose a uniform depth, taper, sloped lid or custom side profile. Drag the front and back at up to 12 heights. Inspect its volume, fabric estimate and moving clearances.
+- Send the maker a dimensioned side view and depth table. Export front or side projections, or include both in the ZIP. STEP, STL and GLB follow the shaped bag.
+- Snap corners horizontally or vertically, copy either half of a panel across its center, and add colored piping around the edges.
+- Drag a strap on its supporting tube. Move one strap or a whole group. New handlebar attachments use both sides and check room for the stem, controls, other straps and continuous lacing.
+- Right-click a part on the 2D drawing to edit it or view a locked frame. Hide one part temporarily where available, use layer controls, or restore hidden items from empty space. Shift+F10 opens the menu from the keyboard.
+
+**At the bench**
+
+A shaped bag uses two projections. Check both views and the depth table. Allow separately for seams and hardware. Check steering and travel with a physical mock-up. Save a separate copy before adding a side profile or piping if you need an older editor.
+
 ## v1.3.0 · Custom bags, maker drawings and inch measurements
 
 2026-12-28 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.3.0) · [Source changes from v1.2.0](https://github.com/RedOctober357/velodraft/compare/v1.2.0...v1.3.0)

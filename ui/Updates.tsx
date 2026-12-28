@@ -47,7 +47,7 @@ export function useStartupUpdate(){
      // Only visible, interactive overlays should hold up the announcement.
      const blocked=Array.from(document.querySelectorAll('dialog[open], [role="dialog"], [role="menu"]'))
        .some(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible')
-     if(s.modal||s.busy||s.proposal||s.playing||document.hidden||pointerDown||blocked||performance.now()-lastInput<850||
+     if(s.page==='Frame Bags'||s.modal||s.busy||s.proposal||s.playing||document.hidden||pointerDown||blocked||performance.now()-lastInput<850||
         document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')){
        timer=window.setTimeout(()=>prompt(info),400)
        return

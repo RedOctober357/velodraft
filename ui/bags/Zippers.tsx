@@ -1,5 +1,6 @@
 import React,{useId,useRef,useState,useEffect} from 'react'
 import {createPortal} from 'react-dom'
+import {DialogFeedback} from '../feedback/Feedback'
 import {ArrowLeftRight,Check,Plus,Trash2,X} from 'lucide-react'
 import {Button,IconButton,NumberBox,Segment,Select,LengthUnits} from '../Controls'
 import {useV} from '../studio'
@@ -103,12 +104,13 @@ export function Zippers({q,scene,plan,update}:Props){
      <Button disabled={!enabled} onClick={()=>open(false)}>{list.length?'Edit zippers ('+list.length+')':'Manage zippers'}</Button>
      <Button disabled={!enabled||list.length>=16} icon={Plus} onClick={()=>open(true)}>Add zipper</Button>
    </div>
-   {list.length>0&&<p className="bagGuide">{q.zippers===undefined?'Suggested · ':''}{list.map(a=>text(a.face)+' '+fmt(length(a))).join(' · ')}</p>}
+   {list.length>0&&<p className="bagGuide">{q.zippers===undefined?'Suggested · ':''}{q.sideProfile?'Projected lengths · ':''}{list.map(a=>text(a.face)+' '+fmt(length(a))).join(' · ')}</p>}
    {createPortal(<dialog ref={modal} aria-label="Zipper layout" className="zipDialog" onKeyDown={e=>{
       e.stopPropagation();if(placing&&e.key==='Escape'){e.preventDefault();active(false)}
    }} onClose={reset}>
-     <header><div><h2>Zipper layout</h2><p>Position each opening on its finished panel. A is the pull end.</p></div>
+     <header><div><h2>Zipper layout</h2><p>{q.sideProfile?'Lengths are projected onto the front view. Check the full path over slopes and folds.':'Position each opening on its finished panel.'} A is the pull end.</p></div>
        <LengthUnits/>
+       <DialogFeedback/>
        <IconButton title="Close zipper layout" icon={X} onClick={()=>modal.current?.close()}/>
      </header>
      <div className="zipBody">
@@ -164,7 +166,7 @@ export function Zippers({q,scene,plan,update}:Props){
          ]}/>}
          {show&&<>
            <div className="zipBar">
-             <strong>{fmt(length(z))}</strong>
+             <strong>{q.sideProfile?'Projected · ':''}{fmt(length(z))}</strong>
              <Button icon={ArrowLeftRight} onClick={()=>change({a:z.b,b:z.a})}>Reverse pull</Button>
            </div>
            {axes('a')}{axes('b')}

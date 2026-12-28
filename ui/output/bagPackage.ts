@@ -3,7 +3,7 @@ import {PDFDocument} from 'pdf-lib'
 import type {Unit} from '../types'
 import {pdfFile} from '../print/pdf'
 import {type BagContext,type BagSheetOptions,type ProofFace,bagSheets,bagProofPage,bagRounding} from '../print/bags'
-import {type BagShape,bagAxes,bagShape,placementName} from './bagShape'
+import {type BagShape,bagAxes,bagShape,placementName,sideOutline} from './bagShape'
 import {bagDxf,bagSvg,zipperLayers} from './bagOutline'
 import {bagStl} from './bagStl'
 import {fromBase64} from '../bytes'
@@ -21,7 +21,7 @@ export const bagFormats={
 export type BagFormat=keyof typeof bagFormats
 export const formats=Object.keys(bagFormats) as BagFormat[]
 export type BagOptions=Omit<BagSheetOptions,'mode'>&{
- kind:BagFormat|'zip',contents:BagFormat[],art:boolean,attachments:boolean,onBike:boolean,zipperGuides?:boolean
+ kind:BagFormat|'zip',contents:BagFormat[],art:boolean,attachments:boolean,onBike:boolean,zipperGuides?:boolean,projection?:'front'|'side'
 }
 export const defaults:BagOptions={kind:'zip',contents:['maker','template','dxf','step'],art:false,attachments:true,onBike:false,bike:false,details:false}
 export type Writers={
@@ -67,9 +67,16 @@ function readme(scene:BagContext,i:number,body:BagShape,files:string[],unit:Unit
  }
  return [
    'Velodraft   /   '+body.name+'   /   '+placementName(body.poses),'',
-   'Finished panel   '+compact(b.w,3)+' x '+compact(b.h,3)+' mm',
-   'Extrusion   '+compact(body.width,3)+' mm',
-   'Perimeter   '+compact(body.perimeter,3)+' mm',
+   (body.sideProfile?'Front projection   ':'Finished panel   ')+compact(b.w,3)+' x '+compact(b.h,3)+' mm',
+   (body.sideProfile?'Nominal depth   ':'Extrusion   ')+compact(body.width,3)+' mm',
+   (body.sideProfile?'Projected perimeter   ':'Perimeter   ')+compact(body.perimeter,3)+' mm',
+   ...(body.sideProfile?[
+     'Side profile   /   The front and side views are projections, not unfolded patterns.',
+     'Measure forward from the rear datum, '+compact(q.gap,4)+' mm in front of the bar. Side-view Y uses the same bar center as the front.',
+     'Join adjacent stations with straight lines. Add seam allowances after developing the panels.',
+     'Envelope volume   '+compact(body.volume!/1e6,4)+' L'
+   ]:[]),
+   ...(q.finish?.piping?['Piping   '+compact(q.finish.piping.diameter,4)+' mm · '+q.finish.piping.color+' · weight excluded']:[]),
    'Quantity   '+body.poses.length,'',bagAxes(q),
    ...(files.includes(bagFormats.maker.file)?['Maker PDF   /   '+bagRounding(unit,digits)+'. Use DXF or SVG for the full-precision outline.']:[]),
    'Use the finished line. Allow for seams, binding, zips and construction separately.',
@@ -106,18 +113,33 @@ export async function bagFile(scene:BagContext,i:number,o:BagOptions,write:Write
  for(const key of pick){
    const format=bagFormats[key]
    write.progress?.('Preparing '+format.label+'…')
+   const side=!!body.sideProfile&&(key==='dxf'||key==='svg')&&o.kind!=='zip'&&o.projection==='side'
+   const view=side?sideOutline(body):body
    const bytes=key==='maker'||key==='template'?await bagPdf(scene,i,o,key,key==='maker'?proofs:[]):
-      key==='dxf'?strToU8(bagDxf(body).file()):key==='svg'?strToU8(bagSvg(body)):
+      key==='dxf'?strToU8(bagDxf(view).file()):key==='svg'?strToU8(bagSvg(view)):
       key==='stl'?bagStl(body):key==='step'?strToU8(await write.step(body)):
       await write.glb({art:o.art&&!!plan.spec.finish?.print,attachments:o.attachments,side:o.side,bike:o.onBike})
    if(!bytes.length)throw Error('No data for '+format.label+'. Review the selected bag.')
-   if(o.kind!=='zip')return {name:label+' - '+format.label,ext:format.ext,bytes}
+   if(o.kind!=='zip')return {name:label+(side?' - side profile':'')+' - '+format.label,ext:format.ext,bytes}
    files[format.file]=bytes
+   if(body.sideProfile&&(key==='dxf'||key==='svg')){
+     const side=sideOutline(body)
+     files['Side profile.'+key]=strToU8(key==='dxf'?bagDxf(side).file():bagSvg(side))
+   }
    if(o.zipperGuides&&(key==='dxf'||key==='svg')){
       for(const [name,overlay] of Object.entries(zipperLayers(body,plan,key)))files[name]=strToU8(overlay)
    }
  }
  for(const {page,bytes} of proofs)files['Artwork/'+page.face+' proof.png']=bytes
+ if(body.sideProfile){
+   const {bounds:b,width}=body
+   const lines=['Height from bottom (mm),Bar center Y (mm),Rear inset (mm),Front reach (mm),Depth (mm),Rear from bar tangent (mm)']
+   for(const {level,back,front} of body.sideProfile){
+      const h=level*b.h
+      lines.push([h,b.bottom+h,back*width,front*width,(front-back)*width,plan.spec.gap+back*width].map(n=>compact(n,7)).join(','))
+   }
+   files['Side profile.csv']=strToU8(lines.join('\r\n')+'\r\n')
+ }
  write.progress?.('Packing selected files…')
  files['Read me.txt']=strToU8(readme(scene,i,body,Object.keys(files),o.unit,o.digits))
  return {name:label+' - maker package',ext:'zip',bytes:zipSync(files,{level:5})}

@@ -1,6 +1,6 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.3.0 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.3.1 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
@@ -8,7 +8,7 @@ Use millimeters and degrees. Weight results use grams. Coordinates are relative 
 
 ## Members, accessories and bags in 1.3
 
-The 1.3.0 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
+The 1.3.1 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
 
 | Group | Inputs and checks |
 | --- | --- |
@@ -24,9 +24,30 @@ Read `get_design` with `{"group":"bags"}` and the separate `mounts` group. Keep 
 
 - **Outline.** Set `points` to 3–64 ordered objects with `x`, `y` and optional corner radius `r`, in mm. Do not duplicate the closing point. A `curve` of four numbers gives the outgoing control point relative to this corner and the incoming control point relative to the next. Leave rounding off both ends of that freeform edge. Set `width` for the thickness perpendicular to the panel.
 - **Placement.** For `custom`, X goes forward and Y up from the BB. For `handlebar`, look toward the rider with the origin at the clamp. Positive X is viewer right and Y is up. For `fork`, use axle zero, X forward and Y up along the fork. Set `side` to `left`, `right` or `both`, `angle` in degrees and `gap` in mm. Use separate layouts for asymmetric designs.
+- **Side profile.** On a drawn `handlebar` bag, `width` is the nominal front-to-back dimension. Omit `sideProfile` for constant depth. Otherwise use 2–12 records with `level`, `back`, `front`, each normalized to 0–1. Start at 0 at the bottom and end at 1 at the top. Consecutive levels must differ by at least 0.01. At each height the rear inset is `back × width` and the depth is `(front − back) × width`. Leave at least 0.05 between back and front. Both edges interpolate linearly. Height follows the finished front outline.
+- **Piping.** Optional `finish.piping` accepts `{"diameter":4,"color":"#D99635"}` on non-roll bags. Keep the rest of `finish`, including fabric and artwork. This visual trim is excluded from fabric weight. Either piping or a side profile requires project format 14.
 - **Zippers.** Omit `zippers` to use an automatic opening where possible. An empty array removes all runs. For each of up to 16 straight runs set `face` to `outer` or `inner`, `a` (pull end) and `b` to panel coordinate pairs, `width` to 1–50 mm, and `color` to a six-digit hex color with #. For explicit preset runs, preserve the current `zipperBasis` (X, Y, angle) so placement changes carry the endpoints with the bag.
 - **Attachments.** Omit `attachments` for suggestions or pass an empty array for none. Use `webbing`, `wrap`, `lace`, `bolts` or `cage`. Preserve tube, side, position, width, count and pitch. The limit is 32 groups per bag and 256 active positions across the bike. A pair counts both sides.
 - **Fabric.** `finish` includes face, edge and reinforcement fabric with name, color and g/m². A positive empty weight takes priority over the fabric estimate. Inspect the schema for each required field. The local bag library is separate from the MCP design.
+
+### Verify a tapered bag
+
+On an empty disposable bike, preview the following patch. On an existing design, first read the full bag list and preserve all other bags. Positions are in mm. Front-view panel X increases toward the rider’s **left**. Handlebar attachment station `at` increases toward the rider’s **right**.
+
+```json
+{
+  "patch": {
+    "bags": [{
+      "kind": "handlebar",
+      "width": 100,
+      "points": [{"x":-150,"y":-150},{"x":150,"y":-150},{"x":150,"y":50},{"x":-150,"y":50}],
+      "sideProfile": [{"level":0,"back":0,"front":0.5},{"level":1,"back":0,"front":1}]
+    }]
+  }
+}
+```
+
+After the test edit, `get_design` with group `bags` should report `fit[0].liters` of 4.5. Read all warnings. The front view gives projected zipper lengths. The sewn run can be longer on a sloped face. Undo the disposable edit.
 
 ### Try a bag without drilling
 

@@ -6,28 +6,47 @@ import type {BagPlan,BagPose} from '../bagModel'
 import {bagName} from '../bagModel'
 import {add,sub,dot,mul,dist,len,unit,mid,clamp,pt,O,sin,cos} from '../math'
 import {cross,RGB,Shell} from '../scene/model'
-import {bounds,defaultFinish,pixels,surface,type Face} from './finish'
+import {bounds,defaultFinish,pixels,surface,visiblePiping,type Face} from './finish'
+import {pipingInset} from './piping'
+import {profileMesh} from './profileMesh'
 import {ties,type Tie} from './mounts'
 import {run} from './zipper'
+import {laceRoute,wrapArc} from './lacing'
 type Move=(p:V)=>V
 export const world=(o:BagPose,p:V,z:number)=>add(add(o.origin,mul(o.u,p.x)),add(mul(o.v,p.y),mul(o.n,z)))
 type UV=[number,number]
 type Vertex=[V,UV]
+type Shaping={profile:ReturnType<typeof profileMesh>,place:Move}
 export type BagRender={art?:boolean,attachments?:boolean,separate?:boolean,side?:'left'|'right'|'both'}
+
+// The same station cuts apply to every joined ring and cylinder, before
+// moving the panel into its mounted pose. Hardware on the bike stays put.
+class ShapedTrim extends Shell{
+ constructor(private target:Shell,private shape:Shaping){super()}
+ override tri(color:string,a:V,b:V,c:V){
+   const {profile,place}=this.shape
+   profile.triangle(a,b,c,(x,y,z)=>this.target.tri(color,place(x),place(y),place(z)))
+ }
+}
 
 // Work in winding order even on a left-handed copy so the diffuse light,
 // UVs and exported normals all follow the displayed outside of the bag.
-function skin(shell:Shell,scene:Scene,plan:BagPlan,pose:BagPose,art:boolean,face:Face,color:string){
+function skin(shell:Shell,scene:Scene,plan:BagPlan,pose:BagPose,art:boolean,face:Face,color:string,shape?:Shaping){
  const left=pose.side==='left',back=face==='inner'
  const image=art&&surface(scene,plan,face,left!==back)
  const data:number[]=[],coords:number[]=[]
- function tri(a:Vertex,b:Vertex,c:Vertex){
+ function draw(a:Vertex,b:Vertex,c:Vertex){
     const point=left!==back?[a,c,b]:[a,b,c]
     const [u,v,w]=point.map(x=>x[0])
     const normal=unit(cross(sub(v,u),sub(w,u)))
     if(len(normal)<.9)return
     if(!image){shell.tri(color,u,v,w);return}
     for(const [p,uv] of point){data.push(p.x,p.y,p.z,normal.x,normal.y,normal.z);coords.push(...uv)}
+ }
+ function tri(a:Vertex,b:Vertex,c:Vertex){
+    if(!shape)return draw(a,b,c)
+    shape.profile.triangle({...a[0],uv:a[1]},{...b[0],uv:b[1]},{...c[0],uv:c[1]},(x,y,z)=>
+      draw([shape.place(x),x.uv!],[shape.place(y),y.uv!],[shape.place(z),z.uv!]))
  }
  function end(){
    if(!data.length||!image)return
@@ -37,21 +56,49 @@ function skin(shell:Shell,scene:Scene,plan:BagPlan,pose:BagPose,art:boolean,face
 }
 function panel(shell:Shell,scene:Scene,p:BagPlan,o:BagPose,move:Move,art:boolean){
  const q=p.spec,half=q.width/2,pts=p.profile??p.outline
- const flat=pts.flatMap(v=>[v.x,v.y]),indices=earcut(flat,[],2)
+ const pipe=visiblePiping(q)
+ const cap=pipe?pipingInset(pts,pipe.diameter):pts
+ const flat=cap.flatMap(v=>[v.x,v.y]),indices=earcut(flat,[],2)
  if(!indices.length||!(deviation(flat,[],2,indices)<1e-6))return false
  const finish=q.finish??defaultFinish(q)
- const {x0,y1,w,h}=bounds(pts)
- const at=(v:V,z:number)=>move(world(o,v,z))
- const ring=(z:number)=>pts.map(v=>at(v,z))
- const outer=ring(half),inner=ring(-half)
+ const {x0,y0,y1,w,h}=bounds(pts)
+ const shape:Shaping|undefined=q.kind==='handlebar'&&q.sideProfile&&q.sideProfile.length>=2?{
+    profile:profileMesh(q.width,y0,y1,q.sideProfile,pipe?.diameter),place:p=>move(world(o,p,p.z))
+ }:undefined
+ const trim=shape?new ShapedTrim(shell,shape):shell
+ const at=(v:V,z:number)=>shape?pt(v.x,v.y,z):move(world(o,v,z))
+ const ring=(points:V[],z:number)=>points.map(v=>at(v,z))
+ const outer=ring(cap,half),inner=ring(cap,-half)
  for(const name of ['outer','inner'] as const){
     const pts3=name==='outer'?outer:inner
-    const uv:Vertex[]=pts.map((v,i)=>[pts3[i],[(v.x-x0)/w,(y1-v.y)/h]])
-    const f=skin(shell,scene,p,o,art,name,finish.face.color)
+    const uv:Vertex[]=cap.map((v,i)=>[pts3[i],[(v.x-x0)/w,(y1-v.y)/h]])
+    const f=skin(shell,scene,p,o,art,name,finish.face.color,shape)
     for(let i=0;i<indices.length;i+=3)f.tri(uv[indices[i]],uv[indices[i+1]],uv[indices[i+2]])
     f.end()
  }
- const edge=skin(shell,scene,p,o,art,'edge',finish.edge.color)
+ const margin=pipe?pipe.diameter/q.width:0
+ const front=pipe?ring(pts,half-pipe.diameter):outer
+ const back=pipe?ring(pts,-half+pipe.diameter):inner
+ if(pipe){
+   // Sweep the exposed semicircle of each cord, joining its ends to
+   // the panel and gusset with narrow strips of binding. Both crowns
+   // touch the finished envelope. No cylinder protrudes through it.
+   for(const side of [1,-1]){
+      let prev=side>0?outer:inner
+      const join=(next:V[],color:string)=>{
+        if((side>0)!==(o.side==='left'))trim.join(next,prev,color)
+        else trim.join(prev,next,color)
+        prev=next
+      }
+      for(let k=0;k<=12;k++){
+         const angle=135-15*k,inset=(1-cos(angle))/2
+         const z=side*(half-pipe.diameter*(1-sin(angle))/2)
+         join(pts.map((p,i)=>at(mid(p,cap[i],inset),z)),k?pipe.color:finish.trim)
+      }
+      join(side>0?front:back,finish.trim)
+   }
+ }
+ const edge=skin(shell,scene,p,o,art,'edge',finish.edge.color,shape)
  const lengths=pts.map((v,j)=>dist(v,pts[(j+1)%pts.length]))
  const total=lengths.reduce((a,b)=>a+b,0)
  let atD=0
@@ -60,12 +107,12 @@ function panel(shell:Shell,scene:Scene,p:BagPlan,o:BagPose,move:Move,art:boolean
    // rear facet, opposite the center of the visible print.
    const shift=q.kind==='bar'?(i<pts.length/2?.5:-.5):0
    const j=(i+1)%pts.length,u=atD/total+shift,v=(atD+lengths[i])/total+shift
-   edge.tri([inner[i],[u,1]],[inner[j],[v,1]],[outer[j],[v,0]])
-   edge.tri([outer[j],[v,0]],[outer[i],[u,0]],[inner[i],[u,1]])
+   edge.tri([back[i],[u,1-margin]],[back[j],[v,1-margin]],[front[j],[v,margin]])
+   edge.tri([front[j],[v,margin]],[front[i],[u,margin]],[back[i],[u,1-margin]])
    atD+=lengths[i]
-   if(q.kind!=='bar'||i%2===0){
+   if(!pipe&&(q.kind!=='bar'||i%2===0)){
       const next=q.kind==='bar'?(i+2)%pts.length:j
-      for(const ring of [outer,inner])shell.cylinder(ring[i],ring[next],Math.min(1.35,half*.1),finish.trim,6)
+      for(const ring of [outer,inner])trim.cylinder(ring[i],ring[next],Math.min(1.35,half*.1),finish.trim,6)
    }
  }
  edge.end()
@@ -75,11 +122,11 @@ function panel(shell:Shell,scene:Scene,p:BagPlan,o:BagPose,move:Move,art:boolean
    const dir=unit(sub(b,a)),t=mul(pt(-dir.y,dir.x),z.width/2)
    const atZ=(v:V,d:number)=>at(v,side*(half+d))
    const l=atZ(sub(a,t),.45),r=atZ(add(a,t),.45),u=atZ(sub(b,t),.45),v=atZ(add(b,t),.45)
-   if((side>0)!==(o.side==='left'))shell.quad(finish.trim,l,u,v,r)
-   else shell.quad(finish.trim,r,v,u,l)
+   if((side>0)!==(o.side==='left'))trim.quad(finish.trim,l,u,v,r)
+   else trim.quad(finish.trim,r,v,u,l)
    const radius=Math.min(1,z.width*.22)
-   shell.cylinder(atZ(a,.75),atZ(b,.75),radius,z.color,8)
-   shell.cylinder(atZ(slider,1),atZ(end,3.6),1.7,z.color,9)
+   trim.cylinder(atZ(a,.75),atZ(b,.75),radius,z.color,8)
+   trim.cylinder(atZ(slider,1),atZ(end,3.6),1.7,z.color,9)
  }
  return true
 }
@@ -139,14 +186,12 @@ function fasteners(shell:Shell,scene:Scene,p:BagPlan,o:BagPose,move:Move){
       pin(base,t.at,2.6,a.color)
       continue
    }
-   const arc:V[]=[]
-   for(let k=0;k<=12;k++)arc.push(sub(t.hub,add(mul(across,(t.span/2+1)*cos(15*k)),mul(t.normal,(t.radius+1)*sin(15*k)))))
    if(a.kind==='lace'){
-     const next=list[i+1]?.row===t.row?list[i+1]:t
-     const cord=[at(-1),...arc,next.at]
+     const cord=laceRoute(t,list[i+1])
      for(let k=1;k<cord.length;k++)pin(cord[k-1],cord[k],a.width*.5,a.color,8)
      pin(sub(t.at,mul(t.normal,2)),add(t.at,mul(t.normal,2)),a.width*.82,'#96a4ac',10)
    }else{
+     const arc=wrapArc(t,across)
      web([at(-1),...arc,at(1)],t.axis,a.width,2,a.color)
      const buckle=mid(arc.at(-1)!,at(1),.7)
      pin(add(buckle,mul(t.axis,-a.width*.56)),add(buckle,mul(t.axis,a.width*.56)),a.kind==='webbing'?3.4:1.6,'#8896a0',8)

@@ -65,6 +65,16 @@ async def run(client):
     trial=await call('preview_bag_bosses',**examples['preview_bag_bosses'])
     assert trial['added']==3 and not (await call('measurements'))['mounts']
     await call('undo_change')
+    # The same test shape is documented in the bag section of design-inputs.
+    panel=dict(kind='handlebar',width=100,points=[dict(x=x,y=y) for x,y in
+               [(-150,-150),(150,-150),(150,50),(-150,50)]],
+               sideProfile=[dict(level=0,back=0,front=0.5),dict(level=1,back=0,front=1)])
+    await call('patch_design',patch=dict(bags=[panel]))
+    shaped=await call('get_design',group='bags')
+    assert shaped['bags'][0]['sideProfile']==panel['sideProfile']
+    assert abs(shaped['fit'][0]['liters']-4.5)<1e-6
+    await call('undo_change')
+    assert not (await call('get_design',group='bags'))['bags']
     # Exercise the same draft-only, reversible hardware workflow as the guide.
     fixed=await call('hardware_fit',**examples['hardware_fit'])
     assert not fixed['fits'] and len(fixed['rows'])==4

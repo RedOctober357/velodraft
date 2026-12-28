@@ -14,11 +14,13 @@ import {Front,frontLevels} from './Front'
 import {after,coord,controls,curveAt,editPoint,limits,maxPoints,movePanel,outlinePath,panelAxes,skinEdges,snapTo,toV,
         type Face,type Tool,type Update} from './panelMath'
 import type {PointEditor} from './points'
+import {AttachmentHandles,type AttachmentEdit} from './AttachmentHandles'
+import {SideProfileHandles,type SideProfileEdit} from './SideProfile'
 
-type Props={scene:Scene,index:number,q?:Bag,pose:Face,focus:boolean,ed?:PointEditor,
+type Props={sideEdit?:SideProfileEdit,straps?:AttachmentEdit,scene:Scene,index:number,q?:Bag,pose:Face,focus:boolean,ed?:PointEditor,
    tool:Tool,snap:boolean,units:Unit,shape:boolean,ready:boolean,issue:boolean,
    update:Update,pick:(i:number)=>void,setTool:(tool:Tool)=>void}
-type Cursor={local:V,at:V,source?:V,name?:string}
+type Cursor={local:V,at:V,source?:V,guides?:V[],name?:string}
 type Drag={type:'point'|'handle'|'body'|'pan'|'preset',id:number,start:V,origin:V,selected:number,tag:string,
    a:BagPoint[],handle:number,mirror:boolean,offset:number,zippers?:Bag['zippers']}
 const layers={...firstPrefs.layers,bags:false}
@@ -33,6 +35,8 @@ function baseline(scene:Scene,index:number,q:Bag|undefined,face:Face,focus:boole
     pts.push(...q!.points!.map(v=>axes.world(toV(v))))
  }else if(focus&&plan?.outline.length&&plan.spec.kind===q?.kind&&face==='side'){
     pts.push(...plan.outline,...plan.anchors)
+    const datum=plan.poses?.[0]?.origin
+    if(q?.kind==='handlebar'&&datum)pts.push(off(datum,-q.width/2,0),off(datum,q.width/2,0),p.bar)
  }
  if(!pts.length){
     if(face==='front'){
@@ -67,7 +71,7 @@ function presetAxis(scene:Scene,q:Bag){
 // coordinates. A new fit is requested separately, never per solver frame.
 export function BagCanvas(props:Props){
  const digits=useV().prefs.digits
- const {scene,index,q,pose,ed,focus,tool,snap,units:u,shape,ready,issue,update,pick,setTool}=props
+ const {scene,index,q,pose,ed,focus,tool,snap,units:u,shape,ready,issue,update,pick,setTool,straps,sideEdit}=props
  const {el,w,h}=useBox()
  const canvas=useRef<SVGSVGElement>(null)
  const [{zoom,pan},camera]=useState(idle)
@@ -112,14 +116,24 @@ export function BagCanvas(props:Props){
  const skip=editable&&(!ready||open)||q?.kind==='fork'&&pose==='fork'
  const side=useMemo(()=>!skip?scene:{...scene,s:{...scene.s,bags:scene.s.bags.map((p,j)=>j===index?{...p,outline:[]}:p)}},[scene,index,skip])
  const edges=useMemo(()=>skinEdges(scene),[scene.s.tubes])
- const snapPoint=(v:V,free:boolean):Cursor=>{
+ const snapPoint=(v:V,free:boolean,index?:number):Cursor=>{
     if(snap&&!free&&q?.kind==='custom'){
        const hit=snapTo(v,edges,q.gap,11/factor)
        if(hit)return {local:hit.at,at:project(hit.at),source:project(hit.source),name:hit.name}
     }
-    if(!free&&q?.kind==='handlebar'&&Math.abs(v.x)*factor<7){
-       const local=pt(0,v.y)
-       return {local,at:project(local),name:'Stem axis'}
+    if(!free&&q?.kind==='handlebar'&&snap){
+       const stem=Math.abs(v.x)*factor<7
+       const nearby=index===undefined?[a[n-1],a[0]]:[a[index-1]??(!open?a[n-1]:undefined),a[index+1]??(!open?a[0]:undefined)]
+       const refs=nearby.filter(p=>p&&dist(v,toV(p))*factor>9).map(toV)
+       const close=(key:'x'|'y')=>refs.filter(p=>Math.abs(p[key]-v[key])*factor<=6)
+          .sort((a,b)=>Math.abs(a[key]-v[key])-Math.abs(b[key]-v[key]))[0]
+       const vertical=stem?undefined:close('x'),horizontal=close('y')
+       if(stem||vertical||horizontal){
+         const local=pt(stem?0:vertical?.x??v.x,horizontal?.y??v.y)
+         const guides=[vertical,horizontal].filter(v=>v!==undefined).map(project)
+         const name=[stem?'Stem axis':vertical?'Vertical':'',horizontal?'Horizontal':''].filter(Boolean).join(' + ')
+         return {local,at:project(local),guides,name}
+       }
     }
     return {local:v,at:project(v)}
  }
@@ -157,7 +171,7 @@ export function BagCanvas(props:Props){
    if(bag){
       const j=+bag-1
       if(j!==index){pick(j);return}
-      if(q&&!drawnBag(q)&&q.kind!=='full'){begin('preset');return}
+      if(!straps&&q&&!drawnBag(q)&&q.kind!=='full'){begin('preset');return}
    }
    if(editable&&tool==='move'&&n){begin('body');return}
    begin('pan',0,pan)
@@ -186,9 +200,15 @@ export function BagCanvas(props:Props){
        update(movePanel({points:d.a,zippers:d.zippers},d.mirror?pt(0,delta.y):delta),undefined,d.tag)
        hover(snapPoint(pos,true));return
     }
-    const hit=snapPoint(add(d.origin,delta),d.type==='handle'||e.altKey)
-    hover(hit)
-    if(d.type==='point')update({points:editPoint(d.a,j,coord(hit.local),d.mirror)},undefined,d.tag)
+    const hit=snapPoint(add(d.origin,delta),d.type==='handle'||e.altKey,j)
+    if(d.type==='point'){
+       const points=editPoint(d.a,j,coord(hit.local),d.mirror)
+       if(d.mirror&&points[j].x!==coord(hit.local).x){
+          const local=toV(points[j])
+          hover({local,at:project(local),name:d.a[j].x===0?'On stem axis':'Linked corners stay apart'})
+       }else hover(hit)
+       update({points},undefined,d.tag)
+    }else hover(hit)
     if(d.type==='handle'){
        const k=d.handle,c=d.a[j].curve!.slice() as NonNullable<BagPoint['curve']>
        const v=coord(sub(hit.local,toV(d.a[k?after(d.a,j):j])))
@@ -293,6 +313,7 @@ export function BagCanvas(props:Props){
       </g>
    })}
    {cursor?.name&&<g stroke="#00806d" strokeWidth={1.5} fill="none" pointerEvents="none">
+      {cursor.guides?.map((p,i)=><path key={i} data-alignment-guide="" d={linePath([p,cursor.at])} strokeDasharray="4 3"/>)}
       {cursor.source&&<path d={linePath([cursor.source,cursor.at])}/>}
       <circle r={8} cx={cursor.at.x} cy={cursor.at.y}/>
    </g>}
@@ -314,6 +335,10 @@ export function BagCanvas(props:Props){
         {overlay}
       </g>
       {hud}
+      {sideEdit&&q?.enabled&&q.kind==='handlebar'&&ready&&plan?.outline.length>0&&<SideProfileHandles
+         edit={sideEdit} plan={plan} q={q} point={point} project={project} update={update}/>}
+      {straps&&q?.enabled&&ready&&plan?.outline.length>0&&<AttachmentHandles
+         edit={straps} scene={scene} plan={plan} q={q} face={pose} point={point} project={project} update={update} units={u} digits={digits}/>}
     </svg>
     <div className="bagZoom">
       <IconButton icon={Maximize2} title="Fit drawing" onClick={()=>{fit(n=>n+1);camera(idle())}}/>
@@ -325,6 +350,6 @@ export function BagCanvas(props:Props){
        {cursor?.name?<span className="snapped">{cursor.name}{cursor.source?' · '+fmtU(q!.gap,u,digits)+' '+u:''}</span>:
          <span>{sketching?'Click to place':tool==='move'?'Drag to move':'Drag a point'} · Shift + drag to pan</span>}
        {cursor&&<span>X {fmtU(cursor.local.x,u,digits)} · Y {fmtU(cursor.local.y,u,digits)} {u}</span>}
-    </div>:q?.enabled&&!drawnBag(q)&&q.kind!=='full'&&!!plan?.outline.length&&<div className="bagStatusHelp"><span>{q.kind==='bar'?'Drag up or down':'Drag along the '+(q.kind==='saddle'?'saddle':'top tube')+' to move'}</span></div>}
+    </div>:!straps&&q?.enabled&&!drawnBag(q)&&q.kind!=='full'&&!!plan?.outline.length&&<div className="bagStatusHelp"><span>{q.kind==='bar'?'Drag up or down':'Drag along the '+(q.kind==='saddle'?'saddle':'top tube')+' to move'}</span></div>}
  </div>
 }

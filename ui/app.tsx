@@ -12,6 +12,7 @@ import {Notching} from './Notching'
 import {Spatial} from './Spatial'
 import {Linkage} from './linkage/Studio'
 import {ForkStudio} from './fork/Studio'
+import {BagWorkspace} from './Bags'
 import {CableStudio} from './cables/Studio'
 import {Stays} from './Stays'
 import brand from './brand.svg'
@@ -52,6 +53,8 @@ function useCompactRail(){
 
 function Header({compact}:{compact:boolean}){
  const v=useV(),{doc,setModal,modal}=v
+ const exportPage=()=>{if(v.page==='Frame Bags')v.setSub('bag-export')
+   else {v.setSub(v.page);setModal('export')}}
  const [menu,show]=useState(false)
  return <header className="topbar">
    <div className="brandZone">
@@ -65,17 +68,17 @@ function Header({compact}:{compact:boolean}){
    </div>
    <button className="workspaceSearch" aria-label="Find a page or tool (Ctrl+K)" title="Find a page or tool (Ctrl+K)" onClick={()=>setModal('finder')}><Search size={16}/><span>Find a page or tool</span><kbd>Ctrl K</kbd></button>
    <div className="actions">
-    <IconButton icon={Undo2} disabled={!v.canUndo} title="Undo (Ctrl+Z)" onClick={v.undo}/>
+    {v.page!=='Frame Bags'&&<><IconButton icon={Undo2} disabled={!v.canUndo} title="Undo (Ctrl+Z)" onClick={v.undo}/>
     <IconButton icon={Redo2} disabled={!v.canRedo} title="Redo (Ctrl+Y)" onClick={v.redo}/>
-    <div className="rule"/>
+    <div className="rule"/></>}
     <IconButton icon={Archive} title="Browse design folder (Ctrl+B)" onClick={()=>setModal('projects')}/>
     <IconButton icon={FolderOpen} title="Open design (Ctrl+O)" onClick={()=>v.open()}/>
     <IconButton icon={Save} title="Save (Ctrl+S)" onClick={()=>v.save()}/>
     <IconButton icon={Printer} title="Workshop packet (Ctrl+Shift+P)" onClick={()=>{v.setSub('Pack');setModal('export')}}/>
-    <Button kind="primary" icon={Download} onClick={()=>{v.setSub(v.page);setModal('export')}}>Export</Button>
+    <Button kind="primary" icon={Download} onClick={exportPage}>Export</Button>
    </div>
    {menu&&<><div className="catch" onClick={()=>show(false)}/><div className="pop filemenu" onClick={()=>show(false)}>
-   {([['New bike',FilePlus2,()=>setModal('new'),'Ctrl+N'],['Open design',FolderOpen,()=>v.open(),'Ctrl+O'],['Browse design folder',Archive,()=>setModal('projects'),'Ctrl+B'],['Save',Save,()=>v.save(),'Ctrl+S'],['Save as…',CopyPlus,()=>v.save(true),'Ctrl+Shift+S'],['Project details',PenLine,()=>setModal('name'),''],['Compare designs',GitCompare,()=>setModal('compare'),''],['Workshop packet',FileDown,()=>{v.setSub('Pack');setModal('export')},'Ctrl+Shift+P'],['Print & export',Printer,()=>{v.setSub(v.page);setModal('export')},'Ctrl+P']] as const).map(([title,Icon,fn,key])=><button key={title} className="rowbtn" onClick={fn}><Icon size={16}/>{title}<small>{key}</small></button>)}
+   {([['New bike',FilePlus2,()=>setModal('new'),'Ctrl+N'],['Open design',FolderOpen,()=>v.open(),'Ctrl+O'],['Browse design folder',Archive,()=>setModal('projects'),'Ctrl+B'],['Save',Save,()=>v.save(),'Ctrl+S'],['Save as…',CopyPlus,()=>v.save(true),'Ctrl+Shift+S'],['Project details',PenLine,()=>setModal('name'),''],['Compare designs',GitCompare,()=>setModal('compare'),''],['Workshop packet',FileDown,()=>{v.setSub('Pack');setModal('export')},'Ctrl+Shift+P'],['Print & export',Printer,exportPage,'Ctrl+P']] as const).map(([title,Icon,fn,key])=><button key={title} className="rowbtn" onClick={fn}><Icon size={16}/>{title}<small>{key}</small></button>)}
    {v.recent.length>0&&<><div className="menucap">Recent designs</div>{v.recent.slice(0,5).map(f=><button key={f} className="rowbtn" title={f} onClick={()=>v.open(f)}>{f.split(/[\\/]/).at(-1)}</button>)}</>}
    </div></>}
  </header>
@@ -94,6 +97,7 @@ function Rail(){
    })}
    {nav('Suspension',Activity,v.page==='Suspension',()=>v.go('Suspension'))}
    {nav('Fork builder',GitFork,v.page==='Fork builder',()=>v.go('Fork builder'))}
+   {nav('Frame Bags',ShoppingBag,v.page==='Frame Bags',()=>v.go('Frame Bags'))}
    {nav('Cable routing',Cable,v.page==='Cable routing',()=>v.go('Cable routing'))}
    <div className="railLabel">Workshop</div>
    {workshopPages.filter(([label])=>!v.doc.design.linkage||label!=='Clearance').map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
@@ -122,14 +126,22 @@ function Overview(){
 function Footer(){
  const v=useV(),{s,doc,g}=v
  const count=s.issues.length+doc.sourceWarnings.length
+ // The document checks exclude local bag edits. A clear applied drawing
+ // cannot establish clearance for the current draft.
+ const bags=v.page==='Frame Bags'
+ const checks=bags?'Applied bike checks ('+count+')':count?count+(count===1?' check to review':' checks to review'):'No conflicts found'
+ const status=v.failure?'Edit rejected · previous geometry kept':bags&&v.bagDirty?'Unapplied bag edits':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'
  return <footer className="status">
-  <button className={'valid '+(count?'warn':'')} onClick={()=>v.setModal('issues')}>{count?<TriangleAlert size={14}/>:<CircleCheck size={14}/>}{count?count+(count===1?' check to review':' checks to review'):'No conflicts found'}</button>
-  <div className="rule"/><span className="status-note">{v.failure?'Edit rejected · previous geometry kept':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'}</span>
+  <button aria-label={checks} title={bags?'Checks on the applied bike. Review the bag preview above for draft clearances.':undefined}
+    className={'valid '+(count?'warn':bags?'appliedBike':'')} onClick={()=>v.setModal('issues')}>
+    {count?<TriangleAlert size={14}/>:bags?<ListChecks size={14}/>:<CircleCheck size={14}/>}<span>{checks}</span>
+  </button>
+  <div className="rule"/><span className="status-note">{status}</span>
   <span className="grow"/>
-  {(v.collapsed||['Overview','Suspension','Fork builder','Cable routing'].includes(v.page))&&<LengthUnits/>}
+  {(v.collapsed&&v.page!=='Frame Bags'||['Overview','Suspension','Fork builder','Cable routing'].includes(v.page))&&<LengthUnits/>}
   {(v.doc.design.linkage||g.forkType==='suspension')&&v.page==='Design'&&<label className="sagSelect" title="Drawing position"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {v.doc.design.linkage?compact(v.doc.design.linkage.sag,1)+'% rear':compact(g.sag/g.travel*100,1)+'%'}</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}
-  <div className="rule"/><button onClick={()=>v.setModal('compare')}><GitCompare size={14}/> Compare</button>
-  <div className="rule"/><button onClick={()=>v.setModal('share')}><Bot size={15}/>{v.sharing?'Sharing bike with AI':'Bike AI off'}</button>
+  <div className="rule"/><button className="statusCompare" aria-label="Compare" onClick={()=>v.setModal('compare')}><GitCompare size={14}/><span>Compare</span></button>
+  <div className="rule"/><button className="statusShare" aria-label={v.sharing?'Sharing bike with AI':'Bike AI off'} onClick={()=>v.setModal('share')}><Bot size={15}/><span>{v.sharing?'Sharing bike with AI':'Bike AI off'}</span></button>
   <div className="rule"/><FeedbackButton/>
   <div className="rule"/><button className="statusVersion" title="App updates and release notes" aria-label={'Velodraft '+v.state.version+' · App updates'} onClick={()=>v.setModal('updates')}>v{v.state.version}</button>
  </footer>
@@ -149,7 +161,7 @@ function Workspace(){
  const v=useV(),compact=useCompactRail()
  return <main className={'app workspace'+(compact?' compactRail':'')} data-theme={v.prefs.theme}>
   <Header compact={compact}/><Rail/>
-  <div className="desk" data-panel={v.page}>{v.page==='Fork builder'?<ForkStudio/>:v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
+  <div className="desk" data-panel={v.page}>{v.page==='Frame Bags'?<BagWorkspace/>:v.page==='Fork builder'?<ForkStudio/>:v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
    <div className="work">{v.page==='Design'&&<RideBar/>}{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.rideRef&&v.compareRide&&v.view!=='spatial'&&v.page==='Design'?<RideTray base={v.rideRef}/>:v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>

@@ -129,6 +129,46 @@ fn flatten(c: [V; 4], out: &mut Vec<V>, levels: usize) -> Result<(), String> {
 }
 
 impl Segment {
+    /// Exact point and derivative in the edge parameter, for integration on
+    /// the original path, independent of the clearance tessellation.
+    pub(super) fn evaluate(&self, t: f64) -> (V, V) {
+        if let (Some(center), Some(turn)) = (self.center, self.sweep) {
+            let radius = rotate(self.a - center, Z, turn * t);
+            (center + radius, radius.perp() * turn)
+        } else if let (Some(c1), Some(c2)) = (self.c1, self.c2) {
+            let middle = c1.lerp(c2, t);
+            let a = self.a.lerp(c1, t).lerp(middle, t);
+            let b = middle.lerp(c2.lerp(self.b, t), t);
+            (a.lerp(b, t), (b - a) * 3.)
+        } else {
+            (self.a.lerp(self.b, t), self.b - self.a)
+        }
+    }
+
+    /// Parameters of internal axis extrema. Include them in the display
+    /// contour and split integrals there so Y is monotone on every piece.
+    pub(super) fn extrema(&self) -> Vec<f64> {
+        let mut cuts = if let (Some(center), Some(turn)) = (self.center, self.sweep) {
+            let start = (self.a.y - center.y).atan2(self.a.x - center.x);
+            (-4..=4)
+                .map(|k| (FRAC_PI_2 * k as f64 - start) / turn)
+                .filter(|t| *t > EPS && *t < 1. - EPS)
+                .collect::<Vec<_>>()
+        } else if let (Some(c1), Some(c2)) = (self.c1, self.c2) {
+            let [_, b, d, e] = powers([self.a, c1, c2, self.b]);
+            roots(3. * e.x, 2. * d.x, b.x)
+                .into_iter()
+                .chain(roots(3. * e.y, 2. * d.y, b.y))
+                .filter(|t| *t > 1e-10 && *t < 1. - 1e-10)
+                .collect::<Vec<_>>()
+        } else {
+            return Vec::new();
+        };
+        cuts.sort_by(f64::total_cmp);
+        cuts.dedup_by(|a, b| (*a - *b).abs() < 1e-10);
+        cuts
+    }
+
     fn line(i: usize, a: V, b: V) -> Self {
         Self {
             kind: SegmentKind::Line,
@@ -191,14 +231,8 @@ impl Segment {
             // don't inherit tessellation error.
             let step = (2. * (1. - CHORD_ERROR / r).clamp(-1., 1.).acos()).min(PI / 30.);
             let n = (turn.abs() / step).ceil().max(1.) as usize;
-            let start = (self.a.y - center.y).atan2(self.a.x - center.x);
             let mut offsets = (0..n).map(|j| j as f64 / n as f64).collect::<Vec<_>>();
-            for k in -4..=4 {
-                let t = (FRAC_PI_2 * k as f64 - start) / turn;
-                if t > EPS && t < 1. - EPS {
-                    offsets.push(t)
-                }
-            }
+            offsets.extend(self.extrema());
             offsets.sort_by(f64::total_cmp);
             for t in offsets {
                 push(out, center + rotate(self.a - center, Z, turn * t))?
@@ -208,15 +242,8 @@ impl Segment {
         if let (Some(c1), Some(c2)) = (self.c1, self.c2) {
             let mut c = [self.a, c1, c2, self.b];
             let [_, b, d, e] = powers(c);
-            let mut cuts = roots(3. * e.x, 2. * d.x, b.x)
-                .into_iter()
-                .chain(roots(3. * e.y, 2. * d.y, b.y))
-                .filter(|t| *t > 1e-10 && *t < 1. - 1e-10)
-                .collect::<Vec<_>>();
-            cuts.sort_by(f64::total_cmp);
-            cuts.dedup_by(|a, b| (*a - *b).abs() < 1e-10);
             let mut last = 0.;
-            for t in cuts.into_iter().chain([1.]) {
+            for t in self.extrema().into_iter().chain([1.]) {
                 if t < 1.
                     && (b + (d * 2. + e * (3. * t)) * t).len() < EPS
                     && (d + e * (3. * t)).len() > EPS

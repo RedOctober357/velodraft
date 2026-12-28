@@ -135,8 +135,31 @@ pub struct Print {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Piping {
+    pub diameter: f64,
+    pub color: String,
+}
+
+/// Heights scale with the solved front panel. Both offsets are fractions
+/// of the nominal depth, measured forward from the bar-side datum.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SideStation {
+    pub level: f64,
+    pub back: f64,
+    pub front: f64,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct BagFinish {
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub piping: Option<Piping>,
     pub face: Cloth,
     pub edge: Cloth,
     pub reinforcement: Cloth,
@@ -254,6 +277,11 @@ impl BagFinish {
         {
             return Err("Use six-digit hex colors for bag fabrics, trim and zip.".into());
         }
+        if let Some(p) = &self.piping {
+            if !(1. ..=12.).contains(&p.diameter) || !color_ok(&p.color) {
+                return Err("Set a piping diameter of 1–12 mm and a six-digit hex color.".into());
+            }
+        }
         if !(0. ..=100000.).contains(&self.patch_area) {
             return Err("Enter 0–100000 cm² of reinforcement per bag.".into());
         }
@@ -275,8 +303,11 @@ impl BagFinish {
     /// The reinforcement area is the combined per-bag total in cm². Other
     /// dimensions use mm and all are converted to m² before applying GSM.
     pub fn mass(&self, area: f64, perimeter: f64, width: f64) -> f64 {
-        (2. * area * self.face.gsm
-            + perimeter * width * self.edge.gsm
+        self.fabric_mass(2. * area, perimeter * width)
+    }
+    pub(super) fn fabric_mass(&self, panels: f64, gusset: f64) -> f64 {
+        (panels * self.face.gsm
+            + gusset * self.edge.gsm
             + self.patch_area * 100. * self.reinforcement.gsm)
             / 1e6
     }
@@ -306,6 +337,8 @@ pub struct Bag {
     pub points: Vec<BagPoint>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub side: Option<Side>,
+    #[serde(rename = "sideProfile", skip_serializing_if = "Option::is_none")]
+    pub side_profile: Option<Vec<SideStation>>,
     #[serde(skip_serializing_if = "zero")]
     pub angle: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -352,6 +385,7 @@ impl Bag {
             notes: String::new(),
             points: Vec::new(),
             side: (kind == Kind::Fork).then_some(Side::Right),
+            side_profile: None,
             angle: 0.,
             attachments: None,
             zippers: None,
@@ -402,6 +436,29 @@ impl Bag {
         }
         if self.kind != Kind::Fork && (self.side.is_some() || self.angle != 0.) {
             return Err("Only fork bags have a leg side and angle.".into());
+        }
+        if let Some(rows) = &self.side_profile {
+            if self.kind != Kind::Handlebar {
+                return Err("Only a drawn handlebar bag can have a side profile.".into());
+            }
+            if !(2..=12).contains(&rows.len())
+                || rows[0].level != 0.
+                || rows.last().unwrap().level != 1.
+                || rows.iter().any(|q| {
+                    !(0. ..=1.).contains(&q.level)
+                        || !(0. ..=1.).contains(&q.back)
+                        || !(0. ..=1.).contains(&q.front)
+                        || q.front - q.back < 0.05 - 1e-9
+                })
+                || rows
+                    .windows(2)
+                    .any(|w| w[1].level - w[0].level < 0.01 - 1e-9)
+            {
+                return Err("Use 2–12 side stations from 0 to 1, at least 1% apart. Keep at least 5% depth between the back and front within the envelope.".into());
+            }
+        }
+        if bar && self.finish.as_ref().is_some_and(|f| f.piping.is_some()) {
+            return Err("Sewn panel piping is not available on cylindrical rolls.".into());
         }
         if !(-90. ..=90.).contains(&self.angle) {
             return Err("Set the fork bag angle between −90° and +90°.".into());
@@ -470,6 +527,8 @@ struct Input {
     points: Vec<BagPoint>,
     #[serde(deserialize_with = "present")]
     side: Option<Side>,
+    #[serde(rename = "sideProfile", deserialize_with = "present")]
+    side_profile: Option<Vec<SideStation>>,
     angle: f64,
     #[serde(deserialize_with = "present")]
     attachments: Option<Vec<Attachment>>,
@@ -498,6 +557,7 @@ impl TryFrom<Input> for Bag {
             notes: v.notes,
             points: v.points,
             side: v.side.or(b.side),
+            side_profile: v.side_profile,
             angle: v.angle,
             attachments: v.attachments,
             zippers: v.zippers,

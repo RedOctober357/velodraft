@@ -42,7 +42,7 @@ export type Mark={id:string,kind:'length'|'h'|'v'|'angle'|'note'|'line'|'circle'
 export type Overlay={src:string,x:number,y:number,width:number,height:number,opacity:number,angle:number,visible:boolean}
 export type Drawing={bagAssets?:import('./bagModel').BagAssets,marks:Mark[],overlay:Overlay|null,models?:import('./partModels').PartModel[]}
 export type RidingSetups={locked:boolean,active:string,saved:{name:string,g:Partial<G>,angle:number,rearSag?:number|null,customFork:boolean,hardware:{choices?:Record<string,string>},weights:Record<string,number>}[]}
-export type Doc={setups?:RidingSetups,format:'velodraft',version:1|2|3|4|5|6|7|8|9|10|11|12|13,name:string,revision:string,design:Design,notes:string,style:Style,drawing:Drawing,hardware:{insert?:import('./rearPartsData').RearPart,localParts?:Record<string,import('./rearPartsData').RearPart>,components?:Record<string,import('./customParts').CustomPart>,sourcePost?:string,bike?:string,importVersion?:string|number,dropout?:string,yoke?:string,socket?:{wall:number,depth:number}|null,choices?:Record<string,string>,installed?:Record<string,string>},sourceWarnings:string[]}
+export type Doc={setups?:RidingSetups,format:'velodraft',version:1|2|3|4|5|6|7|8|9|10|11|12|13|14,name:string,revision:string,design:Design,notes:string,style:Style,drawing:Drawing,hardware:{insert?:import('./rearPartsData').RearPart,localParts?:Record<string,import('./rearPartsData').RearPart>,components?:Record<string,import('./customParts').CustomPart>,sourcePost?:string,bike?:string,importVersion?:string|number,dropout?:string,yoke?:string,socket?:{wall:number,depth:number}|null,choices?:Record<string,string>,installed?:Record<string,string>},sourceWarnings:string[]}
 export type Endpoints={a:V,b:V}
 export type Section={p:V,d:number,h:number,w:number,flatH?:number,flatW?:number}
 export type Formed={corner:V,start:V,end:V,center:V,radius:number,turn:number,run:number,arc:number,rotation:number}
@@ -70,7 +70,7 @@ export type Placement={
 }
 export type ScheduleOpt={reverse:boolean,fromTips:boolean,lead:number,extra:number,reserve?:number}
 export type Schedule=ScheduleOpt&{cutLength?:number|null,placement?:Placement|null,dieClock:number,farEndRoll:number,id:string,error?:string,from:'A'|'B',to:'A'|'B',developed:number,chord:number,total:number,trim:number,endTrim:number,remaining:number,rows:Row[],stockWarning:boolean,requestedLead:number,requestedExtra:number,provisional:boolean,tipAFromEdge:number|null,tipBFromEdge:number|null,cropWarning:boolean}
-export type Page='Fork builder'|'Cable routing'|'Suspension'|'Overview'|'Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
+export type Page='Frame Bags'|'Fork builder'|'Cable routing'|'Suspension'|'Overview'|'Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
 export type Panel='Dropouts'|'Yokes'|'Geometry'|'Tubes'|'Wheels'|'Parts'|'Finish'|'Drawing'|'Library'|'Fit'
 export type ViewMode='bike'|'frame'|'print'
 export type Projection='spatial'|'side'|'rear'|'top'|'fork'|'clearance'|'profile'

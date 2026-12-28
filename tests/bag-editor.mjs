@@ -6,7 +6,8 @@ import {renderer} from './renderer.mjs'
 const ui=await renderer({kernel:true,width:1440,height:940,dir:'.test-output/bag-editor'})
 const {page:p,memory,call}=ui
 p.setDefaultTimeout(9000)
-const box=p.getByRole('dialog',{name:'Bag layout'})
+const rail=p.locator('.rail')
+const box=p.getByRole('region',{name:'Frame Bags',exact:true})
 const button=(name,parent=box)=>parent.getByRole('button',{name,exact:true})
 const field=(name,parent=box)=>parent.getByLabel(name,{exact:true})
 const tab=name=>box.getByRole('tab',{name,exact:true}).click()
@@ -69,7 +70,11 @@ const compact=async name=>{
  await p.setViewportSize({width:1440,height:940})
  await p.waitForTimeout(190)
 }
-const load=async(doc,group,lock=false)=>{
+const openBags=async()=>{
+ await button('Frame Bags',rail).click()
+ await wait()
+}
+const load=async(doc,{cargo=false,lock=false}={})=>{
  await p.goto('about:blank')
  memory.launch={doc,path:''}
  await ui.load()
@@ -77,16 +82,26 @@ const load=async(doc,group,lock=false)=>{
     await button('Lock frame',p).click()
     await button('Unlock frame',p).waitFor()
  }
- await button('Components',p.locator('.rail')).click()
- await field('Component group',p).selectOption(group)
+ if(cargo){
+   await button('Components',rail).click()
+   await field('Component group',p).selectOption('Cargo')
+ }else await openBags()
 }
 async function draftChecks(){
  const doc=await call('new',{bike:'trail',patch:{bags:[{kind:'top',name:'First'},{kind:'top',name:'Second'}]}})
- await load(doc,'Bags')
- await button('Edit bags',p).click();await wait()
+ await load(doc)
+ await box.getByRole('heading',{name:'Frame Bags',exact:true}).waitFor()
+ assert.equal(await button('Frame Bags',rail).evaluate(el=>el.previousElementSibling?.getAttribute('aria-label')),'Fork builder')
+ assert.equal(await button('Frame Bags',rail).getAttribute('aria-current'),'page')
+ assert.ok(await box.evaluate(el=>!!el.closest('.desk')&&!el.closest('.scrim')))
  assert.ok(await box.evaluate(el=>el.contains(document.activeElement)))
  await p.keyboard.press('Tab')
  assert.ok(await box.evaluate(el=>el.contains(document.activeElement)))
+ // The page takes initial focus. Keyboard users can still reach the sidebar.
+ await box.evaluate(el=>Array.from(el.querySelectorAll('button,input,textarea,select,summary,a[href],[tabindex]'))
+    .find(n=>n.tabIndex>=0&&!n.matches(':disabled')&&n.getClientRects().length)?.focus())
+ await p.keyboard.press('Shift+Tab')
+ assert.ok(await box.evaluate(el=>!el.contains(document.activeElement)))
  // Exercise rapid edits inside a single debounce interval, even on slow CI.
  // The next load starts a new page with its ordinary clock.
  await p.evaluate(()=>{const now=Date.now();Date.now=()=>now})
@@ -138,12 +153,13 @@ async function draftChecks(){
  await p.evaluate(()=>window.vdEvent('drop',{collection:true,id:'draft-test'}))
  await p.getByText(/before opening another design/).waitFor()
  assert.equal(await p.evaluate(()=>window.quitRequested),false)
- await button('Close').click()
+ await button('Components',rail).click()
  await button('Keep editing').click()
+ assert.equal(await button('Frame Bags',rail).getAttribute('aria-current'),'page')
  await button('Cancel').click()
  await button('Discard changes').click()
  await box.waitFor({state:'detached'})
- await button('Edit bags',p).click();await wait()
+ await openBags()
  assert.equal(await field('Bag name').inputValue(),'First')
  await press('Remove bag');await press('Remove bag')
  await escape()
@@ -156,7 +172,7 @@ async function draftChecks(){
 }
 async function bladeBosses(){
  const rigid=await call('new',{bike:'trail',patch:{forkBuild:{}}})
- await load(rigid,'Cargo')
+ await load(rigid,{cargo:true})
  const dialog=p.getByRole('dialog',{name:'Bottle & cargo layout'})
  const tap=name=>button(name,dialog).click()
  const choose=(name,value)=>field(name,dialog).selectOption(value)
@@ -174,8 +190,7 @@ async function bladeBosses(){
  await tap('View matching right row')
  await valid()
  await tap('Cancel')
- await field('Component group',p).selectOption('Bags')
- await button('Add a bag',p).click()
+ await openBags()
  await press('Draw fork bag')
  await press('Use a starter outline')
  const right=await xy(64,88),left=await xy(-66,88)
@@ -243,7 +258,7 @@ async function bladeBosses(){
  closeTo(row.offset,s.tubes.fbL.length-moves[1]-128)
  assert.equal(row.azimuth,-25)
  assert.equal(moved.design.mounts.find(m=>m.tube==='fb').azimuth,22)
- await load(placed,'Cargo',true)
+ await load(placed,{cargo:true,lock:true})
  await button('Edit layout',p).click()
  assert.equal(await button('Apply layout',dialog).count(),0)
  await tap('Done')
@@ -263,8 +278,7 @@ async function zipChecks(){
  const doc=await call('update',{doc:base,patch:{bags:[first,front,
     {...roll.spec,zippers:[zipper([rx-20,ry],[rx+20,ry])]},
     {...s.bags[3].spec,zippers:[top]}]}})
- await load(doc,'Bags')
- await button('Edit bags',p).click();await wait()
+ await load(doc)
  await tab('Appearance')
  await button('Add zipper').click()
  const zip=p.getByRole('dialog',{name:'Zipper layout'})
@@ -325,8 +339,7 @@ async function zipChecks(){
  closeTo(converted.zippers[0].b[0],20*roll.spec.width/roll.spec.depth)
  closeTo(Math.hypot(road.zippers[0].a[0]-top.a[0],road.zippers[0].a[1]-top.a[1]),8)
  const crowd={...first,zippers:Array.from({length:16},(_,j)=>zipper([120+j,250],[170+j,250]))}
- await load(await call('new',{bike:'trail',patch:{bags:[crowd]}}),'Bags')
- await button('Edit bags',p).click();await wait()
+ await load(await call('new',{bike:'trail',patch:{bags:[crowd]}}))
  await button('Review 1 bag').click()
  await button('Done',p.getByRole('dialog',{name:'Bag checks'})).click()
  for(const [width,height] of [[1024,640],[820,580],[390,844]]){
@@ -353,9 +366,7 @@ try{
  await bladeBosses()
  const base=await call('new',{bike:'trail'})
  const solved=await solve(base)
- await load(base,'Bags')
- await button('Add a bag',p).click()
- await wait()
+ await load(base)
  assert.ok(await button('My bags').isEnabled())
  await ui.shot('empty')
  await press('Draw frame bag')

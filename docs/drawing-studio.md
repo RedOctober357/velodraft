@@ -2,6 +2,18 @@
 
 [Open or import a bike](README.md#first-five-minutes) · [3D controls](framebuilders-guide.md#topic-three) · [Practice SVG](../packaging/Ridge.svg) · [AI preview](#try-a-logo-through-mcp)
 
+## Right-click the drawing
+
+Right-click a part on the 2D bike. Check the part name at the top of the menu and choose **Edit**. For example, right-click a bag to open that exact layout in **Frame Bags**. A locked frame offers **View** for locked geometry. The menu respects the frame lock.
+
+![Right-clicking a partial frame bag offers Edit bag, Hide only this part and layer controls](images/drawing-menu.png)
+
+- **Choose a part** lists visible items so you can select a tube behind the bag or a nearby fitting. You can also right-click empty space. Use **Fit drawing** there to recenter.
+- **Hide only this part** is available for individually drawn items. It temporarily clears that item from the view. It stays in the design and in calculations. Changing the document, page or model clears temporary hides.
+- To undo a temporary hide, right-click empty space and choose **Show hidden parts** or **Restore all parts**. If its entire layer is hidden too, use **Show hidden layers**.
+- A layer action affects the whole named layer. Check its description before hiding it. Restoring it can bring back a required parent layer or switch to the complete bike.
+- Focus the drawing and press **Shift+F10** or the menu key. Use arrow keys and **Enter** to choose. Press **Esc** to back out. **Ctrl+Shift+K** captures an open menu for feedback.
+
 ## Find the familiar tools
 
 Click **Find a page or tool** or press **Ctrl+K**. Type *dropout* and press **Enter** to open **Frame → Dropouts** on the current bike. The path on the right shows where each result lives in the editor. A single click opens it. Use **↑** and **↓** to choose a different result or **Esc** to go back.
@@ -89,7 +101,7 @@ Use an outlined SVG for sharp edges and the **One color** option. The editor als
 
 ## Try a logo through MCP
 
-With a 1.3.0 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
+With a 1.3.1 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
 
 ```json
 {

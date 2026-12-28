@@ -1,0 +1,4 @@
+.bagDialog .sidePresets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.bagDialog .sideActions{display:flex;flex-wrap:wrap;gap:6px}
+.sideActions .btn{flex:1 1 auto;padding-inline:8px}
+.sideProfileHandles [data-side-edge]:hover circle:last-child{stroke:#e16118;stroke-width:3}

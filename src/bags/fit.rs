@@ -60,6 +60,7 @@ struct Solid<'a> {
     p: &'a [V],
     pose: Pose,
     half: f64,
+    shell: Option<&'a super::side::Shell>,
     local: Box3,
     bounds: Box3,
 }
@@ -76,9 +77,15 @@ impl<'a> Solid<'a> {
             p,
             pose: Pose::default(),
             half,
+            shell: None,
             local,
             bounds: local,
         }
+    }
+    fn bag(plan: &'a Plan) -> Self {
+        let mut s = Self::new(&plan.profile, plan.spec.width / 2.);
+        s.shell = plan.shell.as_ref();
+        s
     }
     fn placed(self, pose: Pose) -> Self {
         Self {
@@ -107,6 +114,9 @@ impl<'a> Solid<'a> {
         }
         let a = self.pose.local(a);
         let b = self.pose.local(b);
+        if let Some(shell) = self.shell {
+            return shell.distance(self.p, a, b, limit);
+        }
         let h = self.half;
         if (a.z - b.z).abs() < EPS {
             let z = (a.z.abs() - h).max(0.);
@@ -172,6 +182,15 @@ impl<'a> Solid<'a> {
     // in both directions. This also handles a concave outline or one
     // prism entirely inside another without convexifying either panel.
     fn edge_gap(self, other: Self, mut best: f64) -> f64 {
+        if let Some(shell) = self.shell {
+            for &(a, b) in &shell.edges {
+                best = other.segment(self.pose.world(a), self.pose.world(b), best);
+                if best <= EPS {
+                    return 0.;
+                }
+            }
+            return best;
+        }
         let t = self.offset();
         for (a, b) in edges(self.p) {
             let a = self.pose.world(a);
@@ -204,7 +223,10 @@ impl<'a> Solid<'a> {
                 axis = next;
             }
         }
-        if self.pose.n.cross(other.pose.n).len() < 1e-9 {
+        if self.shell.is_none()
+            && other.shell.is_none()
+            && self.pose.n.cross(other.pose.n).len() < 1e-9
+        {
             let z = ((self.pose.origin - other.pose.origin)
                 .dot(self.pose.n)
                 .abs()
@@ -240,7 +262,7 @@ impl<'a> Solid<'a> {
 }
 
 fn solids(p: &Plan) -> impl Iterator<Item = Solid<'_>> {
-    let source = Solid::new(&p.profile, p.spec.width / 2.);
+    let source = Solid::bag(p);
     p.poses.iter().map(move |&pose| source.placed(pose))
 }
 
@@ -288,6 +310,10 @@ pub(super) fn fork_boss(
 }
 
 pub(super) fn lateral(plan: &Plan, pose: Pose) -> (f64, f64) {
+    if plan.shell.is_some() {
+        let solid = Solid::bag(plan).placed(pose);
+        return (solid.support(-Z).z, solid.support(Z).z);
+    }
     let z = pose.n.z.abs() * plan.spec.width / 2.;
     let mut low = INF;
     let mut high = -INF;
@@ -420,7 +446,7 @@ impl Track {
         limit: f64,
         mut test: impl FnMut(Solid<'_>, f64) -> f64,
     ) -> (f64, Move) {
-        let shape = Solid::new(&p.profile, p.spec.width / 2.);
+        let shape = Solid::bag(p);
         let mut best = limit;
         let mut at = Move::default();
         for &step in &self.0 {
@@ -462,14 +488,14 @@ pub(super) fn pair(a: &Plan, ta: &Track, b: &Plan, tb: &Track, margin: f64) -> (
     let both = steers(b.spec.kind);
     let equal = a.spec.kind == b.spec.kind;
     let fixed = if b.spec.kind == Kind::Saddle && !equal {
-        let part = Solid::new(&b.profile, b.spec.width / 2.);
+        let part = Solid::bag(b);
         tb.0.iter()
             .map(|m| (part.placed(m.pose), m.lowered))
             .collect::<Vec<_>>()
     } else {
         solids(b).map(|s| (s, None)).collect()
     };
-    let source = Solid::new(&a.profile, a.spec.width / 2.);
+    let source = Solid::bag(a);
     let mut best = bound(a, margin).max(bound(b, margin));
     let mut at = Move::default();
     for &step in &ta.0 {
@@ -503,6 +529,11 @@ pub(super) fn pair(a: &Plan, ta: &Track, b: &Plan, tb: &Track, margin: f64) -> (
 impl Solid<'_> {
     fn support(self, axis: V) -> V {
         let direction = xy(axis.dot(self.pose.u), axis.dot(self.pose.v));
+        if let Some(shell) = self.shell {
+            return self
+                .pose
+                .world(shell.support(direction + Z * axis.dot(self.pose.n)));
+        }
         let mut best = -INF;
         let mut pick = O;
         for &q in self.p {
@@ -552,7 +583,7 @@ impl Solid<'_> {
         let z = (self.bounds.min.z - width / 2.)
             .max(-self.bounds.max.z - width / 2.)
             .max(0.);
-        if self.offset().side().len() < EPS {
+        if self.shell.is_none() && self.offset().side().len() < EPS {
             let radial = to_segment(self.p, self.pose.local(a).side(), self.pose.local(b).side());
             return limit.min((radial - dia / 2.).max(0.).hypot(z));
         }
@@ -635,7 +666,7 @@ pub(super) fn frame(p: &mut Plan, d: &Design, s: &Solved, track: &Track) {
                 .map(|q| (q.p, q.h / 2.))
                 .collect::<Vec<_>>();
             let fixed = Solid::new(&path, w / 2.);
-            let form = Solid::new(&p.profile, p.spec.width / 2.);
+            let form = Solid::bag(p);
             let mut best = (bound(p, margin), Move::default());
             for step in track.0.iter().take_while(|m| m.angle == 0) {
                 let body = form.placed(step.pose);

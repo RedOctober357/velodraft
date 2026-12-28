@@ -461,3 +461,55 @@ for(const key of ['template','svg','dxf','step','stl','maker']){
  assert.ok(single.bytes.length>120)
 }
 console.log('Bag exports passed across eight styles, both fork sides, 16 zippers, mixed arcs and cubic curves, reopened STEP, watertight STL, full-size DXF/SVG, separate placement overlays, private ZIP and five paper sizes.')
+// A non-roll bag needs both views to reconstruct it. Compare actual 3D
+// bytes with the independent swept volume in the solver, including folds
+// crossing triangulation diagonals, concavities and sloped rear surfaces.
+{
+ const profile=[{level:0,back:.1,front:.55},{level:.42,back:.04,front:1},{level:.7,back:0,front:.87},{level:1,back:0,front:.55}]
+ const box=[{x:-150,y:-100},{x:150,y:-100},{x:150,y:100},{x:-150,y:100}]
+ const presets=[
+   [box,[{level:0,back:0,front:.5},{level:1,back:0,front:1}]],
+   [bars,profile],
+   [box.map(v=>({...v,r:12})),profile],
+   [points,profile],
+   [box,Array.from({length:12},(_,i)=>({level:i/11,front:i%2?.95:1,back:i%3?.20:0}))],
+   // Rounded outlines can differ measurably from the display tessellation.
+   ...[[30,30,14],[42,33,16],[100,100,49],[80,80,39],[75,55,25]].map(([w,h,r])=>[
+      [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>({x:x*w/2,y:y*h/2,r})),
+      [{level:0,back:.14,front:.76},{level:1,back:0,front:1}]])
+ ]
+ for(const [j,[panel,sideProfile]] of presets.entries()){
+   const bike=solve([{kind:'handlebar',width:100,points:panel,sideProfile,
+       finish:{...finish,print:undefined,piping:{diameter:4,color:'#771122'}}}])
+   const p=bike.s.bags[0],b=bagShape(p)
+   assert.equal(b.sideProfile.length,sideProfile.length)
+   const mesh=bagStl(b),cad=bagStep(k,b)
+   verifyBagStl(mesh,b)
+   const loaded=k.importStep(cad)
+   const solids=k.getSubShapes(loaded,'solid')
+   assert.equal(solids.length,1)
+   assert.ok(k.isValid(solids[0]))
+   const vol=k.getVolume(solids[0])
+   assert.ok(Math.abs(vol/p.liters/1e6-1)<.0005)
+   if(!j){
+      near(vol,4500000,.03)
+      assert.throws(()=>verifyBagStl(mesh,{...b,volume:6000000}))
+      assert.throws(()=>bagStep(k,{...b,volume:6000000}))
+      const files=unzipSync((await bagFile(bike,0,{...defaults,contents:['dxf','svg','stl','step']},writers)).bytes)
+      assert.deepEqual(files['Bag envelope.stl'],mesh)
+      for(const ext of ['svg','dxf']){
+        const side=await bagFile(bike,0,{...defaults,kind:ext,projection:'side'},writers)
+        assert.deepEqual(files['Side profile.'+ext],side.bytes)
+        assert.notDeepEqual(files['Finished outline.'+ext],side.bytes)
+        assert.match(side.name,/side profile/)
+      }
+      const csv=text(files['Side profile.csv']).trim().split(/\r?\n/)
+      assert.deepEqual(csv[1].split(',').map(Number),[0,-100,0,50,50,40])
+      assert.deepEqual(csv[2].split(',').map(Number),[200,100,0,100,100,40])
+      assert.match(text(files['Read me.txt']),/are projections/)
+      assert.match(text(files['Read me.txt']),/Piping.*4 mm/)
+      assert.doesNotMatch(text(files['Read me.txt']),/PRIVATE/)
+   }
+   console.log('PASS verified shaped envelope',j+1,'of',presets.length)
+ }
+}

@@ -405,6 +405,23 @@ pub(super) fn silhouette(b: &Bag, p: &[V], pose: Pose) -> Vec<V> {
     let shift = pose.n.side() * (b.width / 2.);
     if pose.u.side().len() < EPS {
         let (low, high) = span(p, xy(0., 1.));
+        if let Some(rows) = &b.side_profile {
+            let at = |level: f64, depth: f64| {
+                (pose.origin
+                    + pose.v * (low + level * (high - low))
+                    + pose.n * ((depth - 0.5) * b.width))
+                    .side()
+            };
+            let mut path = rows
+                .iter()
+                .map(|q| at(q.level, q.front))
+                .chain(rows.iter().rev().map(|q| at(q.level, q.back)))
+                .collect::<Vec<_>>();
+            if area(&path) < 0. {
+                path.reverse();
+            }
+            return path;
+        }
         let a = (pose.origin + pose.v * low).side();
         let c = (pose.origin + pose.v * high).side();
         let mut result = vec![a - shift, a + shift, c + shift, c - shift];

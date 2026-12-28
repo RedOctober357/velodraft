@@ -12,12 +12,16 @@ export type Attachment={
 }
 export type Cloth={name:string,gsm:number,color:string}
 export type BagFinish={
+ piping?:{diameter:number,color:string}
  face:Cloth,edge:Cloth,reinforcement:Cloth,patchArea:number,trim:string,zip:string,
  print?:{asset:string,mode:'single'|'repeat',face:'both'|'outer'|'inner'|'all',size:number,x:number,y:number,rotation:number}
 }
 export type BagAssets=Record<string,string>
 export type Zipper={face:'outer'|'inner',a:[number,number],b:[number,number],width:number,color:string}
+// Station fractions run bottom to top. Depth runs from the bar side forward.
+export type SideStation={level:number,back:number,front:number}
 export type Bag={
+ sideProfile?:SideStation[]
  kind:BagKind,enabled:boolean,width:number,length:number,depth:number,
  offset:number,gap:number,grams:number,
  name?:string,notes?:string,points?:BagPoint[],side?:BagSide,angle?:number,
@@ -36,7 +40,7 @@ export type BagPlan={
  spec:Bag,outline:V[],anchors:V[],length:number,depth:number,liters:number,
  nearest:string,gap:number|null,warnings:string[],
  zipperBasis?:[number,number,number],zippers?:Zipper[],ties?:import('./bags/mounts').Tie[],profile?:V[],path?:BagSegment[],poses?:BagPose[],area?:number,perimeter?:number,
- fabricGrams?:number,totalGrams?:number
+ fabricGrams?:number,totalGrams?:number,panelArea?:number,gussetArea?:number
 }
 export const drawnBag=(q:Bag)=>q.kind==='custom'||q.kind==='handlebar'||q.kind==='fork'
 export const bagCount=(q:Bag)=>q.kind==='fork'&&q.side==='both'?2:1

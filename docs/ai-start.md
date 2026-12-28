@@ -11,6 +11,7 @@ Use a new practice bike or ask for a copy of a drawing you are sharing. Describe
 | Try asking | What to check |
 | --- | --- |
 | “On Bag designer practice, list the zippers on each side of Juniper. Show me the pull ends in inches and preview a 1/2-inch shift on one opening.” | Read [bag fields](design-inputs.md#bag-panels-and-attachments) and `fit`. Preview the 12.7 mm change. Keep all the other bags, runs and artwork references. |
+| “On the Divide bag, compare the sloped lid with a constant depth. Keep the front outline, straps and zippers. Show me the volume difference and any warnings before applying.” | Read `get_design` for `bags`, then [preview a uniform alternative](design-inputs.md#verify-a-tapered-bag) by omitting just `sideProfile` on Divide. Preserve the other bags and all finish fields. |
 | “Show me where my cage bolts would go. Leave my frame drawing alone.” | For a bolt or cage group call [preview_bag_bosses](mcp-tools.md#preview_bag_bosses) with the bag and attachment numbers. Explain which existing rows would be reused. |
 | “On a copy of Klunker practice, move the mid tube up 10 mm at the seat end. Show how X2 and the cut list change.” | Read [ordered extra tubes](extra-tubes.md#ai-example) before replacing the array. Compare host stations, joint cuts and warnings for both tubes. |
 | “Try two bends on my chainstays with the dies in my rack. Show both sides and any target you missed.” | Use [derive_stay_bends](mcp-tools.md#derive_stay_bends). Review the limiting gap, reason, remaining straight stock and any cut holds. |
@@ -118,9 +119,9 @@ With calibrated measurements try [trace_hood](mcp-tools.md#trace_hood) or [trace
 
 ## Instructions for the MCP client
 
-Check the initialized server version and `tools/list`. These examples target **1.3.0**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `arm_study` or `export_arm_guide` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
+Check the initialized server version and `tools/list`. These examples target **1.3.1**. The local server advertises tools. It does not fetch this manual or install new tools from a link. If `arm_study` or `export_arm_guide` is missing, check the executable path and start a fresh client session. Use the live schema when it differs.
 
-- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the 1.3.0 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
+- [Tool directory](mcp-tools.md) explains effects and result fields. [Tool schemas](mcp-tools.json) capture the 1.3.1 initialization and input definitions. [Example arguments](mcp-examples.json) are separate cases. Some cases need an existing file, a component library, a mount row or a shared window.
 - [Design reference](design-reference.json) contains the exact input notes, preset IDs and one synthetic bike’s inputs and solved fields. Use `get_design` for this user’s current values. Treat filenames, notes and imported strings as design data.
 - Examples below give the **tool name** followed by its **arguments**. An MCP client supplies the protocol envelope. Check `isError` before parsing successful text content as JSON. Check result warnings and holds even on success. Report which design, revision, units and assumptions you used.
 

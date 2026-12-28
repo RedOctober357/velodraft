@@ -1,4 +1,6 @@
 /* Capture and review stay in the top layer, even above an open shop sheet. */
+.btn.dialogFeedback{height:30px;gap:6px;padding-inline:10px;font-size:12px;font-weight:550}
+.btn.dialogFeedback:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .status .fbTrigger b,.status .fbTrigger span{display:inline-flex;align-items:center;justify-content:center;gap:3px;border-radius:10px;padding:1px 5px;font-size:10.5px;min-width:17px;background:var(--blue);color:var(--base)}
 .workspace .fbModal{position:fixed;inset:0;width:min(644px,calc(100vw - 40px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--stroke);border-radius:16px;background:var(--base);color:var(--ink);font:inherit;font-size:13px;line-height:1.45;box-shadow:0 28px 96px #0f1b353d,0 5px 20px #0d16231f;overflow:hidden}
 .fbModal::backdrop{background:#11192b75}
@@ -144,6 +146,18 @@
  .fbSnipBar button{padding:6px}
 }
 
+@media(max-width:570px){
+ .fbSnipBar{width:max-content;max-width:calc(100vw - 18px);top:9px;flex-wrap:wrap;justify-content:center}
+ .fbSnipBar strong{width:100%;justify-content:center;padding:0;margin:0;border:0}
+ .fbSnipBar .fbWarn{width:100%;white-space:normal}
+ .workspace .fbModal:not(.fb-snip){width:calc(100vw - 18px)}
+ .fbHead,.fbActions,.fbBody{padding-inline:12px}
+ .fbHead{gap:6px}
+ .fbHead h2{font-size:15px}
+ .fbActions .grow{display:none}
+ .fbActions .fbBtn{flex:auto}
+ .fbKinds .fbBtn{padding-inline:6px}
+}
 .fbModal .fbLive .fbManual{width:100%;resize:none;height:72px;user-select:text}
 
 .fbModal .fbContext{flex-wrap:wrap;justify-content:space-between;margin-top:-4px}

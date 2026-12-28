@@ -185,7 +185,7 @@ function Checks(){
      if(!c&&area==='bb'){v.pick('bb');return}
      v.go('Clearance');return
    }
-   if(target==='bags'){v.setModal('bags');return}
+   if(target==='bags'){v.go('Frame Bags');return}
    if(target==='mounts'){v.setModal('mounts');return}
    if(target==='bend'&&/^(ss|cs)/.test(area))v.setSub('find-stay/bends')
    if(area==='cs'||area==='ss'||area==='csL'||area==='ssL'){v.setStay(area);v.go('Stays');return}
@@ -310,7 +310,6 @@ import {PhotoDialog} from './Photo'
 import {LibraryDialog} from './Library'
 import {WheelDialog} from './Wheels'
 import {ExtraDialog} from './ExtraTubes'
-import {BagDialog} from './Bags'
 import {MountDialog} from './Mounts'
 import {DeriveStays} from './DeriveStays'
 import {GearDialog} from './Gearing'
@@ -346,7 +345,6 @@ export function Dialogs(){
   case 'accessory':return <MountDialog accessory/>
   case 'bottle':return <MountDialog bottle/>
   case 'extraTubes':return <ExtraDialog/>
-  case 'bags':return <BagDialog/>
   case 'mounts':return <MountDialog/>
   case 'gears':return <GearDialog/>
   case 'drivePicker':return <DrivePicker/>

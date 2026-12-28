@@ -1,7 +1,7 @@
 //! Attachment checks belong to the bag study. A solve never creates a hole.
 //! Drawing, maker pages and model receive the same resolved contact points.
 use super::{
-    Attachment, Fastener, Kind, Plan, Pose, PoseSide, Side, bar_station, contains, edges,
+    Attachment, EPS, Fastener, Kind, Plan, Pose, PoseSide, Side, bar_station, contains, edges,
     fork_station, span,
 };
 use crate::{
@@ -77,21 +77,69 @@ fn base(tube: &str, at: f64, below: bool) -> Attachment {
         color: "#273545".into(),
     }
 }
+// A flat-bar control collar extends 34 mm toward the stem from the grip.
+// The drawing also reserves the drop bends beyond 70% of the half-span.
+pub(super) fn bar_limit(d: &Design) -> f64 {
+    let g = &d.g;
+    let grip = g.bar_width / 2. - g.grip_width;
+    if matches!(g.bar_style.as_str(), "flat" | "bmx") {
+        grip - 34.
+    } else {
+        grip.min(g.bar_width * 0.35)
+    }
+}
+
+fn bar_footprint(q: &Attachment, station: f64) -> (f64, f64) {
+    if q.kind == Fastener::Lace {
+        let half = (q.count - 1) as f64 * q.pitch / 2.;
+        (q.at + half, q.width / 2. + half)
+    } else {
+        (station, q.width / 2.)
+    }
+}
+
+fn panel_bounds(p: &Plan) -> (f64, f64) {
+    if p.spec.kind == Kind::Bar {
+        return (-p.spec.width / 2., p.spec.width / 2.);
+    }
+    let (lo, hi) = span(&p.profile, xy(1., 0.));
+    (-hi, -lo)
+}
+
+fn suggested_bar(d: &Design, p: &Plan) -> Vec<Attachment> {
+    let (lo, hi) = panel_bounds(p);
+    let reach = bar_limit(d);
+    let clamp = d.g.stem_face / 2.;
+    let margin = base("bar", 0., false).width / 2.;
+    let bands = [(-reach, -clamp), (clamp, reach)]
+        .into_iter()
+        .map(|(a, b)| (a.max(lo) + margin, b.min(hi) - margin))
+        .filter(|(a, b)| a <= b)
+        .collect::<Vec<_>>();
+    let wrap = |at| base("bar", at, false);
+    let mut rows = vec![];
+    for (i, &(a, b)) in bands.iter().enumerate() {
+        let hint = p
+            .anchors
+            .get(i)
+            .map_or(lerp(lo, hi, if i == 0 { 0.24 } else { 0.76 }), |v| v.z);
+        if bands.len() == 1 && b - a >= 2. * margin {
+            let pad = ((b - a) * 0.18).min((b - a - 2. * margin) / 2.);
+            rows.extend([wrap(a + pad), wrap(b - pad)]);
+        } else {
+            rows.push(wrap(hint.clamp(a, b)))
+        }
+    }
+    rows
+}
+
 // Legacy presets retain their anchor locations. User-defined profiles get
 // editable suggestions based on the actual support, not the vertex count.
 pub(super) fn defaults(d: &Design, s: &Solved, p: &Plan) -> Vec<Attachment> {
     let q = &p.spec;
-    let x = xy(1., 0.);
     let y = xy(0., 1.);
     match q.kind {
-        Kind::Handlebar => {
-            let (lo, hi) = span(&p.profile, x);
-            let extent = (d.g.bar_width / 2. - d.g.grip_width - 10.).max(0.);
-            [0.24, 0.76]
-                .into_iter()
-                .map(|f| base("bar", (-lerp(lo, hi, f)).clamp(-extent, extent), false))
-                .collect()
-        }
+        Kind::Handlebar | Kind::Bar => suggested_bar(d, p),
         Kind::Fork => {
             let (lo, hi) = span(&p.profile, y);
             let m = s.tubes.get(blade(primary(q)));
@@ -150,9 +198,6 @@ pub(super) fn defaults(d: &Design, s: &Solved, p: &Plan) -> Vec<Attachment> {
             .iter()
             .enumerate()
             .filter_map(|(j, a)| {
-                if q.kind == Kind::Bar {
-                    return Some(base("bar", a.z, false));
-                }
                 if q.kind == Kind::Saddle {
                     return Some(if j == 0 {
                         base("saddle", 0., false)
@@ -191,7 +236,8 @@ fn target(p: &Plan, pose: Pose, world: V) -> V {
     } else {
         nearest(&p.profile, local.side())
     };
-    pose.world(a + Z * local.z.clamp(-half, half))
+    let (lo, hi) = p.shell.as_ref().map_or((-half, half), |s| s.range(a.y));
+    pose.world(a + Z * local.z.clamp(lo, hi))
 }
 fn supported(k: Kind, tube: &str) -> bool {
     match k {
@@ -398,6 +444,9 @@ pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan) {
         .attachments
         .clone()
         .unwrap_or_else(|| defaults(d, out, p));
+    if !manual && matches!(p.spec.kind, Kind::Bar | Kind::Handlebar) && groups.len() < 2 {
+        p.warnings.push("No room for two suggested wraps between the stem and controls. Check the bag edges and add attachments manually.".into());
+    }
     if d.fork_build.is_none() && groups.iter().any(|q| q.tube == "fork" && hard(q)) {
         p.warnings.push(
             "Measured mounts only. Confirm position and load rating with the fork maker.".into(),
@@ -457,22 +506,33 @@ pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan) {
                 }
                 let point = skin + axis * q.offset;
                 let at = target(p, pose, point);
+                if q.tube == "bar" {
+                    let (lo, hi) = panel_bounds(p);
+                    let (center, half) = bar_footprint(q, station);
+                    if center.abs() < d.g.stem_face / 2. + half - EPS {
+                        issues.push("Check strap width against the stem clamp.")
+                    }
+                    if center.abs() + half > bar_limit(d) + EPS {
+                        issues.push("This position enters the grip or controls area. Check hand and lever room.")
+                    }
+                    if center - half < lo - EPS || center + half > hi + EPS {
+                        issues.push("The attachment extends beyond the edge of the bag.")
+                    }
+                    if p.ties.iter().any(|t| {
+                        let (other, radius) = bar_footprint(&t.spec, t.station);
+                        t.row != r + 1
+                            && t.spec.tube == "bar"
+                            && (other - center).abs() < half + radius - EPS
+                    }) {
+                        issues.push("This position overlaps an earlier bar attachment.")
+                    }
+                }
                 if manual || p.spec.kind.drawn() {
                     if (at - point).dot(normal) < -1. {
                         issues.push("The selected face points away from the panel. Check the mounting side.")
                     }
                     if at.distance(point) > 80. {
                         issues.push("Long attachment reach. Check the location and allow for the return strap.")
-                    }
-                    if q.tube == "bar" {
-                        if station.abs() < d.g.stem_face / 2. + q.width / 2. {
-                            issues.push("Check strap width against the stem clamp.")
-                        }
-                        if station.abs() + q.width / 2. > d.g.bar_width / 2. - d.g.grip_width {
-                            issues.push(
-                                "This position enters the grip area. Check hand and lever room.",
-                            )
-                        }
                     }
                     if let Some(m) = out.tubes.get(host) {
                         let radius = if hard(q) { 4.5 } else { q.width / 2. };

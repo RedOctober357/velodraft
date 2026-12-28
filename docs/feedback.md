@@ -4,6 +4,8 @@
 
 **In RC23 or later, press Ctrl+Shift+K while the problem is on screen.** You can also click **Feedback** on the bottom bar. You can save a note without an internet connection. Sending a private report requires a connection. Neither choice requires a GitHub account.
 
+In **Frame Bags**, leave your work open. The status bar has **Feedback**. Inside the library, fit checks, zipper editor or maker PDF, use the feedback button there or **Ctrl+Shift+K**. On a 2D drawing, press the shortcut with the right-click menu open to include it in the screenshot. Review the crop for private names or drawings before sharing it.
+
 ## Capture the detail
 
 1. Drag a rectangle around the problem. **Whole view** includes everything visible in Velodraft. **Text only** skips the image. **Cancel** or **Esc** takes you back.

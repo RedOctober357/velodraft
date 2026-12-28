@@ -3,7 +3,6 @@ import {MoveDown,ChevronRight,ArrowRight,ArrowDownToLine,ArrowUpFromLine,Externa
 import {controls,shiftNote,pairing} from './driveParts'
 import {trimOptions,frontMatch,frontAction} from './forkParts'
 import {FittingControls} from './Routes'
-import {BagControls} from './Bags'
 import {MountControls} from './Mounts'
 import {WeightPanel} from './Weights'
 import {useV} from './studio'
@@ -30,8 +29,9 @@ export function PartWarnings({areas}:{areas:string[]}){
  return <>{v.s.issues.filter(i=>areas.includes(i.area)).map((i,k)=><Hint key={k} warning>{i.text}</Hint>)}</>
 }
 export function Quick({k,values,suffix=''}:{k:NumberKey,values:number[],suffix?:string}){
- const {g,geo}=useV()
- return <div className="quickValues">{values.map(value=><button key={value} className={g[k]===value?'active':''} onClick={()=>geo({[k]:value})}>{value}{suffix}</button>)}</div>
+ const {g,geo,prefs}=useV()
+ const metric=prefs.unit==='in'&&!suffix&&['crank','barWidth','frontRotor','rearRotor','chainLine'].includes(k)
+ return <div className="quickValues">{metric&&<small className="minor" style={{alignSelf:'center'}}>mm</small>}{values.map(value=><button key={value} className={g[k]===value?'active':''} onClick={()=>geo({[k]:value})}>{value}{suffix}</button>)}</div>
 }
 import {seatStyles,planPath} from './saddleShape'
 export function SaddleControls(){
@@ -210,7 +210,7 @@ export function Parts(){
  const v=useV(),tab=currentTab(v.topic)
  return <>
  <div key={tab} className="partsFields">
- {tab==='Weight'?<WeightPanel/>:tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Bags'?<BagControls/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
+ {tab==='Weight'?<WeightPanel/>:tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
  </div></>
 }
 

@@ -19,6 +19,11 @@
 .zipDialog h2{font-size:18px;letter-spacing:-.5px;margin:0 0 3px}
 .zipDialog header,.zipDialog footer{padding:14px 18px}
 .zipDialog header>div{min-width:0}
+@media(max-width:550px){
+ .zipDialog header{flex-wrap:wrap}
+ .zipDialog header>div{width:100%}
+ .zipDialog header>.lengthUnits{margin-left:0;margin-right:auto}
+}
 .zipDialog header{justify-content:space-between;border-bottom:1px solid var(--stroke)}
 .zipDialog footer{border-top:1px solid var(--stroke)}
 .zipDialog footer>p{flex:1}

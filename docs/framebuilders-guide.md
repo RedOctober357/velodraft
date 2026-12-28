@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Velodraft-Quick-Start-1.3.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.3.1/Velodraft-Quick-Start-1.3.1.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 125 lessons follow the Windows 1.3.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 125 lessons follow the Windows 1.3.1 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -1961,12 +1961,12 @@ Position a strapped load, tool keg, stuff sack or pump on existing or proposed b
 
 ### Draw and save a custom bag
 
-**Components → Bags → Edit bags** · PDF p. 125 · [Contents](#contents)
+**Frame Bags → Shape** · PDF p. 125 · [Contents](#contents)
 
 Open Bag designer practice. Juniper is a frame bag. Divide sits on the bar. Headwater fits both fork legs.
 
-1. **Shape a panel** — Drag points or curve handles. Set the thickness in Dimensions. Use Front for a handlebar bag. Check the sides and wheel travel in 3D.
-2. **Plan the build** — Choose attachments and fabric. In Appearance, add zippers on either panel. Click the pull end first. Use My bags to keep a reusable copy.
+1. **Shape a panel** — Drag corners or handles and set depth in Dimensions. For a handlebar bag, draw from the front and use Side profile for a taper or sloped lid. Check steering and travel in 3D.
+2. **Plan the build** — Drag the attachment dots along the tube. In Appearance, choose fabric, piping and zippers. Click the pull end first. Use My bags to keep a reusable copy.
 3. **Share with a maker** — Use Export for a drawing, fit template or CAD. Choose which details and images to include. Apply bags saves the layout to this bike.
 
 > **Remember** — Use a paper mock-up to check fit. Measure the 100 mm bar. Outlines show finished panels without seam allowances.
