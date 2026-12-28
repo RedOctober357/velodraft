@@ -3,14 +3,14 @@ import {rideScene,named,stored,type RideAction} from './riding'
 import {solveDesign,rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
-import {compact} from './math'
+import {compact,displayDigits} from './math'
 import {fileKey} from './bench'
 export type Modal='floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'extraTubes'|'bags'|'accessory'|'bottle'|'derive'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={updated?:boolean,mcpPath?:string,hasGuide?:boolean,hasExamples?:boolean,exercises?:string[],collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={tubeProfile?:import('./SectionEditor').TubeOffer,component?:import('./customParts').CustomPart,id:string,window:string,note:string,token:string,doc:Doc}
 export type Bundle={doc:Doc,s:Solution,path?:string,source?:string}
-export const defaults=(p:Partial<Prefs>={}):Prefs=>({...firstPrefs,...p,shop:{...firstPrefs.shop,...p.shop,jig:{...firstPrefs.shop.jig,...p.shop?.jig},schedule:{...firstPrefs.shop.schedule,...p.shop?.schedule},guide:{...firstPrefs.shop.guide,...p.shop?.guide}},layers:{...firstPrefs.layers,...p.layers},print:{...firstPrefs.print,...p.print}})
+export const defaults=(p:Partial<Prefs>={}):Prefs=>({...firstPrefs,...p,digits:displayDigits(p.digits),shop:{...firstPrefs.shop,...p.shop,jig:{...firstPrefs.shop.jig,...p.shop?.jig},schedule:{...firstPrefs.shop.schedule,...p.shop?.schedule},guide:{...firstPrefs.shop.guide,...p.shop?.guide}},layers:{...firstPrefs.layers,...p.layers},print:{...firstPrefs.print,...p.print}})
 export function useStudio(state:Boot,first:Bundle){
  const [data,setData]=useState(first),[prefs,updatePrefs]=useState<Prefs>(()=>defaults(state.prefs))
  const assemblyView=useRef<(import('./scene/assembly').Show&{framed:boolean})|undefined>(undefined)

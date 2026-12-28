@@ -21,7 +21,7 @@ export function cobraDie(group:number,index:number,exact:boolean){
  return {radius,diameter,name}
 }
 type Response={error?:string,limits?:[number,number],percent:number,comp:number,adjust?:number}
-export function fitCalibration(first:DieReading,second?:DieReading,pointer?:DieReading,u:Unit='mm'):Response{
+export function fitCalibration(first:DieReading,second?:DieReading,pointer?:DieReading,u:Unit='mm',digits=2):Response{
  const bad=(error:string)=>({error,percent:0,comp:0})
  const data=second?[first,second]:[first]
  if(data.some(r=>![r.set,r.measured].every(n=>Number.isFinite(n)&&n>0&&n<180)))return bad('Enter scale and released angles between 0° and 180°.')
@@ -32,7 +32,7 @@ export function fitCalibration(first:DieReading,second?:DieReading,pointer?:DieR
  const percent=round((gain-1)*100)
  if(comp<-30||comp>30||percent<-50||percent>80)return bad('The fitted correction is outside the die settings range. Check the order of the readings.')
  const adjust=pointer?round(pointer.set-pointer.measured):undefined
- if(adjust!=null&&Math.abs(adjust)>300)return bad('Pointer offset exceeds '+compactU(300,u)+' '+u+'. Check the datum.')
+ if(adjust!=null&&Math.abs(adjust)>300)return bad('Pointer offset exceeds '+compactU(300,u,digits)+' '+u+'. Check the datum.')
  return {comp:round(comp),percent,adjust,limits:second?[Math.min(first.measured,second.measured),Math.max(first.measured,second.measured)]:undefined}
 }
 export function radiusFromArc(chord:number,rise:number,surface:string,diameter:number){
@@ -72,7 +72,7 @@ export function appliedNames(design:Design,shop:Shop){
    return list.some(Boolean)?[shortName(id)+' '+list.map(d=>d?'R'+compact(d.radius,3):'as drawn').join(' / ')]:[]
  })
 }
-export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule,clock?:number,u:Unit='mm'){
+export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule,clock?:number,u:Unit='mm',digits=2){
  if(m&&m.bends.length!==(m.forkDies||t.bends).length)return 'Check skipped bend'
  if(Math.abs(die.radius-row.radius)>.001)return 'Die radius changed'
  if(die.material!=='Any'&&die.material!==t.material)return 'Different material'
@@ -101,8 +101,8 @@ export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule,cloc
  }
  if(run){
    const after=run.rows[row.i]?.feed??run.remaining
-   if((die.before||0)>row.feed+.001)return 'Need '+compactU(die.before!-row.feed,u)+' '+u+' before'
-   if((die.after||0)>after+.001)return 'Need '+compactU(die.after!-after,u)+' '+u+' after'
+   if((die.before||0)>row.feed+.001)return 'Need '+compactU(die.before!-row.feed,u,digits)+' '+u+' before'
+   if((die.after||0)>after+.001)return 'Need '+compactU(die.after!-after,u,digits)+' '+u+' after'
  }
  return ''
 }

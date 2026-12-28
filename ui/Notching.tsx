@@ -98,7 +98,7 @@ function MillControls({cut}:{cut:CutView}){
 }
 export function Notching(){
  const v=useV(),{notch,setNotch,doc,collapsed}=v
- const {unit}=v.prefs,length=(n:number)=>compactU(n,unit)
+ const {unit,digits}=v.prefs,length=(n:number)=>compactU(n,unit,digits)
  const [tab,change]=useState('mill'),[wantFull,setFull]=useState(false)
  useEffect(()=>{if(v.sub.startsWith('find-notch/')){change(v.sub.slice(11));v.setSub('')}},[v.sub])
  const all=usePatterns()

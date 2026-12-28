@@ -25,7 +25,7 @@ export function MountControls(){
    {!rows.length&&<Hint>Mock up bottles, B-RAD accessories or pumps. Use Place bosses for measured attachment points.</Hint>}
    {!!drafts&&<Hint>{drafts} {drafts===1?'mock-up':'mock-ups'} · Open Edit layout to insert bottle bosses. Mock-ups stay off shop sheets.</Hint>}
    {rows.map((r,i)=><Switch key={i} label={mountTitle(r.spec,i,r).replace(' · off','')} value={r.spec.enabled}
-     disabled={!!v.doc.setups?.locked} sub={(r.spec.cargo?loadName(r.spec)+' · ':'')+(r.spec.mockup?'Mock-up':r.spec.count+(r.spec.count===1?' boss':' bosses'))+' · '+compactU(r.spec.offset,v.prefs.unit)+' '+v.prefs.unit+' from '+(bladeMount(r.spec.tube)?mountEnds(r.spec.tube)[+r.spec.fromB]:r.spec.fromB?'B':'A')} set={enabled=>v.patch({mounts:rows.map((q,j)=>i===j?{...q.spec,enabled}:q.spec)})}/>)}
+     disabled={!!v.doc.setups?.locked} sub={(r.spec.cargo?loadName(r.spec)+' · ':'')+(r.spec.mockup?'Mock-up':r.spec.count+(r.spec.count===1?' boss':' bosses'))+' · '+compactU(r.spec.offset,v.prefs.unit,v.prefs.digits)+' '+v.prefs.unit+' from '+(bladeMount(r.spec.tube)?mountEnds(r.spec.tube)[+r.spec.fromB]:r.spec.fromB?'B':'A')} set={enabled=>v.patch({mounts:rows.map((q,j)=>i===j?{...q.spec,enabled}:q.spec)})}/>)}
    {!!rows.length&&!on.length&&<Hint>Stored rows are off. Enable the rows you intend to build.</Hint>}
    {st&&<><Stat label="Post room left" n={v.m.postMargin} warn={v.m.postMargin<0}/>
      <button className="textlink" onClick={()=>v.setTopic('Seatpost')}>Review seatpost <ArrowRight size={14}/></button></>}
@@ -40,7 +40,7 @@ type Preview={scene:Scene,trial?:Trial,index:number}
 export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,accessory?:boolean}={}){
  bottle=bottle||accessory
  const v=useV(),{g,doc}=v
- const u=v.prefs.unit,fmt=(n:number,d=1)=>fmtU(n,u,d),compact=(n:number)=>compactU(n,u)
+ const u=v.prefs.unit,fmt=(n:number,_d?:number)=>fmtU(n,u,v.prefs.digits),compact=(n:number)=>compactU(n,u,v.prefs.digits)
  const hosts:Mount['tube'][]=[...g.downPresent?['dt' as const]:[], 'st',...g.topPresent?['tt' as const]:[],...g.brace?['brace' as const]:[],...(doc.design.extraTubes??[]).map(t=>t.id as Mount['tube'])]
  const [rows,change]=useState<Mount[]>(()=>{
     const saved=v.s.mounts.map(p=>p.spec)

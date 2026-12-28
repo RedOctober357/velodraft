@@ -2,7 +2,7 @@ import {strToU8,zipSync} from 'fflate'
 import {PDFDocument} from 'pdf-lib'
 import type {Unit} from '../types'
 import {pdfFile} from '../print/pdf'
-import {type BagContext,type BagSheetOptions,type ProofFace,bagSheets,bagProofPage} from '../print/bags'
+import {type BagContext,type BagSheetOptions,type ProofFace,bagSheets,bagProofPage,bagRounding} from '../print/bags'
 import {type BagShape,bagAxes,bagShape,placementName} from './bagShape'
 import {bagDxf,bagSvg,zipperLayers} from './bagOutline'
 import {bagStl} from './bagStl'
@@ -55,7 +55,7 @@ async function bagPdf(scene:BagContext,i:number,o:BagOptions,mode:'maker'|'templ
  }
  return pdf.save()
 }
-function readme(scene:BagContext,i:number,body:BagShape,files:string[],unit:Unit='mm'){
+function readme(scene:BagContext,i:number,body:BagShape,files:string[],unit:Unit='mm',digits?:number){
  const q=scene.s.bags[i].spec,b=body.bounds
  const fileUnits=(file:string)=>{
    if(file===bagFormats.maker.file)return unit==='in'?'Lengths in inches (in)':'Lengths in millimeters (mm)'
@@ -71,6 +71,7 @@ function readme(scene:BagContext,i:number,body:BagShape,files:string[],unit:Unit
    'Extrusion   '+compact(body.width,3)+' mm',
    'Perimeter   '+compact(body.perimeter,3)+' mm',
    'Quantity   '+body.poses.length,'',bagAxes(q),
+   ...(files.includes(bagFormats.maker.file)?['Maker PDF   /   '+bagRounding(unit,digits)+'. Use DXF or SVG for the full-precision outline.']:[]),
    'Use the finished line. Allow for seams, binding, zips and construction separately.',
    ...(q.kind==='fork'?['The panel outline shows the right-side view. Mirror for a left bag and keep artwork upright.']:[]),
    'Check actual fit and fasteners. Bag drawings do not authorize drilling.',
@@ -118,7 +119,7 @@ export async function bagFile(scene:BagContext,i:number,o:BagOptions,write:Write
  }
  for(const {page,bytes} of proofs)files['Artwork/'+page.face+' proof.png']=bytes
  write.progress?.('Packing selected files…')
- files['Read me.txt']=strToU8(readme(scene,i,body,Object.keys(files),o.unit))
+ files['Read me.txt']=strToU8(readme(scene,i,body,Object.keys(files),o.unit,o.digits))
  return {name:label+' - maker package',ext:'zip',bytes:zipSync(files,{level:5})}
 }
 

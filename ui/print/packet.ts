@@ -147,7 +147,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
           if(side&&p.spec.side!=='both'&&(p.spec.side??'right')!==side)continue
        }else if(scoped&&!p.ties?.some(t=>ids.includes(t.spec.tube)))continue
        if(!p.outline.length){issues.push(['HOLD','Bag '+(i+1),'Resolve the bag outline before printing.']);continue}
-       group('Bag '+(i+1)+' · '+(mode==='template'?'Full size':mode==='both'?'Drawings and templates':'Maker drawings'),bagSheets(ctx,i,{mode,bike:true,side,unit:ctx.bagUnit}))
+       group('Bag '+(i+1)+' · '+(mode==='template'?'Full size':mode==='both'?'Drawings and templates':'Maker drawings'),bagSheets(ctx,i,{mode,bike:true,side,unit:ctx.bagUnit,digits:ctx.bagDigits}))
     }
  }
  if(doc.design.linkage&&pack.gaps){

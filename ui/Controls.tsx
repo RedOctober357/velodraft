@@ -68,20 +68,23 @@ export function NumberBox({label,v,unit='mm',set,convert,digits=2,step,focus,dis
  const {say,failure,version,prefs}=useV()
  const display=convert??prefs.unit
  const inch=display==='in'&&unit==='mm'
- const previousUnit=useRef(inch)
+ const places=unit==='mm'?prefs.digits:digits
+ const previousUnit=useRef(inch),edited=useRef(false)
  const parse=(str:string)=>unit==='mm'?parseLength(str,display):parseField(str)
  const factor=inch?25.4:1
- const view=(n:number)=>compact(n/factor,digits+(inch?2:0))
+ const view=(n:number)=>compact(n/factor,places)
  const [value,change]=useState(view(v)),[bad,invalid]=useState(false)
  useEffect(()=>{if(failure&&document.activeElement!==input.current)change(view(v))},[failure])
  React.useLayoutEffect(()=>{
    if(document.activeElement!==input.current||v!==old.current||inch!==previousUnit.current){
      old.current=v;previousUnit.current=inch;change(view(v));invalid(false)
    }
- },[v,inch,digits,version])
+ },[v,inch,places,version])
  useEffect(()=>{if(focus||auto){input.current?.focus();input.current?.select()}},[focus])
  const apply=(str:string)=>{
-   if(!str.trim()||str===view(v)){change(view(v));invalid(false);return}
+   // Passing through a field must retain its exact measurement. Retyping the
+   // displayed length is an explicit edit, even if it looks the same.
+   if(!str.trim()||(str===view(v)&&!edited.current)){change(view(v));invalid(false);return}
    const n=parse(str)
    if(!Number.isFinite(n)||n<min||n>max){invalid(true);change(view(v));say(`Check ${label} · enter ${view(min)} to ${view(max)}${unit?' '+(inch?'in':unit):''}. `,'error');return}
    change(view(n));invalid(false);if(n!==v)set(n)
@@ -89,14 +92,15 @@ export function NumberBox({label,v,unit='mm',set,convert,digits=2,step,focus,dis
  return <label className={'numeric'+(disabled?' locked':'')+(bad?' bad':'')} title={help}>
    <span>{code&&<i className="fieldCode">{code}</i>}{label}</span>
    <div className="well">{disabled&&<Lock size={11}/>}<input ref={input} type="text" inputMode="decimal" aria-label={label} value={value} readOnly={disabled}
-    onFocus={e=>{e.target.select();invalid(false)}} onChange={e=>change(e.target.value)}
+    onFocus={e=>{edited.current=false;e.target.select();invalid(false)}}
+    onInput={()=>{edited.current=unit==='mm'}} onChange={e=>change(e.target.value)}
     onBlur={e=>apply(e.target.value)} onKeyDown={e=>{
-      if(e.key==='Escape'){e.preventDefault();change(view(v));e.currentTarget.value=view(v);e.currentTarget.blur();e.stopPropagation()}
+      if(e.key==='Escape'){e.preventDefault();edited.current=false;change(view(v));e.currentTarget.value=view(v);e.currentTarget.blur();e.stopPropagation()}
       if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}
       if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!disabled){
-       e.preventDefault();const dir=e.key==='ArrowUp'?1:-1
+       e.preventDefault();edited.current=false;const dir=e.key==='ArrowUp'?1:-1
        const entered=value===view(v)?v:parse(value)
-         const val=(Number.isFinite(entered)?entered:v)+(step??(unit==='°'?.1:unit==='mm'&&inch?.3175:1))*dir*(e.shiftKey?10:e.altKey?.1:1)
+       const val=(Number.isFinite(entered)?entered:v)+(step??(unit==='°'?.1:unit==='mm'&&inch?.3175:1))*dir*(e.shiftKey?10:e.altKey?.1:1)
        const n=clamp(Math.round(val*1e6)/1e6,min,max);set(n);change(view(n))
       }
     }}/>
@@ -110,22 +114,23 @@ export function Num({k,label,unit,disabled=false,value,...props}:{k:NumberKey,la
 }
 // Convert plain numeric values and grouped physical spans. Keep annotated
 // catalog text and stock identifiers in their original unit.
-function displayValue(value:number|string,u:string,d:number,unit:Unit){
- if(u==='mm'&&unit==='in'){
-   if(typeof value==='number')return [fmtU(value,'in',d),'in']
+function displayValue(value:number|string,u:string,d:number,unit:Unit,places:number){
+ if(u==='mm'){
+   if(typeof value==='number')return [fmtU(value,unit,places),unit]
    if(/^[+−-]?\d+(?:\.\d+)?(?:\s*[×/–]\s*[+−-]?\d+(?:\.\d+)?)*$/.test(value))
-      return [value.replace(/\d+(?:\.\d+)?/g,n=>compactU(+n,'in',Math.max(d,n.split('.')[1]?.length??0))),'in']
-   if(value==='—'||value==='Hold')return [value,'in']
+      return [value.replace(/\d+(?:\.\d+)?/g,n=>unit==='mm'&&(n.split('.')[1]?.length??0)<=places?n:compactU(+n,unit,places)),unit]
+   if(value==='—'||value==='Hold')return [value,unit]
  }
  return [typeof value==='number'?fmt(value,d):value,u]
 }
 export function Metric({name,value,unit='mm',digits=1,tip,highlight=false,muted=false}:{name:string,value:number|string,unit?:string,digits?:number,tip?:string,highlight?:boolean,muted?:boolean}){
- const [text,suffix]=displayValue(value,unit,digits,useV()?.prefs.unit??'mm')
+ const prefs=useV()?.prefs
+ const [text,suffix]=displayValue(value,unit,digits,prefs?.unit??'mm',prefs?.digits??2)
  return <div className={'metric'+(highlight?' highlight':'')+(muted?' muted':'')} title={tip}><span>{name}</span><b>{text}{suffix&&<small>{suffix}</small>}</b></div>
 }
 export function Stat({label,n,u='mm',warn=false,d=1}:{label:string,n:number|string,u?:string,warn?:boolean,d?:number}){
  const {prefs}=useV()
- const [text,suffix]=displayValue(n,u,d,prefs.unit)
+ const [text,suffix]=displayValue(n,u,d,prefs.unit,prefs.digits)
  return <div className={'stat'+(warn?' warn':'')}><span>{label}</span><b>{n===999?'—':text}<small>{n===999?'':suffix}</small></b></div>
 }
 function cycleDialogTab(e:React.KeyboardEvent<HTMLDivElement>){

@@ -78,7 +78,7 @@ export const jobs={
 }
 export type Job=keyof typeof jobs
 export type Layout={bagId?:string,bagMode?:'maker'|'template'|'both',armMode?:ArmMode,armPick?:string,boardSet?:BoardSet,rockerFull?:boolean,tooling?:boolean,kind:Job,pair?:StayPair,station?:number,id:string,mode:StayMode,end:'A'|'B',record:boolean,onlyRecord:boolean,both:boolean,notch:boolean,frame?:FrameOptions,pack?:PackOptions,gap?:string}
-export type Batch=PrintCtx&{bagUnit?:import('../types').Unit,motion?:import("../linkage/model").Report,pairedJob?:boolean,armFirst?:Record<string,string>,orders?:Record<string,'A'|'B'>,rack?:import('../rack').StockRack,slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
+export type Batch=PrintCtx&{bagUnit?:import('../types').Unit,bagDigits?:number,motion?:import("../linkage/model").Report,pairedJob?:boolean,armFirst?:Record<string,string>,orders?:Record<string,'A'|'B'>,rack?:import('../rack').StockRack,slayer?:import('../slayer').SlayerPlan[],pats:Pattern[],runs:Record<string,Schedule>}
 export const needsNotch=(kind:Job)=>['Contacts','Notching','Wrap','Sleeve','Guides'].includes(kind)
 export function eligible(ctx:Batch,kind:Job){
  const all=activeIds(ctx.doc.design,ctx.s)
@@ -145,7 +145,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  }
  if(kind==='Bags'){
     const pages=ctx.s.bags.flatMap((p,i)=>p.spec.enabled&&(!opt.bagId||opt.bagId==='all'||opt.bagId===String(i+1))?
-        bagSheets(ctx,i,{mode:opt.bagMode??'maker',bike:true,unit:ctx.bagUnit}):[])
+        bagSheets(ctx,i,{mode:opt.bagMode??'maker',bike:true,unit:ctx.bagUnit,digits:ctx.bagDigits}):[])
     if(!pages.length)throw Error('Choose an enabled bag in Components → Bags.')
     return pages
  }

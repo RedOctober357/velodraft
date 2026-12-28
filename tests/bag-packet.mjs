@@ -27,7 +27,7 @@ const doc=call('new',{bike:'trail',patch:{forkBuild:{},
  {kind:'fork',side:'left',points},{kind:'fork',side:'both',points,enabled:false}
 ]}})
 const {design}=doc,{print,shop}=firstPrefs
-const ctx={doc,print,shop,bagUnit:'in',s:call('solve',{design}),...call('shop_miters',{design,saws:shop.saws}),runs:call('schedules',{design,options:shop.schedule})}
+const ctx={doc,print,shop,bagUnit:'in',bagDigits:3,s:call('solve',{design}),...call('shop_miters',{design,saws:shop.saws}),runs:call('schedules',{design,options:shop.schedule})}
 const none=Object.fromEntries(Object.keys(sectionDefaults).map(k=>[k,false]))
 const run=(scope,options={})=>produce(ctx,{kind:'Pack',pack:{...none,scope,bags:true,...options}})
 const pageText=p=>p.items.filter(e=>e.type==='text').map(e=>e.value).join(' ')
@@ -37,6 +37,7 @@ for(const [scope,count,rows] of [['all',4,[1,2]],['fbL',2,[2]],['fb',2,[1]],['tt
  const jobs=specs(pages)
  assert.equal(jobs.length,count,scope)
  assert.ok(jobs.every(t=>t.includes('Reference   /   in')),scope)
+ assert.ok(jobs.every(t=>t.includes('Length labels rounded to 0.001 in')),scope)
  assert.ok(pages.filter(p=>p.tile).length>=count,scope)
  const blade=scope==='fbL'?'Left':scope==='fb'?'Right':null
  if(blade){
@@ -50,11 +51,13 @@ for(const [scope,count,rows] of [['all',4,[1,2]],['fbL',2,[2]],['fb',2,[1]],['tt
 }
 const all=run('all',{hardware:true,fork:true})
 assert.equal(all.filter(p=>p.name.startsWith('Boss row')).length,3)
-const sheets=(unit,mode)=>produce({...ctx,bagUnit:unit},{kind:'Bags',bagId:'2',bagMode:mode})
-for(const [unit,label] of [['in','in'],['mm','mm']]){
- const jobs=specs(sheets(unit,'maker'))
+const sheets=(unit,mode,digits)=>produce({...ctx,bagUnit:unit,bagDigits:digits},{kind:'Bags',bagId:'2',bagMode:mode})
+for(const unit of ['in','mm'])for(const digits of [undefined,0,1,2,3,4]){
+ const jobs=specs(sheets(unit,'maker',digits))
  assert.equal(jobs.length,1)
- assert.ok(jobs[0].includes('Reference   /   '+label))
+ assert.ok(jobs[0].includes('Reference   /   '+unit))
+ const thickness=ctx.s.bags[1].spec.width/(unit==='in'?25.4:1)
+ assert.ok(jobs[0].includes('Thickness '+thickness.toFixed(digits??2)+' '+unit))
 }
-assert.deepEqual(sheets('mm','template'),sheets('in','template'))
-console.log('PASS Workshop packet filters bags and bosses by fork leg and tube, preserves true size, and uses selected drawing units')
+assert.deepEqual(sheets('mm','template',4),sheets('in','template',0))
+console.log('PASS Workshop packet filters bags and bosses by fork leg and tube, preserves true size, and uses selected drawing units and decimals')

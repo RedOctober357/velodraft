@@ -14,7 +14,7 @@ type Index={rows:Row[],skipped:number}
 type Props={q?:Bag,plan?:BagPlan,assets:BagAssets,insert:(bag:Bag,assets:BagAssets)=>void,disabled?:boolean}
 type Confirm={row:Row,mode:'replace'|'remove'}
 export function BagLibrary({q,plan,assets,insert,disabled}:Props){
- const unit=useV().prefs.unit
+ const {unit,digits}=useV().prefs
  const dialog=useRef<HTMLDialogElement>(null)
  const [{rows,skipped},show]=useState<Index>({rows:[],skipped:0})
  const [name,rename]=useState(''),[filter,find]=useState('')
@@ -95,7 +95,7 @@ export function BagLibrary({q,plan,assets,insert,disabled}:Props){
  <div className="bagLibList" aria-busy={busy}>
  {visible.map(r=><div key={r.id} className="bagLibRow">
     <i style={{background:r.color||'#45635f'}}/>
-    <div><strong>{r.name}</strong><p>{[bagName[r.kind],r.side,r.points?r.points+' points':undefined,compactU(r.width,unit)+' '+unit+' '+(r.kind==='bar'?'span':r.kind==='handlebar'?'depth':'width'),r.fabric,r.art?'Printed':undefined].filter(Boolean).join(' · ')}</p></div>
+    <div><strong>{r.name}</strong><p>{[bagName[r.kind],r.side,r.points?r.points+' points':undefined,compactU(r.width,unit,digits)+' '+unit+' '+(r.kind==='bar'?'span':r.kind==='handlebar'?'depth':'width'),r.fabric,r.art?'Printed':undefined].filter(Boolean).join(' · ')}</p></div>
     <IconButton title={'Archive '+r.name} icon={Trash2} disabled={busy} onClick={()=>ask({row:r,mode:'remove'})}/>
     <Button icon={Plus} aria-label={'Add '+r.name} disabled={busy||disabled} onClick={()=>use(r)}>Add</Button>
  </div>)}

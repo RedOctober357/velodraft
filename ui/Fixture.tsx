@@ -11,8 +11,8 @@ import {fixtureDrawing} from './print/fixture'
 import {SheetPreview} from './print/svg'
 
 function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)=>void,tab:string,show:(t:string)=>void}){
- const v=useV(),{g,m,prefs}=v,{shop,unit}=prefs
- const {j,system,style,vertical,arm,rows,read,axle,head,jigWord,shell,allowance,opening,nds,ds,span,raw,adapter,spacer,shim,count,balance,warnings,postAtZero}=fixture(v.data,shop,unit)
+ const v=useV(),{g,m,prefs}=v,{shop,unit,digits}=prefs
+ const {j,system,style,vertical,arm,rows,read,axle,head,jigWord,shell,allowance,opening,nds,ds,span,raw,adapter,spacer,shim,count,balance,warnings,postAtZero}=fixture(v.data,shop,unit,digits)
  const update=(values:Partial<Jig>)=>v.setShop({jig:{...j,...values}})
  const current=read(edit)||rows[0]
  const degree=current.unit==='°'
@@ -57,9 +57,9 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
   </>:tab==='cal'?<>
    <Section name="Scale zero">
     <Select aria="Choose jig scale" value={current.key} set={k=>set(k as Adjustment)} options={rows.map(r=>[r.key,r.code+' · '+r.title] as const)}/>
-    <div className="datumSample"><small>Design reference</small><b>{withDir(current,false,unit)}</b></div>
+    <div className="datumSample"><small>Design reference</small><b>{withDir(current,false,unit,digits)}</b></div>
     <NumberBox key={system+current.key} label="Add correction" v={current.adjust} unit={current.unit} set={n=>update({[current.key]:n})} min={degree?-90:-2000} max={degree?90:2000} step={.1}/>
-    <div className="datumSample result"><small>Set on fixture</small><b>{withDir(current,true,unit)}</b></div>
+    <div className="datumSample result"><small>Set on fixture</small><b>{withDir(current,true,unit,digits)}</b></div>
     <Hint>Positive goes {current.positive.toLowerCase()}. Negative goes {current.negative.toLowerCase()}. Enter the difference between the scale and a known reference. This changes the reading only.</Hint>
     <Button icon={Ruler} onClick={()=>v.setModal('jigs')}>Match a known frame</Button>
     <Button icon={RotateCcw} onClick={()=>update({[current.key]:0})}>Clear this correction</Button>
@@ -87,14 +87,14 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
     {adapter>0?<>
       <NumberBox label="Spacer thickness" v={shim} set={shim=>update({shim})} min={.01} max={50} digits={3}/>
       <Stat label="Stack under adapter" n={spacer} warn={spacer<0} d={3}/>
-      {spacer>=0&&<Hint warning={balance>.0001}>{count+' × '+compactU(shim,unit,3)+' '+unit}{balance>.0001?' plus '+compactU(balance,unit,4)+' '+unit+' still needed.':' gives the required stack.'} Check adapter seating on the actual shell.</Hint>}
+      {spacer>=0&&<Hint warning={balance>.0001}>{count+' × '+compactU(shim,unit,digits)+' '+unit}{balance>.0001?' plus '+compactU(balance,unit,digits)+' '+unit+' still needed.':' gives the required stack.'} Check adapter seating on the actual shell.</Hint>}
       <small>Half the difference between named adapter width and starting shell width. Facing allowance is separate.</small>
     </>:<small>Enter the marked width for a symmetric shell adapter. Set 0 to omit this check.</small>}
    </Section>
    <Section name="Rear axle stack">
     <Stat label="Hub OLD" n={g.hubWidth}/>
     <Select label="Face reference" value={j.bare?'bare':'hub'} set={k=>update({bare:k==='bare'})} options={[['hub','Hub contact faces'],['bare','Bare dropout faces']]}/>
-    {raw&&<Stat label="Bare opening" n={compactU(m.bareFrameMin,unit)+'–'+compactU(m.bareFrameMax,unit)} u={unit}/>}
+    {raw&&<Stat label="Bare opening" n={compactU(m.bareFrameMin,unit,digits)+'–'+compactU(m.bareFrameMax,unit,digits)} u={unit}/>}
     {j.bare&&<NumberBox label="Measured opening" v={j.measured??0} min={0} max={450} set={measured=>update({measured})} help="Zero uses the drawing minimum. Use the actual distance between the inner faces."/>}
     <NumberBox label="Left insert" v={j.left} min={0} max={200} set={left=>update({left})}/>
     <NumberBox label="Drive insert" v={j.right} min={0} max={200} set={right=>update({right})}/>
@@ -109,8 +109,8 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
  </aside>
 }
 export function Fixture(){
- const v=useV(),{prefs,s}=v,{unit}=prefs
- const length=(n:number)=>fmtU(n,unit,2)
+ const v=useV(),{prefs,s}=v,{unit,digits}=prefs
+ const length=(n:number)=>fmtU(n,unit,digits)
  const [tab,show]=useState('setup'),[edit,set]=useState<Adjustment>('htx')
  const {j,style,axes,vertical,rows,read,head,diagonal,opening,span,nds,ds,raw,orientation,warnings}=fixture(v.data,prefs.shop)
  const count=fixtureOffsets(v.data,prefs.shop)

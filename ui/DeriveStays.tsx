@@ -21,13 +21,13 @@ type Result={options:Plan[],key:string,tested:number,checked:number,matches:numb
 const handName=(s:string)=>s.endsWith('L')?'Non-drive':'Drive'
 const name=(g:Gap)=>g.kind==='tire'?'Tire':g.kind==='arm'?'Crank arm':'Ring '+(g.index+1)
 const gapKey=(g:Gap)=>g.id+'/'+g.kind+'/'+g.index
-const lengthLabel=(u:Unit)=>(n:number)=>fmtU(n,u,1)+' '+u
+const lengthLabel=(u:Unit,digits:number)=>(n:number)=>fmtU(n,u,digits)+' '+u
 const unitName=(u:Unit)=>u==='in'?'inches':'millimeters'
 const label=(g:Gap)=>g.kind==='tire'?'Tire envelope':g.measured?'Measured':'Estimate'
 const at=(p:V):Point=>[p.x,p.y,p.z,0,0]
 const xy=(ps:number[][])=>'M'+ps.map(p=>p.join(',')).join(' L')
 function Plot({current,hand,gaps,side,end}:{current:Solution,hand:Hand,gaps:Gap[],side:boolean,end:string}){
- const tube=current.tubes[hand.id],thickness=side?3:4,length=lengthLabel(useV().prefs.unit)
+ const tube=current.tubes[hand.id],thickness=side?3:4,{unit,digits}=useV().prefs,length=lengthLabel(unit,digits)
  const before:Point[]=tube.stations.map(q=>[q.p.x,q.p.y,q.p.z,q.h,q.w])
  const points=hand.points,all=[...points,...before,...gaps.flatMap(g=>[at(g.target),at(g.surface)])]
  const ext=all.map(p=>side?p[1]:p[2])
@@ -89,16 +89,16 @@ function hold(p:Plan,hand?:Hand){
  return first(p.review)
 }
 function Run({hand,die,end}:{hand:Hand,die?:Die,end:string}){
- const run=hand.schedule,u=useV().prefs.unit
+ const run=hand.schedule,{unit:u,digits}=useV().prefs
  const corrected=!!(die?.test||die?.window||die?.comp||die?.percent||die?.adjust)
  const lead=run.from+' ('+(run.reverse?end:'Dropout')+')'
  return <section className="deriveFeed">
-    <div className="deriveLabel"><strong>Bender preview · {handName(hand.id)} · {run.from} → {run.to}</strong><b>Cut blank {fmtU(run.cutLength!,u,2)} {u}</b></div>
+    <div className="deriveLabel"><strong>Bender preview · {handName(hand.id)} · {run.from} → {run.to}</strong><b>Cut blank {fmtU(run.cutLength!,u,digits)} {u}</b></div>
     <div>Look from <b>{lead}</b> toward {run.to}. Die position · <b>{feedPlace(run.dieClock)}</b>. Start with the single stripe up. Roll from there for bend 1, then from the previous bend.</div>
     <table className="table" aria-label={handName(hand.id)+' bender preview'}><thead><tr><th>#</th><th>Start</th><th>Feed</th><th>Roll stock</th><th>Released</th>{corrected&&<><th>Pointer</th><th>Scale</th></>}</tr></thead>
     <tbody>{run.rows.map(b=>{
-      return <tr key={b.i}><td>{b.i}</td><td>{fmtU(b.mark,u,2)}</td><td>{fmtU(b.feed,u,2)}</td><td>{turnWords(b.stockTurn,2)}</td><td>{fmt(b.turn,2)}°</td>
-         {corrected&&<><td>{fmtU(b.machine!.pointer!,u,2)}</td><td>{fmt(b.machine!.scale!,2)}°</td></>}</tr>
+      return <tr key={b.i}><td>{b.i}</td><td>{fmtU(b.mark,u,digits)}</td><td>{fmtU(b.feed,u,digits)}</td><td>{turnWords(b.stockTurn,2)}</td><td>{fmt(b.turn,2)}°</td>
+         {corrected&&<><td>{fmtU(b.machine!.pointer!,u,digits)}</td><td>{fmt(b.machine!.scale!,2)}°</td></>}</tr>
     })}</tbody></table>
     <div><b>Start</b> is the mark in {unitName(u)} from the lead edge. <b>Feed</b> is the straight distance in {unitName(u)} from that edge for bend 1, then from the end of the previous bend. CW means clockwise. CCW means counterclockwise.</div>
     <small>Released is the angle after springback. {corrected?'Pointer ('+unitName(u)+' from the lead edge) and scale use your saved die corrections.':'Design marks only. No machine corrections applied.'} Verify on scrap before bending.</small>
@@ -107,7 +107,7 @@ function Run({hand,die,end}:{hand:Hand,die?:Die,end:string}){
 
 export function DeriveStays(){
  const v=useV(),{g,doc,prefs,s}=v
- const shop=prefs.shop,locked=!!doc.setups?.locked,u=prefs.unit,length=lengthLabel(u)
+ const shop=prefs.shop,locked=!!doc.setups?.locked,{unit:u,digits}=prefs,length=lengthLabel(u,digits)
  const [id,pick]=useState(v.stay),stock=profile(doc.design,id)
  const chain=id.startsWith('cs'),paired=!g.asymmetric
  const initial=Math.max(0,Math.min(100,g.minGap))
@@ -181,7 +181,7 @@ export function DeriveStays(){
    <NumberBox label={name} v={trial[key]} unit={degree?'°':'mm'} min={degree?1:0} max={max} disabled={busy} help={help} set={n=>{edit(old=>({...old,[key]:n}));fail('')}}/>
  const active=g.bbPresent&&chain
  const yoke=installedPart(doc,'yoke')
- const tags=[compactU(g.rearDia,u)+' × '+compactU(g.rearTire,u)+' '+u+' rear',...active?[g.ring+' T',compactU(g.chainLine,u)+' '+u+' chainline',compactU(g.crank,u)+' '+u+' cranks']:[],compactU(stock.h,u)+' × '+compactU(stock.w,u)+' '+u+' stock']
+ const tags=[compactU(g.rearDia,u,digits)+' × '+compactU(g.rearTire,u,digits)+' '+u+' rear',...active?[g.ring+' T',compactU(g.chainLine,u,digits)+' '+u+' chainline',compactU(g.crank,u,digits)+' '+u+' cranks']:[],compactU(stock.h,u,digits)+' × '+compactU(stock.w,u,digits)+' '+u+' stock']
  const original=(gap:Gap)=>result?.original.find(q=>gapKey(q)===gapKey(gap))
  const valid=!!plan&&applicable(plan)
  const cards=result?.options??[]
@@ -206,7 +206,7 @@ export function DeriveStays(){
    {manual?<NumberBox label="Centerline radius" v={radius} min={1} max={20000} set={change} disabled={busy}/>:<>
      <div className="deriveDies">{dies.map(d=><label key={d.id}>
       <input type="checkbox" checked={selected.includes(d.id)} disabled={busy||selected.length>=5&&!selected.includes(d.id)} onChange={e=>select(e.target.checked?[...selected,d.id]:selected.filter(k=>k!==d.id))}/>
-      <span title={d.name}>{d.name}</span><b>R{compactU(d.radius,u)}</b></label>)}</div>
+      <span title={d.name}>{d.name}</span><b>R{compactU(d.radius,u,digits)}</b></label>)}</div>
        <div className="deriveHint">{!dies.length?'No saved dies. Enter a radius to continue.':selected.length?selected.length+' of 5 selected. Each plan uses one die.':'Select a die or enter a radius.'}</div>
    </>}
    <details><summary><SlidersHorizontal size={14}/> Straight lengths &amp; limits</summary>
@@ -231,8 +231,8 @@ export function DeriveStays(){
       <div className="deriveCards" role="group" aria-label="Bend plans">{cards.map((p,i)=>{
         const matched=applicable(p),blocked=hold(p)
         return <button key={i} aria-pressed={idx===i} className={!matched?'deriveMiss':blocked?'deriveTrial':''} onClick={()=>choose(i)}>
-         <span>{p.bends} {p.bends===1?'bend':'bends'} · R{compactU(p.radius,u)}</span>
-         <b>{!matched&&p.reserve>=0?'Limits missed':(p.reserve>0?'+':'')+fmtU(p.reserve,u,2)+' '+u}</b>
+         <span>{p.bends} {p.bends===1?'bend':'bends'} · R{compactU(p.radius,u,digits)}</span>
+         <b>{!matched&&p.reserve>=0?'Limits missed':(p.reserve>0?'+':'')+fmtU(p.reserve,u,digits)+' '+u}</b>
          <small>{!matched?p.reserve<0?'Short of target':'Check constraints':blocked?'Trial only · review':'Minimum spare gap'}</small>
         </button>
       })}</div>
@@ -255,7 +255,7 @@ export function DeriveStays(){
      <div className="deriveDims"><span>A · Dropout <b>{length(hand.fromA)}</b> straight</span><span>Developed <b>{length(hand.length)}</b></span><span>B · {end} <b>{length(hand.fromB)}</b> straight</span></div>
       <table className="table deriveGaps" aria-label={handName(hand.id)+' stay clearance in '+unitName(u)}><thead><tr><th>Clearance · {u}</th><th>Current</th><th>Target</th><th>Proposed</th><th>From A</th></tr></thead>
      <tbody>{gaps.map(g=><tr key={gapKey(g)}><td>{name(g)} <span>{label(g)}</span></td>
-      <td>{original(g)?fmtU(original(g)!.gap,u,2):'Held'}</td><td>{fmtU(g.goal,u,2)}</td><td className={g.gap<g.goal-.00001?'short':''}>{fmtU(g.gap,u,2)}</td><td>{fmtU(g.station,u,1)}</td></tr>)}</tbody></table>
+      <td>{original(g)?fmtU(original(g)!.gap,u,digits):'Held'}</td><td>{fmtU(g.goal,u,digits)}</td><td className={g.gap<g.goal-.00001?'short':''}>{fmtU(g.gap,u,digits)}</td><td>{fmtU(g.station,u,digits)}</td></tr>)}</tbody></table>
       {!reason&&valid&&<Run hand={hand} die={die} end={end}/>}
      <small>{result.note} Excludes yoke body clearance, chain, tread, frame flex and fixture interference.</small>
    </>}

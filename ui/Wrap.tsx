@@ -21,7 +21,7 @@ export function WrapControls({cut}:{cut:CutView}){
    <Stat label="Notch depth" n={p.issue?'—':p.hi-p.lo} d={2}/>
    {continuous(cut.pats,cut.tube)?<Stat label="One piece · tip length" n={finishedLength(cut.tube,cut.pats)} d={2}/>:<><Stat label={back<0?'Back beyond joint':'Back from joint'} n={issue?'—':Math.abs(back)} d={2}/>
    <Stat label="Back from tip" n={issue?'—':back-p.lo} d={2}/></>}
-   {!issue&&land<36.999&&<Hint>Back shortened to {fmtU(land,prefs.unit,2)} {prefs.unit} of grip to stay before the next bend or profile change.</Hint>}
+   {!issue&&land<36.999&&<Hint>Back shortened to {fmtU(land,prefs.unit,prefs.digits)} {prefs.unit} of grip to stay before the next bend or profile change.</Hint>}
    {!issue&&p.approximation&&<Hint warning>Changing oval. The paper outline is approximate. The 3D guide follows both dimensions.</Hint>}
    {issue?<Hint warning>{issue}</Hint>:<Hint>Keep the printed side out. {p.id.startsWith('fb')?'Align both blue edges at the single stripe. '+bladeRib(p.end):`Align both blue edges at the single ${stripeWord(p.id)} stripe and match the double mark to ${doubleWord(p.id)}.`}</Hint>}
   </Section>
@@ -51,7 +51,7 @@ export function FullWrapControls({d}:{d:Development}){
  </>
 }
 export function Wrap({cut,dev}:{cut:CutView,dev:Development|null}){
- const {doc,prefs:{unit}}=useV(),{pats,tube,selected:p}=cut
+ const {doc,prefs:{unit,digits}}=useV(),{pats,tube,selected:p}=cut
  const [factor,zoom]=useState(1)
  const [id,set]=useState('')
  const selected=dev?.marks.find(p=>p.name===id)??dev?.marks.find(p=>Math.abs(Math.sin(p.cw*Math.PI/180))>.1)??dev?.marks[0]
@@ -78,11 +78,11 @@ export function Wrap({cut,dev}:{cut:CutView,dev:Development|null}){
    </div>
    {pats.filter(wrapIssue).map(q=><Hint key={q.end} warning>End {q.end} excluded. {wrapIssue(q)}</Hint>)}
    {dev?<FullKey d={dev} active={selected?.name} pick={set}/>:<div className="shopcard axisNote"><ArrowRightLeft size={17}/><span>Cut along the contour. The numbered end on the paper must point toward the matching joint on the bike.</span>
-    {good.length===2&&<div className="axisRead">Finished tip to tip <b>{fmtU(finishedLength(tube,pats),unit,2)} {unit}</b></div>}</div>}
+    {good.length===2&&<div className="axisRead">Finished tip to tip <b>{fmtU(finishedLength(tube,pats),unit,digits)} {unit}</b></div>}</div>}
  </>
 }
 function FullKey({d,active,pick}:{d:Development,active?:string,pick:(n:string)=>void}){
- const {unit}=useV().prefs,length=(n:number)=>fmtU(n,unit,2)
+ const {unit,digits}=useV().prefs,length=(n:number)=>fmtU(n,unit,digits)
  const reg=registration(d,d.marks.find(m=>m.name===active))
  return <div className="shopcard fullKey">
    <div className="fullEnds"><strong>A · {d.start.name}</strong><span/><b>{length(d.span)} {unit}</b><span/><strong>{d.finish.name} · B</strong></div>

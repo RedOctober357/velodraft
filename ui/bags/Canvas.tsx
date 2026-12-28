@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {Maximize2,Minus,Plus,Ruler} from 'lucide-react'
+import {useV} from '../studio'
 import {IconButton} from '../Controls'
 import type {Scene,V,Unit} from '../types'
 import {firstPrefs} from '../types'
@@ -65,6 +66,7 @@ function presetAxis(scene:Scene,q:Bag){
 // Preserve the user's zoom and pan during every drag and while editing
 // coordinates. A new fit is requested separately, never per solver frame.
 export function BagCanvas(props:Props){
+ const digits=useV().prefs.digits
  const {scene,index,q,pose,ed,focus,tool,snap,units:u,shape,ready,issue,update,pick,setTool}=props
  const {el,w,h}=useBox()
  const canvas=useRef<SVGSVGElement>(null)
@@ -237,7 +239,7 @@ export function BagCanvas(props:Props){
     const length=measure?measure.length:!a[j].curve?dist(toV(a[j]),toV(a[k])):0
     const middle=project(straight?mid(measure.a,measure.b):curveAt(a,j))
     const normal=unit(perp(sub(visual[k],visual[j])))
-    const label=fmtU(length,u)+' '+u,span=label.length*6.5+10
+    const label=fmtU(length,u,digits)+' '+u,span=label.length*6.5+10
     const offset=8+Math.abs(normal.x)*span/2+Math.abs(normal.y)*9
     const pos=add(middle,mul(normal,dot(normal,sub(middle,center))>=0?offset:-offset))
     const crowded=visual.some(p=>Math.abs(p.x-pos.x)<span/2+10&&Math.abs(p.y-pos.y)<19)
@@ -320,9 +322,9 @@ export function BagCanvas(props:Props){
       {editable&&<IconButton icon={Ruler} title="Show edge lengths" active={lengths} aria-pressed={lengths} onClick={()=>measure(!lengths)}/>}
     </div>
     {editable?<div className="bagStatusHelp">
-       {cursor?.name?<span className="snapped">{cursor.name}{cursor.source?' · '+fmtU(q!.gap,u)+' '+u:''}</span>:
+       {cursor?.name?<span className="snapped">{cursor.name}{cursor.source?' · '+fmtU(q!.gap,u,digits)+' '+u:''}</span>:
          <span>{sketching?'Click to place':tool==='move'?'Drag to move':'Drag a point'} · Shift + drag to pan</span>}
-       {cursor&&<span>X {fmtU(cursor.local.x,u)} · Y {fmtU(cursor.local.y,u)} {u}</span>}
+       {cursor&&<span>X {fmtU(cursor.local.x,u,digits)} · Y {fmtU(cursor.local.y,u,digits)} {u}</span>}
     </div>:q?.enabled&&!drawnBag(q)&&q.kind!=='full'&&!!plan?.outline.length&&<div className="bagStatusHelp"><span>{q.kind==='bar'?'Drag up or down':'Drag along the '+(q.kind==='saddle'?'saddle':'top tube')+' to move'}</span></div>}
  </div>
 }

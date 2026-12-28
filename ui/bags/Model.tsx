@@ -28,7 +28,7 @@ function framing(scene:Scene,plan:BagPlan,travel:number,angle:number){
 }
 
 export function BagModel({scene,focus,pose,i}:{scene:Scene,focus?:BagPlan,pose:'orbit'|'top',i:number}){
- const unit=useV().prefs.unit
+ const {unit,digits}=useV().prefs
  const {g}=scene.doc.design
  const revision=useBagTextures(scene)
  const [angle,turn]=useState(0),[stroke,compress]=useState<number>()
@@ -40,7 +40,7 @@ export function BagModel({scene,focus,pose,i}:{scene:Scene,focus?:BagPlan,pose:'
     <Viewer parts={parts} camera={camera} ground={false} orientation={pose+(focus?'-'+i:'-all')} label="Bag preview"/>
     <div className="bagMotion">
       <label>Steer <input aria-label="Bag preview steering" type="range" min={-90} max={90} value={angle} onChange={e=>turn(+e.target.value)}/><b>{Math.abs(angle)}°{angle<0?' L':angle>0?' R':''}</b></label>
-      {g.forkType==='suspension'&&<label>Compression <input aria-label="Bag preview fork compression" type="range" min={0} max={g.travel} value={travel} onChange={e=>compress(+e.target.value)}/><b>{compactU(travel,unit)} {unit}</b></label>}
+      {g.forkType==='suspension'&&<label>Compression <input aria-label="Bag preview fork compression" type="range" min={0} max={g.travel} value={travel} onChange={e=>compress(+e.target.value)}/><b>{compactU(travel,unit,digits)} {unit}</b></label>}
       <IconButton title="Reset steering and compression" icon={RotateCcw} size={14} onClick={()=>{turn(0);compress(undefined)}}/>
     </div>
  </div>

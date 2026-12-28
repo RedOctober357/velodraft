@@ -1,7 +1,7 @@
 import React,{useRef,useState,useLayoutEffect,useEffect,useMemo} from 'react'
 import {ChevronDown,Move,MousePointer2,Ruler,Scan,Minus,Plus,Maximize,Layers,Undo2,Grid2x2,Focus,PenLine,Eye,Columns2,GitCompare,Box,ArrowRightLeft,ArrowUpRight,Check,Camera,Move3D,Crosshair,Frame,Component,ChevronRight,Settings2,PanelLeftOpen,SlidersHorizontal} from 'lucide-react'
 import {Scene,V,Prefs,ViewMode,DimKey,NumberKey,Key,Mark,Layers as LayerValues} from './types'
-import {pt,off,mid,mul,sub,add,angle,len,unit,perp,dist,clamp,compact,fmt,fmtU,rot,linePath,polar,O,xy} from './math'
+import {pt,off,mid,mul,sub,add,angle,len,unit,perp,dist,clamp,compact,compactU,fmt,fmtU,rot,linePath,polar,O,xy} from './math'
 import {align} from './riding'
 import {motionScene} from './linkage/model'
 import {Bike} from './Bike'
@@ -100,7 +100,8 @@ export function Canvas(){
     let next=clamp(z*k,.28,16),f=next/z
     move(pt(pan.x*f+(x-w/2)*(1-f),pan.y*f+(y-h/2-3)*(1-f)));setZoom(next)
  }
- const mmStep=Math.pow(10,Math.round(Math.log10(120/scale)))
+ const unitScale=prefs.unit==='in'?25.4:1
+ const mmStep=unitScale*Math.pow(10,Math.round(Math.log10(120/scale/unitScale)))
  const ruler=[.5,1,2,5].map(n=>n*mmStep).find(n=>n*scale>=68)||mmStep
  const step=25*scale*(scale<.42?2:scale>1.4?.25:1)
  const front=p[sim+'Axle']??p.front
@@ -220,14 +221,14 @@ export function Canvas(){
     </>:<p>Calculated from the frame and component settings.</p>}
     <button className="textlink" onClick={()=>setEdit(undefined)}>Done</button>
   </div>}
-  <div className="scaleWidget"><div className="axis"><i/>X<span>Y</span></div><div><span>{fmtU(ruler,prefs.unit,0)} {prefs.unit}</span><div className="rulebar" style={{width:ruler*scale}}/></div></div>
+  <div className="scaleWidget"><div className="axis"><i/>X<span>Y</span></div><div><span>{compactU(ruler,prefs.unit,4)} {prefs.unit}</span><div className="rulebar" style={{width:ruler*scale}}/></div></div>
   <div className="cvtools bottom">
    <IconButton icon={Minus} title="Zoom out" onClick={()=>zoom(.8)}/>
    <button className="percent" onClick={v.fit}>{Math.round(z*100)}%</button>
    <IconButton icon={Plus} title="Zoom in" onClick={()=>zoom(1.25)}/>
    <div className="rule"/><IconButton icon={Scan} title="Fit drawing (F)" onClick={v.fit}/>
   </div>
-  {isMark?<div className="canvasnote">{toolNames[tool]} · {vertex?'Pick the last point':start?tool==='angle'?'Pick the vertex':'Pick the next point':'Pick a start point'} · Esc to finish</div>:!atDesign||!!doc.design.linkage?<div className="canvasnote">{sim==='unloaded'?'Topped out':sim==='sagged'?'At sag':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmtU(m[sim+'BbHeight'],prefs.unit)} {prefs.unit}</div>:null}
+  {isMark?<div className="canvasnote">{toolNames[tool]} · {vertex?'Pick the last point':start?tool==='angle'?'Pick the vertex':'Pick the next point':'Pick a start point'} · Esc to finish</div>:!atDesign||!!doc.design.linkage?<div className="canvasnote">{sim==='unloaded'?'Topped out':sim==='sagged'?'At sag':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmtU(m[sim+'BbHeight'],prefs.unit,prefs.digits)} {prefs.unit}</div>:null}
  </div>
 }
 

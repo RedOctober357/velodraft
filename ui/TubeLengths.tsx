@@ -13,8 +13,8 @@ import {LengthRow,tubeLengths,armLengths,stripeLengths} from './lengths'
 import './lengths.css'
 
 function useLengths(){
- const u=useV().prefs.unit
- return {u,mm:(v:number|null)=>v==null?'—':fmtU(v,u,2)}
+ const {unit:u,digits}=useV().prefs
+ return {u,mm:(v:number|null)=>v==null?'—':fmtU(v,u,digits)}
 }
 export function LengthLink({id,summary=false}:{id:string,summary?:boolean}){
  const {u,mm}=useLengths()

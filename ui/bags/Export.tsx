@@ -2,7 +2,7 @@ import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {ChevronLeft,ChevronRight,Download,Eye,LockKeyhole,X,ZoomIn,ZoomOut} from 'lucide-react'
 import type {Scene,Print,Unit} from '../types'
-import {compactU} from '../math'
+import {compactU,displayDigits,fmtU} from '../math'
 import {useV} from '../studio'
 import {Button,Hint,IconButton,Segment,Select,Switch} from '../Controls'
 import {saveOutput,errorText} from '../bridge'
@@ -10,7 +10,7 @@ import {bagGlb} from './geometry'
 import {panelProof} from './finish'
 import {bagShape,placementName} from '../output/bagShape'
 import {bagFile,bagFormats,defaults,formats,selectedFormats,proofPages,stepRequest,type BagFormat,type BagOptions} from '../output/bagPackage'
-import {bagSheets,type BagContext} from '../print/bags'
+import {bagSheets,bagRounding,type BagContext} from '../print/bags'
 import type {Sheet} from '../print/draft'
 import {SheetPreview} from '../print/svg'
 import './Export.css'
@@ -49,6 +49,8 @@ function Preview({scene,i,pages,unit,close}:{scene:Scene,i:number,pages:Page[],u
  const [index,pick]=useState(0),[zoom,zoomTo]=useState(1)
  const n=Math.min(index,pages.length-1),{sheet,proof}=pages[n]
  const paperUnit=sheet.tile?'mm':unit
+ // A coarse maker label setting must never turn Letter into 9 × 11 in.
+ const paperSize=[sheet.w,sheet.h].map(n=>compactU(n,paperUnit,paperUnit==='in'?3:1)).join(' × ')
  useLayoutEffect(()=>{
    const d=dialog.current!,prior=document.activeElement
    d.showModal()
@@ -78,7 +80,7 @@ function Preview({scene,i,pages,unit,close}:{scene:Scene,i:number,pages:Page[],u
        {proof&&<Proof key={proof.face} scene={scene} i={i} proof={proof}/>}
      </div>
    </div>
-   <footer><b>Paper · {compactU(sheet.w,paperUnit,1)} × {compactU(sheet.h,paperUnit,1)} {paperUnit}</b>
+   <footer><b>Paper · {paperSize} {paperUnit}</b>
      {sheet.tile?'Print at 100% and verify the 100 mm scale before use.':'Finished dimensions. Add sewing allowances separately.'}</footer>
  </dialog>,document.querySelector('.app')??document.body)
 }
@@ -94,7 +96,7 @@ function ExportBody({scene,i,ready}:Props){
  const pair=q?.kind==='fork'&&q.side==='both'
  const [paper,paperTo]=useState<Print['paper']>(v.prefs.print.paper)
  const [settings,change]=useState<BagOptions>({...defaults,side:q?.kind==='fork'?q.side:undefined})
- const o=useMemo(()=>({...settings,unit:settings.unit??v.prefs.unit}),[settings,v.prefs.unit])
+ const o=useMemo(()=>({...settings,unit:settings.unit??v.prefs.unit,digits:displayDigits(settings.digits??v.prefs.digits)}),[settings,v.prefs.unit,v.prefs.digits])
  const [preview,show]=useState(false),[progress,tell]=useState(''),[error,warn]=useState('')
  const active=useRef<AbortController|undefined>(undefined)
  const lastPlan=useRef(plan)
@@ -142,6 +144,7 @@ function ExportBody({scene,i,ready}:Props){
  const {body,pages,maker,tiles,message}=result
  const kind=o.kind,isZip=kind==='zip'
  const unit=has('maker')?o.unit:v.prefs.unit
+ const digits=has('maker')?o.digits:displayDigits(v.prefs.digits)
  const guides=isZip&&(has('dxf')||has('svg'))&&!!(plan?.zippers??q?.zippers)?.length
  return <div className="bagExport">
    <div className="bagSendBar">
@@ -159,7 +162,7 @@ function ExportBody({scene,i,ready}:Props){
    <fieldset disabled={busy}>
      {pair&&<Segment label="Fork bags to export" value={o.side||'both'} options={[['left','Left'],['right','Right'],['both','Pair']]} onChange={side=>set({side})}/>}
      {body&&<p className="bagGuide bagSendDims">
-       {q.kind==='fork'?placementName(body.poses):'Selected bag'} · {[body.bounds.w,body.bounds.h,body.width].map(n=>compactU(n,unit,1)).join(' × ')} {unit}
+       {q.kind==='fork'?placementName(body.poses):'Selected bag'} · {[body.bounds.w,body.bounds.h,body.width].map(n=>fmtU(n,unit,digits)).join(' × ')} {unit}
      </p>}
      <div className="bagFieldGroup">
        <Segment label="Bag export" value={isZip?'zip':'single'} options={[['zip','Maker ZIP'],['single','Single file']]}
@@ -176,9 +179,13 @@ function ExportBody({scene,i,ready}:Props){
        </>}
        {!selected.length&&<Hint>Choose at least one file.</Hint>}
        {pdf&&<Select inline label="Paper" value={paper} set={k=>paperTo(k as Print['paper'])} options={['Letter','A4','Tabloid','A3',['Roll','Roll · fit template']]}/>}
-       {has('maker')&&<div className="bagMakerUnits"><span>Maker PDF units</span>
-         <Segment label="Maker PDF units" value={o.unit} options={[['mm','mm'],['in','in']]} onChange={unit=>set({unit})}/>
-       </div>}
+       {has('maker')&&<>
+         <div className="bagMakerUnits"><span>Maker PDF units</span>
+           <Segment label="Maker PDF units" value={o.unit} options={[['mm','mm'],['in','in']]} onChange={unit=>set({unit})}/>
+         </div>
+         <Select inline label="Decimal places" aria="Maker decimal places" value={String(o.digits)} options={['0','1','2','3','4']} set={n=>set({digits:+n})}/>
+         <p className="bagGuide">{bagRounding(o.unit,o.digits)}. CAD outlines keep full precision.</p>
+       </>}
        {pdf&&pages&&<p className="bagGuide">{[maker?maker+' maker '+(maker===1?'page':'pages'):'',tiles?tiles+' fit '+(tiles===1?'sheet':'sheets'):''].filter(Boolean).join(' · ')}
          {tiles?' · Print at 100%':''}</p>}
      </div>

@@ -3,7 +3,7 @@
 import type {BagPlan,BagPose,BagSegment,BagSide} from '../bagModel'
 import {bagName,drawnBag} from '../bagModel'
 import type {V,Unit} from '../types'
-import {add,sub,mul,pt,mid,dist,off,dot,xy,compact,compactU} from '../math'
+import {add,sub,mul,pt,mid,dist,off,dot,xy,compact,fmtU} from '../math'
 
 export type BagShape={
  name:string,width:number,area:number,perimeter:number,
@@ -24,8 +24,8 @@ export function panelLocal(pose:BagPose,p:V){
 export const bagCad=(v:V)=>pt(v.x,-v.z,v.y)
 export const sideLabel=(side:BagPose['side'])=>side==='left'?'Left':side==='right'?'Right':'Center'
 export const placementName=(a:BagPose[])=>a.length===2?'Left + right':sideLabel(a[0].side)
-export const bagAxes=(q:BagPlan['spec'],unit:Unit='mm')=>q.kind==='handlebar'?'Front view · X to your right, Y up from the bar center. Depth runs forward. Bar gap '+compactU(q.gap,unit)+' '+unit+'.':
- q.kind==='fork'?'Axle plane · X along panel, Y up the fork. Face '+compact(Math.abs(q.angle||0))+'° '+((q.angle||0)<0?'rearward':'forward')+' from outboard. Blade gap '+compactU(q.gap,unit)+' '+unit+'.':
+export const bagAxes=(q:BagPlan['spec'],unit:Unit='mm',digits=2)=>q.kind==='handlebar'?'Front view · X to your right, Y up from the bar center. Depth runs forward. Bar gap '+fmtU(q.gap,unit,digits)+' '+unit+'.':
+ q.kind==='fork'?'Axle plane · X along panel, Y up the fork. Face '+compact(Math.abs(q.angle||0))+'° '+((q.angle||0)<0?'rearward':'forward')+' from outboard. Blade gap '+fmtU(q.gap,unit,digits)+' '+unit+'.':
  'Drive side · X forward, Y up from the BB center. Width runs across the bike.'
 
 export function alongEdge(s:BagSegment,t:number){

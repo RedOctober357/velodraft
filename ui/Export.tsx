@@ -20,6 +20,7 @@ import {rpc,saveOutput,errorText,guideFiles} from './bridge'
 import {pdfFile} from './print/pdf'
 import {sheetSvg,SheetPreview} from './print/svg'
 import {bagTitle} from './bagModel'
+import {bagRounding} from './print/bags'
 import {produce,Layout,jobs,Job,eligible,gather,needsNotch,Batch} from './print/book'
 import {StayPair,trialStation,stationMax} from './rear'
 import {tileLabel} from './print/tile'
@@ -110,7 +111,7 @@ export function Export(){
  const [opt,change]=useState<Layout>({kind:first,armMode:first==='Arms'&&tubePick==='guides'?'guides':undefined,armPick:first==='Arms'?expectedId:undefined,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:first==='Pack'&&tubePick==='rockers'?rockerJob:first==='Pack'&&tubePick==='fork'?forkJob:first==='Pack'&&tubePick==='stay'?stayJob:first==='Pack'&&tubePick==='mill'?millJob:{...packDefault,...prefs.packet},id:first==='Pack'?v.notch:tubePick||pick(first),mode:'both',end:wrapEnd??v.end,record:true,onlyRecord:false,both:!wrapEnd,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  // Saving a named preset changes preferences without changing any sheets.
- const ctx=useMemo<Batch>(()=>({...v.data,shop,print,motion,rack:prefs.stockRack,bagUnit:prefs.unit,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,motion,prefs.stockRack,prefs.unit,pats,runs,cuts])
+ const ctx=useMemo<Batch>(()=>({...v.data,shop,print,motion,rack:prefs.stockRack,bagUnit:prefs.unit,bagDigits:prefs.digits,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,motion,prefs.stockRack,prefs.unit,prefs.digits,pats,runs,cuts])
  const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
  const pair=opt.pair??activePair
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
@@ -283,7 +284,7 @@ export function Export(){
      {kind==='Bags'&&<>
        <Select aria="Bags to print" value={opt.bagId??'all'} options={[[ 'all','All enabled bags'],...s.bags.flatMap((p,i)=>p.spec.enabled?[[String(i+1),(i+1)+' · '+bagTitle(p.spec)] as const]:[])]} set={bagId=>set({bagId})}/>
        <Select aria="Bag pages" value={opt.bagMode??'maker'} options={[[ 'maker','Maker drawings'],['template','Full-size templates'],['both','Drawings and templates']]} set={n=>set({bagMode:n as Layout['bagMode']})}/>
-       <Hint>Maker dimensions in {prefs.unit}. The 1:1 template uses a 100 mm scale check. Add sewing allowances separately. Use the bag designer for artwork proofs and individual CAD files.</Hint>
+       <Hint>{opt.bagMode!=='template'&&bagRounding(prefs.unit,prefs.digits)+'. '}The 1:1 template uses a 100 mm scale check. Add sewing allowances separately. Use the bag designer for artwork proofs and full-precision CAD outlines.</Hint>
      </>}
      {kind==='Cables'&&<Hint>One route per sheet, including suggested runs. Hidden and inactive runs are skipped. Actual tube marks are on the cable fitting schedule.</Hint>}
      {kind==='Bands'&&<Hint warning={s.routes.some(x=>x.spec.enabled&&!x.band)}>Bands cover straight, round sections only. Review the fitting schedule for held or omitted marks.</Hint>}

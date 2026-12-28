@@ -1,5 +1,6 @@
 import React,{useState} from 'react'
 import {ArrowRight,ChevronLeft,ChevronRight,CornerDownLeft,FlipHorizontal,Move,MousePointer2,PenLine,Plus,Trash2} from 'lucide-react'
+import {useV} from '../studio'
 import {Button,IconButton,NumberBox,Select,Segment,Switch,Hint} from '../Controls'
 import type {Scene,Unit} from '../types'
 import type {Bag,BagPlan,BagPoint} from '../bagModel'
@@ -52,6 +53,7 @@ function Weight({q,update,plan,ready}:Pick<Fields,'q'|'update'|'plan'|'ready'>){
 }
 export function Dimensions(props:Fields&{mirror:boolean}){
  const {q,update,u,plan,ready,mirror}=props
+ const digits=useV().prefs.digits
  const bar=q.kind==='bar',full=q.kind==='full',saddle=q.kind==='saddle'
  const points=q.points??[],size=limits(points)
  const field=(k:'width'|'length'|'depth'|'offset'|'gap',label:string,min:number,max:number)=>
@@ -71,9 +73,9 @@ export function Dimensions(props:Fields&{mirror:boolean}){
         {mirror&&<p className="bagGuide">Center X stays on the stem while symmetry is on.</p>}
      </div>}
      {!!plan?.path?.length&&ready&&<details className="bagSegments">
-       <summary>Edge lengths · {fmtU(plan.perimeter??0,u,2)} {u} total</summary>
+       <summary>Edge lengths · {fmtU(plan.perimeter??0,u,digits)} {u} total</summary>
        {plan.path.map((s,j)=><div key={j}><span>{s.kind==='arc'?'Corner '+(s.i+1):(s.i+1)+' → '+(after(points,s.i)+1)+' · '+s.kind}</span>
-         <b>{fmtU(s.length,u,2)} {u}</b></div>)}
+         <b>{fmtU(s.length,u,digits)} {u}</b></div>)}
      </details>}
    </>:<>
      <span className="bagGroupHead">{bagName[q.kind]}</span>
@@ -100,6 +102,7 @@ function Entry({ed,u}:{ed:PointEditor,u:Unit}){
 }
 
 function PointFields({ed,u,plan,ready}:{ed:PointEditor,u:Unit,plan?:BagPlan,ready:boolean}){
+ const digits=useV().prefs.digits
  const {a,i,n,pick,open,mirror}=ed
  const p=a[i],hasEdge=i<n-1||!open
  const roundable=canRound(a,i)&&n>2
@@ -129,7 +132,7 @@ function PointFields({ed,u,plan,ready}:{ed:PointEditor,u:Unit,plan?:BagPlan,read
     {!roundable&&n>2&&<p className="bagGuide">Radii need straight edges on both sides.</p>}
     {hasEdge&&<>
       <div className="bagEdgeLabel"><b>Edge {i+1} → {after(a,i)+1}</b>
-         {edge&&<span>{fmtU(edge.length,u,2)} {u}</span>}
+         {edge&&<span>{fmtU(edge.length,u,digits)} {u}</span>}
       </div>
       <Segment label="Edge type" value={p.curve?'curve':'line'} options={[['line','Straight'],['curve','Freeform']]} onChange={s=>{
          if((s==='curve')!==!!p.curve)ed.set({curve:s==='curve'?curveDefault(a,i):undefined})
