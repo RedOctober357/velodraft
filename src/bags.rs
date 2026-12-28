@@ -1,6 +1,11 @@
-//! Strap-mounted bags. The side outline follows the solved tube skins. Its
-//! extrusion gives an external volume estimate, before seams or compression.
-//! It is not a sewing pattern. Bags never create holes, bosses or post stops.
+//! Bag layout, fit and fabric estimates. Drawn panels keep an analytic
+//! boundary alongside a sampled contour. Volume is an external estimate,
+//! before seams and compression. No layout creates holes or bosses.
+mod fit;
+pub mod fixings;
+mod place;
+mod profile;
+mod schema;
 use crate::{
     form::at_d,
     linkage,
@@ -8,139 +13,36 @@ use crate::{
     model::{Design, Member, Solved},
     mounts::Envelope,
 };
-use serde::{Deserialize, Serialize};
+pub use fixings::{Tie, preview};
+pub use place::{Pose, PoseSide, bar_path, bar_station, fork_leg, fork_station};
+pub use profile::{Segment, SegmentKind};
+pub use schema::*;
+use serde::Serialize;
 use std::f64::consts::PI;
 
 const EPS: f64 = 1e-6;
 
-#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-pub enum Kind {
-    Full,
-    #[default]
-    Partial,
-    Top,
-    Bar,
-    Saddle,
-}
-
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(try_from = "Input")]
-pub struct Bag {
-    pub kind: Kind,
-    pub enabled: bool,
-    /// Lateral width, or the end-to-end span of a handlebar roll.
-    pub width: f64,
-    pub length: f64,
-    /// Depth normal to the top tube, or the diameter of a roll.
-    pub depth: f64,
-    /// Developed distance back from the head joint, drop below the bar
-    /// (positive down), or rearward distance along the saddle tilt datum.
-    pub offset: f64,
-    pub gap: f64,
-    pub grams: f64,
-}
-
-impl Default for Bag {
-    fn default() -> Self {
-        Self::preset(Kind::Partial)
-    }
-}
-
-impl Bag {
-    pub fn preset(kind: Kind) -> Self {
-        let (width, length, depth, offset, gap) = match kind {
-            Kind::Full => (55., 400., 110., 0., 8.),
-            Kind::Partial => (55., 400., 110., 35., 8.),
-            Kind::Top => (55., 215., 92., 45., 5.),
-            Kind::Bar => (410., 155., 155., 45., 10.),
-            Kind::Saddle => (120., 235., 105., 35., 10.),
-        };
-        Self {
-            kind,
-            enabled: true,
-            width,
-            length,
-            depth,
-            offset,
-            gap,
-            grams: 0.,
-        }
-    }
-    fn check(&self) -> Result<(), String> {
-        let bar = self.kind == Kind::Bar;
-        let (low, high) = if bar { (-500., 500.) } else { (0., 2000.) };
-        for (label, value, min, max) in [
-            ("width", self.width, 10., 1000.),
-            ("length", self.length, 10., 2000.),
-            ("depth", self.depth, 10., 1000.),
-            ("offset", self.offset, low, high),
-            ("gap", self.gap, 0., 200.),
-            ("mass", self.grams, 0., 50000.),
-        ] {
-            if !(min..=max).contains(&value) {
-                let u = if label == "mass" { "g" } else { "mm" };
-                return Err(format!("Enter a bag {label} between {min} and {max} {u}."));
-            }
-        }
-        Ok(())
-    }
-}
-
-// Fill omitted dimensions from the chosen style for edits from the AI tools.
-#[derive(Default, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-struct Input {
-    kind: Kind,
-    enabled: Option<bool>,
-    width: Option<f64>,
-    length: Option<f64>,
-    depth: Option<f64>,
-    offset: Option<f64>,
-    gap: Option<f64>,
-    grams: Option<f64>,
-}
-
-impl TryFrom<Input> for Bag {
-    type Error = String;
-    fn try_from(v: Input) -> Result<Self, String> {
-        let b = Self::preset(v.kind);
-        let bag = Self {
-            enabled: v.enabled.unwrap_or(b.enabled),
-            width: v.width.unwrap_or(b.width),
-            length: v.length.unwrap_or(b.length),
-            depth: v.depth.unwrap_or(b.depth),
-            offset: v.offset.unwrap_or(b.offset),
-            gap: v.gap.unwrap_or(b.gap),
-            grams: v.grams.unwrap_or(b.grams),
-            ..b
-        };
-        bag.check()?;
-        Ok(bag)
-    }
-}
-
-pub fn validate(d: &Design) -> Result<(), String> {
-    if d.bags.len() > 12 {
-        return Err("Use at most 12 bags.".into());
-    }
-    for b in &d.bags {
-        b.check()?
-    }
-    Ok(())
-}
-
-pub fn grams(d: &Design) -> f64 {
-    d.bags.iter().filter(|b| b.enabled).map(|b| b.grams).sum()
-}
-
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Default)]
+#[serde(rename_all = "camelCase")]
 pub struct Plan {
     pub spec: Bag,
     /// Complete counterclockwise boundary, in frame coordinates. No
     /// duplicated closing vertex. A held layout has no outline.
     pub outline: Vec<V>,
     pub anchors: Vec<V>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub ties: Vec<Tie>,
+    /// CCW local panel contour without a duplicated closing vertex.
+    pub profile: Vec<V>,
+    /// Click-order, including rounded corners before their outgoing edges.
+    pub path: Vec<Segment>,
+    pub poses: Vec<Pose>,
+    /// Per item, in mm², mm, g respectively.
+    pub area: f64,
+    pub perimeter: f64,
+    pub fabric_grams: f64,
+    /// All items, honoring an explicit entered weight before fabric.
+    pub total_grams: f64,
     pub length: f64,
     pub depth: f64,
     pub liters: f64,
@@ -255,12 +157,20 @@ fn simple(p: &[V]) -> bool {
     if p.len() < 3 || area(p) < 1. || p.iter().any(|v| !v.finite()) {
         return false;
     }
-    for (i, (a, b)) in edges(p).enumerate() {
+    // A rounded panel can have hundreds of display samples. Sweep by
+    // minimum abscissa so only segments with overlapping X ranges need
+    // a geometric test, including the first/last pair wrapped at closure.
+    let mut order = edges(p).enumerate().collect::<Vec<_>>();
+    order.sort_unstable_by(|(_, (a, b)), (_, (c, d))| a.x.min(b.x).total_cmp(&c.x.min(d.x)));
+    for (k, &(i, (a, b))) in order.iter().enumerate() {
         if a.distance(b) < EPS {
             return false;
         }
-        for (j, (c, d)) in edges(p).enumerate().skip(i + 2) {
-            if i == 0 && j + 1 == p.len() {
+        for &(j, (c, d)) in &order[k + 1..] {
+            if c.x.min(d.x) > a.x.max(b.x) + EPS {
+                break;
+            }
+            if i.abs_diff(j) == 1 || i.abs_diff(j) == p.len() - 1 {
                 continue;
             }
             if closer(a, b, c, d, EPS) < EPS {
@@ -527,6 +437,7 @@ fn outline(d: &Design, s: &Solved, b: &Bag, warnings: &mut Vec<String>) -> Fit<S
     let g = &d.g;
     match b.kind {
         Kind::Full | Kind::Partial | Kind::Top => frame(d, s, b, warnings),
+        Kind::Custom | Kind::Handlebar | Kind::Fork => Err("Draw a closed panel first."),
         Kind::Bar => {
             let bar = s.p["bar"];
             let flat = matches!(g.bar_style.as_str(), "flat" | "bmx");
@@ -597,13 +508,17 @@ fn row_box(e: &Envelope, extract: f64) -> [V; 4] {
     [start + n, start - n, end - n, end + n]
 }
 
-/// Gap to a load and its straight removal path, both in the side view.
+/// Static gap to a load and its straight removal path, with lateral depth.
 /// The placement search holds the fabric outline fixed while moving a row.
 pub fn cargo_gap(plan: &Plan, env: &Envelope, extract: f64) -> Option<f64> {
     if !plan.spec.enabled || plan.outline.is_empty() {
         return None;
     }
-    Some(polygons(&plan.outline, &row_box(env, extract)))
+    let path = row_box(env, extract);
+    if !matches!(plan.spec.kind, Kind::Fork | Kind::Handlebar) && env.start.z.abs() < EPS {
+        return Some(polygons(&plan.outline, &path));
+    }
+    Some(fit::box_gap(plan, &path, env.width, env.start.z))
 }
 
 struct Sample {
@@ -653,9 +568,9 @@ impl Limit {
 // retain their measured lateral reach and mounting orientation.
 fn motion_gaps(
     path: &[V],
-    width: f64,
+    (z_lo, z_hi): (f64, f64),
     steps: &[Sample],
-    rear_dia: f64,
+    (rear_dia, rear_width): (f64, f64),
     drop: V,
 ) -> Vec<(String, f64)> {
     let names = [
@@ -669,14 +584,21 @@ fn motion_gaps(
         gap: f64::INFINITY,
         step: 0,
     }; 5];
-    let half = width / 2.;
+    let tire_offset = (z_lo.max(-z_hi) - rear_width / 2.).max(0.);
     let (low_x, high_x) = span(path, xy(1., 0.));
     let (low_y, high_y) = span(path, xy(0., 1.));
     for (i, row) in steps.iter().enumerate() {
-        limits[3].reduce(to_segment(path, row.rear, row.rear) - rear_dia / 2., i);
+        limits[3].reduce(
+            (to_segment(path, row.rear, row.rear) - rear_dia / 2.)
+                .max(0.)
+                .hypot(tire_offset),
+            i,
+        );
         if drop.len() > EPS {
             limits[4].reduce(
-                to_segment(path, row.rear, row.rear - drop) - rear_dia / 2.,
+                (to_segment(path, row.rear, row.rear - drop) - rear_dia / 2.)
+                    .max(0.)
+                    .hypot(tire_offset),
                 i,
             )
         }
@@ -687,7 +609,7 @@ fn motion_gaps(
                     break;
                 }
                 let (a, b) = (bar.start, bar.end);
-                let z = (a.z.min(b.z) - half).max(-half - a.z.max(b.z)).max(0.);
+                let z = (a.z.min(b.z) - z_hi).max(z_lo - a.z.max(b.z)).max(0.);
                 let max = limit.gap + bar.radius;
                 if z >= max
                     || a.x.min(b.x) >= high_x + max
@@ -704,7 +626,7 @@ fn motion_gaps(
             }
         }
         if let Some(r) = row.reservoir {
-            let z = (r.lo - half).max(-half - r.hi).max(0.);
+            let z = (r.lo - z_hi).max(z_lo - r.hi).max(0.);
             limits[2].reduce(polygons(path, &r.corners).hypot(z), i)
         }
     }
@@ -726,40 +648,70 @@ impl Plan {
     fn fit(d: &Design, s: &Solved, b: &Bag) -> Self {
         let mut p = Self {
             spec: b.clone(),
-            outline: vec![],
-            anchors: vec![],
-            length: 0.,
-            depth: 0.,
-            liters: 0.,
-            nearest: String::new(),
-            gap: None,
-            warnings: vec![],
+            ..Self::default()
         };
         if !b.enabled {
             return p;
         }
-        match outline(d, s, b, &mut p.warnings) {
-            Err(message) => p.warnings.push(message.into()),
-            Ok(mut shape) => {
-                if area(&shape.path) < 0. {
-                    shape.path.reverse()
-                }
-                if !simple(&shape.path) {
-                    p.warnings.push(NO_ROOM.into());
+        let quantity = b.quantity() as f64;
+        p.total_grams = b.grams * quantity;
+        if b.kind.drawn() {
+            let panel = match profile::solve(&b.points) {
+                Ok(v) => v,
+                Err(e) => {
+                    p.warnings.push(e);
                     return p;
                 }
-                let (x0, x1) = span(&shape.path, shape.axis);
-                let (y0, y1) = span(&shape.path, shape.axis.perp());
-                p.length = x1 - x0;
-                p.depth = y1 - y0;
-                let profile = if b.kind == Kind::Bar {
-                    PI * b.depth * b.depth / 4.
-                } else {
-                    area(&shape.path)
-                };
-                p.liters = profile * b.width / 1e6;
-                p.anchors = shape.anchors;
-                p.outline = shape.path;
+            };
+            p.path = panel.path;
+            p.area = panel.area;
+            p.perimeter = panel.perimeter;
+            p.profile = panel.profile;
+            let (x0, x1) = span(&p.profile, xy(1., 0.));
+            let (y0, y1) = span(&p.profile, xy(0., 1.));
+            p.length = x1 - x0;
+            p.depth = y1 - y0;
+            p.poses = place::poses(d, s, b, &p.profile, &mut p.warnings);
+            p.outline = place::silhouette(b, &p.profile, p.poses[0]);
+        } else {
+            let mut shape = match outline(d, s, b, &mut p.warnings) {
+                Ok(v) => v,
+                Err(message) => {
+                    p.warnings.push(message.into());
+                    return p;
+                }
+            };
+            if area(&shape.path) < 0. {
+                shape.path.reverse()
+            }
+            if !simple(&shape.path) {
+                p.warnings.push(NO_ROOM.into());
+                return p;
+            }
+            let (x0, x1) = span(&shape.path, shape.axis);
+            let (y0, y1) = span(&shape.path, shape.axis.perp());
+            p.length = x1 - x0;
+            p.depth = y1 - y0;
+            let roll = b.kind == Kind::Bar;
+            p.area = if roll {
+                PI * b.depth * b.depth / 4.
+            } else {
+                area(&shape.path)
+            };
+            p.path = profile::preset_path(&shape.path, roll);
+            p.perimeter = p.path.iter().map(|e| e.length).sum();
+            if b.attachments.is_none() {
+                p.anchors = shape.anchors
+            }
+            p.profile = shape.path.clone();
+            p.outline = shape.path;
+            p.poses.push(Pose::default());
+        }
+        p.liters = p.area * b.width * quantity / 1e6;
+        if let Some(f) = &b.finish {
+            p.fabric_grams = f.mass(p.area, p.perimeter, b.width);
+            if b.grams == 0. {
+                p.total_grams = p.fabric_grams * quantity
             }
         }
         p
@@ -769,88 +721,34 @@ impl Plan {
             return;
         }
         let gap = distance.max(0.);
-        if self.gap.is_none_or(|best| gap < best) {
+        if self.gap.is_none_or(|best| gap + EPS < best) {
             self.nearest = name.to_owned();
             self.gap = Some(gap)
         }
-        if gap < 0.01 {
-            self.warnings
-                .push(format!("{name} touches the projected bag."))
+        let warning = if gap < 0.01 {
+            format!("{name} touches the bag envelope.")
         } else if gap + EPS < margin {
-            self.warnings
-                .push(format!("{name} is only {gap:.1} mm from the bag."))
+            format!("{name} is only {gap:.1} mm from the bag.")
+        } else {
+            return;
+        };
+        if !self.warnings.contains(&warning) {
+            self.warnings.push(warning)
         }
     }
-    fn check(&mut self, d: &Design, s: &Solved, steps: Option<&[Sample]>) {
+    fn check(&mut self, d: &Design, s: &Solved, steps: Option<&[Sample]>, track: &fit::Track) {
         if self.outline.is_empty() {
             return;
         }
         let g = &d.g;
         let margin = g.min_gap;
         let kind = self.spec.kind;
-        let triangle = matches!(kind, Kind::Full | Kind::Partial);
-        for (id, t) in &s.tubes {
-            let name = match id.as_str() {
-                "dt" if !triangle && g.down_present => "Down tube",
-                "st" if !triangle => "Seat tube",
-                "ht" if !triangle => "Head tube",
-                "tt" if !triangle && g.top_present && kind != Kind::Top => "Top tube",
-                "brace" => "Cross brace",
-                name if crate::extra::valid_id(name) => name,
-                _ => continue,
-            };
-            if !t.form_ok || t.outlines.len() < 3 {
-                self.warnings.push(format!(
-                    "{name} is unresolved. Check its shape before fitting."
-                ));
-                continue;
-            }
-            self.compare(
-                name,
-                polygons(&self.outline, &simplify(&t.outlines)),
-                margin,
-            )
-        }
-        if g.bb_present {
-            self.compare(
-                "BB shell",
-                to_segment(&self.outline, O, O) - d.tubes["bb"].h / 2.,
-                margin,
-            )
-        }
-        let front = s.p["front"];
-        // Axles are already in the solved frame. Full suspension projects
-        // draw at top-out even when the saved fork has a non-zero sag.
-        let a = s.p.get("unloadedAxle").copied().unwrap_or(front);
-        let b = s.p.get("bottomOutAxle").copied().unwrap_or(front);
-        if g.fork_type == "suspension" && (g.travel <= 0. || a.distance(b) + EPS < g.travel) {
-            self.warnings.push(
-                "Front travel is incomplete. Check the fork stroke and tire at full compression."
-                    .into(),
-            )
-        }
-        self.compare(
-            if g.fork_type == "suspension" {
-                "Front tire travel"
-            } else {
-                "Front tire"
-            },
-            to_segment(&self.outline, a, b) - g.front_dia / 2.,
-            margin,
-        );
-        if kind == Kind::Top || kind == Kind::Bar {
-            self.compare(
-                "Steerer",
-                to_segment(&self.outline, s.p["htTop"], s.p["steerTop"]) - g.steerer / 2.,
-                margin,
-            )
-        }
-        if kind == Kind::Top || kind == Kind::Saddle {
-            self.compare(
-                "Seatpost",
-                to_segment(&self.outline, s.p["stTop"], s.p["post"]) - g.post_dia / 2.,
-                margin,
-            )
+        if matches!(self.spec.kind, Kind::Bar | Kind::Handlebar | Kind::Fork) {
+            fit::front(self, d, s);
+            fit::frame(self, d, s, track);
+        } else {
+            fit::frame(self, d, s, track);
+            fit::front(self, d, s);
         }
         let drop = if kind == Kind::Saddle && g.post_type == "dropper" {
             let delta = s.p["dropSaddle"] - s.p["saddle"];
@@ -863,22 +761,20 @@ impl Plan {
             O
         };
         if let Some(samples) = steps {
-            for (name, gap) in
-                motion_gaps(&self.outline, self.spec.width, samples, g.rear_dia, drop)
-            {
-                self.compare(&name, gap, margin)
+            for i in 0..self.poses.len() {
+                let z = fit::lateral(self, self.poses[i]);
+                for (name, gap) in
+                    motion_gaps(&self.outline, z, samples, (g.rear_dia, g.rear_tire), drop)
+                {
+                    self.compare(&name, gap, margin)
+                }
             }
         } else {
-            let rear = s.p["rear"];
-            self.compare(
-                "Rear tire",
-                to_segment(&self.outline, rear, rear) - g.rear_dia / 2.,
-                margin,
-            );
+            self.compare("Rear tire", fit::rear(self, s, d, O), margin);
             if drop.len() > EPS {
                 self.compare(
                     "Rear tire with post lowered",
-                    to_segment(&self.outline, rear, rear - drop) - g.rear_dia / 2.,
+                    fit::rear(self, s, d, drop),
                     margin,
                 );
             }
@@ -889,12 +785,17 @@ impl Plan {
         for (i, row) in s.mounts.iter().enumerate().filter(|(_, r)| r.spec.enabled) {
             let key = format!("Cargo row {}", i + 1);
             if let Some(env) = &row.envelope {
-                let static_gap = cargo_gap(self, env, 0.).unwrap();
-                self.compare(&key, static_gap, margin);
+                let (static_gap, when) = track.gap(self, &row_box(env, 0.), env.width, env.start.z);
+                self.compare(&format!("{key}{when}"), static_gap, margin);
                 if row.spec.extract > 0. && static_gap > EPS {
-                    let gap = cargo_gap(self, env, row.spec.extract).unwrap();
+                    let (gap, when) = track.gap(
+                        self,
+                        &row_box(env, row.spec.extract),
+                        env.width,
+                        env.start.z,
+                    );
                     if gap + EPS < static_gap {
-                        self.compare(&format!("{key} removal"), gap, margin)
+                        self.compare(&format!("{key} removal{when}"), gap, margin)
                     }
                 }
             } else if row.spec.cargo {
@@ -909,13 +810,20 @@ impl Plan {
                 .marks
                 .iter()
                 .map(|m| {
+                    if row.spec.is_fork() {
+                        return fit::fork_boss(self, d, s, row, m);
+                    }
                     let radius = m.axis.side() * (row.spec.diameter / 2.);
                     let top = m.skin.side() + m.normal.side() * row.spec.height;
                     let foot = m.skin.side();
-                    polygons(
-                        &self.outline,
-                        &[foot - radius, foot + radius, top + radius, top - radius],
-                    )
+                    track
+                        .gap(
+                            self,
+                            &[foot - radius, foot + radius, top + radius, top - radius],
+                            row.spec.diameter,
+                            m.skin.z,
+                        )
+                        .0
                 })
                 .fold(f64::INFINITY, f64::min);
             self.compare(&format!("Row {} boss", i + 1), boss_gap, margin)
@@ -942,8 +850,13 @@ pub fn evaluate(d: &Design, out: &mut Solved) {
         .iter()
         .map(|b| Plan::fit(d, out, b))
         .collect::<Vec<_>>();
-    for p in &mut plans {
-        p.check(d, out, samples.as_deref())
+    let tracks = plans
+        .iter()
+        .map(|p| fit::Track::new(p, d, out))
+        .collect::<Vec<_>>();
+    for (i, p) in plans.iter_mut().enumerate() {
+        p.check(d, out, samples.as_deref(), &tracks[i]);
+        fixings::check(d, out, i, p);
     }
     let margin = d.g.min_gap;
     for i in 0..plans.len() {
@@ -951,9 +864,9 @@ pub fn evaluate(d: &Design, out: &mut Solved) {
             if plans[i].outline.is_empty() || plans[j].outline.is_empty() {
                 continue;
             }
-            let gap = polygons(&plans[i].outline, &plans[j].outline);
-            plans[i].compare(&format!("Bag {}", j + 1), gap, margin);
-            plans[j].compare(&format!("Bag {}", i + 1), gap, margin);
+            let (gap, when) = fit::pair(&plans[i], &tracks[i], &plans[j], &tracks[j], margin);
+            plans[i].compare(&format!("Bag {}{when}", j + 1), gap, margin);
+            plans[j].compare(&format!("Bag {}{when}", i + 1), gap, margin);
         }
     }
     for (i, p) in plans.iter().enumerate() {
@@ -976,14 +889,20 @@ pub fn evaluate(d: &Design, out: &mut Solved) {
                     closest = Some((name, gap))
                 }
             };
-            for (j, p) in plans.iter().enumerate() {
-                if let Some(gap) = cargo_gap(p, env, row.spec.extract) {
-                    check(format!("Bag {}", j + 1), gap)
-                }
+            let polygon = row_box(env, row.spec.extract);
+            for (j, p) in plans
+                .iter()
+                .enumerate()
+                .filter(|(_, p)| !p.outline.is_empty())
+            {
+                let (gap, when) = tracks[j].gap(p, &polygon, env.width, env.start.z);
+                check(format!("Bag {}{when}", j + 1), gap)
             }
             if let Some(samples) = samples.as_deref() {
-                let polygon = row_box(env, row.spec.extract);
-                for (name, gap) in motion_gaps(&polygon, env.width, samples, d.g.rear_dia, O) {
+                let z = (env.start.z - env.width / 2., env.start.z + env.width / 2.);
+                for (name, gap) in
+                    motion_gaps(&polygon, z, samples, (d.g.rear_dia, d.g.rear_tire), O)
+                {
                     check(name, gap)
                 }
             } else if d.linkage.is_some() {

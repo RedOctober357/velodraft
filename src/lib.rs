@@ -10,6 +10,7 @@ pub mod sections;
 pub mod bridges;
 pub mod mounts;
 pub mod bags;
+mod bag_store;
 pub mod extra;
 pub mod arms;
 pub mod routes;
@@ -67,6 +68,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "check_workshop"=>{workshop::check(args)?;Ok(json!(true))},
         "project_card"=>collection::card(&args["doc"]),
         "library"=>Ok(library::list()),
+        "list_bags"|"save_bag"|"load_bag"|"remove_bag"=>bag_store::request(cmd,args),
         "local_frame_parts"=>rear_parts::local(),
         "rear_view_library"=>rear_parts::views(),
         "component"=>library::apply(&args["doc"],args["category"].as_str().ok_or("Pick a category.")?,args["file"].as_str().ok_or("Pick a part.")?),
@@ -81,6 +83,12 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
             let mut s=solve::with_parts(&d,&args["choices"])?;
             linkage::clearance::component_checks(&d,&mut s)?;
             Ok(json!(s))
+        },
+        "insert_bag_bosses"=>{
+            let d=design()?;
+            let s=solve::solve(&d)?;
+            let number=|key:&str|args[key].as_u64().and_then(|v|usize::try_from(v).ok()).ok_or_else(||format!("Select a {key} number."));
+            bags::preview(&d,&s,number("bag")?,number("attachment")?)
         },
         "insert_bottle_bosses"=>{
             let d=design()?;

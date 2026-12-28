@@ -160,6 +160,26 @@ fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
+// A lock rotates BB-referenced panel points and handles. Some proposals
+// repeat the whole bag array or edit just its trim. Retain their nongeometry
+// edits without overwriting the pitch correction with the old coordinates.
+fn carry_panels(before: &Value, aligned: &Value, incoming: &mut Value) {
+    let Some(rows) = incoming.get_mut("bags").and_then(Value::as_array_mut) else {
+        return;
+    };
+    for (i, row) in rows.iter_mut().enumerate() {
+        let prior = &before["bags"][i];
+        let rotated = &aligned["bags"][i];
+        if row["kind"] == "custom"
+            && prior["kind"] == "custom"
+            && rotated["kind"] == "custom"
+            && same(&row["points"], &prior["points"])
+        {
+            row["points"] = rotated["points"].clone();
+        }
+    }
+}
+
 // A second check on the actual final solve covers typed fields, presets,
 // imported parts, advisory AI proposals and the full-build comparison alike.
 fn fixed(previous: &Value, patch: &Value, reference: Option<f64>) -> Result<Value, String> {
@@ -206,6 +226,7 @@ fn fixed(previous: &Value, patch: &Value, reference: Option<f64>) -> Result<Valu
     }
     let mut actual = correction.clone();
     project::merge(&mut actual, patch);
+    carry_panels(&doc["design"], &correction, &mut actual);
     if let Some(angle) = reference {
         for k in ["barAngle", "saddleTilt", "saddleAxisPitch"] {
             if k == "saddleAxisPitch" && g.saddle_rails {
@@ -324,6 +345,7 @@ pub fn adopt(doc: &Value, candidate: &Value) -> Result<Value, String> {
         }
     }
     let aligned = fixed(doc, &patch, None)?;
+    carry_panels(base, &aligned["design"], &mut incoming["design"]);
     let target = incoming["design"].as_object_mut().unwrap();
     for k in ["g", "linkage", "hoods", "stayJoints", "extraTubes"] {
         if let Some(value) = aligned["design"].get(k) {
