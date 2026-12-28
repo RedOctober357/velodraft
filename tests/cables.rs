@@ -68,3 +68,17 @@ fn malformed_sketch_is_rejected_without_dropping_existing_inputs() {
     }
     assert!(doc["design"].get("cables").is_none());
 }
+
+#[test]
+fn route_motion_fields_are_optional_and_round_trip(){
+    let doc=new_bike(&json!({"bike":"trail"})).unwrap();
+    let saved=update(&doc,&json!({"cables":{"frontBrake":{"manual":true,"pins":[{"target":"fork","at":0.5,"z":-68.,"lower":true}],"serviceLoop":35.,"available":930.}}})).unwrap();
+    assert_eq!(saved["version"],15);
+    assert_eq!(saved,normalize(saved.clone()).unwrap());
+    assert_eq!(saved["design"]["cables"]["frontBrake"]["pins"][0]["z"],-68.);
+    for item in [json!({"pins":[{"z":-2500.}]}),json!({"pins":[{"target":"dt","lower":true}]}),json!({"serviceLoop":-20}),json!({"available":50000})]{
+        assert!(update(&doc,&json!({"cables":{"brake":item}})).is_err())
+    }
+    let reset=update(&saved,&json!({"cables":{"frontBrake":null}})).unwrap();
+    assert_eq!(reset["version"],doc["version"]);
+}
