@@ -136,4 +136,50 @@ try{
  assert.deepEqual(await markers(),laced)
  assert.ok(!ui.errors.length,JSON.stringify(ui.errors))
  console.log('PASS lacing reserves the full run between loops')
+
+ // A second bag with a fixed row owns its strap, even on the opposite face.
+ const board=async bags=>{await load(bags);await tab('Attachments')}
+ const other={kind:'top',name:'Spare',attachments:[{...wrap(200),below:false,width:40}]}
+ await board([{...panel,attachments:[wrap(120)]},other])
+ await fill('First position',200)
+ assert.deepEqual(await markers(),[120])
+ await press('Add')
+ const next=await markers()
+ assert.ok(Math.abs(next[1]-200)>=28-1e-6)
+ await input('Support').selectOption('dt')
+ await busy()
+ assert.equal(await input('Support').inputValue(),'dt')
+ await fill('First position',200)
+ assert.equal(+await input('First position').inputValue(),200)
+ await board([{...panel,attachments:[wrap(120)]},{...other,enabled:false}])
+ await fill('First position',200)
+ assert.deepEqual(await markers(),[200])
+ console.log('PASS other bag blocks both tube faces and releases the position when disabled')
+
+ const blade={kind:'fork',name:'Tool bag',side:'both',angle:22,
+   points:[{x:-66,y:88},{x:64,y:88},{x:64,y:328},{x:-66,y:328}],attachments:[]}
+ const leg=(side,at)=>({...blade,side,name:'Spare '+side,attachments:[{...wrap(at),below:false,tube:'fork'}]})
+ await board([blade,leg('right',171),leg('left',211)])
+ await press('Add')
+ const pair=await markers()
+ assert.equal(pair.length,1)
+ for(const at of [171,211]){
+   assert.ok(Math.abs(pair[0]-at)>=16-1e-6)
+   await fill('First position',at)
+   assert.deepEqual(await markers(),pair)
+ }
+ await board([{...blade,side:'right'},leg('left',211)])
+ await press('Add')
+ await fill('First position',211)
+ assert.deepEqual(await markers(),[211])
+ console.log('PASS paired fork checks both blades, a single bag frees the other side')
+
+ const rail={...wrap(245),kind:'cage',count:3,width:62,pitch:64,tube:'dt',below:false}
+ await board([{...panel,attachments:[rail]},{kind:'partial',attachments:[{...wrap(277),tube:'dt'}]}])
+ assert.ok(await btn('Insert Bottle Bosses').isDisabled())
+ assert.ok(await box.getByRole('button',{name:/Move to open space/}).isHidden())
+ await fill('First position',340)
+ assert.ok(await btn('Insert Bottle Bosses').isEnabled())
+ console.log('PASS existing plate interference blocks boss insertion until explicitly moved')
+ assert.deepEqual(ui.errors,[])
 }finally{await ui.close()}
