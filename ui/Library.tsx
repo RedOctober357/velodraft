@@ -1,5 +1,6 @@
 import React,{useState,useEffect,useMemo} from 'react'
-import {Search,ChevronRight,ChevronDown,BookOpen,BookmarkPlus,Trash2,Check,CircleDot,Box,Boxes,Save,FolderOpen,ArrowRight,Plus,ArrowUpRight,Archive,ClipboardCheck,Undo2,Eye,FilePlus2,SlidersHorizontal,Settings2} from 'lucide-react'
+import {lists,mark,rowKey,used} from './partFavorites'
+import {Star,History,Search,ChevronRight,ChevronDown,BookOpen,BookmarkPlus,Trash2,Check,CircleDot,Box,Boxes,Save,FolderOpen,ArrowRight,Plus,ArrowUpRight,Archive,ClipboardCheck,Undo2,Eye,FilePlus2,SlidersHorizontal,Settings2} from 'lucide-react'
 import {modelSet,keepModels,saveParts,transferPart,modelDelta} from './hardwareShelf'
 import {Switch,Button,IconButton,ModalBox,Hint,Stat,Metric,Section,Segment,Select,nameDim} from './Controls'
 import {Doc,Prefs,Scene,Solution,G,Patch,Part,references,profile,tubeLabel} from './types'
@@ -54,11 +55,14 @@ export function SaveCustom({single}:{single?:CustomGroup}){
 }
 export function Library(){
  const v=useV(),{parts,doc,prefs}=v
+ const shelf=lists(prefs),items=libraryRows(parts,prefs)
  const show=(filter='')=>{v.setSub(filter);v.setModal('library')}
  return <>
   <Section name="Parts & bikes">
    <Button kind="primary" icon={Search} onClick={()=>show()}>Browse library</Button>
    <div className="librarycounts">
+    <button onClick={()=>show('starred')}><Star size={15}/>Favorites <b>{items.filter(q=>shelf.starred.includes(rowKey(q))).length}</b><ChevronRight size={14}/></button>
+    <button onClick={()=>show('recent')}><History size={15}/>Recent parts <b>{items.filter(q=>shelf.recent.includes(rowKey(q))).length}</b><ChevronRight size={14}/></button>
     <button onClick={()=>show('catalog')}><Box size={15}/>Built-in <b>{builtIn.length}</b><ChevronRight size={14}/></button>
     <button onClick={()=>show('custom')}><BookmarkPlus size={15}/>My library <b>{prefs.parts.length+prefs.templates.length}</b><ChevronRight size={14}/></button>
     <button onClick={()=>show('installed')}><Boxes size={15}/>Local components <b>{parts.length}</b><ChevronRight size={14}/></button>
@@ -90,13 +94,21 @@ export function LibraryDialog(){
  const [proposed,propose]=useState<Scene>(),[error,fail]=useState(''),[resolved,accept]=useState('')
  const [withModel,include]=useState('')
  const all=useMemo(()=>libraryRows(parts,prefs),[parts,prefs.parts,prefs.templates])
- const subset=useMemo(()=>all.filter(q=>source==='all'||source===q.type||source==='custom'&&q.type==='template'),[all,source])
+ const shelf=useMemo(()=>lists(prefs),[prefs.componentLists])
+ const subset=useMemo(()=>{
+   if(source==='starred'||source==='recent'){
+     const ids=shelf[source]
+     return all.filter(q=>ids.includes(rowKey(q))).sort((a,b)=>ids.indexOf(rowKey(a))-ids.indexOf(rowKey(b)))
+   }
+   return all.filter(q=>source==='all'||source===q.type||source==='custom'&&q.type==='template')
+ },[all,source,shelf])
  const groups=Array.from(new Set(subset.map(p=>p.category))).sort()
  const results=useMemo(()=>{
    const tokens=term.trim().split(/\s+/).map(plain)
    return subset.filter(q=>(category==='all'||q.category===category)&&matchLibrary(q,tokens))
  },[category,subset,term])
  const selected=results.find(q=>q.key===key)||results[0]
+ const activeId=selected&&rowKey(selected),pinned=!!activeId&&shelf.starred.includes(activeId)
  const embed=!!selected?.reference&&withModel===selected.key
  const trialKey=selected?.key+(embed?'/3d':'/params')
  const ready=!!selected&&trialKey===resolved
@@ -129,7 +141,7 @@ export function LibraryDialog(){
    if(bike){
     const copy={...proposed.doc,name:selected.label+' copy'}
     v.dismiss();v.confirm(()=>void v.load({path:'',doc:copy},false).catch(v.problem))
-   }else if(await v.commit(proposed,true,doc)){v.dismiss();v.say('Applied '+selected.label+'. Undo restores the previous setup.','ok')}
+   }else if(await v.commit(proposed,true,doc)){v.pref({componentLists:used(shelf,rowKey(selected))});v.dismiss();v.say('Applied '+selected.label+'. Undo restores the previous setup.','ok')}
  }
  const remove=async()=>{
    if(!selected)return
@@ -149,19 +161,23 @@ export function LibraryDialog(){
    <div className="libindex">
     <div className="libsearch">
      <label><Search size={16}/><input autoFocus type="search" placeholder="Search parts, standards and bikes" aria-label="Search parts" value={term} onChange={e=>{query(e.target.value);pick('')}}/></label>
-     <div><Select aria="Library source" value={source} options={[['all','All sources'],['catalog','Built-in'],['custom','My library'],['installed','Local components']]} set={changeSource}/>
+     <div><Select aria="Library source" value={source} options={[['all','All sources'],['starred','Favorites'],['recent','Recent parts'],['catalog','Built-in'],['custom','My library'],['installed','Local components']]} set={changeSource}/>
      <Select aria="Part category" value={category} options={[['all','All categories'],...groups]} set={n=>{group(n);pick('')}}/></div>
      <small>{results.length} {results.length===1?'result':'results'}</small>
     </div>
     <div className="liblist scroll" key={term+category+source}>
      {results.map(q=><button className={q===selected?'current':''} onClick={()=>pick(q.key)} key={q.key}>
-      <span>{q.label}</span><small>{q.category} · {sourceName[q.type]}</small>
+      <span>{q.label}</span><small>{shelf.starred.includes(rowKey(q))&&<Star aria-label="Favorite" size={11} fill="currentColor"/>} {q.category} · {sourceName[q.type]}</small>
      </button>)}
-     {!results.length&&<div className="pad"><Hint>{source==='installed'&&!parts.length?'No compatible component library found on this PC. Built-in presets are available offline.':source==='custom'&&!subset.length?'Save a bike template or a part in My presets first.':'No matches. Try fewer words or change the category.'}</Hint></div>}
+     {!results.length&&<div className="pad"><Hint>{source==='starred'&&!subset.length?'Use the star beside a part in the library or the editor to save a favorite.':source==='recent'&&!subset.length?'Your most recently applied components will appear here.':source==='installed'&&!parts.length?'No compatible component library found on this PC. Built-in presets are available offline.':source==='custom'&&!subset.length?'Save a bike template or a part in My presets first.':'No matches. Try fewer words or change the category.'}</Hint></div>}
     </div>
    </div>
    <div className="libpreview scroll">
-    {selected&&<div><div className="overline">{selected.category}</div><h2>{selected.label}</h2></div>}
+    {selected&&activeId&&<div className="libStarHead"><div><div className="overline">{selected.category}</div><h2>{selected.label}</h2></div>
+     <IconButton className="iconbtn libStar" icon={Star} title={pinned?'Remove from favorites':'Add to favorites'} aria-pressed={pinned} onClick={()=>{
+       v.pref({componentLists:mark(shelf,activeId)})
+       if(source==='starred'&&pinned){pick('');group('all')}
+     }}/></div>}
     {selected?.reference&&<Switch label="Include saved model" value={embed} set={b=>include(b?selected.key:'')} sub="Adds the preset’s 3D reference to the bike file. Anyone with the file can recover the mesh."/>}
     {!!selected&&!!modelSet(doc,selected.category).length&&selected.patch&&<Hint warning>{embed?'Replaces the matching reference. Undo restores it.':'Only the dimensions will change. Check the existing model against the new hardware.'}</Hint>}
     {selected?.reference&&confirm===selected.key&&<Hint warning>Removing this preset also removes its library model. Saved bikes keep their copies.</Hint>}

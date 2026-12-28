@@ -220,6 +220,7 @@ function NumControl(){
 
 
 
+import {EditKeys,WorkKeys} from './ShortcutEditor'
 function Preferences(){
  const v=useV(),{prefs,pref}=v
  return <ModalBox title="Settings" foot={<Button kind="primary" onClick={v.dismiss}>Done</Button>}>
@@ -233,6 +234,11 @@ function Preferences(){
    <label className="fieldLabel">Drawing title block<input className="field" value={prefs.print.stamp} maxLength={48} onChange={e=>pref({print:{...prefs.print,stamp:e.target.value}})}/></label>
    <Select label="Preferred paper" value={prefs.print.paper} set={paper=>pref({print:{...prefs.print,paper:paper as any}})} options={['Letter','A4','A3','Tabloid','Roll']}/>
    <div className="row" style={{flexWrap:'wrap'}}><Button icon={Printer} onClick={()=>v.setModal('printers')}>Printer profiles</Button><Button onClick={()=>v.setModal('dies')}>Bending dies</Button><Button onClick={()=>{v.setSub(v.id);v.setModal('rack')}}>Stock planner</Button><Button icon={Save} onClick={()=>v.setModal('workshop')}>Shop backups</Button><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>Component references</Button></div>
+   <h3>Personal settings</h3>
+   <div className="row" style={{flexWrap:'wrap'}}><EditKeys/>
+    <Button disabled={!prefs.componentLists?.recent?.length} onClick={()=>{pref({componentLists:{starred:prefs.componentLists?.starred??[],recent:[]}});v.say('Cleared recent components.','ok')}}>Clear recent components</Button>
+   </div>
+   <p>Use the star beside a preset to keep it at the top of the list. Open the component library for all favorites and recent parts.</p>
    <h3>Files on this PC</h3>
    <p>New projects, named templates, die settings and print preferences are local. Save keeps the previous file on this PC when replacing a project. Use Compare to view earlier revisions.</p>
    <div className="row"><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'history'}).catch(v.problem)}>Previous versions</Button><Button icon={FolderOpen} onClick={()=>rpc('openFolder',{kind:'drafts'}).catch(v.problem)}>Drafts</Button></div>
@@ -245,13 +251,13 @@ function Help(){
  const v=useV()
  return <ModalBox title="Working in Velodraft" foot={<><Button onClick={()=>{v.setSub('');v.setModal('sources')}}>References</Button><Button onClick={()=>v.setModal('versions')}>What’s new</Button><Button onClick={()=>v.setModal('updates')}>App updates</Button><Button onClick={()=>openFeedback('inbox')}>My feedback</Button><div className="grow"/><Button onClick={v.dismiss} kind="primary">Done</Button></>}>
   <div className="pad stack">
-   <div className="toolTips"><Button kind="subtle" icon={BookOpen} onClick={()=>v.setModal('finder')}>Find a page or tool · Ctrl+K</Button>{v.state.hasGuide&&<Button onClick={()=>rpc('guideBook').catch(v.problem)}>Framebuilder’s guide</Button>}</div>
+   <div className="toolTips"><EditKeys/><Button kind="subtle" icon={BookOpen} onClick={()=>v.setModal('finder')}>Find a page or tool · Ctrl+K</Button>{v.state.hasGuide&&<Button onClick={()=>rpc('guideBook').catch(v.problem)}>Framebuilder’s guide</Button>}</div>
     <h3>From design to drawing</h3>
    <p>Start a new bike, drag a drawing into the window or choose Open. The editable copy saves as .velo. Click a part in the side view to inspect it.</p>
    <p>Pick a measurement method in Geometry. Changing methods captures the current shape at full precision. Select a blue dimension to edit it, or turn on drag handles in Layers.</p>
    <p>Use Stays for tube shape, feed marks and bend rotations. In Notching, identify A and B before moving stock. Use the reference stripes on the clock, paper wrap and tracing collar.</p>
    <p>Compare your bike to an open-file reference or a snapshot. Changing a value recalculates the entire design, including the shop sheets.</p>
-   <table className="table"><tbody>{[['Ctrl + N / O','New / open'],['Ctrl + S','Save'],['Ctrl + Shift + S','Save as a copy'],['Ctrl + B','Browse a design folder'],['Ctrl + Shift + K','Capture feedback or write a note'],['Ctrl + ,','Settings and shop backups'],['Ctrl + P','Export or preview PDF'],['Ctrl + Z / Y','Undo / redo'],['1 – 6','Switch workspaces'],['F / Ctrl + 0','Fit drawing'],['D / G','Dimensions / grid'],['M','Measure between points'],['Esc','Exit tool or close panel'],['Scroll / drag','Zoom / pan'],['Shift while dragging','0.1 mm increments']].map(([k,n])=><tr key={k}><td>{n}</td><td>{k}</td></tr>)}</tbody></table>
+   <table className="table"><tbody>{[['Ctrl + N / O','New / open'],['Ctrl + S','Save'],['Ctrl + Shift + S','Save as a copy'],['Ctrl + B','Browse a design folder'],['Ctrl + Shift + K','Capture feedback or write a note'],['Ctrl + ,','Settings and shop backups'],['Ctrl + P','Export or preview PDF'],['Ctrl + Z / Y','Undo / redo'],['Ctrl + 0','Fit drawing'],['Keyboard shortcuts','View or change tool and page keys'],['Esc','Exit tool or close panel'],['Scroll / drag','Zoom / pan'],['Shift while dragging','0.1 mm increments']].map(([k,n])=><tr key={k}><td>{n}</td><td>{k}</td></tr>)}</tbody></table>
   </div>
  </ModalBox>
 }
@@ -383,6 +389,7 @@ export function Dialogs(){
   case 'rack':return <StockPlanner/>
   case 'workshop':return <Workshop/>
   case 'settings':return <Preferences/>
+  case 'shortcuts':return <WorkKeys/>
   case 'recovery':return <Recovery/>
   case 'rails':return <RailFit/>
   case 'finder':return <Finder/>

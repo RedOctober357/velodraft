@@ -218,6 +218,9 @@ const actions=(v:Studio)=>{
  add('data','Save a CSV table','tables excel spreadsheet measurements csv report data','Export  /  Data','Choose a measurement table and save it for a spreadsheet or shop record.',()=>dialog('export','data'))
  add('image','Save a bike illustration','photo image png svg illustration','Export  /  Image','Choose a view, layers and output dimensions for the illustration.',()=>dialog('export','image'))
  add('setup','Change settings','dark mode light preferences units metric imperial inch inches decimal','Settings','Set display units and drawing preferences. The underlying model and fabrication measurements use millimeters.',()=>dialog('settings'))
+ add('keys','Keyboard shortcuts','change keys keybindings hotkeys commands customize shortcuts','Settings','Change drawing, page and inspector keys.',()=>dialog('shortcuts'))
+ add('partStars','Favorite components','starred favorites parts presets saved library','Library','Find starred parts.',()=>{v.setSub('starred');v.setModal('library')})
+ add('partHistory','Recent components','recent parts presets history used library','Library','Find recently used parts.',()=>{v.setSub('recent');v.setModal('library')})
  add('help','See keyboard shortcuts','keyboard hotkeys shortcuts commands','Help','Learn the drawing controls and shortcuts.',()=>dialog('help'))
  return all
 }

@@ -74,6 +74,7 @@ export function DrawMarks({scene,prefs,u,pick}:{scene:Scene,prefs:Prefs,u:number
  })}
  </g>
 }
+import {hint as shortcutHint} from './workKeys'
 export function Canvas(){
  const v=useV()
  const {doc,data,s,m,p,layer,layers,model,setModel,prefs,setModal,zoomReset,tool,setTool,panel,page,pick,angle:crank,sim,setSim,geo,inspect,setFocus,collapsed,setCollapsed}=v
@@ -227,15 +228,15 @@ export function Canvas(){
   <div className="cvtools left">
    {collapsed&&<IconButton icon={PanelLeftOpen} title="Open inspector" onClick={()=>setCollapsed(false)}/>}
    <IconButton icon={MousePointer2} title="Select a component" active={tool==='select'} onClick={()=>setTool('select')}/>
-   <IconButton icon={Move} title="Pan drawing" active={tool==='pan'} onClick={()=>setTool('pan')}/>
-   <IconButton icon={Ruler} title="Measure point to point (M)" active={isMark} onClick={()=>{setSim(doc.design.linkage?'unloaded':'sagged');layers({annotations:true});setTool(isMark?'select':'length')}}/>
+   <IconButton icon={Move} title={shortcutHint(v.prefs,'pan','Pan drawing')} active={tool==='pan'} onClick={()=>setTool('pan')}/>
+   <IconButton icon={Ruler} title={shortcutHint(v.prefs,'measure','Measure point to point')} active={isMark} onClick={()=>{setSim(doc.design.linkage?'unloaded':'sagged');layers({annotations:true});setTool(isMark?'select':'length')}}/>
    <div className="rule"/>
-   {page==='Design'&&<button className="drop spatialLink" title="Inspect frame in 3D" onClick={()=>{setTool('select');v.setView('spatial')}}><Box size={15}/>3D</button>}
+   {page==='Design'&&<button className="drop spatialLink" title={shortcutHint(v.prefs,'spatial','Inspect frame in 3D')} onClick={()=>{setTool('select');v.setView('spatial')}}><Box size={15}/>3D</button>}
    <button className="drop" onClick={()=>setMenu(menu==='model'?'':'model')}>{model==='bike'?'Complete bike':model==='frame'?'Frame layout':'Line drawing'}<ChevronDown size={13}/></button>
   </div>
   <div className="cvtools right">
-   <IconButton icon={Grid2x2} title="Grid (G)" active={layer.grid} onClick={()=>layers({grid:!layer.grid})}/>
-   <IconButton icon={ArrowRightLeft} title="Dimensions (D)" active={layer.dims} onClick={()=>layers({dims:!layer.dims})}/>
+   <IconButton icon={Grid2x2} title={shortcutHint(v.prefs,'grid','Grid')} active={layer.grid} onClick={()=>layers({grid:!layer.grid})}/>
+   <IconButton icon={ArrowRightLeft} title={shortcutHint(v.prefs,'dims','Dimensions')} active={layer.dims} onClick={()=>layers({dims:!layer.dims})}/>
    <div className="rule"/><button className="drop" onClick={()=>setMenu(menu==='layers'?'':'layers')}><Layers size={16}/>Layers<ChevronDown size={13}/></button>
   </div>
   {menu==='layers'&&<div className="pop layermenu">{layerNames.map(([k,n])=><Switch key={k} label={n} value={layer[k]!==false} set={b=>layers(k==='bottles'&&b?{extras:true,bottles:true}:{[k]:b})}/>)}</div>}
@@ -252,7 +253,7 @@ export function Canvas(){
    <IconButton icon={Minus} title="Zoom out" onClick={()=>zoom(.8)}/>
    <button className="percent" onClick={v.fit}>{Math.round(z*100)}%</button>
    <IconButton icon={Plus} title="Zoom in" onClick={()=>zoom(1.25)}/>
-   <div className="rule"/><IconButton icon={Scan} title="Fit drawing (F)" onClick={v.fit}/>
+   <div className="rule"/><IconButton icon={Scan} title={shortcutHint(v.prefs,'zoom','Fit drawing')} onClick={v.fit}/>
   </div>
   {isMark?<div className="canvasnote">{toolNames[tool]} · {vertex?'Pick the last point':start?tool==='angle'?'Pick the vertex':'Pick the next point':'Pick a start point'} · Esc to finish</div>:!atDesign||!!doc.design.linkage?<div className="canvasnote">{sim==='unloaded'?'Topped out':sim==='sagged'?'At sag':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmtU(m[sim+'BbHeight'],prefs.unit,prefs.digits)} {prefs.unit}</div>:null}
  </div>
