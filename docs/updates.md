@@ -14,13 +14,13 @@ Press **Ctrl+,** to open Settings. Look for the version near **What’s new**.
 
 ## See what changed at startup
 
-Velodraft checks GitHub in the background each time you open the editor. A **Velodraft update available** pop-up appears only if a newer Windows release is available on your channel. The pop-up waits while you’re editing a field, recovering a drawing or using another dialog. Velodraft stays quiet when you’re current or offline. If the check fails, it tries once more when Windows reconnects. The first relaunch after installing an update skips the check.
+Velodraft checks GitHub in the background each time you open the editor. A **Velodraft update available** pop-up appears only if a newer Windows release is available on your channel. The pop-up waits while you’re editing a field, recovering a drawing or using another dialog. From 1.3.1 onward it also waits until you leave **Frame Bags**. Velodraft stays quiet when you’re current or offline. If the check fails, it tries once more when Windows reconnects. The first relaunch after installing an update skips the check.
 
 Review the new version, your installed version, the download size and **What’s new**. **GitHub releases** opens the full notes. Choose **Later** or press **Esc** to dismiss the pop-up until your next launch. To get back to it sooner, open **Settings → App updates**. **Download & verify** starts the download. **Install & restart** is a separate choice.
 
-![Preview of the 1.3.0 update prompt with Later and Download & verify buttons](images/update-prompt.png)
+![Preview of the 1.3.1 update prompt with Later and Download & verify buttons](images/update-prompt.png)
 
-*Preview of the 1.3.0 offer for a builder running 1.2.0. The download begins only when you choose Download & verify.*
+*Preview of the 1.3.1 offer for a builder running 1.3.0. The download begins only when you choose Download & verify.*
 
 To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get the current stable release.
 
@@ -57,6 +57,8 @@ If you connect an AI assistant, restart the client after the update and check fo
 Save a separate copy before using new project features on a bike you plan to open with an older editor. Extra tubes, bags, cargo mock-ups and extended accessory settings can require project version 12. The Windows app version is shown next to Feedback in the status bar.
 
 Your existing stay points and draft hoods are preserved. For an older slider, open **Frame → Dropouts** and [preview the updated preset](rear-hardware.md#review-an-older-dropout). Review both sides before applying and reprint affected sheets after changing the fit. If you keep your original measurements, the revised drawing alone does not require new prints.
+
+When a saved packet predates 1.2.0, **Reprint changes** may flag **Build specification** and **Cut list** even on an unchanged bike. The specification added saddle width and the cut list changed how its heading is drawn. A new page code alone doesn’t tell you whether a tube dimension changed. Compare the sheet with your earlier packet.
 
 New [feedback](feedback.md) starts with AI review allowed. Clear the checkbox before sending for human review only. Reports you already sent or queued retain their original choice.
 
@@ -112,7 +114,7 @@ The updater verifies a detached P-256 signature over the ZIP before unpacking. I
 
 ## Checking the practice templates
 
-With Python, pypdf and ezdxf installed, run `python tests/check_bag_templates.py PATH-TO-WINDOWS-ZIP` from the repository. It reads Juniper’s actual Letter and A4 PDF paths and checks dimensions, overlap and scale bars. The other [release checks](reviews/1.3.0.md) cover data retention, signed replacement, markup and bag-only exports.
+With Python, pypdf and ezdxf installed, run `python tests/check_bag_templates.py PATH-TO-WINDOWS-ZIP` from the repository. It reads Juniper’s actual Letter and A4 PDF paths and checks dimensions, overlap and scale bars. The [1.3.1 release checks](reviews/1.3.1.md) cover signed upgrades, file retention and comparisons between the two outlines, station measurements and 3D envelope. See the [1.3.0 review](reviews/1.3.0.md) for the original bag editor and export checks.
 
 ## Building and testing releases
 

@@ -83,6 +83,12 @@ if ($Step -eq 'Remember' -or $Step -eq 'Check') {
     if ($Step -eq 'Check') {
         $from=[semver]($env:VD_PREVIOUS -replace '^Velodraft-','' -replace '-Windows-x64\.zip$','')
         $to=[semver]$Value
+        # 1.2.0 added saddle width to the build specification and changed the
+        # drawing order of the cut list heading. Both affect the sheet record.
+        if ($from -lt [semver]'1.2.0' -and $to -ge [semver]'1.2.0') {
+            $inserts+='Jump to Insert p. 4 · Build specification'
+            $inserts+='Jump to Insert p. 9 · Cut list'
+        }
         if ($from -lt [semver]'1.1.2' -and $to -ge [semver]'1.1.2') {
             $inserts+='Jump to Insert p. 12 · Stay Slayer · Chainstays · B'
             $inserts+='Jump to Insert p. 13 · Stay Slayer · Seatstays · B'
