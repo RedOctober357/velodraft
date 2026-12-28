@@ -152,6 +152,8 @@ textarea.field{height:auto;resize:vertical;line-height:1.55}
 .status .rule{height:14px}
 .status button{font-size:11.5px;font-weight:500;gap:6px}
 .status button:hover{color:var(--blue)}
+.status .statusVersion{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:620}
+@media(max-width:920px){.workspace footer.status{gap:7px;padding-inline:10px}.status .rule{display:none}.status button{gap:4px}}
 .sagSelect{display:flex;align-items:center;gap:5px}.sagSelect select{color:var(--muted);background:none;font-size:11.5px;cursor:pointer;max-width:114px}
 .grow{flex:1}
 .valid{color:var(--success)}

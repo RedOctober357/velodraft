@@ -83,8 +83,7 @@ impl Inbox {
             } else {
                 let r = self.store.read(&key)?;
                 if export {
-                    if (r.imported || r.sealed.is_some())
-                        && !r.payload.ai
+                    if !r.review_allowed()
                         && a["ids"].as_array().is_some_and(|items| items.len() > 1)
                     {
                         return Err("Export a human-only report individually.".into());

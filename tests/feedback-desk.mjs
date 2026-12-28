@@ -5,14 +5,14 @@ export function feedbackDesk({page:p,memory}){
  const time=Date.UTC(2026,11,24,17,30)
  const tick=()=>time+data.calls.length*60000
  const row=(id,payload,existing)=>({id,created:existing?.created||tick(),updated:tick(),kind:payload.kind,version:payload.version,
-   state:'Local',ai:true,picture:!!payload.image,area:payload.context?.area||'',priority:payload.priority,rev:(existing?.rev||0)+1,preview:payload.note.slice(0,116)})
+   state:'Local',ai:true,picture:!!payload.image,area:payload.context?.area||'',priority:payload.priority,rev:(existing?.rev||0)+1,sender:payload.sender,preview:payload.note.slice(0,116)})
  const describe=db=>Array.from(db.values(),e=>e.report)
  let serial=0
- const save=({id,rev,payload})=>{
+ const save=({id,rev,payload,review})=>{
    const old=data.local.get(id)?.report
    if(old&&(old.sent||old.pending||rev!==old.rev))throw Error('Reopen the original copy.')
    id??=(++serial).toString().padStart(2,'0')+'a8c6e75d'+'2'.repeat(22)
-   return put(data.local,{report:row(id,payload,old),payload})
+   return put(data.local,{report:{...row(id,payload,old),ai:review??old?.ai??true},payload})
  }
  data.add=(payload,flags={})=>{
    const e=save({payload})
@@ -53,7 +53,7 @@ export function feedbackDesk({page:p,memory}){
     }
     case 'feedbackRemote':{
      const r=foreign.report
-     if(a.action==='remove'&&a.confirmed)r.removed=tick()
+     if(a.action==='remove'&&a.confirmed){r.removed=tick();delete r.sender}
      if(a.action==='reopen'&&a.confirmed){r.state='Reopened';r.release=null}
      Object.assign(local.report,{state:r.state,rev:local.report.rev+1,release:r.release,removed:r.removed})
      return local

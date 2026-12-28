@@ -57,6 +57,8 @@ pub struct Context {
 pub struct Payload {
     pub kind: String,
     pub note: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sender: String,
     pub expected: String,
     pub priority: bool,
     pub ai: bool,
@@ -78,6 +80,15 @@ impl Payload {
             || !valid(&self.expected, 1000)
         {
             return Err("Choose a category and add a note up to 2,000 characters. Expected behavior can use another 1,000.".into());
+        }
+        if self.sender.encode_utf16().count() > 64
+            || self.sender.chars().any(|c| {
+                c.is_control() || matches!(c, '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+            })
+        {
+            return Err(
+                "Use one line with up to 64 characters for the optional name or alias.".into(),
+            );
         }
         if let Some(c) = &self.context
             && (!known("areas", &c.area)
@@ -137,6 +148,7 @@ fn snapshot(root: &Path, ticket: &str) -> Option<Selection> {
         && items.items.iter().all(|x| {
             valid_id(&x.id)
                 && x.payload.ai
+                && x.payload.sender.is_empty()
                 && x.payload.validate().is_ok()
                 && (known("states", &x.state) || x.state == "Local")
         }))
@@ -152,11 +164,13 @@ impl Review {
     pub fn publish(&mut self, items: Vec<Selected>) -> Result<Value> {
         self.publish_at(&root(), items)
     }
-    fn publish_at(&mut self, root: &Path, items: Vec<Selected>) -> Result<Value> {
+    fn publish_at(&mut self, root: &Path, mut items: Vec<Selected>) -> Result<Value> {
         if items.is_empty() || items.len() > MAX_SHARED {
             return Err("Select 1–12 reports for this review.".into());
         }
-        for item in &items {
+        for item in &mut items {
+            // A name is a private credit for the maintainer, separate from AI consent.
+            item.payload.sender.clear();
             if !item.payload.ai || !valid_id(&item.id) {
                 return Err("Human-only notes cannot be shared with AI.".into());
             }
@@ -291,6 +305,26 @@ mod tests {
     use super::*;
     fn example() -> Selected {
         serde_json::from_value(json!({"id":"a".repeat(32),"created":0,"state":"Local","payload":{"kind":"Idea","note":"Check reach","priority":false,"ai":true,"version":"1.0.0-rc.23","expected":""}})).unwrap()
+    }
+    #[test]
+    fn optional_name_never_enters_shared_data() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut review = Review::default();
+        let mut item = example();
+        assert!(
+            serde_json::to_value(&item).unwrap()["payload"]
+                .get("sender")
+                .is_none()
+        );
+        item.payload.sender = "River Workshop".into();
+        let info = review.publish_at(dir.path(), vec![item]).unwrap();
+        let snap = snapshot(dir.path(), info["ticket"].as_str().unwrap()).unwrap();
+        assert!(snap.items[0].payload.sender.is_empty());
+        assert!(
+            !serde_json::to_string(&snap)
+                .unwrap()
+                .contains("River Workshop")
+        );
     }
     #[test]
     fn scoped() {

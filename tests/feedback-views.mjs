@@ -22,14 +22,14 @@ for (const scale of [1,1.5,2]){
    assert.deepEqual(shape,[size.width*scale,size.height*scale])
    const a=area?[area.x/size.width,area.y/size.height]:[.46,.2],b=area?[(area.x+area.width)/size.width,(area.y+area.height)/size.height]:[.86,.7]
    await drag(p,'.fbSnip canvas',a,b)
-   await modal.getByRole('textbox').waitFor()
+   await modal.locator('textarea[maxlength="2000"]').waitFor()
    const crop=modal.locator('.fbCanvasBox canvas')
    const [width,height,depth]=await crop.evaluate(c=>{
      const p=c.getContext('2d').getImageData(0,0,c.width,c.height)
      return [c.width,c.height,new Set(new Uint32Array(p.data.buffer)).size]
    })
    assert(Math.abs(width-size.width*(b[0]-a[0])*scale)<3&&Math.abs(height-size.height*(b[1]-a[1])*scale)<3&&depth>42)
-   await modal.getByRole('textbox').fill(label)
+   await modal.locator('textarea[maxlength="2000"]').fill(label)
    await key('Control+Enter')
    await modal.locator('.fbReceipt').waitFor()
    const item=Array.from(desk.local.values()).at(-1).payload
@@ -91,6 +91,11 @@ for (const scale of [1,1.5,2]){
      await start.locator('[data-motion=horst]').waitFor()
      await click('Use this layout',start)
      await p.locator('.motionPointTable').waitFor()
+     // Exercise a browser frame timestamp that precedes the click.
+     await p.evaluate(()=>{
+       const next=window.requestAnimationFrame.bind(window)
+       window.requestAnimationFrame=callback=>next(t=>callback(t-180))
+     })
      await p.getByTitle('Play travel').click()
      await p.getByTitle('Pause travel').waitFor()
      await wait(300)

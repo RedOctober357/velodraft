@@ -228,6 +228,11 @@ pub fn read_owner(id: &str) -> Result<(Value, Payload)> {
     }
     let mut v = owner("read", &json!({"id":id}))?;
     let mut p: Payload = serde_json::from_value(v["payload"].take()).map_err(|_| INVALID)?;
+    // The service keeps names out of the strict v1 payload for older clients.
+    p.sender = v["report"]["sender"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
     if v["report"]["id"] != id || v["report"]["ai"] != p.ai {
         return Err(INVALID.into());
     }

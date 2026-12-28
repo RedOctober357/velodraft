@@ -8,9 +8,9 @@
 
 1. Drag a rectangle around the problem. **Whole view** includes everything visible in Velodraft. **Text only** skips the image. **Cancel** or **Esc** takes you back.
 2. Use **Box** or **Arrow** to point it out. Drag **Cover** over a name, a private measurement or a file path. Use **Crop**, **Undo** or **Retake** until only the details you want remain. A saved image has one layer. You cannot undo a cover after saving.
-3. Pick **Bug**, **Confusing** or **Idea**. Write what you did and what you saw. Use **Add expected result** if helpful. Check the fabrication flag if this could affect a cut, a fixture setting or a printed dimension.
+3. Pick **Bug**, **Confusing** or **Idea**. Optionally enter up to 64 characters in **Name or alias**. Leave it empty to stay anonymous. Each new report starts blank. Write what you did and what you saw. Use **Add expected result** if helpful. Check the fabrication flag if this could affect a cut, a fixture setting or a printed dimension.
 4. Check **Include screen details**. The line shows the optional context, such as Notching, Top tube, End A, mm and 125% display. In Notching a crop of just one mill card selects its end. Confirm **End A**, **End B** or **Both / unsure**. Clear the box to omit the details.
-5. Press **Ctrl+Enter** to save on this PC. For the maintainer to see it, choose **Review & send privately**. Check the final image and text, choose whether to allow AI review, then select **Send privately**. A receipt number confirms delivery.
+5. Press **Ctrl+Enter** to save on this PC. For the maintainer to see it, choose **Review & send privately**. Check the final image and text. From 1.2.0, **Allow the maintainer to review this report with AI** starts checked. Clear the box for human review only. **Send privately** shows which choice you are confirming. A receipt number confirms delivery.
 
 ![A cropped mill setup with the angle highlighted, a note and the setup flag](images/feedback.png)
 
@@ -41,7 +41,7 @@ Open **Feedback → My feedback** or press **Ctrl+K** and search for **My feedba
 ## Privacy and removal
 
 - The built-in capture reads only the Velodraft view. It cannot see a separate Windows file picker, a printer dialog or another app. For those cases, paste a snip with **Ctrl+V** or use **Attach**. Check its contents just as carefully. You can attach a PNG, JPEG or uncompressed Windows BMP of at least 64 × 64 pixels, up to 16 MB and 24 megapixels.
-- The form sends the category, note, expected result, version, fabrication flag, AI preference and any screen details and final image you approve. A single flattened PNG is limited to 4 megapixels and 1.5 MiB. No project, model, raw log, name, email address, file path or shop backup is attached automatically. Anything visible in a picture or typed into a note is part of your report.
+- The form sends your optional name or alias, category, note, expected result, version, fabrication flag, AI preference and any screen details and final image you approve. A single flattened PNG is limited to 4 megapixels and 1.5 MiB. No project, model, raw log, name, email address, file path or shop backup is attached automatically. Anything visible in a picture or typed into a note is part of your report.
 - The [feedback service](https://velodraft-feedback.balmyboot65536.chatgpt.site) receives the reviewed report privately. Hosted text and images remain available to the maintainer for up to 90 days. Access expires at the limit, with storage cleanup on subsequent service activity. Each submitted report automatically creates or updates a private GitHub issue with the receipt, category, optional screen, version, priority, AI permission and progress. Original notes and screenshots stay out of GitHub. No public issue is opened.
 - To withdraw the hosted note and picture early, open the receipt and choose **Remove hosted content**. The tracking record and resolution remain. Removal doesn't recall a copy already exported or read by an AI provider.
 - **Delete local copy** removes the report and its private receipt from this PC. It cannot remove a hosted copy. Remove hosted content **first** if you want both gone. A visible VD number alone cannot check or remove a report.
@@ -55,7 +55,9 @@ Select **Export ZIP** to save a readable note, a structured record and the final
 
 Connect a [local MCP client](connect-ai.md). Select up to 12 reports and choose **Share selected with AI**. Confirm the selection, then use **Copy prompt**. Paste it into the connected assistant. Leave Velodraft open. You can keep design sharing off. **Stop sharing** ends access. It also ends when you replace the selection, close the app or reach 30 minutes. A new session may require a new selection.
 
-The maintainer needs the sender's explicit permission to share a submitted report with an AI. **Human only** is the default on private submissions. A builder can separately choose to share their own unsent notes. Anyone using a connected local client under that Windows account can access an active selection. The AI client may send the contents to its provider. Stopping sharing prevents new reads. It cannot recall an earlier response.
+The optional name field is visible only on the local copy and to the private maintainer. The field is omitted from GitHub, exported ZIPs and AI review. A name typed into the note or visible in an image remains part of that content.
+
+The sender confirms the review choice when sending. Saving a draft remembers a human-only choice after restarting the editor. Allowing AI review lets the maintainer select that report for a separate AI session. The AI provider may receive the note, included details and final image. Sending a report does not start an AI session or share the bike. Clearing the checkbox keeps the report **Human only**. Previous submissions keep their permission and retries use the original choice. A builder can separately choose to share their own unsent notes. Anyone using a connected local client under that Windows account can access an active selection. The AI client may send the contents to its provider. Stopping sharing prevents new reads. It cannot recall an earlier response.
 
 Example prompt
 
@@ -65,7 +67,7 @@ These [two tools](mcp-tools.md#list_feedback) have read access only. Reports can
 
 ## Maintainer workflow
 
-1. On the authorized Windows profile open **My feedback → Maintainer inbox**. Choose **Refresh** for new reports. Other installations have no maintainer credential. Search by VD number, category, version or issue number and use the screen and fabrication filters.
+1. On the authorized Windows profile open **My feedback → Maintainer inbox**. Choose **Refresh** for new reports. Other installations have no maintainer credential. The inbox opens on **Open reports**. Select **All statuses** to find released, duplicate and closed reports. Search by VD number, sender alias, category, version or issue number and use the screen and fabrication filters.
 2. Open the report. Reproduce it with a practice bike. Record progress with **Save status**. Select **Duplicate** and its original where appropriate. For a human-only report, keep the contents out of AI chats and AI review exports.
 3. Look for **GitHub #** beside the receipt. Choose **Open private issue** in the report to see it. The service checks that the tracker is private, then sends the tracking fields automatically. This works with the desktop closed. **GitHub queued** means the report arrived and its tracker update is pending. Refresh to check. Later service activity retries delayed work. On the maintainer PC the app can also retry delayed reports on launch, or you can select up to 12 and choose **Sync GitHub** to retry manually. Desktop retries use the maintainer’s GitHub CLI sign-in.
 4. Add reproduction notes, a fix commit and test results to the private issue below the generated divider or in comments. Use a synthetic example. Preserve the generated reference. Update progress in the app to refresh the same issue automatically. Editing GitHub alone does not change receipts.

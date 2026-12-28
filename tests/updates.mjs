@@ -39,7 +39,7 @@ try{
  }}))
  memory.mcpPath=String.raw`C:\Bike projects\Builder's shop\Velodraft\velodraft-mcp.exe`
  await ui.load()
- await click('AI access off',p)
+ await click('Bike AI off',p)
  await click('Connect your AI')
  await click('Copy path')
  assert.equal(await copied(),memory.mcpPath)
