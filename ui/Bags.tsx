@@ -1,8 +1,9 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
-import {ArrowRight,Check,Focus,Maximize2,Plus,Redo2,SlidersHorizontal,Trash2,Undo2} from 'lucide-react'
+import {ArrowRight,Check,Focus,Maximize2,Redo2,Trash2,Undo2} from 'lucide-react'
 import {useV} from './studio'
-import {Button,IconButton,ModalBox,Switch,Section,Select,Segment,Hint,Stat} from './Controls'
+import {DialogFeedback} from './feedback/Feedback'
+import {Button,IconButton,LengthUnits,Switch,Select,Segment,Hint} from './Controls'
 import type {Design,Scene,Unit} from './types'
 import {bagCount,bagName,bagTitle,drawnBag,type Bag,type BagAssets,type BagKind,type BagPlan} from './bagModel'
 import {compact,fmt,fmtU} from './math'
@@ -15,13 +16,14 @@ import {Appearance} from './bags/Appearance'
 import {Attachments} from './bags/Attachments'
 import {BagExport} from './bags/Export'
 import {BagCanvas} from './bags/Canvas'
+import {SideProfile,useSideProfile} from './bags/SideProfile'
 import {BagModel} from './bags/Model'
 import {BagLibrary} from './bags/BagLibrary'
 import './bags.css'
 
 const kinds:BagKind[]=['custom','handlebar','fork','partial','full','top','bar','saddle']
-const keys=['Shape','Dimensions','Attachments','Appearance','Export'] as const
-type Tab=typeof keys[number]
+const tabs=['Shape','Dimensions','Side profile','Attachments','Appearance','Export'] as const
+type Tab=typeof tabs[number]
 const briefs:Record<BagKind,string>={
  custom:'Frame',handlebar:'Handlebar',fork:'Fork',partial:'Partial',full:'Full triangle',top:'Top tube',bar:'Bar roll',saddle:'Saddle'
 }
@@ -49,7 +51,7 @@ function FitWarnings({plan,inspect,popup}:{plan:BagPlan,inspect:(t:Tab)=>void,po
    {summary}
    <Button aria-label="View all bag checks" onClick={()=>popup.current?.showModal()}>{list.length>1?'All '+list.length+' checks':'Review'}</Button>
    {createPortal(<dialog ref={popup} className="bagCheckDialog" aria-label="Bag checks" onKeyDown={e=>e.stopPropagation()}>
-     <header><small>{bagTitle(plan.spec)}</small><h2>Fit checks ({list.length})</h2></header>
+     <header><div><small>{bagTitle(plan.spec)}</small><h2>Fit checks ({list.length})</h2></div><DialogFeedback/></header>
      <ol tabIndex={0}>{list.map((text,j)=><li key={j}>{text}</li>)}</ol>
      <footer>
        {list.some(t=>/zipper/i.test(t))&&<Button onClick={()=>show('Appearance')}>Appearance</Button>}
@@ -58,26 +60,6 @@ function FitWarnings({plan,inspect,popup}:{plan:BagPlan,inspect:(t:Tab)=>void,po
      </footer>
    </dialog>,document.querySelector('.app')??document.body)}
  </div>
-}
-
-export function BagControls(){
- const v=useV(),plans=v.s.bags??[],on=plans.filter(p=>p.spec.enabled),checks=on.filter(p=>p.warnings.length)
- const ready=on.filter(p=>p.outline.length)
- const weighed=on.filter(p=>mass(p)>0)
- const enabled=v.layer.bags!==false
- const toggle=(i:number,enabled:boolean)=>v.patch({bags:plans.map((p,j)=>i===j?{...p.spec,enabled}:p.spec)})
- return <Section name="Bag designer">
-   <Button kind="primary" icon={plans.length?SlidersHorizontal:Plus} onClick={()=>v.setModal('bags')}>{plans.length?'Edit bags':'Add a bag'}</Button>
-   {!plans.length&&<Hint>Start with a preset or draw a panel on the frame, handlebar or fork. Choose attachments, fabric and artwork, then export the bag.</Hint>}
-   {!!plans.length&&<Switch label="Show bags" sub="Visibility only. Fit checks and weight stay the same." value={enabled} set={bags=>v.layers({bags})}/>}
-   {plans.map((p,i)=><Switch key={i} label={rowName(p.spec,i)} value={p.spec.enabled} set={enabled=>toggle(i,enabled)}
-      sub={!p.spec.enabled?'Off':!p.outline.length?'Check placement':volume(p.liters)+' L envelope'+(p.warnings.length?' · Review fit':'')}/>)}
-   {!!ready.length&&<Stat label="Envelope volume" n={ready.reduce((a,b)=>a+b.liters,0)} u="L" d={2}/>}
-   {!!on.length&&<Stat label={'Bag weight ('+count(weighed.map(p=>p.spec))+' of '+count(on.map(p=>p.spec))+')'} n={weighed.length?weighed.reduce((a,b)=>a+mass(b),0):'—'} u={weighed.length?'g':''} d={0}/>}
-   {weighed.some(p=>!p.spec.grams)&&<p className="bagGuide">Includes fabric estimates for bags without a finished weight.</p>}
-   {!!checks.length&&<Hint warning>Review {checks.length===1?'one bag':checks.length+' layouts'} in Edit bags. {checks[0].warnings[0]}</Hint>}
-   <button className="textlink" onClick={()=>v.setTopic('Cargo')}>Bottles &amp; cargo bosses <ArrowRight size={14}/></button>
- </Section>
 }
 
 function Icon({kind}:{kind:BagKind}){
@@ -114,9 +96,10 @@ function Readout({plan:p,units:u,target}:{plan:BagPlan,units:Unit,target:number}
    </div>
  </div>
 }
-function Tabs({tab,select,disabled}:{tab:Tab,select:(n:Tab)=>void,disabled:boolean}){
+function Tabs({tab,select,disabled,side}:{tab:Tab,select:(n:Tab)=>void,disabled:boolean,side:boolean}){
+ const keys=tabs.filter(t=>side||t!=='Side profile')
  return <div className="bagTabs" role="tablist" aria-label="Bag settings">
-    {keys.map((key,i)=><button role="tab" type="button" key={key} id={'tab-bag-'+key}
+    {keys.map((key,i)=><button role="tab" type="button" key={key} id={'tab-bag-'+key.replace(' ','-')}
       disabled={disabled&&key!=='Shape'} aria-selected={tab===key} aria-controls="bagTabPanel" tabIndex={tab===key?0:-1}
       onClick={()=>select(key)} onKeyDown={e=>{
         if(disabled)return
@@ -124,7 +107,7 @@ function Tabs({tab,select,disabled}:{tab:Tab,select:(n:Tab)=>void,disabled:boole
         if(to<0)return
         e.preventDefault()
         select(keys[to])
-        document.getElementById('tab-bag-'+keys[to])?.focus()
+        document.getElementById('tab-bag-'+keys[to].replace(' ','-'))?.focus()
       }}>{key}</button>)}
  </div>
 }
@@ -151,17 +134,45 @@ function usePreview(base:Scene,rows:Bag[],mounts:Scene['doc']['design']['mounts'
  return {scene,issue,ready:preview.doc.design===design&&!issue}
 }
 
-export function BagDialog(){
+export function BagWorkspace(){
+ const [generation,reset]=useState(0)
+ return <Layout key={generation} refresh={()=>reset(n=>n+1)}/>
+}
+function Layout({refresh}:{refresh:()=>void}){
  const v=useV(),u=v.prefs.unit,base=useRef(v.data).current
  const edit=useLayout(base)
  const {rows,index,q,selection,assets,mounts,firstMounts,update,setAssets,setMounts}=edit
  const custom=!!q&&drawnBag(q)
+ const sideEdit=useSideProfile(q)
+ // A clean workspace may stay open behind project details or a proposal.
+ // Reread a changed document without dropping a local, unapplied draft.
+ useLayoutEffect(()=>{
+   if(!edit.dirty&&v.doc!==base.doc)refresh()
+ },[v.doc,edit.dirty])
  const [tab,go]=useState<Tab>(!q||custom?'Shape':'Dimensions')
  const [tool,setTool]=useState<Tool>('edit')
+ const [strap,selectStrap]=useState(0),[together,moveTogether]=useState(false)
+ const straps={row:strap,select:selectStrap,group:together}
+ const strapFace=q?.kind==='bar'?'front':panelView(q)
+ useLayoutEffect(()=>{
+   if(v.sub==='bag-export'){
+      v.setSub('')
+      if(!q)v.say('Select or draw a bag to export it.')
+      else if(selection.open)v.say('Close the panel outline before exporting the bag.')
+      else go('Export')
+      return
+   }
+   const requested=/^bag-(\d+)$/.exec(v.sub)
+   if(!requested)return
+   edit.pick(Number(requested[1])-1);v.setSub('')
+ },[v.sub])
  const [pose,orient]=useState<Pose>(panelView(q))
  const [focus,zoom]=useState(custom)
  const [snap,snapping]=useState(true)
- const [saving,saveNow]=useState(false),[discard,ask]=useState<'layout'|'window'>()
+ const [saving,saveNow]=useState(false),[discard,ask]=useState<'layout'|'window'|'leave'|'save'>()
+ const page=useRef<HTMLElement>(null)
+ const next=useRef<(()=>void)|undefined>(undefined)
+ useLayoutEffect(()=>{page.current?.focus({preventScroll:true})},[])
  const resume=useRef<HTMLElement|null>(null)
  const checksDialog=useRef<HTMLDialogElement>(null)
  const {scene,issue,ready}=usePreview(base,rows,mounts,assets)
@@ -186,10 +197,13 @@ export function BagDialog(){
  const [queued,queue]=useState<{rows:Bag[],mounts:typeof mounts,assets:BagAssets}>()
  const inspect=(t:Tab)=>{
     if(t==='Shape'&&custom)orient(primary)
+    if(t==='Side profile'){orient('side');zoom(true)}
+    if(t==='Attachments')orient(strapFace)
     go(t)
  }
  // Return to the editable view on a different row, including after undo.
  useEffect(()=>{
+    selectStrap(0);moveTogether(false)
     go(custom||!q?'Shape':'Dimensions')
     setTool(selection?.open?'draw':'edit')
     zoom(custom)
@@ -208,25 +222,33 @@ export function BagDialog(){
     const next=convert(q,plan)
     update(next,{open:false,point:0,mirror:next.kind==='handlebar'&&symmetric(next.points??[])})
  }
- // A scrim click or a native window close can precede a number field's blur.
+ // A navigation request can arrive before a number field commits on blur.
  const pending=()=>edit.dirty||!!document.activeElement?.closest('.bagDialog .numeric')
- const requestExit=(where:'layout'|'window')=>{
-   if(saving||discard)return
-   if(!pending()){v.dismiss();return}
+ const leave=()=>{
+   const action=next.current
+   next.current=undefined
+   v.finishBags()
+   if(discard==='window')v.close()
+   else action?.()
+ }
+ const requestExit=(where:'layout'|'window'|'leave'|'save',action?:()=>void)=>{
+   if(saving||discard||queued)return
+   if(!pending()){v.finishBags();return}
    const target=document.activeElement
-   resume.current=target instanceof HTMLElement&&target.closest('.bagDialog')?target:null
+   resume.current=target instanceof HTMLElement&&page.current?.contains(target)?target:null
+   next.current=action
    ask(where)
  }
  const close=()=>requestExit('layout')
  const keep=()=>{
-   ask(undefined)
-   const target=resume.current?.isConnected?resume.current:document.querySelector<HTMLElement>('.bagDialog .modalHead button')
+   ask(undefined);next.current=undefined
+   const target=resume.current?.isConnected?resume.current:page.current
    target?.focus({preventScroll:true})
  }
  useLayoutEffect(()=>{
    const keys=(e:KeyboardEvent)=>{
      const target=e.target as Element
-     if(document.querySelector('dialog[open]')||target?.closest?.('.modal:not(.bagDialog)'))return
+     if(v.modal||document.querySelector('dialog[open]'))return
      if(saving)return
      if(e.key==='Escape'&&!target?.closest?.('.numeric')){
         e.stopPropagation();e.preventDefault()
@@ -244,10 +266,12 @@ export function BagDialog(){
    }
    // The studio only knows about applied changes. Check the local draft
    // before the native event handler can quit or replace the document.
-   v.bagExit.current=event=>{
-      if(saving||document.querySelector('dialog[open]'))return true
+   v.bagExit.current=(event,action)=>{
+      if(saving||queued||document.querySelector('dialog[open]'))return true
+      if(v.modal)return false
       if(!discard&&!pending())return false
-      if(event==='close')requestExit('window')
+      if(event==='leave'||event==='save')requestExit(event,action)
+      else if(event==='close')requestExit('window')
       else v.say('Apply or discard the bag layout before opening another design.')
       return true
    }
@@ -270,11 +294,11 @@ export function BagDialog(){
       if(v.view!=='spatial'){v.setModel('bike');v.setView('side')}
    }
    if(changedMounts)v.layers({extras:true})
-   v.dismiss()
+   leave()
  }
  useEffect(()=>{
    if(!queued)return
-   if(queued.rows!==rows||queued.mounts!==mounts||queued.assets!==assets||!accept||discard){queue(undefined);return}
+   if(queued.rows!==rows||queued.mounts!==mounts||queued.assets!==assets||!accept){queue(undefined);return}
    if(ready){queue(undefined);void save()}
  },[queued,rows,mounts,assets,accept,discard,ready])
  const info=issue?'Check shape':!ready?'Checking fit…':active+' active '+(active===1?'bag':'bags')
@@ -290,14 +314,21 @@ export function BagDialog(){
    if(!q)return <div className="bagIntro">
      <h3>Choose a starting point</h3>
      <p>Draw on the bike, start from a preset, or add a bag from your library.</p>
-     <p>Use the front view to shape a handlebar bag around the controls. Fork bags can go on one or both sides.</p>
+     <p>Choose Handlebar to draw a front outline, then use Side profile to adjust the depth at different heights. Fork bags can go on one or both sides.</p>
      <Hint>Adding a bag leaves the frame unchanged. Use Attachments to place hardware.</Hint>
    </div>
-   if(tab==='Dimensions')return <Dimensions {...fields} mirror={!!ed?.mirror}/>
+   if(tab==='Side profile')return <>
+     <SideProfile q={q} plan={current?plan:undefined} ready={ready} open={selection.open} edit={sideEdit} update={update}/>
+     {selection.open&&<Button onClick={()=>inspect('Shape')}>Return to shape</Button>}
+   </>
+   if(tab==='Dimensions')return <>
+     {q.kind==='handlebar'&&<Button onClick={()=>inspect('Side profile')} icon={ArrowRight}>Edit side profile</Button>}
+     <Dimensions {...fields} mirror={!!ed?.mirror}/>
+   </>
    if(tab==='Appearance')return <Appearance key={index} q={q} plan={plan} scene={scene} update={update} assets={assets} setAssets={setAssets}/>
    if(tab==='Attachments')return selection.open?<><Hint>Close the panel to position straps and hardware.</Hint>
      <Button onClick={()=>inspect('Shape')}>Return to shape</Button></>:
-     <Attachments key={index} scene={scene} i={index} q={q} update={update} mounts={mounts} setMounts={setMounts} ready={ready}/>
+     <Attachments edit={straps} moveTogether={moveTogether} key={index} scene={scene} i={index} q={q} update={update} mounts={mounts} setMounts={setMounts} ready={ready}/>
    if(tab==='Export')return selection.open?<><Hint>Close the panel to preview or export this bag.</Hint>
      <Button onClick={()=>inspect('Shape')}>Return to shape</Button></>:
      <BagExport scene={scene} i={index} ready={!!current&&ready}/>
@@ -305,19 +336,20 @@ export function BagDialog(){
    return <Shape {...fields} scene={scene} ed={ed??pointEditor(q,selection,update)} tool={tool}
       setTool={n=>{orient(primary);setTool(n)}} snap={snap} setSnap={snapping} toDimensions={()=>inspect('Dimensions')}/>
  }
- return <ModalBox units wide cycleTab extra="bagDialog" title="Bag layout" tag="Components · Bag designer" x={!saving} close={close} foot={discard?<>
-   <b role="alert">{discard==='window'?'Discard bag changes and close Velodraft?':'Discard unsaved bag changes?'}</b><div className="grow"/>
-   <Button autoFocus onClick={keep}>Keep editing</Button>
-   <Button kind="danger" onClick={()=>{v.dismiss();if(discard==='window')v.close()}}>Discard changes</Button>
- </>:<>
-    <span className="minor" role="status">{info}</span>
-    {open>=0?<button className="textlink bagTight" onClick={openDraft}>Finish bag {open+1}<ArrowRight size={14}/></button>:
-     !!checks.length&&ready&&<button className="textlink bagTight" onClick={review}>Review {checks.length} {checks.length===1?'bag':'layouts'} <ArrowRight size={14}/></button>}
-    {changedMounts&&<span className="bagMountChange">Boss layout changed</span>}
-    <div className="grow"/>
-    <Button onClick={close} disabled={saving}>Cancel</Button>
-    <Button kind="primary" icon={Check} disabled={!accept||!!queued} onClick={save}>Apply bags</Button>
- </>}>
+ const enabled=scene.s.bags.filter(p=>p.spec.enabled&&p.outline.length)
+ const total=enabled.reduce((a,p)=>a+p.liters,0)
+ const weight=enabled.reduce((a,p)=>a+mass(p),0)
+ const totals=ready&&enabled.length?volume(total)+' L'+(weight?' · '+Math.round(weight)+' g'+(enabled.some(p=>!mass(p))?' known':''):''):''
+ const cargo=()=>{v.inspect('Parts');v.setTopic('Cargo')}
+ return <section className="bagDialog" ref={page} aria-label="Frame Bags" tabIndex={-1}>
+   <header className="bagPageHead">
+     <h2>Frame Bags</h2>
+     <LengthUnits/>
+     <span className="bagTotals" title="Total envelope volume and estimated or entered weight">{totals}</span>
+     <div className="grow"/>
+     <button type="button" className="textlink" aria-label="Bottles & cargo bosses" onClick={()=>v.leaveFor(cargo)}>Bottles &amp; cargo bosses <ArrowRight size={14}/></button>
+     <Switch label="Show bags" value={v.layer.bags!==false} set={bags=>v.layers({bags})}/>
+   </header>
    <div className="bagChoices" role="group" aria-label="Add a bag">
       <b>Draw</b>
       {kinds.map((k,i)=><React.Fragment key={k}>
@@ -338,7 +370,7 @@ export function BagDialog(){
          <IconButton title="Remove bag" icon={Trash2} onClick={edit.remove} disabled={saving}/></>:
          <span className="minor">No bags yet</span>}
      </div>
-     <Tabs tab={tab} select={inspect} disabled={!q}/>
+     <Tabs tab={tab} select={inspect} disabled={!q} side={q?.kind==='handlebar'}/>
      <div className="bagUndo">
        <IconButton title="Undo bag edit" icon={Undo2} disabled={!edit.canUndo||saving} onClick={edit.undo}/>
        <IconButton title="Redo bag edit" icon={Redo2} disabled={!edit.canRedo||saving} onClick={edit.redo}/>
@@ -346,7 +378,7 @@ export function BagDialog(){
    </div>
    <div className="bagGrid">
      <div className="bagFields">
-       <div className="bagTabBody" key={index+'-'+tab} role="tabpanel" id="bagTabPanel" aria-labelledby={'tab-bag-'+tab}>
+       <div className="bagTabBody" key={index+'-'+tab} role="tabpanel" id="bagTabPanel" aria-labelledby={'tab-bag-'+tab.replace(' ','-')}>
          {q&&<Switch label="Use this bag" value={q.enabled} disabled={selection.open||saving} set={enabled=>update({enabled})}/>}
          {limit&&<Hint>All 12 slots are in use. Remove a bag to add another.</Hint>}
          {editor()}
@@ -356,6 +388,8 @@ export function BagDialog(){
        <div className="bagViewBar">
          <Segment label="Bag view" value={pose} onChange={orient} options={poses}/>
          <div className="grow"/>
+         {tab==='Side profile'&&pose!=='side'&&<Button onClick={()=>orient('side')}>Edit side profile</Button>}
+         {tab==='Attachments'&&pose!==strapFace&&<Button onClick={()=>orient(strapFace)}>Position straps</Button>}
          {tab==='Shape'&&custom&&!selected&&<Button onClick={()=>orient(primary)}>Edit points</Button>}
          {focus||q?<Button icon={focus?Maximize2:Focus} disabled={!focus&&!plan?.outline.length&&!custom} onClick={()=>zoom(!focus)}>
             {focus?(pose==='front'?'Whole bar':pose==='fork'?'Whole fork':'Whole bike'):'Focus bag'}
@@ -363,7 +397,8 @@ export function BagDialog(){
        </div>
        <div className="bagDrawing" aria-busy={!ready&&!issue}>
          {canvas?<BagCanvas key={pose+index+String(focus)+q?.kind} scene={scene} q={q} pose={pose} index={index} ready={ready}
-              issue={!!issue} focus={focus} ed={ed} tool={tool} units={u} shape={tab==='Shape'} snap={snap}
+              issue={!!issue} focus={focus} ed={ed} tool={tool} sideEdit={tab==='Side profile'&&pose==='side'&&!selection?.open?sideEdit:undefined}
+              straps={tab==='Attachments'&&!selection?.open?straps:undefined} units={u} shape={tab==='Shape'} snap={snap}
               update={update} pick={edit.pick} setTool={setTool}/>:
             <BagModel scene={scene} pose={pose} focus={focus&&current?plan:undefined} i={index}/>}
        </div>
@@ -378,5 +413,21 @@ export function BagDialog(){
        </div>}
      </div>
    </div>
- </ModalBox>
+   <div className="bagPageFoot" data-pending={!!discard}>
+    {discard?<><b role="alert">{discard==='window'?'Discard bag changes and close Velodraft?':discard==='layout'?'Discard unsaved bag changes?':discard==='save'?'Apply bag changes before saving?':'Apply bag changes before leaving?'}</b>
+      <div className="grow"/>
+      <Button autoFocus onClick={keep} disabled={saving}>Keep editing</Button>
+      <Button kind="danger" disabled={saving||!!queued} onClick={leave}>Discard changes</Button>
+      {(discard==='leave'||discard==='save')&&<Button kind="primary" disabled={!accept||!!queued} onClick={save}>{discard==='save'?'Apply & save':'Apply & continue'}</Button>}
+    </>:<>
+      <span className="minor" role="status">{info}</span>
+      {open>=0?<button className="textlink bagTight" onClick={openDraft}>Finish bag {open+1}<ArrowRight size={14}/></button>:
+       !!checks.length&&ready&&<button className="textlink bagTight" onClick={review}>Review {checks.length} {checks.length===1?'bag':'layouts'} <ArrowRight size={14}/></button>}
+      {changedMounts&&<span className="bagMountChange">Boss layout changed</span>}
+      <div className="grow"/>
+      <Button onClick={close} disabled={saving}>Cancel</Button>
+      <Button kind="primary" icon={Check} disabled={!accept||!!queued} onClick={save}>Apply bags</Button>
+    </>}
+   </div>
+ </section>
 }

@@ -1,5 +1,6 @@
 import React,{useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
+import {DialogFeedback} from '../feedback/Feedback'
 import {Library,BookmarkPlus,RefreshCw,X,Trash2,Plus} from 'lucide-react'
 import {rpc,errorText} from '../bridge'
 import {Button,IconButton,Hint} from '../Controls'
@@ -70,6 +71,7 @@ export function BagLibrary({q,plan,assets,insert,disabled}:Props){
     if(e.key==='Escape'&&confirm){e.preventDefault();ask(undefined)}
  }} onCancel={e=>{if(busy)e.preventDefault()}}>
  <header><div><h2>My bags</h2><p>Reusable designs on this computer</p></div>
+   <DialogFeedback/>
    <IconButton icon={RefreshCw} title="Refresh My bags" onClick={load} disabled={busy}/>
    <IconButton icon={X} title="Close My bags" onClick={()=>dialog.current?.close()} disabled={busy}/>
  </header>

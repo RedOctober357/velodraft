@@ -18,7 +18,6 @@ const components:Record<typeof partTabs[number],string>={
  Headset:'head set cane creek upper lower cups zs ec is stack',
  Brakes:'brake disc disk rotor caliper rim brake mount rotors',
  Cargo:'water waterbottle waterbottles water bottle bottles cage cages mounts bosses rack racks fender hydration pump frame pump b-rad brad wolf tooth accessory strap load',
- Bags:'frame bag framebag partial full front triangle half pack top tube wedge roll handlebar saddle seatpack bikepacking luggage',
  'Cable guides':'stops hoses shift cables ports wires',
  Weight:'bike mass frame weight scale estimate components complete'
 }
@@ -65,6 +64,7 @@ export function searchPages(v:Studio){
  add('library','Library','Design','Saved parts and presets','component library standards presets favorites saved parts',()=>panel('Library'),'library-parts')
  add('suspension','Suspension','Design','Layout, pivots and rear travel','full suspension linkage rear shock horst four bar rocker single pivot layout',()=>page('Suspension','find-suspension-layout'),'linkage')
  add('fork-builder','Fork builder','Design','Custom fork design and blade layout','custom fork fork builder blades steerer unicrown segmented crown fork legs rigid fork build',()=>page('Fork builder'),'forkBuild','fork-builder')
+ add('baglayout','Frame Bags','Design','Draw bags, position straps and export maker files','bag layout bag designer piping lacing side profile sloped lid depth frame bag framebag partial full triangle half pack top tube bar roll fork bag handlebar saddle seatpack bikepacking luggage zipper attachment strap fabric pattern maker my bags',()=>page('Frame Bags'),'baglayout','bagLesson')
  add('routing','Cable routing','Design','Route hoses, wires and housing','cables brake hose shift wire housing ports routing cable guides',()=>page('Cable routing'),'routeSketch','cable-editor')
  if(!moving){
    const stay=(tab:string)=>()=>page('Stays','find-stay/'+tab)

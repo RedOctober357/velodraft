@@ -1,12 +1,13 @@
 // The dimensional files share one trimmed perimeter. In particular, rounded
 // corner controls are construction points, not corners of the finished panel.
-import type {BagPlan,BagPose,BagSegment,BagSide} from '../bagModel'
+import type {BagPlan,BagPose,BagSegment,BagSide,SideStation} from '../bagModel'
 import {bagName,drawnBag} from '../bagModel'
 import type {V,Unit} from '../types'
 import {add,sub,mul,pt,mid,dist,off,dot,xy,compact,fmtU} from '../math'
 
 export type BagShape={
  name:string,width:number,area:number,perimeter:number,
+ sideProfile?:SideStation[],volume?:number,surface?:number,
  path:BagSegment[],poses:BagPose[],color:string,
  bounds:{left:number,right:number,top:number,bottom:number,w:number,h:number}
 }
@@ -102,6 +103,20 @@ function perimeter(plan:BagPlan):BagSegment[]{
  if(near(points[0],points.at(-1)!))points.pop()
  return points.map((a,i)=>{const b=points[(i+1)%points.length];return {kind:'line' as const,a,b,i,length:dist(a,b)}}).filter(s=>s.length>1e-7)
 }
+// Orthographic projection for the bag maker. Its horizontal axis starts
+// at the rear datum and points forward. Keep the actual bar-center Y datum.
+export function sideOutline(b:BagShape):BagShape {
+ const rows=b.sideProfile
+ if(!rows)throw Error('Choose a side profile before exporting its projection.')
+ const at=(level:number,depth:number)=>pt(b.width*depth,b.bounds.bottom+b.bounds.h*level)
+ const points=[...rows.map(s=>at(s.level,s.front)),...rows.slice().reverse().map(s=>at(s.level,s.back))]
+ const path:BagSegment[]=points.map((a,i)=>{
+   const next=points[(i+1)%points.length]
+   return {kind:'line',i,a,b:next,length:dist(a,next)}
+ })
+ const area=Math.abs(path.reduce((v,s)=>v+doubleArea(s),0))/2
+ return {name:'Side profile',width:b.width,area,path,bounds:box(path),poses:[],color:b.color,perimeter:path.reduce((n,e)=>n+e.length,0)}
+}
 export function bagShape(plan:BagPlan,side?:BagSide):BagShape{
  const spec=plan?.spec
  if(!spec?.enabled)throw Error('Enable this bag to export it.')
@@ -123,5 +138,17 @@ export function bagShape(plan:BagPlan,side?:BagSide):BagShape{
      throw Error('The bag placement is unresolved.')
  }
  const color=spec.finish?.face?.color
- return {name:bagName[kind],width,area,perimeter:length,path,poses,bounds:box(path),color:color&&/^#[0-9a-f]{6}$/i.test(color)?color:'#426D71'}
+ const body:BagShape={name:bagName[kind],width,area,perimeter:length,path,poses,bounds:box(path),color:color&&/^#[0-9a-f]{6}$/i.test(color)?color:'#426D71'}
+ if(spec.sideProfile){
+   const volume=plan.liters*1e6,surface=(plan.panelArea??0)+(plan.gussetArea??0)
+   const rows=spec.sideProfile
+   if(kind!=='handlebar'||rows.length<2||rows.length>12||rows[0].level!==0||rows.at(-1)?.level!==1||
+      rows.some(({level,back,front},i)=>!Number.isFinite(level+back+front)||back<0||front>1||front-back<.05-1e-9||i>0&&level-rows[i-1].level<.01-1e-9)||
+      !Number.isFinite(volume+surface)||volume<=0||surface<=0)
+     throw Error('Check the side profile and recalculate the bag before exporting.')
+   body.sideProfile=rows.map(({level,front,back})=>({level,front,back}))
+   body.volume=volume
+   body.surface=surface
+ }
+ return body
 }

@@ -293,3 +293,14 @@
 .decalBadge{display:flex;align-items:center;gap:8px;min-width:0}
 .decalBadge>svg{flex:0 0 82px;width:82px;height:42px;border-radius:7px;padding:5px}
 .decalBadge span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink);font-size:12px}
+
+@media(max-width:710px){
+ .workspace footer.status{padding-inline:8px;gap:7px}
+ .workspace .statusCompare span,.workspace .statusShare span{display:none}
+ .workspace .statusCompare,.workspace .statusShare{justify-content:center;min-width:24px;height:28px}
+}
+@media(max-width:535px){
+ .workspace footer.status{gap:5px;padding-inline:5px}
+ .workspace .status .valid{min-width:23px;justify-content:center;height:28px}
+ .workspace .status .valid span{display:none}
+}

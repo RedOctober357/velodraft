@@ -1,5 +1,6 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
+import {DialogFeedback} from '../feedback/Feedback'
 import {ChevronLeft,ChevronRight,Download,Eye,LockKeyhole,X,ZoomIn,ZoomOut} from 'lucide-react'
 import type {Scene,Print,Unit} from '../types'
 import {compactU,displayDigits,fmtU} from '../math'
@@ -72,6 +73,7 @@ function Preview({scene,i,pages,unit,close}:{scene:Scene,i:number,pages:Page[],u
      <IconButton icon={ChevronRight} title="Next page" onClick={()=>pick(n+1)} disabled={n+1>=pages.length}/>
      <IconButton icon={ZoomOut} title="Zoom out" onClick={()=>zoomTo(zoom-.5)} disabled={zoom<=1}/>
      <IconButton icon={ZoomIn} title="Zoom in" onClick={()=>zoomTo(zoom+.5)} disabled={zoom>=3}/>
+     <DialogFeedback/>
      <IconButton icon={X} title="Close PDF preview" onClick={close}/>
    </header>
    <div className="bagSheetStage" ref={stage}>
@@ -178,6 +180,11 @@ function ExportBody({scene,i,ready}:Props){
          <p className="bagGuide">{bagFormats[kind].info}</p>
        </>}
        {!selected.length&&<Hint>Choose at least one file.</Hint>}
+      {q?.sideProfile&&<>
+        {!isZip&&(has('dxf')||has('svg'))&&<Segment label="Outline view" value={o.projection??'front'}
+          options={[[ 'front','Front outline'],['side','Side profile']]} onChange={projection=>set({projection})}/>}
+        <p className="bagGuide">{isZip?'Includes a station table in mm. '+(has('dxf')||has('svg')?'Front and side outlines are separate files. ':''):''}The views show the finished shape. Develop flat patterns and add seams separately.</p>
+      </>}
        {pdf&&<Select inline label="Paper" value={paper} set={k=>paperTo(k as Print['paper'])} options={['Letter','A4','Tabloid','A3',['Roll','Roll · fit template']]}/>}
        {has('maker')&&<>
          <div className="bagMakerUnits"><span>Maker PDF units</span>

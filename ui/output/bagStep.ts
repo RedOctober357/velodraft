@@ -1,7 +1,7 @@
 // Only geometry and a single swatch enter the isolated Open CASCADE worker.
 import type {OcctKernel,Color3} from 'occt-wasm'
 import type {V} from '../types'
-import {mul,dist} from '../math'
+import {mul,dist,pt} from '../math'
 import {type BagShape,bagCad,panelWorld,sideLabel} from './bagShape'
 
 function color(value:string):Color3{
@@ -13,19 +13,34 @@ function color(value:string):Color3{
 }
 export function bagStep(k:OcctKernel,body:BagShape){
  const doc=k.createXCAFDocument()
- const expected=body.area*body.width
- const surface=2*body.area+body.perimeter*body.width
+ const expected=body.volume??body.area*body.width
+ const surface=body.surface??(2*body.area+body.perimeter*body.width)
  const matches=(volume:number)=>Math.abs(volume-expected)<.01+expected*.0005
  const centers:V[]=[]
  try{
    doc.setLengthUnit('mm')
    for(const pose of body.poses){
-     const to=(v:V)=>bagCad(panelWorld(pose,v,-body.width/2))
+     // For a shaped bag intersect the analytic face extrusion with the
+     // side silhouette. Overrun both ends so only the side tool sets depth.
+     const extra=body.sideProfile?2:0
+     const to=(v:V)=>bagCad(panelWorld(pose,v,-body.width/2-extra))
      const edges=body.path.map(s=>s.kind==='arc'?k.makeArcEdge(to(s.a),to(s.mid!),to(s.b)):
        s.kind==='curve'?k.makeBezierEdge([s.a,s.c1!,s.c2!,s.b].map(to)):k.makeLineEdge(to(s.a),to(s.b)))
      const face=k.makeFace(k.makeWire(edges))
-     const w=bagCad(mul(pose.n,body.width))
-     const solid=k.extrude(face,w.x,w.y,w.z)
+     const w=bagCad(mul(pose.n,body.width+2*extra))
+     let solid=k.extrude(face,w.x,w.y,w.z)
+     if(body.sideProfile){
+       const {bounds:b,sideProfile:s}=body
+       const at=(level:number,d:number)=>bagCad(panelWorld(pose,pt(b.left-extra,b.bottom+b.h*level),body.width*(d-.5)))
+       const outline=[...s.map(v=>at(v.level,v.front)),...s.slice().reverse().map(v=>at(v.level,v.back))]
+       const wire=k.makeWire(outline.map((a,i)=>k.makeLineEdge(a,outline[(i+1)%outline.length])))
+       const length=bagCad(mul(pose.u,b.w+2*extra))
+       const tool=k.extrude(k.makeFace(wire),length.x,length.y,length.z)
+       const shaped=k.common(solid,tool)
+       const pieces=k.getSubShapes(shaped,'solid')
+       if(pieces.length!==1)throw Error('Side profile split the solid')
+       solid=pieces[0]
+     }
      if(!k.isValid(solid)||!matches(k.getVolume(solid)))throw Error('Invalid bag extrusion')
      centers.push(k.getCenterOfMass(solid))
      const suffix=pose.side==='center'?'':' - '+sideLabel(pose.side)

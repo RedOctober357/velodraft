@@ -3,7 +3,6 @@ import {MoveDown,ChevronRight,ArrowRight,ArrowDownToLine,ArrowUpFromLine,Externa
 import {controls,shiftNote,pairing} from './driveParts'
 import {trimOptions,frontMatch,frontAction} from './forkParts'
 import {FittingControls} from './Routes'
-import {BagControls} from './Bags'
 import {MountControls} from './Mounts'
 import {WeightPanel} from './Weights'
 import {useV} from './studio'
@@ -210,7 +209,7 @@ export function Parts(){
  const v=useV(),tab=currentTab(v.topic)
  return <>
  <div key={tab} className="partsFields">
- {tab==='Weight'?<WeightPanel/>:tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Bags'?<BagControls/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
+ {tab==='Weight'?<WeightPanel/>:tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
  </div></>
 }
 

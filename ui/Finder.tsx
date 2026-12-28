@@ -95,7 +95,7 @@ const actions=(v:Studio)=>{
   deriveLesson:v.doc.design.linkage?['Moving arms',()=>page('Suspension')]:['Derive stay bends',()=>dialog('derive')],
   saddleLesson:['Choose saddle',()=>{panel('Parts');v.setTopic('Saddle')}],
   carryLesson:['Add accessory',()=>dialog('accessory')],
-  bagLesson:['Bag layout',()=>dialog('bags')],
+  bagLesson:['Frame Bags',()=>page('Frame Bags')],
   bikeLesson:['Choose parts',()=>dialog('export','cad|assembly')],
   stepLesson:['Check solids',()=>dialog('export','cad|solidcraft')],
   rideSettings:['Manage setups',()=>{panel('Geometry');dialog('rides','manage')}],
@@ -190,7 +190,7 @@ const actions=(v:Studio)=>{
  if(!v.doc.design.linkage)add('derive','Derive stay bends','derive auto bend calculate stays fit tire gaps crank chainring radius die cobra chainstay seatstay optimizer','Stays  /  Bends','Set target gaps and compare bend plans using your saved dies. Review feed and rotation before applying.',()=>dialog('derive'),'Compare bend plans')
  add('extraTubes','Extra tubes','extra tube member additional brace midtube mid tube klunker strut gusset twin cross free end mixte','Frame  /  Tubes','Join frame tubes at measured stations or set a free end by length and angle.',()=>dialog('extraTubes'),'Extra tubes')
  add('addaccessory','Add accessory','frame pump lezyne pocket drive HV wolf tooth brad b-rad strap accessories cage cargo stuff sack tool keg','Design  /  Components  /  Cargo','Position a pump or strapped load and check removal room.',()=>dialog('accessory'),'Add accessory')
- add('baglayout','Bag layout','bikepacking luggage zipper zippers pattern library maker save bags customize curved frame bag full partial triangle handlebar roll saddle top pack fork bag strap print pattern graphic fabric nylon my bags zipper custom bags','Design  /  Components  /  Bags','Draw a bag, choose fabrics and hardware, check fit, reuse saved bags or export to a maker.',()=>dialog('bags'),'Bag layout')
+ add('baglayout','Frame Bags','bikepacking luggage zipper zippers pattern piping lacing side profile sloped lid depth library maker save bags customize curved frame bag full partial triangle handlebar roll saddle top pack fork bag strap print pattern graphic fabric nylon my bags zipper custom bags','Design  /  Frame Bags','Draw a bag, choose fabrics and hardware, check fit, reuse saved bags or export to a maker.',()=>page('Frame Bags'),'Frame Bags')
  add('waterbottle','Add water bottle','waterbottle hydration bottle cage cargo bosses placement','Design  /  Components  /  Cargo','Preview a bottle, set its size and check removal room before adding the mounts.',()=>dialog('bottle'),'Add water bottle')
  add('rails','Saddle rail layout','rail slide seatpost setback saddle contact fit point clamp tilt','Design  /  Components  /  Saddle','Match the old fit point with a new saddle or seatpost. Enter the signed rail limits on the actual saddle before relying on the result.',()=>dialog('rails'),'Set up rails')
  add('fit','Set the rider position','rider fit body leg inseam proportions hands saddle fit','Fit','Compare body dimensions, saddle and grip position on the current bike.',()=>page('Fit'))

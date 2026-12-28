@@ -1,5 +1,6 @@
 import React,{useId,useRef,useState,useEffect} from 'react'
 import {createPortal} from 'react-dom'
+import {DialogFeedback} from '../feedback/Feedback'
 import {ArrowLeftRight,Check,Plus,Trash2,X} from 'lucide-react'
 import {Button,IconButton,NumberBox,Segment,Select,LengthUnits} from '../Controls'
 import {useV} from '../studio'
@@ -109,6 +110,7 @@ export function Zippers({q,scene,plan,update}:Props){
    }} onClose={reset}>
      <header><div><h2>Zipper layout</h2><p>Position each opening on its finished panel. A is the pull end.</p></div>
        <LengthUnits/>
+       <DialogFeedback/>
        <IconButton title="Close zipper layout" icon={X} onClick={()=>modal.current?.close()}/>
      </header>
      <div className="zipBody">

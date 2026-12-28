@@ -8,13 +8,15 @@ import type {Scene,Mount} from '../types'
 import type {Attachment,Bag,Fastener} from '../bagModel'
 import {face,mountEnds,mountFaces} from '../mountModel'
 import {Tint} from './Appearance'
+import {barPlacement} from './barPlacement'
+import {attachmentRows,type AttachmentEdit} from './AttachmentHandles'
 import './details.css'
 
 export const fastening:Record<Fastener,string>={
  wrap:'Hook-and-loop wrap',lace:'Paracord lacing',webbing:'Webbing strap',bolts:'Bottle bosses',cage:'Cargo cage'
 }
 const bolted=(k:Fastener)=>k==='bolts'||k==='cage'
-type Props={scene:Scene,i:number,q:Bag,update:(p:Partial<Bag>)=>void,mounts:Mount[],setMounts:(n:Mount[])=>void,ready:boolean}
+type Props={edit:AttachmentEdit,moveTogether:(group:boolean)=>void,scene:Scene,i:number,q:Bag,update:(p:Partial<Bag>)=>void,mounts:Mount[],setMounts:(n:Mount[])=>void,ready:boolean}
 type Insert={patch:{mounts:Mount[]},added:number,reused:number,rows:number[]}
 const hostName:Record<string,string>={tt:'Top tube',dt:'Down tube',st:'Seat tube',brace:'Cross brace',bar:'Handlebar',post:'Seatpost',saddle:'Saddle rails',fork:'Fork blade'}
 const label=(tube:string)=>hostName[tube]??tube.toUpperCase()
@@ -24,9 +26,11 @@ const fast=(kind:Fastener,a:Attachment)=>{
     width:kind==='lace'?3:kind==='webbing'?20:kind==='cage'?66:kind==='bolts'?26:16,
     pitch:hard?64:kind==='lace'?32:80,offset:0}
 }
-export function Attachments({scene,i,q,update,mounts,setMounts,ready}:Props){
+export function Attachments({edit,moveTogether,scene,i,q,update,mounts,setMounts,ready}:Props){
  const {prefs}=useV(),{s,doc:{design:d}}=scene,g=d.g,plan=s.bags[i]
- const [selected,choose]=useState(0),[next,method]=useState<Fastener>('wrap')
+ const {row:selected,select:choose}=edit
+ const [next,method]=useState<Fastener>('wrap')
+ const [laceCount,setCount]=useState(5),[laceSpacing,setSpacing]=useState(32)
  const [note,say]=useState(''),[failure,warn]=useState(''),[busy,lock]=useState(false)
  const current=useRef({q,mounts});current.current={q,mounts}
  const alive=useRef<HTMLDivElement>(null)
@@ -38,12 +42,11 @@ export function Attachments({scene,i,q,update,mounts,setMounts,ready}:Props){
  ]
  const placements=plan?.ties??[]
  const automatic=q.attachments===undefined
- const auto=[...new Map(placements.map(t=>[t.row,t.spec])).values()]
- const rows=q.attachments??auto
+ const rows=attachmentRows(q,plan)
  const index=Math.max(0,Math.min(selected,rows.length-1)),a=rows[index]
  const hard=a&&bolted(a.kind)
  const station=(tube:string)=>{
-   const sample=auto.find(t=>t.tube===tube)
+   const sample=rows.find(t=>t.tube===tube)
    if(sample)return sample.at
    if(tube==='bar')return -70
    if(tube==='fork')return 95
@@ -57,12 +60,16 @@ export function Attachments({scene,i,q,update,mounts,setMounts,ready}:Props){
    let at=station(host)
    if(fork&&bolted(kind))at=Math.max(35,Math.round((at-16)/5)*5)
    const last=rows.filter(b=>b.tube===host&&!bolted(b.kind)).at(-1)
-   if(last&&!bolted(kind)){
+   if(last&&!bar&&!bolted(kind)){
      const value=last.at+last.count*last.pitch
      if(value<(s.tubes[host]?.length??(bar?g.barWidth/2:380))-20)at=value
    }
    return fast(kind,{kind,tube:host,below,at,width:16,count:1,pitch:64,color:'#263443'})
  }
+ const pending=fresh(next)
+ if(bar&&next==='lace')Object.assign(pending,{count:laceCount,pitch:laceSpacing})
+ const placement=bar&&ready?barPlacement(g,q,plan,rows,pending,s.bags.filter((_,j)=>j!==i)):undefined
+ const whichSide=placement?.at!=null?placement.at+pending.pitch*(pending.count-1)/2>0?'right':'left':''
  const reset=()=>{warn('');say('')}
  const replace=(attachments:Attachment[]|undefined,at=0)=>{reset();choose(at);update({attachments})}
  const set=(p:Partial<Attachment>)=>replace(rows.map((b,k)=>index===k?{...b,...p}:b),index)
@@ -96,10 +103,21 @@ export function Attachments({scene,i,q,update,mounts,setMounts,ready}:Props){
    <div className="bagGroupHead">{automatic?'Suggested attachments':'Attachment groups'}</div>
    <div className="bagAttachAdd">
      <Select aria="New attachment" value={next} options={kinds} set={n=>method(n as Fastener)}/>
-     <Button icon={Plus} disabled={rows.length>=32||!ready||busy} onClick={()=>replace([...rows,fresh(next)],rows.length)}>Add</Button>
+     <Button icon={Plus} disabled={rows.length>=32||!ready||busy||placement?.at===null}
+       onClick={()=>replace([...rows,placement?.at!=null?{...pending,at:placement.at}:pending],rows.length)}>Add</Button>
    </div>
-   <p className="bagGuide">Up to 256 attachment positions across all bags. Paired fork bags count both sides.</p>
-   {automatic&&<p className="bagGuide">Edit a suggestion to set its position. Add another group to mix attachment types.</p>}
+   {bar&&next==='lace'&&<div className="bagFieldGroup">
+     <NumberBox label="New loops" unit="" v={laceCount} min={2} max={32} digits={0} set={setCount}/>
+     <NumberBox label="New spacing" v={laceSpacing} min={3} max={1000} set={setSpacing} {...mm}/>
+   </div>}
+   {placement?.warning&&<div role="status"><Hint warning>{placement.warning}</Hint></div>}
+   {rows.length>=32?<Hint>All 32 groups are in use. Remove or combine a group to add another.</Hint>:
+     whichSide&&<p className="bagGuide">Next on the rider’s {whichSide}. Check the actual controls before fitting.</p>}
+   {a&&!hard&&<p className="bagGuide">Drag the dots on the {bar?'front view':fork?'fork panel':'side view'}, or click the dashed line to move the selected {a.count>1?'group':'strap'}.</p>}
+   {a&&!hard&&a.count>1&&a.kind!=='lace'&&<Segment label="Move attachment" value={edit.group?'group':'single'}
+      options={[[ 'single','One strap'],['group','Whole group']]} onChange={k=>moveTogether(k==='group')}/>}
+   {a&&!hard&&a.count>1&&a.kind!=='lace'&&!edit.group&&<p className="bagGuide">{rows.length>30?'If there’s no space to split a group, move the whole group.':'Dragging one strap makes it independent. Hold Ctrl to move the group.'}</p>}
+   {a?.kind==='lace'&&<p className="bagGuide">Drag any loop to move the whole lacing run.</p>}
    {!!rows.length&&<div className="bagAttachAdd">
      <Select aria="Attachment group" value={String(index)} set={v=>{reset();choose(+v)}} options={rows.map((t,j)=>[String(j),(j+1)+' · '+label(t.tube)+' · '+t.count+' × '+fastening[t.kind]] as const)}/>
      <IconButton icon={Trash2} title="Remove attachment group" disabled={busy} onClick={()=>replace(rows.filter((_,k)=>k!==index),Math.max(0,index-1))}/>
@@ -129,6 +147,7 @@ export function Attachments({scene,i,q,update,mounts,setMounts,ready}:Props){
      {a.kind==='lace'&&<p className="bagGuide">Alternating cord loops run between the tube and panel tabs. Set the offset to shift the tabs along the tube.</p>}
    </div>}
    {failure&&<Hint warning>{failure}</Hint>}{note&&<p className="bagGuide" role="status">{note}</p>}
+   <p className="bagGuide">Up to 256 positions across all bags. Paired fork bags count both sides.</p>
    <div className="bagFastReset">
     {!automatic&&<button className="textlink" disabled={busy} onClick={()=>replace(undefined)}>Use suggestions</button>}
     {!!rows.length&&<button className="textlink" disabled={busy} onClick={()=>replace([])}>Clear attachments</button>}

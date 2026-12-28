@@ -1,4 +1,5 @@
 import earcut from 'earcut'
+import {profileMesh} from '../bags/profileMesh'
 import type {V} from '../types'
 import {sub,mid,unit,dot,dist,pt} from '../math'
 import {alongEdge,bagCad,panelWorld,type BagShape} from './bagShape'
@@ -71,7 +72,8 @@ export function verifyBagStl(bytes:Uint8Array,body:BagShape){
    if(dot(n,n)===0)throw invalid()
    v+=dot(a.p,n)/6
    if((j+1)%per===0){
-     if(Math.abs(v-body.area*body.width)>.01+body.area*body.width*.001)throw invalid()
+     const expected=body.volume??body.area*body.width
+     if(Math.abs(v-expected)>.01+expected*.001)throw invalid()
      v=0
    }
  }
@@ -81,7 +83,45 @@ export function bagStl(body:BagShape){
  const loop=facetPanel(body)
  const cap=earcut(loop.flatMap(p=>[p.x,p.y]))
  if(cap.length!==(loop.length-2)*3)throw invalid()
- const count=body.poses.length*(cap.length/3+loop.length)*2
+ const rows=body.sideProfile
+ const triangles:V[]=[]
+ if(rows){
+   const {map,triangle}=profileMesh(body.width,body.bounds.bottom,body.bounds.top,rows)
+   const level=(z:number)=>loop.map(v=>pt(v.x,v.y,z))
+   const low=level(-body.width/2),high=level(body.width/2)
+   const emit=(a:V,b:V,c:V)=>{
+     if(triangles.length>1200000)throw Error('Too many faces. Simplify the side profile or save STEP.')
+     triangles.push(a,b,c)
+   }
+   for(let i=0;i<cap.length;i+=3){
+     const a=cap[i],b=cap[i+1],c=cap[i+2]
+     triangle(low[a],low[c],low[b],emit)
+     triangle(high[a],high[b],high[c],emit)
+   }
+   // The gusset is planar along each straight outline segment. Split it
+   // at the identical levels as its adjacent faces, without diagonal
+   // intersections that can introduce needles in thin, shallow segments.
+   for(let i=0;i<loop.length;i++){
+     const j=(i+1)%loop.length
+     const [a,b]=loop[i].y<loop[j].y?[loop[i],loop[j]]:[loop[j],loop[i]]
+     const chain=[a]
+     for(const s of rows.slice(1,-1)){
+       const y=body.bounds.bottom+body.bounds.h*s.level
+       if(y>a.y+1e-8&&y<b.y-1e-8)chain.push(pt(a.x+(b.x-a.x)*((y-a.y)/(b.y-a.y)),y))
+     }
+     chain.push(b)
+     if(a!==loop[i])chain.reverse()
+     const edge=(v:V,side:number)=>{
+       const station=rows.find(s=>Math.abs(body.bounds.bottom+body.bounds.h*s.level-v.y)<1e-8)
+       return map(pt(v.x,station?body.bounds.bottom+body.bounds.h*station.level:v.y,side*body.width/2))
+     }
+     for(let k=1;k<chain.length;k++){
+       const la=edge(chain[k-1],-1),lb=edge(chain[k],-1),ha=edge(chain[k-1],1),hb=edge(chain[k],1)
+       emit(la,lb,hb);emit(la,hb,ha)
+     }
+   }
+ }
+ const count=body.poses.length*(rows?triangles.length/3:(cap.length/3+loop.length)*2)
  const bytes=new Uint8Array(84+50*count),file=new DataView(bytes.buffer)
  bytes.set(new TextEncoder().encode('Velodraft | Finished bag envelope | millimeters'))
  file.setUint32(80,count,true)
@@ -96,6 +136,11 @@ export function bagStl(body:BagShape){
      write(unit(cross(sub(b,a),sub(c,a))))
      write(a);write(b);write(c)
      offset+=2
+   }
+   if(rows){
+     const at=(p:V)=>bagCad(panelWorld(pose,p,p.z))
+     for(let i=0;i<triangles.length;i+=3)put(at(triangles[i]),at(triangles[i+1]),at(triangles[i+2]))
+     continue
    }
    const layer=(d:number)=>loop.map(v=>bagCad(panelWorld(pose,v,d)))
    const low=layer(-body.width/2),high=layer(body.width/2)

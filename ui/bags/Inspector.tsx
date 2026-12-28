@@ -1,5 +1,5 @@
-import React,{useState} from 'react'
-import {ArrowRight,ChevronLeft,ChevronRight,CornerDownLeft,FlipHorizontal,Move,MousePointer2,PenLine,Plus,Trash2} from 'lucide-react'
+import React,{useEffect,useMemo,useState} from 'react'
+import {ArrowRight,ChevronLeft,ChevronRight,CornerDownLeft,FlipHorizontal,FlipVertical,Move,MousePointer2,PenLine,Plus,Trash2} from 'lucide-react'
 import {useV} from '../studio'
 import {Button,IconButton,NumberBox,Select,Segment,Switch,Hint} from '../Controls'
 import type {Scene,Unit} from '../types'
@@ -7,7 +7,9 @@ import type {Bag,BagPlan,BagPoint} from '../bagModel'
 import {bagCount,bagName,drawnBag} from '../bagModel'
 import {compact,dist,fmtU,pt} from '../math'
 import type {PointEditor} from './points'
-import {after,before,canRound,controls,curveDefault,limits,maxPoints,mirrorHalf,movePanel,scalePanel,starter,toV,type Tool,type Update} from './panelMath'
+import {after,before,canRound,controls,curveDefault,limits,maxPoints,mirrorHalf,movePanel,scalePanel,starter,symmetric,toV,type Tool,type Update} from './panelMath'
+import {errorText,solveDesign} from '../bridge'
+import {copyHalf,type Axis} from './symmetry'
 
 const help={
  partial:'Runs back from the head tube under the top tube. The available triangle can trim the length or depth.',
@@ -148,6 +150,58 @@ function PointFields({ed,u,plan,ready}:{ed:PointEditor,u:Unit,plan?:BagPlan,read
 
 type ShapeProps=Fields&{scene:Scene,ed:PointEditor,tool:Tool,setTool:(n:Tool)=>void,
     snap:boolean,setSnap:(b:boolean)=>void,toDimensions:()=>void}
+function Symmetry({q,ed,scene,plan,ready,u,setTool}:ShapeProps){
+ const {digits}=useV().prefs
+ const [expanded,show]=useState(false),[axis,choose]=useState<Axis>(ed.mirror?'y':'x'),[keep,pick]=useState<'first'|'second'>('first')
+ const vertical=axis==='x',names=vertical?['left','right'] as const:['top','bottom'] as const
+ const from=names[keep==='first'?0:1],to=names[keep==='first'?1:0]
+ const proposal=useMemo(()=>{
+   if(!expanded||!ready||!plan?.path)return
+   const result=copyHalf(ed.a,axis,from,plan.path,q.kind==='fork'&&q.side==='left')
+   if(ed.mirror&&result.points&&!symmetric(result.points))return {issue:'Turn off Keep symmetry to make this change.'}
+   return result
+ },[expanded,ready,plan,scene,q,ed.a,ed.i,ed.mirror,axis,from])
+ const [proof,check]=useState<{proposal:typeof proposal,issue?:string,warning?:string}>()
+ // Only enable a copy for the exact proposal checked by the panel solver.
+ // A completed request can never change the drawing on its own.
+ useEffect(()=>{
+   const points=proposal?.points
+   if(!points||!plan)return
+   const {doc}=scene,index=scene.s.bags.indexOf(plan)
+   const bags=doc.design.bags?.map((bag,i)=>i===index?{...bag,points}:bag)
+   if(!bags?.[index])return
+   let live=true
+   const timer=setTimeout(async()=>{
+     try{
+       const solved=await solveDesign(doc,{...doc.design,bags})
+       const warning=solved.bags[index].warnings.find(w=>w.startsWith('Zipper ')&&!plan.warnings.includes(w))
+       if(live)check({proposal,warning})
+     }catch(e){if(live)check({proposal,issue:'Cannot copy this half. '+errorText(e).replace(/^Invalid project\.\s*/,'')})}
+   },70)
+   return ()=>{live=false;clearTimeout(timer)}
+ },[proposal,scene,plan])
+ const current=proof?.proposal===proposal?proof:undefined
+ const issue=proposal?.issue||current?.issue
+ const apply=()=>{
+   if(!proposal?.points||!current||issue)return
+   const active=toV(ed.a[ed.i])
+   const index=proposal.points.findIndex(p=>dist(toV(p),active)<.000001)
+   ed.put(proposal.points,Math.max(0,index),true)
+   setTool('edit')
+ }
+ return <details className="bagSegments bagEntry" onToggle={e=>show(e.currentTarget.open)}>
+   <summary>Make symmetrical</summary>
+   <section className="bagMirror">
+     <Segment label="Symmetry axis" value={axis} options={[['x','Vertical',FlipHorizontal],['y','Horizontal',FlipVertical]]} onChange={choose}/>
+     <p className="bagGuide">Center {axis.toUpperCase()} = {fmtU(limits(ed.a).c[axis],u,digits)} {u} · midpoint of the {vertical?'width':'height'}.</p>
+     <span className="bagGroupHead">Half to keep</span>
+     <Segment label="Keep half" value={keep} options={[['first',vertical?'Left':'Top'],['second',vertical?'Right':'Bottom']]} onChange={pick}/>
+     <p className="bagGuide">Copy the outline once. Manual zippers and attachments stay in place.</p>
+     {issue?<p role="status">{issue}</p>:current?.warning?<Hint warning>{current.warning}</Hint>:null}
+     <div><Button disabled={!current||!!issue} onClick={apply}>{proposal&&!current&&!issue?'Checking outline…':'Copy '+from+' to '+to}</Button></div>
+   </section>
+ </details>
+}
 export function Shape(props:ShapeProps){
  const {scene,ed,tool,setTool,snap,setSnap,q,u,update,plan,ready,toDimensions}=props
  const {a,n,open,mirror}=ed
@@ -178,6 +232,7 @@ export function Shape(props:ShapeProps){
        {snap&&<NumberBox label="Snap gap" min={0} max={200} convert={u} v={q.gap} set={gap=>update({gap})} help="New positions snap this far outside the tube surface."/>}
     </>}
     {q.kind==='handlebar'&&<>
+       <Switch label="Snap to axes" value={snap} set={setSnap} sub="Align with the stem or a neighboring corner. Hold Alt to place freely."/>
        {mirror?<Switch label="Keep symmetry" value={true} set={()=>update({},{mirror:false})} sub="Paired corners and handles move together."/>:
          <div className="bagMirror">
            <div className="bagGroupHead">Mirror across stem</div>
@@ -189,6 +244,7 @@ export function Shape(props:ShapeProps){
          </div>}
     </>}
     {q.kind==='fork'&&<BagPlacement q={q} update={update} u={u}/>}
+    {!open&&<Symmetry {...props}/>}
     {!open&&tool==='move'?<>
        <Hint>Drag the panel to move it. Use Center X and Center Y for exact positioning.</Hint>
        <Button icon={ArrowRight} onClick={toDimensions}>Edit dimensions</Button>

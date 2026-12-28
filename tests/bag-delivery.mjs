@@ -9,7 +9,7 @@ import {renderer} from './renderer.mjs'
 const ui=await renderer({kernel:true,width:1440,height:940,dir:'.test-output/bag-exports'})
 const {page:p,memory,call}=ui
 p.setDefaultTimeout(27000)
-const editor=p.getByRole('dialog',{name:'Bag layout'})
+const editor=p.getByRole('region',{name:'Frame Bags',exact:true})
 const dialog=p.getByRole('dialog',{name:'Bag PDF preview'})
 const button=(name,parent=editor)=>parent.getByRole('button',{name,exact:true})
 const tab=name=>editor.getByRole('tab',{name,exact:true}).click()
@@ -80,9 +80,7 @@ try{
  ]}})
  memory.launch={doc,path:''}
  await ui.load()
- await button('Components',p.locator('.rail')).click()
- await field('Component group',p).selectOption('Bags')
- await button('Edit bags',p).click()
+ await button('Frame Bags',p.locator('.rail')).click()
  await ready()
  await tab('Export')
  await capture('fork-files')

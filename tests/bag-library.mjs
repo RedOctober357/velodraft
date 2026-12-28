@@ -21,7 +21,7 @@ const field=(parent,name)=>parent.getByLabel(name,{exact:true})
 const session=async()=>{
  const ui=await renderer({kernel:true,width:1440,height:920,dir})
  const {memory,call,page:p}=ui
- const box=p.getByRole('dialog',{name:'Bag layout'})
+ const box=p.getByRole('region',{name:'Frame Bags',exact:true})
  const library=p.getByRole('dialog',{name:'My bags'})
  const zip=p.getByRole('dialog',{name:'Zipper layout'})
  const settle=async()=>{
@@ -32,9 +32,7 @@ const session=async()=>{
     await p.goto('about:blank')
     memory.launch={doc,path:''}
     await ui.load()
-    await button(p.locator('.rail'),'Components').click()
-    await field(p,'Component group').selectOption('Bags')
-    await button(p,doc.design.bags?.length?'Edit bags':'Add a bag').click()
+    await button(p.locator('.rail'),'Frame Bags').click()
     await settle()
  }
  const saved=async()=>{

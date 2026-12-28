@@ -5,7 +5,7 @@ import {bagDetail,bagName,trim,binding,pull} from './scene/bags'
 import {sidePath} from './saddleShape'
 import {stemShape} from './stemShape'
 import {run} from './bags/zipper'
-import {bounds,defaultFinish,dataUrl,surface,useBagTextures} from './bags/finish'
+import {bounds,defaultFinish,dataUrl,surface,useBagTextures,visiblePiping} from './bags/finish'
 import {drawnBag,type BagPose,type BagPlan} from './bagModel'
 
 // Local projection for both the editing face and the installed elevation.
@@ -60,13 +60,35 @@ export function BagRollFront({scene,plan}:{scene:Scene,plan:BagPlan}){
         </svg>
       })}
     </g>}
-    {(plan.ties??[]).map((t,j)=><g key={j} stroke={t.spec.color}>
+    {(plan.ties??[]).map((t,j)=>{
+      if(t.spec.kind==='lace'){
+        const n=plan.ties?.[j+1]
+        const hub=(point:V)=>pt(-point.z,point.y-scene.s.p.bar.y+q.offset)
+        const tab=hub(t.at)
+        return <g key={j} data-roll-lacing="" stroke={t.spec.color} fill="none" strokeLinecap="round">
+          <path d={linePath([hub(t.hub),tab,...n?.row===t.row?[hub(n.hub)]:[]])} strokeWidth={t.spec.width}/>
+          <circle cx={tab.x} cy={tab.y} r={Math.max(2.5,t.spec.width*.85)} fill="#aebcc1" strokeWidth={1.3}/>
+        </g>
+      }
+      return <g key={j} stroke={t.spec.color}>
       <path d={linePath([pt(-t.at.z,-h/2),pt(-t.at.z,h/2)])} strokeWidth={t.spec.width}/>
       <path d={linePath([pt(-t.at.z-t.spec.width/2,0),pt(-t.at.z+t.spec.width/2,0)])} stroke="#afbbc3" strokeWidth={4}/>
-    </g>)}
+    </g>})}
+ </g>
+}
+// Only the inner half of these strokes survives the finished-outline clip.
+// Vary the shading across that width to show the round bead at any zoom.
+function Piping({d,color,diameter}:{d:string,color:string,diameter:number}){
+ return <g data-bag-piping="" fill="none" strokeLinejoin="round" pointerEvents="none">
+    <path d={d} stroke={shade(color,-.35)} strokeWidth={2*diameter}/>
+    <path d={d} stroke={color} strokeWidth={1.76*diameter}/>
+    <path d={d} stroke={shade(color,.26)} strokeWidth={1.26*diameter}/>
+    <path d={d} stroke={color} strokeWidth={.92*diameter}/>
+    <path d={d} stroke={shade(color,-.21)} strokeWidth={.46*diameter}/>
  </g>
 }
 function Fitted({scene,plan,ink}:{scene:Scene,plan:BagPlan,ink:boolean}){
+ const id=React.useId().replace(/[^a-z0-9_-]/gi,'')+'-gusset'
  const pose=plan.poses?.find(p=>p.side==='right')??plan.poses?.[0]
  if(!pose)return null
  const q=plan.spec,f=q.finish??defaultFinish(q)
@@ -75,8 +97,24 @@ function Fitted({scene,plan,ink}:{scene:Scene,plan:BagPlan,ink:boolean}){
  const offset=add(pose.origin,mul(pose.n,Math.sign(pose.n.z)*q.width/2))
  const transform='matrix('+[pose.u.x,pose.u.y,pose.v.x,pose.v.y,offset.x,offset.y].join(' ')+')'
  const side=Math.abs(pose.n.z)<.99999
+ const piping=!ink&&visiblePiping(q)
  return <>
    {side&&<path d={linePath(plan.outline,true)} fill={ink?'white':f.edge.color} stroke={color} strokeWidth={1.5}/>}
+   {piping&&Math.abs(pose.n.z)<=.00001&&<>
+      <defs><clipPath id={id}><path d={linePath(plan.outline,true)}/></clipPath></defs>
+      <g clipPath={'url(#'+id+')'}>{[-1,1].map(sign=>{
+        const panel=plan.profile??[]
+        if(q.kind==='handlebar'&&q.sideProfile?.length&&panel.length){
+          const {y0,h}=bounds(panel)
+          const seam=q.sideProfile.map(s=>add(pose.origin,add(mul(pose.v,y0+s.level*h),
+             mul(pose.n,((sign<0?s.back:s.front)-.5)*q.width))))
+          return <Piping key={sign} d={linePath(seam)} {...piping}/>
+        }
+        const origin=add(pose.origin,mul(pose.n,sign*q.width/2))
+        const seam=panel.map(p=>add(origin,add(mul(pose.u,p.x),mul(pose.v,p.y))))
+        return <Piping key={sign} d={linePath(seam,true)} {...piping}/>
+      })}</g>
+   </>}
    {Math.abs(pose.n.z)>.00001&&<g transform={transform}><BagFace scene={scene} plan={plan} ink={ink} face={face} hideTies/></g>}
    <TieArt plan={plan} pose={pose} ink={ink} side/>
  </>
@@ -91,13 +129,14 @@ export function BagFace({scene,plan,ink,hideTies=false,face='outer'}:{scene:Scen
  const {x0,y1,w,h}=bounds(points),clip=linePath(points,true)
  const f=plan.spec.finish??defaultFinish(plan.spec)
  const edge=ink?'#38475a':f.trim
+ const piping=!ink&&visiblePiping(plan.spec)
  const image=!ink&&surface(scene,plan,face,(face==='inner')!==(plan.spec.kind==='fork'&&plan.spec.side==='left'))
  return <g data-bag-face="" strokeLinejoin="round" fill="none">
    <defs><clipPath id={id}><path d={clip}/></clipPath></defs>
-   <path d={clip} fill={ink?'white':f.face.color} stroke={edge} strokeWidth={1.5}/>
+   <path d={clip} fill={ink?'white':f.face.color} stroke={piping?'none':edge} strokeWidth={1.5}/>
    <g clipPath={'url(#'+id+')'}>
     {image&&<image href={dataUrl(image)} x={x0} y={-y1} width={w} height={h} transform="scale(1 -1)" preserveAspectRatio="none"/>}
-    {!ink&&<path d={clip} stroke={edge} strokeWidth={5}/>}
+    {piping?<Piping d={clip} {...piping}/>:!ink&&<path d={clip} stroke={edge} strokeWidth={5}/>}
     {plan.zippers?.map((z,i)=>{
        if(z.face!==face)return null
        const zip=run(z),d=linePath([zip.a,zip.b])

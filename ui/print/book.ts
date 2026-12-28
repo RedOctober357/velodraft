@@ -146,7 +146,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  if(kind==='Bags'){
     const pages=ctx.s.bags.flatMap((p,i)=>p.spec.enabled&&(!opt.bagId||opt.bagId==='all'||opt.bagId===String(i+1))?
         bagSheets(ctx,i,{mode:opt.bagMode??'maker',bike:true,unit:ctx.bagUnit,digits:ctx.bagDigits}):[])
-    if(!pages.length)throw Error('Choose an enabled bag in Components → Bags.')
+    if(!pages.length)throw Error('Choose an enabled bag in Frame Bags.')
     return pages
  }
  if(kind==='Mounts'){

@@ -7,6 +7,15 @@ import type {Texture} from '../scene/render'
 import {dist,rad} from '../math'
 
 export type Face='outer'|'inner'|'edge'
+// Both seams must fit inside the finished gusset. Leave the requested
+// size intact when a narrow bag needs a smaller visual approximation.
+export function visiblePiping(q:Bag){
+ const pipe=q.finish?.piping
+ if(q.kind==='bar'||!pipe)return
+ const depth=q.kind==='handlebar'&&q.sideProfile?.length?q.width*Math.min(...q.sideProfile.map(s=>s.front-s.back)):q.width
+ const reduced=pipe.diameter*2>=depth-1e-9
+ return {...pipe,diameter:reduced?depth*.45:pipe.diameter,reduced}
+}
 export const defaultFinish=(q:Bag):BagFinish=>({
  face:{name:'Ripstop nylon',gsm:110,color:({top:'#43536a',saddle:'#4b5568',fork:'#446965',handlebar:'#3e6569'} as Record<string,string>)[q.kind]||'#45635f'},
  edge:{name:'Cordura 500D',gsm:220,color:'#344354'},

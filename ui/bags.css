@@ -1,7 +1,15 @@
-.modal.wide.bagDialog{--bag-side:342px;--bag-inset:16px;width:min(1296px,97vw);height:min(888px,96vh);max-height:96vh}
-.bagDialog .modalBody{display:flex;flex-direction:column;flex:1;padding:0;min-height:0}
-.bagDialog .modalHead,.bagDialog .modalFoot{padding-block:11px}
-.bagDialog .modalFoot>b{font-weight:590;font-size:13px}
+/* The bag workspace uses the available desk width, even with an expanded rail. */
+.desk[data-panel="Frame Bags"]{container:bagDesk / inline-size}
+.bagDialog{--bag-side:342px;--bag-inset:16px;display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;background:var(--base);outline:none}
+.bagPageHead,.bagPageFoot{display:flex;align-items:center;gap:12px;padding:10px var(--bag-inset);flex:none}
+.bagPageHead{border-bottom:1px solid var(--stroke)}
+.bagPageHead h2{font-size:18px;letter-spacing:-.45px;font-weight:660}
+.bagPageHead .textlink{font-size:12px}
+.bagPageHead .switchrow{gap:8px;font-size:12px}
+.bagTotals{font-size:12px;color:var(--muted)}
+.bagPageFoot{border-top:1px solid var(--stroke);background:var(--paper)}
+.bagPageFoot[data-pending=true]{background:var(--tint);border-color:var(--brand)}
+.bagPageFoot>b{font-weight:590;font-size:13px}
 .bagChoices,.bagSettingsBar,.bagPick,.bagTabs,.bagUndo,.bagViewBar,.bagMotion,.bagEdgeLabel,.bagPointPick,.bagRadius,.bagMirror>div,.bagStatusHelp,.bagGroupHead{display:flex;align-items:center;gap:8px}
 .bagChoices{flex:none;gap:7px;padding:10px 18px;background:var(--paper);border-bottom:1px solid var(--stroke)}
 .bagChoices>b{font-weight:650;font-size:12px;color:var(--muted);margin-right:3px}
@@ -93,14 +101,16 @@
 .bagCheckDialog[open]{display:flex;flex-direction:column}
 .bagCheckDialog::backdrop{background:#13203170}
 .bagCheckDialog header,.bagCheckDialog footer{padding:14px 16px;flex-shrink:0}
+.bagCheckDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bagCheckDialog header>div{min-width:0}
 .bagCheckDialog header small{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-bottom:4px}
 .bagCheckDialog ol{overflow:auto;min-height:0;max-height:55vh;margin:0;border-block:1px solid var(--stroke);padding:4px 16px 4px 38px;font-size:13px;line-height:1.5}
 .bagCheckDialog li{padding-block:10px;overflow-wrap:anywhere}
 .bagCheckDialog li+li{border-top:1px solid var(--soft)}
 .bagCheckDialog li::marker{color:var(--warning);font-weight:600}
 .bagCheckDialog .btn{padding-inline:9px;font-size:12px}
-@media(max-width:1240px){
- .modal.wide.bagDialog{--bag-side:322px;--bag-inset:13px}
+@container bagDesk (max-width:1240px){
+ .bagDialog{--bag-side:322px;--bag-inset:13px}
  .bagChoices{padding-inline:12px;gap:5px}
  .bagChoices>button{padding-inline:5px;gap:4px;font-size:11.5px}
  .bagChoices>button svg{width:25px;height:23px}
@@ -112,8 +122,8 @@
  .bagReadout>div+div{padding-left:8px}
  .bagReadout strong{font-size:12px}
 }
-@media(max-width:1110px){
- .modal.wide.bagDialog{--bag-side:312px;--bag-inset:12px}
+@container bagDesk (max-width:1110px){
+ .bagDialog{--bag-side:312px;--bag-inset:12px}
  .bagChoices .bagPresetTitle{margin-left:3px;padding-left:8px}
  .bagChoices>button svg{width:22px}
  .bagChoices>button:nth-of-type(n+4) svg{display:none}
@@ -121,18 +131,16 @@
  .bagReadout>div{font-size:11px}
  .bagReadout strong{font-size:11.5px}
 }
-@media(max-width:956px){
+@container bagDesk (max-width:956px){
  .bagChoices>b,.bagChoices>button svg{display:none}
  .bagTabs>button{padding-inline:6px;font-size:11.5px}
  .bagReadout{grid-template-columns:1fr 1fr}
  .bagReadout>div:nth-child(3){padding-left:0;border-left:0}
- .bagDialog .modalFoot .minor{font-size:11px}
+ .bagPageFoot .minor{font-size:11px}
 }
 @media(max-height:770px){
- .bagDialog .modalHead,.bagDialog .modalFoot{padding-block:8px}
- .bagDialog .modalHead>div{display:flex;gap:10px;align-items:baseline;flex-direction:row-reverse}
- .bagDialog .modalHead h2{margin:0}
- .bagDialog .modalHead .overline{font-size:10.5px;margin-bottom:2px}
+ .bagPageHead,.bagPageFoot{padding-block:8px}
+ .bagPageHead h2{margin:0}
  .bagChoices{padding-block:7px}
  .bagChoices>button{padding-block:4px}
  .bagPick{padding-block:6px;min-height:42px}
@@ -150,7 +158,7 @@
  .bagGuide,.bagSegments{line-height:1.35}
  .bagReadout>div{gap:3px}
 }
-@media(max-width:840px){
+@container bagDesk (max-width:840px){
  .bagChoices .bagShelf{margin-left:0}
  .bagChoices>button{font-size:11px;padding-inline:3px}
  .bagUndo{gap:1px}
@@ -168,13 +176,13 @@
  .bagFit .bagWarnings{max-height:58px}
  .bagFit .bagGuide{font-size:10.5px}
 }
-@media(max-width:760px){
- .modal.wide.bagDialog{width:98vw;height:98vh;max-height:98vh;--bag-side:auto;--bag-inset:13px}
- .bagDialog .modalHead,.bagDialog .modalFoot{padding:6px 10px;gap:6px}
- .bagDialog .modalHead h2{font-size:16px;margin:0}
- .bagDialog .modalHead .overline{display:none}
- .bagDialog .modalFoot{flex-wrap:wrap}
- .bagDialog .modalFoot .btn{font-size:12px;padding-inline:9px}
+@container bagDesk (max-width:760px){
+ .bagDialog{--bag-side:auto;--bag-inset:13px}
+ .bagPageHead,.bagPageFoot{padding:6px 10px;gap:6px}
+ .bagPageHead h2{font-size:16px;margin:0}
+ .bagPageHead .bagTotals{display:none}
+ .bagPageFoot{flex-wrap:wrap}
+ .bagPageFoot .btn{font-size:12px;padding-inline:9px}
  .bagChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;padding:6px 9px;gap:5px}
  .bagChoices>button{width:100%;height:32px}
  .bagChoices>button:nth-of-type(-n+3){color:var(--blue);background:var(--tint)}
@@ -191,16 +199,20 @@
  .bagFit .bagWarnings{max-height:48px}
  .bagViewBar{flex-shrink:0;flex-wrap:wrap}
  .bagViewBar .btn,.bagViewBar .segments button{font-size:11px;padding-inline:6px}
- .bagDialog .modalFoot .minor{font-size:10.5px}
+ .bagPageFoot .minor{font-size:10.5px}
  .bagStatusHelp{bottom:3px}
  .bagZoom .iconbtn{width:24px;height:24px}
 }
-@media(max-width:480px){
- .bagDialog .modalFoot .minor{display:none}
- .bagDialog .modalFoot>b{width:100%}
+@container bagDesk (max-width:480px){
+ .bagPageHead{flex-wrap:wrap}
+ .bagTabs:has(>button:nth-child(6)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:58px}
+ .bagTabs:has(>button:nth-child(6))>button{padding-inline:2px}
+ .bagPageHead .textlink{order:5;width:100%;justify-content:flex-start}
+ .bagPageFoot .minor{display:none}
+ .bagPageFoot>b{width:100%}
  .bagViewBar .btn svg{display:none}
  .bagWarningList .btn{font-size:11px;padding-inline:6px}
- .bagCheckDialog footer{flex-wrap:wrap;gap:5px;padding-inline:8px}
+
  .bagChoices .bagShelf{min-width:50px}
  .bagChoices .bagShelf .btn,.bagChoices>button{font-size:10.5px;letter-spacing:-.22px}
  .bagChoices{padding-inline:5px;gap:3px}
@@ -211,3 +223,5 @@
  .bagMotion b{min-width:44px}
  .bagTabBody{font-size:12px}
 }
+
+@media(max-width:480px){.bagCheckDialog footer{flex-wrap:wrap;gap:5px;padding-inline:8px}}

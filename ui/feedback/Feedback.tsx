@@ -3,7 +3,7 @@ import {createPortal} from 'react-dom'
 import {Bug,HelpCircle,Lightbulb,LockKeyhole,Bot,Check,ChevronLeft,MessageSquarePlus,Inbox,X,LoaderCircle,Flag} from 'lucide-react'
 import {rpc,errorText,saveOutput,fromBase64} from '../bridge'
 import {useV} from '../studio'
-import {Content,Report,Lease,Entry,Index,code,context,defaultNote,place,listLocal,millEnd} from './model'
+import {Content,Report,Lease,Entry,Index,code,context,defaultNote,place,listLocal,millEnd,openFeedback} from './model'
 import {capture,decode,fresh,flatten,pasteImage,Snip,Markup,Picture,ImagePlane} from './Markup'
 import {Browser,Details,LiveSharing,Receipt} from './Reports'
 import './feedback.css'
@@ -14,6 +14,15 @@ const frame=()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimati
 const labels=['What went wrong?','What was confusing?','What would you change?']
 const modes=['Bug','Confusing','Idea']
 const initialIndex:Index={items:[],alerts:false,skipped:0,owner:false}
+// A dialog blocks the status bar. Reuse its single feedback session and keep
+// unfinished numbers focused until capture takes over, just like the shortcut.
+export function DialogFeedback(){
+ return <button type="button" className="btn dialogFeedback" aria-label="Feedback" title="Feedback · Ctrl+Shift+K"
+    aria-keyshortcuts="Control+Shift+K" onMouseDown={e=>e.preventDefault()} onClick={()=>openFeedback()}>
+   <MessageSquarePlus size={15}/><span>Feedback</span>
+ </button>
+}
+
 export function FeedbackButton(){
  const v=useV()
  const button=useRef<HTMLButtonElement>(null),dlg=useRef<HTMLDialogElement>(null),noteRef=useRef<HTMLTextAreaElement>(null)

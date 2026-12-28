@@ -10,7 +10,7 @@ process.env.VELODRAFT_DATA_DIR=await mkdtemp(path.resolve(dir,'profile-'))
 const root=process.argv[2]||'dist/Example designs'
 const ui=await renderer({dir,width:1440,height:920,kernel:true})
 const {page:p,call,memory}=ui
-const box=p.getByRole('dialog',{name:'Bag layout'})
+const box=p.getByRole('region',{name:'Frame Bags',exact:true})
 const button=(parent,name)=>parent.getByRole('button',{name,exact:true})
 const tab=name=>box.getByRole('tab',{name,exact:true}).click()
 const settle=async()=>{
@@ -28,9 +28,7 @@ try{
  assert.deepEqual(doc.design.bags.map(b=>b.name),['Juniper','Divide','Headwater'])
  memory.launch={doc,path:''}
  await ui.load()
- await button(p.locator('.rail'),'Components').click()
- await p.getByLabel('Component group',{exact:true}).selectOption('Bags')
- await button(p,'Edit bags').click()
+ await button(p.locator('.rail'),'Frame Bags').click()
  await settle()
  await tab('Shape')
  await capture('outline')

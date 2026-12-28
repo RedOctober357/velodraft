@@ -5,7 +5,7 @@ import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projectio
 import {startingFit,FitOptions} from './fitMath'
 import {compact,displayDigits} from './math'
 import {fileKey} from './bench'
-export type Modal='floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'extraTubes'|'bags'|'accessory'|'bottle'|'derive'|'sag'|'wheel'|'limits'
+export type Modal='floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'extraTubes'|'accessory'|'bottle'|'derive'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={updated?:boolean,mcpPath?:string,hasGuide?:boolean,hasExamples?:boolean,exercises?:string[],collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={tubeProfile?:import('./SectionEditor').TubeOffer,component?:import('./customParts').CustomPart,id:string,window:string,note:string,token:string,doc:Doc}
@@ -14,7 +14,11 @@ export const defaults=(p:Partial<Prefs>={}):Prefs=>({...firstPrefs,...p,digits:d
 export function useStudio(state:Boot,first:Bundle){
  const [data,setData]=useState(first),[prefs,updatePrefs]=useState<Prefs>(()=>defaults(state.prefs))
  const assemblyView=useRef<(import('./scene/assembly').Show&{framed:boolean})|undefined>(undefined)
- const bagExit=useRef<((event:'close'|'drop')=>boolean)|undefined>(undefined)
+ const bagReturn=useRef<Page>('Design')
+ const bagExit=useRef<((event:'close'|'drop'|'leave'|'save',resume?:()=>void)=>boolean)|undefined>(undefined)
+ // Frame Bags owns a local layout until it is applied. Hold a navigation
+ // intent so an open panel, local attachments or staged bosses cannot be lost.
+ const guard=(job:()=>void)=>{if(!bagExit.current?.('leave',job))job()}
  const ref=useRef(data),saved=useRef(first.doc),before=useRef<Scene[]>([]),after=useRef<Scene[]>([]),queue=useRef(Promise.resolve())
  const [page,setPage]=useState<Page>('Design'),[panel,setPanel]=useState<Panel>('Geometry'),[topic,setTopic]=useState('Cockpit')
  const [id,setId]=useState('tt'),[stay,setStay]=useState('cs'),[notch,setNotch]=useState('tt'),[end,setEnd]=useState<'A'|'B'>('A')
@@ -138,7 +142,8 @@ export function useStudio(state:Boot,first:Bundle){
  const paint=(v:Partial<Style>,record=true)=>patch({style:v},record)
  const undo=()=>action(()=>{const prev=before.current.pop();if(!prev)return;after.current.push(ref.current);set({...ref.current,doc:prev.doc,s:prev.s})})
  const redo=()=>action(()=>{const next=after.current.pop();if(!next)return;before.current.push(ref.current);set({...ref.current,doc:next.doc,s:next.s})})
- const go=(where:Page)=>{
+ const switchPage=(where:Page)=>{
+    if(where==='Frame Bags'&&page!=='Frame Bags')bagReturn.current=page
     if(ref.current.doc.design.linkage&&(where==='Stays'||where==='Clearance'||where==='Suspension')){
        setSub(where==='Clearance'?'suspension-sweep':'suspension-layout')
        where='Suspension'
@@ -147,7 +152,9 @@ export function useStudio(state:Boot,first:Bundle){
     if(where==='Fit'){setPanel('Fit');setLoaded(undefined);setModel('bike');setView('side');setCollapsed(false)}
     else if(where==='Design'&&panel==='Fit')setPanel('Geometry')
  }
- const inspect=(which:Panel)=>{if(page!=='Design')go('Design');if(which==='Finish')setView('side');if(which==='Drawing'){setLoaded(undefined);setView('side')}setPanel(which);setCollapsed(false);setTool('select')}
+ const finishBags=()=>{bagExit.current=undefined;switchPage(bagReturn.current)}
+ const go=(where:Page)=>where==='Frame Bags'?switchPage(where):guard(()=>switchPage(where))
+ const inspect=(which:Panel)=>guard(()=>{if(page!=='Design')switchPage('Design');if(which==='Finish')setView('side');if(which==='Drawing'){setLoaded(undefined);setView('side')}setPanel(which);setCollapsed(false);setTool('select')})
  const pick=(part:string)=>{
     if(ref.current.doc.design.forkBuild&&['fork','fb','fbL','fs','fc','fcL'].includes(part)){go('Fork builder');return}
     if(part==='dropout'){inspect('Dropouts');return}
@@ -170,7 +177,8 @@ export function useStudio(state:Boot,first:Bundle){
  })
  const confirm=(job:()=>void)=>action(()=>{if(ref.current.doc===saved.current){job();return}later.current=job;setModal('discard')})
  const proceed=()=>{const job=later.current;later.current=null;setModal(undefined);job?.()}
- const open=async(target?:string,compare=false,check=false)=>{
+ const open=async(target?:string,compare=false,check=false):Promise<void>=>{
+   if(bagExit.current?.('leave',()=>void open(target,compare,check)))return
    try{
     const file=await rpc<FileResult|null>('open',{target})
     if(!file)return
@@ -183,7 +191,8 @@ export function useStudio(state:Boot,first:Bundle){
  const flushField=()=>{
    if(document.activeElement instanceof HTMLInputElement||document.activeElement instanceof HTMLTextAreaElement)document.activeElement.blur()
  }
- const save=(as=false)=>{
+ const save=(as=false):Promise<boolean>=>{
+   if(bagExit.current?.('save',()=>void save(as)))return Promise.resolve(false)
    flushField()
    return serial(async()=>{
     try{
@@ -227,6 +236,12 @@ export function useStudio(state:Boot,first:Bundle){
      await rpc('prefs',{prefs});await rpc('quit')
    }).catch(problem)
  }
+ const showModal=(name?:Modal)=>{
+   if(doc.design.linkage&&name&&['sag','limits','derive','fitStay','slayer','flange','hardwareFit','hardwarePoints','hardwareModels','pairReview','jointFit','slider','reliefs'].includes(name)){go('Suspension');return}
+   if(name==='flange'&&doc.design.stayJoints?.some(j=>j.end==='A')){setEnd('A');setModal('hardwareFit');return}
+   if(name&&!modal)guard(()=>setModal(name))
+   else setModal(name)
+ }
  const pin=()=>action(()=>{const {doc,s}=ref.current;setSnapshot({doc,s});setGhost(true);say('Captured this design for comparison','ok')})
  const removeProposal=async()=>{if(proposal)await rpc('resolve',{id:proposal.id});setProposal(undefined);dismiss()}
  useEffect(()=>{if(message){let t=setTimeout(()=>setMessage(undefined),message.kind==='error'?6000:3250);return()=>clearTimeout(t)}},[message])
@@ -253,23 +268,24 @@ export function useStudio(state:Boot,first:Bundle){
  useLayoutEffect(()=>{
    const key=(e:KeyboardEvent)=>{
     if(restarting.current){e.preventDefault();return}
+    if(document.querySelector('dialog[open]'))return
     const editing=(e.target as Element)?.matches('input,textarea,select,[contenteditable=true]')
     if(e.key==='Escape'){
-      if(modal==='bags')return // The bag editor owns its unapplied layout and nested dialogs.
+      if(page==='Frame Bags'&&!modal)return
       if(!['discard','close','recovery'].includes(modal||''))dismiss()
       setTool('select');setFailure('');play(false);setAngle(undefined);return
     }
     if(e.ctrlKey||e.metaKey){
       if(e.key.toLowerCase()==='s'&&!modal){e.preventDefault();save(e.shiftKey);return}
       if(editing||modal)return
-      const commands:Record<string,()=>void>={k:()=>setModal('finder'),z:e.shiftKey?redo:undo,y:redo,n:()=>setModal('new'),b:()=>setModal('projects'),o:()=>open(),p:()=>{setSub(e.shiftKey?'Pack':page);setModal('export')},'0':fit,',':()=>setModal('settings')}
+      const commands:Record<string,()=>void>={k:()=>showModal('finder'),z:e.shiftKey?redo:undo,y:redo,n:()=>showModal('new'),b:()=>showModal('projects'),o:()=>open(),p:()=>{if(!e.shiftKey&&page==='Frame Bags')setSub('bag-export');else{setSub(e.shiftKey?'Pack':page);showModal('export')}},'0':fit,',':()=>showModal('settings')}
       if(commands[e.key.toLowerCase()]){e.preventDefault();commands[e.key.toLowerCase()]()}
     }else if(!modal&&!editing){
       if(e.key==='f')fit()
       if(e.key==='d')layers({dims:!layer.dims})
       if(e.key==='g')layers({grid:!layer.grid})
       if(e.key==='m'){setLoaded(undefined);layers({annotations:true});setTool('length')}
-      if(e.key==='?')setModal('help')
+      if(e.key==='?')showModal('help')
       if('123456789'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit','Clearance','Suspension','Cable routing','Fork builder'] as Page[])[Number(e.key)-1])
     }
    }
@@ -285,11 +301,7 @@ export function useStudio(state:Boot,first:Bundle){
    return()=>{window.removeEventListener('keydown',key);window.removeEventListener('vd:close',closeWindow);window.removeEventListener('vd:drop',dropped)}
  })
  return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
- model,setModel,view,setView,assemblyView,bagExit,focus,setFocus,modal,setModal:(name?:Modal)=>{
-  if(doc.design.linkage&&name&&['sag','limits','derive','fitStay','slayer','flange','hardwareFit','hardwarePoints','hardwareModels','pairReview','jointFit','slider','reliefs'].includes(name)){go('Suspension');return}
-  if(name==='flange'&&doc.design.stayJoints?.some(j=>j.end==='A')){setEnd('A');setModal('hardwareFit');return}
-  setModal(name)
- },message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
+ model,setModel,view,setView,assemblyView,bagExit,finishBags,leaveFor:guard,focus,setFocus,modal,setModal:showModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
  ride,overlay,rideRef,compareRide,savedVersion:saved.current,snapshot,previewSaved:(expected:Doc,saved:Scene,reference:string)=>action(()=>{if(ref.current.doc!==expected)throw Error('The drawing changed. Select the reference again.');setSnapshot({...saved,reference});setGhost(true)}),ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
  draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,tryPatch,geo,tube,paint,commit:accept,evaluate:(next:Doc,record=true)=>accept({doc:next},record),pick,load,launch,open,save,installUpdate,dismiss,proceed,close,pin,confirm}
 }

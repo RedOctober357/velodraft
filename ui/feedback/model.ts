@@ -18,6 +18,8 @@ export function context(v:Studio):Context{
  let area:string=v.page,tool:string='Other',end=''
  const tubes:Record<string,string>={tt:'Top tube',dt:'Down tube',ht:'Head tube',st:'Seat tube',cs:'Chainstay',ss:'Seatstay',fb:'Fork blade'}
  if(area==='Design'||area==='Fit')tool=v.view==='spatial'?'3D view':v.panel
+ // Keep the existing feedback service's stable area and tool identifiers.
+ if(area==='Frame Bags'){area='Design';tool='Parts'}
  if(area==='Notching'){
   const panel=document.querySelector<HTMLElement>('.notching[data-feedback-tube]')
   tool=tubes[(panel?.dataset.feedbackTube||v.notch).replace(/L$/,'')]??'Mill setup'

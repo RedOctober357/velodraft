@@ -2,12 +2,12 @@ import React,{useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 import {createRoot} from 'react-dom/client'
 import {ImagePlus,RefreshCw,Trash2} from 'lucide-react'
-import {Button,IconButton,Hint,NumberBox,Select,Segment} from '../Controls'
+import {Button,IconButton,Hint,NumberBox,Select,Segment,Switch} from '../Controls'
 import {Logo} from '../Decal'
 import {readLocalArt} from '../localArt'
 import {errorText} from '../bridge'
 import {toBase64} from '../bytes'
-import {defaultFinish,freshKey} from './finish'
+import {defaultFinish,freshKey,visiblePiping} from './finish'
 import {Zippers} from './Zippers'
 import type {Style,Scene} from '../types'
 import type {Bag,BagFinish,BagAssets,Cloth,BagPlan} from '../bagModel'
@@ -57,10 +57,15 @@ type Props={q:Bag,scene:Scene,plan?:BagPlan,update:(p:Partial<Bag>)=>void,assets
 export function Appearance({q,scene,plan,update,assets,setAssets}:Props){
  const [panel,select]=useState<Panel>('face'),[error,report]=useState(''),[busy,lock]=useState(false)
  const file=useRef<HTMLInputElement>(null),active=useRef(q)
+ const lastPiping=useRef<BagFinish['piping']>(undefined)
  active.current=q
  const finish=q.finish??defaultFinish(q)
  const set=(p:Partial<BagFinish>)=>update({finish:{...finish,...p}})
- const cloth=finish[panel],p=finish.print
+ const cloth=finish[panel],p=finish.print,pipe=finish.piping
+ const togglePiping=(on:boolean)=>{
+   if(!on)lastPiping.current=pipe
+   set({piping:on?lastPiping.current??{diameter:4,color:finish.trim}:undefined})
+ }
  const color=(k:'trim'|'zip')=>(v:string)=>set({[k]:v})
  const fabric=(changes:Partial<Cloth>)=>set({[panel]:{...cloth,...changes}})
  const custom=!Object.hasOwn(swatches,cloth.name)
@@ -90,6 +95,15 @@ export function Appearance({q,scene,plan,update,assets,setAssets}:Props){
      <div className="bagGroupHead">Details</div>
      <Tint label="Edge binding" value={finish.trim} set={color('trim')}/>
      <Tint label="Default zipper" value={finish.zip} set={color('zip')}/>
+     {q.kind!=='bar'&&<>
+       <Switch label="Sewn piping" value={!!pipe} set={togglePiping}/>
+       {pipe&&<>
+         <NumberBox label="Piping diameter" v={pipe.diameter} min={1} max={12} set={diameter=>set({piping:{...pipe,diameter}})}/>
+         <Tint label="Piping color" value={pipe.color} set={color=>set({piping:{...pipe,color}})}/>
+         {visiblePiping(q)?.reduced&&<Hint warning>Reduce the piping diameter or widen the gusset to fit both seams. The preview limits each seam to 45% of the narrowest gusset width.</Hint>}
+         <p className="bagGuide">Piping runs around both panels, inside the finished bag dimensions. Fabric weight excludes the piping.</p>
+       </>}
+     </>}
    </div>
    <div className="bagFieldGroup">
      <div className="bagGroupHead">Graphic or pattern</div>
