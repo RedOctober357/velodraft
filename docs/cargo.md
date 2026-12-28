@@ -57,7 +57,9 @@ See the [bag designer](bag-designer.md) for custom panels, shaped handlebar bags
 
 Choose **Frame Bags** below **Fork builder**, then choose a drawing tool or preset. Combine up to twelve bag layouts. Select **Side**, **Top** or **3D** and focus the selected bag for a closer look. Use **Apply bags** to save.
 
-![Frame bag, handlebar roll and saddle pack](images/bag-layout.png)
+![A frame bag, top tube bag, handlebar roll and saddle pack with a tire contact when the seatpost lowers](images/bag-layout.png)
+
+Here the saddle pack touches the rear tire with the post lowered. The draft warning appears under the drawing. **Applied bike checks** on the bottom bar still refers to the bike before **Apply bags**.
 
 | Bag | Start here |
 | --- | --- |

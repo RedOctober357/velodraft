@@ -56,6 +56,7 @@
 .workspace .desk{grid-row:2;grid-column:2;min-width:0;position:relative}
 .workspace .status{grid-row:3;grid-column:2;background:var(--paper);padding:0 20px}
 .workspace .status .valid{font-weight:590}
+.workspace .status .appliedBike:not(:hover){color:var(--muted)}
 .workspace .inspector{background:var(--paper);border:0}
 .workspace .inspecttitle{border:0;gap:9px;padding:0 14px 0 21px;height:57px}
 .workspace .inspecttitle h2{font-weight:670;font-size:19px;letter-spacing:-.53px}

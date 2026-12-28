@@ -141,6 +141,10 @@ export function BagWorkspace(){
 function Layout({refresh}:{refresh:()=>void}){
  const v=useV(),u=v.prefs.unit,base=useRef(v.data).current
  const edit=useLayout(base)
+ useLayoutEffect(()=>{
+   v.setBagDirty(edit.dirty)
+   return ()=>v.setBagDirty(false)
+ },[edit.dirty,v.setBagDirty])
  const {rows,index,q,selection,assets,mounts,firstMounts,update,setAssets,setMounts}=edit
  const custom=!!q&&drawnBag(q)
  const sideEdit=useSideProfile(q)

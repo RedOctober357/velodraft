@@ -126,9 +126,17 @@ function Overview(){
 function Footer(){
  const v=useV(),{s,doc,g}=v
  const count=s.issues.length+doc.sourceWarnings.length
+ // The document checks exclude local bag edits. A clear applied drawing
+ // cannot establish clearance for the current draft.
+ const bags=v.page==='Frame Bags'
+ const checks=bags?'Applied bike checks ('+count+')':count?count+(count===1?' check to review':' checks to review'):'No conflicts found'
+ const status=v.failure?'Edit rejected · previous geometry kept':bags&&v.bagDirty?'Unapplied bag edits':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'
  return <footer className="status">
-  <button aria-label={count?count+(count===1?' check to review':' checks to review'):'No conflicts found'} className={'valid '+(count?'warn':'')} onClick={()=>v.setModal('issues')}>{count?<TriangleAlert size={14}/>:<CircleCheck size={14}/>}<span>{count?count+(count===1?' check to review':' checks to review'):'No conflicts found'}</span></button>
-  <div className="rule"/><span className="status-note">{v.failure?'Edit rejected · previous geometry kept':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'}</span>
+  <button aria-label={checks} title={bags?'Checks on the applied bike. Review the bag preview above for draft clearances.':undefined}
+    className={'valid '+(count?'warn':bags?'appliedBike':'')} onClick={()=>v.setModal('issues')}>
+    {count?<TriangleAlert size={14}/>:bags?<ListChecks size={14}/>:<CircleCheck size={14}/>}<span>{checks}</span>
+  </button>
+  <div className="rule"/><span className="status-note">{status}</span>
   <span className="grow"/>
   {(v.collapsed&&v.page!=='Frame Bags'||['Overview','Suspension','Fork builder','Cable routing'].includes(v.page))&&<LengthUnits/>}
   {(v.doc.design.linkage||g.forkType==='suspension')&&v.page==='Design'&&<label className="sagSelect" title="Drawing position"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {v.doc.design.linkage?compact(v.doc.design.linkage.sag,1)+'% rear':compact(g.sag/g.travel*100,1)+'%'}</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}

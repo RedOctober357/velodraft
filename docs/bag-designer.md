@@ -8,6 +8,8 @@ For an existing bike, choose **Frame Bags** and pick a drawing tool or a preset.
 
 Right-click an existing bag on the 2D bike and choose **Edit bag** to go straight to its layout. To leave a changed layout, choose **Apply & continue**, **Keep editing** or **Discard changes**. **Ctrl+S** offers **Apply & save**. **Undo** inside the page works on the bag draft. After applying, one drawing undo restores the previous layout.
 
+**Unapplied bag edits** means your draft is still separate from the bike. **Applied bike checks** counts warnings on the existing bike. For draft fit, use **Nearest clearance** and **Review** directly below the bag drawing.
+
 The status bar stays available for **Feedback**. Use **Ctrl+Shift+K** in the bag library, fit checks, zipper editor or PDF preview. Canceling the report returns to the editor.
 
 ## Draw the finished shape

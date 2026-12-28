@@ -15,6 +15,7 @@ export function useStudio(state:Boot,first:Bundle){
  const [data,setData]=useState(first),[prefs,updatePrefs]=useState<Prefs>(()=>defaults(state.prefs))
  const assemblyView=useRef<(import('./scene/assembly').Show&{framed:boolean})|undefined>(undefined)
  const bagReturn=useRef<Page>('Design')
+ const [bagDirty,setBagDirty]=useState(false)
  const bagExit=useRef<((event:'close'|'drop'|'leave'|'save',resume?:()=>void)=>boolean)|undefined>(undefined)
  // Frame Bags owns a local layout until it is applied. Hold a navigation
  // intent so an open panel, local attachments or staged bosses cannot be lost.
@@ -315,7 +316,7 @@ export function useStudio(state:Boot,first:Bundle){
    return()=>{window.removeEventListener('keydown',key);window.removeEventListener('vd:close',closeWindow);window.removeEventListener('vd:drop',dropped)}
  })
  return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
- model,setModel,view,setView,assemblyView,bagExit,finishBags,leaveFor:guard,focus,setFocus,modal,setModal:showModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
+ model,setModel,view,setView,assemblyView,bagExit,bagDirty,setBagDirty,finishBags,leaveFor:guard,focus,setFocus,modal,setModal:showModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
  ride,overlay,rideRef,compareRide,savedVersion:saved.current,snapshot,previewSaved:(expected:Doc,saved:Scene,reference:string)=>action(()=>{if(ref.current.doc!==expected)throw Error('The drawing changed. Select the reference again.');setSnapshot({...saved,reference});setGhost(true)}),ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
  draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,tryPatch,geo,tube,paint,commit:accept,evaluate:(next:Doc,record=true)=>accept({doc:next},record),pick,load,launch,open,save,installUpdate,dismiss,proceed,close,pin,confirm}
 }
