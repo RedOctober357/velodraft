@@ -180,7 +180,7 @@ async def run(exe):
                 exact=await call('preview_custom_component',**spec,values=dict(stem=90,stemAngle=6,stemReach=91,stemStack=35))
                 assert exact['component']['patch']['g']['stemReach']==91 and not exact['saved']
                 await call('new_bike',bike='trail',name='Accessory and extra tube study')
-                for tool in ('derive_stay_bends','preview_bottle_bosses'):
+                for tool in ('derive_stay_bends','preview_bottle_bosses','preview_bag_bosses'):
                     assert next(t for t in listed.tools if t.name==tool).annotations.readOnlyHint
                 before=await call('get_design',group='tubes',tube='cs')
                 dies=(await call('list_tooling'))['dies']
@@ -205,7 +205,17 @@ async def run(exe):
                 await call('preview_bottle_bosses',fail=True)
                 await call('patch_design',patch={'extraTubes':[],'mounts':[],'bags':[]})
                 assert 'x1' not in (await call('get_design',group='tubes'))['tubes']
-                print('PASS AI stay proposals, extra members, bag fit, cargo mock-ups and insertion')
+                custom=dict(kind='custom',width=55,points=[dict(x=x,y=y,r=9) for x,y in ((65,260),(145,260),(155,355),(55,355))],
+                    attachments=[dict(kind='bolts',tube='dt',at=275,count=2,width=26,color='#223344',pitch=64)])
+                await call('patch_design',patch={'bags':[custom]})
+                bag=(await call('get_design',group='bags'))['fit'][0]
+                assert len(bag['ties'])==2 and bag['area']>0 and len(bag['path'])==8
+                proposal=await call('preview_bag_bosses',bag=1,attachment=1)
+                assert proposal['added']==2 and not (await call('get_design',group='mounts'))['mounts']
+                await call('patch_design',patch=proposal['patch'])
+                assert (await call('preview_bag_bosses',bag=1,attachment=1))['reused']==1
+                await call('preview_bag_bosses',bag=1,attachment=2,fail=True)
+                print('PASS AI stay proposals, extra members, bag shape, cargo mock-ups and insertion')
                 start=await call('new_bike',name="Test bike",bike="trail")
                 base=start["measurements"]["reach"]
                 g=(await call('get_design',group='g'))["g"]

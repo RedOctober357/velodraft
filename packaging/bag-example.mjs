@@ -33,8 +33,8 @@ function example(){
    kind:'handlebar',name:'Divide',width:110,gap:40,
    points:[{x:-190,y:42,r:16},{x:-190,y:-108,r:26},{x:-116,y:-115,r:18},
      {x:116,y:-115,r:18},{x:190,y:-108,r:26},{x:190,y:42,r:16}],
-   zippers:[{face:'outer',a:[160,7],b:[-160,7],width:6,color:'#FCBF55'},
-     {face:'outer',a:[-72,-65],b:[72,-65],width:5,color:'#D3A66C'}],
+   zippers:[{face:'outer',a:[160,-32],b:[-160,-32],width:6,color:'#FCBF55'},
+     {face:'outer',a:[-72,-77],b:[72,-77],width:5,color:'#D3A66C'}],
    finish:{...juniper.finish,face:{name:'X-Pac VX21',gsm:210,color:'#33686B'}},
    notes:'Front view looking toward the stem. Confirm clearances around the levers and brake hoses.'
  }

@@ -60,6 +60,11 @@ async def run(client):
     assert proposal['added']==2 and proposal['reused']==0
     assert not (await call('measurements'))['mounts'][0]['marks']
     await call('undo_change')
+    mounts=dict(kind='cage',tube='dt',at=215,count=3,pitch=64,width=65,color='#304050')
+    await call('patch_design',patch=dict(mounts=[],bags=[dict(kind='full',attachments=[mounts])]))
+    trial=await call('preview_bag_bosses',**examples['preview_bag_bosses'])
+    assert trial['added']==3 and not (await call('measurements'))['mounts']
+    await call('undo_change')
     # Exercise the same draft-only, reversible hardware workflow as the guide.
     fixed=await call('hardware_fit',**examples['hardware_fit'])
     assert not fixed['fits'] and len(fixed['rows'])==4

@@ -47,6 +47,9 @@ def verify(folder):
         assert (folder/'Example designs'/f'{part} practice.velo').is_file()
         for paper in ('A4','Letter'):
             assert (folder/'Samples'/f'{part}-practice-{paper}.pdf').read_bytes().startswith(b'%PDF-')
+    assert (folder/'Example designs'/'Bag designer practice.velo').is_file()
+    for paper in ('A4','Letter'):
+        assert (folder/'Samples'/f'Juniper-{paper}.pdf').read_bytes().startswith(b'%PDF-')
     for part in ('Hood','Socket'):
         for paper in ('A4','Letter'):
             assert (folder/'Samples'/f'{part}-check-{paper}.pdf').read_bytes().startswith(b'%PDF-')
