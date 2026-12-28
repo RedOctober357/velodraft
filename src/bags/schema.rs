@@ -96,6 +96,9 @@ pub struct Attachment {
     pub color: String,
     #[serde(default, skip_serializing_if = "zero")]
     pub offset: f64,
+    /// One group with two equal offsets either side of the stem.
+    #[serde(default, skip_serializing_if = "no")]
+    pub mirrored: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -251,6 +254,10 @@ impl Attachment {
         {
             return Err("Use 1–32 positions and a pitch up to 1000 mm. Repeated positions need positive pitch.".into());
         }
+        if self.mirrored && (self.tube != "bar" || !matches!(self.kind, Fastener::Wrap | Fastener::Webbing)
+            || self.count != 2 || self.at >= 0. || (self.pitch + 2. * self.at).abs() > 1e-6) {
+            return Err("A mirrored pair needs two bar wraps or webbing straps, one on each side of the stem at the same distance.".into());
+        }
         if !color_ok(&self.color) {
             return Err("Use a six-digit hex color such as #303842.".into());
         }
@@ -329,6 +336,12 @@ pub struct Bag {
     pub gap: f64,
     /// Positive entered mass per item overrides fabric, even for a pair.
     pub grams: f64,
+    /// Per bag, before multiplying by the number of occupied fork blades.
+    #[serde(rename = "contentsGrams", skip_serializing_if = "zero")]
+    pub contents_grams: f64,
+    /// Edge-to-edge room between groups and individual straps on a support.
+    #[serde(rename = "attachmentGap", skip_serializing_if = "zero")]
+    pub attachment_gap: f64,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub name: String,
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -381,6 +394,8 @@ impl Bag {
             offset,
             gap,
             grams: 0.,
+            contents_grams: 0.,
+            attachment_gap: 0.,
             name: String::new(),
             notes: String::new(),
             points: Vec::new(),
@@ -410,6 +425,12 @@ impl Bag {
         }
     }
     pub fn check(&self) -> Result<(), String> {
+        if !(0. ..=50000.).contains(&self.contents_grams) {
+            return Err("Enter 0–50000 g of contents per bag.".into());
+        }
+        if !(0. ..=200.).contains(&self.attachment_gap) {
+            return Err("Choose a minimum attachment gap of 0–200 mm.".into());
+        }
         let bar = self.kind == Kind::Bar;
         let (low, high) = if bar { (-500., 500.) } else { (0., 2000.) };
         for (label, value, min, max) in [
@@ -489,6 +510,9 @@ impl Bag {
             for (i, row) in rows.iter().enumerate() {
                 row.check()
                     .map_err(|e| format!("Attachment {} · {e}", i + 1))?;
+                if row.mirrored && !matches!(self.kind, Kind::Bar | Kind::Handlebar) {
+                    return Err("Mirrored straps need a handlebar panel or bar roll.".into());
+                }
             }
         }
         if let Some(f) = &self.finish {
@@ -522,6 +546,10 @@ struct Input {
     gap: Option<f64>,
     #[serde(deserialize_with = "present")]
     grams: Option<f64>,
+    #[serde(rename = "contentsGrams")]
+    contents_grams: f64,
+    #[serde(rename = "attachmentGap")]
+    attachment_gap: f64,
     name: String,
     notes: String,
     points: Vec<BagPoint>,
@@ -552,6 +580,8 @@ impl TryFrom<Input> for Bag {
             offset: v.offset.unwrap_or(b.offset),
             gap: v.gap.unwrap_or(b.gap),
             grams: v.grams.unwrap_or(b.grams),
+            contents_grams: v.contents_grams,
+            attachment_gap: v.attachment_gap,
             kind: v.kind,
             name: v.name,
             notes: v.notes,

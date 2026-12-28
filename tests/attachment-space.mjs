@@ -4,7 +4,7 @@ import {build} from 'esbuild'
 const {outputFiles:[{contents}]}=await build({
  entryPoints:['ui/bags/attachmentSpace.ts'],bundle:true,format:'esm',write:false,platform:'node'
 })
-const {available,nearest,widest,footprint,conflicts,openStations,obstacles}=await import('data:text/javascript;base64,'+Buffer.from(contents).toString('base64'))
+const {available,nearest,widest,footprint,conflicts,openStations,obstacles,mirrorPair}=await import('data:text/javascript;base64,'+Buffer.from(contents).toString('base64'))
 const wrap={kind:'wrap',at:32,width:16,count:1,pitch:64,tube:'tt',below:true}
 const repeated={...wrap,count:2}
 const cord={...wrap,kind:'lace',width:4,count:5,pitch:24}
@@ -76,4 +76,28 @@ for(let i=0;i<800;i++){
  for(let at=-98;at<=182;at++)assert.equal(free.some(([l,r])=>at>=l&&at<=r),legal(at),'case '+i+' at '+at)
  for(const v of [widest(free),nearest(free,44),...free.flat()])if(v!=null)assert.ok(legal(v),'case '+i+' returned '+v)
 }
-console.log('Attachment spacing passed for 800 layouts, exact fits, formed tubes, fittings, plate offsets and paired fork blades.')
+// Exercise the reflected intervals independently. Use asymmetric panels,
+// different requested gaps on both bags, off-center obstacles and narrow
+// spaces that leave a single legal distance on the opposite side.
+for(let i=0;i<500;i++){
+ const left=90+pick(150),right=90+pick(150),stem=5+pick(32)
+ const limits=[[-left,-stem],[stem,right]]
+ const gap=pick(64),otherGap=pick(32)
+ const partner={kind:'bar',enabled:true,attachmentGap:otherGap}
+ const straps=Array.from({length:pick(5)},()=>({...wrap,tube:'bar',width:1+pick(25),at:pick(400)-200}))
+ const local={kind:'bar',enabled:true,attachmentGap:gap}
+ const own={spec:local},scene={s:{bags:[own,{spec:{...partner,attachments:straps}}]}}
+ const a=mirrorPair({...wrap,tube:'bar',width:1+pick(30)},50)
+ const blocked=obstacles(scene,own,local,[],a)
+ const free=available(limits,blocked,a,gap)
+ const legal=distance=>distance<=500&&2*distance>=gap+a.width&&[-distance,distance].every(at=>{
+   const low=at-a.width/2,high=at+a.width/2
+   return limits.some(([l,r])=>l<=low&&r>=high)&&straps.every(b=>Math.abs(b.at-at)>=(b.width+a.width)/2+Math.max(gap,otherGap))
+ })
+ for(let x=0;x<=250;x++)assert.equal(free.some(([l,r])=>-x>=l&&-x<=r),legal(x),'pair '+i+' at '+x)
+ for(const n of [widest(free),nearest(free,-80),...free.flat()])if(n!=null)assert.ok(legal(-n),'pair '+i+' returned '+n)
+}
+assert.deepEqual(available([[-100,-20],[20,100]],[[36,110]],mirrorPair({...wrap,tube:'bar'},28)),[[-28,-28]])
+assert.equal(conflicts({...repeated,pitch:28},[],12),false)
+assert.equal(conflicts({...repeated,pitch:27.95},[],12),true)
+console.log('Attachment spacing passed for 800 layouts and 500 mirrored pairs, exact fits, edge gaps, formed tubes, fittings, plates and paired forks.')

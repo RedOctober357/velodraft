@@ -46,12 +46,16 @@ export function useStudio(state:Boot,first:Bundle){
  const later=useRef<(()=>void)|null>(null)
  const {doc,s,path}=data,g=doc.design.g,m=s.m,p=s.p
  const dirty=doc!==saved.current
- const layer=prefs.layers
+ const bikeOnly=doc.design.loadout==='bike'
+ const layer=useMemo(()=>bikeOnly?{...prefs.layers,bags:false,bottles:false}:prefs.layers,[prefs.layers,bikeOnly])
  const say=useCallback((text:string,kind:Message['kind']='info')=>{setMessage({text,kind})},[])
  const problem=useCallback((e:unknown)=>say(errorText(e),'error'),[say])
  const pref=useCallback((v:Partial<Prefs>)=>updatePrefs(prev=>({...prev,...v})),[])
  const setShop=useCallback((v:Partial<Shop>)=>updatePrefs(prev=>({...prev,shop:{...prev.shop,...v}})),[])
- const layers=useCallback((v:Partial<Layers>)=>updatePrefs(prev=>({...prev,layers:{...prev.layers,...v}})),[])
+ const layers=useCallback((v:Partial<Layers>)=>{
+   if(bikeOnly&&(v.bottles||v.bags))say('Bike only is active. Choose Empty or Packed in Components → Cargo to show your gear.')
+   updatePrefs(prev=>({...prev,layers:{...prev.layers,...v}}))
+ },[bikeOnly,say])
  const fit=useCallback(()=>reset(n=>n+1),[])
  const set=(now:Bundle)=>{
    if(now.doc!==ref.current.doc) setMessage(m=>m?.kind==='ok'&&m.text.startsWith('Saved ')?undefined:m)
@@ -127,14 +131,14 @@ export function useStudio(state:Boot,first:Bundle){
    const previous=ref.current.doc
    if(expected&&previous!==expected)throw Error('The drawing changed. Check the proposal again before applying it.')
    let next:Doc
-   if(previous.setups?.locked||values.framePart||values.g&&(previous.design.hoods?.length||previous.design.stayJoints?.length)||values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.choices||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||k.toLowerCase().includes('yoke')||['ring','ring2','ring3','stem','stemAngle','stemReach','stemStack'].includes(k))){
+   if(previous.setups?.locked||values.framePart||values.g&&(previous.design.hoods?.length||previous.design.stayJoints?.length)||values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.loadout||values.choices||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||k.toLowerCase().includes('yoke')||['ring','ring2','ring3','stem','stemAngle','stemReach','stemStack'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})
    }else{
     const {g,style,...rest}=values
     next={...previous,...rest,design:{...previous.design,g:{...previous.design.g,...g}},style:{...previous.style,...style}}
    }
    if(local)next={...next,drawing:{...next.drawing,...local}}
-   if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.stayJoints||values.reliefs||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.choices)await evaluate(next,record)
+   if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.loadout||values.g||values.hoods||values.stayJoints||values.reliefs||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
    return true
  }).catch(e=>{setFailure(errorText(e));problem(e);tick(n=>n+1);return false})

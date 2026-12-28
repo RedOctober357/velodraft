@@ -96,11 +96,21 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
             let row=args.get("row").map(|v|v.as_u64().filter(|n|(1..=24).contains(n)).map(|x|x as usize).ok_or("Choose a row from 1 to 24.")).transpose()?;
             mounts::insert(&d,&s,row)
         },
-        "boss_layout"=>{
+        "boss_layout"|"cargo_pull"=>{
             let d=design()?;
             let s=solve::solve(&d)?;
             let index=args["row"].as_u64().filter(|n|*n>0&&*n<=24).ok_or("Choose a boss row starting at 1.")?-1;
-            mounts::positions(&d,&s,index as usize,args["target"].as_f64().unwrap_or(d.g.min_gap))
+            let target=args["target"].as_f64().unwrap_or(d.g.min_gap);
+            if cmd=="cargo_pull"{
+                let travel=args["removal"].as_f64().ok_or("Supply the pull distance in mm.")?;
+                return mounts::removal(&d,&s,index as usize,travel,target)
+            }
+            let mut layout=mounts::positions(&d,&s,index as usize,target)?;
+            if !args["removal"].is_null(){
+                let travel=args["removal"].as_f64().ok_or("Supply the pull distance in mm.")?;
+                layout["removal"]=mounts::removal(&d,&s,index as usize,travel,target)?;
+            }
+            Ok(layout)
         },
         "hardware_fit"=>hood::landing::preview(&*design()?,args,true),
         "trace_hood"=>hood::trace::measure(&design()?.g,&args["trace"]),

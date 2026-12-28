@@ -69,6 +69,21 @@ A bolt or cage mock-up leaves the frame unchanged. Check for existing bosses fir
 
 Blade bosses are available for a custom rigid fork. On commercial forks use the manufacturer's provisions and load limits. The model cannot establish whether a structure can accept holes, hardware or a particular load.
 
+### Set the minimum attachment gap
+
+**Minimum gap** is the desired edge-to-edge space between straps or groups along the same support. It starts at zero for older drawings. A 16 mm wrap with a 12 mm minimum gap needs at least 28 mm to the center of the next 16 mm wrap. For a shared support, the larger of the two bags’ gaps applies. Repeated straps must also fit the gap within their group. A lace run or mounting plate is treated as one continuous group. The gap applies to the outside of that run, leaving the individual loop or bolt pitch under your control.
+
+Changing this setting preserves manually entered stations. Review flagged groups, then move a group or choose **Move to open space**. Suggested attachments can move when the drawing is solved again. Check the actual outer edges of buckles, fittings and hardware separately.
+
+### Mirror handlebar straps
+
+1. Choose a handlebar panel or **Bar roll** and open **Attachments**. Choose **Hook-and-loop wrap** or **Webbing strap**, then **Mirrored pair**. Check the next suggested distance from the stem and choose **Add**.
+2. Drag either dot in the front view, or enter a positive distance in **Each side of stem**. Both straps move by equal amounts in opposite directions. A positive tab or buckle offset shifts each end outward. Both positions must fit the panel, between the stem clamp and controls, with space around existing groups.
+3. To start from one existing strap, choose **Mirror this strap**. If a matching strap is already opposite, use **Link matching straps**. **Unlink pair** keeps both positions as separate groups. A linked pair counts as one group and two positions.
+4. Check the maker sheet. The stations have opposite signs. For example, 90 mm each side gives stations of −90 and +90 mm and a pitch of 180 mm. Confirm positions on the actual bar before sewing.
+
+With AI editing, set `attachmentGap` on the bag in mm, from 0 to 200. A mirrored group on a bar uses `mirrored: true`, `count: 2`, a negative first station `at` and `pitch` equal to twice its absolute distance. Other supports keep their own datums. For matching bags on both fork blades, use **Dimensions → Both**.
+
 ### Fix an overlap in a saved bag
 
 The editor keeps positions you entered and flags the conflicting groups. Under **Attachment group**, select the strap or lacing run you want to move. Choose **Move to open space** to use the displayed position. If there is no gap, reduce the count or width, adjust the spacing or pick another support. **Undo bag edit** restores the earlier layout.
@@ -86,6 +101,8 @@ The values are starting estimates. For example, compare [X-Pac VX21](https://www
 Choose **Appearance → Sewn piping** for a colored seam on a panel bag. Use a diameter of 1–12 mm. On a very narrow edge the preview may reduce the visible diameter and show a warning. Piping is a visual detail. Allow for trim weight and construction separately. Cylindrical rolls have no panel piping.
 
 An entered positive empty weight overrides the fabric estimate. With zero entered, the app uses the estimate when available. Hardware, sewing allowances and contents can change the result. Liters describe external volume. For a pair, check whether the label refers to one bag or both.
+
+Enter **Packed contents** separately in **Dimensions**. For a paired fork layout use **Contents per bag**. Compare the complete bike with and without that weight in [Bike loadout](cargo.md#compare-bike-weight-with-gear). The maker estimate still describes the empty bag.
 
 Under **Graphic or pattern**, choose a PNG, JPEG, WebP or static SVG up to 12 MB. Choose a single image or a tiled pattern. Select the face, scale, offset and rotation. Inspect the back, edges and mirrored locations. Imported prints are embedded in the saved design. AI sharing excludes the image data. Treat a project or a library backup that contains artwork as private.
 

@@ -17,7 +17,7 @@ const components:Record<typeof partTabs[number],string>={
  Fork:'suspension fork travel offset sag axle crown fox rockshox rigid forks fork length',
  Headset:'head set cane creek upper lower cups zs ec is stack',
  Brakes:'brake disc disk rotor caliper rim brake mount rotors',
- Cargo:'water waterbottle waterbottles water bottle bottles cage cages mounts bosses rack racks fender hydration pump frame pump b-rad brad wolf tooth accessory strap load',
+ Cargo:'water waterbottle waterbottles water bottle bottles cage cages mounts bosses rack racks fender hydration pump frame pump b-rad brad wolf tooth accessory strap load loadout empty packed contents removal slide out extraction',
  'Cable guides':'stops hoses shift cables ports wires',
  Weight:'bike mass frame weight scale estimate components complete'
 }

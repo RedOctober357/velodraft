@@ -62,7 +62,7 @@ export function bossSheets(ctx:PrintCtx){
         ['Top / base to boss',(r.reverse?'A':'B')+' / '+compact(r.base)],
         ['Cage lift',compact(r.lift)],
         ['Carrier',r.rail?'B-RAD '+r.rail+' · '+compact(Math.abs(r.slide??0))+' to '+((r.slide??0)<0?'A':'B'):'Direct'],
-        ['Load incl. mount',p.loadGrams?compact(p.loadGrams)+' g':'Unweighed']
+        [r.contentsGrams?'Empty + contents':'Load incl. mount',r.contentsGrams?(p.loadGrams?compact(p.loadGrams):'—')+' + '+compact(r.contentsGrams)+' g':p.loadGrams?compact(p.loadGrams)+' g':'Unweighed']
       ]:[['Cargo','None']]),
       ...(fork?[]:[['Nearest',p.nearest||'—'],['Side-view gap',p.gap!=null?p.gap<.01?'Contact':fmt(p.gap,1):'—']]),
       ...(r.tube==='st'?[['Seat lip to edge',p.stop==null?'Clear bore':fmt(p.stop,1)],['Post room left',fmt(s.m.postMargin,1)]]:[])
