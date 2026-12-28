@@ -93,7 +93,9 @@
       "wall": 0.9,
       "source": "https://www.bikefabsupply.com/yokes-mtbgravel/p/jbypm3019-plate-yoke-kit-mtb-29x26275x28-tire-for-19mm-stays-any-bb-shell",
       "note": "30° plates with stay plugs. Trim to suit the shell and enter the final shoulder locations.",
-      "grams": 170
+      "grams": 170,
+      "plateThickness": 4.7625,
+      "bridgeThickness": 3.175
     },
     {
       "id": "jbypm3022",
@@ -105,7 +107,9 @@
       "wall": 0.9,
       "source": "https://www.bikefabsupply.com/yokes-mtbgravel/p/jbypm3019-plate-yoke-kit-mtb-29x26275x28-tire-for-19mm-stays-any-bb-shell-zj4dx",
       "note": "30° plates with stay plugs. Trim to suit the shell and enter the final shoulder locations.",
-      "grams": 200
+      "grams": 200,
+      "plateThickness": 4.7625,
+      "bridgeThickness": 3.175
     },
     {
       "id": "cobra-v9",
@@ -243,7 +247,22 @@
         45,
         17,
         18
-      ]
+      ],
+      "csHood": {
+        "x": 36.54,
+        "y": -5.45,
+        "arc": 90,
+        "clock": -45.0,
+        "thickness": 2
+      },
+      "ssHood": {
+        "x": 36.54,
+        "y": 5.45,
+        "arc": 90,
+        "clock": 45.0,
+        "thickness": 2
+      },
+      "flange": "nose"
     },
     {
       "id": "ds0001",
@@ -252,21 +271,40 @@
       "kind": "hood",
       "travel": 20.3,
       "lift": 22.28,
-      "source": "https://firsthand.bike/pages/paragon",
-      "note": "Ti · Confirm flange widths and insert position. Nominal 1¾″ and 1⅜″ faces.",
+      "source": "https://firsthand.bike/products/dropout-titanium-conventional-slider-flanged",
+      "note": "Titanium · Check the two different flange widths, inset and adjustment stops on the actual part.",
       "inserts": "conventional",
       "cs": [
-        50,
-        -15,
-        13
+        43.1,
+        -17.6,
+        12.9
       ],
       "ss": [
-        45,
-        17,
-        11.2
+        44.8,
+        11.5,
+        12.9
       ],
       "csOD": 44.45,
-      "ssOD": 34.925
+      "ssOD": 34.925,
+      "csHood": {
+        "x": 32.775,
+        "y": -7.5,
+        "arc": 74,
+        "clock": -37.0,
+        "thickness": 2,
+        "inner": -2.54
+      },
+      "ssHood": {
+        "x": 37.5375,
+        "y": 3.75,
+        "arc": 90,
+        "clock": 45.0,
+        "thickness": 2,
+        "inner": -1.524
+      },
+      "flange": "nose",
+      "csWidth": 27.94,
+      "ssWidth": 25.908
     },
     {
       "id": "ds1001",
@@ -280,17 +318,34 @@
       "note": "Flanged sliding body. Choose the actual insert, then check slot height and stay seats.",
       "inserts": "conventional",
       "cs": [
-        50,
-        -15,
-        13
+        43.5,
+        -16.9,
+        13.0
       ],
       "ss": [
-        45,
-        17,
-        11.2
+        44.8,
+        11.5,
+        12.9
       ],
       "csOD": 44.45,
-      "ssOD": 34.925
+      "ssOD": 34.925,
+      "csHood": {
+        "x": 32.775,
+        "y": -7.5,
+        "arc": 74,
+        "clock": -37.0,
+        "thickness": 2,
+        "inner": 2.032
+      },
+      "ssHood": {
+        "x": 37.5375,
+        "y": 3.75,
+        "arc": 90,
+        "clock": 45.0,
+        "thickness": 2,
+        "inner": 2.032
+      },
+      "flange": "nose"
     },
     {
       "id": "ds1007",
@@ -304,17 +359,34 @@
       "note": "Wide stainless flanges · 0.990″. Check stay lands on your actual pair.",
       "inserts": "conventional",
       "cs": [
-        50,
-        -15,
-        13
+        43.1,
+        -17.6,
+        12.9
       ],
       "ss": [
-        45,
-        17,
-        11.2
+        44.8,
+        11.5,
+        12.9
       ],
       "csOD": 44.45,
-      "ssOD": 34.925
+      "ssOD": 34.925,
+      "csHood": {
+        "x": 32.775,
+        "y": -7.5,
+        "arc": 74,
+        "clock": -37.0,
+        "thickness": 2,
+        "inner": -1.143
+      },
+      "ssHood": {
+        "x": 37.5375,
+        "y": 3.75,
+        "arc": 90,
+        "clock": 45.0,
+        "thickness": 2,
+        "inner": -1.143
+      },
+      "flange": "nose"
     },
     {
       "id": "ds0004",
@@ -327,14 +399,14 @@
       "note": "Flat sliding body. Choose the actual insert, then check slot height and stay seats.",
       "inserts": "conventional",
       "cs": [
-        55,
+        59,
         -20,
-        12
+        9.8
       ],
       "ss": [
-        58,
+        59,
         25,
-        12
+        9.8
       ],
       "width": 5
     },
@@ -349,24 +421,121 @@
       "note": "Flat sliding body. Choose the actual insert, then check slot height and stay seats.",
       "inserts": "conventional",
       "cs": [
-        55,
+        59,
         -20,
-        12
+        9.8
       ],
       "ss": [
-        58,
+        59,
         25,
-        12
+        9.8
       ],
       "width": 5
     },
     {
+      "id": "ds0030",
+      "brand": "Paragon",
+      "title": "DS0030 · Rocker · Standard",
+      "kind": "plate",
+      "family": "rocker",
+      "cs": [
+        81,
+        -18,
+        7
+      ],
+      "ss": [
+        2,
+        60,
+        7
+      ],
+      "source": "https://firsthand.bike/collections/dropouts/products/dropout-titanium-rocker-select-version",
+      "note": "Rocker body layout at one position. Check the actual swing angle, axle position, inserts, slot and tab thickness. No sliding travel is assumed."
+    },
+    {
+      "id": "ds0035",
+      "brand": "Paragon",
+      "title": "DS0035 · Rocker · Eyelets",
+      "kind": "plate",
+      "family": "rocker",
+      "cs": [
+        81,
+        -18,
+        7
+      ],
+      "ss": [
+        2,
+        60,
+        7
+      ],
+      "source": "https://firsthand.bike/collections/dropouts/products/dropout-titanium-rocker-select-version",
+      "note": "Rocker body layout at one position. Check the actual swing angle, axle position, inserts, slot and tab thickness. No sliding travel is assumed."
+    },
+    {
+      "id": "ds0090",
+      "brand": "Paragon",
+      "title": "DS0090 · Rocker · Full thickness",
+      "kind": "plate",
+      "family": "rocker",
+      "cs": [
+        81,
+        -18,
+        7
+      ],
+      "ss": [
+        2,
+        60,
+        7
+      ],
+      "source": "https://firsthand.bike/collections/dropouts/products/dropout-titanium-rocker-select-version",
+      "note": "Rocker body layout at one position. Check the actual swing angle, axle position, inserts, slot and tab thickness. No sliding travel is assumed."
+    },
+    {
+      "id": "ds0091",
+      "brand": "Paragon",
+      "title": "DS0091 · Rocker · Full thickness · Eyelets",
+      "kind": "plate",
+      "family": "rocker",
+      "cs": [
+        81,
+        -18,
+        7
+      ],
+      "ss": [
+        2,
+        60,
+        7
+      ],
+      "source": "https://firsthand.bike/collections/dropouts/products/dropout-titanium-rocker-select-version",
+      "note": "Rocker body layout at one position. Check the actual swing angle, axle position, inserts, slot and tab thickness. No sliding travel is assumed."
+    },
+    {
+      "id": "adg400",
+      "brand": "Ahrens",
+      "title": "ADG-400 · Plate slider",
+      "kind": "plate",
+      "travel": 20.3,
+      "lift": 22.28,
+      "source": "https://ahrensbicycles.com/Sliding-Dropouts.htm",
+      "note": "Ahrens layout. Verify insert and hardware compatibility, tab thickness, lift and both stops. UDH clearance is unconfirmed.",
+      "inserts": "conventional",
+      "cs": [
+        58,
+        -28,
+        10
+      ],
+      "ss": [
+        56,
+        29,
+        10
+      ]
+    },
+    {
       "id": "vgs",
       "brand": "Bike Fab Supply",
-      "title": "VGS · ISO, geared",
+      "title": "VGS · Flanged slider",
       "kind": "hood",
       "travel": 20,
-      "lift": 22.28,
+      "lift": 23.5,
       "width": 25.4,
       "axle": 12,
       "pitch": 1.5,
@@ -374,15 +543,46 @@
       "brake": "IS",
       "grams": 309,
       "source": "https://www.bikefabsupply.com/rear-dropouts-adjustable/p/vgs-steel-flanged-slider-drop-out-12mm-thru-axle-iso-mount",
-      "note": "160 mm mount · Flange width at its widest point. Confirm local radius and slot height."
+      "note": "VGS insert only · Maximum flange width. Provisional Ø44.45 mm arcs. Measure the radii, stops and usable lands.",
+      "cs": [
+        41.4,
+        -16.1,
+        15.4
+      ],
+      "ss": [
+        49.1,
+        15.5,
+        14.6
+      ],
+      "csHood": {
+        "x": 34.565,
+        "y": -9.6,
+        "arc": 54,
+        "clock": -27.0,
+        "thickness": 2,
+        "inner": 0.3
+      },
+      "ssHood": {
+        "x": 34.565,
+        "y": 9.6,
+        "arc": 54,
+        "clock": 27.0,
+        "thickness": 2,
+        "inner": 0.3
+      },
+      "flange": "nose",
+      "csOD": 44.45,
+      "ssOD": 44.45,
+      "family": "vgs",
+      "fitting": "geared-is"
     },
     {
       "id": "vgs-pm",
       "brand": "Bike Fab Supply",
-      "title": "VGS · Post, no hanger",
+      "title": "VGS · Flanged slider (Post preset)",
       "kind": "hood",
       "travel": 20,
-      "lift": 22.28,
+      "lift": 23.5,
       "width": 25.4,
       "axle": 12,
       "pitch": 1.5,
@@ -390,7 +590,38 @@
       "brake": "Post mount",
       "grams": 309,
       "source": "https://www.bikefabsupply.com/rear-dropouts-adjustable/p/vgs-steel-flanged-slider-drop-out-12mm-thru-axle-iso-mount-4byd8",
-      "note": "160 mm mount · Flange width at its widest point. Confirm local radius and slot height."
+      "note": "VGS insert only · Maximum flange width. Provisional Ø44.45 mm arcs. Measure the radii, stops and usable lands.",
+      "cs": [
+        41.4,
+        -16.1,
+        15.4
+      ],
+      "ss": [
+        49.1,
+        15.5,
+        14.6
+      ],
+      "csHood": {
+        "x": 34.565,
+        "y": -9.6,
+        "arc": 54,
+        "clock": -27.0,
+        "thickness": 2,
+        "inner": 0.3
+      },
+      "ssHood": {
+        "x": 34.565,
+        "y": 9.6,
+        "arc": 54,
+        "clock": 27.0,
+        "thickness": 2,
+        "inner": 0.3
+      },
+      "flange": "nose",
+      "csOD": 44.45,
+      "ssOD": 44.45,
+      "family": "vgs",
+      "fitting": "single-post"
     },
     {
       "id": "vgs-7005",
@@ -404,7 +635,19 @@
       "width": 9,
       "grams": 250,
       "source": "https://www.bikefabsupply.com/dropouts/p/bfs-c2519p-plate-slider-dropouts-10mm-vertical-qrbo-axle-post-mount-brake-usa-mfg-n2prz",
-      "note": "9 mm plate pair. Set measured travel and lift in Sliding dropouts before moving the axle."
+      "note": "9 mm plate with VGS ISO inserts. The 20 mm travel and 23.5 mm lift are estimates. Enter actual values in Sliding dropouts.",
+      "travel": 20,
+      "lift": 23.5,
+      "cs": [
+        57,
+        -21,
+        11.8
+      ],
+      "ss": [
+        57,
+        23,
+        11.8
+      ]
     },
     {
       "id": "c4043",
@@ -419,7 +662,35 @@
       "hanger": "hanger",
       "grams": 180,
       "source": "https://www.bikefabsupply.com/rear-dropouts-thru-axle/p/drop-out-rear-modular-m12-x-15-no-eyelets-with-fasteners",
-      "note": "19 mm flange radius. Verify your insert and stay centers."
+      "note": "19 mm flange radius. Verify your insert and stay centers.",
+      "cs": [
+        7.9,
+        -1.9,
+        19.4
+      ],
+      "ss": [
+        0.7,
+        9.8,
+        19.6
+      ],
+      "csHood": {
+        "x": 0,
+        "y": 0,
+        "arc": 140,
+        "clock": 25.0,
+        "thickness": 2,
+        "inner": 5.0
+      },
+      "ssHood": {
+        "x": 0,
+        "y": 0,
+        "arc": 140,
+        "clock": 25.0,
+        "thickness": 2,
+        "inner": 5.0
+      },
+      "family": "allotec-c40",
+      "fitting": "BFS C43"
     },
     {
       "id": "lr29a2",
@@ -434,7 +705,34 @@
       "width": 19.75,
       "grams": 170,
       "source": "https://www.bikefabsupply.com/rear-dropouts-thru-axle/p/qmsagmu9vbs3bdse96ggorvm7h455e",
-      "note": "31.8 mm CS and 15 mm SS radii. Top of seatstay hood is 52.5 mm above axle."
+      "note": "19.75 mm lands · 31.8 mm lower radius and 15 mm upper radius. Axle to top 52.5 mm. Verify the centers and eyelets.",
+      "ss": [
+        -14.2,
+        43.6,
+        16.8
+      ],
+      "cs": [
+        5,
+        5.7,
+        16.4
+      ],
+      "csHood": {
+        "x": -16,
+        "y": 3,
+        "arc": 52,
+        "clock": 2.0,
+        "thickness": 2,
+        "inner": 5.0
+      },
+      "ssHood": {
+        "x": -13.8,
+        "y": 37.5,
+        "arc": 113,
+        "clock": 48.5,
+        "thickness": 2,
+        "inner": 5.0
+      },
+      "family": "lr27"
     },
     {
       "id": "tange-lr26",
@@ -450,7 +748,39 @@
       "width": 20,
       "grams": 264,
       "source": "https://www.bikefabsupply.com/rear-dropouts-flatmount-intergrated/p/tange-lr26-a-1-flatmount-dropout-12x-15-thru-axle",
-      "note": "Flat mount · 33 mm radii. Check the arc centers and width at each landing."
+      "note": "Brake-side chainstay uses a Ø14.5 mm plug. Measure its depth and stop. Check the 33 mm hood radius on the actual casting before cutting.",
+      "cs": [
+        8.2,
+        -2.9,
+        16.6
+      ],
+      "ss": [
+        -9.6,
+        13.7,
+        16.8
+      ],
+      "csHood": {
+        "x": -13.5,
+        "y": -10,
+        "arc": 97,
+        "clock": 41.5,
+        "thickness": 2,
+        "inner": 5.0
+      },
+      "ssHood": {
+        "x": -13.5,
+        "y": -10,
+        "arc": 97,
+        "clock": 41.5,
+        "thickness": 2,
+        "inner": 5.0
+      },
+      "leftCs": [
+        85.8,
+        0.4,
+        15
+      ],
+      "leftPlug": 14.5
     },
     {
       "id": "ogq",
@@ -462,7 +792,33 @@
       "hanger": "hanger",
       "brake": "Flat mount",
       "source": "https://www.bikefabsupply.com/rear-dropouts-flatmount-intergrated/p/ogq-flatmount-intergrated-dropouts-12mmthru-axle",
-      "note": "Captured 30 mm hanger. Measure both flange radii and centers."
+      "note": "Provisional landing arcs. Measure both hood radii and the brake-side stay fitting. Check clearance at the flat mount.",
+      "cs": [
+        7.2,
+        0.5,
+        16.6
+      ],
+      "ss": [
+        -5.0,
+        31.0,
+        16.9
+      ],
+      "csHood": {
+        "x": 0.5,
+        "y": 0,
+        "arc": 76,
+        "clock": 0.0,
+        "thickness": 2,
+        "inner": 4.0
+      },
+      "ssHood": {
+        "x": -6,
+        "y": 23,
+        "arc": 114,
+        "clock": 39.0,
+        "thickness": 2,
+        "inner": 4.0
+      }
     },
     {
       "id": "bkc1",
@@ -474,7 +830,18 @@
       "hanger": "fixed",
       "grams": 284,
       "source": "https://www.bikefabsupply.com/rear-dropouts-horizontal-dj-bmx-track-cruise/p/bfs-bkc-1-dropout-bmx-klunk-cusier-free-angle-stays-long-10mm-axle-slot",
-      "note": "Check slot, tab and stay dimensions. Slot length includes the axle and end clearances."
+      "note": "Check slot, tab and stay dimensions. Slot length includes the axle and end clearances.",
+      "cs": [
+        25,
+        0,
+        2.35
+      ],
+      "ss": [
+        13,
+        24,
+        2.35
+      ],
+      "thickness": 4.7
     },
     {
       "id": "bkc2",
@@ -486,7 +853,18 @@
       "hanger": "fixed",
       "grams": 284,
       "source": "https://www.bikefabsupply.com/rear-dropouts-horizontal-dj-bmx-track-cruise/p/bfs-bkc-1-dropout-bmx-klunk-cusier-free-angle-stays-long-10mm-axle-slot-cg9yd",
-      "note": "Check slot, tab and stay dimensions. Slot length includes the axle and end clearances."
+      "note": "Check slot, tab and stay dimensions. Slot length includes the axle and end clearances.",
+      "cs": [
+        25,
+        0,
+        2.35
+      ],
+      "ss": [
+        13,
+        24,
+        2.35
+      ],
+      "thickness": 4.7
     },
     {
       "id": "fish14",
@@ -497,7 +875,19 @@
       "slot": 22,
       "hanger": "fixed",
       "source": "https://www.bikefabsupply.com/rear-dropouts-horizontal-dj-bmx-track-cruise/p/fish-head-bmxcruiser-horizontal-dropouts-10mm-hub-slot-87hsb",
-      "note": "Check slot, tab and stay dimensions. Slot length includes the axle and end clearances."
+      "note": "Check slot, tab and stay dimensions. Slot length includes the axle and end clearances.",
+      "cs": [
+        18,
+        0,
+        2.38
+      ],
+      "ss": [
+        19,
+        12,
+        2.38
+      ],
+      "stayAngle": 32,
+      "thickness": 4.7625
     },
     {
       "id": "fish16",
@@ -509,7 +899,19 @@
       "hanger": "fixed",
       "brake": "IS",
       "source": "https://www.bikefabsupply.com/rear-dropouts-horizontal-dj-bmx-track-cruise/p/fish-head-dj-iso-slot-tab-dropouts-10mm-hub-etszt",
-      "note": "Check slot, tab and stay dimensions. Slot length includes the axle and end clearances."
+      "note": "Check slot, tab and stay dimensions. Slot length includes the axle and end clearances.",
+      "cs": [
+        18,
+        0,
+        2.38
+      ],
+      "ss": [
+        19,
+        14.8,
+        2.38
+      ],
+      "stayAngle": 38,
+      "thickness": 4.7625
     },
     {
       "id": "c82",
@@ -520,7 +922,37 @@
       "pitch": 1,
       "hanger": "udh",
       "source": "https://framebuildersupply.com/products/hooded-rear-thru-axle-dropout-for-sram-universal-derailleur-hanger",
-      "note": "Steel · Measure hood diameter, usable width and arc. Check hanger clearance."
+      "note": "Approximate Ø44 mm flange. Check the usable arc, radius, width and hanger clearance. The two stay ends share one hood.",
+      "cs": [
+        16.2,
+        1.0,
+        16.7
+      ],
+      "ss": [
+        2.0,
+        12.3,
+        16.9
+      ],
+      "csOD": 44,
+      "ssOD": 44,
+      "csHood": {
+        "x": 5,
+        "y": -2,
+        "arc": 136,
+        "clock": 46.0,
+        "thickness": 2.5,
+        "inner": 4.0
+      },
+      "ssHood": {
+        "x": 5,
+        "y": -2,
+        "arc": 136,
+        "clock": 46.0,
+        "thickness": 2.5,
+        "inner": 4.0
+      },
+      "family": "udh",
+      "fitting": "udh"
     },
     {
       "id": "c101",
@@ -532,7 +964,37 @@
       "hanger": "udh",
       "brake": "Flat mount",
       "source": "https://framebuildersupply.com/products/hooded-rear-thru-axle-dropout-for-flat-mount-for-sram-universal-derailleur-hanger",
-      "note": "Steel · Measure hood diameter, usable width and arc. Check hanger clearance."
+      "note": "Approximate Ø44 mm flange. Check the usable arc, radius, width and hanger clearance. The two stay ends share one hood.",
+      "cs": [
+        16.2,
+        1.0,
+        16.7
+      ],
+      "ss": [
+        2.0,
+        12.3,
+        16.9
+      ],
+      "csOD": 44,
+      "ssOD": 44,
+      "csHood": {
+        "x": 5,
+        "y": -2,
+        "arc": 136,
+        "clock": 46.0,
+        "thickness": 2.5,
+        "inner": 4.0
+      },
+      "ssHood": {
+        "x": 5,
+        "y": -2,
+        "arc": 136,
+        "clock": 46.0,
+        "thickness": 2.5,
+        "inner": 4.0
+      },
+      "family": "udh",
+      "fitting": "udh"
     },
     {
       "id": "x12",

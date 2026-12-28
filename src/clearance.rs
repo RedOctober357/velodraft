@@ -88,6 +88,39 @@ impl Envelope<'_> {
     }
 }
 
+// Cheap screening for the bend planner. Reuse each fitted envelope,
+// including the measured crank stations and all enabled rings. A tangent
+// plane estimate is only a search score. Reported gaps always come from
+// surface_contact on a complete, re-solved frame.
+impl Contact {
+    pub(crate) fn screen(&self, m: &Member) -> f64 {
+        let e=Envelope{outline:&self.outline,axis:self.axis,tire:self.kind=="tire",
+            low:self.low,high:self.high,face:self.face,sign:if self.id.ends_with('L'){-1.}else{1.},
+            thickness:self.thickness,measured:self.measured};
+        let mut best=f64::INFINITY;
+        let st=&m.stations;
+        for (i,s) in st.iter().enumerate(){
+            let r=(s.p.side()-self.axis).len();
+            if e.tire || best>=0. {
+                let bound=s.cross().bound();
+                if (r-self.high).max(self.low-r)>bound+best.max(0.) {continue}
+            }
+            let (d,q)=e.closest(s.p);
+            if d-s.cross().bound()>=best{continue}
+            let v=(st[(i+1).min(st.len()-1)].p-st[i.saturating_sub(1)].p).norm();
+            let up=v.perp().norm();
+            let normal=(s.p-q).norm();
+            let a=normal.dot(up).abs();
+            let b=normal.dot(v.cross(up)).abs();
+            let support=if d.abs()<1e-8{s.cross().bound()}else{
+                s.flat_h*a+s.flat_w*b+((s.h/2.-s.flat_h)*a).hypot((s.w/2.-s.flat_w)*b)
+            };
+            best=best.min(d-support);
+        }
+        best
+    }
+}
+
 #[derive(Clone,Copy)]
 struct Section {
     d:f64,center:V,tangent:V,up:V,across:V,h:f64,w:f64,cross:crate::sections::Cross

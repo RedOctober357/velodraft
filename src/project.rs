@@ -49,7 +49,7 @@ pub fn standard_patch(choices:&Value)->Result<Value,String>{
                 patch["g"][format!("{key}Pattern")]=json!("spokes");
                 patch["g"][format!("{key}RimOffset")]=json!(0.);
             },
-            "hub"|"shell"|"crank"|"fork"|"gearing"|"post"|"brake"|"headset"|"hanger"|"bar"|"stem"=>{
+            "hub"|"shell"|"crank"|"fork"|"gearing"|"post"|"brake"|"headset"|"hanger"|"bar"|"stem"|"saddle"=>{
                 let item=select(key,id)?;
                 if key=="stem"{
                     patch["g"]["stemReach"]=json!(0.);
@@ -123,7 +123,7 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=11)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
+    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=12)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
     if raw["version"]==11 && !raw["setups"].is_object(){return Err("Missing the riding setups in this v11 drawing.".into())}
     if raw["version"]==10 && !(raw["design"]["g"]["stemReach"].as_f64().is_some_and(|n|n>0.)
         &&raw["design"]["g"]["stemStack"].is_number()){
@@ -151,6 +151,16 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if !raw["design"]["g"].is_object()|| !raw["design"]["tubes"].is_object(){return Err("The project is missing its frame data.".into())}
     let mut doc=new_doc("Untitled",&Design::default());
     merge(&mut doc,&raw);
+    // Upgrade earlier v11 setup snapshots alongside the active bike.
+    if let Some(rows)=doc.get_mut("setups").and_then(|bag|bag.get_mut("saved")).and_then(Value::as_array_mut){
+        for row in rows{
+            if let Some(g)=row["g"].as_object_mut(){
+                g.entry("saddleWidth").or_insert(json!(142));
+                g.entry("saddleShape").or_insert(json!("trail"));
+                g.entry("saddleNose").or_insert(json!(0));
+            }
+        }
+    }
     // Older drawings did not distinguish a cassette from a shift method.
     // Never infer an electronic system or hide a cable based on tooth counts.
     if raw["design"]["g"].get("shiftControl").is_none(){
@@ -196,7 +206,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if raw["version"]==8 && design.version()<8 {
         return Err("Missing moving tube stock number in the v8 drawing.".into())
     }
-    doc["version"]=json!(if doc.get("setups").is_some(){11}else{design.version()});
+    doc["version"]=json!(if doc.get("setups").is_some(){design.version().max(11)}else{design.version()});
     doc["design"]=json!(design);
     let defaults=style();
     for (k,sample) in defaults.as_object().unwrap(){
@@ -209,7 +219,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     }
     crate::decal::verify(&doc["style"])?;
     if let Some(colors)=doc["style"]["paintTubes"].as_object_mut(){
-        colors.retain(|key,val| ["ht","st","dt","tt","cs","ss","brace","bb","cbr","sbr"].contains(&key.as_str()) &&
+        colors.retain(|key,val| (["ht","st","dt","tt","cs","ss","brace","bb","cbr","sbr"].contains(&key.as_str()) || crate::extra::active(&design,key)) &&
             val.as_str().is_some_and(|s|s.len()==7&&s.starts_with('#')&&s[1..].bytes().all(|b|b.is_ascii_hexdigit())));
     }else{doc["style"]["paintTubes"]=json!({});}
     if !doc["sourceWarnings"].is_array() || !doc["drawing"]["marks"].is_array() || !doc["hardware"].is_object(){
@@ -288,8 +298,8 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){
-        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"style"|"choices"|"mounts"|"hoods"|"stayJoints"|"routes"|"cables"|"reliefs"|"weights"|"linkage"|"forkBuild"){
-            return Err(format!("Unknown group '{key}'. Use g, tubes, mounts, routes, cables, reliefs, weights, linkage, forkBuild, hoods, stayJoints, choices, name, notes, revision or style."))
+        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"extraTubes"|"style"|"choices"|"mounts"|"bags"|"hoods"|"stayJoints"|"routes"|"cables"|"reliefs"|"weights"|"linkage"|"forkBuild"){
+            return Err(format!("Unknown group '{key}'. Use g, tubes, extraTubes, mounts, bags, routes, cables, reliefs, weights, linkage, forkBuild, hoods, stayJoints, choices, name, notes, revision or style."))
         }
     }
     let mut base=json!({"g":{},"tubes":{}});
@@ -305,7 +315,7 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
             }
         }
         if let Some(items)=doc["hardware"]["installed"].as_object_mut(){
-            for (preset,installed) in [("fork","FORK"),("front","WHEELS"),("rear","WHEELS"),("post","SEATPOST"),("headset","HEADSET"),("headset","HEADTUBE"),("stem","STEM"),("crank","CRANKS"),("bar","HANDLEBAR"),("brake","REARBRAKE"),("brake","FRONTBRAKE"),("brake","FRONTDISCBRAKE"),("brake","REARDISCBRAKE"),("gearing","SPROCKETS")]{
+            for (preset,installed) in [("fork","FORK"),("front","WHEELS"),("rear","WHEELS"),("post","SEATPOST"),("saddle","SADDLE"),("headset","HEADSET"),("headset","HEADTUBE"),("stem","STEM"),("crank","CRANKS"),("bar","HANDLEBAR"),("brake","REARBRAKE"),("brake","FRONTBRAKE"),("brake","FRONTDISCBRAKE"),("brake","REARDISCBRAKE"),("gearing","SPROCKETS")]{
                 if choices.get(preset).is_some(){items.remove(installed);}
             }
         }
@@ -354,9 +364,11 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
         }
     }
     crate::fork::edit(&mut doc,&mut base,patch)?;
+    crate::extra::edit(&mut doc,patch)?;
     if let Some(tubes)=patch.get("tubes"){
         for (id,t) in tubes.as_object().ok_or("Specify tube IDs.")?{
-            if !(matches!(id.as_str(),"tt"|"dt"|"st"|"ht"|"bb"|"cs"|"ss"|"csL"|"ssL"|"brace"|"sbr"|"cbr")||doc["design"]["forkBuild"].is_object()&&matches!(id.as_str(),"fb"|"fc"|"fs")){return Err(format!("Unknown tube {id}."))}
+            let extra=crate::extra::valid_id(id)&&doc["design"]["tubes"][id].is_object();
+            if !(extra||matches!(id.as_str(),"tt"|"dt"|"st"|"ht"|"bb"|"cs"|"ss"|"csL"|"ssL"|"brace"|"sbr"|"cbr")||doc["design"]["forkBuild"].is_object()&&matches!(id.as_str(),"fb"|"fc"|"fs")){return Err(format!("Unknown tube {id}."))}
             if id.ends_with('L') && base["g"]["asymmetric"]!=true && (base["g"]["asymmetric"]==false || doc["design"]["g"]["asymmetric"]!=true){return Err("Set g.asymmetric to true to edit the left stay.".into())}
             if doc["design"]["tubes"][id].is_null(){doc["design"]["tubes"][id]=doc["design"]["tubes"][&id[..2]].clone();}
             if base["tubes"][id].is_null(){base["tubes"][id]=json!({});}
@@ -422,6 +434,10 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
     if let Some(hoods)=patch.get("hoods"){
         if !hoods.is_array(){return Err("Supply a list of stay flanges.".into())}
         base["hoods"]=hoods.clone();
+    }
+    if let Some(bags)=patch.get("bags"){
+        if !bags.is_array(){return Err("Pass bags as a list.".into())}
+        base["bags"]=bags.clone();
     }
     if let Some(mounts)=patch.get("mounts"){
         if !mounts.is_array(){return Err("Supply a list of boss rows.".into())}

@@ -15,7 +15,7 @@ pub fn schemas(mut add: impl FnMut(&str, &str, Value, &[&str], bool)) {
     add("preview_tube_profile",
         "Review a supplier drawing, linked PDF or measured stock in mm. The AI must read the source and check the exact SKU. Give source distances in increasing order from the named physical end. H is height in side view, W across the bike. Box requires outside corner radius. Include both ends. List unreadable or unspecified details in missing for a blocked review. Existing bends stay with the frame. No writes.",
         json!({
-            "tube":{"type":"string","enum":["tt","dt","st","brace","cs","csL","ss","ssL","fb"]},
+            "tube":{"type":"string","enum":["tt","dt","st","brace","x1","x2","x3","x4","x5","x6","x7","x8","cs","csL","ss","ssL","fb"]},
             "name":{"type":"string","maxLength":100},"partNumber":{"type":"string","maxLength":90},
             "basis":{"type":"string","enum":["manufacturer","measured","estimate"]},
             "source":{"type":"string","maxLength":500,"description":"HTTPS manufacturer drawing / listing or measurement reference."},
@@ -79,8 +79,8 @@ pub fn preview(doc: &Value, args: &Value) -> Result<(Option<Preview>, Value), St
     if !matches!(
         id,
         "tt" | "dt" | "st" | "brace" | "cs" | "ss" | "csL" | "ssL" | "fb"
-    ) {
-        return Err("Choose a main tube, brace, stay or custom fork blade.".into());
+    ) && !(velodraft::extra::valid_id(id) && doc["design"]["tubes"][id].is_object()) {
+        return Err("Choose an active main tube, extra tube, brace, stay or custom fork blade.".into());
     }
     if a.units != "mm" {
         return Err("Convert all dimensions to mm and set units to mm.".into());

@@ -103,6 +103,8 @@ pub struct Pattern{
 pub struct Rim {
     stock: EndStock,
     hi: f64,
+    #[serde(skip_serializing_if="Option::is_none")]
+    secondary: Option<&'static str>,
     depths: Vec<f64>,
 }
 impl Rim {
@@ -111,6 +113,9 @@ impl Rim {
         Some(Self {
             stock: p.stock,
             hi: p.hi,
+            secondary: if p.into=="bb"&&p.source.contains(&1) {
+                match p.id.as_str(){"dt"=>Some("st"),"st"=>Some("dt"),_=>None}
+            }else{None},
             depths: p.points.iter().step_by(5).map(|v| v[1]).collect(),
         })
     }
@@ -175,7 +180,8 @@ pub fn pattern_with_saws(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usi
 }
 fn pattern_pass(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize,saws:&Value,neighbors:bool)->Option<Pattern>{
     let m=sol.tubes.get(id)?;
-    let (a,b)=if crate::fork::member(id){crate::fork::targets(data,id)}else{targets(&data.g,id)};
+    let extra=crate::extra::targets(data,id);
+    let (a,b)=if crate::fork::member(id){crate::fork::targets(data,id)}else{extra.unwrap_or_else(||targets(&data.g,id))};
     let mut hood=if !end_b{crate::hood::Report::new(data,sol,id)}else{None};
     let into=if hood.is_some(){"hood"}else if end_b{b}else{a};
     if into.is_empty(){return None}
@@ -207,7 +213,7 @@ fn pattern_pass(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize,saws:&
     let mut source=vec![];
     let mut flags=Vec::with_capacity(samples);
     let mut edges=[0.;2];
-    let face_target=target.filter(|t|matches!(id,"cs"|"csL"|"ss"|"ssL")&&t.bends.is_empty());
+    let face_target=target.filter(|t|extra.is_some()||matches!(id,"cs"|"csL"|"ss"|"ssL")&&t.bends.is_empty());
     let mut margin=f64::INFINITY;
 
     let stock=EndStock::new(m,end_b,limit);
@@ -259,8 +265,13 @@ fn pattern_pass(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize,saws:&
                 if depth< -1e-5{cause=Cause::Face;issue=Some("Joint reaches above the crown race. Lower the joint or revise the tube size.".into());}
             }
             if let Some(t)=face_target{
-                let along=(p+ray*found.d-t.a).dot(t.start_dir());
-                margin=margin.min(along.min(t.length-along));
+                let along=if extra.is_some(){found.station}else{(p+ray*found.d-t.a).dot(t.start_dir())};
+                let (a,b)=if extra.is_some(){(t.stock_plan.deep_a,t.stock_plan.deep_b)}else{(0.,0.)};
+                margin=margin.min((along-a).min(t.length-along-b));
+                if extra.is_some()&&margin< -1e-5{
+                    cause=Cause::Face;
+                    issue=Some("The joint reaches a cut or end of its receiving tube. Move the attachment farther in.".into());
+                }
             }
             if i<samples{if let Some(ref mut pad)=hood{
                 let old=pad.coverage;
@@ -295,7 +306,7 @@ fn pattern_pass(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize,saws:&
     if barrel.is_some_and(|f|f.boss_diameter<=data.g.front_axle){
         issue=Some("The dropout barrel must be larger than the axle bore.".into());
     }
-    if crate::fork::member(id)&&issue.is_none()&&m.stock_plan.deep_a+m.stock_plan.deep_b>=m.length-1e-6{
+    if (extra.is_some()||crate::fork::member(id))&&issue.is_none()&&m.stock_plan.deep_a+m.stock_plan.deep_b>=m.length-1e-6{
         issue=Some("The two cut envelopes overlap. Increase separation or reduce receiver sizes.".into());
     }
     let mut setups=vec![primary.setting(surf.local,dir,normal,lateral,end,into)];
@@ -311,6 +322,9 @@ fn pattern_pass(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize,saws:&
         }
     }
     if !m.form_ok || target.is_some_and(|m|!m.form_ok) {issue=Some(if bridge{"Check both stays and bridge placement before making a wrap."}else{"Fix this tube's bends before making a wrap."}.into())}
+    if crate::extra::valid_id(into)&&target.is_some_and(|t|!t.pattern_ok){
+        issue=Some(format!("Resolve the receiving tube {into} cuts before using this wrap."));
+    }
     if let Some((key,other_surf))=second{
         if relief.first.is_some(){
             if !sol.tubes[key].form_ok{issue=Some("Resolve the receiving tube bends before making a relief cut.".into())}
@@ -364,7 +378,8 @@ fn pattern_pass(data:&Design,sol:&Solved,id:&str,end_b:bool,samples:usize,saws:&
     Some(p)
 }
 pub fn lengths(data:&Design,out:&mut Solved){
-    for id in ["st","dt","tt","cs","ss","csL","ssL","brace","cbr","sbr","fb","fbL","fc","fcL","fs"]{
+    for id in ["st","dt","tt","cs","ss","csL","ssL","brace","cbr","sbr","fb","fbL","fc","fcL","fs"]
+        .into_iter().chain(data.extra_tubes.iter().map(|t|t.id.as_str())){
         if !out.tubes.contains_key(id){continue;}
         let a=pattern(data,out,id,false,720);
         let b=pattern(data,out,id,true,720);
@@ -374,7 +389,7 @@ pub fn lengths(data:&Design,out:&mut Solved){
                     "tt"=>"Top tube","dt"=>"Down tube","st"=>"Seat tube","cs"=>"Chainstay · drive",
                     "csL"=>"Chainstay · non-drive","ss"=>"Seatstay · drive","ssL"=>"Seatstay · non-drive",
                     "fb"=>"Fork blade · drive","fbL"=>"Fork blade · non-drive","fc"=>"Crown tube · drive","fcL"=>"Crown tube · non-drive",
-                    "cbr"=>"Chainstay bridge","sbr"=>"Seatstay bridge",_=>"Brace"
+                    "cbr"=>"Chainstay bridge","sbr"=>"Seatstay bridge","brace"=>"Brace",_=>&data.tubes[id].label
                 };
                 let part=if p.hood.is_some(){"flange"}else{"miter"};
                 out.flag("error",id,&format!("cut/{}",p.end),format!("{name} · {} {part} · {why}",p.end));
@@ -391,9 +406,10 @@ pub fn lengths(data:&Design,out:&mut Solved){
         m.stock_plan.deep_a=a.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|v|v.hi);
         m.stock_plan.deep_b=b.as_ref().filter(|p|p.issue.is_none()).map_or(0.,|v|v.hi);
         let prof=if id.ends_with('L')&&!data.g.asymmetric{&data.tubes[&id[..2]]}else{data.tubes.get(id).unwrap_or_else(||&data.tubes[&id[..2]])};
-        if crate::fork::member(id)&&m.stock_plan.deep_a+m.stock_plan.deep_b>=m.length-1e-6{
+        if (crate::fork::member(id)||crate::extra::valid_id(id))&&m.stock_plan.deep_a+m.stock_plan.deep_b>=m.length-1e-6{
             m.pattern_ok=false;
-            out.issues.push(Issue{level:"error".into(),area:id.into(),target:Some("fork".into()),text:format!("{} · the two cut envelopes overlap. Review the fork dimensions.",prof.label)});
+            let (page,problem)=if crate::extra::valid_id(id){("cut/A","the cut envelopes overlap or reach the free end. Increase the separation or reduce the receiver sizes.")}else{("fork","the two cut envelopes overlap. Review the fork dimensions.")};
+            out.issues.push(Issue{level:"error".into(),area:id.into(),target:Some(page.into()),text:format!("{} · {problem}",prof.label)});
         }
         if m.stock_plan.deep_a+m.stock_plan.deep_b<m.length-1e-6 {
             m.rim_a=Rim::solved(&a);

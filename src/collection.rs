@@ -10,7 +10,7 @@ pub fn card(doc:&Value)->Result<Value,String>{
     let s=solve_doc(doc)?;
     let g=&design.g;
     let mut frame=vec![];
-    for id in ["cs","ss","dt","st","ht","tt","brace"] {
+    for id in ["cs","ss","dt","st","ht","tt","brace"].into_iter().chain(design.extra_tubes.iter().map(|t|t.id.as_str())) {
         if !available(&s,g,id){continue}
         let tube=&s.tubes[id];
         let len=tube.stations.len();
@@ -79,7 +79,7 @@ pub fn card(doc:&Value)->Result<Value,String>{
        "wheel":[g.front_bsd,g.rear_bsd],"tire":[g.front_dia,g.rear_dia],"shell":g.bb_width,
        "travel":g.travel,"hanger":g.hanger,"material":design.tubes["dt"].material,
        "errors":errors,"checks":checks,"asymmetric":g.asymmetric,"yoke":g.yoke,
-       "bottles":s.mounts.iter().filter(|b|b.spec.enabled).count()
+       "bottles":s.mounts.iter().filter(|b|b.spec.enabled&&b.spec.cargo&&b.spec.load==crate::mounts::Load::Bottle).count()
     }))
 }
 

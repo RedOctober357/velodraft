@@ -371,6 +371,33 @@
     {"id":"s-110","title":"Generic · 110 × −6°","group":"Generic","g":{"stem":110,"stemAngle":-6,"collar":40,"stemOffset":0,"stemClamp":31.8,"stemFace":44}},
     {"id":"s-120","title":"Generic · 120 × −6°","group":"Generic","g":{"stem":120,"stemAngle":-6,"collar":40,"stemOffset":0,"stemClamp":31.8,"stemFace":44}},
     {"id":"s-130","title":"Generic · 130 × −6°","group":"Generic","g":{"stem":130,"stemAngle":-6,"collar":40,"stemOffset":0,"stemClamp":31.8,"stemFace":44}}
+  ],
+  "saddle": [
+    {"id":"volt-135","title":"WTB Volt · Cromoly · 135","group":"Mountain","source":"wtbVolt","grams":290,"g":{"saddleLength":265,"saddleWidth":135,"saddleShape":"trail","saddleNose":0}},
+    {"id":"volt-142","title":"WTB Volt · Cromoly · 142","group":"Mountain","source":"wtbVolt","grams":310,"g":{"saddleLength":265,"saddleWidth":142,"saddleShape":"trail","saddleNose":0}},
+    {"id":"volt-150","title":"WTB Volt · Cromoly · 150","group":"Mountain","source":"wtbVolt","grams":315,"g":{"saddleLength":265,"saddleWidth":150,"saddleShape":"trail","saddleNose":0}},
+    {"id":"silverado-142","title":"WTB Silverado 265 · Cromoly · 142","group":"Mountain","source":"wtbSilverado","grams":300,"g":{"saddleLength":265,"saddleWidth":142,"saddleShape":"race","saddleNose":0}},
+    {"id":"silverado-280-135","title":"WTB Silverado 280 · Cromoly · 135","group":"Mountain","source":"wtbSilverado","grams":265,"g":{"saddleLength":280,"saddleWidth":135,"saddleShape":"race","saddleNose":0}},
+    {"id":"silverado-280-142","title":"WTB Silverado 280 · Cromoly · 142","group":"Mountain","source":"wtbSilverado","grams":270,"g":{"saddleLength":280,"saddleWidth":142,"saddleShape":"race","saddleNose":0}},
+    {"id":"koda-145","title":"WTB Koda · Cromoly · 145","group":"Mountain","source":"wtbKoda","grams":306,"g":{"saddleLength":255,"saddleWidth":145,"saddleShape":"trail","saddleNose":0}},
+    {"id":"koda-150","title":"WTB Koda · Cromoly · 150","group":"Mountain","source":"wtbKoda","grams":310,"g":{"saddleLength":255,"saddleWidth":150,"saddleShape":"trail","saddleNose":0}},
+    {"id":"bel-air-v3-140","title":"SDG Bel-Air V3 · Lux-Alloy · 140","group":"Mountain","source":"sdgV3","grams":236,"g":{"saddleLength":260,"saddleWidth":140,"saddleShape":"trail","saddleNose":0}},
+    {"id":"sm-pro-144","title":"Ergon SM Pro Men · S/M · 144","group":"Mountain","source":"ergonSm","grams":235,"g":{"saddleLength":269,"saddleWidth":144,"saddleShape":"trail","saddleNose":0}},
+    {"id":"sm-pro-160","title":"Ergon SM Pro Men · M/L · 160","group":"Mountain","source":"ergonMl","grams":245,"g":{"saddleLength":269,"saddleWidth":160,"saddleShape":"trail","saddleNose":0}},
+    {"id":"terra-argo-x3-140","title":"Fizik Terra Argo X3 · Kium · 140","group":"Gravel & touring","source":"terraArgo","grams":253,"height75":49,"nose75":121,"g":{"saddleLength":270,"saddleWidth":140,"saddleShape":"short","saddleNose":0}},
+    {"id":"terra-argo-x3-150","title":"Fizik Terra Argo X3 · Kium · 150","group":"Gravel & touring","source":"terraArgo","grams":258,"height75":51,"nose75":113,"g":{"saddleLength":270,"saddleWidth":150,"saddleShape":"short","saddleNose":0}},
+    {"id":"terra-argo-x3-160","title":"Fizik Terra Argo X3 · Kium · 160","group":"Gravel & touring","source":"terraArgo","grams":262,"height75":51,"nose75":113,"g":{"saddleLength":270,"saddleWidth":160,"saddleShape":"short","saddleNose":0}},
+    {"id":"c17-carved-164","title":"Brooks C17 Carved · Cambium · 164","group":"Gravel & touring","source":"brooksC","grams":446,"g":{"saddleLength":283,"saddleWidth":164,"saddleShape":"tour","saddleNose":0}},
+    {"id":"b17-175","title":"Brooks B17 · Leather · 175","group":"Gravel & touring","source":"brooksB","grams":520,"g":{"saddleLength":275,"saddleWidth":175,"saddleShape":"tour","saddleNose":0}},
+    {"id":"tempo-argo-r5-150","title":"Fizik Tempo Argo R5 · S-Alloy · 150","group":"Road","source":"tempoArgo","grams":241,"height75":45,"nose75":103,"g":{"saddleLength":260,"saddleWidth":150,"saddleShape":"short","saddleNose":0}},
+    {"id":"tempo-argo-r5-160","title":"Fizik Tempo Argo R5 · S-Alloy · 160","group":"Road","source":"tempoArgo","grams":247,"height75":45,"nose75":103,"g":{"saddleLength":260,"saddleWidth":160,"saddleShape":"short","saddleNose":0}},
+    {"id":"vento-argo-r3-140","title":"Fizik Vento Argo R3 · Kium · 140","group":"Road","source":"ventoArgo","grams":213,"height75":45,"nose75":114,"g":{"saddleLength":265,"saddleWidth":140,"saddleShape":"short","saddleNose":0}},
+    {"id":"vento-argo-r3-150","title":"Fizik Vento Argo R3 · Kium · 150","group":"Road","source":"ventoArgo","grams":220,"height75":45,"nose75":114,"g":{"saddleLength":265,"saddleWidth":150,"saddleShape":"short","saddleNose":0}},
+    {"id":"slr-boost-tm-130","title":"Selle Italia SLR Boost TM Superflow · Mn · 130","group":"Road","source":"slrBoost","grams":208,"g":{"saddleLength":248,"saddleWidth":130,"saddleShape":"short","saddleNose":0}},
+    {"id":"slr-boost-tm-145","title":"Selle Italia SLR Boost TM Superflow · Mn · 145","group":"Road","source":"slrBoost","grams":210,"g":{"saddleLength":248,"saddleWidth":145,"saddleShape":"short","saddleNose":0}},
+    {"id":"aeris-ld-r3-135","title":"Fizik Transiro Aeris R3 · Long · 135","group":"Triathlon & TT","source":"aerisLong","grams":212,"height75":50,"nose75":99,"g":{"saddleLength":242,"saddleWidth":135,"saddleShape":"split","saddleNose":55}},
+    {"id":"aeris-sd-r3-135","title":"Fizik Transiro Aeris R3 · Short · 135","group":"Triathlon & TT","source":"aerisShort","grams":199,"height75":51,"nose75":115,"g":{"saddleLength":243,"saddleWidth":135,"saddleShape":"tri","saddleNose":45}},
+    {"id":"ism-ps-1-130","title":"ISM PS 1.0 · Stainless · 130","group":"Triathlon & TT","source":"ismPS","g":{"saddleLength":250,"saddleWidth":130,"saddleShape":"split","saddleNose":0}},
+    {"id":"ism-pn-3-120","title":"ISM PN 3.0 · Stainless · 120","group":"Triathlon & TT","source":"ismPN","g":{"saddleLength":255,"saddleWidth":120,"saddleShape":"split","saddleNose":0}}
   ]
 }
-

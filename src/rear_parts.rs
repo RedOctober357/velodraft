@@ -6,6 +6,10 @@ use serde_json::{Value, json};
 use std::sync::LazyLock;
 pub static PARTS: LazyLock<Value> =
     LazyLock::new(|| serde_json::from_str(include_str!("rear_catalog.json")).unwrap());
+/// Non-conventional inserts are identified by their own interface family.
+/// A reference without axle or brake facts only changes the part label.
+pub static FITTINGS: LazyLock<Value> =
+    LazyLock::new(|| serde_json::from_str(include_str!("rear_fittings.json")).unwrap());
 const KEYS: [&str; 4] = ["id", "brand", "title", "kind"];
 
 pub fn builtin(slot: &str, id: &str) -> Option<&'static Value> {
@@ -55,6 +59,8 @@ fn validate(row: &Value, yoke: bool) -> bool {
     kv.iter().all(|(k, v)| match k.as_str() {
         "id" | "brand" | "title" => true,
         "kind" => !yoke,
+        "family" => !yoke && v.as_str().is_some_and(|k| FITTINGS.get(k).is_some()),
+        "fitting" => !yoke && fitting(row, v.as_str().unwrap_or("")).is_some(),
         "single" => yoke && v.is_boolean(),
         "merge" => {
             !yoke
@@ -115,8 +121,8 @@ fn read_local(s: &str) -> Result<Value, String> {
     Ok(out)
 }
 
-pub fn local() -> Result<Value, String> {
-    let path = storage::data_dir().join("rear-hardware.json");
+fn read_catalog(name: &str) -> Result<Value, String> {
+    let path = storage::data_dir().join(name);
     if !path.exists() {
         return Ok(json!({"yoke":[],"dropout":[]}));
     }
@@ -124,6 +130,46 @@ pub fn local() -> Result<Value, String> {
         return Err("The shop hardware library must be a local file up to 1 MiB.".into());
     }
     read_local(&storage::read(&path)?)
+}
+
+/// Keep optional drawing packs separate from a shop's original catalog.
+/// A pack can supply more descriptive names and interface choices for an ID.
+/// Models captured in existing projects always retain their stored dimensions.
+pub fn local() -> Result<Value, String> {
+    let mut rows = read_catalog("rear-hardware.json")?;
+    let overlay = read_catalog("rear-layouts.json")?;
+    for key in ["dropout", "yoke"] {
+        let group = rows[key].as_array_mut().unwrap();
+        for row in overlay[key].as_array().unwrap() {
+            if let Some(found) = group.iter_mut().find(|r| r["id"] == row["id"]) {
+                *found = row.clone();
+            } else {
+                group.push(row.clone());
+            }
+        }
+    }
+    Ok(rows)
+}
+
+/// Display-only coordinates, kept outside projects, exports and MCP part lists.
+/// The renderer validates path lengths, indices and coordinates before use.
+pub fn views() -> Result<Value, String> {
+    let path = storage::data_dir().join("rear-views.json");
+    if !path.exists() {
+        return Ok(Value::Null);
+    }
+    if path.is_symlink()
+        || !path.is_file()
+        || path.metadata().map_or(true, |m| m.len() > 12 * 1024 * 1024)
+    {
+        return Err("Use a local drawing pack up to 12 MiB.".into());
+    }
+    let data: Value =
+        serde_json::from_str(&storage::read(&path)?).map_err(|_| "Check rear-views.json.")?;
+    if data["version"] != 1 || !data["outlines"].is_array() || !data["parts"].is_object() {
+        return Err("Check the version and part drawings in rear-views.json.".into());
+    }
+    Ok(data)
 }
 
 pub fn list(slot: &str) -> Result<Value, String> {
@@ -246,26 +292,29 @@ pub(crate) fn imported_contacts(doc: &mut Value) {
 
 fn hood(row: &Value, id: &str, x: f64, y: f64, z: f64) -> Value {
     let cs = id.starts_with("cs");
-    let width = n(row, "width", 22.);
+    let width = n(
+        row,
+        if cs { "csWidth" } else { "ssWidth" },
+        n(row, "width", 22.),
+    );
     let od = n(row, if cs { "csOD" } else { "ssOD" }, 34.925);
-    let (cx, cy, arc, clock) = if row["id"] == "dso22" {
+    // Body-local surfaces. The side and 3D previews read the same dimensions.
+    // An approximate envelope is never a confirmed manufacturing dimension.
+    let face = &row[if cs { "csHood" } else { "ssHood" }];
+    let (cx, cy, arc, clock) = if face.is_object() {
         (
-            36.54,
-            if cs { -5.45 } else { 5.45 },
-            90.,
-            if cs { -45. } else { 45. },
+            n(face, "x", x),
+            n(face, "y", y),
+            n(face, "arc", 90.),
+            n(face, "clock", 0.),
         )
-    } else if row["id"] == "lr29a2" && !cs {
-        (x, 37.5, 120., 50.)
-    } else if row["id"] == "c4043" {
-        (0., 0., 140., 25.)
     } else if cs {
         (x - od * 0.25, y, 105., 0.)
     } else {
         (x - od * 0.15, y - od * 0.18, 110., 50.)
     };
-    json!({"id":id,"x":cx,"y":cy,"od":od,"width":width,"arc":arc,"clock":clock,"thickness":2.,
-        "inner":z-width/2.,"reserve":0,"draft":true})
+    json!({"id":id,"x":cx,"y":cy,"od":od,"width":width,"arc":arc,"clock":clock,"thickness":n(face,"thickness",2.),
+        "inner":n(face,"inner",z-width/2.),"reserve":0,"draft":true})
 }
 
 fn dropout_patch(row: &Value, old: &Value, joints: &mut Vec<Value>) -> Value {
@@ -321,14 +370,25 @@ fn dropout_patch(row: &Value, old: &Value, joints: &mut Vec<Value>) -> Value {
         ("csL", ["leftCsX", "leftCsY", "leftCsInset"]),
         ("ssL", ["leftSsX", "leftSsY", "leftSsInset"]),
     ] {
-        let [x, y, out] = body(row, id.starts_with("cs"));
+        // A single casting can use a plug for the brake-side chainstay
+        // while the other stay ends still meet finite hood surfaces.
+        let plug = id == "csL" && row["leftPlug"].is_number();
+        let [x, y, out] = if plug {
+            g["asymmetric"] = json!(true);
+            serde_json::from_value(row["leftCs"].clone()).expect("brake-side plug stop")
+        } else {
+            body(row, id.starts_with("cs"))
+        };
         g[keys[0]] = json!(x);
         g[keys[1]] = json!(y + lift);
         g[keys[2]] = json!(-out);
-        if kind == "hood" {
+        if plug {
+            let mut j = joint(row, id, false);
+            j["diameter"] = row["leftPlug"].clone();
+            joints.push(j);
+        } else if kind == "hood" {
             hoods.push(hood(row, id, x, y, out))
-        }
-        if matches!(kind, "socket" | "plug") {
+        } else if matches!(kind, "socket" | "plug") {
             joints.push(joint(row, id, false))
         }
     }
@@ -368,6 +428,8 @@ pub fn clear(doc: &mut Value, slot: &str) {
             hw.remove("socket");
             if let Some(ids) = hw.get_mut("choices").and_then(Value::as_object_mut) {
                 ids.remove("insert");
+                ids.remove("fitting");
+                ids.remove("fittingFamily");
             }
             hw.remove("insert");
             if let Some(installed) = hw.get_mut("installed").and_then(Value::as_object_mut) {
@@ -377,12 +439,97 @@ pub fn clear(doc: &mut Value, slot: &str) {
     }
 }
 
+fn fitting(part: &Value, key: &str) -> Option<&'static Value> {
+    FITTINGS[part["family"].as_str()?]
+        .as_array()?
+        .iter()
+        .find(|r| r["id"] == key)
+}
+
+fn fit(doc: &Value, part: &Value, key: &str) -> Result<Value, String> {
+    let spec = fitting(part, key).ok_or("Choose a fitting listed for this dropout body.")?;
+    let mut next = doc.clone();
+    let choices = &mut next["hardware"]["choices"];
+    choices["fitting"] = json!(key);
+    if part["id"]
+        .as_str()
+        .is_some_and(|id| id.starts_with("local-"))
+    {
+        // Keep just the interface name with the choice for standalone solve
+        // and validation. The part's measured geometry remains unchanged.
+        choices["fittingFamily"] = part["family"].clone();
+        next["hardware"]["localParts"]["dropout"]["family"] = part["family"].clone();
+    }
+    let choices = &mut next["hardware"]["choices"];
+    let mut g = json!({});
+    for (field, target) in [
+        ("axle", "rearAxle"),
+        ("pitch", "axleThread"),
+        ("brake", "rearBrakeMount"),
+        ("rotor", "rearNativeRotor"),
+    ] {
+        if let Some(v) = spec.get(field) {
+            g[target] = v.clone();
+        }
+    }
+    if spec["axle"] == 10 {
+        g["axleThread"] = json!(0.);
+    }
+    if let Some(h) = spec["hanger"].as_str() {
+        let prior = &doc["design"]["g"];
+        let full = prior["hanger"] == "full"
+            || matches!(
+                prior["derailleur"].as_str(),
+                Some("Eagle Transmission" | "DH Transmission" | "XPLR Full Mount")
+            );
+        g["hanger"] = json!(if h == "udh" && full { "full" } else { h });
+        choices["hanger"] = g["hanger"].clone();
+    }
+    project::edit(&next, &json!({"g":g}))
+}
+
 pub fn select(doc: &Value, opt: &Value) -> Result<Value, String> {
     let slot = opt["slot"]
         .as_str()
-        .filter(|v| matches!(*v, "dropout" | "yoke" | "insert"))
-        .ok_or("Choose dropout or yoke.")?;
+        .filter(|v| matches!(*v, "dropout" | "yoke" | "insert" | "fitting"))
+        .ok_or("Choose a dropout, yoke, insert or fitting.")?;
     let id = opt["id"].as_str().ok_or("Choose a rear hardware model.")?;
+    if let Some(insert) = opt.get("insert") {
+        if slot != "dropout" || !insert.is_string() {
+            return Err("Use the insert field only with a conventional dropout body.".into());
+        }
+    }
+    if opt.get("fitting").is_some()
+        && (slot != "dropout" || !opt["fitting"].is_string() || opt.get("insert").is_some())
+    {
+        return Err("Choose a single fitting for a dropout.".into());
+    }
+    if slot == "fitting" {
+        ensure(doc, "dropout")?;
+        let body = doc["hardware"]["choices"]["dropout"]
+            .as_str()
+            .ok_or("Select a dropout body first.")?;
+        let local = &doc["hardware"]["localParts"]["dropout"];
+        let part = builtin("dropout", body)
+            .or_else(|| (local["id"] == body && validate(local, false)).then_some(local))
+            .ok_or("Select a dropout body first.")?;
+        if part["family"].is_null() && body.starts_with("local-") {
+            // A saved reference can predate a shop's fitting list. Look up
+            // the exact ID and add only the interface on explicit selection.
+            let library = self::local()?;
+            let entry = library["dropout"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|r| r["id"] == body && r["kind"] != "insert" && r.get("merge").is_none())
+                .ok_or("Choose the matching local dropout before changing its fitting.")?;
+            return fit(doc, entry, id);
+        }
+        if part["family"].is_null() {
+            return Err("Choose a fitting for this body.".into());
+        }
+        return fit(doc, part, id);
+    }
     if slot == "insert" {
         return crate::inserts::update(doc, id, opt, false);
     }
@@ -442,6 +589,9 @@ pub fn select(doc: &Value, opt: &Value) -> Result<Value, String> {
             return Err("Choose inserts on the dropout body.".into());
         }
         return crate::inserts::update(&result, code, opt, true);
+    }
+    if !yoke && let Some(key) = opt.get("fitting").unwrap_or(&row["fitting"]).as_str() {
+        return fit(&result, row, key);
     }
     Ok(result)
 }

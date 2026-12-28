@@ -26,11 +26,11 @@ barStyle barMethod barStock barWidth barMinWidth barSweep barUpsweep barClamp ba
 barAngle barStraight barClampMax handPosition barDrop flare gripWidth gripX gripY steerAngle
 postDia postLength postSetback postType postTravel postShim postStack postMinimum
 saddleHeight saddleShift saddleRails saddleAxisPitch saddleLimits saddleMinSlide saddleMaxSlide
-saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLength saddleTilt saddleDepth
+saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLength saddleWidth saddleNose saddleShape saddleTilt saddleDepth
 frontRack rearRack rearRackLength frontRackLength rearRackGap frontRackGap fenders
 frontFenderGap rearFenderGap frontFenderDepth rearFenderDepth bottleDia bottleHeight";
 const FAMILIES: &[&str] = &[
-    "fork", "front", "rear", "post", "stem", "bar", "crank", "gearing", "brake",
+    "fork", "front", "rear", "post", "saddle", "stem", "bar", "crank", "gearing", "brake",
 ];
 const INSTALLED: &[&str] = &[
     "FORK",
@@ -248,6 +248,7 @@ fn fixed(previous: &Value, patch: &Value, reference: Option<f64>) -> Result<Valu
     }
     for key in [
         "tubes",
+        "extraTubes",
         "forkBuild",
         "routes",
         "mounts",
@@ -270,6 +271,7 @@ pub fn update(doc: &Value, patch: &Value) -> Result<Value, String> {
             "g",
             "choices",
             "tubes",
+            "extraTubes",
             "linkage",
             "hoods",
             "stayJoints",
@@ -313,6 +315,7 @@ pub fn adopt(doc: &Value, candidate: &Value) -> Result<Value, String> {
         "mounts",
         "routes",
         "tubes",
+        "extraTubes",
         "forkBuild",
         "reliefs",
     ] {
@@ -322,7 +325,7 @@ pub fn adopt(doc: &Value, candidate: &Value) -> Result<Value, String> {
     }
     let aligned = fixed(doc, &patch, None)?;
     let target = incoming["design"].as_object_mut().unwrap();
-    for k in ["g", "linkage", "hoods", "stayJoints"] {
+    for k in ["g", "linkage", "hoods", "stayJoints", "extraTubes"] {
         if let Some(value) = aligned["design"].get(k) {
             target.insert(k.into(), value.clone());
         }
