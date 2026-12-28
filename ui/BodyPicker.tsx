@@ -86,7 +86,7 @@ export function HardwareMenu({title,noun,hint,rows,selected,display,onPick}:Prop
          <div className="hnHead" aria-hidden="true"><strong>{brand}</strong><span>{items.length} {noun==='dropout'||noun==='yoke'?(items.length===1?'model':'models'):(items.length===1?'option':'options')}</span></div>
          {items.map(r=>{
            const i=filtered.indexOf(r),active=selected===r.id
-           return <button role="option" key={r.id} id={list+'-'+i} tabIndex={-1} aria-selected={active} aria-label={r.name} data-id={r.id} className={index===i?'hot':''} title={[r.name,r.note].filter(Boolean).join(' · ')} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(r)}>
+           return <button role="option" key={r.id} id={list+'-'+i} tabIndex={-1} aria-selected={active} aria-label={r.name} aria-description={r.note||undefined} data-id={r.id} className={index===i?'hot':''} title={[r.name,r.note].filter(Boolean).join(' · ')} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(r)}>
              <span>{r.label}{r.badge&&<small>{r.badge}</small>}</span><em>{r.note}</em>
              {active?<Check size={14}/>:<i/>}
            </button>
