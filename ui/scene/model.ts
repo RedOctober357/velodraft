@@ -4,6 +4,7 @@
 import {Pattern,Rim,Setup,TubeModel,V,Scene,profile} from '../types'
 import {crossPoint,formed,mixCross} from '../sections'
 import {gauge} from '../stock'
+import {paintLayers,finishTube} from '../paintPlan'
 import {crossBridge} from '../shop'
 import {pt,add,sub,dot,len,dist,mul,unit,perp,mid,O,cos,sin,clamp,along} from '../math'
 import type {Chunk,Texture} from './render'
@@ -119,7 +120,7 @@ export function skinPoint(base:ReturnType<typeof section>,edge:Pattern|Rim|undef
  return {face,center,box,c,s,u,v,distance}
 }
 export function member(shell:Shell,scene:Scene,id:string,options:{
-  move?:(p:V)=>V,patterns?:Pattern[],decal?:Texture,fitted?:boolean,tone?:string,mark?:boolean,low?:boolean,wall?:boolean,cutaway?:boolean,start?:number,end?:number
+  move?:(p:V)=>V,patterns?:Pattern[],paint?:boolean,decal?:Texture,fitted?:boolean,tone?:string,mark?:boolean,low?:boolean,wall?:boolean,cutaway?:boolean,start?:number,end?:number
 }={}){
  const tube=scene.s.tubes[id]
  const t=profile(scene.doc.design,id)
@@ -137,14 +138,16 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
  if(atB-atA<.0001||highA>=lowB)return
  const step=360/n
  const style=scene.doc.style,badge=id==='ht',art=badge?style.badgeArt:style.decalArt
- const height=badge?style.badgeHeight:style.decalHeight,turn=badge?style.badgeAngle:style.decalAngle
+ const size=options.decal?.transferSize
+ const height=size?.h??(badge?style.badgeHeight:style.decalHeight),turn=badge?style.badgeAngle:id==='tt'?0:style.decalAngle
+ const width=size?.w??(art?height*art.view[2]/art.view[3]:0)
  // HT runs bottom to top. In front view, drive is on the viewer's left.
  // Wrap the chosen half of the section, with the seam outside the artwork.
  const startIndex=!badge||style.badgeFace==='drive'?0:style.badgeFace==='left'?n/2:n/4
- const transfer=options.decal&&art?{
-    shell:new Shell(),uv:[] as number[],texture:options.decal,
-    center:tube.length*(badge?100-style.badgeAt:style.decalOffset)/100,
-    h:height,w:height*art.view[2]/art.view[3],c:cos(turn),s:sin(turn)
+ const transfer=options.decal&&width>0&&height>0?{
+    runs:new Map<string,{shell:Shell,uv:number[]}>(),texture:options.decal,
+    center:tube.length*(badge?100-style.badgeAt:id==='tt'?style.topAt:style.decalOffset)/100,
+    h:height,w:width,c:cos(turn),s:sin(turn)
  }:null
  const create=(d:number,p?:Pattern|Rim,endB=false)=>{
     const base=section(tube,d)
@@ -191,7 +194,8 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
     }
  }
  if(inner){join(start.inside,start.outer,color.edge);join(finish.outer,finish.inside,color.edge)}
- const all:number[]=[]
+ const finishPlan=options.paint&&finishTube(id)?paintLayers(tube,style,true):undefined
+ const all:number[]=finishPlan?[...finishPlan.stations]:[]
  let previous=highA
  tube.stations.forEach((s,i)=>{
    if(s.d<=highA+1e-4||s.d>=lowB-1e-4)return
@@ -217,15 +221,18 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
  let old=start,from=highA
  const link=(next:ReturnType<typeof create>,at:number)=>{
    const inside=(at+from)/2
+   const coating=finishPlan?.at(inside)??tone
    const band=marks.some(([x,y])=>inside>x&&inside<y)
    if(transfer){
+      let run=transfer.runs.get(coating)
+      if(!run){run={shell:new Shell(),uv:[]};transfer.runs.set(coating,run)}
       for(let i=0;i<n;i++){
          const j=(i+1)%n,near=i>=startIndex&&i<startIndex+n/2
-         const target=near?transfer.shell:shell
-         target.quad(tone,old.outer[i],old.outer[j],next.outer[j],next.outer[i])
-         if(near)transfer.uv.push(...old.uv[i],...old.uv[i+1],...next.uv[i+1],...next.uv[i+1],...next.uv[i],...old.uv[i])
+         const target=near?run.shell:shell
+         target.quad(coating,old.outer[i],old.outer[j],next.outer[j],next.outer[i])
+         if(near)run.uv.push(...old.uv[i],...old.uv[i+1],...next.uv[i+1],...next.uv[i+1],...next.uv[i],...old.uv[i])
       }
-   }else join(old.outer,next.outer,i=>{const c=stripe(i);return band&&c===tone?color.band:c})
+   }else join(old.outer,next.outer,finishPlan?coating:i=>{const c=stripe(i);return band&&c===tone?color.band:c})
    if(inner){
      join(next.inside,old.inside,color.inside)
      if(options.cutaway){
@@ -239,6 +246,6 @@ export function member(shell:Shell,scene:Scene,id:string,options:{
    if(at>from+.0001&&at<lowB-.0001)link(create(at),at)
  }
  link(finish,lowB)
- if(transfer)shell.surface({...transfer.shell.parts()[0],art:{texture:transfer.texture,uv:new Float32Array(transfer.uv)}})
+ if(transfer)for(const run of transfer.runs.values())shell.surface({...run.shell.parts()[0],art:{texture:transfer.texture,uv:new Float32Array(run.uv)}})
 }
 

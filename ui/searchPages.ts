@@ -62,6 +62,8 @@ export function searchPages(v:Studio){
  if(!moving)add('yokes','Yokes','Frame','Chainstay yoke and fit','yoke chainstay chain stay wishbone bfs '+yokeNames,()=>panel('Yokes'),'frameYoke')
  add('wheels','Wheels','Design','Rims, tires and hubs','wheel tire tyre rim erd bead seat diameter spokes 32 inch wheelset mullet',()=>panel('Wheels'),'wheels')
  add('components','Components','Design','Choose a component group','parts part',()=>panel('Parts'))
+ add('paint-masks','Paint & masking','Design','Place bands, splits and fades on frame tubes','paint finish mask stripe paint break fade tube masking color break',()=>{panel('Finish');v.setSub('finish-layer')})
+ add('print-transfers','Print masks & decals','Finish','Make wrap guides, lettering and decal SVGs','print paint decal transfer 1:1 stencil head badge artwork graphics wrap',()=>{panel('Finish');v.setModal('finishPlan')})
  add('finish','Finish','Design','Paint, graphics and decals','color colour paint finish graphics artwork decals',()=>panel('Finish'),'paint')
  add('drawing','Drawing','Design','Annotations and reference points','annotations notes labels drawing dimensions reference photo',()=>panel('Drawing'),'draw')
  add('library','Library','Design','Saved parts and presets','component library standards presets favorites saved parts',()=>panel('Library'),'library-parts')

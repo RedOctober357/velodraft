@@ -23,6 +23,7 @@ pub mod miter;
 pub mod interchange;
 mod decal;
 pub mod guide;
+mod finish;
 pub mod project;
 pub mod storage;
 pub mod history;

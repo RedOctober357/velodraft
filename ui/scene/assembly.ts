@@ -51,7 +51,7 @@ function plate(shell:Shell,face:Cheek,tone:string){
  }
 }
 
-export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badge?:Texture,badgeFocus=false,named=false){
+export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badge?:Texture,badgeFocus=false,named=false,top?:Texture){
  if(named)scene={...scene,shopDrawings:opt.shopDrawings===true}
  const {s,doc}=scene,k=doc.style,g=doc.design.g
  const {p,m}=s
@@ -70,7 +70,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
    if(!tube.form_ok||!tube.pattern_ok)invalid.push(shopName(id))
    const short=nose&&id!=='ht'&&!id.startsWith('f'),trim=short?Math.max(0,tube.length-135):0
    const patterns=pats.filter(p=>p.id===id&&(!short||p.end==='B')).map(visualContour).filter(p=>!p.issue)
-   member(shell,scene,id,{tone,patterns,fitted:true,decal:id==='dt'?decal:id==='ht'?badge:undefined,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
+   member(shell,scene,id,{tone,patterns,fitted:true,paint:tube.form_ok&&active!==id,decal:id==='dt'?decal:id==='ht'?badge:id==='tt'?top:undefined,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
  }
  if(badgeFocus)return {parts:shell.parts(),invalid,ids}
  if(!nose){
