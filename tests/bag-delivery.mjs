@@ -1,4 +1,4 @@
-import {juniper,art} from '../packaging/bag-example.mjs'
+import {juniper,art,example} from '../packaging/bag-example.mjs'
 // Headless editor and actual STEP worker with isolated in-memory project data.
 import assert from 'node:assert/strict'
 import {readFile,writeFile} from 'node:fs/promises'
@@ -274,8 +274,62 @@ try{
  assert.match(path.toString(),/AcDbSpline/)
  await one('svg')
  assert.match((await save('Save SVG')).toString(),/<path id="FINISHED_OUTLINE"/)
+ // Exercise the shipped sloped lid with all outputs selected. The exported
+ // kit must contain one bag and the same projections as both single files.
+ await p.goto('about:blank')
+ const practice=example()
+ const fresh=await call('new',{bike:'trail',patch:{forkBuild:{},bags:practice.bags}})
+ fresh.drawing.bagAssets=practice.bagAssets
+ memory.launch={doc:fresh,path:''}
+ await ui.load()
+ await button('Frame Bags',p.locator('.rail')).click()
+ await ready()
+ await field('Selected bag').selectOption('1')
+ await ready()
+ await tab('Appearance')
+ assert.match(await editor.innerText(),/Projected lengths/)
+ await button('Edit zippers (2)').click()
+ const zipper=p.getByRole('dialog',{name:'Zipper layout'})
+ assert.match(await zipper.innerText(),/Lengths are projected/)
+ await p.keyboard.press('Escape')
+ await zipper.waitFor({state:'hidden'})
+ await tab('Export')
+ for(const name of ['GLB','STL','SVG'])await file(name).check()
+ for(const label of ['Bag name & notes',/^Zipper references/])await option(label).click()
+ await preview()
+ const views=await field('Preview page',dialog).locator('option').allTextContents()
+ const sidePage=views.findIndex(t=>/side profile/i.test(t))
+ assert.ok(sidePage>0,views.join(' | '))
+ await field('Preview page',dialog).selectOption(String(sidePage))
+ const sheet=await dialog.locator('.sheetArt').textContent()
+ assert.match(sheet,/Handlebar side profile/)
+ assert.match(sheet,/50\.60/)
+ await ui.shot('divide-depth')
+ await close()
+ const packageBytes=await save('Save ZIP'),parts=unzipSync(packageBytes)
+ for(const name of ['Maker specification.pdf','Fit template.pdf','Bag envelope.stl','Bag envelope.step',
+    'Bag appearance.glb','Side profile.csv','Side profile.svg','Side profile.dxf','Finished outline.svg','Finished outline.dxf']){
+    assert.ok(parts[name]?.length,name)
+ }
+ for(const data of Object.values(parts))assert.doesNotMatch(Buffer.from(data).toString('latin1'),/Juniper|Headwater|Drift twin|Alpine 29|cloth-754ff/)
+ const depths=Buffer.from(parts['Side profile.csv']).toString().trim().split(/\r?\n/).slice(1).map(line=>line.split(',').map(Number))
+ assert.deepEqual(depths.map(row=>row[4]),[110,110,50.6])
+ assert.ok(depths.every(row=>row[5]===40))
+ const pdf=await PDFDocument.load(parts['Maker specification.pdf'])
+ assert.ok(pdf.getPageCount()>sidePage)
+ for(const format of ['dxf','svg']){
+   await one(format)
+   for(const [name,stem] of [['Front outline','Finished outline'],['Side profile','Side profile']]){
+      await button(name).click()
+      const exported=await save('Save '+format.toUpperCase())
+      assert.ok(exported.equals(Buffer.from(parts[stem+'.'+format])),name+' '+format)
+   }
+ }
+ await writeFile(memory.dir+'/divide-maker-kit.zip',packageBytes)
+ await writeFile(memory.dir+'/divide-maker.pdf',parts['Maker specification.pdf'])
  assert.equal(memory.saved,undefined)
  assert.deepEqual(ui.errors,[])
+ console.log('PASS Divide sloped lid with projected zippers, side station PDF, volume envelope and matching single and ZIP views')
  console.log('Bag export inspector passed: worker, ZIP, private defaults, proof rendering, print preview, fork hand selection and GLB contents.')
 }catch(error){
  console.error((await p.locator('body').innerText()).slice(-540))

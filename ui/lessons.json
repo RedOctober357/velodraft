@@ -2383,15 +2383,15 @@
       [
         "bagLesson",
         "Draw and save a custom bag",
-        "Components  /  Bags  /  Edit bags",
+        "Frame Bags  /  Shape",
         "Open Bag designer practice. Juniper is a frame bag. Divide sits on the bar. Headwater fits both fork legs.",
         [
           "Shape a panel",
-          "Drag points or curve handles. Set the thickness in Dimensions. Use Front for a handlebar bag. Check the sides and wheel travel in 3D."
+          "Drag corners or handles and set depth in Dimensions. For a handlebar bag, draw from the front and use Side profile for a taper or sloped lid. Check steering and travel in 3D."
         ],
         [
           "Plan the build",
-          "Choose attachments and fabric. In Appearance, add zippers on either panel. Click the pull end first. Use My bags to keep a reusable copy."
+          "Drag the attachment dots along the tube. In Appearance, choose fabric, piping and zippers. Click the pull end first. Use My bags to keep a reusable copy."
         ],
         [
           "Share with a maker",

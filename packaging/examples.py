@@ -309,10 +309,11 @@ practice=json.loads(subprocess.check_output(['node',root/'packaging'/'bag-exampl
 bags=call('new',bike='trail',name='Bag designer practice',patch={'forkBuild':{},'bags':practice['bags']})
 bags['drawing']['bagAssets']=practice['bagAssets']
 bags['style']['frame']='#D16C36'
-bags['notes']='Synthetic practice. Open Components > Bags > Edit bags. Juniper has two openings per face and a small graphic. Select Divide and use Front to edit its shape. Headwater is mirrored on a rigid fork. Try My bags, then choose Export to make a drawing or paper fit check. Verify the actual bike and materials before making anything.'
+bags['notes']='Synthetic practice. Open Frame Bags below Fork builder. Juniper has two openings per face and a small graphic. Select Divide and use Side profile to shape its lid. Headwater is mirrored on a rigid fork. Try My bags, then choose Export to make a drawing or paper fit check. Verify the actual bike and materials before making anything.'
 bags=call('read',text=json.dumps(bags))
 check=call(design=bags['design'])
-assert bags['version']==13 and len(bags['drawing']['bagAssets'])==1
+assert bags['version']==14 and len(bags['drawing']['bagAssets'])==1
+assert len(bags['design']['bags'][1]['sideProfile'])==3 and bags['design']['bags'][1]['finish']['piping']['diameter']==4
 assert [len(q['zippers']) for q in check['bags']]==[4,2,1]
 assert [len(q['poses']) for q in check['bags']]==[1,1,2]
 assert not any(q['warnings'] for q in check['bags'])

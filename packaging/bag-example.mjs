@@ -24,19 +24,20 @@ export const juniper={
 }
 export const art='<svg xmlns="http://www.w3.org/2000/svg" width="210" height="120" viewBox="0 0 210 120"><path d="M4 111 L47 8 L90 111 Z M66 111 L121 5 L177 111 Z" fill="#D19C55"/><circle cx="180" cy="20" r="15" fill="#FEF4CC"/></svg>'
 
-function example(){
+export function example(){
  const asset='cloth-754ff67f601940fa90b413ec53c4183a'
  const pixels=new Resvg(art,{fitTo:{mode:'width',value:840}}).render().asPng()
  const bag=structuredClone(juniper)
  bag.finish.print={asset,size:52,x:-115,y:-43,rotation:0,mode:'single',face:'outer'}
  const front={
    kind:'handlebar',name:'Divide',width:110,gap:40,
+   sideProfile:[{level:0,back:0,front:1},{level:.72,back:0,front:1},{level:1,back:0,front:.46}],
    points:[{x:-190,y:42,r:16},{x:-190,y:-108,r:26},{x:-116,y:-115,r:18},
      {x:116,y:-115,r:18},{x:190,y:-108,r:26},{x:190,y:42,r:16}],
    zippers:[{face:'outer',a:[160,-32],b:[-160,-32],width:6,color:'#FCBF55'},
      {face:'outer',a:[-72,-77],b:[72,-77],width:5,color:'#D3A66C'}],
-   finish:{...juniper.finish,face:{name:'X-Pac VX21',gsm:210,color:'#33686B'}},
-   notes:'Front view looking toward the stem. Confirm clearances around the levers and brake hoses.'
+   finish:{...juniper.finish,face:{name:'X-Pac VX21',gsm:210,color:'#33686B'},piping:{diameter:4,color:'#D99635'}},
+   notes:'Use Shape for the front outline and Side profile for the sloped lid. Check clearance around the levers and hoses.'
  }
  const fork={
    kind:'fork',name:'Headwater',side:'both',width:85,gap:15,angle:10,
