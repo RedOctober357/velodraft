@@ -27,6 +27,8 @@ pub fn export(items: Vec<Selected>) -> Result<Value> {
             zip.write_all(bytes).map_err(|_| BAD.to_string())
         };
         let mut p = entry.payload;
+        // ZIP files can leave the private inbox.
+        p.sender.clear();
         p.validate()?;
         if let Some(image) = p.image.take() {
             let png = STANDARD.decode(&image).map_err(|_| BAD)?;

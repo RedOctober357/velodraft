@@ -43,7 +43,7 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
    q.lines([v,b],1.75,C.line,[3,1.25])
    q.text(mid(v,b).x,mid(v,b).y-4,'YOKE',2.8,C.muted,'bold','middle')
  }
- const order=sideOrder(g,side)
+ const order=sideOrder(g,side,doc.design.extraTubes)
  for(const id of ids.sort((u,v)=>order.indexOf(u)-order.indexOf(v))){
   const t=s.tubes[id]
   q.lines(fittedSide(t,side).outline.map(P),.38,C.dark,[],true,id==='ht'?C.pale:'#E5ECF3')

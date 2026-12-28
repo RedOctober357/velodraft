@@ -130,6 +130,10 @@ fn packet(v: &Value) -> Check {
     Ok(())
 }
 pub(super) fn validate(v: &Value) -> Check {
+    // Archived operations remain valid even when their originating
+    // project or the extra tube itself is no longer on this computer.
+    let tubes=format!("{TUBES} {}",crate::extra::IDS.join(" "));
+    let operations=format!("{tubes} linkage");
     let mut keys = HashSet::new();
     let mut refs = HashSet::new();
     for job in v.as_array().ok_or("Check the fabrication job list.")? {
@@ -187,7 +191,7 @@ pub(super) fn validate(v: &Value) -> Check {
                     return Err("A late estimate needs the same saved revision.".into());
                 }
             }
-            fields(&setup["orders"], "first ends", TUBES)?;
+            fields(&setup["orders"], "first ends", &tubes)?;
             for id in setup["orders"].as_object().unwrap().keys() {
                 options(&setup["orders"], id, "A B")?;
             }
@@ -215,7 +219,7 @@ pub(super) fn validate(v: &Value) -> Check {
                         .or_default()
                         .push(id.split_once('.').ok_or("Missing arm step.")?.1);
                 } else {
-                    options(op, "tube", &format!("{TUBES} linkage"))?;
+                    options(op, "tube", &operations)?;
                 }
                 if !ops.insert(id) || id.split_once('.').map(|p| p.0) != op["tube"].as_str() {
                     return Err("Invalid physical part or operation ID.".into());

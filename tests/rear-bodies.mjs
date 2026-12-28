@@ -8,7 +8,7 @@ import {renderer} from './renderer.mjs'
 const ui=await renderer({width:1240,height:740})
 const {memory,call,page}=ui
 const testModule=async()=>{
- const modules=['scene/model','scene/dropoutBody','scene/yokeBody','scene/referenceOutline','rearPartsData','math','scene/drawingHoods','scene/stayHardware']
+ const modules=['scene/model','scene/dropoutBody','scene/yokeBody','scene/referenceOutline','rearPartsData','math','scene/drawingHoods','scene/stayHardware','scene/shopViews']
  const contents=modules.map(file=>"export * from './ui/"+file+"'").join('\n')+"\nexport {projectedTube} from './ui/rear'"
  const bundle=await build({stdin:{resolveDir:process.cwd(),contents},platform:'node',format:'esm',bundle:true,write:false})
  await writeFile('.test-output/rear-shapes.mjs',bundle.outputFiles[0].contents)
@@ -63,12 +63,48 @@ try{
       if(part.id==='cobra-v19')near(f.dot(f.sub(rows[0].center,bb),arm.up),-6,'offset down')
       assert.ok(f.dot(axis,f.sub(shoulder,bb))>r)
    }
+   if(part.plateThickness){
+     const station=drive.rows[4]
+     near(f.dist(station.ring[0],station.ring[24]),25.4*3/16,'plate stock')
+     const bridge=f.yokeWeb(drive,left).rows[24]
+     near(f.dist(bridge.ring[12],bridge.ring[36]),25.4/8,'bridge stock')
+   }
    finite(shell,part.id)
    profiles++
  }
  for(const part of f.builtin.dropout){
     const view=await scene(await apply(base,'dropout',part.id))
-    for(const left of [true,false])bodyCheck(view,left)
+    for(const left of [true,false]){
+      const b=bodyCheck(view,left)
+      if(part.flange==='nose'){
+        const strip=f.lipBridge(b)
+        assert.ok(strip&&strip.length===4,part.id+' missing continuous flange')
+        for(const q of [strip[0],strip[1]])near(f.dot(f.sub(q,b.origin),b.axis),f.dot(f.sub(b.adjust[1],b.origin),b.axis),'adjuster tangent',.03)
+        const plate=b.faces.find(x=>x.material==='body')
+        for(const h of b.pads){
+           const radius=h.spec.od/2-h.spec.thickness
+           const edge=plate.outer.filter(p=>Math.abs(f.dist(h.center,p)-radius)<.18)
+           assert.ok(edge.length>=8,part.id+' web disconnected from '+h.spec.id)
+           const mark=f.displayPad(part,h.spec.id)
+           for(const key of ['od','thickness','arc','clock','x','y','inner','width'])near(mark[key],h.spec[key],part.id+' shared preview '+key)
+        }
+      }
+      if(['c82','c101','c4043'].includes(part.id))assert.equal(b.skins.length,1,part.id+' one shared hood')
+    }
+    if(part.kind==='hood'){
+      const rims=(await call('patterns',{design:view.doc.design})).filter(p=>p.end==='A'&&p.hood)
+      assert.equal(rims.length,part.leftPlug?3:4)
+      for(const rim of rims){
+        assert.ok(rim.hood.complete&&rim.hood.spec.draft,part.id+' '+rim.id+' edges')
+        assert.ok(rim.issue?.startsWith('Draft flange.')&&f.trialContour(rim),part.id+' '+rim.id+' '+rim.issue)
+        assert.ok(rim.lo>=0,part.id+' cut stays within stock')
+      }
+    }
+    for(const choice of f.fittings(part)){
+       const installed=await scene(await apply(base,'dropout',part.id,{fitting:choice.id}))
+       assert.equal(installed.doc.hardware.choices.fitting,choice.id)
+       for(const left of [false,true])bodyCheck(installed,left)
+    }
     profiles++
     if(!f.allowsInserts(part))continue
     for(const pair of f.pairs){
@@ -76,8 +112,13 @@ try{
        for(const left of [true,false]){
           const body=bodyCheck(v,left)
           assert.equal(body.pair.id,pair.id)
-          const plate=body.faces.find(q=>q.material==='insert'&&q.from===0)
+          const plate=body.faces.find(q=>q.material==='insert'&&q.holes.length>=2&&q.to-q.from>7)
           assert.ok(plate)
+          const web=body.faces.find(q=>q.material==='body')
+          near(plate.from,0,'hub stop')
+          near(plate.to,web.from,part.id+' '+pair.id+' must seat behind web')
+          const heads=body.faces.filter(q=>q.material==='steel'&&q.holes.some(h=>h.length===6)&&q.from>=web.to)
+          assert.equal(heads.length,2,part.id+' '+pair.id+' both slot screws must face out')
           const atAxle=loop=>f.dist(f.mul(loop.reduce(f.add),1/loop.length),v.s.p.rear)<.01
           assert.equal(plate.holes.some(atAxle),pair.axle!==10,'Open QR / closed thru-axle '+pair.id)
           pairs++
@@ -86,6 +127,36 @@ try{
  }
  console.log('PASS '+profiles+' hardware presets and '+pairs+' matched body, side and insert combinations')
 
+ // Small synthetic library. Local profiles must never leak into a project
+ // or borrow the outline from an unselected insert.
+ const local=structuredClone(base)
+ const sample={id:'local-sample',brand:'Shop',title:'Sample',kind:'reference',family:'udh'}
+ Object.assign(local.hardware,{choices:{dropout:sample.id,fitting:'udh'},localParts:{dropout:sample}})
+ const key=JSON.stringify(local),custom=await scene(local)
+ const shellOutline=[[-1500,-1500,4000,-1500,4000,1500,-1500,1500],[-400,-400,400,-400,400,400,-400,400]]
+ const pack={version:1,outlines:[shellOutline,[[2000,-1200,2700,0,1900,1200]]],parts:{[sample.id]:{views:{
+    udh:{lift:0,d:[0,-1,1,-1,-1,-1,-1,-1],b:[0,-1,-1,-1,-1,-1,-1,-1]}
+ }}}}
+ f.installViews(pack)
+ assert.equal(bodyCheck(custom).accessories.size,1)
+ assert.equal(bodyCheck(custom,true).accessories.size,0)
+ assert.equal(bodyCheck(custom,true).faces[0].holes.length,1)
+ assert.equal(JSON.stringify(local),key)
+ assert.equal(f.shopView({...local,hardware:{choices:{fitting:'foreign'}}},sample),undefined)
+ const bad=structuredClone(pack)
+ bad.outlines[0][0][0]=Infinity
+ f.installViews(bad)
+ assert.equal(f.dropoutBody(custom),undefined)
+ f.installViews(null)
+ assert.equal(f.dropoutBody(custom),undefined)
+ console.log('PASS local reference isolation, cutouts, side selection and invalid drawing fallback')
+
+ const rocker=f.builtin.dropout.find(p=>p.id==='ds0030')
+ const ss=f.fittings(rocker).find(v=>v.id==='DR4014/DR4016')
+ const mismatch=f.warnings(base,rocker,undefined,ss)
+ assert.ok(mismatch.some(s=>s.includes('hub.')),mismatch.join(' '))
+ assert.ok(mismatch.some(s=>s.includes('no derailleur hanger.')))
+ assert.deepEqual(f.warnings(base,rocker,undefined,{id:'C33',title:'C33',reference:true}),[])
  const dso=await apply(base,'dropout','dso22',{insert:'DR4137/DR4027'})
  const origin=await scene(dso)
  const slide=await call('slider_range',{design:dso.design,position:20,steps:2})
@@ -98,7 +169,7 @@ try{
    const before=fixed(a),after=fixed(b)
    assert.equal(before.length,after.length)
    before.forEach((v,i)=>near(f.dist(v,after[i]),0,'plate motion'))
-   const screws=p=>p.faces.filter(q=>q.material==='bolt'&&q.holes[0]?.length===6)
+   const screws=p=>p.faces.filter(q=>q.material==='steel'&&q.holes[0]?.length===6)
    assert.equal(screws(a).length,2)
    screws(a).forEach((q,i)=>near(f.dist(q.outer[0],screws(b)[i].outer[0]),20,'bolt motion'))
    for(const t of [-25,0,22.28,48]){
@@ -188,6 +259,40 @@ try{
  assert.ok(!f.limitedContour({...held,straight:0}))
  console.log('PASS both ends follow the solved miter on both sides, including legacy and held hood previews')
 
+ // Recreate the earlier flanged preset with its original draft dimensions.
+ const classic=await apply(base,'dropout','ds1001',{insert:'DR4145/DR4146'})
+ const old=structuredClone(classic)
+ const config=old.design.g
+ for(const h of old.design.hoods){
+   const cs=h.id.startsWith('cs'),x=cs?50:45,y=cs?-15:17,z=cs?13:11.2
+   const prefix=h.id.endsWith('L')?cs?'leftCs':'leftSs':cs?'cs':'ss'
+   const coord=h.id.endsWith('L')?prefix:prefix+'End'
+   config[coord+'X']=x+config.sliderOffset
+   config[coord+'Y']=y+config.sliderLift
+   config[prefix+'Inset']=-z
+   Object.assign(h,{x:x-h.od*(cs?.25:.15),y:cs?y:y-h.od*.18,inner:z-h.width/2,clock:cs?0:50,arc:cs?105:110,thickness:2})
+ }
+ const migration=f.earlierHoods(old)
+ assert.ok(migration?.landings)
+ const protectedHood=structuredClone(old)
+ protectedHood.design.hoods[0].draft=false
+ assert.equal(f.earlierHoods(protectedHood),undefined)
+ protectedHood.design.hoods[0].draft=true
+ protectedHood.design.hoods[1].x+=.01
+ assert.equal(f.earlierHoods(protectedHood),undefined)
+ const movedLanding=structuredClone(old)
+ movedLanding.design.g.ssEndX+=.1
+ assert.equal(f.earlierHoods(movedLanding)?.landings,undefined)
+ const proposal=await call('update',{doc:old,patch:{hoods:migration.hoods}})
+ assert.deepEqual(proposal.design.g,old.design.g,'hood refresh alone preserves the ends')
+ assert.deepEqual(proposal.hardware.choices,classic.hardware.choices)
+ assert.equal(f.earlierHoods(proposal),undefined)
+ assert.ok(f.lipBridge(bodyCheck(await scene(proposal))))
+ const fittedOld=await call('update',{doc:old,patch:{hoods:migration.hoods,g:migration.landings}})
+ const carried=await project(await scene(fittedOld))
+ for(const id of ['cs','ss','csL','ssL'])assert.equal(carried.edges[id]?.kind,'draft',id)
+ console.log('PASS opt-in earlier draft repair preserves measurements, edited landings and inserts')
+
  memory.launch={doc,path:''}
  await ui.load()
  const drawing=page.locator('#design-svg')
@@ -218,8 +323,13 @@ try{
  const original=await save()
  await open()
  await review.getByText(/DR4137/).waitFor()
- await tap('Brake side',review)
+ await tap('Non-drive side',review)
  await review.getByText(/DR4027/).waitFor()
+ await tap('Insert only',review)
+ await review.getByText(/DR4027/).waitFor()
+ await tap('Hub side',review)
+ await tap('Show assembly',review)
+ await tap('Side',review)
  await toggle('Show insert')
  await review.getByText('Body only').waitFor()
  const amber=(r,g,b)=>r>80&&r>g*1.28&&g>b*1.45
@@ -273,6 +383,27 @@ try{
  assert.equal(await plan.locator('[data-body-model="dso22"]').count(),1)
  assert.deepEqual(ui.errors,[])
  console.log('PASS inspect part, side and insert switches, draft warnings, canceled changes, line mode and installed views')
+ memory.launch={doc:old,path:''}
+ await page.goto('about:blank')
+ await ui.load()
+ await rail('Frame')
+ await tap('Dropouts')
+ await tap('Preview updated hoods')
+ await button('Apply draft hoods').waitFor()
+ await tap('Cancel')
+ assert.deepEqual((await save()).design.hoods,old.design.hoods)
+ await tap('Preview updated hoods')
+ await page.getByRole('switch',{name:'Use new stay landings'}).click()
+ await tap('Apply draft hoods')
+ await drawing.locator('[data-body-model="ds1001"] [data-hood="joined"]').first().waitFor()
+ const revisedFile=await save()
+ assert.deepEqual(revisedFile.design.hoods,fittedOld.design.hoods)
+ assert.deepEqual(revisedFile.hardware.choices,old.hardware.choices)
+ near(revisedFile.design.g.csEndX,fittedOld.design.g.csEndX)
+ await page.keyboard.press('Control+z')
+ await button('Preview updated hoods').waitFor()
+ assert.deepEqual((await save()).design.hoods,old.design.hoods)
+ console.log('PASS revised hood preview, cancel, apply and undo')
  const install=async bike=>{
    memory.launch={doc:bike,path:''}
    await page.goto('about:blank')

@@ -8,6 +8,16 @@ use serde::{Serialize,Deserialize};
 #[serde(rename_all="camelCase",default,deny_unknown_fields)]
 pub struct Mount {
     pub tube:String,
+    #[serde(skip_serializing_if="Load::bottle")]
+    pub load:Load,
+    #[serde(skip_serializing_if="plain")]
+    pub mockup:bool,
+    #[serde(skip_serializing_if="direct")]
+    pub rail:u8,
+    #[serde(skip_serializing_if="zero")]
+    pub slide:f64,
+    #[serde(skip_serializing_if="zero")]
+    pub grams:f64,
     pub enabled:bool,
     pub from_b:bool,
     pub below:bool,
@@ -25,15 +35,34 @@ pub struct Mount {
     pub reverse:bool,
     pub extract:f64,
 }
+#[derive(Serialize,Deserialize,Clone,Copy,Debug,Default,PartialEq)]
+#[serde(rename_all="lowercase")]
+pub enum Load { #[default] Bottle, Keg, Bag, Brad, Pump, PocketHv }
+fn plain(b:&bool)->bool{!*b}
+fn zero(n:&f64)->bool{*n==0.}
+fn direct(n:&u8)->bool{*n==0}
+impl Load {fn bottle(&self)->bool{*self==Self::Bottle}}
 impl Default for Mount {
     fn default()->Self{
-        Self{tube:"dt".into(),enabled:true,from_b:false,below:false,offset:200.,pitch:64.,count:2,
+        Self{tube:"dt".into(),load:Load::Bottle,mockup:false,slide:0.,rail:0,grams:0.,enabled:true,from_b:false,below:false,offset:200.,pitch:64.,count:2,
             diameter:9.,height:2.,flush:false,cargo:true,length:210.,width:74.,base:45.,lift:14.,reverse:false,extract:0.}
     }
 }
 impl Mount {
+    pub fn installed(&self)->bool{self.enabled&&!self.mockup}
+    pub fn has_accessory_fields(&self)->bool{self.mockup||self.load!=Load::Bottle||self.rail!=0||self.grams!=0.||self.tube=="brace"}
+    pub fn load_grams(&self)->f64 {
+        if !self.installed()||!self.cargo{return 0.}
+        let mount=match self.rail {2=>27.,3=>41.,4=>75.,_=>0.};
+        let item=if self.load==Load::Brad{42.}else if self.load==Load::PocketHv && self.grams==0.&&(self.width-30.).abs()<0.001&&(self.length-145.).abs()<0.001{93.}else{0.};
+        mount+item+self.grams
+    }
     fn validate(&self)->Result<(),String>{
-        if !matches!(self.tube.as_str(),"tt"|"dt"|"st"){return Err("Use a DT, ST or TT boss row.".into())}
+        if self.mockup&&!self.cargo{return Err("A mock-up needs a load. Insert bosses or remove the row.".into())}
+        let travel=match self.rail{0=>0.,2=>54.,3=>118.,4=>201.,_=>return Err("Choose direct mounting or a B-RAD 2, 3 or 4.".into())};
+        if !(-travel..=travel).contains(&self.slide){return Err("Check accessory travel on the selected base.".into())}
+        if !(0.0..=100000.).contains(&self.grams){return Err("Enter a load weight up to 100000 g.".into())}
+        if !matches!(self.tube.as_str(),"tt"|"dt"|"st"|"brace")&&!crate::extra::valid_id(&self.tube){return Err("Choose an active front triangle tube for the boss row.".into())}
         if !(1..=8).contains(&self.count){return Err("Use 1 to 8 bosses per row.".into())}
         for (name,n,min,max) in [
             ("position",self.offset,0.,10000.),("pitch",self.pitch,1.,1000.),("boss diameter",self.diameter,1.,100.),
@@ -58,7 +87,11 @@ pub fn validate(d:&Design)->Result<(),String>{
     if d.mounts.len()>24{return Err("Use at most 24 boss rows.".into())}
     let rows=inputs(d);
     if rows.len()>24{return Err("Use at most 24 boss rows.".into())}
-    for row in rows{row.validate()?}
+    for row in rows{
+        row.validate()?;
+        if crate::extra::valid_id(&row.tube)&&!crate::extra::active(d,&row.tube){return Err(format!("Move the {} boss rows in Cargo before removing that tube.",row.tube.to_uppercase()))}
+        if row.tube=="brace"&&!d.g.brace{return Err("Move the cross brace boss rows in Cargo before removing that tube.".into())}
+    }
     Ok(())
 }
 #[derive(Serialize,Clone,Debug)]
@@ -73,10 +106,13 @@ pub struct Envelope{
 #[derive(Serialize,Clone,Debug)]
 #[serde(rename_all="camelCase")]
 pub struct Plan{
+    pub load_grams:f64,
     pub spec:Mount,pub marks:Vec<Boss>,pub envelope:Option<Envelope>,
+    #[serde(skip_serializing_if="Vec::is_empty")]
+    pub proposed:Vec<Boss>,
     pub gap:Option<f64>,pub nearest:String,pub stop:Option<f64>,pub holds:Vec<String>,
 }
-fn mark(d:&Design,m:&Member,spec:&Mount,a:f64,number:usize)->Boss{
+fn mark(d:&Design,m:&Member,spec:&Mount,a:f64,number:usize)->(Boss,f64){
     let s=&m.stations;
     let i=s.partition_point(|p|p.d<a).clamp(1,s.len()-1);
     let (p,q)=(&s[i-1],&s[i]);
@@ -93,19 +129,48 @@ fn mark(d:&Design,m:&Member,spec:&Mount,a:f64,number:usize)->Boss{
     let normal=axis.perp().norm()*if spec.below{-1.}else{1.};
     let skin=point+normal*(lerp(p.h,q.h,f)*0.5);
     let wall=d.tubes[&m.id].gauge_at(a,m.length,m.stock_plan.zone_a,m.stock_plan.zone_b);
-    Boss{number,a,b:m.length-a,skin,axis,normal,wall}
+    let limit=lerp(p.h,q.h,f).min(lerp(p.w,q.w,f));
+    (Boss{number,a,b:m.length-a,skin,axis,normal,wall},limit)
+}
+/// A carrier can slide past a weld but the boss on the tube stays put.
+/// Test the actual face against the receiver's attached members. Use the
+/// larger radius along each segment so a taper cannot hide a close call.
+pub(crate) fn landing<'a>(d:&Design,s:&'a Solved,tube:&str,at:f64,skin:V,footprint:f64)->Option<&'a str>{
+    let origin=crate::form::at_d(&s.tubes[tube],at);
+    let facing=(skin-origin).norm();
+    for (name,t) in &s.tubes{
+        if (t.target_a!=tube&&t.target_b!=tube)||!crate::project::available(s,&d.g,name){continue}
+        if d.linkage.is_some()&&crate::linkage::stay(name){continue}
+        for pair in t.stations.windows(2){
+            let a=&pair[0];
+            let b=&pair[1];
+            // Member axes run to the host centerline. Its buried end is
+            // not a weld on the opposite face, even for equal diameters.
+            if (a.p-origin).dot(facing).max((b.p-origin).dot(facing))<0.001{continue}
+            let radius=|x:&crate::model::Section|if x.flat_h>0.||x.flat_w>0.{x.h.hypot(x.w)*0.5}else{x.h.max(x.w)*0.5};
+            let limit=footprint+radius(a).max(radius(b));
+            if skin.distance(skin.closest(a.p,b.p))<limit-0.001{return Some(name)}
+        }
+    }
+    None
+}
+fn same_marks(a:&[Boss],b:&[Boss])->bool{
+    !a.is_empty()&&a.len()==b.len()&&a.iter().all(|p|b.iter().any(|q|(p.a-q.a).abs()<0.02))
 }
 fn plan(d:&Design,out:&Solved,spec:Mount)->Plan{
     let mut holds=vec![];
     let mut marks=vec![];
     let mut envelope=None;
     let mut stop:Option<f64>=None;
-    let m=&out.tubes[&spec.tube];
+    let Some(m)=out.tubes.get(&spec.tube) else{
+        return Plan{load_grams:0.,spec,marks,proposed:vec![],holds:vec!["The mounting tube is unavailable.".into()],envelope,stop,gap:None,nearest:String::new()}
+    };
     if (spec.tube=="tt"&&!d.g.top_present)||(spec.tube=="dt"&&!d.g.down_present){
         holds.push("Tube is switched off.".into());
     }else if !m.form_ok {
         holds.push("Resolve tube bends before positioning bosses.".into());
     }else{
+        if !m.pattern_ok{holds.push("An end cut is unresolved. Check both joints before marking bosses.".into())}
         let half=spec.diameter*0.5;
         if spec.count>1&&spec.pitch<spec.diameter{holds.push("Boss footprints overlap.".into())}
         for j in 0..spec.count{
@@ -121,7 +186,13 @@ fn plan(d:&Design,out:&Solved,spec:Mount)->Plan{
             if m.bends.iter().any(|b|a+half>b.run&&a-half<b.run+b.arc){
                 holds.push(format!("Mark {} reaches a bend.",j+1));
             }
-            let point=mark(d,m,&spec,a,j+1);
+            let (point,limit)=mark(d,m,&spec,a,j+1);
+            if spec.diameter>=limit {
+                holds.push(format!("Mark {} · The boss spans the local tube section ({limit:.2} mm). Check the fitting diameter.",j+1))
+            }
+            if let Some(other)=landing(d,out,&spec.tube,a,point.skin,half){
+                holds.push(format!("Mark {} reaches the {} joint. Move the boss clear of the weld.",j+1,other.to_uppercase()))
+            }
             if spec.tube=="st"&&!spec.flush{
                 let depth=(point.b-half).max(0.);
                 stop=Some(stop.map_or(depth,|k|k.min(depth)));
@@ -134,15 +205,25 @@ fn plan(d:&Design,out:&Solved,spec:Mount)->Plan{
                 holds.push("Faces are not coplanar. Check taper or a bend between marks.".into());
             }
             if spec.cargo{
+                if (spec.rail!=0||spec.load==Load::Brad)&&(spec.count<2||(spec.pitch-64.).abs()>0.01){
+                    holds.push("B-RAD needs two mounting points on 64 mm centers. Check the actual spacing.".into())
+                }
+                if spec.load==Load::Brad&&!(50.0..=80.).contains(&spec.width){
+                    holds.push("Check the strapped load. The medium strap fits 50–80 mm diameters.".into())
+                }
+                if spec.rail==2&&spec.slide.abs()<10.{holds.push("B-RAD 2 requires at least 10 mm of movement.".into())}
+                let lift=spec.lift+if spec.rail>0{6.}else{0.};
+                if lift+0.01<spec.height{holds.push("The load intersects a mounting boss. Check cage lift.".into())}
                 let sign=if spec.reverse{-1.}else{1.};
                 let anchor=marks.iter().min_by(|a,b|(sign*a.a).total_cmp(&(sign*b.a))).unwrap();
                 let axis=anchor.axis*sign;
-                let start=anchor.skin+anchor.normal*(spec.lift+spec.width/2.)-axis*spec.base;
+                // Rail travel is signed along A to B. It never moves a frame boss.
+                let start=anchor.skin+anchor.axis*spec.slide+anchor.normal*(lift+spec.width/2.)-axis*spec.base;
                 envelope=Some(Envelope{start,end:start+axis*spec.length,axis,normal:anchor.normal,width:spec.width});
             }
         }
     }
-    Plan{spec,marks,holds,envelope,stop,gap:None,nearest:String::new()}
+    Plan{load_grams:spec.load_grams(),spec,marks,holds,envelope,stop,gap:None,nearest:String::new(),proposed:vec![]}
 }
 
 
@@ -182,14 +263,14 @@ impl Envelope{
         (0..4).map(|i|self.segment(corners[i],corners[(i+1)%4])).fold(f64::INFINITY,f64::min)
     }
 }
-fn clearance(d:&Design,out:&Solved,rows:&[Plan],id:usize)->(Option<f64>,String){
+fn clearance(d:&Design,out:&Solved,rows:&[Plan],id:usize,previews:bool)->(Option<f64>,String){
     let row=&rows[id];
     let Some(env)=&row.envelope else{return (None,String::new())};
     let b=Envelope{end:env.end+env.axis*row.spec.extract,..env.clone()};
     let (mut gap,mut label)=(f64::INFINITY,String::new());
     let mut check=|name:&str,x:f64|if x<gap{label=name.into();gap=x;};
     let g=&d.g;
-    for (key,name,present) in [("dt","Down tube",g.down_present),("st","Seat tube",true),("tt","Top tube",g.top_present),("ht","Head tube",true),("brace","Brace",true)]{
+    for (key,name,present) in [("dt","Down tube",g.down_present),("st","Seat tube",true),("tt","Top tube",g.top_present),("ht","Head tube",true),("brace","Brace",true)].into_iter().chain(d.extra_tubes.iter().map(|t|(t.id.as_str(),t.id.as_str(),true))){
         if !present{continue}
         let Some(m)=out.tubes.get(key) else{continue};
         for w in m.stations.windows(2){
@@ -207,9 +288,28 @@ fn clearance(d:&Design,out:&Solved,rows:&[Plan],id:usize)->(Option<f64>,String){
     }else{(front,front)};
     check("Front tire travel",b.segment(top,bottom)-g.front_dia/2.);
     for (i,other) in rows.iter().enumerate(){
-        if i!=id&&other.spec.enabled{
-            if let Some(cargo)=&other.envelope{check(&format!("Row {}",i+1),b.other(cargo))}
+        if i!=id&&other.spec.enabled&&(previews||!other.spec.mockup){
+            if let Some(cargo)=&other.envelope{
+                check(&format!("Row {}",i+1),b.other(cargo));
+                // Other containers must be removable with this one installed. Never
+                // require two bottles to be pulled out at the same time.
+                if other.spec.extract>0. {
+                    let exit=Envelope{end:cargo.end+cargo.axis*other.spec.extract,..cargo.clone()};
+                    check(&format!("Row {} removal",i+1),env.other(&exit));
+                }
+            }
+            if other.spec.mockup{continue}
+            // The attachment's own hardware is allowed inside its lift.
+            if row.spec.mockup&&!other.spec.cargo&&row.spec.tube==other.spec.tube&&row.spec.below==other.spec.below
+                &&other.holds.is_empty()&&other.spec.count==other.marks.len()&&same_marks(&row.marks,&other.marks){continue}
+            for mark in &other.marks {
+                let projection=mark.skin+mark.normal*other.spec.height;
+                check(&format!("Row {} boss",i+1),b.segment(mark.skin,projection)-other.spec.diameter/2.);
+            }
         }
+    }
+    for (i,bag) in out.bags.iter().enumerate(){
+        if let Some(mm)=crate::bags::cargo_gap(bag,env,row.spec.extract){check(&format!("Bag {}",i+1),mm)}
     }
     // An overlap is a conflict. A signed penetration depth would not be
     // meaningful for the projected rectangles, so report contact as zero.
@@ -221,19 +321,36 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     for i in 0..rows.len(){
         if !rows[i].spec.enabled{continue}
         for j in 0..i{
-            if !rows[j].spec.enabled||rows[j].spec.tube!=rows[i].spec.tube||rows[j].spec.below!=rows[i].spec.below {continue}
+            if rows[i].spec.mockup||!rows[j].spec.installed()||rows[j].spec.tube!=rows[i].spec.tube||rows[j].spec.below!=rows[i].spec.below {continue}
             let min=(rows[i].spec.diameter+rows[j].spec.diameter)/2.;
             if rows[i].marks.iter().any(|a|rows[j].marks.iter().any(|b|(a.a-b.a).abs()<min)){
                 rows[i].holds.push(format!("Boss overlaps row {}.",j+1));
                 rows[j].holds.push(format!("Boss overlaps row {}.",i+1));
             }
         }
-        (rows[i].gap,rows[i].nearest)=clearance(d,out,&rows,i);
-        if let Some(n)=rows[i].stop{stop=stop.min(n)}
+        (rows[i].gap,rows[i].nearest)=clearance(d,out,&rows,i,rows[i].spec.mockup);
+        if !rows[i].spec.mockup {
+            if let Some(n)=rows[i].stop{
+                stop=stop.min(n);
+                let intrusion=out.m["postInsertion"]+d.g.post_allowance-n;
+                if intrusion>0.001{
+                    rows[i].holds.push(format!("The boss obstructs the seatpost and routing allowance by {intrusion:.2} mm. Move the row or verify a clear bore."));
+                }
+            }
+        }
+    }
+    // Keep tentative centers separate from all manufacturing outputs and
+    // seatpost stop calculations. Only insertion promotes them to marks.
+    for p in &mut rows {
+        if p.spec.mockup {
+            p.proposed=std::mem::take(&mut p.marks);
+            p.stop=None;
+        }
     }
     let mut count=0;
     for (i,p) in rows.iter().enumerate(){
         if !p.spec.enabled{continue}
+        if p.spec.mockup {continue}
         count+=p.marks.len();
         let row=i+1;
         for msg in &p.holds{out.flag("error","parts","mounts",format!("Boss row {row} · {msg}"))}
@@ -247,6 +364,62 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     out.mounts=rows;
 }
 
+/// Convert selected previews in one edit. Respect real boss dimensions and
+/// the original measuring datum when an existing complete pattern matches.
+pub fn insert(d:&Design,s:&Solved,only:Option<usize>)->Result<serde_json::Value,String>{
+    use serde_json::json;
+    let mut rows=inputs(d);
+    let mut drop=vec![];
+    let (mut added,mut reused)=(0,0);
+    for (i,p) in s.mounts.iter().enumerate() {
+        if !p.spec.enabled||!p.spec.mockup||only.is_some_and(|idx|idx!=i+1){continue}
+        if !p.holds.is_empty()||p.proposed.len()!=p.spec.count{
+            return Err(format!("Row {} · {}",i+1,p.holds.first().map_or("Check the proposed centers.",String::as_str)))
+        }
+        let mut found=None;
+        for (j,other) in s.mounts.iter().enumerate(){
+            if j==i||!other.spec.installed()||p.spec.tube!=other.spec.tube||p.spec.below!=other.spec.below{continue}
+            if same_marks(&p.proposed,&other.marks){
+                if !other.holds.is_empty()||other.marks.len()!=other.spec.count{
+                    return Err(format!("Row {} is incomplete or on hold. Resolve its centers before reusing the pattern.",j+1))
+                }
+                found=Some(j);break
+            }
+        }
+        if let Some(j)=found{
+            if rows[j].cargo{return Err(format!("Row {} already has a load here. Edit that row to change it.",j+1))}
+            let base=&rows[j];
+            rows[j]=Mount{mockup:false,count:base.count,from_b:base.from_b,offset:base.offset,pitch:base.pitch,
+                 diameter:base.diameter,height:base.height,flush:base.flush,..p.spec.clone()};
+            drop.push(i);
+            reused+=1;
+        }else{
+            rows[i].mockup=false;
+            added+=p.spec.count;
+        }
+    }
+    if added==0&&reused==0{return Err("Select an active cargo mock-up first.".into())}
+    let mut preview=d.clone();
+    preview.g.bottle_dt=false;
+    preview.g.bottle_st=false;
+    preview.mounts=rows.iter().enumerate().filter(|(i,_)|!drop.contains(i)).map(|(_,r)|r.clone()).collect();
+    let solved=crate::solve::solve(&preview)?;
+    for (index,row) in solved.mounts.iter().enumerate(){
+        if !row.spec.installed(){continue}
+        let prior=s.mounts.iter().find(|p|p.spec.installed()&&row.spec.tube==p.spec.tube&&p.spec.below==row.spec.below&&
+             (row.spec.offset-p.spec.offset).abs()<0.001&&p.spec.from_b==row.spec.from_b);
+        for hold in &row.holds{
+            if prior.is_none_or(|p|!p.holds.contains(hold)){
+                return Err(format!("Row {} · {hold} Adjust the layout before inserting bosses.",index+1))
+            }
+        }
+    }
+    if solved.m.get("postMargin").is_some_and(|v|*v< -0.01&&*v<s.m["postMargin"]-0.01){
+        return Err("The proposed bosses reduce seatpost room below its insertion requirement. Move the row or verify a flush mount.".into())
+    }
+    Ok(json!({"patch":{"mounts":preview.mounts},"added":added,"reused":reused}))
+}
+
 /// Sample offset candidates without altering the design. The search keeps
 /// the caller's datum and other rows fixed, including any enabled cargo.
 pub fn positions(d:&Design,out:&Solved,index:usize,target:f64)->Result<serde_json::Value,String>{
@@ -256,7 +429,7 @@ pub fn positions(d:&Design,out:&Solved,index:usize,target:f64)->Result<serde_jso
     let mut spec=rows.get(index).ok_or("Choose an existing boss row.")?.spec.clone();
     spec.enabled=true;
     let original=spec.offset;
-    let len=out.tubes[&spec.tube].length;
+    let len=out.tubes.get(&spec.tube).ok_or("The mounting tube is unavailable.")?.length;
     let max=(len-spec.pitch*(spec.count-1) as f64).floor().clamp(0.,10000.) as usize;
     let mut ranges:Vec<[usize;2]>=vec![];
     let mut closest=None;
@@ -266,13 +439,16 @@ pub fn positions(d:&Design,out:&Solved,index:usize,target:f64)->Result<serde_jso
         let candidate=plan(d,out,spec.clone());
         if !candidate.holds.is_empty()||candidate.stop.is_some_and(|stop|stop<out.m["postInsertion"]+d.g.post_allowance-1e-8){continue}
         let collision=rows.iter().enumerate().any(|(i,row)|{
-            if i==index||!row.spec.enabled||row.spec.tube!=spec.tube||row.spec.below!=spec.below{return false}
+            if i==index||!row.spec.installed()||row.spec.tube!=spec.tube||row.spec.below!=spec.below{return false}
+            if spec.mockup&&!row.spec.cargo&&row.holds.is_empty()&&row.spec.count==row.marks.len()
+               &&row.spec.height<=spec.lift+if spec.rail==0{0.01}else{6.01}
+               &&same_marks(&candidate.marks,&row.marks){return false}
             let min=(spec.diameter+row.spec.diameter)/2.;
             candidate.marks.iter().any(|a|row.marks.iter().any(|b|(a.a-b.a).abs()<min))
         });
         if collision||crate::routes::conflicts_with_row(&out.routes,&candidate){continue}
         rows[index]=candidate;
-        let (gap,nearest)=clearance(d,out,&rows,index);
+        let (gap,nearest)=clearance(d,out,&rows,index,true);
         if gap.is_some_and(|mm|mm<target.max(0.01)){continue}
         match ranges.last_mut(){
             Some([_,end]) if *end+1==station=>*end=station,
@@ -291,6 +467,82 @@ pub fn positions(d:&Design,out:&Solved,index:usize,target:f64)->Result<serde_jso
 mod tests{
     use super::*;
     use crate::solve::solve;
+    #[test]
+    fn installed_st_rows_must_leave_the_post_and_routing_allowance_clear(){
+        let mut d=Design::default();
+        d.g.post_length=489.;
+        d.mounts=vec![Mount{tube:"st".into(),offset:245.,below:true,cargo:false,..Default::default()}];
+        let s=solve(&d).unwrap();
+        assert!(s.m["postMargin"]<0.);
+        assert!(s.mounts[0].holds.iter().any(|h|h.contains("seatpost")));
+        d.mounts[0].flush=true;
+        let clear=solve(&d).unwrap();
+        assert!(!clear.mounts[0].holds.iter().any(|h|h.contains("seatpost")));
+        assert_eq!(clear.mounts[0].stop,None);
+    }
+    #[test]
+    fn the_entire_boss_must_fit_the_local_section_before_insertion(){
+        let mut d=Design::default();
+        d.mounts=vec![Mount{offset:285.,pitch:64.,diameter:55.,mockup:true,..Default::default()}];
+        let s=solve(&d).unwrap();
+        assert!(s.mounts[0].holds.iter().any(|h|h.contains("local tube section")));
+        assert!(insert(&d,&s,None).is_err());
+        d.mounts[0].diameter=9.;
+        let ok=solve(&d).unwrap();
+        assert!(ok.mounts[0].holds.is_empty());
+        assert_eq!(insert(&d,&ok,None).unwrap()["added"],2);
+    }
+    #[test]
+    fn repositioning_a_carrier_cannot_hide_an_attachment_on_a_weld(){
+        let mut d=Design::default();
+        d.extra_tubes=serde_json::from_value(serde_json::json!([{"id":"x1","a":{"tube":"st","at":155},"b":{"tube":"free","angle":14.5,"at":80}}])).unwrap();
+        d.tubes.insert("x1".into(),crate::extra::default_profile("x1"));
+        d.mounts.push(Mount{tube:"st".into(),below:true,offset:155.,mockup:true,flush:true,rail:3,slide:75.,base:30.,width:30.,length:145.,load:Load::Pump,..Default::default()});
+        let s=solve(&d).unwrap();
+        assert!(s.mounts[0].holds.iter().any(|v|v.contains("X1 joint")));
+        assert!(insert(&d,&s,None).is_err());
+        let pick=positions(&d,&s,0,0.).unwrap();
+        assert_ne!(pick["suggestion"]["offset"],155);
+        d.mounts[0].mockup=false;
+        d.mounts[0].cargo=false;
+        assert!(!solve(&d).unwrap().mounts[0].holds.is_empty());
+        d.mounts[0].below=false;
+        assert!(solve(&d).unwrap().mounts[0].holds.is_empty());
+    }
+    #[test]
+    fn an_exact_reusable_pair_is_valid_in_the_position_search(){
+        let mut d=Design::default();
+        let mounted=Mount{offset:285.,cargo:false,..Default::default()};
+        d.mounts.push(mounted.clone());
+        d.mounts.push(Mount{mockup:true,cargo:true,load:Load::PocketHv,lift:8.,base:40.,width:30.,length:145.,..mounted});
+        let s=solve(&d).unwrap();
+        assert_eq!(positions(&d,&s,1,5.).unwrap()["suggestion"]["offset"],285);
+        assert_eq!(insert(&d,&s,Some(2)).unwrap()["reused"],1);
+    }
+    #[test]
+    fn proposed_load_flags_its_own_conflict_and_preserves_the_installed_report(){
+        let mut d=Design::default();
+        d.mounts.push(Mount{offset:285.,..Default::default()});
+        let before=solve(&d).unwrap();
+        d.mounts.push(Mount{offset:295.,mockup:true,..Default::default()});
+        let after=solve(&d).unwrap();
+        assert_eq!(after.mounts[0].gap,before.mounts[0].gap);
+        assert_eq!(after.mounts[0].nearest,before.mounts[0].nearest);
+        assert_eq!(after.mounts[1].gap,Some(0.));
+    }
+    #[test]
+    fn a_partial_drilling_row_cannot_be_replaced_by_its_two_visible_marks(){
+        let mut d=Design::default();
+        let end=solve(&d).unwrap().tubes["dt"].length;
+        let row=Mount{offset:end-120.,pitch:64.,count:3,cargo:false,..Default::default()};
+        d.mounts.push(row.clone());
+        d.mounts.push(Mount{count:2,cargo:true,mockup:true,..row});
+        let s=solve(&d).unwrap();
+        assert_eq!(s.mounts[0].marks.len(),2);
+        assert!(!s.mounts[0].holds.is_empty());
+        assert!(insert(&d,&s,Some(2)).unwrap_err().contains("incomplete"));
+        assert_eq!(d.mounts[0].count,3);
+    }
     #[test]
     fn post_stops_at_the_near_edge_of_the_highest_boss(){
         let mut d=Design::default();

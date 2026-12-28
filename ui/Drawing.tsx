@@ -96,7 +96,7 @@ export function Drawing(){
      <div className="dimchecks">{(Object.keys(nameDim) as DimKey[]).map(k=><label key={k}><input type="checkbox" checked={dims.includes(k)} onChange={e=>update(e.target.checked?[...dims,k]:dims.filter(n=>n!==k))}/>{nameDim[k]}</label>)}</div>
     </Section>
     <Section name="Layers" open={false}>
-     {layerNames.filter(([k])=>!['dims','grid','center','clear','handles'].includes(k)).map(([k,n])=><Switch key={k} label={n} value={layer[k]} set={next=>layers({[k]:next})}/>)}
+     {layerNames.filter(([k])=>!['dims','grid','center','clear','handles'].includes(k)).map(([k,n])=><Switch key={k} label={n} value={layer[k]!==false} set={next=>layers(k==='bottles'&&next?{extras:true,bottles:true}:{[k]:next})}/>)}
      <Button icon={RotateCcw} onClick={()=>{pref({layers:firstPrefs.layers,dims:firstPrefs.dims});setModel('bike');v.fit()}}>Reset view</Button>
     </Section>
    </>}

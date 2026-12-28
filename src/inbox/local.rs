@@ -27,6 +27,10 @@ pub(super) struct Local {
     pub unread: bool,
     #[serde(default)]
     pub imported: bool,
+    // A saved draft can keep a human-only choice without granting any
+    // new permission in a locally exported or remotely delivered payload.
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    pub draft_review: Option<bool>,
 }
 impl Local {
     pub fn summary(&self) -> Value {
@@ -39,9 +43,9 @@ impl Local {
                 "Local"
             });
         json!({"id":self.id,"rev":self.rev,"created":self.created,"updated":self.changed,"kind":self.payload.kind,"area":self.payload.context.as_ref().map(|c|c.area.as_str()).unwrap_or(""),
-   "version":self.payload.version,"priority":self.payload.priority,"state":state,"ai":self.payload.ai||(!self.imported&&self.sealed.is_none()),
+   "version":self.payload.version,"priority":self.payload.priority,"state":state,"ai":self.review_allowed(),
    "picture":self.payload.image.is_some(),"sent":r.is_some(),"pending":self.sealed.is_some()&&r.is_none(),"unread":self.unread,
-   "preview":self.payload.note.chars().take(116).collect::<String>(),"removed":r.and_then(|v|v.removed),"release":r.and_then(|v|v.release.clone()),"imported":self.imported})
+   "sender":self.payload.sender,"preview":self.payload.note.chars().take(116).collect::<String>(),"removed":r.and_then(|v|v.removed),"release":r.and_then(|v|v.release.clone()),"imported":self.imported})
     }
     pub fn view(&self) -> Value {
         json!({"report":self.summary(),"payload":self.payload})
@@ -58,6 +62,7 @@ impl Local {
             remote: None,
             unread: false,
             imported,
+            draft_review: None,
         })
     }
     pub fn check(&self, a: &Value) -> Result<()> {
@@ -67,11 +72,17 @@ impl Local {
             Ok(())
         }
     }
-    pub fn selected(self) -> Result<Selected> {
-        let mut payload = self.payload;
+    pub fn review_allowed(&self) -> bool {
         if self.sealed.is_none() && !self.imported {
-            payload.ai = true
+            self.draft_review.unwrap_or(true)
+        } else {
+            self.payload.ai
         }
+    }
+    pub fn selected(self) -> Result<Selected> {
+        let allowed = self.review_allowed();
+        let mut payload = self.payload;
+        payload.ai = allowed;
         if !payload.ai {
             return Err("This report was marked human review only.".into());
         }
@@ -189,12 +200,13 @@ impl Store {
     pub fn save(&self, a: &Value) -> Result<Value> {
         let mut p: Payload = serde_json::from_value(a["payload"].clone())
             .map_err(|_| "Check the note and screen details.")?;
+        p.sender = p.sender.trim().into();
         p.note = p.note.trim().into();
         p.expected = p.expected.trim().into();
         p.version = env!("CARGO_PKG_VERSION").into();
         picture::normalize(&mut p)?;
         let _guard = self.lock()?;
-        let (draft, new) = if let Some(id) = a["id"].as_str() {
+        let (mut draft, new) = if let Some(id) = a["id"].as_str() {
             let mut v = self.read(id)?;
             v.check(a)?;
             if v.sealed.is_some() || v.imported {
@@ -209,6 +221,10 @@ impl Store {
         } else {
             (Local::new(p, false)?, true)
         };
+        if let Some(review) = a["review"].as_bool() {
+            draft.draft_review = if review { None } else { Some(false) };
+        }
+        if draft.draft_review == Some(false) { draft.payload.ai = false; }
         self.write(&draft, new)?;
         Ok(draft.view())
     }
@@ -247,6 +263,7 @@ impl Store {
             return Err("Review a local note before sending.".into());
         }
         if r.sealed.is_none() {
+            r.draft_review = None;
             r.sealed = Some(remote::new_receipt()?);
             r.rev += 1;
             r.changed = millis();

@@ -150,8 +150,13 @@ textarea.field{height:auto;resize:vertical;line-height:1.55}
 .metric small{font-size:11px;font-weight:450;letter-spacing:-.1px;margin-left:4px;color:var(--muted)}
 .status{background:var(--base);height:33px;flex-shrink:0;gap:16px;padding:0 18px;border-top:1px solid var(--stroke);font-size:11.5px;color:var(--muted);letter-spacing:-.1px;z-index:3}
 .status .rule{height:14px}
+.saddlePlan{width:100%;height:100px;background:var(--paper);border:1px solid var(--stroke);border-radius:9px}
+.seatSummary{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums}
+.seatSummary span{color:var(--muted)}
 .status button{font-size:11.5px;font-weight:500;gap:6px}
 .status button:hover{color:var(--blue)}
+.status .statusVersion{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:620}
+@media(max-width:920px){.workspace footer.status{gap:7px;padding-inline:10px}.status .rule{display:none}.status button{gap:4px}}
 .sagSelect{display:flex;align-items:center;gap:5px}.sagSelect select{color:var(--muted);background:none;font-size:11.5px;cursor:pointer;max-width:114px}
 .grow{flex:1}
 .valid{color:var(--success)}

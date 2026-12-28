@@ -1,0 +1,161 @@
+{
+  "vgs": [
+    {"id": "geared-is", "title": "Geared · ISO 160", "brake": "IS", "hanger": "sliding", "rotor": 160, "axle": 12, "pitch": 1.5},
+    {"id": "geared-post", "title": "Geared · Post 160", "brake": "Post mount", "hanger": "sliding", "rotor": 160, "axle": 12, "pitch": 1.5},
+    {"id": "single-is", "title": "No hanger · ISO 160", "brake": "IS", "hanger": "fixed", "rotor": 160, "axle": 12, "pitch": 1.5, "reference": true},
+    {"id": "single-post", "title": "No hanger · Post 160", "brake": "Post mount", "hanger": "fixed", "rotor": 160, "axle": 12, "pitch": 1.5}
+  ],
+  "rocker": [
+    {"id": "DR4014/DR4016", "title": "10 QR · Single speed · IS", "axle": 10, "hanger": "fixed", "brake": "IS", "reference": true},
+    {"id": "DR4014/DR4017", "title": "10 QR · Single speed · Rohloff IS", "axle": 10, "hanger": "fixed", "brake": "IS"},
+    {"id": "DR4014/DR4026", "title": "10 QR · Single speed · Post 160", "axle": 10, "hanger": "fixed", "brake": "Post mount", "rotor": 160, "reference": true},
+    {"id": "DR4015/DR4016", "title": "10 QR · Geared · IS", "axle": 10, "hanger": "hanger", "brake": "IS", "reference": true},
+    {"id": "DR4015/DR4026", "title": "10 QR · Geared · Post 160", "axle": 10, "hanger": "hanger", "brake": "Post mount", "rotor": 160, "reference": true},
+    {"id": "DR4047/DR4026", "title": "10 QR · Direct Mount · Post 160", "axle": 10, "hanger": "hanger", "brake": "Post mount", "rotor": 160, "reference": true},
+    {"id": "DR4030/DR4029", "title": "12 mm · Geared · Post 160", "axle": 12, "hanger": "hanger", "brake": "Post mount", "rotor": 160, "pitch": 1.5, "reference": true},
+    {"id": "DR4030/DR4048", "title": "12 mm · Geared · Flat 160", "axle": 12, "hanger": "hanger", "brake": "Flat mount", "rotor": 160, "pitch": 1.5, "reference": true},
+    {"id": "DR4031/DR4029", "title": "12 mm · Single speed · Post 160", "axle": 12, "hanger": "fixed", "brake": "Post mount", "rotor": 160, "pitch": 1.5, "reference": true},
+    {"id": "DR4031/DR4048", "title": "12 mm · Single speed · Flat 160", "axle": 12, "hanger": "fixed", "brake": "Flat mount", "rotor": 160, "pitch": 1.5, "reference": true},
+    {"id": "DR4142/DR4029", "title": "12 mm · Geared · Post 160", "axle": 12, "hanger": "hanger", "brake": "Post mount", "rotor": 160, "pitch": 1.5},
+    {"id": "DR4142/DR4048", "title": "12 mm · Geared · Flat 160", "axle": 12, "hanger": "hanger", "brake": "Flat mount", "rotor": 160, "pitch": 1.5},
+    {"id": "DR4143/DR4029", "title": "12 mm · Single speed · Post 160", "axle": 12, "hanger": "fixed", "brake": "Post mount", "rotor": 160, "pitch": 1.5},
+    {"id": "DR4143/DR4048", "title": "12 mm · Single speed · Flat 160", "axle": 12, "hanger": "fixed", "brake": "Flat mount", "rotor": 160, "pitch": 1.5},
+    {"id": "DR4046/DR4029", "title": "12 mm · Direct Mount · Post 160", "axle": 12, "hanger": "hanger", "brake": "Post mount", "rotor": 160, "pitch": 1.5, "reference": true},
+    {"id": "DR4046/DR4048", "title": "12 mm · Direct Mount · Flat 160", "axle": 12, "hanger": "hanger", "brake": "Flat mount", "rotor": 160, "pitch": 1.5, "reference": true},
+    {"id": "DR4147/DR4029", "title": "12 mm · UDH · Post 160", "axle": 12, "hanger": "udh", "brake": "Post mount", "rotor": 160, "pitch": 1},
+    {"id": "DR4147/DR4048", "title": "12 mm · UDH · Flat 160", "axle": 12, "hanger": "udh", "brake": "Flat mount", "rotor": 160, "pitch": 1}
+  ],
+  "udh": [
+    {"id": "udh", "title": "UDH hanger", "hanger": "udh"},
+    {"id": "bare", "title": "No hanger · bare interface", "hanger": "fixed"}
+  ],
+  "allotec-c25": [
+    {"id": "C33", "title": "C33", "reference": true},
+    {"id": "C34", "title": "C34", "reference": true},
+    {"id": "C52", "title": "C52", "reference": true},
+    {"id": "C59", "title": "C59", "reference": true},
+    {"id": "C61", "title": "C61", "reference": true},
+    {"id": "C62", "title": "C62", "reference": true}
+  ],
+  "allotec-c40": [
+    {"id": "C41", "title": "C41", "reference": true},
+    {"id": "C42", "title": "C42", "reference": true},
+    {"id": "C43", "title": "C43", "reference": true},
+    {"id": "BFS C43", "title": "BFS C43", "reference": true}
+  ],
+  "lr27": [
+    {"id": "Shimano", "title": "Shimano", "reference": true},
+    {"id": "SRAM", "title": "SRAM", "reference": true},
+    {"id": "DT Swiss", "title": "DT Swiss", "reference": true}
+  ],
+  "lr28": [
+    {"id": "QR FM", "title": "QR FM", "reference": true},
+    {"id": "QR ISO", "title": "QR ISO", "reference": true},
+    {"id": "TA Shimano FM", "title": "TA Shimano FM", "reference": true},
+    {"id": "TA SRAM FM", "title": "TA SRAM FM", "reference": true},
+    {"id": "TA DT Swiss FM", "title": "TA DT Swiss FM", "reference": true},
+    {"id": "TA Shimano ISO", "title": "TA Shimano ISO", "reference": true},
+    {"id": "TA SRAM ISO", "title": "TA SRAM ISO", "reference": true},
+    {"id": "TA DT Swiss ISO", "title": "TA DT Swiss ISO", "reference": true}
+  ],
+  "curve": [
+    {"id": "UDH/FM160", "title": "UDH/FM160", "reference": true},
+    {"id": "UDH/FM160 T-Type", "title": "UDH/FM160 T-Type", "reference": true},
+    {"id": "UDH/PM160", "title": "UDH/PM160", "reference": true},
+    {"id": "UDH/PM160 T-Type", "title": "UDH/PM160 T-Type", "reference": true},
+    {"id": "TA-DH/PM160", "title": "TA-DH/PM160", "reference": true},
+    {"id": "TA-SS/FM160", "title": "TA-SS/FM160", "reference": true},
+    {"id": "TA-SS/PM160", "title": "TA-SS/PM160", "reference": true},
+    {"id": "QR135-SS/FM160", "title": "QR135-SS/FM160", "reference": true},
+    {"id": "QR135-SS/PM160", "title": "QR135-SS/PM160", "reference": true}
+  ],
+  "screw-on": [
+    {"id": "DR4079", "title": "DR4079", "reference": true},
+    {"id": "DR4080", "title": "DR4080", "reference": true},
+    {"id": "DR4081", "title": "DR4081", "reference": true},
+    {"id": "DR4083", "title": "DR4083", "reference": true},
+    {"id": "DR4191", "title": "DR4191", "reference": true}
+  ],
+  "small-tab": [
+    {"id": "DR4085", "title": "DR4085", "reference": true},
+    {"id": "DR4086", "title": "DR4086", "reference": true},
+    {"id": "DR4087", "title": "DR4087", "reference": true},
+    {"id": "DR4088", "title": "DR4088", "reference": true}
+  ],
+  "bolt-on-qr": [
+    {"id": "DR2061", "title": "DR2061", "reference": true},
+    {"id": "DR2062", "title": "DR2062", "reference": true},
+    {"id": "DR4134", "title": "DR4134", "reference": true},
+    {"id": "DR4135", "title": "DR4135", "reference": true}
+  ],
+  "bolt-on-offset": [
+    {"id": "DR2063", "title": "DR2063", "reference": true},
+    {"id": "DR2064", "title": "DR2064", "reference": true},
+    {"id": "DR4024", "title": "DR4024", "reference": true},
+    {"id": "DR4125", "title": "DR4125", "reference": true}
+  ],
+  "syntace": [
+    {"id": "DR4090", "title": "DR4090", "reference": true},
+    {"id": "SY4013", "title": "SY4013", "reference": true}
+  ],
+  "r56": [
+    {"id": "None", "title": "None", "reference": true},
+    {"id": "Weld-on disc tab", "title": "Weld-on disc tab", "reference": true},
+    {"id": "Weld-on disc tab +10°", "title": "Weld-on disc tab +10°", "reference": true}
+  ],
+  "nova": [
+    {"id": "Shimano axle thread", "title": "Shimano axle thread", "reference": true}
+  ],
+  "poly": [
+    {"id": "PA401/PA402", "title": "PA401/PA402", "reference": true},
+    {"id": "PA401/PA404", "title": "PA401/PA404", "reference": true},
+    {"id": "PA401/PA466", "title": "PA401/PA466", "reference": true},
+    {"id": "PA407/PA402", "title": "PA407/PA402", "reference": true},
+    {"id": "PA407/PA404", "title": "PA407/PA404", "reference": true},
+    {"id": "PA407/PA466", "title": "PA407/PA466", "reference": true},
+    {"id": "PA411/PA402", "title": "PA411/PA402", "reference": true},
+    {"id": "PA411/PA404", "title": "PA411/PA404", "reference": true},
+    {"id": "PA411/PA466", "title": "PA411/PA466", "reference": true},
+    {"id": "PA417/PA410", "title": "PA417/PA410", "reference": true},
+    {"id": "PA417/PA412", "title": "PA417/PA412", "reference": true},
+    {"id": "PA417/PA468", "title": "PA417/PA468", "reference": true},
+    {"id": "PA423/PA410", "title": "PA423/PA410", "reference": true},
+    {"id": "PA423/PA412", "title": "PA423/PA412", "reference": true},
+    {"id": "PA423/PA468", "title": "PA423/PA468", "reference": true},
+    {"id": "PA427/PA410", "title": "PA427/PA410", "reference": true},
+    {"id": "PA427/PA412", "title": "PA427/PA412", "reference": true},
+    {"id": "PA427/PA468", "title": "PA427/PA468", "reference": true},
+    {"id": "PA433/PA416", "title": "PA433/PA416", "reference": true},
+    {"id": "PA433/PA418", "title": "PA433/PA418", "reference": true},
+    {"id": "PA433/PA420", "title": "PA433/PA420", "reference": true},
+    {"id": "PA433/PA462", "title": "PA433/PA462", "reference": true},
+    {"id": "PA435/PA416", "title": "PA435/PA416", "reference": true},
+    {"id": "PA435/PA418", "title": "PA435/PA418", "reference": true},
+    {"id": "PA435/PA420", "title": "PA435/PA420", "reference": true},
+    {"id": "PA435/PA462", "title": "PA435/PA462", "reference": true},
+    {"id": "PA437/PA416", "title": "PA437/PA416", "reference": true},
+    {"id": "PA437/PA418", "title": "PA437/PA418", "reference": true},
+    {"id": "PA437/PA420", "title": "PA437/PA420", "reference": true},
+    {"id": "PA437/PA462", "title": "PA437/PA462", "reference": true},
+    {"id": "PA437/PA422", "title": "PA437/PA422", "reference": true},
+    {"id": "PA437/PA452", "title": "PA437/PA452", "reference": true},
+    {"id": "PA441/PA426", "title": "PA441/PA426", "reference": true},
+    {"id": "PA441/PA428", "title": "PA441/PA428", "reference": true},
+    {"id": "PA441/PA430", "title": "PA441/PA430", "reference": true},
+    {"id": "PA441/PA464", "title": "PA441/PA464", "reference": true},
+    {"id": "PA443/PA426", "title": "PA443/PA426", "reference": true},
+    {"id": "PA443/PA428", "title": "PA443/PA428", "reference": true},
+    {"id": "PA443/PA430", "title": "PA443/PA430", "reference": true},
+    {"id": "PA443/PA464", "title": "PA443/PA464", "reference": true},
+    {"id": "PA445/PA426", "title": "PA445/PA426", "reference": true},
+    {"id": "PA445/PA428", "title": "PA445/PA428", "reference": true},
+    {"id": "PA445/PA430", "title": "PA445/PA430", "reference": true},
+    {"id": "PA445/PA464", "title": "PA445/PA464", "reference": true},
+    {"id": "PA445/PA432", "title": "PA445/PA432", "reference": true},
+    {"id": "PA445/PA456", "title": "PA445/PA456", "reference": true}
+  ],
+  "broski": [
+    {"id": "QR", "title": "QR", "reference": true},
+    {"id": "Thru axle", "title": "Thru axle", "reference": true}
+  ]
+}

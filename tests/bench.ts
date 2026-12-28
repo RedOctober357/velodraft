@@ -16,6 +16,8 @@ const call=(cmd:string,args:Record<string,unknown>)=>{
 }
 const scene=(doc:Doc,shop=firstPrefs.shop)=>({doc,s:call('solve',{design:doc.design,choices:doc.hardware.choices}),
  runs:call('schedules',{design:doc.design,options:shop.schedule}),pats:call('patterns',{design:doc.design}),shop,print:firstPrefs.print})
+import {checkCargo} from './cargoStudy'
+checkCargo(call,scene)
 function costs(){
  assert.equal(charge(80000,'markup',2500),100000)
  assert.equal(charge(80000,'margin',2500),106667)

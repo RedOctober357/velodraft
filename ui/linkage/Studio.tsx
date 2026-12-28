@@ -48,12 +48,15 @@ export function Linkage(){
  useEffect(()=>{set(0);pick(a?.layout==='direct'?'A':'B')},[a?.layout])
  useEffect(()=>{
   if(!playing)return
-  const start=performance.now()
+  // RAF timestamps mark the frame start. Under load the first one can
+  // precede the event handler, so start the clock in that same time base.
+  let start:number|undefined
   let id=0,alive=true,last=-1000
   const animate=(t:number)=>{
     if(!alive)return
     if(t-last>=32){
-     const x=(percent+(t-start)/37)%200
+     start??=t
+     const x=(percent+Math.max(0,t-start)/37)%200
      set(x>100?200-x:x);last=t
     }
     id=requestAnimationFrame(animate)
@@ -78,7 +81,7 @@ export function Linkage(){
  </div>
  const {r,scene}=current,busy=scene.doc!==doc||moving
  const point=r.nodes.some(n=>n.id===selected)?selected:'A'
- const index=Math.round(percent/100*(r.rows.length-1))
+ const index=Math.round(clamp(percent,0,100)/100*(r.rows.length-1))
  const row=percent===current.a.sag?r.sag:r.rows[index]
  const apply=(patch:Patch)=>{
    if(busy)return

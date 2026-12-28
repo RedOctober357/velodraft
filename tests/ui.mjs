@@ -1129,6 +1129,8 @@ try{
    await choose('Measure boss row from','B',dialog)
    await poll(async()=>await value('First center',dialog).inputValue()==='254','reversed datum')
    await click('Apply layout',dialog)
+   await dialog.waitFor({state:'hidden'})
+   await p.getByRole('button',{name:'Boss placement sheet'}).waitFor()
    const d=await save()
    const result=await call('solve',{design:d.design})
    assert.equal(result.m.bossCount,5)

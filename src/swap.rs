@@ -115,6 +115,7 @@ pub fn preview(d:&Design,s:&Solved,args:&Value)->Result<Value,String>{
             fields[x]=json!(rotated.x);fields[y]=json!(rotated.y);
         }
         crate::connections::rotate_patch(d,&mut patch,&mut fields,pitch);
+        crate::extra::rotate_patch(d,&mut patch,pitch);
         if g.slider_model!="fixed"{
             fields["sliderAxis"]=json!(g.slider_axis+pitch);
             if !d.hoods.is_empty(){patch["hoods"]=json!(d.hoods);}

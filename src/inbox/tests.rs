@@ -16,6 +16,7 @@ fn sample() -> Payload {
     Payload {
         version: env!("CARGO_PKG_VERSION").into(),
         kind: "Idea".into(),
+        sender: String::new(),
         note: "Synthetic delivery test. No action required.".into(),
         expected: "Confirm receipt, then close.".into(),
         priority: false,
@@ -50,6 +51,30 @@ fn marked_crop_only() {
     assert!(picture::clean(&[137, 80, 78, 71, 13, 10, 26, 10]).is_err())
 }
 #[test]
+fn optional_credit_round_trip() {
+    let (_temp, db) = store();
+    let mut p = sample();
+    p.sender = "  Atelier · River  ".into();
+    let v = db.save(&json!({"payload":p})).unwrap();
+    assert_eq!(v["report"]["sender"], "Atelier · River");
+    assert_eq!(
+        db.read(id(&v["report"]).unwrap()).unwrap().payload.sender,
+        "Atelier · River"
+    );
+    for bad in [
+        "x\ny".to_owned(),
+        "x\u{202e}y".to_owned(),
+        "x".repeat(65),
+        "🚲".repeat(33),
+    ] {
+        p.sender = bad;
+        assert!(db.save(&json!({"payload":p})).is_err());
+    }
+    p.sender = "   ".into();
+    let clean = db.save(&json!({"payload":p})).unwrap();
+    assert!(clean["payload"].get("sender").is_none());
+}
+#[test]
 fn draft_round_trip_and_lock() {
     let (_d, db) = store();
     let v = db.save(&json!({"payload":sample()})).unwrap();
@@ -73,10 +98,24 @@ fn draft_round_trip_and_lock() {
     assert_eq!(db.list().unwrap().0.len(), 0);
 }
 #[test]
+fn human_only_draft_remembers_review_after_disk_reload() {
+    let (_temp, db) = store();
+    let v=db.save(&json!({"payload":sample(),"review":false})).unwrap();
+    let key=id(&v["report"]).unwrap();
+    assert_eq!(db.read(key).unwrap().summary()["ai"],false);
+    assert!(!db.read(key).unwrap().payload.ai);
+    assert!(db.read(key).unwrap().selected().is_err());
+    db.save(&json!({"id":key,"rev":1,"payload":sample()})).unwrap();
+    assert!(db.read(key).unwrap().selected().is_err());
+    db.save(&json!({"id":key,"rev":2,"payload":sample(),"review":true})).unwrap();
+    assert!(db.read(key).unwrap().review_allowed());
+}
+#[test]
 fn archive_contains_no_receipt_and_honors_review_permission() {
     let (temp, db) = store();
     let mut p = sample();
     p.ai = false;
+    p.sender = "Atelier Example".into();
     let v = db.save(&json!({"payload":p})).unwrap();
     let id = id(&v["report"]).unwrap();
     let mut r = db.read(id).unwrap();
@@ -99,6 +138,7 @@ fn archive_contains_no_receipt_and_honors_review_permission() {
     std::fs::write(&path, bytes).unwrap();
     let report = db.import(&path).unwrap();
     assert_eq!(report["payload"]["note"], p.note);
+    assert!(report["payload"].get("sender").is_none());
     assert_eq!(report["payload"]["ai"], false);
     let key = report["report"]["id"].as_str().unwrap();
     assert!(db.read(key).unwrap().selected().is_err());

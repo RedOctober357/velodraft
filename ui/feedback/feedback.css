@@ -70,10 +70,20 @@
 .fbToolbox button:last-child{margin-top:3px;border-color:var(--stroke)}
 .fbKinds,.fbSearch{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .fbField{gap:5px}
+.fbSender input{min-height:34px;font-size:13px;width:100%;user-select:text}
+.fbSender small{font-size:12px;font-weight:400;margin-inline-start:4px}
+.fbFrom{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px}
+.fbFrom bdi{font-weight:650;overflow-wrap:anywhere;user-select:text}
+.fbFrom .fbHint{margin-inline-start:auto}
+.fbPreview.fbByline{font-weight:620}
 .fbModal :is(input:not([type=checkbox],[type=file]),select,textarea){min-width:0;height:34px;border-radius:8px;background:var(--base);font-size:12.5px;color:var(--ink);font-weight:450;border:1px solid var(--grid);padding:6px 9px}
 .fbModal .fbField textarea{width:100%;height:auto;min-height:58px;resize:vertical;max-height:200px;line-height:1.5;padding:8px 10px;font-size:13px;user-select:text}
 .fbModal textarea::placeholder,.fbSearch input::placeholder{color:var(--muted);font-weight:410}
 .fbModal .fbCheck{cursor:pointer;line-height:1.45;font-size:12.5px;gap:8px;justify-content:flex-start;font-weight:480}
+.fbPermission{flex:none;border-top:1px solid var(--stroke);padding:11px 21px 12px}
+.fbPermission .fbCheck{font-weight:620}
+.fbPermission .fbHint{margin:4px 0 0 22px;line-height:1.45}
+.fbPermission+.fbActions{flex-wrap:wrap}
 .fbCheck svg{color:var(--warning)}
 .fbModal input[type=checkbox]{flex:none;margin:0;width:15px;height:15px;accent-color:var(--blue)}
 .fbCompose .fbCheck+.fbCheck,.fbCompose .fbField+.fbLink{margin-top:-4px}

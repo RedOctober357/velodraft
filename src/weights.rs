@@ -65,10 +65,13 @@ pub const SLOTS: &[&str] = &[
     "saddle",
     "racks",
     "fenders",
+    "cargo",
+    "bags",
     "extras",
 ];
 pub fn check_key(k: &str) -> Result<(), String> {
-    if SLOTS.contains(&k) || TUBES.iter().any(|(id, _)| k.strip_prefix("tube.") == Some(*id)) {
+    if SLOTS.contains(&k) || k.strip_prefix("tube.").is_some_and(crate::extra::valid_id)
+        || TUBES.iter().any(|(id, _)| k.strip_prefix("tube.") == Some(*id)) {
         Ok(())
     } else {
         Err(format!("Unknown weight item '{k}'. Use a reported item key."))
@@ -101,7 +104,7 @@ pub struct Estimate {
 #[serde(rename_all = "camelCase")]
 pub struct Item {
     key: String,
-    label: &'static str,
+    label: String,
     group: &'static str,
     frame: bool,
     basis: &'static str,
@@ -227,14 +230,14 @@ fn fork(g: &crate::model::Geometry, mtb: bool) -> Entry {
 pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     let g = &d.g;
     let mut r = Estimate::default();
-    let mut add = |key: &str, label, group, entry: Entry| {
+    let mut add = |key: &str, label: &str, group, entry: Entry| {
         let frame = matches!(group, "Tubing" | "Frame hardware");
         let auto = (entry.grams.max(0.) * 10.).round() / 10.;
         let entered = d.weights.get(key);
         let grams = entered.copied().unwrap_or(auto);
         r.items.push(Item {
             key: key.into(),
-            label,
+            label: label.to_owned(),
             group,
             frame,
             basis: entry.basis,
@@ -253,7 +256,9 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
             r.parts += grams
         }
     };
-    for (id, name) in TUBES {
+    for (id, name) in TUBES.into_iter().chain(d.extra_tubes.iter().map(|t| {
+        (t.id.as_str(), d.tubes[&t.id].label.as_str())
+    })) {
         if !available(s, g, id) {
             continue;
         }
@@ -358,7 +363,7 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     let bosses = s
         .mounts
         .iter()
-        .filter(|row| row.spec.enabled && available(s, g, &row.spec.tube))
+        .filter(|row| row.spec.installed() && available(s, g, &row.spec.tube))
         .map(|row| row.spec.count as usize)
         .sum::<usize>();
     let guides = s.routes.iter().filter(|row| row.spec.enabled && available(s, g, &row.spec.tube)).count();
@@ -626,7 +631,11 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     if g.seat_clamp + g.seat_collar_lip > 0. {
         add("clamp", "Seat collar", seat, guess(25., "Separate clamp with bolt"))
     }
-    add("saddle", "Saddle", seat, guess(245., "Includes rails"));
+    let saddle = CATALOG["saddle"].as_array().and_then(|rows| {
+        let row=rows.iter().find(|r| r["id"]==choices["saddle"])?;
+        catalog(&settings,choices,"saddle",&["saddleLength","saddleWidth","saddleShape","saddleNose"],row["source"].as_str()?)
+    });
+    add("saddle", "Saddle", seat, saddle.unwrap_or_else(||guess(245., "Includes rails · check on scale")));
     let other = "Accessories";
     let racks = (g.front_rack as u8) + (g.rear_rack as u8);
     if racks > 0 {
@@ -634,6 +643,14 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     }
     if g.fenders {
         add("fenders", "Fenders", other, guess(465., "Pair with stays"))
+    }
+    let load=s.mounts.iter().filter(|r|available(s,g,&r.spec.tube)).map(|r|r.spec.load_grams()).sum::<f64>();
+    if s.mounts.iter().any(|r|r.spec.installed()&&r.spec.cargo&&available(s,g,&r.spec.tube)){
+        add("cargo","Mounted cargo",other,guess(load,"Entered loads plus selected B-RAD hardware or stock pump. Excludes unweighed bottles and cages."))
+    }
+    let bags=crate::bags::grams(d);
+    if d.bags.iter().any(|b|b.enabled) {
+        add("bags","Bags",other,guess(bags,"Entered weights for enabled bags. Excludes unweighed contents."))
     }
     add("extras", "Other components", other, guess(0., "Cages, inserts, tools or other extras"));
 

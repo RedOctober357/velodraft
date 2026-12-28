@@ -48,7 +48,7 @@ fn linked<'a>(s:&'a Value,key:&str,i:usize)->Option<&'a Value>{
     None
 }
 
-fn adjusted(d:&Value,t:&Profile,m:&Member,run:&Value,row:&Value)->Value{
+pub(crate) fn adjusted(d:&Value,t:&Profile,m:&Member,run:&Value,row:&Value)->Value{
     let mut warnings=Vec::new();
     let i=row["index"].as_u64().unwrap_or(0) as usize;
     let b=&m.bends[i];
@@ -99,7 +99,7 @@ fn adjusted(d:&Value,t:&Profile,m:&Member,run:&Value,row:&Value)->Value{
 
 pub fn preview(doc:&Value,s:&Value,a:&Value)->Result<Value,String>{
     let id=a["tube"].as_str().ok_or("Choose a tube.")?;
-    if !matches!(id,"tt"|"st"|"dt"|"cs"|"ss"|"csL"|"ssL"|"brace"|"fb"|"fbL"){return Err("Select a bendable frame or fork tube.".into())}
+    if !crate::extra::valid_id(id)&&!matches!(id,"tt"|"st"|"dt"|"cs"|"ss"|"csL"|"ssL"|"brace"|"fb"|"fbL"){return Err("Select a bendable frame or fork tube.".into())}
     let mut design:Design=serde_json::from_value(doc["design"].clone()).map_err(|e|e.to_string())?;
     let key=if design.g.asymmetric&&!crate::fork::member(id){id}else{id.trim_end_matches('L')};
     let fork=design.fork_build.as_ref().filter(|_|key=="fb");

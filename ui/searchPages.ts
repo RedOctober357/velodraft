@@ -12,12 +12,13 @@ type Destination={
 const components:Record<typeof partTabs[number],string>={
  Cockpit:'stem handlebar bars spacer stack stem length bar clamp grips rise handle bars cockpit oneup handlebars',
  Seatpost:'seat post dropper post collar insertion travel oneup v3 clamp',
- Saddle:'seat rails setback saddle height fit',
+ Saddle:'seat seats saddles rails setback saddle height fit road triathlon tri tt split nose wtb volt ism fizik ergon brooks selle italia sdg argo',
  Drivetrain:'drive train crank 8 bolt cranks chainring chain line chainline cassette transmission gears gearing gear shifter derailleur wireless sram axs shimano di2',
  Fork:'suspension fork travel offset sag axle crown fox rockshox rigid forks fork length',
  Headset:'head set cane creek upper lower cups zs ec is stack',
  Brakes:'brake disc disk rotor caliper rim brake mount rotors',
- Cargo:'bottle cages mounts bosses racks bags fender',
+ Cargo:'water waterbottle waterbottles water bottle bottles cage cages mounts bosses rack racks fender hydration pump frame pump b-rad brad wolf tooth accessory strap load',
+ Bags:'frame bag framebag partial full front triangle half pack top tube wedge roll handlebar saddle seatpack bikepacking luggage',
  'Cable guides':'stops hoses shift cables ports wires',
  Weight:'bike mass frame weight scale estimate components complete'
 }

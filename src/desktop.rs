@@ -15,7 +15,7 @@ fn extension(path:&Path)->String{
 fn beside_app(name:&str)->Option<PathBuf>{
     std::env::current_exe().ok()?.parent().map(|dir|dir.join(name))
 }
-const PRACTICE:[&str;17]=["Pine Ridge 29","Slider practice","Cable practice","Full wrap practice","Relief practice","Tracing practice","Stock practice","Joint practice","Horst practice","Rocker practice","Hardware practice","Moving arm practice","Horst reference","Section practice","Unicrown practice","Hood practice","Socket practice"];
+const PRACTICE:[&str;19]=["Pine Ridge 29","Slider practice","Cable practice","Full wrap practice","Relief practice","Tracing practice","Stock practice","Joint practice","Horst practice","Rocker practice","Hardware practice","Moving arm practice","Horst reference","Section practice","Unicrown practice","Hood practice","Socket practice","Klunker practice","Bikepacking practice"];
 fn practice(name:&str)->Option<PathBuf>{
     if !PRACTICE.contains(&name){return None}
     beside_app("Example designs").map(|p|p.join(format!("{name}.velo"))).filter(|p|p.is_file()&&!p.is_symlink())
@@ -155,10 +155,17 @@ impl Desktop{
         let ext=args["ext"].as_str().ok_or("Choose an export format.")?;
         let name=safe_stem(args["name"].as_str().unwrap_or("Frame"));
         let filetype=match ext{"pdf"=>"PDF drawing","svg"=>"SVG drawing","csv"=>"CSV table","stl"=>"STL guide",
-            "dxf"=>"DXF drawing","png"=>"PNG image","zip"=>"ZIP archive","json"=>"JSON data","txt"=>"Text",
+            "dxf"=>"DXF drawing","step"=>"STEP model","glb"=>"3D assembly (GLB)","png"=>"PNG image","zip"=>"ZIP archive","json"=>"JSON data","txt"=>"Text",
             _=>return Err("Choose a supported format.".into())};
         let bytes=STANDARD.decode(args["base64"].as_str().ok_or("Empty file.")?).map_err(|e|e.to_string())?;
         if ext=="pdf"&&!bytes.starts_with(b"%PDF-"){return Err("Invalid PDF.".into())}
+        if ext=="step" && (!bytes.starts_with(b"ISO-10303-21;") || !bytes.trim_ascii_end().ends_with(b"END-ISO-10303-21;")){
+            return Err("Invalid STEP model.".into())
+        }
+        if ext=="glb" && (bytes.len()<28 || !bytes.starts_with(b"glTF\x02\0\0\0")
+            || bytes[8..12]!=(bytes.len() as u32).to_le_bytes() || &bytes[16..20]!=b"JSON"){
+            return Err("Invalid GLB assembly.".into())
+        }
         let preview=args["preview"]==true&&ext=="pdf";
         let path=if preview||self.test{
             data_dir().join(if self.test{"Test exports"}else{"Print"}).join(format!("{name}-{}.{}",unique(),ext))

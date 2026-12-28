@@ -18,6 +18,7 @@ import {stockArt} from './print/stock'
 import {WorkPrint} from './Stays'
 
 type TubeKey={[K in keyof Tube]-?:Tube[K] extends number?K:never}[keyof Tube]
+import {ExtraControls} from './ExtraTubes'
 export const tubeIDs=['tt','dt','st','ht','bb','cs','csL','ss','ssL','brace','cbr','sbr']
 export function useTube(){
  const v=useV(),items=activeIds(v.doc.design,v.s)
@@ -198,7 +199,7 @@ function SavedShapes(){
 export function Tubes(){
  const {v,id,t,m,items,stay,edit}=useTube()
  const [tab,change]=useState('Profile'),[index,pick]=useState(0)
- useEffect(()=>pick(0),[id])
+ useEffect(()=>{pick(0);if(/^x[1-8]$/.test(id))change('Profile')},[id])
  const canBend=!forkId(id)&&!['ht','bb','cbr','sbr'].includes(id)
  const panel=tab==='Bends'&&!canBend?'Profile':tab
  const openStay=()=>{v.setStay(id);v.go('Stays')}
@@ -208,6 +209,7 @@ export function Tubes(){
    {stay&&!v.s.motion&&<div className="stayEnds"><button onClick={()=>v.inspect('Dropouts')}><b>A</b> Dropout <ChevronRight size={13}/></button>{id.startsWith('cs')&&<button onClick={()=>v.inspect('Yokes')}><b>B</b> {g.yoke&&(!g.yokeDs||!id.endsWith('L'))?'Yoke':'Add yoke'} <ChevronRight size={13}/></button>}</div>}
    {v.doc.setups?.locked&&<Hint>Frame locked. Unlock above the drawing to change the tubing.</Hint>}
    <LengthLink id={id} summary/>
+   <ExtraControls/>
    {v.view!=='spatial'&&(m.target_a||m.target_b||v.s.stayJoints?.some(f=>f.spec.id===id))&&<Button icon={Box} onClick={()=>{v.setId(id);v.setSub('tube-only');v.setView('spatial')}}>Inspect cuts in 3D</Button>}
    {forkId(id)&&<><Button icon={Route} kind="subtle" onClick={()=>v.go('Fork builder')}>Open fork builder</Button>
    {id!=='fs'&&<Hint>Both sides use the same stock. End A is {id.startsWith('fb')?'at the dropout':'at the steerer'}.</Hint>}</>}

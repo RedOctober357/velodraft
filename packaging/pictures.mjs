@@ -6,8 +6,9 @@ import path from 'node:path'
 const {version}=JSON.parse(await readFile('package.json','utf8'))
 const dir='.test-output/manual'
 const root=process.argv[2]||'dist/Example designs'
-const r=await renderer({dir,width:1440,height:920,engine:'target/release/engine.exe'})
+const r=await renderer({dir,width:1440,height:920,kernel:true,engine:'target/release/engine.exe'})
 const {page:p,call,memory}=r
+p.setDefaultTimeout(30000)
 const wait=(n=240)=>p.waitForTimeout(n),btn=(name,where=p)=>where.getByRole('button',{name,exact:true}),click=(name,where)=>btn(name,where).click()
 const choose=(name,value,where=p)=>where.getByLabel(name,{exact:true}).selectOption(value)
 const dialog=p.getByRole('dialog')
@@ -28,7 +29,9 @@ async function open(name){
  await r.load()
  memory.open={doc:memory.projects[key(name)],source:key(name),path:key(name)}
  await p.getByTitle('Open design (Ctrl+O)').click()
- await wait(520)
+ // The project menu changes with the solved drawing. Opening a tool earlier
+ // can leave it on the previous bike when a large example takes longer.
+ await p.getByTitle('Project menu',{exact:true}).getByText(memory.open.doc.name,{exact:true}).waitFor()
 }
 try{
  memory.cards=[];memory.projects={}
@@ -48,6 +51,60 @@ try{
   console.log('Preparing',label)
   await open(files[0]);await f()
  }
+ const findLayout=async(id,query)=>{
+   await p.keyboard.press('Control+k')
+   await p.getByLabel('Search tools and instructions',{exact:true}).fill(query)
+   await p.locator('#found-'+id).click()
+ }
+ await run('layouts',async()=>{
+   await click('Frame',p.locator('.rail'))
+   await click('Add extra tube')
+   await click('Add mid tube',dialog)
+   await p.locator('.extraViewport[aria-busy=false]').waitFor()
+   await field('A distance',260,dialog)
+   await field('B distance',416,dialog)
+   await p.locator('.extraViewport[aria-busy=false]').waitFor()
+   await shot('extraLesson')
+   await open(files[0])
+   await findLayout('derive','Derive stay bends')
+   await choose('Bends','2',dialog)
+   await click('Find bend plans',dialog)
+   await dialog.locator('.deriveCards button').first().waitFor({timeout:90000})
+   await shot('deriveLesson')
+   await open(files[0])
+   await click('Components',p.locator('.rail'))
+   await choose('Component group','Saddle')
+   await choose('Choose saddle','ism-pn-3-120')
+   await p.getByText('255 × 120 mm',{exact:true}).waitFor()
+   await shot('saddleLesson')
+   await open(files[0])
+   await click('Components',p.locator('.rail'))
+   await choose('Component group','Cargo')
+   await click('Add accessory')
+   await choose('Relocation base','2',dialog)
+   await field('Load shift',25,dialog)
+   await dialog.locator('[data-bottle]').first().waitFor()
+   await shot('carryLesson')
+   await open(files[0])
+   await click('Components',p.locator('.rail'))
+   await choose('Component group','Bags')
+   await click('Add a bag')
+   for(const item of ['partial frame bag','handlebar roll','saddle pack']){
+      await click('Add '+item,dialog)
+      await dialog.locator('.bagDrawing[aria-busy=false]').waitFor()
+   }
+   await shot('bagLesson')
+   await click('Apply bags',dialog)
+   await dialog.waitFor({state:'hidden'})
+   await findLayout('bike-glb','SolidCraft')
+   await dialog.locator('.scStats').first().waitFor({timeout:90000})
+   await dialog.getByRole('checkbox',{name:'Drivetrain',exact:true}).uncheck()
+   await shot('bikeLesson')
+   await open(files[0])
+   await findLayout('solidcraft','SolidCraft')
+   await dialog.locator('.scStats').first().waitFor({timeout:125000})
+   await shot('stepLesson')
+ })
  await run('feedback',async()=>{
   const panel=async name=>{
    await p.mouse.move(1,1)

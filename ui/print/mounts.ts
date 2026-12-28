@@ -1,12 +1,12 @@
 import {V,MountPlan,shopName} from '../types'
 import {compact,fmt,pt,add,mul,sub,dist,mid} from '../math'
-import {face,mountTitle,mountEnds,mountRisk} from '../mountModel'
+import {face,mountTitle,mountEnds,mountRisk,loadName} from '../mountModel'
 import {Sheet,PrintCtx,head,foot,newSheet,table,pageMargin,note,C,keyRow} from './draft'
 
 export function bossSheets(ctx:PrintCtx){
  const {doc,s}=ctx,g=doc.design.g
  return s.mounts.flatMap((p,i)=>{
-    if(!p.spec.enabled)return []
+    if(!p.spec.enabled||p.spec.mockup)return []
     const n=i+1,r=p.spec,t=s.tubes[r.tube],a=mountEnds(r.tube),blocked=!!p.holds.length
     const q=newSheet(ctx,'Boss row '+n+' · '+r.tube.toUpperCase())
     const m=pageMargin(ctx),w=q.w-m*2,run=(r.count-1)*r.pitch
@@ -16,7 +16,7 @@ export function bossSheets(ctx:PrintCtx){
        'A = '+a[0]+'.    B = '+a[1]+'.    Measure along the formed tube centerline. Tip columns start at the longest cut edges.',
        fits?'Pitch strip 1:1   /   mm':'Reference   /   mm')
     const h=Math.min(w*.47,q.h-m-y-58-(p.marks.length+1)*7.6-(fits?34:0))
-    const ids=['dt','tt','ht','st','brace'].filter(k=>s.tubes[k]&&(k!=='dt'||g.downPresent)&&(k!=='tt'||g.topPresent))
+    const ids=['dt','tt','ht','st','brace',...(doc.design.extraTubes??[]).map(t=>t.id)].filter(k=>s.tubes[k]&&(k!=='dt'||g.downPresent)&&(k!=='tt'||g.topPresent))
     const vertices=ids.flatMap(k=>s.tubes[k].outlines)
     const env=p.envelope
     const shape=(e:NonNullable<MountPlan['envelope']>)=>{
@@ -32,7 +32,7 @@ export function bossSheets(ctx:PrintCtx){
     if(env)q.lines(shape(env).map(at),.24,p.gap===0?C.orange:C.blue,[1.6,1],true,C.pale)
     for(const id of ids)q.lines(s.tubes[id].outlines.map(at),.24,id===r.tube?color:C.line,[],true,id===r.tube?C.soft:C.sheet)
     if(g.bbPresent){const o=at(s.p.bb);q.circle(o.x,o.y,doc.design.tubes.bb.h/2*scale,.22,C.ink,C.paper)}
-    for(const [j,v] of [t.a,t.b].entries()){
+    if(t&&ids.includes(r.tube))for(const [j,v] of [t.a,t.b].entries()){
       const o=at(v);q.tag(o.x,o.y,j?'B':'A',2.9,color)
     }
     p.marks.forEach((b,j)=>{
@@ -44,13 +44,20 @@ export function bossSheets(ctx:PrintCtx){
     q.text(m+2,y+4.2,'DRIVE SIDE   /   FRONT RIGHT',2.36,C.muted,'bold')
     const x=m+panel+5,l=w-panel-5
     const values=[
-      ['Mounting face',face(r)],['First center',compact(r.offset)+' from '+(r.fromB?'B':'A')],
+      ['Mounting face',face(r,p)],['First center',compact(r.offset)+' from '+(r.fromB?'B':'A')],
       ['Pattern',r.count>1?r.count+' at '+compact(r.pitch):'Single center'],['Boss OD / height',compact(r.diameter)+' / '+compact(r.height)],
-      ['Cargo',r.cargo?compact(r.width)+' × '+compact(r.length):'None'],['Removal space',r.cargo?compact(r.extract):'—'],
+      ...(r.cargo?[
+        ['Load',loadName(r).replace('Wolf Tooth B-RAD · Strap & mount','B-RAD strap').replace('Lezyne Pocket Drive HV','Pocket Drive HV')],
+        ['Size / removal',compact(r.width)+' × '+compact(r.length)+' / '+compact(r.extract)],
+        ['Top / base to boss',(r.reverse?'A':'B')+' / '+compact(r.base)],
+        ['Cage lift',compact(r.lift)],
+        ['Carrier',r.rail?'B-RAD '+r.rail+' · '+compact(Math.abs(r.slide??0))+' to '+((r.slide??0)<0?'A':'B'):'Direct'],
+        ['Load incl. mount',p.loadGrams?compact(p.loadGrams)+' g':'Unweighed']
+      ]:[['Cargo','None']]),
       ['Nearest',p.nearest||'—'],['Side-view gap',p.gap!=null?p.gap<.01?'Contact':fmt(p.gap,1):'—'],
       ...(r.tube==='st'?[['Seat lip to edge',p.stop==null?'Clear bore':fmt(p.stop,1)],['Post room left',fmt(s.m.postMargin,1)]]:[])
     ]
-    values.forEach(([k,v],j)=>keyRow(q,x,y+4+j*Math.min(8.2,(h-6)/values.length),l,k,v))
+    values.forEach(([k,v],j)=>keyRow(q,x,y+4+j*Math.min(8.2,(h-3)/values.length),l,k,v))
     const tip=(n:number)=>!blocked&&t.pattern_ok?fmt(n,2):'—'
     let end=table(q,m,y+h+5,w,[['Mark',-18],['From A',26],['A tip',23],['From B',26],['B tip',23],['X at skin',26],['Y at skin',26],['Wall',19]],p.marks.map((b,j)=>[
        n+'.'+b.number,fmt(b.a,2),tip(b.a-t.trim_a),fmt(b.b,2),tip(b.b-t.trim_b),fmt(b.skin.x,2),fmt(b.skin.y,2),fmt(b.wall,2)
@@ -58,7 +65,7 @@ export function bossSheets(ctx:PrintCtx){
     if(fits){
       const start=m+(w-run)/2,midY=end+19
       q.text(m,end+6,'PITCH STRIP   /   Actual size   /   Check a ruler before marking',2.82,C.muted,'bold','start',w*.68)
-      q.text(m+w,end+6,face(r)+'   /   '+compact(run)+' mm overall',2.88,C.ink,'bold','end',w*.32)
+      q.text(m+w,end+6,face(r,p)+'   /   '+compact(run)+' mm overall',2.88,C.ink,'bold','end',w*.32)
       q.box(start-9,midY-9,run+18,18,.19,C.muted)
       q.line(start-9,midY,start+run+9,midY,.16,C.muted,[2,1])
       for(let j=0;j<r.count;j++){
@@ -72,7 +79,7 @@ export function bossSheets(ctx:PrintCtx){
       q.text(start+run+6,midY-4.3,r.fromB?'A':'B',2.9,C.blue,'bold','middle')
       end+=32
     }
-    const conflict=mountRisk(p,s)
+    const conflict=mountRisk(p,s,g.minGap)
     note(q,{x:m,y:end+5,w,h:25},blocked?'HOLD   /   Review the boss locations':conflict?'REVIEW   /   Check assembled clearance':'Placement   /   Verify against the tube',[
        blocked?p.holds[0]:'Set mark 1 from the selected end. Use the specified face. Crosses indicate centers only. Check hole sizes against your fittings.',
        'X is forward and Y is up from the bottom bracket center. Confirm local wall thickness, joint clearance and actual bore.',

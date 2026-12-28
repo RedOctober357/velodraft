@@ -104,7 +104,7 @@ export function Stat({label,n,u='mm',warn=false,d=1}:{label:string,n:number|stri
 function cycleDialogTab(e:React.KeyboardEvent<HTMLDivElement>){
  if(e.key!=='Tab')return
  const target=e.currentTarget
- const tabs=Array.from(target.querySelectorAll<HTMLElement>('button,input,textarea,select,a[href],[tabindex]'))
+ const tabs=Array.from(target.querySelectorAll<HTMLElement>('button,input,textarea,select,summary,a[href],[tabindex]'))
    .filter(el=>el.tabIndex>=0&&!el.matches(':disabled')&&el.getClientRects().length>0)
  const first=tabs[0],last=tabs.at(-1)
  if(!first||!last||e.target!==(e.shiftKey?first:last))return

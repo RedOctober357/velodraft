@@ -3,6 +3,7 @@ import {MoveDown,ChevronRight,ArrowRight,ArrowDownToLine,ArrowUpFromLine,Externa
 import {controls,shiftNote,pairing} from './driveParts'
 import {trimOptions,frontMatch,frontAction} from './forkParts'
 import {FittingControls} from './Routes'
+import {BagControls} from './Bags'
 import {MountControls} from './Mounts'
 import {WeightPanel} from './Weights'
 import {useV} from './studio'
@@ -32,6 +33,7 @@ export function Quick({k,values,suffix=''}:{k:NumberKey,values:number[],suffix?:
  const {g,geo}=useV()
  return <div className="quickValues">{values.map(value=><button key={value} className={g[k]===value?'active':''} onClick={()=>geo({[k]:value})}>{value}{suffix}</button>)}</div>
 }
+import {seatStyles,planPath} from './saddleShape'
 export function SaddleControls(){
  const {g,m,geo}=useV()
  return <>
@@ -42,8 +44,19 @@ export function SaddleControls(){
  </>
 }
 function Saddle(){
- const {g,m,geo,setModal}=useV()
+ const {g,m,doc,geo,setModal}=useV()
+ const {part,changed}=selectedPart(doc,'saddle')
+ const rail=part?.height75
  return <>
+  <Section name="Saddle model">
+   <FamilySelect category="saddle" label="Choose saddle"/>
+   <svg className="saddlePlan" aria-label="Saddle plan view" role="img" viewBox={[-g.saddleLength*.56,-g.saddleWidth*.6,g.saddleLength*1.12,g.saddleWidth*1.2].join(' ')}>
+     <path d={planPath(g)} fill={doc.style.saddle} stroke="#687990" strokeWidth={1.1} strokeLinejoin="round"/>
+     <path d={`M${-g.saddleLength*.55} 0 H${g.saddleLength*.55}`} stroke="#90a2b9" strokeDasharray="6 4"/>
+   </svg>
+   <div className="seatSummary"><b>{compact(g.saddleLength)} × {compact(g.saddleWidth)} mm</b><span>{part?.grams&&!changed?part.grams+' g':'Illustrated'}</span></div>
+   {part&&<Hint>{rail&&!changed?'At the 75 mm wide section, '+part.nose75+' mm from the nose, the listed height is '+rail+' mm. ':''}Top to rail stays at {compact(g.saddleDepth)} mm. Verify the depth and rail settings on the saddle.</Hint>}
+  </Section>
   <Section name="Riding position">
    <SaddleControls/>
    <Button icon={SlidersHorizontal} kind="subtle" onClick={()=>setModal('rails')}>Saddle rail layout</Button>
@@ -59,7 +72,10 @@ function Saddle(){
    <Jump part="Fit">Check the rider</Jump>
   </Section>
   <Section name="Saddle body">
+   <Select label="Profile" inline value={g.saddleShape} set={saddleShape=>geo({saddleShape})} options={seatStyles}/>
    <Num k="saddleLength" label="Length" min={1}/>
+   <Num k="saddleWidth" label="Width" min={30} max={500}/>
+   <Num k="saddleNose" label="Nose width" min={0} max={g.saddleWidth} help="Overall nose width. Zero estimates a width from the profile. The outline and split are illustrative."/>
    <Num k="saddleDepth" label="Top to rail" min={1} help={g.saddleRails?'Distance from the level deck to the rail at zero slide.':'Vertical distance from the saddle reference to rail center.'}/>
    <Stat label="Clamp to rails" n={m.rideRailHeight}/>
    <Jump part="Seatpost">Post & insertion</Jump>
@@ -194,7 +210,7 @@ export function Parts(){
  const v=useV(),tab=currentTab(v.topic)
  return <>
  <div key={tab} className="partsFields">
- {tab==='Weight'?<WeightPanel/>:tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
+ {tab==='Weight'?<WeightPanel/>:tab==='Seatpost'?<Seatpost/>:tab==='Saddle'?<Saddle/>:tab==='Drivetrain'?<Drivetrain/>:tab==='Fork'?<Fork/>:tab==='Headset'?<Headset/>:tab==='Brakes'?<Brakes/>:tab==='Cargo'?<Cargo/>:tab==='Bags'?<BagControls/>:tab==='Cable guides'?<FittingControls/>:<Cockpit/>}
  </div></>
 }
 

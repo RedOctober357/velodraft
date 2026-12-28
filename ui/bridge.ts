@@ -32,8 +32,9 @@ export async function rpc<T=unknown>(cmd:string,args:unknown={}):Promise<T>{
    const doc=args.doc as Doc
    if(doc?.drawing?.models?.length){
      const change=cmd==='update'&&'patch' in args?(args.patch as import('./types').Patch).framePart:undefined
-     if(change&&doc.drawing.models.some(m=>m.mount===(change.slot==='insert'?'dropout':change.slot))){
-        throw Error('Remove the placed '+(change.slot==='insert'?'dropout':change.slot)+' model before replacing this part.')
+     const mount=change?.slot==='insert'||change?.slot==='fitting'?'dropout':change?.slot
+     if(mount&&doc.drawing.models.some(m=>m.mount===mount)){
+        throw Error('Remove the placed '+mount+' model before replacing this part.')
      }
      const {models,...drawing}=doc.drawing
      const reply=await rpc<Doc>(cmd,{...args,doc:{...doc,drawing}})

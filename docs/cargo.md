@@ -1,0 +1,84 @@
+# Bottles, pumps and bags
+
+[Guide](README.md) · [Extra tubes](extra-tubes.md) · [Export the assembly](solidcraft.md) · [AI workflow](#ai-workflow)
+
+Use **Components → Cargo** for anything attached to a row of bosses. Use **Components → Bags** for straps. You can try both together on the same bike.
+
+**Try the included example.** Press Ctrl+K and open **Bikepacking practice**. A pump on a B-RAD 2 sits below the down tube. A bottle above it is a mock-up. Inspect the bottle and both bags, then compare the number of boss placement sheets before and after insertion. Save your own copy with Ctrl+Shift+S.
+
+The example boss sheet shows just the installed pump row. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Bikepacking-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Bikepacking-practice-A4.pdf)
+
+## Mock up a bottle
+
+1. Choose **Add water bottle**. Set the tube, the face and the bottle size. Drag the bottle in the side view, or enter an exact **First center** on the Placement tab. Changing the measuring end keeps the same physical holes.
+2. Choose **Above tube** or **Below tube**. On the seat tube use **Forward** or **Rearward**. For added tubes the label follows the direction of the member. Check the illustration, particularly if A is closer to the front wheel.
+3. Set **Bottom to boss**, cage lift and **Slide out**. The last value reserves a straight path beyond the cap. Check the available ranges. A suggested position leaves the other rows where they are.
+4. Choose **Add bottle** or **Copy to opposite face** for another preview. Up to 24 rows can be stored. Switch a row off to exclude it from fit and weight checks. The display switch only hides the artwork.
+5. Choose **Apply layout** to save your previews for later. Reopen **Edit layout** to continue.
+
+![Bottle layout with three independent positions on two tubes](images/bottle-layout.png)
+
+## Insert Bottle Bosses
+
+Select the mock-up you want to keep. **Insert Bottle Bosses** is a single undoable edit. Select **All previews** if every active mock-up is ready. An installed or disabled row cannot promote a different preview without that choice.
+
+| Before inserting | Result |
+| --- | --- |
+| No matching holes | A new physical row at the proposed centers |
+| Matching empty bosses on the same face | Reuses that row, including its original measuring end, boss diameter, height and clear-bore setting |
+| Partial match, overlap, unresolved cut or occupied row | Review the row. Edit an existing load in place, or move the proposal. |
+| Preview only | Visible in the design. No physical drilling locations, seatpost stop, installed cargo mass or placement sheet. |
+
+**Place bosses** starts a measured physical row. Use it when you already know the mounting points. Turn off the load envelope for an empty pattern. **Boss OD** describes the fitting footprint. Confirm the drill diameter with the actual hardware.
+
+Open **Boss placement sheet**. The centerline table gives the distances from each tube end, the XY location at the skin and local wall. A 1:1 pitch strip appears only for an eligible pattern that fits on the page. Print at actual size and measure the scale. A held pattern can retain diagnostic positions in the table. Its pitch strip, drilling crosses in DXF and wrap marks are withheld. Resolve the hold first.
+
+On the seat tube the nearest projecting fitting can limit the post. Use **Clear bore** only after checking the boss and installed bolt together. On a bent or butted tube verify the actual cut, weld and transition areas. The side view is a first fit check. Test cage access, removal, steering, pedals and moving parts on the build.
+
+## Fit accessories to a row
+
+Choose **Add accessory** or change **Load type** on an existing row. Enter the size and weight of your own item. The top direction controls which end faces the cap. A positive shift moves the carrier toward B. A negative shift moves it toward A. The holes remain fixed.
+
+![B-RAD carrier placed on the down tube](images/cargo-mount.png)
+
+| Option | Starting values and limits |
+| --- | --- |
+| Bottle, tool keg or stuff sack | Adjust the diameter and length to the loaded shape. The stuff sack here is strapped to a carrier. |
+| [Wolf Tooth B-RAD medium strap and mount](https://www.wolftoothcomponents.com/collections/bags/products/b-rad-accessory-strap-and-mount) | Model a load 50–80 mm across. The strap and mounting plate contribute 42 g. Enter only the payload. |
+| [B-RAD 2, 3 or 4](https://www.wolftoothcomponents.com/collections/accessories/products/b-rad-bottle-relocation-and-accessory-device) | The bases add 6 mm and 27, 41 or 75 g. The modeled travel limits are 54, 118 and 201 mm, with at least 10 mm of shift for the 2. Check the actual slot reach, direction, mounting bolts and strap support. |
+| Frame pump | Set length, diameter, clip position and space for the handle. |
+| [Lezyne Pocket Drive HV](https://ride.lezyne.com/products/pocket-drive-hv-compact-high-volume-bike-hand-pump) | 145 × 30 mm with a 93 g estimate at the stock size. Enter a measured weight to replace it. Changing size clears the stock weight assumption. |
+
+The B-RAD presets check a 64 mm mounting pitch. Changing the shift changes the load envelope and clearance. The estimate counts entered loads and modeled hardware after installation. Include the weight of bottles, cages and other unmodeled hardware yourself. The boss CSV records the row weight once on its first line.
+
+## Strap-mounted bags
+
+Choose **Components → Bags → Add a bag**. Combine up to twelve bag layouts. Select **Side**, **Top** or **3D** and focus the selected bag for a closer look. Use **Apply bags** to save.
+
+![Frame bag, handlebar roll and saddle pack](images/bag-layout.png)
+
+| Bag | Start here |
+| --- | --- |
+| Partial frame bag | Set the length along the top tube, depth and distance back from the head tube. Check the bottle exit path below. |
+| Full triangle bag | The frame sets the envelope. Adjust the tube gap and width across the bike. Review extra tubes, shocks and any remaining bottles. |
+| Top tube bag | Check the space around the stem and saddle, then look down from above. |
+| Handlebar roll | Set diameter, width across the bars and position relative to bar center. Allow room for controls, cables and front tire travel. |
+| Saddle pack | Set the distances behind the clamp and below the rails. Check the lowered post and rear wheel travel together. |
+
+**Use this bag** controls fit and weight. **Show bags** controls visibility. The weight field is for the empty bag in grams. Zero means unweighed. The liters describe an external envelope. Seams, curved corners and packed contents change the usable space. Clearances use simplified outlines and sampled suspension positions. Check the real straps, compressed shapes, steering and range of movement.
+
+## AI workflow
+
+Use a disposable **trail** bike first. On a real design read `get_design` with `group` set to `mounts` and `bags` separately. Preserve every existing row you want to keep. Array patches replace the entire list.
+
+A complete example for a new drawing with no existing rows uses these arguments to `patch_design`.
+
+```json
+{"patch":{"mounts":[{"tube":"dt","offset":208,"count":2,"pitch":64,"cargo":true,"mockup":true,"load":"brad","rail":2,"slide":24,"width":65,"length":158,"base":47,"grams":114}],"bags":[{"kind":"bar","grams":163}]}}
+```
+
+1. Check `measurements` for `proposed`, `marks`, `holds`, `gap`, `nearest`, post margin and bag warnings. Use `boss_layout` with `{"row":1,"target":5}` to find possible positions.
+2. Call [`preview_bottle_bosses`](mcp-tools.md#preview_bottle_bosses) with `{"row":1}`. This leaves the drawing unchanged. Confirm the proposed stations, added hole count, existing rows being reused and affected post room. Omitting the row proposes all active mock-ups.
+3. Use `preview_changes` with the returned patch. If the design is still current and the builder wants those bosses, apply the patch to the working copy. Recheck the installed marks and weight. Use the normal copy or proposal workflow to deliver edits.
+
+For a first test, ask **“On a practice trail bike, put a pump under the down tube and a bottle above it. Compare clearances. Show me the proposed boss centers and wait before adding holes.”**

@@ -14,6 +14,8 @@ import {yokeMesh} from './yokeBody'
 import {rearHardware,visualContour} from './stayHardware'
 import {references} from './reference'
 import {wheel,fork,controls,steer,identity,crankset,annulus,pipe} from './parts'
+import {cableHousing} from './housing'
+import {loadProfile,apparatus} from '../mountModel'
 import {tubePaint} from '../paint'
 import type {Camera,Marker} from './Viewer'
 import type {Chunk,Texture} from './render'
@@ -28,7 +30,8 @@ export const viewBasis=(pose:Viewpoint):Basis=>({
  front:axisCamera(X,Y),
 })[pose]
 export type Group='bike'|'frame'|'rear'|'rolling'|'front'
-export type Show={reference?:boolean,group:Group,tires:boolean,drive:boolean,spokes:boolean,travel:number,angle:number,crank:number,active:string,labels:boolean}
+import {bagMesh} from './bags'
+export type Show={bags?:boolean,shopDrawings?:boolean,bottles?:boolean,cables?:boolean,reference?:boolean,group:Group,tires:boolean,drive:boolean,spokes:boolean,travel:number,angle:number,crank:number,active:string,labels:boolean}
 // Join both faces of the rounded plate, including the change in lateral
 // offset between bosses. The small chamfer and bolt caps are visual cues.
 function plate(shell:Shell,face:Cheek,tone:string){
@@ -48,11 +51,12 @@ function plate(shell:Shell,face:Cheek,tone:string){
  }
 }
 
-export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badge?:Texture,badgeFocus=false){
+export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badge?:Texture,badgeFocus=false,named=false){
+ if(named)scene={...scene,shopDrawings:opt.shopDrawings===true}
  const {s,doc}=scene,k=doc.style,g=doc.design.g
  const {p,m}=s
  const {group,tires,drive,spokes,travel,angle,crank,active}=opt
- const shell=new Shell()
+ const shell=new Shell(named)
  const rear=group==='rear',nose=group==='front'
  const body=group==='bike'||group==='rolling'
  const hardware=group!=='frame'
@@ -61,6 +65,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
  const invalid:string[]=[]
  const front=steer(scene,travel,angle)
  for(const id of ids){
+   shell.part((id.startsWith('f')?'Fork':'Frame')+' / '+shopName(id))
    const tube=s.tubes[id],tone=active===id?'#137AF5':tube.form_ok?(id.startsWith('f')?k.fork:tubePaint(k,id)):'#DE8135'
    if(!tube.form_ok||!tube.pattern_ok)invalid.push(shopName(id))
    const short=nose&&id!=='ht'&&!id.startsWith('f'),trim=short?Math.max(0,tube.length-135):0
@@ -72,6 +77,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
    const custom=references(shell,scene,opt.reference!==false)
    const frame=s.pose||s.motion?.unloaded,h=doc.design.linkage?.hardware
    if(frame&&h){
+     shell.part('Suspension / Frame mounts')
      for(const m of supports(scene,frame)){
        const tab=doc.design.tubes[m.tube]
        if(!tab)continue
@@ -84,16 +90,19 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
      const faces=cheeks(frame,h),rockers=s.motion?.rockers||[]
      const matched=new Set(rockers.flatMap(p=>p.holes.map(h=>h.id)))
      for(const face of faces){
+       shell.part('Suspension / Plate '+face.id+' · '+(face.centers[0].z<0?'Non-drive':'Drive'))
        const pair=pairFor(face,rockers)
        if(pair&&boredPlate(shell,face,pair))continue
        if(pair&&!invalid.includes(pair.key))invalid.push(pair.key)
        plate(shell,face,pair?'#de8135':face.ear?tubePaint(k,'ss'):'#35445b')
      }
      for(const pair of rockers)if(!invalid.includes(pair.key)){
+       shell.part('Suspension / Rocker hardware '+pair.key)
        for(const hole of pair.holes)rockerHardware(shell,pair,hole,xyz(frame.points[hole.id]))
      }
      for(const b of tubeRuns([...frame.bars,...frame.shock])){
        if(b.class==='plate'||b.class==='ear'||b.length<=.01)continue
+       shell.part('Suspension / '+b.code+(b.side?' · '+b.side:''))
        if(b.code==='COIL'){
          const {points,wire}=winding(b)
          pipe(shell,points.map(q=>[q,wire]),'#df692e',10)
@@ -109,16 +118,20 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
        if(b.chain.length>2)pipe(shell,b.chain.map(p=>[p,b.radius]),shade,24)
        else shell.cylinder(b.start,b.end,b.radius,shade,24)
      }
+     shell.part('Suspension / Reservoir')
      if(frame.reservoir)for(const part of reservoirParts(frame.reservoir))shell.cylinder(part.a,part.b,part.r,part.c,30)
      if(h.piggy&&frame.shock[2]?.code==='RES')shell.cylinder(frame.shock[0].start,frame.shock[2].start,6.5,color.dark,16)
      const p=frame.points
      // Nominal contact envelopes. No bore or wall section implied.
      for(const t of frame.targets??[]){
+       shell.part('Suspension / Boss '+t.joint)
        const q=xyz(p[t.joint])
        shell.cylinder(off(q,0,0,t.low),off(q,0,0,t.high),t.diameter/2,color.dark,40)
      }
+     shell.part('Suspension / Shock shaft')
      shell.cylinder(xyz(p.E),xyz(p.F),Math.min(7.5,frame.shock.find(v=>v.code==='ROD')?.radius??h.shaftDia/2),color.dark,20)
      for(const id of frame.pivots){
+       shell.part('Suspension / Pivot '+id)
        if(matched.has(id))continue
        const joint=frame.joints?.find(j=>j.id===id),bearing=joint?.bearing||bearingAt(h,id)
        const [a,b]=joint?[joint.drive,joint.left]:h.offsets[id],q=xyz(p[id])
@@ -147,6 +160,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
        else for(const z of [a,-b])shell.cylinder(off(q,0,0,z-pad-2),off(q,0,0,z+pad+2),bearing.id/2,color.band,16)
      }
      for(const id of ['E','F'] as const){
+       shell.part('Suspension / Shock mount '+id)
        if(matched.has(id))continue
        const q=xyz(p[id]),gap=h[id==='E'?'gapE':'gapF']/2
        const [a,b]=id==='F'?h.offsets.F:[gap+h.tab/2,gap+h.tab/2]
@@ -158,13 +172,17 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
           for(const z of [a,-b])shell.cylinder(off(q,0,0,z+Math.sign(z)*(pad+1.5)),off(q,0,0,z-Math.sign(z)*pad),rad,color.steel,12)
        }else shell.cylinder(off(q,0,0,-b-pad-1.5),off(q,0,0,a+pad+1.5),rad,color.steel,12)
      }
+     shell.part('Suspension / Rear axle')
      for(const z of [-1,1])annulus(shell,xyz(p.R),g.rearAxle/2+9,g.rearAxle/2,z*(g.hubWidth/2+3),6,k.accent,identity,40)
+     shell.part('Suspension / Idler')
      if(frame.idler)annulus(shell,xyz(p.I),Math.abs(frame.idler)*g.chainPitch/(Math.PI*2),6,g.chainLine,7,color.dark,identity,32)
    }else{
+     shell.part('Rear hardware / Yoke')
      const arms=yokeMesh(shell,scene,left=>!custom('yoke',left?'L':''))
      for(const suffix of ['','L']){
        const z=(suffix?-1:1)*(g.hubWidth/2+3)
        if(!custom('dropout',suffix)){
+         shell.part('Rear hardware / Dropout · '+(suffix?'Non-drive':'Drive'))
          const body=dropoutBody(scene,!!suffix)
          if(body)dropoutMesh(shell,scene,body)
          else{
@@ -174,6 +192,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
          }
        }
        if(g.yoke&&(!suffix||!g.yokeDs)&&!custom('yoke',suffix)&&!(suffix?arms.left:arms.drive)){
+         shell.part('Rear hardware / Yoke')
          const seat=pt(-g.bbWidth*.21,0,(suffix?-1:1)*g.bbWidth*.33)
          rearHardware(shell,scene,'cs'+suffix,'B',seat,9.5,k.accent)
        }
@@ -181,6 +200,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
    }
    for(const row of s.routes.filter(x=>x.spec.enabled&&use(x.spec.tube))){
      const a=row.mark,f=row.spec
+     shell.part('Mounts / '+shopName(f.tube)+' · '+f.kind)
      if(!a)continue
      const r=f.width*.5,c=row.holds.length?'#d17936':f.kind==='port'?color.dark:color.steel
      if(f.kind==='boss')shell.cylinder(add(a.skin,mul(a.ray,-1)),add(a.skin,mul(a.ray,3)),r,c,18)
@@ -191,22 +211,52 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
         if(f.kind==='guide')shell.cylinder(sub(p,mul(z,1.01)),add(p,mul(z,1.01)),r*.63,color.dark,18)
      }
    }
-   for(const row of s.mounts.filter(x=>x.spec.enabled&&use(x.spec.tube))){
-     const {spec:q,envelope:e}=row,cargo=e&&group==='bike'
+   for(const [i,row] of s.mounts.entries()){
+     if(!row.spec.enabled||!use(row.spec.tube))continue
+     const {spec:q,envelope:e}=row,cargo=e&&group==='bike'&&opt.bottles!==false
+     const station=shopName(q.tube)+' · Row '+(i+1)
+     shell.part('Mounts / '+station)
      for(const b of row.marks){
        const tip=add(b.skin,mul(b.normal,Math.max(.35,q.height)))
        shell.cylinder(add(b.skin,mul(b.normal,-1.5)),tip,q.diameter/2,color.steel,18)
        if(cargo)shell.cylinder(tip,add(b.skin,mul(b.normal,q.lift+2)),q.diameter*.37,color.dark,12)
      }
      if(e&&cargo){
+       shell.part((!q.load||q.load==='bottle'?'Water bottles / ':'Cargo / ')+station)
        const at=(f:number)=>mid(e.start,e.end,f)
-       shell.cylinder(at(.022),at(.79),q.width*.5,'#C1D4E5',32)
-       shell.cylinder(at(.79),at(.88),q.width*.5,'#ABC3D7',32,q.width*.35)
-       shell.cylinder(at(.88),at(.948),q.width*.37,color.band,28)
-       shell.cylinder(at(.948),at(1),q.width*.12,color.steel,16)
-       for(const x of [.24,.47])shell.cylinder(at(x),at(x+.021),q.width*.51,color.dark,32)
-       const deck=(u:number)=>add(at(u),mul(e.normal,-q.width/2))
-       shell.cylinder(deck(0),deck(.75),3.3,color.dark,12)
+       const {body,cap,straps,bodyColor}=loadProfile(q),r=q.width/2
+       const spin=(list:number[][],ink:string)=>pipe(shell,list.map(([x,k])=>[at(x),k*r]),ink,32)
+       spin(body,bodyColor);spin(cap,color.band)
+       for(const [x,w] of straps)shell.cylinder(at(x/q.length),at((x+w)/q.length),r+1,color.dark,28)
+       const cage=(u:number,w:number,z=0)=>off(add(at(u),mul(e.normal,w)),0,0,z)
+       const {isPump,brad,center,span,railStart,railEnd}=apparatus(q)
+       // Side plane winding flips for a reversed load or an opposite tube face.
+       const plate=(start:number,end:number,bottom:number,thickness:number,width:number,ink:string)=>{
+          const contour=(z:number)=>{
+             const p=[cage(start/q.length,bottom,z),cage(end/q.length,bottom,z),cage(end/q.length,bottom+thickness,z),cage(start/q.length,bottom+thickness,z)]
+             return e.axis.x*e.normal.y-e.axis.y*e.normal.x<0?p.reverse():p
+          }
+          const a=contour(-width/2),b=contour(width/2)
+          shell.join(a,b,ink)
+          shell.quad(ink,a[0],a[3],a[2],a[1])
+          shell.quad(ink,b[0],b[1],b[2],b[3])
+       }
+       if(q.rail)plate(railStart,railEnd,-r-q.lift-6+q.height,6,16,color.band)
+       if(isPump||brad){
+         plate(center-span/2,center+span/2,-r-q.lift+q.height,Math.max(2,q.lift-q.height),brad?50:15,color.dark)
+         continue
+       }
+       const spine=Math.max(.63,(q.base+(q.count-1)*q.pitch)/q.length)
+       pipe(shell,[[cage(0,.14*r),2.6],[cage(0,-r),2.6],[cage(spine,-r),2.6]],color.dark,12)
+       if(!straps.length)for(const side of [-1,1]){
+         const rib:[V,number][]=[]
+         for(let j=0;j<=12;j++){
+           const t=j/12
+           rib.push([cage(.08+.49*t,-(r+1)*cos(180*t),side*(r+1)*sin(180*t)),2.4])
+         }
+         rib.push([cage(.625,.91*r),2.4])
+         pipe(shell,rib,color.dark,10)
+       }
      }
    }
    if(g.bbPresent&&drive&&hardware)crankset(shell,scene,crank)
@@ -215,7 +265,11 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
  if(body||nose){
    wheel(shell,scene,true,front.front,front.move,tires,drive,spokes)
    fork(shell,scene,travel,angle)
-   if(group==='bike')controls(shell,scene,angle,drive)
+   if(group==='bike'){
+     controls(shell,scene,angle,drive)
+     if(opt.bags!==false)bagMesh(shell,scene,front.move)
+     if(opt.cables)cableHousing(shell,scene,front,drive)
+   }
  }
  return {parts:shell.parts(),invalid,ids}
 }

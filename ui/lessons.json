@@ -168,8 +168,8 @@
           "Drag to orbit and use the wheel to zoom. Try the top view to see the rear triangle around the tire."
         ],
         [
-          "Move one part at a time",
-          "Compare steering, crank rotation and fork positions. Return to the original pose before comparing another frame."
+          "Take the design into CAD",
+          "Search for SolidCraft. Choose the 3D bike GLB for a parts assembly or STEP for the frame tube solids. Check a known dimension after opening the file."
         ],
         "Hardware is schematic. Verify material gaps with dimensions in Clearance, fork comparisons and actual parts. The 3D pose does not certify freedom from contact."
       ]
@@ -410,20 +410,20 @@
         "mounts",
         "Place bottle and cargo bosses",
         "Design  /  Components  /  Cargo",
-        "Lay out one or more rows. Use the cross-section and the center positions to check the intended mounting face.",
+        "Start with Add water bottle to try a bottle without adding holes. Choose Place bosses instead if you already have measured attachment points.",
         [
-          "Choose the reference",
-          "Open Place bosses. Pick a tube and end. Enter the first center, pitch and count from that end."
+          "Set the row",
+          "Choose the tube, face and end. Drag the load along the tube or enter the first center, pitch and count. Copy to opposite face adds another row."
         ],
         [
-          "Model what will sit there",
-          "Set the bottle dimensions and the distance from its bottom to the first boss. Check nearby tubes, bends and other rows."
+          "Check fit",
+          "Select a bottle size or enter your measurements. Check the bottom offset, cage lift and slide-out space. Review the gap and the remaining seatpost room."
         ],
         [
-          "Confirm and export",
-          "Apply the layout. Use the boss sheet for center positions and recheck seatpost insertion if the row is on the seat tube."
+          "Make the holes part of the drawing",
+          "Apply layout keeps previews separate. Select a mock-up and choose Insert Bottle Bosses to commit it. Check All previews only if you want every active row."
         ],
-        "Boss projection, cage shape and fastener length matter inside and outside the tube. A center on a bend or beyond the usable surface needs separate review."
+        "The boss sheet gives center positions. Check the side, fitting size, welds, local wall, bore and bolt depth. Resolve a held row before using the pitch strip."
       ]
     ]
   ],
@@ -1219,14 +1219,14 @@
         "frameHardware",
         "Match a dropout and inserts",
         "Frame  /  Dropouts",
-        "Pick a body first. On a conventional Paragon slider or a Strato DSO-22, a second menu shows matched drive and brake inserts.",
+        "Pick a body first. Conventional sliders offer matched drive and brake inserts. For a rocker or another supported family, open Body fitting.",
         [
           "Find a model",
-          "Search the maker, DSO-22 or hooded. Select a pair by use or part number. Open Inspect in 3D to rotate the body."
+          "Search the maker, DSO-22 or hooded. Select by use or part number. Open Inspect in 3D to rotate the body."
         ],
         [
           "Check both sides",
-          "Switch between drive and brake sides. Hide the insert to see the slot. Turn on Show stays to check the hood landings."
+          "Switch between drive and non-drive sides. Use Hub side for the plate. Hide the insert to see the slot. Turn on Show stays to check the hood landings."
         ],
         [
           "Inspect the fit",
@@ -1512,7 +1512,7 @@
         "Use the Velodraft connection to review a bike or try changes on a working copy.",
         [
           "Share one window",
-          "Click AI access off, then enable Share this design. Workshop settings are a separate choice. Keep the window open."
+          "Click Bike AI off, then enable Share this design. Workshop settings are a separate choice. Keep the window open."
         ],
         [
           "Request a bounded change",
@@ -1560,7 +1560,7 @@
           "Share the totals",
           "Choose Print / PDF or CSV. Add Estimated weight to a workshop packet, or open Components → Weight to copy the complete total to Fit once."
         ],
-        "Estimates include pedals by default and exclude rider, water and cargo. Published values use matching presets. References use a similar component. Check your actual build on a scale."
+        "Estimates include pedals by default, entered bag weights and mounted loads. Rider and unweighed contents are excluded. Published values use matching presets. References use a similar component. Check your actual build on a scale."
       ],
       [
         "tubeReview",
@@ -2272,11 +2272,11 @@
         ],
         [
           "Write a short note",
-          "Choose Bug, Confusing or Idea. Describe the last step and what you expected. Flag any concern that could affect a cut, setup or print."
+          "Choose Bug, Confusing or Idea. Give the last step and what you expected. Flag anything that could affect a cut. Add your name if you want the maintainer to recognize you."
         ],
         [
           "Choose where it goes",
-          "Ctrl+Enter saves locally. To send, review the exact note and final image and select Send privately. Leave AI review off for human review only."
+          "Ctrl+Enter saves locally. Check the note and final image before sending. AI review starts checked. Clear the box for human review only, then select Send privately."
         ],
         "Only the app window is captured. A private GitHub issue tracks the receipt and progress. Your note and image stay out of GitHub."
       ],
@@ -2298,6 +2298,144 @@
           "Select approved reports, share the selection and copy the prompt. Keep the app open. Stop sharing when done. The review expires after 30 minutes."
         ],
         "Feedback sharing is separate from bike sharing. Before sharing, consider whether an AI provider should see the selected notes and pictures."
+      ]
+    ]
+  ],
+  [
+    "Frame layouts and CAD",
+    [
+      [
+        "extraLesson",
+        "Add a mid tube or connector",
+        "Design  /  Frame  /  Add extra tube",
+        "Start with Mid tube. Drag A along the seat tube and B along the down tube. Use the fields for exact centerline stations.",
+        [
+          "Choose the receivers",
+          "Measure each point from either end of its receiving tube. A connector can attach to an earlier extra member. A free end uses a chord length and angle."
+        ],
+        [
+          "Set up the actual tube",
+          "Choose the outside diameter. Apply & edit profile opens stock, wall and bend settings for the selected tube. Read any warnings on the other members."
+        ],
+        [
+          "Print the joint map",
+          "Include the cut list in your packet. The extra tube sheets give both receiver distances and the X and Y coordinates from the bottom bracket."
+        ],
+        "Use the letters on the receiver to locate the joint. Use the letters on the new member for cutting. Resolve any held cuts and verify weld access before marking."
+      ],
+      [
+        "deriveLesson",
+        "Compare stay bend plans",
+        "Stays  /  Bends  /  Derive stay bends",
+        "On a hardtail, select a chainstay or seatstay. Set your clearance targets, available dies and minimum straight lengths.",
+        [
+          "Search the available dies",
+          "Choose up to five saved dies or enter a measured centerline radius. Try Auto or specify one to three bends. Select Find bend plans."
+        ],
+        [
+          "Check both sides",
+          "Compare the proposed curves with the current stay. Switch between hands. Check the smallest gaps, straight sections and end cuts."
+        ],
+        [
+          "Rehearse the bends",
+          "On a matched plan, open Bender preview. Check the feed, roll and bend values. Apply only after checking which stays will change."
+        ],
+        "A closest result can still miss your target. A trial with a held cut stays on hold. Check the bending die, stock and finished shape on a sample."
+      ],
+      [
+        "saddleLesson",
+        "Choose a saddle",
+        "Design  /  Components  /  Saddle",
+        "Compare a mountain, road or triathlon saddle at the current rider position. The plan view shows the outline, including split noses.",
+        [
+          "Start from a size",
+          "Choose the model and width. Check the dimensions in the panel against the exact saddle you have. Check the selected rails and measured depth."
+        ],
+        [
+          "Keep the fit point",
+          "Use Saddle rail layout to review clamp position. Check the nose reference when switching between short, long and split designs."
+        ],
+        [
+          "Check the whole bike",
+          "Review the rider position and post insertion. If there is a saddle bag, inspect clearance at the lowered saddle and through rear travel."
+        ],
+        "Deck shape is illustrative. Verify clamp limits, rail cross section, the manufacturer's permitted clamping area and the actual contact point."
+      ],
+      [
+        "carryLesson",
+        "Fit a pump or B-RAD mount",
+        "Components  /  Cargo  /  Add accessory",
+        "Position a strapped load, tool keg, stuff sack or pump on existing or proposed bottle bosses. The dashed outline includes space for removal.",
+        [
+          "Set the mounting face",
+          "Choose a tube and face. Enter the size of your load. Locate the bottom relative to the first bolt and choose which end faces the top."
+        ],
+        [
+          "Shift the load",
+          "Choose a B-RAD base and change Load shift. The bolt centers stay put. Check the carrier, bolt access and removal path on the actual mount."
+        ],
+        [
+          "Choose what to save",
+          "Apply layout keeps a mock-up. Insert Bottle Bosses commits the selected preview or reuses a matching empty row. All previews is optional."
+        ],
+        "The weight estimate counts installed loads. Enter payload in grams and check the selected hardware. Unweighed contents and cages need your input."
+      ],
+      [
+        "bagLesson",
+        "Lay out bikepacking bags",
+        "Components  /  Bags  /  Add a bag",
+        "Use a partial or full triangle bag, top tube bag, handlebar roll or saddle bag. Combine bags to test a riding setup.",
+        [
+          "Compare the outlines",
+          "Add one bag at a time. Select a bag and edit its dimensions. Check the side view, then switch to the top to see the width."
+        ],
+        [
+          "Look for conflicts",
+          "Check bag warnings, tire travel, the lowered saddle and access to bottle cages. Compare a partial bag with a full one by switching off the first bag."
+        ],
+        [
+          "Save and inspect",
+          "Enter the empty bag weight in grams. Choose Apply bags. Orbit the bike in 3D and check that the straps can actually reach the intended mounting points."
+        ],
+        "Volume estimates describe the outside envelope. Verify the packed shape, operating controls, steering clearance and strap paths. Strap layouts do not drill holes."
+      ],
+      [
+        "bikeLesson",
+        "Export the bike to SolidCraft",
+        "Export  /  CAD  /  SolidCraft · 3D bike (GLB)",
+        "Select the components that belong in a full-size display model. Open from the 3D view to start with the visible assembly.",
+        [
+          "Choose the assembly",
+          "Select a starting model. Clear Drivetrain to omit the whole group or expand a group and choose individual parts. Orbit to inspect the result."
+        ],
+        [
+          "Check what leaves the drawing",
+          "Review artwork, placed models and any optional local dropout contours. Exclude private shapes before sharing the file."
+        ],
+        [
+          "Save GLB",
+          "Open the saved assembly in SolidCraft. Check a known dimension and inspect the parts. Keep the original Velodraft design to edit the geometry."
+        ],
+        "GLB contains display meshes. For separate frame tube solids choose 3D STEP. Review the shop drawings and actual parts before cutting."
+      ],
+      [
+        "stepLesson",
+        "Export separate tube solids",
+        "Export  /  CAD  /  SolidCraft · 3D STEP",
+        "Use STEP to bring the fixed frame, stays, custom fork tubes or a single member into another CAD design.",
+        [
+          "Choose the stock",
+          "Leave Hollow tubes enabled for walls and butt transitions. For a simple space check you can use outside solids."
+        ],
+        [
+          "Review trims",
+          "Leave Trim tube joints enabled for solved tube intersections. Read the warnings for square ends, missing receivers and unsupported cuts."
+        ],
+        [
+          "Check the readback",
+          "Wait for the preview. Compare the number of solids with the chosen members. Save STEP, open in CAD and confirm the shell width in millimeters."
+        ],
+        "Each tube is a separate solid. Bends use sampled sections. Choose the 3D bike GLB for hardware, wheels and moving parts. A successful readback cannot verify a real miter."
       ]
     ]
   ]

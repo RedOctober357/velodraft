@@ -1,6 +1,8 @@
 # Velodraft documentation
 
-**Windows x64 · 1.1.2** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Velodraft-1.1.2-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Velodraft-Quick-Start-1.1.2.pdf) · [Release notes](../CHANGELOG.md)
+[Release roadmap](roadmap.md) · [Possible app names](name-ideas.md) · [Contributing](../CONTRIBUTING.md)
+
+**Windows x64 · 1.2.0** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-1.2.0-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-Quick-Start-1.2.0.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
@@ -8,26 +10,34 @@
 | Jump straight to dropouts, yokes, parts or a tube | [Search pages and tools with Ctrl+K](drawing-studio.md#find-the-familiar-tools) |
 | Report a problem or suggest a change | [Capture, private reports and receipts](feedback.md) · [Share selected feedback with AI](feedback.md#ask-an-ai-to-review-feedback) |
 | Keep one frame and compare equipment | [Lock, sag and setup overlays](frame-setups.md) |
+| Open the tubes in SolidCraft | [Save a frame, fork or individual tube as STEP](solidcraft.md#save-a-step-file) |
 | Select a sliding dropout or yoke | [Bodies, matched inserts, axle range and fit](rear-hardware.md) |
 | Bring a setup to the mill or bender | [Shop floor, 3D moves, QR cards and readings](shop-floor.md) |
-| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Velodraft-Connect-your-AI.pdf) |
+| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-Connect-your-AI.pdf) |
 | Compare OneUp, ENVE, generic or saved stems | [Bar fit, dimensions and MCP examples](stems.md) |
 | Measure from a side drawing | [Trace a hood or a plug](custom-hardware.md#trace-a-round-hood) · [Practice DXF](../packaging/Round-hood-tracing.dxf) · [1:1 check sheets](custom-hardware.md#print-a-full-size-hardware-check) |
 | Locate stay ends on custom hardware | [STEP registration, plugs, sockets and adjustable hood miters](custom-hardware.md) |
 | Design my own rigid fork | [Crown, blades, Cobra jig and workshop sheets](custom-forks.md) |
 | Find a workshop tool or check the end of a tube | [Task shortcuts and 3D joint inspection](drawing-studio.md) |
 | Put a logo on the frame | [Down tube SVG](drawing-studio.md#add-your-own-down-tube-decal) · [Head badge](drawing-studio.md#apply-a-head-badge) · [Practice artwork](../packaging/Ridge.svg) |
+| Add a Klunker mid tube or a head gusset | [Extra tubes and attachment map](extra-tubes.md) |
+| Choose bends and rehearse a stay | [Derive stay bends](derive-stays.md) |
+| Position a bottle, B-RAD mount or pump | [Mock-ups and Insert Bottle Bosses](cargo.md) |
+| Fit a frame bag, handlebar roll or seat pack | [Bag layout](cargo.md#strap-mounted-bags) |
+| Take wheels, fork and other parts into CAD | [Choose GLB or STEP](solidcraft.md#choose-a-format) · [Open two sample bikes in SolidCraft](solidcraft.md#open-an-example-in-solidcraft) |
+| Pick a mountain, road or triathlon saddle | [26 saddle presets](standards.md#presets-saddle) |
+| Find the 1.2 review or the tandem plan | [Review](reviews/1.2.0.md) · [Tandems](tandems.md) |
 | See tube lengths or model supplier stock | [Length table and measured section profiles](stock-profiles.md) |
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [118 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [125 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
-| Find specific models and sizes | [12 bikes and 372 component choices](standards.md) · [References](../src/sources.json) |
+| Find specific models and sizes | [12 bikes and 403 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Check a linkage on paper | [Pivot board and pin readings](suspension.md#build-a-pivot-board) · [Graph comparison](suspension.md#read-an-exported-graph) |
-| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Moving-arm-job-A4.pdf) |
+| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Moving-arm-job-A4.pdf) |
 | Shape both sides and mark moving tubes | [Bends, true saw views, paper wraps and split guides](moving-arms.md) · [AI example](ai-start.md#check-a-moving-tube) |
 | Check bearings, bolts and measured spacers | [Axles & shims](axle-trials.md) · [AI practice](ai-start.md#check-a-measured-pivot-stack) |
 | Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |
@@ -72,10 +82,13 @@
 | [Fork builder](custom-forks.md) | Unicrown, segmented and socket crowns, rake and shoulder bends, blade and barrel joints, steerer cut, clearance, fork jig and tiled views | Preview `forkBuild`, inspect `fork_setup` and use per-member stock, bend and miter reports. |
 | [Tube sections](stock-profiles.md) | Round, oval or radiused box stations, crop, stock checks and the combined length table | Preview supplier dimensions, missing callouts, fit and a proposal for local review. |
 | [Cable routing](cable-routing.md) | Ordered, draggable points, physical guides and ports, moving references and projected routing sheets | Read or patch `cables`. Use `preview_fittings` for workshop fittings. |
+| [Extra tubes](extra-tubes.md) | Mid tubes, connectors, gussets, free ends and printed joint stations | Read and preview `extraTubes` with a profile for each member. Check downstream cuts. |
+| [Bottles and bags](cargo.md) | Mock-ups, boss reuse, carrier shifts, empty bag weights and removal checks | Read `mounts` and `bags`. Use `preview_bottle_bosses` for selected placements. |
 | Fittings and stays | [Boss rows](framebuilders-guide.md#topic-rows), routing, ports, bridges, independent stays, slider trials, [reliefs](framebuilders-guide.md#topic-relief), flange and joint checks | Preview placements, slider range, dropout surfaces, tail length and straight remaining after trimming. |
-| Bending | [Die rack](framebuilders-guide.md#topic-dies), calibration, installed and projected views, feed from either end, rotations, [rehearsal](framebuilders-guide.md#topic-bend), strips and full-size stay sheets | Read active or built-in tooling. Compare nominal schedules and die trials with explicit settings. |
+| Bending | [Die rack](framebuilders-guide.md#topic-dies), calibration, installed and projected views, feed from either end, rotations, [rehearsal](framebuilders-guide.md#topic-bend), strips and full-size stay sheets | [Derive stay bends](derive-stays.md) and compare schedules against the selected tooling. |
 | Jig and notching | [Fixture systems](fixture-systems.md), [custom calibration](framebuilders-guide.md#topic-profiles), [Cobra Stay Slayer](framebuilders-guide.md#topic-slayer), saw selection, angles, tilt, two stripe clocks, pass order and Check my marks | Read fixture and Stay Slayer layouts. Inspect mill passes from either end, taper ranges, effective trials, holds and setup changes. Physical readings are entered in the app. |
 | Patterns and guides | [Paper wraps](framebuilders-guide.md#topic-wrap), continuous wraps, tiled PDFs, DXF, [3D tracing sleeves](framebuilders-guide.md#topic-guide), test rings and split pairs | Inspect grip limits and create STL guide or ring files. The desktop makes printable sheets and combined kits. |
+| [SolidCraft](solidcraft.md) | Selectable GLB bike meshes, STEP tube solids, optional trims, preview and file checks | Desktop export. Use MCP to review the geometry before saving in the app. |
 | Printing and revisions | [One linked packet](../README.md#one-pdf-for-the-shop), by tube or operation, checklists, [selective reprints](framebuilders-guide.md#topic-changes), saved versions and comparisons | Compare a working copy to its starting point or a named file, including mill changes. Use the desktop for print, PDF, DXF, CSV, packet history and recovery. |
 | Collaboration | Opt in per drawing, optionally include workshop settings, review proposals, accept or dismiss, undo and save | Preview first, edit the private working copy, save a new file or send a proposal. No silent desktop edits. |
 
@@ -113,6 +126,8 @@ Find the bike under **Example designs** and matching output under **Samples**. M
 | Section practice | `Section-practice-Letter.pdf` | Measured sections on developed stock |
 | Cable practice | `Cable-routing-Letter.pdf`, `Cable-fittings-Letter.pdf` and `Cable-bands.dxf` | Fitting schedules and marks |
 | Hood practice | `Hood-practice-Letter.pdf` and `Hood-practice-A4.pdf` | Shared hood, two bent seatstays and a plug yoke |
+| Klunker practice | `Klunker-practice-Letter.pdf` and `Klunker-practice-A4.pdf` | Mid tube, connector and the [receiver station map](extra-tubes.md) |
+| Bikepacking practice | `Bikepacking-practice-Letter.pdf` and `Bikepacking-practice-A4.pdf` | Only the installed pump appears. Insert the bottle bosses to add the second sheet. |
 | Socket practice | `Socket-practice-Letter.pdf` and `Socket-practice-A4.pdf` | Counterbore, engagement, actual cut and limiting diameter |
 | Full wrap practice | `Full-wrap-Letter.pdf` and `Full-wrap.dxf` | Both ends and seven reference marks |
 | Relief practice | `Stay-reliefs-Letter.pdf` | Chord versus distance along a curved edge |

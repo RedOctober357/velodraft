@@ -142,7 +142,7 @@ pub fn merge_component(doc:&mut Value,source:&Value,category:&str)->Result<(),St
         "CRANKS"=>("crank armMode armGuard armBoot armBootSpan armLeft armRight crankCheckStart crankCheckEnd qFactor ring ring2 ring3 crankBcd crankBolts crankMount crankThick ringSpacing ringThick chainLine chainlineMid legacyRingProfile referenceCrank ringDia innerRingDia thirdRingDia","crank"),
         "SPROCKETS"=>("cassette gearCount bigCog smallCog sprocket drive chainPitch driveWidth derailleur freehub shiftControl mechModel","gearing"),
         "PEDALS"=>("pedalStack pedalWidth",""),
-        "SADDLE"=>("saddleDepth saddleLength saddleTilt saddleShift saddleRails saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLimits saddleMinSlide saddleMaxSlide",""),
+        "SADDLE"=>("saddleDepth saddleLength saddleWidth saddleNose saddleShape saddleTilt saddleShift saddleRails saddleRailX saddleRailAngle saddleRefX saddleRefY saddleLimits saddleMinSlide saddleMaxSlide",""),
         "SEATPOST"=>("postDia postLength postSetback postType postTravel postShim postStack","post"),
         "REARDROPOUTS"=>("csEndX csEndY csInset ssEndX ssEndY ssInset leftCsX leftCsY leftCsInset leftSsX leftSsY leftSsInset dropoutType sliderModel sliderAxis sliderLift sliderTravel sliderPosition sliderOffset",""),
         "FRONTDISCBRAKE"=>("frontRotor frontRotorBolts","brake"),

@@ -26,7 +26,8 @@ function around(ref:Pattern,angle:number){
 export function develop(scene:Scene,pats:Pattern[],id:string):Development{
  const {s}=scene,t=s.tubes[id],pair=pats.filter(p=>p.id===id)
  const a=pair.find(p=>p.end==='A'),b=pair.find(p=>p.end==='B')
- if(!t||!a||(!b&&(id!=='st'||t.target_b)))throw Error('A full wrap needs two modeled end cuts or a seat tube with a square top. Use separate end wraps.')
+ const free=scene.doc.design.extraTubes?.some(q=>q.id===id&&q.b.tube==='free')
+ if(!t||!a||(!b&&(id!=='st'&&!free||t.target_b)))throw Error('A full wrap needs two modeled end cuts or a known square end. Use separate end wraps.')
  if(!t.form_ok||t.bends.length||Math.abs(t.length-t.chord)>.00001)throw Error('This tube has bends. Use end wraps and the blank marking strips.')
  const issue=pair.find(p=>p.issue)
  if(issue)throw Error('Check end '+issue.end+'. '+issue.issue)
@@ -46,7 +47,7 @@ export function develop(scene:Scene,pats:Pattern[],id:string):Development{
     marks.push({name,type,cw:wrap(cw),a:d,x:d-left,y:around(a,cw)})
  }
  s.mounts.forEach(({spec,marks:row,holds},i)=>{
-    if(!spec.enabled||spec.tube!==id)return
+    if(!spec.enabled||spec.mockup||spec.tube!==id)return
     if(!row.length){omitted.push('M'+(i+1)+' · '+(holds[0]||'No boss locations.'));return}
     row.forEach(q=>place('M'+(i+1)+'.'+q.number,'Bottle / cargo boss',q.a,spec.below?180:0,holds))
  })
@@ -78,7 +79,7 @@ export function develop(scene:Scene,pats:Pattern[],id:string):Development{
       points.push(pt(p===a?d-left:t.length-d-left,y))
       source.push(p?.source[j]??0)
    }
-   return {name:p?receive(p.into):'Square top',end:p===a?'A':'B',points,source,lo:p?.lo??0,hi:p?.hi??0}
+   return {name:p?receive(p.into):free?'Square end':'Square top',end:p===a?'A':'B',points,source,lo:p?.lo??0,hi:p?.hi??0}
  }
  const section=formed(patternCross(a))?'Box '+crossSize(patternCross(a))+' R'+compact(a.height/2-(a.stock.flatH||0)):Math.abs(h-w)<.00001?'Ø '+compact(h):compact(h)+' × '+compact(w)
  return {id,circ,span,section,seam,offset,marks,omitted,start:edge(a),finish:edge(b),quarters,local:pair.some(p=>p.approximation),title:shopName(id)}
@@ -86,4 +87,4 @@ export function develop(scene:Scene,pats:Pattern[],id:string):Development{
 export function tryFull(scene:Scene,pats:Pattern[],id:string){
  try{return {dev:develop(scene,pats,id),issue:''}}catch(e){return {dev:null,issue:e instanceof Error?e.message:String(e)}}
 }
-export const referenceNames=(id:string)=>id.startsWith('fb')?['single','pair','opp. single','opp. pair']:id.startsWith('fc')?['steerer-up',doubleWord(id),'down',id==='fc'?'front':'rear']:[stripeWord(id),doubleWord(id),id==='st'?'front':'lower',id==='cbr'||id==='sbr'?'rear':'non-drive']
+export const referenceNames=(id:string)=>id.startsWith('fb')?['single','pair','opp. single','opp. pair']:id.startsWith('fc')?['steerer-up',doubleWord(id),'down',id==='fc'?'front':'rear']:[stripeWord(id),doubleWord(id),id==='st'?'front':/^x[1-8]$/.test(id)?'opposite single':'lower',id==='cbr'||id==='sbr'?'rear':'non-drive']

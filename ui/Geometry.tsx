@@ -5,7 +5,7 @@ import {NumberKey,G} from './types'
 import {Section,Select,Segment,Hint,Num,Stat,Switch,Button,IconButton,fieldPairs,frontMethods,NumberBox} from './Controls'
 import {compact} from './math'
 export function Geometry(){
- const {doc,g,m,geo,prefs,patch,inspect,setTopic,setId}=useV()
+ const {doc,g,m,geo,prefs,patch,inspect,setTopic,setId,setModal}=useV()
  const locked=!!doc.setups?.locked
  return <>
   {locked&&<Hint>Frame locked. Change wheels, fork or sag to see the new riding geometry. Unlock above the drawing to edit tubing.</Hint>}
@@ -63,6 +63,7 @@ export function Geometry(){
    <Switch label="Down tube" value={g.downPresent} set={downPresent=>geo({downPresent})}/>
    <Switch label="Bottom bracket" value={g.bbPresent} set={bbPresent=>geo({bbPresent})}/>
    <Switch label="Cross brace" value={g.brace} set={brace=>geo({brace})}/>
+   <Button onClick={()=>setModal('extraTubes')}>Extra tubes</Button>
    {g.brace&&<><Num k="braceA" label="From BB on seat"/><Num k="braceB" label="From BB on down"/><Button onClick={()=>{inspect('Tubes');setId('brace')}}>Edit brace</Button></>}
    </div></fieldset>
    <Select label="Standover point" value={g.standoverMode} set={standoverMode=>geo({standoverMode})} options={[['percent','Along top tube'],['edges','Midpoint between edges'],['x','Horizontal distance from BB']]}/>

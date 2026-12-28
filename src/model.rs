@@ -14,8 +14,12 @@ pub struct Design {
     #[serde(default)] pub routes:Vec<crate::routes::Fitting>,
     #[serde(default,skip_serializing_if="Vec::is_empty")] pub reliefs:Vec<crate::relief::Relief>,
     #[serde(default)] pub mounts:Vec<crate::mounts::Mount>,
+    #[serde(default,skip_serializing_if="Vec::is_empty")] pub bags:Vec<crate::bags::Bag>,
+    #[serde(default,rename="extraTubes",skip_serializing_if="Vec::is_empty")] pub extra_tubes:Vec<crate::extra::Tube>,
     pub tubes:BTreeMap<String,Profile>,
 }
+fn default_saddle_width()->f64{142.}
+fn default_saddle_shape()->String{"trail".into()}
 #[derive(Debug,Clone,Deserialize,Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct Geometry {
@@ -301,6 +305,9 @@ pub struct Geometry {
     pub saddle_ref_x: f64,
     pub saddle_ref_y: f64,
     pub saddle_length: f64,
+    #[serde(default="default_saddle_width")] pub saddle_width: f64,
+    #[serde(default)] pub saddle_nose: f64,
+    #[serde(default="default_saddle_shape")] pub saddle_shape: String,
     pub saddle_tilt: f64,
     pub saddle_depth: f64,
     pub post_dia: f64,
@@ -427,7 +434,9 @@ impl Design{
         crate::weights::validate(&self.weights)?;
         if let Some(assembly)=&self.linkage{assembly.validate()?;}
         crate::arms::validate(g)?;
+        crate::extra::validate(self)?;
         crate::mounts::validate(self)?;
+        crate::bags::validate(self)?;
         crate::routes::validate(self)?;
         if !matches!(g.shift_control.as_str(),"mechanical"|"wired"|"wireless"|"none"|"unknown")||g.mech_model.chars().count()>100{
             return Err("Check rear shift control and derailleur model.".into())
@@ -460,6 +469,10 @@ impl Design{
             return Err("Check the stem reach and stack. Enter a positive reach with the stack, or zero both for a conventional stem.".into())
         }
         if g.saddle_limits&&g.saddle_min_slide>g.saddle_max_slide{return Err("Check the marked rail limits.".into())}
+        if !(30.0..=500.).contains(&g.saddle_width)||!(0.0..=g.saddle_width).contains(&g.saddle_nose)
+            ||!matches!(g.saddle_shape.as_str(),"trail"|"tour"|"race"|"short"|"tri"|"split"){
+            return Err("Check the saddle shape, width and nose. Use zero for an estimated nose.".into())
+        }
         if g.saddle_rails&&(g.saddle_depth<0.||g.saddle_rail_angle.abs()>90.||g.saddle_shift.abs()>500.||g.saddle_length<=0.){return Err("Check the saddle length, depth, slide and rail angle.".into())}
         if g.front_spokes<1.||g.rear_spokes<1.||g.front_spokes>144.||g.rear_spokes>144.||g.pedal_holes<1.||g.pedal_holes>20.
             ||g.front_hub<30.||g.rear_axle<1.||g.front_axle<1.||g.crank_bolts<0.||g.crank_bolts>24.||g.crank>600.||g.ring>220.||g.sprocket>200.||g.gear_count>24.{
@@ -489,7 +502,8 @@ impl Design{
         if self.tubes.keys().any(|id|crate::fork::member(id)&&(self.fork_build.is_none()||id.ends_with('L'))){
             return Err("Fork stock needs an active fork build with mirrored blades.".into())
         }
-        for id in ["tt","dt","st","ht","cs","ss","bb","brace","csL","ssL","cbr","sbr","fs","fb","fc"]{
+        for id in ["tt","dt","st","ht","cs","ss","bb","brace","csL","ssL","cbr","sbr","fs","fb","fc"]
+            .into_iter().chain(self.extra_tubes.iter().map(|t|t.id.as_str())){
             if crate::fork::member(id)&&self.fork_build.is_none(){continue}
             if id.ends_with('L')&&!self.tubes.contains_key(id){continue}
             let t=self.tubes.get(id).ok_or_else(||format!("Missing profile for {id}"))?;
@@ -565,6 +579,7 @@ pub struct Solved {
     pub issues:Vec<Issue>,
     pub gaps:Vec<crate::clearance::Contact>,
     pub mounts:Vec<crate::mounts::Plan>,
+    pub bags:Vec<crate::bags::Plan>,
     pub routes:Vec<crate::routes::Placement>,
     pub reliefs:Vec<crate::relief::Layout>,
     pub relief_edges:BTreeMap<String,crate::relief::Edges>,

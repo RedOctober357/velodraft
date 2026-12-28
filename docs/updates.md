@@ -18,9 +18,9 @@ Velodraft checks GitHub in the background each time you open the editor. A **Vel
 
 Review the new version, your installed version, the download size and **What’s new**. **GitHub releases** opens the full notes. Choose **Later** or press **Esc** to dismiss the pop-up until your next launch. To get back to it sooner, open **Settings → App updates**. **Download & verify** starts the download. **Install & restart** is a separate choice.
 
-![Example of the update pop-up with the 1.1.2 release notes and separate Later and Download and verify buttons](images/update-prompt.png)
+![Preview of the 1.2.0 update prompt with Later and Download & verify buttons](images/update-prompt.png)
 
-*Preview using the 1.1.2 notes. This layout appears in 1.1.2 when a newer release is available.*
+*Preview of the 1.2.0 offer for a builder running 1.1.2. The download begins only when you choose Download & verify.*
 
 To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get the current stable release.
 
@@ -35,6 +35,14 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 ![App updates showing the installed version and choices](images/updates.png)
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
+
+## Updating from 1.1.2 to 1.2.0
+
+Save a separate copy before using new project features on a bike you plan to open with an older editor. Extra tubes, bags, cargo mock-ups and extended accessory settings can require project version 12. The Windows app version is shown next to Feedback in the status bar.
+
+Your existing stay points and draft hoods are preserved. For an older slider, open **Frame → Dropouts** and [preview the updated preset](rear-hardware.md#review-an-older-dropout). Review both sides before applying and reprint affected sheets after changing the fit. If you keep your original measurements, the revised drawing alone does not require new prints.
+
+New [feedback](feedback.md) starts with AI review allowed. Clear the checkbox before sending for human review only. Reports you already sent or queued retain their original choice.
 
 ## Updating from 1.1.1 to 1.1.2
 
@@ -93,6 +101,9 @@ For the maintainer, the [Windows build](../README.md#development) is unsigned by
 1. Build from a reviewed release commit using locked dependencies. Run `npm test` and the MCP smoke test. Confirm the package version matches the release history.
 2. On the release host with PowerShell 7 and the matching key, use `python packaging/windows.py --sign-update --out dist/Velodraft-<version>-Windows-x64.zip`, substituting the actual version. The script verifies each signature as it signs. Use the exact filename and keep the matching `.zip.sig`.
 3. In PowerShell, set `$env:VELODRAFT_TEST_ZIP` to the full ZIP path. Run `cargo test --locked --bin velodraft packaged_update -- --ignored --nocapture`. This verifies an isolated install, startup and backup against the pinned public key.
+   To create the two optional practice GLBs from an extracted release, run `node packaging/assembly-samples.mjs "path/to/Example designs" "new-folder"` against the same local release build. This exercises **Save GLB** and checks the parts, normals, mesh bounds and mounting rows.
+
+   To check the real signed versions without using the active desktop, also set `$env:VELODRAFT_PREVIOUS_ZIP` to the earlier Windows ZIP. Keep both `.zip.sig` files next to their ZIPs. Run `cargo test --locked --bin velodraft signed_previous_update -- --ignored --nocapture`. It installs both packages in a temporary directory, forces a restart failure, checks restoration, retries, waits for the hidden editor, and compares personal files and backups. The interactive test below separately covers the on-screen controls.
 4. From the repository root, run `python tests/windows-upgrade/run.py PREVIOUS.zip NEW.zip` with the actual filenames and both matching `.zip.sig` files. Start with the previous stable release, then repeat with RC23 and RC22. This [Windows integration test](../tests/windows-upgrade/run.py) needs PowerShell 7.2+, WebView2 and an interactive Windows session. It opens the signed builds on a separate test desktop, without switching away from your workspace. The two editors share a disposable profile. It saves a packet, changes the print history preference, clicks the real update controls and verifies the open drawing, print reference, installed files, previous backup and personal files. The isolated startup test in step 3 cannot detect a blocked handoff between two running editors.
 5. Publish a GitHub release tagged `v<version>` with the ZIP with its notices, signature, checksum, matching STEP source archive and guides. Keep incomplete releases as drafts. Confirm the uploaded assets match the local digests. Put a short bulleted **What’s new** section above installation instructions. The updater shows up to eight plain text highlights for the offered version.
 6. Run `cargo test --locked --bin velodraft published_update -- --ignored --nocapture` against the newest release. This downloads the public ZIP and signature, verifies the digest and repeats the temporary installation. Repeat step 4 with `--online` to test the public **Check for updates** path against the same expected ZIP. These release tests never select the user's real app directory.

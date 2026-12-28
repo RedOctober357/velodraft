@@ -199,7 +199,7 @@ const PACKET_SECTIONS:&str="geometry spec cables fork forkFull pivotBoard rocker
 fn packet(v:&Value)->Check{
     let sections=PACKET_SECTIONS;
     fields(v,"packet selection",&format!("{sections} scope byTube longWraps"))?;
-    if v.get("scope").is_some(){
+    if v.get("scope").is_some()&&!v["scope"].as_str().is_some_and(crate::extra::valid_id){
         options(v,"scope","all main stays csPair ssPair tt dt st ht bb cs csL ss ssL brace cbr sbr fork fb fbL fc fcL fs")?;
     }
     for (k,item) in v.as_object().unwrap() {
@@ -449,7 +449,9 @@ pub fn check(v:&Value)->Check{
         if ["skip","__proto__","constructor","prototype"].contains(&id)||!ids.insert(id){return Err("Duplicate or reserved die identifier.".into())}
     }
     let refs=&s["chosen"];
-    fields(refs,"default dies","all fb fb2 fb3 cs cs2 cs3 ss ss2 ss3 tt tt2 tt3 dt dt2 dt3 st st2 st3 brace brace2 brace3")?;
+    let mut die_slots=String::from("all fb fb2 fb3 cs cs2 cs3 ss ss2 ss3 tt tt2 tt3 dt dt2 dt3 st st2 st3 brace brace2 brace3");
+    for id in crate::extra::IDS {die_slots.push_str(&format!(" {id} {id}2 {id}3"));}
+    fields(refs,"default dies",&die_slots)?;
     for (k,r) in refs.as_object().unwrap(){
         let id=r.as_str().ok_or("Invalid die assignment.")?;
         if !(id.is_empty()||id=="skip"||ids.contains(id)){return Err(format!("Missing default die for {k}."))}

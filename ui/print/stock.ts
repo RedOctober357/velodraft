@@ -72,11 +72,12 @@ export function stockArt(scene:Scene,id:string,run?:import('../types').Schedule)
  return q
 }
 const tipOffset=(n:number)=>Math.abs(n)<.005?'0.00':fmt(Math.abs(n),2)+(n<0?' past':' inside')
-export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Schedule>},only?:string[]){
+type CutContext=PrintCtx&{runs:Record<string,import('../types').Schedule>}
+export function cutList(ctx:CutContext,only?:string[],includeArms=!only){
  const q=newSheet(ctx,'Cut list',true),m=pageMargin(ctx),w=q.w-m*2
  const all=activeIds(ctx.doc.design,ctx.s)
  const ids=only??all,subset=all.length!==ids.length
- const arms=only?[]:ctx.s.motion?.armTubes??[]
+ const arms=includeArms?ctx.s.motion?.armTubes??[]:[]
  const mixed=arms.length>0
  const y=head(q,ctx,subset?'Tube cut list · selected tubes':'Tube cut list','Tips and miters span the longest and deepest edges. A single cut uses the opposite end. Rough includes allowances, rounded up to 0.01 mm. HT and BB use finished lengths.','mm   /   g')
  const rows=ids.map(id=>{
@@ -99,7 +100,7 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
  let end=table(q,m,y,w,[['Tube',-17],['Material',-24],['OD · H × W',-44],['Walls',-34],['Chord',19],['Developed',23],[mixed?'First tip':'A tip',23],[mixed?'Last tip':'B tip',23],['Tip to tip',23],['Miters',21],['Rough',21],['Usable',18],['Mass',15],['Check',-17]],rows,
  {warn:rows.flatMap((a,i)=>a.at(-1)?[i]:[]),accent:[10],size:3.05,h:Math.min(7.8,(q.h-2*m-70)/(rows.length+1))})
  end+=6
- q.text(m,end+1,'End references',3.65,C.ink,'bold')
+ const headline=end+1
  const listed=ids.reduce((n,id)=>n+ctx.s.tubes[id].mass,0)+arms.reduce((n,t)=>n+(t.grams??0),0)
  q.text(m+w,end+1,mixed?(arms.some(t=>t.grams==null)?'Listed mass incomplete':'Listed tubes '+fmt(listed/1000,3)+' kg'):subset||ids.includes('fb')?`Selected tube mass  ${fmt(ids.reduce((n,id)=>n+ctx.s.tubes[id].mass,0)/1000,3)} kg`:`Tube mass estimate  ${fmt(ctx.s.m.frameMass/1000,3)} kg`,3.5,C.navy,'bold','end')
  end+=5
@@ -109,7 +110,9 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
  mixed?'Use the first two letters of each arm code as its start and finish. The suffix D is drive and N is non-drive. Verify the arm templates.':'CS   Dropout to BB or yoke      /      SS   Dropout to seat cluster or TT      /      Cross brace   ST to DT      /      Bridges   Drive to left',
  ...ids.includes('fb')?[forkLine]:[]
  ]
- if(q.h-m-end>49+(lines.length-2)*5.5){
+ const room=q.h-m-end>49+(lines.length-2)*5.5
+ q.text(m,headline,room?'End references':ids.some(id=>/^x[1-8]$/.test(id))?'See extra tube joints':'Listed lengths in mm',3.65,C.ink,'bold')
+ if(room){
   lines.forEach((l,i)=>q.text(m,end+3+i*5.5,l,3.03,C.muted,'plain','start',w))
   end+=3+lines.length*5.5
  }
@@ -121,6 +124,72 @@ export function cutList(ctx:PrintCtx&{runs:Record<string,import('../types').Sche
  foot(q,ctx,'Velodraft   /   Cut list   /   Review flagged rows before use')
  return q
 }
+// Keep joint stations with the cut list. A change of location on a straight
+// receiver can leave every other cut dimension unchanged.
+export function cutSheets(ctx:CutContext,only?:string[]){
+ const {doc,s}=ctx,ids=only??activeIds(doc.design,s)
+ const members=(doc.design.extraTubes??[]).filter(t=>ids.includes(t.id))
+ if(!members.length)return [cutList(ctx,only)]
+ const main=ids.filter(id=>!/^x[1-8]$/.test(id))
+ const pages=ids.length+(only?0:s.motion?.armTubes?.length??0)>18&&main.length?
+     [cutList(ctx,main,!only),cutList(ctx,members.map(t=>t.id))]:[cutList(ctx,only)]
+ const visible=activeIds(doc.design,s).filter(id=>['dt','st','ht','tt','brace'].includes(id)||/^x[1-8]$/.test(id))
+ for(let start=0;start<members.length;start+=3){
+   const group=members.slice(start,start+3)
+   const q=newSheet(ctx,'Extra tube joints · '+group.map(t=>shortName(t.id)).join(', '))
+   const m=pageMargin(ctx),w=q.w-2*m,bottom=q.h-m-36
+   const y=head(q,ctx,'Extra tube joints','Drive side, front right. Measure along each receiving tube centerline. X is forward and Y is up from the BB center.','Stations in mm')
+   const h=(bottom-y)/group.length
+   for(const [n,x] of group.entries()){
+     const t=s.tubes[x.id],top=y+n*h,held=!t.form_ok||!t.pattern_ok||t.blank<=0
+     const color=held?C.orange:C.blue
+     const vertical=group.length===1
+     const aw=vertical?w:Math.min(w*.35,h*1.22),ah=vertical?h-54:h-7
+     const xx=vertical?m:m+aw+5,yy=vertical?top+ah+5:top+3,space=m+w-xx
+     const keys=visible.filter(k=>!/^x/.test(k)||k===x.id||x.a.tube===k||x.b.tube===k)
+     const points=keys.flatMap(id=>s.tubes[id].stations.map(l=>l.p))
+     const ox=points.map(p=>p.x),oy=points.map(p=>p.y)
+     const cx=(Math.max(...ox)+Math.min(...ox))/2,cy=(Math.max(...oy)+Math.min(...oy))/2
+     const scale=Math.min((aw-13)/Math.max(1,Math.max(...ox)-Math.min(...ox)),(ah-13)/Math.max(1,Math.max(...oy)-Math.min(...oy)))
+     const at=(p:V)=>pt(m+aw/2+(p.x-cx)*scale,top+ah/2-(p.y-cy)*scale)
+     q.box(m,top,aw,ah,.15,C.soft)
+     for(const key of keys)if(key!==x.id)q.lines(s.tubes[key].stations.map(r=>at(r.p)),key===x.a.tube||key===x.b.tube?.87:.46,C.line)
+     q.lines(t.stations.map(r=>at(r.p)),1.3,color)
+     const a=at(t.a),b=at(t.b),length=Math.hypot(a.x-b.x,a.y-b.y)
+     const near=length<7
+     // Pull the tags apart along the actual projected member. Keep the
+     // short-end dots in the frame, including reversed and vertical ends.
+     const ux=length>1e-8?(b.x-a.x)/length:1,uy=length>1e-8?(b.y-a.y)/length:0
+     for(const [v,letter] of [[a,'A'],[b,'B']] as const){
+       const shift=near?(letter==='A'?-1:1)*(7-length)/2:0
+       const x=v.x+ux*shift,y=v.y+uy*shift
+       if(near)q.line(v.x,v.y,x,y,.36,color)
+       q.tag(x,y,letter,near?2.6:3.1,letter==='A'?C.blue:C.orange)
+     }
+     q.text(xx,yy+2.8,shopName(t.id),3.8,C.ink,'bold','start',space*.49)
+     q.text(m+w,yy+2.8,held?'HOLD · check cuts':fmt(t.blank,2)+' mm tip to tip',3.15,color,'bold','end',space*.49)
+     const end=table(q,xx,yy+6,space,[['End',-12],['Receiver',-32],['From A',22],['From B',22],['X',20],['Y',20]],
+       [x.a,x.b].map((e,i)=>{
+         const p=i?t.b:t.a,free=e.tube==='free'
+         const len=free?0:s.tubes[e.tube].length
+         return [i?'B':'A',free?'Square end':shopName(e.tube),free?'—':fmt(e.fromB?len-e.at:e.at,2),free?'—':fmt(e.fromB?e.at:len-e.at,2),fmt(p.x,2),fmt(p.y,2)]
+       }),{h:7.15,size:2.95,accent:[2,3]})
+     const from=(e:typeof x.a,k:string)=>e.tube==='free'?'B · chord '+fmt(e.at,2)+' mm · '+fmt(Math.abs(e.angle!),2)+'° '+(e.angle!<0?'clockwise':'counterclockwise')+' from forward':k+' · '+fmt(e.at,2)+' mm from '+shopName(e.tube)+' '+(e.fromB?'B':'A')
+     q.text(xx,end+5,from(x.a,'A'),3.06,C.blue,'bold','start',space)
+     q.text(xx,end+10,from(x.b,'B'),3.06,C.orange,'bold','start',space)
+     if(n<group.length-1)q.line(m,top+h-3.5,m+w,top+h-3.5,.17,C.soft)
+   }
+   note(q,{x:m,y:bottom,w,h:23},'Before tacking',[
+     'Use centerline stations, measured through bends. The receiver end letters belong to the receiving tube.',
+     'For each extra tube, turn the drive-side view until A is left and B is right. Mark the upper face once and the drive face twice.',
+     'Confirm both joints, weld access, actual end references and adjacent boss locations. The diagrams are not full size.'
+   ])
+   foot(q,ctx,'Velodraft   /   Tube cut list   /   Additional members')
+   pages.push(q)
+ }
+ return pages
+}
+
 export function stockCard(ctx:import('./book').Batch,id:string){
  const q=newSheet(ctx,'Tube stock · '+shopName(id)),m=pageMargin(ctx),w=q.w-2*m
  const t=profile(ctx.doc.design,id),tube=ctx.s.tubes[id],p=tube.stock_plan

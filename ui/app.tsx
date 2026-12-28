@@ -1,6 +1,7 @@
 import React,{useState,useEffect,Component} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Drill,GitFork,Cable,Search,PencilRuler,PanelsTopLeft,ChevronDown,Undo2,Redo2,ArrowDownToLine,Share2,FilePlus2,FolderOpen,Save,FileCog,Route,Settings2,Focus,Layers,PanelLeftClose,Frame,Ruler,CircleDot,Archive,Palette,LibraryBig,Component as PartIcon,UserRound,Cylinder,Triangle,Compass,Check,CircleCheck,TriangleAlert,Info,Crosshair,Scale,Settings,BookOpen,Book,Box,Split,GitCompare,PenLine,CopyPlus,Plus,ChartNoAxesCombined,ListChecks,Printer,ScanLine,Sparkles,ChevronRight,SlidersHorizontal,FileDown,X,Download,MousePointer2,Radius,Workflow,Scan,ShoppingBag,Activity,PanelLeft,HelpCircle,PanelTop,UnfoldHorizontal,GitBranch,AlignStartVertical,Bot,RotateCcw,DraftingCompass} from 'lucide-react'
+import {installViews} from './scene/shopViews'
 import './app.css'
 import './shop.css'
 import './projects.css'
@@ -125,10 +126,11 @@ function Footer(){
   <button className={'valid '+(count?'warn':'')} onClick={()=>v.setModal('issues')}>{count?<TriangleAlert size={14}/>:<CircleCheck size={14}/>}{count?count+(count===1?' check to review':' checks to review'):'No conflicts found'}</button>
   <div className="rule"/><span className="status-note">{v.failure?'Edit rejected · previous geometry kept':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'}</span>
   <span className="grow"/>
-  {(v.doc.design.linkage||g.forkType==='suspension')&&v.page==='Design'&&<label className="sagSelect"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {v.doc.design.linkage?compact(v.doc.design.linkage.sag)+'% rear':compact(g.sag/g.travel*100,0)+'%'}</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}
+  {(v.doc.design.linkage||g.forkType==='suspension')&&v.page==='Design'&&<label className="sagSelect" title="Drawing position"><Activity size={14}/><select aria-label="Fork position" value={v.sim} onChange={e=>v.setSim(e.target.value as typeof v.sim)}><option value="sagged">Sag · {v.doc.design.linkage?compact(v.doc.design.linkage.sag,1)+'% rear':compact(g.sag/g.travel*100,1)+'%'}</option><option value="unloaded">Full extension</option><option value="bottomOut">Bottom-out</option></select></label>}
   <div className="rule"/><button onClick={()=>v.setModal('compare')}><GitCompare size={14}/> Compare</button>
-  <div className="rule"/><button onClick={()=>v.setModal('share')}><Bot size={15}/>{v.sharing?'Sharing with AI':'AI access off'}</button>
+  <div className="rule"/><button onClick={()=>v.setModal('share')}><Bot size={15}/>{v.sharing?'Sharing bike with AI':'Bike AI off'}</button>
   <div className="rule"/><FeedbackButton/>
+  <div className="rule"/><button className="statusVersion" title="App updates and release notes" aria-label={'Velodraft '+v.state.version+' · App updates'} onClick={()=>v.setModal('updates')}>v{v.state.version}</button>
  </footer>
 }
 function StudioUI({state,first}:{state:Boot,first:Bundle}){
@@ -158,8 +160,10 @@ function Workspace(){
 const root=createRoot(document.getElementById('root')!)
 async function start(){
  const state=await rpc<Boot>('boot')
+ const shop=rpc('rear_view_library').then(installViews).catch(()=>installViews(null))
  let doc=state.launch?.doc??await rpc<Doc>('new',{bike:'trail',name:'Strato 29',patch:{style:{frame:'#ee642e',fork:'#303942'}}})
  let s=await solveDesign(doc)
+ await shop
  root.render(<StudioUI state={state} first={{...state.launch,doc,s}}/>)
 }
 start().catch(e=>{root.render(<div className="startupError"><h2>Unable to open the workspace</h2><p>{errorText(e)}</p></div>);rpc('failed',{message:errorText(e)}).catch(()=>{})})

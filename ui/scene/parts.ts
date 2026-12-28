@@ -1,3 +1,5 @@
+import {caliper} from '../cables/anchors'
+import {deck} from '../saddleShape'
 import {seatCollar} from '../seatCollar'
 import {stemShape} from '../stemShape'
 import {forkLeg} from '../forkParts'
@@ -65,15 +67,19 @@ export function wheel(shell:Shell,scene:Scene,front:boolean,hub:V,move:Transform
  const half=(front?g.frontRimWidth:g.rearRimWidth)/2
  const casing=(front?g.frontTire:g.rearTire)/2
  const rad=front?g.frontAxle/2:g.rearAxle/2,span=(front?g.frontHub:g.hubWidth)/2
+ const wheelName=front?'Front wheel / ':'Rear wheel / '
  if(showTire){
+   shell.part(wheelName+'Tire')
    const tire:Step[]=Array.from({length:32},(_,i)=>{
      const a=i*360/32,side=Math.abs(sin(a))
      return [radius-casing+casing*cos(a),-casing*sin(a),side>.76?p.sidewall:p.tire]
    })
    revolved(shell,hub,tire,p.tire,move,176)
+   shell.part(wheelName+'Rim')
    const w=half+1.2
    revolved(shell,hub,[[bsd+3,-w],[bsd+3-thickness*.48,-w],[bsd+3-thickness,-w*.58],[bsd+3-thickness,w*.58],[bsd+3-thickness*.48,w],[bsd+3,w]],p.rim,move,152)
  }
+ shell.part(wheelName+'Hub')
  const c=(z:number)=>move(off(hub,0,0,z))
  shell.cylinder(c(-span-3),c(span+3),rad,p.silver,28)
  shell.cylinder(c(-span),c(span),rad+3,color.dark,28)
@@ -82,10 +88,12 @@ export function wheel(shell:Shell,scene:Scene,front:boolean,hub:V,move:Transform
  const offset=front?g.frontRimOffset:g.rearRimOffset
  const count=clamp(Math.round(front?g.frontSpokes:g.rearSpokes),4,144)
  for(const side of [1,-1]){
+   shell.part(wheelName+'Hub')
    const f=side>0?fd:-fn,pcd=(side>0?pd:pn)/2
    shell.cylinder(c(f-1.55),c(f+1.55),pcd+2,color.dark,32)
    shell.cylinder(c(f),c(f-side*8),pcd+1,color.band,24,rad+7)
    if(!spokes||!showTire)continue
+   shell.part(wheelName+'Spokes')
    const pace=scene.s.m[(front?'front':'rear')+'Lace'+(side>0?'DS':'ND')]
    for(let i=side>0?0:1;i<count;i+=2){
      const angle=360*i/count
@@ -93,7 +101,9 @@ export function wheel(shell:Shell,scene:Scene,front:boolean,hub:V,move:Transform
      shell.cylinder(spoke(pcd,angle+(i%4<2?pace:-pace),f),spoke(bsd+4-thickness,angle,offset),.93,p.spoke,6)
    }
  }
- if(showDrive&&g.brakes==='disc'){
+ if(showDrive&&g.brakes==='disc'&&(front?g.frontRotor:g.rearRotor)>0){
+   const where=front?'Front':'Rear'
+   shell.part('Brakes / '+where+' rotor')
    const friction=(front?g.frontRotor:g.rearRotor)/2,z=-span+g.rotorOffset
    annulus(shell,hub,friction,friction-11,z,g.rotorThick,p.silver,move)
    annulus(shell,hub,21,10,z,2.7,color.steel,move,36)
@@ -102,15 +112,26 @@ export function wheel(shell:Shell,scene:Scene,front:boolean,hub:V,move:Transform
     const end=(r:number,deg:number)=>move(off(hub,r*cos(deg),r*sin(deg),z))
     shell.cylinder(end(19,a),end(friction-9,a+21),2.5,color.steel,7)
    }
+   // Same projected disc and carrier position as the hose drawing.
+   shell.part('Brakes / '+where+' caliper')
+   const brake=caliper(scene,hub,front)
+   const point=(x:number,y:number,d:number)=>move(off(add(brake.p,rot(pt(x,y),brake.angle)),0,0,z+d))
+   for(const side of [-1,1]){
+     shell.cylinder(point(-17,0,side*8),point(18,0,side*8),8,color.dark,8)
+     for(const x of [-16,14])shell.cylinder(point(x,0,side*8),point(x,0,side*16.5),4.7,color.band,12)
+   }
+   for(const x of [-16,14])shell.cylinder(point(x,11,-9),point(x,11,9),5,color.dark,8)
  }
 }
 export function crankset(shell:Shell,scene:Scene,angle:number){
  const {g}=scene.doc.design,{p,m}=scene.s
  const axis=(v:V,z:number)=>off(v,0,0,z)
+ shell.part('Drivetrain / Spindle')
  const q=g.qFactor/2
  shell.cylinder(axis(O,-q+2),axis(O,q-2),g.spindle/2,color.steel,28)
  const family=armStyle(g)
  const crankPaint=armPaint[family],silver=family==='classic'||family==='xx'||family==='xtr'
+ shell.part('Drivetrain / Chainring')
  const azimuth=(a:number,r:number,z:number)=>axis(vec(a+angle,r),z)
  for(const c of scene.s.gaps.filter(k=>k.kind==='ring')){
     const center=c.face+c.thickness/2
@@ -150,6 +171,8 @@ export function crankset(shell:Shell,scene:Scene,angle:number){
     }
  }
  for(const sign of [-1,1]){
+    const hand=sign===1?'Drive':'Non-drive'
+    shell.part('Drivetrain / Crank · '+hand)
     const v=vec(angle+(sign===1?0:180),g.crank)
     const arm=(f:number,z:number)=>axis(mul(v,f),z*sign)
     const thick=g.crankThick
@@ -193,6 +216,7 @@ export function crankset(shell:Shell,scene:Scene,angle:number){
     shell.cylinder(arm(0,inside(0)),arm(0,q),18,crankPaint)
     shell.cylinder(arm(0,q),arm(0,q+1.2),10,color.steel)
     shell.cylinder(arm(1,inside(1)),arm(1,q),14+g.armBoot,g.armBoot?color.dark:crankPaint)
+    shell.part('Drivetrain / Pedal · '+hand)
     shell.cylinder(arm(1,q),arm(1,q+g.pedalWidth),5.8,color.steel)
     const centre=arm(1,q+g.pedalWidth/2+4),k=g.pedalWidth*.45
     for(const z of [-k,0,k])shell.cylinder(off(centre,-41,0,z),off(centre,41,0,z),6,color.dark,6)
@@ -200,6 +224,7 @@ export function crankset(shell:Shell,scene:Scene,angle:number){
  }
  const chain=transmission(g,scene.s)
  const {c1,c2,stack,belt,guideRadius,route}=chain
+ shell.part('Drivetrain / '+(belt?'Rear pulley':'Cassette'))
  shell.cylinder(axis(p.rear,g.rearFd),axis(p.rear,stack[0].z+1),12.5,color.steel,24)
  for(const [i,{r,z}] of stack.entries()){
    const outer=r+2,inner=Math.max(outer-7,9)
@@ -212,6 +237,7 @@ export function crankset(shell:Shell,scene:Scene,angle:number){
    }
  }
  if(chain.geared){
+   shell.part('Drivetrain / Derailleur')
    const {pivot,hanger,elbow,full,shield,gx,motor,finish,xx}=tensionParts(g,chain)
    const z=g.hubWidth/2+8
    const mount=pt(hanger.x,hanger.y,z),anchor=pt(elbow.x,elbow.y,z+4)
@@ -259,6 +285,7 @@ export function crankset(shell:Shell,scene:Scene,angle:number){
      shell.cylinder(axis(c2,7),point(-66),3.6,finish,8)
    }
  }
+ shell.part('Drivetrain / '+(belt?'Belt':'Chain'))
  const path=route.flat()
  let next=2
  for(let i=0;i<path.length;i++){
@@ -282,6 +309,7 @@ export function steer(scene:Scene,travel:number,angle:number){
 export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
  const {g}=scene.doc.design,k=scene.doc.style,{p,m}=scene.s
  const {front,move,tangent}=steer(scene,travel,angle)
+ shell.part('Fork / Fork hardware')
  const f=scene.doc.design.forkBuild
  if(f&&scene.s.tubes.fb){
     // The solved skins, including their miters, are drawn in assembly.ts.
@@ -300,10 +328,12 @@ export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
         shell.cylinder(move(axisSeat),move(seat),Math.min(g.crownDepth*.49,r+3),k.fork)
       }
     }
+    shell.part('Cockpit / Headset')
     shell.cylinder(p.crown,p.htBottom,g.crownRace*.55,k.accent)
     shell.cylinder(p.htTop,p.stemBase,g.steerer*.66,k.accent)
     return
  }
+ shell.part('Fork / Steerer')
  const half=(g.forkHub||g.frontHub)/2+8
  const upper=axis(p.crown,tangent,-g.crownDepth/2)
  shell.cylinder(move(p.crown),move(p.steerTop),g.steerer/2,k.silver)
@@ -316,6 +346,7 @@ export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
  const cap='#1f242b',lug=inverse?cap:k.fork
  for(const sign of [-1,1]){
   const z=half*sign
+  shell.part('Fork / Leg · '+(sign===1?'Drive':'Non-drive'))
   const shifted=(a:V,z:number)=>move(off(a,0,0,z*sign))
   const leg=shifted(front,half),atLeg=(x:number,y=0)=>at(x,line+y,z)
   const band=(x:number,x2:number,radius:number,tone:string)=>shell.cylinder(atLeg(x),atLeg(x2),radius,tone,30)
@@ -354,6 +385,7 @@ export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
   shell.cylinder(shifted(front,half+9),shifted(front,half+11),g.frontAxle/2,'#363a42',18)
  }
  if(susp&&!inverse){
+   shell.part('Fork / Arch')
    const arch:Joint[]=[]
    const center=l-Math.max(g.frontDia/2+20,g.forkMaxDiameter/2+12)
    for(let i=0;i<=18;i++){
@@ -363,6 +395,7 @@ export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
    }
    pipe(shell,arch,k.fork,16)
  }
+ shell.part('Cockpit / Headset')
  for(const [a,b] of [[p.crown,p.htBottom],[p.htTop,p.stemBase]]){
    shell.cylinder(a,b,g.steerer*.67,k.accent)
  }
@@ -373,6 +406,7 @@ export function seatHardware(shell:Shell,scene:Scene){
  const {up,at,depth,lip,h,mid,bore,r,boltY,boltRadius:b,seal}=seatCollar(scene)
  const local=(v:V)=>off(at(v.z,v.x),0,0,v.y)
  const postR=g.postDia/2,shaftR=seal?Math.max(.5,postR-3.5):postR
+ shell.part('Seating / Seatpost')
  shell.cylinder(p.stTop,p.post,shaftR,k.post,48)
  if(seal){
    shell.cylinder(p.stTop,seal.base,postR,k.post,48)
@@ -381,6 +415,7 @@ export function seatHardware(shell:Shell,scene:Scene){
      v=>add(seal.base,sub(local(v),p.stTop)),48)
  }
  if(h<=0)return
+ shell.part('Seating / Seat collar')
  const bevel=Math.min(1,h*.13,(r-bore/2)*.7),inside=bore/2
  const section:Step[]=[[r-bevel,-depth],[inside,-depth]]
  if(lip>0&&inside>postR) section.push([inside,0],[postR,0],[postR,lip])
@@ -420,6 +455,7 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
  const {g}=scene.doc.design,k=scene.doc.style,{p}=scene.s
  const {move,tangent}=steer(scene,0,angle)
  const at=(p:V,d:number)=>move(off(p,0,0,d))
+ shell.part('Cockpit / Stem')
  if(g.stemReach>0){
     const {up,forward,stations}=stemShape(p,g)
     let last:V[]=[]
@@ -451,6 +487,7 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
  }
  const W=g.barWidth/2
  for(const sign of [-1,1]){
+   shell.part('Cockpit / Handlebar')
    const b=(v:V,x:number)=>at(v,x*sign)
    const r=g.barClamp/2
    if(g.barStyle==='flat'||g.barStyle==='bmx'){
@@ -461,6 +498,7 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
     const drop=sub(e,grip)
     const joint=sub(grip,drop)
     pipe(shell,[[a,r],[start,r],[mid(start,corner,.2),r*.98],[mid(start,corner,.62),r*.88],[corner,12.6],[joint,11.1],[e,11.1]],k.bar)
+    shell.part('Cockpit / Grip and controls · '+(sign===1?'Drive':'Non-drive'))
     shell.cylinder(joint,e,15.1,k.tape,22)
     shell.cylinder(e,add(e,mul(unit(drop),3)),15.35,k.accent,22)
     const u=unit(drop)
@@ -481,9 +519,6 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
        }else{
           shell.cylinder(at(5,-25,-3),at(1,-24,19),9,color.dark,10)
           shell.cylinder(at(4,-26,9),at(-7,-32,29),5,color.band,8)
-          if(shift&&g.shiftControl==='mechanical'||post){
-            pipe(shell,[[at(12,-22,0),2.3],[at(26,-22,-70),2.3],[at(65,-15,-155),2.3],[off(p.bar,65,-44,55*sign),2.3],[off(p.htBottom,24,-16,48*sign),2.3],[off(p.dtB,-78,-55,13*sign),2.3]],color.dark,8)
-          }
        }
     }
    }else{
@@ -494,6 +529,7 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
    }
  }
  seatHardware(shell,scene)
+ shell.part('Seating / Saddle and rails')
  shell.cylinder(off(p.clamp,0,0,-22),off(p.clamp,0,0,22),10,color.steel)
  const profile=(u:number,y:number)=>add(p.saddleBase,rot(pt(g.saddleLength*u,y),g.saddleTilt))
  for(const d of [-20,20]){
@@ -501,16 +537,26 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
     const onRail=(x:number)=>add(p.clamp,rot(pt(x,0),g.saddleRails?g.saddleTilt+g.saddleRailAngle:0))
     pipe(shell,[[rail(profile(-.27,-9)),3.5],[rail(onRail(-25)),3.5],[rail(onRail(25)),3.5],[rail(profile(.28,-11)),3.5]],k.silver,10)
  }
- const shapes=[[-.47,6,20],[-.38,1,62],[-.2,0,71],[0,0,49],[.16,0,23],[.48,-2,18],[.53,-4,8]]
- let previous:V[]|undefined
- for(const [x,y,w] of shapes){
-    const a=Array.from({length:32},(_,i)=>off(profile(x,y-9+10*cos(i*11.25)),0,0,w*sin(i*11.25)))
-    if(previous)shell.join(previous,a,k.saddle)
-    if(!previous||x===shapes.at(-1)![0]){
-      const tip=profile(x,y-9)
-      for(let i=0;i<32;i++)shell.tri(k.saddle,tip,a[i],a[(i+1)%32])
-    }
-    previous=a
+ const rows=deck(g)
+ // The two prongs share the rear centre seam and separate at the nose.
+ const split=g.saddleShape==='split'
+ for(const sign of split?[-1,1]:[1]){
+   let previous:V[]|undefined
+   for(const row of rows){
+     const {u,y,w,gap,h}=row
+     const shape=(a:number,b:number)=>off(profile(u,y-h+h*a),0,0,split?sign*(gap+(w-gap)*Math.abs(b)):w*b)
+     const ring:V[]=Array.from({length:split?17:32},(_,i)=>shape(cos(i*11.25),sin(i*11.25)))
+     if(split&&sign<0)ring.reverse()
+     if(previous)shell.join(previous,ring,k.saddle)
+     if(!previous||row===rows.at(-1)){
+       const tip=shape(0,split?.33:0)
+       for(let i=0;i<ring.length;i++){
+          const a=ring[i],b=ring[(i+1)%ring.length]
+          shell.tri(k.saddle,tip,previous?a:b,previous?b:a)
+       }
+     }
+     previous=ring
+   }
  }
 }
 

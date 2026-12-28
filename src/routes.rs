@@ -51,7 +51,10 @@ pub fn validate(d:&Design)->Result<(),String>{
             return Err("Use 0–200% cockpit sweep and at most 64 sketch points per cable.".into())
         }
         for pin in &line.pins{
-            if !other_arm(&pin.target)&&!matches!(pin.target.as_str(),"free"|"fork"|"dt"|"st"|"ht"|"tt"|"cs"|"csL"|"ss"|"ssL"|"brace"|
+            if crate::extra::valid_id(&pin.target)&&!crate::extra::active(d,&pin.target){
+                return Err(format!("Move the {} cable pins in Routing before removing that tube.",pin.target.to_uppercase()))
+            }
+            if !crate::extra::active(d,&pin.target)&&!other_arm(&pin.target)&&!matches!(pin.target.as_str(),"free"|"fork"|"dt"|"st"|"ht"|"tt"|"cs"|"csL"|"ss"|"ssL"|"brace"|
                 "AB"|"AR"|"AF"|"AE"|"RF"|"BC"|"BR"|"CR"|"JH"|"RM"|"MN"){
                 return Err(format!("Unknown cable attachment '{}'.",pin.target))
             }
@@ -63,8 +66,11 @@ pub fn validate(d:&Design)->Result<(),String>{
     }
     if d.routes.len()>64{return Err("Use up to 64 cable guides, ports or single bosses.".into())}
     for f in &d.routes{
-        if !matches!(f.tube.as_str(),"dt"|"st"|"tt"|"cs"|"csL"|"ss"|"ssL"|"brace"){
-            return Err("Choose a main tube, stay or brace for this guide.".into())
+        if crate::extra::valid_id(&f.tube)&&!crate::extra::active(d,&f.tube){
+            return Err(format!("Move the {} fittings in Routing before removing that tube.",f.tube.to_uppercase()))
+        }
+        if !crate::extra::active(d,&f.tube)&&!matches!(f.tube.as_str(),"dt"|"st"|"tt"|"cs"|"csL"|"ss"|"ssL"|"brace"){
+            return Err("Choose a main tube, stay, brace or installed extra tube for this guide.".into())
         }
         if !matches!(f.kind.as_str(),"guide"|"port"|"boss")||
            !matches!(f.service.as_str(),"brake"|"shift"|"dropper"|"power"|"bottle"|"other"){
@@ -202,6 +208,9 @@ fn place(d:&Design,s:&Solved,spec:Fitting)->Placement{
         if gap<half{p.holds.push(format!("Footprint reaches bend {}.",i+1))}
         room=room.min(gap);
     }
+    if let Some(other)=crate::mounts::landing(d,s,&f.tube,a,skin,half.max(f.width*0.5)){
+        p.holds.push(format!("Fitting reaches the {} joint. Check the weld area.",other.to_uppercase()))
+    }
     if f.tube=="st"&&f.kind!="guide"&&!f.flush{p.stop=Some((b-half).max(0.))}
     let ext=room.min((half+8.).max(12.)).max(0.);
     let round=|s:crate::sections::Cross|!s.formed()&&(s.h-h).abs().max((s.w-h).abs())<0.001;
@@ -243,7 +252,7 @@ pub fn evaluate(d:&Design,s:&mut Solved){
                 p.holds.push(format!("Check internal clearance. The fitting extends {:.2} mm into the post and routing allowance.",s.m["postInsertion"]+d.g.post_allowance-t));
             }
         }
-        for (k,g) in s.mounts.iter_mut().enumerate().filter(|(_,g)|g.spec.enabled&&g.spec.tube==p.spec.tube){
+        for (k,g) in s.mounts.iter_mut().enumerate().filter(|(_,g)|g.spec.installed()&&g.spec.tube==p.spec.tube){
             for b in &g.marks{
                 if conflict(a,&p.spec,b.a,b.normal,g.spec.diameter,g.spec.diameter){
                     if p.spec.enabled{g.holds.push(format!("Check boss {} against fitting {}.",b.number,i+1));}

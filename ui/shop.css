@@ -756,6 +756,11 @@ tr.hot .gearbar div{background:#175ed4}
 .mountDialog .modalBody{padding:0}
 .mountGrid{display:grid;grid-template-columns:300px 1fr;min-height:0}
 .mountSetup,.mountMain{padding:19px 21px;display:flex;flex-direction:column;gap:13px;min-width:0;overflow:auto;max-height:calc(93vh - 155px)}
+.mountDraft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;font-size:13px;line-height:1.4;border-radius:8px;background:var(--paper);border:1px solid var(--stroke)}
+.mountDraft small{display:block;margin-top:2px}
+.mountDraft label{white-space:nowrap;cursor:pointer}
+.mountDraft label input{vertical-align:middle}
+.mountDialog .modalFoot>.minor{min-width:0;overflow-wrap:anywhere}
 .mountSetup{background:var(--paper);border-right:1px solid var(--stroke)}
 .mountSetup .row,.mountSetup .mountRow>.select{flex:1}
 .mountRow,.mountStatus,.mountStamp{display:flex;align-items:center;gap:9px}

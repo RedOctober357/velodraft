@@ -91,6 +91,13 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  extraLesson:['Extra tubes',()=>dialog('extraTubes')],
+  deriveLesson:v.doc.design.linkage?['Moving arms',()=>page('Suspension')]:['Derive stay bends',()=>dialog('derive')],
+  saddleLesson:['Choose saddle',()=>{panel('Parts');v.setTopic('Saddle')}],
+  carryLesson:['Add accessory',()=>dialog('accessory')],
+  bagLesson:['Bag layout',()=>dialog('bags')],
+  bikeLesson:['Choose parts',()=>dialog('export','cad|assembly')],
+  stepLesson:['Check solids',()=>dialog('export','cad|solidcraft')],
   rideSettings:['Manage setups',()=>{panel('Geometry');dialog('rides','manage')}],
   frameHardware:['Choose dropouts',()=>panel('Dropouts')],frameYoke:['Choose yoke',()=>panel('Yokes')],
   floor:['Shop floor',()=>dialog('floor')],phoneCards:['Shop floor',()=>dialog('floor')],
@@ -117,7 +124,7 @@ const actions=(v:Studio)=>{
   frontFit:['Geometry',()=>panel('Geometry')],routeSketch:['Route cables',()=>page('Cable routing')],
   tubeSections:['Section editor',()=>{
     const pick=v.page==='Stays'?v.stay:v.page==='Notching'?v.notch:v.id
-    const id=(['tt','dt','st','brace','cs','ss','csL','ssL','fb','fbL'].includes(pick)&&v.s.tubes[pick])?pick:'st'
+    const id=((['tt','dt','st','brace','cs','ss','csL','ssL','fb','fbL'].includes(pick)||/^x[1-8]$/.test(pick))&&v.s.tubes[pick])?pick:'st'
     dialog('sections',id)
   }],
   tubeTable:['View lengths',()=>dialog('lengths',v.page==='Notching'?v.notch:v.page==='Stays'?v.stay:v.id)],
@@ -180,6 +187,11 @@ const actions=(v:Studio)=>{
  const add=(key:string,title:string,alias:string,label:string,desc:string,run:()=>void,button='Open tool')=>all.push({key,title,category:'More tools',label,alias,desc,run,button})
  add('versions','What’s new','updates patch notes changelog change log versions release history reprint updates build rc upgrades','Help  /  What’s new','Compare releases since your last build and check which old sheets to replace.',()=>dialog('versions'),'Show changelog')
  add('geo','Change the measurement method','reach stack front center top tube seat angle trail bb height drop horizontal geometry steering','Design  /  Geometry','Choose which measurements drive the drawing. Use the converted values to preserve the frame when switching pairs.',()=>panel('Geometry'))
+ if(!v.doc.design.linkage)add('derive','Derive stay bends','derive auto bend calculate stays fit tire gaps crank chainring radius die cobra chainstay seatstay optimizer','Stays  /  Bends','Set target gaps and compare bend plans using your saved dies. Review feed and rotation before applying.',()=>dialog('derive'),'Compare bend plans')
+ add('extraTubes','Extra tubes','extra tube member additional brace midtube mid tube klunker strut gusset twin cross free end mixte','Frame  /  Tubes','Join frame tubes at measured stations or set a free end by length and angle.',()=>dialog('extraTubes'),'Extra tubes')
+ add('addaccessory','Add accessory','frame pump lezyne pocket drive HV wolf tooth brad b-rad strap accessories cage cargo stuff sack tool keg','Design  /  Components  /  Cargo','Position a pump or strapped load and check removal room.',()=>dialog('accessory'),'Add accessory')
+ add('baglayout','Bag layout','bikepacking luggage frame bag full partial triangle handlebar roll saddle top pack','Design  /  Components  /  Bags','Place and size bags. Check straps, wheel travel and access to bottles.',()=>dialog('bags'),'Bag layout')
+ add('waterbottle','Add water bottle','waterbottle hydration bottle cage cargo bosses placement','Design  /  Components  /  Cargo','Preview a bottle, set its size and check removal room before adding the mounts.',()=>dialog('bottle'),'Add water bottle')
  add('rails','Saddle rail layout','rail slide seatpost setback saddle contact fit point clamp tilt','Design  /  Components  /  Saddle','Match the old fit point with a new saddle or seatpost. Enter the signed rail limits on the actual saddle before relying on the result.',()=>dialog('rails'),'Set up rails')
  add('fit','Set the rider position','rider fit body leg inseam proportions hands saddle fit','Fit','Compare body dimensions, saddle and grip position on the current bike.',()=>page('Fit'))
  add('wheels','Lay out wheels and tires','erd spoke wheelset hub boost rims 32 tire bead seat','Design  /  Wheels','Set the bead seat diameter, actual tire size, axle and hub dimensions. Check both wheels separately.',()=>panel('Wheels'))
@@ -200,6 +212,8 @@ const actions=(v:Studio)=>{
  add('scale','Check printer scaling','scale test 100 percent ruler calibration printer paper','Export  /  Printer scale check','Print at Actual size. Measure both axes before relying on a full-size drawing.',()=>dialog('export','Scale'))
  add('strips','Marking strips for a straight blank','ruler tape measure 1 1 print bending marking strip','Export  /  Blank marking strips','Use an overlapping strip to transfer marks from one origin. Verify your feed end, lead, tail and die before marking stock.',()=>dialog('export','Strips|'+v.stay))
  add('tiling','Full-size frame drawing','blueprint 1 1 full size tile paper template poster scale pdf','Export  /  Full-size frame','Tile the frame across several sheets. The tile map lets you skip blank pages and reprint selected sheets.',()=>dialog('export','Full'))
+ add('bike-glb','Export the complete bike to SolidCraft','glb gltf whole bike assembly wheels tires tyres yokes fork dropout drivetrain component selection solidcraft 3d model export','Export  /  CAD','Choose individual parts from the 3D view and save a GLB file.',()=>dialog('export','cad|assembly'))
+ add('solidcraft','Export a 3D frame to SolidCraft','step stp solid craft solidworks fusion onshape brep 3d tube solids frame export cad','Export  /  CAD','Save separate frame solids in a STEP file. Open the file in SolidCraft.',()=>dialog('export','cad|solidcraft'))
  add('cad','Export a DXF drawing','cad autocad dwg dxf drawing vector','Export  /  CAD','Export frame, stay or miter profiles in millimeters. Recheck the units when opening a DXF in another program.',()=>dialog('export','cad'))
  add('data','Save a CSV table','tables excel spreadsheet measurements csv report data','Export  /  Data','Choose a measurement table and save it for a spreadsheet or shop record.',()=>dialog('export','data'))
  add('image','Save a bike illustration','photo image png svg illustration','Export  /  Image','Choose a view, layers and output dimensions for the illustration.',()=>dialog('export','image'))
@@ -266,7 +280,7 @@ export function Finder(){
     if(!index)menu.current?.scrollTo(0,0)
     else menu.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'})
  },[index,normalized,guides])
- const exercise=({hardwareTop:'Hood practice',hardwareFit:'Hood practice',hardwareEnds:'Socket practice',armRehearse:'Moving arm practice',armLengths:'Moving arm practice',armStock:'Moving arm practice',armJob:'Moving arm practice',movingArms:'Moving arm practice',armBends:'Moving arm practice',armEnds:'Moving arm practice',armGuides:'Moving arm practice',raceFit:'Hardware practice',axleFit:'Hardware practice',threadFit:'Hardware practice',rockerWindow:'Rocker practice',pivotBoard:'Horst practice',pivotMeasure:'Horst practice',traceGraph:'Horst practice',shockFit:'Rocker practice',rockerPair:'Rocker practice',rockerStack:'Rocker practice',bearingStudy:'Rocker practice',packetCheck:'Rocker practice',forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
+ const exercise=({extraLesson:'Klunker practice',carryLesson:'Bikepacking practice',bagLesson:'Bikepacking practice',bikeLesson:'Bikepacking practice',hardwareTop:'Hood practice',hardwareFit:'Hood practice',hardwareEnds:'Socket practice',armRehearse:'Moving arm practice',armLengths:'Moving arm practice',armStock:'Moving arm practice',armJob:'Moving arm practice',movingArms:'Moving arm practice',armBends:'Moving arm practice',armEnds:'Moving arm practice',armGuides:'Moving arm practice',raceFit:'Hardware practice',axleFit:'Hardware practice',threadFit:'Hardware practice',rockerWindow:'Rocker practice',pivotBoard:'Horst practice',pivotMeasure:'Horst practice',traceGraph:'Horst practice',shockFit:'Rocker practice',rockerPair:'Rocker practice',rockerStack:'Rocker practice',bearingStudy:'Rocker practice',packetCheck:'Rocker practice',forkBuild:'Unicrown practice',forkJig:'Unicrown practice',forkBends:'Unicrown practice',forkMarks:'Unicrown practice',tubeSections:'Section practice',routeSketch:'Cable practice',pairs:'Joint practice',linkage:'Horst practice',response:'Horst practice',shockKit:'Horst practice',movingGaps:'Horst practice',tuning:'Horst practice',checkData:'Horst reference',joints:'Joint practice',rack:'Stock practice',barCuts:'Stock practice',kit:'Tracing practice',raised:'Tracing practice',slider:'Slider practice',flange:'Slider practice',routes:'Cable practice',wrap:'Full wrap practice',relief:'Relief practice'} as Record<string,string>)[selected?.key]||'Pine Ridge 29'
  const onKey=(e:React.KeyboardEvent)=>{
    if(!results.length||e.nativeEvent.isComposing)return
    if(e.key==='ArrowDown'||e.key==='ArrowUp'){

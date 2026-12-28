@@ -17,7 +17,7 @@ const stockKeys=['sections','sectionRef','stock','loss','crop','spec','wall','wa
 export function checkedStock(item:TubeOffer){
  const map=item?.patch?.tubes
  if(!map||item.group!=='tube'||Object.keys(item.patch).length!==1||Object.keys(map).length!==1||
-    !['tt','dt','st','brace','cs','csL','ss','ssL','fb'].includes(item.tube))return
+    !['tt','dt','st','brace','cs','csL','ss','ssL','fb'].includes(item.tube)&&!/^x[1-8]$/.test(item.tube))return
  const stock=map[item.tube]
  if(!stock?.sectionRef||!Array.isArray(stock.sections)||stock.sections.length<2||
     Object.keys(stock).some(k=>!stockKeys.includes(k))||stockKeys.some(k=>!(k in stock)))return

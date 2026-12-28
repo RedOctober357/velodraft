@@ -91,7 +91,7 @@ export function Diagram({editor=false,small=false,check=false,initial='Detail'}:
      {tire(pts.R,r.setup.rearRadius,scene.doc.design.g.rearTire)}
      {full&&tire(F,r.setup.frontRadius,scene.doc.design.g.frontTire)}
      {full&&<path d={linePath([p.htBottom,xyz(F)])} stroke="#a6b4c6" strokeWidth={34}/>}
-     {['dt','tt','st','ht','brace'].map(id=>tubes[id]&&<path key={id} d={linePath(tubes[id].stations.map(q=>q.p))} stroke="var(--grid)" opacity={.75} fill="none" strokeWidth={scene.doc.design.tubes[id].h}/>)}
+     {['dt','tt','st','ht','brace',...(scene.doc.design.extraTubes??[]).map(t=>t.id)].map(id=>tubes[id]&&<path key={id} d={linePath(tubes[id].stations.map(q=>q.p))} stroke="var(--grid)" opacity={.75} fill="none" strokeWidth={scene.doc.design.tubes[id].h}/>)}
      {ghost&&<g opacity={.44} fill="none" stroke={pin?'#b8781d':'#6186a6'} strokeWidth={1.3*u} strokeDasharray={`${5*u} ${4*u}`}>
        {(pin?[pin.r.rows[Math.round(c.index/(r.rows.length-1)*(pin.r.rows.length-1))]]:[r.rows[0],r.rows.at(-1)!]).map((q,j)=><g key={j}>
         {(pin?.r||r).members.map(({id})=><path key={id} d={linePath([xyz(q.points[id[0]]),xyz(q.points[id[1]])])}/>)}

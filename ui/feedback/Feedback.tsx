@@ -27,7 +27,12 @@ export function FeedbackButton(){
  const [active,show]=useState<{report:Report,payload?:Content}>(),[edited,mark]=useState(false)
  const [preview,setPreview]=useState<Content>(),[reviewFrom,from]=useState<'write'|'detail'>('write')
  const [previousPhoto,retaking]=useState(false),[showExpected,expand]=useState(false)
- const [consent,allow]=useState(false)
+ // Sending and sharing are separate actions. Only a confirmed send copies
+ // the review choice into the payload. A retry must reuse the sealed choice.
+ const [consent,allow]=useState(true)
+ const draftChoices=useRef(new Map<string,boolean>())
+ const remember=(id:string,ai:boolean)=>{draftChoices.current.set(id,ai)}
+ const choice=(entry:Entry)=>entry.report.pending||entry.report.sent||entry.report.imported?entry.payload.ai:(draftChoices.current.get(entry.report.id)??entry.report.ai)
  const count=index.items.filter(i=>i.unread).length
  const live=mode!=='off'&&mode!=='capturing'
  const loaded=owner?incoming:index.items
@@ -39,7 +44,7 @@ export function FeedbackButton(){
   working.current=true;pending(label);clear()
   try{await run()}catch(err){alert(errorText(err))}finally{working.current=false;pending('')}
  }
- const wipe=()=>{setSource(undefined);picture(undefined);show(undefined);setPrevious(undefined);setPreview(undefined);put(defaultNote(v));mark(false);expand(false);allow(false);select([]);setInbox([]);admin(false);retaking(false);clear()}
+ const wipe=()=>{setSource(undefined);picture(undefined);show(undefined);setPrevious(undefined);setPreview(undefined);put(defaultNote(v));mark(false);expand(false);allow(true);select([]);setInbox([]);admin(false);retaking(false);clear()}
  const done=()=>{
    generation.current++;setMode('off');wipe()
    const target=returnTo.current
@@ -105,15 +110,30 @@ export function FeedbackButton(){
   if(working.current)return
   if(confirm){ask(undefined);return}
   if(mode==='snip'&&previousPhoto){setSource(undefined);setMode('write');return}
-  if(mode==='review'){setMode(reviewFrom);clear();return}
+  if(mode==='review'){
+    if(reviewFrom==='detail'&&previous&&preview&&!previous.pending&&!previous.imported&&!previous.sent&&previous.ai!==consent){
+      void task('Saving review choice',async()=>{
+        await save(preview)
+        await refresh(false)
+        setMode('detail');clear()
+        tell('Review choice saved on this PC. No report was sent.')
+      })
+      return
+    }
+    setMode(reviewFrom);clear();return
+  }
   protect(done)
  }
  const save=async(payload:Content)=>{
-  const next=await rpc<Entry>('feedbackSave',{id:previous?.id,rev:previous?.rev,payload})
+  const next=await rpc<Entry>('feedbackSave',{id:previous?.id,rev:previous?.rev,payload,review:consent})
+  remember(next.report.id,consent)
   if(previous)setLease(undefined)
   setPrevious(next.report);mark(false);show(next);return next
  }
- const prepare=():Content=>({...fields,note:fields.note.trim(),expected:fields.expected.trim(),image:photo?flatten(photo):null})
+ const prepare=():Content=>{
+  const {sender,...content}=fields
+  return {...content,...(sender?.trim()?{sender:sender.trim()}:{}),note:fields.note.trim(),expected:fields.expected.trim(),image:photo?flatten(photo):null}
+ }
  const saveLocal=()=>void task('Saving note',async()=>{
    await save(prepare());await refresh(false);picture(undefined);put(defaultNote(v));setMode('detail')
    tell('Saved on this PC. No report was sent.')
@@ -122,7 +142,7 @@ export function FeedbackButton(){
   if(!fields.note.trim())return
   try{clear();setPreview(prepare());from('write');setMode('review')}catch(e){alert(errorText(e))}
  }
- const reviewExisting=(entry:Entry)=>{clear();setPrevious(entry.report);setPreview(entry.payload);allow(entry.payload.ai);from('detail');setMode('review')}
+ const reviewExisting=(entry:Entry)=>{clear();setPrevious(entry.report);setPreview(entry.payload);allow(choice(entry));from('detail');setMode('review')}
  const send=()=>void task('Delivering privately',async()=>{
    if(!preview)return
    let row=previous
@@ -139,6 +159,7 @@ export function FeedbackButton(){
     picture(undefined);put(defaultNote(v));setPreview(undefined);await refresh(false)
     throw err
    }
+   draftChoices.current.delete(sent.report.id)
    setLease(undefined);show(sent);picture(undefined);put(defaultNote(v));setPreview(undefined);setPrevious(undefined)
    setMode('detail');await refresh(false)
    tell('Received privately · '+code(sent.report.id)+'. Keep this receipt to follow the fix.')
@@ -154,7 +175,7 @@ export function FeedbackButton(){
   if(!active?.payload)return
   const p=active.payload
   picture(p.image?fresh(await decode(p.image)):undefined)
-  setPrevious(active.report);put({...p,image:null});setScene(p.context??context(v));mark(false);allow(p.ai)
+  setPrevious(active.report);put({...p,image:null});setScene(p.context??context(v));mark(false);allow(choice({report:active.report,payload:p}))
   expand(!!p.expected);setMode('write')
  })
  const stop=async()=>{await rpc('feedbackUnshare');setLease(undefined)}
@@ -188,7 +209,7 @@ export function FeedbackButton(){
    })
    if(action==='status')act()
    else if(action==='reopen')ask({title:'Reopen this report?',desc:'The maintainer will see it again. Use this when the problem persists after an update.',button:'Reopen report',run:act})
-   else ask({title:'Remove the hosted note and image?',desc:'Only the report number, category, version and tracking information will remain. This cannot be undone. Local copies and earlier exports are separate.',button:'Remove hosted content',run:act})
+   else ask({title:'Remove the hosted note and image?',desc:'The hosted name, note and image will be removed. The receipt and tracking information will remain. This cannot be undone. Local copies and earlier exports are separate.',button:'Remove hosted content',run:act})
  }
  const remove=()=>{
   if(!active)return
@@ -299,6 +320,10 @@ export function FeedbackButton(){
         <textarea maxLength={2000} rows={3} placeholder="Describe what you noticed…" value={fields.note} ref={noteRef} onChange={e=>patch({note:e.target.value})}/>
        </label>
        {!showExpected?<button className="fbLink" onClick={()=>expand(true)}>+ Add expected result</button>:<label className="fbField">Expected result <textarea rows={2} maxLength={1000} value={fields.expected} onChange={e=>patch({expected:e.target.value})}/></label>}
+       <label className="fbField fbSender">
+        <span>Name or alias <small>Optional</small></span>
+        <input type="text" maxLength={64} autoComplete="off" spellCheck={false} placeholder="Leave blank to stay anonymous" value={fields.sender??''} onChange={e=>patch({sender:e.target.value})}/>
+       </label>
        <label className="fbCheck"><input type="checkbox" checked={fields.priority} onChange={e=>patch({priority:e.target.checked})}/><Flag size={14}/>Could affect a cut, setup or printed dimension</label>
        <div className="fbRow fbContext">
         <label className="fbCheck"><input type="checkbox" checked={!!fields.context} onChange={e=>patch({context:e.target.checked?scene:null})}/><span>Include screen details <small>· {place(scene.area==='Notching'?{...scene,end:''}:scene)}</small></span></label>
@@ -314,14 +339,23 @@ export function FeedbackButton(){
       <div className="fbBody fbCompose">
        <Details content={preview}/>
        <div className="fbPrivacy">
-        <strong><LockKeyhole size={15}/>Private to the Velodraft maintainer</strong>
-        <p>Check the note and image for names and private dimensions. No bike file or raw log is attached. A private GitHub issue automatically tracks the receipt, version, screen, type, priority, AI permission and progress. Your note and picture stay out of GitHub.</p>
-        <p>The hosted note and image are available for up to 90 days. You can remove them earlier from My feedback. A receipt stays on this PC.</p>
+        <strong><LockKeyhole size={15}/>Private report to the Velodraft maintainer</strong>
+        <p>Check the note and image for names and private dimensions. No bike file or raw log is attached. A private GitHub issue automatically tracks the receipt, version, screen, type, priority, AI permission and progress. Your name, note and picture stay out of GitHub.</p>
+        <p>The hosted report is available for up to 90 days. You can remove them earlier from My feedback. A receipt stays on this PC.</p>
        </div>
-       <label className="fbCheck"><input type="checkbox" checked={consent} disabled={previous?.pending} onChange={e=>allow(e.target.checked)}/>Allow the maintainer to review this report with AI</label>
+      </div>
+      <div className="fbPermission">
+       <label className="fbCheck"><input type="checkbox" aria-describedby="fb-review-scope" checked={consent} disabled={previous?.pending} onChange={e=>{
+        allow(e.target.checked)
+        if(previous)remember(previous.id,e.target.checked)
+       }}/>Allow the maintainer to review this report with AI</label>
+       <div id="fb-review-scope" className="fbHint" aria-live="polite">
+        {consent?'An AI provider may receive your note, any included screen details and the final image.':'Only a human may review this report.'}
+        {previous?.pending?' Retrying keeps your original choice.':consent?' Uncheck for human review only.':''}
+       </div>
       </div>
       <div className="fbActions"><button className="fbBtn" onClick={escape}><ChevronLeft size={14}/>Back</button><span className="grow"/>
-       <button className="fbBtn primary" onClick={send}><LockKeyhole size={15}/>{previous?.pending?'Retry delivery':'Send privately'}</button>
+       <button className="fbBtn primary" onClick={send}><LockKeyhole size={15}/>{previous?.pending?'Retry delivery':consent?'Send privately · AI allowed':'Send privately · Human only'}</button>
       </div>
      </>}
      {mode==='mine'&&<Browser key={String(owner)} index={index} reports={loaded} owner={owner} selected={selected}

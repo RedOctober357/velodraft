@@ -348,5 +348,100 @@
     "title": "ZEB Ultimate A3 · 29″, 190 mm",
     "url": "https://www.sram.com/en/service/models/fs-zeb-ult-a3",
     "note": "2341 g as a reference for this fork family. Check the wheel size, travel, steerer, trim and axle on your build."
+  },
+  "wtbVolt": {
+    "title": "WTB Volt",
+    "url": "https://www.wtb.com/products/volt",
+    "note": "265 mm long. Cromoly. Check the top-to-rail measurement, nose and clamp limits on the actual saddle."
+  },
+  "wtbSilverado": {
+    "title": "WTB Silverado",
+    "url": "https://www.wtb.com/products/silverado",
+    "note": "Cromoly. Traditional 280 mm or short 265 mm. Verify the length and rail height on your saddle."
+  },
+  "wtbKoda": {
+    "title": "WTB Koda",
+    "url": "https://www.wtb.com/products/koda",
+    "note": "255 mm long. Cromoly. Check the top-to-rail measurement, nose and clamp limits on the actual saddle."
+  },
+  "sdgV3": {
+    "title": "SDG Bel-Air V3",
+    "url": "https://sdgcomponents.com/collections/gravel-cyclocross/products/bel-air-v3-lux-alloy?variant=32333520339049",
+    "note": "260 mm long. Lux-Alloy. Check the top-to-rail measurement, nose and clamp limits on the actual saddle."
+  },
+  "ergonSm": {
+    "title": "Ergon SM Pro Men",
+    "url": "https://www.ergonbike.com/en/product-overview/saddles/sm-pro-men/44001502",
+    "note": "269 mm long. S/M. Check the top-to-rail measurement, nose and clamp limits on the actual saddle."
+  },
+  "ergonMl": {
+    "title": "Ergon SM Pro Men",
+    "url": "https://www.ergonbike.com/en/product-overview/saddles/sm-pro-men/44001007",
+    "note": "269 mm long. M/L. Check the top-to-rail measurement, nose and clamp limits on the actual saddle."
+  },
+  "terraArgo": {
+    "title": "Fizik Terra Argo X3",
+    "url": "https://www.fizik.com/en-eu/products/saddles-termpo-argo-x3-black-targox3fa0",
+    "note": "270 mm long. Kium. The listed height is at the 75 mm width station. Check the rail centre and clamp limits on the actual saddle."
+  },
+  "brooksC": {
+    "title": "Brooks C17 Carved",
+    "url": "https://www.brooksengland.com/en-us/products/saddles-cambium-c17-carved-black-C17C000036300",
+    "note": "283 mm long. Cambium. Check the top-to-rail measurement, nose and clamp limits on the actual saddle."
+  },
+  "brooksB": {
+    "title": "Brooks B17",
+    "url": "https://www.brooksengland.com/en-us/products/saddles-leather-b17-black-B211000A07202",
+    "note": "275 mm long. Leather. Check the top-to-rail measurement, nose and clamp limits on the actual saddle."
+  },
+  "tempoArgo": {
+    "title": "Fizik Tempo Argo R5",
+    "url": "https://www.fizik.com/en-us/products/saddles-tempo-argo-r5-black-targor5fa2",
+    "note": "260 mm long. S-Alloy. The listed height is at the 75 mm width station. Check the rail centre and clamp limits on the actual saddle."
+  },
+  "ventoArgo": {
+    "title": "Fizik Vento Argo R3",
+    "url": "https://www.fizik.com/en-us/products/saddles-vento-argo-r3-black-vargor3fa1",
+    "note": "265 mm long. Kium. The listed height is at the 75 mm width station. Check the rail centre and clamp limits on the actual saddle."
+  },
+  "slrBoost": {
+    "title": "Selle Italia SLR Boost TM Superflow",
+    "url": "https://www.selleitalia.com/slr-boost-tm-superflow/",
+    "note": "248 mm long. Mn. Check the top-to-rail measurement, nose and clamp limits on the actual saddle."
+  },
+  "aerisLong": {
+    "title": "Fizik Transiro Aeris R3",
+    "url": "https://www.fizik.com/en-us/products/saddles-transiro-aeris-long-distance-r3-black-aerldr3fa1",
+    "note": "242 mm long. Long. The listed height is at the 75 mm width station. Check the rail centre and clamp limits on the actual saddle."
+  },
+  "aerisShort": {
+    "title": "Fizik Transiro Aeris R3",
+    "url": "https://www.fizik.com/en-gb/products/saddles-transiro-aeris-short-distance-r3-black-aersdr3fa1",
+    "note": "243 mm long. Short. The listed height is at the 75 mm width station. Check the rail centre and clamp limits on the actual saddle."
+  },
+  "ismPS": {
+    "title": "ISM PS 1.0",
+    "url": "https://ismseat.com/performance-short/ps-1-0/",
+    "note": "250 mm long. Stainless. Check the top-to-rail measurement, nose and clamp limits on the actual saddle."
+  },
+  "ismPN": {
+    "title": "ISM PN 3.0",
+    "url": "https://ismseat.com/performance-narrow/pn-3-0/",
+    "note": "255 mm long. Stainless. Check the top-to-rail measurement, nose and clamp limits on the actual saddle."
+  },
+  "bradMount": {
+    "title": "Wolf Tooth · B-RAD strap & mount",
+    "url": "https://www.wolftoothcomponents.com/collections/bags/products/b-rad-accessory-strap-and-mount",
+    "note": "Medium strap for a 50–80 mm diameter load. Plate 80 × 50 mm, strap 50 × 330 mm, pair 42 g. Check the load position on your actual mount."
+  },
+  "bradBases": {
+    "title": "Wolf Tooth · B-RAD bases",
+    "url": "https://www.wolftoothcomponents.com/collections/accessories/products/b-rad-bottle-relocation-and-accessory-device",
+    "note": "B-RAD 2, 3 and 4 add 6 mm. Maximum shifts are 54, 118 and 201 mm. Check the slot range, screws and support straps for the chosen position."
+  },
+  "lezyneHV": {
+    "title": "Lezyne · Pocket Drive HV",
+    "url": "https://ride.lezyne.com/products/pocket-drive-hv-compact-high-volume-bike-hand-pump",
+    "note": "145 × 30 × 30 mm, 93 g. Measure the actual mounting clip and leave room to remove the pump."
   }
 }
