@@ -40,7 +40,7 @@ export function plan(scene:Scene,run:Run,rails:Rails,p:V,tool:Tool,tolerance:num
    const q=forceFree||lock==='free'?free(p):projectPin(rails,p,key,tolerance,lock)
    if(lock&&q.target!==lock&&!forceFree)return null
    if(Math.max(Math.abs(q.x),Math.abs(q.y))>10000)return null
-   const point={...q,offset:round(q.offset),at:round(q.at,6),x:round(q.x),y:round(q.y),port:!!current?.port}
+   const point={...q,z:current?.pin?.z,lower:q.target==='fork'?current?.pin?.lower:undefined,offset:round(q.offset),at:round(q.at,6),x:round(q.x),y:round(q.y),port:!!current?.port}
    next=sketchStop(point,rails,i)
    note=q.target==='free'?'BB  '+compact(q.x,1)+' , '+compact(q.y,1)+' mm':next.name+' · '+compact(100*q.at,1)+'%'
  }
@@ -87,5 +87,5 @@ export function retarget(q:Pin,rails:Rails,id:string){
  const r=rails[id]
  const u=nearest(rails,p,'brake',false,id)
  const next=r?pin(id,u?.at??.5,0):free(p)
- return {...next,port:q.port}
+ return {...next,port:q.port,z:q.z,lower:id==='fork'?q.lower:undefined}
 }

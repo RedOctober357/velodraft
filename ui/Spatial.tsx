@@ -119,7 +119,7 @@ export function Spatial(){
       <Switch label="Drivetrain & rotors" value={drive} set={driveOn}/>
       {group==='bike'&&s.bags?.some(b=>b.spec.enabled)&&<Switch label="Bags" value={bags} set={bags=>v.layers({bags})}/>}
       {group==='bike'&&s.mounts.some(m=>m.spec.enabled&&m.envelope)&&<Switch label="Water bottles" value={bottles} set={bottles=>v.layers({bottles})}/>}
-      {group==='bike'&&<Switch label="Cable routing" value={cables} set={setCables} sub="External spans only. Sketch depth is approximate."/>}
+      {group==='bike'&&<Switch label="Cable routing" value={cables} set={setCables} sub="External spans with 3D pins and service loops. Check motion in Cable routing."/>}
      </>}
      <Button onClick={()=>config(false)} kind="primary">Done</Button>
    </div>}

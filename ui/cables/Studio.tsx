@@ -10,6 +10,7 @@ import {targets} from './anchors'
 import {buildRuns,sketchStop,Stop} from './paths'
 import {convert,editPatch,Edit,Position,replaceAt,retarget,Tool} from './edit'
 import {Board} from './Board'
+import {CableMotion} from './MotionBoard'
 import './studio.css'
 
 function subTitle(q:Stop){
@@ -25,6 +26,7 @@ export function CableStudio(){
  const runs=useMemo(()=>buildRuns(scene,front,rails),[scene,front,rails])
  const [key,choose]=useState<CableKey>(()=>runs.find(r=>v.sub==='cable/'+r.key)?.key||runs.find(r=>!r.reason)?.key||'brake')
  useEffect(()=>{if(v.sub.startsWith('cable/'))v.setSub('')},[])
+ const [motion,viewMotion]=useState(false)
  const [tool,setTool]=useState<Tool>('select'),[lock,snap]=useState('')
  const [selected,select]=useState(-1),[all,showAll]=useState(false),[interior,showInside]=useState(true)
  const [focus,setFocus]=useState<{p:V}>(),[position,insert]=useState<Position>('auto')
@@ -40,7 +42,7 @@ export function CableStudio(){
  const held=s.routes.filter(r=>r.spec.enabled&&r.holds.length).length
  const canAdd=s.routes.length<64
  const placing=tool!=='select'&&tool!=='pan'
- const changeTool=(n:Tool)=>{setTool(n);snap('')}
+ const changeTool=(n:Tool)=>{if(n!=='select')viewMotion(false);setTool(n);snap('')}
  const reset=()=>{select(-1);changeTool('select');insert('auto')}
  useEffect(()=>{reset()},[key])
  useEffect(()=>{if(!current&&position==='selected')insert('auto')},[current,position])
@@ -98,6 +100,7 @@ export function CableStudio(){
        <span style={{background:item.reason?'var(--grid)':item.color}}/>{item.name}{item.line.hidden&&<EyeOff size={12}/>}
      </button>)}
     </div>
+    <Button aria-pressed={motion} kind={motion?'primary':'subtle'} onClick={()=>{changeTool('select');viewMotion(!motion)}}>{motion?'Side sketch':'3D travel'}</Button>
     <Switch label="Show cables on bike" value={v.layer.cables} set={cables=>v.layers({cables})}/>
    </div>
    <div className="cableBody">
@@ -108,7 +111,8 @@ export function CableStudio(){
          disabled={!!reason} onClick={()=>update({hidden:!line.hidden})}/>
       </div>
       {reason?<><Hint>{reason} Saved points stay in the project.</Hint><Button icon={ArrowRight} onClick={()=>jump(key==='shift'?'Drivetrain':key==='dropper'?'Seatpost':'Brakes')}>Open part settings</Button></>:<>
-       {automatic&&<p>Drag a point to change the suggested route, or start with just the endpoints.</p>}
+       {motion&&<p>Select a guide in 3D or in the list. Edit its depth or return to the side sketch to reposition it.</p>}
+       {!motion&&automatic&&<p>Drag a point to change the suggested route, or start with just the endpoints.</p>}
        {key==='power'&&active.length<2&&<p>Choose Point and place the two ends of the wire. Add more points for bends.</p>}
        {run.key==='brake'&&automatic&&doc.design.linkage?.hardware.hose&&<small>Hose endpoints follow the Suspension settings.</small>}
        <div className="runSteps">
@@ -152,6 +156,9 @@ export function CableStudio(){
           <NumberBox label="X from BB" v={q.x} min={-10000} max={10000} convert={unit} set={x=>adjust({x})}/>
           <NumberBox label="Y from BB" v={q.y} min={-10000} max={10000} convert={unit} set={y=>adjust({y})}/>
         </>:null}
+        <Switch label="Set 3D depth" value={q.z!=null} set={on=>adjust({z:on?0:undefined})}/>
+        {q.z!=null&&<><NumberBox label="Z from center" v={q.z} min={-2000} max={2000} set={z=>adjust({z})}/><small>Positive toward the drive side before steering.</small></>}
+        {q.target==='fork'&&doc.design.g.forkType==='suspension'&&<Switch label="Follow lower leg" value={!!q.lower} set={lower=>adjust({lower})}/>}
         <Switch label="Switch inside / outside" value={q.port} set={port=>adjust({port})}/>
         <small>Sketch only. No workshop mark.</small>
         {onTube?.physical&&onFrame&&<div className="runActions"><Button icon={MapPin} disabled={busy||!canAdd} onClick={()=>toHardware('guide')}>Make guide</Button>
@@ -169,6 +176,13 @@ export function CableStudio(){
        </>}
      </section>}
      {!!run.warnings.length&&!reason&&<section className="cableCard">{run.warnings.map((t,i)=><Hint warning key={i}>{t}</Hint>)}</section>}
+     {!reason&&<section className="cableCard">
+       <h3>3D travel</h3>
+       <NumberBox label="Service loop" v={line.serviceLoop??0} min={0} max={500} set={serviceLoop=>update({serviceLoop})}/>
+       <NumberBox label="Available length" v={line.available??0} min={0} max={10000} set={available=>update({available})}/>
+       <small>The loop adds length on the first outside span. Zero available skips the stock comparison. Motion samples estimate the route between guides.</small>
+       {!motion&&<Button onClick={()=>{changeTool('select');viewMotion(true)}}>Check steering and travel</Button>}
+     </section>}
      {!reason&&showControls&&<section className="cableCard">
        <NumberBox label="Cockpit sweep" unit="%" v={line.bow} min={0} max={200} step={5} set={bow=>update({bow})}/>
        <small>Adjust the bend where the line leaves the lever.</small>
@@ -181,7 +195,7 @@ export function CableStudio(){
        {held>0&&<Hint warning>{held} on hold. Review before marking.</Hint>}
      </section>
     </aside>
-    <div className="cableRight">
+    {motion?<CableMotion service={key} selected={selected} select={select}/>:<div className="cableRight">
      <div className="cableView">
       <div className="cableTools" role="toolbar" aria-label="Cable tools">
        {list.map(([k,label,Icon])=>{
@@ -203,7 +217,7 @@ export function CableStudio(){
       <div>Inside<b>{run.length?fmtU(run.length-run.outside,unit,v.prefs.digits)+' '+unit:'—'}</b></div>
       <p>Side-view estimate only. Verify cut length, steering slack and suspension clearance on the bike.</p>
      </div>
-    </div>
+    </div>}
    </div>
  </div>
 }

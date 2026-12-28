@@ -102,3 +102,24 @@
  .cableCard .btn{font-size:11px}
  .runActions .btn{padding-inline:3px}
 }
+
+.cm-tools,.cm-tools>label,.cm-legend{display:flex;align-items:center;gap:10px}
+.cm-tools{padding:11px 14px;border-bottom:1px solid var(--stroke);flex-wrap:wrap}
+.cm-tools .btn[aria-pressed=true]{background:var(--tint);color:var(--blue)}
+.cm-pin{pointer-events:all;cursor:pointer}
+.cm-pin:hover circle{fill:#cc3e06}
+.cm-preview{position:relative;min-height:190px;flex:1}
+.cm-legend{position:absolute;top:12px;left:12px;border:1px solid var(--stroke);border-radius:8px;color:var(--muted);background:var(--base);padding:6px 11px;pointer-events:none;font-size:11px;gap:6px}
+.cm-legend b{background:#f26619;border-radius:8px;height:9px;width:9px}
+.cm-legend b+b{background:#3674bc}
+.cm-pose{border-top:1px solid var(--stroke);border-bottom:none;gap:12px;font-size:12px}
+.cm-pose>label:not(.numeric,.selectfield){flex:1;min-width:205px}
+.cm-pose label b{white-space:nowrap;min-width:55px}
+.cm-pose .numeric{flex:none;width:148px}
+.cm-pose .selectfield{flex:none;width:122px}
+.cm-pose input[type=range]{flex:1;width:75px;accent-color:var(--blue)}
+.cableMotion .cableFooter{flex-wrap:wrap;gap:15px}
+.cableMotion .cableFooter p{flex:1;min-width:180px}
+.cableFooter b.cm-short{color:var(--error)}
+.cableMotion .cableView{overflow:auto}
+@container (max-width:1020px){.cableMotion .cableFooter{gap:10px}.cableMotion .cableFooter p{flex-basis:100%;max-width:none;border:none;padding:0}}
