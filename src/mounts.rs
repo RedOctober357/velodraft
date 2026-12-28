@@ -8,6 +8,9 @@ use serde::{Serialize,Deserialize};
 #[serde(rename_all="camelCase",default,deny_unknown_fields)]
 pub struct Mount {
     pub tube:String,
+    /// Fork blades only. Zero faces outboard, positive turns toward the front.
+    #[serde(skip_serializing_if="zero")]
+    pub azimuth:f64,
     #[serde(skip_serializing_if="Load::bottle")]
     pub load:Load,
     #[serde(skip_serializing_if="plain")]
@@ -44,11 +47,12 @@ fn direct(n:&u8)->bool{*n==0}
 impl Load {fn bottle(&self)->bool{*self==Self::Bottle}}
 impl Default for Mount {
     fn default()->Self{
-        Self{tube:"dt".into(),load:Load::Bottle,mockup:false,slide:0.,rail:0,grams:0.,enabled:true,from_b:false,below:false,offset:200.,pitch:64.,count:2,
+        Self{tube:"dt".into(),azimuth:0.,load:Load::Bottle,mockup:false,slide:0.,rail:0,grams:0.,enabled:true,from_b:false,below:false,offset:200.,pitch:64.,count:2,
             diameter:9.,height:2.,flush:false,cargo:true,length:210.,width:74.,base:45.,lift:14.,reverse:false,extract:0.}
     }
 }
 impl Mount {
+    pub fn is_fork(&self)->bool{matches!(self.tube.as_str(),"fb"|"fbL")}
     pub fn installed(&self)->bool{self.enabled&&!self.mockup}
     pub fn has_accessory_fields(&self)->bool{self.mockup||self.load!=Load::Bottle||self.rail!=0||self.grams!=0.||self.tube=="brace"}
     pub fn load_grams(&self)->f64 {
@@ -62,7 +66,15 @@ impl Mount {
         let travel=match self.rail{0=>0.,2=>54.,3=>118.,4=>201.,_=>return Err("Choose direct mounting or a B-RAD 2, 3 or 4.".into())};
         if !(-travel..=travel).contains(&self.slide){return Err("Check accessory travel on the selected base.".into())}
         if !(0.0..=100000.).contains(&self.grams){return Err("Enter a load weight up to 100000 g.".into())}
-        if !matches!(self.tube.as_str(),"tt"|"dt"|"st"|"brace")&&!crate::extra::valid_id(&self.tube){return Err("Choose an active front triangle tube for the boss row.".into())}
+        if self.is_fork(){
+            if self.cargo||self.mockup||self.below||self.rail!=0||self.load!=Load::Bottle {
+                return Err("Use a bare boss row on a custom fork blade. Place the fork bag in Bags.".into())
+            }
+            if !(-90.0..=90.).contains(&self.azimuth){return Err("Set fork bosses between 90° rearward and 90° forward.".into())}
+        }else{
+            if self.azimuth!=0.{return Err("Only fork blade bosses use an outboard angle.".into())}
+            if !matches!(self.tube.as_str(),"tt"|"dt"|"st"|"brace")&&!crate::extra::valid_id(&self.tube){return Err("Choose an active frame tube or custom fork blade for the boss row.".into())}
+        }
         if !(1..=8).contains(&self.count){return Err("Use 1 to 8 bosses per row.".into())}
         for (name,n,min,max) in [
             ("position",self.offset,0.,10000.),("pitch",self.pitch,1.,1000.),("boss diameter",self.diameter,1.,100.),
@@ -89,6 +101,7 @@ pub fn validate(d:&Design)->Result<(),String>{
     if rows.len()>24{return Err("Use at most 24 boss rows.".into())}
     for row in rows{
         row.validate()?;
+        if row.is_fork()&&d.fork_build.is_none(){return Err("Remove blade bosses in Cargo before switching to a purchased fork. Only a custom rigid fork can carry fabrication marks.".into())}
         if crate::extra::valid_id(&row.tube)&&!crate::extra::active(d,&row.tube){return Err(format!("Move the {} boss rows in Cargo before removing that tube.",row.tube.to_uppercase()))}
         if row.tube=="brace"&&!d.g.brace{return Err("Move the cross brace boss rows in Cargo before removing that tube.".into())}
     }
@@ -97,6 +110,9 @@ pub fn validate(d:&Design)->Result<(),String>{
 #[derive(Serialize,Clone,Debug)]
 #[serde(rename_all="camelCase")]
 pub struct Boss{
+    /// Spacer above a uniform boss to level a straight, tapered blade row.
+    #[serde(skip_serializing_if="zero")]
+    pub shim:f64,
     pub number:usize,pub a:f64,pub b:f64,pub skin:V,pub axis:V,pub normal:V,pub wall:f64,
 }
 #[derive(Serialize,Clone,Debug)]
@@ -112,7 +128,7 @@ pub struct Plan{
     pub proposed:Vec<Boss>,
     pub gap:Option<f64>,pub nearest:String,pub stop:Option<f64>,pub holds:Vec<String>,
 }
-fn mark(d:&Design,m:&Member,spec:&Mount,a:f64,number:usize)->(Boss,f64){
+pub(crate) fn mark(d:&Design,m:&Member,spec:&Mount,a:f64,number:usize)->(Boss,f64){
     let s=&m.stations;
     let i=s.partition_point(|p|p.d<a).clamp(1,s.len()-1);
     let (p,q)=(&s[i-1],&s[i]);
@@ -126,11 +142,19 @@ fn mark(d:&Design,m:&Member,spec:&Mount,a:f64,number:usize)->(Boss,f64){
         point=b.center+radius;
         axis=spin.cross(radius).norm();
     }
-    let normal=axis.perp().norm()*if spec.below{-1.}else{1.};
-    let skin=point+normal*(lerp(p.h,q.h,f)*0.5);
-    let wall=d.tubes[&m.id].gauge_at(a,m.length,m.stock_plan.zone_a,m.stock_plan.zone_b);
+    let (normal,radius)=if spec.is_fork(){
+        // The pair shares a profile, but each blade has its own tangent.
+        // Intersect the actual elliptical or formed skin along the hole ray.
+        let stripe=crate::fork::stripe(&spec.tube,axis,d.g.head_angle).unwrap();
+        let c=-sin(spec.azimuth);
+        let s=if spec.tube=="fb"{cos(spec.azimuth)}else{-cos(spec.azimuth)};
+        (stripe*c+axis.cross(stripe)*s,m.section_at(a).edge(c,s).0)
+    }else{(axis.perp().norm()*if spec.below{-1.}else{1.},lerp(p.h,q.h,f)*0.5)};
+    let skin=point+normal*radius;
+    let profile=if spec.is_fork(){"fb"}else{&m.id};
+    let wall=d.tubes[profile].gauge_at(a,m.length,m.stock_plan.zone_a,m.stock_plan.zone_b);
     let limit=lerp(p.h,q.h,f).min(lerp(p.w,q.w,f));
-    (Boss{number,a,b:m.length-a,skin,axis,normal,wall},limit)
+    (Boss{shim:0.,number,a,b:m.length-a,skin,axis,normal,wall},limit)
 }
 /// A carrier can slide past a weld but the boss on the tube stays put.
 /// Test the actual face against the receiver's attached members. Use the
@@ -183,6 +207,16 @@ fn plan(d:&Design,out:&Solved,spec:Mount)->Plan{
             if a-half<m.stock_plan.deep_a||m.length-a-half<m.stock_plan.deep_b{
                 holds.push(format!("Mark {} reaches an end cut.",j+1));
             }
+            if spec.is_fork(){
+                if let Some(f)=&d.fork_build{
+                    if f.kind==crate::fork::Kind::Socket&&a+half>m.length-f.insertion{
+                        holds.push(format!("Mark {} enters the crown socket.",j+1))
+                    }
+                    if f.kind==crate::fork::Kind::Segmented&&a+half>m.length-f.cap-d.tubes["fc"].h.max(d.tubes["fc"].w)/2.{
+                        holds.push(format!("Mark {} reaches the crown tube.",j+1))
+                    }
+                }
+            }
             if m.bends.iter().any(|b|a+half>b.run&&a-half<b.run+b.arc){
                 holds.push(format!("Mark {} reaches a bend.",j+1));
             }
@@ -201,7 +235,18 @@ fn plan(d:&Design,out:&Solved,spec:Mount)->Plan{
         }
         if marks.len()==spec.count{
             let first=&marks[0];
-            if marks.iter().any(|b|b.axis.dot(first.axis)<0.99999||((b.skin-first.skin).dot(first.normal)).abs()>0.5){
+            let same_axis=marks.iter().all(|b|b.axis.dot(first.axis)>0.99999&&b.normal.dot(first.normal)>0.99999);
+            let straight=!m.bends.iter().any(|b|{
+                let last=marks.last().unwrap().a;
+                first.a.max(last)>b.run&&first.a.min(last)<b.run+b.arc
+            });
+            if spec.is_fork()&&same_axis&&straight {
+                // A constant boss height follows the taper. Solve required
+                // spacers to a plane through the proudest installed face.
+                let n=first.normal;
+                let plane=marks.iter().map(|b|b.skin.dot(n)).fold(f64::NEG_INFINITY,f64::max);
+                for b in &mut marks{b.shim=(plane-b.skin.dot(n)).max(0.)}
+            }else if !same_axis||spec.is_fork()&&!straight||marks.iter().any(|b|((b.skin-first.skin).dot(first.normal)).abs()>0.5){
                 holds.push("Faces are not coplanar. Check taper or a bend between marks.".into());
             }
             if spec.cargo{
@@ -298,7 +343,7 @@ fn clearance(d:&Design,out:&Solved,rows:&[Plan],id:usize,previews:bool)->(Option
                     check(&format!("Row {} removal",i+1),env.other(&exit));
                 }
             }
-            if other.spec.mockup{continue}
+            if other.spec.mockup||other.spec.is_fork(){continue}
             // The attachment's own hardware is allowed inside its lift.
             if row.spec.mockup&&!other.spec.cargo&&row.spec.tube==other.spec.tube&&row.spec.below==other.spec.below
                 &&other.holds.is_empty()&&other.spec.count==other.marks.len()&&same_marks(&row.marks,&other.marks){continue}
@@ -354,6 +399,9 @@ pub fn evaluate(d:&Design,out:&mut Solved){
         count+=p.marks.len();
         let row=i+1;
         for msg in &p.holds{out.flag("error","parts","mounts",format!("Boss row {row} · {msg}"))}
+        if p.spec.is_fork()&&p.marks.iter().any(|m|m.shim>0.01){
+            out.flag("warning","parts","mounts",format!("Boss row {row} · Tapered fork blade. Check the individual spacers on the boss sheet and verify plate seating and bolt engagement."))
+        }
         if let Some(dist)=p.gap{
             if dist<0.01{out.flag("warning","parts","mounts",format!("Row {row} · Cargo envelope reaches {} in side view.",p.nearest))}
             else if dist<d.g.min_gap{out.flag("warning","parts","mounts",format!("Row {row} · Only {dist:.1} mm to {} in side view.",p.nearest))}

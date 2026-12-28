@@ -648,9 +648,9 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     if s.mounts.iter().any(|r|r.spec.installed()&&r.spec.cargo&&available(s,g,&r.spec.tube)){
         add("cargo","Mounted cargo",other,guess(load,"Entered loads plus selected B-RAD hardware or stock pump. Excludes unweighed bottles and cages."))
     }
-    let bags=crate::bags::grams(d);
+    let bags=s.bags.iter().map(|b|b.total_grams).sum::<f64>();
     if d.bags.iter().any(|b|b.enabled) {
-        add("bags","Bags",other,guess(bags,"Entered weights for enabled bags. Excludes unweighed contents."))
+        add("bags","Bags",other,guess(bags,"Entered weight per bag or fabric estimate from panels, gusset and reinforcement. Includes both fork bags when paired. Excludes unweighed hardware and contents."))
     }
     add("extras", "Other components", other, guess(0., "Cages, inserts, tools or other extras"));
 

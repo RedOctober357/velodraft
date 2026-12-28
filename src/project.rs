@@ -123,7 +123,7 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=12)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
+    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=13)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
     if raw["version"]==11 && !raw["setups"].is_object(){return Err("Missing the riding setups in this v11 drawing.".into())}
     if raw["version"]==10 && !(raw["design"]["g"]["stemReach"].as_f64().is_some_and(|n|n>0.)
         &&raw["design"]["g"]["stemStack"].is_number()){
@@ -228,6 +228,10 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     crate::setups::check(&doc)?;
     check_drawing(&doc["drawing"])?;
     crate::reference_mesh::verify(&doc["drawing"])?;
+    verify_bag_images(&doc["drawing"])?;
+    if doc["drawing"].get("bagAssets").and_then(Value::as_object).is_some_and(|a|!a.is_empty()) {
+        doc["version"]=json!(13);
+    }
     Ok(doc)
 }
 /// A mode change captures the old measurements at solver precision. Patch
@@ -506,6 +510,31 @@ pub fn brief(doc:&Value)->Result<Value,String>{
 
 
 
+// Bag artwork is local to the drawing, separate from the shareable bag
+// definitions. Imports are baked to PNG so a project can never load a remote
+// resource or an SVG document as an embedded image.
+pub(crate) fn verify_bag_images(drawing:&Value)->Result<(),String>{
+    use base64::{Engine,engine::general_purpose::STANDARD};
+    let Some(field)=drawing.get("bagAssets") else{return Ok(())};
+    let assets=field.as_object().ok_or("Invalid collection of bag prints.")?;
+    if assets.len()>12 || assets.values().map(|v|v.as_str().map_or(0,str::len)).sum::<usize>()>24*1024*1024 {
+        return Err("The bag artwork is too large. Use fewer prints or smaller images.".into())
+    }
+    for (id,data) in assets{
+        if !crate::bags::valid_asset(id){
+            return Err("Invalid bag print reference.".into())
+        }
+        let encoded=data.as_str().and_then(|s|s.strip_prefix("data:image/png;base64,"))
+            .filter(|s|s.len()<=8*1024*1024).ok_or("Check the embedded bag artwork size and type.")?;
+        let image=STANDARD.decode(encoded).map_err(|_|"Cannot read a bag print.")?;
+        if image.len()<45 || !image.starts_with(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR")
+            || !image.ends_with(b"\0\0\0\0IEND\xaeB\x60\x82")
+            || [16,20].into_iter().any(|i|!(1..=2048).contains(&u32::from_be_bytes(image[i..i+4].try_into().unwrap()))){
+            return Err("A bag print needs a valid PNG up to 2048 pixels per side.".into())
+        }
+    }
+    Ok(())
+}
 fn check_drawing(drawing:&Value)->Result<(),String>{
     let marks=drawing["marks"].as_array().ok_or("Check drawing markups.")?;
     if marks.len()>5000{return Err("This drawing contains more than 5000 markups.".into())}
