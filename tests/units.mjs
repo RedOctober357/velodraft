@@ -162,6 +162,34 @@ try{
  await p.locator('.bendtable').waitFor()
  assert.equal(await p.locator('.bendtable tbody tr').first().locator('td').nth(2).innerText(),'3.15')
  await ui.shot('stays-in')
+
+ // Both entry points share a single precision. Preserve an existing preference
+ // on upgrade. Ignore stale or malformed values before any number is drawn.
+ memory.solveDelay=0
+ memory.launch={doc:await call('new',{bike:'trail',patch:{g:{reach:445.1346732}}}),path:''}
+ const drawingDigits=field(inspector,'Decimal places')
+ for(const [saved,expected] of [[1,1],[3,3],[4,4],['4',2],[null,2],[-1,2],[7,2]]){
+   memory.prefs={digits:saved,unit:'in'}
+   await ui.load()
+   await button(rail,'Drawing').click()
+   assert.equal(await drawingDigits.inputValue(),String(expected))
+ }
+ const raw=await save()
+ const solved=await call('solve',{design:raw.design})
+ for(const name of ['Millimeters','Inches']){
+   await flip(inspector,name)
+   for(let d=0;d<=4;d++){
+     await drawingDigits.selectOption(String(d))
+     const labels=await p.locator('#design-svg text').allTextContents()
+     const reach=(solved.m.reach/(name==='Inches'?25.4:1)).toFixed(d)
+     assert.ok(labels.includes(reach),reach+' missing from '+labels.join(' '))
+     await fits(inspector)
+     await p.keyboard.press('Control+,')
+     assert.equal(await places.inputValue(),String(d))
+     await button(prefs,'Done').click()
+   }
+ }
+ assert.deepEqual((await save()).design,raw.design)
  assert.deepEqual(ui.errors,[])
  console.log('PASS 0–4 decimals, remembered length units, suffixes, fractions, precise non-mutating toggles on tubes, presets, custom bags and zippers')
 }finally{await ui.close()}

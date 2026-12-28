@@ -6,7 +6,7 @@
 
 ![Adjusting a mid tube between the seat and down tubes](images/extra-tubes.png)
 
-Open **Klunker practice** with Ctrl+K for a finished example. Change X1 and watch X2 follow its receiver. Download the two-page cut list and joint map in either paper size. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Klunker-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Klunker-practice-A4.pdf)
+Open **Klunker practice** with Ctrl+K for a finished example. Change X1 and watch X2 follow its receiver. Download the two-page cut list and joint map in either paper size. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Klunker-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Klunker-practice-A4.pdf)
 
 ## Try a Klunker-style frame
 

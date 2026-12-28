@@ -5,6 +5,22 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.3.0 · Custom bags, maker drawings and inch measurements
+
+2026-12-28 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.3.0) · [Source changes from v1.2.0](https://github.com/RedOctober357/velodraft/compare/v1.2.0...v1.3.0)
+
+- Draw frame bags point by point with straight sides, rounded corners or freeform curves. Shape handlebar bags from the front. Fit fork bags to one or both legs. Inspect depth, volume and clearances in 3D.
+- Add up to 16 zippers per bag. Choose the panel, click both ends, drag the opening or reverse its pull. Review warnings for edges and overlaps.
+- Choose fabrics for panels, gussets and patches. Add a local image or pattern, estimate fabric weight or enter a finished weight. Save reusable copies in My bags.
+- Try hook-and-loop, webbing, lacing, bolts and cages. Reuse suitable mounts or choose Insert Bottle Bosses to add a row on a frame member or custom rigid fork blade.
+- Send the maker a dimensioned PDF, full-size fit template, DXF, SVG, STEP, STL or GLB. Pick the contents of a ZIP and decide whether to include artwork, notes and bike context. Add bag sheets to a workshop packet.
+- Switch mm and inches in the inspector or measuring tools. Set 0–4 decimal places in Settings or Drawing. Lengths accept fractions and explicit units. Maker PDFs can use separate units and precision.
+- Open Bag designer practice with Ctrl+K. Connected AI assistants can edit panel shapes, zippers, materials and attachments, then preview boss placement. Live sharing excludes embedded fabric prints.
+
+**At the bench**
+
+Check the 100 mm bar on the full-size paper template. Outlines describe finished panels without seam allowances. Verify the real bike, attachments and moving clearances. Save a separate copy before using new features if you need an older editor.
+
 ## v1.2.0 · Frame layouts, bikepacking gear and SolidCraft export
 
 2026-12-28 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.2.0) · [Source changes from v1.1.2](https://github.com/RedOctober357/velodraft/compare/v1.1.2...v1.2.0)

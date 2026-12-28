@@ -1,6 +1,6 @@
 # Coverage and workshop checks
 
-[1.2.0 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[1.3.0 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 **In 1.1** · The [frame lock](frame-setups.md) preserves the welded frame under supported equipment edits. [Rear hardware](rear-hardware.md#inspect-the-junction) offers 26 dropout and 16 yoke presets with illustrated views, measured interfaces and 29 matched insert pairs on seven conventional bodies plus family-specific fittings. The model inspector shows the stays, both dropout sides and the insert separately. Reference envelopes, catalog silhouettes and estimated offsets need physical checks. The [Shop floor](shop-floor.md) animation is for resolved rigid stock moves between supported straight-tube passes. The phone viewer shows one fixed setup. It cannot detect future edits on another PC.
 
@@ -30,7 +30,7 @@ Hardtails support [measured contacts](custom-hardware.md) from numeric input, a 
 - The 3D inspection view uses modeled tube paths with schematic components. These are fit and assembly aids. [Moving rear assemblies](suspension.md) use planar mechanisms with lateral hardware envelopes. [STEP export](solidcraft.md) includes fixed tubing and custom fork members, with optional bores and joint trims. STEP excludes purchased components, moving arms, hardware, reliefs and parametric history. [GLB](solidcraft.md#choose-a-format) saves selected mesh parts at one pose.
 - [Extra tubes](extra-tubes.md) attach in the center plane to eligible frame members. The legacy importer recognizes straight seat-to-down tube links with known station and diameter fields. Recreate unsupported connections and bends manually.
 - [Bottle and cargo placement](cargo.md) uses projected load and removal envelopes. It cannot verify three-dimensional hand access, cage flexibility, rail slot reach or weld strength. Held rows retain diagnostic values. Their pitch strips, DXF drill crosses and wrap marks are omitted.
-- [Bags](cargo.md#strap-mounted-bags) use outer dimensions and approximated straps. Sampled travel checks cannot certify the loaded shape or steering clearance. Explicitly entered bag and load weights contribute to estimates.
+- [Custom bags](bag-designer.md) use finished panel outlines, depth and approximate attachment paths. Zippers are references. The app does not calculate seam allowances, fabric stretch or attachment strength. Sampled travel checks cannot certify the loaded shape or steering clearance. Explicitly entered bag and load weights contribute to estimates.
 - [Derive stay bends](derive-stays.md) searches a limited set of bend layouts for a hardtail. Check misses, end cuts, real die geometry and stock before adopting a trial.
 - Wheel spoke, gearing and rider estimates require verified inputs. The tire envelope smooths over individual knobs. Chainring and crank checks use simplified swept envelopes. Verify runout, steering, flex and dynamic travel separately.
 
