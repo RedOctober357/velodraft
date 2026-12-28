@@ -49,7 +49,8 @@ export function develop(scene:Scene,pats:Pattern[],id:string):Development{
  s.mounts.forEach(({spec,marks:row,holds},i)=>{
     if(!spec.enabled||spec.mockup||spec.tube!==id)return
     if(!row.length){omitted.push('M'+(i+1)+' · '+(holds[0]||'No boss locations.'));return}
-    row.forEach(q=>place('M'+(i+1)+'.'+q.number,'Bottle / cargo boss',q.a,spec.below?180:0,holds))
+    const cw=spec.tube==='fb'?90+(spec.azimuth??0):spec.tube==='fbL'?270-(spec.azimuth??0):spec.below?180:0
+    row.forEach(q=>place('M'+(i+1)+'.'+q.number,'Bottle / cargo boss',q.a,cw,holds))
  })
  s.routes.forEach(({spec,mark,holds},i)=>{
     if(!spec.enabled||spec.tube!==id)return

@@ -226,7 +226,7 @@ export function StockPlanner(){
  const print=()=>{v.setSub('Rack');v.setModal('export')}
  const done=()=>draft?write(undefined):v.dismiss()
  const shared=plan.needs.filter(r=>!r.single&&!r.assigned&&!r.blocked)
- return <ModalBox tag="Frame fabrication   /   mm" title="Stock planner" extra="rackModal" close={done} wide foot={<>
+ return <ModalBox units tag="Frame fabrication   /   mm" title="Stock planner" extra="rackModal" close={done} wide foot={<>
    {draft?<Button icon={ArrowLeft} onClick={done}>Cancel edit</Button>:<Button icon={Undo} disabled={!v.canUndo} onClick={v.undo}>Undo drawing</Button>}
    <span className="grow"/><Button icon={FileSpreadsheet} disabled={!ready||!!draft} onClick={()=>exportCsv().catch(v.problem)}>Stock CSV</Button>
    <Button kind="primary" icon={Printer} disabled={!ready||!!draft} onClick={print}>Stock PDF</Button>

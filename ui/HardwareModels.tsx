@@ -84,7 +84,7 @@ export function ModelManager(){
  const edit=(patch:Partial<PartModel>)=>{change(list.map((q,j)=>i===j?{...q,...patch}:q));ask(false)}
  const scene=useMemo(()=>({doc,s}),[doc,s])
  const apply=async()=>{if(original!==v.doc)return;await v.draw({models:list});v.dismiss()}
- return <ModalBox wide extra="axleDialog modelManager" title="Placed hardware" tag="Visual references  /  millimeters" foot={<>
+ return <ModalBox units wide extra="axleDialog modelManager" title="Placed hardware" tag="Visual references" foot={<>
    {original!==doc?<Hint warning>The design changed. Reopen this view.</Hint>:<span className="minor">Edits here only reposition the reference. Use Hardware fit to move a stay.</span>}
    <span className="grow"/>
    <Button kind="quiet" onClick={v.dismiss}>Cancel</Button>

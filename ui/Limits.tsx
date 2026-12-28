@@ -44,7 +44,7 @@ export function Limits(){
  }
  const current=q?.rings.find(r=>r.teeth===g.ring)
  const best=q?.rings.filter(r=>r.gap>=q.target).at(-1)
- return <ModalBox wide extra="limitModal" title="Compare sizes" tag="Fixed frame · read only" foot={<>
+ return <ModalBox units wide extra="limitModal" title="Compare sizes" tag="Fixed frame · read only" foot={<>
    <Button icon={RotateCcw} onClick={()=>update(initial)}>Reset</Button>
    <span className="grow"/>
    <Button icon={Download} onClick={csvOut} disabled={!q||hold}>Save CSV</Button>

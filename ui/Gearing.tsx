@@ -26,7 +26,7 @@ export function GearDialog(){
    await v.geo(changes);v.dismiss()
  }
  const invalid=!Number.isInteger(ring)||ring<5||!Number.isInteger(cog)||cog<5||move&&!moveOK
- return <ModalBox wide extra="gearDialog" title={geared?'Gear chart & cadence':'Gearing & axle position'} tag={geared?g.gearCount+' speed · '+g.freehub:belt?'Single ratio · belt':'Single speed · chain'} foot={<>
+ return <ModalBox units wide extra="gearDialog" title={geared?'Gear chart & cadence':'Gearing & axle position'} tag={geared?g.gearCount+' speed · '+g.freehub:belt?'Single ratio · belt':'Single speed · chain'} foot={<>
    <span className="minor">{ring}T × {cog}T · {fmt(a.ratio,3)} : 1 {move&&moveOK?' · rear center '+fmt(target)+' mm':''}</span><span className="grow"/>
    <Button onClick={v.dismiss}>Cancel</Button>
    <Button icon={Check} kind="primary" onClick={accept} disabled={invalid}>{move?'Apply gear and rear center':'Apply gear'}</Button></>}>

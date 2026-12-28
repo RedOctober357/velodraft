@@ -1,0 +1,137 @@
+import React,{useRef,useState} from 'react'
+import {Plus,Trash2} from 'lucide-react'
+import {Button,IconButton,Hint,NumberBox,Select,Segment} from '../Controls'
+import {errorText,rpc} from '../bridge'
+import {compactU,clamp} from '../math'
+import {useV} from '../studio'
+import type {Scene,Mount} from '../types'
+import type {Attachment,Bag,Fastener} from '../bagModel'
+import {face,mountEnds,mountFaces} from '../mountModel'
+import {Tint} from './Appearance'
+import './details.css'
+
+export const fastening:Record<Fastener,string>={
+ wrap:'Hook-and-loop wrap',lace:'Paracord lacing',webbing:'Webbing strap',bolts:'Bottle bosses',cage:'Cargo cage'
+}
+const bolted=(k:Fastener)=>k==='bolts'||k==='cage'
+type Props={scene:Scene,i:number,q:Bag,update:(p:Partial<Bag>)=>void,mounts:Mount[],setMounts:(n:Mount[])=>void,ready:boolean}
+type Insert={patch:{mounts:Mount[]},added:number,reused:number,rows:number[]}
+const hostName:Record<string,string>={tt:'Top tube',dt:'Down tube',st:'Seat tube',brace:'Cross brace',bar:'Handlebar',post:'Seatpost',saddle:'Saddle rails',fork:'Fork blade'}
+const label=(tube:string)=>hostName[tube]??tube.toUpperCase()
+const fast=(kind:Fastener,a:Attachment)=>{
+ const hard=bolted(kind)
+ return {...a,kind,count:kind==='lace'?5:kind==='cage'?3:kind==='bolts'?2:1,
+    width:kind==='lace'?3:kind==='webbing'?20:kind==='cage'?66:kind==='bolts'?26:16,
+    pitch:hard?64:kind==='lace'?32:80,offset:0}
+}
+export function Attachments({scene,i,q,update,mounts,setMounts,ready}:Props){
+ const {prefs}=useV(),{s,doc:{design:d}}=scene,g=d.g,plan=s.bags[i]
+ const [selected,choose]=useState(0),[next,method]=useState<Fastener>('wrap')
+ const [note,say]=useState(''),[failure,warn]=useState(''),[busy,lock]=useState(false)
+ const current=useRef({q,mounts});current.current={q,mounts}
+ const alive=useRef<HTMLDivElement>(null)
+ const fork=q.kind==='fork',bar=q.kind==='bar'||q.kind==='handlebar',seat=q.kind==='saddle'
+ const frame=!seat&&!bar&&!fork
+ const kinds=Object.entries(fastening).filter(([v])=>frame||fork||!bolted(v as Fastener)) as [Fastener,string][]
+ const hosts=bar?['bar']:fork?['fork']:seat?['saddle','post']:[
+   ...(g.topPresent?['tt']:[]),...(g.downPresent?['dt']:[]),'st',...(g.brace?['brace']:[]),...(d.extraTubes??[]).map(t=>t.id)
+ ]
+ const placements=plan?.ties??[]
+ const automatic=q.attachments===undefined
+ const auto=[...new Map(placements.map(t=>[t.row,t.spec])).values()]
+ const rows=q.attachments??auto
+ const index=Math.max(0,Math.min(selected,rows.length-1)),a=rows[index]
+ const hard=a&&bolted(a.kind)
+ const station=(tube:string)=>{
+   const sample=auto.find(t=>t.tube===tube)
+   if(sample)return sample.at
+   if(tube==='bar')return -70
+   if(tube==='fork')return 95
+   if(tube==='post')return 35
+   if(tube==='saddle')return 0
+   return Math.round((s.tubes[tube]?.length??400)*.32)
+ }
+ const fresh=(kind:Fastener):Attachment=>{
+   const host=frame&&bolted(kind)&&q.kind!=='top'&&hosts.includes('dt')?'dt':hosts[0]
+   const below=host==='st'||host==='tt'&&q.kind!=='top'
+   let at=station(host)
+   if(fork&&bolted(kind))at=Math.max(35,Math.round((at-16)/5)*5)
+   const last=rows.filter(b=>b.tube===host&&!bolted(b.kind)).at(-1)
+   if(last&&!bolted(kind)){
+     const value=last.at+last.count*last.pitch
+     if(value<(s.tubes[host]?.length??(bar?g.barWidth/2:380))-20)at=value
+   }
+   return fast(kind,{kind,tube:host,below,at,width:16,count:1,pitch:64,color:'#263443'})
+ }
+ const reset=()=>{warn('');say('')}
+ const replace=(attachments:Attachment[]|undefined,at=0)=>{reset();choose(at);update({attachments})}
+ const set=(p:Partial<Attachment>)=>replace(rows.map((b,k)=>index===k?{...b,...p}:b),index)
+ const tube=a?.tube??'',hand=q.side==='left'?'fbL':'fb'
+ const target=fork?hand:tube
+ const choices=mounts.flatMap((m,j)=>{
+    if(!m.enabled||m.mockup||m.cargo||m.tube!==target||!s.mounts[j]||s.mounts[j].holds.length)return []
+    const marks=s.mounts[j].marks
+    if(!marks.length||fork&&Math.abs((m.azimuth??0)-(q.angle??0))>.01)return []
+    const first=Math.min(...marks.map(b=>b.a))
+    return [{j,m,first,label:'Row '+(j+1)+' · '+face(m)+' · '+m.count+' × '+compactU(m.pitch,prefs.unit)+' '+prefs.unit}]
+ })
+ const statuses=[...new Set(placements.filter(t=>t.row===index+1).map(t=>t.status))]
+ const linked=statuses.length>0&&statuses.every(s=>s.startsWith('Boss row '))
+ const insert=async()=>{
+   if(!ready||busy)return
+   lock(true);reset()
+   try{
+     const result=await rpc<Insert>('insert_bag_bosses',{design:d,bag:i+1,attachment:index+1})
+     if(!alive.current)return
+     if(current.current.q!==q||current.current.mounts!==mounts){warn('The layout changed. Check the centers and try again.');return}
+     if(result.added)setMounts(result.patch.mounts)
+     say([result.added?result.added+' bosses staged':'',result.reused?result.reused+' existing rows reused':''].filter(Boolean).join(' · ')+'. Apply to keep the changes.')
+   }catch(e){warn(errorText(e))}finally{lock(false)}
+ }
+ const ref=bar?'From bar center. Positive is the rider’s right, on the left of this drawing.':fork?d.forkBuild?'From blade A at the tip, along the blade toward the crown.':'Above the axle, measured parallel to the steering axis.':
+    tube==='post'?'Down from the seatpost head.':tube==='saddle'?'Behind the rail clamp.':'From A · '+mountEnds(tube as Mount['tube'])[0]+' toward '+mountEnds(tube as Mount['tube'])[1].toLowerCase()+'.'
+ const faces=frame&&a?mountFaces({tube:tube as Mount['tube']} as Mount):[]
+ const mm={convert:prefs.unit}
+ return <div className="bagFast" ref={alive}>
+   <div className="bagGroupHead">{automatic?'Suggested attachments':'Attachment groups'}</div>
+   <div className="bagAttachAdd">
+     <Select aria="New attachment" value={next} options={kinds} set={n=>method(n as Fastener)}/>
+     <Button icon={Plus} disabled={rows.length>=32||!ready||busy} onClick={()=>replace([...rows,fresh(next)],rows.length)}>Add</Button>
+   </div>
+   <p className="bagGuide">Up to 256 attachment positions across all bags. Paired fork bags count both sides.</p>
+   {automatic&&<p className="bagGuide">Edit a suggestion to set its position. Add another group to mix attachment types.</p>}
+   {!!rows.length&&<div className="bagAttachAdd">
+     <Select aria="Attachment group" value={String(index)} set={v=>{reset();choose(+v)}} options={rows.map((t,j)=>[String(j),(j+1)+' · '+label(t.tube)+' · '+t.count+' × '+fastening[t.kind]] as const)}/>
+     <IconButton icon={Trash2} title="Remove attachment group" disabled={busy} onClick={()=>replace(rows.filter((_,k)=>k!==index),Math.max(0,index-1))}/>
+   </div>}
+   {a&&<div key={index} className="bagFieldGroup">
+     <Select inline label="Method" value={a.kind} set={v=>set(fast(v as Fastener,a))} options={kinds}/>
+     {hosts.length>1&&<Select inline label="Support" value={tube} set={tube=>set({tube,at:station(tube),below:tube==='st'||tube==='tt'&&q.kind!=='top'})}
+       options={[...new Set([tube,...hosts])].map(h=>[h,label(h)+(hosts.includes(h)?'':' · absent')] as const)}/>}
+     {frame&&<Segment label="Tube face" value={a.below?'bottom':'top'} options={[[ 'top',faces[0]],['bottom',faces[1]]]} onChange={v=>set({below:v==='bottom'})}/>}
+     {hard&&!!choices.length&&<Select label="Use existing bosses" value="" options={[[ '','Choose a row…'],...choices.map(c=>[String(c.j),c.label] as const)]}
+        set={v=>{const c=choices.find(c=>String(c.j)===v);if(c)set({at:c.first,count:c.m.count,pitch:c.m.pitch,below:c.m.below})}}/>}
+     {hard&&<>
+       <p className="bagGuide">{a.count>1?'Mount span '+compactU((a.count-1)*a.pitch,prefs.unit)+' '+prefs.unit+' · ':''}{statuses.join(' · ')||'Check placement'}</p>
+       {fork&&!d.forkBuild?<Hint>Measured reference only. Use approved mounts on purchased forks.</Hint>:
+        linked?<p className="bagGuide">Using installed centers. Edit or remove physical bosses in Cargo.</p>:scene.doc.setups?.locked?<Hint>Unlock the frame to insert physical bosses.</Hint>:<>
+          <Button kind="primary" disabled={!ready||busy||!q.enabled} onClick={insert}>Insert Bottle Bosses</Button>
+          <p className="bagGuide">Only this action stages drilling marks{fork&&q.side==='both'?' on both blades':''}. Moving a bag later leaves its bosses in place.</p>
+        </>}
+     </>}
+     <NumberBox label="First position" v={a.at} min={bar?-10000:0} max={10000} set={at=>set({at})} {...mm}/>
+     <p className="bagGuide">{ref}</p>
+     <NumberBox label={hard?'Bolts':a.kind==='lace'?'Loops':'Straps'} unit="" v={a.count} min={1} max={hard?8:32} digits={0} set={n=>set({count:clamp(Math.round(n),1,hard?8:32),pitch:a.pitch||64})}/>
+     {a.count>1&&<NumberBox label={hard?'Bolt pitch':'Spacing'} v={a.pitch} min={1} max={1000} set={pitch=>set({pitch})} {...mm}/>}
+     <NumberBox label={a.kind==='cage'?'Cage width':a.kind==='bolts'?'Plate width':a.kind==='lace'?'Cord diameter':'Strap width'} v={a.width} min={1} max={200} set={width=>set({width})} {...mm}/>
+     <NumberBox label={hard?'Plate offset':a.kind==='webbing'?'Buckle offset':a.kind==='lace'?'Lace offset':'Tab offset'} v={a.offset??0} min={-1000} max={1000} set={offset=>set({offset})} {...mm}/>
+     <Tint label={hard?'Hardware color':'Attachment color'} value={a.color} set={color=>set({color})}/>
+     {a.kind==='lace'&&<p className="bagGuide">Alternating cord loops run between the tube and panel tabs. Set the offset to shift the tabs along the tube.</p>}
+   </div>}
+   {failure&&<Hint warning>{failure}</Hint>}{note&&<p className="bagGuide" role="status">{note}</p>}
+   <div className="bagFastReset">
+    {!automatic&&<button className="textlink" disabled={busy} onClick={()=>replace(undefined)}>Use suggestions</button>}
+    {!!rows.length&&<button className="textlink" disabled={busy} onClick={()=>replace([])}>Clear attachments</button>}
+   </div>
+ </div>
+}

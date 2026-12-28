@@ -195,7 +195,7 @@ fn rack(v:&Value)->Check{
     }
     Ok(())
 }
-const PACKET_SECTIONS:&str="geometry spec cables fork forkFull pivotBoard rockers rockerFull moving movingFull movingMarks movingWraps movingGuides weights wheels fit gaps arms jig cut tracker rear hardware slayer stock rack records saws mills cards passes contacts guides wraps strips layouts frame";
+const PACKET_SECTIONS:&str="geometry spec cables bags bagTemplates fork forkFull pivotBoard rockers rockerFull moving movingFull movingMarks movingWraps movingGuides weights wheels fit gaps arms jig cut tracker rear hardware hardwareFull slayer stock rack records saws mills cards passes contacts guides wraps strips layouts frame";
 fn packet(v:&Value)->Check{
     let sections=PACKET_SECTIONS;
     fields(v,"packet selection",&format!("{sections} scope byTube longWraps"))?;
@@ -589,6 +589,35 @@ mod tests{
         assert_eq!(current["templates"],prefs["templates"]);
         assert_eq!(snapshot(&current),target);
         restore(root.path(),&current,&load(&file).unwrap()).unwrap();
+        assert_eq!(read_json(&root.path().join("settings.json")).unwrap(),prefs);
+    }
+    #[test]
+    fn packet_picker_switches_round_trip_in_workshop_backups(){
+        // PacketPicker stores the complete defaults object, including hidden
+        // and unchecked switches. Exercise that actual key set on both paths.
+        let source=include_str!("../ui/print/packet.ts");
+        let defaults=source.split_once("export const sectionDefaults").unwrap().1
+            .split_once('{').unwrap().1.split_once('}').unwrap().0;
+        let mut selected=json!({"scope":"all","byTube":false,"longWraps":false});
+        for entry in defaults.split(',').map(str::trim).filter(|s|!s.is_empty()){
+            let (key,value)=entry.split_once(':').unwrap();
+            let key=key.trim();
+            assert!(PACKET_SECTIONS.split_whitespace().any(|k|k==key),"Missing packet section {key}");
+            selected[key]=json!(value.trim().parse::<bool>().unwrap());
+        }
+        let mut preset=selected.clone();
+        for key in ["hardwareFull","bags","bagTemplates"]{
+            assert!(selected[key].is_boolean(),"Missing editor switch {key}");
+            preset[key]=json!(true);
+        }
+        let mut prefs=BASE.clone();
+        prefs["packet"]=selected;
+        prefs["packetPresets"]=json!([{"name":"Bag templates","sections":preset}]);
+        let backup=snapshot(&prefs);
+        check(&backup).unwrap();
+        let root=tempfile::tempdir().unwrap();
+        let previous=restore(root.path(),&prefs,&backup).unwrap();
+        assert_eq!(load(&previous).unwrap(),backup);
         assert_eq!(read_json(&root.path().join("settings.json")).unwrap(),prefs);
     }
     #[test]

@@ -53,7 +53,7 @@ export function SliderDialog(){
  }
  const held=!!result?.invalid.length
  const min=result&&worst(result)
- return <ModalBox wide extra="axleDialog" title="Sliding dropouts" tag="Rear wheel  /  Fixed stay joints" foot={<>
+ return <ModalBox units wide extra="axleDialog" title="Sliding dropouts" tag="Rear wheel  /  Fixed stay joints" foot={<>
    <Button icon={FileText} disabled={busy||!result} onClick={()=>save(true).catch(v.problem)}>Save trial PDF</Button>
    <Button icon={Download} disabled={busy||!result} onClick={()=>save(false).catch(v.problem)}>Travel CSV</Button>
    <span className="grow"/>

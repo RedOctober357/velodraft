@@ -1,6 +1,7 @@
 import {V,MountPlan,shopName} from '../types'
 import {compact,fmt,pt,add,mul,sub,dist,mid} from '../math'
-import {face,mountTitle,mountEnds,mountRisk,loadName} from '../mountModel'
+import {forkAxes,envelope} from '../fork/drawing'
+import {bladeMount,face,mountTitle,mountEnds,mountRisk,loadName} from '../mountModel'
 import {Sheet,PrintCtx,head,foot,newSheet,table,pageMargin,note,C,keyRow} from './draft'
 
 export function bossSheets(ctx:PrintCtx){
@@ -16,8 +17,12 @@ export function bossSheets(ctx:PrintCtx){
        'A = '+a[0]+'.    B = '+a[1]+'.    Measure along the formed tube centerline. Tip columns start at the longest cut edges.',
        fits?'Pitch strip 1:1   /   mm':'Reference   /   mm')
     const h=Math.min(w*.47,q.h-m-y-58-(p.marks.length+1)*7.6-(fits?34:0))
-    const ids=['dt','tt','ht','st','brace',...(doc.design.extraTubes??[]).map(t=>t.id)].filter(k=>s.tubes[k]&&(k!=='dt'||g.downPresent)&&(k!=='tt'||g.topPresent))
-    const vertices=ids.flatMap(k=>s.tubes[k].outlines)
+    const fork=bladeMount(r.tube)
+    const ids=(fork?['fs','fb','fbL','fc','fcL']:['dt','tt','ht','st','brace',...(doc.design.extraTubes??[]).map(t=>t.id)]).filter(k=>s.tubes[k]&&(k!=='dt'||g.downPresent)&&(k!=='tt'||g.topPresent))
+    const axes=fork?forkAxes(ctx):undefined
+    const project=(v:V)=>{if(!axes)return v;const u=axes.front(v);return pt(u.x,-u.y)}
+    const contour=(id:string)=>fork?envelope(ctx,s.tubes[id],project):s.tubes[id].outlines
+    const vertices=ids.flatMap(contour)
     const env=p.envelope
     const shape=(e:NonNullable<MountPlan['envelope']>)=>{
        const normal=mul(e.normal,e.width/2),top=add(e.end,mul(e.axis,r.extract))
@@ -30,23 +35,28 @@ export function bossSheets(ctx:PrintCtx){
     const at=(x:V)=>pt(m+panel/2+(x.x-cx)*scale,y+h/2-(x.y-cy)*scale)
     q.box(m,y,panel,h,.18,C.soft)
     if(env)q.lines(shape(env).map(at),.24,p.gap===0?C.orange:C.blue,[1.6,1],true,C.pale)
-    for(const id of ids)q.lines(s.tubes[id].outlines.map(at),.24,id===r.tube?color:C.line,[],true,id===r.tube?C.soft:C.sheet)
-    if(g.bbPresent){const o=at(s.p.bb);q.circle(o.x,o.y,doc.design.tubes.bb.h/2*scale,.22,C.ink,C.paper)}
+    for(const id of ids)q.lines(contour(id).map(at),.24,id===r.tube?color:C.line,[],true,id===r.tube?C.soft:C.sheet)
+    if(!fork&&g.bbPresent){const o=at(s.p.bb);q.circle(o.x,o.y,doc.design.tubes.bb.h/2*scale,.22,C.ink,C.paper)}
     if(t&&ids.includes(r.tube))for(const [j,v] of [t.a,t.b].entries()){
-      const o=at(v);q.tag(o.x,o.y,j?'B':'A',2.9,color)
+      const o=at(project(v));q.tag(o.x,o.y,j?'B':'A',2.9,color)
     }
     p.marks.forEach((b,j)=>{
-      const v=at(b.skin),end=pt(v.x+b.normal.x*7,v.y-b.normal.y*7)
+      const v=at(project(b.skin)),ray=sub(project(add(b.skin,b.normal)),project(b.skin))
+      const end=pt(v.x+(fork?(r.tube==='fb'?-1:1):ray.x)*7,v.y-ray.y*7)
       q.circle(v.x,v.y,.81,.22,color,C.paper)
       q.lines([v,end],.25,color)
       if(r.pitch*scale>4||j===0)q.tag(end.x,end.y,b.number,1.95,color)
     })
-    q.text(m+2,y+4.2,'DRIVE SIDE   /   FRONT RIGHT',2.36,C.muted,'bold')
+    q.text(m+2,y+4.2,fork?'FRONT   /   RIDER RIGHT ON LEFT':'DRIVE SIDE   /   FRONT RIGHT',2.36,C.muted,'bold')
     const x=m+panel+5,l=w-panel-5
     const values=[
       ['Mounting face',face(r,p)],['First center',compact(r.offset)+' from '+(r.fromB?'B':'A')],
       ['Pattern',r.count>1?r.count+' at '+compact(r.pitch):'Single center'],['Boss OD / height',compact(r.diameter)+' / '+compact(r.height)],
-      ...(r.cargo?[
+      ...(fork?[
+        ['Rider side',r.tube==='fb'?'Right · drive':'Left · non-drive'],
+        ['Spacer range',compact(Math.max(0,...p.marks.map(b=>b.shim??0)))+' mm max'],
+        ['Bearing datum','Outboard = 0°']
+      ]:r.cargo?[
         ['Load',loadName(r).replace('Wolf Tooth B-RAD · Strap & mount','B-RAD strap').replace('Lezyne Pocket Drive HV','Pocket Drive HV')],
         ['Size / removal',compact(r.width)+' × '+compact(r.length)+' / '+compact(r.extract)],
         ['Top / base to boss',(r.reverse?'A':'B')+' / '+compact(r.base)],
@@ -54,13 +64,13 @@ export function bossSheets(ctx:PrintCtx){
         ['Carrier',r.rail?'B-RAD '+r.rail+' · '+compact(Math.abs(r.slide??0))+' to '+((r.slide??0)<0?'A':'B'):'Direct'],
         ['Load incl. mount',p.loadGrams?compact(p.loadGrams)+' g':'Unweighed']
       ]:[['Cargo','None']]),
-      ['Nearest',p.nearest||'—'],['Side-view gap',p.gap!=null?p.gap<.01?'Contact':fmt(p.gap,1):'—'],
+      ...(fork?[]:[['Nearest',p.nearest||'—'],['Side-view gap',p.gap!=null?p.gap<.01?'Contact':fmt(p.gap,1):'—']]),
       ...(r.tube==='st'?[['Seat lip to edge',p.stop==null?'Clear bore':fmt(p.stop,1)],['Post room left',fmt(s.m.postMargin,1)]]:[])
     ]
     values.forEach(([k,v],j)=>keyRow(q,x,y+4+j*Math.min(8.2,(h-3)/values.length),l,k,v))
     const tip=(n:number)=>!blocked&&t.pattern_ok?fmt(n,2):'—'
-    let end=table(q,m,y+h+5,w,[['Mark',-18],['From A',26],['A tip',23],['From B',26],['B tip',23],['X at skin',26],['Y at skin',26],['Wall',19]],p.marks.map((b,j)=>[
-       n+'.'+b.number,fmt(b.a,2),tip(b.a-t.trim_a),fmt(b.b,2),tip(b.b-t.trim_b),fmt(b.skin.x,2),fmt(b.skin.y,2),fmt(b.wall,2)
+    let end=table(q,m,y+h+5,w,[['Mark',-18],['From A',26],['A tip',23],['From B',26],['B tip',23],[fork?'Z at skin':'X at skin',26],[fork?'Spacer':'Y at skin',26],['Wall',19]],p.marks.map((b,j)=>[
+       n+'.'+b.number,fmt(b.a,2),tip(b.a-t.trim_a),fmt(b.b,2),tip(b.b-t.trim_b),fmt(fork?b.skin.z:b.skin.x,2),fork?(blocked?'—':fmt(b.shim??0,2)):fmt(b.skin.y,2),fmt(b.wall,2)
     ]),{h:7.6,accent:[r.fromB?3:1]})
     if(fits){
       const start=m+(w-run)/2,midY=end+19
@@ -82,8 +92,8 @@ export function bossSheets(ctx:PrintCtx){
     const conflict=mountRisk(p,s,g.minGap)
     note(q,{x:m,y:end+5,w,h:25},blocked?'HOLD   /   Review the boss locations':conflict?'REVIEW   /   Check assembled clearance':'Placement   /   Verify against the tube',[
        blocked?p.holds[0]:'Set mark 1 from the selected end. Use the specified face. Crosses indicate centers only. Check hole sizes against your fittings.',
-       'X is forward and Y is up from the bottom bracket center. Confirm local wall thickness, joint clearance and actual bore.',
-       r.tube==='st'?'Check insertion with the bolt installed and the cable routed. The post stops at the first boss edge unless set to clear bore.':'The cargo box includes straight removal space. Check real bottles, cages, other fittings, moving parts and insertion angle.'
+       fork?'Z is lateral from the fork center, positive to rider right. Angle from outboard, toward the stated direction.':'X is forward and Y is up from the bottom bracket center. Confirm local wall thickness, joint clearance and actual bore.',
+       fork?'Spacer is extra height above each boss for a level plate. Verify seating and bolt engagement with the actual parts.':r.tube==='st'?'Check insertion with the bolt installed and the cable routed. The post stops at the first boss edge unless set to clear bore.':'The cargo box includes straight removal space. Check real bottles, cages, other fittings, moving parts and insertion angle.'
     ],conflict)
     foot(q,ctx,'Velodraft    /    Boss row '+n+'    /    '+(blocked?'HOLD':'Layout'),fits)
     return [q]

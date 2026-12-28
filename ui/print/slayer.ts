@@ -1,10 +1,10 @@
 import {slayerName,slayerReadout,size,sense,rear,frameRise,SlayerPlan,SlayerSide,fixtureSettings,xword} from '../slayer'
 import {PrintCtx,Sheet,C,head,foot,keyRow,newSheet,note,table,pageMargin} from './draft'
 import {summary} from './stays'
-import {pt,cos,sin,fmt,compact,clamp,add,sub,dot,mul,perp} from '../math'
+import {pt,cos,sin,fmt,fmtU,compact,clamp,add,sub,dot,mul,perp} from '../math'
 import {projectedProfile} from '../rear'
 import {cross} from '../scene/model'
-import {V} from '../types'
+import {V,Unit} from '../types'
 
 // Orient the actual stay in the fixture using the same leveled frame
 // as the solver. X goes right on the sheet and Y goes down. The origin
@@ -133,25 +133,25 @@ export function slayerDrawing(ctx:PrintCtx,p:SlayerPlan,tips=false){
  return q
 }
 
-export function slayerLines(ctx:PrintCtx,p:SlayerPlan,tips=false){
- const {a,o,held,ss,tilted,drive,fromZero,offset,table:move}=slayerReadout(ctx.shop,p,tips)
- const hardware=ctx.s.m
+export function slayerLines(ctx:PrintCtx,p:SlayerPlan,tips=false,u:Unit='mm'){
+ const {a,o,held,ss,tilted,drive,fromZero,offset,table:move}=slayerReadout(ctx.shop,p,tips,u)
+ const hardware=ctx.s.m,length=(n:number|null|undefined)=>size(n,u)
  const lines:string[]=[
-    o.rod?'Place the rod edge facing B on the A mark. The scale already includes half the rod diameter ('+size(o.rodOd/2)+').':
-    'Actual dropouts on the dummy axle. Hub OLD '+size(hardware.hubOLD)+'. '+(hardware.bareFrameMin!==hardware.hubOLD?'Check bare faces '+fmt(hardware.bareFrameMin,1)+'–'+fmt(hardware.bareFrameMax,1)+' mm and the installed adapter stack.':'Verify the end caps and faces.'),
-    'Zero at pointer center, '+size(o.inset)+' inside the B edge. Plate to stay plane '+size(o.post)+'. B faces '+(o.left?'left.':'right.')
+    o.rod?'Place the rod edge facing B on the A mark. The scale already includes half the rod diameter ('+length(o.rodOd/2)+').':
+    'Actual dropouts on the dummy axle. Hub OLD '+length(hardware.hubOLD)+'. '+(hardware.bareFrameMin!==hardware.hubOLD?'Check bare faces '+fmtU(hardware.bareFrameMin,u,1)+'–'+fmtU(hardware.bareFrameMax,u,1)+' '+u+' and the installed adapter stack.':'Verify the end caps and faces.'),
+    'Zero at pointer center, '+length(o.inset)+' inside the B edge. Plate to stay plane '+length(o.post)+'. B faces '+(o.left?'left.':'right.')
  ]
  if(held)return lines
  if(tilted){
     if(o.pinned)lines.push(
-        'Level before zeroing. Pin to pointer '+size(o.forward)+' toward B, '+size(o.plate+o.post)+' above pin. '+drive+'.',
+        'Level before zeroing. Pin to pointer '+length(o.forward)+' toward B, '+length(o.plate+o.post)+' above pin. '+drive+'.',
         'After tilt the spindle axis is '+fromZero+' of level zero. Equivalent table travel is '+move+'. Check your DRO direction.')
     else lines.push('Unpinned setup. Re-establish the spindle center after tilting the plate. No stored pin correction applies.')
  }else{
     lines.push('Plate on edge. '+drive+'. From the pointer, spindle X is '+fromZero+'. Offset from the stay plane · '+offset+'.')
     if(!tips&&p.spacer){
      const r=p.spacer
-     lines.push(r.stock?'At '+size(o.station)+' back, compare the '+size(r.stock)+' centered spacer. Remaining gaps · drive '+size(r.extraDrive)+', non-drive '+size(r.extraOther)+'.':'No centered stock size fits. Check the actual spacing from both inner faces.')
+     lines.push(r.stock?'At '+length(o.station)+' back, compare the '+length(r.stock)+' centered spacer. Remaining gaps · drive '+length(r.extraDrive)+', non-drive '+length(r.extraOther)+'.':'No centered stock size fits. Check the actual spacing from both inner faces.')
     }
  }
  return lines

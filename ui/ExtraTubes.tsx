@@ -414,7 +414,7 @@ export function ExtraDialog(){
  const editIssue=issue&&items.find(row=>issue.includes(row.id)&&row.id!==id)
  const text=issue?'Layout needs attention':pending?'Checking joints…':items.length+' of 8 extra tubes'
  const profile=scene.doc.design.tubes[id]
- return <ModalBox title="Extra tubes" tag="Frame · Tube layout" extra="extraDialog" wide cycleTab x={!saving} foot={<>
+ return <ModalBox units title="Extra tubes" tag="Frame · Tube layout" extra="extraDialog" wide cycleTab x={!saving} foot={<>
     <span className="minor" role="status">{text}</span>
     {!!checks.length&&ready&&<button className="textlink extraCheck" onClick={()=>pick((checks.find(row=>items.indexOf(row)>index)??checks[0]).id)}>
       Review {checks.length} {checks.length===1?'tube':'tubes'} <ArrowRight size={14}/>

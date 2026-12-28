@@ -305,4 +305,16 @@ after=call('update',doc=bike,patch=proposal['patch'])
 placed=call(design=after['design'])
 assert placed['m']['bossCount']==4 and not placed['issues']
 save(bike)
+practice=json.loads(subprocess.check_output(['node',root/'packaging'/'bag-example.mjs'],cwd=root))
+bags=call('new',bike='trail',name='Bag designer practice',patch={'forkBuild':{},'bags':practice['bags']})
+bags['drawing']['bagAssets']=practice['bagAssets']
+bags['style']['frame']='#D16C36'
+bags['notes']='Synthetic practice. Open Components > Bags > Edit bags. Juniper has two openings per face and a small graphic. Select Divide and use Front to edit its shape. Headwater is mirrored on a rigid fork. Try My bags, then choose Export to make a drawing or paper fit check. Verify the actual bike and materials before making anything.'
+bags=call('read',text=json.dumps(bags))
+check=call(design=bags['design'])
+assert bags['version']==13 and len(bags['drawing']['bagAssets'])==1
+assert [len(q['zippers']) for q in check['bags']]==[4,2,1]
+assert [len(q['poses']) for q in check['bags']]==[1,1,2]
+assert not any(q['warnings'] for q in check['bags'])
+save(bags)
 print(len(verified),'synthetic examples reopened and verified')

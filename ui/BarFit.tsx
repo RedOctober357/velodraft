@@ -89,7 +89,7 @@ export function BarDialog(){
  const min=preset.barMinWidth||Math.min(520,preset.barStock)
  const fields=[['gripX','Hand X'],['gripY','Hand Y'],['gripSpan','Hand spacing'],['reach','Frame reach'],['stack','Frame stack']]
  const options=candidates.map(o=>[o.id,o.title] as const)
- return <ModalBox wide extra="barDialog" title="Compare bars & cuts" tag="Cockpit · grip center estimates" foot={<>
+ return <ModalBox units wide extra="barDialog" title="Compare bars & cuts" tag="Cockpit · grip center estimates" foot={<>
    <span className="minor">{b?`Ø${compact(b.barClamp)} mm  ·  ${b.barSweep}° back  ·  ${b.barUpsweep}° up  ·  ${b.barRise} mm rise`:''}</span><div className="grow"/>
    <Button onClick={v.dismiss}>Cancel</Button>
    <Button kind="primary" disabled={invalid} icon={Check} onClick={async()=>{if(data&&!invalid&&await v.commit({doc:data.doc,s:data.s})){v.dismiss()}}}>Use this setup</Button></>}>

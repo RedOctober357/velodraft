@@ -16,6 +16,7 @@ import {movingSheets} from '../ui/linkage/memberPrint'
 import {memberTable,memberDxf} from '../ui/linkage/memberExchange'
 import {motionCsv} from '../ui/linkage/compare'
 import {firstPrefs} from '../ui/types'
+import {bagSheets} from '../ui/print/bags'
 import {passSheet} from '../ui/print/passes'
 import {revisionData,changesCSV,sheetChanges} from '../ui/revisions'
 import {orientations,revisionSheets} from '../ui/print/revision'
@@ -106,6 +107,17 @@ async function build(){
    await save('Open-rocker.dxf',rockerDxf(opened).file())
    await save('Open-rocker.csv',csv(rockerTable(ctxOpen,opened)))
    await save('Opening-corners.csv',csv(windowTable(ctxOpen,opened)))
+ }
+ {
+   const name='Bag designer practice.velo',doc=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
+   const s=solve(doc)
+   if(s.issues.length||s.bags.length!==3)throw Error('Check '+name)
+   for(const paper of ['Letter','A4'] as const){
+      const trial={...ctx,s,doc,print:{...ctx.print,paper,stamp:'Velodraft   /   Practice only'}}
+      const sheets=bagSheets(trial,0,{mode:'both',details:true,bike:true,unit:paper==='Letter'?'in':'mm'})
+      if(!sheets.some(page=>page.tile)||sheets.length<6)throw Error('Incomplete maker sample')
+      await save('Juniper-'+paper+'.pdf',await pdfFile(sheets,doc,'Juniper practice'))
+   }
  }
  for(const key of ['Klunker','Bikepacking']){
    const name=key+' practice.velo',doc=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
@@ -305,6 +317,8 @@ async function build(){
    'Moving-arm-job includes handwritten checklists, stock cuts, joint drawings and wraps. Check the page 4 bar positions against Moving-arm-stock.csv.',
    'Two invented bars supply four arms. The three fixed tubes are unassigned. BC non-drive uses C first and always measures from B.',
    'Guide backs measure from raw stock before bending. Verify 1:1 gauges. Fit on scrap. Remove guides before cutting.',
+   'Juniper-Letter and Juniper-A4 show the custom frame bag in Bag designer practice, including both zipper faces.',
+   'Letter uses inch readouts, A4 uses mm. For either template, print at actual size and measure the scale bar.',
    'Klunker-practice shows the X1 and X2 joints. Bikepacking-practice shows only the installed pump bosses.',
    'To add the mock-up bottle on the other face, use Components > Cargo > Edit layout > Insert Bottle Bosses.',
    'In Hood practice the tube slides over a yoke plug. In Socket practice it slips into a bore.',

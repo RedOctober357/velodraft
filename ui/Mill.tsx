@@ -12,7 +12,7 @@ import {ArrowUpRight,ArrowDownRight,ArrowRight,ChevronRight,RotateCw,RotateCcw,M
 import {Pattern,Setup,TubeModel,Scene,profile,Tube,V,shortName} from './types'
 import {useV} from './studio'
 import {Hint,Button,IconButton,Segment,Metric,Stat} from './Controls'
-import {pt,polar,fmt,signed,compact,cos,sin,linePath,clock,mid,rad,times,off} from './math'
+import {pt,polar,fmtU,signed,compact,cos,sin,linePath,clock,mid,rad,times,off} from './math'
 import {hasCutter,sawSize,sawRange,sawNote,receive,turnWords,swapInstruction,tiltWords,angleLabel,angleValue,receiverOffset,tipAngle,stripeWord,doubleWord,faceCue,clockAt,passCode,passReceiver,passName,materialToAxis,opposite,ang,sideWord,CutView,finishedLength,validBlank} from './shop'
 
 const blue='#2066da',orange='#d55c19',metal='#394f68'
@@ -59,14 +59,14 @@ export function ProfileOnly({p,s}:{p:Pattern,s:Setup}){
  }
  return <div className="profileOnly">
   <b>Profile cut only</b>
-  {sawRange(s)&&<span>{sawRange(s)}</span>}
-  <Hint warning>{sawNote(p,s)||'No matching round cutter for this profile.'}</Hint>
+  {sawRange(s)&&<span>{sawRange(s,v.prefs.unit)}</span>}
+  <Hint warning>{sawNote(p,s,false,v.prefs.unit)||'No matching round cutter for this profile.'}</Hint>
   <span>Compare the finished outline with the installed marks and actual receiver. Check on an offcut.</span>
   <Button icon={Eye} onClick={view}>Review outline at {p.end}</Button>
  </div>
 }
 function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>void}){
- const v=useV(),shop=v.prefs.shop,off=shop.angle==='off'
+ const v=useV(),{shop,unit}=v.prefs,off=shop.angle==='off'
  const s=p.setups[pass]||p.setups[0],other=opposite(p.end)
  const [useClock,clockMode]=useState(false)
  const tips=finishedTips(p,s)
@@ -87,7 +87,7 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
     <span>{p.trial?.diameter?'Effective · ':''}{angleLabel(off)} <small>{angleValue(s,!off)} {angleLabel(!off)}</small></span>
    </button>
    <span className={'updown '+(Math.abs(s.tilt)<.005?'level':s.rise?'rise':'fall')}><Icon size={19}/>{tiltWords(s)}</span>
-   <div className="sawBar"><span>Hole saw</span><b>{sawSize(p,s)}</b>{sawRange(s)&&<span>{sawRange(s)}</span>}</div>
+   <div className="sawBar"><span>Hole saw</span><b>{sawSize(p,s)}</b>{sawRange(s)&&<span>{sawRange(s,unit)}</span>}</div>
    <div className="stockDirection"><b>{p.end} · {ends[p.end==='A'?0:1]} at saw</b><ArrowRight size={14}/><span>{other} · {free} {level?'level':(s.rise?'up ':'down ')+angleValue(s,true)}</span></div>
   </div>
   <div className="millview">
@@ -102,11 +102,11 @@ function SetupCard({p,pass,setPass}:{p:Pattern,pass:number,setPass:(n:number)=>v
     <div key={key}><span><i className={'stripe '+key}/>{name}</span><strong>{key==='lip'?tipLabels(tips):stripePosition(deg)}</strong>{useClock&&<b>{key==='lip'?tips.map(a=>clock(a)).join(' / '):clock(deg)+' · '+ang(deg,2)+'°'}</b>}</div>)}
   </div>
   <div className="carddetail">
-   {p.trial?.diameter&&<span>Midpoint <b>{fmt(p.trial.midpoint,2)} mm</b></span>}
-   <span>{receiverOffset(s)}</span>
-   <span>{materialToAxis(p,s,'joint')}</span>
+   {p.trial?.diameter&&<span>Midpoint <b>{fmtU(p.trial.midpoint,unit,2)} {unit}</b></span>}
+   <span>{receiverOffset(s,unit)}</span>
+   <span>{materialToAxis(p,s,'joint',unit)}</span>
   </div>
-  {!p.issue&&(s.shaped||p.approximation)&&<div className="notice"><TriangleAlert size={14}/><span>{sawNote(p,s)} {p.approximation?'Local section estimate. Verify on the actual part.':'Check the wrap.'}</span></div>}
+  {!p.issue&&(s.shaped||p.approximation)&&<div className="notice"><TriangleAlert size={14}/><span>{sawNote(p,s,false,unit)} {p.approximation?'Local section estimate. Verify on the actual part.':'Check the wrap.'}</span></div>}
   {p.setups.length>1&&p.setups.every(r=>hasCutter(p,r))&&<div className="passNote"><ArrowRightLeft size={14}/>{!pass?<>Next at this end · {passCode(p,1)} · {passReceiver(p,1)}.</>:<>Same end. Roll {turnWords(s.stripe-p.setups[0].stripe)} from {passCode(p,0)}.</>}</div>}
   </>}
  </section>
@@ -117,7 +117,7 @@ function ForkReference({cut}:{cut:CutView}){
    <div className="forkRefs">
     <div><h3>Mark on the jig</h3>
       <p>Steerer vertical. Up is toward the stem, rear faces the frame. Drive is the rider’s right.</p>
-      <p>Hold the named end nearest you with the single on top to check the pair. Use the cards below for mill settings.</p>
+      <p>Hold the named end nearest you with the single on top to check the pair. Use the cards below for mill settings.{v.prefs.unit==='in'&&' Jig drawing in mm.'}</p>
     </div>
     <SheetPreview className="fbMark" sheet={markingCard(v.data,id,run)}/>
    </div>
@@ -144,13 +144,14 @@ function ReferenceStock({cut}:{cut:CutView}){
   </div>
   <div className="trimReads">
    <Metric name={bent?'Developed tip to tip':'Longest tip to tip'} value={ok?finishedLength(tube,pats):'—'} digits={2}/>
-   {tube.form_ok?<span>{fmt(tube.length,2)} mm {bent?'developed':'joint to joint'}</span>:<span>Check bend positions</span>}
+   {tube.form_ok?<span>{fmtU(tube.length,v.prefs.unit,2)} {v.prefs.unit} {bent?'developed':'joint to joint'}</span>:<span>Check bend positions</span>}
   </div>
   </div>
   <div className="swaptext"><ArrowRightLeft size={16}/><span>{swapInstruction(pats,bent)}</span></div>
  </div>
 }
 export function Mill({cut}:{cut:CutView}){
+ const {unit}=useV().prefs
  const [pass,show]=useState<Record<string,number>>({})
  const {tube,pats}=cut
  const axial=pats.map(p=>p.setups[pass[p.end]||0]||p.setups[0])
@@ -161,7 +162,7 @@ export function Mill({cut}:{cut:CutView}){
    {pats.map(p=><SetupCard key={p.end} p={p} pass={pass[p.end]&&pass[p.end]<p.setups.length?pass[p.end]:0} setPass={i=>show({...pass,[p.end]:i})}/>)}
   </div>
   <div className="shopcard axisNote"><Eye size={17}/>{pats.some(p=>p.issue)?<span>Resolve the hold first. Use the mill setup on the revised sheet to orient the tube.</span>:pats.some(p=>p.setups.some(s=>!hasCutter(p,s)))?<span>No spindle setting is supplied for a profile cut. Check against the finished outline.</span>:<span><b>Stand facing the mill.</b> The saw is on your left. Dashed stripes face away from you. Click the drawing to hide the saw.</span>}
-  {pats.every(p=>!p.issue&&p.setups.every(s=>hasCutter(p,s)))&&pats.length===2&&!tube.bends.length&&<div className="axisRead">Spindle axes <b>{fmt(distance,2)} mm</b></div>}</div>
+  {pats.every(p=>!p.issue&&p.setups.every(s=>hasCutter(p,s)))&&pats.length===2&&!tube.bends.length&&<div className="axisRead">Spindle axes <b>{fmtU(distance,unit,2)} {unit}</b></div>}</div>
  </>
 }
 

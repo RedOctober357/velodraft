@@ -115,7 +115,7 @@ export function TravelDialog(){
  const currentName=selectedPart(doc,'fork').label
  const change=(k:keyof ForkTrial,label:string,min=0)=><NumberBox v={trial[k]} set={n=>update({[k]:n})} min={min} label={label}/>
  if(review)return <SwapReview trial={trial} preset={preset} wheels={wheels} back={()=>open(false)}/>
- return <ModalBox wide extra="sagDialog" title="Fork travel & wheel swaps" tag="Hardtail · fixed frame" foot={<>
+ return <ModalBox units wide extra="sagDialog" title="Fork travel & wheel swaps" tag="Hardtail · fixed frame" foot={<>
    <span className="minor">{changed?'Preview only · your design is unchanged':currentName}</span><span className="grow"/>
    <Button icon={RotateCcw} onClick={reset}>Restore design</Button>
    <Button kind={changed?'':'primary'} onClick={v.dismiss}>Done</Button>

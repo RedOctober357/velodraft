@@ -6,7 +6,7 @@ import {makerDie,Tube,profile,tubeLabel,Die,Bend,Shop,Row,Schedule,ScheduleOpt} 
 import {useV} from './studio'
 import {linked} from './tooling'
 import {rpc} from './bridge'
-import {compact,clamp,fmt,len,sub,along} from './math'
+import {compactU,clamp,fmt,fmtU,len,sub,along} from './math'
 import {namePlane,plane,wrap,ang,dieDefault,dieInfo,blankAlert,extension,markDescription,turnWords,bendOrder} from './shop'
 
 export function BendEditor({id,active=0,choose=()=>{},bars=false}:{id:string,active?:number,choose?:(n:number)=>void,bars?:boolean}){
@@ -72,7 +72,7 @@ export function BendEditor({id,active=0,choose=()=>{},bars=false}:{id:string,act
   {!feed&&<small>Offsets locate the intersections of extended straights. Corners are solved in order from A.</small>}
   {feed&&list.some(b=>Math.abs(plane(b)%90)>.0001)&&<small>Planes are absolute. 0° is {stay?'outward':'up'}, 90° is {stay?'down':'toward the drive side'}. Use the stock turns in the schedule at the bender.</small>}
   {v.s.issues.filter(i=>i.area===id&&i.level==='error').map((i,j)=><Hint warning key={j}>{i.text}</Hint>)}
-  {changes&&<Button kind="subtle" icon={Star} title={proposed.map((b,i)=>'Bend '+(i+1)+'  R'+compact(b.radius,4)).join(' · ')} onClick={()=>tube(id,{bends:proposed})}>Use my dies · {proposed.map(b=>'R'+compact(b.radius,3)).join(' / ')}</Button>}
+  {changes&&<Button kind="subtle" icon={Star} title={proposed.map((b,i)=>'Bend '+(i+1)+'  R'+compactU(b.radius,prefs.unit,4)+' '+prefs.unit).join(' · ')} onClick={()=>tube(id,{bends:proposed})}>Use my dies · {proposed.map(b=>'R'+compactU(b.radius,prefs.unit,3)).join(' / ')} {prefs.unit}</Button>}
   {!stay&&list.length>0&&model.form_ok&&<Button icon={Box} kind="subtle" onClick={()=>{v.setSub(id);setModal('rehearse')}}>Rehearse bends</Button>}
   <Button icon={LibraryBig} onClick={()=>setModal('dies')}>Manage dies</Button>
  </>
@@ -105,31 +105,31 @@ export function FeedSettings(){
  </>
 }
 export function ScheduleTable({schedule:sc,active=0,choose=()=>{},quiet=false}:{schedule?:Schedule,active?:number,choose?:(n:number)=>void,quiet?:boolean}){
- const v=useV(),shop=v.prefs.shop
+ const v=useV(),shop=v.prefs.shop,u=v.prefs.unit
  if(!sc)return <div className="pending">Calculating the developed length…</div>
  if(sc.error)return <Hint warning>{sc.error}</Hint>
  const t=profile(v.doc.design,sc.id)
- const rows=sc.rows.map(b=>({...b,...dieInfo(shop,t,b,v.s.tubes[sc.id],sc)}))
+ const rows=sc.rows.map(b=>({...b,...dieInfo(shop,t,b,v.s.tubes[sc.id],sc,u)}))
  const row=rows.findIndex(r=>r.index===active),focus=rows[row<0?0:row]
- const n=(val:number)=>fmt(val,2)
+ const n=(val:number)=>fmtU(val,u,2),extra=extension(sc,u)
  return <div className={'runTable'+(quiet?' small':'')}>
-   <div className="runTitle"><h3>Bender sequence</h3><span>{markDescription(sc)}</span><div className="grow"/><span className="badge">mm</span>
+   <div className="runTitle"><h3>Bender sequence</h3><span>{markDescription(sc,u)}</span><div className="grow"/><span className="badge">{u}</span>
    {rows.length>0&&<Button icon={Box} kind="subtle" onClick={()=>{v.setSub(sc.id+'|'+Math.max(0,row));v.setModal('rehearse')}}>Rehearse bends</Button>}</div>
    {blankAlert(sc)&&<Hint warning>{blankAlert(sc)}</Hint>}
-   {extension(sc)&&!sc.provisional&&<Hint>Blank extended to cover the tip. <b>{extension(sc)} mm</b> from the joint. Marks start at the blank edge. Add stock for holding and cleanup.</Hint>}
+   {extra&&!sc.provisional&&<Hint>Blank extended to cover the tip. <b>{extra} {u}</b> from the joint. Marks start at the blank edge. Add stock for holding and cleanup.</Hint>}
    {rows.length>0?<><div className="tscroll">
    <table className="table bendtable">
     <thead><tr><th>Order</th><th>Feed straight</th><th>Start mark</th><th>End mark</th><th>Turn stock</th><th>Bend</th><th>Radius</th><th>Arc</th></tr></thead>
     <tbody>{rows.map(b=><tr tabIndex={0} className={b.index===active?'hot':''} key={b.i} onClick={()=>choose(b.index)} onKeyDown={e=>{if(e.key==='Enter')choose(b.index)}}>
       <td><span className="orderdot">{b.i}</span></td><td>{n(b.feed)}</td>
-      <td><strong>{n(b.mark)}</strong></td><td>{n(b.finish)}</td><td><strong>{b.rotation}</strong></td><td>{fmt(b.turn)}°</td><td>{compact(b.radius,3)}</td><td>{n(b.arc)}</td>
+      <td><strong>{n(b.mark)}</strong></td><td>{n(b.finish)}</td><td><strong>{b.rotation}</strong></td><td>{fmt(b.turn)}°</td><td>{compactU(b.radius,u,3)}</td><td>{n(b.arc)}</td>
     </tr>)}</tbody>
    </table></div>
-   <div className="runNotes"><span>Look from <b>{sc.from}</b> toward <b>{sc.to}</b>. Start stripe up, die at <b>{[12,3,6,9][shop.dieClock/90]} o’clock</b>. Turn stock as shown.</span><span><span>Tail</span> <b>{n(sc.remaining)} mm</b></span></div>
-   {focus?.die&&!focus.warn&&(focus.adjusted!==focus.turn||focus.mark!==focus.pointer)&&<Hint>Step {focus.i} · {focus.die.name} calibration. Set pointer to <b>{n(focus.pointer)} mm</b> and bend to <b>{n(focus.adjusted)}°</b> for a finished {fmt(focus.turn)}°.</Hint>}
+   <div className="runNotes"><span>Look from <b>{sc.from}</b> toward <b>{sc.to}</b>. Start stripe up, die at <b>{[12,3,6,9][shop.dieClock/90]} o’clock</b>. Turn stock as shown.</span><span><span>Tail</span> <b>{n(sc.remaining)} {u}</b></span></div>
+   {focus?.die&&!focus.warn&&(focus.adjusted!==focus.turn||focus.mark!==focus.pointer)&&<Hint>Step {focus.i} · {focus.die.name} calibration. Set pointer to <b>{n(focus.pointer)} {u}</b> and bend to <b>{fmt(focus.adjusted,2)}°</b> for a finished {fmt(focus.turn)}°.</Hint>}
    {rows.filter(r=>!r.warn&&r.review).map(r=><Hint warning key={r.i}>Bend {r.i} · {r.review}. Check on scrap before using the correction.</Hint>)}
    {rows.filter(r=>r.warn).map(r=><Hint warning key={r.i}>Bend {r.i} · {r.warn}. Use the design numbers above until corrected.</Hint>)}
-   </>:!sc.provisional&&<Hint>Straight tube · no bends. Blank length {n(roughLength(sc))} mm including allowances.</Hint>}
+   </>:!sc.provisional&&<Hint>Straight tube · no bends. Blank length {n(roughLength(sc))} {u} including allowances.</Hint>}
   </div>
 }
 

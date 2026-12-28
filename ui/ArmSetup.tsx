@@ -85,7 +85,7 @@ export function ArmSetup(){
    const action=Object.keys(changes).length?v.patch({g:changes}):null
    v.dismiss();await action
  }
- return <ModalBox title="Crank arms & boots" tag={s.motion?'Linkage sweep  /  Millimeters':'Stay clearance  /  Millimeters'} extra="armSetup" wide foot={<>
+ return <ModalBox units title="Crank arms & boots" tag={s.motion?'Linkage sweep':'Stay clearance'} extra="armSetup" wide foot={<>
     <Button icon={FileDown} disabled={busy||!ready} onClick={save}>Both sides PDF</Button><span className="grow"/>
     <Button onClick={v.dismiss}>Cancel</Button><Button kind="primary" disabled={busy||!ready} icon={Check} onClick={apply}>Apply arm setup</Button>
  </>}>

@@ -6,7 +6,7 @@ import {useV} from './studio'
 import {Schedule,shopName,profile} from './types'
 import {carryLine} from './fork/marks'
 import {dieInfo,wrap,turnWords,feedPlace,markDescription,blankAlert,extension,stripeWord} from './shop'
-import {compact,fmt,clock,sin,cos,times,clamp,O} from './math'
+import {compactU,fmt,fmtU,clock,sin,cos,times,clamp,O} from './math'
 import {useSchedule} from './Bends'
 import {bendCamera,bendMesh,Stage} from './scene/forming'
 import {Viewer} from './scene/Viewer'
@@ -47,7 +47,7 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
  const tube=s.tubes[sc.id],t=profile(doc.design,sc.id),r=sc.rows[index]
  const [progress,seek]=useState(2),[playing,play]=useState(false)
  const [view,look]=useState<Stage>('angle')
- const d=dieInfo(shop,t,r,tube,sc),end=index===sc.rows.length-1
+ const d=dieInfo(shop,t,r,tube,sc,prefs.unit),end=index===sc.rows.length-1
  const mesh=useMemo(()=>bendMesh(tube,sc,index,die,progress),[tube,sc,index,die,progress])
  const framing=useMemo(()=>bendCamera(tube,sc,index,die,view),[tube,sc,index,die,view])
  const state=mesh.state
@@ -72,14 +72,14 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
  const feed=(from:string)=>{play(false);v.setShop({schedule:{...shop.schedule,reverse:from==='B'}});choose(0)}
  const dbl=wrap(d.stripeClock+90*state.sign)
  const planId=`${sc.id} ${index} ${view} ${sc.from}`
- const showNum=(target:number,unit:string)=>fmt(target,2)+unit
+ const u=prefs.unit,n=(value:number)=>fmtU(value,u,2),extended=extension(sc,u)
  const rot=d.stockTurn,side=Math.abs(rot)<.05?'Keep this position':Math.abs(rot)>=179.95?'Either direction':rot>0?'Clockwise':'Counterclockwise'
  const extra=d.die&&!d.warn&&(Math.abs(d.adjusted-r.turn)>.00001||Math.abs(d.pointer-r.mark)>.00001)
  const oval=t.h!==t.w||t.h2!==t.w2||!!t.sections?.some(q=>q.shape!=='round')
  const finalRoll=sc.id.startsWith('fb')?carryLine(sc):Math.abs(sc.farEndRoll)<.05?'Keep the carried stripe.':'Mark the '+stripeWord(sc.id)+' face '+turnWords(sc.farEndRoll,2)+' from the carried stripe.'
  const showMark=view!=='from',main=shopName(sc.id)
  const atEnd=(i:number)=>{if(i>=sc.rows.length){dismiss();return}step(i)}
- return <ModalBox title="Bender rehearsal" tag="Workshop   /   Straight blank to finished bend" extra="bendLab" foot={<>
+ return <ModalBox units title="Bender rehearsal" tag="Workshop   /   Straight blank to finished bend" extra="bendLab" foot={<>
    <Button icon={Printer} onClick={()=>{v.setSub('Bends|'+sc.id);v.setModal('export')}}>Bender PDF</Button>
    <Button onClick={()=>{v.setSub('Strips|'+sc.id);v.setModal('export')}}>Marking strips · 1:1</Button>
    <span className="grow"/>
@@ -102,8 +102,8 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
     <div className="rehearseCanvas">
      <Viewer key={planId} orientation={planId} camera={framing} parts={mesh.parts} label={main+' at the bender'} markers={showMark?[
        {at:mesh.start,text:sc.from,dx:-21,dy:0},{at:mesh.end,text:sc.to,dx:21,dy:0},
-       {at:O,text:'Start  '+fmt(r.mark,2),dy:40,ink:'#985313'},
-       ...(r.arc>0.01?[{at:mesh.bendEnd,text:'End  '+fmt(r.finish,2),dy:-44,ink:'#235A8E'}]:[])
+       {at:O,text:'Start  '+n(r.mark),dy:40,ink:'#985313'},
+       ...(r.arc>0.01?[{at:mesh.bendEnd,text:'End  '+n(r.finish),dy:-44,ink:'#235A8E'}]:[])
      ]:[]}/>
      <div className="rehearseBadge">{now} · {fmt(state.theta,2)}°</div>
     </div>
@@ -113,14 +113,14 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
        <div>{['Before turn','Indexed','Bent'].map((n,i)=><button key={n} className={Math.abs(i-progress)<.01?'current':''} onClick={()=>move(i)}>{n}</button>)}</div>
       </div>
     </div>
-    <div className="rehearseNote"><b>{end?'At the far end':'Next bend'}</b>{end?('Look into '+sc.to+'. '+finalRoll+' Verify in the fixture.'):'Feed another '+fmt(sc.rows[index+1].feed,2)+' mm of straight after the end mark. Keep the current roll until the next turn.'}</div>
+    <div className="rehearseNote"><b>{end?'At the far end':'Next bend'}</b>{end?('Look into '+sc.to+'. '+finalRoll+' Verify in the fixture.'):'Feed another '+n(sc.rows[index+1].feed)+' '+u+' of straight after the end mark. Keep the current roll until the next turn.'}</div>
    </div>
    <div className="rehearseRead">
-     <div className="rTitle">Step {r.i} of {sc.rows.length} <span>{sc.from} → {sc.to} · mm</span></div>
+     <div className="rTitle">Step {r.i} of {sc.rows.length} <span>{sc.from} → {sc.to} · {u}</span></div>
      <div className="rFields">
-       <div><span>Feed straight</span><b>{fmt(r.feed,2)}</b></div>
-       <div className="hot"><span>Start mark</span><b>{fmt(r.mark,2)}</b></div>
-       <div><span>End mark</span><b>{fmt(r.finish,2)}</b></div>
+       <div><span>Feed straight</span><b>{n(r.feed)}</b></div>
+       <div className="hot"><span>Start mark</span><b>{n(r.mark)}</b></div>
+       <div><span>End mark</span><b>{n(r.finish)}</b></div>
      </div>
      <div className="rLook">Look along the incoming straight from <b>{sc.from}</b> toward <b>{sc.to}</b>.</div>
      <div className="dialRead">
@@ -137,12 +137,12 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
      <div className="rLook">{index?'Turn from the previous setting.':'Start with the single stripe up.'} Die {feedPlace(die).toLowerCase()} at {clock(die)}.</div>
      <div className="rBottom">
        <div><span>Finished bend</span><b>{fmt(r.turn,2)}°</b></div>
-       <div><span>Centerline radius</span><b>{compact(r.radius,3)} mm</b></div>
+       <div><span>Centerline radius</span><b>{compactU(r.radius,u,3)} {u}</b></div>
      </div>
-     {d.warn?<Hint warning>{d.warn}. Check die settings before use.</Hint>:extra?<Hint warning={!!d.review}>{d.review?d.review+' · ':''}<b>{d.die!.name}</b> · pointer {showNum(d.pointer,' mm')} · set {showNum(d.adjusted,'°')}.</Hint>:<small>{d.die?.name||'Design radius'} · no springback correction.</small>}
+     {d.warn?<Hint warning>{d.warn}. Check die settings before use.</Hint>:extra?<Hint warning={!!d.review}>{d.review?d.review+' · ':''}<b>{d.die!.name}</b> · pointer {n(d.pointer)} {u} · set {fmt(d.adjusted,2)}°.</Hint>:<small>{d.die?.name||'Design radius'} · no springback correction.</small>}
    </div>
   </div>
-  <div className="rStatus"><b>{markDescription(sc)} · {sc.provisional?'Hold':fmt(roughLength(sc),2)+' mm blank'}</b> {blankAlert(sc)||(extension(sc)?'Extended to tip · '+extension(sc)+' mm.':'')} Ideal centerline only. {oval?'Confirm oval orientation. ':''}Check clamping, twist and recovery on scrap.</div>
+  <div className="rStatus"><b>{markDescription(sc,u)} · {sc.provisional?'Hold':n(roughLength(sc))+' '+u+' blank'}</b> {blankAlert(sc)||(extended?'Extended to tip · '+extended+' '+u+'.':'')} Ideal centerline only. {oval?'Confirm oval orientation. ':''}Check clamping, twist and recovery on scrap.</div>
  </ModalBox>
 }
 
@@ -151,7 +151,7 @@ export function BendDialog(){
  const [id,select]=useState(v.sub.split('|')[0]),[index,set]=useState(+(v.sub.split('|')[1]||0))
  const tubes=Object.keys(runs).filter(k=>runs[k].rows?.length)
  const sc=runs[id]??(v.s.motion?runs[tubes[0]]:undefined)
- if(!sc||sc.error||!sc.rows.length)return <ModalBox title="Bender rehearsal" foot={<Button onClick={v.dismiss}>Close</Button>}>
+ if(!sc||sc.error||!sc.rows.length)return <ModalBox units title="Bender rehearsal" foot={<Button onClick={v.dismiss}>Close</Button>}>
   <div className="rehearseHead">{!sc?(v.s.motion&&Object.keys(runs).length?'No bent frame tubes on this design. Moving links are reviewed in Suspension.':'Calculating…'):sc.error||'No bends on this tube.'}</div>
   {sc?.error&&<div className="rehearseHead"><Button onClick={()=>{const old=v.prefs.shop.schedule;v.setShop({schedule:{...old,reverse:!old.reverse}});set(0)}}>Switch feed end</Button></div>}
  </ModalBox>

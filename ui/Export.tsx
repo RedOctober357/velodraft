@@ -19,6 +19,7 @@ import {useSchedule,FeedSettings} from './Bends'
 import {rpc,saveOutput,errorText,guideFiles} from './bridge'
 import {pdfFile} from './print/pdf'
 import {sheetSvg,SheetPreview} from './print/svg'
+import {bagTitle} from './bagModel'
 import {produce,Layout,jobs,Job,eligible,gather,needsNotch,Batch} from './print/book'
 import {StayPair,trialStation,stationMax} from './rear'
 import {tileLabel} from './print/tile'
@@ -100,7 +101,7 @@ export function Export(){
  const cuts=useShopCuts(),pats=cuts?.pats,runs=useSchedule()
  const [category,selectCategory]=useState<OutputType>(v.sub==='image'||v.sub==='cad'||v.sub==='data'?v.sub:v.sub.startsWith('data|')?'data':v.sub.startsWith('cad|')?'cad':'paper')
  const [requested,tubePick,expectedId]=(v.sub==='Fork builder'?'Fork':v.sub==='Cable routing'?'Cables':v.sub).split('|')
- const allowed=(kind:string)=>kind==='Hardware'||kind==='HardwareFull'?!s.motion&&!!(s.stayJoints?.length||doc.design.hoods?.length):kind==='Arms'?!!doc.design.linkage?.hardware.members:kind==='Rockers'?!!s.motion?.rockers?.length:kind==='Fork'||kind==='ForkFull'?!!doc.design.forkBuild:s.motion?!['Clearance','Rear','RearFull','Stays','Reliefs','Slayer','Bridges'].includes(kind):kind!=='Suspension'&&kind!=='Board'
+ const allowed=(kind:string)=>kind==='Bags'?s.bags.some(p=>p.spec.enabled):kind==='Hardware'||kind==='HardwareFull'?!s.motion&&!!(s.stayJoints?.length||doc.design.hoods?.length):kind==='Arms'?!!doc.design.linkage?.hardware.members:kind==='Rockers'?!!s.motion?.rockers?.length:kind==='Fork'||kind==='ForkFull'?!!doc.design.forkBuild:s.motion?!['Clearance','Rear','RearFull','Stays','Reliefs','Slayer','Bridges'].includes(kind):kind!=='Suspension'&&kind!=='Board'
  const {motion,error:motionError}=usePacketMotion(doc,true)
  const first=(Object.keys(jobs).includes(requested)&&allowed(requested)?requested:'Design') as Job
  const pick=(kind:Job)=>kind==='Hardware'||kind==='HardwareFull'?'all':kind==='Bridges'?(v.stay.startsWith('cs')?'cbr':'sbr'):kind==='Stays'?v.stay:kind==='Bends'||kind==='Strips'?tubePick||(['Stays','Design'].includes(v.page)?v.stay:v.id):kind==='Stock'?v.id:v.notch
@@ -109,7 +110,7 @@ export function Export(){
  const [opt,change]=useState<Layout>({kind:first,armMode:first==='Arms'&&tubePick==='guides'?'guides':undefined,armPick:first==='Arms'?expectedId:undefined,pair:activePair,station:v.probe[activePair],gap:v.gapSelection,frame:initialFrame(first),pack:first==='Pack'&&tubePick==='rockers'?rockerJob:first==='Pack'&&tubePick==='fork'?forkJob:first==='Pack'&&tubePick==='stay'?stayJob:first==='Pack'&&tubePick==='mill'?millJob:{...packDefault,...prefs.packet},id:first==='Pack'?v.notch:tubePick||pick(first),mode:'both',end:wrapEnd??v.end,record:true,onlyRecord:false,both:!wrapEnd,notch:false})
  const [sheet,show]=useState(0),[busy,work]=useState(''),[format,type]=useState('pdf')
  // Saving a named preset changes preferences without changing any sheets.
- const ctx=useMemo<Batch>(()=>({...v.data,shop,print,motion,rack:prefs.stockRack,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,motion,prefs.stockRack,pats,runs,cuts])
+ const ctx=useMemo<Batch>(()=>({...v.data,shop,print,motion,rack:prefs.stockRack,bagUnit:prefs.unit,pats:pats??[],runs,slayer:cuts?.slayer}),[v.data,shop,print,motion,prefs.stockRack,prefs.unit,pats,runs,cuts])
  const {kind,id,mode,frame=frameDefault,pack=packDefault}=opt
  const pair=opt.pair??activePair
  const [one,choose]=useState(false),[map,toggle]=useState(first==='Full'||first==='RearFull')
@@ -209,7 +210,7 @@ export function Export(){
  const wrapIds=kind==='Wrap'&&pats?gather(ctx,kind,current):[]
  const selection=wrapSelection(pats||[],wrapIds,opt.both,opt.end)
  const singleWrap=wrapIds.length===1&&selection.rows[0]?.valid.length===1?selection.rows[0].valid[0]:undefined
- return <ModalBox wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
+ return <ModalBox units wide title="Print & export" extra="exportmodal" x={!busy} foot={<>
   <Button className={'proofButton'+(profile.warn?' check':'')} icon={profile.warn?AlertCircle:Settings2} title={profile.detail} aria-label="Printer profiles" disabled={!!busy} onClick={showProfile}><span>{profile.short}</span></Button>
   <span className="minor">{one&&pages.length>1?'Sheet '+(index+1)+' only':skip.size?selected.length+' of '+pages.length+' sheets':pages.length?pages.length+(pages.length===1?' sheet':' sheets'):''}{tiled?'  ·  Print at actual size':''}</span><div className="grow"/>
   <Button onClick={v.dismiss} disabled={!!busy}>Close</Button>
@@ -279,6 +280,11 @@ export function Export(){
      {kind==='Reliefs'&&<Hint warning={s.reliefs.some(x=>x.spec.enabled&&x.holds.length>0)}>Records include every active relief. A hold omits the 1:1 relief outline of that stay. The regular bend drawing shows the unmodified tube.</Hint>}
      {(kind==='Fork'||kind==='ForkFull')&&<><Hint>{kind==='Fork'?'The fixture page uses your shop zeros. Review the cut schedule and measured stock separately.':'Print both projections and the true bend planes at 100%. Match the marks and check the scale bar.'}</Hint>
      <Button icon={Layers3} className="packetJump" onClick={()=>set({kind:'Pack',pack:forkJob})}>Fork bench packet</Button></>}
+     {kind==='Bags'&&<>
+       <Select aria="Bags to print" value={opt.bagId??'all'} options={[[ 'all','All enabled bags'],...s.bags.flatMap((p,i)=>p.spec.enabled?[[String(i+1),(i+1)+' · '+bagTitle(p.spec)] as const]:[])]} set={bagId=>set({bagId})}/>
+       <Select aria="Bag pages" value={opt.bagMode??'maker'} options={[[ 'maker','Maker drawings'],['template','Full-size templates'],['both','Drawings and templates']]} set={n=>set({bagMode:n as Layout['bagMode']})}/>
+       <Hint>Maker dimensions in {prefs.unit}. The 1:1 template uses a 100 mm scale check. Add sewing allowances separately. Use the bag designer for artwork proofs and individual CAD files.</Hint>
+     </>}
      {kind==='Cables'&&<Hint>One route per sheet, including suggested runs. Hidden and inactive runs are skipped. Actual tube marks are on the cable fitting schedule.</Hint>}
      {kind==='Bands'&&<Hint warning={s.routes.some(x=>x.spec.enabled&&!x.band)}>Bands cover straight, round sections only. Review the fitting schedule for held or omitted marks.</Hint>}
      {kind==='Fixture'&&<Switch label="Include tooling sheet" value={!!opt.tooling} set={tooling=>set({tooling})}/>}

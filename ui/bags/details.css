@@ -1,0 +1,14 @@
+.bagFast{display:flex;flex-direction:column;gap:10px}
+.bagAttachAdd,.bagFastReset{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bagAttachAdd .selectfield{flex:1;min-width:0}
+.bagFast .selectwrap{min-width:0}
+.bagFast .selectwrap select{width:100%;text-overflow:ellipsis}
+.bagFast .textlink{font-size:11px}
+.bagTint,.bagImageLoad{display:flex;align-items:center;gap:8px}
+.bagTint{font-size:12px;justify-content:space-between;min-height:29px}
+.bagTint input[type=color]{width:62px;height:28px;padding:2px 4px;border:1px solid var(--stroke);border-radius:7px;background:var(--base);cursor:pointer}
+.bagTint input[type=color]::-webkit-color-swatch-wrapper{padding:1px}
+.bagTint input[type=color]::-webkit-color-swatch{border:1px solid #0002;border-radius:4px}
+.bagImageLoad .btn{flex:1}
+.bagImageLoad img{width:38px;height:32px;object-fit:contain;border:1px solid var(--stroke);border-radius:5px;background:var(--paper)}
+.bagText{width:100%;min-width:0;border-radius:7px;border:1px solid var(--stroke);padding:7px;background:var(--base);color:var(--ink);font:inherit}

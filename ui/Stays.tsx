@@ -5,11 +5,11 @@ import {FlipHorizontal2,ChevronRight,ArrowRight,Route,Printer,Axis3D,Layers3,Plu
 import {RearView} from './RearView'
 import {BridgeBoard,BridgeControls} from './Bridges'
 import {useV} from './studio'
-import {IconButton,Section,Select,Switch,Num,Hint,Metric,Button,NumberBox,Stat,Segment} from './Controls'
+import {IconButton,Section,Select,Switch,Num,Hint,Metric,Button,NumberBox,Stat,Segment,LengthUnits} from './Controls'
 import {LengthLink} from './TubeLengths'
 import {BendEditor,FeedSettings,useSchedule,ScheduleTable} from './Bends'
 import {Schedule,TubeModel,Doc,profile,Scene,V,Shop,Row,tubeLabel} from './types'
-import {clamp,unit,xy,sub,fmt,compact,perp,pt,off,dot,linePath,along,times,mid,len,mul,add,cos,sin,angle,signed} from './math'
+import {clamp,unit,xy,sub,fmt,fmtU,compact,compactU,perp,pt,off,dot,linePath,along,times,mid,len,mul,add,cos,sin,angle} from './math'
 import {enabledReliefs,reliefArc} from './relief'
 import {localViews,pair,stayOutline,stayEnd,markDescription,dieInfo,turnWords,ang,bendOrder} from './shop'
 
@@ -59,7 +59,7 @@ function Joints(){
 }
 export function WorkHeader({title}:{title:string}){
  const v=useV()
- return <div className="inspecttitle"><h2>{title}</h2><button className="unitchip" title="Switch input units" onClick={()=>v.pref({unit:v.prefs.unit==='mm'?'in':'mm'})}>{v.prefs.unit}</button><IconButton title="Collapse inspector" icon={PanelLeftClose} size={16} onClick={()=>v.setCollapsed(true)}/></div>
+ return <div className="inspecttitle"><h2>{title}</h2><LengthUnits/><IconButton title="Collapse inspector" icon={PanelLeftClose} size={16} onClick={()=>v.setCollapsed(true)}/></div>
 }
 export function WorkReveal(){
  const v=useV()
@@ -129,7 +129,7 @@ export function StepBadge({at,number,hot,select}:{at:V,number:number,hot:boolean
 
 
 function StayDrawing({sc,active,pick,view,pairOn}:ViewProps&{view:string,pairOn:boolean}){
- const v=useV(),{s,g,stay:id}=v
+ const v=useV(),{s,g,stay:id}=v,u=v.prefs.unit
  const {w,h,el}=useBox()
  const [probe,set]=useState<number>()
  const m=s.tubes[id],other=s.tubes[pair(id)]
@@ -155,6 +155,7 @@ function StayDrawing({sc,active,pick,view,pairOn}:ViewProps&{view:string,pairOn:
  const enabled=cs?g.enableCSBridge:g.enableSSBridge,bridge=cs?'bridgeCS':'bridgeSS'
  const selectedRow=sc?.rows?.find(r=>r.index===active)
  const nearest=probe!==undefined?m.stations.reduce((a,b)=>Math.abs(at(plan(a.p).x)-probe)<Math.abs(at(plan(b.p).x)-probe)?a:b):undefined
+ const rise=nearest?side(nearest.p).y:0
  const center=(p:V,label:string,flip=false)=><g>
     <circle cx={p.x} cy={p.y} r={4.4} stroke="white" fill="#1a354d" strokeWidth={1.4}/>
     <text x={p.x+(flip?14:-14)} textAnchor={flip?'start':'end'} y={p.y+4} fontSize={11.4} fill="#2f4258" fontWeight={620}>{label}</text>
@@ -200,14 +201,14 @@ function StayDrawing({sc,active,pick,view,pairOn}:ViewProps&{view:string,pairOn:
     {center(sc1(side(m.a)),'A · Dropout')}{center(sc1(side(m.b)),'B  ·  '+root,true)}
     <path d={`M${x} ${split-22}v10m0 -5H${w-x}m0 -5v10`} stroke="#9eacbb" fill="none"/>
     <rect x={w/2-64} y={split-26} rx={4} width={128} height={19} fill="#fff"/>
-    <text textAnchor="middle" x={w/2} y={split-13} fontSize={11.5} fill={muted}>{fmt(run,2)} mm projected</text>
+    <text textAnchor="middle" x={w/2} y={split-13} fontSize={11.5} fill={muted}>{fmtU(run,u,2)} {u} projected</text>
   </>}
   {showPlan&&<>
     {label(split,'LEVELED TOP VIEW','Looking down on leveled stay  ·  drive side ↓')}
     <path d={`M${x-29} ${y2}H${w-x+29}`} stroke="#95a5b5" strokeDasharray="9 4 1 4"/>
     {pairOn&&<path d={linePath(ghost.map(sc2),true)} fill="#f2f5f8" stroke="#a7b7c6" strokeWidth="1.35"/>}
     {tire.x<w-18&&<><circle cx={tire.x} cy={tire.y} r={scale*section} fill="url(#staytire)" stroke="#8799ac"/>
-      <text x={tire.x-scale*section-8} y={tire.y-7} fontSize={11} fill={muted} textAnchor="end">Tire · {compact(g.rearTire)}</text></>}
+      <text x={tire.x-scale*section-8} y={tire.y-7} fontSize={11} fill={muted} textAnchor="end">Tire · {compactU(g.rearTire,u)} {u}</text></>}
     {enabled&&<path d={linePath([s.p[bridge+'D'],s.p[bridge+'L']].map(p=>sc2(plan(p))))} stroke="#929fae" strokeWidth={Math.max(2,v.doc.design.tubes[cs?'cbr':'sbr'].h*scale)}/>}
     {outline(topOutline,z,sc2)}
     {enabledReliefs(v.data,id).map(({r,i})=>{
@@ -215,28 +216,28 @@ function StayDrawing({sc,active,pick,view,pairOn}:ViewProps&{view:string,pairOn:
        const {edge,arc}=reliefArc(s.relief_edges[id],r)
        const pos=(p:V)=>sc2(pt(p.x,-p.y)),o=pos(r.mark.pin),color=r.holds.length?'#af2828':'#b54c13'
        return <g key={i} style={{cursor:'pointer'}} onClick={()=>{v.setSub('relief/'+(i+1));v.setModal('reliefs')}}>
-         <title>Relief {i+1} · {r.spec.outside?'Outside':'Inside'} · {compact(r.spec.offset)} from {r.spec.fromB?'B':'A'}{r.holds.length?' · Hold':''}</title>
+         <title>Relief {i+1} · {r.spec.outside?'Outside':'Inside'} · {compactU(r.spec.offset,u)} {u} from {r.spec.fromB?'B':'A'}{r.holds.length?' · Hold':''}</title>
          <path d={linePath([...edge,...arc.slice().reverse()].map(pos),true)} fill="#fdd9b4" stroke="none"/>
          <path d={linePath(arc.map(pos))} fill="none" stroke={color} strokeWidth={2}/>
          <circle cx={o.x} cy={o.y} r={3.2} fill="white" stroke={color} strokeWidth={1.7}/>
          <circle cx={o.x} cy={o.y} r={9} fill="transparent"/>
        </g>
     })}
-    {center(sc2(plan(m.a)),(left?'Left':'Drive')+'  ·  A')}{center(sc2(plan(m.b)),'B · '+compact(Math.abs(m.b.z))+' mm',true)}
+    {center(sc2(plan(m.a)),(left?'Left':'Drive')+'  ·  A')}{center(sc2(plan(m.b)),'B · '+compactU(Math.abs(m.b.z),u)+' '+u,true)}
     {pairOn&&<text x={x-14} y={sc2(plan(other.a)).y+3} fill={muted} textAnchor="end" fontSize={11}>{left?'Drive':'Left'}</text>}
   </>}
   {bands}
   {nearest&&<g pointerEvents="none"><line x1={at(plan(nearest.p).x)} x2={at(plan(nearest.p).x)} y1={5} y2={h-7} stroke="#4271b3" strokeDasharray="2 3"/>
    {[showSide?sc1(side(nearest.p)):null,showPlan?sc2(plan(nearest.p)):null].map((p,i)=>p&&<circle key={i} cx={p.x} cy={p.y} r={4} fill="#263d54" stroke="white"/>)}</g>}
  </svg>
- {nearest&&<div className="readprobe">From A {fmt(nearest.d)} · Rise {signed(side(nearest.p).y)} · {nearest.p.z<0?'Left':'Right'} {fmt(Math.abs(nearest.p.z))} mm</div>}
+ {nearest&&<div className="readprobe">From A {fmtU(nearest.d,u)} · Rise {rise>0?'+':''}{fmtU(rise,u)} · {nearest.p.z<0?'Left':'Right'} {fmtU(Math.abs(nearest.p.z),u)} {u}</div>}
  </div>
 }
 
 
 
 export function Stays(){
- const v=useV(),{stay:id,g,s,m}=v
+ const v=useV(),{stay:id,g,s,m}=v,u=v.prefs.unit
  const [tab,setTab]=useState('bends')
  const [active,pick]=useState(0),[view,project]=useState('both'),[pairOn,flip]=useState(true)
  useEffect(()=>{if(v.sub.startsWith('find-stay/')){const dest=v.sub.slice(10).split('/')[0];project(dest==='installed'?'installed':'both');setTab(dest==='installed'?'bends':dest);pick(0);v.setSub('')}},[v.sub])
@@ -273,11 +274,11 @@ export function Stays(){
     <StayDrawing view={view} sc={sc} pairOn={pairOn} active={index} pick={i=>pick(tube.bends.indexOf(bendOrder(tube)[i]))}/>
     {selected&&<div className="stepcaption">
       <div className="dotbend"/><b>Bend {selected.i}</b>
-      <span>Start <strong>{fmt(selected.mark,2)}</strong> mm</span>
+      <span>Start <strong>{fmtU(selected.mark,u,2)}</strong> {u}</span>
       <span>Turn <strong>{dieInfo(v.prefs.shop,tube,selected).rotation}</strong></span>
       <span>Bend <strong>{fmt(selected.turn)}°</strong></span>
       <span className="grow"/>
-      <span className={invalid?'alert':''}>{invalid?'Below target · ':''}{fmt(g.minGap)} mm target gap</span>
+      <span className={invalid?'alert':''}>{invalid?'Below target · ':''}{fmtU(g.minGap,u)} {u} target gap</span>
     </div>}
    </section>
    <section className="shopcard">

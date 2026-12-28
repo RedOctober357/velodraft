@@ -3,31 +3,40 @@ import {Bookmark,Check,ChevronsRight,Plus,RotateCcw,Trash2} from 'lucide-react'
 import {Button,ModalBox,Select,Hint,IconButton} from './Controls'
 import {useV} from './studio'
 import {fixture,withDir,switchFixture} from './jig'
-import {Jig,firstPrefs} from './types'
-import {compact,fmt,signed,parseField} from './math'
+import {Jig,Unit,firstPrefs} from './types'
+import {compact,compactU,fmtU,signed,parseField,parseLength} from './math'
 
 type Cell='base'|'reading'|'lo'|'hi'
-type Entry=Record<Cell,string>
-const value=(n?:number)=>n==null?'':compact(n,5)
+type Entry={text:string,unit:Unit}
 export function JigProfiles(){
- const v=useV(),{shop}=v.prefs
+ const v=useV(),{shop,unit}=v.prefs
  const [list,items]=useState(shop.jigs||[]),[active,select]=useState(-1)
  const [start,load]=useState(shop.jig)
  const [name,title]=useState(start.name||'My frame fixture')
  const [confirm,setConfirm]=useState(false)
- const [inputs,set]=useState<Record<string,Partial<Entry>>>({})
+ const [inputs,set]=useState<Record<string,Partial<Record<Cell,Entry>>>>({})
  const f=fixture(v.data,{...shop,jig:start})
- const edit=(k:string,c:Cell,val:string)=>set(old=>({...old,[k]:{...old[k],[c]:val}}))
+ const edit=(k:string,c:Cell,text:string)=>set(old=>({...old,[k]:{...old[k],[c]:{text,unit}}}))
  const j:Jig={...start,range:{}}
  const errors:string[]=[]
  const rows=f.rows.map(r=>{
    const record=inputs[r.key]||{}
    const saved=start.range?.[r.key]
-   const entry:Entry={base:value(r.ref),reading:'',lo:value(saved?.lo),hi:value(saved?.hi),...record}
-   const num=(k:Cell)=>entry[k].trim()?parseField(entry[k]):undefined
+   const degree=r.unit==='°'
+   // Keep the original entry and its unit across toggles. Neither the
+   // calculated reference nor a saved limit should drift with rounding.
+   const num=(k:Cell)=>{
+     const cell=record[k]
+     if(!cell)return k==='base'?r.ref:k==='reading'?undefined:saved?.[k]
+     return !cell.text.trim()?undefined:degree?parseField(cell.text):parseLength(cell.text,cell.unit)
+   }
+   const value=(k:Cell)=>{
+     const cell=record[k],n=num(k)
+     if(cell&&(degree||unit===cell.unit||!Number.isFinite(n)))return cell.text
+     return n==null?'':degree?compact(n,5):compactU(n,unit,5)
+   }
    const reading=num('reading'),lo=num('lo'),hi=num('hi')
-   // Preserve full model precision unless the user replaces the reference.
-   const base=record.base===undefined?r.ref:num('base')
+   const base=num('base')
    const adj=reading==null?r.adjust:reading-(base??NaN)
    const error=![reading,lo,hi,base].every(n=>n==null||Number.isFinite(n)&&Math.abs(n)<1e5)||!Number.isFinite(adj)?
       'Check the reference and reading.':Math.abs(adj)>(r.unit==='°'?90:2000)?'Correction outside adjustment range.':
@@ -37,17 +46,17 @@ export function JigProfiles(){
      j[r.key]=adj
      if(lo!=null||hi!=null)j.range![r.key]={lo,hi}
    }
-   const input=(k:Cell,caption:string,placeholder='')=><input type="text" inputMode="decimal" aria-label={r.code+' '+caption} value={entry[k]} onFocus={e=>e.target.select()} onChange={e=>edit(r.key,k,e.target.value)} placeholder={placeholder}/>
+   const input=(k:Cell,caption:string,placeholder='')=><input type="text" inputMode="decimal" aria-label={r.code+' '+caption} value={value(k)} onFocus={e=>e.target.select()} onChange={e=>edit(r.key,k,e.target.value)} placeholder={placeholder}/>
    const target=r.ref+adj
    const outside=lo!=null&&target<lo-.000001||hi!=null&&target>hi+.000001
    return <tr key={r.key} className={error?'check':outside?'outside':''}>
-     <td><b>{r.code} · {r.title}</b><small>+ {r.positive.toLowerCase()} · {r.unit}</small></td>
+     <td><b>{r.code} · {r.title}</b><small>+ {r.positive.toLowerCase()} · {degree?'°':unit}</small></td>
      <td>{input('base','reference')}</td>
      <td>{input('reading','observed scale','Keep')}</td>
-     <td className="correction">{error?'—':signed(adj,3)}</td>
+     <td className="correction">{error?'—':degree?signed(adj,3):(adj>0?'+':'')+fmtU(adj,unit,3)}</td>
      <td>{input('lo','minimum','—')}</td>
      <td>{input('hi','maximum','—')}</td>
-     <td className="result">{error?'Check':withDir({...r,read:target,dir:Math.abs(target)<.005?'Zero':target>=0?r.positive:r.negative})}
+     <td className="result">{error?'Check':withDir({...r,read:target,dir:Math.abs(target)<.005?'Zero':target>=0?r.positive:r.negative},true,unit)}
        {outside&&<small>Outside scale</small>}</td>
     </tr>
  })
@@ -68,7 +77,7 @@ export function JigProfiles(){
     if(!confirm){setConfirm(true);return}
     items(list.filter((_,k)=>k!==active));choose(-1)
  }
- return <ModalBox title="My fixtures" tag="Workshop  /  Calibrate and save" extra="jigPanel" foot={<>
+ return <ModalBox units title="My fixtures" tag="Workshop  /  Calibrate and save" extra="jigPanel" foot={<>
    <small>Saved locally · Designs keep their geometry.</small>
    <span className="grow"/><Button onClick={v.dismiss}>Cancel</Button>
    <Button onClick={()=>save(false)} disabled={!!errors.length}>Use settings</Button>
@@ -79,7 +88,7 @@ export function JigProfiles(){
      <Select label="Start with" value={String(active)} options={[[ '-1','Current setup'],['-2','Factory zero'],...list.map((q,i)=>[String(i),q.name!] as const)]} set={v=>choose(+v)}/>
      {active>=0&&<Button kind="danger" icon={Trash2} onClick={drop}>{confirm?'Confirm removal':'Remove'}</Button>}
      <label className="fieldLabel">Profile name<input className="field" aria-label="Fixture profile name" value={name} onChange={e=>title(e.target.value)} maxLength={42}/></label>
-     <div className="profileDatum"><b>{f.style.name}</b><span>{f.orientation} · {f.jigWord}</span><small>{start.bare?'Bare faces':'Hub contacts'} · Inserts {compact(start.left)} / {compact(start.right)} mm</small></div>
+     <div className="profileDatum"><b>{f.style.name}</b><span>{f.orientation} · {f.jigWord}</span><small>{start.bare?'Bare faces':'Hub contacts'} · Inserts {compactU(start.left,unit)} / {compactU(start.right,unit)} {unit}</small></div>
    </div>
    <div className="profileIntro">
      <h3>Match a known frame</h3>

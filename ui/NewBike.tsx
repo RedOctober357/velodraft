@@ -98,7 +98,7 @@ export function NewBike(){
  const dieSummary=saved<0&&scene?appliedNames(scene.doc.design,prefs.shop):[]
  const errors=issues.filter(i=>i.level==='error')
  const number=(key:keyof G,label:string,u='mm',val?:number)=><NumberBox key={key+label} convert={prefs.unit} v={val??g[key] as number} label={label} unit={u} set={n=>change({[key]:n})}/>
- return <ModalBox title="New bike" wide extra="newBike" foot={<>
+ return <ModalBox units title="New bike" wide extra="newBike" foot={<>
    <Button icon={FolderOpen} kind="quiet" onClick={()=>v.open()}>Open existing</Button>
    <div className="grow"/><Button kind="quiet" onClick={v.dismiss}>Cancel</Button>
    <Button kind="primary" disabled={!scene||!!error||loading||!name.trim()} onClick={create}>{errors.length?'Create for review':'Create bike'} <ArrowRight size={16}/></Button></>}>
