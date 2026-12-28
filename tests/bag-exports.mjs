@@ -472,7 +472,11 @@ console.log('Bag exports passed across eight styles, both fork sides, 16 zippers
    [bars,profile],
    [box.map(v=>({...v,r:12})),profile],
    [points,profile],
-   [box,Array.from({length:12},(_,i)=>({level:i/11,front:i%2?.95:1,back:i%3?.20:0}))]
+   [box,Array.from({length:12},(_,i)=>({level:i/11,front:i%2?.95:1,back:i%3?.20:0}))],
+   // Rounded outlines can differ measurably from the display tessellation.
+   ...[[30,30,14],[42,33,16],[100,100,49],[80,80,39],[75,55,25]].map(([w,h,r])=>[
+      [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>({x:x*w/2,y:y*h/2,r})),
+      [{level:0,back:.14,front:.76},{level:1,back:0,front:1}]])
  ]
  for(const [j,[panel,sideProfile]] of presets.entries()){
    const bike=solve([{kind:'handlebar',width:100,points:panel,sideProfile,

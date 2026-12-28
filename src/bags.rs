@@ -738,7 +738,7 @@ impl Plan {
         let mut minimum = b.width;
         p.liters = p.area * b.width * quantity / 1e6;
         if let Some(rows) = &b.side_profile {
-            let shell = side::Shell::new(&p.profile, b.width, rows);
+            let shell = side::Shell::new(&p.profile, &p.path, b.width, rows);
             p.panel_area = shell.panels;
             p.gusset_area = shell.gusset;
             p.liters = shell.volume * quantity / 1e6;
