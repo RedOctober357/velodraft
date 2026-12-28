@@ -99,10 +99,15 @@ export function Canvas(){
  const screen=(q:V)=>{let n=rot(q,pitch);return pt(cx+n.x*scale,cy-n.y*scale)}
  useEffect(()=>{move(O);setZoom(1);setMenu('');setEdit(undefined);markStart(undefined)},[zoomReset,page])
  useEffect(()=>{markStart(undefined);corner(undefined)},[tool,doc])
- useEffect(()=>{setContext(undefined)},[page,panel,model,tool,zoomReset,doc,v.modal,sim])
+ useEffect(()=>{setContext(undefined)},[page,panel,model,tool,zoomReset,v.modal,sim])
  // Row numbers can be reused after edits, undo or loading a different bike.
  // Clear before painting a changed document, even when its geometry looks identical.
- useLayoutEffect(()=>{setHiddenParts(list=>list.length?[]:list)},[page,model,doc])
+ useLayoutEffect(()=>{
+   setHiddenParts(list=>list.length?[]:list)
+   // Finishing a dimension on blur can trigger a solve just after a
+   // right-click. Keep that menu if its painted target still exists.
+   setContext(c=>c&&!c.root.contains(c.target)?undefined:c)
+ },[page,model,doc])
  const openMenu=(root:SVGSVGElement,target:Element,clientX?:number,clientY?:number)=>{
    if(drag.current)return
    const box=root.getBoundingClientRect()
@@ -131,6 +136,9 @@ export function Canvas(){
  const isMark=Object.hasOwn(toolNames,tool)
  const down=(e:React.PointerEvent<SVGSVGElement>)=>{
    if(e.button===2)return
+   // Commit the quick dimension before unmounting its input. Escape
+   // cancels in NumberBox and has already cleared the pending value.
+   if(edit)ref.current?.querySelector<HTMLInputElement>('.quickfield input:focus')?.blur()
    setMenu('');setEdit(undefined)
    const q=local(e),world=toPoint(q.x,q.y)
    if(isMark&&e.button===0){

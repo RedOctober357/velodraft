@@ -163,13 +163,18 @@ export function DrawingMenu({request,names,hiddenParts,setHiddenParts,close}:Pro
    return ()=>observer.disconnect()
  },[request,section,selected])
  useEffect(()=>{
-   const outside=(e:Event)=>{if(!ref.current?.contains(e.target as Node))close()}
+   const outside=(e:Event)=>{
+     // Let Feedback capture the menu itself before its dialog takes focus.
+     if((e.target as Element)?.closest?.('.fbTrigger'))return
+     if(!ref.current?.contains(e.target as Node))close()
+   }
    document.addEventListener('pointerdown',outside,true)
    document.addEventListener('focusin',outside,true)
    window.addEventListener('blur',close)
    return ()=>{document.removeEventListener('pointerdown',outside,true);document.removeEventListener('focusin',outside,true);window.removeEventListener('blur',close)}
  },[close])
  const keyDown=(e:React.KeyboardEvent<HTMLDivElement>)=>{
+   if(['Control','Meta','Shift','Alt'].includes(e.key))return
    if(e.ctrlKey||e.metaKey||/^[1-9]$/.test(e.key)){close();return}
    e.stopPropagation()
    if(e.key==='Tab'){dismiss();return}

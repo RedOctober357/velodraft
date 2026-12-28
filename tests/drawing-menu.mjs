@@ -1,6 +1,7 @@
 // Headless renderer, synthetic projects and the stdio solver only.
 import assert from 'node:assert/strict'
 import {renderer} from './renderer.mjs'
+import {feedbackDesk} from './feedback-desk.mjs'
 
 const ui=await renderer({width:1440,height:940,dir:'.test-output/drawing-menu'})
 const {page:p,memory,call}=ui
@@ -300,6 +301,36 @@ try{
  await command('Edit cable routing').click()
  await p.locator('.cableStudio').waitFor()
  assert.equal(await p.locator('.cableStudio [data-service=frontBrake]').getAttribute('aria-pressed'),'true')
+ await load(doc,{dims:true})
+ const tag=p.locator('.dimensions .dimtag').filter({has:p.locator('title',{hasText:/^Reach$/i})}).first()
+ await tag.locator('text').click()
+ const quick=p.locator('.quickfield input')
+ await quick.fill('445.39')
+ const bounds=await drawing.boundingBox()
+ await p.mouse.click(bounds.x+55,bounds.y+117)
+ await p.waitForFunction(()=>document.querySelector('.dimensions .dimtag text')?.textContent==='445.39')
+ assert.equal(Number(await field('Reach').inputValue()),445.39)
+ await field('Reach').fill('448.38')
+ await right('[data-part=tt]')
+ await p.waitForFunction(()=>document.querySelector('.dimensions .dimtag text')?.textContent==='448.38')
+ assert.ok(await command('Edit top tube').isVisible())
+ await key('Escape')
+ const desk=feedbackDesk(ui),prior=memory.onFeedback
+ let included=0
+ memory.onFeedback=async (cmd,args)=>{
+    if(cmd==='feedbackCapture'&&await menu.isVisible())included++
+    return prior(cmd,args)
+ }
+ for(const source of ['hotkey','toolbar']){
+    await right('[data-bag="2"]')
+    if(source==='toolbar')await button('Feedback',p.locator('.status')).click()
+    else await key('Control+Shift+k')
+    await p.locator('.fbSnip canvas').waitFor()
+    await key('Escape')
+    await p.locator('.fbModal').waitFor({state:'detached'})
+ }
+ assert.equal(included,2)
+ assert.equal(desk.local.size,0)
  assert.deepEqual(ui.errors,[])
  console.log('Drawing menu navigation, layer recovery, input and frame locks passed.')
 }finally{await ui.close()}
