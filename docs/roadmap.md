@@ -2,11 +2,13 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
+**1.3.1, December 28, 2026.** [Right-click the drawing](drawing-studio.md#right-click-the-drawing) for part editing, temporary hides and layer recovery. [Frame Bags](bag-designer.md) is now a full workspace. Shape a handlebar bag from the front and side, position individual straps, add piping and send a depth schedule. The [release review](reviews/1.3.1.md) records the checks and remaining limitations.
+
 **1.3.0, December 28, 2026.** [Bag Designer](bag-designer.md) adds custom outlines, editable front and fork views, multi-zipper panels, attachments, the local library and maker files. The editor and workshop share [units and decimal places](units.md). See the [independent review and follow-up ideas](reviews/1.3.0.md).
 
 **1.2.0, December 28, 2026.** [Extra members and printed joint maps](extra-tubes.md), [stay bend comparisons](derive-stays.md), [bottles, carriers and luggage](cargo.md), [26 saddle presets](standards.md#presets-saddle), [handed rear hardware](rear-hardware.md) and [selective GLB and STEP export](solidcraft.md). The status bar shows the version. Private reports accept a name. The [release review](reviews/1.2.0.md) records fixes and remaining risks.
 
-**Next candidates** include [tandem design](tandems.md), separate packed and empty loadouts, steering clearance for loaded bags, fit checks through bottle removal and more detailed weld footprints on the station maps. These are proposals. The current [name shortlist](name-ideas.md) is separate from the product roadmap.
+**Next candidates** include [tandem design](tandems.md), separate packed and empty loadouts, loaded-bag deformation, developed zipper paths over sloped panels, mirrored strap pairs, fit checks through bottle removal and more detailed weld footprints on the station maps. These are proposals. The current [name shortlist](name-ideas.md) is separate from the product roadmap.
 
 **1.1.2, December 26, 2026.** The [startup pop-up](updates.md#see-what-changed-at-startup) shows the changes in a newer release and lets you defer it until the next launch. **Stays** now sits directly below **Frame** in Design. The [installed stay view](rear-hardware.md#check-the-stay-landing) shows solved miters at both ends and opens Hardware fit for a flagged dropout landing. [Single-end wraps](rear-hardware.md#print-the-correct-miter) honor the requested end. The Stay Slayer setup carries over the end selected in Notching.
 

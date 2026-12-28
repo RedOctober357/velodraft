@@ -36,6 +36,14 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
 
+## Updating from 1.3.0 to 1.3.1
+
+Save the open bike. Choose **Settings → App updates → Check for updates** or use the startup offer. Choose **Download & verify**, then restart from the updater. Check the version beside **Feedback** on the bottom bar. The upgrade keeps designs, shop settings and **My bags** in their existing locations. Restart a connected AI app so it reads the new server schema.
+
+Open **Frame Bags** below **Fork builder** or right-click a bag in the 2D drawing. The bundled **Bag designer practice** now includes a sloped lid on **Divide**. Try **Side profile** there.
+
+An optional side profile or sewn piping requires format **14**, even on a disabled bag. A saved library copy with these details also needs an editor that understands them. A uniform panel without piping can still use format **13**. If a maker uses the older app, save a separate original before adding those features or send the maker PDF and projections.
+
 ## Updating from 1.2.0 to 1.3.0
 
 Use the startup offer or **Settings → App updates**. Save a separate copy before editing a bike you need to open in an older version. The [inch/mm preference](units.md) lives on this PC. Set **Decimal places** in Settings. A saved drawing preference is retained. New profiles start at two places. Changing the display keeps your original measurements. The updater leaves the [My bags library](bag-designer.md#keep-a-bag-for-later) in your Windows profile.

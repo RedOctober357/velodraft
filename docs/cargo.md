@@ -2,11 +2,11 @@
 
 [Guide](README.md) · [Extra tubes](extra-tubes.md) · [Export the assembly](solidcraft.md) · [AI workflow](#ai-workflow)
 
-Use **Components → Cargo** for anything attached to a row of bosses. Use **Components → Bags** for straps. You can try both together on the same bike.
+Use **Components → Cargo** for anything attached to a row of bosses. Use **Frame Bags** for straps. You can try both together on the same bike.
 
 **Try the included example.** Press Ctrl+K and open **Bikepacking practice**. A pump on a B-RAD 2 sits below the down tube. A bottle above it is a mock-up. Inspect the bottle and both bags, then compare the number of boss placement sheets before and after insertion. Save your own copy with Ctrl+Shift+S.
 
-The example boss sheet shows just the installed pump row. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Bikepacking-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.0/Bikepacking-practice-A4.pdf)
+The example boss sheet shows just the installed pump row. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.1/Bikepacking-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.1/Bikepacking-practice-A4.pdf)
 
 ## Mock up a bottle
 
@@ -55,7 +55,7 @@ The B-RAD presets check a 64 mm mounting pitch. Changing the shift changes the l
 
 See the [bag designer](bag-designer.md) for custom panels, shaped handlebar bags, individual fork sides, direct bolts, cages, artwork, zippers, saved designs and maker files.
 
-Choose **Components → Bags → Add a bag**. Combine up to twelve bag layouts. Select **Side**, **Top** or **3D** and focus the selected bag for a closer look. Use **Apply bags** to save.
+Choose **Frame Bags** below **Fork builder**, then choose a drawing tool or preset. Combine up to twelve bag layouts. Select **Side**, **Top** or **3D** and focus the selected bag for a closer look. Use **Apply bags** to save.
 
 ![Frame bag, handlebar roll and saddle pack](images/bag-layout.png)
 

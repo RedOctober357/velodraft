@@ -10,7 +10,7 @@ Open **Settings → Drawing → Decimal places** or use the same control in **Dr
 
 Clicking through a rounded box keeps its exact underlying value. Deliberately typing a replacement sets a new value, even when the rounded text looks the same. Use more places when distinguishing small clearances or similar tooling. A coarse label can show zero for a nonzero value. Supplier names and nominal saw sizes may use their original precision.
 
-Try **Tube lengths**, a stay bend, a jig setting, a hole saw or **Components → Bags**. Switch units while the tool stays open. Click back to mm at any time. A display change leaves the saved dimensions, preset, undo history and setup geometry intact.
+Try **Tube lengths**, a stay bend, a jig setting, a hole saw or **Frame Bags**. Switch units while the tool stays open. Click back to mm at any time. A display change leaves the saved dimensions, preset, undo history and setup geometry intact.
 
 ![The same inch control is available while specifying the ends of a zipper](images/bag-inches.png)
 
