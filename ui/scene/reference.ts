@@ -41,6 +41,9 @@ export function referenceAt(scene:Scene,id:string,end:string){
 }
 export function references(mesh:Shell,scene:Scene,on=true){
  const models=on?placedModels(scene):[]
- for(const p of models)mesh.surface(referenceChunk(p))
+ for(const [i,p] of models.entries()){
+    mesh.part('Custom hardware / '+(p.model.mount==='yoke'?'Yoke':'Dropout')+' '+(i+1)+(p.model.side==='whole'?'':p.left?' · Non-drive':' · Drive'))
+    mesh.surface(referenceChunk(p))
+ }
  return (mount:Mount,suffix:string)=>models.some(p=>p.model.mount===mount&&(p.left===!!suffix||p.model.side==='whole'))
 }

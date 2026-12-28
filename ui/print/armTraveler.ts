@@ -13,7 +13,7 @@ import {Report} from './report'
 import {C,PrintCtx,Sheet,newSheet,head,foot,pageMargin,note,table} from './draft'
 import type {Batch} from './book'
 import {rackPlan} from '../rack'
-import {cutList} from './stock'
+import {cutSheets} from './stock'
 import {rackSheets} from './rack'
 import {plotFrame,frameDefault} from './frame'
 import {scaleTest} from './packet'
@@ -131,7 +131,7 @@ export function armPacket(ctx:Batch,job:WorkOrder){
     list.push(...pages)
     rows.push([label,order,stock,progress,start===list.length?String(start):start+' – '+list.length])
  }
- section([cutList(ctx)],'Tube lengths','All tubes','mm','Review')
+ section(cutSheets(ctx),'Tube lengths','All tubes','mm','Review')
  section(rackSheets(ctx,undefined,plan),'Stock planner','Current rack',plan.bars.length+' bars',plan.held?plan.held+' held · '+plan.unmatched+' missing':plan.unmatched+' unresolved',!!(plan.unmatched+plan.held))
  section(tests,'Printer checks','100%','1:1','Measure first')
  for(const g of groups)section(g.pages,shopName(g.id),armOrder(g.id,setup),g.label,g.state,g.flag)

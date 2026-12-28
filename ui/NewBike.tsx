@@ -11,7 +11,7 @@ import {MiniBike} from './Canvas'
 import {solveDesign,rpc,errorText} from './bridge'
 import {fmt,compact,clamp} from './math'
 
-export const optionNames:Record<keyof Choices,string>={front:'Front wheel',rear:'Rear wheel',wheel:'Both wheels',fork:'Suspension or fork',hub:'Hub spacing',hanger:'Rear interface',crank:'Crankset',shell:'BB shell',gearing:'Drivetrain',brake:'Brakes & rotors',headset:'Headset',post:'Seatpost',bar:'Handlebar',stem:'Stem'}
+export const optionNames:Record<keyof Choices,string>={front:'Front wheel',rear:'Rear wheel',wheel:'Both wheels',fork:'Suspension or fork',hub:'Hub spacing',hanger:'Rear interface',crank:'Crankset',shell:'BB shell',gearing:'Drivetrain',brake:'Brakes & rotors',headset:'Headset',post:'Seatpost',saddle:'Saddle',bar:'Handlebar',stem:'Stem'}
 export const crankSizes=['130','135','140','145','150','155','160','165','167.5','170','172.5','175','177.5','180','185','190','195','200']
 export function NewBike(){
  const v=useV(),{prefs}=v
@@ -153,6 +153,7 @@ export function NewBike(){
       {dial('stem')}
       {dial('post')}
       {g.postType==='dropper'&&<><Select label="Travel reduction" value={String(g.postShim)} set={n=>change({postShim:+n})} options={['0','10','20'].map(s=>[s,s+' mm'])}/><Stat label="Actual travel" n={g.postTravel-g.postShim}/></>}
+      {dial('saddle')}
       {number('saddleHeight','Saddle height')}
       {m&&<Stat label="Seatpost insertion" n={m.postInsertion}/>}
     </>}

@@ -274,4 +274,35 @@ def practice_fit():
         bike['notes']='Synthetic '+kind+' and hood example. Open Stays, then Joints and Hardware fit. Move the seatstay on the shared hood in 3D. Compare the footprints, then check the yoke in section and print the six hardware sheets. Try the STEP parts in Samples. Educational geometry only. Do not cut or build from this example.'
         save(bike)
 practice_fit()
+
+# New layouts are synthetic so the stations in the guide can be reproduced.
+extra=dict(extraTubes=[
+    dict(id='x1',a=dict(tube='st',at=260),b=dict(tube='dt',at=416)),
+    dict(id='x2',a=dict(tube='x1',at=176.1),b=dict(tube='tt',at=300.8))
+],tubes={'x2':dict(h=16,w=16,h2=16,w2=16)},style={'frame':'#BA552A'})
+bike=call('new',bike='trail',name='Klunker practice',patch=extra)
+bike['notes']='Synthetic layout for extra tube practice. Open Extra tubes and move X1. Watch the connector X2, then review both pages of the cut list. Verify actual stock, tooling, welds and joint design independently.'
+result=call(design=bike['design'])
+assert bike['version']==12 and all(result['tubes'][id]['pattern_ok'] for id in ['x1','x2'])
+save(bike)
+
+pump=dict(tube='dt',offset=198,count=2,pitch=64,cargo=True,load='pockethv',width=30,length=145,
+          base=40.5,lift=8,below=True,rail=2,slide=18)
+bottle=dict(tube='dt',offset=149,count=2,pitch=64,cargo=True,mockup=True,load='bottle',
+            width=74,length=180,base=15,lift=14,extract=16)
+luggage=dict(mounts=[pump,bottle],bags=[
+    dict(kind='partial',depth=70,length=305,gap=10,offset=48,grams=205),
+    dict(kind='bar',grams=163)
+])
+bike=call('new',bike='trail',name='Bikepacking practice',patch=luggage)
+bike['notes']='Synthetic example with two bags and a pump on a relocation base below the down tube. The bottle above is a mock-up. Compare the placement sheet before and after Insert Bottle Bosses. Undo to restore the preview.'
+result=call(design=bike['design'])
+assert bike['version']==12 and result['m']['bossCount']==2 and not result['mounts'][1]['marks']
+assert all(not row['holds'] for row in result['mounts'])
+assert all(not bag['warnings'] for bag in result['bags'])
+proposal=call('insert_bottle_bosses',design=bike['design'],row=2)
+after=call('update',doc=bike,patch=proposal['patch'])
+placed=call(design=after['design'])
+assert placed['m']['bossCount']==4 and not placed['issues']
+save(bike)
 print(len(verified),'synthetic examples reopened and verified')

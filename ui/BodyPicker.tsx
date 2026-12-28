@@ -1,14 +1,14 @@
 import React,{useLayoutEffect,useId,useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {Check,ChevronDown,Search} from 'lucide-react'
-import {description,nameOf,type Slot,type RearPart} from './rearPartsData'
+import {description,nameOf,fittings,type Slot,type RearPart} from './rearPartsData'
 
 const fold=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
 export function BodyPicker({slot,rows,selected,onPick}:{slot:Slot,rows:RearPart[],selected:RearPart,onPick:(row:RearPart)=>void}){
  const label=slot==='dropout'?'Dropout':'Yoke'
  const list=rows.map(r=>({
    id:r.id,group:r.brand,label:r.title,note:description(r,slot),badge:r.id.startsWith('local-')?'Local':'',
-   keywords:[r.brake,r.hanger,r.kind,r.inserts?'slider sliding paragon thru axle UDH':r.travel?'slider sliding':'',r.note].filter(Boolean).join(' '),
+   keywords:[r.brake,r.hanger,r.kind,...fittings(r).flatMap(a=>[a.id,a.title]),r.inserts?'slider sliding paragon thru axle UDH':r.travel?'slider sliding':'',r.note].filter(Boolean).join(' '),
    name:nameOf(r)
  }))
  return <HardwareMenu rows={list} selected={selected.id} display={nameOf(selected)} title={label+' model'} noun={slot}

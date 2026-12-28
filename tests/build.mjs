@@ -472,7 +472,7 @@ try{
       const views=p.getByRole('group',{name:'Frame view'})
       await click('Drive',views)
       await poll(async()=>await colorCount()>120,'visible drive side transfer')
-      await click('Left',views)
+      await click('Non-drive',views)
       await poll(async()=>await colorCount()===0,'hidden opposite side')
       await click('Orbit',views)
       await poll(async()=>await colorCount()>90,'visible angled transfer')

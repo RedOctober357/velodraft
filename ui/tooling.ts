@@ -58,14 +58,14 @@ export const linked=(shop:Shop,id:string,t:Tube)=>{
 }
 export function applyShop(design:Design,shop:Shop){
  const tubes={...design.tubes}
- for(const id of [...defaultKeys,...(design.g.asymmetric?['csL','ssL']:[])]){
+ for(const id of [...defaultKeys,...(design.extraTubes??[]).map(t=>t.id),...(design.g.asymmetric?['csL','ssL']:[])]){
    const p=tubes[id]
    if(p?.bends.length)tubes[id]={...p,bends:linked(shop,id,p)}
  }
  return {...design,tubes}
 }
 export function appliedNames(design:Design,shop:Shop){
- return defaultKeys.flatMap(id=>{
+ return [...defaultKeys,...(design.extraTubes??[]).map(t=>t.id)].flatMap(id=>{
    const t=design.tubes[id]
    if(!t?.bends.length)return []
    const list=t.bends.map((_,i)=>savedDie(shop,id,i))

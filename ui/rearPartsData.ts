@@ -1,12 +1,16 @@
 import catalog from '../src/rear_catalog.json'
 import paragon from '../src/slider_inserts.json'
+import options from '../src/rear_fittings.json'
 import type {Doc,Part,G,Patch} from './types'
 import {compact} from './math'
 
 export type Slot='dropout'|'yoke'
 export type Selection=NonNullable<Patch['framePart']>
+type HoodFace={x:number,y:number,clock:number,arc:number,thickness:number,inner?:number}
 export type RearPart={
+ csHood?:HoodFace,ssHood?:HoodFace,csWidth?:number,ssWidth?:number,flange?:string,leftCs?:number[],leftPlug?:number,stayAngle?:number,
  id:string,brand:string,title:string,note?:string,source?:string,drawing?:string,merge?:string,
+ family?:string,fitting?:string,thickness?:number,plateThickness?:number,bridgeThickness?:number,
  kind?:string,cs?:number[],ss?:number[],body?:number[],axle?:number,pitch?:number,hanger?:string,brake?:string,
  csOD?:number,ssOD?:number,width?:number,travel?:number,lift?:number,slot?:number,grams?:number,inserts?:string,
  length?:number,single?:boolean,tube?:number,wall?:number,shell?:string,shellOD?:number,shellWidth?:number,plug?:number,
@@ -14,6 +18,11 @@ export type RearPart={
 }
 export type LocalRear=Record<Slot,RearPart[]>
 export const builtin:LocalRear=catalog
+export type Fitting={id:string,title:string,axle?:number,pitch?:number,hanger?:string,brake?:string,rotor?:number,reference?:boolean}
+const families:Record<string,Fitting[]>=options
+export const fittings=(r?:RearPart):Fitting[]=>r?.family&&Object.hasOwn(families,r.family)?families[r.family]:[]
+export const fittingOf=(doc:Doc,r=installedPart(doc,'dropout'))=>fittings(r).find(a=>a.id===(doc.hardware.choices?.fitting||r?.fitting))
+export const fittingLabel=(a:Fitting)=>a.id===a.title||!a.id.startsWith('DR')?a.title:a.id+' · '+a.title
 export const allowsInserts=(r?:RearPart)=>r?.inserts==='conventional'
 export type Pair={id:string,right:string,left:string,axle:number,pitch?:number,hanger:string,drive:string,brake:string,rotor?:number,mount?:string,archived?:boolean,limit?:number,offset:number}
 export const pairs:Pair[]=paragon.drive.flatMap(ds=>ds.allowed.map(id=>{
@@ -45,7 +54,8 @@ export function installedPart(doc:Doc,slot:Slot):RearPart|undefined{
 }
 export function hardwareLabel(doc:Doc){
  const body=installedPart(doc,'dropout'),insert=findPair(doc.hardware.choices?.insert)
- return [body?nameOf(body):doc.hardware.installed?.REARDROPOUTS,insert?.id].filter(Boolean).join(' · ')
+ const piece=fittingOf(doc,body)
+ return [body?nameOf(body):doc.hardware.installed?.REARDROPOUTS,insert?.id||(piece&&fittingLabel(piece))].filter(Boolean).join(' · ')
 }
 export function models(slot:Slot,doc:Doc,local?:LocalRear,files:Part[]=[]){
  const base:RearPart[]=[{id:'custom',brand:'Options',title:'Custom '+slot}]
@@ -73,20 +83,21 @@ export function description(p:RearPart,slot:Slot){
  if(slot==='yoke')return [p.single?'Drive':'Pair',p.tube?'Ø'+p.tube:p.width?p.width+' mm out':''].filter(Boolean).join(' · ')
  return [allowsInserts(p)?'Paragon inserts':p.hanger==='udh'?'UDH':p.kind==='reference'?'Local':p.kind==='hood'?'Hooded':p.kind,p.travel?p.travel+' mm':p.axle?p.axle+' mm':p.body?compact(p.body[0])+' wide':''].filter(Boolean).join(' · ')
 }
-export function warnings(doc:Doc,p:RearPart|undefined,pair?:Pair){
+export function warnings(doc:Doc,p:RearPart|undefined,pair?:Pair,fit?:Fitting){
  const r:string[]=[],{g,tubes}=doc.design
  if(!p)return r
  if(p.shellOD&&Math.abs(tubes.bb.h-p.shellOD)>.15)r.push('Shell Ø'+compact(tubes.bb.h)+' mm. Yoke needs Ø'+p.shellOD+' mm.')
  if(p.shellWidth&&Math.abs(g.bbWidth-p.shellWidth)>.1)r.push('Check shell width against '+p.shellWidth+' mm.')
  if(p.shell&&!g.bbStandard.toLowerCase().includes(p.shell.toLowerCase()))r.push('Check the '+p.shell+' shell miter.')
  if(p.tube&&Math.abs(tubes.cs.h2-p.tube)>.25&&!tubes.cs.sections?.length)r.push('Check the '+p.tube+' mm stay end against your tubing.')
- if(pair){
-   if(pair.hanger==='udh'&&p.id==='dso22')r.push('Check the actual stops and SRAM clearance. Paragon recommends its own conventional body for this pair.')
-   if(pair.axle===10&&g.hubWidth>=142||pair.axle===12&&g.hubWidth<142)r.push('Check this axle against your '+g.hubWidth+' mm hub.')
-   if(g.drive==='derailleur'&&pair.hanger==='fixed')r.push('This pair has no derailleur hanger.')
-   if(pair.hanger!=='udh'&&/Transmission|Full Mount/.test(g.derailleur))r.push('Current drivetrain needs a Full Mount interface.')
-   if(!pair.mount&&g.brakes==='disc')r.push('A separate disc brake mount is needed.')
-   if(pair.rotor&&g.rearRotor<pair.rotor)r.push('Rear rotor is smaller than the native mount.')
+ const mount=pair||fit
+ if(mount){
+   if(pair?.hanger==='udh'&&['dso22','adg400'].includes(p.id))r.push('Check the actual stops and SRAM clearance. Paragon recommends its own conventional body for this pair.')
+   if(mount.axle===10&&g.hubWidth>=142||mount.axle===12&&g.hubWidth<142)r.push('Check this axle against your '+g.hubWidth+' mm hub.')
+   if(g.drive==='derailleur'&&mount.hanger==='fixed')r.push(pair?'This pair has no derailleur hanger.':'This fitting has no derailleur hanger.')
+   if(mount.hanger&&mount.hanger!=='udh'&&/Transmission|Full Mount/.test(g.derailleur))r.push('Current drivetrain needs a Full Mount interface.')
+   if(pair&&!pair.mount&&g.brakes==='disc')r.push('A separate disc brake mount is needed.')
+   if(mount.rotor&&g.rearRotor<mount.rotor)r.push('Rear rotor is smaller than the native mount.')
  }
  return r
 }

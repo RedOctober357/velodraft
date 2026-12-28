@@ -4,6 +4,7 @@ import {profile,shopName} from './types'
 import {fileKey,stamp,today,uid} from './bench'
 import {Plan,rackPlan,rackProfile,unplannedLinks,sectionText,StockRack} from './rack'
 import {compact} from './math'
+import {bossPattern} from './mountModel'
 import {csv} from './output/tables'
 import {selectedPart,Family} from './partData'
 
@@ -64,8 +65,18 @@ export function costSummary(e:Estimate){
 const family:Record<string,Family>={fork:'fork',headset:'headset',stem:'stem',bar:'bar',grips:'bar',
    frontWheel:'front',frontTire:'front',rearWheel:'rear',rearTire:'rear',cranks:'crank',rings:'crank',bbUnit:'shell',
    cassette:'gearing',chain:'gearing',rearMech:'gearing',frontMech:'gearing',shift:'gearing',
-   brakes:'brake',frontRotor:'brake',rearRotor:'brake',post:'post',remote:'post',dropouts:'hanger'}
+   brakes:'brake',frontRotor:'brake',rearRotor:'brake',post:'post',saddle:'saddle',remote:'post',dropouts:'hanger'}
 export function partKey(doc:Doc,slot:string){
+ if(slot==='cargo'||slot==='bags'){
+   const set=slot==='cargo'?(doc.design.mounts??[]).filter(m=>m.enabled&&!m.mockup&&m.cargo).map(m=>[m.load??'bottle',m.width,m.length,m.rail??0,m.count,m.pitch]):
+     (doc.design.bags??[]).filter(b=>b.enabled).map(b=>[b.kind,b.width,b.length,b.depth])
+   const inventory=set.map(x=>JSON.stringify(x)).sort()
+   const counts=new Map<string,number>()
+   for(const [item] of set)counts.set(String(item),(counts.get(String(item))??0)+1)
+   const names=Array.from(counts,([name,count])=>(count>1?count+'× ':'')+(name==='pockethv'?'Pocket Drive HV':name==='brad'?'B-RAD':name))
+   const ref=set.length+' '+(slot==='bags'?'bag':'mounted load')+(set.length===1?'':'s')+' · '+names.join(', ')
+   return {identity:stamp([slot,inventory]),ref}
+ }
  const group=family[slot]
  const id=group&&doc.hardware.choices?.[group]
  const g=doc.design.g
@@ -77,7 +88,7 @@ export function partKey(doc:Doc,slot:string){
   frontWheel:[g.frontBsd,g.frontHub,g.frontSpokes,g.frontRim,g.frontErd],rearWheel:[g.rearBsd,g.hubWidth,g.rearSpokes,g.rearRim,g.rearErd,g.freehub],
   bar:[g.barStock,g.barWidth,g.barClamp,g.barRise],stem:[g.stem,g.stemClamp],cassette:[g.cassette,g.freehub],
   rearRotor:[g.rearRotor,g.rearRotorMount],frontRotor:[g.frontRotor,g.frontRotorMount],bbUnit:[g.spindle,g.bbWidth],
-  chain:[g.drive,g.chainPitch,g.cassette,g.ring],saddle:[g.saddleDepth],dropouts:[g.hubWidth,g.sliderModel,g.rearAxle]
+  chain:[g.drive,g.chainPitch,g.cassette,g.ring],saddle:[g.saddleLength,g.saddleWidth,g.saddleDepth,g.saddleShape,g.saddleNose],dropouts:[g.hubWidth,g.sliderModel,g.rearAxle]
  }
  const f=doc.design.forkBuild
  if(slot==='fork'&&f){
@@ -139,11 +150,11 @@ export function priceSpec(doc:Doc,slot:string,identity:string){
   rearMech:/^(mechModel|derailleur|hanger|gearCount|bigCog|shiftControl)$/,shift:/^(shiftControl|mechModel|gearCount)$/,
   brakes:/^(brakes|rearBrakeMount|frontBrakeMount)$/,rearRotor:/^(rearRotor.*|rotorThick)$/,frontRotor:/^(frontRotor.*|rotorThick)$/,
   post:/^post(Dia|Type|Length|Shim|Travel|Stack|Setback)$/,remote:/^postType$/,clamp:/^seat(Clamp|Collar.*)$/,
-  saddle:/^saddle(Depth|Length|Rails)$/,dropouts:/^(dropoutType|sliderModel|rearAxle|axleThread|hanger|hubWidth|rearBrakeMount)$/
+  saddle:/^saddle(Depth|Length|Width|Shape|Nose|Rails)$/,dropouts:/^(dropoutType|sliderModel|rearAxle|axleThread|hanger|hubWidth|rearBrakeMount)$/
  }
  const filter=extra[slot],g=doc.design.g
  const detail=filter?Object.fromEntries(Object.entries(g).filter(([k])=>filter.test(k))):null
- const other=slot==='fittings'?[doc.design.mounts,doc.design.routes]:slot.startsWith('tube.')?rackProfile(profile(doc.design,slot.slice(5))):null
+ const other=slot==='fittings'?[(doc.design.mounts??[]).filter(r=>r.enabled&&!r.mockup).map(bossPattern),doc.design.routes]:slot.startsWith('tube.')?rackProfile(profile(doc.design,slot.slice(5))):null
  return stamp([slot,identity,detail,other])
 }
 export function makeLines(ctx:CostContext,plan:Plan=rackPlan(ctx)){
@@ -182,7 +193,7 @@ export function makeLines(ctx:CostContext,plan:Plan=rackPlan(ctx)){
     const tube=i.key.startsWith('tube.')?profile(doc.design,i.key.slice(5)):undefined
     const group=i.frame?(i.key==='finish'?'Services':'Frame'):'Components'
     const line=emptyLine(group,i.key==='fork'&&doc.design.forkBuild?'Fork hardware':i.label,rev,i.key,tube?.spec||'Drawing')
-    const item={...line,...part,...tube?{ref:sectionText(tube),identity:stamp([i.key,tube.spec,sectionText(tube)])}:{}}
+    const item={...line,...part,...['bags','cargo'].includes(i.key)?{unit:'lot'}:{},...tube?{ref:sectionText(tube),identity:stamp([i.key,tube.spec,sectionText(tube)])}:{}}
     output.push({...item,match:priceSpec(doc,i.key,item.identity)})
  }
  for(const name of labor)output.push(emptyLine('Labor',name,rev,'labor.'+name,'Shop','h',0))

@@ -1,0 +1,28 @@
+.scWait,.scStats{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.scWait{flex-direction:column;justify-content:center;background:#f7f9fc;border-left:1px solid var(--stroke)}
+.scWait b,.scStats b{color:var(--ink)}
+.scWait svg{color:#bd4d24;animation:stepLoading 1.6s linear infinite}
+@keyframes stepLoading{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.scWait svg{animation:none}}
+.bookview.scExport>.objectView{flex:1;min-height:0;height:auto;width:100%;border:0;border-radius:0}
+.scStats{border-top:1px solid var(--stroke);padding:12px 18px;background:white;flex-wrap:wrap}
+.scStats span{padding-left:12px;border-left:1px solid var(--stroke)}
+.scExport .bookcap{gap:8px;flex-wrap:wrap}
+.glbTitle,.glbGroup,.glbTree label,.glbGroup button{display:flex;align-items:center;gap:8px}
+.glbTitle{font-size:12px;margin-top:5px}
+.glbTitle strong{margin-right:auto}
+.glbTitle button,.glbReset{font-size:12px;color:var(--blue);font-weight:560}
+.glbTitle button:hover,.glbReset:hover{text-decoration:underline}
+.glbTree{border:1px solid var(--stroke);border-radius:10px;background:var(--base);color:var(--ink)}
+.glbFamily+.glbFamily{border-top:1px solid var(--stroke)}
+.glbTree label{cursor:pointer;font-size:12.5px;min-width:0;flex:1;padding:7px 9px}
+.glbTree label:hover,.glbGroup:hover{background:var(--paper)}
+.glbGroup label{font-weight:590}
+.glbTree input[type=checkbox]{width:14px;height:14px;flex:none;accent-color:var(--blue);cursor:pointer;margin:0}
+.glbGroup button{align-self:stretch;flex:none;font-size:11px;font-variant-numeric:tabular-nums;gap:5px;color:var(--muted);padding:0 8px;min-height:31px}
+.glbGroup button[aria-expanded=true] svg{transform:rotate(90deg)}
+.glbGroup button:hover{color:var(--blue)}
+.glbMembers{border-top:1px solid var(--stroke);padding:3px 0 3px 15px;background:var(--paper)}
+.glbMembers label{font-size:12px;font-weight:460;padding-block:5px}
+.glbMembers label:hover{color:var(--blue)}
+.glbReset{align-self:flex-start}

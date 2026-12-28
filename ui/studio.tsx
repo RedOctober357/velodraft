@@ -5,7 +5,7 @@ import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projectio
 import {startingFit,FitOptions} from './fitMath'
 import {compact} from './math'
 import {fileKey} from './bench'
-export type Modal='floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'sag'|'wheel'|'limits'
+export type Modal='floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'extraTubes'|'bags'|'accessory'|'bottle'|'derive'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={updated?:boolean,mcpPath?:string,hasGuide?:boolean,hasExamples?:boolean,exercises?:string[],collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={tubeProfile?:import('./SectionEditor').TubeOffer,component?:import('./customParts').CustomPart,id:string,window:string,note:string,token:string,doc:Doc}
@@ -13,6 +13,7 @@ export type Bundle={doc:Doc,s:Solution,path?:string,source?:string}
 export const defaults=(p:Partial<Prefs>={}):Prefs=>({...firstPrefs,...p,shop:{...firstPrefs.shop,...p.shop,jig:{...firstPrefs.shop.jig,...p.shop?.jig},schedule:{...firstPrefs.shop.schedule,...p.shop?.schedule},guide:{...firstPrefs.shop.guide,...p.shop?.guide}},layers:{...firstPrefs.layers,...p.layers},print:{...firstPrefs.print,...p.print}})
 export function useStudio(state:Boot,first:Bundle){
  const [data,setData]=useState(first),[prefs,updatePrefs]=useState<Prefs>(()=>defaults(state.prefs))
+ const assemblyView=useRef<(import('./scene/assembly').Show&{framed:boolean})|undefined>(undefined)
  const ref=useRef(data),saved=useRef(first.doc),before=useRef<Scene[]>([]),after=useRef<Scene[]>([]),queue=useRef(Promise.resolve())
  const [page,setPage]=useState<Page>('Design'),[panel,setPanel]=useState<Panel>('Geometry'),[topic,setTopic]=useState('Cockpit')
  const [id,setId]=useState('tt'),[stay,setStay]=useState('cs'),[notch,setNotch]=useState('tt'),[end,setEnd]=useState<'A'|'B'>('A')
@@ -45,7 +46,9 @@ export function useStudio(state:Boot,first:Bundle){
  const setShop=useCallback((v:Partial<Shop>)=>updatePrefs(prev=>({...prev,shop:{...prev.shop,...v}})),[])
  const layers=useCallback((v:Partial<Layers>)=>updatePrefs(prev=>({...prev,layers:{...prev.layers,...v}})),[])
  const fit=useCallback(()=>reset(n=>n+1),[])
- const set=(now:Bundle)=>{ref.current=now;setData(now);setFailure('');setShareKey('');tick(n=>n+1)}
+ const set=(now:Bundle)=>{
+   if(now.doc!==ref.current.doc) setMessage(m=>m?.kind==='ok'&&m.text.startsWith('Saved ')?undefined:m)
+   ref.current=now;setData(now);setFailure('');setShareKey('');tick(n=>n+1)}
  // Apply user intents in input order even when a solve is in flight.
  const serial=<T,>(job:()=>T|Promise<T>)=>{
     const result=queue.current.then(job)
@@ -117,14 +120,14 @@ export function useStudio(state:Boot,first:Bundle){
    const previous=ref.current.doc
    if(expected&&previous!==expected)throw Error('The drawing changed. Check the proposal again before applying it.')
    let next:Doc
-   if(previous.setups?.locked||values.framePart||values.g&&(previous.design.hoods?.length||previous.design.stayJoints?.length)||values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.choices||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||k.toLowerCase().includes('yoke')||['ring','ring2','ring3','stem','stemAngle','stemReach','stemStack'].includes(k))){
+   if(previous.setups?.locked||values.framePart||values.g&&(previous.design.hoods?.length||previous.design.stayJoints?.length)||values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.choices||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||k.toLowerCase().includes('yoke')||['ring','ring2','ring3','stem','stemAngle','stemReach','stemStack'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})
    }else{
     const {g,style,...rest}=values
     next={...previous,...rest,design:{...previous.design,g:{...previous.design.g,...g}},style:{...previous.style,...style}}
    }
    if(local)next={...next,drawing:{...next.drawing,...local}}
-   if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.stayJoints||values.reliefs||values.routes||values.mounts||values.tubes||values.choices)await evaluate(next,record)
+   if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.stayJoints||values.reliefs||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
    return true
  }).catch(e=>{setFailure(errorText(e));problem(e);tick(n=>n+1);return false})
@@ -273,8 +276,8 @@ export function useStudio(state:Boot,first:Bundle){
    return()=>{window.removeEventListener('keydown',key);window.removeEventListener('vd:close',close);window.removeEventListener('vd:drop',dropped)}
  })
  return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
- model,setModel,view,setView,focus,setFocus,modal,setModal:(name?:Modal)=>{
-  if(doc.design.linkage&&name&&['sag','limits','fitStay','slayer','flange','hardwareFit','hardwarePoints','hardwareModels','pairReview','jointFit','slider','reliefs'].includes(name)){go('Suspension');return}
+ model,setModel,view,setView,assemblyView,focus,setFocus,modal,setModal:(name?:Modal)=>{
+  if(doc.design.linkage&&name&&['sag','limits','derive','fitStay','slayer','flange','hardwareFit','hardwarePoints','hardwareModels','pairReview','jointFit','slider','reliefs'].includes(name)){go('Suspension');return}
   if(name==='flange'&&doc.design.stayJoints?.some(j=>j.end==='A')){setEnd('A');setModal('hardwareFit');return}
   setModal(name)
  },message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,

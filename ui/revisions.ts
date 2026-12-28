@@ -13,7 +13,7 @@ import {slayerReadout,slayerName} from './slayer'
 import {compact,fmt,signed,clock,delta} from './math'
 import {hasCutter,turnWords,tiltWords,sawSize,sawRange,tipAngle,materialToAxis,receiverOffset,dieInfo,passName,blankAlert,ang,angleLabel,angleValue} from './shop'
 import {roughLength,stateName,needsMove} from './stockFit'
-import {face} from './mountModel'
+import {face,loadName} from './mountModel'
 import {action} from './review'
 
 // Offer a revision label without changing or saving anything automatically.
@@ -132,6 +132,18 @@ function readings(ctx:Batch){
    const valid=model.form_ok&&model.pattern_ok&&model.blank>0
    const ready=valid&&run&&!run.error&&!run.provisional
    put('Tube',t.label||shopName(id))
+   const extra=doc.design.extraTubes?.find(t=>t.id===id)
+   if(extra)for(const side of ['a','b'] as const){
+     const end=extra[side],letter=side.toUpperCase()
+     put(letter+' host',end.tube==='free'?'Free end':shopName(end.tube))
+     if(end.tube==='free'){
+       mm(put,'Free chord',end.at)
+       put('Free angle',end.angle,'°')
+     }else{
+       put(letter+' measured from',end.fromB?'B':'A')
+       mm(put,letter+' station',end.at)
+     }
+   }
    put('Material',t.material)
    put('Stock ID',t.spec)
    const dims=(h:number,w:number)=>compact(h)+' × '+compact(w)
@@ -253,14 +265,26 @@ function readings(ctx:Batch){
  mm(jig,'Shell blank',f.shell)
  jig('Check',f.warnings.join(' / '),'',true)
  s.mounts.forEach(({spec:t,holds,marks,gap,stop},index)=>{
-   if(!t.enabled)return
+   if(!t.enabled||t.mockup)return
    const put=group('Fittings','Boss row '+(index+1),t.tube)
-   put('Face',face(t))
+   put('Face',face(t,s.mounts[index]))
    put('Boss count',t.count)
    mm(put,'Outside diameter',t.diameter)
    mm(put,'Projection',t.height)
    put('Check',holds.join(' / '),'',true)
    if(!holds.length)for(const mark of marks)mm(put,'Mark '+mark.number+' from A',mark.a)
+   put('Load',loadName(t))
+   if(t.cargo){
+     put('Top toward',t.reverse?'A':'B')
+     mm(put,'Load diameter',t.width)
+     mm(put,'Load length',t.length)
+     mm(put,'Bottom to boss',t.base)
+     mm(put,'Cage lift',t.lift)
+     mm(put,'Removal space',t.extract)
+     put('Carrier',t.rail?'B-RAD '+t.rail:'Direct')
+     mm(put,'Shift toward B',t.slide??0)
+     put('Load incl. mount',s.mounts[index].loadGrams??0,'g')
+   }
    mm(put,'Envelope gap',gap,gap!=null&&gap<=0)
    mm(put,'Post stop',stop)
  })

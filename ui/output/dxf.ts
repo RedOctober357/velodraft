@@ -252,8 +252,8 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
  }
  for(const [k,row] of s.mounts.entries()){
    const r=row.spec
-   if(!r.enabled)continue
-   const key=(row.holds.length?'HOLD_':'')+'BOSS_'+(k+1)+'_'+r.tube.toUpperCase(),c=row.holds.length?1:5
+   if(!r.enabled||r.mockup||row.holds.length)continue
+   const key='BOSS_'+(k+1)+'_'+r.tube.toUpperCase(),c=5
    for(const b of row.marks){
      out.cross(key,b.skin,2.5,c)
      out.line(key+'_AXIS',b.skin,add(b.skin,mul(b.normal,r.height+6)),c)

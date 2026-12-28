@@ -8,6 +8,8 @@ export function endNames(scene:Scene,id:string){
   return [f?.dropout==='barrel'?'Axle barrel':'Fork end',f?.kind==='unicrown'?'Steerer':f?.kind==='socket'?'Crown socket':'Blade cap']
  }
  if(id.startsWith('fc'))return ['Steerer','Blade']
+ const member=scene.doc.design.extraTubes?.find(t=>t.id===id)
+ if(member)return [tubeLabel[member.a.tube],tubeLabel[member.b.tube]||'Free end']
  if(id==='fs')return ['Lower end','Stem end']
  if(/^(cs|ss)L?$/.test(id)){
   const ends=[scene.doc.design.hoods?.some(h=>h.id===id)?'Dropout hood':'Dropout',stayEnd(scene,id)]

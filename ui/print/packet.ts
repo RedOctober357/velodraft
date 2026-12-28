@@ -23,7 +23,7 @@ import {bridgeSheet} from './bridges'
 import {gapsReport,gapKey,hardware,highlightedGap} from './gaps'
 import {buildSheet,wheelReport} from './spec'
 import {weightSheet} from './weights'
-import {cutList,stockPages} from './stock'
+import {cutSheets,stockPages} from './stock'
 import {stackSheet} from './tooling'
 import {fixture} from '../jig'
 import {fixtureSheet} from './fixture'
@@ -188,7 +188,7 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  const withFork=!!doc.design.forkBuild&&ids.some(i=>i.startsWith('f'))
  if(withFork&&pack.fork)group('Fork setup',forkSheets(ctx))
  if(pack.jig)group('Frame jig setup',[fixtureSheet(ctx)])
- if(pack.cut)group('Tube cut list',[cutList(ctx,scoped?ids:undefined)])
+ if(pack.cut)group('Tube cut list',cutSheets(ctx,scoped?ids:undefined))
  if(pack.rack){
    const plan=rackPlan(ctx,scoped?ids:undefined)
    if(!plan.needs.length)issues.push(['Omitted','Stock plan','Use individual stock reports for the head tube and BB shell.'])

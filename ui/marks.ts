@@ -1,6 +1,7 @@
-import {Scene,V,Mark,Prefs,Overlay} from './types'
+import {Scene,V,Mark,Prefs,Overlay,extraKeys,extraName} from './types'
 import {add,sub,mul,unit,perp,vec,pt,dist,mid,off,angle,fmtU,compact,delta,clamp,len,xy,fmt,rot} from './math'
 export const pointNames:Record<string,string>={
+ ...Object.fromEntries(extraKeys.flatMap(id=>['A','B'].map(letter=>[id+letter,extraName(id)+' / '+letter]))),
  bb:'Bottom bracket',rear:'Rear axle',front:'Front axle',htTop:'Head tube top',htBottom:'Head tube bottom',stTop:'Seat tube top',seatOrigin:'Seat origin',
  ttA:'Top tube / seat',ttB:'Top tube / head',dtA:'Down tube / BB',dtB:'Down tube / head',
  csA:'Chainstay / dropout',csB:'Chainstay / BB',ssA:'Seatstay / dropout',ssB:'Seatstay / seat',

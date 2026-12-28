@@ -46,7 +46,12 @@ export const ends=(tube:TubeModel,pats:Pattern[])=>{
 export class Shell{
  private triangles=new Map<string,number[]>()
  private surfaces:Chunk[]=[]
- surface(c:Chunk){this.surfaces.push(c)}
+ // Batch the viewport by colour. CAD export opts into part boundaries so
+ // a shared paint colour never fuses the two wheels or the frame members.
+ private current=''
+ constructor(private named=false){}
+ part(name:string){if(this.named)this.current=name}
+ surface(c:Chunk){this.surfaces.push(this.named?{...c,component:this.current}:c)}
  private bin(name:string){
    let batch=this.triangles.get(name)
    if(!batch){batch=[];this.triangles.set(name,batch)}
@@ -54,7 +59,7 @@ export class Shell{
  }
  tri(col:string,a:V,b:V,c:V){
    const n=unit(cross(sub(b,a),sub(c,a)))
-   const dst=this.bin(col)
+   const dst=this.bin(this.named?this.current+"|"+col:col)
    dst.push(a.x,a.y,a.z,n.x,n.y,n.z,b.x,b.y,b.z,n.x,n.y,n.z,c.x,c.y,c.z,n.x,n.y,n.z)
  }
  quad(col:string,a:V,b:V,c:V,d:V){this.tri(col,a,b,c);this.tri(col,c,d,a)}
@@ -76,7 +81,10 @@ export class Shell{
      this.tri(col,p[k],p[i],a);this.tri(col,q[i],q[k],b)
    }
  }
- parts():Chunk[]{return [...this.triangles].map<Chunk>(([col,items])=>({data:new Float32Array(items),shift:O,ink:RGB(col)})).concat(this.surfaces)}
+ parts():Chunk[]{return [...this.triangles].map<Chunk>(([key,items])=>{
+   const i=key.lastIndexOf('|')
+   return {data:new Float32Array(items),shift:O,ink:RGB(key.slice(i+1)),...(i<0?{}:{component:key.slice(0,i)})}
+ }).concat(this.surfaces)}
 }
 export const tubeDir=(tube:TubeModel,i:number)=>{
  const u=tube.stations
