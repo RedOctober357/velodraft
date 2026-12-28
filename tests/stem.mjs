@@ -94,6 +94,9 @@ try{
  console.log('PASS Aero Road spacer and steer tube warnings preserve actual settings')
  await p.setViewportSize({width:1360,height:880})
  const trail=await call('new',{bike:'trail',name:'Trail',choices:{stem:'one-42'},patch:{g:{spacers:16}}})
+ // Unload the previous editor before seeding the next test profile. Its delayed
+ // settings save can otherwise replace the injected custom stem during navigation.
+ await p.goto('about:blank')
  memory.launch={doc:trail,path:''}
  memory.prefs={...memory.prefs,parts:[{name:'Test 46',category:'Stem',patch:{g:{stem:46,stemAngle:5,collar:39,stemReach:0,stemStack:0,stemFace:44,stemClamp:35,stemOffset:0}}}]}
  await ui.load()
