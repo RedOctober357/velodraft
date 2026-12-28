@@ -62,6 +62,12 @@ These are synthetic example readings in millimeters. Use the scales, offsets and
 3. Request contradictory fixed angles, deliberately omit a datum, exceed a scale limit, switch fixtures and feed an unavailable miter. Hold or flag those cases. Check complete frames never receive setup changes.
 4. Check measured tube ends against the same length conventions used in the cut list, and repeat with the frame locked. Save, reopen and compare the proposed copy against the unchanged drawing.
 
-## Next work on bent tubes
+## Recover an uncut blank
 
-Record the actual die, bend start, angle and clock in bender order. Freeze the completed portion. Project the rest of the blank from the measured tangent, calculate remaining stock at each end, and compare the result to the intended landing. Only propose revised remaining feeds or rotations when they meet the die, straight length, stock and contact limits. Keep the original schedule available beside the recovery trial. Validate against offcuts before depending on a correction.
+Open **Stays → Bender → Recover bends**. Use the same feed direction, lead reference, die orientation and original blank edge as the schedule. Enter the actual blank length, how many bends you made, the start mark for each, relaxed angle, relative stock turn and centerline radius. The first stock turn indexes the stripe. Continue to measure from the same physical edge.
+
+The first comparison projects the remaining design bends from the measured tangent. The second can revise remaining starts by up to 12 mm, angles by up to 4° and relative rotations by up to 10°. This is a local search. The reported miss is the distance from the target joint to the line of the last straight, before reorienting the tube. An overshoot is checked separately. The fitted trial uses the remaining straight to match the span, then rotates the entire blank into the joint chord. It regenerates the actual bend schedule and checks the recorded marks, rotations, cuts and available stock.
+
+Save the CSV with the trial. It records the actual feed direction, allowances and stock turns. Use the new tip allowances for this blank. Recheck the first stripe, both end contacts and tooling against the physical part. The preview does not know the machine's clamping envelope unless a compatible linked die provides those limits. Verify a trial on offcuts.
+
+Both ends must still be uncut. An existing miter fixes the orientation and landing and needs a separate method. This study supports the two rigid stays on each side and the top and down tubes. Saving a stay creates an independent side in the new bike. The paired side on the source is unchanged.

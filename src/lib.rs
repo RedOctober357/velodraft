@@ -32,6 +32,7 @@ pub mod mtb;
 pub mod library;
 pub mod collection;
 pub mod workshop;
+pub mod bend_recovery;
 pub mod shop_tools;
 pub mod slider;
 pub mod slayer;
@@ -118,6 +119,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "fit_tail"=>Ok(json!(form::fit_tail(&*design()?,args["id"].as_str().ok_or("Pick a stay.")?,args["tail"].as_f64().ok_or("Choose the straight after the last bend.")?)?)),
         "convert"=>Ok(json!(form::convert(&*design()?,args["id"].as_str().ok_or("Pick a tube.")?,args["mode"]=="feed")?)),
         "fork_setup"=>{let d=design()?;let s=solve::solve(&d)?;fork::report(&d,&s,&args["jig"])},
+        "recover_bends"=>bend_recovery::preview(args),
         "schedules"=>{let data=design()?;let s=solve::solve(&data)?; Ok(shop::schedules(&data,&s,&args["options"]))},
         "miter_setups"=>{
             let data=design()?;let s=solve::solve(&data)?;

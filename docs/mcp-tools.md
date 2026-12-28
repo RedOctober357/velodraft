@@ -590,6 +590,9 @@ Use IDs from `list_tooling`, one per bend in physical A-to-B order even for reve
 
 ### bend_schedule
 
+For [bend recovery](as-built.md#recover-an-uncut-blank), add `"blank":456,"actual":[{"mark":80.84,"turn":3.7,"stockTurn":-90,"radius":115}],"refine":true` to the arguments for a compatible uncut blank. Record completed steps in feed order. Use the same lead, direction, die clock and reference as the original schedule. Read `recovery.steps`, `before`, `after`, `newIndexDelta`, `holds` and `review`. A result cannot prove tooling clearance, physical fit or the orientation of an already mitered part.
+
+
 **Read only** · [Directory](#directory)
 
 ```json
