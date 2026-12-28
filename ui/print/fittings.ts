@@ -41,7 +41,7 @@ function fittingMap(ctx:PrintCtx){
  if(items.length<4&&!items.some(({p})=>p.spec.tube.endsWith('L')))return []
  const m=pageMargin(ctx),pages:Sheet[]=[],page=sheetSize(ctx.print)
  const rows:{id:string,part:number,n:number,line:typeof items}[]=[]
- for(const id of ['tt','dt','st','brace','cs','csL','ss','ssL']){
+ for(const id of ['tt','dt','st','brace',...(ctx.doc.design.extraTubes??[]).map(t=>t.id),'cs','csL','ss','ssL']){
     const group=items.filter(({p})=>p.spec.tube===id).sort((a,b)=>(a.p.mark?.a??Infinity)-(b.p.mark?.a??Infinity))
     for(let j=0;j<group.length;j+=6)rows.push({id,line:group.slice(j,j+6),part:1+j/6,n:Math.ceil(group.length/6)})
  }

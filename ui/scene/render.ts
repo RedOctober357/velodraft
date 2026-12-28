@@ -2,7 +2,7 @@ import {V} from '../types'
 import {cos,sin,pt,add,mul,len} from '../math'
 export type Spin={yaw:number,pitch:number,zoom:number,basis?:number[],width?:number,depth?:number}
 export type Texture={width:number,height:number,pixels:Uint8Array}
-export type Chunk={data:Float32Array,shift:V,ink:number[],art?:{uv:Float32Array,texture:Texture}}
+export type Chunk={component?:string,data:Float32Array,shift:V,ink:number[],art?:{uv:Float32Array,texture:Texture}}
 export type Mesh={parts:Chunk[],center:V,extent:number}
 const vertex=`
 attribute vec3 position;

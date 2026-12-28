@@ -29,7 +29,7 @@ export function WeightPanel(){
   <Section name="Estimated weight" icon={Scale}>
     <div className="partWeights"><Totals w={w}/></div>
     <Button kind="primary" onClick={()=>v.setModal('weights')}>View breakdown</Button>
-    <Hint>Pedals are included by default. Rider and cargo are excluded.</Hint>
+    <Hint>Pedals are included by default. Includes entered bag weights and mounted loads. Rider and unweighed contents are excluded.</Hint>
   </Section>
   <Section name="Frame details">
    <Stat label="Tube stock" n={fmt(v.m.frameMass,0)} u="g"/>
@@ -86,7 +86,7 @@ export function Weights(){
    <nav className="weightNav scroll" aria-label="Weight groups">
     {part('Frame',w.frame)}
     {groups.filter(g=>!g.frame).map(g=>part(g.name,g.grams))}
-    <p>Pedals are included by default. Excludes rider, water and cargo. Enter zero to leave an item out.</p>
+    <p>Pedals are included by default. Includes entered bag weights and mounted loads. Excludes rider and unweighed contents. Enter zero to leave an item out.</p>
    </nav>
    <section className="weightRows">
     <div className="weightFind"><Search size={15}/><input type="search" placeholder="Find a tube or component" aria-label="Find weight item" value={text} onChange={e=>search(e.target.value)}/>{text&&<IconButton title="Clear search" icon={X} onClick={()=>search('')}/>}</div>

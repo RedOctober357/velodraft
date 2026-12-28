@@ -1,5 +1,5 @@
 import React,{useState,useMemo,useDeferredValue} from 'react'
-import {Box,PanelLeftOpen,Route,ArrowLeft,ArrowUpRight,Focus,CircleHelp,Check,Eye,RotateCcw,Maximize2,Move3d,ChevronDown,TriangleAlert,Settings2,ScanLine,ChevronRight} from 'lucide-react'
+import {Box,PanelLeftOpen,Route,ArrowLeft,ArrowUpRight,Focus,CircleHelp,Check,Eye,RotateCcw,Maximize2,Move3d,ChevronDown,TriangleAlert,Settings2,ScanLine,ChevronRight,Download} from 'lucide-react'
 import {IconButton,Button,Select,Switch,Segment} from './Controls'
 import {shopName} from './types'
 import {fmt,compact,pt,clamp,mid,add,mul,sub,len,unit,O,cos,sin,vec} from './math'
@@ -18,14 +18,15 @@ import {referenceHood} from './scene/drawingHoods'
 import {assembly,frameMarks,viewCamera,Viewpoint,Group,Show} from './scene/assembly'
 
 const preset:readonly (readonly [Group,string])[]=[['bike','Complete bike'],['rolling','Wheels & frame'],['frame','Bare frame'],['rear','Rear end'],['front','Front end']]
-const orientations:readonly (readonly [Viewpoint,string])[]=[['orbit','Orbit'],['drive','Drive'],['other','Left'],['top','Top'],['back','Rear'],['front','Front']]
+const orientations:readonly (readonly [Viewpoint,string])[]=[['orbit','Orbit'],['drive','Drive'],['other','Non-drive'],['top','Top'],['back','Rear'],['front','Front']]
 const directions:Record<Viewpoint,string>={
- orbit:'Drive side · looking forward',top:'Front right · drive side below',drive:'Drive side · front right',other:'Left side · front left',back:'From rear · drive side right',front:'From front · drive side left'
+ orbit:'Drive side · looking forward',top:'Front right · drive side below',drive:'Drive side · front right',other:'Non-drive side · front left',back:'From rear · drive side right',front:'From front · drive side left'
 }
 export function Spatial(){
  const v=useV(),{s,doc,g}=v
  const [pose,look]=useState<Viewpoint>('orbit'),[group,choose]=useState<Group>('bike')
  const [reference,showReference]=useState(true)
+ const [cables,setCables]=useState(v.layer.cables)
  const [tires,tiresOn]=useState(true),[drive,driveOn]=useState(true),[labels,tag]=useState(false),[spokes,lace]=useState(true)
  const [angle,turn]=useState(0),[sag,compress]=useState<number|undefined>(),[crank,rotate]=useState<number|undefined>()
  const [tools,config]=useState(false),[info,explain]=useState(false),[rotated,mark]=useState(false)
@@ -49,8 +50,14 @@ export function Spatial(){
  },[v.sub,v.panel,hasBadge(doc.style)])
  const scene=useMemo(()=>motionScene(v.data,v.sim),[v.data,v.sim])
  const travel=clamp(sag??(v.s.motion?v.sim==='bottomOut'?g.travel:v.sim==='unloaded'?0:g.sag:g.sag),0,g.travel)
- const current=useMemo<Show>(()=>({reference,group,tires,drive,spokes,labels,angle,travel,crank:crank??g.crankAngle,active}),[reference,group,tires,drive,spokes,labels,angle,travel,crank,g.crankAngle,active])
+ const bottles=v.layer.bottles!==false,bags=v.layer.bags!==false
+ const current=useMemo<Show>(()=>({bags,bottles,reference,group,tires,drive,spokes,cables,labels,angle,travel,crank:crank??g.crankAngle,active}),[bags,bottles,reference,group,tires,drive,spokes,cables,labels,angle,travel,crank,g.crankAngle,active])
  const opt=useDeferredValue(current)
+ React.useLayoutEffect(()=>{
+   // Selection blue, labels, zoom and the camera stay in the editor.
+   v.assemblyView.current=solo&&active&&s.tubes[active]?undefined:{...opt,framed,active:'',labels:false}
+   return ()=>{v.assemblyView.current=undefined}
+ },[v.assemblyView,solo,active,s,opt,framed])
  const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt,texture,badge.texture,framed),[scene,pats,opt,texture,badge.texture,framed])
  const selection=ids.includes(active)?scene.s.tubes[active]:undefined
  const center=selection?mid(selection.a,selection.b):O
@@ -79,6 +86,7 @@ export function Spatial(){
    <Segment label="Frame view" options={orientations} value={framed?(doc.style.badgeFace==='left'?'other':doc.style.badgeFace):pose} onChange={q=>{showBadge(false);look(q);if(q===pose)v.fit()}}/>
    <div className="grow"/>
    {!framed&&<div className="viewSel"><Select aria="Assembly" value={group} set={k=>{showBadge(false);choose(k as Group);detail(false)}} options={preset}/></div>}
+   <IconButton title="Export 3D view to SolidCraft" icon={Download} onClick={()=>{config(false);v.setSub('cad|assembly');v.setModal('export')}}/>
    <IconButton title="Inspection settings" icon={Settings2} active={tools} onClick={()=>config(!tools)}/>
   </div>
   <div className="modelViewport">
@@ -100,6 +108,9 @@ export function Spatial(){
       <Switch label="Tires & rims" value={tires} set={tiresOn}/>
       {tires&&<Switch label="Spokes" value={spokes} set={lace}/>}
       <Switch label="Drivetrain & rotors" value={drive} set={driveOn}/>
+      {group==='bike'&&s.bags?.some(b=>b.spec.enabled)&&<Switch label="Bags" value={bags} set={bags=>v.layers({bags})}/>}
+      {group==='bike'&&s.mounts.some(m=>m.spec.enabled&&m.envelope)&&<Switch label="Water bottles" value={bottles} set={bottles=>v.layers({bottles})}/>}
+      {group==='bike'&&<Switch label="Cable routing" value={cables} set={setCables} sub="External spans only. Sketch depth is approximate."/>}
      </>}
      <Button onClick={()=>config(false)} kind="primary">Done</Button>
    </div>}

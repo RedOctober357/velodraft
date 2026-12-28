@@ -3,7 +3,7 @@ import type {Scene,V} from './types'
 import {linePath,pt,add,sub,mul,shade,xy} from './math'
 import {finish,lipBridge,type Body} from './scene/dropoutBody'
 import {yokeWeb,type YokeArm} from './scene/yokeBody'
-import {hoodOutline} from './scene/stayHardware'
+import {hoodOutline,hoodEdge} from './scene/stayHardware'
 
 const plan=(p:V)=>pt(p.x,-p.z)
 const polygon=(loop:V[])=>linePath(loop,true)
@@ -11,7 +11,7 @@ const navy='#38475a'
 
 type BodyView={body:Body,scene:Scene,ink?:boolean,sample?:boolean,top?:boolean}
 export function DropoutArt({body,scene,ink=false,sample=false,top=false}:BodyView){
- const {faces,adjust,pads,pair,part,sign,base,axis,normal}=body
+ const {faces,adjust,skins:pads,pair,part,sign,base,axis,normal}=body
  const bridge=lipBridge(body)
  const tint=finish(scene,sample),edge=ink?navy:shade(tint.body,-.51)
  if(top){
@@ -36,7 +36,6 @@ export function DropoutArt({body,scene,ink=false,sample=false,top=false}:BodyVie
    {faces.map((f,i)=><path key={i} data-surface={f.material} d={[f.outer,...f.holes].map(polygon).join('')} fillRule="evenodd"
       stroke={ink?navy:shade(tint[f.material],-.49)} strokeWidth={ink?.72:f.material==='body'?1.04:.58}
       fill={ink?'white':tint[f.material]}/>)}
-   {bridge&&<path d={polygon(bridge)} fill={ink?'white':tint.flange} stroke={edge} strokeWidth=".67"/>}
    {adjust.length>0&&<g>
      {adjuster(1,4,4.1,tint.steel)}{adjuster(1,2,8.4,tint.bolt)}{adjuster(2,3,7.9,tint.brass)}
      {adjuster(4,4,6.5,tint.bolt)}
@@ -45,7 +44,7 @@ export function DropoutArt({body,scene,ink=false,sample=false,top=false}:BodyVie
         return <path key={n} d={linePath([add(a,mul(normal,-3.2)),add(a,mul(normal,3.2))])} stroke={shade(tint.brass,-.3)} strokeWidth=".35"/>
      })}
    </g>}
-   {pads.map(h=><path key={h.spec.id} data-hood={h.spec.id} d={polygon(hoodOutline(h))} fill={ink?'white':tint.flange} stroke={edge} strokeWidth=".86"/>)}
+   {bridge?<path data-hood="joined" d={polygon([...hoodEdge(pads[0]),...hoodEdge(pads[1]),...hoodEdge(pads[1],true).reverse(),...hoodEdge(pads[0],true).reverse()])} fill={ink?'white':tint.flange} stroke={edge} strokeWidth=".86"/>:pads.map(h=><path key={h.spec.id} data-hood={h.spec.id} d={polygon(hoodOutline(h))} fill={ink?'white':tint.flange} stroke={edge} strokeWidth=".86"/>)}
  </g>
 }
 
@@ -65,12 +64,11 @@ export function YokeArt({scene,drive,left,top=false,ink=false,sample=false}:Yoke
      const shadow=[...along(top?24:36),...along(top?20:41).reverse()]
      const side=top?0:12,collar=a.rows.at(-2)!.ring
      const pts=(q:V[])=>q.map(project)
-     const socket=a.fit?.spec.kind==='socket',nominal=a.fit?.spec.depth||a.part?.depth
-     const radius=(a.fit?.spec.diameter||a.part?.plug||a.R*2-2*(a.part?.wall||.9))/2+(socket?a.fit?.spec.wall||0:0)
-     const length=nominal||6
+     const socket=a.fit?.spec.kind==='socket',length=a.fit?.spec.depth??a.part?.depth
+     const radius=(a.fit?.spec.diameter??a.part?.plug??0)/2+(socket?a.fit?.spec.wall||0:0)
      const ear=(z:number,x:number)=>add(a.stop,add(mul(top?a.lateral:a.endUp,z),mul(a.shoulderAxis,x)))
      return <g key={a.id} data-yoke-arm={a.id}>
-       {sample&&<path d={polygon(pts([ear(-radius,0),ear(-radius,length),ear(radius,length),ear(radius,0)]))} fill={ink?'white':tint.steel} strokeDasharray={!nominal?'2 1':undefined}/>}
+       {sample&&!!length&&radius>0&&<path d={polygon(pts([ear(-radius,0),ear(-radius,length),ear(radius,length),ear(radius,0)]))} fill={ink?'white':tint.steel}/>}
        {a.measured&&(sample||top)&&<path d={polygon(pts([a.rows.at(-1)!.ring[side],a.rows.at(-1)!.ring[side+24],ear(-a.R,0),ear(a.R,0)]))} fill={metal}/>}
        <path d={polygon(pts(outside))} fill={metal}/>
        {!ink&&<g stroke="none">

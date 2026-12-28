@@ -112,7 +112,7 @@ pub struct Plan{
     pub proposed:Vec<Boss>,
     pub gap:Option<f64>,pub nearest:String,pub stop:Option<f64>,pub holds:Vec<String>,
 }
-fn mark(d:&Design,m:&Member,spec:&Mount,a:f64,number:usize)->Boss{
+fn mark(d:&Design,m:&Member,spec:&Mount,a:f64,number:usize)->(Boss,f64){
     let s=&m.stations;
     let i=s.partition_point(|p|p.d<a).clamp(1,s.len()-1);
     let (p,q)=(&s[i-1],&s[i]);
@@ -129,7 +129,8 @@ fn mark(d:&Design,m:&Member,spec:&Mount,a:f64,number:usize)->Boss{
     let normal=axis.perp().norm()*if spec.below{-1.}else{1.};
     let skin=point+normal*(lerp(p.h,q.h,f)*0.5);
     let wall=d.tubes[&m.id].gauge_at(a,m.length,m.stock_plan.zone_a,m.stock_plan.zone_b);
-    Boss{number,a,b:m.length-a,skin,axis,normal,wall}
+    let limit=lerp(p.h,q.h,f).min(lerp(p.w,q.w,f));
+    (Boss{number,a,b:m.length-a,skin,axis,normal,wall},limit)
 }
 /// A carrier can slide past a weld but the boss on the tube stays put.
 /// Test the actual face against the receiver's attached members. Use the
@@ -185,7 +186,10 @@ fn plan(d:&Design,out:&Solved,spec:Mount)->Plan{
             if m.bends.iter().any(|b|a+half>b.run&&a-half<b.run+b.arc){
                 holds.push(format!("Mark {} reaches a bend.",j+1));
             }
-            let point=mark(d,m,&spec,a,j+1);
+            let (point,limit)=mark(d,m,&spec,a,j+1);
+            if spec.diameter>=limit {
+                holds.push(format!("Mark {} · The boss spans the local tube section ({limit:.2} mm). Check the fitting diameter.",j+1))
+            }
             if let Some(other)=landing(d,out,&spec.tube,a,point.skin,half){
                 holds.push(format!("Mark {} reaches the {} joint. Move the boss clear of the weld.",j+1,other.to_uppercase()))
             }
@@ -326,7 +330,13 @@ pub fn evaluate(d:&Design,out:&mut Solved){
         }
         (rows[i].gap,rows[i].nearest)=clearance(d,out,&rows,i,rows[i].spec.mockup);
         if !rows[i].spec.mockup {
-            if let Some(n)=rows[i].stop{stop=stop.min(n)}
+            if let Some(n)=rows[i].stop{
+                stop=stop.min(n);
+                let intrusion=out.m["postInsertion"]+d.g.post_allowance-n;
+                if intrusion>0.001{
+                    rows[i].holds.push(format!("The boss obstructs the seatpost and routing allowance by {intrusion:.2} mm. Move the row or verify a clear bore."));
+                }
+            }
         }
     }
     // Keep tentative centers separate from all manufacturing outputs and
@@ -457,6 +467,31 @@ pub fn positions(d:&Design,out:&Solved,index:usize,target:f64)->Result<serde_jso
 mod tests{
     use super::*;
     use crate::solve::solve;
+    #[test]
+    fn installed_st_rows_must_leave_the_post_and_routing_allowance_clear(){
+        let mut d=Design::default();
+        d.g.post_length=489.;
+        d.mounts=vec![Mount{tube:"st".into(),offset:245.,below:true,cargo:false,..Default::default()}];
+        let s=solve(&d).unwrap();
+        assert!(s.m["postMargin"]<0.);
+        assert!(s.mounts[0].holds.iter().any(|h|h.contains("seatpost")));
+        d.mounts[0].flush=true;
+        let clear=solve(&d).unwrap();
+        assert!(!clear.mounts[0].holds.iter().any(|h|h.contains("seatpost")));
+        assert_eq!(clear.mounts[0].stop,None);
+    }
+    #[test]
+    fn the_entire_boss_must_fit_the_local_section_before_insertion(){
+        let mut d=Design::default();
+        d.mounts=vec![Mount{offset:285.,pitch:64.,diameter:55.,mockup:true,..Default::default()}];
+        let s=solve(&d).unwrap();
+        assert!(s.mounts[0].holds.iter().any(|h|h.contains("local tube section")));
+        assert!(insert(&d,&s,None).is_err());
+        d.mounts[0].diameter=9.;
+        let ok=solve(&d).unwrap();
+        assert!(ok.mounts[0].holds.is_empty());
+        assert_eq!(insert(&d,&ok,None).unwrap()["added"],2);
+    }
     #[test]
     fn repositioning_a_carrier_cannot_hide_an_attachment_on_a_weld(){
         let mut d=Design::default();

@@ -11,6 +11,7 @@ import {controlName} from '../driveParts'
 import {forkFinish} from '../forkParts'
 import {bearingGroups,bdims,partName} from '../linkage/plates'
 import {checks} from '../fitMath'
+import {hardwareLabel,installedPart,nameOf} from '../rearPartsData'
 export type SpecEntry={part:string,name:string,detail:string}
 export function buildSpec(ctx:Scene){
  const {doc,s}=ctx,{g,tubes}=doc.design,m=s.m,legacy=doc.hardware.installed||{}
@@ -22,7 +23,7 @@ export function buildSpec(ctx:Scene){
  push('Front wheel',label('front','WHEELS'),wheel('front'))
  push('Rear wheel',label('rear','WHEELS'),wheel('rear'))
  push('Hubs',[customTitle(doc,'frontHub'),customTitle(doc,'rearHub')].filter(Boolean).join(' / ')||label('hub'),`F ${c(g.frontAxle)} × ${c(g.frontHub)}   /   R ${c(g.rearAxle)} × ${c(g.hubWidth)}`)
- push('Dropouts',label('hanger','REARDROPOUTS',g.hanger),`${g.dropoutType} · ${g.hanger} · thread pitch ${c(g.axleThread)}`)
+ push('Dropouts',hardwareLabel(doc)||label('hanger','REARDROPOUTS',g.hanger),`${g.dropoutType} · ${g.hanger} · thread pitch ${c(g.axleThread)}`)
  if(doc.design.linkage){
    const a=doc.design.linkage,k=a.hardware
    push('Suspension',a.layout+' · '+fmt(m.rearTravel)+' mm rear',fmt(a.sag)+'% shock sag · '+fmt(m.averageLeverage,3)+' mean leverage')
@@ -40,7 +41,7 @@ export function buildSpec(ctx:Scene){
  push('Seatpost',label('post','SEATPOST',g.postType),`Ø${c(g.postDia)} × ${c(g.postLength)} · ${g.postType==='dropper'?c(g.postTravel)+' travel / '+c(g.postShim)+' shim':c(g.postSetback)+' setback'}`)
  const band=seatCollar(ctx)
  if(band.h>0)push('Seat collar',band.undersized?'Check OD · estimated':customTitle(doc,'clamp')||(g.seatCollarDia?'Custom':'Estimated OD'),`Outer Ø${c(band.diameter)} · depth ${c(band.depth)} · lip ${c(band.lip)}`)
- push('Saddle',customTitle(doc,'saddle')||legacy.SADDLE||'Custom',`Length ${c(g.saddleLength)} · depth ${c(g.saddleDepth)} · tilt ${c(g.saddleTilt)}°`)
+ push('Saddle',label('saddle','SADDLE'),`${c(g.saddleLength)} × ${c(g.saddleWidth)} · depth ${c(g.saddleDepth)} · tilt ${c(g.saddleTilt)}°`)
  if(g.bbPresent){
    push('BB shell',label('shell','',g.bbStandard),`Width ${c(g.bbWidth)} · OD ${c(tubes.bb.h)} · wall ${c(tubes.bb.wall)}`)
    push('Cranks',label('crank','CRANKS',g.crankMount),`${c(g.crank)} · Q ${c(g.qFactor)} · spindle Ø${c(g.spindle)} · ${c(g.crankBolts)} bolt`)
@@ -54,7 +55,21 @@ export function buildSpec(ctx:Scene){
  }
  push('Brakes',label('brake','',g.brakes),g.brakes==='disc'?`F ${c(g.frontRotor)} ${g.frontBrakeMount} · R ${c(g.rearRotor)} ${g.rearBrakeMount}`:g.brakes)
  if(g.brakes==='disc')push('Rotor mounts',`F ${g.frontRotorMount} · R ${g.rearRotorMount}`,`Thickness ${c(g.rotorThick)} · lateral offset ${c(g.rotorOffset)}`)
- if(g.bottleSt||g.bottleDt)push('Bottle bosses',`Pitch ${c(g.bottleBoss)}`,`${g.bottleDt?'DT '+c(g.bottleDtPos)+'  ':''}${g.bottleSt?'ST '+c(g.bottleStPos):''} from BB end`)
+ const yoke=installedPart(doc,'yoke')
+ if(g.yoke)push('Yoke',yoke?nameOf(yoke):'Custom',g.yokeSplit?'Independent sides':'Shared layout')
+ const bags=(s.bags??[]).filter(p=>p.spec.enabled)
+ if(bags.length){
+   const volume=bags.reduce((n,p)=>n+p.liters,0),grams=bags.reduce((n,p)=>n+p.spec.grams,0)
+   push('Bags',bags.length+' active · '+c(volume)+' L envelope',(grams?c(grams)+' g entered':'Unweighed')+' · '+bags.filter(p=>p.warnings.length).length+' to review')
+ }
+ const rowsOn=s.mounts.filter(m=>m.spec.enabled&&!m.spec.mockup)
+ if(rowsOn.length){
+    const bottles=rowsOn.filter(m=>m.spec.cargo&&(!m.spec.load||m.spec.load==='bottle')).length
+    const goods=rowsOn.filter(m=>m.spec.cargo).length-bottles
+    const centres=rowsOn.reduce((n,p)=>n+p.spec.count,0)
+    const pitches=[...new Set(rowsOn.filter(m=>m.spec.count>1).map(m=>c(m.spec.pitch)))]
+    push('Bottle bosses',centres+' bosses · '+bottles+' bottles'+(goods?' · '+goods+' cargo':''),(pitches.length&&pitches.length<4?'Pitch '+pitches.join(' / ')+' · ':'')+rowsOn.length+' rows · See placement sheets')
+ }
  if(g.frontRack||g.rearRack)push('Racks','Platform lengths',`${g.frontRack?'Front '+c(g.frontRackLength)+'  ':''}${g.rearRack?'Rear '+c(g.rearRackLength):''}`)
  if(g.fenders)push('Fenders','Gap to tire',`Front ${c(g.frontFenderGap)} · rear ${c(g.rearFenderGap)}`)
  return rows

@@ -1,4 +1,4 @@
-import type {TubeModel,V,G} from '../types'
+import type {TubeModel,V,G,ExtraTube} from '../types'
 import {xy} from '../math'
 import {section,skinPoint} from './model'
 
@@ -33,8 +33,8 @@ export function fittedSide(t:TubeModel,side=1){
 
 // Draw each receiver first. At the BB the second tube owns the relief.
 // The other side stays behind the frame in a drive-side projection.
-export function sideOrder(g:G,side=1){
+export function sideOrder(g:G,side=1,extras:ExtraTube[]=[]){
  const far=side===1?['ssL','csL']:['ss','cs']
  const near=side===1?['cs','ss']:['csL','ssL']
- return [...far,'ht',...(g.stFirst?['st','dt']:['dt','st']),'tt','brace',...near]
+ return [...far,'ht',...(g.stFirst?['st','dt']:['dt','st']),'tt','brace',...extras.map(t=>t.id),...near]
 }

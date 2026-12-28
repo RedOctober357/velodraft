@@ -145,7 +145,7 @@ const emptyReading=()=>({date:today(),loaded:0,released:0,radius:0,pointer:0,lea
 export function Offcuts(){
  const v=useV(),{prefs,doc,s}=v,shop=prefs.shop,book=journal(prefs),runs=useSchedule()
  const dies=shop.dies.filter(d=>!d.window)
- const ids=['cs','csL','ss','ssL','dt','tt','st','brace','fb','fbL'].filter(id=>s.tubes[id]?.bends.length)
+ const ids=['cs','csL','ss','ssL','dt','tt','st','brace',...Object.keys(s.tubes).filter(id=>/^x[1-8]$/.test(id)),'fb','fbL'].filter(id=>s.tubes[id]?.bends.length)
  const [initial,select]=useState(()=>selection(v,ids.includes(v.stay)?v.stay:ids[0]||'cs',0))
  const {id,at,rig}=initial
  const [filled,init]=useState(false),[all,showAll]=useState(false)

@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 import path from 'node:path'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
-export async function renderer({kernel=false,width=1536,height=960,scale=1,dir='.test-output',launch,engine='target/debug/engine.exe'}={}){
+export async function renderer({kernel=false,width=1536,height=960,scale=1,dir='.test-output',launch,engine=process.env.VELODRAFT_TEST_ENGINE||'target/debug/engine.exe'}={}){
  await mkdir(dir,{recursive:true})
  const child=spawn(path.resolve(engine),[],{windowsHide:true,stdio:['pipe','pipe','inherit']})
  const lines=createInterface({input:child.stdout})

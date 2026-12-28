@@ -11,6 +11,7 @@ import {slayerReadout} from './slayer'
 import {endNames} from './stock'
 import {angleValue,angleLabel,blankAlert,dieInfo,markDescription,materialToAxis,receiverOffset,sawSize,sawNote,stripeWord,doubleWord} from './shop'
 import {partKey} from './cost'
+import {bossPattern} from './mountModel'
 import {fileKey,stamp,today,uid} from './bench'
 import {fmt} from './math'
 
@@ -99,12 +100,13 @@ export function jobSteps(ctx:Batch,method:Method){
    const stripe=id.startsWith('fb')?'Jig marks · with single on top, pair right at A and left at B':'Single on '+stripeWord(id)+' face · double toward '+doubleWord(id)
    const axis='A · '+ends[0]+'   /   B · '+ends[1]
    add('identify','Identify stock',raw,[t.spec||t.label||shopName(id),t.material+' · A '+fmt(t.h,2)+' × '+fmt(t.w,2)+' mm · B '+fmt(t.h2,2)+' × '+fmt(t.w2,2)+' mm',axis])
-   const attachments=[...s.mounts,...s.routes,...s.reliefs].filter(a=>a.spec.enabled&&a.spec.tube===id)
+   const attachments=[...s.mounts.filter(r=>!r.spec.mockup),...s.routes,...s.reliefs].filter(a=>a.spec.enabled&&a.spec.tube===id)
    const marks=attachments.flatMap(a=>a.holds)
    const markHold=alert||marks.join(' · ')
    add('layout','Mark blank',[ends,run?.from,run?.fromTips,run?.lead,run?.extra,run?.total,run?.placement,run?.tipAFromEdge,run?.tipBFromEdge,
     run?.rows.map(r=>[r.mark,r.finish,r.blankClock]),attachments.map(({spec})=>{
       // Reordering the drawn cable cannot change a physical blank mark.
+      if('cargo' in spec)return bossPattern(spec)
       if(!('order' in spec))return spec
       const {order,...hardware}=spec
       return hardware

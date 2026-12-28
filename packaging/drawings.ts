@@ -29,7 +29,8 @@ import {packDefault,setupOnly,stayJob,millJob,forkJob} from '../ui/print/packet'
 import {forkDxf,reliefDxf,fittingDxf,frameDxf,patternDxf,stayDxf,fullWrapDxf} from '../ui/output/dxf'
 import {scaleTest} from '../ui/print/packet'
 import {rackSheets} from '../ui/print/rack'
-import {stockCard,stockPages,cutList} from '../ui/print/stock'
+import {bossSheets} from '../ui/print/mounts'
+import {stockCard,stockPages,cutList,cutSheets} from '../ui/print/stock'
 import {armPacket} from '../ui/print/armTraveler'
 import {newJob,prepareJob} from '../ui/jobs'
 import {armNeed,rackPlan,newLot,stockCSV} from '../ui/rack'
@@ -105,6 +106,17 @@ async function build(){
    await save('Open-rocker.dxf',rockerDxf(opened).file())
    await save('Open-rocker.csv',csv(rockerTable(ctxOpen,opened)))
    await save('Opening-corners.csv',csv(windowTable(ctxOpen,opened)))
+ }
+ for(const key of ['Klunker','Bikepacking']){
+   const name=key+' practice.velo',doc=call('read',{name,text:await readFile(path.join(root,name),'utf8')})
+   const s=solve(doc),design=doc.design,runs=call('schedules',{design,options:shop.schedule})
+   if(s.issues.length)throw Error('Check '+name)
+   for(const paper of ['Letter','A4'] as const){
+     const trial={...ctx,s,doc,runs,print:{...ctx.print,paper,stamp:'Velodraft   /   Practice only'}}
+     const list=key==='Klunker'?cutSheets(trial):bossSheets(trial)
+     if(key==='Klunker'?list.length!==2||!list[1].name.includes('X2'):list.length!==1||!list[0].name.includes('DT'))throw Error('Incomplete '+name)
+     await save(key+'-practice-'+paper+'.pdf',await pdfFile(list,doc,key+' practice'))
+   }
  }
  for(const [name,key] of [['Hood practice','Hood'],['Socket practice','Socket']]){
    const doc=call('read',{name:name+'.velo',text:await readFile(path.join(root,name+'.velo'),'utf8')})
@@ -293,6 +305,8 @@ async function build(){
    'Moving-arm-job includes handwritten checklists, stock cuts, joint drawings and wraps. Check the page 4 bar positions against Moving-arm-stock.csv.',
    'Two invented bars supply four arms. The three fixed tubes are unassigned. BC non-drive uses C first and always measures from B.',
    'Guide backs measure from raw stock before bending. Verify 1:1 gauges. Fit on scrap. Remove guides before cutting.',
+   'Klunker-practice shows the X1 and X2 joints. Bikepacking-practice shows only the installed pump bosses.',
+   'To add the mock-up bottle on the other face, use Components > Cargo > Edit layout > Insert Bottle Bosses.',
    'In Hood practice the tube slides over a yoke plug. In Socket practice it slips into a bore.',
    'Hood-practice and Socket-practice contain the six sheets for each bike. Check the physical part.',
    'Use the three Practice STEP files in Stays, Joints, Locate hardware points. See the guide for mounting datums.',

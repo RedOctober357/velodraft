@@ -115,12 +115,20 @@ export function yokeArm(scene:Scene,left:boolean){
        rows.push(q)
     }
  }else if(printed){
-    rows=[row(0,root-2,13,12,.8),row(.11,root+1.8,13,11,.76),
-     row(.2,midZ(root,inside,.75),13,10.6,.65),flat(.31,9),flat(.45,9),
-     flat(.64,10.2),row(.77,span-3.6,13.4,9.9,.75)]
+    const station=(t:number,z:number,w:number,height:number)=>row(t,z,w,height,.62)
+    const stock=inside+3.6
+    rows=[station(0,root-2,13,12.5),station(.11,root+1.8,12.4,12.5),
+     station(.24,midZ(root,inside,.74),10.2,12.4),station(.31,stock-2,8.2,12.1),
+     station(.4,stock,7.2,11.8),station(.63,stock,7.2,10.8),
+     station(.72,stock+.8,8.8,10.25),station(.81,span-3,13.1,9.8)]
  }else if(plate){
-    rows=[row(0,root-1,6.4,12.7),row(.23,root+5,6.4,12.7),
-      row(.48,span-6,6.4,12.7),row(.58,span-4,6.4,12.7),row(.81,span-4,6.4,11.4)]
+    // 3/16 in vertical plates. The oblique section is wider in plan
+    // because its thickness is measured normal to the 30° leg.
+    const w=part?.plateThickness??4.7625,normal=w/cos(30),run=reach*sin(30)/cos(30)
+    const rail=span-R*.5,heel=rail-run*.55
+    rows=[row(0,heel,normal,12.7),row(.23,heel+run*.23,normal,12.7),
+      row(.49,heel+run*.49,normal,12.7),row(.55,rail-run*.015,w*1.04,12.7),
+      row(.61,rail,w,12.7),row(.81,rail,w,11.4)]
  }else{
     const v=side?7:9
     rows=[row(0,root-1,side?10:9,side?11:h),row(.13,root+2,9.4),
@@ -175,16 +183,28 @@ export function yokeWeb(drive:YokeArm,left:YokeArm){
  const plate=code.startsWith('jbypm'),printed=code==='jb38'||code==='jb47'
  const rows:Section[]=[]
  const xAxis=unit(add(drive.axis,left.axis))
- const yAxis=pt(xAxis.y,-xAxis.x)
- const at=(x:number,z:number)=>add(add(bb,mul(xAxis,x)),pt(0,0,z))
+ // End each bridge inside the actual arm at the join, even when the
+ // shoulder distances and pitch differ across the frame.
+ const anchor=(a:YokeArm)=>{
+    const travel=Math.min((a.length-r)*.32,25)
+    const distance=(p:V)=>dot(sub(p,bb),a.axis)
+    const x=r+travel*.955
+    const i=a.rows.findIndex(row=>distance(row.center)>=x)
+    const p=a.rows[Math.max(0,i-1)].center,q=a.rows[Math.max(0,i)].center
+    const t=clamp((x-distance(p))/Math.max(.01,distance(q)-distance(p)),0,1)
+    return {travel,width:Math.abs(midZ(p.z,q.z,t))}
+ }
+ const ends=[anchor(left),anchor(drive)]
  for(let i=-24;i<=24;i++){
     const a=i<0?left:drive,t=Math.abs(i)/24
-    const width=Math.max(3,a.inside+2),z=width*i/24
-    const travel=Math.min((a.length-r)*.32,25)
-    const f=r-.35+Math.pow(clamp((t-.45)/.55,0,1),1.8)*travel*.85
+    const {width,travel}=ends[i<0?0:1]
+    const axis=unit(add(mul(xAxis,1-t),mul(a.axis,t))),yAxis=pt(axis.y,-axis.x)
+    const at=(x:number,z:number)=>add(add(bb,mul(axis,x)),pt(0,0,z))
+    const z=width*i/24
+    const f=r+Math.pow(clamp((t-.45)/.55,0,1),1.8)*travel*.85
     const b=r+travel*(.41+.65*t*t)
-    const h=plate?1.55:printed?2.1+t*t*1.4:1.6+1.4*t**6
-    rows.push(section(at((f+b)/2,z),xAxis,yAxis,(b-f)/2,h,printed?.52:.2))
+    const h=plate?(drive.part?.bridgeThickness??3.175)/2:printed?2.1+t*t*1.4:1.6+1.4*t**6
+    rows.push(section(at((f+b)/2,z),axis,yAxis,(b-f)/2,h,printed?.52:.2))
  }
  return {rows,plan:strip(rows,0,24)}
 }
@@ -193,10 +213,11 @@ export function yokeWeb(drive:YokeArm,left:YokeArm){
 // engagement out of the assembled bike and all fabrication calculations.
 function turnedEnd(shell:Shell,arm:YokeArm){
  const part=arm.part!
- const r=(arm.fit?.spec.diameter||part.plug||2*arm.R-2*(part.wall||.9))/2
- if(r<=1||r>arm.R)return
- const length=arm.fit?.spec.depth||part.depth||6,lip=Math.min(.35,length*.18),wall=Math.min(1.6,r*.25)
  if(arm.measured)shell.cylinder(arm.shoulder,arm.stop,arm.R,'#93a4b7',48)
+ const length=arm.fit?.spec.depth??part.depth
+ const r=(arm.fit?.spec.diameter??part.plug??0)/2
+ if(!length||r<=1||r>arm.R)return
+ const lip=Math.min(.35,length*.18),wall=Math.min(1.6,r*.25)
  const at=(d:number,radius:number)=>section(add(arm.stop,mul(arm.shoulderAxis,d)),mul(arm.lateral,arm.sign),arm.endUp,radius,radius,1).ring
  const face=at(length,r-lip),inside=at(length,r-wall)
  shell.join(at(0,r),at(length-lip,r),'#8697a9')

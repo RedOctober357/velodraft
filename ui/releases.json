@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.2.0",
+    "title": "Frame layouts, bikepacking gear and SolidCraft export",
+    "changes": [
+      "Add up to eight extra frame tubes. Drag the joints, edit tube profiles and print attachment distances from either end with the cut list.",
+      "Compare stay bend plans using your dies. Check tire, chainring and crank clearance on both sides and review the bender settings before applying.",
+      "Try bottles, pumps and B-RAD mounts in Components → Cargo. Insert Bottle Bosses adds one mock-up or all active previews and reuses matching empty rows.",
+      "Fit partial or full frame bags, top tube bags, handlebar rolls and saddle packs. Check travel, bottle access and the packed weight you enter.",
+      "Choose from 26 mountain, road and tri saddles. Review the deck shape and rail position on the bike.",
+      "Sliding inserts sit inside the dropout. Inspect the hanger on the drive side and the brake mount on the non-drive side. More body and fitting combinations are available.",
+      "Export a 3D bike to SolidCraft as GLB. Choose individual parts or leave out a group such as the drivetrain. Use STEP for separate frame tube solids.",
+      "The status bar shows the installed version. Feedback can include an optional name. New reports start with AI review checked. Clear it for human review only.",
+      "Connected AI tools can compare stay bends, lay out extra tubes and bags, and preview a bottle boss pattern before changing the working copy."
+    ],
+    "print": "Recheck stay landings, end letters, seatpost room and boss locations. Replace affected sheets. Held boss rows have no pitch strip or drilling marks in DXF and wraps. CAD exports are layout references.",
+    "date": "2026-12-28"
+  },
+  {
     "version": "1.1.2",
     "title": "Startup updates, Stays and hood miters",
     "changes": [

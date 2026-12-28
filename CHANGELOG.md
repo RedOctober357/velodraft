@@ -5,6 +5,24 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.2.0 · Frame layouts, bikepacking gear and SolidCraft export
+
+2026-12-28 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.2.0) · [Source changes from v1.1.2](https://github.com/RedOctober357/velodraft/compare/v1.1.2...v1.2.0)
+
+- Add up to eight extra frame tubes. Drag the joints, edit tube profiles and print attachment distances from either end with the cut list.
+- Compare stay bend plans using your dies. Check tire, chainring and crank clearance on both sides and review the bender settings before applying.
+- Try bottles, pumps and B-RAD mounts in Components → Cargo. Insert Bottle Bosses adds one mock-up or all active previews and reuses matching empty rows.
+- Fit partial or full frame bags, top tube bags, handlebar rolls and saddle packs. Check travel, bottle access and the packed weight you enter.
+- Choose from 26 mountain, road and tri saddles. Review the deck shape and rail position on the bike.
+- Sliding inserts sit inside the dropout. Inspect the hanger on the drive side and the brake mount on the non-drive side. More body and fitting combinations are available.
+- Export a 3D bike to SolidCraft as GLB. Choose individual parts or leave out a group such as the drivetrain. Use STEP for separate frame tube solids.
+- The status bar shows the installed version. Feedback can include an optional name. New reports start with AI review checked. Clear it for human review only.
+- Connected AI tools can compare stay bends, lay out extra tubes and bags, and preview a bottle boss pattern before changing the working copy.
+
+**At the bench**
+
+Recheck stay landings, end letters, seatpost room and boss locations. Replace affected sheets. Held boss rows have no pitch strip or drilling marks in DXF and wraps. CAD exports are layout references.
+
 ## v1.1.2 · Startup updates, Stays and hood miters
 
 2026-12-26 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.1.2) · [Source changes from v1.1.1](https://github.com/RedOctober357/velodraft/compare/v1.1.1...v1.1.2)

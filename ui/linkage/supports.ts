@@ -11,7 +11,7 @@ export function supports({doc,s}:Scene,f:Frame){
  return roots.filter(id=>f.points[id]).map(id=>{
    const eye=xyz(f.points[id])
    let anchor=pt(0,0),d=Infinity,tube=''
-   for(const key of ['dt','st','tt','brace','ht']){
+   for(const key of ['dt','st','tt','brace','ht',...(doc.design.extraTubes??[]).map(t=>t.id)]){
      const line=s.tubes[key]?.stations||[]
      for(let j=1;j<line.length;j++){
        const x=xy(line[j-1].p),y=xy(line[j].p),v=sub(y,x)

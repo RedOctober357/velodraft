@@ -124,7 +124,7 @@ function guided(scene:Scene,rails:Rails,key:CableKey,stops:Stop[],wired:boolean)
  if(!active.length)return stops
  const spec=(s:Stop)=>scene.s.routes[s.row!].spec
  const first=spec(active[0]),last=spec(active.at(-1)!)
- const above=(c:string)=>/^(tt|dt|st|brace)$/.test(c)
+ const above=(c:string)=>/^(tt|dt|st|brace|x[1-8])$/.test(c)
  const result=[...stops]
  const insert=(i:number,r:Rail|undefined,t:number,normal:number)=>{
     if(r)result.splice(i,0,sketchStop(pin(r.id,t,normal*(r.radius(t)+3)),rails,i))

@@ -4,7 +4,7 @@ import {PrintCtx,Sheet} from './draft'
 import {hardwareSheets} from './hardware'
 import {partChecks} from './partChecks'
 import {rackSheets} from './rack'
-import {stockPages,cutList} from './stock'
+import {stockPages,cutSheets} from './stock'
 import {stackSheet} from './tooling'
 import {fixtureSheet} from './fixture'
 import {wrapIssue} from '../endStock'
@@ -92,7 +92,7 @@ export function gather(ctx:Batch,kind:Job,id:string){
  const group=eligible(ctx,kind)
  if(id==='all')return group
  if(id==='fork')return group.filter(i=>i.startsWith('f'))
- if(id==='main')return group.filter(i=>['tt','dt','st','brace'].includes(i))
+ if(id==='main')return group.filter(i=>['tt','dt','st','brace'].includes(i)||/^x[1-8]$/.test(i))
  if(id==='stays')return group.filter(i=>kind==='Stays'?['cs','ss'].includes(i):['cs','ss','csL','ssL','cbr','sbr'].includes(i))
  // A stale tube selection must not silently generate a cut for a different tube.
  return group.includes(id)?[id]:needsNotch(kind)?[]:group.slice(0,1)
@@ -124,7 +124,7 @@ export function produce(ctx:Batch,opt:Layout):Sheet[]{
  }
  if(kind==='Stock')return ids.flatMap(key=>stockPages(ctx,key))
  if(kind==='Rack')return rackSheets(ctx)
- if(kind==='Cut')return [cutList(ctx)]
+ if(kind==='Cut')return cutSheets(ctx)
  if(kind==='Rear'||kind==='RearFull')return rearSheets(ctx,opt.pair??'cs',opt.station,kind==='RearFull')
  if(kind==='Cables'){
     const pages=cableSheets(ctx)

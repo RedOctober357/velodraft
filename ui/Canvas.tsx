@@ -39,7 +39,7 @@ export function MiniBike({scene,uid='mini',showGrid=false,mode='bike',pose}:{sce
   </g>
  </svg>
 }
-export const layerNames:[keyof LayerValues,string][]=[['dims','Dimensions'],['center','Centerlines'],['grid','Dot grid'],['ground','Ground line'],['handles','Drag handles'],['clear','Clearances'],['frame','Frame'],['wheels','Wheels'],['fork','Fork'],['cockpit','Cockpit & seat'],['drive','Drivetrain'],['brakes','Brakes'],['cables','Cables'],['extras','Extras & fittings'],['annotations','Markups']]
+export const layerNames:[keyof LayerValues,string][]=[['dims','Dimensions'],['center','Centerlines'],['grid','Dot grid'],['ground','Ground line'],['handles','Drag handles'],['clear','Clearances'],['frame','Frame'],['wheels','Wheels'],['fork','Fork'],['cockpit','Cockpit & seat'],['drive','Drivetrain'],['brakes','Brakes'],['cables','Cables'],['extras','Extras & fittings'],['bottles','Bottles & cargo'],['bags','Bags'],['annotations','Markups']]
 function Tags(){
  const {s,doc,m}=useV(),{p}=s
  return <g>
@@ -211,7 +211,7 @@ export function Canvas(){
    <IconButton icon={ArrowRightLeft} title="Dimensions (D)" active={layer.dims} onClick={()=>layers({dims:!layer.dims})}/>
    <div className="rule"/><button className="drop" onClick={()=>setMenu(menu==='layers'?'':'layers')}><Layers size={16}/>Layers<ChevronDown size={13}/></button>
   </div>
-  {menu==='layers'&&<div className="pop layermenu">{layerNames.map(([k,n])=><Switch key={k} label={n} value={layer[k]} set={b=>layers({[k]:b})}/>)}</div>}
+  {menu==='layers'&&<div className="pop layermenu">{layerNames.map(([k,n])=><Switch key={k} label={n} value={layer[k]!==false} set={b=>layers(k==='bottles'&&b?{extras:true,bottles:true}:{[k]:b})}/>)}</div>}
   {menu==='model'&&<div className="pop viewmenu">{([['bike','Complete bike'],['frame','Frame layout'],['print','Line drawing']] as const).map(([k,n])=><button className="rowbtn" key={k} onClick={()=>{setModel(k);setMenu('');v.fit()}}>{n}{model===k&&<Check size={14}/>}</button>)}</div>}
   {edit&&<div className="pop quickfield"><b>{nameDim[edit]}</b>
     {driveKey(edit)[0]?<>

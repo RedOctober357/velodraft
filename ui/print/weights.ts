@@ -4,7 +4,7 @@ import {fmt,compact} from '../math'
 
 export function weightSheet(ctx:PrintCtx):Sheet{
  const q=newSheet(ctx,'Estimated weight'),w=ctx.s.weights,l=pageMargin(ctx),width=q.w-l*2
- const top=head(q,ctx,'Estimated weight','Bare frame includes dropouts, fittings, joining material and finish. Complete bike excludes rider and cargo.','Weight in grams')
+ const top=head(q,ctx,'Estimated weight','Frame includes hardware and finish. Bike includes entered bags and mounted loads. Excludes rider and unweighed contents.','Weight in grams')
  const totals:[string,number][]=[[w.weighedFrame?'Bare frame · entered':'Bare frame',w.frame],['Components',w.parts],['Complete bike',w.complete]]
  totals.forEach(([name,n],i)=>{
    const block=width/3,x=l+block*i

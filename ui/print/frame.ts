@@ -23,7 +23,7 @@ export function extent(ctx:Scene,opt:FrameOptions){
  const {doc,s}=ctx,{p,m}=s,g=doc.design.g,all=visibleTubes(ctx,opt.view)
  const points=all.flatMap(id=>s.tubes[id].outlines.map(xy))
  points.push(p.bb,p.stTop,p.htTop,p.htBottom)
- for(const r of s.mounts.filter(o=>o.spec.enabled&&all.includes(o.spec.tube))){
+ for(const r of s.mounts.filter(o=>o.spec.enabled&&!o.spec.mockup&&all.includes(o.spec.tube))){
     points.push(...r.marks.map(b=>add(b.skin,mul(b.normal,r.spec.height))))
     if(r.envelope&&['bike','rider'].includes(opt.view)){
        const e=r.envelope
@@ -148,7 +148,7 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
    }
  }
  q.layer='TUBES'
- for(const id of sideOrder(g)){
+ for(const id of sideOrder(g,1,doc.design.extraTubes)){
    if(!ids.includes(id))continue
    const t=s.tubes[id],other=id.endsWith('L')
    if(other&&!g.asymmetric&&!(id==='csL'&&(g.yokeSplit||g.yokeDs)))continue
@@ -188,7 +188,7 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
  q.layer='BOSSES'
  for(const row of s.mounts){
     const a=row.spec
-    if(!a.enabled||!ids.includes(a.tube)||row.holds.length)continue
+    if(!a.enabled||a.mockup||!ids.includes(a.tube)||row.holds.length)continue
     for(const b of row.marks){
        const h=mul(b.normal,a.height),w=mul(b.axis,a.diameter/2)
        const l=sub(b.skin,w),r=add(b.skin,w)
