@@ -558,6 +558,15 @@ Inspect `source` before assuming a custom shop. Review `dies`, `chosen`, `jig`, 
 
 ### fixture_setup
 
+To compare actual [frame measurements](as-built.md), pass a stage and a map of **signed** readings. Use the actual jig settings. Read `source` before interpreting a shop measurement. A specified system uses a zeroed temporary fixture.
+
+```json
+{"stage":"front","measurements":{"H1":663.28507,"H2":260.982,"S1":9.8}}
+```
+
+Use `loose` for mitered members such as `tt.tips`, `dt.roots` and `ss.centers`. Use `front` for a welded front, including H3 on an adjustable head fixture. Set `levelDatum` only for actual level readings. Use `complete` for inspection with both rear readings. Supply millimeters and degrees. Report `study.nominal`, `study.trials[].values`, `residuals`, `warnings` and `holds`. A trial with `ok: false` is unresolved. Do not present inferred dimensions as actual measurements. The tool cannot save the trial or change the original.
+
+
 **Read only** · [Directory](#directory)
 
 ```json
@@ -589,6 +598,9 @@ Returns parallel length (`axial`), diagonal (`direct`), offset, axle, race seat 
 Use IDs from `list_tooling`, one per bend in physical A-to-B order even for reverse feed. Try `useDefaults` for saved assignments. Review `issues`, `gaps`, `schedule` and the proposed links.
 
 ### bend_schedule
+
+For [bend recovery](as-built.md#recover-an-uncut-blank), add `"blank":456,"actual":[{"mark":80.84,"turn":3.7,"stockTurn":-90,"radius":115}],"refine":true` to the arguments for a compatible uncut blank. Record completed steps in feed order. Use the same lead, direction, die clock and reference as the original schedule. Read `recovery.steps`, `before`, `after`, `newIndexDelta`, `holds` and `review`. A result cannot prove tooling clearance, physical fit or the orientation of an already mitered part.
+
 
 **Read only** · [Directory](#directory)
 
