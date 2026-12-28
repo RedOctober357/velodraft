@@ -181,6 +181,9 @@ pub(crate) fn edit(doc: &mut Value, patch: &Value) -> Result<(), String> {
         {
             p.remove(id);
         }
+        if let Some(masks) = doc["style"].get_mut("paintMasks").and_then(Value::as_array_mut) {
+            masks.retain(|m| m["tube"] != *id);
+        }
     }
     Ok(())
 }

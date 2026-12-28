@@ -12,7 +12,7 @@ pub fn style()->Value{
         "surface":"satin","stripeColor":"#f7f3df","stripeAt":71,"stripeWidth":8,"stripeType":"double",
         "badgeArt":null,"badgeHeight":34,"badgeMode":"off","badgeAngle":0,"badgeAt":50,"badgeFace":"front",
         "decalArt":null,"decalHeight":22,"decalMode":"text","decalAngle":0,"decalWidth":100,"decalStyle":"italic","topLabel":"","topSize":12,"topAt":65,"fadeAt":50,
-        "paintTubes":{},"bar":"#232832","saddle":"#232832","post":"#333a45","tape":"#252e39","silver":"#b2bfcb","spoke":"#77828d"})
+        "paintMasks":[],"paintTubes":{},"bar":"#232832","saddle":"#232832","post":"#333a45","tape":"#252e39","silver":"#b2bfcb","spoke":"#77828d"})
 }
 pub fn new_doc(name:&str,design:&Design)->Value{
     json!({"name":name,"version":design.version(),"format":FORMAT,"revision":"A","design":design,"style":style(),"notes":"",
@@ -218,6 +218,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
         }
     }
     crate::decal::verify(&doc["style"])?;
+    crate::finish::verify(&doc["style"])?;
     if let Some(colors)=doc["style"]["paintTubes"].as_object_mut(){
         colors.retain(|key,val| (["ht","st","dt","tt","cs","ss","brace","bb","cbr","sbr"].contains(&key.as_str()) || crate::extra::active(&design,key)) &&
             val.as_str().is_some_and(|s|s.len()==7&&s.starts_with('#')&&s[1..].bytes().all(|b|b.is_ascii_hexdigit())));

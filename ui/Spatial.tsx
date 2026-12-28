@@ -44,6 +44,7 @@ export function Spatial(){
  const pats=useDrawingPatterns(v.data,true,{patterns:shopPatterns})
  const {texture,failed,source}=useTransfer(doc.style)
  const badge=useTransfer(doc.style,true)
+ const top=useTransfer(doc.style,'top')
  const [framed,showBadge]=useState(v.sub==='badge-view')
  React.useEffect(()=>{
    if(v.sub==='badge-view'){showBadge(true);choose('frame');look('front');mark(false);v.setSub('');v.fit()}
@@ -60,7 +61,7 @@ export function Spatial(){
    v.assemblyView.current=solo&&active&&s.tubes[active]?undefined:{...opt,framed,active:'',labels:false}
    return ()=>{v.assemblyView.current=undefined}
  },[v.assemblyView,solo,active,s,opt,framed])
- const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt,texture,badge.texture,framed),[scene,revision,pats,opt,texture,badge.texture,framed])
+ const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt,texture,badge.texture,framed,false,top.texture),[scene,revision,pats,opt,texture,badge.texture,framed,top.texture])
  const selection=ids.includes(active)?scene.s.tubes[active]:undefined
  const center=selection?mid(selection.a,selection.b):O
  const point=active.startsWith('f')?steer(scene,opt.travel,opt.angle).move(center):center
@@ -79,9 +80,9 @@ export function Spatial(){
  const side=()=>{v.setView('side');v.fit()}
  const preview=opt.angle!==0||sag!==undefined||crank!==undefined
  const hasFront=group!=='rear'&&group!=='frame',hasRear=group!=='front'&&group!=='frame'
- if(solo&&active&&s.tubes[active])return <div className="spatial" data-ui={v.prefs.theme}>{source}{badge.source}<TubeView initialReceiver={!!coupled} initialEnd={coupled==='joint-A'?'A':coupled==='joint-B'?'B':undefined} key={active} scene={scene} id={active} patterns={pats} texture={active==='ht'?badge.texture:texture} exit={()=>{isolate(false);choose('frame');detail(false)}}/></div>
+ if(solo&&active&&s.tubes[active])return <div className="spatial" data-ui={v.prefs.theme}>{source}{badge.source}{top.source}<TubeView initialReceiver={!!coupled} initialEnd={coupled==='joint-A'?'A':coupled==='joint-B'?'B':undefined} key={active} scene={scene} id={active} patterns={pats} texture={active==='ht'?badge.texture:active==='tt'?top.texture:texture} exit={()=>{isolate(false);choose('frame');detail(false)}}/></div>
  return <div className="spatial" data-ui={v.prefs.theme}>
-  {source}{badge.source}
+  {source}{badge.source}{top.source}
   <div className="viewRow">
    {v.collapsed&&<IconButton title="Open inspector" icon={PanelLeftOpen} onClick={()=>v.setCollapsed(false)}/>}
    <Button icon={ArrowLeft} kind="subtle" onClick={side}>2D drawing</Button>
@@ -96,7 +97,7 @@ export function Spatial(){
    <div className="viewStamp"><Box size={16}/>{rotated?'Free orbit':framed?'Head badge · '+doc.style.badgeFace:directions[pose]}{pats?.some(trialContour)&&group!=='front'&&<b>{pats.some(limitedContour)?'Check flange margins · cut held':pats.some(p=>p.hood?.neighbor?.overlap)?'Stay overlap · review':pats.some(p=>referenceHood(doc.design,p))?'Preset hood · verify fit':'Draft hood · preview'}</b>}{(preview||!pats)&&<b>{pats?'Preview':'Updating cuts'}</b>}</div>
    <div className="viewFlags">
     {framed&&<button onClick={()=>{showBadge(false);look('orbit');mark(false);v.fit()}}><Focus size={15}/>Show whole frame</button>}
-    {(failed||badge.failed)&&<button onClick={()=>v.inspect('Finish')}><TriangleAlert size={14}/>Check decal in Finish</button>}
+    {(failed||badge.failed||top.failed)&&<button onClick={()=>v.inspect('Finish')}><TriangleAlert size={14}/>Check decal in Finish</button>}
     {invalid.length>0&&<button onClick={()=>v.setModal('issues')}><TriangleAlert size={14}/>{invalid.length} unresolved · check bends and cuts</button>}
     {selection&&<button onClick={()=>detail(!close)}><Focus size={15}/>{close?'Show all':'Focus '+shopName(active)}</button>}
     {selection&&<button onClick={()=>isolate(true)}><Box size={15}/>Tube only</button>}

@@ -6,6 +6,7 @@ import {fmt,compact,signed} from './math'
 import {Button,IconButton,ModalBox,LengthUnits,Segment,Select,Section,Hint,Stat,Metric,NumberBox,Switch,nameDim} from './Controls'
 import {activeAssets} from './bags/history'
 import {TubeLengths} from './TubeLengths'
+import {FinishPlan} from './MaskPlanner'
 import {SectionEditor,checkedStock} from './SectionEditor'
 import {ComponentReview} from './ComponentReview'
 import {DrivePicker} from './DrivePicker'
@@ -366,6 +367,7 @@ export function Dialogs(){
   case 'dies':return <Dies/>
   case 'new':return <NewBike/>
   case 'sections':return <SectionEditor key={v.sub}/>
+  case 'finishPlan':return <FinishPlan/>
   case 'lengths':return <TubeLengths/>
   case 'proposal':return v.proposal?.tubeProfile&&checkedStock(v.proposal.tubeProfile)&&v.s.tubes[v.proposal.tubeProfile.tube]?<SectionEditor key={v.proposal.id} offer={v.proposal.tubeProfile}/>:v.proposal?.component?<ComponentReview key={v.proposal.id} part={v.proposal.component}/>:<Compare proposal/>
   case 'compare':return <Compare/>

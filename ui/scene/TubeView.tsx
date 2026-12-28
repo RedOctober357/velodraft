@@ -38,7 +38,7 @@ export function TubeView({scene,id,patterns,texture,exit,initialReceiver=false,i
  const parts=useMemo(()=>{
    const shell=new Shell()
    const tone=id.startsWith('f')?doc.style.fork:tubePaint(doc.style,id)
-   member(shell,scene,id,{tone,cutaway:sectioned,patterns:patterns?.filter(q=>q.id===id).map(visualContour),fitted:true,decal:id==='dt'||id==='ht'?texture:undefined})
+   member(shell,scene,id,{tone,paint:true,cutaway:sectioned,patterns:patterns?.filter(q=>q.id===id).map(visualContour),fitted:true,decal:id==='dt'||id==='ht'||id==='tt'?texture:undefined})
    if(actual&&model)shell.surface(referenceChunk(model,'#7488a2'))
    else if(joint&&f)coupling(shell,f,tubeTone(f,'#ca8739'),sectioned,pull)
    else if(joint&&hood)flangeMesh(shell,locateHood(scene,hood),blocked?'#dd842e':color.receiver)

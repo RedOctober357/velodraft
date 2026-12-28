@@ -13,6 +13,8 @@ import {MountDrawing} from './BossView'
 import {At,Line,Disc,Wheel,Drivetrain,RearGears,Bolt} from './RunningGear'
 
 import {tubePaint} from './paint'
+import {PaintSkin} from './PaintSkin'
+import {Wordmark} from './FinishArt'
 import {Logo,hasLogo,hasBadge} from './Decal'
 import {SideBadge} from './Badge'
 import {fittedSide,sideOrder} from './scene/side'
@@ -25,20 +27,21 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick,trial}:{t:TubeModel,trial
  const preview=trial&&t.form_ok&&!t.rimA&&(!t.target_a||t.target_a==='hood')
  const skin=fittedSide(preview?{...t,rimA:trial}:t)
  const outline=linePath(skin.outline,true)
- const ink=mode==='print', fade=mark.finish==='fade'&&!mark.paintTubes?.[t.id]&&!ink
+ const ink=mode==='print', fade=mark.finish==='fade'&&!mark.paintTubes?.[t.id.replace(/^(cs|ss)L$/,'$1')]&&!ink
+ const masked=!ink&&Array.isArray(mark.paintMasks)&&mark.paintMasks.some(m=>m?.tube===t.id)
  const metallic=t.bends.length===0&&!ink&&mark.surface!=='flat'
  const shades=mark.surface==='gloss'?[-.43,-.2,.05,.5,.02,-.23]:mark.surface==='matte'?[-.16,-.05,.01,.09,.01,-.09]:[-.32,-.1,.015,.2,.025,-.13]
  const logo=t.id==='dt'&&hasLogo(mark),badge=t.id==='ht'&&hasBadge(mark)
- const top=t.id==='tt',emblem=top?mark.topLabel:t.id==='dt'&&!logo?mark.wordmark:'',fs=top?mark.topSize:mark.decalSize
+ const top=t.id==='tt',emblem=top?mark.topLabel:t.id==='dt'&&!logo?mark.wordmark:''
  const z=t.length*(top?mark.topAt:mark.decalOffset)/100, decal=xy(along(t,z))
  const tilt=angle(sub(xy(along(t,z+1)),xy(along(t,z-1))))+(top?0:mark.decalAngle)
  const stripe=t.length*mark.stripeAt/100,sw=mark.stripeWidth
- const painted=fade?`url(#${id}-fade)`:metallic?`url(#${id})`:c
+ const painted=fade?`url(#${id}-fade)`:metallic&&!masked?`url(#${id})`:c
  return <g onClick={onPick?ev=>{ev.stopPropagation();onPick(t.id)}:undefined} className={onPick?'tubeSelectable':undefined} data-part={t.id} data-fitted={(skin.a.length&&!preview?'A':'')+(skin.b.length?'B':'')||undefined}>
   {metallic&&<defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1={l.x} y1={l.y} x2={r.x} y2={r.y}>
    {shades.map((f,i)=><stop key={i} offset={[0,.19,.55,.77,.89,1][i]} stopColor={shade(c,f)}/>)}
   </linearGradient></defs>}
-  {fade&&<defs>
+  {(fade||masked)&&<defs>
    <linearGradient id={id+'-fade'} gradientUnits="userSpaceOnUse" x1={a.x} y1={a.y} x2={b.x} y2={b.y}>
     <stop offset={Math.max(0,mark.fadeAt/100-.23)} stopColor={c}/>
     <stop offset={Math.min(1,mark.fadeAt/100+.23)} stopColor={mark.accent}/>
@@ -48,7 +51,8 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick,trial}:{t:TubeModel,trial
    </linearGradient></defs>}
   {selected&&<path d={outline} stroke="#3582fb" strokeOpacity=".27" strokeWidth="18" fill="none"/>}
   <path d={outline} strokeLinejoin="round" fill={ink?'white':painted} stroke={selected?'#1764e4':ink?'#38475a':shade(c,-.32)} strokeWidth={selected?3.5:1.5}/>
-  {fade&&metallic&&<path d={outline} fill={`url(#${id}-sheen)`}/>}
+  {masked&&<PaintSkin t={t} mark={mark} id={id} outline={outline}/>}
+  {(fade||masked)&&metallic&&<path d={outline} fill={`url(#${id}-sheen)`}/>}
   {!ink&&!metallic&&<path d={linePath(skin.top)} stroke={shade(c,.28)} strokeWidth={1.6} fill="none"/>}
   {!ink&&mode==='bike'&&(!!emblem||logo||badge||t.id==='st')&&<>
    <defs><clipPath id={id+'-clip'}><path d={outline}/></clipPath></defs>
@@ -56,9 +60,7 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick,trial}:{t:TubeModel,trial
     {badge&&<SideBadge t={t} k={mark} id={id+'-badge'}/>}
     {logo&&<At p={decal} a={tilt}><Logo id={id} style={mark}/></At>}
     {emblem&&<At p={decal} a={tilt}>
-     <g transform={`scale(${top?1:mark.decalWidth/100} -1) skewX(${mark.decalStyle==='italic'?-11:0})`}>
-      <text textAnchor="middle" y={fs*.36} fill={mark.ink} fontSize={fs} fontWeight={mark.decalStyle==='light'?480:850} letterSpacing={fs*(mark.decalStyle==='spaced'?.38:.13)}>{emblem}</text>
-     </g>
+     <Wordmark k={mark} top={top}/>
     </At>}
     {t.id==='st'&&mark.stripeType!=='none'&&<At p={xy(along(t,stripe))} a={angle(sub(xy(along(t,stripe+1)),xy(along(t,stripe-1))))}>
      <rect x={-sw/2} y={-height*2} width={sw} height={height*4} fill={mark.stripeColor}/>

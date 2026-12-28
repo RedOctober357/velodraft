@@ -1,7 +1,7 @@
 import {V} from '../types'
 import {cos,sin,pt,add,mul,len} from '../math'
 export type Spin={yaw:number,pitch:number,zoom:number,basis?:number[],width?:number,depth?:number}
-export type Texture={width:number,height:number,pixels:Uint8Array}
+export type Texture={width:number,height:number,pixels:Uint8Array,transferSize?:{w:number,h:number}}
 export type Chunk={component?:string,data:Float32Array,shift:V,ink:number[],art?:{uv:Float32Array,texture:Texture}}
 export type Mesh={parts:Chunk[],center:V,extent:number}
 const vertex=`
@@ -73,11 +73,17 @@ export function glScene(canvas:HTMLCanvasElement,mesh:Mesh){
  const pos=gl.getAttribLocation(pr,'position'),norm=gl.getAttribLocation(pr,'normal')
  const buffers=mesh.parts.map(part=>{const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,part.data,gl.STATIC_DRAW);return buf})
  const coords=textured?gl.getAttribLocation(pr,'texcoord'):-1
+ // Painted segments under the same graphic have independent UV buffers.
+ // Share the texture so one long fade cannot multiply GPU image memory.
+ const maps=new Map<Texture,WebGLTexture|null>()
  const artwork=mesh.parts.map(({art})=>{
     if(!art)return null
-    const buffer=gl.createBuffer(),texture=gl.createTexture(),{width,height,pixels}=art.texture
+    const buffer=gl.createBuffer(),{width,height,pixels}=art.texture
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
     gl.bufferData(gl.ARRAY_BUFFER,art.uv,gl.STATIC_DRAW)
+    if(maps.has(art.texture))return {buffer,texture:maps.get(art.texture)!}
+    const texture=gl.createTexture()
+    maps.set(art.texture,texture)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D,texture)
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
@@ -119,7 +125,8 @@ export function glScene(canvas:HTMLCanvasElement,mesh:Mesh){
  }
  const clean=()=>{
    if(textured)gl.disableVertexAttribArray(coords)
-   for(const item of artwork)if(item){gl.deleteBuffer(item.buffer);gl.deleteTexture(item.texture)}
+   for(const item of artwork)if(item)gl.deleteBuffer(item.buffer)
+   for(const texture of maps.values())gl.deleteTexture(texture)
    buffers.forEach(buf=>gl.deleteBuffer(buf));gl.deleteProgram(pr);gl.deleteShader(vs);gl.deleteShader(fs)}
  return {draw,clean}
 }
