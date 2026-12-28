@@ -6,6 +6,7 @@ pub mod fixings;
 mod place;
 mod profile;
 mod schema;
+mod side;
 mod zippers;
 use crate::{
     form::at_d,
@@ -46,6 +47,11 @@ pub struct Plan {
     pub area: f64,
     pub perimeter: f64,
     pub fabric_grams: f64,
+    /// Combined areas of the two finished faces and of the gusset, per item.
+    pub panel_area: f64,
+    pub gusset_area: f64,
+    #[serde(skip)]
+    shell: Option<side::Shell>,
     /// All items, honoring an explicit entered weight before fabric.
     pub total_grams: f64,
     pub length: f64,
@@ -727,10 +733,31 @@ impl Plan {
             p.outline = shape.path;
             p.poses.push(Pose::default());
         }
+        p.panel_area = p.area * 2.;
+        p.gusset_area = p.perimeter * b.width;
+        let mut minimum = b.width;
         p.liters = p.area * b.width * quantity / 1e6;
+        if let Some(rows) = &b.side_profile {
+            let shell = side::Shell::new(&p.profile, b.width, rows);
+            p.panel_area = shell.panels;
+            p.gusset_area = shell.gusset;
+            p.liters = shell.volume * quantity / 1e6;
+            minimum = rows
+                .iter()
+                .map(|q| (q.front - q.back) * b.width)
+                .fold(b.width, f64::min);
+            p.shell = Some(shell);
+        }
+        if b.finish
+            .as_ref()
+            .and_then(|f| f.piping.as_ref())
+            .is_some_and(|pipe| pipe.diameter * 2. >= minimum - 1e-9)
+        {
+            p.warnings.push("Piping is too large for the narrowest depth. The preview reduces the seam diameter.".into())
+        }
         zippers::evaluate(&mut p);
         if let Some(f) = &b.finish {
-            p.fabric_grams = f.mass(p.area, p.perimeter, b.width);
+            p.fabric_grams = f.fabric_mass(p.panel_area, p.gusset_area);
             if b.grams == 0. {
                 p.total_grams = p.fabric_grams * quantity
             }

@@ -12,8 +12,12 @@ pub fn schema()->Value{
        "required":["asset","face","mode","size","x","y","rotation"],
        "properties":{"asset":{"type":"string","pattern":"^cloth-[0-9a-f]{32}$"},"face":{"enum":["both","inner","outer","all"]},
        "mode":{"enum":["single","repeat"]},"size":num(1.,5000.),"x":num(-5000.,5000.),"y":num(-5000.,5000.),"rotation":num(-360.,360.)}});
+   let piping=json!({"type":"object","additionalProperties":false,"required":["diameter","color"],
+       "properties":{"diameter":num(1.,12.),"color":color}});
+   let station=json!({"type":"object","additionalProperties":false,"required":["level","back","front"],
+       "properties":{"level":num(0.,1.),"back":num(0.,1.),"front":num(0.,1.)}});
    let finish=json!({"type":"object","additionalProperties":false,"required":["face","edge","reinforcement","patchArea","trim","zip"],
-       "properties":{"face":cloth,"edge":cloth,"reinforcement":cloth,"patchArea":num(0.,100000.),"trim":color,"zip":color,"print":print}});
+       "properties":{"face":cloth,"edge":cloth,"reinforcement":cloth,"patchArea":num(0.,100000.),"trim":color,"zip":color,"print":print,"piping":piping}});
    let xy=json!({"type":"array","minItems":2,"maxItems":2,"items":num(-5000.,5000.)});
    let zipper=json!({"type":"object","additionalProperties":false,"required":["face","a","b","width","color"],
       "properties":{"face":{"enum":["outer","inner"]},"a":xy,"b":xy,"width":num(1.,50.),"color":color}});
@@ -31,6 +35,7 @@ pub fn schema()->Value{
          "name":name,"notes":{"type":"string","maxLength":2000},"enabled":{"type":"boolean"},
          "width":num(10.,1000.),"length":num(10.,2000.),"depth":num(10.,1000.),"offset":num(-500.,2000.),
          "gap":num(0.,200.),"grams":num(0.,50000.),"side":{"enum":["left","right","both"]},"angle":num(-90.,90.),
+         "sideProfile":{"type":"array","minItems":2,"maxItems":12,"items":station,"description":"Drawn handlebar bags only. Level 0 at bottom, 1 at top. Strictly increasing by at least 0.01. Back and front fractions of width from the bar side, 0–1, with front minus back at least 0.05. Omit for constant depth."},
          "points":{"type":"array","minItems":3,"maxItems":64,"items":corner},
          "zipperBasis":{"type":"array","items":{"type":"number"},"minItems":3,"maxItems":3,"description":"Preset only. Copy the current fitted zipperBasis [X mm,Y mm,angle degrees] alongside explicit zipper endpoints to follow the bag when placement changes."},
          "zippers":{"type":"array","maxItems":16,"items":zipper},
@@ -38,4 +43,4 @@ pub fn schema()->Value{
       }}})
 }
 
-pub const HELP:&str="Replace bags as a full list. Inspect get_design group bags first. Presets partial, full, top, saddle, bar (roll). Draw custom, handlebar or fork with 3–64 distinct points in mm and width as through-depth. Frame points use BB XY. Handlebar points use bar center, X right on the front view (rider left), Y up. Fork points use the axle, X forward, Y up along steering. Fork side left/right/both, positive angle toward front. For straight corners add r, for a cubic use curve [dx1,dy1,dx2,dy2] relative to this and the next corner. Do not round a curve junction. Use zippers for up to 16 outer or inner panel openings. Enter local [x,y] endpoints a and b with the pull at a, tape width in mm and a hex color. Omit for a suggestion or [] for none. For fitted presets use fit.zippers and fit.zipperBasis together when updating a placement, so the openings move with the panel. Omit attachments for suggested wraps, [] for none. Fasteners use station at from A, bar positive to rider right, fork from blade A for custom rigid or from axle for reference. Use preview_bag_bosses before any explicit insertion. Finish uses cloth gsm and patchArea in cm². Grams is a finished mass override per bag. Read fit for path, poses, ties, area, liters, fabricGrams, totalGrams, warnings. Check real attachment fit. Graphic IDs reference local prints only.";
+pub const HELP:&str="Replace bags as a full list. Inspect get_design group bags first. Presets partial, full, top, saddle, bar (roll). Draw custom, handlebar or fork with 3–64 distinct points in mm and width as through-depth. Frame points use BB XY. Handlebar points use bar center, X right on the front view (rider left), Y up. Fork points use the axle, X forward, Y up along steering. Fork side left/right/both, positive angle toward front. For straight corners add r, for a cubic use curve [dx1,dy1,dx2,dy2] relative to this and the next corner. Do not round a curve junction. Use zippers for up to 16 outer or inner panel openings. Enter local [x,y] endpoints a and b with the pull at a, tape width in mm and a hex color. Omit for a suggestion or [] for none. For fitted presets use fit.zippers and fit.zipperBasis together when updating a placement, so the openings move with the panel. Omit attachments for suggested wraps, [] for none. Fasteners use station at from A, bar positive to rider right, fork from blade A for custom rigid or from axle for reference. Use preview_bag_bosses before any explicit insertion. Finish uses cloth gsm and patchArea in cm². Optional finish.piping has diameter in mm and a hex color on non-roll bags. For handlebar bags sideProfile scales the forward depth by height. Omit it for a uniform bag. Grams is a finished mass override per bag. Read fit for path, poses, ties, area, liters, fabricGrams, totalGrams, warnings. Check real attachment fit. Graphic IDs reference local prints only.";

@@ -299,6 +299,7 @@ impl Member {
 
 impl Design {
     pub fn version(&self) -> u8 {
+        if self.bags.iter().any(|b|b.side_profile.is_some()||b.finish.as_ref().is_some_and(|f|f.piping.is_some())){return 14}
         if self.bags.iter().any(|b|b.extended())||self.mounts.iter().any(|r|r.is_fork()){return 13}
         if !self.extra_tubes.is_empty()||!self.bags.is_empty()||self.mounts.iter().any(|r|r.has_accessory_fields()) {return 12}
         if self.g.stem_reach>0. {return 10}
