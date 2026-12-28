@@ -60,6 +60,48 @@ fn locked_swaps_save_reopen_and_restore() {
     check_stays(&first, &alt);
     check_stays(&first, &again);
 }
+
+#[test]
+fn locked_pitch_follows_reordered_bag_geometry_in_patches_and_proposals() {
+    let zipper = json!({"face":"outer","a":[20,300],"b":[90,300],"width":5,"color":"#222222"});
+    let panel = json!({
+        "kind":"custom","name":"Wedge","attachments":[],"zippers":[zipper],
+        "points":[{"x":0,"y":150,"curve":[45,40,-40,-45]},{"x":200,"y":370},{"x":0,"y":340}]
+    });
+    let roll = json!({"kind":"bar","zippers":[zipper]});
+    let base = update(&bike(), &json!({"bags":[{"kind":"top"},roll,panel]})).unwrap();
+    let locked = ride(&base, "lock", "");
+    let mut patch = json!({"choices":{"fork":"lyrik150"},"g":{"sag":33}});
+    let mut candidate = update(&locked, &patch).unwrap();
+    let old = &locked["design"]["bags"];
+    let mut expected = candidate["design"]["bags"][2].clone();
+    assert_ne!(expected["points"], old[2]["points"]);
+    assert_ne!(expected["zippers"], old[2]["zippers"]);
+
+    // Remove the first row, reverse the others and add an edited copy.
+    // A newly anchored preset already knows how to follow its solved pose.
+    let mut renamed = old[2].clone();
+    renamed["name"] = json!("Wedge B");
+    expected["name"] = renamed["name"].clone();
+    let mut anchored = old[1].clone();
+    anchored["zipperBasis"] = json!([540., 620., 0.]);
+    let mut edited = old[2].clone();
+    edited["points"][1]["x"] = json!(210.);
+    edited["zippers"][0]["b"][0] = json!(95.);
+    patch["bags"] = json!([renamed, anchored, edited]);
+    candidate["design"]["bags"] = patch["bags"].clone();
+
+    let applied = update(&locked, &patch).unwrap();
+    let reviewed = adopt(&locked, &candidate).unwrap();
+    let repeated = adopt(&locked, &applied).unwrap();
+    for result in [applied, reviewed, repeated] {
+        assert_eq!(
+            result["design"]["bags"],
+            json!([expected, anchored, edited])
+        );
+    }
+}
+
 #[test]
 fn frame_edits_cannot_sneak_through_the_lock() {
     let d = ride(&bike(), "lock", "");

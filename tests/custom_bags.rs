@@ -682,6 +682,400 @@ fn edge_on_projection_does_not_collapse_the_panel_or_lose_pair_capacity() {
     }
 }
 
+fn zip(a: [f64; 2], b: [f64; 2], face: &str) -> Value {
+    json!({"face":face,"a":a,"b":b,"width":5,"color":"#3377ab"})
+}
+
+#[test]
+fn automatic_zipper_is_clipped_to_one_interval_and_an_explicit_empty_list_means_none() {
+    let mut d = trail();
+    let mut plain = rect("custom", 10., 20., 140., 90.);
+    plain["finish"] = finish();
+    d.bags = vec![
+        bag(plain.clone()),
+        bag(json!({"kind":"custom","points":[
+            {"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":100},{"x":120,"y":100},
+            {"x":120,"y":30},{"x":55,"y":30},{"x":55,"y":100},{"x":0,"y":100}
+        ]})),
+        bag(rect("custom", 10., 20., 21., 80.)),
+        Bag::preset(Kind::Bar),
+    ];
+    plain["zippers"] = json!([]);
+    d.bags.push(bag(plain));
+    let s = solve(&d).unwrap();
+    let z = &s.bags[0].zippers[0];
+    assert_eq!(z.face, bags::ZipFace::Outer);
+    assert_eq!(z.a, [133., 90.]);
+    assert_eq!(z.b, [24., 90.]);
+    assert_eq!(z.color, "#303039");
+    close(z.width, 5.);
+    let z = &s.bags[1].zippers[0];
+    close(z.a[0], 200. - 80. * 0.19);
+    close(z.b[0], 120. + 80. * 0.17);
+    close(z.a[1], 80.);
+    assert!(s.bags[2..].iter().all(|p| p.zippers.is_empty()));
+    let raw = serde_json::to_value(&s.bags).unwrap();
+    assert!(raw[0]["spec"].get("zippers").is_none());
+    assert_eq!(raw[4]["spec"]["zippers"], json!([]));
+    assert_eq!(raw[4]["zippers"], json!([]));
+    assert!(!Bag::preset(Kind::Top).extended());
+    assert!(bag(json!({"kind":"top","zippers":[]})).extended())
+}
+
+#[test]
+fn multiple_zips_preserve_pull_direction_and_warn_only_on_the_same_face() {
+    let mut d = trail();
+    let mut v = rect("fork", -50., 100., 100., 200.);
+    v["side"] = json!("both");
+    v["zippers"] = json!([
+        zip([40., 240.], [-40., 240.], "outer"),
+        zip([0., 130.], [0., 270.], "inner"),
+        zip([10., 270.], [10., 170.], "outer"),
+        zip([10., 268.], [10., 184.], "outer"),
+        zip([15., 150.], [15., 150.], "outer")
+    ]);
+    d.bags.push(bag(v.clone()));
+    let p = &solve(&d).unwrap().bags[0];
+    assert_eq!(p.zippers.len(), 5);
+    assert_eq!(p.zippers[0].a, [40., 240.]);
+    assert_eq!(p.zippers[0].b, [-40., 240.]);
+    assert_eq!(p.zippers[1].face, bags::ZipFace::Inner);
+    assert!(has(p, "Zipper 3 crosses zipper 1"));
+    assert!(has(p, "Zipper 4 overlaps zipper 3"));
+    assert!(has(p, "Zipper 5 has no length"));
+    assert!(!has(p, "Zipper 2"));
+    assert!(!p.outline.is_empty());
+    let doc = update(
+        &new_bike(&json!({"bike":"trail"})).unwrap(),
+        &json!({"bags":[v]}),
+    )
+    .unwrap();
+    let reload = parse_doc(&doc.to_string(), "Twin").unwrap();
+    assert_eq!(solve_doc(&reload).unwrap().bags[0].zippers, p.zippers);
+}
+
+#[test]
+fn zipper_segment_cannot_bridge_a_concavity_or_ignore_its_own_tape_width() {
+    let mut d = trail();
+    d.bags.push(bag(json!({"kind":"custom","points":[
+        {"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":100},{"x":120,"y":100},
+        {"x":120,"y":30},{"x":55,"y":30},{"x":55,"y":100},{"x":0,"y":100}
+    ],"zippers":[
+        zip([20.,70.],[175.,70.],"outer"),
+        zip([10.,1.],[190.,1.],"inner"),
+        zip([10.,8.],[190.,8.],"inner")
+    ]})));
+    let p = &solve(&d).unwrap().bags[0];
+    assert!(has(p, "Zipper 1 leaves the panel"));
+    assert!(has(p, "Zipper 2 leaves the panel"));
+    assert!(!has(p, "Zipper 3"));
+    assert!(p.area > 0. && p.zippers.len() == 3)
+}
+
+#[test]
+fn zipper_schema_is_bounded_and_locked_frame_pitch_carries_both_endpoints() {
+    let valid = zip([15., 50.], [65., 50.], "outer");
+    let mut v = arch();
+    v["zippers"] = json!([valid]);
+    for (k, q) in [
+        ("face", json!("left")),
+        ("width", json!(0)),
+        ("width", json!(51)),
+        ("a", json!([-5001, 0])),
+        ("b", json!([1, 2, 3])),
+        ("color", json!("orange")),
+        ("skip", json!(true)),
+    ] {
+        let mut invalid = v.clone();
+        invalid["zippers"][0][k] = q;
+        assert!(serde_json::from_value::<Bag>(invalid).is_err(), "{k}");
+    }
+    for n in [16, 17] {
+        let mut test = v.clone();
+        test["zippers"] = json!(vec![valid.clone(); n]);
+        assert_eq!(serde_json::from_value::<Bag>(test).is_ok(), n == 16)
+    }
+    let base = update(
+        &new_bike(&json!({"bike":"trail"})).unwrap(),
+        &json!({"bags":[v]}),
+    )
+    .unwrap();
+    let locked = action(&base, &json!({"action":"lock","name":""})).unwrap();
+    let switched = update(
+        &locked,
+        &json!({"choices":{"fork":"lyrik150"},"bags":locked["design"]["bags"]}),
+    )
+    .unwrap();
+    let a = solve_doc(&locked).unwrap();
+    let b = solve_doc(&switched).unwrap();
+    let theta = (a.m["headAngle"] - b.m["headAngle"]).to_radians();
+    let z = &b.bags[0].zippers[0];
+    same(xy(z.a[0], z.a[1]), rotate(xy(15., 50.), Z, theta));
+    same(xy(z.b[0], z.b[1]), rotate(xy(65., 50.), Z, theta))
+}
+
+#[test]
+fn zipper_basis_is_optional_bounded_and_only_for_fitted_bags() {
+    let valid = json!({"kind":"top","zipperBasis":[-5000,5000,360]});
+    let top = bag(valid.clone());
+    assert!(top.extended());
+    assert_eq!(top.zipper_basis, Some([-5000., 5000., 360.]));
+    let mut invalid = valid;
+    for value in [
+        json!(null),
+        json!([0, 0]),
+        json!([0, 0, 0, 0]),
+        json!([-5001, 0, 0]),
+        json!([0, 5001, 0]),
+        json!([0, 0, -361]),
+    ] {
+        invalid["zipperBasis"] = value;
+        assert!(serde_json::from_value::<Bag>(invalid.clone()).is_err());
+    }
+    let mut raw = top;
+    raw.zipper_basis = Some([0., f64::NAN, 0.]);
+    assert!(raw.check().is_err());
+    for kind in ["custom", "handlebar", "fork"] {
+        let mut drawn = rect(kind, 0., 0., 120., 100.);
+        drawn["zipperBasis"] = json!([0, 0, 0]);
+        assert!(serde_json::from_value::<Bag>(drawn).is_err());
+    }
+    let mut d = trail();
+    d.bags = vec![
+        Bag::preset(Kind::Top),
+        bag(json!({"kind":"top","zipperBasis":[15,120,90]})),
+        bag(json!({"kind":"top","zipperBasis":[15,120,90],"zippers":[]})),
+        bag(arch()),
+    ];
+    let solved = solve(&d).unwrap();
+    let plans = serde_json::to_value(&solved.bags).unwrap();
+    assert!(plans[0]["spec"].get("zipperBasis").is_none());
+    assert!(plans[0]["zipperBasis"].is_array());
+    assert_eq!(plans[0]["zippers"], plans[1]["zippers"]);
+    assert_eq!(plans[2]["zippers"], json!([]));
+    assert!(plans[3].get("zipperBasis").is_none());
+}
+
+fn zipper_point([x, y]: [f64; 2]) -> V {
+    xy(x, y)
+}
+
+#[test]
+fn saved_preset_openings_follow_the_new_bike_without_scaling_or_rewriting() {
+    let mut d = trail();
+    d.bags = [
+        Kind::Top,
+        Kind::Partial,
+        Kind::Full,
+        Kind::Saddle,
+        Kind::Bar,
+    ]
+    .into_iter()
+    .map(Bag::preset)
+    .collect();
+    let original = solve(&d).unwrap();
+    for (spec, plan) in d.bags.iter_mut().zip(&original.bags) {
+        let [x, y, angle] = plan.zipper_basis.unwrap();
+        let end = |u, v| {
+            let q = xy(x, y) + rotate(xy(u, v), Z, angle.to_radians());
+            [q.x, q.y]
+        };
+        let height = if spec.kind == Kind::Top { 25. } else { -25. };
+        let (a, b) = if spec.kind == Kind::Bar {
+            (end(-32., 12.), end(32., 12.))
+        } else {
+            (end(-115., height), end(-165., height))
+        };
+        spec.zippers =
+            Some(serde_json::from_value(json!([zip(a, b, "outer"), zip(b, a, "inner")])).unwrap());
+        spec.zipper_basis = plan.zipper_basis;
+    }
+    let saved = serde_json::to_value(&d.bags).unwrap();
+    let a = solve(&d).unwrap();
+    let target = new_bike(&json!({"bike":"road"})).unwrap();
+    let reused = update(&target, &json!({"bags":saved})).unwrap();
+    let again = parse_doc(&reused.to_string(), "Road").unwrap();
+    assert_eq!(again["design"]["bags"], saved);
+    let b = solve_doc(&again).unwrap();
+    for (before, after) in a.bags.iter().zip(&b.bags) {
+        let [x, y, theta] = before.zipper_basis.unwrap();
+        let [u, v, phi] = after.zipper_basis.unwrap();
+        assert!(xy(x, y).distance(xy(u, v)) > 1.);
+        assert_eq!(before.zippers, *before.spec.zippers.as_ref().unwrap());
+        assert_eq!(after.spec.zippers, before.spec.zippers);
+        assert_eq!(after.zippers.len(), 2);
+        assert!(
+            !has(after, "Zipper"),
+            "{:?} {:?}",
+            after.spec.kind,
+            after.warnings
+        );
+        for (old, new) in before.zippers.iter().zip(&after.zippers) {
+            assert_eq!(new.face, old.face);
+            assert_eq!(new.color, old.color);
+            close(new.width, old.width);
+            for (source, target) in [(old.a, new.a), (old.b, new.b)] {
+                let local = zipper_point(source) - xy(x, y);
+                same(
+                    zipper_point(target),
+                    xy(u, v) + rotate(local, Z, (phi - theta).to_radians()),
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn roll_and_anchored_top_zipper_follow_locked_pitch_once() {
+    let base = new_bike(&json!({"bike":"trail"})).unwrap();
+    let presets = update(&base, &json!({"bags":[{"kind":"bar"},{"kind":"top"}]})).unwrap();
+    let original = solve_doc(&presets).unwrap();
+    let roll = &original.bags[0];
+    let top = &original.bags[1];
+    let opening = zip([532., 690.], [605., 690.], "outer");
+    let specs = json!([
+        {"kind":"bar","zippers":[opening]},
+        {"kind":"bar","zippers":[opening],"zipperBasis":roll.zipper_basis},
+        {"kind":"top","zippers":top.zippers,"zipperBasis":top.zipper_basis}
+    ]);
+    let doc = update(&base, &json!({"bags":specs})).unwrap();
+    let locked = action(&doc, &json!({"action":"lock","name":""})).unwrap();
+    let switched = update(
+        &locked,
+        &json!({"g":{"forkLength":original.m["forkAC"]+65.},"bags":locked["design"]["bags"]}),
+    )
+    .unwrap();
+    let next = solve_doc(&switched).unwrap();
+    let shift = next.p["bar"] - original.p["bar"];
+    assert!(shift.len() > 10.);
+    for p in &next.bags[..2] {
+        let z = &p.zippers[0];
+        same(zipper_point(z.a), xy(532., 690.) + shift);
+        same(zipper_point(z.b), xy(605., 690.) + shift);
+        assert!(!has(p, "Zipper"));
+    }
+    let angle = (original.m["headAngle"] - next.m["headAngle"]).to_radians();
+    let current = &next.bags[2].zippers[0];
+    let old = &top.zippers[0];
+    same(
+        zipper_point(current.a),
+        rotate(zipper_point(old.a), Z, angle),
+    );
+    same(
+        zipper_point(current.b),
+        rotate(zipper_point(old.b), Z, angle),
+    );
+    for i in [1, 2] {
+        assert_eq!(switched["design"]["bags"][i], locked["design"]["bags"][i]);
+    }
+}
+
+#[test]
+fn dense_crossing_tapes_name_other_ids_once_per_zipper() {
+    let mut d = trail();
+    let mut panel = rect("custom", 0., 0., 200., 200.);
+    panel["zippers"] = json!(
+        (0..16)
+            .map(|i| {
+                let start = 25. + i as f64 * 10.;
+                zip([20., start], [180., 200. - start], "outer")
+            })
+            .collect::<Vec<_>>()
+    );
+    d.bags.push(bag(panel));
+    let s = solve(&d).unwrap();
+    let warnings = s.bags[0]
+        .warnings
+        .iter()
+        .filter(|w| w.starts_with("Zipper"))
+        .collect::<Vec<_>>();
+    assert_eq!(warnings.len(), 15);
+    assert!(warnings[14].contains("Zipper 16 crosses zippers 1, 2"));
+    assert!(warnings[14].contains("14, 15 on the same face"));
+}
+
+fn positions(n: usize, paired: bool) -> Bag {
+    let mut q = if paired {
+        bag(rect("fork", -60., 80., 120., 250.))
+    } else {
+        Bag::preset(Kind::Full)
+    };
+    if paired {
+        q.side = Some(Side::Both)
+    }
+    q.attachments = Some(
+        (0..n)
+            .step_by(32)
+            .map(|i| bags::Attachment {
+                kind: bags::Fastener::Lace,
+                tube: if paired { "fork".into() } else { "tt".into() },
+                at: 100.,
+                below: false,
+                width: 3.,
+                count: (n - i).min(32),
+                pitch: 5.,
+                color: "#312849".into(),
+                offset: 0.,
+            })
+            .collect(),
+    );
+    q
+}
+
+#[test]
+fn cap_counts_both_legs_all_explicit_positions_and_enabled_panels_only() {
+    let mut d = trail();
+    d.bags = vec![positions(128, true), positions(0, false)];
+    let s = solve(&d).unwrap();
+    assert_eq!(s.bags[0].ties.len(), bags::MAX_ATTACHMENT_POSITIONS);
+    let mut oversized = positions(1024, true);
+    oversized.enabled = false;
+    d.bags.push(oversized);
+    assert!(solve(&d).is_ok());
+    d.bags[2].enabled = true;
+    let reason = solve(&d).unwrap_err();
+    assert!(
+        reason.contains("2304 attachment positions") && reason.contains("256"),
+        "{reason}"
+    );
+    assert!(bags::validate(&d).is_err());
+}
+
+#[test]
+fn cap_uses_actual_inferred_groups_including_one_strap_on_a_short_panel() {
+    let mut d = trail();
+    let tiny = bag(rect("custom", 0., 100., 4., 4.));
+    d.bags = vec![positions(255, false), tiny];
+    let s = solve(&d).unwrap();
+    assert_eq!(s.bags[1].ties.len(), 1);
+    d.bags[0] = positions(256, false);
+    let reason = solve(&d).unwrap_err();
+    assert!(
+        reason.contains("257 attachment positions") && reason.contains("256 explicit, 1 automatic"),
+        "{reason}"
+    );
+    d.bags[1].attachments = Some(vec![]);
+    assert!(solve(&d).is_ok());
+}
+
+#[test]
+fn automatic_fork_pairs_and_triangle_defaults_count_before_geometry_emission() {
+    let mut d = trail();
+    let mut fork = bag(rect("fork", -60., 85., 120., 245.));
+    fork.side = Some(Side::Both);
+    d.bags = vec![positions(124, true), fork, Bag::preset(Kind::Full)];
+    let mut s = solve(&d).unwrap();
+    assert_eq!(s.bags.iter().map(|q| q.ties.len()).sum::<usize>(), 256);
+    d.bags[0] = positions(125, true);
+    let reason = solve(&d).unwrap_err();
+    assert!(
+        reason.contains("258 attachment positions") && reason.contains("250 explicit, 8 automatic"),
+        "{reason}"
+    );
+    bags::evaluate(&d, &mut s);
+    assert!(s.bags.is_empty());
+}
+
 // Run explicitly when tuning the interactive preview. Reports full solve
 // per edit, including validation, motion, pairwise contacts and load rows.
 #[test]

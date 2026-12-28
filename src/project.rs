@@ -229,8 +229,14 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     check_drawing(&doc["drawing"])?;
     crate::reference_mesh::verify(&doc["drawing"])?;
     verify_bag_images(&doc["drawing"])?;
-    if doc["drawing"].get("bagAssets").and_then(Value::as_object).is_some_and(|a|!a.is_empty()) {
-        doc["version"]=json!(13);
+    // A full-list edit (including an AI proposal) may remove the last use
+    // of a private image. Disabled bags still own their prints. A retained
+    // finish already requires v13 through Design::version.
+    if let Some(drawing)=doc["drawing"].as_object_mut()
+        && let Some(assets)=drawing.get_mut("bagAssets").and_then(Value::as_object_mut) {
+        assets.retain(|id,_|design.bags.iter().any(|b|b.finish.as_ref()
+            .and_then(|f|f.print.as_ref()).is_some_and(|p|p.asset==*id)));
+        if assets.is_empty(){drawing.remove("bagAssets");}
     }
     Ok(doc)
 }

@@ -1,7 +1,8 @@
 import {Mount,MountPlan,Scene} from './types'
+export const bladeMount=(tube:string)=>tube==='fb'||tube==='fbL'
 export const mountDefault=(tube:Mount['tube']='dt'):Mount=>({
     tube,enabled:true,fromB:false,below:tube==='st',offset:tube==='dt'?285:tube==='st'?100:125,
-    pitch:64,count:2,diameter:9,height:2,flush:false,cargo:tube!=='tt',
+    pitch:64,count:2,diameter:9,height:2,flush:false,cargo:tube!=='tt'&&!bladeMount(tube),
     length:210,width:74,base:45,lift:14,reverse:false,extract:0,
 })
 export const bottleRows=(rows:Mount[],tubes:Mount['tube'][])=>{
@@ -45,6 +46,10 @@ export function loadProfile(q:Mount){
 // Face is defined by the local A → B axis, independent of the end used
 // for measuring the first center. Name the actual side in the drawing.
 export const mountFaces=(q:Mount,p?:MountPlan):[string,string]=>{
+ if(bladeMount(q.tube)){
+    const angle=q.azimuth??0
+    return [angle?Number(Math.abs(angle).toFixed(2))+'° '+(angle>0?'forward':'rearward'):'Outboard','Outboard']
+ }
  if(q.tube==='st')return ['Rearward','Forward']
  if(!q.tube.startsWith('x'))return ['Top','Underside']
  const axis=p?.spec.tube===q.tube?(p.proposed??p.marks)[0]?.axis:null
@@ -52,9 +57,9 @@ export const mountFaces=(q:Mount,p?:MountPlan):[string,string]=>{
  return Math.abs(axis.x)>=Math.abs(axis.y)?axis.x>0?['Top','Underside']:['Underside','Top']:axis.y>0?['Rearward','Forward']:['Forward','Rearward']
 }
 export const face=(q:Mount,p?:MountPlan)=>mountFaces(q,p)[+q.below]
-export const mountTitle=(q:Mount,i:number,p?:MountPlan)=>(i+1)+' · '+q.tube.toUpperCase()+' · '+face(q,p)+(!q.enabled?' · off':'')
-export const bossPattern=(m:Mount)=>[m.tube,m.below,m.fromB,m.offset,m.count,m.pitch,m.diameter,m.height,m.flush]
-export const mountEnds=(tube:Mount['tube'])=>tube.startsWith('x')?['End A','End B']:tube==='brace'?['Seat joint','Down joint']:[tube==='tt'?'Seat joint':'BB joint',tube==='st'?'Seat lip':'Head joint']
+export const mountTitle=(q:Mount,i:number,p?:MountPlan)=>(i+1)+' · '+(bladeMount(q.tube)?(q.tube==='fb'?'Right blade':'Left blade'):q.tube.toUpperCase())+' · '+face(q,p)+(!q.enabled?' · off':'')
+export const bossPattern=(m:Mount)=>[m.tube,m.below,m.azimuth??0,m.fromB,m.offset,m.count,m.pitch,m.diameter,m.height,m.flush]
+export const mountEnds=(tube:Mount['tube'])=>bladeMount(tube)?['Blade tip','Crown']:tube.startsWith('x')?['End A','End B']:tube==='brace'?['Seat joint','Down joint']:[tube==='tt'?'Seat joint':'BB joint',tube==='st'?'Seat lip':'Head joint']
 export type Trial={row:number,ranges:[number,number][],suggestion:null|{offset:number,gap:number|null,nearest:string,stop:number|null}}
 export const mountRisk=(p:MountPlan,s:Scene['s'],target=.01)=>!!(p.holds.length||p.gap!=null&&p.gap<Math.max(.01,target)||p.stop!=null&&p.stop===s.m.postAvailable&&s.m.postMargin<-.01)
 

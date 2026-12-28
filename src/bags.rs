@@ -6,6 +6,7 @@ pub mod fixings;
 mod place;
 mod profile;
 mod schema;
+mod zippers;
 use crate::{
     form::at_d,
     linkage,
@@ -37,6 +38,10 @@ pub struct Plan {
     /// Click-order, including rounded corners before their outgoing edges.
     pub path: Vec<Segment>,
     pub poses: Vec<Pose>,
+    /// Current fitted datum [BB X, BB Y, degrees] for editing preset openings.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub zipper_basis: Option<[f64; 3]>,
+    pub zippers: Vec<Zipper>,
     /// Per item, in mm², mm, g respectively.
     pub area: f64,
     pub perimeter: f64,
@@ -338,6 +343,7 @@ struct Shape {
     path: Vec<V>,
     anchors: Vec<V>,
     axis: V,
+    zipper_origin: V,
 }
 fn frame(d: &Design, s: &Solved, b: &Bag, warnings: &mut Vec<String>) -> Fit<Shape> {
     let top = b.kind == Kind::Top;
@@ -426,10 +432,20 @@ fn frame(d: &Design, s: &Solved, b: &Bag, warnings: &mut Vec<String>) -> Fit<Sha
     for f in [0.75, 0.25] {
         anchors.insert(0, across(&wall, axis, lo + (hi - lo) * f)?)
     }
+    // Follow the head end of the fitted top edge. Changes to the rear
+    // length or clipping at the down tube must not shift the zipper.
+    let (start, end) = span(&gap, axis);
+    let head = if b.kind == Kind::Full {
+        end
+    } else {
+        front.clamp(start, end)
+    };
+    let zipper_origin = across(&gap, axis, head).unwrap_or(tt.b);
     Ok(Shape {
         path,
         anchors,
         axis,
+        zipper_origin,
     })
 }
 
@@ -470,6 +486,7 @@ fn outline(d: &Design, s: &Solved, b: &Bag, warnings: &mut Vec<String>) -> Fit<S
                 path,
                 anchors: vec![bar - Z * strap, bar + Z * strap],
                 axis: xy(1., 0.),
+                zipper_origin: center,
             })
         }
         Kind::Saddle => {
@@ -496,6 +513,7 @@ fn outline(d: &Design, s: &Solved, b: &Bag, warnings: &mut Vec<String>) -> Fit<S
                 path,
                 anchors: vec![clamp, strap],
                 axis,
+                zipper_origin: nose,
             })
         }
     }
@@ -700,6 +718,8 @@ impl Plan {
             };
             p.path = profile::preset_path(&shape.path, roll);
             p.perimeter = p.path.iter().map(|e| e.length).sum();
+            let origin = shape.zipper_origin;
+            p.zipper_basis = Some([origin.x, origin.y, shape.axis.angle()]);
             if b.attachments.is_none() {
                 p.anchors = shape.anchors
             }
@@ -708,6 +728,7 @@ impl Plan {
             p.poses.push(Pose::default());
         }
         p.liters = p.area * b.width * quantity / 1e6;
+        zippers::evaluate(&mut p);
         if let Some(f) = &b.finish {
             p.fabric_grams = f.mass(p.area, p.perimeter, b.width);
             if b.grams == 0. {
@@ -835,6 +856,38 @@ impl Plan {
 /// envelopes. The interactive millimetre placement scan reuses static bag
 /// contours. It never runs a separate travel sweep at each candidate mark.
 pub fn evaluate(d: &Design, out: &mut Solved) {
+    if let Err(reason) = evaluate_checked(d, out) {
+        out.bags.clear();
+        out.flag("error", "parts", "bags", reason)
+    }
+}
+
+pub(crate) fn evaluate_checked(d: &Design, out: &mut Solved) -> Result<(), String> {
+    let mut plans = d
+        .bags
+        .iter()
+        .map(|b| Plan::fit(d, out, b))
+        .collect::<Vec<_>>();
+    // Count requested positions before generating any ties. A custom panel
+    // may suggest just one strap, so only use a worst-case reservation to
+    // skip a second defaults query for ordinary, comfortably small designs.
+    let explicit = schema::explicit_positions(d);
+    let automatic = plans
+        .iter()
+        .filter(|p| p.spec.attachments.is_none() && !p.profile.is_empty());
+    let upper = automatic.clone().map(|p| 4 * p.poses.len()).sum::<usize>();
+    if explicit + upper > MAX_ATTACHMENT_POSITIONS {
+        let count = automatic
+            .map(|p| {
+                fixings::defaults(d, out, p)
+                    .iter()
+                    .map(|a| a.count)
+                    .sum::<usize>()
+                    * p.poses.len()
+            })
+            .sum();
+        schema::check_positions(explicit, count)?;
+    }
     let loads = out
         .mounts
         .iter()
@@ -845,11 +898,6 @@ pub fn evaluate(d: &Design, out: &mut Solved) {
     } else {
         None
     };
-    let mut plans = d
-        .bags
-        .iter()
-        .map(|b| Plan::fit(d, out, b))
-        .collect::<Vec<_>>();
     let tracks = plans
         .iter()
         .map(|p| fit::Track::new(p, d, out))
@@ -928,4 +976,5 @@ pub fn evaluate(d: &Design, out: &mut Solved) {
         out.flag("warning", "parts", "mounts", warning)
     }
     out.bags = plans;
+    Ok(())
 }

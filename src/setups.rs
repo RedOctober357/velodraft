@@ -160,22 +160,37 @@ fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
-// A lock rotates BB-referenced panel points and handles. Some proposals
-// repeat the whole bag array or edit just its trim. Retain their nongeometry
-// edits without overwriting the pitch correction with the old coordinates.
+// An edit replaces the whole list and may add, remove, rename or reorder
+// bags. Match unchanged geometry, not its index. Within a kind the pitch
+// transform is identical, so duplicate outlines get the same correction.
 fn carry_panels(before: &Value, aligned: &Value, incoming: &mut Value) {
-    let Some(rows) = incoming.get_mut("bags").and_then(Value::as_array_mut) else {
+    let (Some(prior), Some(rotated), Some(rows)) = (
+        before["bags"].as_array(),
+        aligned["bags"].as_array(),
+        incoming.get_mut("bags").and_then(Value::as_array_mut),
+    ) else {
         return;
     };
-    for (i, row) in rows.iter_mut().enumerate() {
-        let prior = &before["bags"][i];
-        let rotated = &aligned["bags"][i];
-        if row["kind"] == "custom"
-            && prior["kind"] == "custom"
-            && rotated["kind"] == "custom"
-            && same(&row["points"], &prior["points"])
-        {
-            row["points"] = rotated["points"].clone();
+    for row in rows {
+        for key in ["points", "zippers"] {
+            if !row[key].is_array()
+                || (key == "points" && row["kind"] != "custom")
+                || (key == "zippers" && row.get("zipperBasis").is_some())
+            {
+                continue;
+            }
+            let matches = |bag: &Value| {
+                row["kind"] == bag["kind"]
+                    && (key != "zippers" || bag.get("zipperBasis").is_none())
+                    && same(&row[key], &bag[key])
+            };
+            // A reviewed proposal can already contain the pitched geometry.
+            if rotated.iter().any(matches) {
+                continue;
+            }
+            if let Some(i) = prior.iter().position(matches) {
+                row[key] = rotated[i][key].clone();
+            }
         }
     }
 }

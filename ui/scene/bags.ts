@@ -4,12 +4,11 @@ import earcut,{deviation} from 'earcut'
 import type {Scene,V} from '../types'
 import type {BagKind,BagPlan} from '../bagModel'
 import type {Shell} from './model'
-import {O,pt,off,add,sub,dot,dist,unit,mul,mid,perp,clamp,xy,sin,cos,vec} from '../math'
+import {O,pt,off,add,sub,dot,dist,unit,mul,mid,perp,clamp,xy,sin,cos} from '../math'
 
-export const bagName:Record<BagKind,string>={
- partial:'Partial frame bag',full:'Full triangle bag',top:'Top tube bag',bar:'Handlebar roll',saddle:'Saddle pack'
-}
-const fabric:Record<BagKind,string>={partial:'#45635F',full:'#435E5A',top:'#43536A',bar:'#4A605F',saddle:'#4B5568'}
+import {bagName} from '../bagModel'
+export {bagName}
+const fabric:Record<BagKind,string>={partial:'#45635F',full:'#435E5A',top:'#43536A',bar:'#4A605F',saddle:'#4B5568',custom:'#45635F',handlebar:'#3E6569',fork:'#446965'}
 export const trim='#263443',binding='#344354',pull='#ED8F32'
 
 function closest(p:V,a:V,b:V){
@@ -30,29 +29,9 @@ function seam(points:V[]){
  }
  return panel
 }
-function zipper(points:V[],axis:V){
- // Clip a zipper run to the interior near the upper panel. A clipped
- // wedge or a curved top tube can have several intervals at that height.
- const normal=perp(axis),heights=points.map(p=>dot(p,normal))
- const top=Math.max(...heights),bottom=Math.min(...heights)
- const height=top-Math.min((top-bottom)*.36,20)
- const cuts:number[]=[]
- points.forEach((p,i)=>{
-   const j=(i+1)%points.length
-   if((heights[i]>height)===(heights[j]>height))return
-   const f=(height-heights[i])/(heights[j]-heights[i])
-   cuts.push(dot(mid(p,points[j],f),axis))
- })
- cuts.sort((a,b)=>a-b)
- let a=0,b=0
- for(let i=0;i+1<cuts.length;i+=2)if(cuts[i+1]-cuts[i]>b-a){a=cuts[i];b=cuts[i+1]}
- if(b-a<38||top-bottom<21)return
- const from=add(mul(normal,height),mul(axis,a+Math.min(14,.17*(b-a))))
- const to=add(mul(normal,height),mul(axis,b-Math.min(17,.19*(b-a))))
- const slider=sub(to,mul(axis,4)),end=sub(sub(slider,mul(normal,8)),mul(axis,8))
- return {from,to,slider,end}
-}
-
+import {run} from '../bags/zipper'
+import {fittedBag} from '../bags/mesh'
+import {drawnBag} from '../bagModel'
 type Strap={center:V,into:V,reach:number,side:number,at:V,width:number}
 function strap(scene:Scene,plan:BagPlan,anchor:V,index:number,outline:V[],center:V):Strap{
  const kind=plan.spec.kind,{g}=scene.doc.design
@@ -98,10 +77,12 @@ export function bagDetail(scene:Scene,plan:BagPlan){
  // segment can see it. Keep a flat panel on re-entrant profiles.
  const inset=outline.every((a,i)=>turn(sub(outline[(i+1)%outline.length],a),sub(center,a))>=-1e-6)
  const panel=inset?outline.map(p=>mid(p,center,.065)):outline
- const tt=scene.s.tubes.tt
- const axis=kind==='saddle'?vec(scene.doc.design.g.saddleTilt):tt?unit(xy(sub(tt.b,tt.a))):pt(1,0)
+ // Legacy fitted bags still use an upholstered body, but the maker
+ // sheet, designer and model must agree on the actual opening.
+ const suggestion=plan.zippers?.find(z=>z.face==='outer')
+ const zip=suggestion?run(suggestion):undefined
  const straps=roll?[]:plan.anchors.map((p,i)=>strap(scene,plan,p,i,outline,center))
- return {outline,center,panel,half,roll,tone:fabric[kind],straps,zip:roll?undefined:zipper(panel,axis)}
+ return {outline,center,panel,half,roll,tone:fabric[kind],straps,zip}
 }
 
 // A solid ribbon around the outward half of each host extends onto
@@ -150,9 +131,15 @@ function rollMesh(shell:Shell,scene:Scene,plan:BagPlan,center:V,move:Move){
     shell.cylinder(radial(anchor,grip*.7),radial(off(center,0,0,z),-r*.89),Math.min(6,b),binding,12)
  }
 }
-export function bagMesh(shell:Shell,scene:Scene,move:Move){
+export function bagMesh(shell:Shell,scene:Scene,move:Move,compression:V=O,art=true){
  for(const [i,plan] of (scene.s.bags??[]).entries()){
    if(!plan.spec.enabled||plan.outline.length<3)continue
+   if(drawnBag(plan.spec)||plan.spec.finish||plan.spec.attachments||plan.spec.zippers){
+      const kind=plan.spec.kind
+      const position:Move=kind==='handlebar'||kind==='bar'?move:kind==='fork'?v=>move(add(v,compression)):v=>v
+      fittedBag(shell,scene,plan,i,position,{art})
+      continue
+   }
    const {outline,center,panel,half,tone,roll,straps,zip}=bagDetail(scene,plan)
    shell.part('Bags / '+bagName[plan.spec.kind]+' · '+(i+1))
    if(roll){rollMesh(shell,scene,plan,center,move);continue}
@@ -170,7 +157,7 @@ export function bagMesh(shell:Shell,scene:Scene,move:Move){
    for(const s of straps)ribbon(shell,s,half)
    if(zip){
       const at=(v:V,h:number)=>off(v,0,0,half+h)
-      shell.cylinder(at(zip.from,.2),at(zip.to,.2),2.4,trim,10)
+      shell.cylinder(at(zip.a,.2),at(zip.b,.2),2.4,trim,10)
       shell.cylinder(at(zip.slider,2.5),at(zip.end,3.5),1.7,pull,10)
    }
  }

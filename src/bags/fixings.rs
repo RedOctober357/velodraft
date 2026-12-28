@@ -79,7 +79,7 @@ fn base(tube: &str, at: f64, below: bool) -> Attachment {
 }
 // Legacy presets retain their anchor locations. User-defined profiles get
 // editable suggestions based on the actual support, not the vertex count.
-fn defaults(d: &Design, s: &Solved, p: &Plan) -> Vec<Attachment> {
+pub(super) fn defaults(d: &Design, s: &Solved, p: &Plan) -> Vec<Attachment> {
     let q = &p.spec;
     let x = xy(1., 0.);
     let y = xy(0., 1.);
@@ -398,6 +398,15 @@ pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan) {
         .attachments
         .clone()
         .unwrap_or_else(|| defaults(d, out, p));
+    if d.fork_build.is_none() && groups.iter().any(|q| q.tube == "fork" && hard(q)) {
+        p.warnings.push(
+            "Measured mounts only. Confirm position and load rating with the fork maker.".into(),
+        );
+    }
+    if d.g.fork_type == "suspension" && groups.iter().any(|q| q.tube == "fork") {
+        p.warnings
+            .push("Confirm lower-leg attachment approval and clearance through travel.".into());
+    }
     for (r, q) in groups.iter().enumerate() {
         for pose in p.poses.clone() {
             let host = row_key(q, pose.side);
@@ -418,14 +427,6 @@ pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan) {
             };
             if q.count > 1 && q.pitch < if hard(q) { 9. } else { q.width } {
                 warning("The fasteners overlap. Check the pitch.")
-            }
-            if q.tube == "fork" && d.fork_build.is_none() && hard(q) {
-                warning(
-                    "Measured mounts only. Confirm position and load rating with the fork maker.",
-                )
-            }
-            if q.tube == "fork" && d.g.fork_type == "suspension" {
-                warning("Confirm lower-leg attachment approval and clearance through travel.")
             }
             let status = match row_status(d, out, p, q, pose, i, r) {
                 Ok(t) => t,
