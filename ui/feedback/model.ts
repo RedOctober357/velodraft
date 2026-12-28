@@ -20,6 +20,7 @@ export function context(v:Studio):Context{
  if(area==='Design'||area==='Fit')tool=v.view==='spatial'?'3D view':v.panel
  // Keep the existing feedback service's stable area and tool identifiers.
  if(area==='Frame Bags'){area='Design';tool='Parts'}
+ if(tool==='Dropouts'||tool==='Yokes')tool='Hardware'
  if(area==='Notching'){
   const panel=document.querySelector<HTMLElement>('.notching[data-feedback-tube]')
   tool=tubes[(panel?.dataset.feedbackTube||v.notch).replace(/L$/,'')]??'Mill setup'
@@ -37,7 +38,12 @@ export function context(v:Studio):Context{
   const pair=dialog[v.modal]
   if(pair){[area,tool]=pair;end=''}
  }
- return {area,tool,end,units:v.prefs.unit,scale:Math.max(25,Math.min(1000,Math.round(devicePixelRatio*100)))}
+ // The UI can gain panels independently of the deployed feedback service.
+ // Do not let a new view block local saves or leak custom panel names.
+ if(!spec.areas.includes(area)){area='Design';tool='Other';end=''}
+ if(!spec.tools.includes(tool))tool='Other'
+ const ratio=Number.isFinite(devicePixelRatio)?devicePixelRatio:1
+ return {area,tool,end,units:v.prefs.unit,scale:Math.max(25,Math.min(1000,Math.round(ratio*100)))}
 }
 // On the mill page both ends can be visible at once. Never infer the end
 // from the last paper wrap selection. Only use a single intersected card.

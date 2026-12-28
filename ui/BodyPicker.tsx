@@ -38,7 +38,7 @@ export function HardwareMenu({title,noun,hint,rows,selected,display,onPick}:Prop
    if(!open||!trigger.current||!menu.current)return
    const box=menu.current,button=trigger.current
    const place=()=>{
-     const r=button.getBoundingClientRect(),w=Math.min(noun==='insert'?428:386,innerWidth-24)
+     const r=button.getBoundingClientRect(),w=Math.min(428,innerWidth-24)
      const above=r.top>innerHeight-280&&r.top>innerHeight-r.bottom
      Object.assign(box.style,{top:above?'auto':r.bottom+6+'px',bottom:above?innerHeight-r.top+6+'px':'auto',maxHeight:Math.max(140,Math.min(474,(above?r.top:innerHeight-r.bottom)-18))+'px',left:Math.max(12,Math.min(r.left,innerWidth-w-12))+'px',width:w+'px'})
    }
@@ -83,10 +83,10 @@ export function HardwareMenu({title,noun,hint,rows,selected,display,onPick}:Prop
      </div>
      <div id={list} role="listbox" aria-label={title+' choices'} className="hnList">
        {Array.from(groups,([brand,items])=><div role="group" aria-label={brand} key={brand}>
-         <div className="hnHead">{brand}<span>{items.length}</span></div>
+         <div className="hnHead" aria-hidden="true"><strong>{brand}</strong><span>{items.length} {noun==='dropout'||noun==='yoke'?(items.length===1?'model':'models'):(items.length===1?'option':'options')}</span></div>
          {items.map(r=>{
            const i=filtered.indexOf(r),active=selected===r.id
-           return <button role="option" key={r.id} id={list+'-'+i} tabIndex={-1} aria-selected={active} aria-label={r.name} data-id={r.id} className={index===i?'hot':''} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(r)}>
+           return <button role="option" key={r.id} id={list+'-'+i} tabIndex={-1} aria-selected={active} aria-label={r.name} data-id={r.id} className={index===i?'hot':''} title={[r.name,r.note].filter(Boolean).join(' · ')} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(r)}>
              <span>{r.label}{r.badge&&<small>{r.badge}</small>}</span><em>{r.note}</em>
              {active?<Check size={14}/>:<i/>}
            </button>
