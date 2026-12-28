@@ -167,6 +167,7 @@ export function Saddle({scene,c}:{scene:Scene,c:SeatCollar}){
  const body=sidePath(g)
  const shaft=seal?Math.max(1,g.postDia-7):g.postDia
  return <g>
+  <g data-drawing-only="post">
   <Line a={p.stTop} b={p.post} w={shaft} c={k.post} strokeLinecap="butt"/>
   {seal&&<>
    <Line a={p.stTop} b={seal.base} w={g.postDia} c={shade(k.post,-.2)} strokeLinecap="butt"/>
@@ -178,20 +179,21 @@ export function Saddle({scene,c}:{scene:Scene,c:SeatCollar}){
    </At>
   </>}
   <Line a={polar(p.post,angle,-13)} b={p.clamp} w={20} c={k.post}/>
+  </g>
   {g.saddleRails&&(()=>{
     const at=(x:number)=>polar(p.clamp,g.saddleTilt+g.saddleRailAngle,x)
     const from=add(p.saddleBase,rot(pt(-.37*g.saddleLength,-.3*g.saddleDepth),g.saddleTilt))
     const to=add(p.saddleBase,rot(pt(.34*g.saddleLength,-.32*g.saddleDepth),g.saddleTilt))
-    return <path d={`M${from.x} ${from.y} Q${at(-54).x} ${at(-54).y} ${at(-36).x} ${at(-36).y} L${at(36).x} ${at(36).y} Q${at(54).x} ${at(54).y} ${to.x} ${to.y}`} stroke="#78899c" strokeWidth="5.5" fill="none"/>
+    return <path data-drawing-part="saddle" d={`M${from.x} ${from.y} Q${at(-54).x} ${at(-54).y} ${at(-36).x} ${at(-36).y} L${at(36).x} ${at(36).y} Q${at(54).x} ${at(54).y} ${to.x} ${to.y}`} stroke="#78899c" strokeWidth="5.5" fill="none"/>
   })()}
-  <At p={p.saddleBase} a={g.saddleTilt}>
+  <At data-drawing-part="saddle" p={p.saddleBase} a={g.saddleTilt}>
    <g transform={`scale(${g.saddleLength/250} ${g.saddleDepth/46})`}>
     {!g.saddleRails&&<path d="M-91 -14 C-67 -20 -64 -45 -34 -46 H41 Q63 -46 82 -19" stroke="#7b8793" fill="none" strokeWidth="5.5" strokeLinecap="round"/>}
    </g>
    <path d={body.outline} fill={k.saddle} stroke={shade(k.saddle,-.62)} strokeLinejoin="round" strokeWidth="1.7"/>
    <path d={body.seam} stroke={shade(k.saddle,.28)} strokeWidth="2.4" fill="none"/>
   </At>
-  <At p={p.clamp} a={g.saddleTilt+(g.saddleRails?g.saddleRailAngle:0)}><rect x="-22" y="-8" width="44" height="16" rx="5" fill={k.post}/><Bolt r={5}/></At>
+  <At data-drawing-only="post" p={p.clamp} a={g.saddleTilt+(g.saddleRails?g.saddleRailAngle:0)}><rect x="-22" y="-8" width="44" height="16" rx="5" fill={k.post}/><Bolt r={5}/></At>
  </g>
 }
 
@@ -216,33 +218,37 @@ function Cockpit({scene,shift,brakes}:{scene:Scene,shift:boolean,brakes:boolean}
  const end=p.barEnd
  const levers=brakes&&g.brakes!=='none'
  return <g>
- <At p={p.htTop} a={angle}>
+ <At data-drawing-part="headset" p={p.htTop} a={angle}>
   <path d={`M0 -24 L${g.upperStack} -19 H${g.upperStack+g.spacers} V19 H${g.upperStack} L0 24Z`} fill="#1e2b38"/>
   {times(Math.floor(g.spacers/5)).map(i=><path key={i} d={`M${g.upperStack+5*i} -19 v38`} stroke="#5f6976" strokeWidth="1.5"/>)}
   <rect x={g.spacers+g.upperStack} y={-g.collarDia/2} width={g.collar} height={g.collarDia} fill={k.bar} rx="4"/>
   <rect x={g.spacers+g.upperStack+g.collar-.8} y="-17" width="5" height="34" rx="2" fill="#151e26"/>
  </At>
+ <g data-drawing-part="stem">
  {g.stemReach>0?<StemArt scene={scene}/>:<>
  <Line a={p.stemBase} b={p.bar} w={29} c={k.bar}/>
  <Line a={off(p.stemBase,1,8)} b={off(p.bar,0,9)} w={5} c={shade(k.bar,.19)}/>
  <Disc p={p.bar} r={g.barClamp/2+4} fill={k.bar} stroke="#151e26" w={2}/>
  <Bolt p={p.stemBase} r={5.5}/>
  </>}
+ </g>
  {drop?<At p={p.bar} a={g.barAngle}>
-  <path d={`M0 0 C${g.barReach*.5} -11 ${g.barReach} 15 ${g.barReach} ${-g.barDrop*.37} S${g.barReach*.23} ${-g.barDrop} -42 ${-g.barDrop}`} stroke={k.tape} fill="none" strokeWidth="25" strokeLinecap="round"/>
-  {levers&&<><path d={`M${g.barReach-15} -21 l18 27 20 22 16 -3 -7 -30 -30 -28Z`} fill={k.tape} stroke="#131c28" strokeWidth="3"/>
-  <path d={`M${g.barReach+19} -13 q5 -40 -16 -76`} stroke="#232f39" fill="none" strokeWidth="7" strokeLinecap="round"/></>}
+  <path data-drawing-only="bar" d={`M0 0 C${g.barReach*.5} -11 ${g.barReach} 15 ${g.barReach} ${-g.barDrop*.37} S${g.barReach*.23} ${-g.barDrop} -42 ${-g.barDrop}`} stroke={k.tape} fill="none" strokeWidth="25" strokeLinecap="round"/>
+  {levers&&<g data-drawing-part="levers"><path d={`M${g.barReach-15} -21 l18 27 20 22 16 -3 -7 -30 -30 -28Z`} fill={k.tape} stroke="#131c28" strokeWidth="3"/>
+  <path d={`M${g.barReach+19} -13 q5 -40 -16 -76`} stroke="#232f39" fill="none" strokeWidth="7" strokeLinecap="round"/></g>}
  </At>:<>
-  <Line a={p.bar} b={end} w={20} c={k.bar}/>
-  <Line a={p.hands} b={end} w={29} c={k.tape}/>
+  <Line data-drawing-only="bar" a={p.bar} b={end} w={20} c={k.bar}/>
+  <Line data-drawing-only="bar" a={p.hands} b={end} w={29} c={k.tape}/>
   <At p={p.hands} a={g.barAngle}>
     {shift&&<Shifter g={g}/>}
-    {levers&&<><path d="M2 -8 q10 -12 27 -24 l12 -2" stroke="#202935" fill="none" strokeWidth="5" strokeLinecap="round"/>
-    <path d="M-3 5 l25 -3 2 -13 -21 -4Z" fill="#384351"/></>}
+    {levers&&<g data-drawing-part="levers"><path d="M2 -8 q10 -12 27 -24 l12 -2" stroke="#202935" fill="none" strokeWidth="5" strokeLinecap="round"/>
+    <path d="M-3 5 l25 -3 2 -13 -21 -4Z" fill="#384351"/></g>}
   </At>
+  <g data-drawing-only="bar">
   <Disc p={end} r={16} fill={k.tape} stroke="#111b25" w={1.9}/>
   <Disc p={end} r={10} stroke="#515d6c" w={1.7}/>
   <Bolt p={end} r={4} c="#66717e"/>
+  </g>
  </>}
  </g>
 }
@@ -255,9 +261,9 @@ function Extras({scene,axle}:{scene:Scene,axle:V}){
     const r=y+(front?g.frontFenderGap:g.rearFenderGap)+depth/2,w=front?g.frontRackLength:g.rearRackLength
     const deck=y+(front?g.frontRackGap:g.rearRackGap)
     return <At key={k} p={center} data-extra={k}>
-     {g.fenders&&<g transform={front?'scale(-1 1)':''}><path d={linePath(times(58).map(i=>vec(16+i*3.35,r)))} stroke="#535f6a" fill="none" strokeWidth={depth}/>
+     {g.fenders&&<g data-drawing-extra={k+'-fender'} transform={front?'scale(-1 1)':''}><path d={linePath(times(58).map(i=>vec(16+i*3.35,r)))} stroke="#535f6a" fill="none" strokeWidth={depth}/>
       <Line a={O} b={vec(171,r)} c="#677481" w={3}/></g>}
-     {(front?g.frontRack:g.rearRack)&&<g stroke="#3b4958" strokeWidth="8" strokeLinecap="round" fill="none">
+     {(front?g.frontRack:g.rearRack)&&<g data-drawing-extra={k+'-rack'} stroke="#3b4958" strokeWidth="8" strokeLinecap="round" fill="none">
        <path d={`M${-w*.5} ${deck} h${w} M${-w*.45} ${deck} L0 4 L${w*.25} ${deck}`}/>
        <Line a={pt((front?-1:1)*w*.5,deck)} b={sub(front?p.crown:p.ttA,center)} c="#3b4958" w={6}/>
      </g>}
@@ -278,7 +284,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
  const part=(key:string)=>pick?{onClick:(e:React.MouseEvent)=>{e.stopPropagation();pick(key)},className:'tubeSelectable','data-part':key}:{}
  const tube=(id:string)=>ids.includes(id)?<TubeSurface key={id} trial={trial?.[id]} t={s.tubes[id]} c={tubePaint(k,id)} id={uid+'-t-'+id} mark={k} selected={selected===id} onPick={pick} mode={mode}/>:null
  return <g data-bike-view={mode} fill="none" strokeLinejoin="round">
-  {drive&&<Drivetrain uid={uid} g={g} s={crankSolution} back/>}
+  {drive&&<g data-drawing-part="drive"><Drivetrain uid={uid} g={g} s={crankSolution} back/></g>}
   {layers.wheels&&(['rear','front'] as const).map(name=>{
     const isFront=name==='front',center=isFront?front:p.rear
     return <At key={name} p={center} {...part(name)}>
@@ -288,7 +294,7 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
       <Disc r={7} stroke={line} w={2}/></g>}
     </At>})}
   {full&&layers.frame&&layers.brakes&&<Brake scene={scene} front={front}/>}
-  {drive&&<RearGears g={g} s={s}/>}
+  {drive&&<g data-drawing-part="rear-gears"><RearGears g={g} s={s}/></g>}
   {full&&layers.extras&&<Extras scene={scene} axle={front}/>}
   {layers.fork&&<g {...part('fork')}><Fork scene={scene} mode={mode} front={front} uid={uid} brake={full&&layers.brakes}/></g>}
   {full&&layers.fork&&layers.brakes&&<Brake scene={scene} front={front} isFront/>}
@@ -297,9 +303,9 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    {(g.asymmetric||g.yokeSplit)&&!s.motion&&<g opacity=".55">{g.asymmetric&&tube('ssL')}{tube('csL')}</g>}
    {measured&&<g {...part('dropout')}><RearParts scene={scene} ink={ink}/></g>}
    {sideOrder(g,1,doc.design.extraTubes).slice(2).map(tube)}
-   {!s.motion&&g.enableCSBridge&&<Disc p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
-   {!s.motion&&g.enableSSBridge&&<Disc p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
-   {layers.extras&&s.routes.map((r,i)=>r.spec.enabled&&<FittingDrawing key={i} p={r} ink={ink}/>)}
+   {!s.motion&&g.enableCSBridge&&<Disc data-drawing-part="cbr" p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
+   {!s.motion&&g.enableSSBridge&&<Disc data-drawing-part="sbr" p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
+   {layers.extras&&s.routes.map((r,i)=>r.spec.enabled&&<g key={i} data-fitting={i+1}><FittingDrawing p={r} ink={ink}/></g>)}
    {(full||ink)&&layers.bags!==false&&<BagArtwork scene={scene} ink={ink} cockpit={layers.cockpit}/>}
    {layers.extras&&s.mounts.map((r,i)=>r.spec.enabled&&<MountDrawing key={i} plan={r} index={i} cargo={full&&layers.bottles!==false} ink={ink}/>)}
    {g.bbPresent&&<g {...part('bb')}>
@@ -308,11 +314,11 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    </g>}
    {s.motion?<g {...part('linkage')}><LinkageArt scene={scene} ink={ink} uid={uid+'-link'}/></g>:measured?<g {...part('dropout')}><RearParts scene={scene} ink={ink} front/></g>:<At p={p.rear} {...part('dropout')}><RearHanger g={g} k={k} ink={ink}/></At>}
   </>}
-  {collar&&layers.frame&&<g {...part('post')}><FrameCollar c={collar} uid={uid}/></g>}
+  {collar&&layers.frame&&<g {...part('post')} data-drawing-only="post"><FrameCollar c={collar} uid={uid}/></g>}
   {full&&layers.cables&&<CableArt scene={scene} front={front} layers={layers}/>}
   {full&&layers.cockpit&&<g {...part('bar')}><Cockpit scene={scene} shift={drive} brakes={layers.brakes}/></g>}
   {drive&&<g {...part('drive')}><Drivetrain uid={uid} g={g} s={crankSolution}/></g>}
-  {layers.center&&<g stroke="#296eb1" opacity=".85" strokeWidth={1.6} strokeDasharray="20 5 3 5">
+  {layers.center&&<g data-drawing-layer="center" stroke="#296eb1" opacity=".85" strokeWidth={1.6} strokeDasharray="20 5 3 5">
     {ids.map(id=><path key={id} d={linePath(s.tubes[id].stations.map(q=>q.p))}/>)}
     <path d={linePath([p.rear,front])}/><path d={linePath([p.steerTop,p.trail])}/>
     <path d={linePath([p.seatOrigin,p.saddle])}/>

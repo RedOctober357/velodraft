@@ -5,6 +5,7 @@ import {pt,off,mid,mul,sub,add,angle,len,unit,perp,dist,clamp,compact,compactU,f
 import {align} from './riding'
 import {motionScene} from './linkage/model'
 import {Bike} from './Bike'
+import {DrawingMenu,DrawingContext,HiddenPart} from './DrawingMenu'
 import {useHoodPreview} from './useHoodPreview'
 import {Rider} from './Rider'
 import {anchors,markData,markLabel,pointNames,toolNames} from './marks'
@@ -42,7 +43,7 @@ export function MiniBike({scene,uid='mini',showGrid=false,mode='bike',pose}:{sce
 export const layerNames:[keyof LayerValues,string][]=[['dims','Dimensions'],['center','Centerlines'],['grid','Dot grid'],['ground','Ground line'],['handles','Drag handles'],['clear','Clearances'],['frame','Frame'],['wheels','Wheels'],['fork','Fork'],['cockpit','Cockpit & seat'],['drive','Drivetrain'],['brakes','Brakes'],['cables','Cables'],['extras','Extras & fittings'],['bottles','Bottles & cargo'],['bags','Bags'],['annotations','Markups']]
 function Tags(){
  const {s,doc,m}=useV(),{p}=s
- return <g>
+ return <g data-drawing-layer="clear">
  {([['gapFrame','gapTire','wheelGap'],['toe','toeTire','toeClearance'],['ssSkin','ssTire','ssGap'],['csSkin','csTire','csGap']] as const).map(([a,b,key],i)=>{
    if(m[key]===999)return null
    const val=m[key],color=val<0?'#c93531':val<doc.design.g.minGap?'#bd6412':'#14725a'
@@ -81,6 +82,8 @@ export function Canvas(){
  const [menu,setMenu]=useState(''),[hover,pointAt]=useState<V>(),[start,markStart]=useState<{p:V,key?:string}>()
  const [vertex,corner]=useState<{p:V,key?:string}>()
  const [edit,setEdit]=useState<DimKey>()
+ const [context,setContext]=useState<DrawingContext>()
+ const [hiddenParts,setHiddenParts]=useState<HiddenPart[]>([])
  const drag=useRef<{x:number,y:number,initial:V,handle?:string,moved?:boolean}|undefined>(undefined)
  const stop=useRef(false)
  const rider=page==='Fit'&&layer.rider
@@ -96,6 +99,21 @@ export function Canvas(){
  const screen=(q:V)=>{let n=rot(q,pitch);return pt(cx+n.x*scale,cy-n.y*scale)}
  useEffect(()=>{move(O);setZoom(1);setMenu('');setEdit(undefined);markStart(undefined)},[zoomReset,page])
  useEffect(()=>{markStart(undefined);corner(undefined)},[tool,doc])
+ useEffect(()=>{setContext(undefined)},[page,panel,model,tool,zoomReset,v.modal,sim])
+ // Row numbers can be reused after edits, undo or loading a different bike.
+ // Clear before painting a changed document, even when its geometry looks identical.
+ useLayoutEffect(()=>{
+   setHiddenParts(list=>list.length?[]:list)
+   // Finishing a dimension on blur can trigger a solve just after a
+   // right-click. Keep that menu if its painted target still exists.
+   setContext(c=>c&&!c.root.contains(c.target)?undefined:c)
+ },[page,model,doc])
+ const openMenu=(root:SVGSVGElement,target:Element,clientX?:number,clientY?:number)=>{
+   if(drag.current)return
+   const box=root.getBoundingClientRect()
+   setMenu('');setEdit(undefined)
+   setContext({root,target,x:clientX==null?w/2:clientX-box.left,y:clientY==null?h/2:clientY-box.top,keyboard:clientX==null})
+ }
  const zoom=(k:number,x=w/2,y=h/2)=>{
     let next=clamp(z*k,.28,16),f=next/z
     move(pt(pan.x*f+(x-w/2)*(1-f),pan.y*f+(y-h/2-3)*(1-f)));setZoom(next)
@@ -118,6 +136,9 @@ export function Canvas(){
  const isMark=Object.hasOwn(toolNames,tool)
  const down=(e:React.PointerEvent<SVGSVGElement>)=>{
    if(e.button===2)return
+   // Commit the quick dimension before unmounting its input. Escape
+   // cancels in NumberBox and has already cleared the pending value.
+   if(edit)ref.current?.querySelector<HTMLInputElement>('.quickfield input:focus')?.blur()
    setMenu('');setEdit(undefined)
    const q=local(e),world=toPoint(q.x,q.y)
    if(isMark&&e.button===0){
@@ -175,16 +196,19 @@ export function Canvas(){
  const before=doc.drawing.overlay
  const ground=-m[sim+'BbHeight']
  return <div className="viewport" ref={ref} style={{backgroundSize:layer.grid?`${step}px ${step}px`:'',backgroundPosition:`${cx}px ${cy}px`}} data-grid={layer.grid}
-  onWheel={e=>{if((e.target as Element).closest('.pop,.cvtools'))return;const q=local(e);zoom(Math.exp(-clamp(e.deltaY,-260,260)*.00155),q.x,q.y)}} onContextMenu={e=>e.preventDefault()}>
+  onWheel={e=>{if((e.target as Element).closest('.pop,.cvtools'))return;setContext(undefined);const q=local(e);zoom(Math.exp(-clamp(e.deltaY,-260,260)*.00155),q.x,q.y)}} onContextMenu={e=>e.preventDefault()}>
   <svg id="design-svg" className={'drawingSvg tool-'+tool} width={w} height={h} viewBox={`0 0 ${w} ${h}`} onPointerDown={down} onPointerMove={motion}
+   tabIndex={0} role="group" aria-label="Bike drawing" aria-haspopup="menu" aria-expanded={!!context} aria-keyshortcuts="Shift+F10 ContextMenu"
+   onContextMenu={e=>{e.preventDefault();openMenu(e.currentTarget,e.target as Element,e.clientX,e.clientY)}}
+   onKeyDown={e=>{if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10'){e.preventDefault();e.stopPropagation();openMenu(e.currentTarget,e.currentTarget)}}}
    onPointerUp={()=>{drag.current=undefined}} onPointerCancel={()=>{drag.current=undefined}} onPointerLeave={()=>pointAt(undefined)} onDoubleClick={e=>{if(!isMark&&e.target===e.currentTarget)v.fit()}}>
    <g transform={`translate(${cx} ${cy}) scale(${scale} ${-scale})`}>
-   {layer.ground&&<Line a={pt(-w*u-cx*u,ground)} b={pt(w*u*2,ground)} c="#becad5" w={u*1.1}/>}
+   {layer.ground&&<Line data-drawing-layer="ground" a={pt(-w*u-cx*u,ground)} b={pt(w*u*2,ground)} c="#becad5" w={u*1.1}/>}
    <g transform={`rotate(${pitch})`}>
     {before&&before.visible&&<image href={before.src} width={before.width} height={before.height} opacity={before.opacity} transform={`translate(${before.x} ${before.y}) rotate(${before.angle}) scale(1 -1)`} x={-before.width/2} y={-before.height/2}/>}
     {v.ghost&&v.snapshot&&<g opacity=".38"><Bike scene={v.snapshot} layers={{...layer,wheels:true}} mode="print" uid="ghost"/></g>}
     {rider&&<Rider scene={data} crank={crank??v.g.crankAngle} u={u} options={v.riding} back/>}
-    <Bike scene={motionScene(data,sim)} trial={trial} layers={layer} mode={model} pick={choose} selected={panel==='Tubes'?v.id:''} front={front} crank={crank}/>
+    <g data-drawing-main=""><Bike scene={motionScene(data,sim)} trial={trial} layers={layer} mode={model} pick={choose} selected={panel==='Tubes'?v.id:''} front={front} crank={crank}/></g>
     {refPose&&<g className="rideGhost" aria-label="Setup overlay" data-setup={v.compareRide} transform={`rotate(${-pitch}) translate(${refPose.dx} ${refPose.dy}) rotate(${refPose.pitch})`}>
       <Bike scene={refPose.current} front={refPose.front} layers={{...layer,wheels:true,extras:false}} mode="print" uid="setup-overlay"/>
     </g>}
@@ -198,6 +222,8 @@ export function Canvas(){
    </g>
    </g>
   </svg>
+  {hiddenParts.length>0&&<style>{'#design-svg [data-drawing-main] :is('+hiddenParts.map(p=>p.selector).join(',')+'){display:none}'}</style>}
+  {context&&<DrawingMenu request={context} names={layerNames} hiddenParts={hiddenParts} setHiddenParts={setHiddenParts} close={()=>setContext(undefined)}/>}
   <div className="cvtools left">
    {collapsed&&<IconButton icon={PanelLeftOpen} title="Open inspector" onClick={()=>setCollapsed(false)}/>}
    <IconButton icon={MousePointer2} title="Select a component" active={tool==='select'} onClick={()=>setTool('select')}/>
