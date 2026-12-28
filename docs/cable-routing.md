@@ -20,6 +20,14 @@ The front brake follows the fork. The rear brake and shift endpoints follow the 
 
 A side projection omits lateral routing, the bend around the head tube, steering lock, slack, suspension travel allowances and the lengths needed at connectors. **Projected path is not a cut length.** Review top-out, sag and bottom-out. Check full steering and suspension movement on the physical bike, including tire, rotor and linkage clearance. The independent travel check for a suspension hose measures its defined endpoint span.
 
+## Check steering and travel in 3D
+
+Select a line in **Cable routing → 3D travel**. Click a blue point or pick it in the list. **Set 3D depth** gives a sketch point an explicit Z in millimeters from the bike center plane before steering. Positive Z goes toward the drive side. With this option off the preview estimates depth from the tube, moving member, lever or caliper. A physical guide follows its clock and position. For a fork guide attached to the sliding assembly, select **Follow lower leg**. Its distance from the axle remains fixed under compression.
+
+Orange is the outer housing. Blue indicates internal routing. **X-ray** draws hidden internal segments through the frame. **Route only** hides the bike. Set a steering limit, inspect the fork at any compression and choose an available rear suspension pose. **Longest sample** jumps to the pose with the longest modeled 3D path. The CSV records the sampled lengths and angles in millimeters and degrees.
+
+A **Service loop** adds the entered developed length to the first exterior span. The preview bows the path between its two fixed anchors. **Available length** is the physical stock on hand. Zero leaves the comparison off. The estimate samples zero, half and full lock in each direction, distinct fork positions at extension, design sag, half and full travel, and available rear poses. It does not test every intermediate position, simulate flexible hose forces, size connectors or detect chafing. Confirm each run on the bike before cutting. The ordinary routing sheet still shows side projections.
+
 ## With an assistant
 
 Read `get_design` with `{"group":"cables"}` and inspect the existing fittings before editing. Cable keys are `frontBrake`, `brake`, `shift`, `dropper` and `power`. Use `preview_changes` on an example drawing with the following arguments.
@@ -27,5 +35,7 @@ Read `get_design` with `{"group":"cables"}` and inspect the existing fittings be
 ```json
 {"patch":{"cables":{"brake":{"manual":true,"pins":[{"target":"dt","at":0.86,"offset":12,"order":1},{"target":"dt","at":0.19,"offset":8,"order":2}]}}}}
 ```
+
+Optional pin fields are `z` for signed depth and `lower` for a fork guide fixed to the lower leg. The optional line fields `serviceLoop` and `available` use millimeters. Using these fields requires the updated reader for v15 drawings.
 
 A tube point uses a fractional `at` position along the tube and a normal offset in mm. A free point uses `x` and `y`. Use `null` for an individual run to clear its sketch. Replacing a pin list replaces all its points. To add a physical fitting, use [preview_fittings](mcp-tools.md#preview_fittings). Check the proposed complete `routes` list before applying. Reordering changes the path while preserving the design coordinates of each fitting.

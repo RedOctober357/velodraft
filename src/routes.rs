@@ -24,18 +24,24 @@ impl Default for Fitting{
 #[serde(default,deny_unknown_fields)]
 pub struct Pin {
     pub target:String, pub at:f64, pub offset:f64, pub x:f64, pub y:f64,
+    #[serde(skip_serializing_if="Option::is_none")] pub z:Option<f64>,
+    #[serde(skip_serializing_if="not_set")] pub lower:bool,
     pub port:bool, pub order:u16,
 }
 impl Default for Pin {
-    fn default()->Self{Self{target:"free".into(),at:0.,offset:0.,x:0.,y:0.,port:false,order:0}}
+    fn default()->Self{Self{target:"free".into(),z:None,lower:false,at:0.,offset:0.,x:0.,y:0.,port:false,order:0}}
 }
 #[derive(Clone,Debug,Serialize,Deserialize)]
 #[serde(default,deny_unknown_fields)]
 pub struct Cable {
     pub pins:Vec<Pin>, pub bow:f64, pub hidden:bool, pub manual:bool,
+    #[serde(rename="serviceLoop",skip_serializing_if="zero")] pub service_loop:f64,
+    #[serde(skip_serializing_if="zero")] pub available:f64,
 }
+fn not_set(v:&bool)->bool{!*v}
+fn zero(v:&f64)->bool{*v==0.}
 impl Default for Cable {
-    fn default()->Self{Self{pins:vec![],bow:100.,hidden:false,manual:false}}
+    fn default()->Self{Self{pins:vec![],bow:100.,hidden:false,manual:false,service_loop:0.,available:0.}}
 }
 
 pub fn other_arm(target:&str)->bool{
@@ -50,7 +56,13 @@ pub fn validate(d:&Design)->Result<(),String>{
         if !(0.0..=200.).contains(&line.bow)||line.pins.len()>64{
             return Err("Use 0–200% cockpit sweep and at most 64 sketch points per cable.".into())
         }
+        if !(0.0..=500.).contains(&line.service_loop)||!(0.0..=10000.).contains(&line.available){
+            return Err("Check the cable service loop (0–500 mm) and available length (0–10000 mm).".into())
+        }
         for pin in &line.pins{
+            if pin.z.is_some_and(|z|!(-2000.0..=2000.).contains(&z))||pin.lower&&pin.target!="fork"{
+                return Err("Check cable depth (±2000 mm). Only fork pins can follow the lower leg.".into())
+            }
             if crate::extra::valid_id(&pin.target)&&!crate::extra::active(d,&pin.target){
                 return Err(format!("Move the {} cable pins in Routing before removing that tube.",pin.target.to_uppercase()))
             }
