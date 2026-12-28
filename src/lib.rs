@@ -9,6 +9,8 @@ pub mod fork;
 pub mod sections;
 pub mod bridges;
 pub mod mounts;
+pub mod bags;
+pub mod extra;
 pub mod arms;
 pub mod routes;
 pub mod relief;
@@ -39,6 +41,7 @@ pub mod setups;
 pub mod rear_parts;
 pub mod inserts;
 pub mod hood;
+pub mod derive_stays;
 pub mod connections;
 pub mod reference_mesh;
 use model::Design;
@@ -49,7 +52,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
     // Design for every arm of this match, including unused commands.
     let design=||serde_json::from_value::<Box<Design>>(args["design"].clone()).map_err(|e|format!("Invalid project. {e}"));
     let moving=args["design"]["linkage"].is_object()||args["doc"]["design"]["linkage"].is_object();
-    if moving&&(matches!(cmd,"trace_hood"|"hardware_fit"|"hood_trial"|"slider_range"|"fit_limits"|"stay_trials"|"fit_tail"|"frame_swap"|"travel_curve")
+    if moving&&(matches!(cmd,"trace_hood"|"hardware_fit"|"hood_trial"|"slider_range"|"fit_limits"|"stay_trials"|"derive_stay_bends"|"fit_tail"|"frame_swap"|"travel_curve")
         ||matches!(cmd,"convert"|"miter_setups"|"guide")&&linkage::stay(args.get("id").or_else(||args.get("tube")).and_then(Value::as_str).unwrap_or(""))){
         return Err(linkage::REAR_HOLD.into())
     }
@@ -65,6 +68,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "project_card"=>collection::card(&args["doc"]),
         "library"=>Ok(library::list()),
         "local_frame_parts"=>rear_parts::local(),
+        "rear_view_library"=>rear_parts::views(),
         "component"=>library::apply(&args["doc"],args["category"].as_str().ok_or("Pick a category.")?,args["file"].as_str().ok_or("Pick a part.")?),
         "catalog"=>Ok(project::CATALOG.clone()),
         "new"=>project::new_bike(args),
@@ -77,6 +81,12 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
             let mut s=solve::with_parts(&d,&args["choices"])?;
             linkage::clearance::component_checks(&d,&mut s)?;
             Ok(json!(s))
+        },
+        "insert_bottle_bosses"=>{
+            let d=design()?;
+            let s=solve::solve(&d)?;
+            let row=args.get("row").map(|v|v.as_u64().filter(|n|(1..=24).contains(n)).map(|x|x as usize).ok_or("Choose a row from 1 to 24.")).transpose()?;
+            mounts::insert(&d,&s,row)
         },
         "boss_layout"=>{
             let d=design()?;
@@ -95,6 +105,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "travel_curve"=>{let d=design()?;let s=solve::solve(&d)?;mtb::travel_curve(&d,&s,args)},
         "saddle_trial"=>saddle::trial(&*design()?,args),
         "compare_posts"=>{let d=design()?;let s=solve::solve(&d)?;mtb::compare_posts(&d,&s,args["diameter"].as_f64().unwrap_or(d.g.post_dia))},
+        "derive_stay_bends"=>derive_stays::preview(&args["doc"],args,&shop_tools::shared(&args["shop"])?),
         "stay_trials"=>joint_fit::preview(&*design()?,args),
         "fit_tail"=>Ok(json!(form::fit_tail(&*design()?,args["id"].as_str().ok_or("Pick a stay.")?,args["tail"].as_f64().ok_or("Choose the straight after the last bend.")?)?)),
         "convert"=>Ok(json!(form::convert(&*design()?,args["id"].as_str().ok_or("Pick a tube.")?,args["mode"]=="feed")?)),

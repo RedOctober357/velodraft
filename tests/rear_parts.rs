@@ -47,7 +47,17 @@ fn every_catalog_option_is_a_reversible_draft() {
                 );
                 assert_eq!(g["yokeDs"], row["single"] == true);
             } else if row["kind"] == "hood" {
-                assert_eq!(after["design"]["hoods"].as_array().unwrap().len(), 4);
+                let pads = &after["design"]["hoods"];
+                let mixed = row["leftPlug"].is_number();
+                assert_eq!(pads.as_array().unwrap().len(), if mixed { 3 } else { 4 });
+                if mixed {
+                    let joints = after["design"]["stayJoints"].as_array().unwrap();
+                    assert!(pads.as_array().unwrap().iter().all(|v| v["id"] != "csL"));
+                    assert!(joints.iter().any(|j| j["id"] == "csL"
+                        && j["kind"] == "plug"
+                        && j["diameter"] == row["leftPlug"]));
+                    assert_eq!(g["asymmetric"], true);
+                }
             }
             let saved = normalize(after.clone()).unwrap();
             assert_eq!(saved["hardware"], after["hardware"]);
@@ -163,6 +173,98 @@ fn matching_inserts_retain_measured_hangers_and_welded_stays() {
     assert!(fixed["hardware"]["choices"]["insert"].is_null());
     assert_eq!(fixed["design"]["g"]["sliderOffset"].as_f64(), Some(0.));
 }
+#[test]
+fn fitting_families_cannot_cross_or_reset_stay_landings() {
+    use velodraft::rear_parts::FITTINGS;
+    let start = trail();
+    for row in FITTINGS.as_object().unwrap().values() {
+        let mut keys = std::collections::HashSet::new();
+        for s in row.as_array().unwrap() {
+            assert!(keys.insert(s["id"].as_str().unwrap()));
+            assert!(!s["title"].as_str().unwrap().is_empty());
+        }
+    }
+    let first = apply(
+        &start,
+        json!({"slot":"dropout","id":"ds0030","fitting":"DR4147/DR4048"}),
+    );
+    assert_eq!(first["design"]["g"]["rearBrakeMount"], "Flat mount");
+    assert_eq!(first["design"]["g"]["rearAxle"].as_f64(), Some(12.));
+    assert_eq!(first["hardware"]["choices"]["fitting"], "DR4147/DR4048");
+    for mismatch in [
+        json!({"slot":"insert","id":"DR4145/DR4146"}),
+        json!({"slot":"fitting","id":"DR4145/DR4146"}),
+        json!({"slot":"fitting","id":"single-post"}),
+        json!({"slot":"dropout","id":"vgs","fitting":"DR4147/DR4048"}),
+        json!({"slot":"dropout","id":"ds0001","fitting":"DR4147/DR4048","insert":"DR4145/DR4146"}),
+        json!({"slot":"yoke","id":"jb38","fitting":"bare"}),
+    ] {
+        assert!(update(&first, &json!({"framePart":mismatch})).is_err());
+    }
+    let mut moved = first.clone();
+    moved["design"]["g"]["csEndX"] = json!(61.2);
+    let geared = part(&moved, "fitting", "DR4015/DR4016").unwrap();
+    let g = &geared["design"]["g"];
+    assert_eq!(g["csEndX"], 61.2);
+    assert_eq!(g["rearAxle"].as_f64(), Some(10.));
+    assert_eq!(g["rearBrakeMount"], "IS");
+    assert_eq!(g["axleThread"].as_f64(), Some(0.));
+    let mut changed = geared.clone();
+    changed["design"]["g"]["rearAxle"] = json!(12);
+    let study = solve_doc(&changed).unwrap();
+    assert!(
+        study
+            .issues
+            .iter()
+            .any(|i| i.area == "dropout" && i.text.contains("differs from the selected fitting"))
+    );
+    let mut protected = first.clone();
+    protected["drawing"]["models"] = json!([{"mount":"dropout"}]);
+    assert!(part(&protected, "fitting", "DR4015/DR4016").is_err());
+    let locked = setups::action(&first, &json!({"action":"lock"})).unwrap();
+    assert!(part(&locked, "fitting", "DR4015/DR4016").is_err());
+    let vgs = apply(
+        &first,
+        json!({"slot":"dropout","id":"vgs","fitting":"geared-post"}),
+    );
+    let ss = part(&vgs, "fitting", "single-is").unwrap();
+    assert_eq!(ss["design"]["hoods"], vgs["design"]["hoods"]);
+    assert_eq!(ss["design"]["g"]["hanger"], "fixed");
+    assert_eq!(ss["design"]["g"]["rearBrakeMount"], "IS");
+    let conventional = apply(
+        &ss,
+        json!({"slot":"dropout","id":"adg400","insert":"DR4145/DR4146"}),
+    );
+    assert!(conventional["hardware"]["choices"]["fitting"].is_null());
+    assert!(
+        solve_doc(&conventional)
+            .unwrap()
+            .issues
+            .iter()
+            .any(|i| i.text.contains("ADG-400"))
+    );
+}
+
+#[test]
+fn tange_plug_is_brake_side_only_and_requires_measurements() {
+    let tange = part(&trail(), "dropout", "tange-lr26").unwrap();
+    let d = &tange["design"];
+    assert_eq!(d["g"]["asymmetric"], true);
+    let pads = d["hoods"].as_array().unwrap();
+    assert_eq!(pads.len(), 3);
+    assert!(pads.iter().all(|p| p["draft"] == true && p["id"] != "csL"));
+    let joints = d["stayJoints"].as_array().unwrap();
+    assert_eq!(joints.len(), 1);
+    let j = &joints[0];
+    assert_eq!(j["kind"], "plug");
+    assert_eq!(j["id"], "csL");
+    assert_eq!(j["diameter"], 14.5);
+    assert_eq!(j["draft"], true);
+    assert_eq!(j["depth"].as_f64(), Some(0.));
+    let yoke = part(&tange, "yoke", "strato-mtb-bsa").unwrap();
+    assert_eq!(yoke["design"]["stayJoints"][0], *j);
+}
+
 #[test]
 fn disallow_mismatched_axles_brakes_and_windows() {
     let d = trail();

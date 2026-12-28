@@ -37,6 +37,65 @@ impl Reader<'_>{
         let channel=|name:&str|self.get(&format!("{k} color {name}")).parse::<u8>().ok();
         Some(format!("#{:02x}{:02x}{:02x}",channel("RED")?,channel("GREEN")?,channel("BLUE")?))
     }
+    fn wall(&self,profile:&mut Profile,name:&str){
+        let n=|q:&str,d:f64|self.num(&format!("{q}{name}"),d);
+        if !self.0.contains_key(&format!("W1{name}")){return}
+        let a=n("W1",profile.wa);
+        if self.yes(&format!("BUTTED{name}")){
+            profile.wa=a;profile.wb=n("W3",profile.wb);
+            profile.wall=n("W2",profile.wall);
+            profile.la=n("L1",profile.la);profile.lb=n("L2",profile.lb);
+            if self.yes(&format!("BUTT_SWITCH_ENDS{name}")){
+                std::mem::swap(&mut profile.la,&mut profile.lb);std::mem::swap(&mut profile.wa,&mut profile.wb);
+            }
+        }else{profile.wall=a;profile.wa=a;profile.wb=a;profile.la=0.;profile.lb=0.;}
+    }
+    // Only straight seat/down connections have confirmed legacy datums.
+    // Test the imported stations after the main tubes have their final bends.
+    fn extra_members(&self,d:&mut Design,warnings:&mut Vec<String>)->Vec<(String,String)>{
+        let mut hosts=vec![];
+        let mut keys=self.0.keys().filter_map(|k|k.strip_prefix("EXTRATUBEDA")?.parse::<usize>().ok()).collect::<Vec<_>>();
+        keys.sort_unstable();
+        keys.dedup();
+        if keys.len()>9{warnings.push("Additional tubes beyond the first nine were skipped. Check the original drawing.".into());}
+        for i in keys.into_iter().take(9){
+            let num=|key:&str|self.num(&format!("{key}{i}"),f64::NAN);
+            let (a,b)=(num("EXTRATUBEENDA"),num("EXTRATUBEENDB"));
+            let (da,db)=(num("EXTRATUBEDA"),num("EXTRATUBEDB"));
+            let dia=num("Extra tube diameterTNDM");
+            let name=format!("EXTRATUBETNDM{i}");
+            let issue=|msg:&str|format!("Extra tube {} · {msg} Recreate the member in Frame → Extra tubes.",i.saturating_add(1));
+            if !(a==1.&&b==0.||a==0.&&b==1.)||self.yes(&format!("EXTRATUBEISBENTTNDM{i}")){
+                warnings.push(issue("Unknown connection or curved tube."));continue
+            }
+            if !d.g.down_present||!(1.0..=200.0).contains(&dia)||![da,db].iter().all(|v|(0.0..=10000.).contains(v)){
+                warnings.push(issue("Missing tube, diameter or attachment station."));continue
+            }
+            let mut trial=d.clone();
+            let id=if i==0&&a==1.{
+                trial.g.brace=true;trial.g.brace_a=da;trial.g.brace_b=db;
+                "brace"
+            }else{
+                let Some(&id)=crate::extra::IDS.get(trial.extra_tubes.len()) else{warnings.push(issue("Eight extra tubes are already present."));continue};
+                let end=|code:f64,at:f64|crate::extra::Endpoint{tube:if code==1.{"st"}else{"dt"}.into(),at,from_b:false,angle:None};
+                trial.extra_tubes.push(crate::extra::Tube{id:id.into(),a:end(a,da),b:end(b,db)});
+                trial.tubes.insert(id.into(),crate::extra::default_profile(id));
+                id
+            };
+            let t=trial.tubes.get_mut(id).unwrap();
+            t.h=dia;t.w=dia;t.h2=dia;t.w2=dia;
+            self.wall(t,&name);
+            if !self.0.contains_key(&format!("W1{name}")){
+                warnings.push(format!("{id} · Missing wall dimensions. Check the default tube profile before cutting."));
+            }
+            if solve(&trial).is_err(){
+                warnings.push(issue("Attachment failed on the imported frame."));continue
+            }
+            *d=trial;
+            hosts.push((id.into(),name));
+        }
+        hosts
+    }
     fn bends(&self,prof:&mut Profile,prefix:&str,id:&str,chord:f64,warnings:&mut Vec<String>){
         prof.bends.clear();
         let key=|k:&str|format!("{prefix}{k}");
@@ -202,25 +261,8 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         g.bottle_dt=false;g.bottle_st=false;
         g.saddle_height=n("Saddle height",g.saddle_height);
         g.st_first=!src.yes("ST_IS_MITERED_TO_DT");
-        if p.contains_key("EXTRATUBEDA0")&&src.idx("EXTRATUBEENDA0")==1&&src.idx("EXTRATUBEENDB0")==0{
-            g.brace=true;g.brace_a=n("EXTRATUBEDA0",g.brace_a);g.brace_b=n("EXTRATUBEDB0",g.brace_b);
-            let brace=t.get_mut("brace").unwrap();
-            let dia=n("Extra tube diameterTNDM0",25.4);
-            brace.h=dia;brace.w=dia;brace.h2=dia;brace.w2=dia;
-        }
-        for (id,name) in [("tt","TOPTUBE"),("dt","DOWNTUBE"),("st","SEATTUBE"),("cs","CSSIDE"),("ss","SSSIDE"),("brace","EXTRATUBETNDM0")] {
-            let profile=t.get_mut(id).unwrap();
-            if p.contains_key(&format!("W1{name}")) {
-                let a=n(&format!("W1{name}"),profile.wa);
-                if src.yes(&format!("BUTTED{name}")){
-                    profile.wa=a;profile.wb=n(&format!("W3{name}"),profile.wb);
-                    profile.wall=n(&format!("W2{name}"),profile.wall);
-                    profile.la=n(&format!("L1{name}"),profile.la);profile.lb=n(&format!("L2{name}"),profile.lb);
-                    if src.yes(&format!("BUTT_SWITCH_ENDS{name}")){
-                        std::mem::swap(&mut profile.la,&mut profile.lb);std::mem::swap(&mut profile.wa,&mut profile.wb);
-                    }
-                }else{profile.wall=a;profile.wa=a;profile.wb=a;profile.la=0.;profile.lb=0.;}
-            }
+        for (id,name) in [("tt","TOPTUBE"),("dt","DOWNTUBE"),("st","SEATTUBE"),("cs","CSSIDE"),("ss","SSSIDE")] {
+            src.wall(t.get_mut(id).unwrap(),name);
         }
         if src.idx("SADDLEPOSITIONMEASURESTYLE")!=0{
             g.saddle_mode="xy".into();g.saddle_x= -g.saddle_height.abs();g.saddle_y=n("SaddleYfromBB",710.);
@@ -478,26 +520,37 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         // Hidden placements remain available to the builder. They must
         // not impose a post stop or put holes on the job sheet.
         let visible=src.yes("Display WATERBOTTLES");
-        for (tube,word) in [("dt","DOWNTUBE"),("st","SEATTUBE"),("tt","TOPTUBE")]{
+        let extras=src.extra_members(&mut design,&mut warnings);
+        for (tube,word) in [("dt","DOWNTUBE"),("st","SEATTUBE"),("tt","TOPTUBE")].into_iter()
+            .chain(extras.iter().map(|(id,word)|(id.as_str(),word.as_str()))){
             for i in 0..24{
                 let prefix=format!("bottle {word}{i} ");
                 let key=|q:&str|format!("{prefix}{q}");
                 if !p.contains_key(&key("X")){continue}
                 if design.mounts.len()>=24{warnings.push("Some bottle positions exceed the 24 row limit.".into());break}
                 let flip=src.idx(&key("flip"));
-                let reverse=matches!(flip,1|3);
+                let reverse=matches!(flip,3..=5);
                 let offset=n(&key("X"),200.);
-                let valid=(0.0..=10000.0).contains(&offset)&&(0..=3).contains(&flip);
+                // Six states: top, side, underside with either cap direction.
+                // Do not put a side-mounted row on a different drilling face.
+                if matches!(flip,1|4) {
+                    warnings.push(format!("{tube} · Recreate side-mount row {} with a measured boss clock in Fittings.",i+1));
+                    continue
+                }
+                let valid=(0.0..=10000.0).contains(&offset)&&(0..=5).contains(&flip);
                 let from_b=src.yes(&format!("BOTTLE_SWITCH_ENDS{word}{i}"));
                 let size=src.idx(&key("SIZE"));
+                let rack=src.idx(&key("CAGE"));
+                let count=if rack==2{3}else{2};
+                if count==3{warnings.push(format!("{tube} · Check three-bolt cage datum, spacing and bottle base in Cargo."));}
                 let enabled=valid&&visible&&src.yes(&key("show"));
                 if !valid||from_b||reverse{warnings.push(format!("{tube} · Check boss reference and direction for row {}.",i+1));}
                 design.mounts.push(crate::mounts::Mount{
-                    tube:tube.into(),enabled,from_b,below:matches!(flip,2|3),reverse,offset:offset.clamp(0.,10000.),
+                    tube:tube.into(),enabled,from_b,count,below:matches!(flip,2|5),reverse,offset:offset.clamp(0.,10000.),
                     diameter:n("BOSS_D",9.).clamp(1.,100.),height:n("BOSS_T",2.).clamp(0.,100.),
                     pitch:design.g.bottle_boss.clamp(1.,1000.),length:n(&key("WBL"),201.).clamp(1.,2000.),
                     width:n(&key("WBD"),73.5).clamp(1.,500.),lift:n(&key("WBY"),14.).clamp(0.,500.),
-                    base:(30.+n(&key("WBX"),15.)).clamp(-500.,1000.),cargo:size!=6,..Default::default()
+                    base:n(&key("WBX"),15.).clamp(-500.,1000.),cargo:size!=6,..Default::default()
                 });
             }
         }

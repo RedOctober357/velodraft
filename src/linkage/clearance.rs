@@ -43,7 +43,7 @@ fn skin(p: V, q: V, ra: f64, rb: f64) -> Distance {
     let u = delta.norm();
     (delta.len() - ra - rb, p + u * ra, q - u * rb)
 }
-fn segment(a: V, b: V, c: V, d: V, ra: f64, rb: f64) -> Distance {
+pub(crate) fn segment(a: V, b: V, c: V, d: V, ra: f64, rb: f64) -> Distance {
     let u = b - a;
     let v = d - c;
     let w = a - c;
@@ -66,7 +66,7 @@ fn segment(a: V, b: V, c: V, d: V, ra: f64, rb: f64) -> Distance {
 // The squared-distance derivative changes monotonicity only at
 // ρ³ = hoop_radius · |q_xy × u_xy|² / |u|². Split there and at
 // the closest radial point to retain both possible tire crossings.
-fn tire(a: V, b: V, r: f64, axle: V, radius: f64, width: f64) -> Distance {
+pub(crate) fn tire(a: V, b: V, r: f64, axle: V, radius: f64, width: f64) -> Distance {
     let q = a - axle;
     let u = b - a;
     let flat = u.side();
@@ -195,6 +195,7 @@ struct Fixture {
     hardware:Vec<plates::axle::Envelope>,
     trims:Vec<tube_sweep::Limits>,
     frame: Vec<Bar>,
+    has_extras: bool,
     post: Vec<Bar>,
     arms: Option<crate::arms::Pair>,
     rings: Vec<(f64, f64)>,
@@ -205,42 +206,53 @@ struct Fixture {
     crank_thick: f64,
     ring_thick: f64,
 }
+// Share the same formed and tapered centerline bounds with extra member
+// checks on a rigid frame and with all moving-link clearance studies.
+pub(crate) fn fixed_frame(d: &Design, s: &Solved) -> Vec<Bar> {
+    let g = &d.g;
+    let mut frame = Vec::new();
+    for (id, name) in [
+        ("tt", "Top tube"),
+        ("dt", "Down tube"),
+        ("st", "Seat tube"),
+        ("brace", "Brace"),
+        ("ht", "Head tube"),
+        ("bb", "BB shell"),
+    ]
+    .into_iter()
+    .chain(d.extra_tubes.iter().map(|t| {
+        (t.id.as_str(), d.tubes[&t.id].label.as_str())
+    })) {
+        if !crate::project::available(s, g, id) {
+            continue;
+        }
+        let member = &s.tubes[id];
+        let size = |a: &crate::model::Section| a.cross().bound();
+        let st = &member.stations;
+        let mut i = 0;
+        while i + 1 < st.len() {
+            let mut j = i + 1;
+            // Long straight runs with constant section can share one exact axis.
+            while j + 1 < st.len()
+                && (size(&st[i]) - size(&st[j + 1])).abs() < 1e-7
+                && (size(&st[i]) - size(&st[j])).abs() < 1e-7
+                && st[j].p.closest(st[i].p, st[j + 1].p).distance(st[j].p) < 1e-8
+            {
+                j += 1
+            }
+            let radius = size(&st[i]).max(size(&st[j]));
+            frame.push(Bar::make(
+                id, name, "Center", st[i].p, st[j].p, radius, "front",
+            ));
+            i = j;
+        }
+    }
+    frame
+}
 impl Fixture {
     fn new(d: &Design, s: &Solved, m:&Mechanism) -> Self {
         let g = &d.g;
-        let mut frame = Vec::new();
-        for (id, name) in [
-            ("tt", "Top tube"),
-            ("dt", "Down tube"),
-            ("st", "Seat tube"),
-            ("brace", "Brace"),
-            ("ht", "Head tube"),
-            ("bb", "BB shell"),
-        ] {
-            if !crate::project::available(s, g, id) {
-                continue;
-            }
-            let member = &s.tubes[id];
-            let size = |a: &crate::model::Section| a.cross().bound();
-            let st = &member.stations;
-            let mut i = 0;
-            while i + 1 < st.len() {
-                let mut j = i + 1;
-                // Long straight runs with constant section can share one exact axis.
-                while j + 1 < st.len()
-                    && (size(&st[i]) - size(&st[j + 1])).abs() < 1e-7
-                    && (size(&st[i]) - size(&st[j])).abs() < 1e-7
-                    && st[j].p.closest(st[i].p, st[j + 1].p).distance(st[j].p) < 1e-8
-                {
-                    j += 1
-                }
-                let radius = size(&st[i]).max(size(&st[j]));
-                frame.push(Bar::make(
-                    id, name, "Center", st[i].p, st[j].p, radius, "front",
-                ));
-                i = j;
-            }
-        }
+        let frame = fixed_frame(d,s);
         let mut post = vec![];
         let post_top = s.p["post"];
         let drop = if g.post_type == "dropper" {
@@ -310,6 +322,7 @@ impl Fixture {
             hardware:plates::axle::combined(m.spec,&m.base,g.hub_width),
             trims:tube_sweep::limits(m,g.hub_width),
             frame,
+            has_extras: !d.extra_tubes.is_empty(),
             post,
             arms,
             rings,
@@ -440,8 +453,9 @@ fn rear(cfg: &Fixture, m: &Mechanism, p: &State, rows: &mut Rows) {
         if bar.class=="plate"&&plates::active(a).is_some(){continue}
         let side = bar.side;
         let desc = || format!("{} · {}", bar.code, bar.part);
-        if kit.members.contains_key(&bar.code) {
-            for tube in cfg.frame.iter().chain(cfg.post.iter()) {
+        let custom=kit.members.contains_key(&bar.code);
+        if custom||cfg.has_extras {
+            for tube in cfg.frame.iter().chain(cfg.post.iter()).filter(|tube|custom||crate::extra::valid_id(&tube.code)) {
                 scan.add("Moving tube / frame", side, ||format!("{} · {}",bar.code,tube.part),
                     segment(bar.start,bar.end,tube.start,tube.end,bar.radius,tube.radius));
             }
@@ -559,7 +573,7 @@ fn front(cfg: &Fixture, m: &Mechanism, p: &State, fork: f64, rows: &mut Rows) {
     for tube in cfg
         .frame
         .iter()
-        .filter(|t| t.code == "dt" || t.code == "ht")
+        .filter(|t| t.code == "dt" || t.code == "ht" || crate::extra::valid_id(&t.code))
     {
         scan.add(
             "Front tire / frame",

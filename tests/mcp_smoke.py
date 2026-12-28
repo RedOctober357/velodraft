@@ -179,6 +179,33 @@ async def run(exe):
                 assert conventional['component']['patch']['g']['stemStack']==0
                 exact=await call('preview_custom_component',**spec,values=dict(stem=90,stemAngle=6,stemReach=91,stemStack=35))
                 assert exact['component']['patch']['g']['stemReach']==91 and not exact['saved']
+                await call('new_bike',bike='trail',name='Accessory and extra tube study')
+                for tool in ('derive_stay_bends','preview_bottle_bosses'):
+                    assert next(t for t in listed.tools if t.name==tool).annotations.readOnlyHint
+                before=await call('get_design',group='tubes',tube='cs')
+                dies=(await call('list_tooling'))['dies']
+                bends=await call('derive_stay_bends',tube='cs',dieIds=[dies[0]['id']],count=1)
+                assert bends['tested']>0 and bends['options'] and len(bends['options'][0]['hands'])==2
+                assert before==await call('get_design',group='tubes',tube='cs')
+                await call('derive_stay_bends',tube='cs',dieIds=['missing'],fail=True)
+                extra=[dict(id='x1',a=dict(tube='st',at=260),b=dict(tube='dt',at=416))]
+                mounts=[dict(tube='dt',offset=125,mockup=True,load='brad',width=62,length=150,base=43,rail=2,slide=16)]
+                await call('patch_design',patch=dict(extraTubes=extra,mounts=mounts,bags=[dict(kind='bar',grams=208)]))
+                assert (await call('get_design',group='extraTubes'))['extraTubes']==extra
+                assert (await call('get_design',group='bags'))['bags'][0]['grams']==208
+                values=await call('measurements')
+                assert values['tubes']['x1']['receiverA']=='st' and values['tubes']['x1']['receiverB']=='dt'
+                assert values['bags'][0]['liters']>0
+                assert values['mounts'][0]['marks']==[] and len(values['mounts'][0]['proposed'])==2
+                await call('preview_bottle_bosses',row=2,fail=True)
+                draft=await call('preview_bottle_bosses',row=1)
+                assert draft['added']==2 and (await call('get_design',group='mounts'))['mounts'][0]['mockup']
+                await call('patch_design',patch=draft['patch'])
+                assert len((await call('measurements'))['mounts'][0]['marks'])==2
+                await call('preview_bottle_bosses',fail=True)
+                await call('patch_design',patch={'extraTubes':[],'mounts':[],'bags':[]})
+                assert 'x1' not in (await call('get_design',group='tubes'))['tubes']
+                print('PASS AI stay proposals, extra members, bag fit, cargo mock-ups and insertion')
                 start=await call('new_bike',name="Test bike",bike="trail")
                 base=start["measurements"]["reach"]
                 g=(await call('get_design',group='g'))["g"]

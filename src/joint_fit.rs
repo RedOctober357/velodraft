@@ -51,7 +51,7 @@ impl Search<'_>{
             marks.push(json!({"label":format!("Guide {}",i+1),"at":t.mark.as_ref().map(|m|m.a),
                 "point":t.mark.as_ref().map(|m|m.skin),"holds":t.holds}));
         }
-        for (i,t) in s.mounts.iter().enumerate().filter(|(_,t)|t.spec.tube==id&&t.spec.enabled){
+        for (i,t) in s.mounts.iter().enumerate().filter(|(_,t)|t.spec.tube==id&&t.spec.installed()){
             for p in &t.marks{marks.push(json!({"label":format!("Boss {}.{}",i+1,p.number),"at":p.a,"point":p.skin,"holds":t.holds}))}
         }
         json!({"id":id,"marks":marks,"axis":m.stations.iter().map(|t|t.p).collect::<Vec<_>>(),

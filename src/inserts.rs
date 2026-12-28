@@ -162,14 +162,81 @@ pub fn validate_window(doc: &Value) -> Result<(), String> {
     Ok(())
 }
 
+fn check_fitting(d: &Design, s: &mut Solved, choices: &Value, key: &str) {
+    let id = choices["dropout"].as_str().unwrap_or("");
+    let family = if id.starts_with("local-") {
+        choices["fittingFamily"].as_str()
+    } else {
+        rear_parts::builtin("dropout", id).and_then(|b| b["family"].as_str())
+    };
+    let Some(spec) = family
+        .and_then(|k| rear_parts::FITTINGS[k].as_array())
+        .and_then(|rows| rows.iter().find(|r| r["id"] == key))
+    else {
+        s.error(
+            "dropout",
+            "The fitting does not belong to the selected dropout body. Review Frame → Dropouts.",
+        );
+        return;
+    };
+    let g = &d.g;
+    let axle = spec["axle"].as_f64();
+    let hanger = spec["hanger"].as_str();
+    if axle.is_some_and(|v| v != g.rear_axle)
+        || spec["pitch"].as_f64().is_some_and(|v| v != g.axle_thread)
+        || hanger.is_some_and(|h| h != g.hanger && !(h == "udh" && g.hanger == "full"))
+    {
+        s.error(
+            "dropout",
+            "Axle, thread or hanger differs from the selected fitting. Review Frame → Dropouts.",
+        );
+    }
+    if hanger == Some("fixed") && g.drive == "derailleur" {
+        s.warn(
+            "dropout",
+            "This fitting has no derailleur hanger. Check your drivetrain.",
+        );
+    }
+    if (axle == Some(10.) && g.hub_width >= 142.) || (axle == Some(12.) && g.hub_width < 142.) {
+        s.warn(
+            "dropout",
+            "Check the selected fitting against the hub width.",
+        );
+    }
+    if g.brakes == "disc"
+        && (spec["brake"]
+            .as_str()
+            .is_some_and(|v| v != g.rear_brake_mount)
+            || spec["rotor"]
+                .as_f64()
+                .is_some_and(|v| v != g.rear_native_rotor || g.rear_rotor < v))
+    {
+        s.warn(
+            "dropout",
+            "Check the selected fitting against the brake mount and native rotor size.",
+        );
+    }
+}
+
 pub fn check(d: &Design, s: &mut Solved, choices: &Value) {
+    if d.linkage.is_some() {
+        return;
+    }
+    if let Some(key) = choices["fitting"].as_str() {
+        if choices["insert"].is_string() {
+            s.error(
+                "dropout",
+                "Choose one interface for this dropout. Review Frame → Dropouts.",
+            );
+        } else {
+            check_fitting(d, s, choices, key);
+        }
+        return;
+    }
     let g = &d.g;
     let Some(id) = choices["insert"].as_str() else {
         return;
     };
-    if d.linkage.is_some() {
-        return;
-    }
     let Some((r, l)) = pair(id) else {
         s.error(
             "dropout",
@@ -217,6 +284,9 @@ pub fn check(d: &Design, s: &mut Solved, choices: &Value) {
                 )
             }
         }
+    }
+    if h == "udh" && base["id"] == "adg400" {
+        s.warn("dropout","DR4145/DR4146 with ADG-400 is a layout trial. Verify clearance and stops. Paragon recommends its own conventional bodies.")
     }
     if h == "udh" && base["id"] == "dso22" {
         s.warn("dropout","DR4145/DR4146 with DSO-22 is a layout trial. Check clearance and measured stops. Paragon recommends its conventional bodies for this pair.")

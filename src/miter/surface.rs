@@ -30,7 +30,12 @@ impl Frame {
 }
 
 #[derive(Debug,Clone,Copy)]
-pub(super) struct Hit {pub d:f64,pub frame:Frame,pub curved:bool}
+pub(super) struct Hit {
+    pub d:f64,pub frame:Frame,pub curved:bool,
+    /// Developed station on the receiver. A chord projection is wrong
+    /// when a connection is beyond a bend or lands on the bend itself.
+    pub station:f64,
+}
 
 #[derive(Clone,Copy)]
 struct Arc {
@@ -38,7 +43,7 @@ struct Arc {
 }
 #[derive(Clone,Copy)]
 struct Span {
-    a:Frame,b:Frame,arc:Option<Arc>,len:f64,mid:V,bound:f64,
+    a:Frame,b:Frame,arc:Option<Arc>,offset:f64,len:f64,mid:V,bound:f64,
 }
 impl Span{
     fn frame(self,progress:f64)->Frame{
@@ -51,12 +56,15 @@ impl Span{
         };
         Frame::new(origin,axis,2.*lerp(self.a.r,self.b.r,t),2.*lerp(self.a.s,self.b.s,t)).flats(lerp(self.a.flat_h,self.b.flat_h,t),lerp(self.a.flat_w,self.b.flat_w,t))
     }
-    fn nearest(self,p:V)->Frame{
+    fn distance_along(self,p:V)->f64{
         let t=if let Some(c)=self.arc{
             let delta=p-c.center;
             delta.dot(self.a.axis).atan2(delta.dot(c.radial))*c.radius
         }else{(p-self.a.origin).dot(self.a.axis)};
-        self.frame(t/self.len)
+        t.clamp(0.,self.len)
+    }
+    fn nearest(self,p:V)->Frame{
+        self.frame(self.distance_along(p)/self.len)
     }
 
     // The radius is affine on a straight span. For constant aspect ratio
@@ -84,7 +92,7 @@ impl Span{
         }else{(discr.sqrt()-qb)/qa};
         let station=along+delta*t;
         if !t.is_finite()||station< -1e-6||station>self.len+1e-6{return None}
-        Some(Hit{d:t,frame:self.frame(station/self.len),curved:false})
+        Some(Hit{d:t,frame:self.frame(station/self.len),curved:false,station:self.offset+station})
     }
 
     // For a bend or an oval with independently changing axes, restrict the
@@ -130,7 +138,8 @@ impl Span{
             if at(t)>0.{hi=t}else{lo=t}
         }
         let t=(hi+lo)/2.;
-        Some(Hit{d:t,frame:self.nearest(p+d*t),curved:self.arc.is_some()})
+        let station=self.distance_along(p+d*t);
+        Some(Hit{d:t,frame:self.frame(station/self.len),curved:self.arc.is_some(),station:self.offset+station})
     }
     fn hit(self,p:V,d:V)->Option<Hit>{
         if self.arc.is_none()&&!self.a.formed()&&!self.b.formed()&&(self.a.r*self.b.s-self.b.r*self.a.s).abs()<1e-8{
@@ -149,7 +158,7 @@ impl Receiver{
         // of the measured flange after contact.
         let a=Frame::new(center-Z*20000.,Z,dia,dia);
         let b=Frame::new(center+Z*20000.,Z,dia,dia);
-        Self{local,spans:vec![Span{a,b,arc:None,len:40000.,mid:center,bound:20000.+dia}]}
+        Self{local,spans:vec![Span{a,b,arc:None,offset:0.,len:40000.,mid:center,bound:20000.+dia}]}
     }
     pub fn new(m:&Member,end:V)->Self{
         let mut spans=vec![];
@@ -192,7 +201,7 @@ impl Receiver{
             let first=first.flats(a.flat_h,a.flat_w);
             let last=last.flats(b.flat_h,b.flat_w);
             let r=a.cross().bound().max(b.cross().bound());
-            let mut part=Span{a:first,b:last,arc,len,mid:O,bound:r+len*0.5+0.00001};
+            let mut part=Span{a:first,b:last,arc,offset:a.d,len,mid:O,bound:r+len*0.5+0.00001};
             part.mid=part.frame(0.5).origin;
             let near=part.nearest(end);
             if near.origin.distance(end)<closest{
