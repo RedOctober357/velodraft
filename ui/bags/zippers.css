@@ -1,0 +1,39 @@
+.bagZips{display:flex;flex-direction:column;gap:7px;padding-top:10px;border-top:1px solid var(--stroke)}
+.bagZipBtns,.zipBar,.zipDialog header,.zipDialog footer,.zipFields{display:flex;align-items:center;gap:8px}
+.bagZipBtns>.btn{flex:1;white-space:nowrap}
+.zipDialog{background:var(--base);color:var(--ink);padding:0;width:min(950px,96vw);border:none;max-height:94vh;border-radius:15px;font:inherit;font-size:13px;box-shadow:0 22px 75px #161b2844}
+@media(max-width:680px){
+ .zipDialog{overflow:auto}
+ .zipDialog .zipBody{grid-template-columns:minmax(0,1fr)}
+ .zipDialog .zipSheet{border-right:0;border-bottom:1px solid var(--stroke)}
+ .zipDialog .zipSheet svg{height:245px;flex:none}
+ .zipDialog .zipControls{min-height:auto}
+ .zipDialog footer{position:sticky;bottom:0;background:var(--base)}
+ .zipDialog footer>p{display:none}
+ .zipDialog footer,.zipBar,.bagZipBtns{flex-wrap:wrap}
+ .zipDialog footer>p{flex:1 0 100%}
+ .zipDialog footer{justify-content:flex-end}
+}
+.zipDialog::backdrop{background:#171d2b70}
+.zipDialog p{margin:0;line-height:1.5;color:var(--muted);font-size:12px}
+.zipDialog h2{font-size:18px;letter-spacing:-.5px;margin:0 0 3px}
+.zipDialog header,.zipDialog footer{padding:14px 18px}
+.zipDialog header>div{min-width:0}
+.zipDialog header{justify-content:space-between;border-bottom:1px solid var(--stroke)}
+.zipDialog footer{border-top:1px solid var(--stroke)}
+.zipDialog footer>p{flex:1}
+.zipBody{display:grid;grid-template-columns:minmax(0,1fr) 292px}
+.zipSheet,.zipControls{padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.zipSheet{border-right:1px solid var(--stroke)}
+.zipSheet svg{width:100%;min-height:215px;max-height:clamp(220px,55vh,485px);flex:1 1 320px;border:1px solid var(--stroke);border-radius:10px;background-color:#f9fbfd;background-image:radial-gradient(#dfe4ea .9px,transparent 1px);background-size:17px 17px;touch-action:none}
+.zipBar{justify-content:space-between}
+.zipBar>span{color:var(--muted);font-size:12px}
+.zipDialog p.zipAction{color:var(--blue);font-weight:600}
+.zipControls .zipBar strong{font-size:18px;letter-spacing:-.4px}
+.zipControls{min-height:376px}
+.zipControls .zipBar:last-child{margin-top:auto}
+.zipFields .numeric{flex:1;min-width:0}
+.zipFields .numeric .well{width:82px;min-width:0}
+.zipFields .numeric input{min-width:0}
+@media(min-width:681px) and (max-height:740px){.zipSheet svg{max-height:clamp(215px,calc(94vh - 223px),345px)}}
+@media(max-height:740px){.zipSheet,.zipControls{padding:10px;gap:7px}.zipControls{min-height:330px}.zipDialog header,.zipDialog footer{padding:10px 14px}}

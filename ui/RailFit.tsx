@@ -87,7 +87,7 @@ export function RailFit(){
   <NumberBox label={label} v={params[key]} set={n=>edit(w=>({...w,[key]:n}))} min={low} max={high} help={help} unit={unit}/>
  const rows=[['saddleX','Fit point X'],['saddleY','Fit point Y'],['rideRailHeight','Clamp to rails'],['postInsertion','In the tube'],['seatAngle','Seat angle'],['compartment','Saddle to bar']]
  if(trial&&Math.max(Math.abs(trial.change.reach),Math.abs(trial.change.stack))>.001)rows.push(['reach','Reach'],['stack','Stack'])
- return <ModalBox title="Saddle rail layout" tag="Fit   /   Trial on this bike   ·   mm" extra="railLab" foot={<>
+ return <ModalBox units title="Saddle rail layout" tag="Fit   /   Trial on this bike   ·   mm" extra="railLab" foot={<>
     <Button icon={RotateCcw} onClick={reset}>Reset</Button>
     <div className="grow"/>
     <Button onClick={v.dismiss}>Cancel</Button>

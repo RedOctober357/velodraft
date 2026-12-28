@@ -75,7 +75,7 @@ export function ReliefDialog(){
    v.dismiss()
    await action
  }
- return <ModalBox wide extra="fittingModal reliefModal" title="Stay reliefs" tag="Leveled top view  /  Millimeters" foot={<>
+ return <ModalBox units wide extra="fittingModal reliefModal" title="Stay reliefs" tag="Leveled top view  /  Millimeters" foot={<>
    <Button icon={FileDown} disabled={busy||!on.length} onClick={()=>save('pdf')}>All reliefs PDF</Button>
    <Button icon={Printer} disabled={busy||!f||!all.includes(f.tube)} onClick={()=>save('one')}>This stay PDF</Button>
    <Button icon={ArrowDownToLine} disabled={busy||!ready.length} onClick={()=>save('dxf')}>Profiles DXF</Button>

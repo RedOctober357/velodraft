@@ -73,7 +73,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
    }catch(e){v.problem(e)}finally{work(false)}
  }
  const wait=!ready&&(data||cad&&(task==='pattern'||task==='sleeve'))
- return <ModalBox wide cycleTab title="Print & export" extra="exportmodal" x={!busy} foot={<>
+ return <ModalBox units wide cycleTab title="Print & export" extra="exportmodal" x={!busy} foot={<>
    <span className="minor">{glb?'GLB · 3D assembly':solid?'STEP AP242 · mm · 1:1':cad?'DXF · mm · 1:1':data?all?(Object.keys(tableTitles).length+(s.motion?2:0))+' tables · ZIP':'UTF-8 · CSV':'Side illustration'}</span>
    <div className="grow"/>
    <Button onClick={v.dismiss} disabled={busy}>Close</Button>

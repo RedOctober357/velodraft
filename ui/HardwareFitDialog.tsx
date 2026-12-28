@@ -188,7 +188,7 @@ export function HardwareFit(){
  const onSelect=(key:string)=>select(key==='yoke'?(g.yokeDs?'cs':left?'csL':'cs'):key+(left?'L':''),key==='yoke'?'B':'A')
  const displayCounter=ids.length>1?'pair':'joint'
  const summary=yoke?g.yokeDs?'Drive side only':g.yokeSplit?'Independent yoke positions':'Shared yoke dimensions':g.asymmetric?'Independent stay positions':'Mirrored stay positions'
- return <ModalBox title="Hardware fit" tag="Stays   /   Dropouts & yokes" extra="axleDialog hfDialog" wide foot={<>
+ return <ModalBox units title="Hardware fit" tag="Stays   /   Dropouts & yokes" extra="axleDialog hfDialog" wide foot={<>
     <Button icon={FileText} disabled={!ready||!hasParts} onClick={()=>apply(true)}>Trial PDF</Button>
     <Button disabled={!ready||!hasParts} title="Print the current side and top views at actual size to compare the hardware" onClick={()=>apply('check')}>1:1 check</Button>
     <Button kind="quiet" icon={RotateCcw} onClick={()=>{update(doc.design);select(v.stay,v.end);both(paired(doc.design,v.stay,v.end))}}>Reset</Button>

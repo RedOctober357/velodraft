@@ -1,6 +1,6 @@
-import {Die,Tube,Row,Schedule,Design,Shop,TubeModel,DieReading,profile,shortName} from './types'
+import {Die,Tube,Row,Schedule,Design,Shop,TubeModel,DieReading,profile,shortName,Unit} from './types'
 import {sectionAt,formed} from './sections'
-import {compact} from './math'
+import {compact,compactU} from './math'
 
 // Nominal sizes as paired on the manufacturer's TOOB Bender page.
 // Some actual inch conversions differ from the rounded metric labels.
@@ -21,18 +21,18 @@ export function cobraDie(group:number,index:number,exact:boolean){
  return {radius,diameter,name}
 }
 type Response={error?:string,limits?:[number,number],percent:number,comp:number,adjust?:number}
-export function fitCalibration(first:DieReading,second?:DieReading,pointer?:DieReading):Response{
+export function fitCalibration(first:DieReading,second?:DieReading,pointer?:DieReading,u:Unit='mm'):Response{
  const bad=(error:string)=>({error,percent:0,comp:0})
  const data=second?[first,second]:[first]
  if(data.some(r=>![r.set,r.measured].every(n=>Number.isFinite(n)&&n>0&&n<180)))return bad('Enter scale and released angles between 0° and 180°.')
  if(second&&Math.abs(second.measured-first.measured)<1)return bad('Separate the two released angles by at least 1° for this fit.')
- if(pointer&&![pointer.set,pointer.measured].every(n=>Number.isFinite(n)&&n>=0&&n<10000))return bad('Enter both pointer readings in mm from the same end.')
+ if(pointer&&![pointer.set,pointer.measured].every(n=>Number.isFinite(n)&&n>=0&&n<10000))return bad('Enter both pointer readings in '+(u==='in'?'inches':'mm')+' from the same end.')
  const gain=second?(second.set-first.set)/(second.measured-first.measured):1
  const comp=first.set-first.measured*gain
  const percent=round((gain-1)*100)
  if(comp<-30||comp>30||percent<-50||percent>80)return bad('The fitted correction is outside the die settings range. Check the order of the readings.')
  const adjust=pointer?round(pointer.set-pointer.measured):undefined
- if(adjust!=null&&Math.abs(adjust)>300)return bad('Pointer offset exceeds 300 mm. Check the datum.')
+ if(adjust!=null&&Math.abs(adjust)>300)return bad('Pointer offset exceeds '+compactU(300,u)+' '+u+'. Check the datum.')
  return {comp:round(comp),percent,adjust,limits:second?[Math.min(first.measured,second.measured),Math.max(first.measured,second.measured)]:undefined}
 }
 export function radiusFromArc(chord:number,rise:number,surface:string,diameter:number){
@@ -72,7 +72,7 @@ export function appliedNames(design:Design,shop:Shop){
    return list.some(Boolean)?[shortName(id)+' '+list.map(d=>d?'R'+compact(d.radius,3):'as drawn').join(' / ')]:[]
  })
 }
-export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule,clock?:number){
+export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule,clock?:number,u:Unit='mm'){
  if(m&&m.bends.length!==(m.forkDies||t.bends).length)return 'Check skipped bend'
  if(Math.abs(die.radius-row.radius)>.001)return 'Die radius changed'
  if(die.material!=='Any'&&die.material!==t.material)return 'Different material'
@@ -101,8 +101,8 @@ export function toolCheck(die:Die,t:Tube,row:Row,m?:TubeModel,run?:Schedule,cloc
  }
  if(run){
    const after=run.rows[row.i]?.feed??run.remaining
-   if((die.before||0)>row.feed+.001)return 'Need '+compact(die.before!-row.feed)+' mm before'
-   if((die.after||0)>after+.001)return 'Need '+compact(die.after!-after)+' mm after'
+   if((die.before||0)>row.feed+.001)return 'Need '+compactU(die.before!-row.feed,u)+' '+u+' before'
+   if((die.after||0)>after+.001)return 'Need '+compactU(die.after!-after,u)+' '+u+' after'
  }
  return ''
 }

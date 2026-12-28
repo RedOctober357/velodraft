@@ -377,7 +377,7 @@ export function HardwarePoints(){
  const overJoint=trace&&roles.some(k=>(trace.target===k||trace.target==='both')&&!!(joints[k]||fixture(doc.design,idFor(k),'A')||picked[k]&&picked[k]?.kind!=='hood'))
  const replacing=!!joint&&!!(picked[joint.role]||traces[joint.role]||!yoke&&pad(doc.design,idFor(joint.role))||fixture(doc.design,idFor(joint.role),yoke?'B':'A'))
  const adding=!!trace&&!!arc.fit&&trace.width>=.1&&trace.wall>=.1&&2*trace.wall<arc.fit.od
- return <ModalBox title="Locate hardware points" tag="Stay design  /  Side drawing" extra="axleDialog hardwareDialog" wide foot={<>
+ return <ModalBox units title="Locate hardware points" tag="Stay design  /  Side drawing" extra="axleDialog hardwareDialog" wide foot={<>
     <div className="hardwareScope">{side}</div>
     <span className="grow"/>
     {joint?<><Button kind="quiet" onClick={leaveJoint}>Cancel joint</Button>

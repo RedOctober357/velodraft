@@ -99,6 +99,7 @@ try{
  await editor.locator('canvas').waitFor()
  await ui.shot('full-3d')
  await button('Cancel',editor).click()
+ await button('Discard changes',editor).click()
  assert.equal(await drawing.count(),0)
  await button('Add a bag').click()
  await add('partial frame bag')

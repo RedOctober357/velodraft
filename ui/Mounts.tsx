@@ -4,9 +4,13 @@ import {useV} from './studio'
 import {Section,Switch,Segment,Select,NumberBox,Stat,Hint,ModalBox,Button,IconButton,Metric} from './Controls'
 import {Mount,MountPlan,Scene,Solution,shopName,references} from './types'
 import {solveDesign,rpc,errorText} from './bridge'
-import {compact,fmt,clamp} from './math'
-import {mountDefault,mountEnds,mountTitle,bottleRows,face,mountRisk,loadName,Trial,loadTypes,presetLoad,railRange,mountFaces} from './mountModel'
+import {compactU,fmtU,clamp} from './math'
+import {mountDefault,mountEnds,mountTitle,bottleRows,face,mountRisk,loadName,Trial,loadTypes,presetLoad,railRange,mountFaces,bladeMount} from './mountModel'
 import {MountFrame} from './BossView'
+
+const tubeName=(id:Mount['tube'])=>id==='fb'?'Right blade · drive side':id==='fbL'?'Left blade · non-drive side':shopName(id)
+const bladePair:Mount['tube'][]=['fb','fbL']
+const spareBlade=(rows:Mount[])=>bladePair.find(id=>!rows.some(r=>r.tube===id))??'fb'
 
 export function MountControls(){
  const v=useV(),rows=v.s.mounts,on=rows.filter(q=>q.spec.enabled),held=on.filter(q=>q.holds.length)
@@ -21,7 +25,7 @@ export function MountControls(){
    {!rows.length&&<Hint>Mock up bottles, B-RAD accessories or pumps. Use Place bosses for measured attachment points.</Hint>}
    {!!drafts&&<Hint>{drafts} {drafts===1?'mock-up':'mock-ups'} · Open Edit layout to insert bottle bosses. Mock-ups stay off shop sheets.</Hint>}
    {rows.map((r,i)=><Switch key={i} label={mountTitle(r.spec,i,r).replace(' · off','')} value={r.spec.enabled}
-     disabled={!!v.doc.setups?.locked} sub={loadName(r.spec)+' · '+(r.spec.mockup?'Mock-up':r.spec.count+' bosses')+' · '+compact(r.spec.offset)+' mm from '+(r.spec.fromB?'B':'A')} set={enabled=>v.patch({mounts:rows.map((q,j)=>i===j?{...q.spec,enabled}:q.spec)})}/>)}
+     disabled={!!v.doc.setups?.locked} sub={(r.spec.cargo?loadName(r.spec)+' · ':'')+(r.spec.mockup?'Mock-up':r.spec.count+(r.spec.count===1?' boss':' bosses'))+' · '+compactU(r.spec.offset,v.prefs.unit)+' '+v.prefs.unit+' from '+(bladeMount(r.spec.tube)?mountEnds(r.spec.tube)[+r.spec.fromB]:r.spec.fromB?'B':'A')} set={enabled=>v.patch({mounts:rows.map((q,j)=>i===j?{...q.spec,enabled}:q.spec)})}/>)}
    {!!rows.length&&!on.length&&<Hint>Stored rows are off. Enable the rows you intend to build.</Hint>}
    {st&&<><Stat label="Post room left" n={v.m.postMargin} warn={v.m.postMargin<0}/>
      <button className="textlink" onClick={()=>v.setTopic('Seatpost')}>Review seatpost <ArrowRight size={14}/></button></>}
@@ -36,6 +40,7 @@ type Preview={scene:Scene,trial?:Trial,index:number}
 export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,accessory?:boolean}={}){
  bottle=bottle||accessory
  const v=useV(),{g,doc}=v
+ const u=v.prefs.unit,fmt=(n:number,d=1)=>fmtU(n,u,d),compact=(n:number)=>compactU(n,u)
  const hosts:Mount['tube'][]=[...g.downPresent?['dt' as const]:[], 'st',...g.topPresent?['tt' as const]:[],...g.brace?['brace' as const]:[],...(doc.design.extraTubes??[]).map(t=>t.id as Mount['tube'])]
  const [rows,change]=useState<Mount[]>(()=>{
     const saved=v.s.mounts.map(p=>p.spec)
@@ -51,6 +56,14 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
  const [i,pick]=useState(bottle?rows.length-1:Math.max(0,rows.findIndex(m=>m.enabled&&m.mockup))),[tab,select]=useState(bottle?'cargo':'position'),[target,seek]=useState(Math.max(0,g.minGap))
  const [preview,show]=useState<Preview>(),[busy,wait]=useState(true),[error,fail]=useState('')
  const q=rows[i]
+ const initial=useRef(rows).current
+ const firstRow=rows===initial&&!v.s.mounts.length&&!bottle
+ const blade=!!q&&bladeMount(q.tube)
+ const paired:Mount['tube']=q?.tube==='fb'?'fbL':'fb'
+ const firstAt=(r:Mount)=>r.fromB?(v.s.tubes[r.tube]?.length??0)-r.offset-(r.count-1)*r.pitch:r.offset
+ const opposite=rows.findIndex(r=>q&&r.tube===paired&&r.count===q.count&&r.pitch===q.pitch
+    &&(r.azimuth??0)===(q.azimuth??0)&&Math.abs(firstAt(r)-firstAt(q))<.01)
+ const choices=doc.design.forkBuild&&!q?.mockup&&(!q?.cargo||firstRow)?[...hosts,...bladePair]:hosts
  const [saving,lock]=useState(false),[reason,explain]=useState(''),[all,setAll]=useState(false)
  const design=useMemo(()=>({...doc.design,g:{...g,bottleDt:false,bottleSt:false},mounts:rows}),[doc.design,rows])
  useEffect(()=>{
@@ -85,10 +98,33 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
  const addRow=(a:Mount,load=false)=>{setAll(false);proposal.current=load?a:undefined;pick(rows.length);change([...rows,a]);select(load?'cargo':'position')}
  const remove=()=>{setAll(false);change(rows.filter((_,j)=>i!==j));pick(Math.max(0,i-1));select('position')}
  const update=(item:Partial<Mount>,k=i)=>{if(item.enabled!==undefined)setAll(false);proposal.current=undefined;change(current=>current.map((a,j)=>j===k?{...a,...item}:a))}
+ const addBlade=()=>{
+    // Place bosses opens with an implicit row. Do not save that default
+    // down-tube row when the first thing the builder adds is a blade row.
+    const item=mountDefault(spareBlade(rows))
+    if(firstRow){change([item]);select('position')}
+    else addRow(item)
+    proposal.current=item
+ }
+ const setHost=(tube:Mount['tube'])=>{
+    const t=mountDefault(tube)
+    if(bladeMount(tube)){
+      if(blade)update({tube})
+      else{
+        update({...t,enabled:q.enabled,count:q.count,pitch:q.pitch,diameter:q.diameter,height:q.height,
+          mockup:false,azimuth:0,load:'bottle',slide:0,rail:0,grams:0})
+        select('position')
+      }
+      return
+    }
+    update({tube,below:t.below,offset:t.offset,fromB:false,azimuth:0})
+ }
  const setRef=(fromB:boolean)=>{
     if(q.fromB===fromB)return
     // Keep the physical group in place when changing end references.
-    const offset=scene.s.tubes[q.tube].length-q.offset-(q.count-1)*q.pitch
+    const tube=scene.s.tubes[q.tube]
+    if(!tube)return
+    const offset=tube.length-q.offset-(q.count-1)*q.pitch
     if(offset<0){v.say('Move the row inside the tube before changing ends.');return}
     update({fromB,offset})
  }
@@ -102,11 +138,12 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
  const canInsert=only||(all&&drafts.length>0)
  const count=only?1:drafts.length
  const save=async(insert=false)=>{
-   if(!current||saving||(insert&&!canInsert))return
+   if(!current||saving||doc.setups?.locked||(insert&&!canInsert))return
    lock(true);explain('')
    try{
      const proposal=insert?await rpc<{patch:{mounts:Mount[]},added:number,reused:number}>('insert_bottle_bosses',{design,...only?{row:i+1}:{}}):undefined
      if(!await v.tryPatch(proposal?.patch??{mounts:rows},true,doc))return
+     if(rows.some(m=>m.enabled&&bladeMount(m.tube)))v.layers({extras:true,fork:true})
      if((bottle||insert||rows.length>v.s.mounts.length)&&rows.some(m=>m.cargo&&m.enabled)){
        v.layers({extras:true,bottles:true})
        if(v.view!=='spatial'){v.setModel('bike');v.setView('side')}
@@ -117,11 +154,12 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
    finally{lock(false)}
  }
  const marker=scene.s.m
+ const spacers=!!(blade&&plan?.spec.tube===q?.tube&&plan.marks.some(m=>(m.shim??0)>.01))
  const gap=plan?.gap,bad=plan?mountRisk(plan,scene.s,target):false
  const limit=railRange(q?.rail),locked=!!doc.setups?.locked
  const source=(key:'bradMount'|'bradBases'|'lezyneHV')=><button type="button" className="source" title={references[key].note} onClick={()=>rpc('openReference',{key}).catch(v.problem)}><ExternalLink size={12}/>{references[key].title}</button>
  const pump=q?.load==='pump'||q?.load==='pockethv'
- return <ModalBox wide cycleTab x={!saving} extra="mountDialog" title="Bottle & cargo layout" tag="Components · Cargo" foot={<>
+ return <ModalBox units wide cycleTab x={!saving} extra="mountDialog" title="Bottle & cargo layout" tag="Components · Cargo" foot={<>
    <span className="minor" aria-live="polite">{error|| (busy?'Checking positions…':locked?'Frame locked · trial edits are discarded':active+' active '+(active===1?'row':'rows')+(held?' · '+held+' on hold':'')+(conflicts?' · '+conflicts+' below gap':''))}</span>
    <div className="grow"/>
    <Button disabled={saving} onClick={v.dismiss}>{locked?'Done':'Cancel'}</Button>
@@ -138,18 +176,25 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
       <Button icon={Plus} onClick={()=>addRow(mountDefault(hosts.find(t=>!rows.some(a=>a.tube===t))??hosts[0]))} disabled={rows.length>=24}>Add row</Button>
       <Button icon={Plus} onClick={()=>addRow(bottleRows(rows,hosts).at(-1)!,true)} disabled={rows.length>=24}>Add bottle</Button>
    </div>
+   {doc.design.forkBuild&&<Button icon={Plus} disabled={rows.length>=24} onClick={addBlade}>Add blade bosses</Button>}
    {q&&<>
      <Switch label="Use this row" value={q.enabled} set={enabled=>update({enabled})}/>
-     <Select aria="Mount tube" value={q.tube} set={tube=>{const t=mountDefault(tube as Mount['tube']);update({tube:t.tube,below:t.below,offset:t.offset,fromB:false})}} options={Array.from(new Set([...hosts,q.tube])).map(t=>[t,shopName(t)])}/>
-     <Segment label="Mount face" value={q.below?'below':'above'} onChange={t=>update({below:t==='below'})} options={q.tube.startsWith('x')?[['above',mountFaces(q,plan)[0]],['below',mountFaces(q,plan)[1]]]:q.tube==='st'?[['below','Forward'],['above','Rearward']]:[['above','Above tube'],['below','Below tube']]}/>
-     <Button icon={Copy} disabled={rows.length>=24} kind="subtle" onClick={()=>addRow({...q,below:!q.below,mockup:q.cargo})}>Copy to opposite face</Button>
-     <Segment label="Fitting settings" value={tab} onChange={select} options={[['position','Placement'],['cargo',q.load&&q.load!=='bottle'?'Load':'Bottle'],['stock','Boss']]}/>
+     <Select aria="Mount tube" value={q.tube} set={tube=>setHost(tube as Mount['tube'])} options={Array.from(new Set([...choices,q.tube])).map(t=>[t,tubeName(t)])}/>
+     {blade?<><NumberBox label="Blade angle" v={q.azimuth??0} set={azimuth=>update({azimuth})} min={-90} max={90} unit="°"/>
+       <small>0° points outboard. Positive angles turn forward, negative angles rearward.</small>
+       {opposite>=0?<Button kind="subtle" icon={ArrowRight} onClick={()=>choose(opposite)}>View matching {paired==='fb'?'right':'left'} row</Button>:
+        <Button icon={Copy} disabled={rows.length>=24} kind="subtle" onClick={()=>addRow({...q,tube:paired})}>Copy to {paired==='fb'?'right':'left'} blade</Button>}
+     </>:<>
+       <Segment label="Mount face" value={q.below?'below':'above'} onChange={t=>update({below:t==='below'})} options={q.tube.startsWith('x')?[['above',mountFaces(q,plan)[0]],['below',mountFaces(q,plan)[1]]]:q.tube==='st'?[['below','Forward'],['above','Rearward']]:[['above','Above tube'],['below','Below tube']]}/>
+       <Button icon={Copy} disabled={rows.length>=24} kind="subtle" onClick={()=>addRow({...q,below:!q.below,mockup:q.cargo})}>Copy to opposite face</Button>
+     </>}
+     <Segment label="Fitting settings" value={tab} onChange={select} options={blade?[['position','Placement'],['stock','Boss']]:[['position','Placement'],['cargo',q.load&&q.load!=='bottle'?'Load':'Bottle'],['stock','Boss']]}/>
      {tab==='position'?<>
        <NumberBox label="Boss count" v={q.count} set={n=>update({count:Math.round(n)})} min={1} max={8} digits={0} unit=""/>
        {q.count>1&&field('pitch','Center spacing',1,1000)}
        <Select aria="Measure boss row from" inline label="From" value={q.fromB?'B':'A'} set={n=>setRef(n==='B')} options={[['A','A · '+names[0]],['B','B · '+names[1]]]}/>
        {field('offset','First center',0,10000,'Measured along the formed tube centerline. Switching ends keeps the row in place.')}
-       <NumberBox label="Trial gap" min={0} max={500} v={target} set={seek} convert={v.prefs.unit} help="Requested gap for the position search. This does not change your design clearance setting."/>
+       {!blade&&<NumberBox label="Trial gap" min={0} max={500} v={target} set={seek} convert={v.prefs.unit} help="Requested gap for the position search. This does not change your design clearance setting."/>}
        {q.tube==='st'&&<Stat label="Post room left" n={marker.postMargin} warn={marker.postMargin<0}/>}
      </>:tab==='cargo'?<>
        {!q.mockup&&<Switch label="Bottle envelope" value={q.cargo} set={cargo=>update({cargo})} sub="Use these bosses for a bottle, pump or accessory."/>}
@@ -170,7 +215,7 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
          {!!limit&&<>
            {source('bradBases')}
            <NumberBox label="Load shift" convert={v.prefs.unit} min={-limit} max={limit} v={q.slide??0} set={slide=>update({slide})} help="Moves only the load. Boss centers stay fixed."/>
-           <Hint>{(q.slide??0)===0?'Centered':compact(Math.abs(q.slide!))+' mm toward '+names[(q.slide??0)>0?1:0]}. Check slots and bolt access. Base outline is approximate.</Hint>
+           <Hint>{(q.slide??0)===0?'Centered':compact(Math.abs(q.slide!))+' '+u+' toward '+names[(q.slide??0)>0?1:0]}. Check slots and bolt access. Base outline is approximate.</Hint>
          </>}
          <NumberBox label={q.load==='brad'?'Payload':'Load weight'} v={q.grams??0} unit="g" min={0} max={100000} set={grams=>update({grams})} help="Counts after insertion. Includes what you enter plus any selected B-RAD hardware. Editing the stock pump size or weight replaces its 93 g estimate."/>
          <Hint>Dashed box includes removal space. Check the actual exit path.</Hint>
@@ -195,13 +240,13 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
    </div>}
    <div className="mountViz">
     <MountFrame scene={scene} selected={i} pick={choose} move={(k,offset)=>update({offset},k)} close={close}/>
-    <button className="mountZoom" onClick={()=>zoom(!close)}><ScanLine size={14}/>{close?'Whole triangle':'Focus row'}</button>
-    <div className="mountStamp"><CircleDot size={14}/> {q?shopName(q.tube)+' · '+face(q,plan):'No rows'}</div>
-    <div className="mountFootnote">Drag a load along its tube · mm</div>
+    <button className="mountZoom" onClick={()=>zoom(!close)}><ScanLine size={14}/>{close?(blade?'Whole blade':'Whole triangle'):'Focus row'}</button>
+    <div className="mountStamp"><CircleDot size={14}/> {q?tubeName(q.tube)+' · '+face(q,plan):'No rows'}</div>
+    <div className="mountFootnote">{blade?'Drag bosses along the blade':'Drag a load along its tube'} · {u}</div>
    </div>
    {q&&<>
     <div className="mountInfo">
-      <div className="mountRow"><MoveHorizontal size={15}/><b>{names[idx]} → first center</b><div className="grow"/><strong>{compact(q.offset)} mm</strong></div>
+      <div className="mountRow"><MoveHorizontal size={15}/><b>{names[idx]} → first center</b><div className="grow"/><strong>{compact(q.offset)} {u}</strong></div>
       <div className="mountBar">
        {trial?.ranges.map(([a,b])=><span key={a} style={{left:a/span*100+'%',width:Math.max((b-a)/span*100,.3)+'%'}}/>)}
        <input aria-label="Move boss row" type="range" min={0} max={span} value={Math.min(span,q.offset)} step={1} onChange={ev=>update({offset:+ev.target.value})}/>
@@ -210,15 +255,17 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
     </div>
     <div className={'mountStatus'+(bad&&q.enabled?' alert':'')}>
       <div>
-        <b>{!q.enabled?'Row disabled':plan?.holds.length?plan.holds[0]:q.tube==='st'&&!q.mockup&&marker.postMargin<0?'Seatpost short by '+fmt(-marker.postMargin)+' mm':gap!=null?(gap<.01?'Contact with ':fmt(gap)+' mm to ')+plan.nearest+(gap<target?' · target '+fmt(target)+' mm':''):'Boss centers only'}</b>
-        <small>{prop?'Teal ranges in mm · '+trial!.ranges.map(([a,b])=>a+'–'+b).join(', '):'No positions found. Check cage lift, bottom offset and available post depth.'}</small>
+        <b>{!q.enabled?'Row disabled':plan?.holds.length?plan.holds[0]:q.tube==='st'&&!q.mockup&&marker.postMargin<0?'Seatpost short by '+fmt(-marker.postMargin)+' '+u:gap!=null?(gap<.01?'Contact with ':fmt(gap)+' '+u+' to ')+plan.nearest+(gap<target?' · target '+fmt(target)+' '+u:''):'Boss centers only'}</b>
+        <small>{prop?'Teal ranges in '+u+' · '+trial!.ranges.map(([a,b])=>compact(a)+'–'+compact(b)).join(', '):blade?'No positions found. Check bends, end cuts and spacing.':'No positions found. Check cage lift, bottom offset and available post depth.'}</small>
       </div>
-      {!q.enabled?<Button onClick={()=>update({enabled:true})}>Enable</Button>:prop&&Math.abs(q.offset-prop.offset)>.01&&<Button disabled={!current} onClick={()=>update({offset:prop.offset})}>Try {prop.offset} mm</Button>}
+      {!q.enabled?<Button onClick={()=>update({enabled:true})}>Enable</Button>:prop&&Math.abs(q.offset-prop.offset)>.01&&<Button disabled={!current} onClick={()=>update({offset:prop.offset})}>Try {compact(prop.offset)} {u}</Button>}
     </div>
-    <table className="table mountTable"><thead><tr><th>{q.mockup?'Proposed':'Boss'}</th><th>From A</th><th>From B</th><th>Wall</th><th>Face</th></tr></thead>
-     <tbody>{(plan?.proposed??plan?.marks)?.map((b,k)=><tr key={k}><td>{i+1}.{b.number}</td><td>{fmt(b.a,2)}</td><td>{fmt(b.b,2)}</td><td>{fmt(b.wall,2)}</td><td>{face(q,plan)}</td></tr>)}</tbody>
+    <table className="table mountTable"><thead><tr><th>{q.mockup?'Proposed':'Boss'}</th><th>{blade?'A · Tip':'From A'}</th><th>{blade?'B · Crown':'From B'}</th><th>Wall</th>{blade&&<th>Spacer</th>}<th>Face</th></tr></thead>
+     <tbody>{(plan?.proposed??plan?.marks)?.map((b,k)=><tr key={k}><td>{i+1}.{b.number}</td><td>{fmt(b.a,2)}</td><td>{fmt(b.b,2)}</td><td>{fmt(b.wall,2)}</td>{blade&&<td>{fmt(b.shim??0,2)}</td>}<td>{face(q,plan)}</td></tr>)}</tbody>
     </table>
-    <small>Side view only. Check cage and bolt depth, steering, suspension motion and removal with the actual parts.</small>
+    {blade?<>{spacers&&<Hint warning>Tapered blade. Spacers in {u} above equal-height bosses level this row. Check plate seating and bolt engagement.</Hint>}
+      <small>Dimensions in {u} from the blade tip and crown along the formed centerline. Check clearance to the tire, rotor and brake hardware.</small></>:
+      <small>Side view only. Check cage and bolt depth, steering, suspension motion and removal with the actual parts.</small>}
    </>}
   </div>
  </div></ModalBox>

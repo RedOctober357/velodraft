@@ -75,7 +75,7 @@ def check_archive(zip_path,scratch):
     assert abs(test['data']['motionTravel']-139.865)<0.01 and test['data']['motionPages']>=5
     assert test['data']['hardwarePoints']==4 and test['data']['stepTriangles']>0
     assert test['data']['fittedEnds']>=7 and test['data']['decal'] is True and test['data']['badge'] is True
-    assert test['data']['manual'] and test['data']['examples']==19 and test['data']['forkPages']>=20 and test['data']['guideKitBytes']>100000
+    assert test['data']['manual'] and test['data']['examples']==20 and test['data']['forkPages']>=20 and test['data']['guideKitBytes']>100000
     history=json.loads((root/'ui'/'releases.json').read_text('utf8'))
     assert test['data']['version']==history[0]['version'] and test['data']['releases']==len(history)
     assert history[0]['version'] in (app/'Changelog.txt').read_text('utf8')

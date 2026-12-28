@@ -1,8 +1,46 @@
 import React from 'react'
-import {MountPlan,Scene,V} from './types'
-import {add,sub,mul,pt,angle,mid,clamp,dist,linePath,off,cos,sin,unit} from './math'
+import {Boss,Mount,MountPlan,Scene,V} from './types'
+import {add,sub,mul,pt,angle,mid,clamp,linePath,off,cos,sin,unit,along} from './math'
 import {BagArtwork} from './BagArtwork'
-import {mountRisk,loadProfile,apparatus} from './mountModel'
+import {mountRisk,loadProfile,apparatus,bladeMount,face} from './mountModel'
+
+// Orthographic side projection of a round boss and its optional spacer.
+// A hole facing straight out of the blade has a circular end face even
+// when its projected depth is zero.
+function BladeBoss({b,q,ink,dark,edit,active}:{b:Boss,q:Mount,ink:boolean,dark:string,edit:boolean,active:boolean}){
+ const r=q.diameter/2,n=b.normal,projection=Math.hypot(n.x,n.y)
+ const height=q.height*projection,shim=(b.shim??0)*projection
+ const end=height+shim,rx=r*Math.abs(n.z),edge=ink?'#38475a':dark
+ return <g data-blade-boss={b.number} transform={'translate('+b.skin.x+' '+b.skin.y+') rotate('+angle(n)+')'} stroke={edge} strokeWidth={1}>
+   {height>0&&<rect x={0} y={-r} width={height} height={r*2} fill={ink?'white':'#8397ae'}/>}
+   {shim>0&&<rect x={height} y={-r} width={shim} height={r*2} fill={ink?'white':'#e7af58'}/>}
+   <ellipse cx={end} rx={rx} ry={r} fill={ink?'white':edit?dark:'#b7c5d2'}/>
+   <ellipse cx={end} rx={rx*.48} ry={r*.48} stroke={ink?edge:'none'} fill={ink||edit?'white':'#34495f'}/>
+   {edit&&<><circle r={Math.max(18,r+3)} fill="transparent" stroke="none"/>
+      <circle r={r+2} fill="none" strokeWidth={active?1.7:1} opacity={active?1:.6}/></>}
+ </g>
+}
+
+// View down from the crown. The two handed blades share the same angle
+// convention: zero faces away from the wheel, positive points forward.
+function Azimuth({q,x,y,scale}:{q:Mount,x:number,y:number,scale:number}){
+ const d=q.tube==='fb'?1:-1,theta=q.azimuth??0
+ const dx=cos(theta)*d,dy=-sin(theta)
+ return <g data-blade-angle={q.tube} transform={'translate('+x+' '+y+') scale('+scale+')'} pointerEvents="none">
+   <rect x={-62} y={-82} width={124} height={164} rx={11} fill="#fffffff0" stroke="#cfdae7"/>
+   <g textAnchor="middle" fontSize={11.5} fill="#4c617a">
+      <text y={-63}>Top view</text>
+      <text y={-45} fontWeight={600}>↑ Forward</text>
+      <text y={54}>Rearward</text>
+      <text y={70} fontWeight={660} fill="#165cb7">{face(q)}</text>
+   </g>
+   <circle cy={4} r={27} fill="#deebf6" stroke="#7992ad" strokeWidth={2}/>
+   <path d={'M0 -30V38 M0 4h'+(d*46)} stroke="#71869f" strokeDasharray="3 3" fill="none"/>
+   <path d={'M0 4L'+dx*39+' '+(4+dy*39)} stroke="#1566cc" strokeWidth={3} fill="none"/>
+   <circle cy={4} r={3.2} fill="#163d68"/>
+   <circle cx={dx*34} cy={4+dy*34} r={5} fill="#1566cc" stroke="#fff" strokeWidth={1.5}/>
+ </g>
+}
 
 export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=false,cargo=true,ink=false}:{plan:MountPlan,ink?:boolean,index?:number,edit?:boolean,active?:boolean,conflict?:boolean,cargo?:boolean}){
  const q=p.spec,e=p.envelope
@@ -15,6 +53,7 @@ export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=fal
  const marks=edit?(p.proposed??p.marks):p.marks
  return <g opacity={q.enabled?1:.38} data-row={index+1}>
    {marks.map((b,j)=>{
+      if(bladeMount(q.tube))return <BladeBoss key={j} b={b} q={q} ink={ink} dark={dark} edit={edit} active={active}/>
       const depth=cargo&&e?Math.max(q.lift,q.height):q.height
       if(ink){
         const half=mul(b.axis,q.diameter/2),step=mul(b.normal,depth)
@@ -44,21 +83,25 @@ export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=fal
 
 export function MountFrame({scene,selected,pick,move,close}:{scene:Scene,selected:number,pick:(i:number)=>void,move:(i:number,offset:number)=>void,close:boolean}){
  const {s,doc}=scene,{p,m,tubes,mounts}=s,g=doc.design.g
- const list=['st','dt','tt','ht','brace',...(doc.design.extraTubes??[]).map(t=>t.id)].filter(id=>tubes[id]&&(id!=='dt'||g.downPresent)&&(id!=='tt'||g.topPresent))
+ const view=mounts[selected],id=view?.spec.tube
+ const blade=!!id&&bladeMount(id)&&!!tubes[id]
+ const hand=blade&&id==='fbL'?-1:1
+ const list=(blade?[id,id==='fb'?'fc':'fcL','fs']:['st','dt','tt','ht','brace',...(doc.design.extraTubes??[]).map(t=>t.id)]).filter(id=>tubes[id]&&(id!=='dt'||g.downPresent)&&(id!=='tt'||g.topPresent))
  const vertices=list.flatMap(id=>[tubes[id].a,tubes[id].b])
  const points=mounts.flatMap((r,i)=>r.envelope&&(r.spec.enabled||i===selected)?[r.envelope.start,add(r.envelope.end,mul(r.envelope.axis,r.spec.extract))]:[])
- const view=mounts[selected]
  const focus=view?[...(view.proposed??view.marks).map(b=>b.skin),...view.envelope?[view.envelope.start,add(view.envelope.end,mul(view.envelope.axis,view.spec.extract))]:[]]:[]
- const ext=close&&focus.length?focus:[...vertices,...points]
+ const ext=close&&focus.length?focus:blade?[p.front,p.crown,...tubes[id].outlines]:[...vertices,...points]
  const minX=Math.min(...ext.map(v=>v.x))-70,maxX=Math.max(...ext.map(v=>v.x))+70
  const minY=Math.min(...ext.map(v=>v.y))-70,maxY=Math.max(...ext.map(v=>v.y))+70
  const w=maxX-minX,h=maxY-minY,midY=(minY+maxY)/2
  const span=Math.max(w,h*1.7,close?485:200),midX=(minX+maxX)/2
+ const project=(v:V)=>pt(midX+hand*(v.x-midX),-v.y)
+ const visible=(r:MountPlan,i:number)=>(r.spec.enabled||i===selected)&&(blade?r.spec.tube===id:!bladeMount(r.spec.tube))
  const top=g.forkType==='suspension'?off(p.front,-cos(g.headAngle)*(g.travel-g.sag),sin(g.headAngle)*(g.travel-g.sag)):p.front
  const tags=mounts.map((r,i)=>{
    const first=(r.proposed??r.marks)[0]
-   if(!first||(!r.spec.enabled&&i!==selected))return null
-   const at=r.envelope?mid(r.envelope.start,r.envelope.end,.34):add(first.skin,mul(first.normal,32))
+   if(!first||!visible(r,i))return null
+   const at=project(blade?off(first.skin,span*.044,span*.019):r.envelope?mid(r.envelope.start,r.envelope.end,.34):add(first.skin,mul(first.normal,32)))
    return {at,i,k:mountRisk(r,s,g.minGap)?'#C04A12':i===selected?'#1266F3':'#487197'}
  })
  const post=add(p.stTop,mul(unit(sub(p.post,p.stTop)),-Math.max(0,m.postInsertion+g.postAllowance)))
@@ -71,7 +114,7 @@ export function MountFrame({scene,selected,pick,move,close}:{scene:Scene,selecte
    const row=mounts[k],q=row.spec,tube=tubes[q.tube]
    if(!tube||!(row.proposed??row.marks).length||!svg||!inverse)return pick(k)
    const base=(row.proposed??row.marks)[0],raw=q.fromB?tube.length-q.offset:q.offset
-   drag.current={k,inverse,down:new DOMPoint(ev.clientX,ev.clientY).matrixTransform(inverse),base:sub(base.skin,mul(base.normal,tube.stations.reduce((best,r)=>Math.abs(r.d-base.a)<Math.abs(best.d-base.a)?r:best).h/2)),delta:raw-base.a,max:Math.max(0,tube.length-q.pitch*(q.count-1)),fromB:q.fromB,tube}
+   drag.current={k,inverse,down:new DOMPoint(ev.clientX,ev.clientY).matrixTransform(inverse),base:along(tube,base.a),delta:raw-base.a,max:Math.max(0,tube.length-q.pitch*(q.count-1)),fromB:q.fromB,tube}
    svg.setPointerCapture(ev.pointerId)
    if(k!==selected)pick(k)
  }
@@ -79,7 +122,7 @@ export function MountFrame({scene,selected,pick,move,close}:{scene:Scene,selecte
    const d=drag.current
    if(!d)return
    const cursor=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(d.inverse)
-   const x=d.base.x+cursor.x-d.down.x,y=d.base.y-cursor.y+d.down.y
+   const x=d.base.x+hand*(cursor.x-d.down.x),y=d.base.y-cursor.y+d.down.y
    const list=d.tube.stations
    let error=Infinity,at=0
    for(let i=1;i<list.length;i++){
@@ -92,15 +135,28 @@ export function MountFrame({scene,selected,pick,move,close}:{scene:Scene,selecte
    move(d.k,clamp(Math.round(d.fromB?d.tube.length-position:position),0,Math.floor(d.max)))
  }
  return <svg aria-label="Mount placement" style={{touchAction:'none'}} onPointerMove={slide} onLostPointerCapture={()=>{drag.current=undefined}} onPointerUp={()=>{drag.current=undefined}} onPointerCancel={()=>{drag.current=undefined}} viewBox={`${midX-span/2} ${-midY-span/3.4} ${span} ${span/1.7}`}>
-  <g transform="scale(1 -1)">
-   {[p.rear,p.front,top].map((v,i)=><circle key={i} cx={v.x} cy={v.y} r={i?g.frontDia/2:g.rearDia/2} fill={i===2?'none':'#edf1f6'} stroke="#B9C5D5" strokeWidth="2.2" strokeDasharray={i===2?'9 6':''}/>)}
+  <g transform={'translate('+(hand===-1?2*midX:0)+' 0) scale('+hand+' -1)'}>
+   {blade?<><circle cx={p.front.x} cy={p.front.y} r={g.frontDia/2} fill="#edf1f6" stroke="#B9C5D5" strokeWidth={2.2}/>
+     <circle cx={p.front.x} cy={p.front.y} r={g.frontAxle/2} fill="white" stroke="#7892ac" strokeWidth={1.8}/></>:
+     [p.rear,p.front,top].map((v,i)=><circle key={i} cx={v.x} cy={v.y} r={i?g.frontDia/2:g.rearDia/2} fill={i===2?'none':'#edf1f6'} stroke="#B9C5D5" strokeWidth="2.2" strokeDasharray={i===2?'9 6':''}/>)}
    {list.map(id=><path key={id} d={linePath(tubes[id].outlines,true)} fill="#E2EAF3" stroke="#7892AC" strokeWidth={2}/>)}
-   {g.bbPresent&&<circle r={doc.design.tubes.bb.h/2} stroke="#65829C" strokeWidth="2" fill="white"/>}
-   <line x1={p.stTop.x} y1={p.stTop.y} x2={post.x} y2={post.y} stroke={m.postMargin<0?'#D8632A':'#557793'} strokeWidth={Math.max(3,g.postDia-4)} opacity=".65"/>
-   <g opacity=".48" pointerEvents="none"><BagArtwork scene={scene} ink={false}/></g>
-   {mounts.map((r,i)=>(r.spec.enabled||i===selected)&&<g key={i} onPointerDown={ev=>start(ev,i)} style={{cursor:'grab'}}><MountDrawing plan={r} index={i} edit active={i===selected} conflict={mountRisk(r,s,g.minGap)}/></g>)}
+   {!blade&&<>
+     {g.bbPresent&&<circle r={doc.design.tubes.bb.h/2} stroke="#65829C" strokeWidth="2" fill="white"/>}
+     <line x1={p.stTop.x} y1={p.stTop.y} x2={post.x} y2={post.y} stroke={m.postMargin<0?'#D8632A':'#557793'} strokeWidth={Math.max(3,g.postDia-4)} opacity=".65"/>
+     <g opacity=".48" pointerEvents="none"><BagArtwork scene={scene} ink={false}/></g>
+   </>}
+   {mounts.map((r,i)=>visible(r,i)&&<g key={i} onPointerDown={ev=>start(ev,i)} style={{cursor:'grab'}}><MountDrawing plan={r} index={i} edit active={i===selected} conflict={mountRisk(r,s,g.minGap)}/></g>)}
   </g>
-  {tags.map(t=>t&&<g key={t.i} transform={`translate(${t.at.x} ${-t.at.y})`} style={{cursor:'grab'}} onPointerDown={ev=>start(ev,t.i)}>
+  {blade&&<>
+    {!close&&[tubes[id].a,tubes[id].b].map((v,j)=>{
+      const at=project(v)
+      return <text key={j} x={at.x+span*.029*hand} y={at.y+span*.009} fontSize={span*.024} fontWeight={620}
+        textAnchor={hand===1?'start':'end'} fill="#425b77">{j?'B · Crown':'A · Tip'}</text>
+    })}
+    <Azimuth q={view.spec} x={midX-span*.39} y={-midY+span*.009} scale={span/440}/>
+  </>}
+  {tags.map(t=>t&&<g key={t.i} transform={`translate(${t.at.x} ${t.at.y})`} style={{cursor:'grab'}} onPointerDown={ev=>start(ev,t.i)}>
+    <circle r={span*.034} fill="transparent"/>
     <circle r={span*.018} fill={t.k} stroke="#fff" strokeWidth="3"/><text textAnchor="middle" y={span*.006} fontWeight="700" fontSize={span*.019} fill="white">{t.i+1}</text>
   </g>)}
  </svg>

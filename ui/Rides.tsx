@@ -167,7 +167,7 @@ export function Rides(){
     if(await v.ride('remove',name,undefined,doc))ask('')
     wait(false)
  }
- return <ModalBox extra="rideDialog" title={mode==='new'?'New riding setup':mode==='rename'?'Rename setup':'Riding setups'} tag={'One frame · '+(1+other.length)+' / 12 setups'} foot={<>
+ return <ModalBox units extra="rideDialog" title={mode==='new'?'New riding setup':mode==='rename'?'Rename setup':'Riding setups'} tag={'One frame · '+(1+other.length)+' / 12 setups'} foot={<>
     {mode==='new'?<span className="rideFoot"><LockKeyhole size={14}/>Locks the shared frame</span>:mode==='manage'?<Button icon={Plus} disabled={busy||other.length>=11} onClick={()=>begin('new')}>New setup</Button>:null}
     <span className="grow"/><Button onClick={v.dismiss}>{mode==='manage'?'Done':'Cancel'}</Button>
     {mode!=='manage'&&<Button kind="primary" disabled={!unique||busy||mode==='new'&&!trial} icon={mode==='new'?CopyPlus:Check} onClick={save}>{mode==='new'?'Create setup':'Rename'}</Button>}

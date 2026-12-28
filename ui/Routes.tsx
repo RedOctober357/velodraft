@@ -111,7 +111,7 @@ export function FittingDialog(){
    v.dismiss()
    await action
  }
- return <ModalBox wide extra="fittingModal" title="Cable guides & ports" tag="Frame fittings  /  Millimeters" foot={<>
+ return <ModalBox units wide extra="fittingModal" title="Cable guides & ports" tag="Frame fittings  /  Millimeters" foot={<>
    <Button icon={FileDown} disabled={prevent||!on.length} onClick={()=>save('all')}>Layout PDF</Button>
    <Button icon={Printer} disabled={prevent||!row||!bandOK(row)} onClick={()=>save('one')}>Selected band</Button>
    <Button icon={Cable} disabled={prevent||!bands.length} onClick={()=>save('dxf')}>Bands DXF</Button>

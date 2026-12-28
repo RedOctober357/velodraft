@@ -19,6 +19,7 @@ import {forkView} from '../fork/drawing'
 import {forkSheets,forkFull} from '../fork/print'
 import {cableSheets} from './cables'
 import {bossSheets} from './mounts'
+import {bagSheets} from './bags'
 import {bridgeSheet} from './bridges'
 import {gapsReport,gapKey,hardware,highlightedGap} from './gaps'
 import {buildSheet,wheelReport} from './spec'
@@ -85,14 +86,14 @@ import {rockerFull,rockerSummary} from '../linkage/platePrint'
 import {plateIssues} from '../linkage/plates'
 import {held,val} from '../linkage/model'
 export const sectionDefaults={
- geometry:true,spec:true,cables:false,fork:true,forkFull:false,pivotBoard:false,moving:true,movingGuides:false,movingFull:false,movingMarks:false,movingWraps:false,rockers:true,rockerFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
+ geometry:true,spec:true,cables:false,bags:false,bagTemplates:false,fork:true,forkFull:false,pivotBoard:false,moving:true,movingGuides:false,movingFull:false,movingMarks:false,movingWraps:false,rockers:true,rockerFull:false,weights:false,wheels:true,fit:true,gaps:true,arms:false,jig:true,cut:true,tracker:true,rear:true,hardware:true,slayer:true,
  hardwareFull:false,stock:false,rack:false,records:true,saws:true,mills:true,cards:false,passes:false,contacts:false,guides:false,wraps:false,strips:false,layouts:false,frame:false
 }
 export type PackKey=keyof typeof sectionDefaults
 export type PackOptions=Partial<Record<PackKey,boolean>>&{scope?:string,byTube?:boolean,longWraps?:boolean}
 export const packDefault={...sectionDefaults,scope:'all',byTube:false,longWraps:false}
 export const setupOnly={...packDefault,rockers:false,moving:false,spec:false,wheels:false,fit:false,gaps:false,tracker:false,rear:false,hardware:false}
-export const allRecords={...packDefault,hardwareFull:true,forkFull:true,pivotBoard:true,movingFull:true,movingMarks:true,movingWraps:true,movingGuides:true,rockerFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
+export const allRecords={...packDefault,bags:true,bagTemplates:true,hardwareFull:true,forkFull:true,pivotBoard:true,movingFull:true,movingMarks:true,movingWraps:true,movingGuides:true,rockerFull:true,weights:true,arms:true,stock:true,rack:true,contacts:true,passes:true,guides:true,wraps:true,strips:true,layouts:true,frame:true}
 export const rockerJob={...setupOnly,geometry:true,tracker:false,fork:false,jig:true,cut:false,saws:false,slayer:false,records:false,mills:false,gaps:true,arms:true,rockers:true,rockerFull:true,moving:true,movingFull:true,movingMarks:true,movingWraps:true}
 export const forkJob={...setupOnly,scope:'fork',geometry:false,byTube:true,tracker:true,jig:false,fork:true,forkFull:true,slayer:false,strips:true,wraps:true,passes:true}
 export const stayJob={...setupOnly,scope:'stays',hardwareFull:true,byTube:true,tracker:true,jig:false,rear:true,hardware:true,layouts:true,strips:true}
@@ -133,6 +134,22 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
     [...pack.spec?[buildSheet(ctx)]:[],...pack.wheels?[wheelReport(ctx)]:[],...pack.fit?[riderReport(ctx)]:[]])
  if(pack.weights)group('Estimated weight',[weightSheet(ctx)])
  if(pack.cables)group('Cable routing',cableSheets(ctx))
+ if(pack.bags||pack.bagTemplates){
+    const mode=pack.bags?(pack.bagTemplates?'both':'maker'):'template'
+    for(const [i,p] of (s.bags??[]).entries()){
+       if(!p.spec.enabled)continue
+       const fork=p.spec.kind==='fork'
+       let side:'left'|'right'|undefined
+       if(scoped&&fork){
+          const left=ids.includes('fbL'),right=ids.includes('fb')
+          if(!left&&!right)continue
+          if(left!==right)side=left?'left':'right'
+          if(side&&p.spec.side!=='both'&&(p.spec.side??'right')!==side)continue
+       }else if(scoped&&!p.ties?.some(t=>ids.includes(t.spec.tube)))continue
+       if(!p.outline.length){issues.push(['HOLD','Bag '+(i+1),'Resolve the bag outline before printing.']);continue}
+       group('Bag '+(i+1)+' · '+(mode==='template'?'Full size':mode==='both'?'Drawings and templates':'Maker drawings'),bagSheets(ctx,i,{mode,bike:true,side,unit:ctx.bagUnit}))
+    }
+ }
  if(doc.design.linkage&&pack.gaps){
     if(!ctx.motion)throw Error('The suspension study must finish before the packet can be prepared.')
     group('Suspension study',motionSheets(ctx,ctx.motion))
@@ -224,6 +241,10 @@ export function makePacket(ctx:Batch,opt:Layout,skip?:ReadonlySet<number>):Sheet
  if(pack.hardware){
     group('Bosses, guides and stay reliefs',[...bossSheets(local),...fittingLayout(local),...reliefRecords(local)])
     series('Bridge placement',ids.filter(id=>id==='cbr'||id==='sbr'),i=>[bridgeSheet(ctx,i)],'bridge')
+ }
+ if(pack.fork&&!pack.hardware&&ids.some(k=>k==='fb'||k==='fbL')){
+    const blades=ids.filter(k=>k==='fb'||k==='fbL')
+    group('Fork blade bosses',bossSheets(scopeContext(ctx,blades)))
  }
  if(pack.slayer&&ctx.slayer){
     group('Stay Slayer · paired setups',ctx.slayer.filter(p=>hasPair(p.pair)).flatMap(p=>{

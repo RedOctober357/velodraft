@@ -5,7 +5,7 @@ import {rpc} from './bridge'
 import {Select,Num,NumberBox,Stat,Button,IconButton,Segment,ModalBox,Switch,Hint,Section,Metric} from './Controls'
 import {WorkHeader,WorkPrint,WorkReveal} from './Stays'
 import {Pattern,Doc,Scene,profile,Setup,activeIds,shortName,tubeLabel} from './types'
-import {fmt,compact,clock,clamp,cos} from './math'
+import {compactU} from './math'
 import {passName,materialToAxis,tipAngle,cutView,sideWord,receive,opposite,angleValue,turnWords,ang,CutView,tiltWords,receiverOffset,stripeWord} from './shop'
 import {HeldEnd,isStay} from './Rim'
 import {Inspection} from './Inspection'
@@ -27,6 +27,7 @@ function SquareEnd({fit:f}:{fit:StayFit}){
  return <article className="squareEnd">
    <div className="hfTitle"><b>{j.end} · {j.end==='A'?'Dropout':'Yoke'} · {jointLabel(f)}</b>
     <span className="grow"/><b className={'hfStatus '+(held?'warning':'')}>{held?'On hold':'Square cut · no hole saw'}</b></div>
+   {v.prefs.unit==='in'&&<small>Joint drawing in mm</small>}
    <SheetPreview sheet={jointSection(f)} className="hfSection"/>
    <div className="hfNav">
     <Metric name={plug?'Plug OD':'Socket ID'} value={j.diameter||'—'} digits={3}/>
@@ -62,8 +63,8 @@ function RefInfo({cut}:{cut:CutView}){
  return <Section name="End details" open={false}>
   {pats.map(p=><React.Fragment key={p.end}>
    <b className="subcap">{p.end} · {receive(p.into)}</b>
-   {!p.issue&&<><Stat label="Longest tip" n={Math.abs(p.lo)} d={2} u={p.lo<0?'mm beyond':'mm in'}/>
-   <Stat label="Shortest point" n={Math.abs(p.hi)} d={2} u={p.hi<0?'mm beyond':'mm in'}/>
+   {!p.issue&&<><Stat label={'Longest tip · '+(p.lo<0?'beyond':'inside')} n={Math.abs(p.lo)} d={2}/>
+   <Stat label={'Shortest point · '+(p.hi<0?'beyond':'inside')} n={Math.abs(p.hi)} d={2}/>
    <Stat label="Depth" n={p.hi-p.lo} d={2}/>
    <Stat label="Wrap length" n={p.width} d={2}/>
    <Stat label="Straight left" n={p.straight-p.hi} d={2}/></>}
@@ -97,6 +98,7 @@ function MillControls({cut}:{cut:CutView}){
 }
 export function Notching(){
  const v=useV(),{notch,setNotch,doc,collapsed}=v
+ const {unit}=v.prefs,length=(n:number)=>compactU(n,unit)
  const [tab,change]=useState('mill'),[wantFull,setFull]=useState(false)
  useEffect(()=>{if(v.sub.startsWith('find-notch/')){change(v.sub.slice(11));v.setSub('')}},[v.sub])
  const all=usePatterns()
@@ -130,7 +132,7 @@ export function Notching(){
      {cut&&['cs','csL','ss','ssL'].includes(id)&&<Button icon={Crosshair} onClick={()=>{v.setStay(id);v.setEnd(cut.selected.end);v.setModal('slayer')}}>Cobra Stay Slayer</Button>}
      {isStay(id)&&<Button icon={Cylinder} onClick={()=>{v.setStay(id);v.setEnd(square[0]?.spec.end||'A');v.setModal('hardwareFit')}}>Hardware fit</Button>}
      {!only&&!!square.length&&<WorkPrint what={'Hardware|'+id} label="Hardware PDF"/>}
-     <div className="tubeinfo"><span>{t.material}</span><b>{compact(a.h)}{a.h!==a.w||a.flatH||a.flatW?' × '+compact(a.w):''} → {compact(b.h)}{b.h!==b.w||b.flatH||b.flatW?' × '+compact(b.w):''} mm</b></div>
+     <div className="tubeinfo"><span>{t.material}</span><b>{length(a.h)}{a.h!==a.w||a.flatH||a.flatW?' × '+length(a.w):''} → {length(b.h)}{b.h!==b.w||b.flatH||b.flatW?' × '+length(b.w):''} {unit}</b></div>
     </Section>
     {cut&&<><SawControls pats={mode||dev?cut.pats:[cut.selected]} show={!mode}/>
     {mode||tab==='inspect'?<MillControls cut={cut}/>:tab==='guide'?<GuideControls cut={cut}/>:<>

@@ -1,6 +1,6 @@
 import React,{useRef,useState,useEffect,type ReactNode} from 'react'
 import {ChevronDown,ChevronRight,Info,X,AlertTriangle,Check,Lock,MoveRight,SlidersHorizontal} from 'lucide-react'
-import {fmt,compact,parseField,mm,clamp} from './math'
+import {fmt,fmtU,compact,compactU,parseLength,parseField,clamp} from './math'
 import {useV} from './studio'
 import {G,Key,NumberKey,Unit,DimKey,Standard,Preset,Choices,series,references} from './types'
 export function Button({children,icon:Icon,kind='',className='',...rest}:{icon?:any,kind?:string}&React.ButtonHTMLAttributes<HTMLButtonElement>){
@@ -54,21 +54,36 @@ export function StandardSelect({category,value,onPick,label,live=false,filter,cu
  {live&&note&&<button type="button" className="source" title={note.note} onClick={()=>{setSub(item!.source!);setModal('sources')}}><Info size={12}/>{note.title}</button>}
  </div>
 }
+export function LengthUnits(){
+ const {prefs,pref}=useV()
+ const set=(unit:Unit)=>{if(unit!==prefs.unit)pref({unit})}
+ return <span className="lengthUnits" role="group" aria-label="Length units" title="Switch display units">
+   <button type="button" aria-label="Millimeters" aria-pressed={prefs.unit==='mm'} onClick={()=>set('mm')} title="Millimeters · remembered on this computer">mm</button>
+   <button type="button" aria-label="Inches" aria-pressed={prefs.unit==='in'} onClick={()=>set('in')} title="Inches · remembered on this computer">in</button>
+ </span>
+}
 type NumProps={label:string,v:number,unit?:string,set:(v:number)=>void,convert?:Unit,digits?:number,step?:number,focus?:boolean,disabled?:boolean,min?:number,max?:number,help?:string,code?:string,auto?:boolean}
-export function NumberBox({label,v,unit='mm',set,convert='mm',digits=2,step,focus,disabled,min=-20000,max=20000,help,code,auto}:NumProps){
+export function NumberBox({label,v,unit='mm',set,convert,digits=2,step,focus,disabled,min=-20000,max=20000,help,code,auto}:NumProps){
  const input=useRef<HTMLInputElement>(null),old=useRef(v)
- const inch=convert==='in'&&unit==='mm'
+ const {say,failure,version,prefs}=useV()
+ const display=convert??prefs.unit
+ const inch=display==='in'&&unit==='mm'
+ const previousUnit=useRef(inch)
+ const parse=(str:string)=>unit==='mm'?parseLength(str,display):parseField(str)
  const factor=inch?25.4:1
  const view=(n:number)=>compact(n/factor,digits+(inch?2:0))
  const [value,change]=useState(view(v)),[bad,invalid]=useState(false)
- const {say,failure,version}=useV()
  useEffect(()=>{if(failure&&document.activeElement!==input.current)change(view(v))},[failure])
- React.useLayoutEffect(()=>{if(document.activeElement!==input.current||v!==old.current){old.current=v;change(view(v));invalid(false)}},[v,convert,digits,version])
+ React.useLayoutEffect(()=>{
+   if(document.activeElement!==input.current||v!==old.current||inch!==previousUnit.current){
+     old.current=v;previousUnit.current=inch;change(view(v));invalid(false)
+   }
+ },[v,inch,digits,version])
  useEffect(()=>{if(focus||auto){input.current?.focus();input.current?.select()}},[focus])
  const apply=(str:string)=>{
    if(!str.trim()||str===view(v)){change(view(v));invalid(false);return}
-   const n=parseField(str)*factor
-   if(!Number.isFinite(n)||n<min||n>max){invalid(true);change(view(v));say(`Check ${label} · enter ${compact(min/factor)} to ${compact(max/factor)}. `,'error');return}
+   const n=parse(str)
+   if(!Number.isFinite(n)||n<min||n>max){invalid(true);change(view(v));say(`Check ${label} · enter ${view(min)} to ${view(max)}${unit?' '+(inch?'in':unit):''}. `,'error');return}
    change(view(n));invalid(false);if(n!==v)set(n)
  }
  return <label className={'numeric'+(disabled?' locked':'')+(bad?' bad':'')} title={help}>
@@ -76,11 +91,11 @@ export function NumberBox({label,v,unit='mm',set,convert='mm',digits=2,step,focu
    <div className="well">{disabled&&<Lock size={11}/>}<input ref={input} type="text" inputMode="decimal" aria-label={label} value={value} readOnly={disabled}
     onFocus={e=>{e.target.select();invalid(false)}} onChange={e=>change(e.target.value)}
     onBlur={e=>apply(e.target.value)} onKeyDown={e=>{
-      if(e.key==='Escape'){change(view(v));e.currentTarget.value=view(v);e.currentTarget.blur();e.stopPropagation()}
+      if(e.key==='Escape'){e.preventDefault();change(view(v));e.currentTarget.value=view(v);e.currentTarget.blur();e.stopPropagation()}
       if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}
       if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!disabled){
        e.preventDefault();const dir=e.key==='ArrowUp'?1:-1
-       const entered=parseField(value)*factor
+       const entered=value===view(v)?v:parse(value)
          const val=(Number.isFinite(entered)?entered:v)+(step??(unit==='°'?.1:unit==='mm'&&inch?.3175:1))*dir*(e.shiftKey?10:e.altKey?.1:1)
        const n=clamp(Math.round(val*1e6)/1e6,min,max);set(n);change(view(n))
       }
@@ -93,13 +108,25 @@ export function Num({k,label,unit,disabled=false,value,...props}:{k:NumberKey,la
  let {g,prefs,geo,focus,setFocus}=useV()
  return <NumberBox v={value??g[k]} label={label} unit={unit} disabled={disabled} convert={prefs.unit} set={n=>{geo({[k]:n});setFocus(undefined)}} focus={focus===k} {...props}/>
 }
+// Convert plain numeric values and grouped physical spans. Keep annotated
+// catalog text and stock identifiers in their original unit.
+function displayValue(value:number|string,u:string,d:number,unit:Unit){
+ if(u==='mm'&&unit==='in'){
+   if(typeof value==='number')return [fmtU(value,'in',d),'in']
+   if(/^[+−-]?\d+(?:\.\d+)?(?:\s*[×/–]\s*[+−-]?\d+(?:\.\d+)?)*$/.test(value))
+      return [value.replace(/\d+(?:\.\d+)?/g,n=>compactU(+n,'in',Math.max(d,n.split('.')[1]?.length??0))),'in']
+   if(value==='—'||value==='Hold')return [value,'in']
+ }
+ return [typeof value==='number'?fmt(value,d):value,u]
+}
 export function Metric({name,value,unit='mm',digits=1,tip,highlight=false,muted=false}:{name:string,value:number|string,unit?:string,digits?:number,tip?:string,highlight?:boolean,muted?:boolean}){
- return <div className={'metric'+(highlight?' highlight':'')+(muted?' muted':'')} title={tip}><span>{name}</span><b>{typeof value==='number'?fmt(value,digits):value}{unit&&<small>{unit}</small>}</b></div>
+ const [text,suffix]=displayValue(value,unit,digits,useV()?.prefs.unit??'mm')
+ return <div className={'metric'+(highlight?' highlight':'')+(muted?' muted':'')} title={tip}><span>{name}</span><b>{text}{suffix&&<small>{suffix}</small>}</b></div>
 }
 export function Stat({label,n,u='mm',warn=false,d=1}:{label:string,n:number|string,u?:string,warn?:boolean,d?:number}){
  const {prefs}=useV()
- const imperial=prefs.unit==='in'&&u==='mm'
- return <div className={'stat'+(warn?' warn':'')}><span>{label}</span><b>{typeof n==='number'?(n===999?'—':fmt(n/(imperial?25.4:1),d+(imperial?2:0))):n}<small>{n===999?'':imperial?'in':u}</small></b></div>
+ const [text,suffix]=displayValue(n,u,d,prefs.unit)
+ return <div className={'stat'+(warn?' warn':'')}><span>{label}</span><b>{n===999?'—':text}<small>{n===999?'':suffix}</small></b></div>
 }
 function cycleDialogTab(e:React.KeyboardEvent<HTMLDivElement>){
  if(e.key!=='Tab')return
@@ -107,16 +134,24 @@ function cycleDialogTab(e:React.KeyboardEvent<HTMLDivElement>){
  const tabs=Array.from(target.querySelectorAll<HTMLElement>('button,input,textarea,select,summary,a[href],[tabindex]'))
    .filter(el=>el.tabIndex>=0&&!el.matches(':disabled')&&el.getClientRects().length>0)
  const first=tabs[0],last=tabs.at(-1)
- if(!first||!last||e.target!==(e.shiftKey?first:last))return
+ if(!first||!last||e.target!==target&&e.target!==(e.shiftKey?first:last))return
  e.preventDefault()
  const next=e.shiftKey?last:first
  next.focus()
 }
-export function ModalBox({title,children,foot,wide=false,small=false,close,x=true,tag,extra='',cycleTab=false}:{title:string,children:ReactNode,foot?:ReactNode,wide?:boolean,small?:boolean,close?:()=>void,x?:boolean,tag?:string,extra?:string,cycleTab?:boolean}){
+export function ModalBox({title,children,foot,wide=false,small=false,close,x=true,tag,extra='',cycleTab=false,units=false}:{title:string,children:ReactNode,foot?:ReactNode,wide?:boolean,small?:boolean,close?:()=>void,x?:boolean,tag?:string,extra?:string,cycleTab?:boolean,units?:boolean}){
  const {dismiss}=useV()
  const done=close??dismiss
- return <div className="scrim" onMouseDown={e=>{if(e.target===e.currentTarget&&x)done()}}><div className={`modal ${wide?'wide':''} ${small?'small':''} ${extra}`} role="dialog" aria-modal="true" aria-label={title} onKeyDown={cycleTab?cycleDialogTab:undefined}>
-  <div className="modalHead"><div>{tag&&<div className="overline">{tag}</div>}<h2>{title}</h2></div>{x&&<IconButton title="Close" icon={X} onClick={done}/>}</div>
+ const modal=useRef<HTMLDivElement>(null)
+ React.useLayoutEffect(()=>{
+    const dialog=modal.current
+    if(!cycleTab||!dialog)return
+    const previous=document.activeElement as HTMLElement|null
+    if(!dialog.contains(previous))dialog.focus({preventScroll:true})
+    return ()=>{if(previous?.isConnected&&dialog.contains(document.activeElement))previous.focus({preventScroll:true})}
+ },[cycleTab])
+ return <div className="scrim" onMouseDown={e=>{if(e.target===e.currentTarget&&x)done()}}><div className={`modal ${wide?'wide':''} ${small?'small':''} ${extra}`} ref={modal} tabIndex={cycleTab?-1:undefined} role="dialog" aria-modal="true" aria-label={title} onKeyDown={cycleTab?cycleDialogTab:undefined}>
+  <div className="modalHead"><div>{tag&&<div className="overline">{tag}</div>}<h2>{title}</h2></div>{units&&<LengthUnits/>}{x&&<IconButton title="Close" icon={X} onClick={done}/>}</div>
   <div className="modalBody">{children}</div>{foot&&<div className="modalFoot">{foot}</div>}
  </div></div>
 }

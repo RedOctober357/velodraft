@@ -227,7 +227,7 @@ export function Canvas(){
    <IconButton icon={Plus} title="Zoom in" onClick={()=>zoom(1.25)}/>
    <div className="rule"/><IconButton icon={Scan} title="Fit drawing (F)" onClick={v.fit}/>
   </div>
-  {isMark?<div className="canvasnote">{toolNames[tool]} · {vertex?'Pick the last point':start?tool==='angle'?'Pick the vertex':'Pick the next point':'Pick a start point'} · Esc to finish</div>:!atDesign||!!doc.design.linkage?<div className="canvasnote">{sim==='unloaded'?'Topped out':sim==='sagged'?'At sag':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmt(m[sim+'BbHeight'])} mm</div>:null}
+  {isMark?<div className="canvasnote">{toolNames[tool]} · {vertex?'Pick the last point':start?tool==='angle'?'Pick the vertex':'Pick the next point':'Pick a start point'} · Esc to finish</div>:!atDesign||!!doc.design.linkage?<div className="canvasnote">{sim==='unloaded'?'Topped out':sim==='sagged'?'At sag':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmtU(m[sim+'BbHeight'],prefs.unit)} {prefs.unit}</div>:null}
  </div>
 }
 

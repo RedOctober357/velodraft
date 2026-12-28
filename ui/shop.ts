@@ -1,8 +1,8 @@
 import {roughLength} from './stockFit'
 import {guideFit,outlineSize,stampLabel,fromBlank} from './endStock'
 import {toolCheck,savedDie} from './tooling'
-import {Bend,Row,Shop,Die,Doc,Scene,Tube,Schedule,V,TubeModel,tubeLabel,profile,GuideOptions,Pattern,Setup} from './types'
-import {fmt,delta,compact,dot,sub,len,pt,perp,xy,unit,mid,clock,along} from './math'
+import {Bend,Row,Shop,Die,Doc,Scene,Tube,Schedule,V,TubeModel,tubeLabel,profile,GuideOptions,Pattern,Setup,Unit} from './types'
+import {fmt,fmtU,delta,compact,compactU,dot,sub,len,pt,perp,xy,unit,mid,clock,along} from './math'
 export const wrap=(a:number)=>((a%360)+360)%360
 export const ang=(a:number,d=1)=>fmt(wrap(Number(fmt(a,d))),d)
 export const plane=(b:Bend)=>wrap(b.roll+(b.angle<0?180:0))
@@ -25,10 +25,10 @@ export function turnWords(turn:number,digits=1){
 export function bendOrder(t:Tube){
  return t.mode==='feed'?t.bends:[...t.bends].sort((a,b)=>a.at-b.at)
 }
-export function dieInfo(shop:Shop,t:Tube,row:Row,m?:TubeModel,run?:Schedule){
+export function dieInfo(shop:Shop,t:Tube,row:Row,m?:TubeModel,run?:Schedule,u:Unit='mm'){
  const bend=m?.forkDies?{die:m.forkDies[row.index]}:bendOrder(t)[row.index]
  const die=bend?.die&&shop.dies.find(d=>d.id===bend.die)
- const warn=bend?.die&&!die?'Die unavailable here':!die?'':toolCheck(die,t,row,m,run,shop.dieClock)
+ const warn=bend?.die&&!die?'Die unavailable here':!die?'':toolCheck(die,t,row,m,run,shop.dieClock,u)
  const use=die&&!warn?die:undefined
  const adjusted=use?row.turn*(1+use.percent/100)+use.comp:row.turn
  const pointer=use?row.mark+use.adjust:row.mark
@@ -66,8 +66,8 @@ export function stayOutline(m:TubeModel,other:TubeModel,project:(v:V)=>V,side=fa
 export const pair=(id:string)=>id.endsWith('L')?id.slice(0,-1):id+'L'
 export const lengthWords=(s:Schedule)=>s.fromTips?'longest tip':'joint datum'
 export const titleCase=(s:string)=>s.slice(0,1).toUpperCase()+s.slice(1)
-export function extension(s:Schedule){
- return [s.lead>s.requestedLead+1e-7?s.from+' lead '+fmt(s.lead,2):'',s.extra>s.requestedExtra+1e-7?s.to+' tail '+fmt(s.extra,2):''].filter(Boolean).join(' · ')
+export function extension(s:Schedule,u:Unit='mm'){
+ return [s.lead>s.requestedLead+1e-7?s.from+' lead '+fmtU(s.lead,u,2):'',s.extra>s.requestedExtra+1e-7?s.to+' tail '+fmtU(s.extra,u,2):''].filter(Boolean).join(' · ')
 }
 export function extendedEnds(s:Schedule){
  return [s.lead>s.requestedLead+1e-7?s.from:'',s.extra>s.requestedExtra+1e-7?s.to:''].filter(Boolean).join(' + ')
@@ -81,8 +81,8 @@ export function blankAlert(s:Schedule){
  if(s.stockWarning)return 'Usable stock is too short for this blank.'
  return ''
 }
-export function markDescription(s:Schedule){
- return 'From '+s.from+' '+lengthWords(s)+(s.lead>0?' + '+compact(s.lead,2)+' mm lead':'')+' toward '+s.to
+export function markDescription(s:Schedule,u:Unit='mm'){
+ return 'From '+s.from+' '+lengthWords(s)+(s.lead>0?' + '+compactU(s.lead,u,2)+' '+u+' lead':'')+' toward '+s.to
 }
 export const dieDefault=savedDie
 
@@ -112,9 +112,9 @@ export function sawSize(p:Pattern,s:Setup){
  if(a.kind==='exact')return cutterSize(a.diameter)
  return p.trial?.diameter?cutterSize(p.trial.diameter):'Profile cut'
 }
-export function sawRange(s:Setup){
+export function sawRange(s:Setup,u:Unit='mm'){
  const a=s.holeSaw
- return a?.kind==='taper'?'Min '+fmt(a.min,2)+' · Max '+fmt(a.max,2)+' mm':''
+ return a?.kind==='taper'?'Min '+fmtU(a.min,u,2)+' · Max '+fmtU(a.max,u,2)+' '+u:''
 }
 export function changedTilt(p:Pattern,s:Setup){
  const t=p.trial
@@ -124,7 +124,7 @@ export function filePeaks(a:number){
  const primary=Math.min(a,360-a),both=[clock(primary),clock(360-primary)]
  return both[0]===both[1]?both[0]:both.join(' and ')
 }
-export function sawNote(p:Pattern,s:Setup,short=false){
+export function sawNote(p:Pattern,s:Setup,short=false,u:Unit='mm'){
  if(p.issue||!s.holeSaw)return ''
  if(s.holeSaw.kind==='profile')return 'No matching round saw. Check the finished contour against the part.'
  if(s.holeSaw.kind!=='taper')return ''
@@ -132,15 +132,15 @@ export function sawNote(p:Pattern,s:Setup,short=false){
  if(!t?.diameter)return (t?.reason||'Use the finished contour.')+' Some handfile cleanup required.'
  const alert=changedTilt(p,s)?'Tilt reverses · '+tiltWords(s).toLowerCase()+'. ':''
  return alert+'Some handfile cleanup required. '+(short?'':'Taper angle and axis adjustment included. ')+
-   'About '+fmt(t.maxFile,2)+' mm along the tube near '+filePeaks(t.fileClock)+'.'
+   'About '+fmtU(t.maxFile,u,2)+' '+u+' along the tube near '+filePeaks(t.fileClock)+'.'
 }
 export function sawLine(pats:Pattern[]){
  const passes=pats.filter(p=>!p.issue).flatMap(p=>p.setups.map((s,i)=>p.end+(p.setups.length>1?i+1:'')+'  '+sawSize(p,s)))
  if(!passes.length)return ''
  return 'Hole saw   '+passes.join('   /   ')+(pats.some(p=>p.setups.some(s=>s.holeSaw?.kind==='taper'))?'   ·   Some handfile cleanup required.':'')
 }
-export function receiverOffset(s:Setup){
- return Math.abs(s.offset)<.005?'Cutter centered':'Cutter '+fmt(Math.abs(s.offset),2)+' mm '+(s.offset>0?'toward you':'away from you')
+export function receiverOffset(s:Setup,u:Unit='mm'){
+ return Math.abs(s.offset)<.005?'Cutter centered':'Cutter '+fmtU(Math.abs(s.offset),u,2)+' '+u+' '+(s.offset>0?'toward you':'away from you')
 }
 // Looking into the cut end, 3 o'clock points toward the operator.
 export function faceCue(n:number){
@@ -153,10 +153,10 @@ export const clockAt=(a:number)=>clock(a)+'  /  '+ang(a)+'°'
 export const tipAngle=(pat:Pattern,s:Setup)=>wrap(s.stripe+(pat.end==='A'?1:-1)*pat.longest)
 export const validBlank=(tube:TubeModel,pats:Pattern[])=>!pats.some(p=>p.issue)&&tube.form_ok
 export const finishedLength=(tube:TubeModel,pats:Pattern[])=>tube.length-pats.reduce((a,p)=>a+(p.issue?0:p.lo),0)
-export function materialToAxis(p:Pattern,s:Setup,reference:'tip'|'joint'='tip'){
+export function materialToAxis(p:Pattern,s:Setup,reference:'tip'|'joint'='tip',u:Unit='mm'){
  const displacement=s.along-(reference==='tip'?p.lo:0)
  if(Math.abs(displacement)<.005)return 'Axis at '+(reference==='tip'?'longest tip':'joint datum')
- return 'Axis '+fmt(Math.abs(displacement),2)+' mm '+(displacement<0?'outside':'inside')+' '+(reference==='tip'?'tip':'datum')
+ return 'Axis '+fmtU(Math.abs(displacement),u,2)+' '+u+' '+(displacement<0?'outside':'inside')+' '+(reference==='tip'?'tip':'datum')
 }
 export const wrapMark=(id:string,paired=false)=>id.startsWith('fb')?paired?'JIG PAIR':'JIG SINGLE':
  paired?'DOUBLE · '+doubleWord(id).toUpperCase():'SINGLE  ·  '+stripeWord(id).toUpperCase()
