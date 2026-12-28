@@ -40,7 +40,7 @@ export type Design={extraTubes?:ExtraTube[],bags?:import('./bagModel').Bag[],for
 export type Style={badgeArt:import('./Decal').Decal|import('./Decal').Photo|null,badgeMode:'off'|'original'|'ink',badgeFace:'front'|'drive'|'left',badgeHeight:number,badgeAt:number,badgeAngle:number,decalArt:import('./Decal').Decal|null,decalMode:'text'|'original'|'ink',decalHeight:number,frame:string,accent:string,fork:string,ink:string,wordmark:string,rim:string,sidewall:string,tire:string,spoke:string,silver:string,post:string,saddle:string,bar:string,tape:string,finish:string,decalOffset:number,decalSize:number,paintTubes:Record<string,string>,surface:string,stripeColor:string,stripeAt:number,stripeWidth:number,stripeType:string,decalAngle:number,decalWidth:number,decalStyle:string,topLabel:string,topSize:number,topAt:number,fadeAt:number}
 export type Mark={id:string,kind:'length'|'h'|'v'|'angle'|'note'|'line'|'circle',a:V,b:V,c?:V,pa?:string,pb?:string,pc?:string,offset:number,text:string,color:string}
 export type Overlay={src:string,x:number,y:number,width:number,height:number,opacity:number,angle:number,visible:boolean}
-export type Drawing={bagAssets?:import('./bagModel').BagAssets,marks:Mark[],overlay:Overlay|null,models?:import('./partModels').PartModel[]}
+export type Drawing={tandem?:import('./tandem/geometry').Config,bagAssets?:import('./bagModel').BagAssets,marks:Mark[],overlay:Overlay|null,models?:import('./partModels').PartModel[]}
 export type RidingSetups={locked:boolean,active:string,saved:{name:string,g:Partial<G>,angle:number,rearSag?:number|null,customFork:boolean,hardware:{choices?:Record<string,string>},weights:Record<string,number>}[]}
 export type Doc={setups?:RidingSetups,format:'velodraft',version:1|2|3|4|5|6|7|8|9|10|11|12|13|14,name:string,revision:string,design:Design,notes:string,style:Style,drawing:Drawing,hardware:{insert?:import('./rearPartsData').RearPart,localParts?:Record<string,import('./rearPartsData').RearPart>,components?:Record<string,import('./customParts').CustomPart>,sourcePost?:string,bike?:string,importVersion?:string|number,dropout?:string,yoke?:string,socket?:{wall:number,depth:number}|null,choices?:Record<string,string>,installed?:Record<string,string>},sourceWarnings:string[]}
 export type Endpoints={a:V,b:V}
@@ -70,7 +70,7 @@ export type Placement={
 }
 export type ScheduleOpt={reverse:boolean,fromTips:boolean,lead:number,extra:number,reserve?:number}
 export type Schedule=ScheduleOpt&{cutLength?:number|null,placement?:Placement|null,dieClock:number,farEndRoll:number,id:string,error?:string,from:'A'|'B',to:'A'|'B',developed:number,chord:number,total:number,trim:number,endTrim:number,remaining:number,rows:Row[],stockWarning:boolean,requestedLead:number,requestedExtra:number,provisional:boolean,tipAFromEdge:number|null,tipBFromEdge:number|null,cropWarning:boolean}
-export type Page='Frame Bags'|'Fork builder'|'Cable routing'|'Suspension'|'Overview'|'Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
+export type Page='Tandem'|'Frame Bags'|'Fork builder'|'Cable routing'|'Suspension'|'Overview'|'Design'|'Stays'|'Notching'|'Fixture'|'Fit'|'Clearance'
 export type Panel='Dropouts'|'Yokes'|'Geometry'|'Tubes'|'Wheels'|'Parts'|'Finish'|'Drawing'|'Library'|'Fit'
 export type ViewMode='bike'|'frame'|'print'
 export type Projection='spatial'|'side'|'rear'|'top'|'fork'|'clearance'|'profile'

@@ -5,7 +5,7 @@ import {NumberKey,G} from './types'
 import {Section,Select,Segment,Hint,Num,Stat,Switch,Button,IconButton,fieldPairs,frontMethods,NumberBox} from './Controls'
 import {compact} from './math'
 export function Geometry(){
- const {doc,g,m,geo,prefs,patch,inspect,setTopic,setId,setModal}=useV()
+ const {doc,g,m,go,geo,prefs,patch,inspect,setTopic,setId,setModal}=useV()
  const locked=!!doc.setups?.locked
  return <>
   {locked&&<Hint>Frame locked. Change wheels, fork or sag to see the new riding geometry. Unlock above the drawing to edit tubing.</Hint>}
@@ -20,6 +20,7 @@ export function Geometry(){
    <Num k="seatLength" label={g.seatMode==='cc'?'Center to center':'Center to top'}/>
    </div></fieldset>
   </Section>
+  <Button icon={ArrowUpRight} onClick={()=>go('Tandem')}>Tandem layout</Button>
   <Section name="Rear triangle">
    <fieldset className="solidLock" disabled={locked}><div className="sectionbody">
    <Select aria="Rear end method" value={g.rearMode} set={rearMode=>geo({rearMode})} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap','Tire gap to seat tube or BB'],['axle','Chainstay + axle to seat']]}/>

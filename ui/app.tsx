@@ -29,6 +29,7 @@ import {Parts} from './Parts'
 import {FrameHardware,GroupPicker,FrameTabs,framePage} from './FrameHardware'
 import {Tubes,TubeTray} from './Tubes'
 import {Geometry} from './Geometry'
+import {Tandem} from './tandem/Tandem'
 import {solveDesign,rpc,errorText} from './bridge'
 import {Ctx,useStudio,useV,Boot,Bundle} from './studio'
 import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select,LengthUnits} from './Controls'
@@ -129,7 +130,7 @@ function Footer(){
  // The document checks exclude local bag edits. A clear applied drawing
  // cannot establish clearance for the current draft.
  const bags=v.page==='Frame Bags'
- const checks=bags?'Applied bike checks ('+count+')':count?count+(count===1?' check to review':' checks to review'):'No conflicts found'
+ const checks=v.page==='Tandem'?'Master bike checks ('+count+')':bags?'Applied bike checks ('+count+')':count?count+(count===1?' check to review':' checks to review'):'No conflicts found'
  const status=v.failure?'Edit rejected · previous geometry kept':bags&&v.bagDirty?'Unapplied bag edits':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'
  return <footer className="status">
   <button aria-label={checks} title={bags?'Checks on the applied bike. Review the bag preview above for draft clearances.':undefined}
@@ -161,7 +162,7 @@ function Workspace(){
  const v=useV(),compact=useCompactRail()
  return <main className={'app workspace'+(compact?' compactRail':'')} data-theme={v.prefs.theme}>
   <Header compact={compact}/><Rail/>
-  <div className="desk" data-panel={v.page}>{v.page==='Frame Bags'?<BagWorkspace/>:v.page==='Fork builder'?<ForkStudio/>:v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
+  <div className="desk" data-panel={v.page}>{v.page==='Tandem'?<Tandem/>:v.page==='Frame Bags'?<BagWorkspace/>:v.page==='Fork builder'?<ForkStudio/>:v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
    <div className="work">{v.page==='Design'&&<RideBar/>}{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.rideRef&&v.compareRide&&v.view!=='spatial'&&v.page==='Design'?<RideTray base={v.rideRef}/>:v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>
