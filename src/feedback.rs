@@ -97,7 +97,7 @@ impl Payload {
                 || !matches!(c.end.as_str(), "A" | "B" | "")
                 || !(25..=1000).contains(&c.scale))
         {
-            return Err("Check the screen details or leave them out.".into());
+            return Err("This screen is unrecognized. Uncheck “Include screen details” and try again. Your note and any screenshot stay attached.".into());
         }
         if self
             .image
