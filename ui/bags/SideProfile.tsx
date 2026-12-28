@@ -36,13 +36,15 @@ export function SideProfile({q,edit,plan,ready,open,update}:InspectorProps){
     if(name==='custom'){if(insert)change(insert.rows,insert.index)}
     else change(name==='uniform'?undefined:profiles[name].map(p=>({...p})),0)
  }
+ const depths=rows.map(r=>(r.front-r.back)*q.width),min=Math.min(...depths),max=Math.max(...depths)
  const length=(mm:number)=>fmtU(mm,unit,digits)+' '+unit
  return <>
    <span className="bagGroupHead">Side profile</span>
    <Segment label="Side profile shape" className="sidePresets" value={shape} onChange={preset}
      options={[['uniform','Uniform'],['taper','Taper'],['lid','Sloped lid'],['custom','Custom']]}/>
    <p className="bagGuide">Drag either edge in Side view. Middle levels also move up and down. Esc cancels a drag.</p>
-   <NumberBox label="Maximum depth" min={10} max={1000} v={q.width} set={width=>update({width})} disabled={dragging}/>
+   <NumberBox label="Nominal depth" min={10} max={1000} v={q.width} set={width=>update({width})} disabled={dragging}/>
+   <p className="bagGuide">Scales the entire profile. Actual depth {length(min)}{max-min>1e-6?' to '+length(max):''}.</p>
    <div className="bagFieldGroup">
      <Select label="Profile level" value={String(i)} set={n=>select(+n)} options={rows.map((r,j)=>[String(j),
        j+1+' · '+(!j?'Bottom':j===last?'Top':length(r.level*box.height)+' up')])}/>

@@ -249,7 +249,7 @@ function Layout({refresh}:{refresh:()=>void}){
    const keys=(e:KeyboardEvent)=>{
      const target=e.target as Element
      if(v.modal||document.querySelector('dialog[open]'))return
-     if(saving)return
+     if(saving||queued){e.preventDefault();e.stopPropagation();return}
      if(e.key==='Escape'&&!target?.closest?.('.numeric')){
         e.stopPropagation();e.preventDefault()
         if(discard)keep()
@@ -301,7 +301,7 @@ function Layout({refresh}:{refresh:()=>void}){
    if(queued.rows!==rows||queued.mounts!==mounts||queued.assets!==assets||!accept){queue(undefined);return}
    if(ready){queue(undefined);void save()}
  },[queued,rows,mounts,assets,accept,discard,ready])
- const info=issue?'Check shape':!ready?'Checking fit…':active+' active '+(active===1?'bag':'bags')
+ const info=saving||queued?'Applying bags…':issue?'Check shape':!ready?'Checking fit…':active+' active '+(active===1?'bag':'bags')
  const openDraft=()=>{edit.pick(open);go('Shape');orient(panelView(rows[open]))}
  const review=()=>{
    const next=checks.find(i=>i>index)??checks[0]
@@ -341,7 +341,7 @@ function Layout({refresh}:{refresh:()=>void}){
  const weight=enabled.reduce((a,p)=>a+mass(p),0)
  const totals=ready&&enabled.length?volume(total)+' L'+(weight?' · '+Math.round(weight)+' g'+(enabled.some(p=>!mass(p))?' known':''):''):''
  const cargo=()=>{v.inspect('Parts');v.setTopic('Cargo')}
- return <section className="bagDialog" ref={page} aria-label="Frame Bags" tabIndex={-1}>
+ return <section className="bagDialog" ref={page} aria-label="Frame Bags" tabIndex={-1} inert={saving||!!queued} aria-busy={saving||!!queued}>
    <header className="bagPageHead">
      <h2>Frame Bags</h2>
      <LengthUnits/>
@@ -426,7 +426,7 @@ function Layout({refresh}:{refresh:()=>void}){
       {changedMounts&&<span className="bagMountChange">Boss layout changed</span>}
       <div className="grow"/>
       <Button onClick={close} disabled={saving}>Cancel</Button>
-      <Button kind="primary" icon={Check} disabled={!accept||!!queued} onClick={save}>Apply bags</Button>
+      <Button kind="primary" icon={Check} disabled={!accept||!!queued} onClick={save}>{saving||queued?'Applying…':'Apply bags'}</Button>
     </>}
    </div>
  </section>

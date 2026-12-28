@@ -201,8 +201,14 @@ export function BagCanvas(props:Props){
        hover(snapPoint(pos,true));return
     }
     const hit=snapPoint(add(d.origin,delta),d.type==='handle'||e.altKey,j)
-    hover(hit)
-    if(d.type==='point')update({points:editPoint(d.a,j,coord(hit.local),d.mirror)},undefined,d.tag)
+    if(d.type==='point'){
+       const points=editPoint(d.a,j,coord(hit.local),d.mirror)
+       if(d.mirror&&points[j].x!==coord(hit.local).x){
+          const local=toV(points[j])
+          hover({local,at:project(local),name:d.a[j].x===0?'On stem axis':'Linked corners stay apart'})
+       }else hover(hit)
+       update({points},undefined,d.tag)
+    }else hover(hit)
     if(d.type==='handle'){
        const k=d.handle,c=d.a[j].curve!.slice() as NonNullable<BagPoint['curve']>
        const v=coord(sub(hit.local,toV(d.a[k?after(d.a,j):j])))

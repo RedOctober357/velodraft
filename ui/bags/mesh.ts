@@ -11,6 +11,7 @@ import {pipingInset} from './piping'
 import {profileMesh} from './profileMesh'
 import {ties,type Tie} from './mounts'
 import {run} from './zipper'
+import {laceRoute,wrapArc} from './lacing'
 type Move=(p:V)=>V
 export const world=(o:BagPose,p:V,z:number)=>add(add(o.origin,mul(o.u,p.x)),add(mul(o.v,p.y),mul(o.n,z)))
 type UV=[number,number]
@@ -185,14 +186,12 @@ function fasteners(shell:Shell,scene:Scene,p:BagPlan,o:BagPose,move:Move){
       pin(base,t.at,2.6,a.color)
       continue
    }
-   const arc:V[]=[]
-   for(let k=0;k<=12;k++)arc.push(sub(t.hub,add(mul(across,(t.span/2+1)*cos(15*k)),mul(t.normal,(t.radius+1)*sin(15*k)))))
    if(a.kind==='lace'){
-     const next=list[i+1]?.row===t.row?list[i+1]:t
-     const cord=[at(-1),...arc,next.at]
+     const cord=laceRoute(t,list[i+1])
      for(let k=1;k<cord.length;k++)pin(cord[k-1],cord[k],a.width*.5,a.color,8)
      pin(sub(t.at,mul(t.normal,2)),add(t.at,mul(t.normal,2)),a.width*.82,'#96a4ac',10)
    }else{
+     const arc=wrapArc(t,across)
      web([at(-1),...arc,at(1)],t.axis,a.width,2,a.color)
      const buckle=mid(arc.at(-1)!,at(1),.7)
      pin(add(buckle,mul(t.axis,-a.width*.56)),add(buckle,mul(t.axis,a.width*.56)),a.kind==='webbing'?3.4:1.6,'#8896a0',8)

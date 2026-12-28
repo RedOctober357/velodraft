@@ -107,16 +107,16 @@ export function Attachments({edit,moveTogether,scene,i,q,update,mounts,setMounts
        onClick={()=>replace([...rows,placement?.at!=null?{...pending,at:placement.at}:pending],rows.length)}>Add</Button>
    </div>
    {bar&&next==='lace'&&<div className="bagFieldGroup">
-     <NumberBox label="New loops" unit="" v={laceCount} min={2} max={32} digits={0} set={setCount}/>
+     <NumberBox label="New loops" unit="" v={laceCount} min={2} max={32} digits={0} set={n=>setCount(clamp(Math.round(n),2,32))}/>
      <NumberBox label="New spacing" v={laceSpacing} min={3} max={1000} set={setSpacing} {...mm}/>
    </div>}
    {placement?.warning&&<div role="status"><Hint warning>{placement.warning}</Hint></div>}
    {rows.length>=32?<Hint>All 32 groups are in use. Remove or combine a group to add another.</Hint>:
      whichSide&&<p className="bagGuide">Next on the rider’s {whichSide}. Check the actual controls before fitting.</p>}
-   {a&&!hard&&<p className="bagGuide">Drag the dots on the {bar?'front view':fork?'fork panel':'side view'}, or click the dashed line to move the selected {a.count>1?'group':'strap'}.</p>}
+   {a&&!hard&&<p className="bagGuide">Drag the dots on the {bar?'front view':fork?'fork panel':'side view'}, or click the dashed line to move {a.count>1?(edit.group||a.kind==='lace'?'the selected group':'its first strap'):'the selected strap'}.</p>}
    {a&&!hard&&a.count>1&&a.kind!=='lace'&&<Segment label="Move attachment" value={edit.group?'group':'single'}
       options={[[ 'single','One strap'],['group','Whole group']]} onChange={k=>moveTogether(k==='group')}/>}
-   {a&&!hard&&a.count>1&&a.kind!=='lace'&&!edit.group&&<p className="bagGuide">{rows.length>30?'If there’s no space to split a group, move the whole group.':'Dragging one strap makes it independent. Hold Ctrl to move the group.'}</p>}
+   {a&&!hard&&a.count>1&&a.kind!=='lace'&&!edit.group&&<p className="bagGuide">{rows.length>30?'Near the 32-group limit. If a strap can’t split out, choose Whole group or hold Ctrl to drag.':'Dragging one strap makes it independent. Hold Ctrl to move the group.'}</p>}
    {a?.kind==='lace'&&<p className="bagGuide">Drag any loop to move the whole lacing run.</p>}
    {!!rows.length&&<div className="bagAttachAdd">
      <Select aria="Attachment group" value={String(index)} set={v=>{reset();choose(+v)}} options={rows.map((t,j)=>[String(j),(j+1)+' · '+label(t.tube)+' · '+t.count+' × '+fastening[t.kind]] as const)}/>

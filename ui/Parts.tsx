@@ -29,8 +29,9 @@ export function PartWarnings({areas}:{areas:string[]}){
  return <>{v.s.issues.filter(i=>areas.includes(i.area)).map((i,k)=><Hint key={k} warning>{i.text}</Hint>)}</>
 }
 export function Quick({k,values,suffix=''}:{k:NumberKey,values:number[],suffix?:string}){
- const {g,geo}=useV()
- return <div className="quickValues">{values.map(value=><button key={value} className={g[k]===value?'active':''} onClick={()=>geo({[k]:value})}>{value}{suffix}</button>)}</div>
+ const {g,geo,prefs}=useV()
+ const metric=prefs.unit==='in'&&!suffix&&['crank','barWidth','frontRotor','rearRotor','chainLine'].includes(k)
+ return <div className="quickValues">{metric&&<small className="minor" style={{alignSelf:'center'}}>mm</small>}{values.map(value=><button key={value} className={g[k]===value?'active':''} onClick={()=>geo({[k]:value})}>{value}{suffix}</button>)}</div>
 }
 import {seatStyles,planPath} from './saddleShape'
 export function SaddleControls(){

@@ -97,6 +97,7 @@ for(const spec of [{...custom,enabled:false},{...custom,attachments:[]},{...cust
   assert.ok(barPlacement(drop,roll,{},right,wrap(),[{...other,spec}]).at<0)
 }
 blocked(barPlacement(drop,roll,{},[],lace),/single wrap/)
+for(const count of [0,2.5,33,NaN])blocked(barPlacement(flat,roll,{},[],{...lace,count}),/whole number/)
 const a=barPlacement(flat,roll,{},[],lace)
 const b=barPlacement(flat,roll,{},[{...lace,at:a.at}],lace)
 assert.notEqual(a.at,null)

@@ -207,6 +207,9 @@ export function editPoint(a:BagPoint[],i:number,patch:Partial<BagPoint>,mirror=f
  if(mirror){
     const j=partner(a,i)
     if(j>=0){
+       // A linked pair cannot occupy the stem together or swap the winding.
+       // Keep the independent Y edit. A single center point stays on axis.
+       if(j!==i&&Math.sign(a[i].x)*points[i].x<.001)points[i].x=a[i].x
        const {x,y,r}=points[i]
        points[j]={...points[j],x:j===i?0:-x,y,r}
        if('curve' in patch){

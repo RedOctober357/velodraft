@@ -12,6 +12,12 @@ type Gesture={item:Handle,grab:V,id:number,at:number,whole:boolean,host:SVGGElem
 type Props={scene:Scene,plan:BagPlan,q:Bag,face:Face,project:(p:V)=>V,point:(e:React.PointerEvent)=>V,edit:AttachmentEdit,update:Update,units:Unit,digits:number}
 export const attachmentRows=(q:Bag,plan?:BagPlan)=>q.attachments??[...new Map((plan?.ties??[]).map(t=>[t.row,t.spec])).values()]
 
+// A solved station may have more precision than the drag increment.
+// Returning to it must leave the original row and spacing untouched.
+export function dragStation(original:number,station:number,lo:number,hi:number){
+ return Math.abs(station-original)<1e-6?original:clamp(Math.round(station*10)/10,lo,hi)
+}
+
 // Extract just the moved strap from a repeated group. Preserve the spacing,
 // width, offsets and order of every other strap. Linked lacing moves as one.
 export function placedRows(rows:Attachment[],row:number,member:number,at:number,whole:boolean){
@@ -61,7 +67,7 @@ export function AttachmentHandles({scene,plan,q,face,project,point,edit,update,u
    const lo=path.min+(g.whole?member*a.pitch:0),hi=path.max-(g.whole?(a.count-member-1)*a.pitch:0)
    if(hi<lo)return
    const station=path.station(sub(point(e),g.grab),g.at)
-   g.at=clamp(Math.round(station*10)/10,lo,hi)
+   g.at=dragStation(tie.station,station,lo,hi)
    set({item:g.item,at:g.at,whole:g.whole})
  }
  const begin=(e:React.PointerEvent<SVGGElement>,item:Handle,direct=false)=>{
@@ -71,8 +77,8 @@ export function AttachmentHandles({scene,plan,q,face,project,point,edit,update,u
    e.stopPropagation();e.preventDefault()
    e.currentTarget.ownerSVGElement?.focus({preventScroll:true})
    const whole=edit.group||tie.spec.kind==='lace'||e.ctrlKey||e.metaKey
-   if(!whole&&rows.length+Number(member>0)+Number(member+1<tie.spec.count)>32)return
    edit.select(row)
+   if(!whole&&rows.length+Number(member>0)+Number(member+1<tie.spec.count)>32)return
    const grab=direct?pt(0,0):sub(point(e),path.point(tie.station))
    gesture.current={item,grab,at:tie.station,whole,id:e.pointerId,host:e.currentTarget}
    e.currentTarget.setPointerCapture(e.pointerId)

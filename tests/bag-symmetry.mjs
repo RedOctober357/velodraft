@@ -5,10 +5,10 @@ import {resolve} from 'node:path'
 import {build} from 'esbuild'
 const out=await build({stdin:{contents:[
  'export {copyHalf} from "./ui/bags/symmetry"',
- 'export {curveAt,preset,symmetric} from "./ui/bags/panelMath"',
+ 'export {curveAt,editPoint,preset,symmetric} from "./ui/bags/panelMath"',
  'export {pointEditor} from "./ui/bags/points"'
 ].join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'})
-const {copyHalf,curveAt,preset,symmetric,pointEditor}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].contents).toString('base64'))
+const {copyHalf,curveAt,editPoint,preset,symmetric,pointEditor}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].contents).toString('base64'))
 const call=(cmd,args)=>{
  const bin=resolve(process.env.VELODRAFT_TEST_ENGINE||'target/debug/engine.exe')
  const {value,error}=JSON.parse(execFileSync(bin,[],{input:JSON.stringify({cmd,args})+'\n',windowsHide:true,maxBuffer:64*1024*1024}))
@@ -28,6 +28,17 @@ const check=(q,axis,side)=>{
  return result.points
 }
 const p=(x,y,r)=>r?{x,y,r}:{x,y}
+const linkedBox=[p(-100,-120),p(100,-120),p(100,30),p(-100,30)]
+for(const [index,x] of [[0,0],[0,200],[1,-80],[1,.0001]]){
+ const result=editPoint(linkedBox,index,{x,y:-115},true)
+ assert.ok(symmetric(result))
+ assert.deepEqual(result.slice(0,2).map(v=>p(v.x,v.y)),[p(-100,-115),p(100,-115)])
+ assert.ok(solve({...preset('handlebar'),points:result}).area>0)
+}
+assert.equal(editPoint(linkedBox,0,{x:5},false)[0].x,5)
+assert.equal(editPoint(linkedBox,0,{x:-65},true)[1].x,65)
+const central=[p(-100,-100),p(100,-100),p(0,50)]
+assert.equal(editPoint(central,2,{x:50},true)[2].x,0)
 const rounded=bag([p(10,20,7),p(110,20,5),p(110,120,9),p(10,120,4)])
 const radii=points=>points.slice().sort((a,b)=>a.y-b.y||a.x-b.x).map(p=>p.r)
 assert.deepEqual(radii(check(rounded,'x','left')),[7,7,4,4])

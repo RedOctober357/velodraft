@@ -39,6 +39,7 @@ export function barPlacement(g:G,q:Bag,plan:BagPlan|undefined,rows:readonly Atta
  const clamp=g.stemFace/2,grip=g.barWidth/2-g.gripWidth
  const outer=flat?grip-34:Math.min(grip,g.barWidth*.35)
  const {count,pitch,width}=pending,reach=(count-1)*pitch/2
+ if(!Number.isInteger(count)||count<1||count>32)return stop('Use a whole number of positions from 1 to 32.')
  // One lacing run occupies the entire space from the first loop to the
  // last one. Fitting individual cords into gaps weaves groups together.
  const linked=pending.kind==='lace',half=width/2+(linked?reach:0)

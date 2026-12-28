@@ -5,6 +5,7 @@ import {bagDetail,bagName,trim,binding,pull} from './scene/bags'
 import {sidePath} from './saddleShape'
 import {stemShape} from './stemShape'
 import {run} from './bags/zipper'
+import {laceRoute} from './bags/lacing'
 import {bounds,defaultFinish,dataUrl,surface,useBagTextures,visiblePiping} from './bags/finish'
 import {drawnBag,type BagPose,type BagPlan} from './bagModel'
 
@@ -18,7 +19,7 @@ function TieArt({plan,pose,ink,side=false}:{plan:BagPlan,pose:BagPose,ink:boolea
    const host=at(sub(t.hub,mul(t.normal,t.radius+1))),tab=at(t.at)
    const skin=at(t.skin),next=list[i+1],tip=next?.row===t.row?next:undefined
    const color=ink?'#38475a':a.color,width=hard?5:a.width
-   const path=hard?[skin,tab]:lace&&tip?[host,tab,at(tip.hub)]:[host,tab]
+   const path=hard?[skin,tab]:lace?laceRoute(t,tip).map(at):[host,tab]
    const w=ink?width+1.5:width
    const buckle=mid(host,tab,.72)
    const k=mul(unit(perp(sub(tab,host))),w*.5)
@@ -66,7 +67,7 @@ export function BagRollFront({scene,plan}:{scene:Scene,plan:BagPlan}){
         const hub=(point:V)=>pt(-point.z,point.y-scene.s.p.bar.y+q.offset)
         const tab=hub(t.at)
         return <g key={j} data-roll-lacing="" stroke={t.spec.color} fill="none" strokeLinecap="round">
-          <path d={linePath([hub(t.hub),tab,...n?.row===t.row?[hub(n.hub)]:[]])} strokeWidth={t.spec.width}/>
+          <path d={linePath(laceRoute(t,n).map(hub))} strokeWidth={t.spec.width}/>
           <circle cx={tab.x} cy={tab.y} r={Math.max(2.5,t.spec.width*.85)} fill="#aebcc1" strokeWidth={1.3}/>
         </g>
       }

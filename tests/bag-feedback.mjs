@@ -35,6 +35,11 @@ async function compact(scope,name){
  await p.setViewportSize({width:390,height:790})
  const header=scope.locator(':scope > header')
  assert.ok(await header.evaluate(h=>h.scrollWidth<=h.clientWidth+1),name+' header overflow')
+ const button=btn('Feedback',scope===bag?p.locator('.status'):scope)
+ assert.ok(await button.evaluate(n=>{
+    const r=n.getBoundingClientRect()
+    return r.width>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight
+ }),name+' feedback must be fully on screen before clicking')
  await ui.shot(name+'-small')
  await start(scope)
  assert.ok(await feedback.locator('.fbSnipBar').evaluate(el=>[el,...el.querySelectorAll('button')].every(n=>{

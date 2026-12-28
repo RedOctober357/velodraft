@@ -34,7 +34,7 @@ export function BagPlacement({q,update,u}:Pick<Fields,'q'|'update'|'u'>){
      <p className="bagGuide">{q.side==='left'?'Left panel · forward is left.':q.side==='both'?'Right panel shown. The left side mirrors it.':'Right panel · forward is right.'} Positive angles turn the outside face forward. Check the installed angle in 3D.</p>
    </>}
    <NumberBox label={q.kind==='fork'?'Blade gap':q.kind==='handlebar'?'Forward gap':'Snap gap'} min={0} max={200} convert={u} v={q.gap} set={gap=>update({gap})}/>
-   {q.kind==='handlebar'&&<p className="bagGuide">Forward gap is the stand-off from the front of the bar to the back of the bag. Check it in Side or 3D.</p>}
+   {q.kind==='handlebar'&&<p className="bagGuide">{q.sideProfile?'Forward gap is measured from the front of the bar to the dashed rear line. Rear inset adds clearance at each level.':'Forward gap is the stand-off from the front of the bar to the back of the bag. Check it in Side or 3D.'}</p>}
  </>
 }
 function Metadata({q,update}:Pick<Fields,'q'|'update'>){
@@ -63,7 +63,7 @@ export function Dimensions(props:Fields&{mirror:boolean}){
  return <>
   {drawnBag(q)?<>
      <span className="bagGroupHead">Panel depth &amp; position</span>
-     {field('width',q.kind==='handlebar'?'Forward depth':'Thickness',10,1000)}
+     {field('width',q.kind==='handlebar'?q.sideProfile?'Nominal depth':'Forward depth':'Thickness',10,1000)}
      <BagPlacement q={q} update={update} u={u}/>
      {points.length>=3&&<div className="bagFieldGroup">
         <span className="bagGroupHead">Scale outline</span>
@@ -233,7 +233,7 @@ export function Shape(props:ShapeProps){
     </>}
     {q.kind==='handlebar'&&<>
        <Switch label="Snap to axes" value={snap} set={setSnap} sub="Align with the stem or a neighboring corner. Hold Alt to place freely."/>
-       {mirror?<Switch label="Keep symmetry" value={true} set={()=>update({},{mirror:false})} sub="Paired corners and handles move together."/>:
+       {mirror?<Switch label="Keep symmetry" value={true} set={()=>update({},{mirror:false})} sub="Linked corners stay on their own side of the stem. Turn off to cross the center."/>:
          <div className="bagMirror">
            <div className="bagGroupHead">Mirror across stem</div>
            <div>

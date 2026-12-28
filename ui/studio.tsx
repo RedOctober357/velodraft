@@ -18,7 +18,8 @@ export function useStudio(state:Boot,first:Bundle){
  const bagExit=useRef<((event:'close'|'drop'|'leave'|'save',resume?:()=>void)=>boolean)|undefined>(undefined)
  // Frame Bags owns a local layout until it is applied. Hold a navigation
  // intent so an open panel, local attachments or staged bosses cannot be lost.
- const guard=(job:()=>void)=>{if(!bagExit.current?.('leave',job))job()}
+ const pendingVisit=useRef(0)
+ const guard=(job:()=>void)=>{pendingVisit.current++;if(!bagExit.current?.('leave',job))job()}
  const ref=useRef(data),saved=useRef(first.doc),before=useRef<Scene[]>([]),after=useRef<Scene[]>([]),queue=useRef(Promise.resolve())
  const [page,setPage]=useState<Page>('Design'),[panel,setPanel]=useState<Panel>('Geometry'),[topic,setTopic]=useState('Cockpit')
  const [id,setId]=useState('tt'),[stay,setStay]=useState('cs'),[notch,setNotch]=useState('tt'),[end,setEnd]=useState<'A'|'B'>('A')
@@ -152,8 +153,21 @@ export function useStudio(state:Boot,first:Bundle){
     if(where==='Fit'){setPanel('Fit');setLoaded(undefined);setModel('bike');setView('side');setCollapsed(false)}
     else if(where==='Design'&&panel==='Fit')setPanel('Geometry')
  }
- const finishBags=()=>{bagExit.current=undefined;switchPage(bagReturn.current)}
- const go=(where:Page)=>where==='Frame Bags'?switchPage(where):guard(()=>switchPage(where))
+ const finishBags=()=>{
+    bagExit.current=undefined;switchPage(bagReturn.current)
+    if(bagReturn.current==='Design')requestAnimationFrame(()=>{
+       if(document.activeElement===document.body)document.getElementById('design-svg')?.focus({preventScroll:true})
+    })
+ }
+ const go=(where:Page)=>{
+    if(where!=='Frame Bags')return guard(()=>switchPage(where))
+    if(page===where){setModal(undefined);return}
+    // Finish any dimension edit before the bag workspace pins its source
+    // document. A later navigation still wins while the solver is busy.
+    flushField()
+    const token=++pendingVisit.current
+    void action(()=>{if(token===pendingVisit.current)switchPage(where)})
+ }
  const inspect=(which:Panel)=>guard(()=>{if(page!=='Design')switchPage('Design');if(which==='Finish')setView('side');if(which==='Drawing'){setLoaded(undefined);setView('side')}setPanel(which);setCollapsed(false);setTool('select')})
  const pick=(part:string)=>{
     if(ref.current.doc.design.forkBuild&&['fork','fb','fbL','fs','fc','fcL'].includes(part)){go('Fork builder');return}
