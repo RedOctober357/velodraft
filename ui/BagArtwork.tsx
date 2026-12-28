@@ -1,9 +1,117 @@
 import React from 'react'
 import type {Scene,V} from './types'
-import {add,sub,off,mul,perp,mid,linePath,polar,shade} from './math'
+import {add,sub,off,mul,perp,mid,linePath,polar,shade,pt,xy,dot,unit} from './math'
 import {bagDetail,bagName,trim,binding,pull} from './scene/bags'
 import {sidePath} from './saddleShape'
 import {stemShape} from './stemShape'
+import {run} from './bags/zipper'
+import {bounds,defaultFinish,dataUrl,surface,useBagTextures} from './bags/finish'
+import {drawnBag,type BagPose,type BagPlan} from './bagModel'
+
+// Local projection for both the editing face and the installed elevation.
+function TieArt({plan,pose,ink,side=false}:{plan:BagPlan,pose:BagPose,ink:boolean,side?:boolean}){
+ const at=(point:V)=>side?xy(point):pt(dot(sub(point,pose.origin),pose.u),dot(sub(point,pose.origin),pose.v))
+ const list=plan.ties?.filter(t=>t.side===pose.side)??[]
+ return <g data-bag-fixings="" fill="none" strokeLinejoin="round">
+ {list.map((t,i)=>{
+   const a=t.spec,hard=a.kind==='bolts'||a.kind==='cage',lace=a.kind==='lace'
+   const host=at(sub(t.hub,mul(t.normal,t.radius+1))),tab=at(t.at)
+   const skin=at(t.skin),next=list[i+1],tip=next?.row===t.row?next:undefined
+   const color=ink?'#38475a':a.color,width=hard?5:a.width
+   const path=hard?[skin,tab]:lace&&tip?[host,tab,at(tip.hub)]:[host,tab]
+   const w=ink?width+1.5:width
+   const buckle=mid(host,tab,.72)
+   const k=mul(unit(perp(sub(tab,host))),w*.5)
+   const showTab=!side&&plan.spec.kind==='handlebar'&&!hard&&!lace
+   const end=tip&&at(tip.skin)
+   return <g key={i} stroke={color} data-fastener={a.kind}>
+     {showTab&&<g>
+       <rect x={tab.x-width/2} y={tab.y-17} width={width} height={34} rx={2} stroke={ink?color:'#192531'} fill={ink?'white':color}/>
+       <rect x={tab.x-width/2-2} y={tab.y-6} width={width+4} height={12} rx={2.5} stroke={ink?color:'#adbdc6'} strokeWidth={2}/>
+     </g>}
+     {hard&&end&&<path d={linePath([skin,end])} strokeWidth={side?6:Math.min(80,a.width)} strokeLinecap="round" opacity={ink?.3:.8}/>}
+     <path d={linePath(path)} strokeWidth={w} strokeLinecap={lace?'round':'butt'}/>
+     {ink&&width>2&&<path d={linePath(path)} stroke="white" strokeWidth={width-1}/>}
+     {showTab?null:hard?<circle cx={skin.x} cy={skin.y} r={4} fill={ink?'white':'#c3cbd0'} strokeWidth={1.6}/>:
+       lace?<circle cx={tab.x} cy={tab.y} r={Math.max(2.5,width*.85)} fill={ink?'white':'#95acac'} strokeWidth={1.4}/>:
+       <path d={linePath([sub(buckle,k),add(buckle,k)])} stroke={ink?color:'#8999a6'} strokeWidth={a.kind==='webbing'?6:2}/>}
+   </g>
+ })}
+ </g>
+}
+export function BagRollFront({scene,plan}:{scene:Scene,plan:BagPlan}){
+ useBagTextures(scene)
+ const q=plan.spec,f=q.finish??defaultFinish(q),w=q.width,h=q.depth
+ const id=React.useId().replace(/[^a-z0-9_-]/gi,'')+'-barrel'
+ const img=surface(scene,plan,'edge',false)
+ const shape=<rect x={-w/2} y={-h/2} width={w} height={h} rx={Math.min(20,h*.2,w*.1)}/>
+ return <g data-bag-roll="" stroke={f.trim} strokeWidth={2} fill={q.finish?f.edge.color:'#4a605f'}>
+    <defs><clipPath id={id}>{shape}</clipPath></defs>
+    {shape}
+    {img&&<g clipPath={'url(#'+id+')'}>
+      <defs><image id={id+'-cloth'} href={dataUrl(img)} x={-Math.PI*h/2} y={-w/2} width={Math.PI*h} height={w} transform="scale(-1 1) rotate(90)" preserveAspectRatio="none"/></defs>
+      {/* Project each front-facing facet of the round roll. Its seam faces the bar. */}
+      {Array.from({length:24},(_,i)=>{
+        const arc=Math.PI/24,lo=(i-12)*arc,hi=lo+arc,r=h/2
+        const a=r*Math.sin(lo),b=r*Math.sin(hi)
+        return <svg key={i} x={-w/2} y={a} width={w} height={b-a+.02}
+             viewBox={[-w/2,r*lo,w,r*arc].join(' ')} preserveAspectRatio="none" overflow="hidden">
+          <use href={'#'+id+'-cloth'}/>
+        </svg>
+      })}
+    </g>}
+    {(plan.ties??[]).map((t,j)=><g key={j} stroke={t.spec.color}>
+      <path d={linePath([pt(-t.at.z,-h/2),pt(-t.at.z,h/2)])} strokeWidth={t.spec.width}/>
+      <path d={linePath([pt(-t.at.z-t.spec.width/2,0),pt(-t.at.z+t.spec.width/2,0)])} stroke="#afbbc3" strokeWidth={4}/>
+    </g>)}
+ </g>
+}
+function Fitted({scene,plan,ink}:{scene:Scene,plan:BagPlan,ink:boolean}){
+ const pose=plan.poses?.find(p=>p.side==='right')??plan.poses?.[0]
+ if(!pose)return null
+ const q=plan.spec,f=q.finish??defaultFinish(q)
+ const color=ink?'#38475a':f.trim
+ const face=pose.n.z<0?'inner':'outer'
+ const offset=add(pose.origin,mul(pose.n,Math.sign(pose.n.z)*q.width/2))
+ const transform='matrix('+[pose.u.x,pose.u.y,pose.v.x,pose.v.y,offset.x,offset.y].join(' ')+')'
+ const side=Math.abs(pose.n.z)<.99999
+ return <>
+   {side&&<path d={linePath(plan.outline,true)} fill={ink?'white':f.edge.color} stroke={color} strokeWidth={1.5}/>}
+   {Math.abs(pose.n.z)>.00001&&<g transform={transform}><BagFace scene={scene} plan={plan} ink={ink} face={face} hideTies/></g>}
+   <TieArt plan={plan} pose={pose} ink={ink} side/>
+ </>
+}
+
+
+export function BagFace({scene,plan,ink,hideTies=false,face='outer'}:{scene:Scene,plan:BagPlan,ink:boolean,hideTies?:boolean,face?:'outer'|'inner'}){
+ useBagTextures(scene)
+ const id=React.useId().replace(/[^a-z0-9_-]/gi,'')+'-bag-cut'
+ const points=plan.profile??plan.outline
+ if(points.length<3)return null
+ const {x0,y1,w,h}=bounds(points),clip=linePath(points,true)
+ const f=plan.spec.finish??defaultFinish(plan.spec)
+ const edge=ink?'#38475a':f.trim
+ const image=!ink&&surface(scene,plan,face,(face==='inner')!==(plan.spec.kind==='fork'&&plan.spec.side==='left'))
+ return <g data-bag-face="" strokeLinejoin="round" fill="none">
+   <defs><clipPath id={id}><path d={clip}/></clipPath></defs>
+   <path d={clip} fill={ink?'white':f.face.color} stroke={edge} strokeWidth={1.5}/>
+   <g clipPath={'url(#'+id+')'}>
+    {image&&<image href={dataUrl(image)} x={x0} y={-y1} width={w} height={h} transform="scale(1 -1)" preserveAspectRatio="none"/>}
+    {!ink&&<path d={clip} stroke={edge} strokeWidth={5}/>}
+    {plan.zippers?.map((z,i)=>{
+       if(z.face!==face)return null
+       const zip=run(z),d=linePath([zip.a,zip.b])
+       return <g data-zipper={i+1} key={i} strokeLinecap="round">
+         <path d={d} stroke={edge} strokeWidth={ink?1.5:z.width}/>
+         {!ink&&<path d={d} stroke={z.color} strokeWidth={z.width*.46} strokeDasharray="2 1.3"/>}
+         <path d={linePath([zip.slider,zip.end])} stroke={edge} strokeWidth={ink?1.5:5}/>
+         {!ink&&<path d={linePath([zip.slider,zip.end])} stroke={z.color} strokeWidth={3}/>}
+       </g>
+    })}
+   </g>
+   {!hideTies&&plan.poses?.[0]&&<TieArt plan={plan} pose={plan.poses[0]} ink={ink}/>}
+ </g>
+}
 
 type Props={
  scene:Scene,ink:boolean,selected?:number,cockpit?:boolean,
@@ -44,7 +152,7 @@ export function BagArtwork({scene,ink,selected,onGrip,cockpit=true}:Props){
  if(!sorted.length)return null
  if(selected!=null)sorted.sort((a,b)=>Number(a.i===selected)-Number(b.i===selected))
  return <g data-bag-artwork="" strokeLinejoin="round" fill="none">
- {ink&&cockpit&&<BagSupports scene={scene} bar={sorted.some(p=>p.plan.spec.kind==='bar')} saddle={sorted.some(p=>p.plan.spec.kind==='saddle')}/>}
+ {ink&&cockpit&&<BagSupports scene={scene} bar={sorted.some(p=>['bar','handlebar'].includes(p.plan.spec.kind))} saddle={sorted.some(p=>p.plan.spec.kind==='saddle')}/>}
  {sorted.map(({plan,i})=>{
     const {outline,panel,center,tone,roll,straps,zip}=bagDetail(scene,plan)
     const active=selected===i,kind=plan.spec.kind,accent=ink?'white':pull
@@ -56,6 +164,8 @@ export function BagArtwork({scene,ink,selected,onGrip,cockpit=true}:Props){
        style={onGrip?{cursor:kind==='full'?'pointer':'grab',touchAction:'none'}:undefined}
        onPointerDown={onGrip?e=>onGrip(e,i):undefined} opacity={selected==null||active?1:.62}>
       <title>{title}</title>
+      {drawnBag(plan.spec)||plan.spec.finish||plan.spec.attachments||plan.spec.zippers?
+        <Fitted scene={scene} plan={plan} ink={ink}/>:<>
       {roll&&anchor&&<>
          <path d={linePath([anchor,center])} stroke={edge} strokeWidth={14}/>
          <path d={linePath([anchor,center])} stroke={cloth} strokeWidth={11}/>
@@ -80,11 +190,12 @@ export function BagArtwork({scene,ink,selected,onGrip,cockpit=true}:Props){
            </g>
          })}
          {zip&&<g strokeLinecap="round">
-           <path d={linePath([zip.from,zip.to])} stroke={edge} strokeWidth={ink?1.6:5}/>
-           {!ink&&<path d={linePath([zip.from,zip.to])} stroke="#95a7ad" strokeWidth={1.3} strokeDasharray="1 3"/>}
+           <path d={linePath([zip.a,zip.b])} stroke={edge} strokeWidth={ink?1.6:5}/>
+           {!ink&&<path d={linePath([zip.a,zip.b])} stroke="#95a7ad" strokeWidth={1.3} strokeDasharray="1 3"/>}
            <path d={linePath([zip.slider,zip.end])} stroke={edge} strokeWidth={ink?2:6}/>
            {!ink&&<path d={linePath([zip.slider,zip.end])} stroke={accent} strokeWidth={3}/>}
          </g>}
+      </>}
       </>}
       {active&&!ink&&<path d={linePath(plan.outline,true)} stroke="#f17839" strokeWidth={1.7} strokeDasharray="6 3" vectorEffect="non-scaling-stroke"/>}
     </g>

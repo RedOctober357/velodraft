@@ -31,7 +31,7 @@ export const viewBasis=(pose:Viewpoint):Basis=>({
 })[pose]
 export type Group='bike'|'frame'|'rear'|'rolling'|'front'
 import {bagMesh} from './bags'
-export type Show={bags?:boolean,shopDrawings?:boolean,bottles?:boolean,cables?:boolean,reference?:boolean,group:Group,tires:boolean,drive:boolean,spokes:boolean,travel:number,angle:number,crank:number,active:string,labels:boolean}
+export type Show={bagArt?:boolean,bags?:boolean,shopDrawings?:boolean,bottles?:boolean,cables?:boolean,reference?:boolean,group:Group,tires:boolean,drive:boolean,spokes:boolean,travel:number,angle:number,crank:number,active:string,labels:boolean}
 // Join both faces of the rounded plate, including the change in lateral
 // offset between bosses. The small chamfer and bolt caps are visual cues.
 function plate(shell:Shell,face:Cheek,tone:string){
@@ -217,8 +217,10 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
      const station=shopName(q.tube)+' · Row '+(i+1)
      shell.part('Mounts / '+station)
      for(const b of row.marks){
-       const tip=add(b.skin,mul(b.normal,Math.max(.35,q.height)))
-       shell.cylinder(add(b.skin,mul(b.normal,-1.5)),tip,q.diameter/2,color.steel,18)
+       const project=q.tube.startsWith('fb')?front.move:identity
+       const tip=project(add(b.skin,mul(b.normal,Math.max(.35,q.height))))
+       shell.cylinder(project(add(b.skin,mul(b.normal,-1.5))),tip,q.diameter/2,color.steel,18)
+       if(b.shim&&b.shim>.01)shell.cylinder(tip,project(add(b.skin,mul(b.normal,q.height+b.shim))),q.diameter/2+.6,color.brass,18)
        if(cargo)shell.cylinder(tip,add(b.skin,mul(b.normal,q.lift+2)),q.diameter*.37,color.dark,12)
      }
      if(e&&cargo){
@@ -267,7 +269,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
    fork(shell,scene,travel,angle)
    if(group==='bike'){
      controls(shell,scene,angle,drive)
-     if(opt.bags!==false)bagMesh(shell,scene,front.move)
+     if(opt.bags!==false)bagMesh(shell,scene,front.move,sub(front.front,p.front),opt.bagArt!==false)
      if(opt.cables)cableHousing(shell,scene,front,drive)
    }
  }

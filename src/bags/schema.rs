@@ -165,6 +165,44 @@ pub fn valid_asset(s: &str) -> bool {
     })
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ZipFace {
+    Outer,
+    Inner,
+}
+
+/// Both endpoints use absolute coordinates in the local panel, in mm.
+/// The pull starts at A. Reversing the points reverses the opening.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Zipper {
+    pub face: ZipFace,
+    pub a: [f64; 2],
+    pub b: [f64; 2],
+    pub width: f64,
+    pub color: String,
+}
+impl Zipper {
+    pub fn check(&self) -> Result<(), String> {
+        if self
+            .a
+            .iter()
+            .chain(&self.b)
+            .any(|v| !(-5000. ..=5000.).contains(v))
+        {
+            return Err("Keep both zipper ends within ±5000 mm.".into());
+        }
+        if !(1. ..=50.).contains(&self.width) {
+            return Err("Choose a zipper width between 1 and 50 mm.".into());
+        }
+        if !color_ok(&self.color) {
+            return Err("Choose a six-digit zipper color such as #ED8F32.".into());
+        }
+        Ok(())
+    }
+}
+
 impl Attachment {
     fn check(&self) -> Result<(), String> {
         if !matches!(
@@ -272,6 +310,13 @@ pub struct Bag {
     pub angle: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attachments: Option<Vec<Attachment>>,
+    /// Omission requests a suggested run. An empty list disables zippers.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub zippers: Option<Vec<Zipper>>,
+    /// Preset datum [X, Y, angle in degrees] when the endpoints were placed.
+    /// Without a datum, explicit rows retain their original BB coordinates.
+    #[serde(rename = "zipperBasis", skip_serializing_if = "Option::is_none")]
+    pub zipper_basis: Option<[f64; 3]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub finish: Option<BagFinish>,
 }
@@ -309,6 +354,8 @@ impl Bag {
             side: (kind == Kind::Fork).then_some(Side::Right),
             angle: 0.,
             attachments: None,
+            zippers: None,
+            zipper_basis: None,
             finish: None,
         }
     }
@@ -318,6 +365,8 @@ impl Bag {
             || !self.notes.is_empty()
             || self.finish.is_some()
             || self.attachments.is_some()
+            || self.zippers.is_some()
+            || self.zipper_basis.is_some()
     }
     pub fn quantity(&self) -> usize {
         if self.kind == Kind::Fork && self.side == Some(Side::Both) {
@@ -356,6 +405,25 @@ impl Bag {
         }
         if !(-90. ..=90.).contains(&self.angle) {
             return Err("Set the fork bag angle between −90° and +90°.".into());
+        }
+        if let Some([x, y, angle]) = self.zipper_basis {
+            if self.kind.drawn() {
+                return Err("Only a fitted bag preset can have a zipper basis.".into());
+            }
+            if !(-5000. ..=5000.).contains(&x)
+                || !(-5000. ..=5000.).contains(&y)
+                || !(-360. ..=360.).contains(&angle)
+            {
+                return Err("Keep the zipper basis within ±5000 mm and ±360°.".into());
+            }
+        }
+        if let Some(rows) = &self.zippers {
+            if rows.len() > 16 {
+                return Err("Use at most 16 zippers per bag.".into());
+            }
+            for (i, z) in rows.iter().enumerate() {
+                z.check().map_err(|e| format!("Zipper {} · {e}", i + 1))?;
+            }
         }
         if let Some(rows) = &self.attachments {
             if rows.len() > 32 {
@@ -406,6 +474,10 @@ struct Input {
     #[serde(deserialize_with = "present")]
     attachments: Option<Vec<Attachment>>,
     #[serde(deserialize_with = "present")]
+    zippers: Option<Vec<Zipper>>,
+    #[serde(rename = "zipperBasis", deserialize_with = "present")]
+    zipper_basis: Option<[f64; 3]>,
+    #[serde(deserialize_with = "present")]
     finish: Option<BagFinish>,
 }
 
@@ -428,6 +500,8 @@ impl TryFrom<Input> for Bag {
             side: v.side.or(b.side),
             angle: v.angle,
             attachments: v.attachments,
+            zippers: v.zippers,
+            zipper_basis: v.zipper_basis,
             finish: v.finish,
         };
         bag.check()?;
@@ -442,6 +516,40 @@ pub fn validate(d: &Design) -> Result<(), String> {
     for (i, b) in d.bags.iter().enumerate() {
         b.check().map_err(|e| format!("Bag {} · {e}", i + 1))?
     }
+    // When every group is explicit, normalization can catch the exact
+    // count before solving. Automatic groups depend on the fitted hosts.
+    if d.bags
+        .iter()
+        .filter(|b| b.enabled)
+        .all(|b| b.attachments.is_some())
+    {
+        check_positions(explicit_positions(d), 0)?;
+    }
+    Ok(())
+}
+
+pub const MAX_ATTACHMENT_POSITIONS: usize = 256;
+pub(super) fn explicit_positions(d: &Design) -> usize {
+    d.bags
+        .iter()
+        .filter(|b| b.enabled)
+        .map(|b| {
+            b.attachments
+                .iter()
+                .flatten()
+                .map(|a| a.count)
+                .sum::<usize>()
+                * b.quantity()
+        })
+        .sum()
+}
+pub(super) fn check_positions(explicit: usize, automatic: usize) -> Result<(), String> {
+    let total = explicit + automatic;
+    if total > MAX_ATTACHMENT_POSITIONS {
+        return Err(format!(
+            "Enabled bags request {total} attachment positions ({explicit} explicit, {automatic} automatic), counting both fork legs. The design limit is {MAX_ATTACHMENT_POSITIONS}. Reduce repeated positions, remove a group or disable a bag."
+        ));
+    }
     Ok(())
 }
 
@@ -454,15 +562,36 @@ pub fn grams(d: &Design) -> f64 {
         .sum()
 }
 
-// Drawn frame panels use BB coordinates. Pitch moves those corners and both
-// relative handle vectors. Handlebar and leg panels move with their hosts.
-pub(crate) fn rotate_patch(d: &Design, patch: &mut Value, pitch: f64) {
-    if pitch.abs() < 1e-10 || !d.bags.iter().any(|b| b.kind == Kind::Custom) {
+// Pitch moves BB coordinates. Local panels and anchored preset zippers
+// follow their own solved bases and must not receive a second rotation.
+pub(crate) fn rotate_patch(d: &Design, patch: &mut Value, pitch: f64, bar: V) {
+    let fixed = |b: &Bag| {
+        b.kind == Kind::Custom
+            || (!b.kind.drawn()
+                && b.zipper_basis.is_none()
+                && b.zippers.as_ref().is_some_and(|rows| !rows.is_empty()))
+    };
+    if pitch.abs() < 1e-10 || !d.bags.iter().any(fixed) {
         return;
     }
     let mut bags = d.bags.clone();
     let rot = |p| crate::form::rotate(p, Z, pitch.to_radians());
-    for b in bags.iter_mut().filter(|b| b.kind == Kind::Custom) {
+    // Roll offsets run forward and down in ground axes, even after a swap.
+    let bar_shift = rot(bar) - bar;
+    for b in bags.iter_mut().filter(|b| fixed(b)) {
+        if let Some(rows) = &mut b.zippers {
+            for zip in rows {
+                for end in [&mut zip.a, &mut zip.b] {
+                    let point = xy(end[0], end[1]);
+                    let p = if b.kind == Kind::Bar {
+                        point + bar_shift
+                    } else {
+                        rot(point)
+                    };
+                    *end = [p.x, p.y];
+                }
+            }
+        }
         for corner in &mut b.points {
             let p = rot(corner.point());
             corner.x = p.x;

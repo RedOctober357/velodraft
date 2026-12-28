@@ -346,7 +346,7 @@ pub(crate) fn pass(data:&Design,choices:&serde_json::Value)->Result<Solved,Strin
     fit(data,&mut out);
     if let Some(a)=&original.linkage{crate::linkage::apply(original,a,&mut out)?;}
     crate::extra::check(original,&mut out);
-    crate::bags::evaluate(original,&mut out);
+    crate::bags::evaluate_checked(original,&mut out)?;
     let mass=out.tubes.values().filter(|t|!crate::fork::member(&t.id)&&!(t.id=="bb"&&!g.bb_present||t.id=="tt"&&!g.top_present||t.id=="dt"&&!g.down_present)).map(|t|t.mass).sum::<f64>();
     out.set("frameMass",mass); // Backwards-compatible, unnotched tube material only.
     let estimate=crate::weights::estimate(data,&out,choices);

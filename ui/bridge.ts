@@ -30,6 +30,11 @@ export async function rpc<T=unknown>(cmd:string,args:unknown={}):Promise<T>{
  // mesh in the renderer during adjustments and omit it from live sharing.
  if((cmd==='update'||cmd==='share')&&args&&typeof args==='object'&&'doc' in args){
    const doc=args.doc as Doc
+   if(doc?.drawing?.bagAssets){
+     const {bagAssets,...drawing}=doc.drawing
+     const reply=await rpc<Doc>(cmd,{...args,doc:{...doc,drawing}})
+     return (cmd==='update'?{...reply,drawing:{...reply.drawing,bagAssets}}:reply) as T
+   }
    if(doc?.drawing?.models?.length){
      const change=cmd==='update'&&'patch' in args?(args.patch as import('./types').Patch).framePart:undefined
      const mount=change?.slot==='insert'||change?.slot==='fitting'?'dropout':change?.slot
