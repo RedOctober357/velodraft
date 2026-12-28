@@ -2,6 +2,10 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
+**1.2.0, December 28, 2026.** [Extra members and printed joint maps](extra-tubes.md), [stay bend comparisons](derive-stays.md), [bottles, carriers and luggage](cargo.md), [26 saddle presets](standards.md#presets-saddle), [handed rear hardware](rear-hardware.md) and [selective GLB and STEP export](solidcraft.md). The status bar shows the version. Private reports accept a name. The [release review](reviews/1.2.0.md) records fixes and remaining risks.
+
+**Next candidates** include [tandem design](tandems.md), separate packed and empty loadouts, steering clearance for loaded bags, fit checks through bottle removal and more detailed weld footprints on the station maps. These are proposals. The current [name shortlist](name-ideas.md) is separate from the product roadmap.
+
 **1.1.2, December 26, 2026.** The [startup pop-up](updates.md#see-what-changed-at-startup) shows the changes in a newer release and lets you defer it until the next launch. **Stays** now sits directly below **Frame** in Design. The [installed stay view](rear-hardware.md#check-the-stay-landing) shows solved miters at both ends and opens Hardware fit for a flagged dropout landing. [Single-end wraps](rear-hardware.md#print-the-correct-miter) honor the requested end. The Stay Slayer setup carries over the end selected in Notching.
 
 **1.1.1, December 26, 2026.** [Rear hardware inspection](rear-hardware.md#inspect-the-junction) adds 2D and 3D preset bodies, a rotating close-up with stays and inserts, installed projections and direct access to bend adjustment.
@@ -119,7 +123,7 @@ Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the str
 
 ## Other candidates
 
-[Read-only packet review](packet-review.md) is available with a separate sharing ticket. More verified mountain bike hardware, broader import reporting and additional guide-fit checks remain on the backlog. Integrate them with the relevant milestone when possible. Full-bike 3D export and machine control remain outside this plan.
+[Read-only packet review](packet-review.md) is available with a separate sharing ticket. More verified mountain bike hardware, broader import reporting and additional guide-fit checks remain on the backlog. Integrate them with the relevant milestone when possible. The full-bike GLB is a visual reference. Machine control remains outside this plan.
 
 ## Reporting a gap
 

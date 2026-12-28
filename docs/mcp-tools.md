@@ -1,10 +1,10 @@
-# 1.1.2 MCP tool directory
+# 1.2.0 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect your AI](connect-ai.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. 1.1.2 advertises 61 tools. Of these, 48 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. 1.2.0 advertises 63 tools. Of these, 50 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -19,8 +19,8 @@ The installed server’s `tools/list` is authoritative. 1.1.2 advertises 61 tool
 | Check suspension hardware | [`pivot_bearings`](#pivot_bearings) · [`rocker_study`](#rocker_study) · [`shock_fit`](#shock_fit) |
 | Review shared feedback | [`list_feedback`](#list_feedback) · [`read_feedback`](#read_feedback) |
 | Review a print preview | [`packet_review`](#packet_review) |
-| Place fittings and reliefs | [`preview_fittings`](#preview_fittings) · [`boss_layout`](#boss_layout) · [`preview_reliefs`](#preview_reliefs) |
-| Lay out stays and tooling | [`list_tooling`](#list_tooling) · [`fixture_setup`](#fixture_setup) · [`fork_setup`](#fork_setup) · [`preview_die_setup`](#preview_die_setup) · [`bend_schedule`](#bend_schedule) · [`preview_stay_joint`](#preview_stay_joint) · [`preview_stay_tail`](#preview_stay_tail) · [`hardware_fit`](#hardware_fit) · [`trace_hood`](#trace_hood) · [`trace_joint`](#trace_joint) · [`preview_flange`](#preview_flange) · [`stay_slayer`](#stay_slayer) |
+| Place fittings and reliefs | [`preview_fittings`](#preview_fittings) · [`boss_layout`](#boss_layout) · [`preview_bottle_bosses`](#preview_bottle_bosses) · [`preview_reliefs`](#preview_reliefs) |
+| Lay out stays and tooling | [`list_tooling`](#list_tooling) · [`derive_stay_bends`](#derive_stay_bends) · [`fixture_setup`](#fixture_setup) · [`fork_setup`](#fork_setup) · [`preview_die_setup`](#preview_die_setup) · [`bend_schedule`](#bend_schedule) · [`preview_stay_joint`](#preview_stay_joint) · [`preview_stay_tail`](#preview_stay_tail) · [`hardware_fit`](#hardware_fit) · [`trace_hood`](#trace_hood) · [`trace_joint`](#trace_joint) · [`preview_flange`](#preview_flange) · [`stay_slayer`](#stay_slayer) |
 | Read notches and create guides | [`miter_setups`](#miter_setups) · [`export_guide`](#export_guide) |
 | Edit and deliver | [`riding_setup`](#riding_setup) · [`preview_changes`](#preview_changes) · [`patch_design`](#patch_design) · [`compare_design`](#compare_design) · [`undo_change`](#undo_change) · [`save_copy`](#save_copy) · [`propose_changes`](#propose_changes) |
 
@@ -504,6 +504,16 @@ Inspect `placements` and `postAvailable`. A port envelope represents space for t
 
 Row numbers start at 1. You need an existing mount row. Use [the practice row](ai-start.md#practice-row) first on a blank sample. Check `ranges` and `suggestion` for the specified `target`.
 
+### preview_bottle_bosses
+
+**Read only** · [Directory](#directory)
+
+```json
+{"row":1}
+```
+
+Start with a bottle or carrier [mock-up](cargo.md#ai-workflow). Rows start at 1 and include disabled rows. Omitting `row` proposes **all active mock-ups**. Read `added`, `reused` and the entire replacement `patch.mounts`. Compare the physical centers and load clearance with the existing drawing. Apply the returned patch with `patch_design` only after checking that the design is still current.
+
 ### preview_reliefs
 
 **Read only** · [Directory](#directory)
@@ -515,6 +525,16 @@ Row numbers start at 1. You need an existing mount row. Use [the practice row](a
 Read `placements`, `note` and the complete `patch`. In this example the offset runs from B on the outside edge and size is the chord width. Relief marks leave calculated mass and clearance unchanged.
 
 ## Lay out stays and tooling
+
+### derive_stay_bends
+
+**Read only** · [Directory](#directory)
+
+```json
+{"tube":"cs","count":2,"radius":150,"tire":6,"ring":4,"arm":5,"endStraight":30,"between":25}
+```
+
+Use a hardtail drawing. Choose a manual centerline radius in mm or one to five `dieIds` from `list_tooling`. Use `count` 0 for an automatic search. Inspect `tested`, the target gaps and both hands in each returned option. A result can miss a target. See [Derive stay bends](derive-stays.md) for the check before applying a patch.
 
 ### list_tooling
 

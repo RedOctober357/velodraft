@@ -51,6 +51,15 @@ async def run(client):
     example=dict(bike='trail',choices={'hub':'boost'},g=(await call('get_design',group='g'))['g'],
                  tubes=(await call('get_design',group='tubes'))['tubes'],measurements=solved['measurements'],
                  points=solved['points'],weights=await call('get_design',group='weights'))
+    # Exercise both read-only previews with a synthetic, reversible edit.
+    bends=await call('derive_stay_bends',**examples['derive_stay_bends'])
+    assert bends['tested']>0 and bends['options']
+    rows=[dict(tube='dt',offset=208,count=2,pitch=64,cargo=True,mockup=True,load='brad',rail=2,slide=24,width=65,length=158,base=47,grams=114)]
+    await call('patch_design',patch=dict(mounts=rows))
+    proposal=await call('preview_bottle_bosses',**examples['preview_bottle_bosses'])
+    assert proposal['added']==2 and proposal['reused']==0
+    assert not (await call('measurements'))['mounts'][0]['marks']
+    await call('undo_change')
     # Exercise the same draft-only, reversible hardware workflow as the guide.
     fixed=await call('hardware_fit',**examples['hardware_fit'])
     assert not fixed['fits'] and len(fixed['rows'])==4

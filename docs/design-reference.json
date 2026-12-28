@@ -2,15 +2,17 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.1.2"
+    "version": "1.2.0"
   },
   "inputs": {
     "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
+    "bags": "Replace the complete set of strap bags. kind partial, full, top, bar or saddle. Width, length, depth, offset and gap in mm, grams for weight. Defaults follow kind. Use measurements for fitted outline, volume in liters, clearance estimates and warnings. Check steering and actual straps.",
     "bends": "Up to 3 bends. Set mode feed and replace bends with [{straight,angle,radius,roll}]. Straight measures tangent to tangent from A. Angle signed, positive first bend outward for stays, upward normal for other tubes. Roll is absolute about the transported tangent, not incremental stock rotation. Or use mode points with bends [{at,rise,side,radius}] where at is percent of chord. Use bend_schedule for operator instructions.",
     "bridges": "g.enableCSBridge or g.enableSSBridge. bridgeCSMode and bridgeSSMode take gap, axle, hole or run. Gap uses csBridgeFromTyre/ssBridgeFromTyre in mm. Other modes use bridgeCS or bridgeSS in mm from axle to center, axle to drilled face or developed along the stay from its dropout. bridgeCSLeft and bridgeSSLeft add to the non-drive station. Review warnings and both ends.",
     "cables": "Side-view cable sketches. Read group cables and routes before editing. Replace complete named runs, null restores automatic. frontBrake, brake (rear), shift, dropper, power (user endpoints). pins are drawing-only, up to 64 per run. target free uses BB-relative x,y in mm. Tube, fork crown-to-axle or moving bar code uses at 0-1 from A and signed left-normal offset in mm. For moving tubes use AB for drive, ABL for non-drive and similarly for other codes. Station follows developed length. port flips inside/outside in the drawing only. order interleaves pins with guides/ports of this service, starting at 1. manual true suppresses suggested waypoints. bow 0-200 percent, default 100. hidden omits one run on the bike. The global cable layer is off by default. These are projections, not hose cut lengths or clearance checks.",
     "customComponents": "Research a specific part and variant with an external search tool. Use component_fields, then preview_custom_component with just the confirmed values and source. Do not invent unavailable dimensions. Check retained fields. For desktop library review start with read_open_bike then send the previewId to propose_custom_component. This does not apply or save anything automatically.",
     "downTubeDecal": "For a user-supplied logo, read the SVG as text in the client. Use preview_changes with patch.style.decalSvg and decalHeight. The read-only preview returns downTubeDecal with the artboard width and height. For original colors choose decalMode original. Use ink for the lettering color or text to keep the logo and switch to the wordmark. Null decalSvg removes it. Check clipping in Finish before making a transfer.",
+    "extraTubes": "Replace the complete ordered array. Each {id,a,b} uses an x1 to x8 id with a matching tubes profile. Endpoints {tube,at,fromB} measure mm on active st, dt, ht, tt, brace or an earlier extra. Only B accepts {tube:free,at:chord_mm,angle:degrees_CCW_from_positive_X}. Keep linked members ordered. Check end cuts, clearances and physical attachments.",
     "forkBuild": "Read fork_setup. Preview patch {forkBuild:{kind:unicrown}}. g.forkMode axial is parallel to steerer, direct is axle to race diagonal. g.rake is perpendicular offset. g.frontHub is spacing. Use tubes.fb for both blades A dropout to B crown. fbL is the non-drive member. fs steerer A bottom B top. fc and fcL segmented crown A steerer B blade. Null forkBuild removes custom stock. Do not infer scale zero.",
     "g": {
       "bbMode": {
@@ -72,7 +74,7 @@
     "headBadge": "Use preview_changes with patch.style.badgeSvg for a separate head tube design. Check headBadge and review from the front. Do not replace the down tube graphic.",
     "hoods": "Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
     "linkage": "Choose new_bike layout horst first. get_design group linkage returns the assembly. Points in mm from the top-out BB. R comes from bike geometry. Use suspension_report for motion, exact positions and gaps, preview_pivot, preview_flip_chip or tune_linkage for trials. Use preview_changes, patch_design and propose_changes after review. Undo restores the prior study. Null linkage restores hardtail stays. Use shock_fit to list shock projection IDs or pass a reference to compare mounting positions. Check trial dimensions before preview_changes. Search offline sources with pivot_bearings. Set extended true for extended race examples. Set hardware.banks by pivot with bearing code, count 2 and extension inside, outside and measured diameter. Confirm projection direction first. Preview paired rocker drawings using rocker_study with hardware.plates.enabled true. Optional plates.window and six-bar plates.secondWindow use rim, seatWeb and radius in mm. Null restores solid stock. Use hardware.banks to specify bearing and count at a pivot. Use check_graph with numeric chart ticks and pixel points to compare a linear graph. Use pivot_board for fixed anchors, rigid card centers and checks of measured pivot XY. Nominal paper and DXF mock-ups in the desktop only. Use arm_study to inspect or try linkage.hardware.members by code. Each pair has drive stock and optional independent left stock. Add measured transverse target diameter and width at start and finish. Use export_arm_guide with the actual joint letter on the private design. Moving arms use separate cuts from fixed stays.",
-    "mounts": "Replace the complete row array. Each object accepts tube dt/st/tt, enabled, fromB, below (underside for DT/TT, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
+    "mounts": "Replace the complete row array. Each object accepts tube dt/st/tt/brace/x1–x8, optional load bottle/keg/bag/brad/pump/pockethv. For new mock-ups set mockup true and cargo true. Use preview_bottle_bosses to inspect attachment patches. Rail 0/2/3/4 selects direct or B-RAD. Slide shifts only the load in mm toward B, negative toward A. Grams counts after insertion. Other fields include enabled, fromB, below (underside for DT/TT/brace, forward side for ST), offset mm to first boss along centerline, pitch 64, count 1-8, diameter 9, height 2, flush false (ST blocks insertion), cargo true, length 210, width 74, base 45 from cargo bottom to nearest boss, lift 14, reverse false (toward B), extract 0. Check the prior settings with get_design group mounts.",
     "reliefs": "Full array from preview_reliefs. Defaults cs, inside, enabled, offset 180 from A, diameter 70, depth 4. Outside selects the outer edge. fromB reverses the measuring end independently. Each side has its own entries.",
     "routes": "Full fittings array. Inspect get_design group routes or use preview_fittings. Defaults dt, guide, brake, enabled, fromB, offset 90 mm, clock 180 degrees from local top facing A, length 12 and width 9. side=true uses projected side path. Marked port envelopes do not specify a drill. Use service bottle only with kind boss. For rows, repeat with the required pitch and use (360 - clock) mod 360 for opposite stays. ST ports and bosses reduce available post insertion unless flush is measured.",
     "shifting": "Use list_standards gearing. g.shiftControl is mechanical, wireless, wired (a connection to the rear), unknown, or none for a single cog. Select Full Mount with choices.hanger=full. Use udh or a hanger for conventional models. An explicit control change can use mechModel set to the empty string for a custom build. Review active service=shift guides on wireless builds before setting enabled to false. Keep other services as drawn.",
@@ -80,7 +82,7 @@
     "tubeDrawings": "Read the exact drawing using a PDF-aware client. Send only dimensions, page and source to preview_tube_profile, in mm from the named physical end. Include all intermediate section locations, h in the side plane and w across the frame. Report missing callouts instead of guessing. Butts follow source order. Crop always references A. Inspect the result, then propose_tube_profile for a human decision. No downloads or automatic library changes.",
     "tubes": "tt seat-head, dt BB-head, st BB-top, ht lower-upper, bb non-drive to drive, cs dropout-BB, ss dropout-seat. cbr and sbr are round stay bridges, end A drive and B non-drive. Set all four OD fields together. csL and ssL independent when g.asymmetric is true. h and w at end A, h2 and w2 at end B. wall middle gauge, wa and wb end gauges, la and lb end zone lengths, material, stock, loss and taper length. ta/tb are transition lengths. rawButts=true references usable stock ends. crop is removed at A to the longest tip. taperStart is from A.",
     "units": "mm, degrees, grams for frameMass (pre-cut tube estimate), bareFrameMass, componentMass and completeBikeMass. Coordinates from BB, X forward, Y up, Z right/drive.",
-    "weights": "Use get_design group weights for installed keys and automatic estimates. Patch individual items in grams. Null restores automatic. Zero excludes an item. Positive frame replaces all frame entries including paint, fittings and dropouts. Complete includes pedals by default, excludes rider and cargo. Overrides stay with their slots across preset changes. g.bikeMass in kg is separate for rider fit."
+    "weights": "Use get_design group weights for installed keys and automatic estimates. Patch individual items in grams. Null restores automatic. Zero excludes an item. Positive frame replaces all frame entries including paint, fittings and dropouts. Complete includes pedals by default, entered bags and installed loads. Excludes rider and unweighed contents. Overrides stay with their slots across preset changes. g.bikeMass in kg is separate for rider fit."
   },
   "standards": {
     "bar": [
@@ -461,12 +463,32 @@
         "title": "DS1004 · Flat SS"
       },
       {
+        "id": "ds0030",
+        "title": "DS0030 · Rocker · Standard"
+      },
+      {
+        "id": "ds0035",
+        "title": "DS0035 · Rocker · Eyelets"
+      },
+      {
+        "id": "ds0090",
+        "title": "DS0090 · Rocker · Full thickness"
+      },
+      {
+        "id": "ds0091",
+        "title": "DS0091 · Rocker · Full thickness · Eyelets"
+      },
+      {
+        "id": "adg400",
+        "title": "ADG-400 · Plate slider"
+      },
+      {
         "id": "vgs",
-        "title": "VGS · ISO, geared"
+        "title": "VGS · Flanged slider"
       },
       {
         "id": "vgs-pm",
-        "title": "VGS · Post, no hanger"
+        "title": "VGS · Flanged slider (Post preset)"
       },
       {
         "id": "vgs-7005",
@@ -1297,6 +1319,112 @@
         "title": "Generic · 31.6 × 250"
       }
     ],
+    "saddle": [
+      {
+        "id": "volt-135",
+        "title": "WTB Volt · Cromoly · 135"
+      },
+      {
+        "id": "volt-142",
+        "title": "WTB Volt · Cromoly · 142"
+      },
+      {
+        "id": "volt-150",
+        "title": "WTB Volt · Cromoly · 150"
+      },
+      {
+        "id": "silverado-142",
+        "title": "WTB Silverado 265 · Cromoly · 142"
+      },
+      {
+        "id": "silverado-280-135",
+        "title": "WTB Silverado 280 · Cromoly · 135"
+      },
+      {
+        "id": "silverado-280-142",
+        "title": "WTB Silverado 280 · Cromoly · 142"
+      },
+      {
+        "id": "koda-145",
+        "title": "WTB Koda · Cromoly · 145"
+      },
+      {
+        "id": "koda-150",
+        "title": "WTB Koda · Cromoly · 150"
+      },
+      {
+        "id": "bel-air-v3-140",
+        "title": "SDG Bel-Air V3 · Lux-Alloy · 140"
+      },
+      {
+        "id": "sm-pro-144",
+        "title": "Ergon SM Pro Men · S/M · 144"
+      },
+      {
+        "id": "sm-pro-160",
+        "title": "Ergon SM Pro Men · M/L · 160"
+      },
+      {
+        "id": "terra-argo-x3-140",
+        "title": "Fizik Terra Argo X3 · Kium · 140"
+      },
+      {
+        "id": "terra-argo-x3-150",
+        "title": "Fizik Terra Argo X3 · Kium · 150"
+      },
+      {
+        "id": "terra-argo-x3-160",
+        "title": "Fizik Terra Argo X3 · Kium · 160"
+      },
+      {
+        "id": "c17-carved-164",
+        "title": "Brooks C17 Carved · Cambium · 164"
+      },
+      {
+        "id": "b17-175",
+        "title": "Brooks B17 · Leather · 175"
+      },
+      {
+        "id": "tempo-argo-r5-150",
+        "title": "Fizik Tempo Argo R5 · S-Alloy · 150"
+      },
+      {
+        "id": "tempo-argo-r5-160",
+        "title": "Fizik Tempo Argo R5 · S-Alloy · 160"
+      },
+      {
+        "id": "vento-argo-r3-140",
+        "title": "Fizik Vento Argo R3 · Kium · 140"
+      },
+      {
+        "id": "vento-argo-r3-150",
+        "title": "Fizik Vento Argo R3 · Kium · 150"
+      },
+      {
+        "id": "slr-boost-tm-130",
+        "title": "Selle Italia SLR Boost TM Superflow · Mn · 130"
+      },
+      {
+        "id": "slr-boost-tm-145",
+        "title": "Selle Italia SLR Boost TM Superflow · Mn · 145"
+      },
+      {
+        "id": "aeris-ld-r3-135",
+        "title": "Fizik Transiro Aeris R3 · Long · 135"
+      },
+      {
+        "id": "aeris-sd-r3-135",
+        "title": "Fizik Transiro Aeris R3 · Short · 135"
+      },
+      {
+        "id": "ism-ps-1-130",
+        "title": "ISM PS 1.0 · Stainless · 130"
+      },
+      {
+        "id": "ism-pn-3-120",
+        "title": "ISM PN 3.0 · Stainless · 120"
+      }
+    ],
     "shell": [
       {
         "id": "bsa68",
@@ -1913,13 +2041,16 @@
       "saddleMaxSlide": 0.0,
       "saddleMinSlide": 0.0,
       "saddleMode": "polar",
+      "saddleNose": 0.0,
       "saddleRailAngle": 0.0,
       "saddleRailX": -10.0,
       "saddleRails": false,
       "saddleRefX": 0.0,
       "saddleRefY": 0.0,
+      "saddleShape": "trail",
       "saddleShift": 0.0,
       "saddleTilt": 0.0,
+      "saddleWidth": 142.0,
       "saddleX": -208.0,
       "saddleY": 703.0,
       "sag": 33.0,
@@ -3410,7 +3541,7 @@
             "group": "Seating",
             "key": "saddle",
             "label": "Saddle",
-            "note": "Includes rails",
+            "note": "Includes rails · check on scale",
             "source": null
           },
           {
@@ -3429,7 +3560,7 @@
         "parts": 10824.6,
         "weighedFrame": false
       },
-      "note": "A weighed frame replaces the frame rows. Reference weights represent related builds. Check actual component weights. Excludes rider and cargo.",
+      "note": "A weighed frame replaces the frame rows. Reference weights represent related builds. Check actual component weights. Excludes rider and unweighed cargo.",
       "unit": "g",
       "weights": {}
     }

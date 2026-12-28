@@ -1,10 +1,22 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.1.2 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.2.0 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
 Use millimeters and degrees. Weight results use grams. Coordinates are relative to the bottom bracket. X is forward, Y up, Z toward the drive side. A clock depends on where the observer stands. An input angle, stock rotation, spindle angle and frame pitch can all have different reference directions.
+
+## Members, accessories and bags in 1.2
+
+The 1.2.0 server exposes 63 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. New extra members, bags, mock-ups and extended mount data can require project version 12.
+
+| Group | Inputs and checks |
+| --- | --- |
+| [extraTubes](extra-tubes.md#ai-example) | Ordered members `x1` to `x8` with `id`, `a`, `b`. An attachment uses a host `tube`, centerline station `at` and optional `fromB`. A free B uses chord `at` and angle from forward. Read stock separately in `tubes`. |
+| [mounts](cargo.md#ai-workflow) | Up to 24 rows. Set `mockup` and `cargo` true for previews. `below` selects the face, `fromB` selects the measuring end and `reverse` points the load toward A. `rail` is 0, 2, 3 or 4. `slide` is positive toward B. |
+| [bags](cargo.md#strap-mounted-bags) | Up to 12 strap-mounted items. `kind` is `partial`, `full`, `top`, `bar` or `saddle`. Inspect `fit` and current warnings. Dimensions are in mm and `grams` is the empty weight. |
+| [saddle](standards.md#presets-saddle) | Select a preset through `choices.saddle`. Confirm length, width, depth, clamp position and the rail limits. |
+| [stays](derive-stays.md) | Pass `cs`, `ss`, `csL` or `ssL` to `derive_stay_bends`. Inspect each hand before using the returned patch. |
 
 ## Riding setups and frame hardware in 1.1
 

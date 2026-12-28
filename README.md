@@ -2,11 +2,23 @@
 
 Design a bicycle, check how the parts fit and take the same measurements to the bench. Velodraft is an independent Windows application for framebuilders. It runs locally and imports measurements from supported drawings.
 
-**[Download 1.1.2 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Velodraft-1.1.2-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Velodraft-Quick-Start-1.1.2.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
+**[Download 1.2.0 for Windows 11 x64](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-1.2.0-Windows-x64.zip)** · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-Quick-Start-1.2.0.pdf) · [All releases](https://github.com/RedOctober357/velodraft/releases)
 
-**[Start here](docs/README.md)** · [118 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+**[Start here](docs/README.md)** · [125 workshop lessons](docs/framebuilders-guide.md) · [Bikes and components](docs/standards.md) · [Coverage and limitations](docs/coverage.md) · [Changelog and reprints](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-**New in 1.1.2** · A [startup pop-up](docs/updates.md#see-what-changed-at-startup) shows the changelog when an update is available. Choose **Later** or **Download & verify**. Find **Stays** directly below **Frame** in Design. In **Stays → Installed**, [check the stay landing](docs/rear-hardware.md#check-the-stay-landing) from the side or above. Use **Check landing** to review a flagged end. [Check older single-end wraps](docs/rear-hardware.md#print-the-correct-miter) against the intended joint before cutting.
+## New in 1.2.0
+
+| [Build a mid tube or connector](docs/extra-tubes.md) | [Take the bike to SolidCraft](docs/solidcraft.md) |
+| --- | --- |
+| [![A mid tube between the seat tube and down tube](docs/images/extra-tubes.png)](docs/extra-tubes.md) | [![A bike exported with its bags and without the drivetrain](docs/images/assembly-selection.png)](docs/solidcraft.md) |
+
+- Compare [stay bends](docs/derive-stays.md) with your saved dies. Inspect the [drive and non-drive inserts](docs/rear-hardware.md#check-which-face-the-insert-sits-on) separately.
+- Try [bottles, pumps, B-RAD mounts and bags](docs/cargo.md). Commit only the bosses you want. Choose from [26 saddle sizes and models](docs/standards.md#presets-saddle).
+- Save a whole or partial **GLB** assembly, or separate **STEP** solids for the fixed tubes. Print station maps for up to eight extra frame members.
+- See your version in the status bar. Add a name to [feedback](docs/feedback.md) if you want the maintainer to recognize you. New reports offer AI review by default. You can clear that choice.
+- Read the [release checks](docs/reviews/1.2.0.md) and the [tandem design plan](docs/tandems.md). The [name shortlist](docs/name-ideas.md) is open for future ideas.
+
+**Previously in 1.1.2** · A [startup pop-up](docs/updates.md#see-what-changed-at-startup) shows the changelog when an update is available. Choose **Later** or **Download & verify**. Find **Stays** directly below **Frame** in Design. In **Stays → Installed**, [check the stay landing](docs/rear-hardware.md#check-the-stay-landing) from the side or above. Use **Check landing** to review a flagged end. [Check older single-end wraps](docs/rear-hardware.md#print-the-correct-miter) against the intended joint before cutting.
 
 **Previously in 1.1.1** · [Inspect rear hardware in 2D and 3D](docs/rear-hardware.md#inspect-the-junction). In **Frame → Dropouts** or **Frame → Yokes**, choose **Inspect in 3D** and turn on **Show stays**. Check the hardware from each side before applying the selection.
 
@@ -22,21 +34,21 @@ Design a bicycle, check how the parts fit and take the same measurements to the 
 
 **Feedback** · Press **Ctrl+Shift+K** to [mark a screenshot and report a problem](docs/feedback.md). Save it locally or review it and send privately without signing in. Track a fix in **My feedback**. Share selected reports with a connected AI while bike sharing stays off.
 
-**AI setup** · In **AI access → Connect your AI**, copy the setup for this PC or send the [one-page instructions](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Velodraft-Connect-your-AI.pdf) to another builder.
+**AI setup** · In **Bike AI off → Connect your AI**, copy the setup for this PC or send the [one-page instructions](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-Connect-your-AI.pdf) to another builder.
 
-**RC21 hardware** · [Measure a custom dropout or yoke on a drawing](docs/custom-hardware.md#trace-a-round-hood). Open **Stays → Joints → Locate hardware points**. Try the [practice DXF](packaging/Round-hood-tracing.dxf) or a socket. Drag the stays in **Hardware fit → Top**. Compare the [1:1 Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Hood-check-Letter.pdf) or [A4 check](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Hood-check-A4.pdf) against the practice hardware.
+**RC21 hardware** · [Measure a custom dropout or yoke on a drawing](docs/custom-hardware.md#trace-a-round-hood). Open **Stays → Joints → Locate hardware points**. Try the [practice DXF](packaging/Round-hood-tracing.dxf) or a socket. Drag the stays in **Hardware fit → Top**. Compare the [1:1 Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Hood-check-Letter.pdf) or [A4 check](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Hood-check-A4.pdf) against the practice hardware.
 
-**Fitting hardware** · [Move a stay on a hood, fit a tube to a plug or socket and check both ends](docs/custom-hardware.md). Open **Hood practice** or **Socket practice**. In **Stays → Joints → Hardware fit**, try **3D landing** and **Match yoke axis**. See the [plug sheets](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Hood-practice-Letter.pdf) or [socket sheets](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Socket-practice-Letter.pdf).
+**Fitting hardware** · [Move a stay on a hood, fit a tube to a plug or socket and check both ends](docs/custom-hardware.md). Open **Hood practice** or **Socket practice**. In **Stays → Joints → Hardware fit**, try **3D landing** and **Match yoke axis**. See the [plug sheets](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Hood-practice-Letter.pdf) or [socket sheets](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Socket-practice-Letter.pdf).
 
 ![Check the landing of a bent seatstay and a chainstay on a shared hood](docs/images/hardwareFit.png)
 
-**Custom parts** · Use **Locate hardware points** to import a STEP, STL, OBJ, text DXF, SVG or side image. Register the axle or BB and check the physical fit. A saved .velo file can include the triangles. Keep the entire extracted Windows folder together. The local STEP reader uses facilities of the Open CASCADE Technology software. [Corresponding source and build notes](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Velodraft-STEP-source-5.27.0.zip).
+**Custom parts** · Use **Locate hardware points** to import a STEP, STL, OBJ, text DXF, SVG or side image. Register the axle or BB and check the physical fit. A saved .velo file can include the triangles. Keep the entire extracted Windows folder together. The local STEP reader uses facilities of the Open CASCADE Technology software. [Corresponding source and build notes](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Velodraft-STEP-source-5.27.0.zip).
 
 **Drawing tools** · [Find workshop shortcuts, inspect a miter in 3D and add a down tube logo or head badge](docs/drawing-studio.md). Try **Ctrl+K → Task shortcuts** or **Finish → Decals → Down tube** with the included [Ridge.svg](packaging/Ridge.svg).
 
 ![Fitted edges at the seat tube, head tube and bottom bracket](docs/images/joints-detail.png)
 
-**At the bench** · [Track four moving tubes from two bars to the vise](docs/arm-work.md). Rehearse the turns and print by hand or as one job. [Letter job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Moving-arm-job-Letter.pdf) · [A4 job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Moving-arm-job-A4.pdf) · [Stock CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.1.2/Moving-arm-stock.csv)
+**At the bench** · [Track four moving tubes from two bars to the vise](docs/arm-work.md). Rehearse the turns and print by hand or as one job. [Letter job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Moving-arm-job-Letter.pdf) · [A4 job PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Moving-arm-job-A4.pdf) · [Stock CSV](https://github.com/RedOctober357/velodraft/releases/download/v1.2.0/Moving-arm-stock.csv)
 
 **RC18 moving tubes** · [Shape and check a moving rear end](docs/moving-arms.md). Compare both sides, mark each bend from the same edge and swap ends in the 3D mill view. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arms-A4.pdf) · [Split STL guides](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-guides.zip) · [Complete workshop PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.18/Moving-arm-packet-Letter.pdf)
 
@@ -44,7 +56,7 @@ Design a bicycle, check how the parts fit and take the same measurements to the 
 
 **RC16 workshop tools** · [Compare offcut batches, finish weights and job costs](docs/shop-data.md). Review a supplier offer before using it on another build. Earlier setups and quotes keep their own values.
 
-**Using an AI assistant?** [Connect your AI on Windows](docs/connect-ai.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 61 tools, tested examples and design inputs.
+**Using an AI assistant?** [Connect your AI on Windows](docs/connect-ai.md), then [try a practice prompt](docs/ai-start.md). Give your assistant the [plain-text reading list](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) for all 63 tools, tested examples and design inputs.
 
 **[Build a unicrown fork](docs/custom-forks.md)** · [Cable routing](docs/cable-routing.md) · [Tube lengths and shapes](docs/stock-profiles.md) · [Frame fixtures](docs/fixture-systems.md)
 
@@ -60,7 +72,7 @@ Design a bicycle, check how the parts fit and take the same measurements to the 
 
 The portable app uses Microsoft Edge WebView2. The Windows ZIP and the package inventory are signed for in-app updates. The executables have no Windows Authenticode certificate. No programming tools or GitHub account are required. Only use the separate `velodraft-mcp.exe` with an MCP client. This page describes the current source. See the release notes for the contents of a specific build.
 
-**Updating an older copy?** If you have RC21 or earlier, extract 1.1.2 into a new folder once. Keep your existing folder and designs. In RC22 or RC23, open [Settings → App updates](docs/updates.md) and choose **Check for updates** once. Download and verify the release, save your changes and restart. From 1.0.0 onward the app checks at startup unless you turn this off. App backups are separate from project backups.
+**Updating an older copy?** If you have RC21 or earlier, extract 1.2.0 into a new folder once. Keep your existing folder and designs. In RC22 or RC23, open [Settings → App updates](docs/updates.md) and choose **Check for updates** once. Download and verify the release, save your changes and restart. From 1.0.0 onward the app checks at startup unless you turn this off. App backups are separate from project backups.
 
 Find the installed build and compare versions in **Settings → What’s new**. Choose a previous version to see the changes since then. The ZIP includes **Changelog.txt** for offline reference. Earlier versions displayed 1.0.0, so use the original ZIP name to identify RC1 through RC7.
 
@@ -86,6 +98,7 @@ Press **Ctrl+K** to [jump to a page](docs/drawing-studio.md#find-the-familiar-to
 | Reuse a supplier offer and compare prices | [Build tools → Estimate → Rates](docs/shop-data.md#keep-a-rate-book) |
 | Track labor and stock against the saved bill | [Build tools → Fabrication → Job costs](docs/shop-data.md#record-actual-usage) |
 | Compare the frame and full build on the scale | Overview → Estimated weight → View breakdown |
+| Open the frame in SolidCraft | [Export → CAD → SolidCraft · 3D STEP](docs/solidcraft.md) |
 | Save clean vector outlines | Line drawing → Export → Image → SVG |
 | Lay out a rigid fork | Fork builder (9) → Layout, Stock and Jig |
 | Place hose guides on the bike | Cable routing (8) → Pick a run → Click a tube |
@@ -117,7 +130,7 @@ Press **Ctrl+K** to [jump to a page](docs/drawing-studio.md#find-the-familiar-to
 | Compare against an earlier revision | Compare → Previous saves |
 | Spot a change to the end in the vise | Compare → Workshop → Miters |
 | [Compare stems](docs/stems.md) | Components → Cockpit → Stem & spacers |
-| [Set up a local AI assistant](docs/connect-ai.md) | AI access off → Connect your AI |
+| [Set up a local AI assistant](docs/connect-ai.md) | Bike AI off → Connect your AI |
 | [Install a future release](docs/updates.md) | Settings → App updates |
 | See what changed between app versions | Settings → What’s new |
 
@@ -337,7 +350,7 @@ This application calculates design geometry. It does not assess material integri
 
 ### Compatibility
 
-The importer reads supported XML drawing properties into a new model. It leaves the original file untouched. Keep originals and compare important dimensions and profiles. A .velo file saves the editable design as JSON. Velodraft saves edits in its own format. Full-bike 3D export is unavailable. Locally available supported component files can be browsed without copying the source library into this repository. See [coverage and limitations](docs/coverage.md).
+The importer reads supported XML drawing properties into a new model. It leaves the original file untouched. Keep originals and compare important dimensions and profiles. A .velo file saves the editable design as JSON. Velodraft saves edits in its own format. [STEP export](docs/solidcraft.md) includes fixed frame tubes and custom fork tubes. [GLB export](docs/solidcraft.md#save-a-complete-bike-or-selected-parts) includes the selected mesh components and the current rear assembly pose. Locally available supported component files can be browsed without copying the source library into this repository. See [coverage and limitations](docs/coverage.md).
 
 **One continuous tube wrap** is in Notching → Paper wrap → Full-length wrap. It combines both end contours on straight round or oval tubes of constant section. The seat tube can have a square top. An automatic seam shift keeps reference marks clear where possible. Look into A with the single stripe up, then look back from B without rolling the stock. The double stripe changes sides. Select a mark to see the clock from each end. The 1:1 tiled PDF includes a placement key when marks are present. In CAD → Full-length tube wrap, the layer names CUT_A and CUT_B identify the end contours. Reference crosses locate centers only. Confirm reinforcement and actual fitting geometry before making an opening.
 

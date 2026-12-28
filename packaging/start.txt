@@ -12,7 +12,26 @@ GET STARTED
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
-NEW IN 1.1
+NEW IN 1.2
+
+Try these on a copy of Pine Ridge 29. Pages refer to Quick start.pdf.
+
+- Add extra tubes under Frame and print their attachment stations. Page 121.
+- Use Stays > Derive stay bends to compare die choices and gaps. Page 122.
+- Pick a mountain, road or tri saddle in Components. Page 123.
+- Try a water bottle, carrier or pump in Components > Cargo. Apply layout
+  saves a preview. Use Insert Bottle Bosses to commit the active row.
+  Select All previews only to insert every active mock-up. Pages 24 and 124.
+- Use Components > Bags to check strapped luggage separately. Page 125.
+- Export > CAD offers a GLB bike with part checkboxes and separate STEP
+  solids for the fixed tubing. See pages 126 and 127.
+- Read the version in the bottom bar. Save a separate copy before using new
+  features if you need to reopen your drawing in an older editor.
+
+Type "Klunker practice" or "Bikepacking practice" into Ctrl+K for a
+worked example. Find the matching Letter and A4 PDFs under Samples.
+
+SETUPS AND FRAME HARDWARE
 
 Lock frame holds the welded shape. Use New setup, Sag and Overlay above
 the drawing to compare equipment. Keep an old copy before saving setups
@@ -37,7 +56,8 @@ REPORT A PROBLEM OR SUGGEST A CHANGE
 Press Ctrl+Shift+K while the issue is visible. Drag to capture. Add an
 arrow or box and cover private details. Text only skips the picture.
 Ctrl+Enter saves a local note. To send it, review the crop and text,
-then choose Send privately. There is no sign-in. AI review is optional.
+then choose Send privately. A name or alias is optional. There is no sign-in. New reports allow AI review
+by default. Clear the checkbox before sending for human review only.
 Only tracking details go to a private GitHub issue. The note and image
 stay out of GitHub.
 Open Feedback > My feedback for saved notes, receipts, status checks
@@ -298,7 +318,7 @@ only the reviewed customer PDF. The internal CSVs contain private data.
 
 OPTIONAL AI CONNECTION
 
-Open AI access off > Connect your AI. Choose your AI app and follow the
+Open Bike AI off > Connect your AI. Choose your AI app and follow the
 steps. Use Copy setup link to help a friend or read Connect your AI.txt.
 In AI access, turn on Share this design. Share workshop settings separately
 if you want to include them. Review proposals in the editor, then save.
