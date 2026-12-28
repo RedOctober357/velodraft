@@ -99,8 +99,9 @@ function Icon({kind}:{kind:BagKind}){
  </svg>
 }
 function Readout({plan:p,units:u,target}:{plan:BagPlan,units:Unit,target:number}){
+ const digits=useV().prefs.digits
  const q=p.spec,roll=q.kind==='bar',pair=bagCount(q)===2
- const size=fmtU(roll?q.width:p.length,u)+' × '+fmtU(p.depth,u)+' '+u
+ const size=fmtU(roll?q.width:p.length,u,digits)+' × '+fmtU(p.depth,u,digits)+' '+u
  const grams=mass(p)
  return <div className="bagReadout">
    <div><span>{roll?'Span × diameter':drawnBag(q)?'Panel span × height':'Fitted length × depth'}</span><strong>{size}</strong></div>
@@ -108,7 +109,7 @@ function Readout({plan:p,units:u,target}:{plan:BagPlan,units:Unit,target:number}
    <div><span>{q.grams?(pair?'Pair weight':'Finished weight'):(pair?'Fabric · pair':'Fabric estimate')}</span><strong>{grams?compact(grams,1)+' g':'—'}</strong></div>
    <div><span>Nearest clearance</span>
      <strong className={p.gap!=null&&p.gap<Math.max(.01,target)?'bagTight':''}>
-       {p.gap==null?'—':(p.gap<.01?'Contact':fmtU(p.gap,u)+' '+u)+' · '+p.nearest}
+       {p.gap==null?'—':(p.gap<.01?'Contact':fmtU(p.gap,u,digits)+' '+u)+' · '+p.nearest}
      </strong>
    </div>
  </div>

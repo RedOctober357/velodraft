@@ -24,8 +24,10 @@ export const clock=(a:number)=>{const t=(((Math.round(a*2)%720)+720)%720);return
 export const fmt=(n:number,d=1)=>!Number.isFinite(n)?'—':(Math.abs(n)<.5*10**-d?0:n).toFixed(d)
 export const compact=(n:number,d=2)=>Number.isFinite(n)?Number(fmt(n,d)).toString():'—'
 export const mm=(v:number,u:Unit)=>v/(u==='in'?25.4:1)
-export const fmtU=(v:number,u:Unit,d=1)=>fmt(mm(v,u),u==='in'?d+2:d)
-export const compactU=(v:number,u:Unit,d=2)=>compact(mm(v,u),d+(u==='in'?2:0))
+// Display precision is independent of the unit. Never round a stored length.
+export const displayDigits=(digits?:number)=>digits!==undefined&&Number.isInteger(digits)&&digits>=0&&digits<=4?digits:2
+export const fmtU=(v:number,u:Unit,d=2)=>fmt(mm(v,u),d)
+export const compactU=(v:number,u:Unit,d=2)=>compact(mm(v,u),d)
 // UI-only lengths. The solver, exports and project files always use mm.
 // A suffix overrides the active unit for this entry only, including fractions.
 export function parseLength(value:string,display:Unit){

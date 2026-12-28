@@ -10,7 +10,7 @@ import {compactU,fmtU} from './math'
 
 function EnvelopeControls({active:q}:{active:Contact}){
  const v=useV(),{m,g,geo}=v
- const {unit}=v.prefs,length=(n:number)=>compactU(n,unit)+' '+unit
+ const {unit,digits}=v.prefs,length=(n:number)=>compactU(n,unit,digits)+' '+unit
  const [tab,focus]=useState('auto')
  const key=tab==='auto'?q.kind:tab
  const input=(id:string)=>{focus(id);const match=v.s.gaps.find(c=>c.kind===id);if(match&&q.kind!==id)v.selectGap(gapKey(match))}
@@ -62,7 +62,7 @@ function EnvelopeControls({active:q}:{active:Contact}){
       <Num k="crank" label="Crank length" min={1}/>
       <Num k="qFactor" label="Q factor" min={1}/>
       <Button onClick={()=>v.setModal('arms')}>Arm shape & boots</Button>
-      {q.origin&&<Hint>{q.origin} · {compactU(q.low,unit)}–{length(q.high)} from the BB axis. {q.origin.startsWith('SRAM')?'Confirm the drive root and guard separately.':''}</Hint>}
+      {q.origin&&<Hint>{q.origin} · {compactU(q.low,unit,digits)}–{length(q.high)} from the BB axis. {q.origin.startsWith('SRAM')?'Confirm the drive root and guard separately.':''}</Hint>}
       {v.s.issues.filter(i=>i.area==='crank').map((p,i)=><Hint key={i} warning>{p.text}</Hint>)}
       {q.origin==='Flat estimate'&&<>
       <Num k="crankThick" label="Arm thickness" min={1}/>
@@ -82,7 +82,7 @@ function EnvelopeControls({active:q}:{active:Contact}){
 }
 export function Clearance(){
  const v=useV(),{g,doc,s,gapSelection,selectGap}=v
- const {unit}=v.prefs,length=(n:number)=>fmtU(n,unit,2),span=(n:number)=>compactU(n,unit)
+ const {unit,digits}=v.prefs,length=(n:number)=>fmtU(n,unit,digits),span=(n:number)=>compactU(n,unit,digits)
  const gaps=s.gaps
  const c=gaps.find(a=>gapKey(a)===gapSelection)??gaps.reduce((a,b)=>!a.valid?a:!b.valid||b.gap<a.gap?b:a)
  const [wide,fit]=useState(false)

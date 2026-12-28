@@ -7,16 +7,16 @@ import {Jig,Unit,firstPrefs} from './types'
 import {compact,compactU,fmtU,signed,parseField,parseLength} from './math'
 
 type Cell='base'|'reading'|'lo'|'hi'
-type Entry={text:string,unit:Unit}
+type Entry={text:string,unit:Unit,digits:number}
 export function JigProfiles(){
- const v=useV(),{shop,unit}=v.prefs
+ const v=useV(),{shop,unit,digits}=v.prefs
  const [list,items]=useState(shop.jigs||[]),[active,select]=useState(-1)
  const [start,load]=useState(shop.jig)
  const [name,title]=useState(start.name||'My frame fixture')
  const [confirm,setConfirm]=useState(false)
  const [inputs,set]=useState<Record<string,Partial<Record<Cell,Entry>>>>({})
  const f=fixture(v.data,{...shop,jig:start})
- const edit=(k:string,c:Cell,text:string)=>set(old=>({...old,[k]:{...old[k],[c]:{text,unit}}}))
+ const edit=(k:string,c:Cell,text:string)=>set(old=>({...old,[k]:{...old[k],[c]:{text,unit,digits}}}))
  const j:Jig={...start,range:{}}
  const errors:string[]=[]
  const rows=f.rows.map(r=>{
@@ -32,8 +32,8 @@ export function JigProfiles(){
    }
    const value=(k:Cell)=>{
      const cell=record[k],n=num(k)
-     if(cell&&(degree||unit===cell.unit||!Number.isFinite(n)))return cell.text
-     return n==null?'':degree?compact(n,5):compactU(n,unit,5)
+     if(cell&&(degree||unit===cell.unit&&digits===cell.digits||!Number.isFinite(n)))return cell.text
+     return n==null?'':degree?compact(n,5):compactU(n,unit,digits)
    }
    const reading=num('reading'),lo=num('lo'),hi=num('hi')
    const base=num('base')
@@ -53,10 +53,10 @@ export function JigProfiles(){
      <td><b>{r.code} · {r.title}</b><small>+ {r.positive.toLowerCase()} · {degree?'°':unit}</small></td>
      <td>{input('base','reference')}</td>
      <td>{input('reading','observed scale','Keep')}</td>
-     <td className="correction">{error?'—':degree?signed(adj,3):(adj>0?'+':'')+fmtU(adj,unit,3)}</td>
+     <td className="correction">{error?'—':degree?signed(adj,3):(adj>0?'+':'')+fmtU(adj,unit,digits)}</td>
      <td>{input('lo','minimum','—')}</td>
      <td>{input('hi','maximum','—')}</td>
-     <td className="result">{error?'Check':withDir({...r,read:target,dir:Math.abs(target)<.005?'Zero':target>=0?r.positive:r.negative},true,unit)}
+     <td className="result">{error?'Check':withDir({...r,read:target,dir:Math.abs(target)<.005?'Zero':target>=0?r.positive:r.negative},true,unit,digits)}
        {outside&&<small>Outside scale</small>}</td>
     </tr>
  })
@@ -88,7 +88,7 @@ export function JigProfiles(){
      <Select label="Start with" value={String(active)} options={[[ '-1','Current setup'],['-2','Factory zero'],...list.map((q,i)=>[String(i),q.name!] as const)]} set={v=>choose(+v)}/>
      {active>=0&&<Button kind="danger" icon={Trash2} onClick={drop}>{confirm?'Confirm removal':'Remove'}</Button>}
      <label className="fieldLabel">Profile name<input className="field" aria-label="Fixture profile name" value={name} onChange={e=>title(e.target.value)} maxLength={42}/></label>
-     <div className="profileDatum"><b>{f.style.name}</b><span>{f.orientation} · {f.jigWord}</span><small>{start.bare?'Bare faces':'Hub contacts'} · Inserts {compactU(start.left,unit)} / {compactU(start.right,unit)} {unit}</small></div>
+     <div className="profileDatum"><b>{f.style.name}</b><span>{f.orientation} · {f.jigWord}</span><small>{start.bare?'Bare faces':'Hub contacts'} · Inserts {compactU(start.left,unit,digits)} / {compactU(start.right,unit,digits)} {unit}</small></div>
    </div>
    <div className="profileIntro">
      <h3>Match a known frame</h3>

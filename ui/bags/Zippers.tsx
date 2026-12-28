@@ -27,9 +27,9 @@ export function Zippers({q,scene,plan,update}:Props){
  const [placing,add]=useState(false),[first,start]=useState<XY>(),[pointer,move]=useState<XY>()
  const [inherit,auto]=useState(false)
  const id=useId().replace(/[^a-z0-9_-]/gi,'')+'-zip-clip'
- const units=useV().prefs.unit
+ const {unit:units,digits}=useV().prefs
  useBagTextures(scene)
- const fmt=(n:number)=>fmtU(n,units,1)+' '+units
+ const fmt=(n:number)=>fmtU(n,units,digits)+' '+units
  const list=plan?.zippers??q.zippers??[],z=rows[selected],show=z?.face===side&&!placing
  const f=q.finish??defaultFinish(q),words=labels(q)
  const text=(k:Face)=>words[k==='outer'?0:1]

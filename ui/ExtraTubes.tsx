@@ -74,7 +74,7 @@ export function ExtraControls(){
       onClick={()=>v.setModal('extraTubes')}>{rows.length?'Edit extra tubes':'Add extra tube'}</Button>
     {!!rows.length&&<div className={rows.length>2?'mini':''}>{rows.map(q=>{
        const t=v.s.tubes[q.id]
-       const span=isHeld(t)?'Hold':t?fmtU(t.length,v.prefs.unit,0)+' '+v.prefs.unit:''
+       const span=isHeld(t)?'Hold':t?fmtU(t.length,v.prefs.unit,v.prefs.digits)+' '+v.prefs.unit:''
        return <button type="button" key={q.id} aria-label={'Edit '+tag(q.id)+' profile'} title={rowName(q)+' · '+span+' · Edit profile'}
           className={(q.id===v.id?'current ':'')+(isHeld(t)?'held':'')} onClick={()=>{v.inspect('Tubes');v.setId(q.id)}}>
           <b>{tag(q.id)}</b>{rows.length<=2&&span}
@@ -392,7 +392,7 @@ export function ExtraDialog(){
              options={[['a',slots.includes(p.tube)?tag(p.tube)+' A · '+ends[0]:ends[0]],['b',slots.includes(p.tube)?tag(p.tube)+' B · '+ends[1]:ends[1]]]}
              set={key=>set({fromB:key==='b',at:clamp(length-p.at,0,length)})}/>
           <NumberBox label={cap+' distance'} v={p.at} set={at=>set({at})} min={0} max={length} digits={3} convert={u} disabled={locked}/>
-          <small>{hostName(p.tube)} centerline · {fmtU(length,u)} {u}</small>
+          <small>{hostName(p.tube)} centerline · {fmtU(length,u,v.prefs.digits)} {u}</small>
        </>:<Hint warning>Choose a solved tube to receive this end.</Hint>}
     </div>
  }
@@ -451,7 +451,7 @@ export function ExtraDialog(){
             <NumberBox label="Wall" min={.1} max={stock.od/2-.01} digits={3} convert={u} v={stock.wall} set={wall=>tune({wall})} disabled={locked}/>
          </div>:profile&&<div className="extraStock">
             <b>{profile.label}</b>
-            <small>{profile.material} · {profile.bends.length?profile.bends.length+' bends':'Straight'} · {fmtU(profile.wall,u,2)} {u} wall</small>
+            <small>{profile.material} · {profile.bends.length?profile.bends.length+' bends':'Straight'} · {fmtU(profile.wall,u,v.prefs.digits)} {u} wall</small>
          </div>}
       </>:<div className="extraStartCopy">
          <h3>Start with a mid tube</h3>
@@ -475,9 +475,9 @@ export function ExtraDialog(){
           </div>
        </div>:q&&model&&<>
           <div className="extraReadout" aria-busy={!ready}>
-             <div><span>Centerline length</span><strong>{fmtU(model.length,u,2)} {u}</strong></div>
-             <div><span>Straight chord</span><strong>{fmtU(model.chord,u,2)} {u}</strong></div>
-             <div><span>Tip to tip</span><strong className={isHeld(model)?'extraCheck':''}>{isHeld(model)?'On hold':fmtU(model.blank,u,2)+' '+u}</strong></div>
+             <div><span>Centerline length</span><strong>{fmtU(model.length,u,v.prefs.digits)} {u}</strong></div>
+             <div><span>Straight chord</span><strong>{fmtU(model.chord,u,v.prefs.digits)} {u}</strong></div>
+             <div><span>Tip to tip</span><strong className={isHeld(model)?'extraCheck':''}>{isHeld(model)?'On hold':fmtU(model.blank,u,v.prefs.digits)+' '+u}</strong></div>
           </div>
           {!!warnings.length&&<div className="extraWarnings" key={id}><Hint warning>{warnings.map((warning,i)=><span key={i}>{warning}</span>)}</Hint></div>}
           <p className="extraNote">{!locked&&(q.b.tube==='free'?'Drag A along its tube or move B freely. ':'Drag A or B along its tube. ')}Distances follow the tube centerline through bends. Check joint cuts in Notching.</p>

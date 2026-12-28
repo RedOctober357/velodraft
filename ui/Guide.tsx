@@ -16,8 +16,8 @@ import {guideFit,outlineSize,needsSplit,stampLabel,fromBlank} from './endStock'
 
 export function GuideControls({cut}:{cut:CutView}){
  const v=useV(),opt=v.prefs.shop.guide,p=cut.selected
- const {unit}=v.prefs,length=(n:number)=>compactU(n,unit,3)+' '+unit
- const fit=guideFit(p,opt,unit)
+ const {unit,digits}=v.prefs,length=(n:number)=>compactU(n,unit,digits)+' '+unit
+ const fit=guideFit(p,opt,unit,digits)
  const set=(patch:Partial<GuideOptions>)=>v.setShop({guide:{...opt,...patch}})
  return <>
  <Section name="Tracing guide">
@@ -41,7 +41,7 @@ export function GuideControls({cut}:{cut:CutView}){
 }
 export function Guide({cut}:{cut:CutView}){
  const v=useV(),{doc}=v,p=cut.selected,opt=v.prefs.shop.guide
- const {unit}=v.prefs,length=(n:number)=>fmtU(n,unit,2)+' '+unit
+ const {unit,digits}=v.prefs,length=(n:number)=>fmtU(n,unit,digits)+' '+unit
  const sc=useSchedule()[p.id]
  const [result,update]=useState<{p:Pattern,opt:GuideOptions,files?:MeshFile[],error?:string}>()
  const [busy,wait]=useState(false)
@@ -71,7 +71,7 @@ export function Guide({cut}:{cut:CutView}){
     if(path)v.say('Saved '+path.split(/[\\/]/).at(-1),'ok')
    }catch(e){v.problem(e)}finally{wait(false)}
  }
- const fit=guideFit(p,opt,unit),edge=fromBlank(sc,p.end,fit.size)
+ const fit=guideFit(p,opt,unit,digits),edge=fromBlank(sc,p.end,fit.size)
  return <>
   <div className="guidehead">
     <div><div className="overline">End {p.end} · {receive(p.into)}</div><h2>{opt.ring?'Fit test ring':opt.split?'Two-piece tracing guide':'Tracing sleeve'}</h2></div>
@@ -81,7 +81,7 @@ export function Guide({cut}:{cut:CutView}){
   </div>
   <div className="shopcard guidewindow">
     {error?<div className="guideError"><TriangleAlert size={26}/><h3>Guide unavailable</h3><p>{error}</p>{fit.action&&<Button kind="primary" onClick={()=>v.setShop({guide:fit.action!.options})}>{fit.action.label}</Button>}{!opt.ring&&<Button onClick={()=>v.setShop({guide:{...opt,ring:true}})}>Make a fit ring</Button>}</div>:files?<GuideView files={files} pattern={p} stamp={stampLabel(p,opt)}/>:<div className="pending">Building the print mesh…</div>}
-    <div className="meshRead"><Metric name={opt.ring?'Nominal tube':'Tube at flat back'} value={error?'—':outlineSize(fit.at,0,unit)} unit={unit}/><Metric name={opt.ring?'Ring bore':'Bore at flat back'} value={error?'—':outlineSize(fit.at,opt.clearance,unit)} unit={unit}/>
+    <div className="meshRead"><Metric name={opt.ring?'Nominal tube':'Tube at flat back'} value={error?'—':outlineSize(fit.at,0,unit,digits)} unit={unit}/><Metric name={opt.ring?'Ring bore':'Bore at flat back'} value={error?'—':outlineSize(fit.at,opt.clearance,unit,digits)} unit={unit}/>
     <Metric name="Print height" value={error?'—':fit.size} digits={2}/>
     <Metric name="Raised ID" value={!files||opt.ring?'—':stampLabel(p,opt)||'Label by hand'} unit=""/></div>
   </div>

@@ -110,7 +110,7 @@ export const shopName=(id:string)=>armId(id)?id.slice(0,2)+' · '+(id.endsWith('
 export const shortName=(id:string)=>({fs:'Steerer',fb:'FB · R',fbL:'FB · L',fc:'FC · R',fcL:'FC · L',cs:'CS · R',ss:'SS · R',csL:'CS · L',ssL:'SS · L',brace:'Brace',cbr:'CS br.',sbr:'SS br.'} as Record<string,string>)[id]??id.toUpperCase()
 export const makerDie=(name:string,radius:number,diameter=0,id=name):Die=>({id,name,radius,diameter,material:'Any',comp:0,percent:0,adjust:0})
 export const firstPrefs:Prefs={
- digits:1,snap:true,gridSnap:0,markColor:'#9a491d',unit:'mm',theme:'light',parts:[],templates:[],riders:[],
+ digits:2,snap:true,gridSnap:0,markColor:'#9a491d',unit:'mm',theme:'light',parts:[],templates:[],riders:[],
  layers:{bags:true,bottles:true,grid:true,dims:true,frame:true,fork:true,wheels:true,cockpit:true,drive:true,brakes:true,cables:false,extras:true,center:false,clear:false,annotations:true,rider:true,handles:false,ground:true},
  dims:['reach','stack','wheelbase','headAngle','seatAngle','chainstay'],
  shop:initialShop.shop as Shop,print:initialShop.print as Print

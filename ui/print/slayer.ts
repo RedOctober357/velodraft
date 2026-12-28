@@ -133,12 +133,12 @@ export function slayerDrawing(ctx:PrintCtx,p:SlayerPlan,tips=false){
  return q
 }
 
-export function slayerLines(ctx:PrintCtx,p:SlayerPlan,tips=false,u:Unit='mm'){
- const {a,o,held,ss,tilted,drive,fromZero,offset,table:move}=slayerReadout(ctx.shop,p,tips,u)
- const hardware=ctx.s.m,length=(n:number|null|undefined)=>size(n,u)
+export function slayerLines(ctx:PrintCtx,p:SlayerPlan,tips=false,u:Unit='mm',digits?:number){
+ const {a,o,held,ss,tilted,drive,fromZero,offset,table:move}=slayerReadout(ctx.shop,p,tips,u,digits)
+ const hardware=ctx.s.m,length=(n:number|null|undefined)=>size(n,u,digits)
  const lines:string[]=[
     o.rod?'Place the rod edge facing B on the A mark. The scale already includes half the rod diameter ('+length(o.rodOd/2)+').':
-    'Actual dropouts on the dummy axle. Hub OLD '+length(hardware.hubOLD)+'. '+(hardware.bareFrameMin!==hardware.hubOLD?'Check bare faces '+fmtU(hardware.bareFrameMin,u,1)+'–'+fmtU(hardware.bareFrameMax,u,1)+' '+u+' and the installed adapter stack.':'Verify the end caps and faces.'),
+    'Actual dropouts on the dummy axle. Hub OLD '+length(hardware.hubOLD)+'. '+(hardware.bareFrameMin!==hardware.hubOLD?'Check bare faces '+fmtU(hardware.bareFrameMin,u,digits??1)+'–'+fmtU(hardware.bareFrameMax,u,digits??1)+' '+u+' and the installed adapter stack.':'Verify the end caps and faces.'),
     'Zero at pointer center, '+length(o.inset)+' inside the B edge. Plate to stay plane '+length(o.post)+'. B faces '+(o.left?'left.':'right.')
  ]
  if(held)return lines

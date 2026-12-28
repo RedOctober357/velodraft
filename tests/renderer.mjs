@@ -114,6 +114,8 @@ export async function renderer({kernel=false,width=1536,height=960,scale=1,dir='
     await route.fulfill({path:path.resolve('dist',name),headers})
  })
  const load=async()=>{await page.goto(kernel?'https://velodraft.test/index.html':pathToFileURL(path.resolve('dist/index.html')).href);await page.locator('#design-svg').waitFor()}
- const close=async()=>{child.stdin.end();await browser.close()}
+ // A final render can still enqueue a solve during page teardown. Keep the
+ // solver available until Playwright has stopped sending bridge calls.
+ const close=async()=>{try{await browser.close()}finally{child.stdin.end()}}
  return {page,memory,call,shot,close,load,errors}
 }

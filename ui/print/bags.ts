@@ -6,19 +6,27 @@ import {firstPrefs,shopName} from '../types'
 import type {BagPlan,BagSide,BagPose,Fastener,Cloth} from '../bagModel'
 import {bagCount,bagTitle} from '../bagModel'
 import {ties,type Tie} from '../bags/mounts'
-import {pt,dist,fmt,fmtU,compact,compactU,off,sub,dot,clamp,mid} from '../math'
+import {pt,dist,fmt,fmtU,compact,displayDigits,off,sub,dot,clamp,mid} from '../math'
 import {type BagShape,bagAxes,bagShape,panelWorld,panelLocal,placementName,sideLabel,alongEdge} from '../output/bagShape'
 import {panelPath,zipperRows} from '../output/bagOutline'
 import {Sheet,C,head,foot,table,pageMargin,newSheet,note,type Box,type PrintCtx} from './draft'
 import {tile} from './tile'
 import {frameArt,frameDefault,extent} from './frame'
 
-export type BagSheetOptions={mode?:'maker'|'template'|'both',side?:BagSide,details?:boolean,bike?:boolean,unit?:Unit}
+export type BagSheetOptions={mode?:'maker'|'template'|'both',side?:BagSide,details?:boolean,bike?:boolean,unit?:Unit,digits?:number}
 export type BagContext=Scene&{print:Print}
-// Only maker labels use the selected unit. Sheet geometry and 1:1 tiles stay in mm.
-function labels(unit:Unit='mm'){
- const value=(n:number)=>fmtU(n,unit,2)
- return {unit,unitName:unit==='in'?'inches':'millimeters',value,length:(n:number)=>value(n)+' '+unit}
+// Round only the displayed lengths. Paths, placements and tiles always use
+// the original millimeter values, even when two labels round to the same number.
+export function bagRounding(unit:Unit='mm',digits?:number){
+ const d=displayDigits(digits)
+ return 'Length labels rounded to '+fmt(10**-d,d)+' '+unit+
+   (d===0||unit==='in'&&d===1?' · Small values may round to zero':'')
+}
+function labels(spec:BagPlan['spec'],{unit='mm',digits}:BagSheetOptions){
+ const d=displayDigits(digits)
+ const value=(n:number)=>fmtU(n,unit,d)
+ return {unit,unitName:unit==='in'?'inches':'millimeters',value,length:(n:number)=>value(n)+' '+unit,
+   axes:bagAxes(spec,unit,d),rounding:bagRounding(unit,d)}
 }
 type Job={ctx:PrintCtx,scene:Scene,plan:BagPlan,body:BagShape,title:string,caption:string}&ReturnType<typeof labels>
 const places=(n:number)=>fmt(n,2)
@@ -38,7 +46,7 @@ function job(scene:BagContext,i:number,opt:BagSheetOptions):Job{
  const caption=body.poses[0].side==='center'?'1 bag':placementName(body.poses)+'   /   '+body.poses.length+' '+(body.poses.length===1?'bag':'bags')
  // Never pass a bike title, revision or custom shop stamp to the title block.
  const ctx:PrintCtx={...scene,shop:firstPrefs.shop,doc:{...scene.doc,name:title,revision:'—'},print:{...scene.print,stamp:'Velodraft   /   Bag designer'}}
- return {ctx,scene,plan,body,title,caption,...labels(opt.unit)}
+ return {ctx,scene,plan,body,title,caption,...labels(plan.spec,opt)}
 }
 function stamp(q:Sheet,j:Job){
  if(!q.heading)return
@@ -52,7 +60,7 @@ function sheet(j:Job,title:string,description:string,scale='Reference'){
  return {q,y,m,w:q.w-2*m,b:q.h-m-12}
 }
 function finish(j:Job,q:Sheet,text='Bag maker   /   Finished dimensions   /   Confirm allowances separately'){
- foot(q,j.ctx,text)
+ foot(q,j.ctx,j.rounding+'   /   '+text)
  return q
 }
 const names:Record<Fastener,string>={wrap:'Hook & loop',lace:'Lacing',webbing:'Webbing',bolts:'Bolts',cage:'Cage'}
@@ -98,7 +106,7 @@ function profile(q:Sheet,j:Job,box:Box,showDims:boolean,flip=false,extra:V[]=[])
 }
 function summary(j:Job){
  const {plan:p,body:t}=j,spec=p.spec,cloth=spec.finish,n=t.poses.length
- const {q,y,m,w,b}=sheet(j,'Bag specification',bagAxes(spec,j.unit))
+ const {q,y,m,w,b}=sheet(j,'Bag specification',j.axes)
  const count=bagCount(spec),one=p.liters/count,total=one*n
  const stats=[
   ['Panel X span',j.length(t.bounds.w)],['Panel Y span',j.length(t.bounds.h)],
@@ -159,13 +167,13 @@ function edgeSheets(j:Job){
  let space:{q:Sheet,box:Box}|undefined
  const data:{edge:string[],controls?:string[]}[]=j.body.path.map(s=>{
    const arc=s.kind==='arc',cubic=s.kind==='curve'
-   return {edge:[String(s.i+1),arc?'R '+compactU(s.radius!,j.unit,2)+' · '+compact(Math.abs(s.sweep!)*180/Math.PI,2)+'° '+(s.sweep!>0?'CCW':'CW'):cubic?'Cubic':'Straight',
+   return {edge:[String(s.i+1),arc?'R '+j.value(s.radius!)+' · '+compact(Math.abs(s.sweep!)*180/Math.PI,2)+'° '+(s.sweep!>0?'CCW':'CW'):cubic?'Cubic':'Straight',
     j.value(s.a.x),j.value(s.a.y),j.value(s.b.x),j.value(s.b.y),j.value(s.length)],
     controls:!cubic?undefined:['','Handles 1 / 2',j.value(s.c1!.x),j.value(s.c1!.y),j.value(s.c2!.x),j.value(s.c2!.y),'']}
  })
  const pages:Sheet[]=[]
  for(let start=0;start<data.length;){
-   const {q,y,m,w,b}=sheet(j,'Finished perimeter',bagAxes(j.plan.spec,j.unit),'Coordinates')
+   const {q,y,m,w,b}=sheet(j,'Finished perimeter',j.axes,'Coordinates')
    const room=Math.floor((b-y-35)/7.8)-1
    const rows:string[][]=[]
    while(start<data.length&&rows.length+(data[start].controls?2:1)<=room){
@@ -179,7 +187,7 @@ function edgeSheets(j:Job){
     'The point number follows the drawing. An arc starts and ends where the straight edges meet the rounded corner.',
     'Arc turns use the panel view. CW turns clockwise. CCW turns counterclockwise. Lengths follow the finished edge.',
     'For a cubic, read the two handle coordinates on the next line, first under Start and second under End.',
-    'The last edge closes back to the first. Use the DXF or SVG outline for the full-precision path.'
+    'Rounded coordinates can coincide. Use the DXF or SVG for the full-precision outline, closed back to the first point.'
    ])
    q.name+=' · '+(pages.length+1)
    pages.push(finish(j,q,'Perimeter   /   Sheet '+(pages.length+1)))
@@ -227,7 +235,7 @@ function openings(j:Job){
      for(const [i,z] of rows.entries())q.box(m+w*.8+1,top+8.5*(i+1)+1.9,4.7,4.7,.17,C.line,z.color)
      note(q,{x:m,y:b-35,w,h:34},'A to B   /   pull starts at the circle and travels toward the square',[
        'Coordinates in '+j.unitName+' match the finished perimeter table, even when this outside view is reversed.',
-       'Table basis   /   '+bagAxes(j.plan.spec,j.unit),
+       'Table basis   /   '+j.axes,
        'Length runs from pull to stop. Confirm tape, stop, slider and seam allowances with the maker before cutting.',
        (warn.length?'Check highlighted rows under Fit review. ':'')+(pair?'Mirror this layout on the left. ':'')+'The colored paths show position only. Do not cut here.'
      ],warn.length>0)
@@ -249,7 +257,7 @@ function mounts(j:Job,pose:BagPose,review:string[]){
  if(!items.length)return []
  const pages:Sheet[]=[]
  for(let start=0;start<items.length;){
-   const {q,y,m,w,b}=sheet(j,side+'Attachments',bagAxes(j.plan.spec,j.unit))
+   const {q,y,m,w,b}=sheet(j,side+'Attachments',j.axes)
    const room=Math.min(15,Math.floor((b-y-122)/8)-1)
    const rows=items.slice(start,start+room)
    const h=b-y-49-(rows.length+1)*8

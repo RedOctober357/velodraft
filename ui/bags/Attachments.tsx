@@ -73,7 +73,7 @@ export function Attachments({scene,i,q,update,mounts,setMounts,ready}:Props){
     const marks=s.mounts[j].marks
     if(!marks.length||fork&&Math.abs((m.azimuth??0)-(q.angle??0))>.01)return []
     const first=Math.min(...marks.map(b=>b.a))
-    return [{j,m,first,label:'Row '+(j+1)+' · '+face(m)+' · '+m.count+' × '+compactU(m.pitch,prefs.unit)+' '+prefs.unit}]
+    return [{j,m,first,label:'Row '+(j+1)+' · '+face(m)+' · '+m.count+' × '+compactU(m.pitch,prefs.unit,prefs.digits)+' '+prefs.unit}]
  })
  const statuses=[...new Set(placements.filter(t=>t.row===index+1).map(t=>t.status))]
  const linked=statuses.length>0&&statuses.every(s=>s.startsWith('Boss row '))
@@ -112,7 +112,7 @@ export function Attachments({scene,i,q,update,mounts,setMounts,ready}:Props){
      {hard&&!!choices.length&&<Select label="Use existing bosses" value="" options={[[ '','Choose a row…'],...choices.map(c=>[String(c.j),c.label] as const)]}
         set={v=>{const c=choices.find(c=>String(c.j)===v);if(c)set({at:c.first,count:c.m.count,pitch:c.m.pitch,below:c.m.below})}}/>}
      {hard&&<>
-       <p className="bagGuide">{a.count>1?'Mount span '+compactU((a.count-1)*a.pitch,prefs.unit)+' '+prefs.unit+' · ':''}{statuses.join(' · ')||'Check placement'}</p>
+       <p className="bagGuide">{a.count>1?'Mount span '+compactU((a.count-1)*a.pitch,prefs.unit,prefs.digits)+' '+prefs.unit+' · ':''}{statuses.join(' · ')||'Check placement'}</p>
        {fork&&!d.forkBuild?<Hint>Measured reference only. Use approved mounts on purchased forks.</Hint>:
         linked?<p className="bagGuide">Using installed centers. Edit or remove physical bosses in Cargo.</p>:scene.doc.setups?.locked?<Hint>Unlock the frame to insert physical bosses.</Hint>:<>
           <Button kind="primary" disabled={!ready||busy||!q.enabled} onClick={insert}>Insert Bottle Bosses</Button>

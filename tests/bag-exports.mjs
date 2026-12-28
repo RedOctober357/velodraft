@@ -321,9 +321,9 @@ for(const item of custom.ties){
 assert.doesNotMatch(bagSheets(ctx,2).map(pageText).join(' '),/Attachments/)
 // Only the maker's length labels change. Preserve angles, volume, fabric
 // properties, unit vectors and the finished 1:1 outlines in the same kit.
-const inches=n=>(n/25.4).toFixed(4)
+const inches=n=>(n/25.4).toFixed(2)
 const inchPages=bagSheets(ctx,0,{unit:'in',bike:true})
-assert.ok(inchPages.every(p=>p.scaleLabel.endsWith('/   in')&&pageText(p).includes(p.scaleLabel)))
+assert.ok(inchPages.every(p=>p.scaleLabel.endsWith('/   in')&&pageText(p).includes(p.scaleLabel)&&pageText(p).includes('Length labels rounded to 0.01 in')))
 const spec=pageText(inchPages[0])
 for(const value of [body.bounds.w,body.bounds.h,body.width,body.perimeter])assert.ok(spec.includes(inches(value)+' in'))
 assert.ok(spec.includes(custom.liters.toFixed(2)+' L'))
@@ -332,8 +332,9 @@ const perimeterText=inchPages.filter(p=>p.name.startsWith('Finished perimeter'))
 for(const edge of body.path){
  assert.ok(perimeterText.includes([...coords(edge.a),...coords(edge.b),edge.length].map(inches).join(' ')))
  if(edge.kind==='curve')assert.ok(perimeterText.includes([...coords(edge.c1),...coords(edge.c2)].map(inches).join(' ')))
- if(edge.kind==='arc')assert.ok(perimeterText.includes('R '+Number(inches(edge.radius))+' · '))
+ if(edge.kind==='arc')assert.ok(perimeterText.includes('R '+inches(edge.radius)+' · '))
 }
+assert.match(perimeterText,/Rounded coordinates can coincide.*DXF or SVG/)
 const allInches=inchPages.map(pageText).join(' ')
 assert.ok(allInches.includes([92,330,30,330,62,9].map(inches).join(' ')+' #FC782E'))
 assert.ok(allInches.includes(inches(85)+' in pitch'))
@@ -341,16 +342,36 @@ for(const item of custom.ties)assert.ok(allInches.includes([item.station,item.sp
 const forkInches=bagSheets(ctx,1,{unit:'in',bike:true,side:'left'}).map(pageText).join(' ')
 const leftPose=pair.poses.find(p=>p.side==='left')
 assert.ok(forkInches.includes([...coords(leftPose.origin),leftPose.origin.z].map(inches).join(' ')))
-assert.ok(forkInches.includes('Blade gap '+Number(inches(pair.spec.gap))+' in.'))
+assert.ok(forkInches.includes('Blade gap '+inches(pair.spec.gap)+' in.'))
 assert.match(forkInches,/Face 25° forward/)
-assert.ok(pageText(bagSheets(ctx,2,{unit:'in'})[0]).includes('Bar gap '+Number(inches(front.spec.gap))+' in.'))
+assert.ok(pageText(bagSheets(ctx,2,{unit:'in'})[0]).includes('Bar gap '+inches(front.spec.gap)+' in.'))
 const artPage=bagProofPage(ctx,0,{unit:'in'},'outer').sheet
 assert.ok(pageText(artPage).includes([75,12,-25].map(n=>inches(n)+' in').join(' ')+' 15.00°'))
 assert.ok(artPage.scaleLabel.endsWith('/   in'))
+const linework=sheet=>sheet.items.filter(e=>e.type==='path')
+for(const unit of ['mm','in'])for(const digits of [0,1,2,3,4]){
+ const value=n=>(n/(unit==='in'?25.4:1)).toFixed(digits)
+ const settings={unit,digits,bike:true}
+ const drawings=bagSheets(ctx,0,settings)
+ const expected='Length labels rounded to '+(10**-digits).toFixed(digits)+' '+unit
+ assert.ok(drawings.every(p=>pageText(p).includes(expected)))
+ if(unit==='in'&&digits<2)assert.ok(drawings.every(p=>pageText(p).includes('Small values may round to zero')))
+ assert.ok(pageText(drawings[0]).includes(value(body.bounds.w)+' '+unit))
+ assert.deepEqual(linework(drawings[0]),linework(inchPages[0]))
+ const zipperPage=drawings.find(p=>p.name.startsWith('Zippers'))
+ assert.ok(pageText(zipperPage).includes([92,330,30,330,62,9].map(value).join(' ')+' #FC782E'))
+ assert.deepEqual(linework(zipperPage),linework(inchPages.find(p=>p.name===zipperPage.name)))
+ const proofText=pageText(bagProofPage(ctx,0,settings,'outer').sheet)
+ assert.ok(proofText.includes(expected))
+ assert.ok(proofText.includes([75,12,-25].map(n=>value(n)+' '+unit).join(' ')+' 15.00°'))
+}
+for(const digits of [-1,1.5,5,NaN]){
+ assert.deepEqual(bagSheets(ctx,0,{unit:'in',bike:true,digits}),inchPages)
+}
 for(const paper of ['Letter','A4','A3','Tabloid','Roll']){
  const all=bagSheets(print(paper,22),0,{mode:'both',bike:true})
  const tiles=all.filter(p=>p.tile)
- const combined=bagSheets(print(paper,22),0,{mode:'both',bike:true,unit:'in'})
+ const combined=bagSheets(print(paper,22),0,{mode:'both',bike:true,unit:'in',digits:0})
  assert.deepEqual(combined.filter(p=>p.tile),tiles)
  assert.ok(combined.filter(p=>!p.tile).every(p=>p.scaleLabel.endsWith('/   in')))
  assert.ok(paper==='Roll'?tiles.length===1:tiles.length>1)
@@ -415,12 +436,13 @@ const visual=unzipSync((await bagFile(print(),0,proofOptions,{...writers,proof})
 for(const face of ['outer','inner','edge'])assert.deepEqual(Buffer.from(visual['Artwork/'+face+' proof.png']),Buffer.from(illustration))
 const maker=await pdf(visual['Maker specification.pdf'])
 assert.equal(maker.getPageCount(),bagSheets(print(),0,proofOptions).length+3)
-const inchKit=unzipSync((await bagFile(print(),0,{...proofOptions,unit:'in',zipperGuides:true,
+const inchKit=unzipSync((await bagFile(print(),0,{...proofOptions,unit:'in',digits:0,zipperGuides:true,
  contents:['maker','template','dxf','svg','stl','step','glb']},{...writers,proof,glb:async settings=>{
    assert.deepEqual(settings,{art:true,attachments:true,side:undefined,bike:false})
    return Uint8Array.of(1)
  }})).bytes)
 const manifest=text(inchKit['Read me.txt'])
+assert.match(manifest,/Length labels rounded to 1 in.*full-precision outline/)
 for(const [file,data] of Object.entries(inchKit)){
  if(file==='Read me.txt')continue
  const units=manifest.split('\r\n').find(s=>s.startsWith(file+'   /   '))

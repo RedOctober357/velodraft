@@ -47,7 +47,7 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
  const tube=s.tubes[sc.id],t=profile(doc.design,sc.id),r=sc.rows[index]
  const [progress,seek]=useState(2),[playing,play]=useState(false)
  const [view,look]=useState<Stage>('angle')
- const d=dieInfo(shop,t,r,tube,sc,prefs.unit),end=index===sc.rows.length-1
+ const d=dieInfo(shop,t,r,tube,sc,prefs.unit,prefs.digits),end=index===sc.rows.length-1
  const mesh=useMemo(()=>bendMesh(tube,sc,index,die,progress),[tube,sc,index,die,progress])
  const framing=useMemo(()=>bendCamera(tube,sc,index,die,view),[tube,sc,index,die,view])
  const state=mesh.state
@@ -72,7 +72,7 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
  const feed=(from:string)=>{play(false);v.setShop({schedule:{...shop.schedule,reverse:from==='B'}});choose(0)}
  const dbl=wrap(d.stripeClock+90*state.sign)
  const planId=`${sc.id} ${index} ${view} ${sc.from}`
- const u=prefs.unit,n=(value:number)=>fmtU(value,u,2),extended=extension(sc,u)
+ const {unit:u,digits}=prefs,n=(value:number)=>fmtU(value,u,digits),extended=extension(sc,u,digits)
  const rot=d.stockTurn,side=Math.abs(rot)<.05?'Keep this position':Math.abs(rot)>=179.95?'Either direction':rot>0?'Clockwise':'Counterclockwise'
  const extra=d.die&&!d.warn&&(Math.abs(d.adjusted-r.turn)>.00001||Math.abs(d.pointer-r.mark)>.00001)
  const oval=t.h!==t.w||t.h2!==t.w2||!!t.sections?.some(q=>q.shape!=='round')
@@ -137,12 +137,12 @@ function StepView({sc,index,choose,changeTube,tubes}:{sc:Schedule,index:number,c
      <div className="rLook">{index?'Turn from the previous setting.':'Start with the single stripe up.'} Die {feedPlace(die).toLowerCase()} at {clock(die)}.</div>
      <div className="rBottom">
        <div><span>Finished bend</span><b>{fmt(r.turn,2)}°</b></div>
-       <div><span>Centerline radius</span><b>{compactU(r.radius,u,3)} {u}</b></div>
+       <div><span>Centerline radius</span><b>{compactU(r.radius,u,digits)} {u}</b></div>
      </div>
      {d.warn?<Hint warning>{d.warn}. Check die settings before use.</Hint>:extra?<Hint warning={!!d.review}>{d.review?d.review+' · ':''}<b>{d.die!.name}</b> · pointer {n(d.pointer)} {u} · set {fmt(d.adjusted,2)}°.</Hint>:<small>{d.die?.name||'Design radius'} · no springback correction.</small>}
    </div>
   </div>
-  <div className="rStatus"><b>{markDescription(sc,u)} · {sc.provisional?'Hold':n(roughLength(sc))+' '+u+' blank'}</b> {blankAlert(sc)||(extended?'Extended to tip · '+extended+' '+u+'.':'')} Ideal centerline only. {oval?'Confirm oval orientation. ':''}Check clamping, twist and recovery on scrap.</div>
+  <div className="rStatus"><b>{markDescription(sc,u,digits)} · {sc.provisional?'Hold':n(roughLength(sc))+' '+u+' blank'}</b> {blankAlert(sc)||(extended?'Extended to tip · '+extended+' '+u+'.':'')} Ideal centerline only. {oval?'Confirm oval orientation. ':''}Check clamping, twist and recovery on scrap.</div>
  </ModalBox>
 }
 

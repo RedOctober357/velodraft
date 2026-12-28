@@ -14,11 +14,11 @@ import {fmt,fmtU,compactU,cos,sin} from './math'
 import './slayer.css'
 
 function Setup({p,ctx,tips}:{p:SlayerPlan,ctx:PrintCtx,tips:boolean}){
- const {unit}=useV().prefs,length=(n:number|null|undefined)=>size(n,unit),rise=(n:number)=>frameRise(n,unit)
- const x=slayerReadout(ctx.shop,p,tips,unit)
+ const {unit,digits}=useV().prefs,length=(n:number|null|undefined)=>size(n,unit,digits),rise=(n:number)=>frameRise(n,unit,digits)
+ const x=slayerReadout(ctx.shop,p,tips,unit,digits)
  const {a,o,holds,held,tilted,drive}=x
  const g=p.spacer,ss=p.pair==='ss',pin=p.pivot
- const read=slayerLines(ctx,p,tips,unit)
+ const read=slayerLines(ctx,p,tips,unit,digits)
  return <>
   <div className="slSummary">
    {[[x.ref,x.scale],['Hole saw',x.saw],['Plate setup',x.angle],['Orientation',held?'HOLD':x.align]].map(([key,v])=><div key={key}><small>{key}</small><b>{v}</b></div>)}
@@ -33,7 +33,7 @@ function Setup({p,ctx,tips}:{p:SlayerPlan,ctx:PrintCtx,tips:boolean}){
     <span>Choose one reference. Check your DRO direction.</span>
   </div>}
   {!held&&!tips&&g&&<div className="slCompare">
-    <div><small>At {compactU(o.station,unit)} {unit} from the BB axis</small><strong>{length(g.gap)} inside</strong></div>
+    <div><small>At {compactU(o.station,unit,digits)} {unit} from the BB axis</small><strong>{length(g.gap)} inside</strong></div>
     <div><small>Centered stock spacer</small><strong>{g.stock?length(g.stock):'Custom'}</strong></div>
     <span>{g.stock?'Gaps · '+length(g.extraDrive)+' drive, '+length(g.extraOther)+' non-drive.':'Measure both sides separately.'} Check the actual faces.</span>
   </div>}
@@ -60,7 +60,7 @@ function Setup({p,ctx,tips}:{p:SlayerPlan,ctx:PrintCtx,tips:boolean}){
          ['BB vs stay plane',(v:Side)=>rise(v.cutterRise)],
          ['Inner face from center',(v:Side)=>length(v.inside)]
        ]),
-      ['Out of plane · up / down',v=>fmtU(v.above,unit,2)+' / '+fmtU(v.below,unit,2)]
+      ['Out of plane · up / down',v=>fmtU(v.above,unit,digits)+' / '+fmtU(v.below,unit,digits)]
     ] as [string,(v:Side)=>string][]).map(([k,f])=><div key={k}><span>{k}</span>{p.sides.map(v=><b key={v.id}>{f(v)}</b>)}</div>)}
    </div>
    <small>A is the design dropout mark. B is the projected receiver axis. These are fixture measurements. Use the bend schedule for stock lengths.</small>
@@ -132,7 +132,7 @@ export function SlayerDialog(){
      <NumberBox label="Pin toward B" min={-400} max={400} v={cfg.forward} set={forward=>patch({forward},true)}/>
      <NumberBox label="Pin to plate" min={0} max={400} v={cfg.plate} set={plate=>patch({plate},true)}/>
      <Stat label="Pin to level center" n={cfg.post+cfg.plate} d={2}/>
-     <small>Check at 20° with A up · spindle {xword(cfg.left?-trial:trial,v.prefs.unit)} from level pointer zero. Check the actual pin and vise.</small>
+     <small>Check at 20° with A up · spindle {xword(cfg.left?-trial:trial,v.prefs.unit,v.prefs.digits)} from level pointer zero. Check the actual pin and vise.</small>
     </>}
     <Switch label="I checked these dimensions" value={cfg.confirmed} set={confirmed=>patch({confirmed})}/>
     <small>Saved with your workshop. The fixture uses the same angle convention as Notching.</small>
