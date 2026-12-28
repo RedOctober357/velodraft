@@ -29,6 +29,7 @@ import {Parts} from './Parts'
 import {FrameHardware,GroupPicker,FrameTabs,framePage} from './FrameHardware'
 import {Tubes,TubeTray} from './Tubes'
 import {Geometry} from './Geometry'
+import {SizeRun} from './SizeRun'
 import {solveDesign,rpc,errorText} from './bridge'
 import {Ctx,useStudio,useV,Boot,Bundle} from './studio'
 import {IconButton,Segment,Button,Metric,Hint,ModalBox,Select,LengthUnits} from './Controls'
@@ -75,7 +76,7 @@ function Header({compact}:{compact:boolean}){
     <IconButton icon={FolderOpen} title="Open design (Ctrl+O)" onClick={()=>v.open()}/>
     <IconButton icon={Save} title="Save (Ctrl+S)" onClick={()=>v.save()}/>
     <IconButton icon={Printer} title="Workshop packet (Ctrl+Shift+P)" onClick={()=>{v.setSub('Pack');setModal('export')}}/>
-    <Button kind="primary" icon={Download} onClick={exportPage}>Export</Button>
+    <Button kind="primary" icon={Download} onClick={exportPage}>{v.page==='Size run'?'Export master':'Export'}</Button>
    </div>
    {menu&&<><div className="catch" onClick={()=>show(false)}/><div className="pop filemenu" onClick={()=>show(false)}>
    {([['New bike',FilePlus2,()=>setModal('new'),'Ctrl+N'],['Open design',FolderOpen,()=>v.open(),'Ctrl+O'],['Browse design folder',Archive,()=>setModal('projects'),'Ctrl+B'],['Save',Save,()=>v.save(),'Ctrl+S'],['Save as…',CopyPlus,()=>v.save(true),'Ctrl+Shift+S'],['Project details',PenLine,()=>setModal('name'),''],['Compare designs',GitCompare,()=>setModal('compare'),''],['Workshop packet',FileDown,()=>{v.setSub('Pack');setModal('export')},'Ctrl+Shift+P'],['Print & export',Printer,exportPage,'Ctrl+P']] as const).map(([title,Icon,fn,key])=><button key={title} className="rowbtn" onClick={fn}><Icon size={16}/>{title}<small>{key}</small></button>)}
@@ -129,7 +130,7 @@ function Footer(){
  // The document checks exclude local bag edits. A clear applied drawing
  // cannot establish clearance for the current draft.
  const bags=v.page==='Frame Bags'
- const checks=bags?'Applied bike checks ('+count+')':count?count+(count===1?' check to review':' checks to review'):'No conflicts found'
+ const checks=v.page==='Size run'?'Master bike checks ('+count+')':bags?'Applied bike checks ('+count+')':count?count+(count===1?' check to review':' checks to review'):'No conflicts found'
  const status=v.failure?'Edit rejected · previous geometry kept':bags&&v.bagDirty?'Unapplied bag edits':v.path?v.dirty?'Unsaved changes':'Saved locally':v.data.source?'Imported copy':'Local draft'
  return <footer className="status">
   <button aria-label={checks} title={bags?'Checks on the applied bike. Review the bag preview above for draft clearances.':undefined}
@@ -161,7 +162,7 @@ function Workspace(){
  const v=useV(),compact=useCompactRail()
  return <main className={'app workspace'+(compact?' compactRail':'')} data-theme={v.prefs.theme}>
   <Header compact={compact}/><Rail/>
-  <div className="desk" data-panel={v.page}>{v.page==='Frame Bags'?<BagWorkspace/>:v.page==='Fork builder'?<ForkStudio/>:v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
+  <div className="desk" data-panel={v.page}>{v.page==='Size run'?<SizeRun/>:v.page==='Frame Bags'?<BagWorkspace/>:v.page==='Fork builder'?<ForkStudio/>:v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
    <div className="work">{v.page==='Design'&&<RideBar/>}{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.rideRef&&v.compareRide&&v.view!=='spatial'&&v.page==='Design'?<RideTray base={v.rideRef}/>:v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>
