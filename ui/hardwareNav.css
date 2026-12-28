@@ -41,14 +41,19 @@
 .hnFind small,.hnSummary b,.hnPairTitle span{font-size:11px;background:#eaf0f6;padding:3px 6px;border-radius:5px;font-weight:600;color:#405879}
 .hnList{overflow-y:auto;padding:0 5px 6px;overscroll-behavior:contain;scrollbar-width:thin}
 .hnList p{padding:6px 10px;font-size:12px}
-.hnHead{background:#fff;padding:10px 9px 6px;color:#51647e;font-size:11.5px;font-weight:680;position:sticky;top:0;z-index:1}
-.hnHead span{color:#7588a1;font-weight:500}
-.hnList button{padding:8px 9px;width:100%;text-align:left;scroll-margin:35px 0 4px;line-height:1.3;border-radius:7px;color:inherit;font-weight:540;font-size:12.5px;cursor:pointer}
+.hnHead{background:#eaf0f6;padding:7px 11px;color:#30455e;font-size:12px;position:sticky;top:0;z-index:1;border-radius:5px;line-height:1.4;gap:10px}
+.hnHead strong{font-weight:690;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hnList>[role=group]{position:relative;padding-bottom:3px}
+.hnList>[role=group]::before{content:'';position:absolute;top:27px;bottom:12px;left:13px;width:1px;background:#d6dfe9;pointer-events:none}
+.hnList button{position:relative}
+.hnList button::before{content:'';position:absolute;top:50%;left:13px;width:9px;height:1px;background:#bdcbdc;pointer-events:none}
+.hnHead span{color:#54647a;font-size:11px;font-weight:500;white-space:nowrap}
+.hnList button{padding:9px 9px 9px 30px;width:100%;text-align:left;scroll-margin:35px 0 4px;line-height:1.3;border-radius:7px;color:inherit;font-weight:540;font-size:12.5px;cursor:pointer}
 .hnList button span{flex:1;overflow-wrap:anywhere}
 .hnList button small{display:inline-block;font-size:10px;font-weight:500;background:#edf1f5;color:#546781;border-radius:4px;padding:2px 4px;margin-left:6px}
-.hnList button em{font-size:11.5px;color:#576983;font-style:normal;font-weight:430;max-width:48%;text-align:right}
+.hnList button em{font-size:11.5px;color:#576983;font-style:normal;font-weight:430;max-width:48%;overflow-wrap:anywhere;text-align:right}
 .hnList button i{width:14px;flex:none}
-.hnList button.hot{background:#edf2f8}
+.hnList button.hot{background:#fff8f2;box-shadow:inset 0 0 0 1px #eeae8c}
 .hnList button:hover,.hnList button[aria-selected=true]{background:#fff1e9;color:#99391a}
 .hnSummary,.hnFit>div,.hnByID small,.hnRange,.hnSides span,.hnSides small{font-size:11.5px;color:var(--muted)}
 .hnSummary b[data-pending=true]{background:#fff2e4;color:#8c3a17}
