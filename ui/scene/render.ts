@@ -1,6 +1,7 @@
 import {V} from '../types'
+import type {Cut} from './inspection'
 import {cos,sin,pt,add,mul,len} from '../math'
-export type Spin={yaw:number,pitch:number,zoom:number,basis?:number[],width?:number,depth?:number}
+export type Spin={cut?:Cut,highlight?:string,yaw:number,pitch:number,zoom:number,basis?:number[],width?:number,depth?:number}
 export type Texture={width:number,height:number,pixels:Uint8Array}
 export type Chunk={component?:string,data:Float32Array,shift:V,ink:number[],art?:{uv:Float32Array,texture:Texture}}
 export type Mesh={parts:Chunk[],center:V,extent:number}
@@ -14,8 +15,11 @@ varying vec2 uv;
 uniform vec3 shift;
 uniform mat3 basis;
 uniform vec3 project;
+uniform vec4 sectionPlane;
+varying mediump float sectionSide;
 varying vec3 facing;
 void main(){
+ sectionSide=dot(sectionPlane,vec4(position,1.));
  vec3 view=basis*(position+shift);
  gl_Position=vec4(view*project,1.);
  facing=basis*normal;
@@ -25,6 +29,7 @@ void main(){
 }`
 const fragment=`
 precision mediump float;
+varying mediump float sectionSide;
 varying vec3 facing;
 uniform vec3 ink;
 #ifdef DECAL
@@ -33,6 +38,7 @@ uniform bool painted;
 uniform sampler2D decal;
 #endif
 void main(){
+ if(sectionSide<0.)discard;
  vec3 n=normalize(facing);
  float light=max(0.,dot(normalize(vec3(-.43,.73,.46)),n));
  float reflected=max(0.,dot(normalize(vec3(.83,.28,.45)),n));
@@ -46,7 +52,7 @@ void main(){
  }
 #endif
  vec3 col=base*(.51+.53*light+.17*reflected)+vec3(.32*hi+.11*edge);
- gl_FragColor=vec4(col,1.);
+ gl_FragColor=vec4(sectionSide<.45?vec3(1.,.46,.09):col,1.);
 }`
 
 const frame=(a:Spin)=>{
@@ -95,6 +101,8 @@ export function glScene(canvas:HTMLCanvasElement,mesh:Mesh){
    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    const d=mesh.extent+(spread?len(mesh.parts[0].shift)*.64:0)
    const k=spin.width?2*spin.width:Math.min(W,H)*.88/d*spin.zoom
+   const cut=spin.cut,sign=cut?.reverse?1:-1
+   gl.uniform4f(uniform('sectionPlane'),cut?.axis===0?sign:0,cut?.axis===1?sign:0,cut?.axis===2?sign:0,cut?-cut.station*sign:2)
    gl.uniformMatrix3fv(uniform('basis'),false,frame(spin))
    gl.uniform3f(uniform('project'),k/W,k/H,-.45/(spin.depth||d))
    mesh.parts.forEach((part,i)=>{
@@ -113,7 +121,7 @@ export function glScene(canvas:HTMLCanvasElement,mesh:Mesh){
      gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0)
      gl.vertexAttribPointer(norm,3,gl.FLOAT,false,24,12)
      gl.uniform3f(uniform('shift'),p.x,p.y,p.z)
-     gl.uniform3fv(uniform('ink'),part.ink)
+     gl.uniform3fv(uniform('ink'),spin.highlight&&part.component===spin.highlight?[.12,.53,.95]:part.ink)
      gl.drawArrays(gl.TRIANGLES,0,part.data.length/6)
    })
  }
@@ -142,19 +150,27 @@ export function software(canvas:HTMLCanvasElement,mesh:Mesh){
       const p=map(i),q=map(i+6),r=map(i+12)
       const ax=q.x-p.x,bx=r.x-p.x,ay=q.y-p.y,by=r.y-p.y
       const den=ax*by-bx*ay
-      if(den>-.00001)continue
+      if(spin.cut?Math.abs(den)<.00001:den>-.00001)continue
       const left=Math.max(0,Math.floor(Math.min(p.x,q.x,r.x))),right=Math.min(W-1,Math.ceil(Math.max(p.x,q.x,r.x)))
       const top=Math.max(0,Math.floor(Math.min(p.y,q.y,r.y))),bottom=Math.min(H-1,Math.ceil(Math.max(p.y,q.y,r.y)))
       const n=(j:number)=>v(a[i+3],a[i+4],a[i+5],j)
       const light=.54+.5*Math.max(0,-.4*n(0)+.7*n(1)+.5*n(2))+.12*Math.max(n(0),0)
-      const rgb=part.ink.map(c=>255*c*light)
+      const rgb=(spin.highlight&&part.component===spin.highlight?[.12,.53,.95]:part.ink).map(c=>255*c*light)
       const uv=part.art?.uv,at=i/3
       for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
         const dx=x-p.x,dy=y-p.y,s=(by*dx-bx*dy)/den,t=(ax*dy-ay*dx)/den
         if(s<0||t<0||s+t>1)continue
         const ix=y*W+x,h=p.z+(q.z-p.z)*s+(r.z-p.z)*t
         if(h<=z[ix])continue
+        let rim=false
+        if(spin.cut){
+          const {axis,station,reverse}=spin.cut
+          const j=i+axis,side=(a[j]*(1-s-t)+a[j+6]*s+a[j+12]*t-station)*(reverse?1:-1)
+          if(side<0)continue
+          rim=side<.45
+        }
         z[ix]=h
+        if(rim){f.data[ix*4]=255;f.data[ix*4+1]=117;f.data[ix*4+2]=23;f.data[ix*4+3]=255;continue}
         if(uv){
            const u=(1-s-t)*uv[at]+s*uv[at+2]+t*uv[at+4],v=(1-s-t)*uv[at+1]+s*uv[at+3]+t*uv[at+5]
            if(u>=0&&u<1&&v>=0&&v<1){

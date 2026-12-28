@@ -1,0 +1,18 @@
+.probe{background:var(--base);padding:8px 14px;border-bottom:1px solid var(--stroke);font-size:12px;position:relative}
+.probe-bar,.probe-note{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.probe-bar>.segments{min-width:194px}
+.probe-bar .btn[aria-pressed=true]{background:var(--tint);color:var(--blue)}
+.probe-part{flex:1 1 165px;max-width:360px}
+.probe-part select{font-size:12px}
+.probe-cut{padding-top:8px}
+.probe-cut>.segments{min-width:118px}
+.probe-cut input[type=range]{flex:1;min-width:80px;accent-color:var(--blue)}
+.probe-cut .numeric{width:150px;flex:none}
+.probe-note{color:var(--muted);margin-top:6px;font-size:11px}
+.probe-note span{margin-left:auto}
+.probe strong{font-size:14px;color:var(--blue)}
+.probe-delta{color:var(--muted);font-variant-numeric:tabular-nums}
+.probe-handle{cursor:grab;pointer-events:all;touch-action:none}
+.probe-handle:active{cursor:grabbing}
+.probe+.modelViewport canvas{cursor:crosshair}
+.probe+.modelViewport canvas:active{cursor:grabbing}
