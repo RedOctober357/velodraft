@@ -10,6 +10,7 @@ import {useTransfer} from './scene/Transfer'
 import {section,axisCamera} from './scene/model'
 import {hasBadge} from './Decal'
 import {Viewer} from './scene/Viewer'
+import {useInspect} from './scene/Inspect'
 import {usePatterns} from './Notching'
 import {motionScene} from './linkage/model'
 import {steer} from './scene/parts'
@@ -32,6 +33,8 @@ export function Spatial(){
  const [angle,turn]=useState(0),[sag,compress]=useState<number|undefined>(),[crank,rotate]=useState<number|undefined>()
  const [tools,config]=useState(false),[info,explain]=useState(false),[rotated,mark]=useState(false)
  const [close,detail]=useState(false)
+ const [inspect,setInspect]=useState(false)
+ React.useEffect(()=>{if(v.sub==='find-inspect'){setInspect(true);v.setSub('')}},[v.sub])
  const active=v.panel==='Tubes'?v.id:''
  const direct=['joint-only','joint-A','joint-B'].includes(v.sub)
  const [solo,isolate]=useState(v.sub==='tube-only'||direct)
@@ -60,12 +63,14 @@ export function Spatial(){
    v.assemblyView.current=solo&&active&&s.tubes[active]?undefined:{...opt,framed,active:'',labels:false}
    return ()=>{v.assemblyView.current=undefined}
  },[v.assemblyView,solo,active,s,opt,framed])
- const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],opt,texture,badge.texture,framed),[scene,revision,pats,opt,texture,badge.texture,framed])
+ const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],inspect?{...opt,shopDrawings:true}:opt,texture,badge.texture,framed,inspect),[scene,revision,pats,opt,texture,badge.texture,framed,inspect])
+ const probe=useInspect(parts,ids,inspect,()=>setInspect(false))
  const selection=ids.includes(active)?scene.s.tubes[active]:undefined
  const center=selection?mid(selection.a,selection.b):O
  const point=active.startsWith('f')?steer(scene,opt.travel,opt.angle).move(center):center
  const focus=close&&selection?{point,span:Math.max(125,selection.length*1.5)}:undefined
  const cam=useMemo(()=>{
+    if(probe.isolated)return viewCamera(probe.shown,pose)
     if(framed&&hasBadge(doc.style)){
        const tube=scene.s.tubes.ht,base=section(tube,tube.length*(100-doc.style.badgeAt)/100)
        const front=doc.style.badgeFace==='front'?mul(base.n,-1):mul(base.w,doc.style.badgeFace==='left'?-1:1)
@@ -73,7 +78,7 @@ export function Spatial(){
        return viewCamera(parts,axisCamera(front,base.axis),{point:mid(tube.a,tube.b),span})
     }
     return viewCamera(parts,pose,focus)
- },[parts,pose,close,active,framed,doc.style])
+ },[parts,pose,close,active,framed,doc.style,probe.shown,probe.isolated])
  const markers=frameMarks(scene,{...opt,active:selection?active:''})
  const reset=()=>{showBadge(false);turn(0);compress(undefined);rotate(undefined);mark(false);detail(false);v.fit()}
  const side=()=>{v.setView('side');v.fit()}
@@ -88,13 +93,15 @@ export function Spatial(){
    <Segment label="Frame view" options={orientations} value={framed?(doc.style.badgeFace==='left'?'other':doc.style.badgeFace):pose} onChange={q=>{showBadge(false);look(q);if(q===pose)v.fit()}}/>
    <div className="grow"/>
    {!framed&&<div className="viewSel"><Select aria="Assembly" value={group} set={k=>{showBadge(false);choose(k as Group);detail(false)}} options={preset}/></div>}
+   <Button icon={ScanLine} kind={inspect?'primary':'subtle'} aria-pressed={inspect} onClick={()=>{setInspect(!inspect);config(false)}}>Inspect</Button>
    <IconButton title="Export 3D view to SolidCraft" icon={Download} onClick={()=>{config(false);v.setSub('cad|assembly');v.setModal('export')}}/>
    <IconButton title="Inspection settings" icon={Settings2} active={tools} onClick={()=>config(!tools)}/>
   </div>
+  {probe.row}
   <div className="modelViewport">
-   <Viewer parts={parts} camera={cam} orientation={pose+group+v.zoomReset+String(close)+active+(framed?doc.style.badgeFace:'')} label="Frame inspection" markers={markers} onRotate={mark}/>
+   <Viewer gestureCaption="Click a surface · drag to orbit · wheel zoom" parts={probe.shown} cut={probe.clip} highlight={probe.chosen} overlay={probe.overlay} onSurface={probe.onSurface} camera={cam} orientation={pose+group+v.zoomReset+String(close)+active+probe.isolated+(framed?doc.style.badgeFace:'')} label="Frame inspection" markers={inspect?[]:markers} onRotate={mark}/>
    <div className="viewStamp"><Box size={16}/>{rotated?'Free orbit':framed?'Head badge · '+doc.style.badgeFace:directions[pose]}{pats?.some(trialContour)&&group!=='front'&&<b>{pats.some(limitedContour)?'Check flange margins · cut held':pats.some(p=>p.hood?.neighbor?.overlap)?'Stay overlap · review':pats.some(p=>referenceHood(doc.design,p))?'Preset hood · verify fit':'Draft hood · preview'}</b>}{(preview||!pats)&&<b>{pats?'Preview':'Updating cuts'}</b>}</div>
-   <div className="viewFlags">
+   <div className="viewFlags" style={inspect?{display:'none'}:undefined}>
     {framed&&<button onClick={()=>{showBadge(false);look('orbit');mark(false);v.fit()}}><Focus size={15}/>Show whole frame</button>}
     {(failed||badge.failed)&&<button onClick={()=>v.inspect('Finish')}><TriangleAlert size={14}/>Check decal in Finish</button>}
     {invalid.length>0&&<button onClick={()=>v.setModal('issues')}><TriangleAlert size={14}/>{invalid.length} unresolved · check bends and cuts</button>}
