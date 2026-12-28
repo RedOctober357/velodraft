@@ -31,6 +31,7 @@ struct Setup {
     datum: f64,
     clock: f64,
     final_dir: V,
+    target_trim: f64,
     blank: f64,
 }
 fn n(v: &Value, k: &str) -> f64 {
@@ -91,7 +92,11 @@ impl Setup {
         let to = self.target - path.tail;
         let run = to.dot(path.tangent);
         let miss = to - path.tangent * run;
-        let shortage = (path.finish + run - self.blank).max(0.);
+        // Run reaches the joint datum, not the end of the blank. A
+        // perfectly bent tube may finish well short of that datum at
+        // a miter. Estimate with the original far trim here. The final
+        // material check below uses the regenerated contour at both ends.
+        let shortage = (path.finish + run - self.target_trim - self.blank).max(0.);
         // Keep tangent close to design and avoid excessive changes to a
         // remaining start or rotation. This is a local trial, not a guarantee.
         miss.dot(miss)
@@ -112,6 +117,18 @@ impl Setup {
     fn refine(&self, steps: &mut [Move], plan: &[Move], done: usize) {
         if steps.len() == done {
             return;
+        }
+        // If a late completed bend overlaps a planned start, a normal
+        // two-millimeter search step may never reach a valid candidate.
+        // Seed only the unbent suffix, preserving the original straight
+        // where possible within the same 12 mm adjustment window.
+        for i in done..steps.len() {
+            let end = |row: Move| row.mark + row.turn.to_radians() * row.radius;
+            let finish = end(steps[i - 1]);
+            if steps[i].mark < finish {
+                let gap = (plan[i].mark - end(plan[i - 1])).max(0.);
+                steps[i].mark = (finish + gap).min(plan[i].mark + 12.);
+            }
         }
         let mut best = self.score(steps, plan, done);
         for scale in [1., 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625] {
@@ -201,6 +218,7 @@ fn settings(m: &Member, sc: &Value, blank: f64) -> Setup {
         target,
         axis,
         final_dir: last,
+        target_trim: if reverse { m.trim_a } else { m.trim_b },
         stripe: axis.perp().norm() * sign,
         blank,
         clock: n(sc, "dieClock"),

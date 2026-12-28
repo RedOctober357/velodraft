@@ -233,6 +233,16 @@ impl Fit<'_> {
         }
         Ok(self.clamped(v))
     }
+    // Preserve the tolerance ratio when combining measurements, while
+    // keeping both scales well conditioned, including 0.0001 mm vs 1°.
+    fn weight(&self, key: &str) -> f64 {
+        let unit = (self.mm * self.degrees * 10.).sqrt();
+        unit / if self.angular(key) {
+            self.degrees
+        } else {
+            self.mm
+        }
+    }
     fn error(&self, x: Pose) -> Result<Vec<f64>, String> {
         let v = self.predict(x)?;
         let mut e = Vec::new();
@@ -240,19 +250,17 @@ impl Fit<'_> {
             let actual = v.get(k).ok_or_else(|| {
                 format!("{k} is unavailable for this fit. Check the member and both end contours.")
             })?;
-            // Prefer the actual readings over the nominal dimensions by
-            // three orders of magnitude. Scale conflicts by measurement precision.
-            let weight = if self.angular(k) {
-                self.mm / self.degrees
-            } else {
-                1.
-            };
-            e.push((actual - target) * weight);
+            e.push((actual - target) * self.weight(k));
         }
-        for (val, refval) in x.iter().zip(self.base) {
-            e.push((val - refval) * 0.001);
+        // Inspection must not bias measured angles back towards the
+        // design, even with very different linear and angular tolerances.
+        if !self.audit {
+            let prior = 0.001 * self.weight("reach").min(self.weight("headAngle") / 10.);
+            for (val, refval) in x.iter().zip(self.base) {
+                e.push((val - refval) * prior);
+            }
+            e.push((v["stack"] - self.nominal["stack"]) * prior);
         }
-        e.push((v["stack"] - self.nominal["stack"]) * 0.001);
         Ok(e)
     }
     fn jacobian(&self, x: Pose, e: &[f64], fixed: [bool; 5]) -> Result<Vec<Pose>, String> {
@@ -318,8 +326,16 @@ impl Fit<'_> {
             }
         }
         let rank = if self.audit {
-            let j = self.jacobian(x, &e, [false; 5])?;
-            rank(&j[..self.observed.len()])
+            let mut j = self.jacobian(x, &e, [false; 5])?;
+            // Independence depends on geometry, not how the user weights
+            // errors. Remove those weights before checking rank.
+            for (row, key) in j.iter_mut().zip(self.observed.keys()) {
+                let scale = self.weight(key);
+                for v in row {
+                    *v /= scale;
+                }
+            }
+            rank(&j)
         } else {
             0
         };
@@ -351,8 +367,40 @@ impl Fit<'_> {
         let measured_pose = self.clamped(values.clone());
         let mut residuals = json!({});
         let mut holds = vec![];
+        // Full local rank alone cannot distinguish BB rise from BB drop
+        // when only the diagonal and horizontal rear dimensions are known.
+        let ambiguous_drop = self.audit && rank == 5 && x[2].abs() > 1e-6 && {
+            let mut other = x;
+            other[2] = -x[2];
+            self.predict(other).is_ok_and(|alternate| {
+                self.observed.keys().all(|k| {
+                    alternate
+                        .get(k)
+                        .zip(measured_pose.get(k))
+                        .is_some_and(|(a, b)| (a - b).abs() < 1e-6)
+                })
+            })
+        };
+        if ambiguous_drop {
+            holds.push("BB rise and drop both fit. Record signed BB drop or BB height.".into());
+        }
         if self.audit && rank < 5 {
             holds.push(format!("{} more independent measurement(s) needed. Record the head, seat and both rear scales.",5-rank));
+        }
+        // A clamped measurement can be out of range even when the
+        // recommended setting in the riding position is in range.
+        for row in sheet["readings"].as_array().unwrap() {
+            let code = row["code"].as_str().unwrap();
+            let key = row["key"].as_str().unwrap();
+            let range = &self.jig["range"][key];
+            if let Some(&raw) = self.observed.get(code)
+                && (range["lo"].as_f64().is_some_and(|lo| raw < lo - 1e-6)
+                    || range["hi"].as_f64().is_some_and(|hi| raw > hi + 1e-6))
+            {
+                holds.push(format!(
+                    "Recheck {code} · entered reading outside scale range"
+                ))
+            }
         }
         for (k, target) in &self.observed {
             let actual = measured_pose.get(k).ok_or_else(|| {
@@ -381,17 +429,42 @@ impl Fit<'_> {
         if !self.audit && sheet["warnings"].as_array().is_some_and(|w| !w.is_empty()) {
             holds.push("Check fixture limits and spacers before setting up.".into())
         }
+        let mut warnings = sheet["warnings"].as_array().unwrap().clone();
+        warnings.extend(
+            solved
+                .issues
+                .iter()
+                .filter(|i| i.level != "error")
+                .map(|i| json!(i.text)),
+        );
         let mut r = json!({"policy":policy,"values":values,"residuals":residuals,"holds":holds,"errors":errors,
-            "rank":rank,"warnings":sheet["warnings"],"checks":solved.issues.len(),"ok":holds.is_empty()});
+            "rank":rank,"warnings":warnings,"checks":solved.issues.len(),"ok":holds.is_empty()});
+        if self.audit && (rank < 5 || ambiguous_drop) {
+            // Do not pass assumed design coordinates to an inspection consumer.
+            r.as_object_mut().unwrap().remove("values");
+        }
         if copy && holds.is_empty() {
             let notes = doc["notes"].as_str().unwrap_or("");
             let entry = format!(
-                "{}\n{} · {} · {} · entered values in mm and degrees\n{}",
+                "{}\n{} · {} · {} · entered values in mm and degrees\n{}\n{} · {} · {}",
                 notes,
                 suffix,
                 sheet["fixture"].as_str().unwrap_or("Fixture"),
                 policy,
-                serde_json::to_string(&self.observed).unwrap()
+                serde_json::to_string(&self.observed).unwrap(),
+                if self.vertical {
+                    "Head vertical"
+                } else if self.clamped_angle.is_some() {
+                    "As clamped at H3"
+                } else {
+                    "From level"
+                },
+                self.jig["face"].as_str().unwrap_or("bottom"),
+                if self.free_rear {
+                    "Rear center variable"
+                } else {
+                    "Rear center held"
+                }
             );
             doc["notes"] = json!(entry.trim());
             r["doc"] = project::normalize(doc)?;
@@ -534,6 +607,21 @@ pub fn study(args: &Value) -> Result<Value, String> {
             }
         }
     }
+    // Absolute scales on an unlevel jig do not identify the angle of
+    // clamping. Without H3 we can solve the wrong frame with zero residual.
+    // S2 and an arm's R1 are distances unchanged by a rotation about the BB.
+    if audit
+        && !vertical
+        && args["levelDatum"] != true
+        && !obs.contains_key("H3")
+        && obs
+            .keys()
+            .any(|k| matches!(k.as_str(), "H1" | "H2" | "S1" | "R2") || !arm && k == "R1")
+    {
+        return Err(
+            "Enter the clamped H3 setting or confirm the fixture was measured from level.".into(),
+        );
+    }
     let tol = |k: &str, default: f64, max: f64| -> Result<f64, String> {
         let Some(n) = args.get(k) else {
             return Ok(default);
@@ -566,7 +654,7 @@ pub fn study(args: &Value) -> Result<Value, String> {
         || args["freeRear"] == true
         || obs.contains_key("chainstay")
         || obs.contains_key("chainX")
-        || obs.contains_key("R1") && obs.contains_key("R2");
+        || obs.contains_key("R1") && (!vertical || obs.contains_key("R2"));
     let clamped_angle = if !vertical && stage != "loose" && args["levelDatum"] != true {
         obs.get("H3").map(|a| a - number(j, "headAngle"))
     } else {

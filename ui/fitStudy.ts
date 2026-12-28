@@ -45,7 +45,7 @@ export function resultRows(inputs:Field[],r:Session,t:Trial,unit:Unit):RecordRow
 }
 const columns=['Dimension','Unit','Design','Entered','Result','Δ design','Fit error']
 const cells=(r:RecordRow)=>[r.label,r.unit,r.design,r.measured,r.fit,r.delta,r.residual]
-export const fitCsv=(rows:RecordRow[],status:string)=>csv({title:'Frame measurements',columns:[...columns,'Study'],rows:rows.map(r=>[...cells(r),status])})
+export const fitCsv=(rows:RecordRow[],status:string,flags:string[]=[])=>csv({title:'Frame measurements',columns:[...columns,'Study','Review'],rows:rows.map(r=>[...cells(r),status,flags.join(' · ')])})
 export function fitSheets(pref:Print,doc:Doc,rows:RecordRow[],status:string,reference:string,flags:string[],digits:number){
  const {w,h,m}=sheetSize(pref),out:Sheet[]=[],width=w-2*m
  const line=(s:Sheet,x:number,y:number,text:string,max=width)=>s.text(x,y,text,3.1,C.muted,'plain','start',max)

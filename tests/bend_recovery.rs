@@ -92,3 +92,66 @@ fn held_blanks_and_tooling_do_not_return_a_copy() {
     q["actual"][1]["mark"] = json!(81.);
     assert!(preview(&q).is_err());
 }
+
+#[test]
+fn exact_blank_from_miter_tips_keeps_the_remaining_bends() {
+    for id in ["tt", "dt"] {
+        let source = project::new_bike(&json!({})).unwrap();
+        let doc = project::update(
+            &source,
+            &json!({"tubes":{(id):{"mode":"feed","bends":[
+                {"angle":3,"roll":0,"radius":115,"straight":120},
+                {"angle":-6,"roll":10,"radius":115,"straight":230}
+            ]}}}),
+        )
+        .unwrap();
+        let s = project::solve_doc(&doc).unwrap();
+        let d = serde_json::from_value(doc["design"].clone()).unwrap();
+        for reverse in [false, true] {
+            let opts = json!({"reverse":reverse,"lead":0,"extra":0,"fromTips":true});
+            let sc = &shop::schedules(&d, &s, &opts)[id];
+            assert!(num(&sc["endTrim"]) > 5.);
+            let r=preview(&json!({"doc":doc,"id":id,"options":opts,"actual":[sc["rows"][0]],"blank":sc["cutLength"],"refine":true,"copy":true})).unwrap();
+            assert!(
+                r["ok"] == true && r["doc"].is_object(),
+                "{id}, reverse {reverse}: {}",
+                r["holds"]
+            );
+            assert!(num(&r["after"]["miss"]) < 1e-5);
+            for k in ["mark", "turn", "stockTurn", "radius"] {
+                assert_eq!(
+                    r["steps"][1][k], sc["rows"][1][k],
+                    "exact bend changed {k} on {id}, reverse {reverse}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn refine_can_shift_a_start_that_falls_in_the_last_finished_arc() {
+    let source = project::new_bike(&json!({})).unwrap();
+    let doc = project::update(
+        &source,
+        &json!({"tubes":{"dt":{"mode":"feed","bends":[
+            {"angle":3,"roll":0,"radius":115,"straight":200},
+            {"angle":-4,"roll":15,"radius":115,"straight":1}
+        ]}}}),
+    )
+    .unwrap();
+    let s = project::solve_doc(&doc).unwrap();
+    let d = serde_json::from_value(doc["design"].clone()).unwrap();
+    let options = json!({"lead":20,"extra":20,"fromTips":true});
+    let sc = &shop::schedules(&d, &s, &options)["dt"];
+    let mut args = json!({"doc":doc,"id":"dt","options":options,"actual":[sc["rows"][0]],"blank":sc["cutLength"],"refine":false});
+    args["actual"][0]["mark"] = json!(num(&sc["rows"][0]["mark"]) + 5.);
+    assert!(preview(&args).unwrap_err().contains("completed arc"));
+    args["refine"] = json!(true);
+    let r = preview(&args).unwrap();
+    assert!(r["ok"] == true && r["before"].is_null(), "{}", r["holds"]);
+    assert_eq!(r["steps"][0]["mark"], args["actual"][0]["mark"]);
+    let shift = num(&r["steps"][1]["mark"]) - num(&sc["rows"][1]["mark"]);
+    assert!((3.9999..=12.0001).contains(&shift));
+    args["actual"][0]["mark"] = json!(num(&sc["rows"][0]["mark"]) + 14.);
+    assert!(preview(&args).unwrap_err().contains("completed arc"));
+}

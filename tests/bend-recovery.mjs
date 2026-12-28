@@ -1,9 +1,10 @@
 import {renderer} from './renderer.mjs'
+import {waitForSave,deferCopy} from './fit-actions.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 const ui=await renderer({width:1500,height:950,dir:'.test-output/bend-recovery'})
 const {page:p,memory,call}=ui
-p.setDefaultTimeout(7000)
+p.setDefaultTimeout(15000)
 const btn=(name,scope=p)=>scope.getByRole('button',{name,exact:true})
 const dialog=p.getByRole('dialog',{name:'Bend recovery'})
 const fill=async(name,n)=>{const i=dialog.getByLabel(name,{exact:true});await i.fill(String(n));await i.press('Enter')}
@@ -23,11 +24,24 @@ try{
  await dialog.getByRole('switch',{name:/Both ends are still uncut/}).click()
  await ui.shot('chainstay-recovery')
  assert.ok(await btn('Trial CSV').isEnabled())
+ const resume=await deferCopy(p,'recover_bends')
+ await fill('Blank length',457)
+ await resume()
+ assert.equal(memory.saved,undefined)
+ await dialog.locator('.br-cards').waitFor()
+ await p.setViewportSize({width:1060,height:720})
+ await ui.shot('small-bender')
+ await fill('Start 1','oops')
+ await dialog.getByText(/Check Start 1/).waitFor()
+ assert(await btn('Save as new bike').isDisabled())
+ assert(await btn('Trial CSV').isDisabled())
+ await dialog.getByLabel('Start 1',{exact:true}).press('Enter')
+ await dialog.locator('.br-cards').waitFor()
  await btn('Trial CSV').click()
- await p.waitForTimeout(250)
+ await waitForSave(()=>memory.exports.length)
  assert.match(await readFile(memory.exports[0],'utf8'),/Measured.*80.84/)
  await btn('Save as new bike').click()
- await p.waitForTimeout(450)
+ await waitForSave(()=>memory.saved)
  assert.equal(memory.saved.design.g.asymmetric,true)
  assert.equal(doc.design.g.asymmetric,false)
  await fill('Blank length',315)

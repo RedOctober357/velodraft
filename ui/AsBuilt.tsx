@@ -13,17 +13,17 @@ import './asBuilt.css'
 
 // A study is scoped to this exact drawing and calibrated jig. Moving
 // between Workshop pages cannot apply old readings to another setup.
-const work=new WeakMap<Doc,Map<string,Session>>()
+const work=new WeakMap<Doc,Map<string,{session:Session,selected:string}>>()
 function ReadingBox({field:f,delta,value,edit}:{field:Field,delta:boolean,value?:number,edit:(n?:number)=>void}){
  const {unit,digits}=useV().prefs
- const [draft,type]=useState<string>()
+ const [draft,type]=useState<string>(),edited=useRef(false)
  useEffect(()=>{if(value==null)type(undefined)},[value])
  const fmt=(n:number)=>f.degree?compact(n,2):compactU(n,unit,digits)
  const current=value==null?'':!Number.isFinite(value)?'Invalid':fmt(delta?value-f.base:value)
  const parse=(s:string)=>f.degree?parseField(s):parseLength(s,unit)
  function done(text:string){
     if(!text.trim()){if(value!=null)edit();type(undefined);return}
-    if(text===current){type(undefined);return}
+    if(text===current&&!edited.current){type(undefined);return}
     const n=parse(text)
     if(!Number.isFinite(n)){edit(NaN);return}
     type(undefined);edit(n+(delta?f.base:0))
@@ -31,8 +31,8 @@ function ReadingBox({field:f,delta,value,edit}:{field:Field,delta:boolean,value?
  const fixed=value!=null&&Number.isFinite(value)
  return <div className={'ab-read'+(fixed?' recorded':'')} data-field={f.key}>
   <label><span>{f.key.length===2&&<b>{f.key}</b>}{f.label}<small>Design {fmt(f.base)}{f.degree?'°':' '+unit}</small></span>
-   <div><input aria-label={f.key+' '+f.label} inputMode="decimal" value={draft??current} placeholder={delta?'±':'—'} aria-invalid={value!=null&&!fixed} onChange={e=>type(e.target.value)} onFocus={e=>e.target.select()} onBlur={e=>done(e.target.value)}
-     onKeyDown={e=>{if(e.key==='Escape'){type(undefined);e.currentTarget.value=current;e.stopPropagation();e.currentTarget.blur()}if(e.key==='Enter')e.currentTarget.blur()}}/><small>{f.degree?'°':unit}</small></div>
+   <div><input aria-label={f.key+' '+f.label} inputMode="decimal" value={draft??current} placeholder={delta?'±':'—'} aria-invalid={value!=null&&!fixed} onInput={()=>{edited.current=true}} onChange={e=>type(e.target.value)} onFocus={e=>{edited.current=false;e.target.select()}} onBlur={e=>done(e.target.value)}
+     onKeyDown={e=>{if(e.key==='Escape'){edited.current=false;type(undefined);e.currentTarget.value=current;e.stopPropagation();e.currentTarget.blur()}if(e.key==='Enter')e.currentTarget.blur()}}/><small>{f.degree?'°':unit}</small></div>
   </label>
   <IconButton size={14} title={(value!=null?'Clear ':'Use design for ')+f.key+' '+f.label} icon={value!=null?X:Check} onClick={()=>{type(undefined);edit(value!=null?undefined:f.base)}}/>
  </div>
@@ -49,13 +49,18 @@ function FitStudy({stamp}:{stamp:string}){
  const v=useV(),{prefs,doc,m}=v,{unit,digits,shop}=prefs
  const {j,style,vertical,rows,arm}=fixture(v.data,shop)
  const {scale,geometry,tubes,all}=fields(v.data,rows,vertical)
- const [r,set]=useState<Session>(()=>work.get(doc)?.get(stamp)??initial())
- const [selected,choose]=useState('headAngle'),[pending,wait]=useState(false)
+ const saved=work.get(doc)?.get(stamp)
+ const [r,set]=useState<Session>(()=>saved?.session??initial())
+ const [selected,choose]=useState(saved?.selected??'headAngle'),[pending,wait]=useState(false)
  const [result,show]=useState<{source:Session,report?:Report,problem?:string}>()
+ const [limits,mark]=useState<Record<string,boolean>>({})
+ const limit=(k:string)=>(valid:boolean)=>mark(prev=>!!prev[k]===!valid?prev:{...prev,[k]:!valid})
+ const invalidLimit=Object.keys(limits).find(k=>limits[k])
  const stage=r.stage,actual=stage==='complete',front=stage==='front'
  const keys=Object.keys(r.readings),missing=front?scale.filter(f=>!['R1','R2','S2'].includes(f.key)&&r.readings[f.key]==null):[]
  const invalid=keys.find(k=>!Number.isFinite(r.readings[k]))
- const message=invalid?'Check the value for '+invalid+'.':missing.length?'Enter '+missing.map(f=>f.key).join(', ')+' to locate the welded front.':!keys.length?'Enter the measurements you have. Leave the rest blank.':''
+ const missingAngle=actual&&!vertical&&!r.levelDatum&&r.readings.H3==null&&keys.some(k=>['H1','H2','R2','S1'].includes(k)||!arm&&k==='R1')
+ const message=invalidLimit?'Check '+invalidLimit+' in Fit options. Confirm the restored value or enter a new one.':missingAngle?'Enter H3 as clamped or confirm the fixture was measured from level.':invalid?'Check the value for '+invalid+'.':missing.length?'Enter '+missing.map(f=>f.key).join(', ')+' to locate the welded front.':!keys.length?'Enter the measurements you have. Leave the rest blank.':''
  const update=(changes:Partial<Session>)=>set(prev=>({...prev,...changes}))
  const edit=(k:string,n?:number)=>set(prev=>{
     const readings={...prev.readings}
@@ -64,8 +69,10 @@ function FitStudy({stamp}:{stamp:string}){
  })
  const generation=useRef(0)
  useEffect(()=>{
-    const map=work.get(doc)??new Map<string,Session>()
-    map.set(stamp,r);work.set(doc,map)
+    const map=work.get(doc)??new Map<string,{session:Session,selected:string}>()
+    map.set(stamp,{session:r,selected});work.set(doc,map)
+ },[r,doc,stamp,selected])
+ useEffect(()=>{
     const token=++generation.current
     if(message)return
     const timer=setTimeout(()=>void rpc<Report>('as_built',{doc,jig:j,...r}).then(report=>{
@@ -73,38 +80,41 @@ function FitStudy({stamp}:{stamp:string}){
     }).catch(e=>{if(token===generation.current)show({source:r,problem:errorText(e)})}),170)
     return ()=>{clearTimeout(timer);++generation.current}
  },[r,doc,stamp,message])
- const report=result?.source===r?result.report:undefined
+ const report=!message&&result?.source===r?result.report:undefined
  const problem=message||(result?.source===r?result.problem:'')
  const t=report?.trials.find(t=>t.policy===selected)??report?.trials[0]
- const values=actual&&t&&t.rank<5?undefined:t?.values,hasRear=r.readings.R1!=null&&r.readings.R2!=null||r.readings.chainstay!=null||r.readings.chainX!=null
+ const values=actual&&t&&t.rank<5?undefined:t?.values,hasRear=r.readings.R1!=null&&(!vertical||r.readings.R2!=null)||r.readings.chainstay!=null||r.readings.chainX!=null
  const fmt=(n?:number,degree=false,sign=false)=>display(n,degree,unit,digits,sign)
  const field=(f:Field)=><ReadingBox key={f.key+unit+r.delta} field={f} delta={r.delta} value={r.readings[f.key]} edit={n=>edit(f.key,n)}/>
  const activate=(stage:Session['stage'])=>{
     if(stage===r.stage)return
     update({stage});choose(stage==='complete'?'actual':'headAngle')
  }
- const reference=style.name+' · '+j.face+' face · '+(vertical?'head vertical':arm?'rear arm':'level X/Y')+' · '+fmt(m.forkSagged)+' '+unit+' fork axial at design sag'
+ const orientation=report?.clampedAngle!=null?' · clamped at '+fmt(report.clampedAngle,true):''
+ const reference=(j.name?j.name+' / ':'')+style.name+' · '+j.face+' face · '+(vertical?'head vertical':arm?'rear arm':'level X/Y')+orientation+' · '+fmt(m.forkSagged)+' '+unit+' fork axial at design sag'
+ const copyEpoch=useRef(0)
+ React.useLayoutEffect(()=>()=>{++copyEpoch.current},[r,doc,stamp,t?.policy,invalidLimit])
  const save=async(mode:'csv'|'pdf'|'copy')=>{
     if(pending||!report||!t||!values)return
     wait(true)
-    const token=generation.current
+    const token=copyEpoch.current
     try{
        const label=stages[stage]+' · '+strategies[t.policy]+' · '+(t.ok?'Study':'HOLD')
        const name=doc.name+' - '+stages[stage]+' - '+strategies[t.policy]
        if(mode==='copy'){
          if(!t.ok)return
          const copy=await rpc<Report>('as_built',{doc,jig:j,...r,copy:t.policy})
-         if(token!==generation.current)return
+         if(token!==copyEpoch.current)return
          const trial=copy.trials[0]
          if(!trial?.doc||!trial.ok)throw Error(trial?.holds.join(' ')||'Review this trial again.')
          const path=await rpc<string|null>('save',{doc:trial.doc,path:'',variant:true})
          if(path)v.say('Saved a separate bike. The source drawing is unchanged.','ok')
        }else{
          const table=resultRows(all,r,t,unit),flags=[...t.holds,...t.errors,...t.warnings]
-         const data=mode==='csv'?fitCsv(table,label+' · '+reference):await pdfFile(fitSheets(prefs.print,doc,table,label,reference,flags,digits),doc,'Frame measurements')
-         if(await saveOutput(name,mode,data))v.say('Saved the measurement comparison.','ok')
+         const data=mode==='csv'?fitCsv(table,label+' · '+reference,flags):await pdfFile(fitSheets(prefs.print,doc,table,label,reference,flags,digits),doc,'Frame measurements')
+         if(token===copyEpoch.current&&await saveOutput(name,mode,data))v.say('Saved the measurement comparison.','ok')
        }
-    }catch(e){v.problem(e)}finally{wait(false)}
+    }catch(e){if(token===copyEpoch.current)v.problem(e)}finally{wait(false)}
  }
  const check=values&&t?.residuals?all.filter(f=>r.readings[f.key]!=null):[]
  const fromStart=!!report?.clampedAngle
@@ -117,9 +127,9 @@ function FitStudy({stamp}:{stamp:string}){
    </div>
    <div className="scroll" key={stage}>
     <Section name="Fixture readings">
-      <div className="ab-tip">{vertical?'Head tube vertical. S1 is the difference between the seat and head axes.':'Use the signed scales with their stored zero corrections.'} R1 reads back. {arm?'R2 is the arm angle.':'R2 reads up.'}</div>
+      <div className="ab-tip">{vertical?'Head tube vertical. S1 is the difference between the seat and head axes.':'Use signed scales with stored zero corrections.'} {arm?'R1 measures arm length. R2 is the arm angle.':'R1 reads back. R2 reads up.'} {!vertical&&stage==='loose'?'Read from level.':''}</div>
       {scale.map(field)}
-      {!vertical&&stage!=='loose'&&<Switch label="H3 measured from level" sub="Off lets the complete triangle rotate from its clamped position." value={r.levelDatum} set={levelDatum=>update({levelDatum})}/>}
+      {!vertical&&stage!=='loose'&&<Switch label="Fixture measured from level" sub="Only turn on for readings at the riding angle. Otherwise enter H3 as clamped." value={r.levelDatum} set={levelDatum=>update({levelDatum})}/>}
       <div className="ab-tip">Leave unknowns blank. Use ✓ only if you verified the design value.</div>
     </Section>
     <Section key={'bike-'+stage} name="Bike measurements" open={!front}>
@@ -132,9 +142,9 @@ function FitStudy({stamp}:{stamp:string}){
     </Section>
     <Section name="Fit options" open={false}>
       {!actual&&<Switch label="Vary rear center" value={r.freeRear||hasRear} disabled={hasRear} set={freeRear=>update({freeRear})}/>}
-      <NumberBox label="Length tolerance" v={r.tolerance} min={.0001} max={5} set={tolerance=>update({tolerance})}/>
-      <NumberBox label="Angle tolerance" unit="°" v={r.angleTolerance} min={.0001} max={1} set={angleTolerance=>update({angleTolerance})}/>
-      <div className="ab-tip">Used to flag mismatches between readings and the fit. These limits do not qualify a weld.</div>
+      <NumberBox label="Length tolerance" validity={limit('length tolerance')} v={r.tolerance} min={.0001} max={5} set={tolerance=>update({tolerance})}/>
+      <NumberBox label="Angle tolerance" validity={limit('angle tolerance')} unit="°" v={r.angleTolerance} min={.0001} max={1} set={angleTolerance=>update({angleTolerance})}/>
+      <div className="ab-tip">Fit errors above {compact(r.tolerance,4)} mm or {compact(r.angleTolerance,4)}° put a trial on hold. These limits do not qualify a weld.</div>
     </Section>
     <Button icon={RotateCcw} disabled={!keys.length} onClick={()=>update({readings:{}})}>Clear measurements</Button>
    </div>
@@ -159,14 +169,18 @@ function FitStudy({stamp}:{stamp:string}){
    </div>:<>
    {!actual&&<div className="ab-options">{report.trials.map(opt=><button key={opt.policy} aria-pressed={t===opt} onClick={()=>choose(opt.policy)}>
     <strong>{strategies[opt.policy]}{!opt.ok?<TriangleAlert size={15}/>:t===opt?<Check size={16}/>:null}</strong>
-    {opt.values?<><span>{fmt(opt.values.headAngle,true)} head</span><span>{fmt(opt.values.drop)} drop · {fmt(opt.values.reach)} reach</span></>:<span>Review inputs</span>}
+    {opt.values?<><span>{fmt(opt.values.headAngle,true)} head · {fmt(opt.values.seatAngle,true)} seat</span><span>{fmt(opt.values.drop)} drop · {fmt(opt.values.reach)} reach</span></>:<span>Review inputs</span>}
     </button>)}</div>}
    {!t.ok&&<div className="ab-card ab-hold" role="alert"><h3>Review measurements</h3>{[...t.holds,...t.errors].map((w,i)=><p key={i}>{w}</p>)}</div>}
    {t.warnings.map((w,i)=><Hint warning key={i}>{w}</Hint>)}
    {values&&<>
    {!actual&&t.ok&&<div className="ab-moves">{rows.filter(q=>q.code[0]==='R').map(q=>{
       const n=values[q.code],diff=n-(r.readings[q.code]??q.read),degree=q.unit==='°'
-      const direction=fmt(Math.abs(diff),degree)===(degree?'0°':'0')?'No change':fmt(Math.abs(diff),degree)+(degree?'':' '+unit)+' '+(diff>0?q.positive:q.negative).toLowerCase()
+      const unitStep=degree?0.01:10**-digits
+      const small=fmt(Math.abs(diff),degree)===(degree?'0°':'0')
+      const amount=small?'<'+compact(unitStep,Math.max(2,digits))+(degree?'°':''):fmt(Math.abs(diff),degree)
+      const toward=arm&&!degree?diff>0?'longer':'shorter':(diff>0?q.positive:q.negative).toLowerCase()
+      const direction=Math.abs(diff)<1e-5?'No change':amount+(degree?'':' '+unit)+' '+toward
       return <div key={q.code}><span>{q.code} · {q.title}</span><b>{fmt(n,degree)}{degree?'':' '+unit}</b><span>{direction} from {r.readings[q.code]!=null?'entered':'design'}</span></div>
    })}</div>}
    <div className="ab-panel">

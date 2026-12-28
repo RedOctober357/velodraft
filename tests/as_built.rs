@@ -204,3 +204,130 @@ fn workshop_preview_uses_same_fit_without_copy_action() {
     near(&t["values"]["drop"], 60.);
     assert!(t["doc"].is_null());
 }
+
+#[test]
+fn tilted_scales_cannot_silently_assume_the_frame_is_level() {
+    let d = sample();
+    for system in [
+        "level",
+        "anvil",
+        "anvil2",
+        "arctos",
+        "pithy",
+        "sputnik",
+        "engin",
+        "benchmark",
+    ] {
+        let mut j = shop(system);
+        j["headAngle"] = json!(-1.1);
+        j["armAngle"] = json!(1.7);
+        j["htx"] = json!(-6.2);
+        j["hty"] = json!(2.75);
+        j["dax"] = json!(-2.7);
+        j["day"] = json!(3.1);
+        j["normal"] = json!(4.5);
+        j["extension"] = json!(14.);
+        j["face"] = json!("top");
+        for tilt in [-3.9, 3.5] {
+            let actual = readings(&d, &j, 65.85, 76.06, 442.77, 58.34, 450.83, tilt);
+            let mut args =
+                json!({"doc":d,"jig":j,"stage":"complete","readings":actual,"copy":"actual"});
+            args["readings"].as_object_mut().unwrap().remove("H3");
+            assert!(study(&args).unwrap_err().contains("H3"));
+            args["readings"]["H3"] = actual["H3"].clone();
+            let tr = &study(&args).unwrap()["trials"][0];
+            assert!(tr["ok"] == true, "{system} {tr}");
+            for (k, n) in [
+                ("drop", 58.34),
+                ("chainstay", 450.83),
+                ("reach", 442.77),
+                ("headAngle", 65.85),
+                ("seatAngle", 76.06),
+            ] {
+                near(&tr["values"][k], n);
+            }
+        }
+        let mut level = readings(&d, &j, 65.85, 76.06, 442.77, 58.34, 450.83, 0.);
+        level.as_object_mut().unwrap().remove("H3");
+        let tr=&study(&json!({"doc":d,"jig":j,"stage":"complete","readings":level,"levelDatum":true,"copy":"actual"})).unwrap()["trials"][0];
+        assert!(tr["ok"] == true, "{system} {tr}");
+        near(&tr["values"]["headAngle"], 65.85);
+    }
+}
+
+#[test]
+fn measurement_precision_cannot_bias_an_inspection_or_create_rank() {
+    let d = sample();
+    let j = shop("creator");
+    let direct = json!({"headAngle":66.5,"seatAngle":75.65,"chainstay":450.034,"drop":58.16,"reach":445.011});
+    for (linear, angular) in [(0.01, 0.5), (0.0001, 1.), (5., 0.0001), (0.15, 0.03)] {
+        let mut args = json!({"doc":d,"jig":j,"stage":"complete","readings":direct,"tolerance":linear,"angleTolerance":angular,"copy":"actual"});
+        let tr = &study(&args).unwrap()["trials"][0];
+        assert!(tr["ok"] == true, "{tr}");
+        for (key, n) in direct.as_object().unwrap() {
+            near(&tr["values"][key], n.as_f64().unwrap());
+        }
+        // A third length for the rear repeats what the two rotated
+        // coordinates tell us, regardless of the precision of S1.
+        let mut actual = readings(&d, &j, 66., 75.5, 445., 58., 450., 0.);
+        actual
+            .as_object_mut()
+            .unwrap()
+            .retain(|k, _| matches!(k.as_str(), "R1" | "R2" | "S1"));
+        actual["chainstay"] = json!(450.);
+        actual["reach"] = json!(445.);
+        args["readings"] = actual;
+        let tr = &study(&args).unwrap()["trials"][0];
+        assert!(
+            tr["ok"] == false && tr["rank"] == 4 && tr["values"].is_null() && tr["doc"].is_null(),
+            "{tr}"
+        );
+    }
+}
+
+#[test]
+fn direct_rear_scale_changes_and_clamp_limit_checks() {
+    let d = sample();
+    for system in ["anvil2", "anvil"] {
+        let mut j = shop(system);
+        j["arm"] = json!(0.4);
+        j["dax"] = json!(-0.5);
+        let mut actual = readings(&d, &j, 66., 75.5, 445., 58., 451.25, 0.);
+        actual.as_object_mut().unwrap().remove("R2");
+        let mut args =
+            json!({"doc":d,"jig":j,"stage":"front","readings":actual,"copy":"headAngle"});
+        let r = study(&args).unwrap();
+        let trial = &r["trials"][0];
+        assert!(r["freeRear"] == true && trial["ok"] == true, "{trial}");
+        near(&trial["values"]["chainstay"], 451.25);
+        args["jig"]["range"] = json!({"headAngle":{"lo":62.}});
+        args["readings"] = readings(&d, &j, 66., 75.5, 445., 58., 451.25, 5.);
+        let tr = &study(&args).unwrap()["trials"][0];
+        assert!(
+            tr["holds"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|msg| msg.as_str().unwrap().contains("H3")),
+            "{tr}"
+        );
+        assert!(tr["doc"].is_null());
+    }
+}
+
+#[test]
+fn a_rear_diagonal_and_horizontal_distance_cannot_tell_bb_rise_from_drop() {
+    let d = sample();
+    let s = solve_doc(&d).unwrap();
+    let mut args = json!({"doc":d,"jig":shop("creator"),"stage":"complete","readings":{
+        "reach":445.,"chainstay":450.,"chainX":s.m["chainX"],"seatAngle":75.5,"headAngle":66.
+    },"copy":"actual"});
+    let tr = &study(&args).unwrap()["trials"][0];
+    assert_eq!(tr["rank"], 5);
+    assert!(!tr["ok"].as_bool().unwrap() && tr["values"].is_null() && tr["doc"].is_null());
+    assert!(tr["holds"][0].as_str().unwrap().contains("rise"));
+    args["readings"]["drop"] = json!(58.);
+    let tr = &study(&args).unwrap()["trials"][0];
+    assert!(tr["doc"].is_object());
+    near(&tr["values"]["drop"], 58.);
+}
