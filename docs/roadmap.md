@@ -2,6 +2,22 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
+## 1.4 development
+
+The next combined update carries the smaller 1.3.3 improvements into the same branch. These are work items. See the tagged versions below for installed features.
+
+| Priority | First useful result | Follow-up check |
+| --- | --- | --- |
+| 4 + 7 | [As mitered and as built](as-built.md) from actual jig and tube readings, separate fit and inspection stages | Reconstruct a known post-weld change, then test bend recovery on offcuts |
+| 1 | Pick and isolate a component, measure points in 3D and move a section through the bike | Check real model distances and visibility after leaving inspection |
+| 5 | Evaluate cable routes in 3D at steering and travel positions | Verify moving endpoints and compare service length to a physical build |
+| 8 | Generate a size run from a master design with editable growth | Solve each member, flag conflicts and save separate bikes |
+| 9 | Plan paint breaks, fades and graphics and print placement information | Check developed lengths, scale and artwork on the finished tubes |
+| 10 | [Tandem layout](tandems.md) with two rider stations, timing drive and fixture datums | Check both origins before adding production tube output |
+| 1.3.3 | Paired straps, adjustable attachment gap, loadouts, bottle extraction, shortcuts, favorites, recents and dark appearance | Check older projects and keyboard, print and theme behavior |
+
+## Shipped
+
 **1.3.2, December 28, 2026.** [Bag attachments](bag-designer.md#add-straps-lacing-or-bosses) now find open space on the selected support, including shared tubes and both legs of a fork pair. Review older overlapping groups and move one at a time. The [release review](reviews/1.3.2.md) explains the spacing checks and physical limits.
 
 **1.3.1, December 28, 2026.** [Right-click the drawing](drawing-studio.md#right-click-the-drawing) for part editing, temporary hides and layer recovery. [Frame Bags](bag-designer.md) is now a full workspace. Shape a handlebar bag from the front and side, position individual straps, add piping and send a depth schedule. The [release review](reviews/1.3.1.md) records the checks and remaining limitations.

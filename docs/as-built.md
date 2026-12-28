@@ -1,0 +1,67 @@
+# As mitered and as built
+
+[Roadmap](roadmap.md) · [Frame setups](frame-setups.md) · [Shop floor](shop-floor.md)
+
+## Shop problem
+
+A top tube can lose material at the file. A welded triangle can also pull in or change angle. Re-entering the nominal reach and stack hides both effects, especially on a head-vertical fixture. Keep the drawing as the baseline. Record what exists, mark which dimensions must stay fixed, then compare the consequences of moving the remaining points. No prediction of shrinkage is needed.
+
+## Three passes through the shop
+
+| Stage | What the builder enters | What can still move |
+| --- | --- | --- |
+| As mitered | Measured lengths, joint datums and any angles already fixed at tack-up. Select tip span, root span or center distance separately. | The solver proposes a fit for unrecorded dimensions. Recheck clocking and actual contact on the parts. A length alone cannot prove a notch fits. |
+| Front welded | The actual head and seat readings relative to the shell. Record finished head length and seat center-to-top if changed. | The front assembly is rigid. Compare keeping the design head angle, keeping BB drop, keeping reach and sharing the error. The rear axle can move until it is fixed. |
+| As built | Add the rear readings, or enough independent level measurements to resolve the frame. | Inspection only. Show the actual geometry, remaining unknowns and inconsistent measurements. Never propose moving a welded joint. |
+
+**Start with a known reference.** Record the wheel diameters, actual fork length, sag basis, headset stack, head reference face, cone offsets and jig zero corrections used on the bike. Use the installed upper seatpost axis for the seat angle. A bent seat tube can put this line forward of the shell. A measurement of the lower stub is a different datum. A post-weld angle measured from level is different from the angle between the two axes.
+
+## How the Cobra scales work
+
+The [Creator fixture reference](https://cobraframebuilding.com/creator/resources/) defines the BB center as the origin and the head tube as vertical. The axes rotate with the head tube. Keep the head scale readings fixed while moving the axle and both level angles change together. A change in the included seat-to-head angle after welding is captured separately by S1.
+
+Use signed readings in the same direction as Fixture. Subtract the saved zero corrections. Remove the lateral cone offset from H1 and the selected face height minus the extension from H2. Call these bottom-center readings U and V. Let h be head angle from level, L the head tube length, A the effective axial fork length plus lower stack, r the rake and d the front wheel radius minus rear wheel radius.
+
+- Reach = U sin(h) − (V + L) cos(h).
+- BB drop = (U + r) cos(h) + (V − A) sin(h) − d.
+- Seat angle = h + corrected S1.
+- With rear center C, rear X back = √(C² − drop²). Convert this point into the same rotated fixture before adding the axle zero corrections.
+
+A level X/Y fixture reads independent head and rear coordinates. An arm fixture uses the true BB-to-axle distance and arm angle. Changing fixture type must never reinterpret a set of readings recorded against another scale.
+
+### Adjustable head fixtures
+
+On a level X/Y or arm-style fixture, record H3 at the time of measurement. The default for a welded frame keeps the head, seat and shell together, even if the head tower is at a different angle from the final bike on its wheels. The solver tests each candidate by rotating the set of points back to the original clamping angle, about the BB. That also rotates the rear vector or subtracts the change in angle from the arm reading. The result columns give the fixture settings in the new riding position.
+
+If H3 already describes a bike measured from level, enable **H3 measured from level**. This holds the level angle to that measurement. A separate **Head angle** or **Seat angle** entry always refers to the bike on its wheels.
+
+### Worked example
+
+A 66° hardtail with 445 mm reach, 58 mm drop, 450 mm rear center and 75.5° seat angle has H1 665.21, H2 257.94 and S1 9.50° on the uncorrected bottom face Creator preset. Suppose the actual readings are 663.28507, 260.982 and 9.80°. A shorter front end changes the rear readings even with a fixed axle distance.
+
+| Choice | Head | Seat | Reach | Drop | R1 back | R2 up |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Design | 66.00° | 75.50° | 445.00 | 58.00 | 384.08 | 234.49 |
+| Keep head angle | 66.00° | 75.80° | 442.00 | 60.00 | 383.02 | 236.21 |
+| Keep BB drop | 66.15° | 75.95° | 443.71 | 58.00 | 384.70 | 233.46 |
+| Keep reach | 66.27° | 76.07° | 445.00 | 56.48 | 385.97 | 231.36 |
+
+These are synthetic example readings in millimeters. Use the scales, offsets and reference face on the actual jig.
+
+## Decisions and holds
+
+- Show design, measured, calculated and signed change side by side. Only call a field measured when the builder supplied it. Explicit holds outrank closeness to the drawing. Mark every assumed dimension.
+- Compare a fixed head angle against fixed drop or reach with the same readings. If a case cannot satisfy the inputs, show the residual and which rows to remeasure. Do not quietly relax a measurement or invent rear travel.
+- Recompute each candidate through the normal bike solver and the saved jig settings. Keep the original file, frame lock, setups and documents intact. Save accepted geometry separately and regenerate affected shop sheets. Treat changes to either end of a miter as a reason to recheck the wrap and hole saw.
+- Keep lateral alignment, twist, dish and spacing out of the side-view fit. Measure those separately. A 2D fit cannot assess weld quality, strength, alignment out of the plane or a safe cold-setting operation.
+
+## Verification cases
+
+1. Start with a known bike. Keep its head angle, shorten reach by 3 mm, increase drop by 2 mm, and change seat angle by 0.3°. Derive the head and seat scales independently. Recover the changes from the readings and show both rear settings.
+2. Enter independent head and seat errors on a finished frame. Use both rear scales to recover the actual riding angles. Repeat for a mixed-wheel bike, different fork modes, top and middle cone references, nonzero scale corrections and a level or arm jig.
+3. Request contradictory fixed angles, deliberately omit a datum, exceed a scale limit, switch fixtures and feed an unavailable miter. Hold or flag those cases. Check complete frames never receive setup changes.
+4. Check measured tube ends against the same length conventions used in the cut list, and repeat with the frame locked. Save, reopen and compare the proposed copy against the unchanged drawing.
+
+## Next work on bent tubes
+
+Record the actual die, bend start, angle and clock in bender order. Freeze the completed portion. Project the rest of the blank from the measured tangent, calculate remaining stock at each end, and compare the result to the intended landing. Only propose revised remaining feeds or rotations when they meet the die, straight length, stock and contact limits. Keep the original schedule available beside the recovery trial. Validate against offcuts before depending on a correction.
