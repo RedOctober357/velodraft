@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.3.2",
+    "title": "Space bag attachments along the tube",
+    "changes": [
+      "Choose a support in Frame Bags → Attachments → Add to. Each click on Add finds open space without moving the straps already placed.",
+      "Wraps and webbing use their actual width. Lacing reserves the entire run, and plates and cages reserve the length of their mounting rails. Both fork legs are checked for a paired bag.",
+      "Drag one strap or a group to clear space. The editor keeps the previous numbers if a typed change would stack attachments.",
+      "Open an older bag and check any overlapping groups. Select a conflicting strap or lace run and choose Move to open space when a gap is available."
+    ],
+    "print": "The positions are measured along each support. Check buckle, tab and cable clearances on the bike. Review the attachment sheet after moving a group. Existing drill marks stay in place.",
+    "date": "2026-12-28"
+  },
+  {
     "version": "1.3.1",
     "title": "Frame Bags, shaped handlebar bags and right-click editing",
     "changes": [

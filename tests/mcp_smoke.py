@@ -210,6 +210,20 @@ async def run(exe):
                 await call('patch_design',patch={'bags':[custom]})
                 bag=(await call('get_design',group='bags'))['fit'][0]
                 assert len(bag['ties'])==2 and bag['area']>0 and len(bag['path'])==8
+                # A wrap between bolt centers contacts the continuous rail.
+                # Preserve the supplied stations and surface both conflicts.
+                wrap=dict(kind='wrap',tube='dt',at=307,count=1,pitch=64,width=16,below=True,color='#203040')
+                other=dict(kind='partial',attachments=[wrap])
+                await call('patch_design',patch={'bags':[custom,other]})
+                plate,strap=(await call('get_design',group='bags'))['fit']
+                assert [t['station'] for t in plate['ties']]==[275,339]
+                assert [t['station'] for t in strap['ties']]==[307]
+                assert all(any('Overlaps bag' in w for w in p['warnings']) for p in [plate,strap])
+                error=await call('preview_bag_bosses',bag=1,attachment=1,fail=True)
+                assert 'overlaps this mounting plate' in error
+                assert not (await call('get_design',group='mounts'))['mounts']
+                await call('patch_design',patch={'bags':[custom]})
+                print('PASS overlapping bag contacts keep their stations and block the boss proposal')
                 proposal=await call('preview_bag_bosses',bag=1,attachment=1)
                 assert proposal['added']==2 and not (await call('get_design',group='mounts'))['mounts']
                 await call('patch_design',patch=proposal['patch'])

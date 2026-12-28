@@ -4,7 +4,7 @@ Press **Ctrl+K**, open **Bag designer practice**, then choose **Frame Bags** bel
 
 For an existing bike, choose **Frame Bags** and pick a drawing tool or a preset. Work in [inches or millimeters](units.md). **Apply bags** commits the layout to this drawing. Save the bike with **Ctrl+S**. **My bags** is a separate reusable library.
 
-[Printable Juniper example in inches · Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.1/Juniper-Letter.pdf) · [Millimeters · A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.1/Juniper-A4.pdf) · [Bag-only maker files](https://github.com/RedOctober357/velodraft/releases/download/v1.3.1/Juniper-maker-kit.zip)
+[Printable Juniper example in inches · Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Juniper-Letter.pdf) · [Millimeters · A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Juniper-A4.pdf) · [Bag-only maker files](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Juniper-maker-kit.zip)
 
 Right-click an existing bag on the 2D bike and choose **Edit bag** to go straight to its layout. To leave a changed layout, choose **Apply & continue**, **Keep editing** or **Discard changes**. **Ctrl+S** offers **Apply & save**. **Undo** inside the page works on the bag draft. After applying, one drawing undo restores the previous layout.
 
@@ -53,7 +53,13 @@ For a cylinder use **Presets → Bar roll**. For a box, wedge or curved front, s
 
 ## Add straps, lacing or bosses
 
-Use **Attachments**. Set the surface, first position, count, spacing and width as applicable. Mix webbing straps, hook-and-loop wraps, paracord lacing, direct bolts and cages. Check the measured centers. Add up to 32 groups per bag and 256 active attachment positions across the bike. A pair uses positions on both legs.
+1. Open **Frame Bags**, choose your bag and select **Attachments**. On a frame bag, choose **Top tube** in **Add to**. This sets the support for the next group. **Support** in the editor changes the selected group.
+2. Choose **Hook-and-loop wrap**. Check **Next position** and click **Add**. Repeat to fill the widest available gaps beside the panel. The straps already there keep their positions. When the next wrap will not fit, choose another support or move, narrow or remove a group.
+3. Check **First position** against the reference printed under it. Set the tube face, width and count. For several straps, set the center spacing to at least the strap width. If a change would stack attachments, the previous values stay in the editor.
+
+![Five separate top tube wraps and the next position for a sixth](images/attachment-spacing.png)
+
+The spacing check uses the strap width along the support. It reserves the full run between the first and last lace loops, and the length of a rail or plate including its overhang. A wrap goes around the tube, so a bag on the opposite face can use the same tube only at a clear position. A paired fork bag needs room on both blades. Each bag can have 32 groups. The bike can have 256 active positions, counting both sides of a pair.
 
 In the panel view, drag a dot along its supporting tube. **One strap** splits the moved strap out of a repeated group. The others stay at their stations. Hold **Ctrl** or choose **Whole group** to preserve all spacing. Click the dashed support line to place the selected strap or group. **Esc** cancels. Bolt and cage positions stay tied to the specified mounting stations.
 
@@ -63,7 +69,13 @@ A bolt or cage mock-up leaves the frame unchanged. Check for existing bosses fir
 
 Blade bosses are available for a custom rigid fork. On commercial forks use the manufacturer's provisions and load limits. The model cannot establish whether a structure can accept holes, hardware or a particular load.
 
-![A top tube strap group and seat tube wrap on the Juniper example](images/bag-connections.png)
+### Fix an overlap in a saved bag
+
+The editor keeps positions you entered and flags the conflicting groups. Under **Attachment group**, select the strap or lacing run you want to move. Choose **Move to open space** to use the displayed position. If there is no gap, reduce the count or width, adjust the spacing or pick another support. **Undo bag edit** restores the earlier layout.
+
+![Selecting the second of two stacked straps shows Move to open space and the proposed position](images/attachment-repair.png)
+
+Review plates and cages against their measured bolt centers. Changing a group leaves existing drill marks in place. Choose **Apply bags**, save the bike and reprint the attachment sheet after moving a group. Check buckle, cable and tab clearance on the bike, especially where straps leave the tube.
 
 ## Set the fabric and graphics
 
@@ -117,4 +129,4 @@ For a larger job, open the main export screen and choose **Bag drawings & templa
 
 **The outline represents the finished shape.** Ask the maker to specify seam allowances, internal dividers, tolerances, zipper construction and reinforcement before cutting fabric. Fit a paper mock-up to the actual bike. A sampled clearance or volume cannot certify steering, loaded movement, attachment strength or waterproofing.
 
-[AI design fields](design-inputs.md#bag-panels-and-attachments) · [Bottles and carriers](cargo.md) · [Version compatibility](updates.md) · [Release checks](reviews/1.3.1.md)
+[AI design fields](design-inputs.md#bag-panels-and-attachments) · [Bottles and carriers](cargo.md) · [Version compatibility](updates.md) · [Release checks](reviews/1.3.2.md)

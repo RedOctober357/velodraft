@@ -34,6 +34,11 @@ function forkPath({doc,s}:Scene,hand:number){
  return {height,path:[base,add(shaft,mul(axis,4)),add(shaft,mul(axis,Math.max(24,axial-leg.crown)))]}
 }
 
+export function forkReach(scene:Scene){
+ const {path,height}=forkPath(scene,1)
+ return Math.max(...path.map(height))
+}
+
 // bar_station uses transverse position, positive to the rider's right.
 // The vertical drop after the first point at full width has no station span.
 function barPath({doc,s}:Scene,hand:number){

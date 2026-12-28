@@ -2,6 +2,8 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
+**1.3.2, December 28, 2026.** [Bag attachments](bag-designer.md#add-straps-lacing-or-bosses) now find open space on the selected support, including shared tubes and both legs of a fork pair. Review older overlapping groups and move one at a time. The [release review](reviews/1.3.2.md) explains the spacing checks and physical limits.
+
 **1.3.1, December 28, 2026.** [Right-click the drawing](drawing-studio.md#right-click-the-drawing) for part editing, temporary hides and layer recovery. [Frame Bags](bag-designer.md) is now a full workspace. Shape a handlebar bag from the front and side, position individual straps, add piping and send a depth schedule. The [release review](reviews/1.3.1.md) records the checks and remaining limitations.
 
 **1.3.0, December 28, 2026.** [Bag Designer](bag-designer.md) adds custom outlines, editable front and fork views, multi-zipper panels, attachments, the local library and maker files. The editor and workshop share [units and decimal places](units.md). See the [independent review and follow-up ideas](reviews/1.3.0.md).

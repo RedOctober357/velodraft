@@ -18,9 +18,9 @@ Velodraft checks GitHub in the background each time you open the editor. A **Vel
 
 Review the new version, your installed version, the download size and **What’s new**. **GitHub releases** opens the full notes. Choose **Later** or press **Esc** to dismiss the pop-up until your next launch. To get back to it sooner, open **Settings → App updates**. **Download & verify** starts the download. **Install & restart** is a separate choice.
 
-![Preview of the 1.3.1 update prompt with Later and Download & verify buttons](images/update-prompt.png)
+![Preview of the 1.3.2 update prompt with Later and Download & verify buttons](images/update-prompt.png)
 
-*Preview of the 1.3.1 offer for a builder running 1.3.0. The download begins only when you choose Download & verify.*
+*Preview of the 1.3.2 offer for a builder running 1.3.1. The download begins only when you choose Download & verify.*
 
 To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get the current stable release.
 
@@ -35,6 +35,12 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 ![App updates showing the installed version and choices](images/updates.png)
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
+
+## Updating from 1.3.1 to 1.3.2
+
+Save the bike. Leave **Frame Bags** and use **Settings → App updates → Check for updates → Download & verify → Install & restart**. Confirm **v1.3.2** next to **Feedback**. Your projects and bag library use the same format as 1.3.1.
+
+Reopen a bag and select **Attachments**. Explicit positions stay in place. [Repair a stacked strap](bag-designer.md#fix-an-overlap-in-a-saved-bag) by selecting its group and choosing **Move to open space**. Review suggested positions if multiple bags share a tube. Check and reprint any affected maker sheets. Installed boss rows stay put. See the [1.3.2 release checks](reviews/1.3.2.md).
 
 ## Updating from 1.3.0 to 1.3.1
 

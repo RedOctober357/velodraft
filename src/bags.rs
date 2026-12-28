@@ -929,10 +929,15 @@ pub(crate) fn evaluate_checked(d: &Design, out: &mut Solved) -> Result<(), Strin
         .iter()
         .map(|p| fit::Track::new(p, d, out))
         .collect::<Vec<_>>();
-    for (i, p) in plans.iter_mut().enumerate() {
+    let mut order = plans.iter_mut().enumerate().collect::<Vec<_>>();
+    order.sort_by_key(|(_, p)| p.spec.attachments.is_none());
+    let mut reserved = Vec::new();
+    for (i, p) in order {
         p.check(d, out, samples.as_deref(), &tracks[i]);
-        fixings::check(d, out, i, p);
+        fixings::check(d, out, i, p, &reserved);
+        reserved.extend(&p.ties);
     }
+    fixings::check_spacing(&mut plans);
     let margin = d.g.min_gap;
     for i in 0..plans.len() {
         for j in 0..i {

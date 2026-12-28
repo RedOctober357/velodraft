@@ -89,12 +89,76 @@ pub(super) fn bar_limit(d: &Design) -> f64 {
     }
 }
 
-fn bar_footprint(q: &Attachment, station: f64) -> (f64, f64) {
-    if q.kind == Fastener::Lace {
-        let half = (q.count - 1) as f64 * q.pitch / 2.;
-        (q.at + half, q.width / 2. + half)
+// The same support intervals used for Add and drag in attachmentSpace.ts.
+// Evaluate the solved ties, including suggestions, once all bags have been
+// placed. Saved or imported stations stay intact for the builder to review.
+fn interval(q: &Attachment, station: f64) -> (f64, f64) {
+    let last = q.at + (q.count - 1) as f64 * q.pitch;
+    if hard(q) {
+        // Plate overhang is measured along the tube, width across it.
+        (
+            q.at + (q.offset - 12.).min(-4.5),
+            last + (q.offset + 12.).max(4.5),
+        )
+    } else if q.kind == Fastener::Lace {
+        (q.at - q.width / 2., last + q.width / 2.)
     } else {
-        (station, q.width / 2.)
+        (station - q.width / 2., station + q.width / 2.)
+    }
+}
+
+fn overlap(a: &Tie, b: &Tie) -> bool {
+    if a.spec.tube != b.spec.tube || a.side != b.side {
+        return false;
+    }
+    if hard(&a.spec) && hard(&b.spec) && a.spec.tube != "fork" && a.spec.below != b.spec.below {
+        return false;
+    }
+    let (l, h) = interval(&a.spec, a.station);
+    let (x, y) = interval(&b.spec, b.station);
+    l < y - EPS && h > x + EPS
+}
+
+pub(super) fn check_spacing(plans: &mut [Plan]) {
+    // One warning per group and blade, even for a long run of lacing.
+    let mut notices = Vec::new();
+    for (i, p) in plans.iter().enumerate() {
+        let mut reported = Vec::new();
+        for a in &p.ties {
+            if reported.contains(&(a.row, a.side)) {
+                continue;
+            }
+            let conflict = plans.iter().enumerate().find_map(|(j, other)| {
+                other
+                    .ties
+                    .iter()
+                    .find(|b| (i != j || a.row != b.row) && overlap(a, b))
+                    .map(|b| (j, b.row))
+            });
+            if let Some((j, row)) = conflict {
+                reported.push((a.row, a.side));
+                let side = match a.side {
+                    PoseSide::Center => "",
+                    PoseSide::Left => " · left",
+                    PoseSide::Right => " · right",
+                };
+                let other = if i == j {
+                    format!("group {row}")
+                } else {
+                    format!("bag {} group {row}", j + 1)
+                };
+                notices.push((
+                    i,
+                    format!(
+                        "Attachment {}{side} · Overlaps {other}. Check the support and spacing.",
+                        a.row
+                    ),
+                ));
+            }
+        }
+    }
+    for (i, text) in notices {
+        plans[i].warnings.push(text);
     }
 }
 
@@ -434,7 +498,74 @@ fn row_status(
     Ok("Proposed".into())
 }
 
-pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan) {
+// Reserve all explicit contacts first. Move only an inferred wrap when
+// another bag already uses its suggested station. Test both fork legs
+// together and move a grouped suggestion as one, keeping its pitch.
+fn clear_suggestion(
+    d: &Design,
+    s: &Solved,
+    p: &Plan,
+    q: &Attachment,
+    prior: &[&Tie],
+) -> Option<f64> {
+    let radius = q.width / 2.;
+    let mut blocked = Vec::new();
+    for t in prior.iter().copied().chain(&p.ties) {
+        if q.tube != t.spec.tube || !p.poses.iter().any(|pose| pose.side == t.side) {
+            continue;
+        }
+        let (a, b) = interval(&t.spec, t.station);
+        for j in 0..q.count {
+            let shift = j as f64 * q.pitch;
+            blocked.push((a - radius - shift, b + radius - shift));
+        }
+    }
+    let clear = |v: f64| !blocked.iter().any(|&(a, b)| v > a + EPS && v < b - EPS);
+    if clear(q.at) {
+        return Some(q.at);
+    }
+    // Project the requested station onto either side of each occupied
+    // interval. Try the nearest clear edge first. A tight gap can fit
+    // exactly. Do not substitute a wrap on a different support.
+    let mut candidates = blocked
+        .iter()
+        .flat_map(|&(a, b)| [a, b])
+        .collect::<Vec<_>>();
+    candidates.sort_by(|a, b| (a - q.at).abs().total_cmp(&(b - q.at).abs()));
+    candidates.dedup();
+    candidates.into_iter().find(|&v| {
+        clear(v)
+            && (0..q.count).all(|j| {
+                let at = v + j as f64 * q.pitch;
+                if q.tube == "bar" {
+                    let (low, high) = panel_bounds(p);
+                    return at.abs() >= d.g.stem_face / 2. + radius - EPS
+                        && at.abs() + radius <= bar_limit(d) + EPS
+                        && at - radius >= low - EPS
+                        && at + radius <= high + EPS;
+                }
+                if at < radius {
+                    return false;
+                }
+                p.poses.iter().all(|&pose| {
+                    if let Some(m) = s.tubes.get(row_key(q, pose.side)) {
+                        if at - radius < m.stock_plan.deep_a - EPS
+                            || at + radius > m.length - m.stock_plan.deep_b + EPS
+                        {
+                            return false;
+                        }
+                    } else if locate(d, s, p, pose, q, at + radius).is_none() {
+                        return false;
+                    }
+                    locate(d, s, p, pose, q, at).is_some_and(|(_, skin, _, _, _)| {
+                        skin.distance(target(p, pose, skin)) <= 80.
+                    })
+                })
+            })
+    })
+}
+
+pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan, prior: &[&Tie]) {
     if p.profile.len() < 3 || p.poses.is_empty() || !p.spec.enabled {
         return;
     }
@@ -456,7 +587,18 @@ pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan) {
         p.warnings
             .push("Confirm lower-leg attachment approval and clearance through travel.".into());
     }
-    for (r, q) in groups.iter().enumerate() {
+    for (r, mut row) in groups.into_iter().enumerate() {
+        if !manual {
+            let Some(at) = clear_suggestion(d, out, p, &row, prior) else {
+                let msg = "No clear space for a suggested attachment. Check the other bags or choose another support.";
+                if !p.warnings.iter().any(|s| s == msg) {
+                    p.warnings.push(msg.into())
+                }
+                continue;
+            };
+            row.at = at;
+        }
+        let q = &row;
         for pose in p.poses.clone() {
             let host = row_key(q, pose.side);
             let tag = format!(
@@ -508,7 +650,8 @@ pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan) {
                 let at = target(p, pose, point);
                 if q.tube == "bar" {
                     let (lo, hi) = panel_bounds(p);
-                    let (center, half) = bar_footprint(q, station);
+                    let (start, end) = interval(q, station);
+                    let (center, half) = ((start + end) / 2., (end - start) / 2.);
                     if center.abs() < d.g.stem_face / 2. + half - EPS {
                         issues.push("Check strap width against the stem clamp.")
                     }
@@ -517,14 +660,6 @@ pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan) {
                     }
                     if center - half < lo - EPS || center + half > hi + EPS {
                         issues.push("The attachment extends beyond the edge of the bag.")
-                    }
-                    if p.ties.iter().any(|t| {
-                        let (other, radius) = bar_footprint(&t.spec, t.station);
-                        t.row != r + 1
-                            && t.spec.tube == "bar"
-                            && (other - center).abs() < half + radius - EPS
-                    }) {
-                        issues.push("This position overlaps an earlier bar attachment.")
                     }
                 }
                 if manual || p.spec.kind.drawn() {
@@ -618,6 +753,19 @@ pub fn preview(d: &Design, s: &Solved, bag: usize, attachment: usize) -> Result<
     for &pose in &p.poses {
         let w = mark_spec(&p.spec, q, pose.side);
         let status = row_status(d, s, p, q, pose, i, r)?;
+        if p.ties
+            .iter()
+            .filter(|t| t.row == attachment && t.side == pose.side)
+            .any(|t| {
+                s.bags.iter().enumerate().any(|(j, b)| {
+                    b.ties
+                        .iter()
+                        .any(|other| (j != i || other.row != attachment) && overlap(t, other))
+                })
+            })
+        {
+            return Err("Another bag attachment overlaps this mounting plate. Check its position before adding bosses.".into());
+        }
         if !crate::project::available(s, &d.g, &w.tube) {
             return Err("The selected tube is unavailable.".into());
         }

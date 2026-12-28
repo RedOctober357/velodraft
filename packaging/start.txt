@@ -12,7 +12,14 @@ GET STARTED
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
-NEW IN 1.3.1
+NEW IN 1.3.2
+
+In Frame Bags, open Attachments and choose Add to. Each new strap
+uses open space on that support. If an earlier layout has stacked
+wraps, select the group and choose Move to open space. Check the
+result in 3D and review the attachment sheet before sending it out.
+
+ALSO IN 1.3.1
 
 Right-click a part in the drawing to edit or hide it. Right-click a
 blank area to bring hidden parts back. Use Shift+F10 with the keyboard.

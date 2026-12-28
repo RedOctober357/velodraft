@@ -2,7 +2,7 @@
 
 [Roadmap](roadmap.md) · [Extra frame members available today](extra-tubes.md) · [Workshop guide](framebuilders-guide.md)
 
-**Status** · Proposed. Velodraft 1.3.1 has one rider position and one bottom bracket. The extra tube editor can make a brace or gusset. A tandem needs another bottom bracket, a second fit system and a timing drive. Do not rely on a two-rider layout built with decorative tubes for a tandem cut list.
+**Status** · Proposed. Velodraft 1.3.2 has one rider position and one bottom bracket. The extra tube editor can make a brace or gusset. A tandem needs another bottom bracket, a second fit system and a timing drive. Do not rely on a two-rider layout built with decorative tubes for a tandem cut list.
 
 ## First design case
 

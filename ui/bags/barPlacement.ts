@@ -1,26 +1,12 @@
 import type {Attachment,Bag,BagPlan} from '../bagModel'
 import type {G} from '../types'
 
-type Band=[number,number]
+import {available,footprint,intersect,type Band} from './attachmentSpace'
 type Position={at:number,half:number,row:number}
 type Suggestion={at:number|null,warning:string}
 
-// Intervals are sorted and closed. A strap can fit exactly between two edges.
-function intersect(a:Band[],b:Band[]){
- const result:Band[]=[]
- for(let i=0,j=0;i<a.length&&j<b.length;){
-   const low=Math.max(a[i][0],b[j][0]),high=Math.min(a[i][1],b[j][1])
-   if(low<=high)result.push([low,high])
-   if(a[i][1]<b[j][1])i++
-   else j++
- }
- return result
-}
-
 function positions(rows:readonly Attachment[]):Position[]{
- return rows.flatMap((a,i)=>a.tube!=='bar'?[]:a.kind==='lace'?
-    [{at:a.at+(a.count-1)*a.pitch/2,half:(a.width+(a.count-1)*a.pitch)/2,row:i+1}]:
-    Array.from({length:a.count},(_,j)=>({at:a.at+j*a.pitch,half:a.width/2,row:i+1})))
+ return rows.flatMap((a,i)=>a.tube!=='bar'?[]:footprint(a).map(([l,h])=>({at:(l+h)/2,half:(h-l)/2,row:i+1})))
 }
 
 // Work in signed bar stations (positive toward the rider's right). The
@@ -42,12 +28,12 @@ export function barPlacement(g:G,q:Bag,plan:BagPlan|undefined,rows:readonly Atta
  if(!Number.isInteger(count)||count<1||count>32)return stop('Use a whole number of positions from 1 to 32.')
  // One lacing run occupies the entire space from the first loop to the
  // last one. Fitting individual cords into gaps weaves groups together.
- const linked=pending.kind==='lace',half=width/2+(linked?reach:0)
+ const linked=pending.kind==='lace'
  const adjust='This lacing run won’t fit. Reduce the new loop count or spacing, move attachments or choose a single wrap.'
  if(count>1&&pitch<width)return stop('The new loops overlap. Increase their spacing or choose a narrower attachment.')
  const bands:Band[]=[[-outer,-clamp],[clamp,outer]]
- let free:Band[]=bands.map(([a,b]):Band=>[Math.max(a,low)+half,Math.min(b,high)-half]).filter(([a,b])=>a<=b)
- if(!free.length)return stop(linked?adjust:'No room for this attachment between the stem and controls. Check the bar dimensions or widen the bag.')
+ const limits=bands.map(([a,b]):Band=>[Math.max(a,low),Math.min(b,high)])
+ if(!available(limits,[],pending).length)return stop(linked?adjust:'No room for this attachment between the stem and controls. Check the bar dimensions or widen the bag.')
 
  const own=positions(rows)
  const taken=others.flatMap(p=>{
@@ -67,24 +53,9 @@ export function barPlacement(g:G,q:Bag,plan:BagPlan|undefined,rows:readonly Atta
    }
    taken.push(pos)
  }
- for(const pos of taken){
-   const space=pos.half+half,left=pos.at-space,right=pos.at+space
-   free=free.flatMap(([a,b]):Band[]=>{
-     if(left>=b||right<=a)return [[a,b]]
-     const pieces:Band[]=[]
-     if(a<=left)pieces.push([a,left])
-     if(right<=b)pieces.push([right,b])
-     return pieces
-   })
- }
-
- // Intersect the legal positions of every loop in the group, expressed
- // relative to its midpoint. Mirroring then works for positive pitch too.
- let centers:Band[]=linked?free:free.map(([a,b])=>[a+reach,b+reach])
- for(let i=1;!linked&&i<count&&centers.length;i++){
-   const delta=reach-i*pitch
-   centers=intersect(centers,free.map(([a,b])=>[a+delta,b+delta]))
- }
+ // Choose in midpoint coordinates so mirrored groups retain their pitch.
+ const centers=available(limits,taken.map(p=>[p.at-p.half,p.at+p.half]),pending)
+   .map(([a,b]):Band=>[a+reach,b+reach])
  if(!centers.length)return stop(linked?adjust:count>1?
     'This group won’t fit between the stem and controls. Choose a single wrap or move existing attachments.':
     'No clear space for another bar attachment. Move, narrow or remove an existing group on this or another bag.')

@@ -2,7 +2,7 @@
 
 Velodraft includes a small program called `velodraft-mcp.exe`. Your AI app starts it when needed. You can test the connection without sharing a drawing.
 
-Open **Bike AI off → Connect your AI** at the bottom right. Earlier releases label the button **AI access off**. Choose your AI app. Use **Copy path**, **Copy command** or **Copy JSON** for this computer. **Copy setup link** shares this public guide with another builder. The [one-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.3.1/Velodraft-Connect-your-AI.pdf) is easy to print or forward.
+Open **Bike AI off → Connect your AI** at the bottom right. Earlier releases label the button **AI access off**. Choose your AI app. Use **Copy path**, **Copy command** or **Copy JSON** for this computer. **Copy setup link** shares this public guide with another builder. The [one-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Velodraft-Connect-your-AI.pdf) is easy to print or forward.
 
 ![Velodraft showing the local setup instructions and test prompt](images/connectAI.png)
 
