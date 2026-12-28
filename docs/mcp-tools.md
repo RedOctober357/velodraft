@@ -558,6 +558,15 @@ Inspect `source` before assuming a custom shop. Review `dies`, `chosen`, `jig`, 
 
 ### fixture_setup
 
+To compare actual [frame measurements](as-built.md), pass a stage and a map of **signed** readings. Use the actual jig settings. Read `source` before interpreting a shop measurement. A specified system uses a zeroed temporary fixture.
+
+```json
+{"stage":"front","measurements":{"H1":663.28507,"H2":260.982,"S1":9.8}}
+```
+
+Use `loose` for mitered members such as `tt.tips`, `dt.roots` and `ss.centers`. Use `front` for a welded front, including H3 on an adjustable head fixture. Set `levelDatum` only for actual level readings. Use `complete` for inspection with both rear readings. Supply millimeters and degrees. Report `study.nominal`, `study.trials[].values`, `residuals`, `warnings` and `holds`. A trial with `ok: false` is unresolved. Do not present inferred dimensions as actual measurements. The tool cannot save the trial or change the original.
+
+
 **Read only** · [Directory](#directory)
 
 ```json

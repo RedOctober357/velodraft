@@ -7,6 +7,7 @@ import './shop.css'
 import './projects.css'
 import {Clearance} from './Clearance'
 import {diagnostic} from './diagnostic'
+import {AsBuilt} from './AsBuilt'
 import {Fixture} from './Fixture'
 import {Notching} from './Notching'
 import {Spatial} from './Spatial'
@@ -38,7 +39,7 @@ import './workspace.css'
 import {FeedbackButton} from './feedback/Feedback'
 const panelName=(p:Panel)=>framePage(p)?'Frame':p==='Parts'?'Components':p==='Fit'?'Rider fit':p
 const designItems:[Panel|'Stays',any][]=[['Geometry',Triangle],['Tubes',Frame],['Stays',Route],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
-const workshopPages:[Page,any][]=[['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound],['Clearance',ScanLine]]
+const workshopPages:[Page,any][]=[['Notching',Radius],['Fixture',AlignStartVertical],['As built',ListChecks],['Fit',UserRound],['Clearance',ScanLine]]
 function useCompactRail(){
  const v=useV()
  const [media]=useState(()=>window.matchMedia('(max-width: 1299px)'))
@@ -100,7 +101,7 @@ function Rail(){
    {nav('Frame Bags',ShoppingBag,v.page==='Frame Bags',()=>v.go('Frame Bags'))}
    {nav('Cable routing',Cable,v.page==='Cable routing',()=>v.go('Cable routing'))}
    <div className="railLabel">Workshop</div>
-   {workshopPages.filter(([label])=>!v.doc.design.linkage||label!=='Clearance').map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
+   {workshopPages.filter(([label])=>!v.doc.design.linkage||label!=='Clearance'&&label!=='As built').map(([label,Icon])=>nav(label,Icon,label===v.page,()=>v.go(label)))}
    {nav('Shop floor',Drill,false,()=>v.setModal('floor'))}
    {nav('Build tools',Workflow,false,()=>v.setModal('measure'))}
    {nav('Print packet',Printer,false,()=>{v.setSub('Pack');v.setModal('export')})}
@@ -161,7 +162,7 @@ function Workspace(){
  const v=useV(),compact=useCompactRail()
  return <main className={'app workspace'+(compact?' compactRail':'')} data-theme={v.prefs.theme}>
   <Header compact={compact}/><Rail/>
-  <div className="desk" data-panel={v.page}>{v.page==='Frame Bags'?<BagWorkspace/>:v.page==='Fork builder'?<ForkStudio/>:v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
+  <div className="desk" data-panel={v.page}>{v.page==='Frame Bags'?<BagWorkspace/>:v.page==='Fork builder'?<ForkStudio/>:v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='As built'?<AsBuilt/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
    <div className="work">{v.page==='Design'&&<RideBar/>}{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.rideRef&&v.compareRide&&v.view!=='spatial'&&v.page==='Design'?<RideTray base={v.rideRef}/>:v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
   </div>
   <Footer/>

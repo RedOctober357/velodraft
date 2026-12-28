@@ -95,6 +95,7 @@ export function searchPages(v:Studio){
  add('wrap','Paper wrap','Notching','Print a miter template','miter templates mitre template paper templates contours',()=>page('Notching','find-notch/wrap'),'wrap')
  add('inspect','Check orientation','Notching','Tube marks and rotation','clock check orientation upside down',()=>page('Notching','find-notch/inspect'),'mill-a','mill-b','clock')
  add('guide','3D guide','Notching','Tracing sleeve','sleeve tracing guide 3d print',()=>page('Notching','find-notch/guide'),'guide','raised')
+ if(!moving)add('as-built','As built','Workshop','Compare jig readings and measured tube lengths','as mitered welded shrink pull alignment frame jig after welding fit recover anvil cobra angles actual inspection',()=>page('As built'))
  add('fixture','Fixture','Workshop','Jig setup and coordinates','frame jig framebuilder fixture cobra creator anvil arctos pithy sputnik engin',()=>page('Fixture'),'jig','levelXY')
  add('fit','Fit','Workshop','Rider position','rider fit inseam rider position proportions',()=>page('Fit'),'fit')
  add('floor','Shop floor','Workshop','Mill, bender and measurements','shop floor job cards qr codes trace log',()=>{v.setSub('');v.setModal('floor')},'floor','phoneCards')

@@ -32,6 +32,7 @@ pub mod mtb;
 pub mod library;
 pub mod collection;
 pub mod workshop;
+pub mod as_built;
 pub mod shop_tools;
 pub mod slider;
 pub mod slayer;
@@ -65,6 +66,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "tune_linkage"=>{let d=design()?;let s=solve::solve(&d)?;linkage::targets::search(&d,&s,args)},
         "flip_chip"=>linkage::editing::chip(&args["doc"],args),
         "move_pivot"=>{let d=design()?;let s=solve::solve(&d)?;linkage::editing::move_point(&d,&s,args)},
+        "as_built"=>as_built::study(args),
         "check_workshop"=>{workshop::check(args)?;Ok(json!(true))},
         "project_card"=>collection::card(&args["doc"]),
         "library"=>Ok(library::list()),

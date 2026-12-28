@@ -6,6 +6,14 @@
 
 A top tube can lose material at the file. A welded triangle can also pull in or change angle. Re-entering the nominal reach and stack hides both effects, especially on a head-vertical fixture. Keep the drawing as the baseline. Record what exists, mark which dimensions must stay fixed, then compare the consequences of moving the remaining points. No prediction of shrinkage is needed.
 
+## Use the study
+
+Open **Workshop → As built** or choose **As built** on the Fixture page. Verify the selected fixture first. The sign on each entered reading follows its scale, including stored offsets. Choose **Actual value** or **Change ±** to enter a difference from the drawing. Units follow the workshop preference. Use the check mark to confirm a known design value. Leaving a field blank makes it an unknown.
+
+Select one of the four fits. Check the two rear settings, geometry changes and fit errors. The change columns compare against design. Fit error compares against the measurement in its original orientation. The closest fit balances reach, stack, BB drop, both angles and rear center using 10 mm per degree. This is a design preference. The separate measurement tolerances initially flag mismatches greater than 0.15 mm or 0.03°. Edit those limits to suit the measuring process.
+
+Use **Report PDF** or **CSV** for a shop record. **Save as new bike** writes a separate file with the active build and the entries in its notes. It leaves the original, including any frame lock and other riding setups, alone. Reopen the new bike to print updated sheets. Changing drawings or closing the app can clear unsaved readings. Measurements on a moving rear end are outside this study.
+
 ## Three passes through the shop
 
 | Stage | What the builder enters | What can still move |

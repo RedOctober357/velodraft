@@ -1,0 +1,67 @@
+import {PDFDocument} from 'pdf-lib'
+import {renderer} from './renderer.mjs'
+import {readFile} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const ui=await renderer({width:1560,height:970,dir:'.test-output/as-built'})
+const {page:p,memory,call}=ui
+p.setDefaultTimeout(7500)
+const btn=(name,parent=p)=>parent.getByRole('button',{name,exact:true})
+const read=k=>p.locator('[data-field="'+k+'"] input')
+const enter=async(k,v)=>{const input=read(k);await input.fill(String(v));await input.press('Enter')}
+const card=name=>p.locator('.ab-options button').filter({hasText:name})
+const open=name=>btn(name,p.locator('.rail')).click()
+try{
+ const doc=await call('new',{bike:'trail',name:'Ridge 29'})
+ memory.launch={doc,path:'sample.velo'}
+ memory.prefs={compactRail:false,unit:'mm',digits:2}
+ await ui.load()
+ await open('As built')
+ await ui.shot('measurements')
+ for(const [k,n] of Object.entries({H1:663.28507,H2:260.982,S1:9.8}))await enter(k,n)
+ await card('Keep head angle').waitFor()
+ assert.match(await card('Keep head angle').innerText(),/60 drop.*442 reach/)
+ await ui.shot('keep-head-angle')
+ await card('Keep BB drop').click()
+ assert.match(await card('Keep BB drop').innerText(),/66.15° head/)
+ await btn('Report PDF').click()
+ await p.waitForTimeout(800)
+ await btn('CSV').click()
+ await p.waitForTimeout(300)
+ assert.ok((await PDFDocument.load(await readFile(memory.exports.find(f=>f.endsWith('.pdf'))))).getPageCount()>=1)
+ assert.match(await readFile(memory.exports.find(f=>f.endsWith('.csv')),'utf8'),/443.70[0-9]/)
+ await btn('Save as new bike').click()
+ await p.waitForTimeout(500)
+ assert.equal(memory.saved.name,'Ridge 29 - fit trial')
+ assert(Math.abs(memory.saved.design.g.headAngle-66.1533)<.001)
+ assert.equal(doc.design.g.headAngle,66)
+ assert.equal(memory.history?.length||0,0)
+ await p.getByLabel('Build stage').selectOption('complete')
+ await p.getByRole('alert').filter({hasText:'independent measurement'}).waitFor()
+ assert.equal(await btn('Save as new bike').isDisabled(),true)
+ assert.equal(await p.locator('.ab-panel').count(),0)
+ await enter('R1',383.0207)
+ await enter('R2',236.21)
+ await p.getByText('Fixture comparison',{exact:false}).first().waitFor()
+ assert.equal(await btn('Save as new bike').isEnabled(),true)
+ assert.equal(await card('Keep head angle').count(),0)
+ await open('Fixture')
+ await btn('As built',p.locator('.shopbar')).click()
+ assert.equal(await read('H1').inputValue(),'663.29')
+ await p.setViewportSize({width:1130,height:720})
+ await p.getByText('Fixture comparison',{exact:false}).first().waitFor()
+ await ui.shot('complete-small')
+ assert.equal(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
+ await btn('Clear measurements').click()
+ await p.getByLabel('Build stage').selectOption('loose')
+ await btn('Change ±').click()
+ await enter('tt.tips','-1.5 mm')
+ await card('Keep head angle').waitFor()
+ assert(await btn('Save as new bike').isEnabled())
+ await enter('tt.tips','bad')
+ await p.getByRole('status').filter({hasText:'Check the value'}).waitFor()
+ assert.equal(await btn('Save as new bike').isDisabled(),true)
+ assert.deepEqual(ui.errors,[])
+ console.log('As-built UI, fit trial copy, PDF, CSV, inspection and input checks passed')
+} catch(e){
+ await ui.shot('failed');console.log((await p.locator('body').innerText()).slice(-540));throw e
+} finally{await ui.close()}
