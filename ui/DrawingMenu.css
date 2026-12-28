@@ -1,0 +1,15 @@
+.drawingSvg:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+.pop.drawingMenu{
+ width:250px;max-width:calc(100% - 12px);max-height:calc(100% - 12px);
+ overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere
+}
+.drawingMenuTitle{
+ padding:6px 10px 9px;margin-bottom:4px;border-bottom:1px solid var(--stroke);
+ color:var(--ink);font-size:13px;font-weight:650
+}
+.drawingMenu .rowbtn{line-height:1.4}
+.drawingMenu .rowbtn:hover,.drawingMenu .rowbtn:focus-visible{background:var(--hover)}
+.drawingMenu .rowbtn[aria-haspopup] svg:last-child{margin-left:auto}
+.drawingMenu .rowbtn>svg:first-child{color:var(--muted)}
+.drawingMenu .rowbtn span{min-width:0}
+.drawingMenu small{display:flex;align-items:center;gap:4px;margin-top:2px}

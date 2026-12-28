@@ -33,7 +33,7 @@ export function MountControls(){
    {!!held.length&&<Hint warning>{held.length} boss {held.length===1?'row needs':'rows need'} review before marking.</Hint>}
    {!!installed.length&&<Button icon={Printer} onClick={()=>{v.setSub('Mounts');v.setModal('export')}}>Boss placement sheet</Button>}
    {!!on.length&&!v.layer.extras&&<Button onClick={()=>v.layers({extras:true})}>Show accessories</Button>}
-   <button className="textlink" onClick={()=>v.setModal('bags')}>Strap-mounted bags <ArrowRight size={14}/></button>
+   <button className="textlink" onClick={()=>v.go('Frame Bags')}>Strap-mounted bags <ArrowRight size={14}/></button>
  </Section>
 }
 type Preview={scene:Scene,trial?:Trial,index:number}
@@ -53,7 +53,9 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
  })
  const proposal=useRef(bottle&&v.s.mounts.length<24?rows.at(-1):undefined)
  const [close,zoom]=useState(false)
- const [i,pick]=useState(bottle?rows.length-1:Math.max(0,rows.findIndex(m=>m.enabled&&m.mockup))),[tab,select]=useState(bottle?'cargo':'position'),[target,seek]=useState(Math.max(0,g.minGap))
+ const requested=/^mount\/(\d+)$/.exec(v.sub)
+ useEffect(()=>{if(requested)v.setSub('')},[])
+ const [i,pick]=useState(()=>bottle?rows.length-1:requested?Math.max(0,Math.min(rows.length-1,Number(requested[1])-1)):Math.max(0,rows.findIndex(m=>m.enabled&&m.mockup))),[tab,select]=useState(bottle?'cargo':'position'),[target,seek]=useState(Math.max(0,g.minGap))
  const [preview,show]=useState<Preview>(),[busy,wait]=useState(true),[error,fail]=useState('')
  const q=rows[i]
  const initial=useRef(rows).current
