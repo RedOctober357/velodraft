@@ -5,12 +5,12 @@ import type {Face,Update} from './panelMath'
 import type {Tie} from './mounts'
 import {attachmentProjection,type AttachmentProjection} from './attachmentProjection'
 import {clamp,fmtU,linePath,pt,sub} from '../math'
+import {attachmentRows,openStations,nearest,type Band} from './attachmentSpace'
 
 export type AttachmentEdit={row:number,select:(row:number)=>void,group:boolean}
 type Handle={tie:Tie,path:AttachmentProjection,row:number,member:number}
-type Gesture={item:Handle,grab:V,id:number,at:number,whole:boolean,host:SVGGElement}
+type Gesture={item:Handle,grab:V,id:number,at:number,whole:boolean,host:SVGGElement,free:Band[]}
 type Props={scene:Scene,plan:BagPlan,q:Bag,face:Face,project:(p:V)=>V,point:(e:React.PointerEvent)=>V,edit:AttachmentEdit,update:Update,units:Unit,digits:number}
-export const attachmentRows=(q:Bag,plan?:BagPlan)=>q.attachments??[...new Map((plan?.ties??[]).map(t=>[t.row,t.spec])).values()]
 
 // A solved station may have more precision than the drag increment.
 // Returning to it must leave the original row and spacing untouched.
@@ -67,7 +67,10 @@ export function AttachmentHandles({scene,plan,q,face,project,point,edit,update,u
    const lo=path.min+(g.whole?member*a.pitch:0),hi=path.max-(g.whole?(a.count-member-1)*a.pitch:0)
    if(hi<lo)return
    const station=path.station(sub(point(e),g.grab),g.at)
-   g.at=dragStation(tie.station,station,lo,hi)
+   const target=dragStation(tie.station,station,lo,hi)
+   // Leave the original value untouched on a no-op, even on an older
+   // layout that was saved with an overlap or an out-of-range position.
+   g.at=target===tie.station?target:nearest(g.free,target,g.at)??tie.station
    set({item:g.item,at:g.at,whole:g.whole})
  }
  const begin=(e:React.PointerEvent<SVGGElement>,item:Handle,direct=false)=>{
@@ -80,7 +83,12 @@ export function AttachmentHandles({scene,plan,q,face,project,point,edit,update,u
    edit.select(row)
    if(!whole&&rows.length+Number(member>0)+Number(member+1<tie.spec.count)>32)return
    const grab=direct?pt(0,0):sub(point(e),path.point(tie.station))
-   gesture.current={item,grab,at:tie.station,whole,id:e.pointerId,host:e.currentTarget}
+   const split=placedRows(rows,row,member,tie.station,whole)
+   const moving=split.attachments[split.row]
+   const shift=whole?member*moving.pitch:0
+   const free=openStations(scene,plan,q,split.attachments,moving,split.row)
+     .map(([l,h]):Band=>[l+shift,h+shift])
+   gesture.current={item,grab,at:tie.station,whole,id:e.pointerId,host:e.currentTarget,free}
    e.currentTarget.setPointerCapture(e.pointerId)
    if(direct)move(e)
  }

@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.3.2 · Space bag attachments along the tube
+
+2026-12-28 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.3.2) · [Source changes from v1.3.1](https://github.com/RedOctober357/velodraft/compare/v1.3.1...v1.3.2)
+
+- Choose a support in Frame Bags → Attachments → Add to. Each click on Add finds open space without moving the straps already placed.
+- Wraps and webbing use their actual width. Lacing reserves the entire run, and plates and cages reserve the length of their mounting rails. Both fork legs are checked for a paired bag.
+- Drag one strap or a group to clear space. The editor keeps the previous numbers if a typed change would stack attachments.
+- Open an older bag and check any overlapping groups. Select a conflicting strap or lace run and choose Move to open space when a gap is available.
+
+**At the bench**
+
+The positions are measured along each support. Check buckle, tab and cable clearances on the bike. Review the attachment sheet after moving a group. Existing drill marks stay in place.
+
 ## v1.3.1 · Frame Bags, shaped handlebar bags and right-click editing
 
 2026-12-28 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.3.1) · [Source changes from v1.3.0](https://github.com/RedOctober357/velodraft/compare/v1.3.0...v1.3.1)

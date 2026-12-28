@@ -138,3 +138,128 @@ fn stations_and_bucket_validation() {
     });
     assert!(solve(&d).is_err())
 }
+
+fn attachment(tube: &str, at: f64) -> Value {
+    json!({"tube":tube,"kind":"wrap","at":at,"width":16,"count":1,"pitch":80,"color":"#264666"})
+}
+
+#[test]
+fn earlier_bags_keep_their_coordinates_and_show_overlaps_on_both_groups() {
+    let mut d = bike(false);
+    let mut lace = attachment("tt", 100.);
+    lace["kind"] = json!("lace");
+    lace["count"] = json!(5);
+    lace["pitch"] = json!(32);
+    lace["width"] = json!(3);
+    d.bags = vec![
+        serde_json::from_value(json!({"kind":"full","attachments":[lace,attachment("tt",116.)]}))
+            .unwrap(),
+    ];
+    let s = solve(&d).unwrap();
+    let p = &s.bags[0];
+    assert_eq!(p.ties.len(), 6);
+    assert_eq!(p.ties[5].station, 116.);
+    let notes = p
+        .warnings
+        .iter()
+        .filter(|v| v.contains("Overlaps group"))
+        .collect::<Vec<_>>();
+    assert_eq!(notes.len(), 2);
+    assert!(notes[0].contains("Overlaps group 2") && notes[1].contains("Overlaps group 1"));
+    d.bags[0].attachments.as_mut().unwrap()[1].at = 237.5;
+    assert!(
+        !solve(&d).unwrap().bags[0]
+            .warnings
+            .iter()
+            .any(|v| v.contains("Overlaps group"))
+    );
+}
+
+#[test]
+fn a_plate_and_strap_between_its_bolts_block_insertion() {
+    let mut d = bike(false);
+    let mut other: Bag =
+        serde_json::from_value(json!({"kind":"partial","attachments":[attachment("dt",277.)]}))
+            .unwrap();
+    other.attachments.as_mut().unwrap()[0].below = true;
+    d.bags.push(other);
+    assert!(
+        install(&mut d)
+            .unwrap_err()
+            .contains("overlaps this mounting plate")
+    );
+    assert!(d.mounts.is_empty());
+    let s = solve(&d).unwrap();
+    assert!(
+        s.bags[0]
+            .warnings
+            .iter()
+            .any(|v| v.contains("Overlaps bag 2 group 1"))
+    );
+    assert!(
+        s.bags[1]
+            .warnings
+            .iter()
+            .any(|v| v.contains("Overlaps bag 1 group 1"))
+    );
+    d.bags[1].enabled = false;
+    assert_eq!(install(&mut d).unwrap()["added"], 3);
+}
+
+#[test]
+fn inferred_wraps_yield_to_fixed_groups_in_either_bag_order() {
+    let mut d = bike(false);
+    d.bags = vec![serde_json::from_value(json!({"kind":"full"})).unwrap()];
+    let first = solve(&d).unwrap().bags[0]
+        .ties
+        .iter()
+        .find(|t| t.spec.tube == "tt")
+        .unwrap()
+        .station;
+    d.bags.push(
+        serde_json::from_value(json!({"kind":"partial","attachments":[attachment("tt",first)]}))
+            .unwrap(),
+    );
+    for manual in [1, 0] {
+        let s = solve(&d).unwrap();
+        assert_eq!(s.bags[manual].ties[0].station, first);
+        let other = &s.bags[1 - manual];
+        assert!(other.spec.attachments.is_none());
+        assert_eq!(other.ties.len(), 4);
+        assert!(
+            other
+                .ties
+                .iter()
+                .filter(|t| t.spec.tube == "tt")
+                .all(|t| (t.station - first).abs() >= 16. - 1e-6)
+        );
+        d.bags.reverse();
+    }
+}
+
+#[test]
+fn fork_sides_are_independent_until_a_bag_uses_both() {
+    let mut d = bike(true);
+    let mut right = d.bags[0].clone();
+    right.side = Some(velodraft::bags::Side::Right);
+    let mut left = right.clone();
+    left.side = Some(velodraft::bags::Side::Left);
+    d.bags = vec![left, right];
+    let overlaps = |p: &velodraft::bags::Plan| {
+        p.warnings
+            .iter()
+            .filter(|s| s.contains("Overlaps bag"))
+            .count()
+    };
+    let s = solve(&d).unwrap();
+    assert!(s.bags.iter().all(|p| overlaps(p) == 0));
+    d.bags[0].side = Some(velodraft::bags::Side::Both);
+    let s = solve(&d).unwrap();
+    assert!(s.bags.iter().all(|p| overlaps(p) == 1));
+    assert!(
+        s.bags[0]
+            .warnings
+            .iter()
+            .any(|s| s.contains("right · Overlaps bag 2"))
+    );
+}
