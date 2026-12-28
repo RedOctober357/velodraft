@@ -21,6 +21,7 @@ export function Geometry(){
    </div></fieldset>
   </Section>
   <Button icon={ArrowUpRight} onClick={()=>go('Size run')}>Frame family</Button>
+  <Button icon={ArrowUpRight} onClick={()=>go('Tandem')}>Tandem layout</Button>
   <Section name="Rear triangle">
    <fieldset className="solidLock" disabled={locked}><div className="sectionbody">
    <Select aria="Rear end method" value={g.rearMode} set={rearMode=>geo({rearMode})} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap','Tire gap to seat tube or BB'],['axle','Chainstay + axle to seat']]}/>
