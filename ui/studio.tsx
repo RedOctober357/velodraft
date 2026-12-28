@@ -252,6 +252,7 @@ export function useStudio(state:Boot,first:Bundle){
    }).catch(problem)
  }
  const showModal=(name?:Modal)=>{
+   if(name==='export'&&page==='Tandem'){setModal(undefined);setSub('tandem-output');return}
    if(doc.design.linkage&&name&&['sag','limits','derive','fitStay','slayer','flange','hardwareFit','hardwarePoints','hardwareModels','pairReview','jointFit','slider','reliefs'].includes(name)){go('Suspension');return}
    if(name==='flange'&&doc.design.stayJoints?.some(j=>j.end==='A')){setEnd('A');setModal('hardwareFit');return}
    if(name&&!modal)guard(()=>setModal(name))

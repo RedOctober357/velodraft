@@ -47,6 +47,8 @@ export function searchPages(v:Studio){
  if(moving||v.g.forkType==='suspension'&&v.g.travel>0)add('sag','Adjust sag','Design','Suspension position and travel','sag fork sag adjust suspension position'+(moving?' rear shock sag':''),()=>{
    panel('Geometry');v.setSub('find-sag')
  })
+ add('size-run','Frame family','Design','Compare and export sizes from a master','geometry size run grading growth frame family sizing xs small medium large xl range size chart',()=>page('Size run'))
+ add('tandem','Tandem layout','Design','Study two riders, timing chain and shell datums','geometry tandem captain stoker pilot double diamond lateral keel timing chain two shells second bottom bracket jig',()=>page('Tandem'))
  add('setups','Riding setups','Design','Switch or compare equipment','ride setups compare setups configurations',()=>{
    panel('Geometry');v.setSub('manage');v.setModal('rides')
  },'rideSettings')
