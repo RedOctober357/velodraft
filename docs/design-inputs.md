@@ -1,6 +1,6 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.3.1 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.3.2 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
@@ -8,7 +8,7 @@ Use millimeters and degrees. Weight results use grams. Coordinates are relative 
 
 ## Members, accessories and bags in 1.3
 
-The 1.3.1 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
+The 1.3.2 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
 
 | Group | Inputs and checks |
 | --- | --- |
@@ -28,6 +28,7 @@ Read `get_design` with `{"group":"bags"}` and the separate `mounts` group. Keep 
 - **Piping.** Optional `finish.piping` accepts `{"diameter":4,"color":"#D99635"}` on non-roll bags. Keep the rest of `finish`, including fabric and artwork. This visual trim is excluded from fabric weight. Either piping or a side profile requires project format 14.
 - **Zippers.** Omit `zippers` to use an automatic opening where possible. An empty array removes all runs. For each of up to 16 straight runs set `face` to `outer` or `inner`, `a` (pull end) and `b` to panel coordinate pairs, `width` to 1–50 mm, and `color` to a six-digit hex color with #. For explicit preset runs, preserve the current `zipperBasis` (X, Y, angle) so placement changes carry the endpoints with the bag.
 - **Attachments.** Omit `attachments` for suggestions or pass an empty array for none. Use `webbing`, `wrap`, `lace`, `bolts` or `cage`. Preserve tube, side, position, width, count and pitch. The limit is 32 groups per bag and 256 active positions across the bike. A pair counts both sides.
+- **Spacing.** Read the [attachment layout](bag-designer.md#add-straps-lacing-or-bosses) and check warnings on every enabled bag using the same tube. Explicit positions are preserved, including overlapping positions from old designs. Use the full strap width, the complete lacing run or the rail length when comparing positions. A wrap occupies both faces. Check both blades on paired bags. Resolve conflicting groups before calling `preview_bag_bosses`. Moving an attachment leaves installed mounts at their existing stations.
 - **Fabric.** `finish` includes face, edge and reinforcement fabric with name, color and g/m². A positive empty weight takes priority over the fabric estimate. Inspect the schema for each required field. The local bag library is separate from the MCP design.
 
 ### Verify a tapered bag
