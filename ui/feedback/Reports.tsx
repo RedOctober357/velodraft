@@ -5,6 +5,7 @@ export function Details({content:p}:{content:Content}){
  const [big,zoom]=useState(false)
  return <div className="fbDetails">
    <div className="fbRow fbDetailTop"><strong>{p.kind}</strong><span>{version(p.version)}</span>{p.priority&&<span className="fbFlag"><Flag size={13}/>Check fabrication</span>}</div>
+   <div className="fbFrom">{p.sender?<><span>From</span> <bdi>{p.sender}</bdi><span className="fbHint">Name excluded from AI review and ZIP exports</span></>:<span>Anonymous</span>}</div>
    {p.image&&<button type="button" className={'fbEvidence'+(big?' big':'')} onClick={()=>zoom(!big)} title={big?'Fit picture':'View larger'}><img alt="Final marked screenshot" src={'data:image/png;base64,'+p.image}/></button>}
    <p className="fbQuote">{p.note}</p>
    {p.expected&&<div><h4>Expected result</h4><p className="fbOriginal">{p.expected}</p></div>}
@@ -14,7 +15,7 @@ export function Details({content:p}:{content:Content}){
 type SelectionProps={owner:boolean,selected:string[],toggle:(id:string)=>void,clear:()=>void,share:(ids:string[])=>void,exportNotes:(ids:string[])=>void,sync:(ids:string[])=>void}
 type BrowserProps=SelectionProps&{index:Index,reports:Report[],change:(owner:boolean)=>void,inspect:(r:Report)=>void,alerts:(on:boolean)=>void,importNote:()=>void,refresh:()=>void,add:()=>void}
 export function Browser({index,reports,owner,change,selected,toggle,clear,share,exportNotes,sync,inspect,alerts,importNote,refresh,add}:BrowserProps){
- const [query,search]=useState(''),[state,setState]=useState(''),[area,setArea]=useState(''),[urgent,prioritize]=useState(false)
+ const [query,search]=useState(''),[state,setState]=useState(owner?'open':''),[area,setArea]=useState(''),[urgent,prioritize]=useState(false)
  const items=filterReports(reports,query,state,area,urgent)
  const rows=reports.filter(x=>selected.includes(x.id))
  const allow=rows.length>0&&rows.every(x=>x.ai&&!x.removed)
@@ -28,8 +29,8 @@ export function Browser({index,reports,owner,change,selected,toggle,clear,share,
     {!owner&&<button className="fbLink" onClick={importNote}><FileInput size={15}/>Import ZIP</button>}
    </div>
    {reports.length>0&&<div className="fbSearch">
-    <input type="search" value={query} onChange={e=>{clear();search(e.target.value)}} placeholder={owner?'Receipt, type or version':'Notes, receipt or version'} aria-label="Search feedback"/>
-    <select value={state} onChange={e=>{clear();setState(e.target.value)}} aria-label="Filter by status"><option value="">All statuses</option>{[...(owner?[]:['Local','Unconfirmed']),...spec.states].map(s=><option key={s}>{s}</option>)}</select>
+    <input type="search" value={query} onChange={e=>{clear();search(e.target.value)}} placeholder={owner?'Name, receipt or version':'Name, note or receipt'} aria-label="Search feedback"/>
+    <select value={state} onChange={e=>{clear();setState(e.target.value)}} aria-label="Filter by status">{owner&&<option value="open">Open reports</option>}<option value="">All statuses</option>{[...(owner?[]:['Local','Unconfirmed']),...spec.states].map(s=><option key={s}>{s}</option>)}</select>
     <select value={area} onChange={e=>{clear();setArea(e.target.value)}} aria-label="Filter by screen"><option value="">All screens</option>{spec.areas.map(s=><option key={s}>{s}</option>)}</select>
     <button className="fbBtn" aria-pressed={urgent} onClick={()=>{clear();prioritize(!urgent)}}><Flag size={14}/>Fabrication</button>
    </div>}
@@ -43,6 +44,7 @@ export function Browser({index,reports,owner,change,selected,toggle,clear,share,
        <div className="fbRow fbItemTags">{r.priority&&<span className="fbFlag"><Flag size={12}/>Setup</span>}
         <strong>{r.kind}</strong>{r.area&&<span>{r.area}</span>}{r.picture&&<ImageIcon size={13}/>}{!r.ai&&<span className="fbLock"><LockKeyhole size={12}/>Human only</span>}
        </div>
+       {r.sender&&<bdi className="fbPreview fbByline" title={r.sender}>{r.sender}</bdi>}
        {r.preview&&<span className="fbPreview">{r.preview}</span>}
        <div className="fbHint">{code(r.id)} · {version(r.version)} · {when(r.created)}{r.imported?' · Imported':''}{owner&&r.issue?' · GitHub #'+r.issue:''}{owner&&r.trackerPending?' · GitHub queued':''}{r.removed?' · Hosted content removed':''}</div>
       </div>
@@ -88,7 +90,7 @@ export function Receipt({openIssue,row:r,owner,all,payload,back,edit,send,remove
    <div className="fbRow fbTitleLine"><strong>{code(r.id)}</strong><span>{when(r.created)}</span><span className="grow"/><span className={'fbState'+(r.release?' released':'')}>{r.release?'Fixed in '+version(r.release):r.pending?'Delivery unconfirmed':r.state}</span></div>
    {r.pending&&<p className="fbWarn">Your copy is safe. Retry this receipt to check whether the service already received it. The original report stays locked to avoid two different submissions.</p>}
    {r.release&&<div className="fbGood"><span className="grow">This fix shipped in {version(r.release)}. Check Settings → App updates, then try your original steps again.</span>{!owner&&updates&&<button className="fbBtn" onClick={updates}>App updates</button>}</div>}
-   {r.removed&&<p className="fbNotice">Hosted note and picture removed. The receipt and resolution remain.{!owner&&' Your local copy is still on this PC.'}</p>}
+   {r.removed&&<p className="fbNotice">Hosted name, note and picture removed. The receipt and resolution remain.{!owner&&' Your local copy is still on this PC.'}</p>}
    {payload?<Details content={payload}/>:<div className="fbHint">{r.kind} · {r.area||'General'} · {version(r.version)}</div>}
    <div className="fbHint">{r.imported?'Imported from a report ZIP. No access to the original receipt.':r.sent||owner||r.pending?(r.ai?'AI review allowed by sender.':'Human review only.'): 'Saved on this PC. Nothing has been sent.'}</div>
    {owner&&<>

@@ -3,8 +3,8 @@ import type {Studio} from '../studio'
 import spec from '../../src/feedback-options.json'
 export {spec}
 export type Context={area:string,tool:string,end:string,units:string,scale:number}
-export type Content={kind:string,note:string,expected:string,context:Context|null,priority:boolean,ai:boolean,version:string,image:string|null}
-export type Report={id:string,created:number,updated:number,state:string,kind:string,version:string,rev:number,priority:boolean,ai:boolean,area:string,picture:boolean,
+export type Content={kind:string,sender?:string,note:string,expected:string,context:Context|null,priority:boolean,ai:boolean,version:string,image:string|null}
+export type Report={id:string,sender?:string,created:number,updated:number,state:string,kind:string,version:string,rev:number,priority:boolean,ai:boolean,area:string,picture:boolean,
  removed?:number|null,release?:string|null,history?:{at:number,state:string,release?:string|null}[],issue?:number|null,duplicate?:string|null,
  trackerPending?:boolean,preview?:string,imported?:boolean,pending?:boolean,sent?:boolean,unread?:boolean}
 export type Entry={payload:Content,report:Report}
@@ -57,6 +57,6 @@ export function defaultNote(v:Studio):Content{return {kind:'Bug',note:'',expecte
 export const recheck=(r:Report)=>!r.removed&&['Released','Fixed','Verified','Closed'].includes(r.state)
 export function filterReports(items:Report[],q:string,status:string,area:string,priority:boolean){
  const lower=q.trim().toLowerCase()
- return items.filter(r=>(!priority||r.priority)&&(!status||r.state===status)&&(!area||r.area===area)&&[r.preview,r.kind,code(r.id),r.area,r.release,r.version,version(r.version),r.state,r.issue?'#'+r.issue:''].join(' ').toLowerCase().includes(lower))
+ return items.filter(r=>(!priority||r.priority)&&(!status||r.state===status||status==='open'&&!['Closed','Released','Duplicate'].includes(r.state))&&(!area||r.area===area)&&[r.preview,r.sender,r.kind,code(r.id),r.area,r.release,r.version,version(r.version),r.state,r.issue?'#'+r.issue:''].join(' ').toLowerCase().includes(lower))
  .sort((a,b)=>Number(b.priority)-Number(a.priority)||Number(!!b.unread)-Number(!!a.unread)||b.updated-a.updated)
 }
