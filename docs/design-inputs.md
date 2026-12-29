@@ -1,14 +1,41 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.3.2 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.4.0 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
 Use millimeters and degrees. Weight results use grams. Coordinates are relative to the bottom bracket. X is forward, Y up, Z toward the drive side. A clock depends on where the observer stands. An input angle, stock rotation, spindle angle and frame pitch can all have different reference directions.
 
+## Packing, cable depth and paint in 1.4
+
+The fields below are supported by `new_bike`, `preview_changes` and `patch_design` in 1.4. Use preview first. List-valued fields replace the list. Read the full current values and retain every unrelated row.
+
+| Field | Meaning |
+| --- | --- |
+| `loadout` | `bike` for the bike without detachable cargo, `empty` for installed empty gear, `packed` for gear and contents. Fitted hardware stays installed. Read the `loadout` breakdown in the weight estimate. |
+| `mounts[].contentsGrams`, `bags[].contentsGrams` | Additional contents, in grams. Set `grams` to the empty weight so the contents are counted once. |
+| `bags[].attachmentGap`, `bags[].attachments[].mirrored` | Minimum gap along a support in mm and a paired handlebar wrap. Check clearances at both ends of the bar. |
+| `cables.frontBrake.pins[].z`, `lower` | Signed center-plane depth before steering. Omitting Z lets the display infer it. Zero is an explicit location. `lower` follows a sliding fork leg. |
+| `serviceLoop`, `available` on a cable | Additional service allowance and available length in mm. Check physical slack separately. |
+| `style.paintMasks` | Up to 32 bands, splits and fades. Each has a tube, reference end, position, width and hex color. Optional `toward` fixes color direction for a split or fade. Read [Finish](finish-planner.md). |
+
+For example, run this preview on a **new Trail bike** with no masks or accessories. It replaces mount, bag, front brake and paint layer data.
+
+```json
+{"patch":{
+  "loadout":"empty",
+  "mounts":[{"tube":"dt","offset":224,"base":15,"grams":87,"contentsGrams":420}],
+  "bags":[{"kind":"bar","grams":169,"contentsGrams":488,"attachmentGap":8,"attachments":[{"kind":"wrap","tube":"bar","at":-110,"count":2,"pitch":220,"width":16,"offset":9,"color":"#314867","mirrored":true}]}],
+  "cables":{"frontBrake":{"manual":true,"pins":[{"target":"fork","at":0.65,"z":-72,"lower":true}],"serviceLoop":35,"available":930}},
+  "style":{"paintMasks":[{"tube":"dt","kind":"fade","from":"B","toward":"B","at":32,"width":40,"color":"#2458aa"}]}
+}}
+```
+
+The preview returns one color layer and two proposed bosses. It leaves the active drawing unchanged. A committed edit using the new routing or packing fields can require drawing format 15. The [SDK test](../tests/mcp_smoke.py) exercises this example, invalid input, undo and a separate saved copy.
+
 ## Members, accessories and bags in 1.3
 
-The 1.3.2 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
+The 1.4.0 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
 
 | Group | Inputs and checks |
 | --- | --- |

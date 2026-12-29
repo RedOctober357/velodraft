@@ -36,6 +36,14 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
 
+## Updating to 1.4.0
+
+From 1.3.2, save any open project and finish or cancel unsent edits. Use the startup offer or **Settings → App updates**. Choose **Download & verify**, then **Install & restart**. Confirm **v1.4.0** beside Feedback. Restart an AI client that has kept its old server running and check the server version.
+
+Existing projects open with the same geometry. Bags use Packed mode and no added contents until you enter weights. New cable depth, lower-leg tracking, length allowances, stored loadouts, contents, mirrored straps or an attachment gap can require **drawing format 15**. Before sharing with someone on an older app, keep a copy of the original and ask them to update. Paint masks, size rules and tandem layout also need the new editor for full display. [Compatibility checks](reviews/compatibility-14.md).
+
+Local saved measurement sets stay with this PC. Reopen the matching saved file with the same frame revision, dimensions and fixture. Check both ends of any changed tube before regenerating a packet. Previously issued packets keep their original data.
+
 ## Updating from 1.3.1 to 1.3.2
 
 Save the bike. Leave **Frame Bags** and use **Settings → App updates → Check for updates → Download & verify → Install & restart**. Confirm **v1.3.2** next to **Feedback**. Your projects and bag library use the same format as 1.3.1.

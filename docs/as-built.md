@@ -14,6 +14,19 @@ Select one of the four fits. Check the two rear settings, geometry changes and f
 
 Use **Report PDF** or **CSV** for a shop record. **Save as new bike** writes a separate file with the active build and the entries in its notes. It leaves the original, including any frame lock and other riding setups, alone. Reopen the new bike to print updated sheets. **Save readings** keeps even an incomplete set in the local preferences for this saved bike. Reopen the file, expand **Saved sets**, select the date and choose **Recall set**. The solver runs again with the saved tolerances, inputs and comparison choice. A different path, revision, frame geometry or jig calibration keeps the old values from being applied. Returning to the original settings lets you recall them. Changing units only converts the display. Removing a set leaves the on-screen measurements intact. Changing drawings or closing the app can clear unsaved readings. Measurements on a moving rear end are outside this study.
 
+## Try a welded front triangle
+
+Use a new **Trail** bike with a 66° head angle, 75.5° seat angle, 445 mm reach, 58 mm BB drop and 450 mm rear center. Use the **Cobra Creator** bottom-face reference with default offsets. This is a synthetic comparison. Do not transfer the numbers to a different fixture.
+
+1. Open **As built → Front welded**. Choose **Actual value** and millimeters. Set **H1** to 663.28507, **H2** to 260.982 and **S1** to 9.8°. Leave rear center at design and both rear readings blank. Extra input precision makes the example repeatable. Display precision is independent.
+2. Select **Keep head angle**. Expect 66° head, 75.8° seat, 442 mm reach and 60 mm BB drop. **R1** is about 383.02 mm, 1.06 mm forward of design. **R2** is about 236.21 mm, 1.72 mm up. These two changes are measured in fixture coordinates.
+3. Select **Keep BB drop**. Expect 58 mm drop, about 66.15° head and 443.71 mm reach. The welded front has the same shape in either trial. The rear position changes the angle of the whole assembly on its wheels.
+4. Choose **As built** and enter the two rear readings from step 2. The comparison choices disappear. This stage uses the fixed rear position to inspect the frame.
+
+![Front welded example with the head angle held](images/jigReadings.png)
+
+If the head and seat angles are known from a level measurement of the entire frame, record them under **Bike measurements**. A vertical fixture measures the difference between those axes. Entering a riding angle into S1 would describe a very different bike. A bright result with a large fit error is a reason to check the datum, units and measurement again.
+
 ## Three passes through the shop
 
 | Stage | What the builder enters | What can still move |
