@@ -51,9 +51,13 @@ Press **Ctrl+K**, then choose **Task shortcuts**. The ten shortcuts on the right
 
 Choose **3D → Inspect**. Click a visible surface or select a named part from the menu. Use **Edit part** to open the matching editor. **Isolate** hides the rest of the assembly and fits the selected part to the view. Choose **Show all** to return.
 
-**Measure** takes two surface picks. Drag to orbit between picks. The result is the straight 3D distance with signed X, Y and Z changes from A to B. The measurement follows the visible triangles, including illustrated components. It cannot establish a machining dimension or a minimum clearance. Changing the mesh or section resets the measurement.
+**Measure** takes two surface picks. Drag to orbit between picks. The result is the straight 3D distance with signed X, Y and Z changes from A to B. The measurement follows the visible triangles, including illustrated components. It cannot establish a machining dimension or a minimum clearance. Changing the mesh or section resets the current pair of unsaved picks.
 
-Choose **Section**, then X, Y or Z. Drag the orange handle or the slider, enter a coordinate, or flip which half is visible. The coordinate is measured from the BB center. When the section normal points at the camera, use the slider or orbit first. Sections are open visual cuts. Selection, blue highlighting, clipping and the two points stay out of exports.
+Enter a label and choose **Save dimension**. Drag its label on the bike, then save the drawing. **Saved** opens the list of up to 64 dimensions with axis changes and controls to show, hide, rename, remeasure and remove each one. CSV includes saved coordinates in millimeters and the status of each pair in this view.
+
+A saved point refers to one triangle on one part. A removed or hidden part appears as **Part unavailable**. A moved or rebuilt surface shows **Recheck surface** and hides the label. Try the original riding position first. If the part changed, select **Remeasure** and **Replace picks** to accept a new pair. Clipping and isolation can hide measurements temporarily. The model never moves an old point to a different triangle automatically.
+
+Choose **Section**, then X, Y or Z. Drag the orange handle or the slider, enter a coordinate, or flip which half is visible. The coordinate is measured from the BB center. When the section normal points at the camera, use the slider or orbit first. Sections are open visual cuts. Selection, blue highlighting, clipping and dimension labels stay out of the 3D exports.
 
 ## Look at the joint from both sides
 

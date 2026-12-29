@@ -103,6 +103,7 @@ export function Spatial(){
   {probe.row}
   <div className="modelViewport">
    <Viewer gestureCaption="Click a surface · drag to orbit · wheel zoom" parts={probe.shown} cut={probe.clip} highlight={probe.chosen} overlay={probe.overlay} onSurface={probe.onSurface} camera={cam} orientation={pose+group+v.zoomReset+String(close)+active+probe.isolated+(framed?doc.style.badgeFace:'')} label="Frame inspection" markers={inspect?[]:markers} onRotate={mark}/>
+   {probe.notes}
    <div className="viewStamp"><Box size={16}/>{rotated?'Free orbit':framed?'Head badge · '+doc.style.badgeFace:directions[pose]}{pats?.some(trialContour)&&group!=='front'&&<b>{pats.some(limitedContour)?'Check flange margins · cut held':pats.some(p=>p.hood?.neighbor?.overlap)?'Stay overlap · review':pats.some(p=>referenceHood(doc.design,p))?'Preset hood · verify fit':'Draft hood · preview'}</b>}{(preview||!pats)&&<b>{pats?'Preview':'Updating cuts'}</b>}</div>
    <div className="viewFlags" style={inspect?{display:'none'}:undefined}>
     {framed&&<button onClick={()=>{showBadge(false);look('orbit');mark(false);v.fit()}}><Focus size={15}/>Show whole frame</button>}

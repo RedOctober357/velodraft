@@ -571,7 +571,35 @@ pub(crate) fn verify_bag_images(drawing:&Value)->Result<(),String>{
     }
     Ok(())
 }
+fn check_dimensions(drawing: &Value) -> Result<(), String> {
+    let Some(value) = drawing.get("dimensions3d") else {return Ok(())};
+    let rows = value.as_array().ok_or("Invalid list of 3D dimensions.")?;
+    if rows.len() > 64 {return Err("Keep up to 64 measurements in a drawing.".into())}
+    let mut keys = std::collections::HashSet::new();
+    let label = |v:&Value, limit| v.as_str().is_some_and(|s| {
+        !s.trim().is_empty() && s.chars().count() <= limit && !s.chars().any(char::is_control)
+    });
+    for row in rows {
+        if !label(&row["id"], 80) || !keys.insert(row["id"].as_str().unwrap())
+            || !label(&row["label"], 80) || !row["hidden"].is_boolean()
+            || ["dx","dy"].iter().any(|&key| row[key].as_f64().is_none_or(|n| n.abs()>4096.)) {
+            return Err("Check each 3D measurement name, ID and label location.".into())
+        }
+        for pin in [&row["a"], &row["b"]] {
+            let bad = "Check the picked surfaces of each 3D measurement.";
+            let b = pin["b"].as_f64().ok_or(bad)?;
+            let c = pin["c"].as_f64().ok_or(bad)?;
+            if !label(&pin["part"], 512) || b < -1e-7 || c < -1e-7 || b+c > 1.0000001
+                || pin["face"].as_array().is_none_or(|f| f.len()!=9 ||
+                    f.iter().any(|v| v.as_f64().is_none_or(|n| n.abs()>1e6))) {
+                return Err(bad.into())
+            }
+        }
+    }
+    Ok(())
+}
 fn check_drawing(drawing:&Value)->Result<(),String>{
+    check_dimensions(drawing)?;
     let marks=drawing["marks"].as_array().ok_or("Check drawing markups.")?;
     if marks.len()>5000{return Err("This drawing contains more than 5000 markups.".into())}
     let mut keys=std::collections::HashSet::new();

@@ -43,7 +43,7 @@ export function searchPages(v:Studio){
  }
  const page=(p:Page,sub='')=>{v.go(p);v.setCollapsed(false);if(sub)v.setSub(sub)}
  const moving=!!v.doc.design.linkage
- add('inspect3d','Inspect in 3D','Design','Select a part, measure or section the model','section plane 3d inspection measure surface distance isolate component cutaway',()=>{page('Design','find-inspect');v.setView('spatial')})
+ add('inspect3d','Inspect in 3D','Design','Select a part, measure or section the model','section plane 3d inspection measure surface distance isolate component cutaway saved dimensions 3D dimension annotations pin label',()=>{page('Design','find-inspect');v.setView('spatial')})
  add('geometry','Geometry','Design','Reach, stack and frame angles','frame lock unlock front constraint front center head angle seat angle reach stack wheelbase trail bb drop height frame dimensions measurement method effective top tube',()=>panel('Geometry'),'geo','frontFit')
  if(moving||v.g.forkType==='suspension'&&v.g.travel>0)add('sag','Adjust sag','Design','Suspension position and travel','sag fork sag adjust suspension position'+(moving?' rear shock sag':''),()=>{
    panel('Geometry');v.setSub('find-sag')

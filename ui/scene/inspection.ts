@@ -2,7 +2,8 @@ import {add,mul,unit} from '../math'
 import type {V} from '../types'
 import type {Chunk} from './render'
 export type Cut={axis:0|1|2,station:number,reverse:boolean}
-export type Hit={part:string,at:V}
+export type Anchor={part:string,face:number[],b:number,c:number}
+export type Hit=Anchor&{at:V}
 export const axes=['X','Y','Z'] as const
 export const coord=(p:V,k:number)=>k===0?p.x:k===1?p.y:p.z
 export const inside=(p:V,plane?:Cut)=>!plane||(coord(p,plane.axis)-plane.station)*(plane.reverse?-1:1)<=1e-6
@@ -38,7 +39,7 @@ export function hitSurface(parts:Chunk[],origin:V,toward:V,cut?:Cut):Hit|undefin
      const at=add(origin,mul(d,depth))
      if(!inside(at,cut))continue
      top=depth
-     hit={part:component||'Model',at}
+     hit={part:component||'Model',at,b,c,face:[ax,ay,az,a[i+6],a[i+7],a[i+8],a[i+12],a[i+13],a[i+14]]}
    }
  }
  return hit
