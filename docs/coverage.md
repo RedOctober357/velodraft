@@ -22,7 +22,7 @@ Import coverage depends on the drawing and the features it uses. Test with a dup
 
 - [As built](as-built.md) reconstructs rigid side geometry. Use the separate [alignment table](as-built.md#check-frame-alignment) for lateral readings. Check weld quality and part contact in person. Blank recovery accepts two uncut ends or [one finished feed-end miter](as-built.md#recover-a-blank-with-one-finished-miter).
 - [Inspection](drawing-studio.md#measure-in-the-3d-model) measures visible triangles. An illustrated shape may differ from the component. A section clips the view only.
-- [Frame families](size-run.md) use the active master setup. Held sizes are excluded from the bike files. [Tandem](tandems.md) covers two rider stations, timing centers and jig references. Its sheets are for layout studies.
+- [Frame families](size-run.md) use the active master setup. Held sizes are excluded from the bike files. [Tandem](tandems.md) includes two rider stations, timing centers, a separate tubing view, split members, a cut list, mill sheets, wraps, station tables and two fixture origins. The general bike packet still describes the master.
 - [Paint wraps](finish-planner.md) need a supported constant round section and verified print scale. [Loadouts](cargo.md) compare estimated masses. Straight bottle removal and strap spacing need a physical check.
 - [Release checks and open work](reviews/1.4.0.md) separate software verification from pending physical trials.
 

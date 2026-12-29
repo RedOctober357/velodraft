@@ -90,7 +90,7 @@ Open **Bag designer practice** with **Ctrl+K**. Try the frame bag, the front vie
 - Try [bottles, pumps, B-RAD mounts and bags](docs/cargo.md). Commit only the bosses you want. Choose from [26 saddle sizes and models](docs/standards.md#presets-saddle).
 - Save a whole or partial **GLB** assembly, or separate **STEP** solids for the fixed tubes. Print station maps for up to eight extra frame members.
 - See your version in the status bar. Add a name to [feedback](docs/feedback.md) if you want the maintainer to recognize you. New reports offer AI review by default. You can clear that choice.
-- Read the [1.2.0 release checks](docs/reviews/1.2.0.md) and the [tandem layout study](docs/tandems.md). The [name shortlist](docs/name-ideas.md) is open for future ideas.
+- Read the [1.2.0 release checks](docs/reviews/1.2.0.md) and the [two-shell layout and fabrication guide](docs/tandems.md). The [name shortlist](docs/name-ideas.md) is open for future ideas.
 
 **Previously in 1.1.2** · A [startup pop-up](docs/updates.md#see-what-changed-at-startup) shows the changelog when an update is available. Choose **Later** or **Download & verify**. Find **Stays** directly below **Frame** in Design. In **Stays → Installed**, [check the stay landing](docs/rear-hardware.md#check-the-stay-landing) from the side or above. Use **Check landing** to review a flagged end. [Check older single-end wraps](docs/rear-hardware.md#print-the-correct-miter) against the intended joint before cutting.
 

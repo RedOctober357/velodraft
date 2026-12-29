@@ -2,6 +2,7 @@
 //! the cut tube, not degrees * average radius (important on an oval).
 use crate::{math::*,model::*};
 mod surface;
+pub(crate) mod cluster;
 pub mod contact;
 use contact::Cause;
 mod saw;
@@ -108,7 +109,7 @@ pub struct Rim {
     depths: Vec<f64>,
 }
 impl Rim {
-    fn solved(pattern: &Option<Pattern>) -> Option<Self> {
+    pub(crate) fn solved(pattern: &Option<Pattern>) -> Option<Self> {
         let p = pattern.as_ref().filter(|p| p.issue.is_none())?;
         Some(Self {
             stock: p.stock,

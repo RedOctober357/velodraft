@@ -629,6 +629,7 @@ fn check_yoke_attachment(drawing:&Value)->Result<(),String>{
 fn check_drawing(drawing:&Value)->Result<(),String>{
     check_dimensions(drawing)?;
     check_yoke_attachment(drawing)?;
+    crate::tandem::validate(drawing)?;
     let marks=drawing["marks"].as_array().ok_or("Check drawing markups.")?;
     if marks.len()>5000{return Err("This drawing contains more than 5000 markups.".into())}
     let mut keys=std::collections::HashSet::new();

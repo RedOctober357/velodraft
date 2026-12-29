@@ -125,6 +125,7 @@ export function searchPages(v:Studio){
  }
  // Keep the physical shell and main fixture first for generic searches.
  add('tandem','Tandem layout','Design','Study two riders, timing chain and shell datums','geometry tandem captain stoker pilot double diamond lateral keel timing chain two shells second bottom bracket second bb jig',()=>page('Tandem'))
+ add('tandem-shop','Tandem fabrication','Design','Cut list, mill setups, wraps and joint stations for both bays','tandem fabrication shop cut list split brace miter stoker lateral diagonal keel',()=>page('Tandem','tandem-fabrication'))
  return found
 }
 

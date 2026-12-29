@@ -24,7 +24,8 @@ export function sawProjection(p:Pattern,s:Setup):SawView|undefined{
  if(!diameter||diameter<=0)return
  const angle=(s.rise?1:-1)*s.tilt,c=cos(angle),u=sin(angle),radius=diameter/2
  const size=p.points.length-1,outline:CutPoint[]=[]
- const secondary=s!==p.setups[0]&&p.setups.length>1
+ const pass=p.setups.indexOf(s)
+ const secondary=pass>0
  let top=0,bottom=0,partial=false
  for(let i=0;i<size;i++){
    const section=localSection(p,s,360*i/size)
@@ -34,7 +35,7 @@ export function sawProjection(p:Pattern,s:Setup):SawView|undefined{
    const ax=c-u*du,bx=-s.along*c-u*up,bz=z-s.offset
    const A=ax*ax+dz*dz,B=ax*bx+dz*bz,D=radius*radius*A-(ax*bz-dz*bx)**2
    const hit=A>1e-12&&D>=-1e-7
-   const cut=hit&&(!secondary||p.source[i]===1)
+   const cut=hit&&(!secondary||p.source[i]===pass)
    if(!cut)partial=true
    // Where only another pass reaches this generator, show its contour
    // separately. A relief pass cannot put material back after pass one.

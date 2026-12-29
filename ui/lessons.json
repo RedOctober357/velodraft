@@ -2573,7 +2573,7 @@
           "Use a common datum",
           "Choose the shell that the jig will reference. Compare both sets of coordinates. Review timing centers, then export the study."
         ],
-        "The tandem PDF and CSV describe a layout. They do not qualify tubing or joints. The main bike, 3D model and production sheets remain for the original single bike."
+        "Choose Fabrication to set tandem stock, define the second shell and resolve brace or lateral crossings. Review held ends in Checks. Shop files prints tandem cuts and wraps. Use the regular packet for the single-rider master."
       ],
       [
         "tubeColors",
