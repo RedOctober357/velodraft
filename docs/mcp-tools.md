@@ -1,10 +1,10 @@
-# 1.5.0 MCP tool directory
+# 1.6.0 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect your AI](connect-ai.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. 1.5.0 advertises 64 tools. Of these, 51 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. 1.6.0 advertises 64 tools. Of these, 51 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 For Sidewinders, [the fitting workflow](custom-hardware.md#fit-a-sidewinder-to-the-bb) covers `framePart.bothSides`, the optional measured BB cut and the distinction between stock plug direction and tube direction. Read `hardware_fit` after a trial and preserve draft status until the builder has measured the part.
 
@@ -600,6 +600,8 @@ Returns parallel length (`axial`), diagonal (`direct`), offset, axle, race seat 
 Use IDs from `list_tooling`, one per bend in physical A-to-B order even for reverse feed. Try `useDefaults` for saved assignments. Review `issues`, `gaps`, `schedule` and the proposed links.
 
 ### bend_schedule
+
+[Protect one existing miter](design-inputs.md#workshop-data-in-16) with `protected` set to A or B. Set `reverse` true for B only, `fromTips` true, `lead` zero and `refine` true. Supply actual straight grip required on either side, current blank length and completed marks from the longest tip. Check `recovery.ok`, `protected`, `steps`, `holds` and `review` inside the recovery. If the existing contour or stripe differs, do not rely on the trial.
 
 For [bend recovery](as-built.md#recover-an-uncut-blank), add `"blank":456,"actual":[{"mark":80.84,"turn":3.7,"stockTurn":-90,"radius":115}],"refine":true` to the arguments for a compatible uncut blank. Record completed steps in feed order. Use the same lead, direction, die clock and reference as the original schedule. Read `recovery.steps`, `before`, `after`, `newIndexDelta`, `holds` and `review`. A result cannot prove tooling clearance, physical fit or the orientation of an already mitered part.
 

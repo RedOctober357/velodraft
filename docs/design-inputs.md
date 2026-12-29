@@ -1,10 +1,22 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.5.0 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.6.0 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
 Use millimeters and degrees. Weight results use grams. Coordinates are relative to the bottom bracket. X is forward, Y up, Z toward the drive side. A clock depends on where the observer stands. An input angle, stock rotation, spindle angle and frame pitch can all have different reference directions.
+
+## Workshop data in 1.6
+
+Private working copies and saves through the server preserve supported drawing metadata. Check the minimum reader before sharing. A 1.6.0 editor is required for drawing format 16. It covers a nonempty `drawing.dimensions3d`, `drawing.suspensionYoke`, and the added tandem fields under `drawing.tandem` for fabrication, brace feet or lateral stations. Use the editor to set these values. The design patch schema does not expose all drawing metadata. Alignment history is local and X3 readings travel in their own check kit. See [the upgrade notes](updates.md#updating-to-160).
+
+For the **Ash** practice drawing in [exercise 2](workshop-practice.md#2-keep-the-finished-miter), use these `bend_schedule` arguments. The first mark is 0.70 mm late. The existing end B must still fit the shell.
+
+```json
+{"tube":"cs","protected":"B","reverse":true,"lead":0,"fromTips":true,"extra":30,"grip":10,"dieClock":0,"blank":454.11,"actual":[{"mark":76.672418,"stockTurn":-90,"turn":16,"radius":115}],"refine":true}
+```
+
+Expect `recovery.protected.end` to be `B`, with zero reindex. The next start is about 339.94 mm from the existing tip. Read the trial steps and all reviews before considering any cut. The top-level rows are the original plan. For end A, change the reference and feed and **measure the marks again**. Never reverse the array of readings to infer opposite-end measurements.
 
 ## Fork arches and kids’ starters in 1.5
 
@@ -40,7 +52,7 @@ The preview returns one color layer and two proposed bosses. It leaves the activ
 
 ## Members, accessories and bags in 1.3
 
-The 1.5.0 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
+The 1.6.0 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
 
 | Group | Inputs and checks |
 | --- | --- |
