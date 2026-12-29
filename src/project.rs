@@ -484,7 +484,8 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
     }
     // A deliberate edit can remove the last versioned feature. Retain strict
     // checks on disk reads and compute the new version from the edited design.
-    if doc["version"]==9||doc["version"]==10 {doc["version"]=json!(1);}
+    let edits_arm_pins=doc["version"]==7 && patch.get("cables").is_some();
+    if edits_arm_pins||doc["version"]==9||doc["version"]==10 {doc["version"]=json!(1);}
     let doc=normalize(doc)?;
     let result=solve_doc(&doc)?;
     crate::linkage::editing::locked(previous,&doc,&result)?;
