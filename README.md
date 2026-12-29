@@ -246,7 +246,7 @@ Open **Horst practice** and click **Suspension**. Select **Pin**, move the pivot
 
 ![Horst four-bar editor with a draggable pivot, stroke control and pinned comparison tools](docs/images/linkage.png)
 
-The [suspension walkthrough](docs/suspension.md) explains the seven layouts, gear and brake assumptions, paired sag, spring curves, swept gaps, bearing stacks, targets, chip offsets, PDFs and CAD layout. [Check data](docs/framebuilders-guide.md#topic-checkdata) compares readings by shock or vertical wheel travel. **Horst reference** includes a [public numerical comparison](research/horst/reference/NOTICE.txt). Direct Linkage X3 agreement remains unverified.
+The [suspension walkthrough](docs/suspension.md) explains the seven layouts, gear and brake assumptions, paired sag, spring curves, swept gaps, bearing stacks, targets, chip offsets, PDFs and CAD layout. [Check data](docs/framebuilders-guide.md#topic-checkdata) compares readings by shock or vertical wheel travel. **Horst reference** includes a [public numerical comparison](research/horst/reference/NOTICE.txt). The [X3 worksheet](docs/x3-checks.md) creates a pin image and an observation kit. Two published X3 studies provide limited motion comparisons. Force and kickback differences remain.
 
 The [arm sheets](docs/moving-arms.md) cover round tubes against measured transverse cylinders. Stock, supports and clearances are planning estimates. Verify actual motion, stops, fasteners, structure and tooling independently.
 

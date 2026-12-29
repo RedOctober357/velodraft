@@ -305,7 +305,13 @@ Verify motion, structure, stops and actual hardware independently.
 For a numerical comparison, open Horst reference. In Check data select
 Shock in mm and BB to axle change for Growth. Paste the text from
 Samples / Horst-reference.csv. This public example has physical conflicts
-and is only for checking the numbers. Direct X3 agreement is unverified.
+and is only for checking the numbers.
+
+For your own design open Suspension > Check data > X3 worksheet. Save the
+check kit to get a side picture and coordinates. Match the wheel and fork,
+gear, brake and mass assumptions. Record independent readings, then save
+the active table in the kit. Published X3 comparisons cover limited motion
+readings. Force and kickback differences remain.
 
 Keep your hardtail originals. A suspension project needs RC12 or newer.
 Build tools has Test bends, Scale log, Compare builds, Estimate and

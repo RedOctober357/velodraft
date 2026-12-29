@@ -120,6 +120,10 @@ Save the readings CSV before leaving the board or editing the design. The tempor
 
 ## Compare Linkage X3 or independent readings
 
+### Check your design
+
+Choose **X3 worksheet** and **Save check kit** for an undistorted side picture, points and settings. Enter the positions and only the independent readings you have, compare them and save the kit again to include the differences. See [step-by-step instructions and the published comparisons](x3-checks.md). The new worksheet follows your current design. The older files below only match the unedited practice layout.
+
 ### Record an X3 comparison for Horst practice
 
 [Interactive offline worksheet](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Horst-check-RC13.html) · [Fillable Letter PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Horst-check-RC13-Letter.pdf) · [Fillable A4 PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Horst-check-RC13-A4.pdf)
@@ -139,7 +143,7 @@ Open **Horst reference** and choose **Suspension → Check data**. This example 
 2. For your own design, match pivot ownership, axes, full-extension coordinates, wheel sizes, fork position, gear, idler, center of mass, ground and brake conventions. Record a few readings in X3 where available. Use the [cross-check procedure](linkage-design.md#cross-check-procedure). Native Linkage project import is unavailable.
 3. Choose shock or **vertical** wheel travel in mm or percent. Use a header for a subset, such as `at,travel,dx,lr,squat,rise` when matching by shock. Enter up to 512 rows. Leave unavailable cells blank. A `fork` column in mm fixes front compression for each row.
 4. Pick the definition of growth used by the source. Verify the recognized channels and units. A difference is Velodraft minus reference. Percentage differences are in **percentage points**. The thresholds help find discrepancies. They are numerical comparison limits only.
-5. Save **Differences CSV** before leaving the tab. **Load self-check** exercises the comparison using the current solver. The supplied independent example has no anti-rise column. Agreement with X3 and with a physical mock-up is still unverified.
+5. Save **Differences CSV** before leaving the tab. **Load self-check** exercises the comparison using the current solver. The supplied independent example has no anti-rise column. The separate [published X3 checks](x3-checks.md#published-checks) have limited precision. A physical mock-up still needs verification.
 
 ![Matched Horst reference values, comparison position and selected growth definition](images/checkData.png)
 

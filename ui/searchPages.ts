@@ -97,7 +97,8 @@ export function searchPages(v:Studio){
      ['sweep','Clearances','clearance gap sweep rear travel','movingGaps'],
      ['hardware','Hardware','mounts shock pivots hardware','shockKit'],
      ['curves','Curves','leverage ratio anti squat rise axle path pedal kickback chain growth','response'],
-     ['targets','Targets','tuning','tuning'],['readings','Check data','readings compare curves','checkData']
+     ['targets','Targets','tuning','tuning'],['readings','Check data','readings compare curves','checkData'],
+     ['x3','X3 worksheet','linkage x3 cross check readings pins calibration load coordinates','checkData']
    ])add('suspension-'+key,title,'Suspension','',alias,()=>page('Suspension','suspension-'+key),action)
  }
  add('notching','Notching','Workshop','Mill setup and tube ends','miter mitre notch notcher hole saw holesaw milling bridgeport angle mill setup',()=>page('Notching','find-notch/mill'),'operator','saws')
