@@ -12,7 +12,7 @@ export function LoadoutPanel(){
  const gear=v.s.mounts.some(m=>m.spec.enabled&&m.spec.cargo)
  const bags=v.s.bags.some(b=>b.spec.enabled)
  if(!estimate||(!gear&&!bags&&estimate.mode==='packed'))return null
- const hidden=(bags&&v.layer.bags===false)||(gear&&(v.layer.bottles===false||!v.layer.extras))
+ const hidden=(bags&&v.layer.bags===false)||(gear&&v.layer.bottles===false)
  const choose=(loadout:Loadout)=>{if(loadout!==estimate.mode)v.patch({loadout})}
  return <Section name="Bike loadout" icon={PackageOpen}>
    <div className="loadoutChoices" role="group" aria-label="Bike loadout">
@@ -28,6 +28,6 @@ export function LoadoutPanel(){
    <Hint>{estimate.mode==='bike'?'Bags and mounted loads are hidden and excluded from weight. Bosses and layout checks stay in place.':
      estimate.mode==='empty'?'Includes empty bags and installed carriers. Use empty weights for bottles and carriers. Enter contents separately.':
      'Includes packed contents. Enter the empty weights first. Mock-ups stay out of totals.'}</Hint>
-   {hidden&&estimate.mode!=='bike'&&<button className="textlink" onClick={()=>v.layers({bags:true,bottles:true,extras:true})}>Show hidden bags and cargo</button>}
+   {hidden&&estimate.mode!=='bike'&&<button className="textlink" onClick={()=>v.layers({...(bags?{bags:true}:{}),...(gear?{bottles:true}:{})})}>Show hidden bags and cargo</button>}
  </Section>
 }

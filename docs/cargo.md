@@ -41,6 +41,10 @@ Use **Components → Cargo** or **Components → Weight** to switch **Bike loado
 
 For example, enter **120 g** as **Load weight** for an empty bottle and cage. Enter **700 g** as **Packed contents**. The two together add 820 g in Packed. If the existing weight includes water, subtract that amount before entering it again as contents. Use **Frame Bags → Dimensions** for each bag. A paired fork bag counts the contents once per side.
 
+In **Layers**, switch **Extras & fittings**, **Bottles & cargo**, **Bags** and **Cables** separately. In **3D → Inspection settings**, use **Mounts & fittings** for boss rows and cable guides. **Bike only** keeps bag and bottle switches off until you choose **Empty** or **Packed**. The previous choices then return.
+
+**Image** and **SolidCraft** exports start from these settings. To include hidden items in a single export, use the switches in Image or the **Include hidden** buttons in SolidCraft. A removable cage and its standoffs follow the bottle. The bosses stay on the Mounts layer. Line drawing omits bottles and cable runs. Editing the layout and checking removal still show the planned equipment.
+
 The estimates keep physical boss rows, routing and bag placements intact. Layout checks and maker sheets still use the saved equipment. Visibility switches alone leave the weight unchanged. Shop estimates and job inventories retain the selected hardware in every mode. Packed contents do not create a billable part. All three modes exclude disabled items and uninstalled cargo mock-ups. A measured **Mounted cargo** or **Bags** override replaces the corresponding empty subtotal. Entered contents remain separate. Racks, fenders and items entered under Other components stay in all three totals. Review the estimate on a scale. The **Use complete weight in Fit** button remains a one-time copy.
 
 ## Insert Bottle Bosses

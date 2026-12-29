@@ -73,6 +73,12 @@ export function MaskPlanner(){
    requestAnimationFrame(()=>container.current?.scrollIntoView({block:'start'}))
  },[v.sub])
  const changeTube=(tube:string)=>change({tube,at:Math.round(s.tubes[tube].length*5)/10})
+ const measureFrom=(from:Mask['from'])=>{
+   // Segment buttons can be clicked again. Reverse the measurement only
+   // when the datum really changes and preserve the existing paint side.
+   if(!m||from===m.from)return
+   change({from,...(m.kind==='band'?{}:{toward:colorEnd(m)}),at:t&&m.at<=t.length?t.length-m.at:m.at})
+ }
  return <div ref={container} className="decalGroup maskPanel">
    <Section name="Paint & masking" key={visit}>
     {m&&r?<><div className="maskTools">
@@ -82,7 +88,7 @@ export function MaskPlanner(){
     <Select label="Mask tube" value={m.tube} set={changeTube} options={[...(!t?[m.tube]:[]),...choices].map(id=>[id,shopName(id)+(choices.includes(id)?'':' · off')] as const)}/>
     <Segment label="Paint type" value={m.kind} onChange={kind=>change({kind})} options={[['band','Band'],['split','Split'],['fade','Fade']]}/>
     {t&&<Station index={index} t={t} mask={m} ends={r.ends} move={at=>change({at})}/>}
-    <div className="fieldpair"><label>Measure from</label><Segment label="Measure paint from" value={m.from} onChange={from=>change({from,...(m.kind==='band'?{}:{toward:colorEnd(m)}),at:t?Math.max(0,t.length-m.at):m.at})} options={[['A','A'],['B','B']]}/></div>
+    <div className="fieldpair"><label>Measure from</label><Segment label="Measure paint from" value={m.from} onChange={measureFrom} options={[['A','A'],['B','B']]}/></div>
     <NumberBox label={m.kind==='split'?'Paint break':'Mask center'} v={m.at} min={0} max={t?.length??20000} set={at=>change({at})}/>
     {m.kind!=='split'&&<NumberBox label={m.kind==='fade'?'Fade length':'Mask width'} v={m.width} min={.1} max={600} set={width=>change({width})}/>}
     <ColorField label="Mask color" color={m.color} change={color=>change({color})}/>
@@ -156,7 +162,9 @@ export function FinishPlan(){
        <div style={{background:paintLayers(data.s.tubes[r.id],doc.style).at(r.at)}}><TransferArt row={r} k={doc.style}/></div>
        <b>{r.name} · {r.kind}</b>
        <span>{r.held?'Check artwork':fmt(r.w)+' × '+station(r.h)+' · '+compact(r.angle)+'°'}</span>
-       <span>{r.face} · {station(r.at)} from A</span>
+       <span>{r.face} face</span>
+       <span>A · {r.ends[0]} · {station(r.at)}</span>
+       <span>B · {r.ends[1]} · {station(r.fromB)}</span>
        {r.check&&<span className="proofHold">{r.check}</span>}
      </div>)}</div>
      {art.length===0?<Button onClick={()=>navigate('find-decal')} disabled={busy}>Add graphics</Button>:<p>Check artwork on the actual tube. Original white ink may disappear on white paper. A photo stays a bitmap inside its SVG.</p>}

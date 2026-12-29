@@ -1,6 +1,6 @@
 import React from 'react'
 import {along,clamp,linePath,mid,xy} from './math'
-import {colorEnd,maskRows,placement} from './paintPlan'
+import {colorEnd,maskRows,placement,seatBands} from './paintPlan'
 import type {Style,TubeModel} from './types'
 
 // Trace both outside rails between the two developed stations. A band
@@ -16,8 +16,11 @@ function rail(t:TubeModel,lo:number,hi:number,top:boolean){
  }
  return [at(lo),...rows.flatMap((s,i)=>s.d>lo&&s.d<hi?[vertex(i)]:[]),at(hi)]
 }
-export function PaintSkin({t,mark,id,outline}:{t:TubeModel,mark:Style,id:string,outline:string}){
+export function PaintSkin({t,mark,id,outline,bands=false}:{t:TubeModel,mark:Style,id:string,outline:string,bands?:boolean}){
  const masks=maskRows(mark).filter(m=>m.tube===t.id&&placement(t,m).fits)
+ // The stock stripes also follow developed length, including stripe two
+ // when a bend lies between the pair.
+ if(bands)masks.push(...seatBands(t,mark))
  if(!masks.length||t.outlines.length!==2*t.stations.length)return null
  return <g clipPath={'url(#'+id+'-paint-limit)'} data-paint={t.id}>
    <defs><clipPath id={id+'-paint-limit'}><path d={outline}/></clipPath></defs>

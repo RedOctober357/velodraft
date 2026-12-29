@@ -19,7 +19,7 @@ export function Artwork({scene,opt,target}:{scene:Scene,opt:Art,target:React.Ref
    shape({x:r.x-margin,y:r.y-margin,w:r.width+2*margin,h:r.height+2*margin})
  },[scene,opt])
  const frame=opt.view==='frame',rider=opt.view==='rider'
- const layers={...firstPrefs.layers,bags:!frame&&opt.bags!==false,bottles:opt.bottles!==false,fork:opt.view==='line'?opt.lineFork:!frame||opt.fork,wheels:!frame,cockpit:!frame,drive:!frame&&opt.components,brakes:!frame&&opt.components,extras:!frame&&opt.extras,cables:!frame&&opt.view!=='line'&&opt.cables&&opt.components}
+ const layers={...firstPrefs.layers,bags:!frame&&opt.bags!==false,bottles:!frame&&opt.bottles!==false,fork:opt.view==='line'?opt.lineFork:!frame||opt.fork,wheels:!frame,cockpit:!frame,drive:!frame&&opt.components,brakes:!frame&&opt.components,extras:!frame&&opt.extras,cables:!frame&&opt.view!=='line'&&opt.cables&&opt.components}
  const props={scene,u:1,crank:scene.doc.design.g.crankAngle,options:{...startingFit,mode:'body' as const,angles:false,alpha:1}}
  const h=Math.round(opt.width*box.h/box.w)
  return <div className="artView">

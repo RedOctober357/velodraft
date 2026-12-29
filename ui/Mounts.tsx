@@ -22,7 +22,7 @@ export function MountControls(){
    <Button icon={Plus} kind="primary" disabled={rows.length>=24||!!v.doc.setups?.locked} onClick={()=>v.setModal('bottle')}>Add water bottle</Button>
    <Button icon={Plus} disabled={rows.length>=24||!!v.doc.setups?.locked} onClick={()=>v.setModal('accessory')}>Add accessory</Button>
    <Button icon={on.length?SlidersHorizontal:Plus} onClick={()=>v.setModal('mounts')}>{rows.length?'Edit layout':'Place bosses'}</Button>
-   {on.some(q=>q.spec.cargo)&&<Switch label="Show water bottles & cargo" disabled={v.doc.design.loadout==='bike'} sub={v.doc.design.loadout==='bike'?'Choose Empty or Packed to show loads.':'Visibility only. Bosses and clearance checks stay in place.'} value={v.layer.bottles!==false&&(v.view==='spatial'||v.layer.extras)} set={bottles=>v.layers(bottles?{bottles,extras:true}:{bottles})}/>}
+   {on.some(q=>q.spec.cargo)&&<Switch label="Show water bottles & cargo" disabled={v.doc.design.loadout==='bike'} sub={v.doc.design.loadout==='bike'?'Choose Empty or Packed to show loads.':'Visibility only. Bosses and clearance checks stay in place.'} value={v.layer.bottles!==false} set={bottles=>v.layers({bottles})}/>}
    {!rows.length&&<Hint>Mock up bottles, B-RAD accessories or pumps. Use Place bosses for measured attachment points.</Hint>}
    {!!drafts&&<Hint>{drafts} {drafts===1?'mock-up':'mock-ups'} · Open Edit layout to insert bottle bosses. Mock-ups stay off shop sheets.</Hint>}
    {rows.map((r,i)=><Switch key={i} label={mountTitle(r.spec,i,r).replace(' · off','')} value={r.spec.enabled}
@@ -146,9 +146,9 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
    try{
      const proposal=insert?await rpc<{patch:{mounts:Mount[]},added:number,reused:number}>('insert_bottle_bosses',{design,...only?{row:i+1}:{}}):undefined
      if(!await v.tryPatch(proposal?.patch??{mounts:rows},true,doc))return
-     if(rows.some(m=>m.enabled&&bladeMount(m.tube)))v.layers({extras:true,fork:true})
-     if((bottle||insert||rows.length>v.s.mounts.length)&&rows.some(m=>m.cargo&&m.enabled)){
-       v.layers({extras:true,bottles:true})
+     if(rows.some(m=>m.enabled&&bladeMount(m.tube)))v.layers({fork:true})
+     if(doc.design.loadout!=='bike'&&(bottle||rows.length>v.s.mounts.length)&&rows.some(m=>m.cargo&&m.enabled)){
+       v.layers({bottles:true})
        if(v.view!=='spatial'){v.setModel('bike');v.setView('side')}
      }
      v.dismiss()

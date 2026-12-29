@@ -1,5 +1,6 @@
 // Synthetic project through the real desktop engine and headless renderer.
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import {renderer} from './renderer.mjs'
 
 const normal={width:1480,height:934},small={width:1050,height:680}
@@ -58,6 +59,22 @@ const base={bike:'trail',name:'High Divide',patch:{
 }}
 try{
  const doc=await call('new',base)
+ // Fixed-frame variants use the actual loadout and preserve the source
+ // marks and graphics even when the equipment is temporarily hidden.
+ const layerMask={tube:'dt',kind:'band',from:'B',at:174,width:19,color:'#b65477'}
+ for(const mode of ['bike','empty','packed']){
+   const source=await call('update',{doc,patch:{loadout:mode,style:{paintMasks:[layerMask]}}})
+   const comparison=await call('build_trial',{doc:source,choices:{fork:'lyrik150',rear:'mx25'}})
+   assert.equal(comparison.applicable,true)
+   const copy=await call('update',{doc:source,patch:comparison.patch})
+   const check=await call('solve',{design:copy.design,choices:copy.hardware.choices})
+   assert.deepEqual(copy.design.mounts,source.design.mounts)
+   assert.deepEqual(copy.design.bags,source.design.bags)
+   assert.deepEqual(copy.style.paintMasks,[layerMask])
+   assert.equal(check.weights.loadout.mode,mode)
+   assert.equal(comparison.after.metrics.complete,check.weights.loadout[mode])
+   assert.equal(check.weights.loadout.contents,1217)
+ }
  const trial=await call('boss_layout',{design:doc.design,row:1,target:5,removal:260})
  assert.equal(trial.removal.contact.nearest,'Top tube')
  assert.ok(trial.removal.margin.at<trial.removal.contact.at)
@@ -197,9 +214,74 @@ try{
  assert.equal(bag.contentsGrams,600)
  assert.equal(bag.attachments.length,2)
  assert.ok(bag.attachments.every(a=>a.mirrored&&a.count===2&&a.pitch===-2*a.at))
- const solved=await call('solve',{design:final.design})
+ const solved=await call('solve',{design:final.design,choices:final.hardware.choices})
  assert.equal(solved.weights.loadout.contents,1300)
  assert.deepEqual(solved.bags[0].ties.map(t=>t.station),prior)
+ // Switch out of Line drawing inside Image export. Unavailable layers
+ // in Line drawing keep their original values when rendering the bike.
+ const drawing=p.locator('#design-svg [data-drawing-main]')
+ const image=async()=>{
+    await button('Export').click()
+    await button('Image',input('Export category')).click()
+    const kind=input('Illustration type')
+    await button('Bike',kind).click()
+    const root=p.getByRole('dialog',{name:'Print & export'})
+    await button('SVG',root).click()
+    const count=memory.exports.length
+    await button('Save SVG',root).click()
+    for(let i=0;i<200&&memory.exports.length===count;i++)await p.waitForTimeout(40)
+    assert.equal(memory.exports.length,count+1)
+    const svg=await readFile(memory.exports.at(-1),'utf8')
+    await p.keyboard.press('Escape')
+    return svg
+ }
+ const layer=name=>p.locator('.layermenu').getByRole('switch',{name,exact:true})
+ await p.setViewportSize(normal)
+ await load(clean)
+ await button('Layers').click()
+ assert.ok(await layer('Bottles & cargo').isDisabled())
+ assert.ok(await layer('Bags').isDisabled())
+ await layer('Cables').click()
+ await button('Layers').click()
+ await button('Complete bike').click()
+ await button('Line drawing').click()
+ const plain=await image()
+ assert.doesNotMatch(plain,/data-(?:bottle|bag)=/)
+ assert.match(plain,/data-row=/)
+ assert.match(plain,/data-run=/)
+ await button('Overview',rail).click()
+ const thumbnail=p.locator('.projectFigure')
+ await thumbnail.locator('[data-row]').waitFor()
+ assert.equal(await thumbnail.locator('[data-bottle],[data-bag]').count(),0)
+ await thumbnail.click()
+ await button('Line drawing').click()
+ await button('Complete bike').click()
+ await openCargo()
+ await choice('Empty').click()
+ await bottles.waitFor()
+ await button('Layers').click()
+ await layer('Extras & fittings').click()
+ await layer('Bags').click()
+ await layer('Bottles & cargo').click()
+ await layer('Bottles & cargo').click()
+ assert.equal(await layer('Extras & fittings').getAttribute('aria-checked'),'false')
+ await button('Layers').click()
+ assert.equal(await drawing.locator('[data-row],[data-bag]').count(),0)
+ assert.equal(await bottles.count(),1)
+ const independent=await image()
+ assert.doesNotMatch(independent,/data-(?:row|bag)=/)
+ assert.match(independent,/data-bottle=/)
+ assert.match(independent,/data-run=/)
+ await choice('Bike only').click()
+ await choice('Packed').click()
+ await bottles.waitFor()
+ assert.equal(await drawing.locator('[data-row],[data-bag]').count(),0)
+ assert.deepEqual((await save()).design.mounts,clean.design.mounts)
+ await button('Overview',rail).click()
+ await thumbnail.locator('[data-bottle]').waitFor()
+ assert.equal(await thumbnail.locator('[data-row],[data-bag]').count(),0)
+ assert.ok(await thumbnail.locator('[data-run]').count()>0)
+ console.log('PASS independent image layers and hidden loadout restored after switching views')
  assert.deepEqual(ui.errors,[])
  console.log('PASS loadout switching and persistence, animated pull, stationary mounts, explicit reservation and mirrored strap editing')
 } catch(error) {

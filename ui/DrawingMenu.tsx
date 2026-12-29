@@ -16,7 +16,7 @@ const hit='[data-part],[data-drawing-part],[data-bag],[data-row],[data-bottle],[
 const layers='[data-drawing-layer],[data-handle],[data-mark],.dimensions'
 const affects:Partial<Record<Layer,string>>={
  frame:'Includes stays, hardware, bags and mounts',wheels:'Hides both wheels',cockpit:'Includes the saddle and seatpost',
- extras:'Includes mounts, racks, fenders and cargo',bags:'Hides all bags',bottles:'Keeps the mounting bosses visible',
+ extras:'Includes mounts, racks, fenders and guides',bags:'Hides all bags',bottles:'Keeps the mounting bosses visible',
  drive:'Includes gears, cranks and shifter',brakes:'Includes calipers, levers and rotors',cables:'Hides all cable runs',fork:'Includes fork and front caliper'
 }
 
@@ -144,7 +144,7 @@ export function DrawingMenu({request,names,hiddenParts,setHiddenParts,close}:Pro
  const node=selected??target
  const item=node?resolve(node,v):undefined
  const part=node&&item?independent(node,item):undefined
- const hidden=names.filter(([key])=>v.layer[key]===false)
+ const hidden=names.filter(([key])=>v.layer[key]===false&&!(v.doc.design.loadout==='bike'&&(key==='bottles'||key==='bags')))
  const label=(key:Layer)=>names.find(([k])=>k===key)?.[1]
  const dismiss=()=>{close();request.root.focus({preventScroll:true})}
  const act=(fn:()=>void)=>()=>{dismiss();fn()}
@@ -221,7 +221,7 @@ export function DrawingMenu({request,names,hiddenParts,setHiddenParts,close}:Pro
          })}
        </>:
        hidden.map(([key,name])=>{
-         const extra:Layer[]=key==='bottles'?['frame','extras']:key==='bags'?['frame']:[]
+         const extra:Layer[]=key==='bottles'||key==='bags'?['frame']:[]
          const reveal=extra.filter(k=>v.layer[k]===false)
          const bike=(key==='bags'&&v.model==='frame')||v.model!=='bike'&&['bottles','cockpit','drive','brakes','cables'].includes(key)
          const also=[...reveal.map(label),...bike?['Complete bike view']:[]]

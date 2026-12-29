@@ -293,11 +293,10 @@ function Layout({refresh}:{refresh:()=>void}){
    const ok=await v.tryPatch({bags:rows,...(changedMounts?{mounts}:{})},true,base.doc,
        Object.keys(assets).length||base.doc.drawing.bagAssets?{bagAssets:local}:undefined)
    if(!ok){saveNow(false);return}
-   if(active&&rows.length>(base.s.bags?.length??0)){
+   if(active&&base.doc.design.loadout!=='bike'&&rows.length>(base.s.bags?.length??0)){
       v.layers({bags:true,frame:true})
       if(v.view!=='spatial'){v.setModel('bike');v.setView('side')}
    }
-   if(changedMounts)v.layers({extras:true})
    leave()
  }
  useEffect(()=>{

@@ -43,7 +43,7 @@ function Azimuth({q,x,y,scale}:{q:Mount,x:number,y:number,scale:number}){
 }
 
 type Pull=Pick<ReturnType<typeof import('./Removal').useRemoval>,'point'|'travel'|'selected'|'touch'|'tight'>
-export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=false,cargo=true,ink=false,pull}:{pull?:Pull,plan:MountPlan,ink?:boolean,index?:number,edit?:boolean,active?:boolean,conflict?:boolean,cargo?:boolean}){
+export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=false,fittings=true,cargo=true,ink=false,pull}:{fittings?:boolean,pull?:Pull,plan:MountPlan,ink?:boolean,index?:number,edit?:boolean,active?:boolean,conflict?:boolean,cargo?:boolean}){
  const q=p.spec,e=p.envelope
  const motion=!!pull?.selected,slide=motion?pull.travel:q.extract,shift=motion?pull.point:0
  const tone=motion?pull.touch?'#c1441b':pull.tight?'#b1790c':'#107568':edit?conflict?'#CF581F':active?'#1266F3':'#607991':'#536D80'
@@ -53,10 +53,10 @@ export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=fal
  const a=q.width*.5,l=q.length
  const {isPump,brad,center,span,railStart,railEnd}=apparatus(q)
  const marks=edit?(p.proposed??p.marks):p.marks
- return <g opacity={q.enabled?1:.38} data-row={index+1}>
-   {marks.map((b,j)=>{
+ return <g opacity={q.enabled?1:.38} data-row={fittings&&marks.length?index+1:undefined}>
+   {fittings&&marks.map((b,j)=>{
       if(bladeMount(q.tube))return <BladeBoss key={j} b={b} q={q} ink={ink} dark={dark} edit={edit} active={active}/>
-      const depth=cargo&&e?Math.max(q.lift,q.height):q.height
+      const depth=q.height
       if(ink){
         const half=mul(b.axis,q.diameter/2),step=mul(b.normal,depth)
         const l=sub(b.skin,half),r=add(b.skin,half)
@@ -68,7 +68,12 @@ export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=fal
         <circle r={1.6} cx={b.skin.x} cy={b.skin.y} fill="white"/></>}
       </g>
    })}
-   {e&&cargo&&<g data-bottle={index+1} transform={`translate(${e.start.x} ${e.start.y}) rotate(${angle(e.axis)}) scale(1 ${e.axis.x*e.normal.y-e.axis.y*e.normal.x>0?1:-1})`}>
+   {e&&cargo&&<g data-bottle={index+1}>
+      {marks.map((b,j)=>{
+        const start=add(b.skin,mul(b.normal,q.height)),stop=add(b.skin,mul(b.normal,q.lift+2))
+        return <line key={j} x1={start.x} y1={start.y} x2={stop.x} y2={stop.y} stroke={dark} strokeWidth={q.diameter*.74} strokeDasharray={q.mockup?'2 2':undefined} opacity={q.mockup?.55:1}/>
+      })}
+      <g transform={`translate(${e.start.x} ${e.start.y}) rotate(${angle(e.axis)}) scale(1 ${e.axis.x*e.normal.y-e.axis.y*e.normal.x>0?1:-1})`}>
       {edit&&<rect x="0" y={-e.width/2} width={q.length+slide} height={e.width} rx="1" fill={tone} fillOpacity={.04} stroke={tone} strokeWidth={1.5} strokeDasharray="6 3"/>}
       {!!q.rail&&<rect x={railStart} width={railEnd-railStart} y={-a-q.lift-6+q.height} height={6} rx={2} fill={ink?'white':dark} stroke={tone}/>}
       {motion&&<path d={form(body)} fill="none" stroke="#6b7d92" strokeDasharray="3 4" opacity=".65"/>}
@@ -82,6 +87,7 @@ export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=fal
       {brad||isPump?<rect x={center-span/2} y={-a-q.lift+q.height} width={span} height={Math.max(2,q.lift-q.height)} rx={2} fill={ink?'white':dark} stroke={tone}/>:
       <path d={`M0 ${a*.16} V${-a} H${Math.max(l*.63,q.base+(q.count-1)*q.pitch)}`+(straps.length?'':` M${l*.08} ${-a} C${l*.27} ${-a} ${l*.31} ${a*.85} ${l*.56} ${a*.92} l${l*.065} ${-a*.1}`)} stroke={dark} strokeWidth={edit?3:4} fill="none" strokeLinejoin="round" strokeLinecap="round"/>}
       {edit&&slide>1&&!motion&&<path d={`M${q.length} 0h${q.extract}l-6 -4m6 4l-6 4`} stroke={tone} strokeWidth={1.9} fill="none"/>}
+      </g>
    </g>}
  </g>
 }
