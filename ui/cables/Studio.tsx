@@ -26,8 +26,12 @@ export function CableStudio(){
  const rails=useMemo(()=>targets(scene,front),[scene,front])
  const runs=useMemo(()=>buildRuns(scene,front,rails),[scene,front,rails])
  const [key,choose]=useState<CableKey>(()=>runs.find(r=>v.sub==='cable/'+r.key)?.key||runs.find(r=>!r.reason)?.key||'brake')
- useEffect(()=>{if(v.sub.startsWith('cable/'))v.setSub('')},[])
  const [motion,viewMotion]=useState(false)
+ useEffect(()=>{
+   if(!v.sub.startsWith('cable/'))return
+   if(v.sub==='cable/motion')viewMotion(true)
+   v.setSub('')
+ },[v.sub])
  const [tool,setTool]=useState<Tool>('select'),[lock,snap]=useState('')
  const [selected,select]=useState(-1),[all,showAll]=useState(false),[interior,showInside]=useState(true)
  const [focus,setFocus]=useState<{p:V}>(),[position,insert]=useState<Position>('auto')

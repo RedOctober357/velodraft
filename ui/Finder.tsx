@@ -91,6 +91,13 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  jigReadings:['As built',()=>page('As built')],shopInspection:['As built',()=>page('As built')],
+  trialBending:['Bender',()=>stay('feed')],
+  partInspection:['Inspect in 3D',()=>{page('Design');v.setSub('find-inspect');v.setView('spatial')}],
+  hoseTravel:['3D travel',()=>{page('Cable routing');v.setSub('cable/motion')}],
+  gradeFrames:['Frame family',()=>page('Size run')],twoRiders:['Tandem layout',()=>page('Tandem')],
+  tubeColors:['Finish',()=>panel('Finish')],packingCheck:['Cargo',()=>{panel('Parts');v.setTopic('Cargo')}],
+  deskPrefs:['Settings',()=>dialog('settings')],
   extraLesson:['Extra tubes',()=>dialog('extraTubes')],
   deriveLesson:v.doc.design.linkage?['Moving arms',()=>page('Suspension')]:['Derive stay bends',()=>dialog('derive')],
   saddleLesson:['Choose saddle',()=>{panel('Parts');v.setTopic('Saddle')}],

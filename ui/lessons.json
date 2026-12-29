@@ -2438,5 +2438,200 @@
         "Each tube is a separate solid. Bends use sampled sections. Choose the 3D bike GLB for hardware, wheels and moving parts. A successful readback cannot verify a real miter."
       ]
     ]
+  ],
+  [
+    "Workshop and fit studies",
+    [
+      [
+        "jigReadings",
+        "Fit a welded front triangle",
+        "Workshop  /  As built  /  Front welded",
+        "Compare the rear axle settings that preserve your head angle, BB drop or reach on a rigid frame.",
+        [
+          "Identify the references",
+          "In Fixture, check the jig, head face and zeros. On a head-vertical jig, S1 is the seat angle minus the head angle."
+        ],
+        [
+          "Record the front end",
+          "Enter the head and seat readings. Use Change ± for differences from the drawing. Leave unknowns blank."
+        ],
+        [
+          "Compare the choices",
+          "Select Keep head angle. Check both rear scales, the resulting reach and the fit errors. Compare Keep BB drop."
+        ],
+        "Save readings keeps a partial set on this PC for the same saved bike and fixture. Save as new bike makes a separate drawing. Verify alignment out of the drawing plane independently."
+      ],
+      [
+        "shopInspection",
+        "Check cut tubes or a built frame",
+        "Workshop  /  As built  /  Build stage",
+        "Use the same joint references on the part and in the comparison. Keep the source drawing as the baseline.",
+        [
+          "Before welding",
+          "Choose As mitered. Enter a finished tip span, root span or center chord under Measured tubes. Include any fixed angles."
+        ],
+        [
+          "After welding",
+          "Choose As built. Record both ends of the frame. For a tilted jig, enter the actual clamping angle where requested."
+        ],
+        [
+          "Read the errors",
+          "Check each entered value against the fitted value. Resolve missing readings and holds. Keep a CSV or Report PDF."
+        ],
+        "A finished bike gets an inspection only. A fitted length cannot tell you if both miters seat. Check clocking, contact, twist and spacing separately."
+      ],
+      [
+        "trialBending",
+        "Recover a partly bent blank",
+        "Stays  /  Bender  /  Recover bends",
+        "Use a rigid stay with bends and both ends still uncut. Keep the original feed direction and reference edge.",
+        [
+          "Measure the stock",
+          "Record the blank length and completed bend count. Enter the actual marks, relaxed angles, turns and radii."
+        ],
+        [
+          "Compare the trials",
+          "Compare continuing as drawn with changing only future bends. Read both tip allowances, the span miss and any holds."
+        ],
+        [
+          "Check both ends",
+          "Verify the blank is uncut. Review the trial CSV. Save a new bike and regenerate the schedules and both miter sheets."
+        ],
+        "This search explores a limited set of adjustments. Verify the first stripe, clamping room, die, springback and fit on offcuts before using new settings."
+      ],
+      [
+        "partInspection",
+        "Measure and section a model",
+        "Design  /  3D  /  Inspect",
+        "Look inside the model or measure the straight distance between two points on visible surfaces.",
+        [
+          "Choose the part",
+          "Click the part or choose Selected part. Use Isolate to remove other surfaces from the picking area."
+        ],
+        [
+          "Measure a span",
+          "Choose Measure and pick two points. Orbit to reach the far face. Check the selected parts and the change on each axis."
+        ],
+        [
+          "Look inside",
+          "Use Section and move the cutting plane. Reverse the visible side to check the opposite face. Restore the full view when done."
+        ],
+        "Measurements follow the displayed triangles. Illustrations, simplified hardware and gaps between bodies can affect a pick. Use the dimensioned drawing for machining."
+      ],
+      [
+        "hoseTravel",
+        "Check cable travel in 3D",
+        "Cable routing  /  3D travel",
+        "Set a hose guide in depth and check how much path length the model uses as the bike steers and compresses.",
+        [
+          "Choose a service",
+          "Select the front brake. Place a point on the fork in Side sketch. Choose Follow lower leg for a guide that moves with the axle."
+        ],
+        [
+          "Inspect depth",
+          "Switch to 3D travel. Select the blue point and use Set 3D depth. Positive values are toward the drive side."
+        ],
+        [
+          "Sweep the poses",
+          "Set steering and suspension positions. Try Longest sample. Compare the model with your available length and save a CSV."
+        ],
+        "The longest sampled curve can miss intermediate poses. Check hose bend radius, fittings, steering lock and moving clearances on the actual bike."
+      ],
+      [
+        "gradeFrames",
+        "Make a frame in several sizes",
+        "Geometry  /  Frame family",
+        "Compare a size run against the current bike, then make independent drawings for the sizes that pass your checks.",
+        [
+          "Choose the master",
+          "Start with a saved bike and the intended riding setup. Select Frame family to see the size chart."
+        ],
+        [
+          "Adjust one size",
+          "Change its reach or another field. Watch which values follow the master and which remain fixed for this size."
+        ],
+        [
+          "Review the results",
+          "Open the checks for each size. Save a single size as a new bike, or use the ZIP for the available sizes and the CSV for comparison."
+        ],
+        "A held size stays in the comparison and is left out of the bike files. Reopen each variant and recheck fit, stock, joint locations and clearances before printing."
+      ],
+      [
+        "twoRiders",
+        "Lay out a tandem",
+        "Geometry  /  Tandem layout",
+        "Start with a rigid rear triangle. Study a second bottom bracket, two riders and a timing drive independently of the single bike.",
+        [
+          "Place the shells",
+          "Set BB spacing X and review the height of the second shell. Compare the suggested frame layouts."
+        ],
+        [
+          "Check both riders",
+          "Turn on Riders. Set the captain and stoker measurements. Check post extension, cockpit clearance and crank phasing."
+        ],
+        [
+          "Use a common datum",
+          "Choose the shell that the jig will reference. Compare both sets of coordinates. Review timing centers, then export the study."
+        ],
+        "The tandem PDF and CSV describe a layout. They do not qualify tubing or joints. The main bike, 3D model and production sheets remain for the original single bike."
+      ],
+      [
+        "tubeColors",
+        "Plan paint and transfers",
+        "Finish  /  Paint & masking",
+        "Lay out color bands, splits and fades along the developed length of a tube. Use Complete bike to see the paint.",
+        [
+          "Set the reference",
+          "Choose a tube and add a layer. Pick end A or B, then set the distance and width. Check which end receives the color."
+        ],
+        [
+          "Check the layers",
+          "Move or duplicate the layer. For a stay, inspect the opposite side after copying. Compare the 2D and 3D views."
+        ],
+        [
+          "Prepare transfers",
+          "Open Print masks & decals. Read the placement or wrap status for each item. Check the scale on a plain-paper print first."
+        ],
+        "Use full-size strips only on supported straight, constant round sections. Bent or shaped portions need a separate layout check on the actual tube."
+      ],
+      [
+        "packingCheck",
+        "Pack and remove a bottle",
+        "Components  /  Cargo  /  Edit layout",
+        "Check a straight bottle pull on a mock-up before committing mounting holes. Compare loadouts using separate gear and contents weights.",
+        [
+          "Set the loadout",
+          "Choose Bike only, Empty or Packed. Enter the weight of an empty accessory separately from its contents."
+        ],
+        [
+          "Test access",
+          "Choose Edit layout and Check removal. Enter a test distance. Play the motion or move to the limit to inspect the first contact."
+        ],
+        [
+          "Keep hardware separate",
+          "Move the bottle and retest. Use Insert Bottle Bosses only after checking the proposed holes. Check the drawing again."
+        ],
+        "A side-entry cage or angled pull needs a physical trial. In Frame Bags, use Attachments for mirrored handlebar wraps and the minimum separation along a support."
+      ],
+      [
+        "deskPrefs",
+        "Set up the workspace",
+        "Settings  /  Appearance and shortcuts",
+        "Choose an interface theme, set keys for common workshop pages and keep frequently used components easy to find.",
+        [
+          "Choose a theme",
+          "Select Light, Dark or Windows. Check the controls and charts. The drawing and printable pages keep their original colors."
+        ],
+        [
+          "Change a shortcut",
+          "Open Keyboard shortcuts. Select an action and press a key. Clear an existing assignment before reusing its key."
+        ],
+        [
+          "Keep preferred parts",
+          "Star a component near its selector. Search for Favorite components or Recent components to return to the list."
+        ],
+        "These choices stay on this PC. Ctrl+K opens search. Use Ctrl+Shift+K for feedback, including from a dialog. Review the screenshot and optional screen details before sending."
+      ]
+    ]
   ]
 ]
