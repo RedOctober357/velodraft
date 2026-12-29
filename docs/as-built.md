@@ -16,12 +16,26 @@ Use **Report PDF** or **CSV** for a shop record. **Save as new bike** writes a s
 
 ## Try a welded front triangle
 
+[Download the worked example](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Cobra-worked-example-1.4.0.zip) to open the original bike and all four alternatives, with their shop PDFs and CSVs. Extract this practice ZIP to its own folder. The sample files contain synthetic data. Keep your shop’s calibration unchanged.
+
 Use a new **Trail** bike with a 66° head angle, 75.5° seat angle, 445 mm reach, 58 mm BB drop and 450 mm rear center. Use the **Cobra Creator** bottom-face reference with default offsets. This is a synthetic comparison. Do not transfer the numbers to a different fixture.
 
 1. Open **As built → Front welded**. Choose **Actual value** and millimeters. Set **H1** to 663.28507, **H2** to 260.982 and **S1** to 9.8°. Leave rear center at design and both rear readings blank. Extra input precision makes the example repeatable. Display precision is independent.
 2. Select **Keep head angle**. Expect 66° head, 75.8° seat, 442 mm reach and 60 mm BB drop. **R1** is about 383.02 mm, 1.06 mm forward of design. **R2** is about 236.21 mm, 1.72 mm up. These two changes are measured in fixture coordinates.
 3. Select **Keep BB drop**. Expect 58 mm drop, about 66.15° head and 443.71 mm reach. The welded front has the same shape in either trial. The rear position changes the angle of the whole assembly on its wheels.
 4. Choose **As built** and enter the two rear readings from step 2. The comparison choices disappear. This stage uses the fixed rear position to inspect the frame.
+
+The four trials use the same front readings. The fixture columns show absolute scale settings for this example.
+
+| Trial | Head angle | Seat angle | Reach (mm) | BB drop (mm) | R1 back (mm) | R2 up (mm) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Design | 66.00° | 75.50° | 445.00 | 58.00 | 384.08 | 234.49 |
+| Keep head angle | 66.00° | 75.80° | 442.00 | 60.00 | 383.02 | 236.21 |
+| Keep BB drop | 66.15° | 75.95° | 443.71 | 58.00 | 384.70 | 233.46 |
+| Keep reach | 66.27° | 76.07° | 445.00 | 56.48 | 385.97 | 231.36 |
+| Closest fit | 66.08° | 75.88° | 442.90 | 58.94 | 383.91 | 234.76 |
+
+For example, increasing the BB drop by 2 mm in the first trial raises R2 by about 1.72 mm and moves the axle forward by about 1.06 mm. Read both scales on the head-vertical fixture. An independent X/Y fixture has its own readings.
 
 ![Front welded example with the head angle held](images/jigReadings.png)
 

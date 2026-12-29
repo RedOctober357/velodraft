@@ -18,9 +18,9 @@ Velodraft checks GitHub in the background each time you open the editor. A **Vel
 
 Review the new version, your installed version, the download size and **What’s new**. **GitHub releases** opens the full notes. Choose **Later** or press **Esc** to dismiss the pop-up until your next launch. To get back to it sooner, open **Settings → App updates**. **Download & verify** starts the download. **Install & restart** is a separate choice.
 
-![Preview of the 1.3.2 update prompt with Later and Download & verify buttons](images/update-prompt.png)
+![Preview of the 1.4.0 update prompt with Later and Download & verify buttons](images/update-prompt.png)
 
-*Preview of the 1.3.2 offer for a builder running 1.3.1. The download begins only when you choose Download & verify.*
+*Preview of the 1.4.0 offer for a builder running 1.3.2. The download begins only when you choose Download & verify.*
 
 To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get the current stable release.
 
