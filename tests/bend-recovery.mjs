@@ -13,6 +13,7 @@ try{
  memory.launch={doc,path:''}
  await ui.load()
  await btn('Stays',p.locator('.rail')).click()
+ await btn('Bender').click()
  await btn('Recover bends').first().click()
  await dialog.locator('.br-cards').waitFor()
  await fill('Blank length',456)
@@ -21,7 +22,31 @@ try{
  await dialog.locator('.br-cards').waitFor()
  assert.match(await dialog.locator('.br-cards').innerText(),/3.91 mm/)
  assert.equal(await btn('Save as new bike').isDisabled(),true)
- await dialog.getByRole('switch',{name:/Both ends are still uncut/}).click()
+ // The required confirmation must be reachable alongside both save actions,
+ // even before scrolling through the review on the smallest desktop window.
+ await p.setViewportSize({width:970,height:640})
+ const footer=dialog.locator('.modalFoot')
+ const ack=footer.getByRole('switch',{name:/Both ends are still uncut/})
+ const body=dialog.locator('.modalBody')
+ await ack.waitFor()
+ const y=await ack.evaluate(el=>el.getBoundingClientRect().top)
+ for(const fraction of [0,1,0]){
+   await body.evaluate((el,f)=>el.scrollTop=f*el.scrollHeight,fraction)
+   assert.equal(await ack.evaluate(el=>el.getBoundingClientRect().top),y)
+   assert.ok(await footer.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('button')].every(button=>{
+     const r=button.getBoundingClientRect()
+     return r.width>0&&r.height>0&&r.top>=0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight
+   })))
+ }
+ assert.ok(await btn('Trial CSV').isDisabled())
+ await ui.shot('confirmation-compact')
+ await ack.click()
+ assert.ok(await btn('Save as new bike').isEnabled())
+ await ack.click()
+ assert.ok(await btn('Save as new bike').isDisabled())
+ assert.ok(await btn('Trial CSV').isDisabled())
+ await ack.click()
+ await p.setViewportSize({width:1500,height:950})
  await ui.shot('chainstay-recovery')
  assert.ok(await btn('Trial CSV').isEnabled())
  const resume=await deferCopy(p,'recover_bends')

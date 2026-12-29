@@ -3,6 +3,15 @@
 .workspace .appearanceChoice{flex:none}
 .workspace .appearanceChoice button{min-height:32px;gap:7px}
 .workspace .appearanceChoice button.active{color:var(--blue)}
+/* The camera choices have different label widths. Equal columns let
+   Non-drive run into Drive when the inspector is open. */
+.workspace .spatial>.viewRow>[aria-label="Frame view"] button{flex:0 0 auto}
+@container (max-width:680px){
+ .workspace .spatial .probe-bar>[aria-label="Inspection mode"]{min-width:0;flex:none}
+ .workspace .spatial .probe-bar>[aria-label="Inspection mode"] button{flex:0 0 auto;padding-inline:7px}
+ .workspace .spatial .probe-bar>[aria-label="Inspection mode"] svg{display:none}
+ .workspace .spatial .probe-delta{font-size:11px}
+}
 @media screen {
  .workspace.app[data-theme=dark],body:has(#root>.workspace[data-theme=dark])>.hnFlyout{
   color-scheme:dark;
@@ -158,6 +167,8 @@
   & .viewport{--grid:#dbdce0}
   & .miniBike{background:#f6f8fa;border-radius:10px}
   & .motionDiagram>svg{background:#fff}
+  & .sr-plot{background-color:#fcfcfd;--grid:#d6d8db;--base:#fff}
+  & .sr-tabs button i{box-shadow:0 0 0 1px #ffffff70}
   & .lengthDiagram,& .rpCross svg,& .stockDial{background:#fff;border-radius:6px}
   & .projectFigure:hover .miniBike{background:#fff}
   & .scaleWidget{color:#475871}

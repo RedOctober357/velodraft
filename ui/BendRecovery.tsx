@@ -64,6 +64,7 @@ function Study({sc}:{sc:Schedule}){
  const lock=!ack||!t?.ok||pending||!!invalidField
  return <ModalBox wide units title="Bend recovery" tag={shopName(id)+' · Feed from '+sc.from+' · Die at '+shop.dieClock+'°'} extra="bendRecovery" foot={<>
    <Button kind="quiet" onClick={v.dismiss}>Close</Button><span className="grow"/>
+   <Switch label="Both ends are still uncut" sub="Confirm before saving. The trial can reposition both miters." value={ack} set={confirm} disabled={!t||!!invalidField}/>
    <Button icon={FileSpreadsheet} disabled={lock} onClick={()=>void save(false)}>Trial CSV</Button>
    <Button icon={CopyPlus} disabled={lock} kind="primary" onClick={()=>void save(true)}>Save as new bike</Button>
  </>}>
@@ -102,7 +103,7 @@ function Study({sc}:{sc:Schedule}){
      <p>End {sc.from} · {mm(t.lead)} &nbsp; / &nbsp; End {sc.to} · {mm(t.end)}. {t.newIndexDelta==null?'':Math.abs(t.newIndexDelta)<.005?'First index unchanged.':'First index change '+turnWords(t.newIndexDelta,2)+'.'} Recheck the stripe and both notch orientations before marking.</p>
      {t.holds.map((w,i)=><Hint key={i} warning>{w}</Hint>)}
      {t.review.map((w,i)=><Hint key={i}>{w}</Hint>)}
-     <Switch label="Both ends are still uncut" sub="This trial can reposition both miters. The original bike and the other stay remain unchanged." value={ack} set={confirm}/>
+     <p>The original bike remains unchanged. The trial applies to this tube only.</p>
      <p>Review die grip, springback, wall transitions and hardware contact. The copy uses the active build. Use the trial CSV for these blank allowances.</p>
     </>}
   </div></div>
