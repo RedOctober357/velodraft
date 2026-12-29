@@ -36,6 +36,8 @@ import {fmt,fmtU,compact} from './math'
 import {ProjectOverview} from './ProjectOverview'
 import './workspace.css'
 import {FeedbackButton} from './feedback/Feedback'
+import {useAppearance} from './Appearance'
+import './appearance.css'
 const panelName=(p:Panel)=>framePage(p)?'Frame':p==='Parts'?'Components':p==='Fit'?'Rider fit':p
 const designItems:[Panel|'Stays',any][]=[['Geometry',Triangle],['Tubes',Frame],['Stays',Route],['Wheels',CircleDot],['Parts',PartIcon],['Finish',Palette],['Drawing',PencilRuler],['Library',LibraryBig]]
 const workshopPages:[Page,any][]=[['Notching',Radius],['Fixture',AlignStartVertical],['Fit',UserRound],['Clearance',ScanLine]]
@@ -158,8 +160,8 @@ function StudioUI({state,first}:{state:Boot,first:Bundle}){
  return <Ctx.Provider value={v}><Workspace/></Ctx.Provider>
 }
 function Workspace(){
- const v=useV(),compact=useCompactRail()
- return <main className={'app workspace'+(compact?' compactRail':'')} data-theme={v.prefs.theme}>
+ const v=useV(),compact=useCompactRail(),theme=useAppearance(v.prefs.theme)
+ return <main className={'app workspace'+(compact?' compactRail':'')} data-theme={theme}>
   <Header compact={compact}/><Rail/>
   <div className="desk" data-panel={v.page}>{v.page==='Frame Bags'?<BagWorkspace/>:v.page==='Fork builder'?<ForkStudio/>:v.page==='Cable routing'?<CableStudio/>:v.page==='Suspension'?<Linkage/>:v.page==='Overview'?<ProjectOverview/>:v.page==='Stays'?<Stays/>:v.page==='Notching'?<Notching/>:v.page==='Fixture'?<Fixture/>:v.page==='Clearance'?<Clearance/>:<><Inspector/>
    <div className="work">{v.page==='Design'&&<RideBar/>}{v.view==='spatial'?<Spatial/>:<Canvas/>}{v.rideRef&&v.compareRide&&v.view!=='spatial'&&v.page==='Design'?<RideTray base={v.rideRef}/>:v.panel==='Tubes'?<TubeTray/>:v.panel==='Wheels'?<WheelTray/>:v.page==='Fit'?<FitTray/>:<Overview/>}</div></>}
