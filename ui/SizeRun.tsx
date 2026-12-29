@@ -5,16 +5,20 @@ import {Button,Section,NumberBox,Hint,IconButton,Select,Switch} from './Controls
 import {WorkHeader,WorkReveal} from './Stays'
 import {compactU,compact} from './math'
 import {rpc,saveOutput} from './bridge'
-import {dimensions,outputs,angle,sizeReady,familyFrom,solveSize,sizeTargets,familyCsv,sizeZip,defaultFamily,type Family,type Sized,type Member} from './sizeFamily'
-import type {Doc,V} from './types'
+import {dimensions,outputs,angle,sizeReady,sizeMetric,familyFrom,solveSize,sizeTargets,familyCsv,sizeZip,defaultFamily,type Family,type Sized,type Member} from './sizeFamily'
+import {activeIds,type Doc,type V} from './types'
 import './sizeRun.css'
 
 const colors=['#1767ad','#048472','#7451b0','#c2491d','#b22d66']
 function Overlay({plans,active,select}:{plans:(Sized|undefined)[],active:number,select:(i:number)=>void}){
  const drawings=plans.flatMap((r,i)=>{
-   if(!r?.s)return []
+   if(!r?.s||!r.doc)return []
    const {p,tubes}=r.s
-   const lines=Object.values(tubes).filter(t=>!['bb','ssL','csL'].includes(t.id)).map(t=>[t.a,t.b])
+   const ids=activeIds(r.doc.design,r.s).filter(id=>!['bb','ssL','csL','fbL','fcL'].includes(id))
+   const lines=ids.map(id=>{
+     const t=tubes[id]
+     return t.form_ok&&t.bends.length&&t.stations.length>1?t.stations.map(v=>v.p):[t.a,t.b]
+   })
    // Bridge hardware seats to the axle and projected seat-tube axis.
    // The lightweight drawing is schematic. Never export these lines as cuts.
    const pose=r.s.motion?.unloaded
@@ -25,22 +29,35 @@ function Overlay({plans,active,select}:{plans:(Sized|undefined)[],active:number,
      if(tubes.ss){
        lines.push([p.rear,tubes.ss.a])
        if(tubes.st){
-         const {a,b}=tubes.st,seat=tubes.ss.b,dx=b.x-a.x,dy=b.y-a.y
-         const u=((seat.x-a.x)*dx+(seat.y-a.y)*dy)/Math.max(1,dx*dx+dy*dy)
-         lines.push([seat,{x:a.x+dx*u,y:a.y+dy*u,z:0}])
+         const axis=lines[ids.indexOf('st')],seat=tubes.ss.b
+         let nearest=axis[0],best=Infinity
+         for(let n=1;n<axis.length;n++){
+           const a=axis[n-1],b=axis[n],dx=b.x-a.x,dy=b.y-a.y
+           const u=Math.max(0,Math.min(1,((seat.x-a.x)*dx+(seat.y-a.y)*dy)/Math.max(1e-8,dx*dx+dy*dy)))
+           const x=a.x+u*dx,y=a.y+u*dy,dis=Math.hypot(x-seat.x,y-seat.y)
+           if(dis<best){nearest={x,y,z:0};best=dis}
+         }
+         lines.push([seat,nearest])
        }
      }
    }
-   lines.push([p.htBottom,p.crown,p.front])
-   return [{i,lines,axles:[p.rear,p.front],p}]
+   if(!tubes.fb)lines.push([p.htBottom,p.crown,p.front])
+   else{
+     lines.push([p.front,tubes.fb.a])
+     if(r.doc.design.forkBuild?.kind==='socket')lines.push([tubes.fb.b,p.forkSeat])
+   }
+   return [{i,ids,lines,axles:[p.rear,p.front],p}]
  }).sort((a,b)=>Number(a.i===active)-Number(b.i===active))
  if(!drawings.length)return <div className="sr-empty">No solved sizes to overlay.</div>
  const points=drawings.flatMap(d=>[...d.lines.flat(),...d.axles])
- const x=points.map(q=>q.x),y=points.map(q=>-q.y)
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+ for(const q of points){
+   left=Math.min(left,q.x);right=Math.max(right,q.x);top=Math.min(top,-q.y);bottom=Math.max(bottom,-q.y)
+ }
  const xy=(v:V)=>v.x+','+-v.y
- return <svg className="sr-plot" role="img" aria-label="Size comparison aligned at the bottom bracket" viewBox={[Math.min(...x)-65,Math.min(...y)-65,Math.max(...x)-Math.min(...x)+130,Math.max(...y)-Math.min(...y)+130].join(' ')}>
-   {drawings.map(({i,lines,axles,p})=><g key={i} onClick={()=>select(i)} stroke={colors[i]} strokeLinecap="round" fill="none" opacity={i===active?1:.58} strokeWidth={i===active?8:4}>
-     {lines.map((line,j)=><polyline key={j} points={line.map(xy).join(' ')}/>)}
+ return <svg className="sr-plot" role="img" aria-label="Size comparison aligned at the bottom bracket" viewBox={[left-65,top-65,right-left+130,bottom-top+130].join(' ')}>
+   {drawings.map(({i,ids,lines,axles,p})=><g key={i} onClick={()=>select(i)} stroke={colors[i]} strokeLinecap="round" fill="none" opacity={i===active?1:.58} strokeWidth={i===active?8:4}>
+     {lines.map((line,j)=><polyline key={j} data-member={ids[j]} points={line.map(xy).join(' ')}/>)}
      {axles.map((a,j)=><circle key={j} cx={a.x} cy={-a.y} r={11}/>)}
      <circle cx={p.htTop.x} cy={-p.htTop.y} r={9} fill={colors[i]}/>
      <circle cx={p.bb.x} cy={-p.bb.y} r={20} fill="var(--base)"/>
@@ -84,7 +101,7 @@ export function SizeRun(){
  }
  const fmt=(n:number,k:string)=>angle(k)?compact(n,2)+'°':compactU(n,prefs.unit,prefs.digits)
  return <>
- {!v.collapsed&&<aside className="inspector shopcol sr-controls">
+ {!v.collapsed&&<aside className="inspector shopcol sr-controls" aria-label="Frame family settings">
   <WorkHeader title="Size run"/>
   <div className="scroll">
    <button className="textlink" onClick={()=>v.inspect('Geometry')}><ArrowLeft size={14}/>Geometry</button>
@@ -98,25 +115,25 @@ export function SizeRun(){
    <Hint>Copies use the active riding setup. They keep the same parts, bags and rider. Check fit, placement and clearance in each copy.</Hint>
   </div>
  </aside>}
- <div className="sr-main">
+ <div className="sr-main" role="region" aria-label="Frame family">
   <WorkReveal/>
   <div className="sr-body">
    <div className="sr-title"><div><span>Geometry / {doc.name}</span><h2>Frame family</h2></div>
     <div><Button icon={FileSpreadsheet} disabled={!all.length||saving} onClick={()=>output('csv')}>Size chart CSV</Button>
      <Button icon={FolderDown} disabled={!unlocked||saving} kind="primary" onClick={()=>output('zip')}>Export {ready?unlocked:''} {unlocked===1?'bike':'bikes'}</Button></div>
    </div>
-   <div className="sr-tabs" role="group" aria-label="Size to edit">{f.rows.map((r,i)=><button key={i} aria-pressed={sel===i} onClick={()=>select(i)}>
+   <div className="sr-tabs" role="group" aria-label="Size to edit" aria-busy={!ready}>{f.rows.map((r,i)=><button key={i} title={r.label||'Unnamed'} aria-pressed={sel===i} onClick={()=>select(i)}>
      <i style={{background:colors[i]}}/><strong>{r.label||'Unnamed'}</strong><span>{!r.enabled?'Excluded':!ready?'Solving…':plans[i]?.holds.length?'Held':plans[i]?.warnings.length?'Review':i===f.source?'Master':'Solved'}</span>
    </button>)}</div>
    <div className="sr-layout">
     <div className="sr-card sr-picture">
       <h3>Frame centerlines <small>Aligned at BB</small></h3>
-      {ready?<Overlay plans={plans} active={sel} select={select}/>:<div className="sr-empty">Solving sizes…</div>}
+      {!ready?<div className="sr-empty" role="status">Solving sizes…</div>:!all.length?<div className="sr-empty" role="status">Include a size to compare or export it.</div>:<Overlay plans={plans} active={sel} select={select}/>}
       <div className="sr-metrics">{[['reach','Reach'],['stack','Stack'],['wheelbase','Wheelbase']].map(([k,label])=><div key={k}>{label}<b>{item?.s?fmt(item.s.m[k],k)+' '+prefs.unit:'—'}</b></div>)}</div>
     </div>
-    <div className="sr-card sr-edit">
-     <h3><input key={sel+'-'+row.label} maxLength={20} aria-label="Size name" defaultValue={row.label} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}} onBlur={e=>{const label=e.target.value.trim();if(label!==row.label)change({label})}}/><Switch value={row.enabled} label="Include" set={enabled=>change({enabled})}/></h3>
-     {sel===f.source?<Hint>This size follows the open bike. Change its dimensions in Geometry.</Hint>:<p>Edit a value to keep it fixed for this size.</p>}
+    <div className="sr-card sr-edit" role="group" aria-label={'Edit size '+(row.label||String(sel+1))}>
+     <h3><input key={sel+'-'+row.label} maxLength={20} aria-label="Size name" defaultValue={row.label} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();e.currentTarget.value=row.label;e.currentTarget.blur()}else if(e.key==='Enter')e.currentTarget.blur()}} onBlur={e=>{const label=e.target.value.trim();if(label!==row.label)change({label})}}/><Switch value={row.enabled} label="Include" set={enabled=>change({enabled})}/></h3>
+     {!row.enabled?<Hint>Excluded from the chart and exports. This step still counts when calculating other sizes.</Hint>:sel===f.source?<Hint>This size follows the open bike. Change its dimensions in Geometry.</Hint>:<p>Edit a value to keep it fixed for this size.</p>}
      {dimensions.map(([k,n])=>{
        const fixed=sel!==f.source&&row.overrides[k]!=null
        return <div className={'sr-value'+(fixed?' fixed':'')} key={k}>
@@ -134,8 +151,8 @@ export function SizeRun(){
    </div>}
    <div className="sr-card">
     <h3>Size chart <small>Lengths in {prefs.unit} · CSV in mm</small></h3>
-    <div className="sr-table"><table><thead><tr><th>Dimension</th>{all.map((r,i)=><th key={i}>{r.label}</th>)}</tr></thead>
-     <tbody>{[...dimensions,...outputs].map(([k,n])=><tr key={k}><th>{n}</th>{all.map((r,i)=><td key={i} className={r===item?'current':''}>{r.s?fmt(r.s.m[k],k):'—'}</td>)}</tr>)}</tbody></table></div>
+    <div className="sr-table"><table aria-label="Size chart"><thead><tr><th scope="col">Dimension</th>{all.map((r,i)=><th key={i} scope="col">{r.label||'Unnamed'}</th>)}</tr></thead>
+     <tbody>{[...dimensions,...outputs].map(([k,n])=><tr key={k}><th scope="row">{n}</th>{all.map((r,i)=>{const value=sizeMetric(r,k);return <td key={i} className={r===item?'current':''}>{value==null?'—':fmt(value,k)}</td>})}</tr>)}</tbody></table></div>
    </div>
   </div>
  </div>

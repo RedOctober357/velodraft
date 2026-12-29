@@ -49,7 +49,6 @@ export function searchPages(v:Studio){
    panel('Geometry');v.setSub('find-sag')
  })
  add('size-run','Frame family','Design','Compare and export sizes from a master','geometry size run grading growth frame family sizing xs small medium large xl range size chart',()=>page('Size run'))
- add('tandem','Tandem layout','Design','Study two riders, timing chain and shell datums','geometry tandem captain stoker pilot double diamond lateral keel timing chain two shells second bottom bracket jig',()=>page('Tandem'))
  add('setups','Riding setups','Design','Switch or compare equipment','ride setups compare setups configurations',()=>{
    panel('Geometry');v.setSub('manage');v.setModal('rides')
  },'rideSettings')
@@ -121,6 +120,8 @@ export function searchPages(v:Studio){
    add('tube-'+id,shopName(id),'Frame / Tubes','',base+' '+(tubeNames[base]??'')+(id.endsWith('L')?' left nds':''),
       ()=>{panel('Tubes');v.setId(id)})
  }
+ // Keep the physical shell and main fixture first for generic searches.
+ add('tandem','Tandem layout','Design','Study two riders, timing chain and shell datums','geometry tandem captain stoker pilot double diamond lateral keel timing chain two shells second bottom bracket second bb jig',()=>page('Tandem'))
  return found
 }
 

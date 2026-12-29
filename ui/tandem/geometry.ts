@@ -22,14 +22,15 @@ export type Pin={code:string,name:string,position:V}
 const keys=Object.keys(bounds) as Key[]
 export function settings({doc,s}:Scene,raw=doc.drawing.tandem):Options{
  const g=doc.design.g,m=s.m
- const base:Config={rear:m.chainstay,frontHeight:m.saddleHeight,frontCrank:g.crank,frontHeel:Math.max(g.cleat,g.shoeLength-g.cleat),backTube:Math.min(m.seatCT,500)}
+ const captain=body(g,raw?.captain),stoker=body(g,raw?.stoker)
+ const base:Config={rear:m.chainstay,frontHeight:m.saddleHeight,frontCrank:g.crank,frontHeel:captain.shoeLength-captain.cleat,backToe:stoker.cleat,backTube:Math.min(m.seatCT,500)}
  const result={} as Options
  for(const k of keys){
    const [min,max,fallback]=bounds[k]
    const value=raw?.[k],n=typeof value==='number'&&Number.isFinite(value)?value:base[k]??fallback
    result[k]=clamp(k==='teeth'||k==='slot'?Math.round(n):n,min,max)
  }
- result.captain=body(g,raw?.captain);result.stoker=body(g,raw?.stoker)
+ result.captain=captain;result.stoker=stoker
  result.brace=raw?.brace===true
  result.timing=raw?.timing==='right'?'right':'left'
  result.layout=raw?.layout==='lateral'||raw?.layout==='low'?raw.layout:'diamond'
@@ -70,8 +71,17 @@ export function tandem(scene:Scene,o=settings(scene)){
  const rear=pt(back.x-Math.sqrt(Math.max(0,o.rear*o.rear-dy*dy)),p.rear.y)
  const front=xy(p.front),head=xy(p.htTop),base=xy(p.htBottom)
  const st=xy(p.stTop),bt=add(back,mul(stAxis,o.backTube))
- const cPost=add(xy(p.seatOrigin),mul(axis,Math.sqrt(Math.max(0,o.frontHeight**2-m.effectiveOffset**2))))
- const cSeat=add(add(xy(p.saddle),mul(axis,Math.sqrt(Math.max(0,o.frontHeight**2-m.effectiveOffset**2))-Math.sqrt(Math.max(0,m.saddleHeight**2-m.effectiveOffset**2)))),pt(o.frontSlide,0)),bPost=add(back,mul(stAxis,o.backHeight)),bSeat=add(bPost,pt(o.backSlide,0))
+ // Measured rails offset the saddle reference from the seatpost axis. Move
+ // the solved post and saddle together along the actual axis, keeping the
+ // master rail position, tilt and setback. Legacy height excludes rail slide.
+ const lateral=g.saddleRails?p.saddle.x*axis.y-p.saddle.y*axis.x:m.effectiveOffset
+ const axial=(height:number)=>Math.sqrt(Math.max(0,height*height-lateral*lateral))
+ if(o.frontHeight<Math.abs(lateral))problems.push('The captain saddle height cannot reach the selected rail position.')
+ const advance=mul(axis,axial(o.frontHeight)-axial(m.saddleHeight))
+ const cPost=add(xy(p.post),advance),cSeat=add(add(xy(p.saddle),advance),pt(o.frontSlide,0))
+ // The stoker uses a straight post and the master's vertical saddle depth.
+ const bPost=add(back,mul(stAxis,o.backHeight-g.saddleDepth/sin(o.backSeat)))
+ const bSeat=add(add(back,mul(stAxis,o.backHeight)),pt(o.backSlide,0))
  const capBar=add(xy(p.bar),pt(o.barX,o.barY)),stem=add(st,mul(axis,o.stemStation)),backBar=add(stem,pt(-o.stemLength,o.stemRise))
  const high=add(back,mul(stAxis,o.backTube-o.joinDrop)),backStay=add(back,mul(stAxis,o.backTube-o.seatDrop))
  const bridge=o.layout==='low'?add(xy(p.stBase),mul(axis,.54*m.seatCT)):g.topPresent?xy(p.ttA):add(st,mul(axis,-40))
@@ -84,7 +94,7 @@ export function tandem(scene:Scene,o=settings(scene)){
  if(g.downPresent)tube('DT','Front down',xy(p.dtA),xy(p.dtB))
  tube('K','Keel',back,cap)
  tube('RT','Rear top',high,bridge)
- if(o.layout==='lateral')tube('LT','Lateral',high,xy(p.dtB))
+ if(o.layout==='lateral')tube('LT','Lateral',high,g.downPresent?xy(p.dtB):base)
  else tube('RD','Rear diagonal',back,bridge)
  if(o.brace)tube('X','Cross brace',high,cap)
  tube('CS','Rear center',rear,back)
@@ -107,13 +117,15 @@ export function tandem(scene:Scene,o=settings(scene)){
    if(!r.closes)notes.push(who+' leg lengths cannot reach the entire crank cycle. Review the rider and saddle measurements.')
    if(!r.elbow)notes.push(who+' arm lengths cannot reach the hand target. Review the cockpit and torso position.')
  }
- const postRoom=dot(sub(cPost,stem),axis)-g.saddleDepth
+ const postRoom=dot(sub(cPost,stem),axis)
+ if(!g.topPresent&&o.layout!=='low')notes.push('No front top tube. The rear top is shown 40 mm below the captain seat tube top. Check the landing.')
+ if(!g.downPresent&&o.layout==='lateral')notes.push('No front down tube. The lateral ends at the bottom of the head tube. Check the landing.')
  if(o.joinDrop>=o.backTube||o.seatDrop>=o.backTube)problems.push('Raise the stoker tube landings above its shell.')
- if(o.backHeight<=o.backTube+g.saddleDepth||dot(sub(cPost,st),axis)<=g.saddleDepth)problems.push('A seat tube reaches its saddle rail area. Check post extension at both stations.')
+ if(dot(sub(bPost,bt),stAxis)<=0||dot(sub(cPost,st),axis)<=0)problems.push('A seat tube reaches its saddle rail area. Check post extension at both stations.')
  if(bars<=0)problems.push('The stoker handlebar sits behind the saddle. Review the stem and station spacing.')
  if(tireGap<0)problems.push('The rear tire intersects the stoker seat tube in side view.')
  else if(tireGap<g.minGap)notes.push('Rear tire clearance to the straight stoker seat tube is below the master minimum.')
- if(postRoom<0)problems.push('The stoker stem clamp reaches the captain saddle rails.')
+ if(postRoom<=0)problems.push('The stoker stem clamp reaches the captain saddle rails.')
  if(Math.min(capFloor,backFloor)<=0)problems.push('A pedal reaches the ground in the upright check.')
  if(footGap<=0)notes.push('The horizontal shoe envelopes overlap. Check crank phasing, shoe sizes and lateral separation.')
  if(chain.available<-.001)notes.push('The chosen link count is outside the entered horizontal adjustment. Compare the neighboring even counts.')

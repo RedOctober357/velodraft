@@ -1,7 +1,7 @@
 import {add,sub,xy,unit,perp,vec,pt,mul,dist} from '../math'
 import type {V,G} from '../types'
 
-export const bodyKeys=['hipSetback','hipRise','femur','tibia','torso','torsoAngle','arm','forearm','ankleAbove','ankleFromHeel','ankleAngle','foot','cleat','wristBack','wristRise'] as const
+export const bodyKeys=['hipSetback','hipRise','femur','tibia','torso','torsoAngle','arm','forearm','ankleAbove','ankleFromHeel','ankleAngle','foot','cleat','shoeLength','wristBack','wristRise'] as const
 export type Body=Pick<G,typeof bodyKeys[number]>
 export function body(g:G,patch?:Partial<Body>):Body{
  const a={} as Body
