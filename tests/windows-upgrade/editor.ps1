@@ -83,10 +83,22 @@ if ($Step -eq 'Remember' -or $Step -eq 'Check') {
     if ($Step -eq 'Check') {
         $from=[semver]($env:VD_PREVIOUS -replace '^Velodraft-','' -replace '-Windows-x64\.zip$','')
         $to=[semver]$Value
+        $cross150=$from -lt [semver]'1.5.0' -and $to -ge [semver]'1.5.0'
+        # 1.5.0 draws the fork arch on the frame and rider sheets, reports
+        # it on the parts list and changes placement of the rider labels.
+        if ($cross150) {
+            $inserts+='Jump to Insert p. 3 · Frame dimensions'
+        }
         # 1.2.0 added saddle width to the build specification and changed the
         # drawing order of the cut list heading. Both affect the sheet record.
-        if ($from -lt [semver]'1.2.0' -and $to -ge [semver]'1.2.0') {
+        $cross120=$from -lt [semver]'1.2.0' -and $to -ge [semver]'1.2.0'
+        if ($cross120 -or $cross150) {
             $inserts+='Jump to Insert p. 4 · Build specification'
+        }
+        if ($cross150) {
+            $inserts+='Jump to Insert p. 6 · Rider position'
+        }
+        if ($cross120) {
             $inserts+='Jump to Insert p. 9 · Cut list'
         }
         if ($from -lt [semver]'1.1.2' -and $to -ge [semver]'1.1.2') {
@@ -105,6 +117,7 @@ if ($Step -eq 'Remember' -or $Step -eq 'Check') {
             [System.Windows.Automation.ControlType]::Button)
         $buttons=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,$isButton)
         $changed=@($buttons | ForEach-Object {$_.Current.Name} | Where-Object {$_.StartsWith('Jump to Insert p.')})
+        Write-Output ($changed -join '|')
         if (($changed -join '|') -ne ($expected -join '|')) {throw "Unexpected replacement sheets for $from to $to. Found $changed. Expected $expected."}
         Write-Output "Verified $($changed.Count) replacement sheets for $from to $to."
     } else {

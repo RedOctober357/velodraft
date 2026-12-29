@@ -115,9 +115,24 @@ def worker(name):
             editor("Later", window, version)
         editor("Save", window)
         desktop.choose(owner, root / "Workshop.pdf")
-        paper, = desktop.until(lambda: list(root.glob("*.pdf")))
-        keep[paper] = paper.read_bytes()
-        assert keep[paper].startswith(b"%PDF-")
+        # The file dialog can close before the export finishes writing.
+        # Only pin the original bytes once the editor has closed a complete PDF.
+        def saved_packet():
+            papers = list(root.glob("*.pdf"))
+            if not papers:
+                return None
+            paper, = papers
+            try:
+                data = paper.read_bytes()
+            except (PermissionError, FileNotFoundError):
+                return None
+            if data.rstrip().endswith(b"%%EOF"):
+                return paper, data
+            return None
+
+        paper, keep_paper = desktop.until(saved_packet)
+        assert keep_paper.startswith(b"%PDF-")
+        keep[paper] = keep_paper
         editor("Remember", window)
         if startup:
             desktop.close()

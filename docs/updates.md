@@ -42,6 +42,8 @@ Save the bike. On the startup offer, choose **Download & verify** then **Install
 
 **Components → Fork → Fork arch** starts on **Auto**. Existing FOX 32 SC and TC drawings keep their reverse arch. Set **Rear** for a custom reverse-arch fork, or **Front** for an arch ahead of the lowers. Rigid and inverted forks have no lower arch. On frames without a BB, Fit and the rider sheet now use seated ground reach.
 
+**Printed a packet before updating?** Open **Print packet → Reprint changes → On this PC** with the same bike and saved packet. For example, upgrading Pine Ridge 29 from 1.4.2 marks Frame dimensions, Build specification and Rider position for replacement. The cover and bench checklist accompany them. Your list depends on the bike and the version used to print it.
+
 Existing Strato offsets stay put when you open the file. Check **BB to shoulder** before changing the shell. With **Follow BB OD** enabled, the next change to outside diameter replaces the saved F using a fixed 38.1 mm reference. If you already included an allowance in X or need a special position, disable tracking first. Confirm both B ends and refresh the affected shop sheets.
 
 [Start a kids’ bike, inspect a yoke or compare cut lists](starters-and-workshop.md) · [Release checks](reviews/1.5.0.md)
