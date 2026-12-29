@@ -1,6 +1,7 @@
 //! Supplier dimensions and measured local references are starting points.
 //! A catalog choice must never sign off the builder's fit or copy a different
 //! project, and changing one end must not erase measurements at the other end.
+pub(crate) mod bb_offset;
 pub(crate) mod sidewinder;
 use crate::{project, setups, storage};
 use serde_json::{Value, json};
@@ -207,16 +208,18 @@ fn joint(row: &Value, id: &str, yoke: bool) -> Value {
         "draft":true,"name":format!("{} {}", row["brand"].as_str().unwrap_or(""),row["title"].as_str().unwrap_or(""))})
 }
 
-fn yoke_patch(row: &Value, joints: &mut Vec<Value>, both: bool) -> Value {
+fn yoke_patch(row: &Value, joints: &mut Vec<Value>, both: bool, shell_od: f64) -> Value {
     if row.is_null() {
-        return json!({"g":{"yoke":false,"yokeDs":false,"yokeSplit":false}});
+        return json!({"g":{"yoke":false,"yokeDs":false,"yokeSplit":false,"yokeFollowBb":false,"yokeReferenceOd":0}});
     }
     let single = row["single"] == true && !both;
-    let mut g = json!({"yoke":true,"yokeDs":single,"yokeSplit":false});
+    let reference = n(row, "bbReferenceOd", 0.);
+    let mut g = json!({"yoke":true,"yokeDs":single,"yokeSplit":false,
+        "yokeFollowBb":reference>0.,"yokeReferenceOd":reference});
     if row["length"].is_number() && row["width"].is_number() {
         // Catalog X is independent of shell placement F. Initialize both only
         // on selection. Opening a saved design never reapplies these defaults.
-        let offset = n(row, "bbOffset", 0.);
+        let offset = if reference > 0. { bb_offset::for_shell(shell_od, reference) } else { 0. };
         let run = n(row, "length", 0.) + offset;
         project::merge(
             &mut g,
@@ -574,7 +577,7 @@ pub fn select(doc: &Value, opt: &Value) -> Result<Value, String> {
         .unwrap_or_default();
     joints.retain(|j| j["end"] == if yoke { "A" } else { "B" });
     let mut patch = if yoke {
-        let mut patch = yoke_patch(row, &mut joints, both);
+        let mut patch = yoke_patch(row, &mut joints, both, n(&doc["design"]["tubes"]["bb"], "h", 0.));
         if row["sidewinder"] == true {
             sidewinder::register(doc, row, &mut patch["g"])?;
         }

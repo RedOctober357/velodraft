@@ -190,6 +190,9 @@ pub fn validate(d: &Design) -> Result<(), String> {
             return Err("Check stay joint dimensions, part name, elevation and splay.".into());
         }
     }
+    if !(0.0..=500.0).contains(&g.yoke_reference_od) {
+        return Err("Use a yoke reference OD between 0 and 500 mm.".into());
+    }
     if g.yoke_offset.abs() > 1000.
         || g.left_yoke_offset.abs() > 1000.
         || g.yoke_pitch.abs() > 180.

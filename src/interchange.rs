@@ -223,6 +223,8 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
         g.ss_drop=n(&format!("Seat stay junction{attach}"),45.);
         g.yoke=src.idx("Chain stay trad wish yoke")==2;
         g.yoke_ds=false;
+        g.yoke_follow_bb=g.yoke&&matches!(src.get("Yoke type"),"STRATO_MTB"|"STRATO_GRAVEL");
+        if g.yoke_follow_bb{g.yoke_reference_od=crate::rear_parts::bb_offset::STRATO_OD;}
         g.yoke_offset=if g.yoke{n("yoke to BB",0.)}else{0.};
         g.yoke_length=n("CHAINSTAY_X",110.)+g.yoke_offset;
         g.yoke_width=n("CHAINSTAY_Z",48.);

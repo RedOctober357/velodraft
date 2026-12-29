@@ -138,12 +138,13 @@ export function dsoPair(d:Design){
  for(const k of fitKeys)g=setBody(g,k,dsoPoint(k))
  return {...d,g,hoods:fitKeys.map(k=>hoodSeed(g,k)),stayJoints:d.stayJoints?.filter(j=>j.end==='B')}
 }
+export const offsetForShell=(od:number,ref:number)=>Math.round((od-ref)*.5e10)/1e10
 export function stratoYoke(doc:Doc,d:Design,mtb:boolean){
  const current=installedPart(doc,'yoke')
  const shell=current?.id.startsWith('strato-')&&current.shell?current.shell:d.g.bbStandard
  const row=builtin.yoke.find(p=>p.id==='strato-'+(mtb?'mtb':'gravel')+'-'+(shell.includes('T47')?'t47':'bsa'))!
- const f=row.bbOffset??0
- const g={...d.g,yoke:true,yokeDs:false,yokeSplit:false,yokeFixed:false,leftYokeFixed:false,yokePitch:0,leftYokePitch:0,yokeLength:row.length!+f,yokeOffset:f,yokeRise:0,yokeWidth:row.width!,leftYokeOffset:0}
+ const f=offsetForShell(d.tubes.bb.h,row.bbReferenceOd!)
+ const g={...d.g,yoke:true,yokeDs:false,yokeSplit:false,yokeFollowBb:true,yokeReferenceOd:row.bbReferenceOd!,yokeFixed:false,leftYokeFixed:false,yokePitch:0,leftYokePitch:0,yokeLength:row.length!+f,yokeOffset:f,yokeRise:0,yokeWidth:row.width!,leftYokeOffset:0}
  const j={...interfaceSeed(doc,'cs','B','plug'),name:mtb?'Strato MTB':'Strato Gravel',datum:'part' as const}
  return setHardware({...d,g},'cs','B',true,j)
 }

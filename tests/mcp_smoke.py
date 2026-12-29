@@ -268,8 +268,12 @@ async def run(exe, release_only=False):
                 assert (await call('get_design',group='hardware'))['hardware']['choices']['insert']=='DR4137/DR4027'
                 await call('patch_design',patch={'framePart':dict(slot='insert',id='DR4145/DR4146',keep='frame')})
                 assert (await call('get_design',group='g'))['g']['sliderTravel']==4
-                assert next(y for y in yokes if y['id']=='strato-mtb-t47')['bbOffset']==6.35
+                assert next(y for y in yokes if y['id']=='strato-mtb-t47')['bbReferenceOd']==38.1
                 await call('patch_design',patch={'framePart':dict(slot='yoke',id='strato-mtb-t47')})
+                assert (await call('get_design',group='g'))['g']['yokeOffset']==0.95
+                await call('patch_design',patch={'choices':{'shell':'t4773'}})
+                assert (await call('get_design',group='g'))['g']['yokeOffset']==6.35
+                await call('patch_design',patch={'choices':{'shell':'bsa73'}})
                 for offset in [6.35, 0, -2.5, 6.35]:
                     before_yoke=(await call('get_design',group='g'))['g']
                     offset_patch={'g':{'yokeOffset':offset}}

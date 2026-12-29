@@ -42,7 +42,7 @@ export function extent(ctx:Scene,opt:FrameOptions){
       points.push(off(p[key],-r,-r),off(p[key],r,r))
     }
     points.push(p.trail,p.steerTop,p.barEnd,off(p.hands,55,20),off(p.saddle,g.saddleLength*.55,26),off(p.saddle,-g.saddleLength*.55,26))
-    points.push(pt(0,-g.crank-20))
+    if(g.bbPresent)points.push(pt(0,-g.crank-20))
  }
  if(opt.view==='rider')points.push(off(p.head,130,145),off(p.hip,-75,50))
  if(opt.markup)for(const mark of doc.drawing.marks){
@@ -134,6 +134,10 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
    else strokes([p.bar,p.hands,p.barEnd],.61,edge)
    ring(p.bar,g.barClamp/2,.27,edge,C.paper)
    ring(p.hands,13,.25,edge)
+   if(!g.bbPresent&&g.footrestWidth>0){
+    const x=g.footrestLength/2,y=-g.footrestDepth
+    strokes([pt(-x,0),pt(-x,y),pt(x,y),pt(x,0)],.35,edge,[],true)
+   }
    if(g.bbPresent){
     q.layer='DRIVE'
     ring(p.bb,m.ringRadius,.22,soft)
@@ -402,12 +406,12 @@ export function fullArt(ctx:Scene,opt:FrameOptions){
 export function fullFrame(ctx:PrintCtx,opt:FrameOptions){
  const {raw}=fullArt(ctx,opt)
  const extra=opt.grid?'  /  100 mm grid':''
- return tile(raw,ctx,raw.name,`Drive side  /  +X forward  /  +Y up  /  BB origin${extra}  /  Verify both axes and joint locations before use.`)
+ return tile(raw,ctx,raw.name,`Drive side  /  +X forward  /  +Y up  /  ${ctx.doc.design.g.bbPresent?'BB origin':'Frame datum'}${extra}  /  Verify both axes and joint locations before use.`)
 }
 export function designReport(ctx:PrintCtx,opt:FrameOptions){
  const {s,doc}=ctx,{g}=doc.design,{p,m}=s
  const q=newSheet(ctx,'Frame dimensions',true),l=pageMargin(ctx),r=q.w-l,w=r-l
- const y=head(q,ctx,frameNames[opt.view],'Drive side   /   Bottom bracket origin   /   Dimensions in mm and degrees   /   Verify scale from the full-size sheets.','Design reference')
+ const y=head(q,ctx,frameNames[opt.view],`Drive side   /   ${g.bbPresent?'Bottom bracket origin':'Frame datum'}   /   Dimensions in mm and degrees   /   Verify scale from the full-size sheets.`,'Design reference')
  const panel=w*.245,drawW=w-panel-6,start=r-panel
  const low=q.h-l-39,art={x:l,y,w:drawW,h:low-y-3}
  q.box(art.x,art.y,art.w,art.h,.2,C.soft)
@@ -417,7 +421,7 @@ export function designReport(ctx:PrintCtx,opt:FrameOptions){
     ['Reach',m.reach],['Stack',m.stack],['Head tube',m.headLength],['Head angle',m.headAngle,'°'],['Seat tube C–T',m.seatCT],['Seat angle',m.seatAngle,'°'],['Effective top',m.topLength],['Standover',m.standover]
   ]],
   ['Axles & steering',[
-    ['Wheelbase',m.wheelbase],['Front-center',m.frontCenter],['Chainstay',m.chainstay],['BB drop',m.drop],['BB height',m.bbHeight],['Trail',m.trail],['Fork A–C',m.forkAC],['Fork offset',g.rake]
+    ['Wheelbase',m.wheelbase],['Front-center',m.frontCenter],['Chainstay',m.chainstay],[g.bbPresent?'BB drop':'Datum drop',m.drop],[g.bbPresent?'BB height':'Datum height',m.bbHeight],['Trail',m.trail],['Fork A–C',m.forkAC],['Fork offset',g.rake]
   ]]
  ] as const
  const step=art.h/18
@@ -436,9 +440,9 @@ export function designReport(ctx:PrintCtx,opt:FrameOptions){
   ['Front tire',`${compact(g.frontTire)}–${compact(g.frontBsd)}`,`OD ${compact(g.frontDia)}`],
   ['Rear tire',`${compact(g.rearTire)}–${compact(g.rearBsd)}`,`OD ${compact(g.rearDia)}`],
   ['Hubs · F / R',`${compact(g.frontHub)} / ${compact(g.hubWidth)}`,`Axles ${compact(g.frontAxle)} / ${compact(g.rearAxle)}`],
-  ['BB shell',`${g.bbStandard} ${compact(g.bbWidth)}`,`OD ${compact(doc.design.tubes.bb.h)}`],
+  g.bbPresent?['BB shell',`${g.bbStandard} ${compact(g.bbWidth)}`,`OD ${compact(doc.design.tubes.bb.h)}`]:['Footrest',g.footrestWidth?`${compact(g.footrestWidth)} × ${compact(g.footrestLength)}`:'Off','Layout only'],
   ['Travel / sag',g.forkType==='suspension'?`${compact(g.travel)} / ${compact(g.sag)}`:'Rigid',`Stack ${compact(g.lowerStack)} + ${compact(g.upperStack)}`],
-  ['Chainline',fmt(g.chainLine),`Q ${compact(g.qFactor)}`]
+  g.bbPresent?['Chainline',fmt(g.chainLine),`Q ${compact(g.qFactor)}`]:['Saddle',fmt(s.p.saddle.y+m.bbHeight),'Above ground']
  ]
  cols.forEach(([title,value,desc],i)=>{
   const dx=w/cols.length,x=l+i*dx

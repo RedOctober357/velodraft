@@ -5,7 +5,7 @@ import {NumberKey,G} from './types'
 import {Section,Select,Segment,Hint,Num,Stat,Switch,Button,IconButton,fieldPairs,frontMethods,NumberBox} from './Controls'
 import {compact} from './math'
 export function Geometry(){
- const {doc,g,m,go,geo,prefs,patch,inspect,setTopic,setId,setModal}=useV()
+ const {doc,g,m,s,go,geo,prefs,patch,inspect,setTopic,setId,setModal}=useV()
  const locked=!!doc.setups?.locked
  return <>
   {locked&&<Hint>Frame locked. Change wheels, fork or sag to see the new riding geometry. Unlock above the drawing to edit tubing.</Hint>}
@@ -33,12 +33,24 @@ export function Geometry(){
    {g.rearMode==='gap'&&<Hint>The smaller of these gaps sets the chainstay length. Check the stays separately.</Hint>}
    </div></fieldset>
   </Section>
-  <Section name="Bottom bracket">
+  <Section name={g.bbPresent?'Bottom bracket':'Footrest & datum'}>
    <fieldset className="solidLock" disabled={locked}><div className="sectionbody">
+    {!g.bbPresent?<><Segment value={g.bbMode} onChange={bbMode=>geo({bbMode})} options={[['drop','Drop'],['height','Height']]} label="Frame datum"/>
+     {g.bbMode==='drop'?<Num k="drop" label="Drop from axle"/>:<NumberBox label="Datum height" convert={prefs.unit} v={m.bbHeight} set={bbHeight=>geo({bbMode:'height',bbHeight})}/>}
+     <Num k="footrestWidth" label="Footrest width" min={0} max={500}/>
+     {g.footrestWidth>0&&<>
+      <Num k="footrestLength" label="Length" min={1} max={500}/>
+      <Num k="footrestDepth" label="Depth" min={1} max={100}/>
+      <Stat label="Ground clearance" n={m.footrestClearance} warn={m.footrestClearance<=0}/>
+      <Stat label="Rear tire gap" n={m.rearFootrestGap} warn={m.rearFootrestGap<g.minGap}/>
+     </>}
+     <Stat label="Saddle above ground" n={s.p.saddle.y+m.bbHeight}/>
+     <Hint>Width zero hides the platform. The top face is centered at the frame origin. Check the joints and mounts separately.</Hint></>:<>
     <Segment value={g.bbMode} onChange={bbMode=>geo({bbMode})} options={[['drop','Drop'],['height','Height'],['pedal','Pedal']]} label="Bottom bracket reference"/>
     {g.bbMode==='drop'?<Num k="drop" label="BB drop"/>:g.bbMode==='height'?<Num k="bbHeight" label="BB height"/>:<Num k="pedalHeight" label="Pedal axis height"/>}
     <Num k="bbWidth" label="Shell width"/>
     <Stat label={g.bbMode==='height'?'BB drop':'BB height'} n={g.bbMode==='height'?m.drop:m.bbHeight}/>
+    </>}
    </div></fieldset>
   </Section>
   <Section name="Fork & steering">

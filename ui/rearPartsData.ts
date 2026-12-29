@@ -14,7 +14,7 @@ export type RearPart={
  kind?:string,cs?:number[],ss?:number[],body?:number[],axle?:number,pitch?:number,hanger?:string,brake?:string,
  csOD?:number,ssOD?:number,width?:number,travel?:number,lift?:number,slot?:number,grams?:number,inserts?:string,
  length?:number,single?:boolean,tube?:number,wall?:number,shell?:string,shellOD?:number,shellWidth?:number,plug?:number,
- depth?:number,bore?:number,file?:Part,sidewinder?:boolean,rise?:number,bbOffset?:number
+ depth?:number,bore?:number,file?:Part,sidewinder?:boolean,rise?:number,bbReferenceOd?:number
 }
 export type LocalRear=Record<Slot,RearPart[]>
 export const builtin:LocalRear=catalog
@@ -53,7 +53,7 @@ export const nameOf=(r:RearPart)=>[r.brand==='Installed'||r.brand==='Options'?''
 function importedYoke(id:string):RearPart|undefined{
  if(!/^strato-(mtb|gravel)-imported$/.test(id))return
  const row=builtin.yoke.find(p=>p.id===id.replace('-imported','-bsa'))!
- return {...row,id,title:row.title.replace('BSA','imported'),bbOffset:undefined,shell:undefined}
+ return {...row,id,title:row.title.replace('BSA','imported'),shell:undefined}
 }
 export function installedPart(doc:Doc,slot:Slot):RearPart|undefined{
  const id=identity(doc,slot),local=doc.hardware.localParts?.[slot]

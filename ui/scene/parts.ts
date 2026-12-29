@@ -516,12 +516,12 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
     const at=(x:number,y:number,w:number)=>move(mount.at(x,y,w))
     shell.cylinder(at(0,0,0),at(0,0,7),16,color.dark,20)
     for(let i=0;i<7;i++)shell.cylinder(at(0,0,12+6*i),at(0,0,12.7+6*i),15.5,color.band,22)
-    if(g.brakes!=='none'){
+    if(g.brakes==='rim'||g.brakes==='disc'&&(sign>0?g.rearRotor:g.frontRotor)>0){
        shell.cylinder(at(0,0,-14),at(0,0,-3),14,color.dark,16)
        shell.cylinder(at(0,0,-9),at(35,-12,-8),10,color.dark,12,8)
        pipe(shell,[[at(33,-12,-10),4.5],[at(40,-15,6),4.5],[at(33,-13,30),4],[at(33,-15,46),4.5]],color.band,10)
     }
-    const shift=sign>0&&drive&&g.drive==='derailleur',post=sign<0&&g.postType==='dropper'
+    const shift=sign>0&&drive&&g.bbPresent&&g.drive==='derailleur',post=sign<0&&g.postType==='dropper'
     if(shift||post){
        shell.cylinder(at(0,0,-18),at(5,-25,0),5,color.dark,10)
        if(shift&&g.shiftControl==='wireless'){

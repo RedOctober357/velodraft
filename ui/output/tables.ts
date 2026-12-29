@@ -116,9 +116,12 @@ export function tableData(b:Batch,name:TableName):DataTable{
       !f.enabled?'':r.holds.length?'Hold':r.wrapIssue||'Band available']
  }))
  if(name==='geometry')return table(['Dimension','Value','Unit'],[
-  ...dimensions.filter(([key])=>(key!=='bbTireGap'||g.bbPresent)&&(key!=='frontGap'||g.downPresent)&&Number.isFinite(s.m[key])&&!(key.endsWith('Gap')&&s.m[key]===999)).map(([key,title,unit])=>[title,s.m[key],unit??'mm']),
+  ...dimensions.filter(([key])=>(key!=='bbTireGap'||g.bbPresent)&&(key!=='frontGap'||g.downPresent)&&Number.isFinite(s.m[key])&&!(key.endsWith('Gap')&&s.m[key]===999)).map(([key,title,unit])=>[g.bbPresent?title:title.replace(/^BB /,'Datum '),s.m[key],unit??'mm']),
   ...s.motion?[['Shock eye',s.m.shockEye,'mm'],['Shock stroke',s.m.shockStroke,'mm'],['Rear wheel travel',s.m.rearTravel,'mm'],['Wheel travel at shock sag',s.m.rearSag,'mm'],['Mean leverage',s.m.averageLeverage,'ratio'],['Progression',s.m.progression,'%']]:[],
-  ['Fork offset',g.rake,'mm'],[s.motion?'Fork sag':'Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],['BB width',g.bbWidth,'mm'],['Chainline'+(g.ring2||g.ring3?g.chainlineMid?' to midpoint':' to outer ring':''),g.chainLine,'mm']
+  ['Fork offset',g.rake,'mm'],[s.motion?'Fork sag':'Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],
+  ...g.bbPresent?[['BB width',g.bbWidth,'mm'],['Chainline'+(g.ring2||g.ring3?g.chainlineMid?' to midpoint':' to outer ring':''),g.chainLine,'mm']]:[
+    ['Saddle above ground',s.p.saddle.y+s.m.bbHeight,'mm'],...g.footrestWidth?[['Footrest width',g.footrestWidth,'mm'],['Footrest length',g.footrestLength,'mm'],['Footrest depth',g.footrestDepth,'mm']]:[]
+  ]
  ])
  if(name==='points'){
   const xyz=(key:string,p:{x:number,y:number,z:number})=>[key,p.x,p.y,p.z]

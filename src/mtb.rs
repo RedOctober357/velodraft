@@ -3,7 +3,7 @@
 use crate::{model::{Design,Solved},math::*,form::rotate};
 fn drive_checks(d:&Design,out:&mut Solved){
     let g=&d.g;
-    let geared=g.drive=="derailleur";
+    let geared=g.bb_present&&g.drive=="derailleur";
     let full=matches!(g.derailleur.as_str(),"Eagle Transmission"|"DH Transmission"|"XPLR Full Mount");
     if geared{
         if full&&g.hanger!="full"{
@@ -77,13 +77,13 @@ pub fn evaluate(d:&Design,out:&mut Solved){
     let eagle=g.derailleur=="Eagle Transmission";
     let dh=g.derailleur=="DH Transmission";
     drive_checks(d,out);
-    if eagle&&g.drive=="derailleur"{
+    if g.bb_present&&eagle&&g.drive=="derailleur"{
         if out.m["chainstay"]<425.{out.warn("cs","Rear center is below the 425 mm Eagle Transmission MTB design reference. Verify the exact drivetrain.")}
         if !(52.0..=55.0).contains(&g.chain_line)||(old==142.&&g.chain_line!=52.)||(old==157.&&g.chain_line!=55.){
             out.warn("parts","Review the T-Type MTB chainline for this rear hub width. Check the actual chainring and spindle combination.")
         }
     }
-    if dh&&g.drive=="derailleur"&&(g.chain_line!=56.5||![148.,157.].contains(&old)){
+    if g.bb_present&&dh&&g.drive=="derailleur"&&(g.chain_line!=56.5||![148.,157.].contains(&old)){
         out.warn("parts","Check DH Transmission chainline and hub width against the current frame drawing.")
     }
     if g.fork_bsd>0.&&g.front_bsd>0.&&g.fork_bsd!=g.front_bsd{
@@ -113,6 +113,7 @@ pub fn evaluate(d:&Design,out:&mut Solved){
             out.error("fork",format!("Front rotor outside the selected fork range of {}–{} mm.",g.fork_min_brake,g.fork_max_brake))
         }
         for (end,dia,base,mount) in [("front",g.front_rotor,g.front_native_rotor,&g.front_brake_mount),("rear",g.rear_rotor,g.rear_native_rotor,&g.rear_brake_mount)]{
+            if dia<=0.{ continue }
             let rise=(dia-base)/2.;
             out.set(&format!("{end}RotorRise"),rise);
             if mount=="Post mount"&&rise<0.{out.warn("parts",format!("The {end} rotor is smaller than its native post mount."))}

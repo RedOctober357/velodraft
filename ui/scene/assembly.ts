@@ -82,6 +82,17 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
  }
  if(badgeFocus)return {parts:shell.parts(),invalid,ids}
  if(!nose){
+   if(!g.bbPresent&&g.footrestWidth>0){
+     shell.part('Frame / Footrest envelope')
+     const x=g.footrestLength/2,w=g.footrestWidth/2,h=g.footrestDepth,r=Math.min(x/3,h/3,4)
+     const edge=(z:number)=>[pt(-x+r,-h,z),pt(x-r,-h,z),pt(x,-h+r,z),pt(x,-r,z),pt(x-r,0,z),pt(-x+r,0,z),pt(-x,-r,z),pt(-x,-h+r,z)]
+     const a=edge(-w),b=edge(w)
+     shell.join(a,b,i=>i===4?color.band:k.accent)
+     for(let i=1;i<a.length-1;i++){
+       shell.tri(k.accent,a[0],a[i+1],a[i])
+       shell.tri(k.accent,b[0],b[i],b[i+1])
+     }
+   }
    const custom=references(shell,scene,opt.reference!==false)
    const frame=s.pose||s.motion?.unloaded,h=doc.design.linkage?.hardware
    if(frame&&h){

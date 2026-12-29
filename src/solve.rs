@@ -268,6 +268,19 @@ pub(crate) fn pass(data:&Design,choices:&serde_json::Value)->Result<Solved,Strin
         out.warn("frame","Edge extensions on bent tubes are measured from their chords. Use centerline offsets for the joint layout.")
     }
     if g.head_profile=="butted"&&2.*(g.head_transition+g.head_flat)>ht_len+0.01{out.warn("ht","The head tube transitions overlap at mid-height.")}
+    if !g.bb_present&&g.footrest_width>0. {
+        // A centered platform crosses the wheel plane. Compare its side
+        // envelope to each tire at this design pose, regardless of tread.
+        for (key,axle,radius) in [("front",front,fr),("rear",rear,rr)] {
+            let dx=(axle.x.abs()-g.footrest_length/2.).max(0.);
+            let dy=axle.y-axle.y.clamp(-g.footrest_depth,0.);
+            let distance=dx.hypot(dy)-radius;
+            out.set(&format!("{key}FootrestGap"),distance);
+            if distance<g.min_gap {out.warn("frame",format!("Check the {key} tire against the footrest. Estimated gap {distance:.1} mm."))}
+        }
+        out.set("footrestClearance",height-g.footrest_depth);
+        if height<=g.footrest_depth {out.error("frame","Footrest reaches the ground at this position.")}
+    }
     if g.bb_present&&height-g.crank-g.pedal_stack<=0.{out.error("parts","Pedal reaches the ground at bottom dead center.")}
     if out.m["postInsertion"]<0.{out.flag("error","parts","post","Seatpost does not reach the seat tube.")}
 

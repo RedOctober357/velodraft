@@ -5,7 +5,7 @@ import {rideScene,named,stored,type RideAction} from './riding'
 import {solveDesign,rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
-import {compact,displayDigits} from './math'
+import {compact,compactU,displayDigits} from './math'
 import {fileKey} from './bench'
 export type Modal='shortcuts'|'recover-bends'|'floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'finishPlan'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'extraTubes'|'accessory'|'bottle'|'derive'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
@@ -142,6 +142,13 @@ export function useStudio(state:Boot,first:Bundle){
    if(local)next={...next,drawing:{...next.drawing,...local}}
    if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.loadout||values.g||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
+   const prior=previous.design,now=next.design,g=now.g
+   if(prior.g.yoke&&g.yoke&&!now.linkage&&prior.tubes.bb.h!==now.tubes.bb.h){
+     const read=(n:number)=>compactU(n,prefs.unit,prefs.unit==='mm'?3:4)
+     const f=(n:number)=>(n>0?'+':'')+read(n)
+     const offsets=f(g.yokeOffset)+(g.yokeSplit&&!g.yokeDs&&g.yokeOffset!==g.leftYokeOffset?' / '+f(g.leftYokeOffset):'')
+     say('BB Ø'+read(now.tubes.bb.h)+' '+prefs.unit+' · Yoke F '+offsets+' '+prefs.unit+' · Check the BB fit.')
+   }
    const applied=values.choices
    if(applied)updatePrefs(prev=>{
       let componentLists=lists(prev)

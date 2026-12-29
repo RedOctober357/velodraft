@@ -396,7 +396,7 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
         .map(|row| row.spec.count as usize)
         .sum::<usize>();
     let guides = s.routes.iter().filter(|row| row.spec.enabled && available(s, g, &row.spec.tube)).count();
-    let tabs = if g.brakes == "disc" { 28. } else { 0. };
+    let tabs = if g.brakes == "disc" && g.rear_rotor>0. { 28. } else { 0. };
     add(
         "fittings",
         "Bosses, guides & tabs",
@@ -599,14 +599,17 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
             },
         );
     }
-    if g.brakes != "none" {
+    if g.brakes != "none" && (g.brakes != "disc" || g.front_rotor > 0. || g.rear_rotor > 0.) {
         let disc = g.brakes == "disc";
+        let single = disc && (g.front_rotor <= 0. || g.rear_rotor <= 0.);
         add(
             "brakes",
-            "Brake set",
+            if single { "Single brake" } else { "Brake set" },
             "Brakes",
             guess(
-                if disc {
+                if single {
+                    if mtb { 310. } else { 292.5 }
+                } else if disc {
                     if mtb {
                         620.
                     } else {
@@ -615,7 +618,7 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
                 } else {
                     455.
                 },
-                "Levers, lines, calipers and hardware",
+                if single { "One lever, line, caliper and hardware" } else { "Levers, lines, calipers and hardware" },
             ),
         );
         if disc {
@@ -681,7 +684,10 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     if d.bags.iter().any(|b|b.enabled) {
         add("bags","Bags",other,guess(bags,"Entered weight per bag or fabric estimate from panels, gusset and reinforcement. Includes both fork bags when paired. Excludes unweighed hardware and contents."))
     }
-    add("extras", "Other components", other, guess(0., "Cages, inserts, tools or other extras"));
+    let extras = if !g.bb_present && g.footrest_width>0. {
+        guess(0., "Enter measured footrest and other extras here. The layout omits their mass.")
+    } else { guess(0., "Cages, inserts, tools or other extras") };
+    add("extras", "Other components", other, extras);
 
     // Keep the same 0.001 g reporting precision as the project summary.
     let report = |n: f64| (n * 1000.).round() / 1000.;

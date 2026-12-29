@@ -297,7 +297,7 @@ function Fork(){
    <Hint>{v.s.motion?'Geometry uses full extension. Sag moves the front and rear together. Set shock sag in Suspension.':'Design sag sets the fork length used to solve the frame. Preview positions below keep the frame fixed.'}</Hint>
    <Segment value={v.sim} onChange={v.setSim} label="Suspension preview" options={[['unloaded','Extended'],['sagged','Design'],['bottomOut','Bottom']]}/>
    <Stat label="Head angle" n={m[v.sim+'HeadAngle']} u="°" d={2}/>
-   <Stat label="BB height" n={m[v.sim+'BbHeight']}/>
+   <Stat label={g.bbPresent?"BB height":"Datum height"} n={m[v.sim+'BbHeight']}/>
    <Stat label="Trail" n={m[v.sim+'Trail']}/>
    <Button icon={Activity} onClick={()=>{if(v.s.motion){v.go('Suspension');v.setSub('suspension-curves')}else v.setModal('sag')}}>Compare travel positions</Button>
   </Section>}
@@ -390,6 +390,11 @@ function Shifting(){
 }
 function Drivetrain(){
  const v=useV(),{g,m,geo}=v,multi=g.drive==='derailleur'
+ if(!g.bbPresent)return <Section name="No drivetrain">
+   <Hint>This layout has no bottom bracket. The pedals, cranks and chain are omitted from the bike and parts list.</Hint>
+   <Button onClick={()=>v.inspect('Geometry')}>Frame layout & footrest</Button>
+   <Jump part="Brakes">Brake setup</Jump>
+ </Section>
  const change=(drive:string)=>{
    if(drive==='derailleur'){v.patch({choices:{gearing:'eagle'}});return}
    geo({drive,derailleur:'None',mechModel:'',shiftControl:'none',gearCount:1,bigCog:g.sprocket,smallCog:g.sprocket,chainPitch:drive==='belt'?11:12.7,driveWidth:drive==='belt'?11:6.6,cassette:String(g.sprocket),freehub:drive==='belt'?'Belt':'HG'})
@@ -476,12 +481,15 @@ function Brakes(){
      </>}
    </Section>
    {g.brakes==='disc'&&(['front','rear'] as const).map(side=><Section name={side==='front'?'Front brake':'Rear brake'} key={side}>
+     <Switch label={side==='front'?'Fit front brake':'Fit rear brake'} value={g[`${side}Rotor`]>0} set={on=>geo({[side+'Rotor']:on?(g[`${side}NativeRotor`]||140):0})}/>
+     {g[`${side}Rotor`]>0&&<>
      <Num k={`${side}Rotor`} label="Rotor size" min={1}/>
      <Quick k={`${side}Rotor`} values={[140,160,180,183,200,203,220,223]}/>
      <ListSetting k={`${side}BrakeMount`} label="Caliper mount" options={['Post mount','Flat mount','IS','Direct','Other']}/>
      <Num k={`${side}NativeRotor`} label="Native rotor" min={0}/>
      <Stat label="Radial change" n={m[side+'RotorRise']} warn={m[side+'RotorRise']<0}/>
      <Select label="Rotor mount" value={g[`${side}RotorMount`]} options={['6-bolt','Center Lock','4-bolt']} set={n=>geo({[side+'RotorMount']:n,[side+'RotorBolts']:n==='6-bolt'?6:n==='4-bolt'?4:0})}/>
+     </>}
      {side==='front'?<><PartWarnings areas={['fork']}/><Jump part="Fork">Review fork limits</Jump></>:<Jump part="Dropouts">Rear interface</Jump>}
    </Section>)}
  </>

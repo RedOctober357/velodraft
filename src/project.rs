@@ -101,6 +101,11 @@ pub fn new_bike(args:&Value)->Result<Value,String>{
     merge(&mut doc["design"]["tubes"],&bike["tubes"]);
     merge(&mut doc["design"],&standard_patch(&choices)?);
     doc["style"]["frame"]=bike["color"].clone();doc["style"]["fork"]=bike["color"].clone();
+    if let Some(note)=bike["designNote"].as_str(){
+        doc["notes"]=json!(note);
+        doc["style"]["decalSize"]=json!(14.);
+        doc["style"]["stripeWidth"]=json!(5.);
+    }
     doc["hardware"]=json!({"bike":id,"choices":choices});
     if let Some(layout)=args.get("layout").filter(|v|!v.is_null()&&v.as_str()!=Some("hardtail")){
         merge(&mut doc["design"]["g"],&json!({"rearMode":"horizontal","chainX":455.0,"bbMode":"drop","drop":12.0,"seatAngle":77.0}));
@@ -151,6 +156,9 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if !raw["design"]["g"].is_object()|| !raw["design"]["tubes"].is_object(){return Err("The project is missing its frame data.".into())}
     let mut doc=new_doc("Untitled",&Design::default());
     merge(&mut doc,&raw);
+    // Older projects keep their actual placement, including hand-edited offsets.
+    // The preference takes effect only on the next shell edit.
+    crate::rear_parts::bb_offset::initialize(&raw,&mut doc);
     crate::rear_parts::sidewinder::sync(&mut doc);
     // Upgrade earlier v11 setup snapshots alongside the active bike.
     if let Some(rows)=doc.get_mut("setups").and_then(|bag|bag.get_mut("saved")).and_then(Value::as_array_mut){
@@ -473,6 +481,7 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
         base["g"]["bottleSt"]=json!(false);
     }
     merge(&mut doc["design"],&base);
+    crate::rear_parts::bb_offset::on_shell_edit(previous,&mut doc,patch)?;
     crate::rear_parts::sidewinder::change_sides(previous,&mut doc)?;
     crate::connections::recheck(previous,&mut doc,patch);
     crate::fork::sync(&mut doc,patch)?;

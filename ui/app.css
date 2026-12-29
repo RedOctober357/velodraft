@@ -223,6 +223,8 @@ textarea.field{height:auto;resize:vertical;line-height:1.55}
 .previewCheck.warning{color:var(--error);background:#fff1dd}
 .newChecks{padding:14px 24px;background:var(--base);min-height:67px;max-height:120px;overflow:auto;border-top:1px solid var(--soft)}
 .newChecks p{font-size:12px}
+.newChecks .starterNote{line-height:1.55;margin:0;color:var(--muted)}
+.starterNote + *{margin-top:7px}
 .newInputs,.compareRight,.compareLeft{display:flex;flex-direction:column;gap:14px;padding:19px 22px 24px;overflow-y:auto;scrollbar-width:thin;min-width:0}
 .configfields{display:flex;flex-direction:column;gap:11px}
 .newInputs>.segments{position:sticky;top:-14px;z-index:1;box-shadow:0 -5px 0 5px white}
