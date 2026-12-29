@@ -56,8 +56,9 @@ export function fitSketch(scene:Scene,d:Plan,origin:Station,width:number,height:
    line(bb,foot,1.4,C.dark)
    if(showFeet){
      line(bb,pedal(bb,theta+180,n),.48,C.muted,[1.4,1.2])
-     const heel=bb===d.cap?o.frontHeel:155,toe=bb===d.cap?85:o.backToe
-     line(add(foot,pt(-heel,14)),add(foot,pt(toe,14)),1.1,metal)
+     const heel=bb===d.cap?o.frontHeel:Math.max(0,o.stoker.shoeLength-o.stoker.cleat)
+     const toe=bb===d.cap?o.captain.cleat:o.backToe
+     line(add(foot,pt(-heel,g.pedalStack)),add(foot,pt(toe,g.pedalStack)),1.1,metal)
    }
    ring(foot,16,C.ink,.4,C.paper)
    ring(bb,31,tone,.6,C.paper);ring(bb,15,tone,.3,tone)
@@ -109,8 +110,18 @@ export function tandemCsv(plan:Plan,origin:Station,fixture:Rig){
   rows.push(['Point',a.code,a.name,q.x,q.y,w.x,w.y,'','',''])
  }
  for(const t of plan.members)rows.push(['Reference span',t.code,t.name,'','','','',t.length,'mm','Centerline only'])
- for(const r of fixture.rows)rows.push(['Jig',r.code,r.title,'','','','',r.read,r.unit,r.warning])
- for(const [label,value,unit] of [['Timing links',plan.chain.links,'links'],['Nominal centers',plan.chain.center,'mm'],['Required horizontal change',plan.chain.dx,'mm'],['Minimum horizontal shoe gap',plan.footGap,'mm'],['Rear tire to seat tube',plan.tireGap,'mm'],['Wheelbase',plan.wheelbase,'mm']] as const){
+ for(const r of fixture.rows){
+   const convention='Positive '+r.positive.toLowerCase()+', negative '+r.negative.toLowerCase()
+   rows.push(['Jig',r.code,r.title,'','','','',r.read,r.unit,[r.warning,convention].filter(Boolean).join(' · ')])
+ }
+ for(const [label,value,unit] of [
+   ['BB spacing X',plan.o.span,'mm'],['Stoker BB rise',plan.o.rise,'mm'],['Actual BB centers',plan.chain.center,'mm'],
+   ['Timing rings · '+plan.o.timing,plan.o.teeth,'teeth'],['Timing pitch',plan.chain.pitch,'mm'],['Timing links',plan.chain.links,'links'],
+   ['Nominal centers',plan.chain.target,'mm'],['Required horizontal change',plan.chain.dx,'mm'],['Take-up each way',plan.o.takeup,'mm'],
+   ['Captain crank',plan.o.frontCrank,'mm'],['Stoker crank',plan.o.backCrank,'mm'],['Crank phase',plan.o.phase,'deg'],
+   ['Minimum horizontal shoe gap',plan.footGap,'mm'],['Stoker stem to rail area',plan.postRoom,'mm'],
+   ['Rear tire to seat tube',plan.tireGap,'mm'],['Wheelbase',plan.wheelbase,'mm']
+ ] as const){
    rows.push(['Layout','',label,'','','','',value,unit,''])
  }
  for(const n of [...plan.problems,...plan.notes,...fixture.warnings])rows.push(['Review','',n,'','','','','','',''])

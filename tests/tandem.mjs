@@ -19,7 +19,7 @@ const file=async name=>{
 }
 try{
  await build({stdin:{contents:"export * from './ui/tandem/geometry';export * from './ui/tandem/drawing';export * from './ui/jig'",resolveDir:process.cwd()},platform:'node',target:'node22',bundle:true,format:'esm',outfile:dir+'/tools.mjs'})
- const {settings,tandem,rig,relative,defaultJig,fixtureOptions,tandemSheets}=await import('../'+dir+'/tools.mjs')
+ const {settings,tandem,rig,relative,defaultJig,fixtureOptions,tandemSheets,tandemCsv}=await import('../'+dir+'/tools.mjs')
  const doc=await call('new',{name:'Ridge Tandem',bike:'trail'})
  const s=await call('solve',{design:doc.design}),scene={doc,s}
  const o=settings(scene)
@@ -64,6 +64,44 @@ try{
  const main=tandem(scene,o)
  near(main.drive.length,s.m.chainLength)
  near(main.riders.captain.legReserve,s.m.legReserve)
+ near(main.postRoom,s.m.postShown-o.stemStation)
+ near(o.backToe,doc.design.g.cleat)
+ const lowStoker=tandem(scene,{...o,backSeat:60,backHeight:o.backTube+doc.design.g.saddleDepth+.5})
+ assert.ok(lowStoker.problems.some(t=>t.includes('seat tube reaches')))
+ const strike=tandem(scene,{...o,stemStation:s.m.postShown+.25})
+ near(strike.postRoom,-.25)
+ assert.ok(strike.problems.some(t=>t.includes('stem clamp')))
+ // Profile dimensions, seatpost and saddle references must reproduce the
+ // native one-rider solve, including setback, tilted rails and shell offset.
+ for(const [bike,height,g] of [
+   ['road',805,{saddleRails:true,saddleRailX:36,postSetback:24,saddleShift:30,saddleRefY:11,saddleTilt:8,saddleRailAngle:-3,seatOffset:3,cleat:110}],
+   ['gravel',660,{saddleRails:true,saddleRailX:-40,postSetback:23,seatOffset:-3,saddleRefY:-15,saddleShift:-27,saddleTilt:6,saddleRailAngle:5,cleat:112}],
+   ['trail',750,{saddleRails:false,saddleShift:25,seatOffset:2,rearDia:695,rearBsd:584,frontDia:755,cleat:103}]
+ ]){
+   const original=await call('new',{bike,patch:{g}})
+   const basis={doc:original,s:await call('solve',{design:original.design})}
+   const trial=settings(basis,{frontHeight:height,rise:27.4,rear:485})
+   const result=tandem(basis,trial)
+   const expected=await call('update',{doc:original,patch:{g:{saddleHeight:height}}})
+   const reference=await call('solve',{design:expected.design})
+   for(const k of ['x','y']){
+     near(result.cSeat[k],reference.p.saddle[k])
+     near(result.cPost[k],reference.p.post[k])
+   }
+   near(result.postRoom,reference.m.postShown-trial.stemStation)
+   near(result.rear.y-original.design.g.rearDia/2,-reference.m.bbHeight)
+   near(result.front.y-original.design.g.frontDia/2,-reference.m.bbHeight)
+   near(trial.backToe,g.cleat)
+   near(trial.frontHeel,original.design.g.shoeLength-g.cleat)
+   if(g.saddleRails)near(Math.hypot(result.cSeat.x,result.cSeat.y),height)
+   const set=rig(basis,result,'captain',{jig:defaultJig('creator')})
+   const exported=tandemCsv(result,'captain',set)
+   const value=name=>Number(exported.split('\n').find(r=>r.includes('"'+name+'"')).split(',')[7])
+   near(value('Actual BB centers'),Math.hypot(trial.span,trial.rise),.00051)
+   near(value('Nominal centers'),(result.chain.links-trial.teeth)*12.7/2,.00051)
+   near(value('Stoker stem to rail area'),reference.m.postShown-trial.stemStation,.00051)
+   assert.match(exported,/Positive back, negative forward/)
+ }
  const shifted=settings(scene,{...o,stoker:{...o.stoker,femur:380}})
  const smaller=tandem(scene,shifted)
  near(smaller.riders.captain.legReserve,main.riders.captain.legReserve)
@@ -84,6 +122,13 @@ try{
  await ui.load()
  await tap('Tandem layout')
  await p.locator('.td-plot svg').waitFor()
+ // A percentage-height SVG can hide the entire crank row while the
+ // horizontal overflow checks still pass. Test the clip edge in both axes.
+ const visibleControls=()=>p.locator('.td-motion').evaluate(controls=>{
+    const parent=controls.closest('.td-card'),bounds=parent.getBoundingClientRect(),r=controls.getBoundingClientRect()
+    return r.top>=bounds.top&&r.bottom<=bounds.bottom+1&&r.right<=bounds.right+1&&r.left>=bounds.left&&parent.scrollHeight<=parent.clientHeight+1
+ })
+ assert.ok(await visibleControls())
  await ui.shot('stations')
  await p.getByRole('switch',{name:'Riders',exact:true}).click()
  await tap('Stoker measurements')
@@ -102,6 +147,7 @@ try{
  await p.locator('table[aria-label="Tandem jig"]').scrollIntoViewIfNeeded()
  await ui.shot('second-shell')
  await p.keyboard.press('Control+p')
+ await p.locator('.td-output:focus').waitFor()
  const pdf=await PDFDocument.load(await file('Layout PDF'))
  assert.equal(pdf.getPageCount(),3)
  const csv=String(await file('Station CSV'))
@@ -118,10 +164,25 @@ try{
  await p.setViewportSize({width:1024,height:700})
  await ui.load();await tap('Tandem layout')
  assert.equal(await p.getByLabel('BB spacing X',{exact:true}).inputValue(),'730')
+ await p.getByRole('region',{name:'Tandem layout',exact:true}).waitFor()
+ for(const [width,height] of [[1360,850],[910,695],[1024,700]]){
+   await p.setViewportSize({width,height})
+   await p.waitForFunction(()=>document.fonts.status==='loaded')
+   assert.ok(await visibleControls(),'Controls clipped at '+width)
+ }
+ await ui.shot('compact-controls')
+ assert.equal(await p.locator('.td-main').getByRole('button',{name:'',exact:true}).count(),0)
+ await p.getByRole('switch',{name:'Riders',exact:true}).press('Space')
+ assert.equal(await p.getByRole('switch',{name:'Riders',exact:true}).getAttribute('aria-checked'),'true')
+ await p.getByRole('switch',{name:'Riders',exact:true}).press('Space')
  await tap('Study files')
  await tap('Inches',p.locator('.td-inspector'))
  await enter('Rear center','285 mm')
  assert.equal(await btn('Layout PDF').isDisabled(),true)
+ assert.equal(await btn('Station CSV').isDisabled(),true)
+ assert.match(await p.locator('.td-output [role=status]').innerText(),/rear tire/i)
+ await tap('Review checks')
+ assert.ok(await p.locator('.td-notes').evaluate(e=>e===document.activeElement))
  await tap('Tube spans')
  await ui.shot('small')
  for(const q of ['.td-body','.td-card','.td-row','.td-motion']){

@@ -21,13 +21,15 @@ const save=async act=>{
  for(let i=0;i<130&&!memory.saved;i++)await p.waitForTimeout(40)
  assert.ok(memory.saved);return memory.saved
 }
+let chart=''
 const dump=async()=>{
  const last=memory.exports.length
  await p.locator('.sr-title button').last().click()
  for(let i=0;i<130&&memory.exports.length===last;i++)await p.waitForTimeout(40)
  assert.ok(memory.exports.length>last)
  const files=unzipSync(await readFile(memory.exports.at(-1)))
- assert.match(strFromU8(files['Dimensions.csv']),/Drive chainstay blank/)
+ chart=strFromU8(files['Dimensions.csv'])
+ assert.match(chart,/Drive chainstay blank/)
  return Object.entries(files).filter(([key])=>key.endsWith('.velo')).map(([,b])=>JSON.parse(strFromU8(b)))
 }
 try{
@@ -88,6 +90,63 @@ try{
  await open(await call('new',{bike:'trail',layout:'horst',name:'Trail 145'}))
  assert.ok(await p.locator('.sr-plot polyline').count()>40,'Draw the moving arms and shock')
  await ui.shot('linkage-sizes')
+ // The solver keeps hidden tubes available as construction references.
+ // Their solved endpoints and blanks must never become physical outputs.
+ const step=await call('new',{bike:'trail',name:'Step through',patch:{g:{
+   topPresent:false,frontDia:755,rearDia:695,rearBsd:584,seatMode:'cc',seatLength:405,
+   extMode:'edge',bbMode:'height',bbHeight:305,saddleRails:true,saddleRailX:26,postSetback:14,saddleShift:18
+ }}})
+ step.drawing.tandem={span:731.5,rise:17,phase:32}
+ await open(step)
+ assert.equal(await p.locator('.sr-plot [data-member="tt"]').count(),0)
+ assert.ok(await p.locator('.sr-plot [data-member="dt"]').count()>0)
+ const projected=await dump()
+ assert.ok(projected.length>=3)
+ const base=await call('solve',{design:step.design})
+ for(const doc of projected){
+   const s=await call('solve',{design:doc.design})
+   const n=['XS','S','M','L','XL'].indexOf(doc.name.split(' · ').at(-1))-2
+   assert.ok(Math.abs(s.m.seatCT-base.m.seatCT-25*n)<1e-5)
+   assert.ok(Math.abs(s.m.bbHeight-305)<1e-6)
+   assert.ok(Math.abs(s.m.wheelbase-(s.p.front.x-s.p.rear.x))<1e-5)
+   assert.deepEqual(doc.drawing.tandem,step.drawing.tandem)
+   assert.ok(!doc.drawing.family)
+ }
+ const [header,...rows]=chart.trim().split(/\r?\n/).map(line=>line.split(','))
+ const at=label=>header.indexOf('"'+label+'"')
+ for(const label of ['Top tube blank (mm)','Effective top (mm)','Standover (mm)']){
+   assert.ok(at(label)>=0)
+   assert.ok(rows.every(r=>r[at(label)]===''),label)
+ }
+ assert.ok(rows.some(r=>+r[at('Down tube blank (mm)')]>0))
+ const chartTable=p.getByRole('table',{name:'Size chart'})
+ assert.ok(await chartTable.getByText('—',{exact:true}).count()>=10)
+ await ui.shot('step-through')
+ await p.locator('.sr-tabs button').nth(3).press('Space')
+ assert.equal(await p.locator('.sr-tabs button').nth(3).getAttribute('aria-pressed'),'true')
+ assert.equal(await p.locator('.sr-main').getByRole('button',{name:'',exact:true}).count(),0)
+ const name=field('Size name')
+ await name.fill('Cruiser');await name.press('Escape')
+ assert.equal(await name.inputValue(),'L')
+ await name.fill('M');await name.press('Enter');await ready()
+ assert.ok(await button('Save size as new bike').isDisabled())
+ const valid=await dump()
+ assert.ok(!valid.some(b=>b.name.endsWith(' · M')))
+ assert.match(chart,/"M","Held"/)
+ // An independent family and tandem study can coexist through all saves.
+ await button('Geometry',p.locator('.sr-controls')).click()
+ await button('Tandem layout').click()
+ const rise=p.getByLabel('Stoker BB rise',{exact:true})
+ await rise.fill('25 mm');await rise.press('Enter')
+ const both=await save(()=>p.keyboard.press('Control+s'))
+ assert.equal(both.drawing.tandem.rise,25)
+ assert.equal(both.drawing.family.rows[3].label,'M')
+ assert.deepEqual(both.design,step.design)
+ await open(await call('new',{bike:'trail',patch:{g:{downPresent:false}}}))
+ assert.equal(await p.locator('.sr-plot [data-member="dt"]').count(),0)
+ await open(await call('new',{bike:'trail',patch:{forkBuild:{kind:'unicrown'}}}))
+ assert.ok(await p.locator('.sr-plot [data-member="fb"]').first().evaluate(el=>el.points.length>2))
+ assert.equal(await p.locator('.sr-plot [data-member="fbL"]').count(),0)
  assert.deepEqual(ui.errors,[])
  console.log('Size run · alternate front, rear, BB and saddle datums · override and reset · held size · ZIP round trip · inch edit')
 }finally{await ui.close()}

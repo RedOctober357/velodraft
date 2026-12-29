@@ -1,5 +1,5 @@
 import {zipSync,strToU8} from 'fflate'
-import type {Doc,Solution} from './types'
+import {activeIds,type Doc,type Solution} from './types'
 import {rpc,solveDesign,errorText,fileName} from './bridge'
 import {csv} from './output/csv'
 
@@ -62,12 +62,25 @@ export async function solveSize(master:Doc,s:Solution,f:Family,i:number):Promise
  }catch(e){plan.holds.push(errorText(e));return plan}
 }
 export const sizeReady=(item?:Sized):item is Sized&{doc:Doc,s:Solution}=>!!item?.doc&&!!item.s&&!item.holds.length
+// The solver keeps inactive reference tubes for future edits. Never pass
+// those through as physical lengths or show standover over an absent tube.
+export function sizeMetric(item:Sized,key:string){
+ if(!item.doc?.design.g.topPresent&&(key==='topLength'||key==='standover'))return
+ return item.s?.m[key]
+}
 export function familyCsv(plans:Sized[]){
  const fields=[...dimensions,...outputs]
  const tubes=[['tt','Top tube'],['dt','Down tube'],['st','Seat tube'],['cs','Drive chainstay'],['csL','Brake chainstay'],['ss','Drive seatstay'],['ssL','Brake seatstay']]
  return csv({
    title:'Frame sizes',columns:['Size','Status',...fields.map(([k,n])=>n+(angle(k)?' (deg)':' (mm)')),...tubes.map(([,n])=>n+' blank (mm)'),'Review'],
-   rows:plans.map(p=>[p.label,p.holds.length?'Held':p.warnings.length?'Review':'Solved',...fields.map(([k])=>p.s?.m[k]),...tubes.map(([id])=>p.s?.tubes[id]?.blank),[...p.holds,...p.warnings].join(' | ')])
+   rows:plans.map(p=>{
+     const active=sizeReady(p)?activeIds(p.doc.design,p.s):[]
+     const blanks=tubes.map(([id])=>{
+       const t=p.s?.tubes[id]
+       return active.includes(id)&&t?.form_ok&&t.pattern_ok&&t.blank>0?t.blank:undefined
+     })
+     return [p.label,p.holds.length?'Held':p.warnings.length?'Review':'Solved',...fields.map(([k])=>sizeMetric(p,k)),...blanks,[...p.holds,...p.warnings].join(' | ')]
+   })
  },3)
 }
 export function sizeZip(plans:Sized[]){
@@ -78,7 +91,7 @@ export function sizeZip(plans:Sized[]){
    const data=strToU8(JSON.stringify(plan.doc))
    bytes+=data.byteLength
    if(data.byteLength>48*1024*1024||bytes>80*1024*1024)throw Error('This run has large artwork or models. Save one size at a time.')
-   files[String(++n).padStart(2,'0')+' - '+fileName(plan.doc.name).slice(-85)+'.velo']=data
+   files[String(++n).padStart(2,'0')+' - '+fileName(plan.doc.name.slice(-85))+'.velo']=data
  }
  if(!n)throw Error('Resolve a held size or include a solved one first.')
  return zipSync(files,{level:4})
