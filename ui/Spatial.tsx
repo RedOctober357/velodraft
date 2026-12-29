@@ -12,6 +12,7 @@ import {hasBadge} from './Decal'
 import {Viewer} from './scene/Viewer'
 import {useInspect} from './scene/Inspect'
 import {usePatterns} from './Notching'
+import {canShowModels} from './yoke/placement'
 import {motionScene} from './linkage/model'
 import {steer} from './scene/parts'
 import {forkCompression} from './forkParts'
@@ -115,7 +116,7 @@ export function Spatial(){
     {selection&&(selection.target_a||selection.target_b)&&<button onClick={()=>{v.setNotch(active);v.setEnd(selection.target_a?'A':'B');v.go('Notching')}}><ScanLine size={15}/>Notching</button>}
    </div>
    {tools&&<div className="pop spatialPop">
-     {!!doc.drawing.models?.length&&!s.motion&&<Switch label="Placed hardware models" value={reference} set={showReference} sub="Visual reference only. Hide to see the modeled interfaces."/>}
+     {canShowModels(scene)&&<Switch label="Placed hardware models" value={reference} set={showReference} sub="Visual reference only. Hide to see the modeled interfaces."/>}
      <Switch label="Hub & width labels" value={labels} set={tag}/>
      {!framed&&hasMounts(s,group)&&<Switch label="Mounts & fittings" value={mounts} set={extras=>v.layers({extras})}/>}
      {group!=='frame'&&<>

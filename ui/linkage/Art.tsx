@@ -1,5 +1,6 @@
 import {local,projection,winding} from './fit'
 import type {Reservoir} from './fit'
+import {MovingArt} from '../yoke/MovingArt'
 import {supports} from './supports'
 import React from 'react'
 import {borders,visibleRim,Run} from './members'
@@ -150,6 +151,7 @@ export function LinkageArt({scene,at,ink=false,diagram=false,outline=true,uid='r
    {diagram&&outline&&f.reservoir&&<path data-envelope="reservoir" d={linePath(f.reservoir.corners,true)} stroke="#ba5720" fill="#f4943420" strokeWidth={1.9} strokeDasharray="5 3"/>}
    {runs.filter(b=>b.side==='Non-drive').map((b,i)=>bar(b,i+70))}
    {runs.filter(b=>b.side!=='Non-drive').map(bar)}
+   <MovingArt scene={scene} frame={f} ink={ink||diagram}/>
    {faces.map(plate)}
    {disks.map(id=>{
       const j=visibleJoint(h,id,s.motion?.rockers)

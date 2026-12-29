@@ -48,8 +48,8 @@ export function DropoutArt({body,scene,ink=false,sample=false,top=false}:BodyVie
  </g>
 }
 
-type YokeView={scene:Scene,top?:boolean,ink?:boolean,sample?:boolean,drive?:YokeArm,left?:YokeArm}
-export function YokeArt({scene,drive,left,top=false,ink=false,sample=false}:YokeView){
+type YokeView={scene:Scene,showJoint?:boolean,top?:boolean,ink?:boolean,sample?:boolean,drive?:YokeArm,left?:YokeArm}
+export function YokeArt({scene,drive,left,top=false,ink=false,sample=false,showJoint=false}:YokeView){
  const project=top?plan:xy
  const tint=finish(scene,sample),edge=ink?navy:shade(tint.body,-.48)
  const metal=ink?'white':tint.body
@@ -68,8 +68,8 @@ export function YokeArt({scene,drive,left,top=false,ink=false,sample=false}:Yoke
      const radius=(a.fit?.spec.diameter??a.part?.plug??0)/2+(socket?a.fit?.spec.wall||0:0)
      const ear=(z:number,x:number)=>add(a.stop,add(mul(top?a.lateral:a.endUp,z),mul(a.shoulderAxis,x)))
      return <g key={a.id} data-yoke-arm={a.id}>
-       {sample&&!!length&&radius>0&&<path d={polygon(pts([ear(-radius,0),ear(-radius,length),ear(radius,length),ear(radius,0)]))} fill={ink?'white':tint.steel}/>}
-       {a.measured&&(sample||top)&&<path d={polygon(pts([a.rows.at(-1)!.ring[side],a.rows.at(-1)!.ring[side+24],ear(-a.R,0),ear(a.R,0)]))} fill={metal}/>}
+       {(sample||showJoint)&&!!length&&radius>0&&<path d={polygon(pts([ear(-radius,0),ear(-radius,socket&&showJoint?-length:length),ear(radius,socket&&showJoint?-length:length),ear(radius,0)]))} fill={ink?'white':tint.steel}/>}
+       {a.measured&&(sample||top||showJoint)&&<path d={polygon(pts([a.rows.at(-1)!.ring[side],a.rows.at(-1)!.ring[side+24],ear(-a.R,0),ear(a.R,0)]))} fill={metal}/>}
        <path d={polygon(pts(outside))} fill={metal}/>
        {!ink&&<g stroke="none">
           <path d={polygon(highlight)} fill={shade(tint.body,.42)}/>

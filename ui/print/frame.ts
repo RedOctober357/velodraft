@@ -7,6 +7,7 @@ import {supports} from '../linkage/supports'
 import {envelope} from '../fork/drawing'
 import {sideOrder,fittedSide} from '../scene/side'
 import {jointLines,hardwareAnchor,hoodOutline,locateHood} from '../scene/stayHardware'
+import {movingOutlines} from '../yoke/moving'
 import {printedYoke} from './yoke'
 import {seatCollar} from '../seatCollar'
 import {transmission} from '../chain'
@@ -33,6 +34,7 @@ export function extent(ctx:Scene,opt:FrameOptions){
     }
  }
  if(opt.view!=='triangle'){
+    for(const row of movingOutlines(ctx,s.motion?.unloaded))points.push(...row.points)
     points.push(off(p.rear,-25,-25),off(p.rear,30,25))
     if(!s.motion)for(const h of doc.design.hoods||[])points.push(...hoodOutline(locateHood(ctx,h)))
     for(const fit of s.stayJoints||[]){const l=jointLines(fit);points.push(...l.base,...l.part)}
@@ -222,6 +224,7 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
     if(s.motion&&doc.design.linkage){
       q.layer='SUSPENSION'
       const f=s.motion.unloaded,h=doc.design.linkage.hardware
+      for(const row of movingOutlines(ctx,f))strokes(row.points,.24,row.left?thin:edge,row.left?[2,1]:[],true)
       for(const m of supports(ctx,f))if(m.d>.01)strokes(m.outline,.19,thin,[1,.7],true)
       if(f.reservoir)strokes(f.reservoir.corners.map(xy),.24,C.orange,[1.4,.65],true)
       for(const b of elevation({...f,bars:[...f.shock,...f.bars]})){

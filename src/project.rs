@@ -598,8 +598,37 @@ fn check_dimensions(drawing: &Value) -> Result<(), String> {
     }
     Ok(())
 }
+// Independent placement in the drawing keeps the stored rigid hardware
+// available when switching layouts. A valid old host may be inactive.
+fn check_yoke_attachment(drawing:&Value)->Result<(),String>{
+    let Some(item)=drawing.get("suspensionYoke") else {return Ok(())};
+    let obj=item.as_object().ok_or("Invalid suspension yoke attachment.")?;
+    let known=["layout","choice","on","pair","atEnd","x","y","turn","source"];
+    if obj.keys().any(|k|!known.contains(&k.as_str())) {
+        return Err("Unknown suspension yoke setting.".into())
+    }
+    let choice=item["choice"].as_str().ok_or("Choose a yoke to attach.")?;
+    let installed=choice=="installed";
+    let moving=item["on"]=="link";
+    if serde_json::from_value::<crate::linkage::Layout>(item["layout"].clone()).is_err()
+        || (!installed&&crate::rear_parts::builtin("yoke",choice).is_none())
+        || (installed&&item["source"].as_str().is_none_or(|s|s.chars().count()>160||s.chars().any(char::is_control)))
+        || (!installed&&obj.contains_key("source"))
+        || (!moving&&(item["on"]!="frame"||obj.contains_key("pair")||obj.contains_key("atEnd")))
+        || (moving&&(!matches!(item["pair"].as_str(),Some("lower"|"coupler"))||!item["atEnd"].is_boolean()))
+        || (item["pair"]=="coupler"&&item["layout"]=="direct") {
+        return Err("Check the suspension yoke, link and anchor.".into())
+    }
+    for (field,limit) in [("x",400.),("y",400.),("turn",180.)] {
+        if item[field].as_f64().is_none_or(|n|n.abs()>limit){
+            return Err("Check the suspension yoke offsets and rotation.".into())
+        }
+    }
+    Ok(())
+}
 fn check_drawing(drawing:&Value)->Result<(),String>{
     check_dimensions(drawing)?;
+    check_yoke_attachment(drawing)?;
     let marks=drawing["marks"].as_array().ok_or("Check drawing markups.")?;
     if marks.len()>5000{return Err("This drawing contains more than 5000 markups.".into())}
     let mut keys=std::collections::HashSet::new();

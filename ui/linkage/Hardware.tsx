@@ -1,3 +1,4 @@
+import {hostName} from '../yoke/placement'
 import React,{useState,useMemo,useEffect} from 'react'
 import {Button,Hint,Switch,Segment,NumberBox,Select} from '../Controls'
 import {mid,compact,angle} from '../math'
@@ -162,7 +163,10 @@ export function Clearances(){
     <Dim label="Minimum gap" id="minimum" max={100}/>
     <small>61 rear positions with refinement near each minimum. Front travel varies separately. A sampled gap can miss contact between positions.</small>
    </Section>
-   {v.g.bbPresent&&<Button kind="subtle" onClick={()=>v.setModal('yokeClearance')}>Yoke clearance</Button>}
+   {(v.g.bbPresent||v.doc.drawing.suspensionYoke)&&<div className="ycHost">
+    <Button kind="subtle" onClick={()=>v.setModal('yokeClearance')}>Yoke clearance</Button>
+    <small>{v.s.suspensionYoke?.error||(v.doc.drawing.suspensionYoke?'Attached · '+hostName(v.doc.drawing.suspensionYoke,v.doc.design.linkage?.layout==='direct'):'Attach a yoke and check it through travel.')}</small>
+   </div>}
    <Structure/>
    <Button onClick={()=>show('Hardware')}>Edit shock & bearings</Button>
   </div>

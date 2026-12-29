@@ -1,4 +1,5 @@
-import type {Doc,Pattern,GuideOptions,MeshFile} from './types'
+import {incompatible as yokeProblem,onFrame} from './yoke/placement'
+import type {Doc,Scene,Solution,Pattern,GuideOptions,MeshFile} from './types'
 import {toBase64} from './bytes'
 export {toBase64,fromBase64} from './bytes'
 export type FileResult={path:string,source?:string,doc:import('./types').Doc}
@@ -22,8 +23,35 @@ window.vdReply=(id,reply)=>{
 window.vdEvent=(name,data)=>window.dispatchEvent(new CustomEvent('vd:'+name,{detail:data}))
 // Keep the preset identity with every solve so visually identical components
 // (for example an alloy bar and a carbon bar) can carry different weights.
-export function solveDesign(doc:Doc,design=doc.design){
- return rpc<import('./types').Solution>('solve',{design,choices:doc.hardware.choices})
+export async function solveDesign(doc:Doc,design=doc.design){
+ const s=await rpc<Solution>('solve',{design,choices:doc.hardware.choices})
+ const saved=doc.drawing.suspensionYoke
+ if(s.motion&&saved&&design.linkage){
+   const source={...doc,design}
+   try{
+     const issue=yokeProblem(source)
+     if(issue)throw Error(issue)
+     onFrame(saved,s.motion.unloaded.points,s.motion.bottomOut.points)
+     s.suspensionYoke={choice:saved.choice,base:await neutralYoke({doc:source,s},saved.choice)}
+   }catch(e){
+     const error=errorText(e)
+     s.suspensionYoke={choice:saved.choice,error}
+     s.issues.push({area:'linkage',target:'suspension',level:'warning',text:'Saved suspension yoke hidden. '+error})
+   }
+ }
+ return s
+}
+// Build just the reference body on an independent, unloaded copy. Preserve
+// the master stays, measured interfaces and mounted reference meshes.
+export async function neutralYoke(scene:Scene,choice:string):Promise<Scene>{
+ const linkage=scene.doc.design.linkage
+ if(!linkage&&choice==='installed')return scene
+ let doc:Doc={...scene.doc,setups:undefined,drawing:{marks:[],overlay:null,
+   models:choice==='installed'?scene.doc.drawing.models?.filter(m=>m.mount==='yoke'):undefined}}
+ if(linkage)doc=await rpc<Doc>('update',{doc,patch:{linkage:null}})
+ if(choice!=='installed')doc=await rpc<Doc>('update',{doc,patch:{framePart:{slot:'yoke',id:choice}}})
+ if(!doc.design.g.yoke||doc.design.linkage)throw Error('Choose an available yoke surface.')
+ return {doc,s:await rpc<Solution>('solve',{design:doc.design,choices:doc.hardware.choices})}
 }
 export async function rpc<T=unknown>(cmd:string,args:unknown={}):Promise<T>{
  // A geometric patch cannot edit a drawing overlay. Keep the cached

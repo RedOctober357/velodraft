@@ -1,28 +1,14 @@
 import {RGB,Shell} from '../scene/model'
 import {revolved} from '../scene/parts'
-import {cos,sin,O} from '../math'
+import {cos,sin} from '../math'
+import {posedChunk} from './placement'
 import {type Finding,type Sweep,type Reading,place} from './sweep'
 
 const body='#227d75',other='#8696a6',target='#6886bd'
-export function display(r:Sweep,f:Finding,a:Reading){
+export function display(r:Sweep,f:Finding,a:Reading,host=false){
  const pose=a.pose
  const parts=r.geometry.pieces.flatMap(p=>p.parts.map(part=>{
-    // Viewer reserves Chunk.shift for exploded assemblies. Bake the full
-    // pose into positions and rotate normals without translation.
-    const offset=place(part.shift,pose)
-    const moving=pose.turn!==0||offset.x!==0||offset.y!==0||offset.z!==0
-    let data=part.data
-    if(moving){
-       data=data.slice()
-       const c=cos(pose.turn),s=sin(pose.turn)
-       // Rotate both smooth surface normals and positions about the Z axis.
-       for(let i=0;i<data.length;i+=3){
-          const x=data[i],y=data[i+1]
-          data[i]=c*x-s*y;data[i+1]=s*x+c*y
-          if(i%6===0){data[i]+=offset.x;data[i+1]+=offset.y;data[i+2]+=offset.z}
-       }
-    }
-    return {...part,data,shift:O,ink:RGB(p===f.piece?body:other)}
+    return {...posedChunk(part,pose),ink:RGB(p===f.piece?body:host?'#3d8eab':other)}
  }))
  const shell=new Shell(),b=f.band,axis=place(a.axis,pose)
  if(b.kind==='tire'){
