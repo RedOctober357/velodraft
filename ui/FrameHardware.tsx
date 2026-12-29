@@ -209,6 +209,7 @@ function ModelPanel({slot,open,edit}:{slot:Slot,open:()=>void,edit:()=>void}){
         <Button onClick={()=>{reset(false);renew(true)}}>{earlier.hoods?'Preview updated hoods':'Preview revised preset'}</Button></>}
       {draft&&same&&<div className="hnWarn"><AlertTriangle size={14}/>Draft fit · verify before cutting.</div>}
       {id!=='none'&&<Button icon={Box} onClick={open}>{id==='custom'?'Fit custom '+slot:yoke?'Fit yoke to stays':'Fit stays to body'}</Button>}
+      {yoke&&g.bbPresent&&<Button kind="subtle" icon={Crosshair} onClick={()=>v.setModal('yokeClearance')}>Yoke clearance</Button>}
       {id==='custom'&&yoke&&!g.yoke&&<small>Set the shoulder location, then fit a plug or socket.</small>}
       {!yoke&&<Button kind="subtle" icon={ArrowLeftRight} onClick={()=>v.setModal('slider')}>{g.sliderModel==='fixed'?'Set up sliding dropouts':'Axle position · '+compact(g.sliderPosition,2)+' / '+compact(g.sliderTravel,2)+' mm'}</Button>}
       <Button kind="subtle" icon={Route} onClick={edit}>{yoke?'Yoke placement & sides':'Adjust stay landings'}</Button>
@@ -226,6 +227,7 @@ export function FrameHardware(){
  if(doc.design.linkage)return <>
    <Section name="Moving rear end">
     <p>Set the axle and pivot hardware on the moving links in Suspension. Fixed stay joints are unavailable for this frame.</p>
+    {yoke&&v.g.bbPresent&&<Button icon={Crosshair} onClick={()=>v.setModal('yokeClearance')}>Yoke clearance</Button>}
     <Button icon={Route} onClick={()=>v.go('Suspension')}>Open suspension</Button>
    </Section>
    {!yoke&&<Dropouts/>}

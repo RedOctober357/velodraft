@@ -229,13 +229,17 @@ function turnedEnd(shell:Shell,arm:YokeArm){
  return root
 }
 
-export function yokeMesh(shell:Shell,scene:Scene,show:(left:boolean)=>boolean,isolated=false){
+export function yokeMesh(shell:Shell,scene:Scene,show:(left:boolean)=>boolean,isolated=false,mark?:(part:'drive'|'left'|'bridge')=>void){
  const drive=show(false)?yokeArm(scene,false):undefined
  const left=show(true)?yokeArm(scene,true):undefined
  const tone=isolated?'#a8b5c3':scene.doc.style.frame
- if(drive&&left&&!drive.part?.sidewinder)skin(shell,yokeWeb(drive,left).rows,tone,true)
+ if(drive&&left&&!drive.part?.sidewinder){
+    mark?.('bridge')
+    skin(shell,yokeWeb(drive,left).rows,tone,true)
+ }
  for(const arm of [drive,left]){
    if(!arm)continue
+   mark?.(arm.left?'left':'drive')
    const rigid=arm.part?.sidewinder&&arm.fit?.spec.kind!=='socket'
    const plug=rigid?turnedEnd(shell,arm):undefined
    skin(shell,arm.rows,tone,arm.left,true,plug)

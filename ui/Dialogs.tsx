@@ -13,6 +13,7 @@ import {DrivePicker} from './DrivePicker'
 import {ConnectAI} from './ConnectAI'
 import {Updates,useStartupUpdate} from './Updates'
 import {AppearanceChoice} from './Appearance'
+import {YokeClearance} from './yoke/YokeClearance'
 import {ArmSetup} from './ArmSetup'
 import {ForkPicker} from './ForkPicker'
 import {PassOrder} from './PassOrder'
@@ -358,6 +359,7 @@ export function Dialogs(){
   case 'mounts':return <MountDialog/>
   case 'gears':return <GearDialog/>
   case 'drivePicker':return <DrivePicker/>
+  case 'yokeClearance':return <YokeClearance/>
   case 'arms':return <ArmSetup/>
   case 'forks':return <ForkPicker/>
   case 'sag':return <TravelDialog/>
