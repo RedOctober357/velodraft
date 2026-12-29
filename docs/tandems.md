@@ -39,6 +39,8 @@ The minimum same-side shoe gap subtracts the captain heel length, stoker toe len
 
 The automated checks in [tests/tandem.mjs](../tests/tandem.mjs) compare two origins on every fixture, timing lengths, shoe sweep, rider geometry, export holds, unit changes, save/reopen and page bounds. [Fabrication checks](../tests/tandem-fabrication.mjs) independently reconstruct the fitted rim on each receiver, compare nine fixture families at both origins, check a three-pass setup, exercise two different shell diameters and inspect the generated files. A physical tandem build and structural analysis are still outstanding.
 
+For a document-level check, [download the workshop ZIP](workshop-practice.md#3-set-up-a-tandem) and run `python tests/check_tandem_packet.py path/to/Velodraft-workshop-1.6.0.zip` with pypdf and ezdxf installed. The [reader](../tests/check_tandem_packet.py) uses only the packet, CSV and DXFs. It checks the signs of both axes, opposite shell positions, hand of each rear wrap, printed scale, tip and root lengths, and points on the straight tubes against the receiving surfaces including the head tube taper. This checks the files. Measure your printed scale separately.
+
 ## Roadmap to a production tandem model
 
 The current tools cover two-station layout and dedicated fabrication documents. Other drive configurations, complete assembled 3D, exchange and AI editing remain open. The reference spans in this study are projected centerline distances. They exclude bending, cut angles, wall profiles and trim.
