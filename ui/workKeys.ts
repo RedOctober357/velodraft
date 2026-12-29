@@ -2,6 +2,7 @@ import type {Panel,Page,Prefs} from './types'
 
 export const destinations={
   design:'Design',stays:'Stays',notching:'Notching',fixture:'Fixture',fit:'Fit',clearance:'Clearance',
+  asBuilt:'As built',family:'Size run',tandem:'Tandem',
   suspension:'Suspension',cables:'Cable routing',fork:'Fork builder',bags:'Frame Bags',overview:'Overview'
 } as const satisfies Record<string,Page>
 export const panels={geo:'Geometry',frame:'Tubes',dropouts:'Dropouts',yokes:'Yokes',wheels:'Wheels',parts:'Parts',finish:'Finish',drawing:'Drawing',library:'Library'} as const satisfies Record<string,Panel>

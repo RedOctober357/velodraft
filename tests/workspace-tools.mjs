@@ -1,7 +1,9 @@
 import {renderer} from './renderer.mjs'
 import assert from 'node:assert/strict'
+import {feedbackDesk} from './feedback-desk.mjs'
 const ui=await renderer({width:1360,height:850,dir:'.test-output/workspace-tools'})
 const {memory,page:p,call}=ui
+const desk=feedbackDesk(ui)
 const btn=(n,a=p)=>a.getByRole('button',{name:n,exact:true}),tap=(n,a=p)=>btn(n,a).click()
 const field=n=>p.getByLabel(n,{exact:true}),sheet=p.getByRole('dialog')
 const keys=async action=>{await tap('Settings');await tap('Keyboard shortcuts',sheet);await btn('Set shortcut for Grid',sheet).waitFor();await action();await tap('Done',sheet);await sheet.waitFor({state:'hidden'})}
@@ -24,6 +26,9 @@ try{
    await assign('Dropouts','Shift+y')
    await assign('Components','c')
    await assign('Frame Bags','b')
+   await assign('As built','Shift+a')
+   await assign('Size run','Shift+s')
+   await assign('Tandem','Shift+t')
    await ui.shot('keys')
  })
  const grid=btn('Grid (Q)'),check=async()=>grid.evaluate(n=>n.classList.contains('active'))
@@ -68,6 +73,20 @@ try{
  await p.setViewportSize({width:970,height:640})
  await ui.load()
  await grid.waitFor()
+ for(const [key,panel,area,tool] of [['Shift+a','As built','Fixture','Jig setup'],['Shift+s','Size run','Design','Geometry'],['Shift+t','Tandem','Design','Geometry']]){
+   await p.keyboard.press(key)
+   await p.locator('[data-panel="'+panel+'"]').waitFor()
+   await p.keyboard.press('Control+Shift+k')
+   const modal=p.locator('dialog.fbModal')
+   await tap('Text only',modal)
+   await modal.locator('textarea[maxlength="2000"]').fill('Testing '+panel)
+   await p.keyboard.press('Control+Enter')
+   await modal.locator('.fbReceipt').waitFor()
+   const {context}=Array.from(desk.local.values()).at(-1).payload
+   assert.deepEqual([context.area,context.tool],[area,tool])
+   await p.keyboard.press('Escape')
+   await modal.waitFor({state:'detached'})
+ }
  await p.keyboard.press('b')
  await p.locator('[data-panel="Frame Bags"]').waitFor()
  await p.keyboard.press('1')
