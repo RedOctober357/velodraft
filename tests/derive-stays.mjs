@@ -17,6 +17,8 @@ const digits=n=>n.toFixed(2)
 const shop=JSON.parse(await readFile('src/workshop.json','utf8')).shop
 const fixture=(edit={})=>({...shop,dies:[{...shop.dies[0],...edit}]})
 const launch=async(doc,rack=fixture())=>{
+ // Complete the previous workspace teardown before installing the next rack.
+ await p.goto('about:blank')
  memory.launch={doc,path:''}
  memory.prefs={shop:rack}
  await ui.load()
@@ -189,4 +191,8 @@ try{
  assert.equal(await table.count(),0)
  assert.deepEqual(ui.errors,[])
  console.log('PASS compact independent non-drive setup, single-sided yoke, missing crank protection')
+}catch(e){
+ await ui.shot('failure')
+ if(await box.isVisible())console.error((await box.innerText()).slice(-1300))
+ throw e
 }finally{await ui.close()}

@@ -17,7 +17,7 @@ import {checkRegistration} from './continuous'
 import {Schedule,Design,Doc} from '../ui/types'
 import assert from 'node:assert/strict'
 const call=(cmd:string,args:Record<string,unknown>)=>{
- const k=JSON.parse(execFileSync('target/debug/engine.exe',[],{
+ const k=JSON.parse(execFileSync(process.env.VELODRAFT_TEST_ENGINE||'target/debug/engine.exe',[],{
    windowsHide:true,input:JSON.stringify({cmd,args})+'\n',maxBuffer:20e6,encoding:'utf8'
  }))
  if(k.error)throw Error(k.error)
