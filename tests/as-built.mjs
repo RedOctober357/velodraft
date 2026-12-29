@@ -48,7 +48,7 @@ try{
  await waitForSave(()=>memory.exports.some(name=>name.endsWith('.pdf')))
  await btn('CSV').click()
  await waitForSave(()=>memory.exports.some(name=>name.endsWith('.csv')))
- assert.ok((await PDFDocument.load(await readFile(memory.exports.find(f=>f.endsWith('.pdf'))))).getPageCount()>=1)
+ assert.equal((await PDFDocument.load(await readFile(memory.exports.find(f=>f.endsWith('.pdf'))))).getPageCount(),2)
  assert.match(await readFile(memory.exports.find(f=>f.endsWith('.csv')),'utf8'),/443.70[0-9]/)
  await btn('Save as new bike').click()
  await waitForSave(()=>memory.saved)

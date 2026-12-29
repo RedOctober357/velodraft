@@ -12,7 +12,7 @@ export type Values=Record<string,number>
 export type Trial={values?:Values,doc?:Doc,policy:string,holds:string[],warnings:string[],errors:string[],checks:number,ok:boolean,rank:number,residuals?:Values}
 export type Report={trials:Trial[],freeRear:boolean,fixture:string,nominal:Values,clampedAngle?:number}
 export type Field={key:string,label:string,degree:boolean,base:number}
-export type RecordRow={label:string,unit:string,design:number,measured?:number,fit?:number,delta?:number,residual?:number}
+export type RecordRow={tube:boolean,label:string,unit:string,design:number,measured?:number,fit?:number,delta?:number,residual?:number}
 export type Session={stage:keyof typeof stages,readings:Values,freeRear:boolean,levelDatum:boolean,tolerance:number,angleTolerance:number,delta:boolean}
 export const initial=():Session=>({stage:'front',readings:{},freeRear:false,levelDatum:false,tolerance:.15,angleTolerance:.03,delta:false})
 const metric:Record<string,string>={headAngle:'Head angle',seatAngle:'Seat angle',reach:'Reach',drop:'BB drop',stack:'Stack',chainstay:'Rear center',headLength:'Head length',seatCT:'Seat C–T',chainX:'Rear X back',bbHeight:'BB height',wheelbase:'Wheelbase',frontCenter:'Front center',trail:'Trail',saddleX:'Saddle X',saddleY:'Saddle Y',barX:'Bar X',barY:'Bar Y'}
@@ -40,7 +40,7 @@ export function resultRows(inputs:Field[],r:Session,t:Trial,unit:Unit):RecordRow
   const divisor=unit==='in'&&!f.degree?25.4:1
   const conv=(n?:number)=>n==null?undefined:n/divisor
   const fit=t.values?.[f.key]
-  return {label:(f.key.length===2?f.key+'  ':'')+f.label,unit:f.degree?'°':unit,design:f.base/divisor,measured:conv(r.readings[f.key]),fit:conv(fit),delta:conv(fit==null?undefined:fit-f.base),residual:conv(t.residuals?.[f.key])}
+  return {tube:f.key.includes('.'),label:(f.key.length===2?f.key+'  ':'')+f.label,unit:f.degree?'°':unit,design:f.base/divisor,measured:conv(r.readings[f.key]),fit:conv(fit),delta:conv(fit==null?undefined:fit-f.base),residual:conv(t.residuals?.[f.key])}
  })
 }
 const columns=['Dimension','Unit','Design','Entered','Result','Δ design','Fit error']
@@ -49,7 +49,11 @@ export const fitCsv=(rows:RecordRow[],status:string,flags:string[]=[])=>csv({tit
 export function fitSheets(pref:Print,doc:Doc,rows:RecordRow[],status:string,reference:string,flags:string[],digits:number){
  const {w,h,m}=sheetSize(pref),out:Sheet[]=[],width=w-2*m
  const line=(s:Sheet,x:number,y:number,text:string,max=width)=>s.text(x,y,text,3.1,C.muted,'plain','start',max)
- const step=7.25,n=Math.floor((h-2*m-62)/step),count=Math.ceil((rows.length+flags.length)/n)
+ const step=7.25,n=Math.floor((h-2*m-62)/step),total=rows.length+flags.length
+ // Start tube lengths together on the next sheet when they would straddle a page break.
+ const tubes=rows.findIndex(r=>r.tube)
+ const first=rows.length>n&&tubes>0&&tubes<n?tubes:n
+ const count=1+Math.ceil(Math.max(0,total-first)/n)
  for(let k=0;k<count;k++){
    const s=new Sheet(w,h,'Frame measurements '+(k+1))
    out.push(s)
@@ -66,15 +70,16 @@ export function fitSheets(pref:Print,doc:Doc,rows:RecordRow[],status:string,refe
     })
    }
    row(m+28.5,columns,true)
-   for(let i=0;i<n;i++){
-    const index=k*n+i,y=m+31+i*step
+   const start=k===0?0:first+(k-1)*n
+   for(let i=0;i<(k===0?first:n);i++){
+    const index=start+i,y=m+31+i*step
     if(index<rows.length){
      if(i%2===0)s.fill(m,y,width,step,C.sheet)
      row(y+5,cells(rows[index]))
     }else if(index-rows.length<flags.length)s.text(m+1,y+5,flags[index-rows.length],2.9,C.red,'bold','start',width-2)
    }
-   line(s,m,h-m-17,'Entered values use the original jig orientation. Fit error is the reconstructed reading minus the entered value.')
-   line(s,m,h-m-11,'Result uses the riding position. Δ design is the change from the drawing. Blank entries are unmeasured.')
+   line(s,m,h-m-17,'Read the jig scales in the clamped position and bike geometry in the riding position. Blank entries are unmeasured.')
+   line(s,m,h-m-11,'Δ design compares the result with the drawing. Fit error compares the result with the entered measurement.')
    s.text(m,h-m-3,'Side-view inspection only. Verify alignment, contact and clearances separately. Reprint changed shop sheets.',3,C.orange,'bold','start',width)
  }
  return out

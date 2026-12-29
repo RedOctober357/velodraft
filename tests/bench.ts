@@ -16,6 +16,8 @@ const call=(cmd:string,args:Record<string,unknown>)=>{
 }
 const scene=(doc:Doc,shop=firstPrefs.shop)=>({doc,s:call('solve',{design:doc.design,choices:doc.hardware.choices}),
  runs:call('schedules',{design:doc.design,options:shop.schedule}),pats:call('patterns',{design:doc.design}),shop,print:firstPrefs.print})
+import {checkFitPages} from './fitSheets'
+checkFitPages(call('new',{bike:'trail'}))
 import {checkCargo} from './cargoStudy'
 checkCargo(call,scene)
 function costs(){
