@@ -1,6 +1,7 @@
 //! Supplier dimensions and measured local references are starting points.
 //! A catalog choice must never sign off the builder's fit or copy a different
 //! project, and changing one end must not erase measurements at the other end.
+pub(crate) mod sidewinder;
 use crate::{project, setups, storage};
 use serde_json::{Value, json};
 use std::sync::LazyLock;
@@ -206,11 +207,11 @@ fn joint(row: &Value, id: &str, yoke: bool) -> Value {
         "draft":true,"name":format!("{} {}", row["brand"].as_str().unwrap_or(""),row["title"].as_str().unwrap_or(""))})
 }
 
-fn yoke_patch(row: &Value, joints: &mut Vec<Value>) -> Value {
+fn yoke_patch(row: &Value, joints: &mut Vec<Value>, both: bool) -> Value {
     if row.is_null() {
         return json!({"g":{"yoke":false,"yokeDs":false,"yokeSplit":false}});
     }
-    let single = row["single"] == true;
+    let single = row["single"] == true && !both;
     let mut g = json!({"yoke":true,"yokeDs":single,"yokeSplit":false});
     if row["length"].is_number() && row["width"].is_number() {
         project::merge(
@@ -494,6 +495,17 @@ pub fn select(doc: &Value, opt: &Value) -> Result<Value, String> {
         .filter(|v| matches!(*v, "dropout" | "yoke" | "insert" | "fitting"))
         .ok_or("Choose a dropout, yoke, insert or fitting.")?;
     let id = opt["id"].as_str().ok_or("Choose a rear hardware model.")?;
+    let both = opt["bothSides"] == true;
+    if opt.get("bothSides").is_some()
+        && (!opt["bothSides"].is_boolean()
+            || slot != "yoke"
+            || !builtin("yoke", id).is_some_and(|p| p["sidewinder"] == true)
+            || both && id == "cobra-v19")
+    {
+        return Err(
+            "Choose two arms only for a reversible Sidewinder. V19 fits the drive side.".into(),
+        );
+    }
     if let Some(insert) = opt.get("insert") {
         if slot != "dropout" || !insert.is_string() {
             return Err("Use the insert field only with a conventional dropout body.".into());
@@ -558,7 +570,11 @@ pub fn select(doc: &Value, opt: &Value) -> Result<Value, String> {
         .unwrap_or_default();
     joints.retain(|j| j["end"] == if yoke { "A" } else { "B" });
     let mut patch = if yoke {
-        yoke_patch(row, &mut joints)
+        let mut patch = yoke_patch(row, &mut joints, both);
+        if row["sidewinder"] == true {
+            sidewinder::register(doc, row, &mut patch["g"])?;
+        }
+        patch
     } else {
         dropout_patch(row, &doc["design"]["g"], &mut joints)
     };

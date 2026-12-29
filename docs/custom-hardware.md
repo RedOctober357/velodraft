@@ -1,6 +1,6 @@
 # Custom dropouts and yokes
 
-[Trace an arc](#trace-a-round-hood) · [Measure a joint](#measure-a-plug-or-socket) · [Print at 1:1](#print-a-full-size-hardware-check) · [Locate a part](framebuilders-guide.md#topic-hardwarepoints) · [Land a stay](framebuilders-guide.md#topic-hardwarefit) · [Plug or socket](framebuilders-guide.md#topic-hardwareends) · [AI workflow](#ai-workflow)
+[Sidewinder BB fit](#fit-a-sidewinder-to-the-bb) · [Trace an arc](#trace-a-round-hood) · [Measure a joint](#measure-a-plug-or-socket) · [Print at 1:1](#print-a-full-size-hardware-check) · [Locate a part](framebuilders-guide.md#topic-hardwarepoints) · [Land a stay](framebuilders-guide.md#topic-hardwarefit) · [Plug or socket](framebuilders-guide.md#topic-hardwareends) · [AI workflow](#ai-workflow)
 
 In a **hardtail** open **Stays → Joints → Hardware fit**. End **A** is the dropout. End **B** on a chainstay is the yoke when enabled. Select **Chainstay A**, **Seatstay A** or **Yoke B**, then **Drive** or **Non-drive**. You can work from dimensions alone. To locate the part from CAD first, open **Stays → Joints → Locate hardware points**.
 
@@ -10,6 +10,40 @@ In a **hardtail** open **Stays → Joints → Hardware fit**. End **A** is the d
 | A male spigot | Plug | OD, length from shoulder to tip, shoulder gap and axis | A square tube slides over the plug. The tightest bore along the overlap limits the fit. |
 | A female counterbore | Socket | Bore ID, wall, usable depth to the stop, bottom gap and axis | A square tube slides inside the bore. The largest outside section along the overlap limits the fit. |
 | A construction center | Point only | Three coordinates for the stay end | Lays out a centerline. A point alone supplies no joining surface. |
+
+## Fit a Sidewinder to the BB
+
+Use a copy of the bike for the first trial. In **Frame → Yokes**, pick the model. Turn on **Use two yokes** for separate drive and non-drive arms on a reversible part. V19 fits the drive side only. Check the preview before choosing **Use yoke**. To change just the number of arms later, choose **Apply layout**. The previous contacts are retained when you switch back.
+
+![A pair of V9 arms with separate BB seats and parallel plug ends](images/sidewinder-v9.png)
+
+1. Open **Inspect in 3D → Top**. Turn **Show BB** on and **Show stays** off. The curved end bears on the shell. The two plugs point rearward, each square to the BB spindle. A bend in a chainstay cannot turn the machined end of a stock yoke.
+2. Switch to **Side**. The arm can rotate about the spindle. A new selection locks the initial pitch at the BB. In **Fit yoke to stays → Yoke B**, use **Lock yoke to BB** and **Rearward pitch** to compare against the fixture. An older drawing may still follow the stay. Check the setting on each arm.
+3. Measure the shell **outside diameter** at the joint. For a stock pre-mitered arm, set **F · front to BB** to zero. **X + F** locates the shoulder along the selected axis. **Z** measures outward from the frame center plane. Verify both and the rise. On V19, the plug centerline passes 6 mm below the BB center in the local yoke plane.
+4. For a finished V18 or a part you have re-cut, turn on **Measured BB miter** and enter the diameter actually cut. Recheck the shoulder position. Changing the frame shell later keeps that measurement. Check **Copy this joint across** before entering different cuts on drive and non-drive arms.
+5. Turn **Show stays** on or use **Position** in Hardware fit. The green dashed line follows the plug, the tinted tube follows the stay. Compare **Plug axis** with **Into stay**. Zero splay is square to the spindle in plan. A difference means the last straight approaches at an angle. Check the actual bend and dropout landing. Reserve **Override plug axis** for a measured modification.
+6. Confirm shoulder to tip, tube ID, straight length, stop gap and clearance on the hardware. **Trial PDF** shows the two axes in section. The **1:1 check** draws the web dashed for orientation. Use solid interfaces and the scale bars to check placement. The web illustration is unsuitable as a machining template.
+
+![V19 with its offset plug axis and the curved cut on the BB](images/sidewinder-v19.png)
+
+### Sidewinder starting dimensions
+
+All dimensions are in millimeters. Shoulder run is the distance from BB center along the plug direction, excluding the projecting plug. Values are starting references from the linked product information and available solid models. Confirm the revision in your hands. An imported drawing keeps its saved shoulder positions.
+
+| Model | Shell cut OD | Shoulder run | Stay OD | Plug OD × projection |
+| --- | ---: | ---: | ---: | ---: |
+| [V9](https://cobraframebuilding.com/product/sidewinder-single-side-chainstay-yoke-v9/) | 38.1 | 95 | 19 | 17.15 × 6 |
+| [V10](https://cobraframebuilding.com/product/sidewinder-v10-single-side-chainstay-yoke-titanium/) | 38.1 | 95 | 22.2 | 20.32 × 6 |
+| [V11](https://cobraframebuilding.com/product/sidewinder-v11-single-side-chainstay-yoke-titanium/) | 50.8 | 101.35 | 22.2 | 20.32 × 6 |
+| [V12](https://cobraframebuilding.com/product/sidewinder-single-side-chainstay-2-miter-yoke-v12/) | 50.8 | Measure | 19 | 17.1 × measure |
+| [V16](https://cobraframebuilding.com/product/sidewinder-v16-single-side-gravel-chainstay-yoke-1-5-miter-4130-steel/) | 38.1 | 116 | 19 | 17.15 × 6 |
+| [V17](https://cobraframebuilding.com/product/sidewinder-v17-single-side-gravel-chainstay-yoke-2-miter-4130-steel/) | 50.8 | 122.35 | 19 | 17.15 × 6 |
+| [V18](https://cobraframebuilding.com/product/sidewinder-v18-single-side-gravel-chainstay-yoke-no-pre-miter-4130-steel/) | Uncut | 99.488 blank length | 19 | 17.15 × 6 |
+| [V19](https://cobraframebuilding.com/product/sidewinder-v19-single-side-chainstay-yoke-offset-1-5-miter-4130-steel/) | 38.1 | 95 | 19 | 17.15 × 6 |
+
+V12 uses the bike's existing shoulder position. Its profile is an estimate. V18 starts with a flat end. Measure the finished cut and locate the part before confirming fit. For a nominal 50.8 mm cut on a 50 mm shell, the app reports the difference and holds the fit for review. Changing the displayed shell size alone cannot verify the real joint.
+
+For an older imported drawing with saved points and no joint definitions, **Use imported references** in **Hardware fit** can add draft plugs at the existing locations. Compare drive and non-drive separately, especially if the source used two individual yokes. Keep the draft flag until the physical part and the fitted stay agree.
 
 ## Trace a round hood
 
@@ -65,12 +99,12 @@ In **Hardware fit**, **1:1 check** prints the current trial without applying it.
 
 - Print at actual size. Verify 100 mm horizontally and 50 mm vertically. If tiled, match the crosses. Keep both scale checks with the drawing.
 - Set the part outside face up. The drive side has the front to the right. The non-drive view is mirrored, with the front to the left. The top view always has the front to the right.
-- Match the axle and hub face, or BB and frame center plane. Check the insert position. The ring is a reference or face and the dot is the actual landing or cut. The sheet shows the measured interfaces and omits the body outline. Use it to compare placement only.
+- Match the axle and hub face, or BB and frame center plane. Check the insert position. The ring is a reference or face and the dot is the actual landing or cut. The sheet shows measured interfaces. Sidewinder arms also include a dashed outline for orientation. Use it to compare placement only.
 
 | Example | Letter | A4 |
 |---|---|---|
-| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Hood-check-A4.pdf) |
-| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Socket-check-A4.pdf) |
+| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Hood-check-A4.pdf) |
+| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Socket-check-A4.pdf) |
 
 ## Try the fitted examples
 

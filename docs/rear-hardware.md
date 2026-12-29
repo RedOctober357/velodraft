@@ -128,7 +128,9 @@ For example, with a measured start of 9 mm and 4 mm of adjustment, position 0 is
 
 Open **Yokes** and select a model from the manufacturer groups. Velodraft includes [Bike Fab Supply](https://www.bikefabsupply.com/yokes-mtbgravel), [Cobra](https://cobraframebuilding.com/product/sidewinder-v19-single-side-chainstay-yoke-offset-1-5-miter-4130-steel/) and Strato choices. Review the BB miter, side, stay size and shoulder. Click **Use yoke**, then **Yoke placement & sides**. Select **Fit yoke to stays** for engagement checks.
 
-![Drive-side yoke with a plug](images/frameYoke.png)
+On a **Cobra Sidewinder**, use **Inspect in 3D → Top**. Show the BB and hide the stays. A stock arm keeps its shoulder square to the spindle while you adjust the stay. Select **Use two yokes** for separate mirrored arms on reversible models. [Compare the shell cut, plug axis and stay angle](custom-hardware.md#fit-a-sidewinder-to-the-bb).
+
+![V9 pair with separate BB seats](images/sidewinder-v9.png)
 
 - A **plug** slides into the stay. Confirm the stay ID along the entire engagement.
 - A **socket** accepts the stay. Confirm the stay OD, depth, gap and available straight.
@@ -165,6 +167,6 @@ The following list covers all 26 dropout choices. A reference entry supplies onl
 | Strato MTB and Gravel, each in BSA and T47 | Paired shoulders. Check shell fit, chainline, plug and actual depth on both sides. |
 | Bike Fab Supply JB38 V6 and JB47 V2 | Check shell size and boss dimensions on the selected model. Do not transfer plug depth across versions. |
 | Bike Fab Supply JBYPM3019 and JBYPM3022 | Plate pair and bridge. Verify the final trim, plate angle and plug engagement. |
-| Cobra Sidewinder V9, V10, V11, V12, V16, V17, V18 and V19 | Drive-side only. Confirm material, stay size and shell miter. Locate the trimmed shoulder for uncut stock. Check the offset on V19. |
+| Cobra Sidewinder V9, V10, V11, V12, V16, V17, V18 and V19 | Use one arm or a pair. V19 fits the drive side only and has a 6 mm drop. V18 starts uncut. Measure V12 shoulder positions. [Check the reference sizes](custom-hardware.md#sidewinder-starting-dimensions). |
 
 See [AI instructions](ai-start.md#choose-a-body-and-matched-inserts) for the `framePart` request format.

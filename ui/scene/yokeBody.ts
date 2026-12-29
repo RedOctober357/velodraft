@@ -1,5 +1,6 @@
 import type {Scene,V} from '../types'
 import {installedPart} from '../rearPartsData'
+import {sidewinderRows} from './sidewinder'
 import {pt,add,sub,mul,unit,xy,len,dot,mid,cos,sin,clamp,shade} from '../math'
 import {Shell,color,cross,reject} from './model'
 import {atJoint,backing,coupling,shoulderRadius,tubeTone} from './stayHardware'
@@ -19,7 +20,7 @@ function section(center:V,out:V,up:V,half:number,height:number,exponent:number){
 }
 const rail=(rows:Section[],i:number)=>rows.map(r=>r.ring[i])
 const strip=(rows:Section[],a:number,b:number)=>[...rail(rows,a),...rail(rows,b).reverse()]
-function skin(shell:Shell,rows:Section[],tone:string,reverse:boolean,saddle=false){
+function skin(shell:Shell,rows:Section[],tone:string,reverse:boolean,saddle=false,plug?:V[]){
  const rings=rows.map(q=>reverse?[...q.ring].reverse():q.ring)
  for(let i=1;i<rings.length;i++){
    const collar=saddle&&i===rings.length-1
@@ -34,6 +35,13 @@ function skin(shell:Shell,rows:Section[],tone:string,reverse:boolean,saddle=fals
        if(a!==d)shell.tri(tone,a,reverse?b:d,reverse?d:b)
        if(b!==c)shell.tri(tone,b,reverse?c:d,reverse?d:c)
     }
+ }
+ if(plug){
+    // Close the shoulder up to the plug rim only. This keeps the
+    // illustrated assembly free of an internal disc or an open seam.
+    const rim=rings.at(-1)!
+    if(len(sub(plug[0],rim[0]))>1e-6)shell.join(rim,plug,tone)
+    return
  }
  for(const i of (saddle?[rings.length-1]:[0,rings.length-1])){
     const q=rings[i],center=rows[i].center
@@ -50,17 +58,23 @@ export function yokeArm(scene:Scene,left:boolean){
  const part=installedPart(doc,'yoke'),id=left?'csL':'cs',sign=left?-1:1
  const fit=atJoint(s,id,'B'),end=fit?.stop||s.tubes[id]?.b
  if(!end)return
+ const bb=s.p.bb,side=g.yokeDs,out=pt(0,0,sign)
+ if(part?.sidewinder&&fit?.spec.kind!=='socket'){
+    const offset=left&&g.yokeSplit?g.leftYokeOffset:g.yokeOffset
+    const rigid=sidewinderRows(part,bb,end,out,fit?.yokeAxis,count,offset||0,fit?.spec.bbMiterOd,fit?.spec.axis?fit.axis:undefined)
+    if(!rigid)return
+    return {id,fit,measured:false,part,code:part.id,left,sign,side,out,shoulder:end,stop:end,bb,...rigid}
+ }
  const measured=!!fit&&!!(fit.spec.depth||fit.spec.diameter||fit.spec.kind==='socket')
  const shoulder=measured?backing(fit):end
- const bb=s.p.bb,r=doc.design.tubes.bb.h/2
+ const r=doc.design.tubes.bb.h/2
  const length=len(xy(sub(shoulder,bb)))
  if(length<r+5||Math.abs(shoulder.z)<2)return
- const axis=unit(xy(sub(shoulder,bb))),up=pt(axis.y,-axis.x),out=pt(0,0,sign)
+ const axis=unit(xy(sub(shoulder,bb))),up=pt(axis.y,-axis.x)
  const reach=length-r,span=sign*shoulder.z,od=part?.tube||fit?.tubeOd||doc.design.tubes.cs.h2
  const R=clamp(measured?shoulderRadius(fit):od/2,3,25)
  const code=part?.id||'custom',strato=code.startsWith('strato-'),gravel=code.includes('gravel')
  const plate=code.startsWith('jbypm'),printed=code==='jb38'||code==='jb47'
- const side=g.yokeDs,cobra=code.startsWith('cobra-'),offset=code==='cobra-v19'?-6:0
  const h=clamp((part?.tube||od)/2,5,16)
  const zone=(x:number,y:number,z:number)=>add(bb,add(mul(axis,x),add(mul(up,y),mul(out,z))))
  // Each side is registered independently, including split lengths and pitch.
@@ -68,14 +82,13 @@ export function yokeArm(scene:Scene,left:boolean){
  const inside=span-R,base=printed?.67:side?.32:.17
  const row=(t:number,z:number,w:number,height=h,exp=base)=>{
     const x=r+reach*t
-    const q=section(zone(x,(1-t)*offset,z),out,up,Math.max(1.2,w/2),height,exp)
-    if(t===0&&code!=='cobra-v18'){
+    const q=section(zone(x,0,z),out,up,Math.max(1.2,w/2),height,exp)
+    if(t===0){
        // The saddle against the shell follows the diameter in the design.
        q.ring=q.ring.map(p=>{
          const y=(p.x-bb.x)*up.x+(p.y-bb.y)*up.y
          return add(p,mul(axis,Math.sqrt(Math.max(0,r*r-y*y))-r))
        })
-       q.center=add(q.center,mul(axis,Math.sqrt(Math.max(0,r*r-offset*offset))-r))
     }
     return q
  }
@@ -89,31 +102,6 @@ export function yokeArm(scene:Scene,left:boolean){
      flat(.33,gravel?5.1:5.5),flat(.4,gravel?5.6:5.3),flat(.58,gravel?6.4:5.6),
      flat(.64,gravel?6.9:5.8),flat(.69,gravel?7.5:6.15),flat(.74,gravel?8.3:7),
      flat(.8,gravel?10.9:9.9)]
- }else if(cobra){
-    // Single-sided steel and titanium arms run along a narrow web.
-    // The gravel family has a longer ramp up to the parallel section.
-    const gravelArm=['cobra-v16','cobra-v17','cobra-v18'].includes(code)
-    const web=6.5,rail=span-R+web/2,rootInner=span-(gravelArm?37.5:42)
-    const rootWidth=gravelArm?17.5:18.7
-    const band=(t:number,f:number,w:number)=>row(t,midZ(rootInner+rootWidth/2,rail,f),w,h,.17)
-    rows=gravelArm?[
-       band(0,0,rootWidth),band(.06,.055,16.9),band(.4,.56,11),band(.65,.93,7.3),
-       band(.7,.98,6.7),band(.73,1,web),band(.8,1,web)
-    ]:[
-       band(0,0,rootWidth),band(.075,.07,18.5),band(.14,.26,16.8),band(.36,.86,8.4),
-       band(.42,.96,7),band(.48,1,web),band(.76,1,web),band(.81,1,web)
-    ]
-    for(const [t,spread] of [[.84,.025],[.87,.14],[.9,.43],[.93,.76],[.96,.97]]){
-       const w=midZ(web,R*2,spread)
-       const q=row(t,span-R+w/2,w,h,midZ(.2,1,spread))
-       // Machine an open dish in the flare. The thin lips remain above
-       // and below it. The terminal section closes at the turned end.
-       for(let i=0;i<count;i++){
-          const c=cos(i*360/count)
-          if(c>0)q.ring[i]=sub(q.ring[i],mul(out,Math.max(0,w-web)*c**2*(t<.935?.91:.28)))
-       }
-       rows.push(q)
-    }
  }else if(printed){
     const station=(t:number,z:number,w:number,height:number)=>row(t,z,w,height,.62)
     const stock=inside+3.6
@@ -153,7 +141,7 @@ export function yokeArm(scene:Scene,left:boolean){
        })
        rows.push(q)
     }
- }else if(!cobra)rows.push(row(.87,span-R*.27,1.47*R,(h+R)/2,.5),row(.93,span-R*.11,1.79*R,R,.82))
+ }else rows.push(row(.87,span-R*.27,1.47*R,(h+R)/2,.5),row(.93,span-R*.11,1.79*R,R,.82))
  // Blend the last stations into that plane so a tilted shoulder won't
  // slice back through the flare or protrude from one side of the tube.
  for(const q of rows){
@@ -171,7 +159,9 @@ export function yokeArm(scene:Scene,left:boolean){
  }
  rows.push(last(neck,R),last(0,R))
  return {id,rows,fit,measured,part,code,left,sign,side,axis,up,out,length,r,shoulder,stop:end,R,root,inside,
-         shoulderAxis,endUp,lateral,zone,bb,plan:strip(rows,0,24),profile:strip(rows,12,36),fillet:rail(rows,5),edge:rail(rows,43)}
+         shoulderAxis,endUp,lateral,zone,bb,plan:strip(rows,0,24),
+         profile:[...strip(rows,12,36),...rows[0].ring.slice(37),...rows[0].ring.slice(0,12)],
+         fillet:rail(rows,5),edge:rail(rows,43)}
 }
 const midZ=(a:number,b:number,t:number)=>a+(b-a)*t
 export type YokeArm=NonNullable<ReturnType<typeof yokeArm>>
@@ -209,8 +199,8 @@ export function yokeWeb(drive:YokeArm,left:YokeArm){
  return {rows,plan:strip(rows,0,24)}
 }
 
-// Recessed lip for the isolated illustration only. Keep unmeasured
-// engagement out of the assembled bike and all fabrication calculations.
+// The recessed lip is illustrative. The specified OD and length define
+// the mating surface. A Sidewinder shares its rim with the shoulder.
 function turnedEnd(shell:Shell,arm:YokeArm){
  const part=arm.part!
  if(arm.measured)shell.cylinder(arm.shoulder,arm.stop,arm.R,'#93a4b7',48)
@@ -218,26 +208,35 @@ function turnedEnd(shell:Shell,arm:YokeArm){
  const r=(arm.fit?.spec.diameter??part.plug??0)/2
  if(!length||r<=1||r>arm.R)return
  const lip=Math.min(.35,length*.18),wall=Math.min(1.6,r*.25)
- const at=(d:number,radius:number)=>section(add(arm.stop,mul(arm.shoulderAxis,d)),mul(arm.lateral,arm.sign),arm.endUp,radius,radius,1).ring
+ const at=(d:number,radius:number)=>{
+    const ring=section(add(arm.stop,mul(arm.shoulderAxis,d)),arm.lateral,arm.endUp,radius,radius,1).ring
+    return arm.left?ring.reverse():ring
+ }
  const face=at(length,r-lip),inside=at(length,r-wall)
- shell.join(at(0,r),at(length-lip,r),'#8697a9')
+ const root=at(0,r)
+ shell.join(root,at(length-lip,r),'#8697a9')
  shell.join(at(length-lip,r),face,'#bbc9d7')
  shell.join(face,inside,'#a8b5c3')
  shell.join(inside,at(.07,r-wall),'#47586d')
  const floor=at(.07,r-wall),center=add(arm.stop,mul(arm.shoulderAxis,.07))
  for(let i=0;i<count;i++)shell.tri('#334255',center,floor[i],floor[(i+1)%count])
+ return root
 }
 
 export function yokeMesh(shell:Shell,scene:Scene,show:(left:boolean)=>boolean,isolated=false){
  const drive=show(false)?yokeArm(scene,false):undefined
  const left=show(true)?yokeArm(scene,true):undefined
  const tone=isolated?'#a8b5c3':scene.doc.style.frame
- if(drive&&left)skin(shell,yokeWeb(drive,left).rows,tone,true)
+ if(drive&&left&&!drive.part?.sidewinder)skin(shell,yokeWeb(drive,left).rows,tone,true)
  for(const arm of [drive,left]){
    if(!arm)continue
-   skin(shell,arm.rows,tone,arm.left,true)
-   if(isolated&&arm.part&&arm.fit?.spec.kind!=='socket')turnedEnd(shell,arm)
-   else if(arm.measured&&arm.fit)coupling(shell,arm.fit,tubeTone(arm.fit,color.steel))
+   const rigid=arm.part?.sidewinder&&arm.fit?.spec.kind!=='socket'
+   const plug=rigid?turnedEnd(shell,arm):undefined
+   skin(shell,arm.rows,tone,arm.left,true,plug)
+   if(!rigid){
+     if(isolated&&arm.part&&arm.fit?.spec.kind!=='socket')turnedEnd(shell,arm)
+     else if(arm.measured&&arm.fit)coupling(shell,arm.fit,tubeTone(arm.fit,color.steel))
+   }
  }
  return {drive,left}
 }

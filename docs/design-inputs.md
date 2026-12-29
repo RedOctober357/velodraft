@@ -1,6 +1,6 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.4.0 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.4.1 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
@@ -35,7 +35,7 @@ The preview returns one color layer and two proposed bosses. It leaves the activ
 
 ## Members, accessories and bags in 1.3
 
-The 1.4.0 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
+The 1.4.1 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
 
 | Group | Inputs and checks |
 | --- | --- |
@@ -104,6 +104,8 @@ Inspect `get_design` for `bags`. Expect two ties and a rounded profile. Call [pr
 ## Riding setups and frame hardware in 1.1
 
 A design with a named setup or lock uses project version 11. The active equipment lives in the current design. Stored alternatives hold supported part fields. Inspect `get_design` with `group` set to `setups` and edit through `riding_setup`. Each design shares its structural frame. The server rejects structural edits while locked. See [one frame and several setups](frame-setups.md).
+
+**Sidewinder arms.** A reversible `framePart` yoke accepts `"bothSides":true`. Use `g.yokeDs` on an installed reversible pair to switch to one arm while retaining its contacts. `design.yokeModel` comes from the project selection. A yoke plug at B may include a measured `bbMiterOd` in millimeters. Omit it for stock. A V18 stays uncut until measured. Preserve other fields and joints when replacing the list. See [the paired trial](ai-start.md#choose-a-body-and-matched-inserts) and [reference sizes](custom-hardware.md#sidewinder-starting-dimensions).
 
 Use a single `framePart` operation in `patch_design` for a dropout, insert or yoke. Query `list_standards` first. A slider position measures usable travel from its insert stop. Add `g.sliderOffset` to measure from the body reference. Do not silently replace the manufacturer's travel, the measured stop or stay landings. [Examples](ai-start.md#choose-a-body-and-matched-inserts) cover the two sides of a conventional slider.
 

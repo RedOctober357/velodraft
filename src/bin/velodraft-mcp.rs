@@ -290,7 +290,7 @@ impl State{
                         return Ok(json!({"options":*velodraft::inserts::INSERTS,"patch":{"framePart":{"slot":"insert","id":"DR4137/DR4027","keep":"frame"}},"note":"Choose an insert pair listed for that drive ID. Only conventional sliding bodies. To choose with a new dropout include insert on its framePart patch. DR4145/DR4146 has a 4 mm usable window. Confirm the estimated 9 mm offset. Set keep to axle to move the welds instead."}))
                     }
                     if matches!(key,"dropout"|"yoke"){
-                        return Ok(json!({"options":velodraft::rear_parts::list(key)?,"patch":{"framePart":{"slot":key,"id":"<model>"}},"note":"Use framePart alone. For a family, see category fitting. Conventional sliders use category insert. Hardware fits start as drafts. Check the physical parts before cutting."}))
+                        return Ok(json!({"options":velodraft::rear_parts::list(key)?,"patch":{"framePart":{"slot":key,"id":"<model>"}},"note":"Use framePart alone. For reversible Sidewinders add bothSides:true for two independent arms. V19 is drive only. Verify BB OD and the fixed plug axis in hardware_fit. For a family, see category fitting. Conventional sliders use category insert. Hardware fits start as drafts. Check the physical parts before cutting."}))
                     }
                     let options=CATALOG.get(key).ok_or("Unknown category.")?;
                     return Ok(json!({"options":options}))

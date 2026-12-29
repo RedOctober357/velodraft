@@ -14,7 +14,7 @@ export type RearPart={
  kind?:string,cs?:number[],ss?:number[],body?:number[],axle?:number,pitch?:number,hanger?:string,brake?:string,
  csOD?:number,ssOD?:number,width?:number,travel?:number,lift?:number,slot?:number,grams?:number,inserts?:string,
  length?:number,single?:boolean,tube?:number,wall?:number,shell?:string,shellOD?:number,shellWidth?:number,plug?:number,
- depth?:number,bore?:number,file?:Part
+ depth?:number,bore?:number,file?:Part,sidewinder?:boolean,rise?:number
 }
 export type LocalRear=Record<Slot,RearPart[]>
 export const builtin:LocalRear=catalog
@@ -40,6 +40,7 @@ export const pairLabel=(p:Pair)=>p.drive.replace('Shimano Direct Mount','Direct 
 export function identity(doc:Doc,slot:Slot){
  const {g}=doc.design,h=doc.hardware
  if(slot==='yoke'&&!g.yoke)return 'none'
+ if(slot==='yoke'&&doc.design.yokeModel)return doc.design.yokeModel
  if(h.choices?.[slot])return h.choices[slot]
  if(slot==='dropout'){
    if(h.installed?.REARDROPOUTS)return 'installed:'+h.installed.REARDROPOUTS
@@ -83,10 +84,28 @@ export function description(p:RearPart,slot:Slot){
  if(slot==='yoke')return [p.single?'Drive':'Pair',p.tube?'Ø'+p.tube:p.width?p.width+' mm out':''].filter(Boolean).join(' · ')
  return [allowsInserts(p)?'Paragon inserts':p.hanger==='udh'?'UDH':p.kind==='reference'?'Local':p.kind==='hood'?'Hooded':p.kind,p.travel?p.travel+' mm':p.axle?p.axle+' mm':p.body?compact(p.body[0])+' wide':''].filter(Boolean).join(' · ')
 }
+export function yokeCuts(doc:Doc,p:RearPart){
+ if(!p.sidewinder)return []
+ const current=identity(doc,'yoke')===p.id
+ const ids=current&&!doc.design.g.yokeDs?['cs','csL']:['cs']
+ return ids.map(id=>{
+   const actual=current?doc.design.stayJoints?.find(j=>j.id===id&&j.end==='B')?.bbMiterOd:undefined
+   const od=actual??p.shellOD
+   const label=od?(actual?'Measured':'Stock')+' miter Ø'+compact(od,2)+' mm':'Uncut BB end'
+   return {id,label,od,actual,mismatch:!!od&&Math.abs(doc.design.tubes.bb.h-od)>1e-5}
+ })
+}
 export function warnings(doc:Doc,p:RearPart|undefined,pair?:Pair,fit?:Fitting){
  const r:string[]=[],{g,tubes}=doc.design
  if(!p)return r
- if(p.shellOD&&Math.abs(tubes.bb.h-p.shellOD)>.15)r.push('Shell Ø'+compact(tubes.bb.h)+' mm. Yoke needs Ø'+p.shellOD+' mm.')
+ if(p.sidewinder){
+   const cuts=yokeCuts(doc,p)
+   for(const c of cuts)if(c.mismatch){
+     const side=cuts.length===1||cuts[0].label===cuts[1].label?'':c.id==='cs'?'Drive · ':'Non-drive · '
+     const warning=side+c.label+' differs from BB Ø'+compact(tubes.bb.h)+' mm.'
+     if(!r.includes(warning))r.push(warning)
+   }
+ }else if(p.shellOD&&Math.abs(tubes.bb.h-p.shellOD)>.15)r.push('Shell Ø'+compact(tubes.bb.h)+' mm. Yoke needs Ø'+p.shellOD+' mm.')
  if(p.shellWidth&&Math.abs(g.bbWidth-p.shellWidth)>.1)r.push('Check shell width against '+p.shellWidth+' mm.')
  if(p.shell&&!g.bbStandard.toLowerCase().includes(p.shell.toLowerCase()))r.push('Check the '+p.shell+' shell miter.')
  if(p.tube&&Math.abs(tubes.cs.h2-p.tube)>.25&&!tubes.cs.sections?.length)r.push('Check the '+p.tube+' mm stay end against your tubing.')

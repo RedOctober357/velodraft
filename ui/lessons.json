@@ -1241,17 +1241,17 @@
         "Choose a drive-side or paired yoke in one menu. The chainstay meets it at end B. The dropout sits at end A.",
         [
           "Choose the yoke",
-          "Search for Cobra, Bike Fab Supply or Strato. In Inspect in 3D choose Top and Show stays. Check the shell, side and shoulder."
+          "For a reversible Sidewinder pair, enable Use two yokes. In Inspect in 3D choose Top and Show BB. Compare the shoulders with Show stays off."
         ],
         [
           "Set the landing",
-          "Choose Use yoke. Set the shoulder in Yoke placement & sides. If a bend runs past it, choose Preview bend adjustment."
+          "Choose Use yoke. Check the landing in Fit yoke to stays. In Position, compare the dashed plug axis with the stay. Measure a re-cut BB miter."
         ],
         [
           "Measure the engagement",
           "Confirm the tube fits over the plug or into the socket for the full depth. Verify the straight section, stop gap and actual part before cutting."
         ],
-        "Presets illustrate the hardware. Confirm dimensions in Fit yoke to stays before cutting. No yoke removes the yoke and its end B fittings."
+        "Check real parts. V19 fits the drive side only. V18 starts uncut. No yoke removes the yoke and its end B fittings."
       ],
       [
         "slider",

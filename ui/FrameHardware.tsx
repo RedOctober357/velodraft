@@ -54,6 +54,8 @@ function Specs({row:p,slot}:{row:RearPart,slot:Slot}){
  if(slot==='yoke'){
    if(p.length)push(p.id==='cobra-v18'?'Raw length':'BB to shoulder',mm(p.length))
    if(p.width)push('Out from center',mm(p.width))
+   if(p.rise)push('Below BB center',mm(Math.abs(p.rise)))
+   if(p.sidewinder)push('Plug to spindle','90°')
    if(p.tube)push('Stay OD'+(p.wall?' × wall':''),p.tube+(p.wall?' × '+p.wall:'')+' mm')
    if(p.shellOD||p.shell)push('BB shell',p.shell||'Ø'+mm(p.shellOD))
    if(p.plateThickness)push('Plate stock',mm(p.plateThickness))
@@ -93,31 +95,35 @@ function ModelPanel({slot,open,edit}:{slot:Slot,open:()=>void,edit:()=>void}){
  const [fitting,setFitting]=useState(savedFitting)
  const [refresh,renew]=useState(false),[resetStops,reset]=useState(false)
  const [id,choose]=useState(current),[pair,change]=useState(()=>insertPrefs(savedPair,g.sliderOffset))
+ const [twoArms,fitBoth]=useState(!g.yokeDs)
  const top=useRef<HTMLDivElement>(null)
  const [pending,preview]=useState<Trial>(),[saving,save]=useState(false)
- useLayoutEffect(()=>{renew(false);choose(current);setFitting(savedFitting);change(insertPrefs(savedPair,g.sliderOffset));preview(undefined)},[doc,slot,savedFitting])
+ useLayoutEffect(()=>{renew(false);fitBoth(!g.yokeDs);choose(current);setFitting(savedFitting);change(insertPrefs(savedPair,g.sliderOffset));preview(undefined)},[doc,slot,savedFitting])
  const p=rows.find(a=>a.id===id)||{id,title:id.startsWith('installed:')?id.slice(10):'Current '+slot,brand:'Options'} as RearPart
  const paired=allowsInserts(p),same=id===current
  const select=(row:RearPart)=>{
     renew(false)
+    fitBoth(row.id===current?!g.yokeDs:false)
     const next=row.id===current?savedPair:savedPair||suggestPair(g)
     setFitting(row.id===current?savedFitting:row.fitting||'')
     choose(row.id);change(insertPrefs(next,row.id===current?g.sliderOffset:undefined));preview(undefined)
  }
- const clear=()=>{renew(false);choose(current);setFitting(savedFitting);change(insertPrefs(savedPair,g.sliderOffset));preview(undefined)}
+ const clear=()=>{renew(false);fitBoth(!g.yokeDs);choose(current);setFitting(savedFitting);change(insertPrefs(savedPair,g.sliderOffset));preview(undefined)}
  const group=paired?findPair(pair.code):undefined
  const choices=fittings(p),fit=choices.find(k=>k.id===fitting)
  const changeFit=!!fit&&same&&fitting!==savedFitting
  const earlier=!yoke&&same&&!locked?earlierHoods(doc):undefined
  const newPair=paired&&(pair.code!==savedPair||Math.abs((g.sliderOffset||0)-pair.offset)>.0001)
  const updating=refresh&&earlier&&!changeFit&&!newPair
- const changed=id!=='custom'&&(!same||changeFit||newPair||!!updating)
+ const reversible=yoke&&p.sidewinder&&id!=='cobra-v19'
+ const changeSides=!!reversible&&same&&twoArms===g.yokeDs
+ const changed=id!=='custom'&&(!same||changeFit||newPair||!!updating||changeSides)
  const opt:Selection=changeFit?{slot:'fitting',id:fitting}:paired&&same?{slot:'insert',id:pair.code||'none',keep:pair.keep,offset:pair.offset}
-   :{slot,id,...(fit?{fitting:fit.id}:{}),...(group?{insert:group.id,offset:pair.offset}:{})}
+   :{slot,id,...(reversible&&twoArms?{bothSides:true}:{}),...(fit?{fitting:fit.id}:{}),...(group?{insert:group.id,offset:pair.offset}:{})}
  const includeStops=resetStops&&updating&&!!earlier?.landings
  const replacement=updating&&earlier?.hoods?{hoods:earlier.hoods,...(includeStops?{g:earlier.landings}:{})}
    :{framePart:{slot,id,...(fit?{fitting}: {})}}
- const key=JSON.stringify(updating?replacement:{framePart:opt}),file=p.file,trial=pending?.base===doc&&pending.key===key?pending:undefined
+ const key=JSON.stringify(changeSides?{g:{yokeDs:!twoArms}}:updating?replacement:{framePart:opt}),file=p.file,trial=pending?.base===doc&&pending.key===key?pending:undefined
  useEffect(()=>{
    if(!changed||locked)return
    let live=true
@@ -138,11 +144,11 @@ function ModelPanel({slot,open,edit}:{slot:Slot,open:()=>void,edit:()=>void}){
     save(true)
     const ok=await v.commit(trial.next,true,trial.base)
     if(ok)top.current?.closest('.scroll')?.scrollTo(0,0)
-    if(ok)v.say(id==='none'?'Yoke removed.':(updating?'Draft hardware updated.':changeFit?'Fitting updated.':same?'Insert pair updated.':nameOf(p)+' applied.')+' Undo restores the previous setup.','ok')
+    if(ok)v.say(changeSides?'Yoke layout updated.':id==='none'?'Yoke removed.':(updating?'Draft hardware updated.':changeFit?'Fitting updated.':same?'Insert pair updated.':nameOf(p)+' applied.')+' Undo restores the previous setup.','ok')
     save(false)
  }
- const notes=warnings(doc,p,group,fit)
  const candidate=changed?trial?.next:undefined,next=candidate?.s
+ const notes=warnings(candidate?.doc||doc,p,group,fit)
  const status=changed?'Preview':same?'On bike':'Custom'
  const draft=yoke?doc.design.stayJoints?.some(j=>j.end==='B'&&j.draft):doc.design.hoods?.some(j=>j.draft)||doc.design.stayJoints?.some(j=>j.end==='A'&&j.draft)
  const diff=next?['chainstay','wheelbase'].filter(k=>Math.abs(next.m[k]-v.m[k])>.005):[]
@@ -151,10 +157,17 @@ function ModelPanel({slot,open,edit}:{slot:Slot,open:()=>void,edit:()=>void}){
  const overruns=(yoke?(view.doc.design.g.yokeDs?['cs']:['cs','csL']):['cs','csL','ss','ssL'])
     .map(k=>view.s.tubes[k]).filter(t=>t?.overrun>1e-5).sort((a,b)=>b.overrun-a.overrun)
  const problem=overruns[0]
+ if(!problem&&p.sidewinder&&(!changed||next))for(const f of view.s.stayJoints||[]){
+    if(!f.yokeAxis||f.deviation<=1e-5||!view.s.tubes[f.spec.id]?.form_ok)continue
+    const angle=f.deviation<.005?'<0.01':compact(f.deviation,2)
+    notes.push((f.spec.id==='cs'?'Drive':'Non-drive')+' · stay misses plug axis by '+angle+'°. Check Hardware fit.')
+ }
  return <>
    <Section name={yoke?'Chainstay yoke':'Dropout body'}>
     <div className="hnSummary" ref={top}><span>{side}</span><b data-pending={changed}>{status}</b></div>
     <BodyPicker slot={slot} rows={rows} selected={p} onPick={select}/>
+    {reversible&&<Switch label="Use two yokes" value={twoArms} set={fitBoth} disabled={!!locked} sub={twoArms?'One arm on each side of the BB.':'Drive side only.'}/>}
+
     {error&&<small role="alert">{error}</small>}
     {paired&&<InsertPicker body={p} value={pair} set={change} same={same}/>}
     {!!choices.length&&<div className="hnPair">
@@ -180,9 +193,9 @@ function ModelPanel({slot,open,edit}:{slot:Slot,open:()=>void,edit:()=>void}){
        {updating&&earlier?.landings&&<Switch value={resetStops} set={reset} label="Use new stay landings"/>}
        {trial?.error?<div className="hnWarn" role="alert">{trial.error}</div>:!candidate?<small>Solving the rear end…</small>:<>
           {!!diff.length&&next&&<dl className="hnSpecs">{diff.map(k=><div key={k}><dt>{k==='chainstay'?'Rear center':'Wheelbase'}</dt><dd>{compact(next.m[k],2)} ({signed(next.m[k]-v.m[k],2)})</dd></div>)}</dl>}
-          <small>{includeStops?'Updates the four draft hoods and stay construction points together. Keeps the insert and axle.':updating?earlier?.hoods?'Replaces only the four draft hoods. Keeps your insert, axle and stay landings.':'Replaces the end A fittings and landings with the revised preset. Resets the slider to its starting position.':changeFit?'Keeps the stay landings. Check the insert, axle and brake.':same?pair.keep==='frame'?'Stay lengths held. Check axle and brake fit.':'Axle held. Check the new stay lengths.':id==='none'?'Remove the yoke and its end B fittings.':'Replaces '+(yoke?'end B on the chainstays':'all end A fittings')+'. Check the draft against the part.'}</small>
+          <small>{changeSides?twoArms?'Add the non-drive arm. Keeps your drive side measurements.':'Remove the non-drive arm from this layout. Keeps its measurements.':includeStops?'Updates the four draft hoods and stay construction points together. Keeps the insert and axle.':updating?earlier?.hoods?'Replaces only the four draft hoods. Keeps your insert, axle and stay landings.':'Replaces the end A fittings and landings with the revised preset. Resets the slider to its starting position.':changeFit?'Keeps the stay landings. Check the insert, axle and brake.':same?pair.keep==='frame'?'Stay lengths held. Check axle and brake fit.':'Axle held. Check the new stay lengths.':id==='none'?'Remove the yoke and its end B fittings.':'Replaces '+(yoke?'end B on the chainstays':'all end A fittings')+'. Check the draft against the part.'}</small>
        </>}
-       <div><Button disabled={saving} onClick={clear}>Cancel</Button><Button disabled={!candidate||saving} icon={Check} kind="primary" onClick={apply}>{updating?earlier?.hoods?'Apply draft hoods':'Apply preset':changeFit?'Apply fitting':same?'Apply inserts':id==='none'?'Remove yoke':yoke?'Use yoke':'Use dropout'}</Button></div>
+       <div><Button disabled={saving} onClick={clear}>Cancel</Button><Button disabled={!candidate||saving} icon={Check} kind="primary" onClick={apply}>{changeSides?'Apply layout':updating?earlier?.hoods?'Apply draft hoods':'Apply preset':changeFit?'Apply fitting':same?'Apply inserts':id==='none'?'Remove yoke':yoke?'Use yoke':'Use dropout'}</Button></div>
     </div>:<>
       {earlier&&<><small>This frame uses an earlier draft hood layout. Review the updated part before cutting.</small>
         <Button onClick={()=>{reset(false);renew(true)}}>{earlier.hoods?'Preview updated hoods':'Preview revised preset'}</Button></>}
@@ -193,7 +206,7 @@ function ModelPanel({slot,open,edit}:{slot:Slot,open:()=>void,edit:()=>void}){
       <Button kind="subtle" icon={Route} onClick={edit}>{yoke?'Yoke placement & sides':'Adjust stay landings'}</Button>
     </>}
    </Section>
-   {!['custom','none'].includes(id)&&!p.file&&<Section name={p.brand+' · '+description(p,slot)}><Specs row={fit?{...p,axle:fit.axle??p.axle,pitch:fit.axle===10?undefined:fit.pitch??p.pitch,brake:fit.brake??p.brake}:p} slot={slot}/></Section>}
+   {!['custom','none'].includes(id)&&!p.file&&<Section name={p.brand+' · '+(p.sidewinder?'Stock dimensions':description(p,slot))}><Specs row={fit?{...p,axle:fit.axle??p.axle,pitch:fit.axle===10?undefined:fit.pitch??p.pitch,brake:fit.brake??p.brake}:p} slot={slot}/></Section>}
  </>
 }
 export function FrameHardware(){

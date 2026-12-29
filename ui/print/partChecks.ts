@@ -1,10 +1,12 @@
 // Physical comparison drawings. Use the solved reference, actual cut and
-// measured receiving surface. A plate or yoke body is never guessed here.
+// measured receiving surface. Named stock may have a dashed context layer,
+// isolated from the solid interfaces that a builder checks against the part.
 import {type V,type StayFit,type HoodReport,type Pattern,shortName} from '../types'
 import {add,sub,mul,pt,perp,unit,vec,polar,len,compact,clamp,linePath,delta} from '../math'
 import {Sheet,C,type PrintCtx} from './draft'
 import {installedPart,hardwareLabel} from '../rearPartsData'
 import {tile} from './tile'
+import {printedYoke} from './yoke'
 import {arcWord,depthText,landingText} from '../hardwareFit'
 
 type Connection={id:string,h?:HoodReport,f?:StayFit,issue?:boolean}
@@ -19,7 +21,7 @@ const pointName=(v:V)=>[v.x,v.y].map(n=>compact(n,3)).join(' / ')
 // Views use physical world coordinates in millimeters. In the top view
 // +Z is below, with the wheel on the far side for the drive dropout.
 // The non-drive side view is mirrored so both parts can face out.
-function drawing(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean,top:boolean):View{
+function drawing(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean,top:boolean,arm?:ReturnType<typeof printedYoke>):View{
  const {g,tubes}=ctx.doc.design
  const sign=left?-1:1
  const base=yoke?ctx.s.p.bb:ctx.s.p.rear
@@ -29,11 +31,14 @@ function drawing(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean,top:b
  const strokes:Stroke[]=[]
  const point=pt(0,0)
  let x0=-6,x1=6,y0=-6,y1=6
- const addLine=(ps:V[],width=.23,color=C.ink,dash:number[]=[])=>{
+ const include=(ps:V[])=>{
     for(const p of ps){
        if(!Number.isFinite(p.x+p.y))throw Error('Check the measured hardware positions.')
        x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)
     }
+ }
+ const addLine=(ps:V[],width=.23,color=C.ink,dash:number[]=[])=>{
+    include(ps)
     if(ps.length>1)strokes.push({ps,width,color,dash})
  }
  const circle=(c:V,r:number,color:string,width=.22,dash:number[]=[])=>addLine(path(round(r),t=>polar(c,360*t,r)),width,color,dash)
@@ -52,6 +57,8 @@ function drawing(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean,top:b
    }
    for(const step of [-r,r])addLine([map(add(a,mul(v,step))),map(add(b,mul(v,step)))],.32,color,dash)
  }
+ const outline=arm&&(top?arm.plan:arm.profile).map(map)
+ if(outline)include(outline)
  if(yoke){
     const r=tubes.bb.h/2
     if(!top){
@@ -151,6 +158,10 @@ function drawing(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean,top:b
     q.layer='PART_DATUM'
     q.line(x+x0-2,y,x+x1+2,y,.14,C.line,[2,.9])
     q.line(x,y+y0-2,x,y+y1+2,.14,C.line,[2,.9])
+    if(outline){
+       q.layer='PART_CONTEXT'
+       q.path(linePath(outline.map(p=>pt(p.x+x,p.y+y)),true),.2,C.muted,'',[1.6,1])
+    }
     q.layer='PART_CHECK'
     for(const s of strokes)q.path(linePath(s.ps.map(p=>pt(p.x+x,p.y+y))),s.width,s.color,'',s.dash)
     q.cross(x,y,4,C.black);q.circle(x,y,.43,.16,C.black)
@@ -173,13 +184,14 @@ function label(ctx:PrintCtx,part:Connection,yoke:boolean){
  const name=plug?'Shoulder':'Mouth'
  const dims=j.diameter&&j.depth?(plug?'Plug OD ':'Bore ID ')+compact(j.diameter,4)+'   ·   '+(plug?'length ':'depth ')+compact(j.depth,3):'Measure diameter and depth'
  return [(j.datum==='cut'&&!j.depth?'Cut reference':name)+'   '+pointName(sub(f!.face,zero))+'   ·   '+out,
-    dims+'   ·   gap '+compact(j.gap,3)+'   ·   '+(j.axis?'fixed axis':'axis follows stay'),
+    dims+'   ·   gap '+compact(j.gap,3)+'   ·   '+(j.axis?'fixed axis':f!.yokeAxis?'axis square to spindle':'axis follows stay'),
    'Cut center   '+pointName(sub(f!.cut,zero))+'   ·   '+(yoke?compact(Math.abs(f!.cut.z),3)+' from center':depthText(Math.abs(f!.cut.z)-ctx.doc.design.g.hubWidth/2))+'   ·   overlap '+compact(f!.engagement,3)]
 }
 
 function check(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean){
  const g=ctx.doc.design.g
- const side=drawing(ctx,parts,yoke,left,false),plan=drawing(ctx,parts,yoke,left,true)
+ const arm=yoke&&parts.some(p=>p.f?.yokeAxis)?printedYoke(ctx,left):undefined
+ const side=drawing(ctx,parts,yoke,left,false,arm),plan=drawing(ctx,parts,yoke,left,true,arm)
  const panel=Math.max(147,Math.max(side.xs,plan.xs)+10)
  const w=panel+9
  const height=(view:View)=>Math.max(23,view.ys)+18
@@ -213,12 +225,15 @@ function check(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean){
     q.text(17,y+15.4,third,2.95,ink(p.id),'plain','start',panel-17)
     y+=19
  }
- const detail=yoke?'Check the BB center and shell OD.':g.sliderModel==='fixed'?'Check the fixed axle and hub face.':hardwareLabel(ctx.doc)+' · '+compact(g.sliderPosition,2)+' / '+compact(g.sliderTravel,2)+' mm · '+compact(g.sliderOffset||0,2)+' mm stop offset.'
+ const miter=arm?.fit?.spec.bbMiterOd??arm?.part?.shellOD
+ const seat=arm?(miter?(arm.fit?.spec.bbMiterOd?'Measured':'Stock')+' cut Ø'+compact(miter,2):'Uncut blank')+'   /   BB Ø'+compact(ctx.doc.design.tubes.bb.h,2)+'.':'Check the BB center and shell OD.'
+ const detail=yoke?seat:g.sliderModel==='fixed'?'Check the fixed axle and hub face.':hardwareLabel(ctx.doc)+' · '+compact(g.sliderPosition,2)+' / '+compact(g.sliderTravel,2)+' mm · '+compact(g.sliderOffset||0,2)+' mm stop offset.'
  q.text(0,y+5.4,detail+'   Check both scales, both hands and the actual part.',2.8,C.ink,'bold','start',panel)
  const clash=parts.some(p=>p.f?.pair?.point)
  const review=parts.some(p=>p.f?.pair&&p.f.pair.gapBound==null)
  const state=clash?(draft?'DRAFT + HOLD':'HOLD')+' · X marks intersecting tube walls':draft?'DRAFT':held?'HOLD':review?'REVIEW · Check both stays':'REFERENCE'
- const caution=state+'   /   Placement only. No machining. Check the interfaces on the part. Body outline omitted.'
+ const caution=arm?(draft&&held?'DRAFT + HOLD':state)+'   /   Placement only. Dashed body for orientation. Check solid interfaces on the part. No machining.'
+    :state+'   /   Placement only. No machining. Check the interfaces on the part. Body outline omitted.'
  const pages=tile(q,ctx,name+' check   /   '+hand,caution)
  for(const page of pages)page.operation='hardware-check'
  return pages

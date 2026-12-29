@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.4.1 · Seat Sidewinder yokes against the BB shell
+
+2026-12-29 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.4.1) · [Source changes from v1.4.0](https://github.com/RedOctober357/velodraft/compare/v1.4.0...v1.4.1)
+
+- Frame → Yokes now keeps each Cobra Sidewinder plug square to the BB spindle. The miter follows the stock diameter and the V19 holds its 6 mm drop through the shoulder.
+- Choose Use two yokes for separate arms on reversible models. In Inspect in 3D, switch Show BB and Show stays independently to see the cut and the approach.
+- Hardware fit shows the plug and stay directions, their actual angle and the positions from above and from the side. Enter a measured BB miter for a finished blank or re-cut arm.
+- Recognized drawing imports retain their shoulder coordinates and one- or two-arm layout. Frame, jig and stay drawings now show the Sidewinder profile.
+
+**At the bench**
+
+Recheck any existing Sidewinder build before cutting. Verify the BB diameter, both shoulder positions, plug engagement and stay direction. The illustrations are for layout only. Keep an original copy and update both editors before sharing a measured miter.
+
 ## v1.4.0 · Check the frame on the jig and compare the fit
 
 2026-12-29 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.4.0) · [Source changes from v1.3.2](https://github.com/RedOctober357/velodraft/compare/v1.3.2...v1.4.0)

@@ -2,6 +2,7 @@ import {cheeks,elevation,rim,pairFor,openingPath} from '../linkage/shapes'
 import {PrintCtx,C,Sheet,head,foot,pageMargin,newSheet,note,table,keyRow} from './draft'
 import {Scene,V,activeIds,TubeModel,tubeLabel} from '../types'
 import {fittedSide,sideOrder} from '../scene/side'
+import {printedYoke} from './yoke'
 import {fixture,jigNumber,withDir,Reading,fixtureOffsets} from '../jig'
 import {pt,add,mid,mul,off,sub,unit,perp,dist,polar,len,angle,linePath,cos,sin,times,clamp,fmt,compact,signed} from '../math'
 
@@ -40,7 +41,9 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
  q.layer='FRAME'
  if(!s.motion&&g.yoke&&(side===1||!g.yokeDs)){
    const v=P(s.tubes[side===1?'cs':'csL'].b)
-   q.lines([v,b],1.75,C.line,[3,1.25])
+   const arm=printedYoke(scene,side===-1)
+   if(arm)q.lines(arm.profile.map(P),.28,C.dark,[],true,C.pale)
+   else q.lines([v,b],1.75,C.line,[3,1.25])
    q.text(mid(v,b).x,mid(v,b).y-4,'YOKE',2.8,C.muted,'bold','middle')
  }
  const order=sideOrder(g,side,doc.design.extraTubes)

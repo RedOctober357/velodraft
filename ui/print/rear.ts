@@ -3,6 +3,7 @@ import {pt,off,mid,clamp,along,fmt,compact,dist} from '../math'
 import {rearSlice,Slice,StayPair,trialStation,projectedTube,projectRear,stationMax,tirePlan,sectionName,referenceStops} from '../rear'
 import {C,PrintCtx,Sheet,newSheet,head,foot,pageMargin,note,table,keyRow,Box} from './draft'
 import {tile} from './tile'
+import {printedYoke} from './yoke'
 
 const teal='#007C74'
 export function pairPlot(ctx:Scene,pair:StayPair,at:number,full=false,box?:{w:number,h:number}){
@@ -10,7 +11,8 @@ export function pairPlot(ctx:Scene,pair:StayPair,at:number,full=false,box?:{w:nu
  const ids=[pair+'L',pair],t=ids.map(id=>tubes[id])
  const axes=t.map(q=>projectedTube(q,'plan'))
  const vertices=axes.flatMap(a=>a.outline)
- const ext=Math.max(...vertices.map(a=>Math.abs(a.y)),g.hubWidth/2+2,g.bbWidth/2)
+ const arms=pair==='cs'?[printedYoke(ctx,true),printedYoke(ctx,false)]:[]
+ const ext=Math.max(...vertices.map(a=>Math.abs(a.y)),...arms.flatMap(arm=>arm?.plan.map(p=>Math.abs(p.z))||[]),g.hubWidth/2+2,g.bbWidth/2)
  const lo=Math.min(...vertices.map(q=>q.x),p.rear.x-g.rearAxle/2),hi=Math.max(...vertices.map(q=>q.x),ctx.doc.design.tubes.bb.h/2)
  const w=box?box.w:hi-lo+41,h=box?box.h:ext*2+39
  const k=box?Math.min((w-20)/(hi-lo),(h-20)/(2*ext)):1
@@ -27,6 +29,11 @@ export function pairPlot(ctx:Scene,pair:StayPair,at:number,full=false,box?:{w:nu
  q.line(1,center,w-1,center,pen*.8,C.line,[7,2,1,2])
  for(const x of [rear,front])q.line(x,7,x,h-7,.16,C.line,[6,1.4,1,1.4])
  q.box(rear-g.rearAxle/2*k,Y(-g.hubWidth/2),g.rearAxle*k,g.hubWidth*k,pen,light,full?'':C.soft)
+ for(const arm of arms)if(arm){
+    q.layer='STAY_HARDWARE'
+    q.lines(arm.plan.map(project),pen,C.muted,[],true,full?'':C.pale)
+ }
+ q.layer='DATUM'
  if(g.bbPresent){
     const a=ctx.doc.design.tubes.bb.h*k
     q.box(front-a/2,Y(-g.bbWidth/2),a,g.bbWidth*k,pen,light,full?'':C.soft)

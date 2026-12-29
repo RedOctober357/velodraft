@@ -185,8 +185,13 @@ fn match_yoke(d: &mut Design, s: &mut Solved, h: &Report, back: f64) -> Result<(
         .ok_or("Set up a yoke plug or socket before matching the hood.")?;
     let axis = joint
         .axis
-        .ok_or("Set a measured hardware axis at the yoke first.")?
-        .vector(true, hand(id));
+        .map(|a| a.vector(true, hand(id)))
+        .or_else(|| {
+            crate::rear_parts::sidewinder::stock(d, joint).map(|row| {
+                crate::rear_parts::sidewinder::direction(row, connections::reference(s, id, true))
+            })
+        })
+        .ok_or("Set a measured hardware axis at the yoke first.")?;
     let profile = if left && d.g.asymmetric {
         d.tubes.get(id).unwrap_or(&d.tubes["cs"])
     } else {

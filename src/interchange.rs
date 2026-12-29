@@ -555,6 +555,9 @@ pub fn read(input:&str,base:Option<Design>)->Result<Imported,String>{
             }
         }
     }
+    if full {
+        crate::rear_parts::sidewinder::from_drawing(&mut design, &mut hardware, src.yes("SingleYokeX2"), &mut warnings);
+    }
     Ok(Imported{design,version:src.get("Version").into(),warnings,style:Value::Object(style),hardware})
 }
 

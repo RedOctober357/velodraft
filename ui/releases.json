@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.4.1",
+    "title": "Seat Sidewinder yokes against the BB shell",
+    "changes": [
+      "Frame → Yokes now keeps each Cobra Sidewinder plug square to the BB spindle. The miter follows the stock diameter and the V19 holds its 6 mm drop through the shoulder.",
+      "Choose Use two yokes for separate arms on reversible models. In Inspect in 3D, switch Show BB and Show stays independently to see the cut and the approach.",
+      "Hardware fit shows the plug and stay directions, their actual angle and the positions from above and from the side. Enter a measured BB miter for a finished blank or re-cut arm.",
+      "Recognized drawing imports retain their shoulder coordinates and one- or two-arm layout. Frame, jig and stay drawings now show the Sidewinder profile."
+    ],
+    "print": "Recheck any existing Sidewinder build before cutting. Verify the BB diameter, both shoulder positions, plug engagement and stay direction. The illustrations are for layout only. Keep an original copy and update both editors before sharing a measured miter.",
+    "date": "2026-12-29"
+  },
+  {
     "version": "1.4.0",
     "title": "Check the frame on the jig and compare the fit",
     "changes": [

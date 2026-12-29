@@ -16,7 +16,7 @@ Use **Report PDF** or **CSV** for a shop record. **Save as new bike** writes a s
 
 ## Try a welded front triangle
 
-[Download the worked example](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Cobra-worked-example-1.4.0.zip) to open the original bike and all four alternatives, with their shop PDFs and CSVs. Extract this practice ZIP to its own folder. The sample files contain synthetic data. Keep your shop’s calibration unchanged.
+[Download the worked example](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Cobra-worked-example-1.4.1.zip) to open the original bike and all four alternatives, with their shop PDFs and CSVs. Extract this practice ZIP to its own folder. The sample files contain synthetic data. Keep your shop’s calibration unchanged.
 
 Use a new **Trail** bike with a 66° head angle, 75.5° seat angle, 445 mm reach, 58 mm BB drop and 450 mm rear center. Use the **Cobra Creator** bottom-face reference with default offsets. This is a synthetic comparison. Do not transfer the numbers to a different fixture.
 

@@ -14,7 +14,7 @@ import {Viewer} from './scene/Viewer'
 import {dropoutBody,dropoutMesh,type Body} from './scene/dropoutBody'
 import {yokeArm,yokeMesh,type YokeArm} from './scene/yokeBody'
 import {shopView,shopYoke,type Drawing} from './scene/shopViews'
-import {allowsInserts,nameOf,findPair,fittingOf,fittingLabel,type RearPart,type Slot} from './rearPartsData'
+import {allowsInserts,yokeCuts,nameOf,findPair,fittingOf,fittingLabel,type RearPart,type Slot} from './rearPartsData'
 import {placedModels} from './partModels'
 import {bodyPoint} from './hardwareFit'
 import './hardwarePreview.css'
@@ -28,11 +28,20 @@ function Inspect({scene,item,slot,close}:Props&{close:()=>void}){
  const body=useMemo(()=>yoke?undefined:dropoutBody(scene,left),[scene,left,yoke])
  const [withStays,attach]=useState(false),[alone,isolate]=useState(false)
  const stays=withStays&&!alone
+ const [withBB,showBB]=useState(false)
+ const bbAvailable=yoke&&scene.doc.design.g.bbPresent&&!!scene.s.tubes.bb
+ const bbVisible=bbAvailable&&withBB,od=scene.doc.design.tubes.bb.h
+ const seats=yokeCuts(scene.doc,item)
+ const mismatch=seats.some(c=>c.mismatch),blank=seats.some(c=>!c.od)
+ const miter=seats.length===2&&seats[0].label!==seats[1].label?'Drive · '+seats[0].label+' / Left · '+seats[1].label:seats[0]?.label||''
+ const seat=miter+(item.rise?' · '+compact(Math.abs(item.rise),2)+' mm down':'')
  const cuts=useDrawingPatterns(scene,!yoke&&stays)
  const ends=useMemo(()=>yoke?scene.doc.design.g.yokeDs?['cs']:['cs','csL']:body?.ids||[],[scene,yoke,body])
  const patterns=useMemo(()=>cuts?.filter(p=>ends.includes(p.id)&&p.end==='A'),[cuts,ends])
  const tooLong=ends.reduce((max,id)=>Math.max(max,scene.s.tubes[id]?.overrun||0),0)
  const invalid=ends.some(id=>!scene.s.tubes[id]?.form_ok)
+ const misaligned=stays&&miter&&!invalid?scene.s.stayJoints?.filter(f=>f.yokeAxis&&f.deviation>1e-5)
+    .map(f=>(ends.length>1?(f.spec.id==='cs'?'Drive ':'Left '):'')+(f.deviation<.005?'<0.01':compact(f.deviation,2))+'°').join(' · '):''
  const hood=!!body?.pads.length
  const prompt=tooLong>1e-5?'Bend overrun · '+compact(tooLong,1)+' mm':invalid?'Check the bend layout':
     !yoke&&hood?(!patterns?'Checking the cuts…':patterns.length<ends.length||patterns.some(p=>p.issue&&!trialContour(p))?'Unresolved cuts shown square':
@@ -41,9 +50,8 @@ function Inspect({scene,item,slot,close}:Props&{close:()=>void}){
    const shell=new Shell()
    if(yoke)yokeMesh(shell,scene,()=>true,true)
    else if(body)dropoutMesh(shell,scene,body,true,!fitted,alone)
+   if(bbVisible)member(shell,scene,'bb',{tone:'#536a83',low:true})
    if(stays){
-     if(yoke&&scene.doc.design.g.bbPresent&&scene.s.tubes.bb)
-       member(shell,scene,'bb',{tone:'#6f8194',low:true})
      for(const id of ends){
        const tube=scene.s.tubes[id]
        if(!tube||tube.length<.001)continue
@@ -55,7 +63,7 @@ function Inspect({scene,item,slot,close}:Props&{close:()=>void}){
      }
    }
    return shell.parts()
- },[body,scene,yoke,fitted,ends,patterns,stays,alone])
+ },[body,scene,yoke,fitted,ends,patterns,stays,alone,bbVisible])
  const camera=useMemo(()=>{
     const base=viewBasis(!yoke&&left?'other':'drive')
     const basis=pose==='orbit'?turn(base,yoke?32:-28,yoke?53:21):pose==='drive'?base:pose==='other'?viewBasis(left?'drive':'other'):viewBasis(pose)
@@ -64,12 +72,13 @@ function Inspect({scene,item,slot,close}:Props&{close:()=>void}){
  const replaced=placedModels(scene).some(p=>p.model.mount===slot)
  const id=body?.pair?.[left?'left':'right']
  const selected=fittingOf(scene.doc,item)
+ const modifiedAxis=yoke&&scene.s.stayJoints?.some(f=>f.yokeAxis&&f.spec.axis)
  const missingPlug=yoke&&ends.some(id=>{
    const fit=scene.doc.design.stayJoints?.find(j=>j.id===id&&j.end==='B')
-   return fit?.kind==='plug'&&(!fit.depth||!fit.diameter)
+   return !fit&&item.sidewinder||fit?.kind==='plug'&&(!fit.depth||!fit.diameter)
  })
  const extra=body?.accessories.size
- const tag=yoke?item.single?'Drive side only':'Both chainstays':
+ const tag=yoke?scene.doc.design.g.yokeDs?'Drive side only':item.sidewinder?'Two independent arms':'Both chainstays':
      extra&&!fitted?'Body only':!fitted&&body?.slide?'Body only':
      id?id+' · '+(left?'Non-drive · ':'Drive · ')+(left?body?.pair?.brake:body?.pair?.drive):
      selected?fittingLabel(selected):body?.slide?'Custom insert · example':
@@ -93,15 +102,17 @@ function Inspect({scene,item,slot,close}:Props&{close:()=>void}){
        {!yoke&&<Segment label="Side of bike" value={left?'brake':'drive'} onChange={changeSide} options={[['drive','Drive side'],['brake','Non-drive side']]}/>}
        <Segment label="View part from" value={pose} onChange={look}
           options={yoke?[[ 'orbit','Orbit'],['drive','Side'],['top','Top'],['back','Rear']]:[['orbit','Orbit'],['drive','Side'],['other','Hub side'],['top','Top'],['back','Rear']]}/>
-       {!alone&&<div className="brOptions">{!!extra&&<Switch label="Show insert" value={fitted} set={show}/>}<Switch label="Show stays" value={stays} set={attach}/></div>}
+       {!alone&&<div className="brOptions">{!!extra&&<Switch label="Show insert" value={fitted} set={show}/>}{bbAvailable&&<Switch label="Show BB" value={bbVisible} set={showBB}/>}<Switch label="Show stays" value={stays} set={on=>{attach(on);if(on&&bbAvailable)showBB(true)}}/></div>}
      </section>
      <div className="brStage">
-       <Viewer camera={camera} parts={parts} orientation={[slot,item.id,left,pose,fitted,stays,alone].join('/')} label="Hardware model"/>
+       <Viewer camera={camera} parts={parts} orientation={[slot,item.id,left,pose,fitted,stays,alone,bbVisible].join('/')} label="Hardware model"/>
        <div className="brTag">{tag}</div>
-       {stays&&<div className="brHint" data-warning={invalid||prompt.startsWith('Unresolved')||patterns?.some(limitedContour)}>{prompt}</div>}
+       {(stays||miter)&&<div className="brHint" data-warning={mismatch||blank||!!misaligned||stays&&(invalid||prompt.startsWith('Unresolved')||patterns?.some(limitedContour))}>
+          {miter?[seat,bbVisible?'BB Ø'+compact(od,2)+' mm':'',stays&&invalid?prompt:''].filter(Boolean).join(' · '):prompt}
+       </div>}
      </div>
-     <footer><div><strong>{alone?(left?'Non-drive insert · brake side':'Drive insert · chain side'):replaced?'A placed model overrides the preset on the bike.':item.kind==='reference'?'Local side profile · depth is illustrative':missingPlug?'Shoulder only · measure the plug diameter and depth':'Illustrated model'}</strong>
-       <div>{alone?'Showing just this plate. Use Hub side to see the inner face.':stays&&invalid?'Orange marks unresolved bends. Review the stay shape in Frame.':stays?'Blue shows the chainstays. '+(yoke?'':'Green shows the seatstays. ')+'Check fit on the actual part.':'Check the actual part in Hardware fit before cutting. This preview does not change your drawing.'}</div></div>
+     <footer><div><strong>{alone?(left?'Non-drive insert · brake side':'Drive insert · chain side'):replaced?'A placed model overrides the preset on the bike.':item.kind==='reference'?'Local side profile · depth is illustrative':missingPlug?'Shoulder only · measure the plug diameter and depth':misaligned?'Stay to plug mismatch · '+misaligned:miter?modifiedAxis?'Measured plug axis · check each side in Hardware fit':'Plug square to BB spindle · 0° splay':'Illustrated model'}</strong>
+       <div>{alone?'Showing just this plate. Use Hub side to see the inner face.':mismatch?'BB Ø'+compact(od,2)+' mm differs from the yoke miter. Verify both sizes in Hardware fit.':stays&&invalid?'Orange marks unresolved bends. Review the stay shape in Frame.':miter&&!stays?!blank?'Adjust pitch in Hardware fit. Verify the dimensions on the part.':'The blank still needs its shell cut. Set the front offset in Hardware fit.':stays?'Blue shows the chainstays. '+(yoke?'':'Green shows the seatstays. ')+'Check fit on the actual part.':'Check the actual part in Hardware fit before cutting. This preview does not change your drawing.'}</div></div>
        {fitted&&!!body?.plates.size&&<Button style={{marginLeft:'auto',whiteSpace:'nowrap'}} onClick={()=>isolate(!alone)}>{alone?'Show assembly':'Insert only'}</Button>}
        <Button onClick={close} kind="primary">Done</Button>
      </footer>
@@ -142,7 +153,7 @@ function DropoutDrawing({scene,body}:{scene:Scene,body:Body}){
  </svg>
 }
 function YokeDrawing({scene,drive,left}:{scene:Scene,drive:YokeArm,left?:YokeArm}){
- const {bbWidth}=scene.doc.design.g,r=drive.r
+ const {bbWidth}=scene.doc.design.g,r=scene.doc.design.tubes.bb.h/2
  const plan=[drive,...(left?[left]:[])].flatMap(a=>a.plan.map(v=>pt(v.x,-v.z)))
  return <svg viewBox={fit([...plan,pt(r,bbWidth/2),pt(r,-bbWidth/2)],12)} height="116" width="100%" className="brDiagram" aria-label="Shoulder layout">
    <g transform="scale(1 -1)">

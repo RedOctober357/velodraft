@@ -3,7 +3,7 @@
 //! different datums, especially when a socket hides some of the tube.
 pub mod paired;
 pub mod trace;
-use crate::{form, math::*, model::*};
+use crate::{form, math::*, model::*, rear_parts::sidewinder};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::HashSet;
@@ -72,6 +72,10 @@ pub struct Joint {
     pub tube_limit: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub axis: Option<Axis>,
+    /// Optional diameter of a verified BB recut. Never follows changes
+    /// to the shell automatically.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bb_miter_od: Option<f64>,
     #[serde(default = "draft")]
     pub draft: bool,
     #[serde(default)]
@@ -96,17 +100,22 @@ impl Joint {
             Kind::Socket => -self.engagement(),
         }
     }
-    fn axis(&self, m: &Member) -> V {
+    fn axis(&self, d: &Design, p: V, m: &Member) -> V {
         self.axis.map_or_else(
-            || direction(m, self.b()),
+            || {
+                sidewinder::stock(d, self).map_or_else(
+                    || direction(m, self.b()),
+                    |row| sidewinder::direction(row, p),
+                )
+            },
             |v| v.vector(self.b(), self.side()),
         )
     }
-    fn cut(&self, p: V, m: &Member) -> V {
+    fn cut(&self, d: &Design, p: V, m: &Member) -> V {
         if self.datum == Datum::Cut {
             p
         } else {
-            p + self.axis(m) * self.offset()
+            p + self.axis(d, p, m) * self.offset()
         }
     }
 }
@@ -163,6 +172,11 @@ pub fn validate(d: &Design) -> Result<(), String> {
         if !j.b() && d.hoods.iter().any(|h| h.id == j.id) {
             return Err("Choose either a hood miter or a plug or socket at the same end.".into());
         }
+        if j.bb_miter_od
+            .is_some_and(|od| !j.b() || j.kind != Kind::Plug || !(1.0..=300.).contains(&od))
+        {
+            return Err("Use a measured shell diameter on the yoke plug only.".into());
+        }
         if !(0.0..=300.).contains(&j.depth)
             || !(0.0..=300.).contains(&j.gap)
             || !(0.0..=300.).contains(&j.diameter)
@@ -209,8 +223,8 @@ pub(crate) fn build_stay(d: &Design, id: &str, t: &Profile, a: V, b: V, s: &mut 
         {
             for _ in 0..32 {
                 let m = form::build(id, p, q, t, &d.g, &mut vec![]);
-                let x = ja.map_or(a, |j| j.cut(a, &m));
-                let y = jb.map_or(b, |j| j.cut(b, &m));
+                let x = ja.map_or(a, |j| j.cut(d, a, &m));
+                let y = jb.map_or(b, |j| j.cut(d, b, &m));
                 let delta = x.distance(p).max(y.distance(q));
                 p = x;
                 q = y;
@@ -234,6 +248,8 @@ pub struct Fit {
     pub tip: V,
     pub axis: V,
     pub tangent: V,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub yoke_axis: Option<V>,
     pub angles: Axis,
     pub engagement: f64,
     pub straight: f64,
@@ -277,7 +293,7 @@ fn assess(d: &Design, s: &Solved, j: &Joint) -> Fit {
     let cut = if b { m.b } else { m.a };
     let reference = reference(s, &j.id, b);
     let tangent = direction(m, b);
-    let axis = j.axis(m);
+    let axis = j.axis(d, reference, m);
     let face = if j.datum == Datum::Part {
         reference
     } else {
@@ -329,7 +345,7 @@ fn assess(d: &Design, s: &Solved, j: &Joint) -> Fit {
         holds.push("Resolve the tube stock or wall transitions before checking the joint.".into());
     }
     if m.length < 1e-6
-        || j.cut(reference, m).distance(cut) > 1e-5
+        || j.cut(d, reference, m).distance(cut) > 1e-5
         || (m.b - m.a).dot(self::reference(s, &j.id, true) - self::reference(s, &j.id, false)) <= 0.
     {
         holds.push("The joint locations do not settle. Check the two faces and depths.".into());
@@ -428,7 +444,11 @@ fn assess(d: &Design, s: &Solved, j: &Joint) -> Fit {
             ));
         }
     }
-    if j.axis.is_none() {
+    let yoke_axis = sidewinder::stock(d, j).map(|row| {
+        sidewinder::verify(d, row, j, stop, &mut holds, &mut notes);
+        sidewinder::direction(row, stop)
+    });
+    if j.axis.is_none() && yoke_axis.is_none() {
         notes.push("Axis follows the stay. Verify this direction against the hardware.".into());
     }
     if !plug && j.wall == 0. {
@@ -446,6 +466,7 @@ fn assess(d: &Design, s: &Solved, j: &Joint) -> Fit {
         tip,
         axis,
         tangent,
+        yoke_axis,
         angles: Axis::measured(tangent, b, j.side()),
         engagement,
         straight,

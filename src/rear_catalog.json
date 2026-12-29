@@ -115,7 +115,7 @@
       "id": "cobra-v9",
       "brand": "Cobra",
       "title": "Sidewinder V9",
-      "length": 96.08,
+      "length": 95,
       "width": 53,
       "single": true,
       "tube": 19,
@@ -124,33 +124,41 @@
       "plug": 17.15,
       "drawing": "https://cobraframebuilding.com/wp-content/uploads/2022/06/29rYokeV9ModelaloneDrawingv2.pdf",
       "source": "https://cobraframebuilding.com/product/sidewinder-single-side-chainstay-yoke-v9/",
-      "note": "4130 · Check plug length and fit on the actual stay."
+      "note": "4130 · Verify the 6 mm plug engagement and stay bore.",
+      "sidewinder": true,
+      "depth": 6
     },
     {
       "id": "cobra-v10",
       "brand": "Cobra",
       "title": "Sidewinder V10 · Ti",
-      "length": 96.08,
+      "length": 95,
       "width": 53,
       "single": true,
       "tube": 22.2,
       "shellOD": 38.1,
       "grams": 69,
       "source": "https://cobraframebuilding.com/product/sidewinder-v10-single-side-chainstay-yoke-titanium/",
-      "note": "Titanium · Stay wall up to 1 mm. Measure the spigot and depth."
+      "note": "Titanium · 22.2 mm stay. Verify the bore, shoulder and 6 mm plug on your part.",
+      "sidewinder": true,
+      "plug": 20.32,
+      "depth": 6
     },
     {
       "id": "cobra-v11",
       "brand": "Cobra",
       "title": "Sidewinder V11 · Ti",
-      "length": 101.08,
+      "length": 101.35,
       "width": 53,
       "single": true,
       "tube": 22.2,
       "shellOD": 50.8,
       "grams": 69,
       "source": "https://cobraframebuilding.com/product/sidewinder-v11-single-side-chainstay-yoke-titanium/",
-      "note": "Titanium · Stay wall up to 1 mm. Measure the spigot and depth."
+      "note": "Titanium · 22.2 mm stay. Verify the bore, shoulder and 6 mm plug on your part.",
+      "sidewinder": true,
+      "plug": 20.32,
+      "depth": 6
     },
     {
       "id": "cobra-v12",
@@ -162,7 +170,8 @@
       "grams": 105,
       "shellOD": 50.8,
       "source": "https://cobraframebuilding.com/product/sidewinder-single-side-chainstay-2-miter-yoke-v12/",
-      "note": "4130 · 36T Boost. Existing BB offsets stay in place until you measure the shoulder."
+      "note": "4130 · Measure the BB-to-shoulder distance, lateral position and engagement. The preview uses your current shoulder dimensions.",
+      "sidewinder": true
     },
     {
       "id": "cobra-v16",
@@ -173,26 +182,30 @@
       "single": true,
       "tube": 19,
       "shellOD": 38.1,
-      "plug": 17.1,
+      "plug": 17.15,
       "grams": 135,
       "drawing": "https://cobraframebuilding.com/wp-content/uploads/2024/02/V16-Gravel-Yoke-Model-Drawing-v1.pdf",
       "source": "https://cobraframebuilding.com/product/sidewinder-v16-single-side-gravel-chainstay-yoke-1-5-miter-4130-steel/",
-      "note": "4130 gravel · Confirm the insertion depth on your part."
+      "note": "4130 gravel · Verify the 6 mm plug engagement and stay bore.",
+      "sidewinder": true,
+      "depth": 6
     },
     {
       "id": "cobra-v17",
       "brand": "Cobra",
       "title": "Sidewinder V17 · Gravel",
-      "length": 122,
+      "length": 122.35,
       "width": 46,
       "single": true,
       "tube": 19,
       "shellOD": 50.8,
-      "plug": 17.1,
+      "plug": 17.15,
       "grams": 125,
       "drawing": "https://cobraframebuilding.com/wp-content/uploads/2024/02/V17A-Gravel-Yoke-Model-Drawing.pdf",
       "source": "https://cobraframebuilding.com/product/sidewinder-v17-single-side-gravel-chainstay-yoke-2-miter-4130-steel/",
-      "note": "4130 gravel · Conflicting shell notes on the drawing. Confirm the 2″ miter before fitting."
+      "note": "4130 gravel · The solid model uses a 2″ shell. Check the miter on the part.",
+      "sidewinder": true,
+      "depth": 6
     },
     {
       "id": "cobra-v18",
@@ -202,16 +215,18 @@
       "width": 46,
       "single": true,
       "tube": 19,
-      "plug": 17.1,
+      "plug": 17.15,
       "drawing": "https://cobraframebuilding.com/wp-content/uploads/2024/02/V18A-Gravel-Yoke-Model-Drawing.pdf",
       "source": "https://cobraframebuilding.com/product/sidewinder-v18-single-side-gravel-chainstay-yoke-no-pre-miter-4130-steel/",
-      "note": "Uncut stock length only. Replace the temporary BB position after choosing the miter."
+      "note": "Uncut blank · Set the front offset and check material at the shell before mitering.",
+      "sidewinder": true,
+      "depth": 6
     },
     {
       "id": "cobra-v19",
       "brand": "Cobra",
       "title": "Sidewinder V19",
-      "length": 95.102,
+      "length": 95,
       "width": 53,
       "single": true,
       "tube": 19,
@@ -220,7 +235,9 @@
       "depth": 6,
       "drawing": "https://cobraframebuilding.com/wp-content/uploads/2024/07/V19.pdf",
       "source": "https://cobraframebuilding.com/product/sidewinder-v19-single-side-chainstay-yoke-offset-1-5-miter-4130-steel/",
-      "note": "4130 · Offset miter. Check orientation, rise and shoulder on your part."
+      "note": "Drive side only · The plug axis runs 6 mm below the BB center in the yoke plane.",
+      "sidewinder": true,
+      "rise": -6
     }
   ],
   "dropout": [
