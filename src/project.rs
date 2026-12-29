@@ -60,7 +60,7 @@ pub fn standard_patch(choices:&Value)->Result<Value,String>{
                     let model=if id.starts_with("wren"){"wren"}else if item["source"]=="fork27"{
                         if id.starts_with("sid-sl"){"sidSl"}else{id.trim_end_matches(|c:char|c.is_ascii_digit())}
                     }else{""};
-                    merge(&mut patch["g"],&json!({"forkModel":model,"forkTrim":"","forkBsd":0,"forkMaxEdge":0}));
+                    merge(&mut patch["g"],&json!({"forkModel":model,"forkTrim":"","forkArch":"auto","forkBsd":0,"forkMaxEdge":0}));
                     if item["g"]["stanchion"].is_null()&&item["g"]["forkType"]=="suspension"{patch["g"]["stanchion"]=json!(if id=="enduro"{36}else{32});}
                 }
                 if key=="crank"{
@@ -100,7 +100,8 @@ pub fn new_bike(args:&Value)->Result<Value,String>{
     merge(&mut doc["design"]["g"],&bike["g"]);
     merge(&mut doc["design"]["tubes"],&bike["tubes"]);
     merge(&mut doc["design"],&standard_patch(&choices)?);
-    doc["style"]["frame"]=bike["color"].clone();doc["style"]["fork"]=bike["color"].clone();
+    doc["style"]["frame"]=bike["color"].clone();
+    doc["style"]["fork"]=bike.get("forkColor").unwrap_or(&bike["color"]).clone();
     if let Some(note)=bike["designNote"].as_str(){
         doc["notes"]=json!(note);
         doc["style"]["decalSize"]=json!(14.);
@@ -164,6 +165,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if let Some(rows)=doc.get_mut("setups").and_then(|bag|bag.get_mut("saved")).and_then(Value::as_array_mut){
         for row in rows{
             if let Some(g)=row["g"].as_object_mut(){
+                g.entry("forkArch").or_insert(json!("auto"));
                 g.entry("saddleWidth").or_insert(json!(142));
                 g.entry("saddleShape").or_insert(json!("trail"));
                 g.entry("saddleNose").or_insert(json!(0));

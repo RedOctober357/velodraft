@@ -34,7 +34,7 @@ export function ProjectOverview(){
      <section className="reportCard projectArt">
        <div className="reportHead"><h2>Frame geometry</h2><button onClick={()=>v.inspect('Geometry')}>Edit geometry <ArrowUpRight size={15}/></button></div>
        <button className="projectFigure" aria-label="Open bike drawing" onClick={()=>v.inspect('Geometry')}><MiniBike scene={v.data} uid="overview"/></button>
-       <div className="reportNums">{dim('reach','Reach')}{dim('stack','Stack')}{dim('wheelbase','Wheelbase')}{dim('bbHeight','BB height')}</div>
+       <div className="reportNums">{dim('reach','Reach')}{dim('stack','Stack')}{dim('wheelbase','Wheelbase')}{dim('bbHeight',g.bbPresent?'BB height':g.footrestWidth?'Footrest height':'Datum height')}</div>
      </section>
      <section className="reportCard">
        <div className="reportHead"><h2>Closest clearances</h2><button onClick={()=>v.go('Clearance')}>See all <ArrowUpRight size={15}/></button></div>

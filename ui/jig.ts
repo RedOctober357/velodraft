@@ -57,19 +57,22 @@ export function fixture(scene:Scene,shop:Shop,display:Unit='mm',digits=2){
  ]
  const read=(k:Adjustment)=>rows.find(t=>t.key===k)!
  const jigWord=({top:'Top face',middle:'Midpoint',bottom:'Bottom face'})[j.face||'bottom']
- const shell=j.raw>0?j.raw:g.bbWidth,allowance=(shell-g.bbWidth)/2
+ const footrest=!g.bbPresent&&g.footrestWidth>0
+ const zero=g.bbPresent?'BB zero':footrest?'Footrest top center':'Frame datum'
+ const shell=g.bbPresent?(j.raw>0?j.raw:g.bbWidth):0,allowance=g.bbPresent?(shell-g.bbWidth)/2:0
  const diagonal=dist(head,axle)
  const raw=isUDH(g.hanger)
  const opening=j.bare?j.measured||m.bareFrameMin:g.hubWidth
  const span=opening-j.left-j.right
  const nds=g.hubWidth/2-j.left,ds=opening-g.hubWidth/2-j.right
- const adapter=j.adapter||0,shim=j.shim||.25
+ const adapter=g.bbPresent?j.adapter||0:0,shim=j.shim||.25
  const spacer=adapter?(adapter-shell)/2:0
  const count=Math.max(0,Math.floor((spacer+.000001)/shim))
  const balance=spacer-shim*count
  const center=(ds-nds)/2
  const warnings=rows.filter(r=>r.warning).map(r=>r.code+' '+r.warning.toLowerCase())
  if('maxHead' in style&&m.headLength>style.maxHead+1e-6)warnings.push('Head tube exceeds '+compactU(style.maxHead,display,digits)+' '+display+' cone spacing')
+ if(!g.bbPresent)warnings.push('No BB shell. Verify a separate locator at the '+zero.toLowerCase()+'.')
  if(allowance<-.0001)warnings.push('Shell is below finished width')
  if(spacer<-.0001)warnings.push('Adapter is narrower than the blank')
  if(balance>.0001)warnings.push('Exact spacer stack needs another thickness')
@@ -78,7 +81,7 @@ export function fixture(scene:Scene,shop:Shop,display:Unit='mm',digits=2){
  const orientation=j.mirror?'Drive side in':'Drive side out'
  const cosine=vertical?cos(m.staDiff):sin(m.seatAngle)
  const postAtZero=Math.abs(cosine)>.0001?m.jigSeatOffset/cosine:null
- return {j,system,style,vertical,arm,axes,face,orientation,adapter,shim,spacer,count,balance,center,warnings,postAtZero,proj,rows,head,axle,origin,jigWord,shell,allowance,read,diagonal,lower,upper,raw,opening,span,nds,ds}
+ return {j,system,style,vertical,arm,axes,face,orientation,zero,footrest,adapter,shim,spacer,count,balance,center,warnings,postAtZero,proj,rows,head,axle,origin,jigWord,shell,allowance,read,diagonal,lower,upper,raw,opening,span,nds,ds}
 }
 export const isUDH=(hanger:string)=>['udh','full'].includes(hanger)
 export const jigNumber=(v:number,d=2)=>fmt(Math.abs(v),d)

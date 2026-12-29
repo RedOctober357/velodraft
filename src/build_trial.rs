@@ -78,7 +78,7 @@ fn measured(old:&Value,new:&Value,redesign:bool)->BTreeSet<String>{
     let g=&old["design"]["g"];
     let h=&new["design"]["g"];
     let slots=[
-      ("fork","forkLength forkType travel forkMode rake forkModel forkTrim stanchion","fork"),
+      ("fork","forkLength forkType travel forkMode rake forkModel forkTrim forkArch stanchion","fork"),
       ("front","frontBsd frontRim frontSpokes frontErd frontRimWidth","frontWheel"),
       ("rear","rearBsd rearRim rearSpokes rearErd rearRimWidth","rearWheel"),
       ("front","frontTire frontDia","frontTire air"),

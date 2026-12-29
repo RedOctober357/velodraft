@@ -2,6 +2,8 @@ use std::collections::BTreeMap;
 use crate::math::*;
 use serde::{Serialize,Deserialize};
 
+fn default_fork_arch()->String { "auto".into() }
+
 #[derive(Debug,Clone,Deserialize,Serialize)]
 pub struct Design {
     // Copied from the hardware choice for standalone solve and export requests.
@@ -97,6 +99,7 @@ pub struct Geometry {
     pub crown_race: f64,
     #[serde(default)] pub fork_model: String,
     #[serde(default)] pub fork_trim: String,
+    #[serde(default="default_fork_arch")] pub fork_arch: String,
     #[serde(default)] pub fork_bsd: f64,
     #[serde(default)] pub fork_max_edge: f64,
     pub fork_max_diameter: f64,
@@ -472,6 +475,7 @@ impl Design{
             ("front",g.front_mode.as_str(),&["front","horizontal","triangle","hands","top","actual","wheelbase","bar","stack"][..]),
             ("rear",&g.rear_mode,&["length","gap","horizontal","axle"]),("BB",&g.bb_mode,&["height","drop","pedal"]),
             ("seat",&g.seat_mode,&["ct","cc"]),("extension",&g.ext_mode,&["edge","center"]),
+            ("fork arch",&g.fork_arch,&["auto","front","rear"]),
             ("fork",&g.fork_mode,&["direct","axial"]),("saddle",&g.saddle_mode,&["xy","polar"])
         ]{
             if !allowed.contains(&v){return Err(format!("Unknown {k} measurement mode."))}

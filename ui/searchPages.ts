@@ -14,7 +14,7 @@ const components:Record<typeof partTabs[number],string>={
  Seatpost:'seat post dropper post collar insertion travel oneup v3 clamp',
  Saddle:'seat seats saddles rails setback saddle height fit road triathlon tri tt split nose wtb volt ism fizik ergon brooks selle italia sdg argo',
  Drivetrain:'drive train crank 8 bolt cranks chainring chain line chainline cassette transmission gears gearing gear shifter derailleur wireless sram axs shimano di2',
- Fork:'suspension fork travel offset sag axle crown fox rockshox rigid forks fork length',
+ Fork:'suspension fork travel offset sag axle crown fox rockshox rigid forks fork length arch reverse arch rear facing bridge manitou mezzer rst f1rst',
  Headset:'head set cane creek upper lower cups zs ec is stack',
  Brakes:'brake disc disk rotor caliper rim brake mount rotors',
  Cargo:'water waterbottle waterbottles water bottle bottles cage cages mounts bosses rack racks fender hydration pump frame pump b-rad brad wolf tooth accessory strap load loadout empty packed contents removal slide out extraction',

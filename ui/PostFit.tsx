@@ -16,13 +16,25 @@ export function PostStop(){
  const v=useV(),g=v.g
  return <NumberBox label="Clamp to stop" help="Measured from top of collar to the first obstruction. Zero uses the modeled bend or BB joint." convert={v.prefs.unit} v={obstruction(g)} min={0} max={2000} set={n=>{if(n>0&&n<=g.seatCollarLip){v.say('Stop must be below the clamp lip.','error');v.setFailure('Depth');return}v.geo({postClearDepth:n?Math.max(.01,n-g.seatCollarLip):0})}}/>
 }
+function useSeatAxis(){
+ const {g,m,p,geo}=useV()
+ const turn=m.seatAngle*Math.PI/180
+ const ref=g.saddleRails?p.saddle:sub(p.saddle,vec(g.saddleAxisPitch,g.saddleShift))
+ return (delta:number)=>geo({saddleMode:'polar',seatAngle:m.seatAngle,saddleHeight:Math.hypot(ref.x-delta*Math.cos(turn),ref.y+delta*Math.sin(turn))})
+}
+export function SaddleGroundTarget(){
+ const {prefs,m,say}=useV(),shift=useSeatAxis()
+ return <NumberBox label="Saddle above ground" convert={prefs.unit} min={0} v={m.saddleAboveGround}
+   help="Vertical distance to the saddle reference. Moves the post along the seat tube and holds its angle. Converts a saddle X and Y layout to a fixed seat axis."
+   set={value=>{
+     const d=(value-m.saddleAboveGround)/Math.sin(m.seatAngle*Math.PI/180)
+     if(m.rideRailHeight+d<0){say('Saddle rails would fall below the collar. Check the post and seat tube.','error');return}
+     shift(d)
+   }}/>
+}
 export function RailTarget(){
- const v=useV(),{g,m,p}=v
- return <NumberBox label="Clamp to rails" convert={v.prefs.unit} min={0} v={m.rideRailHeight} help="Changes the pedaling height. Converts a saddle X and Y layout to a fixed seat axis." set={value=>{
-   const turn=m.seatAngle*Math.PI/180,d=value-m.rideRailHeight
-   const ref=g.saddleRails?p.saddle:sub(p.saddle,vec(g.saddleAxisPitch,g.saddleShift))
-   v.geo({saddleMode:'polar',seatAngle:m.seatAngle,saddleHeight:Math.hypot(ref.x-d*Math.cos(turn),ref.y+d*Math.sin(turn))})
- }}/>
+ const {m,prefs}=useV(),shift=useSeatAxis()
+ return <NumberBox label="Clamp to rails" convert={prefs.unit} min={0} v={m.rideRailHeight} help="Changes saddle height. Converts a saddle X and Y layout to a fixed seat axis." set={value=>shift(value-m.rideRailHeight)}/>
 }
 export function PostPicture({chosen,report}:{chosen:PostRow,report:PostReport}){
  const v=useV(),{g}=v

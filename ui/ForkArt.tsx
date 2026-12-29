@@ -1,8 +1,8 @@
 import React from 'react'
 import {G} from './types'
-import {pt,shade,clamp,times} from './math'
+import {pt,shade,clamp,times,linePath} from './math'
 import {Bolt,Disc} from './RunningGear'
-import {forkLeg} from './forkParts'
+import {forkLeg,forkBridgeSide,forkArchSide} from './forkParts'
 
 const bronze=['#4e3017','#9f641c','#e1a548','#ffe097','#eeb758','#b07728','#68431c']
 const alloy=['#454a51','#a0a9b0','#d0d8df','#f4f7fb','#c4ced7','#88969e','#465160']
@@ -15,10 +15,18 @@ export function CrossFinish({id,colors}:{id:string,colors:string[]}){
   {colors.map((c,i)=><stop key={i} offset={stops[i]??1} stopColor={c}/>)}
  </linearGradient>
 }
+function Arch({g,l,line,paint,edge,pale}:{g:G,l:number,line:number,paint:string,edge:string,pale?:string}){
+ const shape=forkBridgeSide(g,l)
+ if(!shape.length)return null
+ return <g data-fork-arch={forkArchSide(g)} transform={`translate(0 ${-line})`} strokeLinejoin="round">
+   <path d={linePath(shape,true)} fill={paint} stroke={edge} strokeWidth={1.45}/>
+   {pale&&<path d={linePath(shape.slice(2,16))} stroke={pale} strokeWidth={2.8} opacity=".54" fill="none"/>}
+ </g>
+}
 // The line view shares the moving leg, crown, wiper and axle positions
 // with the assembled fork. Only the casing and the functional breaks show.
 export function ForkOutline({g,l,offset,stack,steer}:{g:G,l:number,offset:number,stack:number,steer:number}){
- const {line,u,r,crown,wiper,dual,reverse,inverse}=forkLeg(g,l)
+ const {line,u,r,crown,wiper,dual,inverse}=forkLeg(g,l)
  const y=offset-g.rake+line
  const radius=g.forkAxle===20?15:13
  return <g data-outline="fork" fill="white" stroke="#38475a" strokeWidth={1.5}>
@@ -33,9 +41,7 @@ export function ForkOutline({g,l,offset,stack,steer}:{g:G,l:number,offset:number
      <g transform={`translate(0 ${y})`}>
        <rect x={crown} y={-u} width={Math.max(0,l-crown)} height={2*u}/>
        {inverse?<rect x={crown-2} y={-r} width={Math.max(1,wiper-crown+2)} height={2*r} rx="2"/>:<>
-         <g transform={`translate(${wiper} 0) scale(1 ${reverse?-1:1})`}>
-           <path d={`M1 ${r-7}Q3 ${r+7} -59 ${r+22}l-5 13 Q15 ${r+26} 42 ${r-5}Z`}/>
-         </g>
+         <Arch g={g} l={l} line={line} paint="white" edge="#38475a"/>
          <path d={`M${wiper} ${-r} H${l-56} L${l-15} ${-r+4} Q${l+14} ${-r+4} ${l+14} 0 V${r-4} H${l-15} L${l-56} ${r} H${wiper}Z`}/>
        </>}
        <rect x={wiper-4} y={-r-1} width="9" height={2*r+2} rx="1"/>
@@ -49,7 +55,7 @@ export function ForkOutline({g,l,offset,stack,steer}:{g:G,l:number,offset:number
 export const rigidProfile=(l:number,offset:number)=>`M0 -27 Q${l*.4} -13 ${l*.65} -3 C${l*.87} 0 ${l*.89} ${offset-16} ${l} ${offset-16} l0 32 Q${l*.73} ${offset+7} ${l*.62} 29 L0 27Z`
 
 export function ForkArt({g,c,uid,l,stack=125,brake=false}:{g:G,c:string,uid:string,l:number,stack?:number,brake?:boolean}){
- const {fox,dual,inverse,reverse,gravel,u,lug,line,r,crown,wiper:t,gold,silver,letter,tag}=forkLeg(g,l)
+ const {fox,dual,inverse,stepCast,gravel,u,lug,line,r,crown,wiper:t,gold,silver,letter,tag}=forkLeg(g,l)
  const tube=uid+'tube',leg=uid+'leg',cap=uid+'cap',ring=uid+'ring'
  const chrome='url(#'+tube+')',paint='url(#'+leg+')',alu='url(#'+cap+')'
  const black='#15191d',edge=shade(c,-.46),pale=shade(c,.48)
@@ -57,9 +63,8 @@ export function ForkArt({g,c,uid,l,stack=125,brake=false}:{g:G,c:string,uid:stri
  const dark=rgb[0]*.25+rgb[1]*.62+rgb[2]*.13<120
  const decal=dark?gold?'#f9cf88':'#f2f3f3':'#181b20'
  const accent=dark?gold?'#aa813f':'#a2a9ac':'#37393d'
- const arch=reverse?-1:1
  const cuff=dual?0:gravel?7:fox?22:7
- const step=reverse||gravel?8:0
+ const step=stepCast?8:0
  const small=Math.max(6,r-step)
  const shoulder=inverse?t-4:l-8
  const start=inverse?crown:t
@@ -105,6 +110,7 @@ export function ForkArt({g,c,uid,l,stack=125,brake=false}:{g:G,c:string,uid:stri
     {stripe(clamp(crown+g.travel*.55,crown+12,t-6),2.2,u+1,gold?'#53351c':'#161c22')}
    </>}
    {!inverse?<g>
+    <Arch g={g} l={l} line={line} paint={paint} edge={edge} pale={pale}/>
     <path d={`M${t} ${-r}h${span*.57}l28 ${step}H${l+8}q6 0 6 5v${2*small-10}q0 5 -5 5H${l-5}L${t+span*.57+28} ${small}l-28 ${step}H${t}Z`} fill={paint} stroke={edge} strokeWidth={1.15}/>
     {stripe(t-5,7,r+.3,alu)}
     {stripe(t,17,r+1.1,paint)}
@@ -112,12 +118,6 @@ export function ForkArt({g,c,uid,l,stack=125,brake=false}:{g:G,c:string,uid:stri
     {stripe(l+13,6,Math.min(12,r-4),alu)}
     {stripe(l+18,13,Math.min(10.5,r-5),alu)}
     {stripe(l+30,2,Math.min(10,r-5),'#10151b')}
-    <g transform={`translate(${t} 0) scale(1 ${arch})`}>
-     <path d={`M1 ${r-7}Q3 ${r+7} -59 ${r+22}l-5 13 Q15 ${r+26} 42 ${r-5}L19 ${r-8}Z`} fill={paint} stroke={edge} strokeWidth={1.45}/>
-     <path d={`M3 ${r-4}Q-8 ${r+10} -57 ${r+25}l-1 3Q1 ${r+17} 17 ${r-3}Z`} fill={pale} opacity=".55"/>
-     <path d={`M19 ${r+1}Q-4 ${r+23} -56 ${r+30}Q-6 ${r+26} 28 ${r-1}Z`} fill={edge}/>
-     {reverse&&<path d={`M2 ${r+3}Q-34 ${r+20} -45 ${r+24}L-8 ${r+15}Z`} fill="#252e39"/>}
-    </g>
     {(fox&&r>21)&&<>
      <path d={`M${t+44} ${-r+1}l3 -7h10l3 7Z`} fill={edge}/>
      <Bolt p={pt(t+52,-r-5)} r={4}/>
@@ -148,7 +148,7 @@ export function ForkArt({g,c,uid,l,stack=125,brake=false}:{g:G,c:string,uid:stri
    </g>
    <path d={`M${l-38} ${small-6} Q${l-24} ${lug*.75} ${l-12} ${lug+10}a17 17 0 0 0 27 -8l-1 -16 -5 -8L${l+8} ${small-5}Z`} fill={inverse?alu:paint} stroke={inverse?black:edge} strokeWidth={1.3}/>
    <path d={`M${l-29} ${small-2}l23 ${lug-small+5}`} stroke={pale} opacity=".65" strokeWidth="2" strokeLinecap="round"/>
-   {fox&&!reverse&&<path d={`M${l+9} ${lug-10}h14v19h-13Z`} fill={inverse?alu:paint} stroke={edge} strokeWidth="1.5"/>}
+   {fox&&!stepCast&&<path d={`M${l+9} ${lug-10}h14v19h-13Z`} fill={inverse?alu:paint} stroke={edge} strokeWidth="1.5"/>}
    <Disc p={pt(l,lug)} r={g.forkAxle===20?15:13} fill={alu} stroke={black} w={1.4}/>
    <Disc p={pt(l,lug)} r={g.forkAxle===20?11:9} fill={'url(#'+ring+')'} stroke="#111" w={1.1}/>
    <Bolt p={pt(l,lug)} r={g.forkAxle===20?8.6:7.1} c="#4f5861"/>

@@ -3,7 +3,7 @@ import {ArrowRight,BookOpen,ChevronRight,FilePlus2,PanelsTopLeft,Search,Wrench,X
 import {useV,Modal,Studio} from './studio'
 import {FileResult,rpc} from './bridge'
 import {Button,IconButton,ModalBox} from './Controls'
-import {Panel,Page} from './types'
+import {library,Panel,Page} from './types'
 import lessons from './lessons.json'
 import {openFeedback} from './feedback/model'
 import {normalizeSearch,pageMatches,searchPages} from './searchPages'
@@ -62,7 +62,7 @@ const aliases:Record<string,string>={
  blank:'minimum length tail allowances short stock rough cut list tip projecting past joint datum',
  kit:'batch 3d print zip STL labels print tracing guide kits all tubes setup packet marking strips',
  raised:'guide raised ID label embossed marks split grip template taper oval placement',
- forks:'fox 32 34 36 38 40 sl podium factory kashima gold rockshox pike zeb sid wren stanchion travel crown',
+ forks:'fork arch reverse arch rear facing front bridge rst f1rst manitou mezzer fox 32 34 36 38 40 sl podium factory kashima gold rockshox pike zeb sid wren stanchion travel crown',
  arms:'crankset boots crank clearance sweep profile Q factor gx xx x0 eagle 70 90',
  drivePicker:'chain shifter chainring drivetrain wireless x0 cage derailleur axs di2 crank set',
  weights:'weight mass grams kg lb scale complete bike build parts component weights tubing pedals paint finish',
@@ -192,6 +192,12 @@ const actions=(v:Studio)=>{
    all.push({key,title,label,desc,category,button,run,alias:aliases[key]??'',extra:row})
  }
  const add=(key:string,title:string,alias:string,label:string,desc:string,run:()=>void,button='Open tool')=>all.push({key,title,category:'More tools',label,alias,desc,run,button})
+ for(const bike of library.bikes){
+   const aliases=bike.id==='balance12'?'12 inch 12in kids ride shotgun dirt hero balance push bike runner strider':
+     bike.id==='charger16'?'16 inch 16in early rider earlyrider charger kids single speed child mountain bike':''
+   add('starter-'+bike.id,bike.title,'new bike starter frame template '+bike.id+' '+bike.note+' '+aliases,
+      'New bike  /  Frame type',bike.designNote||bike.note,()=>dialog('new','starter/'+bike.id))
+ }
  add('versions','What’s new','updates patch notes changelog change log versions release history reprint updates build rc upgrades','Help  /  What’s new','Compare releases since your last build and check which old sheets to replace.',()=>dialog('versions'),'Show changelog')
  add('geo','Change the measurement method','reach stack front center top tube seat angle trail bb height drop horizontal geometry steering','Design  /  Geometry','Choose which measurements drive the drawing. Use the converted values to preserve the frame when switching pairs.',()=>panel('Geometry'))
  if(!v.doc.design.linkage)add('derive','Derive stay bends','derive auto bend calculate stays fit tire gaps crank chainring radius die cobra chainstay seatstay optimizer','Stays  /  Bends','Set target gaps and compare bend plans using your saved dies. Review feed and rotation before applying.',()=>dialog('derive'),'Compare bend plans')

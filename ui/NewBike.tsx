@@ -1,5 +1,5 @@
 import {pairing,controlName,controls} from './driveParts'
-import {trimOptions,frontAction,frontMatch} from './forkParts'
+import {trimOptions,frontAction,frontMatch,hasArch,archOptions} from './forkParts'
 import {starters} from './linkage/model'
 import React,{useEffect,useMemo,useState} from 'react'
 import {ArrowRight,FolderOpen,Check,CircleCheck,TriangleAlert,Plus,Bookmark,ChevronDown,ChevronRight,ArrowLeft,RefreshCcw,Info,Settings2} from 'lucide-react'
@@ -13,9 +13,12 @@ import {fmt,compact,clamp} from './math'
 
 export const optionNames:Record<keyof Choices,string>={front:'Front wheel',rear:'Rear wheel',wheel:'Both wheels',fork:'Suspension or fork',hub:'Hub spacing',hanger:'Rear interface',crank:'Crankset',shell:'BB shell',gearing:'Drivetrain',brake:'Brakes & rotors',headset:'Headset',post:'Seatpost',saddle:'Saddle',bar:'Handlebar',stem:'Stem'}
 export const crankSizes=['90','100','105','110','115','120','125','130','135','140','145','150','155','160','165','167.5','170','172.5','175','177.5','180','185','190','195','200']
+const kidsStarter=(id:string)=>id==='balance12'||id==='charger16'
 export function NewBike(){
  const v=useV(),{prefs}=v
- const [bike,setBike]=useState('trail'),[name,setName]=useState('Untitled hardtail')
+ const [start]=useState(()=>library.bikes.find(b=>'starter/'+b.id===v.sub))
+ const [bike,setBike]=useState(start?.id??'trail'),[name,setName]=useState(start?.title??'Untitled hardtail')
+ useEffect(()=>{if(start)v.setSub('Frame')},[start])
  const template=library.bikes.find(b=>b.id===bike)!
  const [layout,setLayout]=useState('hardtail')
  const [choices,setChoices]=useState<Choices>(template.choices)
@@ -36,7 +39,7 @@ export function NewBike(){
  const change=(patch:Partial<G>)=>setGeo(prev=>({...prev,...patch}))
  const setBase=(id:string)=>{
    let bike=library.bikes.find(b=>b.id===id)!
-   if(bike.designNote)setLayout('hardtail')
+   if(kidsStarter(bike.id))setLayout('hardtail')
    setBike(id);selectSaved(-1);setChoices(bike.choices);setGeo({});requestModes({});setAng(undefined)
    match(bike.choices.front===bike.choices.rear)
    if(!manualName)setName(bike.title)
@@ -53,7 +56,7 @@ export function NewBike(){
    const matchHanger=set?pairing(set,g.hanger):''
    setChoices(ch=>({...ch,[k]:id,...(twin&&k==='front'?{rear:id}:{}),...(matchHanger?{hanger:matchHanger}:{})}))
    if(k==='gearing'){const {shiftControl,mechModel,...rest}=geo;setGeo(rest)}
-   if(k==='fork'){const {sag,forkTrim,frontHub,frontAxle,frontRotor,forkLength,rake,travel,...rest}=geo;setGeo(rest)}
+   if(k==='fork'){const {sag,forkTrim,forkArch,frontHub,frontAxle,frontRotor,forkLength,rake,travel,...rest}=geo;setGeo(rest)}
    if(k==='crank'){const {chainLine,ring,...rest}=geo;setGeo(rest)}
    if(k==='post'){const {postShim,...rest}=geo;setGeo(rest)}
    if(k==='bar'){const {barWidth,...rest}=geo;setGeo(rest)}
@@ -124,7 +127,7 @@ export function NewBike(){
     <Segment value={step} onChange={setStep} options={[['Layout','Layout'],['Drive','Drive'],['Fit','Cockpit'],['Numbers','Geometry']]}/>
     <div className="configfields" key={step}>
     {step==='Layout'&&<>
-      {saved<0&&!starter?<Select label="Rear suspension" value={layout} set={setLayout} options={starters}/>:null}
+      {saved<0&&!kidsStarter(bike)?<Select label="Rear suspension" value={layout} set={setLayout} options={starters}/>:null}
       {scene?.doc.design.linkage&&m&&<p className="suspIntro">{compact(m.rearTravel)} mm rear · {compact(m.shockEye)} × {compact(m.shockStroke)} shock · Edit pivots in Suspension</p>}
       {dial('front',twin?'Wheels & tires':'Front wheel')}
       <Switch label="Matching front and rear" value={twin} set={b=>{match(b);if(b)setChoices(c=>({...c,rear:c.front}))}}/>
@@ -133,6 +136,7 @@ export function NewBike(){
       {!balance&&<>{dial('hanger')}{dial('shell')}</>}
       {dial('fork')}
       {g.forkModel?.startsWith('fox')&&<Select label="Stanchion finish" value={g.forkTrim||'Black'} set={forkTrim=>change({forkTrim})} options={trimOptions(g)}/>}
+      {hasArch(g)&&<Select label="Fork arch" value={g.forkArch||'auto'} options={archOptions(g)} set={forkArch=>change({forkArch})}/>}
       {!!frontAction(frontMatch(g))&&<Button className="hubQuick" onClick={()=>change(frontMatch(g))}>Use {frontAction(frontMatch(g))}</Button>}
       {g.forkType==='suspension'&&<NumberBox label="Design sag" unit="%" v={ang??(g.travel?g.sag/g.travel*100:0)} min={0} max={100} set={setAng}/>}
       {dial('headset')}
@@ -170,9 +174,9 @@ export function NewBike(){
       {number('headAngle','Head angle','°')}{number('seatAngle','Seat angle','°')}
       <div className="fieldpair"><label>Seat tube</label><Segment label="Seat tube measured to" value={g.seatMode} options={[['cc','C–C'],['ct','C–T']]} onChange={seatMode=>switchMode({seatMode})}/></div>
       {number('seatLength',g.seatMode==='cc'?'Center to center':'Center to top')}
-      <Select label="Rear geometry" value={pending.rearMode??g.rearMode} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap','Tire gap to seat tube or BB'],['axle','Chainstay + axle to seat']]} set={rearMode=>switchMode({rearMode})}/>
+      <Select label="Rear geometry" value={pending.rearMode??g.rearMode} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap',balance?'Tire gap to seat tube':'Tire gap to seat tube or BB'],['axle','Chainstay + axle to seat']]} set={rearMode=>switchMode({rearMode})}/>
       {g.rearMode==='gap'?number('wheelGap','Wheel gap'):g.rearMode==='horizontal'?number('chainX','Horizontal rear'):number('chainstay','Chainstay')}
-      {g.rearMode==='axle'?number('axleToSeat','Axle to seat'):number('seatOffset','ST offset at BB')}
+      {g.rearMode==='axle'?number('axleToSeat','Axle to seat'):number('seatOffset',balance?'ST offset at datum':'ST offset at BB')}
       {balance&&<>{number('footrestWidth','Footrest width')}{g.footrestWidth>0&&<>{number('footrestLength','Footrest length')}{number('footrestDepth','Footrest depth')}</>}</>}
       <div className="fieldpair"><label>{balance?'Footrest':'BB reference'}</label><Segment label={balance?'Footrest reference':'Bottom bracket reference'} value={g.bbMode} onChange={bbMode=>switchMode({bbMode})} options={balance?[['drop','Drop'],['height','Height']]:[['drop','Drop'],['height','Height'],['pedal','Pedal']]}/></div>
       {g.bbMode==='height'?number('bbHeight',balance?'Height from ground':'BB height'):g.bbMode==='pedal'?number('pedalHeight','Pedal axis height'):number('drop',balance?'Drop from axle':'BB drop')}

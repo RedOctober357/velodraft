@@ -509,7 +509,7 @@ fn fit(data:&Design,out:&mut Solved){
     let g=&data.g;
     let hip=out.p["saddle"]+xy(-g.hip_setback,g.hip_rise);
     let shoulder=hip+unit(g.torso_angle)*g.torso;
-    let head=shoulder+unit(g.torso_angle+12.)*102.+xy(34.,48.);
+    let head=shoulder+(unit(g.torso_angle+12.)*102.+xy(34.,48.))*(g.height/1500.).clamp(0.45,1.);
     let wrist=out.p["hands"]+xy(-g.wrist_back,g.wrist_rise);
     // In the shoulder plane the arm forms a triangle. The measured width
     // difference contributes half its value to the shoulder-to-wrist chord.
@@ -524,24 +524,35 @@ fn fit(data:&Design,out:&mut Solved){
     let armok=chord<=g.arm&&chord>=(upper-g.forearm).abs()&&g.arm>g.forearm&&g.forearm>0.;
     out.set("armLateral",span);
     out.set("armReserve",g.arm-chord);out.set("elbowOut",elbow3.z);
+    // Balance bikes use a seated, level-ground pose. The ankle sits above
+    // the sole directly below the hip, independent of any stored crank data.
+    let radius=if g.bb_present {g.crank} else {0.};
+    let height=out.m["bbHeight"];
+    out.set("saddleAboveGround",out.p["saddle"].y+height);
     let heel=unit(-g.ankle_angle);
-    let ankle_from_pedal= -heel*(g.foot-g.cleat-g.ankle_from_heel)+heel.perp()*(g.pedal_stack+g.ankle_above);
+    let ankle_origin=if g.bb_present {
+        -heel*(g.foot-g.cleat-g.ankle_from_heel)+heel.perp()*(g.pedal_stack+g.ankle_above)
+    } else {
+        let floor=xy(hip.x,-height);
+        out.pt("footContact",floor);
+        floor+xy(0.,g.ankle_above)
+    };
     let leg=|angle| {
-        let ankle=unit(angle)*g.crank+ankle_from_pedal;
+        let ankle=unit(angle)*radius+ankle_origin;
         let (knee,ok)=elbow(hip,ankle,g.femur,g.tibia,1.);
         (ankle,knee,(hip-knee).angle_to(ankle-knee),ok)
     };
     let (ankle,knee,angle,legok)=leg(g.crank_angle);
     let (ankle2,knee2,_,secondok)=leg(g.crank_angle+180.);
-    let nearest=(hip-ankle_from_pedal).angle();
+    let nearest=(hip-ankle_origin).angle();
     let (_,_,kmin,ok_min)=leg(nearest);
     let (_,_,kmax,ok_max)=leg(nearest+180.);
     let reach=ok_min&&ok_max&&g.femur>0.&&g.tibia>0.;
-    let reserve=g.femur+g.tibia-hip.distance(ankle_from_pedal)-g.crank;
+    let reserve=g.femur+g.tibia-hip.distance(ankle_origin)-radius;
     out.set("legReserve",reserve);
     out.set("peakKneeAngleAt",(nearest+180.).rem_euclid(360.));
-    out.set("kneeToAxle",leg(0.).1.x-g.crank);
-    out.pt("ankleOffset",ankle_from_pedal);
+    out.set("kneeToAxle",if g.bb_present {leg(0.).1.x-radius} else {0.});
+    out.pt("ankleOffset",if g.bb_present {ankle_origin} else {xy(0.,g.ankle_above)});
     let body=(hip*0.37+shoulder*0.27+head*0.08+elbow_joint*0.07+(knee+knee2)*0.075+(ankle+ankle2)*0.03)/1.03;
     let rear=out.p["rear"];
     let bike=xy(rear.x+out.m["wheelbase"]*g.front_mass/100.,95.);

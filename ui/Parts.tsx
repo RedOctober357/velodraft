@@ -1,7 +1,8 @@
 import React,{useEffect,useState} from 'react'
 import {MoveDown,ChevronRight,ArrowRight,ArrowDownToLine,ArrowUpFromLine,ExternalLink,Ruler,ArrowLeftRight,Table2,ChevronsDownUp,Activity,Check,Scissors,BookMarked,CircleDot,Settings2,ArrowDown,TriangleAlert,SlidersHorizontal} from 'lucide-react'
 import {controls,shiftNote,pairing} from './driveParts'
-import {trimOptions,frontMatch,frontAction} from './forkParts'
+import {SaddleGroundTarget} from './PostFit'
+import {trimOptions,frontMatch,frontAction,hasArch,archOptions} from './forkParts'
 import {FittingControls} from './Routes'
 import {MountControls} from './Mounts'
 import {LoadoutPanel} from './Loadout'
@@ -38,9 +39,10 @@ import {seatStyles,planPath} from './saddleShape'
 export function SaddleControls(){
  const {g,m,geo}=useV()
  return <>
+  {!g.bbPresent&&<SaddleGroundTarget/>}
   <Select value={g.saddleMode} label="Saddle reference" options={[['polar','Height + seat angle'],['xy','Saddle X + Y']]} set={saddleMode=>geo({saddleMode})}/>
   {g.saddleMode==='xy'?<><Num k="saddleX" label="Saddle X"/><Num k="saddleY" label="Saddle Y" min={0}/><Stat label="Seat angle" n={m.seatAngle} u="°"/><Stat label="Height" n={m.saddleHeight}/></>:<>
-  <Num k="saddleHeight" label="BB to saddle" min={0}/><Num k="seatAngle" label="Seat angle" unit="°" min={26} max={114}/>
+  <Num k="saddleHeight" label={g.bbPresent?'BB to saddle':'Datum to saddle'} min={0}/><Num k="seatAngle" label="Seat angle" unit="°" min={26} max={114}/>
   <Stat label="Saddle X" n={m.saddleX}/><Stat label="Saddle Y" n={m.saddleY}/></>}
  </>
 }
@@ -105,7 +107,8 @@ function Seatpost(){
    <Num k="postSetback" label="Setback"/>
   </Section>
   <Section name="Riding height">
-   <Num k="saddleHeight" label="BB to saddle" disabled={g.saddleMode==='xy'} value={m.saddleHeight} min={1}/>
+   {!g.bbPresent&&<SaddleGroundTarget/>}
+   <Num k="saddleHeight" label={g.bbPresent?'BB to saddle':'Datum to saddle'} disabled={g.saddleMode==='xy'} value={m.saddleHeight} min={1}/>
    <RailTarget/>
    <Num k="saddleDepth" label="Saddle depth" min={1}/>
    <NumberBox label="Clamp lip" convert={prefs.unit} v={g.seatCollarLip} min={0} max={Math.min(50,obstruction(g)>0?obstruction(g)-.01:50)} help="Height of the frame clamp above the bare seat tube. Keeps your measured stop fixed." set={seatCollarLip=>geo({seatCollarLip,postClearDepth:g.postClearDepth?obstruction(g)-seatCollarLip:0})}/>
@@ -276,6 +279,7 @@ function Fork(){
    {v.doc.design.forkBuild&&<Hint>Custom {v.doc.design.forkBuild.kind} fork. Selecting a catalog fork replaces the build. Undo restores it.</Hint>}
    <Button icon={SlidersHorizontal} onClick={()=>v.setModal('forks')}>Compare suspension forks</Button>
    <FamilySelect category="fork"/>
+   {hasArch(g)&&<Select label="Fork arch" value={g.forkArch||'auto'} options={archOptions(g)} set={forkArch=>geo({forkArch})}/>}
    {susp&&<Select label="Stanchion finish" value={g.forkTrim||'Black'} set={forkTrim=>geo({forkTrim})} options={trimOptions(g)}/>}
    {!!frontAction(frontMatch(g))&&<Button className="hubQuick" onClick={()=>geo(frontMatch(g))}>Use {frontAction(frontMatch(g))}</Button>}
    <Segment value={g.forkType} options={[['rigid','Rigid'],['suspension','Suspension']]} onChange={forkType=>geo(forkType==='suspension'?{forkType,travel:g.travel||130}:{forkType})}/>

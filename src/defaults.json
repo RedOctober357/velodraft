@@ -69,6 +69,7 @@
     "crownRace": 40,
     "forkModel": "",
     "forkTrim": "",
+    "forkArch": "auto",
     "forkBsd": 0,
     "forkMaxEdge": 0,
     "forkMaxDiameter": 0,

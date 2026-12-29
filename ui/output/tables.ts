@@ -1,3 +1,4 @@
+import {hasArch,forkArchSide} from '../forkParts'
 import {Batch} from '../print/book'
 import {referenceStops,rearSlice,stationMax,pairs} from '../rear'
 import {face,loadName} from '../mountModel'
@@ -116,9 +117,9 @@ export function tableData(b:Batch,name:TableName):DataTable{
       !f.enabled?'':r.holds.length?'Hold':r.wrapIssue||'Band available']
  }))
  if(name==='geometry')return table(['Dimension','Value','Unit'],[
-  ...dimensions.filter(([key])=>(key!=='bbTireGap'||g.bbPresent)&&(key!=='frontGap'||g.downPresent)&&Number.isFinite(s.m[key])&&!(key.endsWith('Gap')&&s.m[key]===999)).map(([key,title,unit])=>[g.bbPresent?title:title.replace(/^BB /,'Datum '),s.m[key],unit??'mm']),
+  ...dimensions.filter(([key])=>(g.bbPresent||!['bbTireGap','crankGap','ringGap','toeClearance'].includes(key))&&(key!=='frontGap'||g.downPresent)&&Number.isFinite(s.m[key])&&!(key.endsWith('Gap')&&s.m[key]===999)).map(([key,title,unit])=>[g.bbPresent?title:title.replace(/^BB /,'Datum '),s.m[key],unit??'mm']),
   ...s.motion?[['Shock eye',s.m.shockEye,'mm'],['Shock stroke',s.m.shockStroke,'mm'],['Rear wheel travel',s.m.rearTravel,'mm'],['Wheel travel at shock sag',s.m.rearSag,'mm'],['Mean leverage',s.m.averageLeverage,'ratio'],['Progression',s.m.progression,'%']]:[],
-  ['Fork offset',g.rake,'mm'],[s.motion?'Fork sag':'Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],
+  ['Fork offset',g.rake,'mm'],...hasArch(g)?[['Fork arch',forkArchSide(g),'']]:[],[s.motion?'Fork sag':'Design sag',g.sag,'mm'],['Hub width',g.hubWidth,'mm'],
   ...g.bbPresent?[['BB width',g.bbWidth,'mm'],['Chainline'+(g.ring2||g.ring3?g.chainlineMid?' to midpoint':' to outer ring':''),g.chainLine,'mm']]:[
     ['Saddle above ground',s.p.saddle.y+s.m.bbHeight,'mm'],...g.footrestWidth?[['Footrest width',g.footrestWidth,'mm'],['Footrest length',g.footrestLength,'mm'],['Footrest depth',g.footrestDepth,'mm']]:[]
   ]
@@ -126,7 +127,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
  if(name==='points'){
   const xyz=(key:string,p:{x:number,y:number,z:number})=>[key,p.x,p.y,p.z]
   return table(['Datum','X forward mm','Y up mm','Z drive mm'],[
-    ...['bb','rear','front','crown','stTop','htBottom','htTop','bar','hands','saddle','pedal'].map(k=>xyz(k,s.p[k])),
+    xyz(g.bbPresent?'bb':'datum',s.p.bb),...['rear','front','crown','stTop','htBottom','htTop','bar','hands','saddle',g.bbPresent?'pedal':'footContact'].map(k=>xyz(k,s.p[k])),
     ...Object.entries(s.motion?.unloaded.points||{}).map(([id,[x,y]])=>['Pivot '+id+' at extension',x,y,0]),
     ...ids.flatMap(id=>{
       const m=s.tubes[id],name=shopName(id)
@@ -229,8 +230,8 @@ export function tableData(b:Batch,name:TableName):DataTable{
  }
  if(name==='fixture'){
   const f=fixture(b,shop)
-  return table(['Head reference','Head datum','Step','Setting','Nominal','Nominal direction','Correction','Positive correction toward','Reading','Direction','Unit','Orientation','Profile','Scale minimum signed','Scale maximum signed','Check','System','Axes','Along steerer','Across steerer'],
-   f.rows.map(a=>[f.jigWord,shop.jig.face,a.code,a.title,Math.abs(a.ref),a.rawDir,a.adjust,a.positive,Math.abs(a.read),a.dir,a.unit,f.orientation,f.j.name,f.j.range?.[a.key]?.lo,f.j.range?.[a.key]?.hi,a.warning,f.style.name,f.axes,f.j.extension||0,f.j.normal||0]))
+  return table(['Head reference','Head datum','Step','Setting','Nominal','Nominal direction','Correction','Positive correction toward','Reading','Direction','Unit','Orientation','Profile','Scale minimum signed','Scale maximum signed','Check','System','Axes','Along steerer','Across steerer',...g.bbPresent?[]:['Frame origin','Locator check']],
+   f.rows.map(a=>[f.jigWord,shop.jig.face,a.code,a.title,Math.abs(a.ref),a.rawDir,a.adjust,a.positive,Math.abs(a.read),a.dir,a.unit,f.orientation,f.j.name,f.j.range?.[a.key]?.lo,f.j.range?.[a.key]?.hi,a.warning,f.style.name,f.axes,f.j.extension||0,f.j.normal||0,...g.bbPresent?[]:[f.zero,'Confirm a separate locator']]))
  }
  return table(['Status','Area','Description'],[
    ...s.issues.map(a=>[a.level,a.area,a.text]),

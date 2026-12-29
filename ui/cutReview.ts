@@ -117,10 +117,15 @@ export function jigReview(a:Batch,b:Batch){
    compare({label:r.title,code:r.code,before:was?.read??null,after:r.read,unit:r.unit,positive:r.positive,negative:r.negative,warning:r.warning})
  }
  for(const [key,label] of [['opening','Rear opening'],['span','Adapter span'],['diagonal','Head to axle'],['shell','Shell blank'],['spacer','Shell spacer per side'],['allowance','Facing per side']] as const){
-   if((key==='shell'||key==='spacer'||key==='allowance')&&!a.doc.design.g.bbPresent&&!b.doc.design.g.bbPresent)continue
-   compare({label,code:'',before:old[key],after:now[key],unit:'mm',positive:'Increase',negative:'Decrease',warning:''})
+   const bb=key==='shell'||key==='spacer'||key==='allowance'
+   compare({label,code:'',before:bb&&!a.doc.design.g.bbPresent?null:old[key],after:bb&&!b.doc.design.g.bbPresent?null:now[key],unit:'mm',positive:'Increase',negative:'Decrease',warning:''})
  }
- return {name:now.style.name,axes:now.axes,vertical:now.vertical,settings,warnings:now.warnings,face:now.jigWord}
+ for(const [key,label] of [['footrestWidth','Footrest width'],['footrestLength','Footrest length'],['footrestDepth','Footrest depth']] as const){
+   compare({label,code:'',before:old.footrest?a.doc.design.g[key]:null,after:now.footrest?b.doc.design.g[key]:null,unit:'mm',positive:'Increase',negative:'Decrease',warning:''})
+ }
+ const warnings=[...now.warnings]
+ if(old.zero!==now.zero)warnings.unshift('Origin changed from '+old.zero+' to '+now.zero+'. Re-establish the datum before using any moves.')
+ return {name:now.style.name,axes:now.axes,vertical:now.vertical,settings,warnings,face:now.jigWord}
 }
 export function cutReview(info:Comparison){
  const left=parts(info.a),right=parts(info.b)
@@ -142,7 +147,7 @@ export function scaleLabels(r:Setting,unit:Unit='mm',digits=2){
  const deg=r.unit==='°',u=deg?'mm':unit,d=deg?2:digits,ext=deg?'°':' '+unit
  const read=(n:number|null)=>n==null?'—':amount(n,u,d)+ext
  const diff=r.before==null||r.after==null?null:r.after-r.before
- const adjust=diff==null?'New':Math.abs(diff)<tolerance?'Check':deg&&(r.positive==='From level')?
+ const adjust=diff==null?r.after==null?'Removed':'New':Math.abs(diff)<tolerance?'Check':deg&&(r.positive==='From level')?
     (diff>0?'Increase':'Decrease'):(diff>0?r.positive:r.negative)
  const move=diff==null||Math.abs(diff)<tolerance?adjust:adjust+' '+amount(Math.abs(diff),u,d,true).replace(/^\+/,'')+ext
  return {before:read(r.before),after:read(r.after),move,diff}

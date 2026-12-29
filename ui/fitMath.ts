@@ -5,7 +5,7 @@ export const startingFit:FitOptions={speed:50,mode:'both',angles:true,track:fals
 export const jointAngle=(a:V,b:V,c:V)=>Math.abs(delta(angle(sub(a,b))-angle(sub(c,b))))
 export function legAt(scene:Scene,crank:number){
  const g=scene.doc.design.g,{p}=scene.s
- const pedal=vec(crank,g.crank),ankle=add(p.ankleOffset,pedal),toAnkle=sub(ankle,p.hip),d=Math.max(len(toAnkle),1e-8)
+ const pedal=!g.bbPresent&&p.footContact?p.footContact:vec(crank,g.crank),ankle=add(p.ankleOffset,pedal),toAnkle=sub(ankle,p.hip),d=Math.max(len(toAnkle),1e-8)
  const l=(g.femur*g.femur-g.tibia*g.tibia+d*d)/(2*d),u=unit(toAnkle)
  const knee=add(p.hip,add(mul(u,clamp(l,-g.femur,g.femur)),mul(perp(u),Math.sqrt(Math.max(0,g.femur*g.femur-l*l)))))
  const reachable=d>=Math.abs(g.femur-g.tibia)&&d<=g.femur+g.tibia
@@ -20,9 +20,10 @@ export function scaledBody(g:G){
 export const checks=(scene:Scene)=>{
  const {m}=scene.s,g=scene.doc.design.g
  const issues:string[]=[]
- if(!m.fitLegs)issues.push(m.legReserve<0?'Legs fall short by up to '+(-m.legReserve).toFixed(1)+' mm. Check pedal, saddle and joint dimensions.':'Leg segment lengths cannot close the full pedal cycle.')
+ if(!m.fitLegs&&!g.bbPresent)issues.push('Leg segments do not reach the level-ground pose. Check the saddle, hip and ankle heights.')
+ if(!m.fitLegs&&g.bbPresent)issues.push(m.legReserve<0?'Legs fall short by up to '+(-m.legReserve).toFixed(1)+' mm. Check pedal, saddle and joint dimensions.':'Leg segment lengths cannot close the full pedal cycle.')
  if(!m.fitArms)issues.push(m.armReserve<0?'Wrist target is '+(-m.armReserve).toFixed(1)+' mm beyond arm reach.':'Check upper arm and forearm proportions.')
  if(m.standGap<0)issues.push('Top tube is above the entered inseam at this standover point.')
- if(!g.bbPresent)issues.push('This design has no bottom bracket. Pedaling is a reference only.')
+ if(!g.bbPresent&&m.saddleAboveGround>g.inseam)issues.push('The saddle reference is above the entered inseam. Check ground contact with the actual rider.')
  return issues
 }

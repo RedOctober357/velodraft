@@ -6,22 +6,24 @@ import {useV} from './studio'
 import {solveDesign,rpc,errorText} from './bridge'
 import {fmt,compact} from './math'
 import {ForkPortrait} from './ForkArt'
-import {trimOptions,frontAction,frontMatch,forkLeg} from './forkParts'
+import {trimOptions,frontAction,frontMatch,forkLeg,archOptions,hasArch,forkArchSide} from './forkParts'
 import {SwapReview} from './Swap'
 import './fork.css'
 
 function brandOf(p:typeof options[number]){
+ if(p.group?.startsWith('Manitou '))return 'Manitou'
+ if(p.group?.startsWith('RST '))return 'RST'
  return p.g?.forkModel?.startsWith('fox')?'FOX':p.group?.startsWith('RockShox')?'RockShox':p.group||'Reference'
 }
 const options=series('fork').filter(p=>p.g?.forkType==='suspension')
-const familyOf=(p:typeof options[number])=>brandOf(p)==='FOX'?p.group!:brandOf(p)==='RockShox'?p.title.split(' · ')[0]:brandOf(p)
+const familyOf=(p:typeof options[number])=>['FOX','RST','Manitou'].includes(brandOf(p))?p.group!:brandOf(p)==='RockShox'?p.title.split(' · ')[0]:brandOf(p)
 const groups=Array.from(new Set(options.map(familyOf))).map(name=>({name,items:options.filter(p=>familyOf(p)===name)}))
 const paintOptions=[['#15171c','Gloss black'],['#f66724','Orange'],['#6b737c','Graphite'],['#f4f4f1','White'],['#b13528','Red']]
 const short=(p:typeof options[number])=>p.title.split(' · ')[1]||p.title
 function configured(g:G,p:typeof options[number],finish?:string):G{
  const id=p.id
  const fallback=id.startsWith('wren')?'wren':p.source==='fork27'?id.startsWith('sid-sl')?'sidSl':id.replace(/\d+$/,''):''
- return {...g,forkModel:fallback,forkBsd:0,forkMaxEdge:0,stanchion:id==='enduro'?36:32,...p.g,forkTrim:finish??p.g?.forkTrim??''}
+ return {...g,forkModel:fallback,forkArch:'auto',forkBsd:0,forkMaxEdge:0,stanchion:id==='enduro'?36:32,...p.g,forkTrim:finish??p.g?.forkTrim??''}
 }
 const familyText=(label:string,source:string)=>label.startsWith('FOX')?label:source==='RockShox'?'RockShox '+label:label
 const direct=(g:G)=>g.forkMode==='axial'?Math.hypot(g.forkLength,g.rake):g.forkLength
@@ -32,6 +34,7 @@ export function ForkPicker(){
  const [filter,search]=useState(''),[paint,setColor]=useState(doc.style.fork)
  const [which,filterBrand]=useState('All'),[position,show]=useState('extended')
  const [finish,setFinish]=useState(sel.id===id?g.forkTrim:sel.g?.forkTrim||'')
+ const [arch,setArch]=useState(sel.id===id?g.forkArch||'auto':'auto')
  const [trial,setTrial]=useState<Scene>(),[error,fail]=useState('')
  const [review,setReview]=useState(false)
  const active=groups.find(q=>q.items.includes(sel))!
@@ -40,12 +43,13 @@ export function ForkPicker(){
  const seriesKey=brandOf(sel)
  const list=useRef<HTMLDivElement>(null)
  useEffect(()=>{list.current?.querySelector('.selected')?.scrollIntoView({block:'nearest'})},[filter,which])
- const model=configured(g,sel,finish)
- const leg=forkLeg(model,direct(model)),tag=sel.source&&references[sel.source]
- const appearance:Patch={style:{fork:paint},g:{forkTrim:finish}}
+ const model={...configured(g,sel,finish),forkArch:arch}
+ const leg=forkLeg(model,model.forkMode==='axial'?model.forkLength:Math.sqrt(Math.max(1,model.forkLength**2-model.rake**2))),tag=sel.source&&references[sel.source]
+ const appearance:Patch={style:{fork:paint},g:{forkTrim:finish,forkArch:arch}}
  const patch:Patch={...appearance,choices:{fork:sel.id}}
  const change=(item:typeof sel)=>{
    if(brandOf(item)!==seriesKey||brandOf(item)==='FOX'&&!finish)setFinish(item.g?.forkTrim||'')
+   setArch(item.id===id?g.forkArch||'auto':'auto')
    choose(item)
  }
  const chooseFamily=(group:typeof active)=>{
@@ -64,7 +68,7 @@ export function ForkPicker(){
    }
    solve().catch(e=>{if(live)fail(errorText(e))})
    return()=>{live=false}
- },[doc,sel,finish,paint])
+ },[doc,sel,finish,paint,arch])
  const apply=()=>{if(!trial)return;v.patch(patch);v.dismiss();v.pick('fork')}
  const state=trial?.s
  const notes=state?.issues.filter(i=>i.area==='fork'||i.target==='fork')||[]
@@ -90,7 +94,7 @@ export function ForkPicker(){
  <div className="forkBrowse">
   <div className="forkSide">
    <div className="forkSearch"><Search size={16}/><input placeholder="Search forks" aria-label="Search forks" value={filter} onChange={e=>search(e.target.value)}/></div>
-   <Segment value={which} onChange={filterBrand} options={['All','FOX','RockShox','Wren'].map(x=>[x,x] as const)} label="Fork brand"/>
+   <Segment value={which} onChange={filterBrand} options={['All','FOX','RockShox','Manitou','RST','Wren'].map(x=>[x,x] as const)} label="Fork brand"/>
    <div className="scroll forkFamilies" ref={list}>
    {visible.map(group=>{
      const {name,items}=group,first=items[0],make=brandOf(first)
@@ -110,17 +114,18 @@ export function ForkPicker(){
     <input type="color" value={paint} onChange={e=>setColor(e.target.value)} title="Custom color" aria-label="Custom color"/>
    </div>
    <Segment value={position} onChange={show} label="Fork portrait position" options={[['extended','Extended'],['sagged','Design sag'],['compressed','Bottom-out']]}/>
-   <small>Illustration at {compact(stroke)} mm compression</small>
+   <small>{hasArch(model)?forkArchSide(model)==='rear'?'Rear arch':'Front arch':'Inverted legs'} · {compact(stroke)} mm compression</small>
   </div>
   <div className="forkRight scroll">
    <Select label="Wheel, travel and offset" value={sel.id} options={active.items.map(f=>[f.id,f.title] as const)} set={n=>change(options.find(x=>x.id===n)!)}/>
    <Select label="Stanchion finish" value={finish||'Black'} options={trimOptions(model)} set={setFinish}/>
+   {hasArch(model)&&<Select label="Fork arch" value={arch} options={archOptions(model)} set={setArch}/>}
    <table className="forkCompare"><thead><tr><th>Millimeters</th><th>Current</th><th>Preview</th></tr></thead><tbody>
     {rows.map(([label,a,b])=><tr key={label}><td>{label}</td><td>{fmt(a,1)}</td><td className={Math.abs(a-b)>.01?'changed':''}>{isFinite(b)?fmt(b,1):'…'}</td></tr>)}
    </tbody></table>
    {model.forkHub>0&&<Stat label="Front hub" n={model.forkAxle+' × '+model.forkHub}/>}
    {model.forkMinBrake>0&&<Stat label={model.frontBrakeMount} n={model.forkMinBrake+'–'+model.forkMaxBrake}/>}
-   {model.forkMaxDiameter>0&&<Stat label="Max tire OD × width" n={model.forkMaxDiameter+' × '+model.forkMaxWidth}/>}
+   {model.forkMaxDiameter>0?<Stat label="Max tire OD × width" n={model.forkMaxDiameter+' × '+model.forkMaxWidth}/>:model.forkMaxWidth>0&&<Stat label="Max tire width" n={model.forkMaxWidth}/>}
    {model.forkMaxEdge>0&&<Stat label="Max tire edge OD" n={model.forkMaxEdge}/>}
    {error&&<Hint warning>{error}</Hint>}
    {notes.map((n,i)=><Hint key={i} warning>{n.text}</Hint>)}
