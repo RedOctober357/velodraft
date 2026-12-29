@@ -1,0 +1,186 @@
+/* Keep the editor preference local to the workspace. Hardware search is
+   mounted beside #root so it can escape scroll clipping in the inspector. */
+.workspace .appearanceChoice{flex:none}
+.workspace .appearanceChoice button{min-height:32px;gap:7px}
+.workspace .appearanceChoice button.active{color:var(--blue)}
+@media screen {
+ .workspace.app[data-theme=dark],body:has(#root>.workspace[data-theme=dark])>.hnFlyout{
+  color-scheme:dark;
+  --paper:#10161e;--base:#1b242f;--surface:#263241;--hover:#303e50;
+  --ink:#f1f4f9;--dark:#f1f4f9;--muted:#b5c1d0;--stroke:#384657;--soft:#303c4b;--grid:#4b5c70;
+  --blue:#ffb389;--brand:#ffa474;--solid:#aa4924;--tint:#462d25;
+  --slate:#182334;--railAccent:#344761;--railText:#e3e9f2;
+  --success:#83e0bd;--warning:#ffd08d;--error:#ffab94;
+  --shadow:0 1px 3px #04080f4d,0 3px 12px #04080f14;
+  --field:#131c27;--control:#4d5e72;--active:#b96b45;
+  --greenBg:#123b36;--warnBg:#40301f;--errorBg:#4e2924;
+  --infoText:#a7cffc;--infoBg:#1e3853;
+ }
+
+ .workspace.app[data-theme=dark]{
+  /* Header, navigation, common controls and dialogs. */
+  & .workspaceSearch{background:var(--field);border-color:var(--control)}
+  & .workspaceSearch kbd{background:var(--surface);color:var(--ink)}
+  & .rail,& .brandZone{border-right:1px solid var(--stroke)}
+  & .overline,& .fbKicker,& .fbLink{color:var(--blue)}
+  & .btn:not(.primary):not(.quiet):not(.subtle){border-color:var(--control)}
+  & .btn:not(.primary):hover:not(:disabled){background:var(--hover);border-color:var(--muted)}
+  & .btn.primary:not(:disabled):hover,& .fbModal .fbBtn.primary:enabled:hover{background:#b5512b;border-color:#b5512b}
+  & .segments,& .lengthUnits{background:var(--field)}
+  & .segments button.active,& .lengthUnits button[aria-pressed=true]{
+   background:var(--hover);color:var(--ink);box-shadow:inset 0 0 0 1px var(--control)
+  }
+  & .appearanceChoice button.active{color:var(--blue);background:var(--tint);box-shadow:inset 0 0 0 1px var(--active)}
+  & .selectwrap select,& .well,& .field,& .weightDesk .numeric .well{background:var(--field);border-color:var(--control)}
+  & .selectwrap select:hover,& .well:hover,& .field:hover{border-color:var(--muted)}
+  & .selectfield.accent select,& .groupPicker .selectwrap select,& .hnTrigger{
+   background:var(--tint);color:var(--blue);border-color:var(--active)
+  }
+  & .well:focus-within,& .field:focus,& .selectwrap select:focus{background:var(--field);border-color:var(--brand)}
+  & .well input::selection{background:#375e87;color:white}
+  & :is(input,textarea)::placeholder{color:#a7b6c8}
+  & .switchrow i:not(.on){background:#526276}
+  & .switchrow i.on{background:#bc5528}
+  & .scrim{background:#050b14ab}
+  & .modal,& .pop,& dialog[open]:not(.fb-snip){box-shadow:0 8px 28px #03081155,0 0 0 1px var(--stroke)}
+  & .cvtools{box-shadow:0 3px 9px #03081135}
+  & .newInputs>.segments{box-shadow:0 -5px 0 5px var(--base)}
+  & dialog:not(.fb-snip)::backdrop{background:#050b149e}
+  & .toast,& .canvasnote{box-shadow:0 2px 10px #03101e55,0 0 0 1px #ffffff36}
+  & .reportCard,& .folderTile,& dialog.bodyReview,& .fittray{background:var(--base)}
+  & .gapFigure i{background:var(--hover)}
+  & .reportRow i,& .passBadge:not(.flip),& .markReport,& .revisionMatch,& .pickCard b{color:var(--ink)}
+  & .pickCard small,& .reviewFileLine span,& .reviewFile small b,& .dialTargets{color:var(--muted)}
+  & .folderTile.picked .pickCard b,& .starFile.on,& .starFile:hover{color:var(--blue)}
+  & .reviewCounts button[aria-pressed=true],& .reviewFile[aria-pressed=true]{background:var(--tint);border-color:var(--active);color:var(--blue)}
+  & .reportCheck,& .previewCheck,& .reviewBadge,& .bagLibNote,& .paperStats>div:nth-child(2){background:var(--greenBg);color:var(--success)}
+  & .hint.warning,& .previewCheck.warning,& .reportCheck.review,& .checkItem,& .reviewBadge.hold,& .notice,& .passNote,& .revisionFlag{
+   background:var(--warnBg);color:var(--warning);border-color:#8f6337
+  }
+  & .checkItem.error{background:var(--errorBg);color:var(--error)}
+  & .reviewBadge.check{background:var(--infoBg);color:var(--infoText)}
+  & .reviewDetailRow{color:var(--infoText)}
+  & .reviewDetailRow.error,& .reviewDetail .low,& .reviewCounts .red{color:var(--error)}
+
+  /* Hardware, components and component comparison. */
+  & .brOpen .brDiagram{background:#f7f9fc;border-radius:5px;margin-bottom:6px}
+  & .hnPair .hnTrigger{background:var(--field);color:var(--ink);border-color:var(--control)}
+  & .hnTrigger:is(:hover,[aria-expanded=true]){border-color:var(--blue)}
+  & .hnSummary b,& .hnPairTitle span,& .weightRow .weightBasis,& .gearIcon{background:var(--surface);color:var(--muted)}
+  & .hnSummary b[data-pending=true],& .hnWarn,& .hnTrial .hnWarn,& .hfStatus.warning,& .meshSample.mismatch,& .hoodReview,& .railStatus.outside{
+   background:var(--warnBg);color:var(--warning);border-color:#8f6337
+  }
+  & .hnFit,& .weightNav,& .weightFind,& .weightScroll h3{background:var(--paper);border-color:var(--stroke)}
+  & .hnSlotLine,& .weightNav i{background:var(--control)}
+  & .hfSub[data-pair=overlap],& .hfSub[data-pair=review],& .hoodReview .linkBtn,& .landingActions>div span{color:var(--error)}
+  & .traceProgress.done,& .landingActions[data-ok=true]>div span{color:var(--success)}
+  & .hfStatus:not(.warning),& .meshSample:not(.mismatch),& .weightRow :is(.Published,.Calculated),& .railStatus.inside,& .gearIcon.wireless{
+   background:var(--greenBg);color:var(--success)
+  }
+  & .brReference summary,& .brOpen>span>span,& .fbPick svg,& .gearList>button[aria-pressed=true],& .forkFamilies>button.selected{color:var(--blue);border-color:var(--active)}
+  & .brPreview,& .brPreview:has(.brOpen:hover),& .brPreview:focus-within{background:var(--surface);border-color:var(--control)}
+  & .brPreview:has(.brOpen:hover),& .brPreview:focus-within{border-color:var(--brand)}
+  & .weightNav button:hover{background:var(--hover)}
+  & .weightNav button[aria-pressed=true],& .driveGears>div>button[aria-pressed=true],& .weightRow :is(.Entered,.Provisional){background:var(--tint);color:var(--blue);border-color:var(--active)}
+  & .weightScale{background:var(--tint);border-color:var(--active)}
+  & .weightRow .Reference,& .swapTitle>span,& .swapTable td:nth-child(3),& .traveltable td:nth-last-child(2),& .geartable tr.hot td,& .posttable tr.hot td{
+   background:var(--infoBg);color:var(--infoText)
+  }
+  & .quickValues button,& .marktools button,& .colorfield>div,& .photopin span,& .libsearch>label,& .liblist button:hover,& .baradjust .hint:not(.warning),& .gearconfig .hint:not(.warning),& .sagconfig .hint:not(.warning){background:var(--base);color:var(--ink)}
+  & .quickValues button:is(.active,:hover),& .marktools button:is(.active,:hover),& .liblist button.current,& .fittingMenu>button.current,& .fittingDirections button[aria-pressed=true]{
+   color:var(--blue);background:var(--tint);border-color:var(--active)
+  }
+  & .librarycounts b{background:var(--surface)}
+  & .libtable td:last-child,& .swapLegend b:nth-child(2),& .rideTray>div>b,& .rideDelta .delta{color:var(--infoText)}
+  & .chiphex,& .barlegend,& .cogentry,& .postlegend,& .postinfo,& .fbBench h3 small{color:var(--muted)}
+  & .swapLegend b:first-child,& .markactions span,& .swapAttention{color:var(--warning)}
+  & .okpost,& .swapChecked svg{color:var(--success)}
+  & .posttable .alert,& .posttable tr.hot td.alert,& .fittingGrid p.rowAlert{color:var(--error)}
+  & .swapIssues,& .traveltable td.alert,& .traveltable td.alert:nth-last-child(2){background:var(--warnBg);color:var(--warning)}
+
+  /* Workshop readings share the printed blue and orange stripe convention. */
+  & .updown,& .fullKey tr.chosen,& .dialRead,& .setupCard .viewClock,& .reliefReadings>b{background:var(--infoBg);color:var(--infoText);border-color:var(--control)}
+  & .setupCard .viewClock:hover{background:var(--hover)}
+  & .updown.rise,& .markReport.match,& .padResult{background:var(--greenBg);color:var(--success)}
+  & .updown.fall,& .jigitem:nth-child(3n) .letter,& .padResult.hold,& .axleGrid .table .slotBad,& .mountStatus.alert,& .fbAlert,
+  & .jigitem.limit,& .fixtureCal .outside .result,& .deriveWarn,& .deriveCards :is(.deriveMiss,.deriveTrial)[aria-pressed=true]{
+   background:var(--warnBg);color:var(--warning)
+  }
+  & .jigitem.limit :is(small,b),& .fbSummary .fbWarn b,& .fbWarn{color:var(--warning)}
+  & .stocktube span{color:var(--infoText)}
+  & .stocktube span:last-child{color:var(--blue)}
+  & .endkey,& .stockend>b,& .passList button[aria-pressed=true]>b,& .motionPlay .iconbtn,& .status .fbTrigger :is(b,span),
+  & .fbModal .fbBtn.primary,& .cableTools [data-action][aria-pressed=true],& .sfGrid button.sfTile[aria-pressed=true] .sfWhich b{
+   color:#fff;background:var(--solid)
+  }
+  & .stationList .table tr.picked,& .stationList .table tr.picked td{background:var(--tint);color:var(--blue)}
+  & .fullKey th,& .deltaRows thead th,& .scStats,& .scWait{background:var(--surface)}
+  & .fullKey td button,& .fullEnds b,& .clockMetric:not(.orange) b,& .faceCue,& .dialRead :is(strong,.single),& .reliefEnds span,& .rbDetail{color:var(--infoText)}
+  & .clockMetric.orange b,& .faceCue.pair,& .dialRead .double,& .scWait svg{color:var(--blue)}
+  & .dialRead>div>span,& .stripekey,& .clockPanel>b,& .tileChooser p{color:var(--muted)}
+  & .dragcaption{color:#41556c}
+  & .fullKey tbody tr:hover,& .revisionFlag:hover{background:var(--hover)}
+  & .bookview,& .artBoard{background:var(--paper)}
+  & .sheetscroll .guideError,& .tileChooser,& .reliefEnds{color:var(--ink)}
+  & .sheetscroll .guideError p{color:var(--muted)}
+  & .reliefCard,& .reliefDetail{background:var(--base)}
+  & .deltaRows .revisionBand th{background:var(--surface);color:var(--ink)}
+  & .deltaRows .flagged td{background:var(--warnBg)}
+  & .deltaRows .flagged td:last-child{color:var(--warning)}
+
+  /* Suspension and fabrication tools. */
+  & .motion{--motionAccent:#ffa779;--curveLift:43%}
+  & .rpDesk{--rp-highlight:var(--blue);--rp-sel:var(--tint);--rp-border:var(--active);--rp-link:var(--infoText)}
+  & .rpDesk [aria-pressed=true] .rpBadge{background:var(--solid);color:white}
+  & .pbDesk{--pbBg:var(--tint);--pbSel:var(--blue);--pbStroke:var(--active)}
+  & .pbStops button b{background:#f7f9fc;border-radius:4px;padding-inline:4px}
+  & .trX{--tr-tint:var(--blue);--tr-bg:var(--tint)}
+  & .trY{--tr-tint:var(--infoText);--tr-bg:var(--infoBg)}
+  & .trTicks>div[data-active=true] button{color:var(--paper)}
+  & .motionList button.selected,& .motionTabs button i,& .motionPointRow.active,& .motionPairs button[aria-pressed=true],
+  & .motionLock.active,& .motionPlay button[aria-pressed=true],& .motionCandidate[aria-pressed=true],
+  & .maNums button[aria-pressed=true],& .maPrompt,& .maToggle[aria-pressed=true]{
+   background:var(--tint);color:var(--blue);border-color:var(--active)
+  }
+  & .motionAlert,& .rpWarnings{background:var(--warnBg);color:var(--warning);border-color:#8f6337}
+  & .motionKey strong,& .rpWarnings p{color:var(--warning)}
+  & .motionPointRow.active b,& .rpBadge,& .rpUses span,& .axleThreads{background:var(--surface);color:var(--ink);border-color:var(--stroke)}
+  & .maStats>div:nth-child(3) strong,& .maRoll,& .maCard .maInspectionRead>b,& .rpLink,& .trInstruction b{color:var(--infoText)}
+  & .pbAnchors button,& .pbResult,& .maScroll .maThis td,& .maInspectionRead,& .abReads,& .trValues tr[data-selected=true]{
+   background:var(--infoBg);border-color:var(--control);color:var(--infoText)
+  }
+  & .rpEvidence{background:var(--greenBg);color:var(--success);border-color:#387768}
+  & .deltaCards :is(b,strong){color:var(--ink)}
+  & .deltaCards button[aria-pressed=true]{border-color:var(--infoText)}
+
+  /* The bike drawing, fabrication sheets and the actual product colors
+     remain on light stock. Keep surrounding controls in the editor theme. */
+  & .viewport{--grid:#dbdce0}
+  & .miniBike{background:#f6f8fa;border-radius:10px}
+  & .motionDiagram>svg{background:#fff}
+  & .lengthDiagram,& .rpCross svg,& .stockDial{background:#fff;border-radius:6px}
+  & .projectFigure:hover .miniBike{background:#fff}
+  & .scaleWidget{color:#475871}
+  & .cableBoard{background-color:#fdfdfd}
+  & :is(.drawingSvg,.lengthDiagram,.rpCross svg,.stockDial,.motionDiagram>svg,.sheetArt,.bagSheetPage,.bookleaf,.staydrawing,.millview,.passDiagram,.trialDrawing,.drawingstretch,.miniBike,.wrapscroll,
+   .selectionArt,.fbPictures,.hnSketch>svg,.gearPanel,.pbMotion>svg,.bagDrawing>svg,.cableBoard>svg,.tubesection,.gapPictures,.probeViews,.hwPointCanvas>svg,.brReference figure){
+   --ink:#1e2433;--base:#fff;--paper:#f5f4f1;--muted:#526178;--blue:#ac421f;--brand:#e4572e;
+   --stroke:#e0e1e4;--soft:#ececee;--grid:#d6d8db;--tint:#fff2eb;--surface:#f0f1f2;
+   --success:#126950;--warning:#925708;--error:#aa361b;--solid:#1e2433;color:var(--ink);color-scheme:light
+  }
+  & .millview :is(.clockPanel>b,.stripekey){color:#40546c}
+  & .fbPictures figcaption small{color:#516279}
+ }
+
+ body:has(#root>.workspace[data-theme=dark])>.hnFlyout{
+  color:var(--ink);background:var(--base);border-color:var(--control);box-shadow:0 10px 30px #050b1580;
+  & .hnFind{background:var(--field);color:var(--muted);border-color:var(--stroke)}
+  & .hnFind input{color:var(--ink)}
+  & .hnFind input::placeholder{color:var(--muted)}
+  & .hnFind small,& .hnList button small{background:var(--surface);color:var(--muted)}
+  & .hnHead{background:var(--base);color:var(--ink);border-color:var(--stroke)}
+  & .hnHead span,& .hnList button em{color:var(--muted)}
+  & .hnList button.hot{background:var(--hover);box-shadow:inset 3px 0 var(--brand)}
+  & .hnList button:is(:hover,[aria-selected=true]){background:var(--tint);color:var(--blue)}
+ }
+}

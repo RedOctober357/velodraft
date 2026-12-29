@@ -12,6 +12,7 @@ import {ComponentReview} from './ComponentReview'
 import {DrivePicker} from './DrivePicker'
 import {ConnectAI} from './ConnectAI'
 import {Updates,useStartupUpdate} from './Updates'
+import {AppearanceChoice} from './Appearance'
 import {ArmSetup} from './ArmSetup'
 import {ForkPicker} from './ForkPicker'
 import {PassOrder} from './PassOrder'
@@ -231,6 +232,7 @@ function Preferences(){
    <Select inline label="Decimal places" value={String(prefs.digits)} set={n=>pref({digits:+n})} options={['0','1','2','3','4']}/>
    <p>Length fields and drawing dimensions use this precision in both mm and inches. Velodraft remembers it on this PC and keeps the full measurement for calculations. Workshop schedules and CAD files keep their marked units.</p>
    <p>Type a different unit in a length field, like 35 mm or 1 1/8". Shift + ↑ or ↓ changes a value by ten steps.</p>
+   <AppearanceChoice/>
    <h3>Shop</h3>
    <label className="fieldLabel">Drawing title block<input className="field" value={prefs.print.stamp} maxLength={48} onChange={e=>pref({print:{...prefs.print,stamp:e.target.value}})}/></label>
    <Select label="Preferred paper" value={prefs.print.paper} set={paper=>pref({print:{...prefs.print,paper:paper as any}})} options={['Letter','A4','A3','Tabloid','Roll']}/>
