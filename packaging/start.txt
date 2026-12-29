@@ -12,7 +12,17 @@ GET STARTED
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
-NEW IN 1.4.0
+NEW IN 1.4.1
+
+Cobra Sidewinder yokes seat on the BB shell. In Frame > Yokes choose
+a model and inspect it in 3D. Show BB and Show stays work independently.
+Use two yokes adds a separate arm on each side for reversible models.
+
+Before cutting, check each shoulder, the BB diameter and the plug axis
+in Fit yoke to stays. Enter the finished diameter under Measured BB
+miter after re-cutting or fitting a blank. Keep a backup for older apps.
+
+ALSO IN 1.4.0
 
 Press Ctrl+K for any tool below. See pages 128-137 in Quick start.pdf.
 

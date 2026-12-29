@@ -2,6 +2,8 @@ import React,{useState,useRef} from 'react'
 import {Design,G,V,type StayFit} from './types'
 import {add,mul,sub,rot,unit,vec,pt,polar,linePath,clamp,compact,fmt,off,xy} from './math'
 import {padColor} from './print/flange'
+import {builtin} from './rearPartsData'
+import {sidewinderRows} from './scene/sidewinder'
 import {HardwareTrial,HoodView,Goal,bodyPoint,landingText,depthText,landingAngle,contactMargin,landingGoal,outboard,yokeHere} from './hardwareFit'
 const steel='#41566d',blue='#2362c3',warm='#bf5924',muted='#64748b',orange='#d96821',paper='#f6f9fc',green='#0c7a64'
 const color=(id:string)=>id.startsWith('cs')?blue:warm
@@ -314,6 +316,13 @@ function YokePlan({d,trial,id,pick}:{d:Design,trial:HardwareTrial,id:string,pick
  const half=W*.5
  const radius=d.tubes.bb.h/2
  const seats=trial.fits.filter(f=>f.spec.end==='B'&&ids.includes(f.spec.id))
+ const stock=builtin.yoke.find(p=>p.sidewinder&&p.id===d.yokeModel)
+ const arms=ids.map(k=>{
+   const j=seats.find(f=>f.spec.id===k)
+   if(!stock||j?.spec.kind==='socket')return
+   const left=k==='csL',front=left&&g.yokeSplit?g.leftYokeOffset:g.yokeOffset
+   return sidewinderRows(stock,pt(0,0),j?.stop||trial.rows[k].referenceB,pt(0,0,left?-1:1),j?.yokeAxis,48,front,j?.spec.bbMiterOd,j?.spec.axis?j.axis:undefined)
+ })
  const points=[...ids.map(k=>trial.rows[k].referenceB),...seats.flatMap(f=>[f.stop,f.tip])]
  const side=Math.max(g.bbWidth/2+16,...points.map(p=>Math.abs(p.z)+20))
  const end=Math.min(-60,...points.map(p=>p.x-24))
@@ -335,17 +344,29 @@ function YokePlan({d,trial,id,pick}:{d:Design,trial:HardwareTrial,id:string,pick
     const dir=unit(sub(map(sub(m.b,m.last)),cut))
     const end=add(cut,mul(dir,Math.min(37,Math.max(5,cut.x-(half*i+7)))))
     const start=map(pt(-radius*.9,0,(drive?1:-1)*g.bbWidth*.32))
-    const col=colors[+!drive],seat=seats.find(f=>f.spec.id===key)
+    const col=colors[+!drive],seat=seats.find(f=>f.spec.id===key),arm=arms[ids.indexOf(key)]
+    // Keep the label off the plug so the stay and hardware angles remain visible.
+    const towardCenter=i?(q.y>H/2?-1:1):(drive?-1:1)
+    const label=arm?pt(q.x+7,clamp(q.y+towardCenter*Math.max(30,arm.R*view.k+19),43,H-37)):q
+    const face=seat&&map(seat.stop)
+    const along=seat&&face&&unit(sub(map(add(seat.stop,seat.axis)),face))
     return <g key={key+i} onClick={()=>pick(key)} style={{cursor:'pointer'}}>
-      <path d={linePath([start,q])} stroke={steel} opacity=".21" strokeWidth={15*view.k} fill="none"/>
+      {arm?<path d={linePath((i?arm.profile:arm.plan).map(map),true)} fill="#dce6ee" stroke={steel} strokeWidth="1.2" data-yoke-projection={i?'side':'top'}/>
+       :<path d={linePath([start,q])} stroke={steel} opacity=".21" strokeWidth={15*view.k} fill="none"/>}
       <path d={linePath([cut,end])} stroke={col} opacity=".3" strokeWidth={m.odB[i?0:1]*view.k}/>
-      <path d={linePath([start,q,cut,end])} fill="none" stroke={col} strokeDasharray="4 2"/>
+      <path d={linePath(arm?[q,cut,end]:[start,q,cut,end])} fill="none" stroke={col} strokeDasharray="4 2"/>
       {seat&&<JointBody fit={seat} k={view.k} near={map} top={!i} ink={col}/>}
-      <Mark p={q} label={drive?'D':'L'} fill={col} selected={key===id}/>
+      {arm&&face&&along&&<path d={linePath([add(face,mul(along,-18)),add(face,mul(along,33))])} fill="none" stroke={green} strokeWidth="1.6" strokeDasharray="6 2" data-plug-axis={key}/>}
+      {arm&&<><path d={linePath([q,label])} stroke={col} fill="none"/><circle cx={q.x} cy={q.y} r="2.6" fill={col} stroke="white"/></>}
+      <Mark p={label} label={drive?'D':'L'} fill={col} selected={key===id}/>
     </g>
   }))}
   {[t,a].map((p,i)=><text key={i} x={p.x} y={p.y+4} textAnchor="middle" fontWeight={700} fill={steel}>BB</text>)}
-  <text x="14" y={H-12} fill={muted}>D drive · L non-drive · body schematic</text>
-  <text x={half+14} y={H-12} fill={muted}>{g.yoke?'Joint position from the BB center':'Enable a yoke to set the joint'}</text>
+  <text x="14" y={H-12} fill={muted}>D drive · L non-drive · {stock?'yoke profile':'body schematic'}</text>
+  {stock&&seats.some(f=>f.yokeAxis)?<g fill={green}>
+   <path d={`M${half+14} ${H-16}h25`} stroke={green} strokeDasharray="6 2" strokeWidth="1.6"/>
+   <text x={half+45} y={H-12}>Plug axis</text>
+   <text x={half+123} y={H-12} fill={muted}>Tinted tube · stay</text>
+  </g>:<text x={half+14} y={H-12} fill={muted}>{g.yoke?'Joint position from the BB center':'Enable a yoke to set the joint'}</text>}
  </svg>
 }

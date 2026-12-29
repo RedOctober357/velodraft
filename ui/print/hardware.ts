@@ -1,5 +1,6 @@
 import type {Pattern,StayFit,V} from '../types'
 import {pairedEnds} from '../hardwareFit'
+import {installedPart,yokeCuts} from '../rearPartsData'
 import {shopName,shortName} from '../types'
 import {clamp,compact,fmt,pt,sub,rot,signed} from '../math'
 import {C,Sheet,PrintCtx,newSheet,pageMargin,head,foot,table,note} from './draft'
@@ -20,13 +21,19 @@ export function jointSection(f:StayFit,w=186,h=63){
  const dia=j.diameter/2,wall=plug?0:j.wall
  const depth=j.depth,en=f.engagement
  const radius=Math.max(1,edge,dia+wall)
- const scale=Math.min((h-34)/(2*radius),(w-46)/(Math.max(depth,j.gap)+1.5*radius))
+ // Section in the plane of the two axes. Rotate about the cut center
+ // and preserve one scale in both directions, including a nonzero gap.
+ const tilt=f.yokeAxis&&f.deviation>1e-5?f.deviation:0
+ const a=tilt*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a)
+ const scale=Math.min((h-34)/(2*radius+dy*radius*3),(w-46)/(Math.max(depth,j.gap)+1.5*radius))
  const stop=clamp(w*.32,19,w-28-Math.max(depth,j.gap)*scale),cut=stop+j.gap*scale,tip=stop+depth*scale
  const x=w-10
+ const run=tilt?Math.min((x-cut-edge*scale*dy)/Math.max(dx,.001),(c-edge*scale*Math.abs(dx)-16)/Math.max(dy,1e-8),dx<0?(cut-8-edge*scale*dy)/-dx:Infinity):x-cut
+ const tubePoint=(l:number,r:number)=>pt(cut+l*dx+r*dy,c-l*dy+r*dx)
  const hardware='#E5AD72',part='#8C4717',tube='#B4D6F8',ink=C.navy
  q.fill(0,0,w,h,C.sheet)
  q.text(5,6,'AXIAL SECTION',3,C.navy,'bold')
- q.text(w-5,6,'Square end '+j.end+'   /   Tube continues right',3,C.muted,'plain','end',w-46)
+ q.text(w-5,6,tilt?'Plane of both axes   /   Angle magnitude':'Square end '+j.end+'   /   Tube continues right',3,C.muted,'plain','end',w-46)
  const body=radius*scale+1.7
  if(dia>0){
   q.box(9,c-body,stop-9,2*body,.32,part,hardware)
@@ -41,24 +48,28 @@ export function jointSection(f:StayFit,w=186,h=63){
   }
  }
  for(const k of [-1,1]){
-    const y=c+edge*scale*k,z=c+inner*scale*k
-    q.lines([pt(cut,y),pt(x,y),pt(x,z),pt(cut,z)],.32,ink,[],true,tube)
-    if(dia&&depth>0&&en>0&&f.clearance!=null&&f.clearance<0)q.line(cut,plug?z:y,tip,plug?z:y,.89,C.red)
+    const y=edge*scale*k,z=inner*scale*k
+    q.lines([tubePoint(0,y),tubePoint(run,y),tubePoint(run,z),tubePoint(0,z)],.32,ink,[],true,tube)
+    if(dia&&depth>0&&en>0&&f.clearance!=null&&f.clearance<0)q.lines([tubePoint(0,plug?z:y),tubePoint(Math.min(run,tip-cut),plug?z:y)],.89,C.red)
  }
  q.line(5,c,x+4,c,.2,C.muted,[3,1,.6,1])
+ if(tilt){
+   q.lines([tubePoint(0,0),tubePoint(run,0)],.33,C.blue,[3,1])
+   q.circle(cut,c,.65,.27,C.blue,C.paper)
+ }
  if(depth>0){
     q.line(stop,c-body-.4,stop,13,.23,part)
     q.line(tip,13,tip,c+body+2.4,.29,C.green,[1,.6])
     q.text((stop+tip)/2,11.7,number(depth)+' mm '+(plug?'plug':'socket'),3.05,part,'bold','middle',Math.min(70,2*(stop-3)))
     q.arrow(pt(stop,14),pt(tip,14),part,.25,1.65,true)
  }
- q.line(cut,c-body-.4,cut,h-12,.34,C.blue,[1,.65])
+ q.line(cut,tilt?c:c-body-.4,cut,h-12,.34,C.blue,[1,.65])
  q.text(5,h-5,'Stop gap  '+number(j.gap)+' mm',2.95,part,'bold','start',w*.28)
  q.text(w*.5,h-5,'Cut  →  '+(plug?'tip':'mouth')+'   '+(depth>0?number(en)+' mm':'measure'),3.25,C.blue,'bold','middle',w*.38)
  q.text(w-5,h-5,plug?'Over the plug':'Into the socket',2.95,C.navy,'bold','end',w*.25)
  if(depth>0&&tip>cut+.05)q.arrow(pt(cut,h-13),pt(tip,h-13),C.blue,.32,1.9,true)
  if(dia===0)q.text(w*.17,c-3,'Measure '+(plug?'plug OD':'bore'),3.1,C.orange,'bold','middle',w*.26)
- if(f.deviation>.00001)q.text(w-5,12,'Axis mismatch · '+number(f.deviation)+'°',3,C.red,'bold','end',w*.32)
+ if(f.deviation>.00001)q.text(w-5,12,'Axis mismatch · '+(f.deviation<.005?'<0.01':compact(f.deviation,2))+'°',3,C.red,'bold','end',w*.32)
  return q
 }
 function coords(p:V){return [p.x,p.y,p.z].map(n=>fmt(n,3)).join(' / ')}
@@ -70,7 +81,9 @@ export function jointSheet(ctx:PrintCtx,f:StayFit){
  const warning=comparison&&unmatched(comparison)
  const held=f.holds.length||!m.pattern_ok||!m.stock_plan.stock_ok
  const h=clamp(q.h-2*l-177,45,75)
- const y=head(q,ctx,(b?'Yoke':'Dropout')+'   /   '+jointLabel(f),shopName(id)+'   /   '+(j.name||'Custom part')+'   /   End '+j.end+'   /   '+referenceName(f)+' reference',held?'HOLD   /   mm':'Square cut   /   mm')
+ const yoke=b&&installedPart(ctx.doc,'yoke')
+ const seat=yoke&&yokeCuts(ctx.doc,yoke).find(c=>c.id===id)
+ const y=head(q,ctx,(b?'Yoke':'Dropout')+'   /   '+jointLabel(f)+(seat?'   /   '+seat.label:''),shopName(id)+'   /   '+(j.name||'Custom part')+'   /   End '+j.end+'   /   '+referenceName(f)+' reference',held?'HOLD   /   mm':'Square cut   /   mm')
  q.place(jointSection(f,w,h),l,y)
  const fields=[
     [plug?'Plug OD':'Socket bore',number(j.diameter||null),plug?'Plug length':'Socket depth',number(j.depth||null)],
@@ -79,7 +92,7 @@ export function jointSheet(ctx:PrintCtx,f:StayFit){
     ['Limit from cut',number(f.limitingAt),'Clearance on diameter',number(f.clearance)],
     ['Straight available',number(f.available),'Tip to tip on tube',held?'HOLD':number(m.blank)],
     ['Tube elevation',sense(f.angles.elevation),'Tube splay',sense(f.angles.splay,true)],
-    ['Hardware axis',j.axis?'Fixed':'Follows stay','Difference',number(f.deviation)+'°'],
+    ['Hardware axis',j.axis?'Fixed':f.yokeAxis?'Yoke · 0° splay':'Follows stay','Difference',number(f.deviation)+'°'],
     ['Stop margin',number(f.stopMargin),plug?'Shoulder to cut':'Mouth to cut',number(plug?j.gap:f.engagement)],
  ]
  const line=table(q,l,y+h+4,w,[['Section',-45],['Size',30],['Fit',-48],['Size',32]],fields,{h:7.45,size:3.12})

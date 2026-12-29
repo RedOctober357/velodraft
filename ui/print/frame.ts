@@ -7,6 +7,7 @@ import {supports} from '../linkage/supports'
 import {envelope} from '../fork/drawing'
 import {sideOrder,fittedSide} from '../scene/side'
 import {jointLines,hardwareAnchor,hoodOutline,locateHood} from '../scene/stayHardware'
+import {printedYoke} from './yoke'
 import {seatCollar} from '../seatCollar'
 import {transmission} from '../chain'
 import {markData,markLabel} from '../marks'
@@ -238,7 +239,17 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
     }
     if(!s.motion&&g.enableCSBridge)ring(p.bridgeCS,doc.design.tubes.cbr.h/2,.22,thin)
     if(!s.motion&&g.enableSSBridge)ring(p.bridgeSS,doc.design.tubes.sbr.h/2,.22,thin)
-    if(!s.motion&&g.yoke)item(p.bb,hardwareAnchor(ctx,'cs','B'),full?.38:.85,C.muted)
+    if(!s.motion&&g.yoke){
+       const shape=printedYoke(ctx,false)
+       if(shape){
+          q.layer='STAY_HARDWARE'
+          strokes(shape.profile,.25,thin,[],true)
+          if(g.yokeSplit){
+            const far=printedYoke(ctx,true)
+            if(far)strokes(far.profile,.2,thin,[2,1],true)
+          }
+       }else item(p.bb,hardwareAnchor(ctx,'cs','B'),full?.38:.85,C.muted)
+    }
     if(!s.motion){
       q.layer='STAY_HARDWARE'
       for(const h of doc.design.hoods||[]){
@@ -251,7 +262,7 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
          const j=f.spec,{base,part,inner}=jointLines(f),left=j.id.endsWith('L')
          if(left&&!(j.end==='A'?g.asymmetric:g.yokeSplit)&&s.stayJoints?.some(p=>p.spec.id===j.id.slice(0,2)&&p.spec.end===j.end))continue
          const dash=left?[2,1]:[]
-         strokes(base,.22,left?thin:edge,dash,true)
+         if(!f.yokeAxis)strokes(base,.22,left?thin:edge,dash,true)
          if(j.diameter&&j.depth){
            strokes(part,.22,j.kind==='plug'?thin:edge,j.kind==='plug'||!j.wall?[1.8,1.2]:dash,true)
            if(full&&inner&&j.wall)strokes(inner,.16,thin,[1.8,1.2],true)

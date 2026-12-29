@@ -268,6 +268,20 @@ async def run(exe, release_only=False):
                 assert (await call('get_design',group='hardware'))['hardware']['choices']['insert']=='DR4137/DR4027'
                 await call('patch_design',patch={'framePart':dict(slot='insert',id='DR4145/DR4146',keep='frame')})
                 assert (await call('get_design',group='g'))['g']['sliderTravel']==4
+                await call('patch_design',patch={'framePart':dict(slot='yoke',id='cobra-v9',bothSides=True)})
+                joint_set=(await call('get_design',group='stayJoints'))['stayJoints']
+                ends=[j for j in joint_set if j['end']=='B']
+                assert {j['id'] for j in ends}=={'cs','csL'} and all(j['draft'] for j in ends)
+                fitted=[f for f in (await call('hardware_fit'))['fits'] if f.get('yokeAxis')]
+                assert len(fitted)==2 and all(f['axis']['z']==0 and f['axis']==f['yokeAxis'] for f in fitted)
+                next(j for j in ends if j['id']=='cs')['bbMiterOd']=42.0
+                await call('patch_design',patch={'stayJoints':joint_set})
+                fitted=[f for f in (await call('hardware_fit'))['fits'] if f.get('yokeAxis')]
+                drive=next(f for f in fitted if f['spec']['id']=='cs')
+                assert drive['spec']['bbMiterOd']==42 and any('Measured miter' in msg for msg in drive['holds'])
+                assert 'bbMiterOd' not in next(f for f in fitted if f['spec']['id']=='csL')['spec']
+                await call('patch_design',patch={'framePart':dict(slot='yoke',id='cobra-v19',bothSides=True)},fail=True)
+                assert len([f for f in (await call('hardware_fit'))['fits'] if f.get('yokeAxis')])==2
                 await call('patch_design',patch={'framePart':dict(slot='yoke',id='cobra-v19')})
                 await call('riding_setup',action='duplicate',name='Softer fork')
                 setups=await call('get_design',group='setups')

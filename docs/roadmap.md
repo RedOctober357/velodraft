@@ -2,6 +2,10 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
+## 1.4.1 Sidewinder fit
+
+[Frame → Yokes](custom-hardware.md#fit-a-sidewinder-to-the-bb) separates the stock arm from the approaching stay. The BB seat, measured cut, independent pair layout and plug direction feed drawings, placement checks and the assembly preview. See the [review](reviews/1.4.1.md) for test coverage and open work. Next steps include a verified V12 drawing, a measured pair on a physical fixture and a check of web clearance against the chainring and tire.
+
 ## 1.4.0 workshop studies
 
 The [1.4 release](https://github.com/RedOctober357/velodraft/pull/17) combines the selected design work with the smaller changes originally planned for 1.3.3. The [integration review](reviews/1.4.0.md) lists checks and limitations.

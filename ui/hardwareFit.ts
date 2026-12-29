@@ -1,5 +1,6 @@
 import type {Design,Doc,G,Hood,HoodReport,Issue,Patch,StayAxis,StayFit,StayJoint,V} from './types'
 import {pt,off,rot,sub,angle,clamp,delta,xy,rad,len,vec,perp,dot,mul,compact} from './math'
+import {builtin,nameOf} from './rearPartsData'
 export type End='A'|'B'
 export type Interface='point'|'hood'|'plug'|'socket'
 export type Landing={angle:number,out:number,back:number,point:V}
@@ -161,6 +162,7 @@ export function measuredDesign(d:Design):Design{
 export function fromDrawing(doc:Doc,d:Design){
  let next=d
  const sources=new Set<string>()
+ const sidewinder=doc.hardware.yoke?.startsWith('COBRA_SIDEWINDER_V')&&builtin.yoke.find(p=>p.sidewinder&&p.id===d.yokeModel)
  const strato=doc.hardware.yoke==='STRATO_MTB'?'Strato MTB':doc.hardware.yoke==='STRATO_GRAVEL'?'Strato Gravel':''
  for(const id of fitKeys){
    if(jointType(d,id,'A')==='point'){
@@ -172,7 +174,11 @@ export function fromDrawing(doc:Doc,d:Design){
          sources.add('socket depth and wall')
       }
    }
-   if(strato&&yokeHere(d.g,id)&&jointType(d,id,'B')==='point'){
+   if(sidewinder&&yokeHere(d.g,id)&&jointType(d,id,'B')==='point'){
+      next=setHardware(next,id,'B',false,{...interfaceSeed(doc,id,'B','plug'),datum:'part',
+         diameter:sidewinder.plug||0,depth:sidewinder.depth||0,name:nameOf(sidewinder)})
+      sources.add(nameOf(sidewinder)+' plugs')
+   }else if(strato&&yokeHere(d.g,id)&&jointType(d,id,'B')==='point'){
       next=setHardware(next,id,'B',false,{...interfaceSeed(doc,id,'B','plug'),name:strato})
       sources.add(strato+' plugs')
    }

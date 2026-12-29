@@ -46,7 +46,7 @@ export function HardwareFit(){
  const kind=jointType(d,id,end),part=hardwareSpec(d,id,end)
  const j=fixture(d,id,end),h=!yoke?pad(d,id):undefined
  const p=bodyPoint(g,id),yd=yokeDims(g,id)
- const pose=yokePose(g,id),keyed=cs&&yokeHere(g,id)&&fixture(d,id,'B')?.axis
+ const pose=yokePose(g,id),keyed=cs&&yokeHere(g,id)&&(fixture(d,id,'B')?.axis||trial?.fits.some(f=>f.spec.id===id&&f.yokeAxis))
  const slider=g.sliderModel!=='fixed',strato=g.sliderModel==='dso22'
  const ids=mirror?[id,otherSide(id)]:[id]
  const row=trial?.rows[id],hood=yoke?null:row?.hood,hit=hood?.landing
@@ -232,7 +232,8 @@ export function HardwareFit(){
   <div className="axleParams" ref={panel}>
     <h3>{yoke?'Chainstay yoke':'Dropout'} <span>· {end}</span></h3>
     {detected.label&&<div className="hfFields"><Button kind="subtle" disabled={pending} icon={Plus} onClick={useImported}>Use imported references</Button><small>Add draft {detected.label} at existing points. Preserves all coordinates and defined joints.</small></div>}
-    <Select aria="Hardware starting point" value={preset} set={presetLoad} options={yoke?[['','Use current dimensions'],['mtb','Strato MTB yoke'],['gravel','Strato Gravel yoke']]:[['','Use current dimensions'],['dso','Strato DSO-22 · both dropouts']]}/>
+    {yoke&&d.yokeModel?<small>Fitting the installed Sidewinder. To switch models, use Frame → Yokes.</small>
+     :<Select aria="Hardware starting point" value={preset} set={presetLoad} options={yoke?[['','Use current dimensions'],['mtb','Strato MTB yoke'],['gravel','Strato Gravel yoke']]:[['','Use current dimensions'],['dso','Strato DSO-22 · both dropouts']]}/>}
     {preset&&<small>{yoke?'Replaces both yoke joints with draft plugs. Check the actual hardware.':'Resets all four dropout points to nominal locations and adds draft hoods. Keeps the current slot angle when available.'}</small>}
     <Segment label="Connection type" value={kind} onChange={newKind} options={yoke?controls.filter(k=>k[0]!=='hood'):controls}/>
     {yoke&&<Switch label="Yoke installed" value={g.yoke} set={yoke=>set({yoke})}/>}
@@ -243,11 +244,15 @@ export function HardwareFit(){
       {numeric(j.kind==='plug'?'Plug length':'Socket depth',j.depth,depth=>changeJoint({depth}),0,300)}
       {numeric('Gap at stop',j.gap,gap=>changeJoint({gap}),0,300,'mm',.05)}
       {j.kind==='socket'&&numeric('Socket wall',j.wall,wall=>changeJoint({wall}),0,100)}
+      {yoke&&d.yokeModel&&j.kind==='plug'&&<>
+       <Switch label="Measured BB miter" value={!!j.bbMiterOd} set={on=>changeJoint({bbMiterOd:on?d.tubes.bb.h:undefined})} sub={j.bbMiterOd?'Check X, F and Z on the finished part. The cut stays at this diameter when the shell changes.':d.yokeModel==='cobra-v18'?'Uncut blank. Enter the finished cut after fitting.':'Use the stock cut unless you have measured a different one.'}/>
+       {!!j.bbMiterOd&&numeric('Miter diameter',j.bbMiterOd,bbMiterOd=>changeJoint({bbMiterOd}),1,300)}
+      </>}
       {j.name.startsWith('Strato')&&<small>Nominal tubing 19 × 0.9 mm. Confirm the actual plug and shoulder. Zero indicates an unknown OD or length.</small>}
       {!yoke&&doc.hardware.socket&&j.kind==='socket'&&<small>Imported socket · {mm(doc.hardware.socket.depth)} deep and {mm(doc.hardware.socket.wall)} wall. Verify the bore.</small>}
-      <Switch label="Fixed hardware axis" value={!!j.axis} set={locked=>changeJoint({axis:locked?(yoke?row?.anglesB:row?.anglesA):undefined})} sub={j.axis?'Measure into the stay. Locking keeps this angle fixed.':'Follows the terminal straight. Verify the real part.'}/>
+      <Switch label={fit?.yokeAxis?'Override plug axis':'Fixed hardware axis'} value={!!j.axis} set={locked=>changeJoint({axis:locked?(fit?.yokeAxis?{elevation:Math.atan2(fit.yokeAxis.y,-fit.yokeAxis.x)*180/Math.PI,splay:0}:yoke?row?.anglesB:row?.anglesA):undefined})} sub={j.axis?'Measure into the stay. Locking keeps this angle fixed.':fit?.yokeAxis?'Stock plug is square to the BB spindle. Override only for a measured modification.':'Follows the terminal straight. Verify the real part.'}/>
+      {yoke&&pose.fixed&&pad(d,id)&&(fit?.yokeAxis||j.axis)&&<button className="textlink" disabled={pending} onClick={()=>{select(id,'A');landing({id,matchYoke:true})}}>Fit dropout landing to this axis</button>}
       {j.axis&&<>
-       {yoke&&pose.fixed&&pad(d,id)&&<button className="textlink" disabled={pending} onClick={()=>{select(id,'A');landing({id,matchYoke:true})}}>Fit dropout landing to this axis</button>}
        {numeric(yoke?'Up from rearward':'Up from forward',j.axis.elevation,elevation=>changeJoint({axis:{...j.axis!,elevation}}),-180,180,'°',.1)}
        {numeric('Outward splay',j.axis.splay,splay=>changeJoint({axis:{...j.axis!,splay}}),-89.99,89.99,'°',.1)}
        <small>Negative values point down or in. Axes are measured on the level bike.</small>
@@ -292,7 +297,7 @@ export function HardwareFit(){
        {numeric('Z · from center',yd.z,z=>changeYoke({z}),0,500)}
        {numeric(pose.fixed?'Rise from yoke axis':'Rise from stay axis',yd.y,y=>changeYoke({y}))}
        <small>X + F = {mm(yd.length)} from the BB along the {pose.fixed?'fixed yoke':'stay'} axis. F is zero for a pre-mitered BB reference.</small>
-       <Switch label="Drive side only" value={g.yokeDs} set={yokeDs=>{set({yokeDs});if(yokeDs){focus({id:'cs',end:'B'});both(false)}}}/>
+       <Switch label="Drive side only" value={g.yokeDs} disabled={d.yokeModel==='cobra-v19'&&g.yokeDs} set={yokeDs=>{set({yokeDs});if(yokeDs){focus({id:'cs',end:'B'});both(false)}}}/>
      </>:<>
        {numeric((cs?'Cx':'Sx')+' · forward',p.x,x=>changePoint(id,{...p,x}))}
        {numeric((cs?'Cy':'Sy')+' · up',p.y,y=>changePoint(id,{...p,y}))}
@@ -319,7 +324,8 @@ function FitSection({f}:{f:StayFit}){
       <Metric name={plug?'Min. tube ID':'Max. tube OD'} value={f.limitingDiameter} digits={3}/>
       <Metric name="Ø clearance" value={f.clearance??'—'} unit={f.clearance==null?'':'mm'} digits={3}/>
     </div>
-    <div className="hfSub"><b>Into stay</b> {sense(f.angles.elevation)} · {sense(f.angles.splay,true)} {j.axis?(f.deviation>1e-5?' · '+compact(f.deviation,5)+'° mismatch':' · Axis aligned'):''}</div>
+    {f.yokeAxis&&<div className="hfSub"><b>Plug axis</b> {sense(+((Math.atan2(f.axis.y,-f.axis.x)*180/Math.PI).toFixed(2)))} · {j.axis?sense(+j.axis.splay.toFixed(2),true):'0° splay · square to BB spindle'}</div>}
+    <div className="hfSub"><b>Into stay</b> {sense(+f.angles.elevation.toFixed(2))} · {sense(+f.angles.splay.toFixed(2),true)} {j.axis||f.yokeAxis?(f.deviation>1e-5?' · '+(f.deviation<.005?'<0.01':compact(f.deviation,2))+'° mismatch':' · Axis aligned'):''}</div>
     {f.pair&&<div className="hfSub" data-pair={f.pair.point?'overlap':f.pair.gapBound==null?'review':'separate'}><b>Tube pair</b> {pairedEnds(f)}</div>}
     {!!f.notes.length&&<small>{f.notes.join(' ')}</small>}
     {!f.holds.length&&<small>Tightest modeled section {mm(f.limitingAt)} from the cut. Positive clearance is the difference on diameter. Verify the required fit.</small>}

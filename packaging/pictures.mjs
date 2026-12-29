@@ -211,6 +211,8 @@ try{
    await btn('Fit yoke to stays').waitFor()
    await click('Inspect in 3D')
    await dialog.locator('canvas[aria-label="Hardware model"]').waitFor()
+   await click('Top',dialog)
+   await dialog.getByRole('switch',{name:'Show BB'}).click()
    await shot('frameYoke')
    await click('Done',dialog)
  })

@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Velodraft-Quick-Start-1.4.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Velodraft-Quick-Start-1.4.1.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 135 lessons follow the Windows 1.4.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 135 lessons follow the Windows 1.4.1 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -1030,13 +1030,13 @@ Pick a body first. Conventional sliders offer matched drive and brake inserts. F
 
 Choose a drive-side or paired yoke in one menu. The chainstay meets it at end B. The dropout sits at end A.
 
-1. **Choose the yoke** — Search for Cobra, Bike Fab Supply or Strato. In Inspect in 3D choose Top and Show stays. Check the shell, side and shoulder.
-2. **Set the landing** — Choose Use yoke. Set the shoulder in Yoke placement & sides. If a bend runs past it, choose Preview bend adjustment.
+1. **Choose the yoke** — For a reversible Sidewinder pair, enable Use two yokes. In Inspect in 3D choose Top and Show BB. Compare the shoulders with Show stays off.
+2. **Set the landing** — Choose Use yoke. Check the landing in Fit yoke to stays. In Position, compare the dashed plug axis with the stay. Measure a re-cut BB miter.
 3. **Measure the engagement** — Confirm the tube fits over the plug or into the socket for the full depth. Verify the straight section, stop gap and actual part before cutting.
 
 ![Fit a chainstay yoke](images/frameYoke.png)
 
-> **Bench check** — Presets illustrate the hardware. Confirm dimensions in Fit yoke to stays before cutting. No yoke removes the yoke and its end B fittings.
+> **Bench check** — Check real parts. V19 fits the drive side only. V18 starts uncut. No yoke removes the yoke and its end B fittings.
 
 <a name="topic-slider"></a>
 

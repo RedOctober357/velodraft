@@ -53,7 +53,7 @@ export function YokeArt({scene,drive,left,top=false,ink=false,sample=false}:Yoke
  const project=top?plan:xy
  const tint=finish(scene,sample),edge=ink?navy:shade(tint.body,-.48)
  const metal=ink?'white':tint.body
- const pair=drive&&left&&top?yokeWeb(drive,left):undefined
+ const pair=drive&&left&&top&&!drive.part?.sidewinder?yokeWeb(drive,left):undefined
  return <g data-yoke-model={(drive||left)?.code} strokeLinejoin="round" strokeLinecap="round" stroke={edge} strokeWidth={ink?.88:1}>
    {pair&&<path d={polygon(pair.plan.map(project))} fill={ink?'white':shade(tint.body,-.09)}/>}
    {[left,drive].map(a=>{

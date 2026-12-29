@@ -151,6 +151,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if !raw["design"]["g"].is_object()|| !raw["design"]["tubes"].is_object(){return Err("The project is missing its frame data.".into())}
     let mut doc=new_doc("Untitled",&Design::default());
     merge(&mut doc,&raw);
+    crate::rear_parts::sidewinder::sync(&mut doc);
     // Upgrade earlier v11 setup snapshots alongside the active bike.
     if let Some(rows)=doc.get_mut("setups").and_then(|bag|bag.get_mut("saved")).and_then(Value::as_array_mut){
         for row in rows{
@@ -295,6 +296,7 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
     let after=&doc["design"]["g"];
     let changed=["sliderModel","dropoutType"].iter().any(|k|before[*k]!=after[*k]);
     let changed_yoke=after["yoke"]!=before["yoke"]||after["yokeDs"]!=before["yokeDs"];
+    let keep_model=after["yoke"]==true && doc["design"]["yokeModel"].is_string();
     if !changed && (before["sliderTravel"]!=after["sliderTravel"] || before["sliderOffset"]!=after["sliderOffset"]) {
         crate::inserts::validate_window(&doc)?;
     }
@@ -302,7 +304,11 @@ pub fn update(previous:&Value,patch:&Value)->Result<Value,String>{
         crate::rear_parts::clear(&mut doc,"dropout");
         doc["design"]["g"]["sliderOffset"]=json!(0.);
     }
-    if changed_yoke{crate::rear_parts::clear(&mut doc,"yoke")}
+    // A pair of independent arms still has the same model when one is removed.
+    if changed_yoke && !keep_model {
+        crate::rear_parts::clear(&mut doc,"yoke");
+        crate::rear_parts::sidewinder::sync(&mut doc);
+    }
     Ok(doc)
 }
 pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
@@ -458,6 +464,7 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
         base["g"]["bottleSt"]=json!(false);
     }
     merge(&mut doc["design"],&base);
+    crate::rear_parts::sidewinder::change_sides(previous,&mut doc)?;
     crate::connections::recheck(previous,&mut doc,patch);
     crate::fork::sync(&mut doc,patch)?;
     if let Some(value)=patch.get("linkage"){crate::linkage::editing::merge_spec(&mut doc,value)?;}

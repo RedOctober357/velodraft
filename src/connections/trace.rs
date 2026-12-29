@@ -127,6 +127,7 @@ pub fn preview(doc: &Value, args: &Value) -> Result<Value, String> {
             tube_limit: limit,
             wall: q.wall,
             axis: Some(axis),
+            bb_miter_od: None,
             draft: true,
             name: String::new(),
         });

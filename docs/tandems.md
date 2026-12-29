@@ -2,7 +2,7 @@
 
 [Roadmap](roadmap.md) · [Extra frame members available today](extra-tubes.md) · [Workshop guide](framebuilders-guide.md)
 
-**Layout study in 1.4.0** · Open **Geometry → Tandem layout** on a rigid or hardtail master. The front wheel, front triangle, fork, head tube, seat axis, rear wheel diameter and final gearing come from the current bike. The original bike stays intact. The study records adjustments alongside the drawing when you save the project. It uses a second shell and a straight stoker seat tube. It has separate study outputs.
+**Layout study in 1.4.1** · Open **Geometry → Tandem layout** on a rigid or hardtail master. The front wheel, front triangle, fork, head tube, seat axis, rear wheel diameter and final gearing come from the current bike. The original bike stays intact. The study records adjustments alongside the drawing when you save the project. It uses a second shell and a straight stoker seat tube. It has separate study outputs.
 
 ## Lay out a two-rider bike
 

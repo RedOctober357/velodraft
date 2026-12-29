@@ -4,6 +4,8 @@ use serde::{Serialize,Deserialize};
 
 #[derive(Debug,Clone,Deserialize,Serialize)]
 pub struct Design {
+    // Copied from the hardware choice for standalone solve and export requests.
+    #[serde(default,rename="yokeModel",skip_serializing_if="Option::is_none")] pub yoke_model:Option<String>,
     #[serde(default,rename="forkBuild",skip_serializing_if="Option::is_none")] pub fork_build:Option<crate::fork::Fork>,
     #[serde(default,skip_serializing_if="Option::is_none")] pub linkage:Option<crate::linkage::Assembly>,
     #[serde(default,rename="stayJoints",skip_serializing_if="Vec::is_empty")] pub stay_joints:Vec<crate::connections::Joint>,

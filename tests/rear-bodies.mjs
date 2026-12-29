@@ -9,7 +9,7 @@ const ui=await renderer({width:1240,height:740})
 const {memory,call,page}=ui
 const testModule=async()=>{
  const modules=['scene/model','scene/dropoutBody','scene/yokeBody','scene/referenceOutline','rearPartsData','math','scene/drawingHoods','scene/stayHardware','scene/shopViews']
- const contents=modules.map(file=>"export * from './ui/"+file+"'").join('\n')+"\nexport {projectedTube} from './ui/rear'"
+ const contents=modules.map(file=>"export * from './ui/"+file+"'").join('\n')+"\nexport {projectedTube} from './ui/rear'\nexport {fromDrawing} from './ui/hardwareFit'"
  const bundle=await build({stdin:{resolveDir:process.cwd(),contents},platform:'node',format:'esm',bundle:true,write:false})
  await writeFile('.test-output/rear-shapes.mjs',bundle.outputFiles[0].contents)
  return import('../.test-output/rear-shapes.mjs')
@@ -31,6 +31,20 @@ try{
      assert.ok(p.data.length>=18&&p.data.length%18===0,label)
      assert.ok(p.data.every(Number.isFinite),label)
    }
+ }
+ const closed=(mesh,label)=>{
+    const edges=new Map()
+    for(const {data:a} of mesh.parts())for(let i=0;i<a.length;i+=18){
+       const v=[0,6,12].map(n=>[a[i+n],a[i+n+1],a[i+n+2]].map(u=>Math.round(u*1e5)).join('/'))
+       assert.equal(new Set(v).size,3,label+' degenerate face '+v)
+       for(const [j,p] of v.entries()){
+          const q=v[(j+1)%3],k=p<q?p+'>'+q:q+'>'+p
+          const row=edges.get(k)||[0,0]
+          row[+(p<q)]++
+          edges.set(k,row)
+       }
+    }
+    for(const [k,pair] of edges)assert.deepEqual(pair,[1,1],label+' unmatched seam '+k)
  }
  const bodyCheck=(view,left=false)=>{
    const body=f.dropoutBody(view,left)
@@ -56,11 +70,34 @@ try{
    assert.equal(!!left,!part.single,part.id+' sides')
    for(const arm of [drive,left].filter(Boolean)){
       const {axis,bb,r,rows,stop,shoulderAxis,shoulder}=arm
-      if(part.length)near(f.len(f.xy(f.sub(stop,bb))),part.length,part.id+' shoulder',.001)
+      if(part.length)near(f.len(f.xy(f.sub(stop,bb))),Math.hypot(part.length,part.rise||0),part.id+' shoulder',.001)
       if(part.width)near(Math.abs(stop.z),part.width,part.id+' width',.001)
       for(const q of rows.at(-1).ring)near(f.dot(f.sub(q,shoulder),shoulderAxis),0,part.id+' tilt')
-      if(part.id!=='cobra-v18')for(const q of rows[0].ring)near(f.len(f.xy(f.sub(q,bb))),r,part.id+' saddle')
-      if(part.id==='cobra-v19')near(f.dot(f.sub(rows[0].center,bb),arm.up),-6,'offset down')
+      if(part.sidewinder){
+        closed(shell,part.id)
+        near(shoulderAxis.z,0,part.id+' spindle square')
+        near(f.dist(stop,shoulder),0,'no imaginary collar behind the shoulder')
+        near(f.dot(f.sub(stop,bb),arm.up),part.rise||0,part.id+' offset through to the plug')
+        near(f.dot(f.sub(rows[0].center,bb),arm.up),part.rise||0,part.id+' offset at BB')
+        if(part.shellOD)near(r,part.shellOD/2,part.id+' stock miter')
+        for(const row of rows){
+           near(f.dot(f.sub(row.center,bb),arm.up),part.rise||0,'rigid body')
+        }
+        if(part.length)near(f.dot(f.sub(stop,bb),axis),part.length,part.id+' projected reach')
+        for(const p of rows.at(-1).ring)near(f.dist(p,stop),part.tube/2,part.id+' round shoulder')
+        assert.ok(arm.profile.length>rows.length*2,part.id+' projected root arc')
+        const moved=await scene(await call('update',{doc:view.doc,patch:{g:{csEndY:-18,csInset:6},tubes:{cs:{bends:[]}}}}))
+        assert.deepEqual(f.yokeArm(moved,false).rows,rows,part.id+' cannot follow an edited stay')
+      }
+      for(const q of rows[0].ring){
+        const v=f.sub(q,bb),h=f.dot(v,arm.up),x=f.dot(v,axis)
+        if(part.id==='cobra-v18')near(x,0,'flat uncut blank')
+        else if(part.id==='cobra-v19'||part.id==='cobra-v10'){
+           near(x,Math.max(part.id==='cobra-v19'?12:16,Math.sqrt(r*r-h*h)),'miter and end land')
+           assert.ok(f.len(f.xy(v))>=r-1e-6,'land cannot intrude into shell')
+        }
+        else near(f.len(f.xy(v)),r,part.id+' saddle')
+      }
       assert.ok(f.dot(axis,f.sub(shoulder,bb))>r)
    }
    if(part.plateThickness){
@@ -72,6 +109,41 @@ try{
    finite(shell,part.id)
    profiles++
  }
+ const pairedDoc=await apply(base,'yoke','cobra-v9',{bothSides:true})
+ const arms=await scene(pairedDoc)
+ const triangles=show=>{
+    const mesh=new f.Shell()
+    f.yokeMesh(mesh,arms,show,true)
+    return mesh.parts().reduce((n,p)=>n+p.data.length,0)
+ }
+ assert.equal(triangles(()=>true),triangles(l=>l)+triangles(l=>!l),'two yokes have no center bridge')
+ const sides=[f.yokeArm(arms,false),f.yokeArm(arms,true)]
+ assert.equal(sides[0].rows.length,sides[1].rows.length)
+ for(const [i,row] of sides[0].rows.entries())for(const [k,q] of row.ring.entries()){
+    const left=sides[1].rows[i].ring[k]
+    near(f.dist(q,{...left,z:-left.z}),0,'mirrored V9 arm')
+ }
+ // A measured modification moves the plug while the saddle stays put.
+ const modified=await scene(await call('update',{doc:pairedDoc,patch:{stayJoints:pairedDoc.design.stayJoints.map(j=>({...j,axis:{elevation:5.2,splay:2.1}}))}}))
+ const customShell=new f.Shell()
+ const pairArms=f.yokeMesh(customShell,modified,()=>true)
+ for(const [k,arm] of [pairArms.drive,pairArms.left].entries()){
+   near(f.dist(arm.shoulderAxis,arm.fit.axis),0,'explicit plug direction')
+   assert.deepEqual(arm.rows[0],sides[k].rows[0],'unchanged miter')
+   for(const p of arm.rows.at(-1).ring)near(f.dot(f.sub(p,arm.stop),arm.fit.axis),0,'changed shoulder plane')
+ }
+ closed(customShell,'measured V9 pair')
+ // Existing imports with a missing joint offer a draft and retain custom contacts.
+ const legacyPair=structuredClone(pairedDoc)
+ legacyPair.hardware.yoke='COBRA_SIDEWINDER_V9'
+ legacyPair.design.stayJoints=legacyPair.design.stayJoints.filter(j=>j.id==='cs')
+ legacyPair.design.stayJoints[0].depth=4.86
+ const restored=f.fromDrawing(legacyPair,legacyPair.design).next
+ assert.equal(restored.stayJoints.find(j=>j.id==='csL').depth,6)
+ assert.equal(restored.stayJoints.find(j=>j.id==='csL').draft,true)
+ assert.equal(restored.stayJoints.find(j=>j.id==='cs').depth,4.86)
+ assert.deepEqual(restored.g,legacyPair.design.g)
+ console.log('PASS Sidewinder spindle, closed seams, independent arms, fixed BB seat, measured override and retained shoulder')
  for(const part of f.builtin.dropout){
     const view=await scene(await apply(base,'dropout',part.id))
     for(const left of [true,false]){
@@ -353,6 +425,17 @@ try{
  await open()
  await review.getByText('Drive side only').waitFor()
  assert.equal(await review.getByRole('switch',{name:'Show insert'}).count(),0)
+ await toggle('Show BB')
+ await review.getByText(/Stock miter Ø38.1 mm · 6 mm down · BB Ø/).waitFor()
+ assert.equal(await review.getByRole('switch',{name:'Show stays'}).getAttribute('aria-checked'),'false')
+ await tap('Done',review)
+ await tap('Yoke model')
+ await page.locator('.hnFlyout [data-id="cobra-v9"]').click()
+ await page.getByRole('switch',{name:'Use two yokes'}).click()
+ await page.locator('.brDiagram [data-yoke-arm="csL"]').waitFor()
+ assert.equal(await page.locator('.brDiagram [data-yoke-model="cobra-v9"] > path').count(),0)
+ await open()
+ await review.getByText('Two independent arms').waitFor()
  await tap('Done',review)
  await tap('Cancel')
  const after=await save()
@@ -480,4 +563,42 @@ try{
  }
  assert.deepEqual(ui.errors,[])
  console.log('PASS opening Stay Slayer from Notching carries the viewed end and exact saw label')
+
+ // Switch an installed single without resetting its shoulder. A measured
+ // cut belongs to that arm and must survive a shell change.
+ const singleArm=await apply(base,'yoke','cobra-v9')
+ memory.launch={doc:singleArm,path:''}
+ await page.goto('about:blank')
+ await ui.load()
+ await rail('Frame')
+ await tap('Yokes')
+ await page.getByRole('switch',{name:'Use two yokes'}).click()
+ await page.locator('.brDiagram [data-yoke-arm="csL"]').waitFor()
+ await tap('Apply layout')
+ await tap('Fit yoke to stays')
+ const joint=page.getByRole('dialog',{name:'Hardware fit'})
+ await joint.getByText('Plug axis',{exact:true}).waitFor()
+ await joint.getByRole('switch',{name:'Measured BB miter'}).click()
+ await tap('Position',joint)
+ await joint.locator('[data-yoke-projection="side"]').waitFor()
+ assert.equal(await joint.locator('[data-yoke-projection="top"]').count(),2)
+ assert.equal(await joint.locator('[data-plug-axis]').count(),3)
+ for(const path of (await joint.locator('[data-plug-axis]').all()).slice(0,2)){
+   const xy=(await path.getAttribute('d')).match(/-?\d+(?:\.\d+)?/g).map(Number)
+   assert.equal(xy.length,4)
+   near(xy[1],xy[3],'plug line in plan')
+ }
+ assert.equal(await joint.getByLabel('Hardware starting point').count(),0,'cannot replace stock with an unrelated template')
+ await tap('Apply layout',joint)
+ await joint.waitFor({state:'detached'})
+ const installed=await save()
+ assert.equal(installed.design.yokeModel,'cobra-v9')
+ assert.equal(installed.design.g.yokeDs,false)
+ const bb=installed.design.tubes.bb.h
+ assert.equal(installed.design.stayJoints.find(j=>j.id==='cs'&&j.end==='B').bbMiterOd,bb)
+ const newShell=await scene(await call('update',{doc:installed,patch:{tubes:{bb:{h:44,h2:44,w:44,w2:44}}}}))
+ near(f.yokeArm(newShell,false).r,bb/2,'no silent re-miter')
+ assert.ok(f.yokeCuts(newShell.doc,f.installedPart(newShell.doc,'yoke'))[0].mismatch)
+ assert.deepEqual(ui.errors,[])
+ console.log('PASS measured shell cut, hardware fit projections and independent paired-arm layout')
 }finally{await ui.close()}

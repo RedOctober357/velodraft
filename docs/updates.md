@@ -18,9 +18,9 @@ Velodraft checks GitHub in the background each time you open the editor. A **Vel
 
 Review the new version, your installed version, the download size and **What’s new**. **GitHub releases** opens the full notes. Choose **Later** or press **Esc** to dismiss the pop-up until your next launch. To get back to it sooner, open **Settings → App updates**. **Download & verify** starts the download. **Install & restart** is a separate choice.
 
-![Preview of the 1.4.0 update prompt with Later and Download & verify buttons](images/update-prompt.png)
+![Preview of the 1.4.1 update prompt with Later and Download & verify buttons](images/update-prompt.png)
 
-*Preview of the 1.4.0 offer for a builder running 1.3.2. The download begins only when you choose Download & verify.*
+*Preview of the 1.4.1 offer for a builder running 1.4.0. The download begins only when you choose Download & verify.*
 
 To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get the current stable release.
 
@@ -35,6 +35,12 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 ![App updates showing the installed version and choices](images/updates.png)
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
+
+## Updating to 1.4.1
+
+Save the open bike first. From 1.4.0 use **Settings → App updates → Download & verify → Install & restart**. Check for **v1.4.1** beside Feedback. Reconnect any AI client still using the older local server.
+
+On a saved Sidewinder bike, check the [BB seat and plug axis](custom-hardware.md#fit-a-sidewinder-to-the-bb) before reusing a printout. Opening a copy keeps its shoulder positions and explicit axis measurements. A stock plug now stays square to the spindle. A misaligned stay may gain a hold. Selecting a new preset loads new reference dimensions. Keep an original copy, update both editors before sharing a measured BB cut and regenerate the affected drawings.
 
 ## Updating to 1.4.0
 
