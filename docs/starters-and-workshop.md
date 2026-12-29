@@ -55,6 +55,8 @@ The starter uses the [RST F1RST 16](https://rstsuspension.com/products/f1rst-2/)
 
 In **New bike → Layout** or **Components → Fork**, open **Fork arch**. **Auto** follows the selected preset. The label shows the resulting side. **Front** puts the bridge ahead of the lower legs. **Rear** puts it behind them, also called a reverse arch. On a rigid or inverted fork, the lower arch and its control disappear.
 
+Use **mm** or **in** at the top of **Compare suspension forks**. The current and preview dimensions, travel indicator and fit limits use that unit and your display precision. Catalog model names keep their published sizes. Changing units leaves the selected fork and bike geometry in place.
+
 The bike faces right in both previews. Only the bridge over the tire changes sides. The front example shows the manual override on the same drawing so you can see the difference.
 
 | Auto on the 16-inch starter · rear | Front override · for comparison |

@@ -4,7 +4,7 @@ import {G,Doc,Patch,Scene,series,Solution,references} from './types'
 import {Button,ModalBox,Select,Hint,Segment,Stat} from './Controls'
 import {useV} from './studio'
 import {solveDesign,rpc,errorText} from './bridge'
-import {fmt,compact} from './math'
+import {fmtU,compactU} from './math'
 import {ForkPortrait} from './ForkArt'
 import {trimOptions,frontAction,frontMatch,forkLeg,archOptions,hasArch,forkArchSide} from './forkParts'
 import {SwapReview} from './Swap'
@@ -28,7 +28,7 @@ function configured(g:G,p:typeof options[number],finish?:string):G{
 const familyText=(label:string,source:string)=>label.startsWith('FOX')?label:source==='RockShox'?'RockShox '+label:label
 const direct=(g:G)=>g.forkMode==='axial'?Math.hypot(g.forkLength,g.rake):g.forkLength
 export function ForkPicker(){
- const v=useV(),{g,m,doc}=v
+ const v=useV(),{g,m,doc}=v,{unit,digits}=v.prefs
  const id=doc.hardware.choices?.fork
  const [sel,choose]=useState(options.find(x=>x.id===id)??options.find(x=>x.id==='fox36sl-29-140-44')!)
  const [filter,search]=useState(''),[paint,setColor]=useState(doc.style.fork)
@@ -85,7 +85,7 @@ export function ForkPicker(){
  ]
  if(review)return <SwapReview preset={sel.id} appearance={appearance} wheels={{front:'',rear:''}} back={()=>setReview(false)}
     trial={{ac:direct(model),rake:model.rake,sag:model.sag,travel:model.travel,crownDepth:model.crownDepth,frontDia:g.frontDia,rearDia:g.rearDia,frontTire:g.frontTire,rearTire:g.rearTire}}/>
- return <ModalBox title="Compare suspension forks" wide extra="forkGallery" tag="Component library" foot={<>
+ return <ModalBox title="Compare suspension forks" wide units extra="forkGallery" tag="Component library" foot={<>
    <small>Apply fork solves the frame again. Review fixed-frame swap keeps the weld locations.</small>
    <div className="grow"/><Button onClick={v.dismiss}>Cancel</Button>
    <Button icon={Activity} onClick={()=>setReview(true)}>Review fixed-frame swap</Button>
@@ -114,14 +114,14 @@ export function ForkPicker(){
     <input type="color" value={paint} onChange={e=>setColor(e.target.value)} title="Custom color" aria-label="Custom color"/>
    </div>
    <Segment value={position} onChange={show} label="Fork portrait position" options={[['extended','Extended'],['sagged','Design sag'],['compressed','Bottom-out']]}/>
-   <small>{hasArch(model)?forkArchSide(model)==='rear'?'Rear arch':'Front arch':'Inverted legs'} · {compact(stroke)} mm compression</small>
+   <small>{hasArch(model)?forkArchSide(model)==='rear'?'Rear arch':'Front arch':'Inverted legs'} · {compactU(stroke,unit,digits)} {unit} compression</small>
   </div>
   <div className="forkRight scroll">
    <Select label="Wheel, travel and offset" value={sel.id} options={active.items.map(f=>[f.id,f.title] as const)} set={n=>change(options.find(x=>x.id===n)!)}/>
    <Select label="Stanchion finish" value={finish||'Black'} options={trimOptions(model)} set={setFinish}/>
    {hasArch(model)&&<Select label="Fork arch" value={arch} options={archOptions(model)} set={setArch}/>}
-   <table className="forkCompare"><thead><tr><th>Millimeters</th><th>Current</th><th>Preview</th></tr></thead><tbody>
-    {rows.map(([label,a,b])=><tr key={label}><td>{label}</td><td>{fmt(a,1)}</td><td className={Math.abs(a-b)>.01?'changed':''}>{isFinite(b)?fmt(b,1):'…'}</td></tr>)}
+   <table className="forkCompare"><thead><tr><th>{unit==='in'?'Inches':'Millimeters'}</th><th>Current</th><th>Preview</th></tr></thead><tbody>
+    {rows.map(([label,a,b])=><tr key={label}><td>{label}</td><td>{fmtU(a,unit,digits)}</td><td className={Math.abs(a-b)>.01?'changed':''}>{isFinite(b)?fmtU(b,unit,digits):'…'}</td></tr>)}
    </tbody></table>
    {model.forkHub>0&&<Stat label="Front hub" n={model.forkAxle+' × '+model.forkHub}/>}
    {model.forkMinBrake>0&&<Stat label={model.frontBrakeMount} n={model.forkMinBrake+'–'+model.forkMaxBrake}/>}
