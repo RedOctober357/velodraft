@@ -613,7 +613,10 @@ fn signed_previous_update() {
     let progress = Progress::default();
     let previous_path = PathBuf::from(std::env::var_os("VELODRAFT_PREVIOUS_ZIP").unwrap());
     let current_path = PathBuf::from(std::env::var_os("VELODRAFT_TEST_ZIP").unwrap());
-    let previous = feed::from_disk(&previous_path, "0.0.0").unwrap();
+    // Set up a clean temporary installation of any signed predecessor.
+    // A stable seed would reject an RC before the upgrade even starts.
+    // The second archive is checked against the real installed version.
+    let previous = feed::from_disk(&previous_path, "0.0.0-rc.1").unwrap();
     let version = &previous.version;
     let original = package::unpack(
         &previous.bytes,

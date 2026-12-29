@@ -11,7 +11,7 @@
 | [Recover a tube with a finished end](as-built.md#recover-a-blank-with-one-finished-miter) | Compare the revised feed against an offcut with known stripe, grip and miter. |
 | [Measure alignment on a table](as-built.md#check-frame-alignment) | Measure one frame in both orientations and compare against a different gauge. |
 | [Fabricate a tandem](tandems.md#fabricate-the-two-bays) | Fit a full two-shell fixture, tubes and receivers. Extend the dedicated tubing model to assembled parts and separate CAD exports. |
-| [Check X3 readings](x3-checks.md) | Record a fresh Horst practice run in X3. Resolve the kickback, center-of-mass and fork conventions before claiming force agreement. |
+| [Check X3 readings](x3-checks.md) | [Record a fresh Horst practice run in X3](https://github.com/RedOctober357/velodraft/issues/40). Resolve the kickback, center-of-mass and fork conventions before claiming force agreement. |
 | [Attach a moving yoke](suspension.md#attach-a-yoke-to-the-assembly) | Inspect a measured assembly through full travel, including pivot hardware and flex. |
 | [Save 3D dimensions](drawing-studio.md#measure-in-the-3d-model) | Compare picks on measured parts with a bench inspection and review dimension placement on dense assemblies. |
 
