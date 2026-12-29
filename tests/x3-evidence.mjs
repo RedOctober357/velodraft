@@ -116,7 +116,55 @@ const squat=await digitized('ktu',floating,'squat',[[69,0],[643,200]],[[50,100],
  [69,72],[126,64.5],[184,59.5],[241,55.5],[299,53.5],[356,55.5],[413,60.5],[471,74],[528,104],[586,184],[614,285],[643,628.5]
 ],[1,1,10])
 near(peak(squat),23.28228,.0001)
-await writeFile(dir+'/observations.json',JSON.stringify({reports,intervals,otherEnd},null,2))
+// A sensitivity check, never a replacement for the independent counts.
+// Use ONLY the top-out ordinate to infer the height in our level-ground
+// model. Hold it out when scoring the other eleven samples. Both cases
+// have the same initial point directly above the BB.
+const inferredHeight=1000*squat[0].calc/squat[0].given
+near(inferredHeight,944.5271,.001)
+const conditioning=[]
+for(const center of ['constant','frame']){
+ const copy=structuredClone(floating)
+ Object.assign(copy.design.linkage,{cgHeight:inferredHeight,cgX:0,center})
+ const check=run(copy,squat.map(r=>r.at),'travel')
+ const delta=check.readings.map((q,i)=>q.force.drive.squat-squat[i].given)
+ near(delta[0],0)
+ const independent=delta.slice(1)
+ const mean=independent.reduce((s,d)=>s+Math.abs(d),0)/independent.length
+ const largest=Math.max(...independent.map(Math.abs))
+ console.log('KTU · height inferred from first sample only · '+center, inferredHeight,mean,largest)
+ near(mean,center==='constant'?6.46174:.76174,.0001)
+ near(largest,center==='constant'?16.36617:4.54406,.0001)
+ if(center==='frame')assert.ok(independent.slice(0,-1).every(d=>Math.abs(d)<.7))
+ conditioning.push({center,inferredHeight,mean,largest,delta})
+}
+
+// Check one literal interpretation of the 2006 three-component note.
+// Use the rear axle in the original main frame for horizontal length.
+// Reconstruct the external tangent independently from these coordinates.
+const ratio=18/36
+const radius=teeth=>12.7/(2*Math.sin(Math.PI/teeth))
+const rf=radius(36),dr=rf-radius(18),deg=180/Math.PI
+function spanAt({points:{R:[x,y]}}){
+ const d=Math.hypot(x,y)
+ return {length:Math.sqrt(d*d-dr*dr),angle:Math.atan2(-y,-x)+Math.asin(dr/d),back:-x}
+}
+const kickRows=run(floating,kick.map(r=>r.at),'travel').readings
+const zero=spanAt(kickRows[0])
+const projected=kickRows.map((q,i)=>{
+ const chain=spanAt(q)
+ const d1=deg*(chain.length-zero.length)/rf
+ const d2=deg*ratio*(chain.back-zero.back)/352
+ const d3=deg*(1-ratio)*(chain.angle-zero.angle)
+ const sum=d1+d2+d3
+ near(d1,deg*q.force.drive.tangent/rf)
+ return {at:q.travel,d1,d2,d3,sum,delta:sum-kick[i].given}
+})
+near(projected[0].sum,0)
+near(projected.at(-1).sum,8.32658,.0001)
+near(peak(projected),2.33660,.0001)
+console.log('KTU · projected horizontal chainstay assumption · peak kickback difference',peak(projected))
+await writeFile(dir+'/observations.json',JSON.stringify({reports,intervals,otherEnd,conditioning,projected},null,2))
 for(const [name,doc] of Object.entries({upc:original,ktu:floating})){
  doc.name='Comparison only '+name.toUpperCase()
  await writeFile(dir+'/'+name+'.velo',JSON.stringify(doc))

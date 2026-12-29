@@ -16,7 +16,7 @@ The worksheet records observations manually. It cannot launch X3, confirm what i
 
 ### Practice controls
 
-On the supplied **Horst practice**, A, D and E stay on the main frame. A–B is the lower arm, B–C–R carries the axle and D–C–F is the rocker. R is at (−455, 12) mm, with two 372 mm wheel radii. The shock is 210 × 55 mm. The seven suggested compression positions are 0, 5.5, 13.75, 16.5, 27.5, 41.25 and 55 mm. **Match points, links and force settings** lists the current values including edits. The starter uses 32 × 21, a direct chain, carrier brake, fixed hub, level ground and constant 1,100 mm mass height. Verify the definition of crank rotation before comparing kickback. No session-specific X3 readout is included for this starter.
+On the supplied **Horst practice**, A, D and E stay on the main frame. A–B is the lower arm, B–C–R carries the axle and D–C–F is the rocker. R is at (−455, 12) mm, with two 372 mm wheel radii. The shock is 210 × 55 mm. The seven suggested compression positions are 0, 5.5, 13.75, 16.5, 27.5, 41.25 and 55 mm. **Match points, links and force settings** lists the current values including edits. The starter uses 32 × 21, a direct chain, carrier brake, fixed hub, level ground and constant 1,100 mm mass height. For the X3 [kickback graph](https://www.bikechecker.com/linkagedoc/diagrams.htm), check the gear and use zero front travel. The [coordinate notes](https://www.bikechecker.com/linkagedoc/other.htm) describe the positive reading as a backward crank angle relative to the main frame. Switch the Velodraft hub setting deliberately and record it. A fixed hub and a rolling wheel predict different values. No session-specific X3 readout is included for this starter.
 
 ## Published checks
 
@@ -60,11 +60,26 @@ A paired fork reduces the discrepancy here. That does not identify the author's 
 
 Vaidas Labunskas, [Nuokalnės dviračio pakabos projektavimas](https://epubl.ktu.edu/object/elaba%3A8805700/8805700.pdf#page=30), KTU, 2015. Use figures 18–20 for the curves and figures 22–23 for the final pin layout. The program screenshot in figure 17 shows a different bike.
 
-The rear axle sits on B–C–R, E moves with A–B and F with D–C. Match the 440 mm horizontal rear center, 15 mm BB drop, 1,200 mm wheelbase and 704 mm wheels. Use the 36 × 18 drive in figure 19. A 65 mm numerical stroke covers the published 200 mm of vertical movement, reached at 64.244 mm compression. The shock rating is unconfirmed. This check reads B as 7 mm above the BB. The small dimension is hard to read. If it means 7 mm below the rear axle, B is at 8 mm and the endpoint leverage difference exceeds 0.08 ×. Keep the alternative in the test.
+The rear axle sits on B–C–R, E moves with A–B and F with D–C. Match the 440 mm horizontal rear center, 15 mm BB drop, 1,200 mm wheelbase and 704 mm wheels. Use the 36 × 18 drive printed in the image embedded in figure 19. Some PDF readers crop the title above the plotted area. A 65 mm numerical stroke covers the published 200 mm of vertical movement, reached at 64.244 mm compression. The shock rating is unconfirmed. This check reads B as 7 mm above the BB. The small dimension is hard to read. If it means 7 mm below the rear axle, B is at 8 mm and the endpoint leverage difference exceeds 0.08 ×. Keep the alternative in the test.
 
 The plotted leverage uses 0–200 mm over X pixels 62–636 and 3.50–2.25 × over Y pixels 43–642. At 200 mm the graph gives about 2.267 × and the instantaneous derivative gives 2.250 ×. As a separate diagnostic, taking the travel over the preceding millimeter divided by the corresponding shock movement gives a peak difference of 0.00344 × across the 11 nonzero marks. The software continues to use instantaneous leverage. This exercise does not establish how the source calculates gradients.
 
 The test uses a direct chain, extended fork, rolling hub, carrier brake, level ground and a constant 1,000 mm mass height for the KTU force channels. The source does not establish that mass height or the same freehub convention. At 200 mm, the plotted kickback is about 5.99° and the rolling prediction is 4.91°. The test preserves that disagreement. No anti-rise reading is assigned to this case.
+
+### Which assumptions matter?
+
+These two diagnostics use the same KTU layout. They do not change the default solver, the graph measurements or the evidence counts.
+
+**Mass motion.** The source gives no matching mass setting. Use only the first anti-squat point to infer the initial height over the BB under the selected drivetrain assumptions. This gives 944.53 mm. Exclude that point from scoring. Keep the same starting position for both trials. For the eleven remaining readings, compare absolute differences in percentage points.
+
+| Motion after top-out | Mean difference | Largest difference |
+| --- | ---: | ---: |
+| Hold the inferred height above level ground | 6.46 | 16.37 |
+| Carry the inferred mass point on the main frame | 0.76 | 4.54 |
+
+With the point on the frame, the first ten of those eleven differences are below 0.7 percentage points. The last point is still off by 4.54. This is a sensitivity test with an inferred input. It cannot identify the rider’s actual center of mass. Before interpreting a difference, record both the height and what the mass moves with.
+
+**Wheel rotation.** Gergely Kovács’s [three-component calculation](https://www.bikechecker.com/linkagedoc/PedalKickbackCalculation.pdf) describes chain tangent growth, projected motion and the change in chain direction. As a separate calculation, take horizontal chainstay length in the original frame coordinates and use 12.7 mm pitch circles. At 200 mm travel the terms are +22.98°, −1.85° and −12.80°, totaling about 8.33°. The graph reads 5.99°. Velodraft’s rolling calculation includes wheelbase change and frame rotation, giving 4.91°. This interpretation of the earlier note increases the error. It cannot establish the convention used by the version that made the graph.
 
 ## Repeat the check
 
