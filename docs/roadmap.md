@@ -2,6 +2,10 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
+## 1.4.2 Yoke placement
+
+[BB offset](custom-hardware.md#set-the-yoke-bb-offset) now sits next to the model selector. New Strato T47 selections start at +6.35 mm. The [review](reviews/1.4.2.md) covers saved dimensions, edits, prints and the local server. A future measurement study could compare actual shoulder positions on multiple MTB and Gravel parts across shell sizes. Keep the offset editable for builder-specific miters.
+
 ## 1.4.1 Sidewinder fit
 
 [Frame → Yokes](custom-hardware.md#fit-a-sidewinder-to-the-bb) separates the stock arm from the approaching stay. The BB seat, measured cut, independent pair layout and plug direction feed drawings, placement checks and the assembly preview. See the [review](reviews/1.4.1.md) for test coverage and open work. Next steps include a verified V12 drawing, a measured pair on a physical fixture and a check of web clearance against the chainring and tire.

@@ -1,6 +1,6 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.4.1 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.4.2 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
@@ -35,7 +35,7 @@ The preview returns one color layer and two proposed bosses. It leaves the activ
 
 ## Members, accessories and bags in 1.3
 
-The 1.4.1 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
+The 1.4.2 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
 
 | Group | Inputs and checks |
 | --- | --- |
@@ -360,5 +360,13 @@ A positive `ends[].residual` is a shortage. A path’s `fit.overlap` is the inte
 ## Stay hardware in project version 9
 
 The nonzero hood reserve, split or fixed yoke, separate front reference F, and plug or socket interfaces use version 9. Effective length is `yokeLength`. X is `yokeLength - yokeOffset` and F is `yokeOffset`. Use `yokeWidth` for positive distance from the center plane. A fixed yoke pivots around the BB by `yokePitch`, positive toward a raised rear. `yokeRise` offsets its axis. A drive-only yoke leaves the other stay at the shell. Split settings use the left-prefixed fields.
+
+For an installed yoke, send `preview_changes` just the desired absolute offset in mm. Check the resulting distance in `get_design` group `g` after applying an approved change.
+
+```json
+{"patch":{"g":{"yokeOffset":6.35}}}
+```
+
+In 1.4.2, changing only F preserves X and recomputes the effective length once. For an independent left arm use `leftYokeOffset`. If the patch includes `yokeLength` (or `leftYokeLength`), that number is already the effective distance X + F. Repeating the same F does not add it again. A nonpositive distance on an active yoke is invalid. Check [the Strato example](custom-hardware.md#set-the-yoke-bb-offset) before changing a measured bike. Selecting a new yoke can replace other fit settings.
 
 The hardware dialog measures Z outward from each hub face. In geometry fields `csInset` and `ssInset` are positive inward. On sliders body coordinates differ from axle coordinates. Use the current `hardware_fit` result and the returned trial patch. Keep model geometry in the desktop workflow. Stored triangles are optional drawing data and do not define a cutting surface.
