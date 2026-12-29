@@ -308,8 +308,35 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
      const a=project(v);q.circle(a.x,a.y,1.37,.44,C.blue,C.paper)
    }
    for(const [v,d,val] of [[p.hip,-1,m.hipAngle],[p.elbow,1,m.elbowAngle],[p.knee,1,m.kneeAngle]] as const){
-     const a=project(v);q.line(a.x,a.y,a.x+d*8,a.y-4,.24,highlight)
-     q.text(a.x+d*9,a.y-3,fmt(val)+'°',3.15,highlight,'bold',d<0?'end':'start')
+     const a=project(v),label=fmt(val)+'°',width=label.length*1.86
+     let at=off(a,d*9,-4)
+     if(v===p.knee&&!full){
+       // Fit the label in the gap between the down tube and tire at the printed scale.
+       const edges=g.downPresent&&s.tubes.dt?s.tubes.dt.outlines.map(project):[]
+       const wheel=project(p.front),leg=project(p.htBottom)
+       let best=Infinity
+       for(const dy of [-4,4,6,8,10,12,14,16,18,20]){
+         const y=a.y+dy
+         if(y+2>box.y+box.h||y-2<box.y)continue
+         let left=a.x+5
+         edges.forEach((u,i)=>{
+           const t=edges[(i+1)%edges.length]
+           if(Math.max(u.y,t.y)<y-2||Math.min(u.y,t.y)>y+2)return
+           const xAt=(level:number)=>u.y===t.y?Math.max(u.x,t.x):u.x+(t.x-u.x)*clamp((level-u.y)/(t.y-u.y),0,1)
+           left=Math.max(left,xAt(y-2)+1,xAt(y+2)+1)
+         })
+         const r=g.frontDia*k/2+1,delta=Math.max(0,Math.abs(wheel.y-y)-2)
+         const tire=wheel.x-Math.sqrt(Math.max(0,r*r-delta*delta))
+         const fork=y<wheel.y-r+3?leg.x-k*(forkArchSide(g)==='rear'?60:24):Infinity
+         const right=Math.min(box.x+box.w-1,tire,fork)-width
+         if(left>right||left>a.x+17)continue
+         const x=clamp(a.x+9,left,right),score=(x-a.x)**2+dy**2
+         if(score<best){at=pt(x,y);best=score}
+       }
+     }
+     q.line(a.x,a.y,at.x-d,at.y,.24,highlight)
+     if(!full)q.fill(at.x-(d<0?width:0)-.4,at.y-2,width+.8,4,C.paper)
+     q.text(at.x,at.y+1,label,3.15,highlight,'bold',d<0?'end':'start',width)
    }
  }
 

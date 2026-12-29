@@ -8,7 +8,7 @@ Design a bicycle, check how the parts fit and take the same measurements to the 
 
 ## New in 1.5.0
 
-**Start with a kids’ frame.** In **New bike → Frame type**, choose **Kids · 12″ balance** or **Kids · 16″ hardtail**. Search **Dirt Hero** or **Early Rider Charger** with **Ctrl+K**. Both layouts are editable. [See the dimensions, references and estimates](docs/starters-and-workshop.md#start-a-kids-bike).
+**Start with a kids’ frame.** In **New bike → Frame type**, choose **Kids · 12″ balance** or **Kids · 16″ hardtail**. Search **Dirt Hero** or **Early Rider Charger** with **Ctrl+K**. [Download both editable bikes, drawings and 3D models](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Velodraft-starters-1.5.0.zip). [See the dimensions, references and estimates](docs/starters-and-workshop.md#start-a-kids-bike).
 
 | [12-inch balance bike](docs/images/balance12.png) | [16-inch hardtail](docs/images/charger16.png) |
 | --- | --- |
@@ -23,7 +23,7 @@ Design a bicycle, check how the parts fit and take the same measurements to the 
 
 ## New in 1.4.2
 
-[Set the BB offset](docs/custom-hardware.md#set-the-yoke-bb-offset) right under the yoke selector. Use **+6.35 mm (¼ in)** to move a Strato shoulder toward the rear axle for a T47 layout. **BB to shoulder** shows the result. In 1.4.2 the T47 presets started there and BSA started at zero. In 1.5.0 the measured shell OD controls the initial offset. [Open an existing bike](docs/updates.md#updating-to-142) to check its saved position before making a change.
+[Set the BB offset](docs/custom-hardware.md#set-the-yoke-bb-offset) right under the yoke selector. A **50.8 mm OD** shell moves a Strato shoulder **+6.35 mm (¼ in)** toward the rear axle from its 38.1 mm reference. **BB to shoulder** shows the result. In 1.4.2 the T47 presets started there and BSA started at zero. In 1.5.0 the measured shell OD controls the initial offset. [Open an existing bike](docs/updates.md#updating-to-142) to check its saved position before making a change.
 
 [![Frame, Yokes with a Strato MTB T47 yoke, 6.35 mm BB offset and 101.93 mm shoulder distance](docs/images/strato-offset.png)](docs/custom-hardware.md#set-the-yoke-bb-offset)
 

@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.4.2"
+    "version": "1.5.0"
   },
   "inputs": {
     "arms": "g.armMode flat uses Q, crankThick and crankCheckStart/End. SRAM presets use sl, wide, dh or eagle70. Use measured with armRight and armLeft arrays of 2 to 32 [radius,inside] pairs per side in mm. Radii rise from the BB axis. Both inside offsets are positive from the bicycle center plane. Optional armBoot adds inward thickness and tip reach over armBootSpan. Zero it if included in the measurements. Review arm contacts and modeled range.",
@@ -21,6 +21,8 @@
         "pedal": "pedalHeight"
       },
       "extMode": "center or edge",
+      "footrestWidth": "For the balance12 starter, bbPresent is false. The origin is the top center of the footrest. Width is across the bike, footrestLength is fore/aft and footrestDepth is below it. Set width to zero to hide the envelope. Front or rear disc rotor diameter zero omits that brake.",
+      "forkArch": "auto follows the selected fork. The RST F1RST 16, Manitou Mezzer Expert and FOX 32 SC / TC use a rear arch. Set front or rear to override on a conventional suspension fork. Rigid and inverted forks have no lower arch. Changing this illustration leaves axle offset and steering geometry alone.",
       "forkMode": "direct or axial",
       "frontMode": {
         "actual": [
@@ -69,7 +71,9 @@
       },
       "saddleMode": "polar or xy",
       "seatCollarDia": "Outside of the seat clamp band, excluding the bolt. Zero estimates OD from the upper seat tube. seatClamp is band depth below the tube rim. seatCollarLip is height above the rim. collarDia belongs to the stem.",
-      "seatMode": "cc or ct controls interpretation of seatLength"
+      "seatMode": "cc or ct controls interpretation of seatLength",
+      "yokeFollowBb": "Strato uses a fixed 38.1 mm reference OD. On a shell OD change, yokeOffset becomes (tubes.bb.h - 38.1) / 2 when tracking is enabled. Leave offsets and lengths out of the shell patch for automatic placement. Disable tracking for fixed manual offsets. Inspect both B joints with hardware_fit.",
+      "yokeOffset": "F in mm along the yoke axis, positive toward the axle. yokeLength is the effective distance X + F. To move a shared shoulder and retain X, patch only yokeOffset. On a split arm use leftYokeOffset for the non-drive side."
     },
     "headBadge": "Use preview_changes with patch.style.badgeSvg for a separate head tube design. Check headBadge and review from the front. Do not replace the down tube graphic.",
     "hoods": "Complete list of stay flanges. Start with preview_flange. The trial returns a draft that holds shop outputs until measured dimensions are confirmed. Coordinate origin is the fixed slot datum on a slider, axle center otherwise.",
@@ -241,6 +245,14 @@
       {
         "id": "drop-520",
         "title": "Drop · 520 · 68 / 100"
+      },
+      {
+        "id": "kids12",
+        "title": "Kids · 450 × 20"
+      },
+      {
+        "id": "kids16",
+        "title": "Kids · 500 × 25.4"
       }
     ],
     "bikes": [
@@ -291,6 +303,14 @@
       {
         "id": "track",
         "title": "Track"
+      },
+      {
+        "id": "balance12",
+        "title": "Kids · 12″ balance"
+      },
+      {
+        "id": "charger16",
+        "title": "Kids · 16″ hardtail"
       }
     ],
     "brake": [
@@ -341,6 +361,14 @@
       {
         "id": "none",
         "title": "No brakes shown"
+      },
+      {
+        "id": "kids12",
+        "title": "Disc · Rear only · 140"
+      },
+      {
+        "id": "kids16",
+        "title": "Disc · 140 / 140"
       }
     ],
     "crank": [
@@ -435,6 +463,10 @@
       {
         "id": "m6200",
         "title": "Deore FC-M6200 · 55 mm"
+      },
+      {
+        "id": "kids16",
+        "title": "Junior · 90 mm · 26T"
       }
     ],
     "dropout": [
@@ -979,6 +1011,58 @@
       {
         "id": "wren29-110",
         "title": "Wren inverted · 29″ × 110"
+      },
+      {
+        "id": "kids12",
+        "title": "12″ rigid · 210 / 29"
+      },
+      {
+        "id": "kids16",
+        "title": "RST F1RST · 16″ × 60 / 38"
+      },
+      {
+        "id": "rst16-50",
+        "title": "RST F1RST · 16″ × 50 / 38"
+      },
+      {
+        "id": "mezzer-expert-29-140-44",
+        "title": "Mezzer Expert · 29″ × 140 / 44"
+      },
+      {
+        "id": "mezzer-expert-29-140-51",
+        "title": "Mezzer Expert · 29″ × 140 / 51"
+      },
+      {
+        "id": "mezzer-expert-29-150-44",
+        "title": "Mezzer Expert · 29″ × 150 / 44"
+      },
+      {
+        "id": "mezzer-expert-29-150-51",
+        "title": "Mezzer Expert · 29″ × 150 / 51"
+      },
+      {
+        "id": "mezzer-expert-29-160-44",
+        "title": "Mezzer Expert · 29″ × 160 / 44"
+      },
+      {
+        "id": "mezzer-expert-29-160-51",
+        "title": "Mezzer Expert · 29″ × 160 / 51"
+      },
+      {
+        "id": "mezzer-expert-29-170-44",
+        "title": "Mezzer Expert · 29″ × 170 / 44"
+      },
+      {
+        "id": "mezzer-expert-29-170-51",
+        "title": "Mezzer Expert · 29″ × 170 / 51"
+      },
+      {
+        "id": "mezzer-expert-29-180-44",
+        "title": "Mezzer Expert · 29″ × 180 / 44"
+      },
+      {
+        "id": "mezzer-expert-29-180-51",
+        "title": "Mezzer Expert · 29″ × 180 / 51"
       }
     ],
     "gearing": [
@@ -1077,6 +1161,10 @@
       {
         "id": "ultegra-di2",
         "title": "Ultegra Di2 · 11–34"
+      },
+      {
+        "id": "kids16",
+        "title": "Single speed · 15T"
       }
     ],
     "hanger": [
@@ -1133,6 +1221,14 @@
       {
         "id": "is4252",
         "title": "IS42/28.6 · IS52/40"
+      },
+      {
+        "id": "kids12",
+        "title": "ZS44/28.6 · ZS44/30 · Kids"
+      },
+      {
+        "id": "kids16",
+        "title": "EC34/28.6 · EC34/30 · Kids"
       }
     ],
     "hub": [
@@ -1171,6 +1267,14 @@
       {
         "id": "fat",
         "title": "Fat · 150 / 197"
+      },
+      {
+        "id": "kids12",
+        "title": "Balance · 100 / 110"
+      },
+      {
+        "id": "kids16",
+        "title": "Junior · 100 / 135"
       }
     ],
     "post": [
@@ -1317,6 +1421,14 @@
       {
         "id": "generic-250",
         "title": "Generic · 31.6 × 250"
+      },
+      {
+        "id": "kids12",
+        "title": "Rigid · 27.2 × 135"
+      },
+      {
+        "id": "kids16",
+        "title": "Rigid · 27.2 × 185"
       }
     ],
     "saddle": [
@@ -1423,6 +1535,14 @@
       {
         "id": "ism-pn-3-120",
         "title": "ISM PN 3.0 · Stainless · 120"
+      },
+      {
+        "id": "kids12",
+        "title": "Kids · 165 × 100"
+      },
+      {
+        "id": "kids16",
+        "title": "Kids · 195 × 115"
       }
     ],
     "shell": [
@@ -1607,9 +1727,25 @@
       {
         "id": "s-130",
         "title": "Generic · 130 × −6°"
+      },
+      {
+        "id": "kids12",
+        "title": "Kids · 30 × 0°"
+      },
+      {
+        "id": "kids16",
+        "title": "Kids · 35 × 0°"
       }
     ],
     "wheel": [
+      {
+        "id": "12",
+        "title": "12″ × 2.2 · Kids"
+      },
+      {
+        "id": "16",
+        "title": "16″ × 2.2 · Kids"
+      },
       {
         "id": "20",
         "title": "20″ × 1.75"
@@ -1886,7 +2022,11 @@
       "fitWidth": true,
       "flare": 12.0,
       "foot": 267.0,
+      "footrestDepth": 12.0,
+      "footrestLength": 78.0,
+      "footrestWidth": 0.0,
       "forearm": 315.0,
+      "forkArch": "auto",
       "forkAxle": 15.0,
       "forkBsd": 0.0,
       "forkHub": 110.0,
@@ -2117,9 +2257,11 @@
       "yoke": false,
       "yokeDs": false,
       "yokeFixed": false,
+      "yokeFollowBb": false,
       "yokeLength": 120.0,
       "yokeOffset": 0.0,
       "yokePitch": 0.0,
+      "yokeReferenceOd": 0.0,
       "yokeRise": 0.0,
       "yokeSplit": false,
       "yokeWidth": 48.0
@@ -2598,6 +2740,7 @@
       "ringGap": 7.853743202646707,
       "ringRadius": 64.78458745735237,
       "rollout": 3561.6684712697993,
+      "saddleAboveGround": 1022.6840727567749,
       "saddleDrop": 15.861906340138148,
       "saddleHeight": 732.0,
       "saddleToBar": 648.9540282150431,

@@ -4,6 +4,8 @@
 
 ## Start a kids’ bike
 
+[Download both starter designs and drawings](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Velodraft-starters-1.5.0.zip). Open the `.velo` files in Velodraft to edit them. The ZIP includes a comparison PDF, two `.glb` models and separate geometry and coordinate tables for each bike. Both designs are also built into the app.
+
 Press **Ctrl+K**, search for **Dirt Hero** or **Early Rider Charger** and press **Enter**. This opens **New bike** with the starting layout selected. You can also use **New bike → Frame type**. Give the design a name, check **Layout**, **Drive**, **Cockpit** and **Geometry**, then choose **Create bike**. Save your own copy with **Ctrl+Shift+S**.
 
 | Dimension or choice | Kids · 12″ balance | Kids · 16″ hardtail |
@@ -53,7 +55,13 @@ The starter uses the [RST F1RST 16](https://rstsuspension.com/products/f1rst-2/)
 
 In **New bike → Layout** or **Components → Fork**, open **Fork arch**. **Auto** follows the selected preset. The label shows the resulting side. **Front** puts the bridge ahead of the lower legs. **Rear** puts it behind them, also called a reverse arch. On a rigid or inverted fork, the lower arch and its control disappear.
 
-[![RST F1RST 16 with the reverse arch behind the fork legs](images/fork-arch.png)](images/fork-arch.png)
+The bike faces right in both previews. Only the bridge over the tire changes sides. The front example shows the manual override on the same drawing so you can see the difference.
+
+| Auto on the 16-inch starter · rear | Front override · for comparison |
+| --- | --- |
+| ![Reverse bridge between the tire and the down tube](images/fork-arch-rear.png) | ![Forward bridge extending toward the front of the bike](images/fork-arch-front.png) |
+
+[![Fork comparison showing the rear setting](images/fork-arch.png)](images/fork-arch.png)
 
 - **RST F1RST 16** has [50 and 60 mm versions](https://rstsuspension.com/products/f1rst-2/). The 60 mm version is selected on the hardtail. Both illustrations start with a rear arch.
 - **Manitou Mezzer Expert 29** uses a [reverse arch, 37 mm stanchions and a 15 × 110 mm axle](https://eu.hayesbicycle.com/products/mezzer-expert-29). Choose 140–180 mm of travel in 10 mm steps and 44 or 51 mm of offset. The catalog width limit assumes no fender. With a fender, check the 69 mm limit.

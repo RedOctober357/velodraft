@@ -45,10 +45,10 @@ export function buildSpec(ctx:Scene){
  push('Saddle',label('saddle','SADDLE'),`${c(g.saddleLength)} × ${c(g.saddleWidth)} · depth ${c(g.saddleDepth)} · tilt ${c(g.saddleTilt)}°`)
  if(g.bbPresent){
    push('BB shell',label('shell','',g.bbStandard),`Width ${c(g.bbWidth)} · OD ${c(tubes.bb.h)} · wall ${c(tubes.bb.wall)}`)
-   push('Cranks',label('crank','CRANKS',g.crankMount),`${c(g.crank)} · Q ${c(g.qFactor)} · spindle Ø${c(g.spindle)} · ${c(g.crankBolts)} bolt`)
+   push('Cranks',label('crank','CRANKS',g.crankMount),`${c(g.crank)} · Q ${c(g.qFactor)} · spindle Ø${c(g.spindle)}${g.crankBolts>0?` · ${c(g.crankBolts)} bolt`:''}`)
    push('Rings',g.crankMount,`${rings(g).map(n=>c(n)+'T').join(' / ')} · ${rings(g).length>1?(g.chainlineMid?'mid':'outer'):'line'} ${c(g.chainLine)} · offset ${c(g.ringOffset)}`)
    push('Gearing',label('gearing','SPROCKETS',g.drive),`${g.cassette.split(',').join('–')}`)
-   push('Driver',g.freehub,`${g.derailleur} · pitch ${c(g.chainPitch)}`)
+   push('Driver',g.freehub,`${g.drive==='derailleur'?g.derailleur+' · ':''}Chain pitch ${c(g.chainPitch)}`)
    if(g.drive==='derailleur')push('Shifting',g.mechModel||'Custom',`${controlName(g)} · ${m.shiftFittings||0} active shift fittings${g.shiftControl==='wireless'&&m.shiftFittings?' · review guides':''}`)
    push('Pedals',legacy.PEDALS||'Custom',`Width ${c(g.pedalWidth)} · stack ${c(g.pedalStack)} · ${c(g.pedalHoles)} crank hole${g.pedalHoles===1?'':'s'}`)
  }
@@ -95,7 +95,7 @@ export function buildSheet(ctx:PrintCtx){
  })
  const udh=g.hanger==='udh'||g.hanger==='full'
  const dims=udh?`Rear OLD ${compact(g.hubWidth)}. Frame only ${compact(m.bareFrameMin)}–${compact(m.bareFrameMax)}. D ${compact(g.nonDriveFace)}. Axle L1 ${compact(m.udhAxleL1)} nominal, L2 ${compact(m.udhAxleL2Min)} minimum.`:`Rear OLD ${compact(g.hubWidth)}. Front OLD ${compact(g.frontHub)}. Verify installed dropout geometry and axle fit.`
- note(q,{x:l,y:at+24,w,h:18.6},udh?'UDH frame reference · confirm manufacturer interfaces':'Assembly checks',[dims,'Verify shell, headset, tire clearance, rotor mounts, chainline and vendor limits against the parts on hand.'])
+ note(q,{x:l,y:at+24,w,h:18.6},udh?'UDH frame reference · confirm manufacturer interfaces':'Assembly checks',[dims,g.bbPresent?'Verify shell, headset, tire clearance, rotor mounts, chainline and vendor limits against the parts on hand.':'Check the headset, tire gaps, brake mounts and saddle height. Verify ground clearance with the actual parts.'])
  foot(q,ctx,`Estimated weight   /   Bare frame  ${weightText(s.weights.frame)}   /   Complete bike  ${weightText(s.weights.complete)}${s.weights.held.length&&!s.weights.weighedFrame?'   /   Provisional':''}`)
  return q
 }
