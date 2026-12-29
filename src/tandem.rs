@@ -129,6 +129,12 @@ impl Build {
     }
 }
 pub(crate) fn validate(drawing: &Value) -> Result<(), String> {
+    for (id, max) in [("braceFoot", 400.), ("lateralDrop", 880.), ("lateralHead", 500.)] {
+        if let Some(value) = drawing["tandem"].get(id) {
+            let n = value.as_f64().ok_or("Check the saved tandem landings.")?;
+            limits(n, 0., max, id)?;
+        }
+    }
     if let Some(x) = drawing["tandem"].get("fabrication") {
         serde_json::from_value::<Build>(x.clone())
             .map_err(|_| "Check saved tandem fabrication settings.")?

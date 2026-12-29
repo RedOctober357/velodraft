@@ -129,7 +129,7 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=15)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
+    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=16)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
     if raw["version"]==11 && !raw["setups"].is_object(){return Err("Missing the riding setups in this v11 drawing.".into())}
     if raw["version"]==10 && !(raw["design"]["g"]["stemReach"].as_f64().is_some_and(|n|n>0.)
         &&raw["design"]["g"]["stemStack"].is_number()){
@@ -217,7 +217,17 @@ pub fn normalize(raw:Value)->Result<Value,String>{
     if raw["version"]==8 && design.version()<8 {
         return Err("Missing moving tube stock number in the v8 drawing.".into())
     }
-    doc["version"]=json!(if doc.get("setups").is_some(){design.version().max(11)}else{design.version()});
+    // A v15 editor would silently ignore a moved yoke or use the old
+    // tandem landings. Use the lowest reader which understands every
+    // retained operation, including dormant attachments and hidden picks.
+    let drawing=&doc["drawing"];
+    let shop_features=drawing.get("suspensionYoke").is_some()
+        || drawing["dimensions3d"].as_array().is_some_and(|rows|!rows.is_empty())
+        || ["braceFoot","lateralDrop","lateralHead","fabrication"].iter()
+            .any(|key|drawing["tandem"].get(*key).is_some());
+    doc["version"]=json!(if shop_features {16}
+        else if doc.get("setups").is_some(){design.version().max(11)}
+        else{design.version()});
     doc["design"]=json!(design);
     let defaults=style();
     for (k,sample) in defaults.as_object().unwrap(){
