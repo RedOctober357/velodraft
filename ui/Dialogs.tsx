@@ -60,9 +60,14 @@ export const inputDiff=(a:Doc,b:Doc)=>{
  for(const name of ['name','revision','notes','style','design','setups'] as const)walk(a[name],b[name],name==='design'?'':name)
  return rows
 }
-function Compare({proposal=false}:{proposal?:boolean}){
+function Compare({proposal=false,cuts=false}:{proposal?:boolean,cuts?:boolean}){
  const v=useV(),{snapshot,doc,data,shareKey,removeProposal}=v
  const [showPrevious,browse]=useState(false)
+ // A one-edit comparison borrows the undo state. Never replace the pinned
+ // revision or its overlay unless the builder explicitly captures a design.
+ const [recent,chooseRecent]=useState<{pinned?:Scene}>()
+ const last=!proposal&&!!v.previousEdit&&(snapshot?recent?.pinned===snapshot:cuts||!!recent)
+ const chooseLast=()=>chooseRecent({pinned:snapshot})
  const [target,setTarget]=useState<Scene>()
  const [only,toggle]=useState(true)
  useEffect(()=>{
@@ -74,7 +79,7 @@ function Compare({proposal=false}:{proposal?:boolean}){
     return()=>{live=false}
  },[proposal,v.proposal])
  const stale=proposal&&v.proposal?.token!==shareKey
- const a=proposal?data:snapshot,b=proposal?(target?.doc===v.proposal?.doc?target:undefined):data
+ const a=proposal?data:last?v.previousEdit:snapshot,b=proposal?(target?.doc===v.proposal?.doc?target:undefined):data
  const apply=async()=>{
     if(!b||stale)return
     if(proposal){
@@ -106,14 +111,16 @@ function Compare({proposal=false}:{proposal?:boolean}){
   {!proposal&&<><Button icon={History} onClick={()=>browse(true)}>Previous saves</Button><Button icon={Camera} onClick={v.pin}>Capture current</Button><Button icon={FolderOpen} onClick={()=>v.open('',true)}>Open reference</Button></>}
   <span className="grow"/>
   {proposal?<><Button onClick={()=>removeProposal().catch(v.problem)}>Dismiss proposal</Button><Button kind="primary" icon={Check} disabled={stale||!b} onClick={()=>apply().catch(v.problem)}>Apply changes</Button></>:<>
-  {a&&<Button title="Restore in the editor only. Undo to reverse." icon={RotateCcw} onClick={()=>apply()}>Restore snapshot</Button>}<Button kind="primary" onClick={v.dismiss}>Done</Button></>}
+  {a&&!last&&<Button title="Restore in the editor only. Undo to reverse." icon={RotateCcw} onClick={()=>apply()}>Restore snapshot</Button>}<Button kind="primary" onClick={v.dismiss}>Done</Button></>}
  </>}>
   {!a||!b?<div className="revisionBlank"><div>
     <h3>{proposal?'Calculating the proposed geometry…':'Choose a reference'}</h3>
     {!proposal&&<><p>Pick a previous save, open another drawing, or capture this bike before trying an edit.</p>
+      {v.previousEdit&&<Button icon={Undo} onClick={chooseLast}>Before last edit</Button>}
       <p>Compare parts, bend starts and both sides of every miter. Preview which sheets would change. The working bike stays as it is until you choose Restore snapshot.</p></>}
     </div><MiniBike scene={data} uid="emptyCompare"/></div>:
-   <RevisionView a={a} b={b} reference={proposal?'':snapshot?.reference} proposal={proposal} changes={changed.length}
+   <RevisionView a={a} b={b} cuts={cuts} last={last} reference={proposal?'':last?'Before last edit':snapshot?.reference} proposal={proposal}
+    baseline={!proposal&&v.previousEdit&&snapshot?<Segment label="Compare with" value={last?'last':'pinned'} options={[['pinned','Snapshot'],['last','Before last edit']]} onChange={key=>key==='last'?chooseLast():chooseRecent(undefined)}/>:null} changes={changed.length}
     warning={<>{proposal&&<p className="message">{v.proposal?.note}</p>}
      {proposal&&b&&JSON.stringify(a.doc.setups)!==JSON.stringify(b.doc.setups)&&<Hint warning>Setup change · {b.doc.setups?.active||'Original'} active, {b.doc.setups?.saved.length||0} saved. Frame {b.doc.setups?.locked?'locked':'unlocked'}.</Hint>}
      {stale&&<Hint warning>Your open design has changed. Dismiss the proposal and ask your AI to load the current revision.</Hint>}</>}
@@ -383,6 +390,7 @@ export function Dialogs(){
   case 'lengths':return <TubeLengths/>
   case 'proposal':return v.proposal?.tubeProfile&&checkedStock(v.proposal.tubeProfile)&&v.s.tubes[v.proposal.tubeProfile.tube]?<SectionEditor key={v.proposal.id} offer={v.proposal.tubeProfile}/>:v.proposal?.component?<ComponentReview key={v.proposal.id} part={v.proposal.component}/>:<Compare proposal/>
   case 'compare':return <Compare/>
+  case 'cutChanges':return <Compare cuts/>
   case 'issues':return <Checks/>
   case 'close':case 'discard':return <ExitPrompt/>
   case 'name':return <ProjectDetails/>

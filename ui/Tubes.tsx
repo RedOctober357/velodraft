@@ -243,6 +243,7 @@ export function Tubes(){
     {stay&&panel!=='Bends'&&<Button icon={Route} onClick={openStay}>Open stays</Button>}
     {(m.target_a||m.target_b)&&<Button icon={ScanLine} onClick={()=>{v.setNotch(id);v.go('Notching')}}>Set up notches</Button>}
     <WorkPrint what="Cut" label="Frame cut list"/>
+    <Button icon={ArrowRightLeft} onClick={()=>v.setModal('cutChanges')}>Cut list changes</Button>
    </div>
   </div>
  </>
