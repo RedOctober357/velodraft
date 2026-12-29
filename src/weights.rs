@@ -87,10 +87,39 @@ pub fn validate(v: &BTreeMap<String, f64>) -> Result<(), String> {
     Ok(())
 }
 
+/// Loadout changes the visible equipment and total mass. It must never
+/// rewrite physical mounting rows or discard the fit study.
+#[derive(Default, Debug, Clone, Copy, PartialEq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Loadout {
+    Bike,
+    Empty,
+    #[default]
+    Packed,
+}
+impl Loadout {
+    pub fn packed(&self) -> bool { *self == Self::Packed }
+}
+
+#[derive(Default, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Packing {
+    pub mode: Loadout,
+    pub bike: f64,
+    pub empty: f64,
+    pub packed: f64,
+    pub contents: f64,
+}
+
 #[derive(Default, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Estimate {
+    pub loadout: Packing,
     pub items: Vec<Item>,
+    // Preserve physical inventory for shop costs and jobs in Bike only.
+    // The original index keeps the bill of materials in a stable order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unloaded: Vec<(usize, Item)>,
     pub calculated_frame: f64,
     pub frame: f64,
     pub parts: f64,
@@ -646,7 +675,7 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     }
     let load=s.mounts.iter().filter(|r|available(s,g,&r.spec.tube)).map(|r|r.spec.load_grams()).sum::<f64>();
     if s.mounts.iter().any(|r|r.spec.installed()&&r.spec.cargo&&available(s,g,&r.spec.tube)){
-        add("cargo","Mounted cargo",other,guess(load,"Entered loads plus selected B-RAD hardware or stock pump. Excludes unweighed bottles and cages."))
+        add("cargo","Mounted cargo",other,guess(load,"Entered base weights plus selected B-RAD hardware or stock pump. Contents are counted separately."))
     }
     let bags=s.bags.iter().map(|b|b.total_grams).sum::<f64>();
     if d.bags.iter().any(|b|b.enabled) {
@@ -661,6 +690,54 @@ pub fn estimate(d: &Design, s: &Solved, choices: &Value) -> Estimate {
     r.parts = report(r.parts);
     r.weighed_frame = d.weights.contains_key("frame");
     r.frame = d.weights.get("frame").copied().unwrap_or(r.calculated_frame);
+    // Compare against the same masses used in the breakdown, including a
+    // builder's aggregate override for bags or cargo. Never double that row
+    // when the user has already weighed both bags on a fork.
+    let empty = report(r.frame + r.parts);
+    let removable = r.items.iter()
+        .filter(|row| matches!(row.key.as_str(), "bags" | "cargo"))
+        .map(|row| row.grams).sum::<f64>();
+    let bags = d.bags.iter().filter(|b| b.enabled)
+        .map(|b| b.contents_grams * b.quantity() as f64).sum::<f64>();
+    let loads = s.mounts.iter()
+        .filter(|r| r.spec.installed() && r.spec.cargo && available(s, g, &r.spec.tube))
+        .map(|r| r.spec.contents_grams).sum::<f64>();
+    let contents = report(bags + loads);
+    r.loadout = Packing {
+        mode: d.loadout,
+        bike: report(empty - removable),
+        empty,
+        packed: report(empty + contents),
+        contents,
+    };
+    match d.loadout {
+        Loadout::Bike => {
+            for (index, row) in std::mem::take(&mut r.items).into_iter().enumerate() {
+                if matches!(row.key.as_str(), "bags" | "cargo") {
+                    r.unloaded.push((index, row));
+                } else {
+                    r.items.push(row);
+                }
+            }
+            r.parts = report(r.parts - removable);
+        }
+        Loadout::Packed if contents > 0. => {
+            r.items.push(Item {
+                key: "contents".into(),
+                label: "Packed contents".into(),
+                group: other,
+                frame: false,
+                basis: "Calculated",
+                note: "Contents in active bags and installed cargo. Edit in Cargo or Frame Bags.".into(),
+                auto: contents,
+                grams: contents,
+                entered: false,
+                source: None,
+            });
+            r.parts = report(r.parts + contents);
+        }
+        _ => {}
+    }
     r.complete = report(r.frame + r.parts);
     r.inactive = d
         .weights

@@ -1,7 +1,7 @@
 import React,{useState} from 'react'
 import {Archive,Bell,Bot,Check,ChevronRight,Copy,ExternalLink,FileDown,FileInput,Flag,GitPullRequestArrow,ImageIcon,Inbox,LockKeyhole,MessageSquarePlus,RefreshCw,Trash2,Undo2,X} from 'lucide-react'
 import {Content,Report,Index,Lease,place,code,version,when,recheck,filterReports,spec} from './model'
-export function Details({content:p}:{content:Content}){
+export function Details({content:p,toggleContext}:{content:Content,toggleContext?:(on:boolean)=>void}){
  const [big,zoom]=useState(false)
  return <div className="fbDetails">
    <div className="fbRow fbDetailTop"><strong>{p.kind}</strong><span>{version(p.version)}</span>{p.priority&&<span className="fbFlag"><Flag size={13}/>Check fabrication</span>}</div>
@@ -9,7 +9,8 @@ export function Details({content:p}:{content:Content}){
    {p.image&&<button type="button" className={'fbEvidence'+(big?' big':'')} onClick={()=>zoom(!big)} title={big?'Fit picture':'View larger'}><img alt="Final marked screenshot" src={'data:image/png;base64,'+p.image}/></button>}
    <p className="fbQuote">{p.note}</p>
    {p.expected&&<div><h4>Expected result</h4><p className="fbOriginal">{p.expected}</p></div>}
-   <div className="fbHint">{place(p.context)}{!p.image&&' · Text only'}</div>
+   {toggleContext?<label className="fbCheck"><input type="checkbox" checked={!!p.context} onChange={e=>toggleContext(e.target.checked)}/><span>Include screen details <small><span aria-hidden="true">· </span><span>{place(p.context)}{!p.image&&' · Text only'}</span></small></span></label>
+    :<div className="fbHint">{place(p.context)}{!p.image&&' · Text only'}</div>}
  </div>
 }
 type SelectionProps={owner:boolean,selected:string[],toggle:(id:string)=>void,clear:()=>void,share:(ids:string[])=>void,exportNotes:(ids:string[])=>void,sync:(ids:string[])=>void}

@@ -47,7 +47,7 @@ export function extent(numbers:number[]){
 export function Plot({id,axis='shockPercent',gears=false,mini=false,wide=false}:{id:Var,axis?:Axis,gears?:boolean,mini?:boolean,wide?:boolean}){
  const {r,a,pin,row,index,seek,playing}=useStudy()
  const [title,unit,d,get]=channels[id]
- const color=tone(id),gear=gears&&(id==='squat'||id==='kick')
+ const color=`color-mix(in srgb, ${tone(id)}, white var(--curveLift, 0%))`,gear=gears&&(id==='squat'||id==='kick')
  const width=wide?680:mini?266:365,height=wide?214:mini?100:154
  const x0=mini?41:51,x1=width-16,y0=10,y1=height-22
  const {paths,lo,hi,end}=useMemo(()=>{

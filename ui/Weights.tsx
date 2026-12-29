@@ -7,6 +7,7 @@ import {rpc} from './bridge'
 import {compact,fmt} from './math'
 import {weightText,weightGroups} from './weightData'
 import './weights.css'
+import {LoadoutPanel} from './Loadout'
 
 function Totals({w}:{w:WeightEstimate}){
  const cards=[['Bare frame',w.frame],['Components',w.parts],['Complete bike',w.complete]] as const
@@ -26,10 +27,11 @@ export function WeightCard(){
 export function WeightPanel(){
  const v=useV(),w=v.s.weights
  return <>
+  <LoadoutPanel/>
   <Section name="Estimated weight" icon={Scale}>
     <div className="partWeights"><Totals w={w}/></div>
     <Button kind="primary" onClick={()=>v.setModal('weights')}>View breakdown</Button>
-    <Hint>Pedals are included by default. Includes entered bag weights and mounted loads. Rider and unweighed contents are excluded.</Hint>
+    <Hint>Pedals are included by default. The active loadout sets the bike total. Rider and unweighed contents are excluded.</Hint>
   </Section>
   <Section name="Frame details">
    <Stat label="Tube stock" n={fmt(v.m.frameMass,0)} u="g"/>
@@ -53,7 +55,7 @@ function Line({row,locked=false}:{row:WeightItem,locked?:boolean}){
  return <div className={'weightRow'+(locked?' ignored':'')} data-weight-key={row.key}>
    <div className="weightName"><b>{row.label}</b><small title={note}>{note}</small></div>
    {src?<button className={'weightBasis '+label} title={src.title+' · '+src.note} onClick={()=>rpc('openReference',{key:row.source}).catch(v.problem)}>{label}<ExternalLink size={11}/></button>:<span className={'weightBasis '+label}>{label}</span>}
-   <NumberBox label={row.label+' weight'} v={row.grams} unit="g" digits={1} min={0} max={100000} disabled={locked} set={apply}/>
+   <NumberBox label={row.label+' weight'} v={row.grams} unit="g" digits={1} min={0} max={100000} disabled={locked||row.key==='contents'} set={apply}/>
    {row.entered&&!locked&&<IconButton icon={RotateCcw} title={'Restore '+row.label} onClick={()=>apply(null)} size={15}/>}
  </div>
 }
@@ -86,7 +88,7 @@ export function Weights(){
    <nav className="weightNav scroll" aria-label="Weight groups">
     {part('Frame',w.frame)}
     {groups.filter(g=>!g.frame).map(g=>part(g.name,g.grams))}
-    <p>Pedals are included by default. Includes entered bag weights and mounted loads. Excludes rider and unweighed contents. Enter zero to leave an item out.</p>
+    <p>{w.loadout?.mode==='bike'?'Bike only excludes bags and removable loads.':w.loadout?.mode==='empty'?'Empty includes bags and carriers without their contents.':'Packed includes entered contents in bags and carriers.'} Pedals are included by default. Excludes rider and unweighed contents. Enter zero to leave an item out.</p>
    </nav>
    <section className="weightRows">
     <div className="weightFind"><Search size={15}/><input type="search" placeholder="Find a tube or component" aria-label="Find weight item" value={text} onChange={e=>search(e.target.value)}/>{text&&<IconButton title="Clear search" icon={X} onClick={()=>search('')}/>}</div>

@@ -4,6 +4,7 @@ import {controls,shiftNote,pairing} from './driveParts'
 import {trimOptions,frontMatch,frontAction} from './forkParts'
 import {FittingControls} from './Routes'
 import {MountControls} from './Mounts'
+import {LoadoutPanel} from './Loadout'
 import {WeightPanel} from './Weights'
 import {useV} from './studio'
 import {Num,Select,Segment,NumberBox,Button,IconButton,Hint,Section,Switch,Metric,Stat,ModalBox,frontMethods} from './Controls'
@@ -488,6 +489,7 @@ function Brakes(){
 function Cargo(){
  const v=useV(),{g,geo}=v
  return <>
+  <LoadoutPanel/>
   <MountControls/>
   <Section name="Stay & offset mounts">
    <Button disabled={v.s.routes.length>62} onClick={()=>{v.setSub('bottleRow');v.setModal('routes')}}>Add a bottle boss row</Button>

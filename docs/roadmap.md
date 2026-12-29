@@ -2,21 +2,23 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
-## 1.4 development
+## 1.4.0 workshop studies
 
-The next combined update carries the smaller 1.3.3 improvements into the same branch. These are work items. See the tagged versions below for installed features.
+The [1.4 release](https://github.com/RedOctober357/velodraft/pull/17) combines the selected design work with the smaller changes originally planned for 1.3.3. The [integration review](reviews/1.4.0.md) lists checks and limitations.
 
-| Priority | First useful result | Follow-up check |
+| Priority | In the editor | Follow-up work |
 | --- | --- | --- |
 | 4 + 7 | [As mitered and as built](as-built.md) from actual jig and tube readings, separate fit and inspection stages | Reconstruct a known post-weld change, then test bend recovery on offcuts |
-| 1 | Pick and isolate a component, measure points in 3D and move a section through the bike | Check real model distances and visibility after leaving inspection |
-| 5 | Evaluate cable routes in 3D at steering and travel positions | Verify moving endpoints and compare service length to a physical build |
-| 8 | Generate a size run from a master design with editable growth | Solve each member, flag conflicts and save separate bikes |
-| 9 | Plan paint breaks, fades and graphics and print placement information | Check developed lengths, scale and artwork on the finished tubes |
+| 1 | [Pick, isolate, measure and section a component](drawing-studio.md#measure-in-the-3d-model) | Check real model distances and visibility after leaving inspection |
+| 5 | [Check cables and hoses through travel](cable-routing.md#check-steering-and-travel-in-3d) | Verify moving endpoints and compare service length to a physical build |
+| 8 | [Generate independent sizes](size-run.md) with editable growth and holds | Compare a graded range against built frames |
+| 9 | [Place paint, fades and transfers](finish-planner.md) with wrap or placement sheets | Check developed lengths, scale and artwork on the finished tubes |
 | 10 | [Tandem layout](tandems.md) with two rider stations, timing drive and fixture datums | Check both origins before adding production tube output |
 | 1.3.3 | Paired straps, adjustable attachment gap, loadouts, bottle extraction, shortcuts, favorites, recents and dark appearance | Check older projects and keyboard, print and theme behavior |
 
 ## Shipped
+
+**1.4.0, December 29, 2026.** See [workshop lessons 128–137](framebuilders-guide.md#chapter-14), [As built](as-built.md), [appearance](appearance.md), [shortcuts and favorites](workspace-tools.md) and [drawing compatibility](reviews/compatibility-14.md). Dropout and yoke pickers separate manufacturers and models. Feedback accepts both screens.
 
 **1.3.2, December 28, 2026.** [Bag attachments](bag-designer.md#add-straps-lacing-or-bosses) now find open space on the selected support, including shared tubes and both legs of a fork pair. Review older overlapping groups and move one at a time. The [release review](reviews/1.3.2.md) explains the spacing checks and physical limits.
 
@@ -26,7 +28,7 @@ The next combined update carries the smaller 1.3.3 improvements into the same br
 
 **1.2.0, December 28, 2026.** [Extra members and printed joint maps](extra-tubes.md), [stay bend comparisons](derive-stays.md), [bottles, carriers and luggage](cargo.md), [26 saddle presets](standards.md#presets-saddle), [handed rear hardware](rear-hardware.md) and [selective GLB and STEP export](solidcraft.md). The status bar shows the version. Private reports accept a name. The [release review](reviews/1.2.0.md) records fixes and remaining risks.
 
-**Next candidates** include [tandem design](tandems.md), separate packed and empty loadouts, loaded-bag deformation, developed zipper paths over sloped panels, mirrored strap pairs, fit checks through bottle removal and more detailed weld footprints on the station maps. These are proposals. The current [name shortlist](name-ideas.md) is separate from the product roadmap.
+**Next candidates** include [tandem production tubes and joints](tandems.md#roadmap-to-a-production-tandem-model), measured recovery with an existing miter, independent out-of-plane inspection, a side-entry bottle path, loaded-bag deformation, developed zipper paths and weld footprints on the station maps. Test against a measured article before adding production claims. These are proposals. The [name shortlist](name-ideas.md) is maintained separately.
 
 **1.1.2, December 26, 2026.** The [startup pop-up](updates.md#see-what-changed-at-startup) shows the changes in a newer release and lets you defer it until the next launch. **Stays** now sits directly below **Frame** in Design. The [installed stay view](rear-hardware.md#check-the-stay-landing) shows solved miters at both ends and opens Hardware fit for a flagged dropout landing. [Single-end wraps](rear-hardware.md#print-the-correct-miter) honor the requested end. The Stay Slayer setup carries over the end selected in Notching.
 

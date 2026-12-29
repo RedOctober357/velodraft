@@ -31,7 +31,14 @@ export const viewBasis=(pose:Viewpoint):Basis=>({
 })[pose]
 export type Group='bike'|'frame'|'rear'|'rolling'|'front'
 import {bagMesh} from './bags'
-export type Show={bagArt?:boolean,bags?:boolean,shopDrawings?:boolean,bottles?:boolean,cables?:boolean,reference?:boolean,group:Group,tires:boolean,drive:boolean,spokes:boolean,travel:number,angle:number,crank:number,active:string,labels:boolean}
+export type Show={bagArt?:boolean,bags?:boolean,mounts?:boolean,shopDrawings?:boolean,bottles?:boolean,cables?:boolean,reference?:boolean,group:Group,tires:boolean,drive:boolean,spokes:boolean,travel:number,angle:number,crank:number,active:string,labels:boolean}
+// The front detail only includes short stubs of the main tubes.
+const carriesMounts=(group:Group,id:string)=>group==='front'?id.startsWith('fb'):
+ group==='rear'?['cs','ss','csL','ssL','bb','st','sbr','cbr'].includes(id):group!=='frame'||!id.startsWith('f')
+export function hasMounts(s:Scene['s'],group:Group){
+ return s.mounts.some(r=>r.spec.enabled&&r.marks.length&&carriesMounts(group,r.spec.tube))||
+    s.routes.some(r=>r.spec.enabled&&r.mark&&carriesMounts(group,r.spec.tube))
+}
 // Join both faces of the rounded plate, including the change in lateral
 // offset between bosses. The small chamfer and bolt caps are visual cues.
 function plate(shell:Shell,face:Cheek,tone:string){
@@ -51,11 +58,12 @@ function plate(shell:Shell,face:Cheek,tone:string){
  }
 }
 
-export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badge?:Texture,badgeFocus=false,named=false){
+export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badge?:Texture,badgeFocus=false,named=false,top?:Texture){
  if(named)scene={...scene,shopDrawings:opt.shopDrawings===true}
  const {s,doc}=scene,k=doc.style,g=doc.design.g
  const {p,m}=s
- const {group,tires,drive,spokes,travel,angle,crank,active}=opt
+ const gear=doc.design.loadout!=='bike'
+ const {group,tires,drive,spokes,travel,angle,crank,active,mounts=true,bottles=gear,bags=gear}=opt
  const shell=new Shell(named)
  const rear=group==='rear',nose=group==='front'
  const body=group==='bike'||group==='rolling'
@@ -70,7 +78,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
    if(!tube.form_ok||!tube.pattern_ok)invalid.push(shopName(id))
    const short=nose&&id!=='ht'&&!id.startsWith('f'),trim=short?Math.max(0,tube.length-135):0
    const patterns=pats.filter(p=>p.id===id&&(!short||p.end==='B')).map(visualContour).filter(p=>!p.issue)
-   member(shell,scene,id,{tone,patterns,fitted:true,decal:id==='dt'?decal:id==='ht'?badge:undefined,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
+   member(shell,scene,id,{tone,patterns,fitted:true,paint:tube.form_ok&&active!==id,decal:id==='dt'?decal:id==='ht'?badge:id==='tt'?top:undefined,low:true,start:trim,wall:true,move:id.startsWith('f')?front.move:undefined})
  }
  if(badgeFocus)return {parts:shell.parts(),invalid,ids}
  if(!nose){
@@ -198,7 +206,11 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
        }
      }
    }
-   for(const row of s.routes.filter(x=>x.spec.enabled&&use(x.spec.tube))){
+   if(g.bbPresent&&drive&&hardware)crankset(shell,scene,crank)
+   if(hardware)wheel(shell,scene,false,p.rear,identity,tires,drive,spokes)
+ }
+ if(mounts||group==='bike'&&bottles){
+   if(mounts)for(const row of s.routes.filter(x=>x.spec.enabled&&carriesMounts(group,x.spec.tube))){
      const a=row.mark,f=row.spec
      shell.part('Mounts / '+shopName(f.tube)+' · '+f.kind)
      if(!a)continue
@@ -212,19 +224,25 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
      }
    }
    for(const [i,row] of s.mounts.entries()){
-     if(!row.spec.enabled||!use(row.spec.tube))continue
-     const {spec:q,envelope:e}=row,cargo=e&&group==='bike'&&opt.bottles!==false
+     if(!row.spec.enabled||!carriesMounts(group,row.spec.tube))continue
+     const {spec:q,envelope:e}=row
      const station=shopName(q.tube)+' · Row '+(i+1)
-     shell.part('Mounts / '+station)
-     for(const b of row.marks){
-       const project=q.tube.startsWith('fb')?front.move:identity
-       const tip=project(add(b.skin,mul(b.normal,Math.max(.35,q.height))))
-       shell.cylinder(project(add(b.skin,mul(b.normal,-1.5))),tip,q.diameter/2,color.steel,18)
-       if(b.shim&&b.shim>.01)shell.cylinder(tip,project(add(b.skin,mul(b.normal,q.height+b.shim))),q.diameter/2+.6,color.brass,18)
-       if(cargo)shell.cylinder(tip,add(b.skin,mul(b.normal,q.lift+2)),q.diameter*.37,color.dark,12)
+     const project=q.tube.startsWith('fb')?front.move:identity
+     if(mounts&&row.marks.length){
+       shell.part('Mounts / '+station)
+       for(const b of row.marks){
+         const tip=project(add(b.skin,mul(b.normal,Math.max(.35,q.height))))
+         shell.cylinder(project(add(b.skin,mul(b.normal,-1.5))),tip,q.diameter/2,color.steel,18)
+         if(b.shim&&b.shim>.01)shell.cylinder(tip,project(add(b.skin,mul(b.normal,q.height+b.shim))),q.diameter/2+.6,color.brass,18)
+       }
      }
-     if(e&&cargo){
+     if(e&&group==='bike'&&bottles){
        shell.part((!q.load||q.load==='bottle'?'Water bottles / ':'Cargo / ')+station)
+       // Removable cage hardware travels with the load, even when filtering a GLB.
+       for(const b of row.marks){
+         const tip=add(b.skin,mul(b.normal,Math.max(.35,q.height)))
+         shell.cylinder(tip,add(b.skin,mul(b.normal,q.lift+2)),q.diameter*.37,color.dark,12)
+       }
        const at=(f:number)=>mid(e.start,e.end,f)
        const {body,cap,straps,bodyColor}=loadProfile(q),r=q.width/2
        const spin=(list:number[][],ink:string)=>pipe(shell,list.map(([x,k])=>[at(x),k*r]),ink,32)
@@ -261,15 +279,13 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
        }
      }
    }
-   if(g.bbPresent&&drive&&hardware)crankset(shell,scene,crank)
-   if(hardware)wheel(shell,scene,false,p.rear,identity,tires,drive,spokes)
  }
  if(body||nose){
    wheel(shell,scene,true,front.front,front.move,tires,drive,spokes)
    fork(shell,scene,travel,angle)
    if(group==='bike'){
      controls(shell,scene,angle,drive)
-     if(opt.bags!==false)bagMesh(shell,scene,front.move,sub(front.front,p.front),opt.bagArt!==false)
+     if(bags)bagMesh(shell,scene,front.move,sub(front.front,p.front),opt.bagArt!==false)
      if(opt.cables)cableHousing(shell,scene,front,drive)
    }
  }

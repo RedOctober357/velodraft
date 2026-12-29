@@ -1,5 +1,6 @@
 // Capture the manual from the compiled UI, using the packaged practice bikes only.
 import {renderer} from '../tests/renderer.mjs'
+import {studyPictures} from './study-pictures.mjs'
 import {feedbackDesk,drag} from '../tests/feedback-desk.mjs'
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
@@ -871,3 +872,4 @@ try{
  })
  if(r.errors.length)throw Error(r.errors.join('\n'))
 }finally{await r.close()}
+if(!process.argv[3]||process.argv.slice(3).includes('studies'))await studyPictures('target/release/engine.exe')

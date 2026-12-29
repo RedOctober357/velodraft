@@ -5,6 +5,9 @@ import {Style,Doc,tubeLabel,activeIds} from './types'
 import {Button,IconButton,Section,NumberBox,Stat,Select,Segment,Switch,Hint} from './Controls'
 import {DecalControls} from './DecalControls'
 import {HeadBadge} from './HeadBadge'
+import {MaskPlanner} from './MaskPlanner'
+import {ColorField} from './ColorField'
+export {ColorField}
 import {hasLogo} from './Decal'
 import {tubePaint} from './paint'
 import {compact,fmt} from './math'
@@ -24,25 +27,6 @@ const samples=[
  ['Pistachio','#b6cc76','#32634a','#173f33','#283833','#c3a377','contrast'],
 ] as const
 
-export function ColorField({label,color,change}:{label:string,color:string,change:(c:string)=>void}){
- const [input,edit]=useState(color),[draft,pick]=useState(''),ref=useRef<HTMLInputElement>(null)
- useEffect(()=>{edit(color);pick('')},[color])
- const apply=()=>{
-    const q=input.trim().replace(/^#/,'')
-    if(!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(q)){edit(color);return}
-    const c='#'+(q.length===3?[...q].map(ch=>ch+ch).join(''):q).toLowerCase()
-    if(c!==color)change(c);edit(c)
- }
- return <div className="colorfield">
-  <span>{label}</span>
-  <div>
-   <label title={'Choose '+label.toLowerCase()} style={{background:draft||color}}>
-    <input type="color" ref={ref} aria-label={'Pick '+label} value={draft||color} onChange={e=>{pick(e.target.value);change(e.target.value)}}/>
-   </label>
-   <input className="chiphex" aria-label={label+' hex'} value={input} maxLength={7} onChange={e=>edit(e.target.value)} onBlur={apply} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();if(e.key==='Escape')edit(color)}}/>
-  </div>
- </div>
-}
 const hardware=[
   ['fork','Fork'],['bar','Bar & stem'],['tape','Grip / tape'],['saddle','Saddle'],['post','Seatpost'],['rim','Rims'],['spoke','Spokes'],['tire','Tread'],['sidewall','Sidewalls']
 ] as const
@@ -73,7 +57,7 @@ export function Finish(){
   <Section name="Paint schemes">
    <div className="colorpalettes">{samples.map(([n,frame,accent,ink,fork,sidewall,finish])=>
     <button key={n} className={k.frame===frame&&k.accent===accent?'hot':''} aria-label={n} title={n} onClick={()=>set({frame,accent,ink,fork,sidewall,finish,paintTubes:{},stripeColor:ink})}><i style={{background:`linear-gradient(116deg,${frame} 0% 60%,${accent} 60% 85%,${ink} 85%)`}}/>{k.frame===frame&&k.accent===accent&&<Check size={12}/>}</button>)}</div>
-   {saved.length>0&&<Select label="My colors" value="" options={[['','Select a scheme…'],...saved.map((p,i)=>[String(i),p.name] as const)]} set={n=>{if(n!=='')set({badgeArt:null,badgeMode:'off',badgeHeight:34,badgeAngle:0,badgeAt:50,badgeFace:'front',decalArt:null,decalMode:'text',decalHeight:22,...saved[+n].patch.style})}}/>}
+   {saved.length>0&&<Select label="My colors" value="" options={[['','Select a scheme…'],...saved.map((p,i)=>[String(i),p.name] as const)]} set={n=>{if(n!=='')set({paintMasks:[],badgeArt:null,badgeMode:'off',badgeHeight:34,badgeAngle:0,badgeAt:50,badgeFace:'front',decalArt:null,decalMode:'text',decalHeight:22,...saved[+n].patch.style})}}/>}
    <Select label="Pattern" inline value={k.finish} options={[['solid','Solid'],['contrast','Head tube'],['rear','Rear stays'],['split','Split'],['fade','Fade']]} set={finish=>set({finish})}/>
    {k.finish==='fade'&&<NumberBox label="Fade position" v={k.fadeAt} set={fadeAt=>set({fadeAt})} unit="%" min={0} max={100}/>}
    <ColorField label="Frame" color={k.frame} change={frame=>set({frame})}/>
@@ -82,6 +66,7 @@ export function Finish(){
    <Segment label="Surface" value={k.surface} options={[['matte','Matte'],['satin','Satin'],['gloss','Gloss'],['flat','Flat']]} onChange={surface=>set({surface})}/>
    {v.model!=='bike'&&<Button icon={Eye} onClick={()=>v.setModel('bike')}>Review complete bike</Button>}
   </Section>
+  <MaskPlanner/>
   <div ref={decal} className="decalGroup"><Section key={decalVisit} name="Decals">
    <Segment label="Decal tube" value={mark} onChange={where} options={[['dt','Down tube'],['tt','Top tube'],['ht','Head badge']]}/>
    {mark==='ht'?<HeadBadge/>:mark==='dt'?<>
@@ -115,7 +100,7 @@ export function Finish(){
   <Section name="Save scheme">
    <label className="fitname"><span>Scheme name</span><input placeholder="Save to My library" aria-label="Scheme name" value={name} maxLength={100} onChange={e=>{title(e.target.value);ask('')}}/></label>
    <Button icon={BookmarkPlus} disabled={!key} onClick={save}>{exists?(replace===key?'Confirm replacement':'Update scheme'):'Save scheme'}</Button>
-   <Hint>Includes lettering, SVG artwork, layout, tube colors and components. Your frame geometry stays unchanged.</Hint>
+   <Hint>Includes lettering, artwork, paint layers, tube colors and components. Your frame geometry stays unchanged.</Hint>
   </Section>
  </>
 }

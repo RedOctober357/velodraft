@@ -10,12 +10,14 @@ import {checkRates} from './rates'
 import {newLot} from '../ui/rack'
 import {costSummary,charge,numeric,initialEstimate,refresh,estimateCsv,freeze,publicQuote,lineCost,stockMode,emptyLine} from '../ui/cost'
 const call=(cmd:string,args:Record<string,unknown>)=>{
- const r=JSON.parse(execFileSync('target/debug/engine.exe',[],{windowsHide:true,input:JSON.stringify({cmd,args})+'\n',maxBuffer:32e6,encoding:'utf8'}))
+ const r=JSON.parse(execFileSync(process.env.VELODRAFT_TEST_ENGINE||'target/debug/engine.exe',[],{windowsHide:true,input:JSON.stringify({cmd,args})+'\n',maxBuffer:32e6,encoding:'utf8'}))
  if(r.error)throw Error(r.error)
  return r.value
 }
 const scene=(doc:Doc,shop=firstPrefs.shop)=>({doc,s:call('solve',{design:doc.design,choices:doc.hardware.choices}),
  runs:call('schedules',{design:doc.design,options:shop.schedule}),pats:call('patterns',{design:doc.design}),shop,print:firstPrefs.print})
+import {checkFitPages} from './fitSheets'
+checkFitPages(call('new',{bike:'trail'}))
 import {checkCargo} from './cargoStudy'
 checkCargo(call,scene)
 function costs(){

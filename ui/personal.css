@@ -1,0 +1,15 @@
+.wk-body h3{margin:0 0 5px}
+.wk-line{display:grid;grid-template-columns:minmax(0,1fr) 105px 30px;gap:5px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--soft);font-size:13px}
+.wk-line .wk-cap{background:var(--surface);color:var(--ink);border:1px solid var(--stroke);border-radius:7px;height:30px;font-size:12px;font-weight:560}
+.wk-line .wk-cap:hover,.wk-line .wk-cap[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:var(--tint)}
+.wk-line small{grid-column:1/-1;color:var(--blue);font-size:12px}
+.wk-line button:disabled{opacity:.28}
+.starChoice{display:flex;align-items:flex-end;gap:4px;min-width:0}
+.starChoice>.selectfield{flex:1;min-width:0}
+.starChoice>.iconbtn{margin-bottom:1px;flex-shrink:0}
+.starChoice select{text-overflow:ellipsis}
+.starChoice>.iconbtn[aria-pressed=true],.libStar[aria-pressed=true]{color:var(--blue)}
+.starChoice>.iconbtn[aria-pressed=true] svg,.libStar[aria-pressed=true] svg{fill:currentColor}
+.libStarHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.libStarHead>div{min-width:0;overflow-wrap:anywhere}
+.libStarHead .libStar{flex-shrink:0}

@@ -1,10 +1,18 @@
 # Coverage and workshop checks
 
-[1.3.2 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[1.4.0 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 **In 1.1** · The [frame lock](frame-setups.md) preserves the welded frame under supported equipment edits. [Rear hardware](rear-hardware.md#inspect-the-junction) offers 26 dropout and 16 yoke presets with illustrated views, measured interfaces and 29 matched insert pairs on seven conventional bodies plus family-specific fittings. The model inspector shows the stays, both dropout sides and the insert separately. Reference envelopes, catalog silhouettes and estimated offsets need physical checks. The [Shop floor](shop-floor.md) animation is for resolved rigid stock moves between supported straight-tube passes. The phone viewer shows one fixed setup. It cannot detect future edits on another PC.
 
 Import coverage depends on the drawing and the features it uses. Test with a duplicate of a familiar design before adopting a layout.
+
+## Workshop studies in 1.4.0
+
+- [As built](as-built.md) reconstructs rigid side geometry. Keep out-of-plane alignment, weld quality and part contact as independent checks. The blank recovery search assumes both ends are uncut.
+- [Inspection](drawing-studio.md#measure-in-the-3d-model) measures visible triangles. An illustrated shape may differ from the component. A section clips the view only.
+- [Frame families](size-run.md) use the active master setup. Held sizes are excluded from the bike files. [Tandem](tandems.md) covers two rider stations, timing centers and jig references. Its sheets are for layout studies.
+- [Paint wraps](finish-planner.md) need a supported constant round section and verified print scale. [Loadouts](cargo.md) compare estimated masses. Straight bottle removal and strap spacing need a physical check.
+- [Release checks and open work](reviews/1.4.0.md) separate software verification from pending physical trials.
 
 ## Feedback in 1.0.0
 
@@ -66,7 +74,7 @@ The [fork builder](custom-forks.md) models two mirrored blades, a steerer and ei
 
 Measured fork stock, component masses, jig zeros, caliper and brake mounts, actual sockets, hood shapes, rim and spoke envelopes and material suitability remain workshop checks. The tire model uses a round cross section. Verify the real opening through the crown and with the wheel turned. The fixture page gives targets until a calibration is checked in this shop. The [frame fixture](fixture-systems.md) has independent references.
 
-The [cable editor](cable-routing.md) follows attachment points in a two-dimensional projection. Steering, compound bends, required service loops, slack for travel, fittings and strain relief need a physical check. Sketch points are independent of hardware. The routing sheet is unsuitable for ordering or cutting hose to a final length.
+The [cable editor](cable-routing.md) pairs a side sketch with a sampled 3D model for steering, fork and rear travel. Physical bend radius, strain relief, routing slack and unsampled poses need a separate check. Sketch points are independent of hardware. The routing sheet is unsuitable for ordering or cutting hose to a final length.
 
 ## Component assumptions
 

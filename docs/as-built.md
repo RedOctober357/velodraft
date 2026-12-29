@@ -6,6 +6,41 @@
 
 A top tube can lose material at the file. A welded triangle can also pull in or change angle. Re-entering the nominal reach and stack hides both effects, especially on a head-vertical fixture. Keep the drawing as the baseline. Record what exists, mark which dimensions must stay fixed, then compare the consequences of moving the remaining points. No prediction of shrinkage is needed.
 
+## Use the study
+
+Open **Workshop → As built** or choose **As built** on the Fixture page. Verify the selected fixture first. The sign on each entered reading follows its scale, including stored offsets. Choose **Actual value** or **Change ±** to enter a difference from the drawing. Units follow the workshop preference. Use the check mark to confirm a known design value. Leaving a field blank makes it an unknown.
+
+Select one of the four fits. Check the two rear settings, geometry changes and fit errors. The change columns compare against design. Fit error compares against the measurement in its original orientation. The closest fit balances reach, stack, BB drop, both angles and rear center using 10 mm per degree. This is a design preference. The measurement tolerances initially flag mismatches greater than 0.15 mm or 0.03°. They also weight competing measurements. Edit them in **Fit options** to suit the measuring process. An inspection uses the measurements alone, with no preference for the design angles.
+
+Use **Report PDF** or **CSV** for a shop record. **Save as new bike** writes a separate file with the active build and the entries in its notes. It leaves the original, including any frame lock and other riding setups, alone. Reopen the new bike to print updated sheets. **Save readings** keeps even an incomplete set in the local preferences for this saved bike. Reopen the file, expand **Saved sets**, select the date and choose **Recall set**. The solver runs again with the saved tolerances, inputs and comparison choice. A different path, revision, frame geometry or jig calibration keeps the old values from being applied. Returning to the original settings lets you recall them. Changing units only converts the display. Removing a set leaves the on-screen measurements intact. Changing drawings or closing the app can clear unsaved readings. Measurements on a moving rear end are outside this study.
+
+## Try a welded front triangle
+
+[Download the worked example](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Cobra-worked-example-1.4.0.zip) to open the original bike and all four alternatives, with their shop PDFs and CSVs. Extract this practice ZIP to its own folder. The sample files contain synthetic data. Keep your shop’s calibration unchanged.
+
+Use a new **Trail** bike with a 66° head angle, 75.5° seat angle, 445 mm reach, 58 mm BB drop and 450 mm rear center. Use the **Cobra Creator** bottom-face reference with default offsets. This is a synthetic comparison. Do not transfer the numbers to a different fixture.
+
+1. Open **As built → Front welded**. Choose **Actual value** and millimeters. Set **H1** to 663.28507, **H2** to 260.982 and **S1** to 9.8°. Leave rear center at design and both rear readings blank. Extra input precision makes the example repeatable. Display precision is independent.
+2. Select **Keep head angle**. Expect 66° head, 75.8° seat, 442 mm reach and 60 mm BB drop. **R1** is about 383.02 mm, 1.06 mm forward of design. **R2** is about 236.21 mm, 1.72 mm up. These two changes are measured in fixture coordinates.
+3. Select **Keep BB drop**. Expect 58 mm drop, about 66.15° head and 443.71 mm reach. The welded front has the same shape in either trial. The rear position changes the angle of the whole assembly on its wheels.
+4. Choose **As built** and enter the two rear readings from step 2. The comparison choices disappear. This stage uses the fixed rear position to inspect the frame.
+
+The four trials use the same front readings. The fixture columns show absolute scale settings for this example.
+
+| Trial | Head angle | Seat angle | Reach (mm) | BB drop (mm) | R1 back (mm) | R2 up (mm) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Design | 66.00° | 75.50° | 445.00 | 58.00 | 384.08 | 234.49 |
+| Keep head angle | 66.00° | 75.80° | 442.00 | 60.00 | 383.02 | 236.21 |
+| Keep BB drop | 66.15° | 75.95° | 443.71 | 58.00 | 384.70 | 233.46 |
+| Keep reach | 66.27° | 76.07° | 445.00 | 56.48 | 385.97 | 231.36 |
+| Closest fit | 66.08° | 75.88° | 442.90 | 58.94 | 383.91 | 234.76 |
+
+For example, increasing the BB drop by 2 mm in the first trial raises R2 by about 1.72 mm and moves the axle forward by about 1.06 mm. Read both scales on the head-vertical fixture. An independent X/Y fixture has its own readings.
+
+![Front welded example with the head angle held](images/jigReadings.png)
+
+If the head and seat angles are known from a level measurement of the entire frame, record them under **Bike measurements**. A vertical fixture measures the difference between those axes. Entering a riding angle into S1 would describe a very different bike. A bright result with a large fit error is a reason to check the datum, units and measurement again.
+
 ## Three passes through the shop
 
 | Stage | What the builder enters | What can still move |
@@ -33,7 +68,11 @@ A level X/Y fixture reads independent head and rear coordinates. An arm fixture 
 
 On a level X/Y or arm-style fixture, record H3 at the time of measurement. The default for a welded frame keeps the head, seat and shell together, even if the head tower is at a different angle from the final bike on its wheels. The solver tests each candidate by rotating the set of points back to the original clamping angle, about the BB. That also rotates the rear vector or subtracts the change in angle from the arm reading. The result columns give the fixture settings in the new riding position.
 
-If H3 already describes a bike measured from level, enable **H3 measured from level**. This holds the level angle to that measurement. A separate **Head angle** or **Seat angle** entry always refers to the bike on its wheels.
+If you measured the whole fixture at the bike’s riding angle, enable **Fixture measured from level**. H3 then measures the head angle from level with its scale correction. The front-welded pass always needs H3 on an adjustable fixture. An inspection using these fixture coordinates needs either H3 or the explicit level setting. Pure bike measurements can resolve a finished frame without H3. A separate **Head angle** or **Seat angle** entry always refers to the bike on its wheels.
+
+On an independent X/Y fixture, entering R1 supplies rear X. On a rear arm, R1 gives the actual BB-to-axle radius, and R2 gives its angle. Either R1 releases the design rear-center distance. On the Creator, enter both R1 and R2 or enable **Vary rear center** to release that distance. Entering a measured rear center or rear X in bike coordinates also releases it.
+
+An entered reading outside its calibrated scale range puts that trial on hold. A diagonal rear length and its horizontal projection can fit either BB rise or BB drop. If that sign remains ambiguous, add the signed drop or BB height. The app withholds the inferred coordinates until the inspection is determined.
 
 ### Worked example
 
@@ -62,6 +101,12 @@ These are synthetic example readings in millimeters. Use the scales, offsets and
 3. Request contradictory fixed angles, deliberately omit a datum, exceed a scale limit, switch fixtures and feed an unavailable miter. Hold or flag those cases. Check complete frames never receive setup changes.
 4. Check measured tube ends against the same length conventions used in the cut list, and repeat with the frame locked. Save, reopen and compare the proposed copy against the unchanged drawing.
 
-## Next work on bent tubes
+## Recover an uncut blank
 
-Record the actual die, bend start, angle and clock in bender order. Freeze the completed portion. Project the rest of the blank from the measured tangent, calculate remaining stock at each end, and compare the result to the intended landing. Only propose revised remaining feeds or rotations when they meet the die, straight length, stock and contact limits. Keep the original schedule available beside the recovery trial. Validate against offcuts before depending on a correction.
+Open **Stays → Bender → Recover bends**. Use the same feed direction, lead reference, die orientation and original blank edge as the schedule. Enter the actual blank length, how many bends you made, the start mark for each, relaxed angle, relative stock turn and centerline radius. The first stock turn indexes the stripe. Continue to measure from the same physical edge.
+
+The first comparison projects the remaining design bends from the measured tangent. The second can revise remaining starts by up to 12 mm, angles by up to 4° and relative rotations by up to 10°. A late bend can move the start of the next unbent segment within that window. Material estimates during the search use the original far tip. The final check uses both regenerated miter tips. This is a local search. The reported miss is the distance from the target joint to the line of the last straight, before reorienting the tube. An overshoot is checked separately. The fitted trial uses the remaining straight to match the span, then rotates the entire blank into the joint chord. It regenerates the actual bend schedule and checks the recorded marks, rotations, cuts and available stock.
+
+Save the CSV with the trial. It records the feed direction, die clock, allowances, radii, stock turns and available trial die settings. Use the new tip allowances for this blank. Recheck the first stripe, both end contacts and tooling against the physical part. The preview does not know the machine's clamping envelope unless a compatible linked die provides those limits. Verify a trial on offcuts.
+
+Both ends must still be uncut. An existing miter fixes the orientation and landing and needs a separate method. This study supports the two rigid stays on each side and the top and down tubes. Saving a stay creates an independent side in the new bike. The paired side on the source is unchanged.

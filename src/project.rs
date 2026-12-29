@@ -12,7 +12,7 @@ pub fn style()->Value{
         "surface":"satin","stripeColor":"#f7f3df","stripeAt":71,"stripeWidth":8,"stripeType":"double",
         "badgeArt":null,"badgeHeight":34,"badgeMode":"off","badgeAngle":0,"badgeAt":50,"badgeFace":"front",
         "decalArt":null,"decalHeight":22,"decalMode":"text","decalAngle":0,"decalWidth":100,"decalStyle":"italic","topLabel":"","topSize":12,"topAt":65,"fadeAt":50,
-        "paintTubes":{},"bar":"#232832","saddle":"#232832","post":"#333a45","tape":"#252e39","silver":"#b2bfcb","spoke":"#77828d"})
+        "paintMasks":[],"paintTubes":{},"bar":"#232832","saddle":"#232832","post":"#333a45","tape":"#252e39","silver":"#b2bfcb","spoke":"#77828d"})
 }
 pub fn new_doc(name:&str,design:&Design)->Value{
     json!({"name":name,"version":design.version(),"format":FORMAT,"revision":"A","design":design,"style":style(),"notes":"",
@@ -123,7 +123,7 @@ pub fn parse_doc(text:&str,filename:&str)->Result<Value,String>{
     normalize(raw)
 }
 pub fn normalize(raw:Value)->Result<Value,String>{
-    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=14)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
+    if raw["format"]!=FORMAT || !matches!(raw["version"].as_u64(),Some(1..=15)){return Err("Select a Velodraft project or a supported XML drawing.".into())}
     if raw["version"]==11 && !raw["setups"].is_object(){return Err("Missing the riding setups in this v11 drawing.".into())}
     if raw["version"]==10 && !(raw["design"]["g"]["stemReach"].as_f64().is_some_and(|n|n>0.)
         &&raw["design"]["g"]["stemStack"].is_number()){
@@ -218,6 +218,7 @@ pub fn normalize(raw:Value)->Result<Value,String>{
         }
     }
     crate::decal::verify(&doc["style"])?;
+    crate::finish::verify(&doc["style"])?;
     if let Some(colors)=doc["style"]["paintTubes"].as_object_mut(){
         colors.retain(|key,val| (["ht","st","dt","tt","cs","ss","brace","bb","cbr","sbr"].contains(&key.as_str()) || crate::extra::active(&design,key)) &&
             val.as_str().is_some_and(|s|s.len()==7&&s.starts_with('#')&&s[1..].bytes().all(|b|b.is_ascii_hexdigit())));
@@ -308,8 +309,8 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){
-        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"extraTubes"|"style"|"choices"|"mounts"|"bags"|"hoods"|"stayJoints"|"routes"|"cables"|"reliefs"|"weights"|"linkage"|"forkBuild"){
-            return Err(format!("Unknown group '{key}'. Use g, tubes, extraTubes, mounts, bags, routes, cables, reliefs, weights, linkage, forkBuild, hoods, stayJoints, choices, name, notes, revision or style."))
+        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"extraTubes"|"style"|"choices"|"mounts"|"bags"|"loadout"|"hoods"|"stayJoints"|"routes"|"cables"|"reliefs"|"weights"|"linkage"|"forkBuild"){
+            return Err(format!("Unknown group '{key}'. Use g, tubes, extraTubes, mounts, bags, loadout, routes, cables, reliefs, weights, linkage, forkBuild, hoods, stayJoints, choices, name, notes, revision or style."))
         }
     }
     let mut base=json!({"g":{},"tubes":{}});
@@ -445,6 +446,7 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
         if !hoods.is_array(){return Err("Supply a list of stay flanges.".into())}
         base["hoods"]=hoods.clone();
     }
+    if let Some(loadout)=patch.get("loadout"){base["loadout"]=loadout.clone()}
     if let Some(bags)=patch.get("bags"){
         if !bags.is_array(){return Err("Pass bags as a list.".into())}
         base["bags"]=bags.clone();
@@ -482,7 +484,8 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
     }
     // A deliberate edit can remove the last versioned feature. Retain strict
     // checks on disk reads and compute the new version from the edited design.
-    if doc["version"]==9||doc["version"]==10 {doc["version"]=json!(1);}
+    let edits_arm_pins=doc["version"]==7 && patch.get("cables").is_some();
+    if edits_arm_pins||doc["version"]==9||doc["version"]==10 {doc["version"]=json!(1);}
     let doc=normalize(doc)?;
     let result=solve_doc(&doc)?;
     crate::linkage::editing::locked(previous,&doc,&result)?;

@@ -99,6 +99,9 @@ export async function renderer({kernel=false,width=1536,height=960,scale=1,dir='
    return call(cmd,args)
  })
  page.setDefaultTimeout(12500)
+ // Starting a new bundled editor can take longer than a single UI action
+ // while Windows is linking the desktop build or a model is being exported.
+ page.setDefaultNavigationTimeout(45000)
  const shot=async(name)=>{
    await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(140)
    const filepath=path.resolve(dir,name+'.png')

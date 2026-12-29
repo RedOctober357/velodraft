@@ -1,5 +1,6 @@
 import React,{useRef,useState,useEffect,type ReactNode} from 'react'
-import {ChevronDown,ChevronRight,Info,X,AlertTriangle,Check,Lock,MoveRight,SlidersHorizontal} from 'lucide-react'
+import {arranged,lists,presetKey,mark,type Favorites} from './partFavorites'
+import {Star,ChevronDown,ChevronRight,Info,X,AlertTriangle,Check,Lock,MoveRight,SlidersHorizontal} from 'lucide-react'
 import {fmt,fmtU,compact,compactU,parseLength,parseField,clamp} from './math'
 import {useV} from './studio'
 import {G,Key,NumberKey,Unit,DimKey,Standard,Preset,Choices,series,references} from './types'
@@ -39,18 +40,25 @@ export function Select({value,set,options,label,aria,disabled=false,accent=false
 }
 export function StandardSelect({category,value,onPick,label,live=false,filter,custom='Custom',small=false}:{category:keyof Choices,value?:string,onPick:(id:string)=>void,label?:string,live?:boolean,filter?:(p:Preset)=>boolean,custom?:string,small?:boolean}){
  const list=series(category==='rear'||category==='front'?'wheel':category).filter(p=>!filter||filter(p))
- const groups=[...new Set(list.map(v=>v.group||''))]
+ const {setModal,setSub,prefs,pref}=useV()
+ const [frozen,keep]=useState<Favorites>()
+ const shelf=lists(prefs),{favorite,recent,rest}=arranged(list,category,frozen??shelf)
+ const groups=[...new Set(rest.map(v=>v.group||''))]
  const item=list.find(q=>q.id===value)
- const {setModal,setSub}=useV()
+ const id=item&&presetKey(category,item.id),starred=!!id&&shelf.starred.includes(id)
  const note=item?.source&&references[item.source]
  const option=(o:Preset)=><option key={o.id} value={o.id}>{o.title}</option>
- return <div className={'preset'+(small?' small':'')}><label className="selectfield">
+ return <div className={'preset'+(small?' small':'')}><div className="starChoice"><label className="selectfield">
  {label&&<span>{label}</span>}
- <div className="selectwrap"><select aria-label={label||String(category)} value={item?value:''} onChange={e=>{if(e.target.value)onPick(e.target.value)}}>
+ <div className="selectwrap"><select aria-label={label||String(category)} onFocus={()=>keep(shelf)} onBlur={()=>keep(undefined)} value={item?value:''} onChange={e=>{if(e.target.value)onPick(e.target.value)}}>
   <option value="" disabled>{custom}</option>
-  {groups.map(k=>!k?list.filter(o=>!o.group).map(option):<optgroup key={k} label={k}>{list.filter(o=>o.group===k).map(option)}</optgroup>)}
+  {!!favorite.length&&<optgroup label="Favorites">{favorite.map(option)}</optgroup>}
+  {!!recent.length&&<optgroup label="Recent">{recent.map(option)}</optgroup>}
+  {groups.map(k=>!k?rest.filter(o=>!o.group).map(option):<optgroup key={k} label={k}>{rest.filter(o=>o.group===k).map(option)}</optgroup>)}
  </select><ChevronDown size={14}/></div>
  </label>
+ {live&&id&&<IconButton icon={Star} title={(starred?'Remove from favorites · ':'Add to favorites · ')+item.title} aria-pressed={starred} onClick={()=>pref({componentLists:mark(shelf,id)})}/>}
+ </div>
  {live&&note&&<button type="button" className="source" title={note.note} onClick={()=>{setSub(item!.source!);setModal('sources')}}><Info size={12}/>{note.title}</button>}
  </div>
 }
@@ -62,8 +70,8 @@ export function LengthUnits(){
    <button type="button" aria-label="Inches" aria-pressed={prefs.unit==='in'} onClick={()=>set('in')} title="Inches · remembered on this computer">in</button>
  </span>
 }
-type NumProps={label:string,v:number,unit?:string,set:(v:number)=>void,convert?:Unit,digits?:number,step?:number,focus?:boolean,disabled?:boolean,min?:number,max?:number,help?:string,code?:string,auto?:boolean}
-export function NumberBox({label,v,unit='mm',set,convert,digits=2,step,focus,disabled,min=-20000,max=20000,help,code,auto}:NumProps){
+type NumProps={label:string,v:number,unit?:string,set:(v:number)=>void,validity?:(valid:boolean)=>void,convert?:Unit,digits?:number,step?:number,focus?:boolean,disabled?:boolean,min?:number,max?:number,help?:string,code?:string,auto?:boolean}
+export function NumberBox({label,v,unit='mm',set,validity,convert,digits=2,step,focus,disabled,min=-20000,max=20000,help,code,auto}:NumProps){
  const input=useRef<HTMLInputElement>(null),old=useRef(v)
  const {say,failure,version,prefs}=useV()
  const display=convert??prefs.unit
@@ -73,6 +81,9 @@ export function NumberBox({label,v,unit='mm',set,convert,digits=2,step,focus,dis
  const parse=(str:string)=>unit==='mm'?parseLength(str,display):parseField(str)
  const factor=inch?25.4:1
  const view=(n:number)=>compact(n/factor,places)
+ // Keep a positive lower bound readable even when the display precision
+ // would round it to zero, especially inch-size measurement tolerances.
+ const bound=(n:number)=>validity&&n&&view(n)==='0'?compact(n/factor,8):view(n)
  const [value,change]=useState(view(v)),[bad,invalid]=useState(false)
  useEffect(()=>{if(failure&&document.activeElement!==input.current)change(view(v))},[failure])
  React.useLayoutEffect(()=>{
@@ -84,14 +95,14 @@ export function NumberBox({label,v,unit='mm',set,convert,digits=2,step,focus,dis
  const apply=(str:string)=>{
    // Passing through a field must retain its exact measurement. Retyping the
    // displayed length is an explicit edit, even if it looks the same.
-   if(!str.trim()||(str===view(v)&&!edited.current)){change(view(v));invalid(false);return}
+   if(!str.trim()||(str===view(v)&&!edited.current)){change(view(v));invalid(false);validity?.(true);return}
    const n=parse(str)
-   if(!Number.isFinite(n)||n<min||n>max){invalid(true);change(view(v));say(`Check ${label} · enter ${view(min)} to ${view(max)}${unit?' '+(inch?'in':unit):''}. `,'error');return}
-   change(view(n));invalid(false);if(n!==v)set(n)
+   if(!Number.isFinite(n)||n<min||n>max){invalid(true);validity?.(false);change(view(v));say(`Check ${label} · enter ${bound(min)} to ${bound(max)}${unit?' '+(inch?'in':unit):''}. `,'error');return}
+   change(view(n));invalid(false);validity?.(true);if(n!==v)set(n)
  }
  return <label className={'numeric'+(disabled?' locked':'')+(bad?' bad':'')} title={help}>
    <span>{code&&<i className="fieldCode">{code}</i>}{label}</span>
-   <div className="well">{disabled&&<Lock size={11}/>}<input ref={input} type="text" inputMode="decimal" aria-label={label} value={value} readOnly={disabled}
+   <div className="well">{disabled&&<Lock size={11}/>}<input ref={input} type="text" inputMode="decimal" aria-label={label} aria-invalid={bad||undefined} value={value} readOnly={disabled}
     onFocus={e=>{edited.current=false;e.target.select();invalid(false)}}
     onInput={()=>{edited.current=unit==='mm'}} onChange={e=>change(e.target.value)}
     onBlur={e=>apply(e.target.value)} onKeyDown={e=>{
@@ -101,7 +112,7 @@ export function NumberBox({label,v,unit='mm',set,convert,digits=2,step,focus,dis
        e.preventDefault();edited.current=false;const dir=e.key==='ArrowUp'?1:-1
        const entered=value===view(v)?v:parse(value)
        const val=(Number.isFinite(entered)?entered:v)+(step??(unit==='°'?.1:unit==='mm'&&inch?.3175:1))*dir*(e.shiftKey?10:e.altKey?.1:1)
-       const n=clamp(Math.round(val*1e6)/1e6,min,max);set(n);change(view(n))
+       const n=clamp(Math.round(val*1e6)/1e6,min,max);invalid(false);validity?.(true);set(n);change(view(n))
       }
     }}/>
     <small>{inch?'in':unit}</small>

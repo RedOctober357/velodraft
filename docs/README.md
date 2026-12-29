@@ -2,18 +2,24 @@
 
 [Release roadmap](roadmap.md) · [Possible app names](name-ideas.md) · [Contributing](../CONTRIBUTING.md)
 
-**Windows x64 · 1.3.2** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Velodraft-1.3.2-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Velodraft-Quick-Start-1.3.2.pdf) · [Release notes](../CHANGELOG.md)
+**Windows x64 · 1.4.0** · [Windows ZIP](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Velodraft-1.4.0-Windows-x64.zip) · [Illustrated guide PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Velodraft-Quick-Start-1.4.0.pdf) · [Release notes](../CHANGELOG.md)
 
 | I want to… | Start here |
 | --- | --- |
 | Install the app or update an older version | [First five minutes](#first-five-minutes) · [App updates, recovery and signatures](updates.md) |
 | Jump straight to dropouts, yokes, parts or a tube | [Search pages and tools with Ctrl+K](drawing-studio.md#find-the-familiar-tools) |
 | Report a problem or suggest a change | [Capture, private reports and receipts](feedback.md) · [Share selected feedback with AI](feedback.md#ask-an-ai-to-review-feedback) |
+| Fit cut tubes, check weld movement or save readings | [As built and jig comparison](as-built.md) · [Worked example](as-built.md#try-a-welded-front-triangle) |
+| Retry the remaining bends on a blank | [Recover bends](as-built.md#recover-an-uncut-blank) |
+| Inspect a model or follow hoses through travel | [Surface picks and sections](drawing-studio.md#measure-in-the-3d-model) · [3D travel](cable-routing.md#check-steering-and-travel-in-3d) |
+| Develop sizes or fit two riders | [Frame family](size-run.md) · [Tandem layout](tandems.md) |
+| Lay out paint or print decals | [Paint and masking](finish-planner.md) |
+| Customize the editor | [Appearance](appearance.md) · [Favorite parts and shortcuts](workspace-tools.md) |
 | Keep one frame and compare equipment | [Lock, sag and setup overlays](frame-setups.md) |
 | Open the tubes in SolidCraft | [Save a frame, fork or individual tube as STEP](solidcraft.md#save-a-step-file) |
 | Select a sliding dropout or yoke | [Bodies, matched inserts, axle range and fit](rear-hardware.md) |
 | Bring a setup to the mill or bender | [Shop floor, 3D moves, QR cards and readings](shop-floor.md) |
-| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Velodraft-Connect-your-AI.pdf) |
+| Connect my AI to Velodraft | [Windows setup and first test](connect-ai.md) · [One-page PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Velodraft-Connect-your-AI.pdf) |
 | Compare OneUp, ENVE, generic or saved stems | [Bar fit, dimensions and MCP examples](stems.md) |
 | Measure from a side drawing | [Trace a hood or a plug](custom-hardware.md#trace-a-round-hood) · [Practice DXF](../packaging/Round-hood-tracing.dxf) · [1:1 check sheets](custom-hardware.md#print-a-full-size-hardware-check) |
 | Locate stay ends on custom hardware | [STEP registration, plugs, sockets and adjustable hood miters](custom-hardware.md) |
@@ -29,21 +35,21 @@
 | Space straps or repair an older bag | [Choose a tube](bag-designer.md#add-straps-lacing-or-bosses) · [Move to open space](bag-designer.md#fix-an-overlap-in-a-saved-bag) |
 | Change the depth of a handlebar bag | [Side profile, rear inset and a tapered example](bag-designer.md#shape-a-handlebar-bag) |
 | Set materials, artwork and zippers | [Fabric and graphics](bag-designer.md#set-the-fabric-and-graphics) · [Multiple zippers](bag-designer.md#place-more-than-one-zipper) |
-| Send a bag to a maker | [Select the files](bag-designer.md#send-only-what-the-maker-needs) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Juniper-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Juniper-A4.pdf) |
+| Send a bag to a maker | [Select the files](bag-designer.md#send-only-what-the-maker-needs) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Juniper-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Juniper-A4.pdf) |
 | Take wheels, fork and other parts into CAD | [Choose GLB or STEP](solidcraft.md#choose-a-format) · [Open two sample bikes in SolidCraft](solidcraft.md#open-an-example-in-solidcraft) |
 | Pick a mountain, road or triathlon saddle | [26 saddle presets](standards.md#presets-saddle) |
-| Read release reviews and the tandem plan | [1.3.2](reviews/1.3.2.md) · [1.3.1](reviews/1.3.1.md) · [1.3.0](reviews/1.3.0.md) · [Tandems](tandems.md) |
+| Read release reviews and the tandem study | [1.4.0](reviews/1.4.0.md) · [1.3.2](reviews/1.3.2.md) · [1.3.1](reviews/1.3.1.md) · [1.3.0](reviews/1.3.0.md) · [Tandems](tandems.md) |
 | See tube lengths or model supplier stock | [Length table and measured section profiles](stock-profiles.md) |
 | Add a specific headset or tube from a product page | [Sourced components](ai-start.md#add-a-part-from-a-source) · [Drawing review](ai-start.md#read-a-supplier-drawing) |
 | Sketch a hose or place a port | [Cable routing](cable-routing.md) |
 | Set up a frame fixture | [Creator or independent X/Y coordinates](fixture-systems.md) |
-| Follow a workshop task | [125 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
+| Follow a workshop task | [135 lessons with screenshots and PDF page numbers](framebuilders-guide.md) |
 | See what is in this release | [Feature map](#feature-map) · [Limits and approximations](coverage.md) |
 | Find specific models and sizes | [12 bikes and 403 component choices](standards.md) · [References](../src/sources.json) |
 | Ask Codex to check a design | [Connect Codex](mcp.md) · [Copy a starter prompt](ai-start.md) |
 | Connect another AI client | [AI reading list](../llms.txt) · [Tools](mcp-tools.md) · [Inputs](design-inputs.md) |
 | Check a linkage on paper | [Pivot board and pin readings](suspension.md#build-a-pivot-board) · [Graph comparison](suspension.md#read-an-exported-graph) |
-| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Moving-arm-job-A4.pdf) |
+| Cut four blanks, rehearse turns and print one job | [Moving arm job](arm-work.md) · [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Moving-arm-job-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Moving-arm-job-A4.pdf) |
 | Shape both sides and mark moving tubes | [Bends, true saw views, paper wraps and split guides](moving-arms.md) · [AI example](ai-start.md#check-a-moving-tube) |
 | Check bearings, bolts and measured spacers | [Axles & shims](axle-trials.md) · [AI practice](ai-start.md#check-a-measured-pivot-stack) |
 | Plan a rocker assembly | [Matched plates and shock fit](rockers.md) · [Bearing evidence](../research/pivots/README.md) |
@@ -68,6 +74,11 @@
 
 | Task | In the editor | Through MCP |
 | --- | --- | --- |
+| [Actual measurements](as-built.md) | Compare shop measurements, preserve readings locally, export CSV and PDF or save a trial bike. | `fixture_setup` compares signed measurements. It cannot access the PC’s saved reading sets. |
+| [Bent blanks](as-built.md#recover-an-uncut-blank) | Keep completed bends fixed. Check both uncut tips, dies and the remaining schedule. | Supply `actual` to `bend_schedule`. Check holds and both allowances. |
+| [Frame family](size-run.md) and [tandem](tandems.md) | Save sizing rules and two-rider studies with the master. Export independent size files or tandem reports. | The editor owns both studies. MCP preserves them in saved project copies. |
+| [Finish](finish-planner.md) | Place bands, splits, fades and graphic transfers. | Preview a complete `style.paintMasks` array before replacing the layers. |
+| [Packing](cargo.md) | Compare Bike only, Empty and Packed. Check an extraction path, strap pairs and gaps. | Preview `loadout`, `contentsGrams` and bag attachment settings. |
 | [Stem comparison](stems.md) | Compare 32 built-in stems, local parts and saved stems. Check the bar center on this bike. | Choose a stem ID or preview a measured reach and stack pair. |
 | [App updates](updates.md) | Startup checks show the changelog. Choose Later or download and verify. A signed local ZIP also works offline. | The design server cannot install software. |
 | Create and import | [Starting dimensions](framebuilders-guide.md#topic-new), mixed wheels, 32-inch options, imported drawings, .velo projects, folder search and workshop review with **Ctrl+B** | New bike, shared snapshot or a file in AI projects. No general folder scan. |

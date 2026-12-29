@@ -4,7 +4,8 @@ import {fmt,compact} from '../math'
 
 export function weightSheet(ctx:PrintCtx):Sheet{
  const q=newSheet(ctx,'Estimated weight'),w=ctx.s.weights,l=pageMargin(ctx),width=q.w-l*2
- const top=head(q,ctx,'Estimated weight','Frame includes hardware and finish. Bike includes entered bags and mounted loads. Excludes rider and unweighed contents.','Weight in grams')
+ const mode=w.loadout?.mode==='bike'?'Bike only · excludes bags and removable loads':w.loadout?.mode==='empty'?'Empty · excludes packed contents':'Packed · includes entered contents'
+ const top=head(q,ctx,'Estimated weight',mode+'. Frame includes hardware and finish. Rider excluded.','Weight in grams')
  const totals:[string,number][]=[[w.weighedFrame?'Bare frame · entered':'Bare frame',w.frame],['Components',w.parts],['Complete bike',w.complete]]
  totals.forEach(([name,n],i)=>{
    const block=width/3,x=l+block*i
@@ -45,7 +46,9 @@ export function weightSheet(ctx:PrintCtx):Sheet{
  note(q,{x:l,y:end+1,w:width,h:21},w.weighedFrame?'Whole frame replaces the two excluded groups':provisional?'Provisional tube estimates':'How to read these weights',[
    provisional?'Held contours use uncut tube estimates. Check the frame layout.':'Tubing uses modeled profiles and valid cuts. Unmodeled ends stay square. Holes and stay reliefs are ignored.',
    'Published weights use matching presets. References use similar builds. Other estimates use typical parts. Verify on a scale.',
-   'Entered values replace individual estimates. Zero excludes an item. Check your entries after changing components.'
+   w.loadout&&w.loadout.packed!==w.loadout.bike?
+     'Bike only '+fmt(w.loadout.bike/1000,2)+' kg   /   Empty '+fmt(w.loadout.empty/1000,2)+' kg   /   Packed '+fmt(w.loadout.packed/1000,2)+' kg   /   Contents '+compact(w.loadout.contents,1)+' g':
+     'Entered values replace individual estimates. Zero excludes an item. Check your entries after changing components.'
  ],provisional)
  foot(q,ctx,'Velodraft   /   Estimated weight   /   View individual sources or enter measured grams under Components → Weight.')
  return q

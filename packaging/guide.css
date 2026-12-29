@@ -36,6 +36,10 @@ h3 b{font-size:13px;display:flex;background:var(--blue);color:white;height:22px;
 .toc-heading h1{font-size:29px}
 .toc-heading p{color:var(--grey);font-size:14px}
 .index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px;margin-top:2px}
+.index.cols4{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:16px}
+.index.cols4 a{min-height:15px;line-height:1.08;padding-block:1px}
+.index.cols4 article{margin-top:4px}
+.index.cols4 h2{font-size:14.5px}
 .index article{break-inside:avoid;margin-top:1px}
 .index h2{font-size:15.5px;font-weight:700;color:var(--blue);letter-spacing:-.36px;margin-bottom:2px}
 .index a{display:flex;gap:5px;min-height:13.78px;line-height:1.03;border-bottom:1px solid #dfe7f1;align-items:center;font-size:12.35px}

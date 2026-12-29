@@ -98,7 +98,7 @@ export function tableData(b:Batch,name:TableName):DataTable{
    return table(['Type','Group','Item','Key','Weight g','Weight kg','Weight lb','Basis','Automatic g','Details'],[
     ...w.items.map(r=>[r.frame&&w.weighedFrame?'Excluded':'Item',r.group,r.label,r.key,r.grams,r.grams/1000,r.grams/453.59237,r.entered?'Entered':r.basis,r.auto,r.note]),
     ['Subtotal','Frame','Bare frame','frame',w.frame,w.frame/1000,w.frame/453.59237,w.weighedFrame?'Entered':'Sum',w.calculatedFrame,'Includes dropouts, fittings, joining and finish'],
-    ['Subtotal','Parts','Components','',w.parts,w.parts/1000,w.parts/453.59237,'Sum',null,'Includes weighed bags and mounted loads. Excludes rider and unweighed contents.'],
+    ['Subtotal','Parts','Components','',w.parts,w.parts/1000,w.parts/453.59237,'Sum',null,w.loadout?.mode==='bike'?'Bike only. Excludes removable bags, carriers and contents.':w.loadout?.mode==='empty'?'Empty. Includes empty equipment and carriers. Excludes contents.':'Packed. Includes entered contents. Excludes rider and unweighed contents.'],
     ['Total','Bike','Complete bike','',w.complete,w.complete/1000,w.complete/453.59237,'Sum',null,'Bare frame plus components']
    ])
  }
@@ -132,12 +132,12 @@ export function tableData(b:Batch,name:TableName):DataTable{
    ])
  }
  if(name==='spec')return table(['Component','Selection','Layout dimensions (mm unless noted)'],buildSpec(b).map(p=>[p.part,p.name,p.detail]))
- if(name==='mounts')return table(['Row','Mark','Tube','Face','From A mm','From B mm','X skin mm','Y skin mm','Z skin mm','Wall mm','Boss OD mm','Projection mm','Pitch mm','Stop from seat lip mm','Envelope gap mm','Nearest','Holds','Load','Base','Shift toward B mm','Top toward','Bottom to boss mm','Cage lift mm','Removal mm','Load incl. mount g per row'],s.mounts.flatMap((p,i)=>{
+ if(name==='mounts')return table(['Row','Mark','Tube','Face','From A mm','From B mm','X skin mm','Y skin mm','Z skin mm','Wall mm','Boss OD mm','Projection mm','Pitch mm','Stop from seat lip mm','Envelope gap mm','Nearest','Holds','Load','Base','Shift toward B mm','Top toward','Bottom to boss mm','Cage lift mm','Removal mm','Load incl. mount g per row','Packed contents g per row'],s.mounts.flatMap((p,i)=>{
    if(!p.spec.enabled||p.spec.mockup)return []
    const q=p.spec
    return Array.from({length:q.count},(_,j)=>{
       const k=p.marks.find(x=>x.number===j+1)
-      return [i+1,j+1,shopName(q.tube),face(q,p),k?.a,k?.b,k?.skin.x,k?.skin.y,k?.skin.z,k?.wall,q.diameter,q.height,q.count>1?q.pitch:null,p.stop,p.gap,p.nearest,p.holds.join(' '),q.cargo?loadName(q):'',q.cargo?(q.rail?'B-RAD '+q.rail:'Direct'):'',q.cargo?(q.slide??0):null,q.cargo?(q.reverse?'A':'B'):'',q.cargo?q.base:null,q.cargo?q.lift:null,q.cargo?q.extract:null,!j&&q.cargo?p.loadGrams:null]
+      return [i+1,j+1,shopName(q.tube),face(q,p),k?.a,k?.b,k?.skin.x,k?.skin.y,k?.skin.z,k?.wall,q.diameter,q.height,q.count>1?q.pitch:null,p.stop,p.gap,p.nearest,p.holds.join(' '),q.cargo?loadName(q):'',q.cargo?(q.rail?'B-RAD '+q.rail:'Direct'):'',q.cargo?(q.slide??0):null,q.cargo?(q.reverse?'A':'B'):'',q.cargo?q.base:null,q.cargo?q.lift:null,q.cargo?q.extract:null,!j&&q.cargo?p.loadGrams:null,!j&&q.cargo?(q.contentsGrams??0):null]
    })
  }))
  if(name==='rear'&&s.motion)return {...table(['Link','Part','Side','Class','Start X','Start Y','Start Z','End X','End Y','End Z','Center length mm','Envelope radius mm'],s.motion.unloaded.bars.map(q=>[q.code,q.part,q.side,q.class,q.start.x,q.start.y,q.start.z,q.end.x,q.end.y,q.end.z,q.length,q.radius])),title:'Linkage segments'}

@@ -167,6 +167,8 @@ try{
  memory.launch={doc:await call('new',{bike:'trail',patch:{g:{reach:445.1346732}}}),path:''}
  const drawingDigits=field(inspector,'Decimal places')
  for(const [saved,expected] of [[1,1],[3,3],[4,4],['4',2],[null,2],[-1,2],[7,2]]){
+   // Let the outgoing drawing finish writing its preferences before simulating the next upgrade.
+   await p.goto('about:blank')
    memory.prefs={digits:saved,unit:'in'}
    await ui.load()
    await button(rail,'Drawing').click()

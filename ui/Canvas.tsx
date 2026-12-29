@@ -31,7 +31,11 @@ export function useSize<T extends HTMLElement>(){
  return [ref,size] as const
 }
 export function MiniBike({scene,uid='mini',showGrid=false,mode='bike',pose}:{scene:Scene,uid?:string,showGrid?:boolean,mode?:ViewMode,pose?:import('./linkage/model').Pose}){
- const layers={frame:true,extras:true,cables:false,wheels:true,ground:false,cockpit:true,drive:true,brakes:true,center:false,grid:false,fork:true,clear:false,dims:false,annotations:false,rider:false,handles:false}
+ // A saved variant can carry a different loadout than the open drawing.
+ // Use the shared switches, then apply this thumbnail's own project mode.
+ const {extras,cables,bags,bottles}=useV().prefs.layers
+ const gear=scene.doc.design.loadout!=='bike'
+ const layers={frame:true,extras,cables,bags:gear&&bags!==false,bottles:gear&&bottles!==false,wheels:true,ground:false,cockpit:true,drive:true,brakes:true,center:false,grid:false,fork:true,clear:false,dims:false,annotations:false,rider:false,handles:false}
  const b=bounds(scene,mode,layers),current=pose?align(scene,scene,pose):null
  return <svg className="miniBike" viewBox={`${b.left-55} ${-b.top-35} ${b.right-b.left+110} ${b.top-b.bottom+70}`}>
   <g transform="scale(1 -1)">
@@ -41,6 +45,15 @@ export function MiniBike({scene,uid='mini',showGrid=false,mode='bike',pose}:{sce
  </svg>
 }
 export const layerNames:[keyof LayerValues,string][]=[['dims','Dimensions'],['center','Centerlines'],['grid','Dot grid'],['ground','Ground line'],['handles','Drag handles'],['clear','Clearances'],['frame','Frame'],['wheels','Wheels'],['fork','Fork'],['cockpit','Cockpit & seat'],['drive','Drivetrain'],['brakes','Brakes'],['cables','Cables'],['extras','Extras & fittings'],['bottles','Bottles & cargo'],['bags','Bags'],['annotations','Markups']]
+export function LayerToggles({drawing=false}:{drawing?:boolean}){
+ const {doc,layer,layers}=useV()
+ const bikeOnly=doc.design.loadout==='bike'
+ const names=drawing?layerNames.filter(([k])=>!['dims','grid','center','clear','handles'].includes(k)):layerNames
+ return <>
+  {names.map(([k,n])=><Switch key={k} label={n} disabled={bikeOnly&&(k==='bottles'||k==='bags')} value={layer[k]!==false} set={b=>layers({[k]:b})}/>)}
+  {bikeOnly&&<small>Bike only is active. Choose Empty or Packed in Components → Cargo to show bags and bottles.</small>}
+ </>
+}
 function Tags(){
  const {s,doc,m}=useV(),{p}=s
  return <g data-drawing-layer="clear">
@@ -74,6 +87,7 @@ export function DrawMarks({scene,prefs,u,pick}:{scene:Scene,prefs:Prefs,u:number
  })}
  </g>
 }
+import {hint as shortcutHint} from './workKeys'
 export function Canvas(){
  const v=useV()
  const {doc,data,s,m,p,layer,layers,model,setModel,prefs,setModal,zoomReset,tool,setTool,panel,page,pick,angle:crank,sim,setSim,geo,inspect,setFocus,collapsed,setCollapsed}=v
@@ -227,18 +241,18 @@ export function Canvas(){
   <div className="cvtools left">
    {collapsed&&<IconButton icon={PanelLeftOpen} title="Open inspector" onClick={()=>setCollapsed(false)}/>}
    <IconButton icon={MousePointer2} title="Select a component" active={tool==='select'} onClick={()=>setTool('select')}/>
-   <IconButton icon={Move} title="Pan drawing" active={tool==='pan'} onClick={()=>setTool('pan')}/>
-   <IconButton icon={Ruler} title="Measure point to point (M)" active={isMark} onClick={()=>{setSim(doc.design.linkage?'unloaded':'sagged');layers({annotations:true});setTool(isMark?'select':'length')}}/>
+   <IconButton icon={Move} title={shortcutHint(v.prefs,'pan','Pan drawing')} active={tool==='pan'} onClick={()=>setTool('pan')}/>
+   <IconButton icon={Ruler} title={shortcutHint(v.prefs,'measure','Measure point to point')} active={isMark} onClick={()=>{setSim(doc.design.linkage?'unloaded':'sagged');layers({annotations:true});setTool(isMark?'select':'length')}}/>
    <div className="rule"/>
-   {page==='Design'&&<button className="drop spatialLink" title="Inspect frame in 3D" onClick={()=>{setTool('select');v.setView('spatial')}}><Box size={15}/>3D</button>}
+   {page==='Design'&&<button className="drop spatialLink" title={shortcutHint(v.prefs,'spatial','Inspect frame in 3D')} onClick={()=>{setTool('select');v.setView('spatial')}}><Box size={15}/>3D</button>}
    <button className="drop" onClick={()=>setMenu(menu==='model'?'':'model')}>{model==='bike'?'Complete bike':model==='frame'?'Frame layout':'Line drawing'}<ChevronDown size={13}/></button>
   </div>
   <div className="cvtools right">
-   <IconButton icon={Grid2x2} title="Grid (G)" active={layer.grid} onClick={()=>layers({grid:!layer.grid})}/>
-   <IconButton icon={ArrowRightLeft} title="Dimensions (D)" active={layer.dims} onClick={()=>layers({dims:!layer.dims})}/>
+   <IconButton icon={Grid2x2} title={shortcutHint(v.prefs,'grid','Grid')} active={layer.grid} onClick={()=>layers({grid:!layer.grid})}/>
+   <IconButton icon={ArrowRightLeft} title={shortcutHint(v.prefs,'dims','Dimensions')} active={layer.dims} onClick={()=>layers({dims:!layer.dims})}/>
    <div className="rule"/><button className="drop" onClick={()=>setMenu(menu==='layers'?'':'layers')}><Layers size={16}/>Layers<ChevronDown size={13}/></button>
   </div>
-  {menu==='layers'&&<div className="pop layermenu">{layerNames.map(([k,n])=><Switch key={k} label={n} value={layer[k]!==false} set={b=>layers(k==='bottles'&&b?{extras:true,bottles:true}:{[k]:b})}/>)}</div>}
+  {menu==='layers'&&<div className="pop layermenu"><LayerToggles/></div>}
   {menu==='model'&&<div className="pop viewmenu">{([['bike','Complete bike'],['frame','Frame layout'],['print','Line drawing']] as const).map(([k,n])=><button className="rowbtn" key={k} onClick={()=>{setModel(k);setMenu('');v.fit()}}>{n}{model===k&&<Check size={14}/>}</button>)}</div>}
   {edit&&<div className="pop quickfield"><b>{nameDim[edit]}</b>
     {driveKey(edit)[0]?<>
@@ -252,7 +266,7 @@ export function Canvas(){
    <IconButton icon={Minus} title="Zoom out" onClick={()=>zoom(.8)}/>
    <button className="percent" onClick={v.fit}>{Math.round(z*100)}%</button>
    <IconButton icon={Plus} title="Zoom in" onClick={()=>zoom(1.25)}/>
-   <div className="rule"/><IconButton icon={Scan} title="Fit drawing (F)" onClick={v.fit}/>
+   <div className="rule"/><IconButton icon={Scan} title={shortcutHint(v.prefs,'zoom','Fit drawing')} onClick={v.fit}/>
   </div>
   {isMark?<div className="canvasnote">{toolNames[tool]} · {vertex?'Pick the last point':start?tool==='angle'?'Pick the vertex':'Pick the next point':'Pick a start point'} · Esc to finish</div>:!atDesign||!!doc.design.linkage?<div className="canvasnote">{sim==='unloaded'?'Topped out':sim==='sagged'?'At sag':'Full compression'} · {fmt(m[sim+'HeadAngle'])}° head · BB {fmtU(m[sim+'BbHeight'],prefs.unit,prefs.digits)} {prefs.unit}</div>:null}
  </div>

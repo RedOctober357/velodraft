@@ -346,7 +346,10 @@ export function FeedbackButton(){
      </>}
      {mode==='review'&&preview&&<>
       <div className="fbBody fbCompose">
-       <Details content={preview}/>
+       <Details content={preview} toggleContext={reviewFrom==='write'&&!previous?.pending?on=>{
+         const context=on?scene:null
+         patch({context});setPreview({...preview,context})
+       }:undefined}/>
        <div className="fbPrivacy">
         <strong><LockKeyhole size={15}/>Private report to the Velodraft maintainer</strong>
         <p>Check the note and image for names and private dimensions. No bike file or raw log is attached. A private GitHub issue automatically tracks the receipt, version, screen, type, priority, AI permission and progress. Your name, note and picture stay out of GitHub.</p>

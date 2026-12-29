@@ -1,3 +1,4 @@
+import {bagCount} from '../bagModel'
 import {Doc,G,V,Prefs,Scene,Pattern,Schedule,Tube,activeIds,tubeLabel,shortName,profile} from '../types'
 import {fmt,compact,pt,clamp,mid,signed,cos,sin,angle,off,rot,dist,mul,sub,add,xy} from '../math'
 import {PrintCtx,Sheet,C,head,foot,gauge,note,table,pageMargin,newSheet,Box} from './draft'
@@ -59,8 +60,10 @@ export function buildSpec(ctx:Scene){
  if(g.yoke)push('Yoke',yoke?nameOf(yoke):'Custom',g.yokeSplit?'Independent sides':'Shared layout')
  const bags=(s.bags??[]).filter(p=>p.spec.enabled)
  if(bags.length){
-   const volume=bags.reduce((n,p)=>n+p.liters,0),grams=bags.reduce((n,p)=>n+p.spec.grams,0)
-   push('Bags',bags.length+' active · '+c(volume)+' L envelope',(grams?c(grams)+' g entered':'Unweighed')+' · '+bags.filter(p=>p.warnings.length).length+' to review')
+   const volume=bags.reduce((n,p)=>n+p.liters,0)
+   const grams=bags.reduce((n,p)=>n+(p.totalGrams??(p.spec.grams||p.fabricGrams||0)*bagCount(p.spec)),0)
+   const count=bags.reduce((n,p)=>n+bagCount(p.spec),0)
+   push('Bags',count+' in layout · '+c(volume)+' L envelope',(grams?c(grams)+' g empty':'Unweighed')+' · '+bags.filter(p=>p.warnings.length).length+' to review')
  }
  const rowsOn=s.mounts.filter(m=>m.spec.enabled&&!m.spec.mockup)
  if(rowsOn.length){

@@ -121,7 +121,7 @@ export function Fixture(){
   {!v.collapsed&&<FixtureControls edit={edit} set={set} tab={tab} show={show}/>}
   <div className="shopspace fixture">
    <div className="shopbar"><WorkReveal/><h2>Fixture layout<span className="sep">/</span><span className="minor">{axes}</span></h2>
-    <div className="grow"/><Button icon={Bookmark} onClick={()=>v.setModal('jigs')}>My fixtures</Button>
+    <div className="grow"/>{!v.doc.design.linkage&&<Button icon={Ruler} onClick={()=>v.go('As built')}>As built</Button>}<Button icon={Bookmark} onClick={()=>v.setModal('jigs')}>My fixtures</Button>
     <Button icon={SlidersHorizontal} onClick={()=>{v.setCollapsed(false);show('cal')}}>{count?count+' corrected':'Scale offsets'}</Button>
     <WorkPrint what={tools?'Tooling':'Fixture'} label={tools?'Tooling PDF':'Setup PDF'}/>
    </div>

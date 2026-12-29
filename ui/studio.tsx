@@ -1,11 +1,13 @@
 import {createContext,useContext,useState,useEffect,useLayoutEffect,useCallback,useMemo,useRef} from 'react'
+import {shortcuts,destinations,panels,keyPress,match} from './workKeys'
+import {lists,presetKey,used} from './partFavorites'
 import {rideScene,named,stored,type RideAction} from './riding'
 import {solveDesign,rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
 import {compact,displayDigits} from './math'
 import {fileKey} from './bench'
-export type Modal='floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'extraTubes'|'accessory'|'bottle'|'derive'|'sag'|'wheel'|'limits'
+export type Modal='shortcuts'|'recover-bends'|'floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'finishPlan'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'extraTubes'|'accessory'|'bottle'|'derive'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={updated?:boolean,mcpPath?:string,hasGuide?:boolean,hasExamples?:boolean,exercises?:string[],collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={tubeProfile?:import('./SectionEditor').TubeOffer,component?:import('./customParts').CustomPart,id:string,window:string,note:string,token:string,doc:Doc}
@@ -46,12 +48,16 @@ export function useStudio(state:Boot,first:Bundle){
  const later=useRef<(()=>void)|null>(null)
  const {doc,s,path}=data,g=doc.design.g,m=s.m,p=s.p
  const dirty=doc!==saved.current
- const layer=prefs.layers
+ const bikeOnly=doc.design.loadout==='bike'
+ const layer=useMemo(()=>bikeOnly?{...prefs.layers,bags:false,bottles:false}:prefs.layers,[prefs.layers,bikeOnly])
  const say=useCallback((text:string,kind:Message['kind']='info')=>{setMessage({text,kind})},[])
  const problem=useCallback((e:unknown)=>say(errorText(e),'error'),[say])
  const pref=useCallback((v:Partial<Prefs>)=>updatePrefs(prev=>({...prev,...v})),[])
  const setShop=useCallback((v:Partial<Shop>)=>updatePrefs(prev=>({...prev,shop:{...prev.shop,...v}})),[])
- const layers=useCallback((v:Partial<Layers>)=>updatePrefs(prev=>({...prev,layers:{...prev.layers,...v}})),[])
+ const layers=useCallback((v:Partial<Layers>)=>{
+   if(bikeOnly&&(v.bottles||v.bags))say('Bike only is active. Choose Empty or Packed in Components → Cargo to show your gear.')
+   updatePrefs(prev=>({...prev,layers:{...prev.layers,...v}}))
+ },[bikeOnly,say])
  const fit=useCallback(()=>reset(n=>n+1),[])
  const set=(now:Bundle)=>{
    if(now.doc!==ref.current.doc) setMessage(m=>m?.kind==='ok'&&m.text.startsWith('Saved ')?undefined:m)
@@ -127,15 +133,23 @@ export function useStudio(state:Boot,first:Bundle){
    const previous=ref.current.doc
    if(expected&&previous!==expected)throw Error('The drawing changed. Check the proposal again before applying it.')
    let next:Doc
-   if(previous.setups?.locked||values.framePart||values.g&&(previous.design.hoods?.length||previous.design.stayJoints?.length)||values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.choices||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||k.toLowerCase().includes('yoke')||['ring','ring2','ring3','stem','stemAngle','stemReach','stemStack'].includes(k))){
+   if(previous.setups?.locked||values.framePart||values.g&&(previous.design.hoods?.length||previous.design.stayJoints?.length)||values.forkBuild!==undefined||values.linkage!==undefined||(previous.design.linkage||previous.design.forkBuild)&&values.g||values.weights||values.loadout||values.choices||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.g&&Object.keys(values.g).some(k=>k.endsWith('Mode')||k==='asymmetric'||k.toLowerCase().includes('yoke')||['ring','ring2','ring3','stem','stemAngle','stemReach','stemStack'].includes(k))){
      next=await rpc<Doc>('update',{doc:previous,patch:values})
    }else{
     const {g,style,...rest}=values
     next={...previous,...rest,design:{...previous.design,g:{...previous.design.g,...g}},style:{...previous.style,...style}}
    }
    if(local)next={...next,drawing:{...next.drawing,...local}}
-   if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.stayJoints||values.reliefs||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.choices)await evaluate(next,record)
+   if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.loadout||values.g||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
+   const applied=values.choices
+   if(applied)updatePrefs(prev=>{
+      let componentLists=lists(prev)
+      for(const [category,id] of Object.entries(applied)){
+        if(id)componentLists=used(componentLists,presetKey(category as keyof typeof applied,id))
+      }
+      return {...prev,componentLists}
+   })
    return true
  }).catch(e=>{setFailure(errorText(e));problem(e);tick(n=>n+1);return false})
  const patch=(...args:Parameters<typeof tryPatch>)=>tryPatch(...args).then(()=>{})
@@ -252,6 +266,7 @@ export function useStudio(state:Boot,first:Bundle){
    }).catch(problem)
  }
  const showModal=(name?:Modal)=>{
+   if(name==='export'&&page==='Tandem'){setModal(undefined);setSub('tandem-output');return}
    if(doc.design.linkage&&name&&['sag','limits','derive','fitStay','slayer','flange','hardwareFit','hardwarePoints','hardwareModels','pairReview','jointFit','slider','reliefs'].includes(name)){go('Suspension');return}
    if(name==='flange'&&doc.design.stayJoints?.some(j=>j.end==='A')){setEnd('A');setModal('hardwareFit');return}
    if(name&&!modal)guard(()=>setModal(name))
@@ -295,13 +310,19 @@ export function useStudio(state:Boot,first:Bundle){
       if(editing||modal)return
       const commands:Record<string,()=>void>={k:()=>showModal('finder'),z:e.shiftKey?redo:undo,y:redo,n:()=>showModal('new'),b:()=>showModal('projects'),o:()=>open(),p:()=>{if(!e.shiftKey&&page==='Frame Bags')setSub('bag-export');else{setSub(e.shiftKey?'Pack':page);showModal('export')}},'0':fit,',':()=>showModal('settings')}
       if(commands[e.key.toLowerCase()]){e.preventDefault();commands[e.key.toLowerCase()]()}
-    }else if(!modal&&!editing){
-      if(e.key==='f')fit()
-      if(e.key==='d')layers({dims:!layer.dims})
-      if(e.key==='g')layers({grid:!layer.grid})
-      if(e.key==='m'){setLoaded(undefined);layers({annotations:true});setTool('length')}
-      if(e.key==='?')showModal('help')
-      if('123456789'.includes(e.key))go((['Design','Stays','Notching','Fixture','Fit','Clearance','Suspension','Cable routing','Fork builder'] as Page[])[Number(e.key)-1])
+    }else if(!modal&&!editing&&!e.defaultPrevented&&!e.repeat&&!e.isComposing&&!e.altKey){
+      if(e.key==='?'){showModal('help');return}
+      const command=match(shortcuts(prefs.shortcuts),keyPress(e))
+      if(!command)return
+      e.preventDefault()
+      if(command in destinations){go(destinations[command as keyof typeof destinations]);return}
+      if(command in panels){inspect(panels[command as keyof typeof panels]);return}
+      if(command==='zoom')fit()
+      if(command==='dims')layers({dims:!layer.dims})
+      if(command==='grid')layers({grid:!layer.grid})
+      if(command==='measure'){setLoaded(undefined);layers({annotations:true});setTool('length')}
+      if(command==='pan')setTool('pan')
+      if(command==='spatial'&&page==='Design'){setTool('select');setView(view==='spatial'?'side':'spatial')}
     }
    }
    const closeWindow=()=>{if(!bagExit.current?.('close'))close()}

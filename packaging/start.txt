@@ -12,7 +12,25 @@ GET STARTED
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
-NEW IN 1.3.2
+NEW IN 1.4.0
+
+Press Ctrl+K for any tool below. See pages 128-137 in Quick start.pdf.
+
+- As built compares actual readings from your jig or measured tubes.
+  Choose As mitered, Front welded or As built. Save readings stores
+  a set on this PC. Save as new bike protects the master drawing.
+- Recover bends checks a partially bent blank with both ends uncut.
+- Inspect in 3D measures surfaces. Cable routing has a 3D travel check.
+- Geometry opens Frame family and Tandem layout. Tandem is a study.
+- Finish has paint bands, fades and printable masks. Check paper scale.
+- Frame Bags has mirrored wraps and spacing. Cargo compares weights
+  and tests a bottle pull. Verify motion and contacts on the bicycle.
+- Settings has theme and shortcut choices. Star frequently used parts.
+
+Keep a copy before using new routing and loadout options. They can
+require drawing format 15. Older readers may refuse those files.
+
+ALSO IN 1.3.2
 
 In Frame Bags, open Attachments and choose Add to. Each new strap
 uses open space on that support. If an earlier layout has stacked

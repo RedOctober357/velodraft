@@ -6,8 +6,9 @@ import {useV} from '../studio'
 import {compact} from '../math'
 import {hasBadge,hasLogo} from '../Decal'
 import {motionScene} from '../linkage/model'
+import {forkCompression} from '../forkParts'
 import {useDrawingPatterns} from '../useHoodPreview'
-import {assembly,viewCamera,type Group,type Show,type Viewpoint} from '../scene/assembly'
+import {assembly,hasMounts,viewCamera,type Group,type Show,type Viewpoint} from '../scene/assembly'
 import {Viewer} from '../scene/Viewer'
 import {useTransfer} from '../scene/Transfer'
 import {bikeGlb} from './bikeGlb'
@@ -30,26 +31,28 @@ export function useBikeAssembly(active:boolean,base:Pattern[]|undefined){
  const [hidden,omit]=useState<Set<string>>(()=>new Set())
  const [art,setArt]=useState(true),[models,place]=useState(view?.reference!==false)
  const [cables,setCables]=useState(view?.cables??v.layer.cables)
+ const [mounts,setMounts]=useState(view?.mounts??v.layer.extras)
  const [bags,setBags]=useState(view?.bags??v.layer.bags!==false)
  const [bottles,setBottles]=useState(view?.bottles??v.layer.bottles!==false)
  const current=scope==='view'?view:undefined
- const graphic=hasLogo(doc.style)||hasBadge(doc.style)||bags&&s.bags.some(p=>p.spec.enabled&&p.spec.finish?.print)
+ const graphic=hasLogo(doc.style)||hasBadge(doc.style)||!!doc.style.wordmark.trim()||!!doc.style.topLabel.trim()||bags&&s.bags.some(p=>p.spec.enabled&&p.spec.finish?.print)
  const decal=useTransfer(doc.style,false,active&&art,'export-')
  const badge=useTransfer(doc.style,true,active&&art,'export-')
+ const top=useTransfer(doc.style,'top',active&&art,'export-')
  const patterns=useDrawingPatterns(v.data,active,{patterns:base})
- const travel=view?.travel??(s.motion&&sim==='bottomOut'?g.travel:s.motion&&sim==='unloaded'?0:g.sag)
+ const travel=view?.travel??forkCompression(g,sim)
  const scene=useMemo(()=>active?motionScene(v.data,sim):v.data,[v.data,sim,active])
  const bagRevision=useBagTextures(scene)
  const model=useMemo(()=>{
-   if(!active||!patterns||decal.pending||badge.pending)return
+   if(!active||!patterns||decal.pending||badge.pending||top.pending)return
    try{
      const opt:Show={group:scope==='view'?'bike':scope,angle:view?.angle??0,travel,crank:view?.crank??g.crankAngle,
-       drive:true,tires:true,spokes:true,active:'',labels:false,...current,reference:models,cables,bottles,bags,bagArt:art,shopDrawings}
-     const result=assembly(scene,patterns,opt,decal.texture,badge.texture,current?.framed,true)
+       drive:true,tires:true,spokes:true,active:'',labels:false,...current,reference:models,cables,mounts,bottles,bags,bagArt:art,shopDrawings}
+     const result=assembly(scene,patterns,opt,decal.texture,badge.texture,current?.framed,true,top.texture)
      if(!result.parts.length)throw Error('Choose a different set of parts.')
      return {...result,opt}
    }catch(err){return {opt:undefined,parts:undefined,invalid:undefined,error:err instanceof Error?err.message:'Check the bike geometry.'}}
- },[active,patterns,scene,bagRevision,art,scope,view,current,models,cables,bottles,bags,shopDrawings,travel,g.crankAngle,decal.texture,badge.texture,decal.pending,badge.pending])
+ },[active,patterns,scene,bagRevision,art,scope,view,current,models,cables,mounts,bottles,bags,shopDrawings,travel,g.crankAngle,decal.texture,badge.texture,top.texture,decal.pending,badge.pending,top.pending])
  const parts=useMemo(()=>model?.parts?.filter(p=>!hidden.has(p.component!))??[],[model,hidden])
  const names=useMemo(()=>Array.from(new Set(model?.parts?.map(p=>p.component!))),[model])
  const groups=useMemo(()=>Array.from(new Set(names.map(group))).sort((a,b)=>order.indexOf(a)-order.indexOf(b)),[names])
@@ -61,14 +64,19 @@ export function useBikeAssembly(active:boolean,base:Pattern[]|undefined){
  })
  const reset=(value:Choice)=>{
    setScope(value);omit(new Set())
-   setBags(value==='view'?view?.bags!==false:true)
-   setCables(view?.cables??v.layer.cables)
-   setBottles(value==='view'?view?.bottles!==false:true)
+   // Start each scope with the effective layers, including Bike only.
+   // Any hidden gear the builder adds in this dialog is export-only.
+   const source=value==='view'?view:undefined
+   setBags(source?.bags??v.layer.bags!==false)
+   setCables(source?.cables??v.layer.cables)
+   setBottles(source?.bottles??v.layer.bottles!==false)
+   setMounts(source?.mounts??v.layer.extras)
  }
  const save=()=>bikeGlb(parts,scene.s.p.bb).bytes
- const source=<>{decal.source}{badge.source}</>
+ const source=<>{decal.source}{badge.source}{top.source}</>
  return {scope,reset,model,parts,names,groups,count,hidden,set,save,source,view,
-   privateDrawing,shopDrawings,permit,bags,setBags,hasBags:s.bags?.some(r=>r.spec.enabled),bottles,setBottles,cargo:s.mounts.some(r=>r.spec.enabled&&r.envelope),art,setArt,graphic,failed:decal.failed||badge.failed,models,place,cables,setCables,
+   mounts,setMounts,hasMounts:!current?.framed&&model?.opt&&hasMounts(scene.s,model.opt.group),
+   privateDrawing,shopDrawings,permit,bags,setBags,hasBags:s.bags?.some(r=>r.spec.enabled),bottles,setBottles,cargo:s.mounts.some(r=>r.spec.enabled&&r.envelope),art,setArt,graphic,failed:decal.failed||badge.failed||top.failed,models,place,cables,setCables,
    custom:!!doc.drawing.models?.length&&!s.motion,susp:s.motion?sim:undefined}
 }
 type Panel=ReturnType<typeof useBikeAssembly>
@@ -101,7 +109,8 @@ export function BikeControls({panel:p}:{panel:Panel}){
    {p.view&&<button className="glbReset" onClick={()=>p.reset('view')}>Reset to current 3D view</button>}
    {p.privateDrawing&&<Switch label="Local dropout contours" value={p.shopDrawings} set={p.permit} sub="Embed shapes from this PC’s drawing library. Leave off for a generic dropout."/>}
    {p.custom&&<Switch label="Placed hardware models" value={p.models} set={p.place} sub="Use your placed models in place of the illustrated parts."/>}
-   {p.graphic&&<Switch label="Decals & headbadge" value={p.art} set={p.setArt} sub="Sample decals and bag prints as surface colors."/>}
+   {p.graphic&&<Switch label="Decals & headbadge" value={p.art} set={p.setArt} sub="Sample decals, lettering and bag prints as surface colors."/>}
+   {p.hasMounts&&!p.mounts&&<Button onClick={()=>p.setMounts(true)}>Include hidden mounts &amp; fittings</Button>}
    {p.hasBags&&opt?.group==='bike'&&!p.bags&&<Button onClick={()=>p.setBags(true)}>Include hidden bags</Button>}
    {p.cargo&&opt?.group==='bike'&&!p.bottles&&<Button onClick={()=>p.setBottles(true)}>Include hidden bottles & cargo</Button>}
    {opt?.group==='bike'&&<Switch label="Cable routing" value={p.cables} set={p.setCables} sub="Visible external runs, with estimated depth."/>}

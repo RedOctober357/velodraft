@@ -1,12 +1,12 @@
 import type {Attachment,Bag,BagPlan} from '../bagModel'
 import type {G} from '../types'
 
-import {available,footprint,intersect,type Band} from './attachmentSpace'
-type Position={at:number,half:number,row:number}
+import {available,footprint,intersect,widest,type Band} from './attachmentSpace'
+type Position={at:number,half:number,row:number,gap:number}
 type Suggestion={at:number|null,warning:string}
 
-function positions(rows:readonly Attachment[]):Position[]{
- return rows.flatMap((a,i)=>a.tube!=='bar'?[]:footprint(a).map(([l,h])=>({at:(l+h)/2,half:(h-l)/2,row:i+1})))
+function positions(rows:readonly Attachment[],gap=0):Position[]{
+ return rows.flatMap((a,i)=>a.tube!=='bar'?[]:footprint(a).map(([l,h])=>({at:(l+h)/2,half:(h-l)/2,row:i+1,gap})))
 }
 
 // Work in signed bar stations (positive toward the rider's right). The
@@ -35,11 +35,12 @@ export function barPlacement(g:G,q:Bag,plan:BagPlan|undefined,rows:readonly Atta
  const limits=bands.map(([a,b]):Band=>[Math.max(a,low),Math.min(b,high)])
  if(!available(limits,[],pending).length)return stop(linked?adjust:'No room for this attachment between the stem and controls. Check the bar dimensions or widen the bag.')
 
- const own=positions(rows)
+ const gap=q.attachmentGap??0
+ const own=positions(rows,gap)
  const taken=others.flatMap(p=>{
    if(!p.spec.enabled||p.spec.kind!=='bar'&&p.spec.kind!=='handlebar')return []
    const groups=p.spec.attachments??[...new Map((p.ties??[]).map(t=>[t.row,t.spec])).values()]
-   return positions(groups)
+   return positions(groups,p.spec.attachmentGap)
  })
  let warning=''
  for(const pos of own){
@@ -49,12 +50,21 @@ export function barPlacement(g:G,q:Bag,plan:BagPlan|undefined,rows:readonly Atta
      if(Math.abs(at)<clamp+half)warning=prefix+'reaches the stem clamp. Move its first position farther from center.'
      else if(Math.abs(at)+half>outer)warning=prefix+'reaches the grip or controls. Move it toward the stem.'
      else if(at-half<low||at+half>high)warning=prefix+'extends past the bag. Move it inside the bag edges.'
-     else if(taken.some(p=>Math.abs(at-p.at)<half+p.half))warning=prefix+'overlaps another attachment. Adjust its first position or spacing.'
+     else if(taken.some(p=>Math.abs(at-p.at)<half+p.half+Math.max(p.gap,gap)-1e-6))warning=prefix+'overlaps another attachment or its minimum gap. Adjust its first position or spacing.'
    }
    taken.push(pos)
  }
  // Choose in midpoint coordinates so mirrored groups retain their pitch.
- const centers=available(limits,taken.map(p=>[p.at-p.half,p.at+p.half]),pending)
+ const blocked=taken.map((p):Band=>{
+   const radius=p.half+Math.max(gap,p.gap)
+   return [p.at-radius,p.at+radius]
+ })
+ if(pending.mirrored){
+   const at=widest(available(limits,blocked,pending,gap))
+   if(at===null)return stop('No matching spaces on both sides of the stem. Try one strap or move another group.')
+   return {at,warning}
+ }
+ const centers=available(limits,blocked,pending,gap)
    .map(([a,b]):Band=>[a+reach,b+reach])
  if(!centers.length)return stop(linked?adjust:count>1?
     'This group won’t fit between the stem and controls. Choose a single wrap or move existing attachments.':

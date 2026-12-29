@@ -17,7 +17,7 @@ export const loadName=(q:Mount)=>q.cargo?(loadTypes.find(([v])=>v===q.load)?.[1]
 export const presetLoad=(value:string):Partial<Mount>=>{
  const load=value as Mount['load']
  const dims=load==='bag'?[100,245,45,8]:load==='keg'?[74,145,15,14]:load==='brad'?[66,160,48,7]:load==='pump'?[28,315,120,8]:load==='pockethv'?[30,145,40.5,8]:[74,215,15,14]
- return {load,width:dims[0],length:dims[1],base:dims[2],lift:dims[3],extract:0,grams:0}
+ return {load,width:dims[0],length:dims[1],base:dims[2],lift:dims[3],extract:0,grams:0,contentsGrams:0}
 }
 export const railRange=(rail?:number)=>rail===2?54:rail===3?118:rail===4?201:0
 export const apparatus=(q:Mount)=>{

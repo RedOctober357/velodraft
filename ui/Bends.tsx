@@ -114,6 +114,7 @@ export function ScheduleTable({schedule:sc,active=0,choose=()=>{},quiet=false}:{
  const n=(val:number)=>fmtU(val,u,digits),extra=extension(sc,u,digits)
  return <div className={'runTable'+(quiet?' small':'')}>
    <div className="runTitle"><h3>Bender sequence</h3><span>{markDescription(sc,u,digits)}</span><div className="grow"/><span className="badge">{u}</span>
+   {rows.length>0&&!v.doc.design.linkage&&['cs','csL','ss','ssL','tt','dt'].includes(sc.id)&&<Button icon={Undo2} kind="subtle" onClick={()=>{v.setSub(sc.id);v.setModal('recover-bends')}}>Recover bends</Button>}
    {rows.length>0&&<Button icon={Box} kind="subtle" onClick={()=>{v.setSub(sc.id+'|'+Math.max(0,row));v.setModal('rehearse')}}>Rehearse bends</Button>}</div>
    {blankAlert(sc)&&<Hint warning>{blankAlert(sc)}</Hint>}
    {extra&&!sc.provisional&&<Hint>Blank extended to cover the tip. <b>{extra} {u}</b> from the joint. Marks start at the blank edge. Add stock for holding and cleanup.</Hint>}

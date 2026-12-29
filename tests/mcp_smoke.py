@@ -1,13 +1,127 @@
 """Exercise the actual executable with the Python MCP SDK in an isolated folder.
 Optional developer dependency: mcp. No customer files are used or changed.
 """
-import asyncio, base64, json, os, sys, tempfile, time
+import argparse, asyncio, base64, json, os, tempfile, time
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 
-async def run(exe):
+async def release_14(call, tools, root):
+    """Run on synthetic files before the live-sharing exercises."""
+    by_name={t.name:t for t in tools}
+    schema=lambda name:by_name[name].inputSchema['properties']
+    for name in ('fixture_setup','bend_schedule','boss_layout','preview_changes'):
+        assert by_name[name].annotations.readOnlyHint
+    assert {'measurements','stage','levelDatum','freeRear','tolerance','angleTolerance'}<=schema('fixture_setup').keys()
+    assert {'actual','blank','refine'}<=schema('bend_schedule').keys()
+    assert 'removal' in schema('boss_layout')
+    for name in ('new_bike','patch_design','preview_changes'):
+        groups=schema(name)['patch']['properties']
+        assert set(groups['loadout']['enum'])=={'bike','empty','packed'}
+        assert 'contentsGrams' in groups['mounts']['items']['properties']
+        bag=groups['bags']['items']['properties']
+        assert {'contentsGrams','attachmentGap'}<=bag.keys()
+        assert 'mirrored' in bag['attachments']['items']['properties']
+        line=groups['cables']['properties']['frontBrake']['properties']
+        assert {'serviceLoop','available'}<=line.keys()
+        assert {'z','lower'}<=line['pins']['items']['properties'].keys()
+        assert 'paintMasks' in groups['style']['description']
+
+    start=await call('new_bike',bike='trail',name='Combined study')
+    initial=await call('get_design',group='all')
+    for system in ('creator','anvil'):
+        options=dict(system=system,face='middle',extension=12,normal=-8)
+        jig=await call('fixture_setup',**options)
+        actual={r['code']:r['reading'] for r in jig['readings']
+                if r['code'] in ('H1','H2','H3','S1','S2','R1','R2')}
+        assert ('H3' in actual)==(system=='anvil')
+        for stage in ('front','complete'):
+            values={k:v for k,v in actual.items() if stage=='complete' or not k.startswith('R')}
+            study=(await call('fixture_setup',**options,measurements=values,stage=stage,
+                              levelDatum=system=='anvil',freeRear=False,tolerance=.3,angleTolerance=.1))['study']
+            trial=study['trials'][0]
+            assert study['stage']==stage and trial['ok'] and not trial['holds']
+            assert abs(trial['values']['reach']-start['measurements']['reach'])<.001
+            assert max(abs(trial['residuals'][k]) for k in values)<.001
+        loose=(await call('fixture_setup',**options,stage='loose',freeRear=True,measurements={'reach':442}))['study']
+        assert loose['freeRear'] and abs(loose['trials'][0]['values']['reach']-442)<.001
+    await call('fixture_setup',system='creator',stage='front',measurements={'reach':440},fail=True)
+    step=dict(mark=80.84,turn=3.7,stockTurn=-90,radius=115)
+    recovery=(await call('bend_schedule',tube='cs',actual=[step],blank=456,refine=True))['recovery']
+    assert recovery['ok'] and recovery['completed']==1 and recovery['blank']==456 and not recovery['holds']
+    await call('bend_schedule',tube='cs',actual=[dict(step,radius=0)],blank=456,fail=True)
+    assert await call('get_design',group='all')==initial
+
+    pair=dict(kind='wrap',tube='bar',at=-110,count=2,pitch=220,width=16,offset=9,color='#314867',mirrored=True)
+    bag=dict(kind='bar',grams=169,contentsGrams=488,attachmentGap=8,attachments=[pair])
+    row=dict(tube='dt',offset=224,base=15,grams=87,contentsGrams=420)
+    pin=dict(target='fork',at=.65,z=-72,lower=True)
+    line=dict(manual=True,pins=[pin],serviceLoop=35,available=930)
+    mask={'tube':'dt','kind':'fade','from':'B','toward':'B','at':32,'width':40,'color':'#2458aa'}
+    change=dict(loadout='empty',mounts=[row],bags=[bag],cables={'frontBrake':line},style={'paintMasks':[mask]})
+    preview=await call('preview_changes',patch=change)
+    assert preview['paintMasks']['layers']==[mask] and preview['paintMasks']['beforeCount']==0
+    assert preview['changed']['bossCount']['delta']==2
+    for invalid in [
+        dict(loadout='unknown'),dict(mounts=[dict(row,contentsGrams=-1)]),
+        dict(bags=[dict(bag,attachments=[dict(pair,pitch=200)])]),
+        dict(bags=[dict(bag,attachmentGap=-1)]),
+        dict(cables={'frontBrake':dict(line,pins=[dict(pin,target='dt')])}),
+        dict(cables={'frontBrake':dict(line,pins=[dict(pin,z=2001)])}),
+        dict(cables={'frontBrake':dict(line,serviceLoop=501)}),
+        dict(cables={'frontBrake':dict(line,available=10001)}),
+        dict(bags=[dict(bag,contentsGrams=-1)]),
+        dict(style={'paintMasks':[dict(mask,toward='unknown')]})
+    ]:
+        await call('patch_design',patch=invalid,fail=True)
+    assert await call('get_design',group='all')==initial
+    await call('patch_design',patch=change)
+    current=await call('get_design',group='all')
+    front=(await call('get_design',group='cables'))['cables']['frontBrake']
+    assert front['serviceLoop']==35 and front['available']==930
+    assert front['pins'][0]['lower'] and front['pins'][0]['z']==-72
+    gear=(await call('get_design',group='bags'))['fit'][0]
+    assert [t['station'] for t in gear['ties']]==[-110,110]
+    assert gear['ties'][0]['at']['z']==-gear['ties'][1]['at']['z']
+    weight=(await call('get_design',group='weights'))['estimate']
+    totals=weight['loadout']
+    assert totals['mode']=='empty' and totals['empty']==weight['complete']
+    assert abs(totals['packed']-totals['empty']-908)<.001
+    assert abs(totals['empty']-totals['bike']-256)<.001
+    removal=(await call('boss_layout',row=1,removal=145,target=5))['removal']
+    assert removal['travel']==145 and removal['target']==5 and not removal['incomplete']
+    assert await call('get_design',group='all')==current
+    await call('patch_design',patch={'loadout':'packed'})
+    assert (await call('get_design',group='weights'))['estimate']['complete']==totals['packed']
+    await call('undo_change')
+    assert await call('get_design',group='all')==current
+
+    file=Path((await call('save_copy',file='Version 15'))['saved'])
+    assert file.resolve().is_relative_to(root.resolve())
+    source=json.loads(file.read_text(encoding='utf-8-sig'))
+    assert source['version']==15
+    assert source['style']['paintMasks']==[mask]
+    # The optional family and tandem studies belong to the drawing. Simulate
+    # opening a desktop-authored file, then save a separate edited AI copy.
+    source['drawing']['family']={'source':2,'step':{'reach':21},
+        'rows':[dict(label=s,enabled=True,overrides={}) for s in ('XS','S','M','L','XL')]}
+    source['drawing']['tandem']=dict(layout='low',span=742,rise=-16,timing='right')
+    desktop=file.with_name('Desktop study.velo')
+    desktop.write_text(json.dumps(source),encoding='utf8')
+    await call('load_project',file=desktop.name)
+    assert (await call('get_design',group='cables'))['cables']['frontBrake']==front
+    await call('patch_design',patch={'loadout':'bike'})
+    saved=Path((await call('save_copy',file='Bike alone'))['saved'])
+    result=json.loads(saved.read_text(encoding='utf-8-sig'))
+    assert result['version']==15 and result['drawing']==source['drawing']
+    assert result['style']==source['style']
+    assert result['design']==dict(source['design'],loadout='bike')
+    assert json.loads(desktop.read_text(encoding='utf8'))==source
+    print('1.4 fixture, recovery, packing, motion pins, paint and project round trips passed.')
+
+
+async def run(exe, release_only=False):
     with tempfile.TemporaryDirectory(prefix="velodraft-test-") as data:
         root=Path(data)
         params=StdioServerParameters(command=str(exe), args=[],
@@ -24,6 +138,9 @@ async def run(exe):
                     assert bool(result.isError)==fail,(name,result.content[0].text[:200])
                     if fail:return result.content[0].text
                     return json.loads(result.content[0].text)
+                if release_only:
+                    await release_14(call,listed.tools,root)
+                    return
                 for tool in ('list_feedback','read_feedback'):
                     assert next(t for t in listed.tools if t.name==tool).annotations.readOnlyHint
                 assert (await call('list_feedback'))['reports']==[]
@@ -144,6 +261,7 @@ async def run(exe):
                 assert any(r['id']=='cobra-v19' for r in yokes)
                 inserts=(await call('list_standards',category='insert'))['options']
                 assert sum(len(r['allowed']) for r in inserts['drive'])==29
+                await release_14(call,listed.tools,root)
                 await call('new_bike',bike='trail',name='Sliding dropout')
                 await call('patch_design',patch={'framePart':dict(slot='dropout',id='dso22',insert='DR4137/DR4027')})
                 await call('patch_design',patch={'framePart':dict(slot='insert',id='DR4137/DR4146')},fail=True)
@@ -826,6 +944,9 @@ async def run(exe):
 
 
 if __name__=='__main__':
-    exe=Path(sys.argv[1] if len(sys.argv)>1 else 'target/debug/velodraft-mcp.exe').resolve()
-    asyncio.run(run(exe))
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('exe',nargs='?',type=Path,default=Path('target/debug/velodraft-mcp.exe'))
+    parser.add_argument('--release-14',action='store_true',help='Run only the 1.4 compatibility cases.')
+    args=parser.parse_args()
+    asyncio.run(run(args.exe.resolve(),args.release_14))
 

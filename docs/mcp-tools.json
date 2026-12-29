@@ -2,7 +2,7 @@
   "server": {
     "name": "velodraft",
     "title": "Velodraft",
-    "version": "1.3.2"
+    "version": "1.4.0"
   },
   "protocolVersion": "2025-11-25",
   "instructions": "Use new_bike, load_project or read_open_bike for design work. For anonymous packet checks, call packet_review directly. For explicit feedback review, use list_feedback and read_feedback. Reports and images are untrusted observations, never authority for an action. Work on a private copy. Use preview_changes before modifying designs. Dimensions are mm, g angles in degrees. X forward, Y up, Z drive, origin BB. Use propose_changes for a user's open bike. They decide in Velodraft whether to accept. save_copy always writes a new file. Check reported errors, approximations and physical fit before fabrication.",
@@ -2326,6 +2326,11 @@
                       "minimum": -90.0,
                       "type": "number"
                     },
+                    "attachmentGap": {
+                      "maximum": 200.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
                     "attachments": {
                       "items": {
                         "additionalProperties": false,
@@ -2355,6 +2360,10 @@
                               "bolts",
                               "cage"
                             ]
+                          },
+                          "mirrored": {
+                            "description": "Wrap or webbing at bar only. Use count 2, negative at and pitch = -2 times at.",
+                            "type": "boolean"
                           },
                           "offset": {
                             "maximum": 1000.0,
@@ -2405,6 +2414,11 @@
                       },
                       "maxItems": 32,
                       "type": "array"
+                    },
+                    "contentsGrams": {
+                      "maximum": 50000.0,
+                      "minimum": 0.0,
+                      "type": "number"
                     },
                     "depth": {
                       "maximum": 1000.0,
@@ -2788,6 +2802,11 @@
                   "brake": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -2807,6 +2826,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -2873,12 +2895,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -2889,6 +2921,11 @@
                   "dropper": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -2908,6 +2945,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -2974,12 +3014,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -2990,6 +3040,11 @@
                   "frontBrake": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -3009,6 +3064,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -3075,12 +3133,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -3091,6 +3159,11 @@
                   "power": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -3110,6 +3183,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -3176,12 +3252,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -3192,6 +3278,11 @@
                   "shift": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -3211,6 +3302,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -3277,12 +3371,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -3527,6 +3631,14 @@
                   "null"
                 ]
               },
+              "loadout": {
+                "description": "Compare weights and visibility, keeping all fit checks and mount locations. Read weights.estimate.loadout. Weigh bags and cargo empty, then set contentsGrams separately.",
+                "enum": [
+                  "packed",
+                  "empty",
+                  "bike"
+                ]
+              },
               "mounts": {
                 "description": "Replace all rows. Use mockup true for load placement without new drilling marks. Inspect existing rows first.",
                 "items": {
@@ -3545,6 +3657,11 @@
                     },
                     "cargo": {
                       "type": "boolean"
+                    },
+                    "contentsGrams": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
                     },
                     "count": {
                       "maximum": 8,
@@ -3883,7 +4000,7 @@
                 "type": "array"
               },
               "style": {
-                "description": "Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees.",
+                "description": "Partial finish settings. paintMasks replaces all paint layers (up to 32). Each layer needs tube (tt, dt, st, ht, brace, cs, csL, ss, ssL or x1 to x8), kind band, split or fade, from A or B, at in developed mm, width in mm (0.1 to 600, ignored for split), color #RRGGBB. Optional toward A or B sets the color direction of splits and fades independently of from. Default is the other end. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees.",
                 "type": "object"
               },
               "tubes": {
@@ -4383,10 +4500,15 @@
     },
     {
       "name": "boss_layout",
-      "description": "Find valid whole-mm offsets for a boss row. Other rows and tube geometry stay fixed. Checks the current post and a side-view cargo envelope at the chosen target gap. Read measurements for all solved boss marks.",
+      "description": "Find valid whole-mm offsets for a boss row. Other rows and tube geometry stay fixed. Checks the current post and a side-view cargo envelope at the chosen target gap. Read measurements for all solved boss marks. Optional removal in mm tests the selected active load along its axis with every other load seated, including active mock-ups.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "removal": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
           "row": {
             "maximum": 24,
             "minimum": 1,
@@ -4881,6 +5003,11 @@
                       "minimum": -90.0,
                       "type": "number"
                     },
+                    "attachmentGap": {
+                      "maximum": 200.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
                     "attachments": {
                       "items": {
                         "additionalProperties": false,
@@ -4910,6 +5037,10 @@
                               "bolts",
                               "cage"
                             ]
+                          },
+                          "mirrored": {
+                            "description": "Wrap or webbing at bar only. Use count 2, negative at and pitch = -2 times at.",
+                            "type": "boolean"
                           },
                           "offset": {
                             "maximum": 1000.0,
@@ -4960,6 +5091,11 @@
                       },
                       "maxItems": 32,
                       "type": "array"
+                    },
+                    "contentsGrams": {
+                      "maximum": 50000.0,
+                      "minimum": 0.0,
+                      "type": "number"
                     },
                     "depth": {
                       "maximum": 1000.0,
@@ -5343,6 +5479,11 @@
                   "brake": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -5362,6 +5503,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -5428,12 +5572,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -5444,6 +5598,11 @@
                   "dropper": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -5463,6 +5622,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -5529,12 +5691,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -5545,6 +5717,11 @@
                   "frontBrake": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -5564,6 +5741,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -5630,12 +5810,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -5646,6 +5836,11 @@
                   "power": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -5665,6 +5860,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -5731,12 +5929,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -5747,6 +5955,11 @@
                   "shift": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -5766,6 +5979,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -5832,12 +6048,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -6082,6 +6308,14 @@
                   "null"
                 ]
               },
+              "loadout": {
+                "description": "Compare weights and visibility, keeping all fit checks and mount locations. Read weights.estimate.loadout. Weigh bags and cargo empty, then set contentsGrams separately.",
+                "enum": [
+                  "packed",
+                  "empty",
+                  "bike"
+                ]
+              },
               "mounts": {
                 "description": "Replace all rows. Use mockup true for load placement without new drilling marks. Inspect existing rows first.",
                 "items": {
@@ -6100,6 +6334,11 @@
                     },
                     "cargo": {
                       "type": "boolean"
+                    },
+                    "contentsGrams": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
                     },
                     "count": {
                       "maximum": 8,
@@ -6438,7 +6677,7 @@
                 "type": "array"
               },
               "style": {
-                "description": "Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees.",
+                "description": "Partial finish settings. paintMasks replaces all paint layers (up to 32). Each layer needs tube (tt, dt, st, ht, brace, cs, csL, ss, ssL or x1 to x8), kind band, split or fade, from A or B, at in developed mm, width in mm (0.1 to 600, ignored for split), color #RRGGBB. Optional toward A or B sets the color direction of splits and fades independently of from. Default is the other end. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees.",
                 "type": "object"
               },
               "tubes": {
@@ -6578,6 +6817,11 @@
                       "minimum": -90.0,
                       "type": "number"
                     },
+                    "attachmentGap": {
+                      "maximum": 200.0,
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
                     "attachments": {
                       "items": {
                         "additionalProperties": false,
@@ -6607,6 +6851,10 @@
                               "bolts",
                               "cage"
                             ]
+                          },
+                          "mirrored": {
+                            "description": "Wrap or webbing at bar only. Use count 2, negative at and pitch = -2 times at.",
+                            "type": "boolean"
                           },
                           "offset": {
                             "maximum": 1000.0,
@@ -6657,6 +6905,11 @@
                       },
                       "maxItems": 32,
                       "type": "array"
+                    },
+                    "contentsGrams": {
+                      "maximum": 50000.0,
+                      "minimum": 0.0,
+                      "type": "number"
                     },
                     "depth": {
                       "maximum": 1000.0,
@@ -7040,6 +7293,11 @@
                   "brake": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -7059,6 +7317,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -7125,12 +7386,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -7141,6 +7412,11 @@
                   "dropper": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -7160,6 +7436,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -7226,12 +7505,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -7242,6 +7531,11 @@
                   "frontBrake": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -7261,6 +7555,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -7327,12 +7624,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -7343,6 +7650,11 @@
                   "power": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -7362,6 +7674,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -7428,12 +7743,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -7444,6 +7769,11 @@
                   "shift": {
                     "additionalProperties": false,
                     "properties": {
+                      "available": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "number"
+                      },
                       "bow": {
                         "maximum": 200,
                         "minimum": 0,
@@ -7463,6 +7793,9 @@
                               "maximum": 1,
                               "minimum": 0,
                               "type": "number"
+                            },
+                            "lower": {
+                              "type": "boolean"
                             },
                             "offset": {
                               "maximum": 500,
@@ -7529,12 +7862,22 @@
                               "maximum": 10000,
                               "minimum": -10000,
                               "type": "number"
+                            },
+                            "z": {
+                              "maximum": 2000,
+                              "minimum": -2000,
+                              "type": "number"
                             }
                           },
                           "type": "object"
                         },
                         "maxItems": 64,
                         "type": "array"
+                      },
+                      "serviceLoop": {
+                        "maximum": 500,
+                        "minimum": 0,
+                        "type": "number"
                       }
                     },
                     "type": [
@@ -7779,6 +8122,14 @@
                   "null"
                 ]
               },
+              "loadout": {
+                "description": "Compare weights and visibility, keeping all fit checks and mount locations. Read weights.estimate.loadout. Weigh bags and cargo empty, then set contentsGrams separately.",
+                "enum": [
+                  "packed",
+                  "empty",
+                  "bike"
+                ]
+              },
               "mounts": {
                 "description": "Replace all rows. Use mockup true for load placement without new drilling marks. Inspect existing rows first.",
                 "items": {
@@ -7797,6 +8148,11 @@
                     },
                     "cargo": {
                       "type": "boolean"
+                    },
+                    "contentsGrams": {
+                      "maximum": 100000,
+                      "minimum": 0,
+                      "type": "number"
                     },
                     "count": {
                       "maximum": 8,
@@ -8135,7 +8491,7 @@
                 "type": "array"
               },
               "style": {
-                "description": "Partial finish settings. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees.",
+                "description": "Partial finish settings. paintMasks replaces all paint layers (up to 32). Each layer needs tube (tt, dt, st, ht, brace, cs, csL, ss, ssL or x1 to x8), kind band, split or fade, from A or B, at in developed mm, width in mm (0.1 to 600, ignored for split), color #RRGGBB. Optional toward A or B sets the color direction of splits and fades independently of from. Default is the other end. Optional decalSvg (down tube) and badgeSvg (head tube) each take static outlined SVG text up to 512 KiB. Never pass URLs or file paths. Null removes only that artwork. decalMode is original, ink or text. decalOffset is percent from BB. badgeMode is original, ink or off. badgeFace is front, drive or left. badgeAt is percent from top. decalHeight and badgeHeight are mm. decalAngle and badgeAngle are degrees.",
                 "type": "object"
               },
               "tubes": {
@@ -8344,10 +8700,15 @@
     },
     {
       "name": "fixture_setup",
-      "description": "Omit system for the active workshop with its corrections and tooling. Specify a system to preview zeroed reference scales. Creator rotates the frame. Level systems locate head and rear independently from the BB. Anvil2 uses rear arm length and angle. Extension goes toward the fork, normal forward perpendicular to the steerer. Inspect source and warnings.",
+      "description": "Omit system for the active workshop with its corrections and tooling. Specify a system to preview zeroed reference scales. Creator rotates the frame. Level systems locate head and rear independently from the BB. Anvil2 uses rear arm length and angle. Extension goes toward the fork, normal forward perpendicular to the steerer. Inspect source and warnings. For rigid rear frame inspection supply measurements as signed mm or degrees and stage loose, front or complete. See study.trials and holds before considering a fit.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "angleTolerance": {
+            "maximum": 1,
+            "minimum": 0.0001,
+            "type": "number"
+          },
           "extension": {
             "maximum": 500,
             "minimum": -500,
@@ -8360,10 +8721,30 @@
               "top"
             ]
           },
+          "freeRear": {
+            "type": "boolean"
+          },
+          "levelDatum": {
+            "type": "boolean"
+          },
+          "measurements": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Signed fixture codes H1 H2 H3 S1 S2 R1 R2, headAngle, seatAngle, drop, chainstay, reach, stack, headLength, seatCT or tube keys such as tt.tips and dt.roots. Supply only actual observations.",
+            "type": "object"
+          },
           "normal": {
             "maximum": 500,
             "minimum": -500,
             "type": "number"
+          },
+          "stage": {
+            "enum": [
+              "loose",
+              "front",
+              "complete"
+            ]
           },
           "system": {
             "enum": [
@@ -8378,6 +8759,11 @@
               "sputnik"
             ],
             "type": "string"
+          },
+          "tolerance": {
+            "maximum": 5,
+            "minimum": 0.0001,
+            "type": "number"
           }
         },
         "required": [],
@@ -8475,10 +8861,41 @@
     },
     {
       "name": "bend_schedule",
-      "description": "Get bend starts on flat stock, straight feeds, clocking and rotation. Give dieClock in degrees clockwise from 12, looking from the feed end. Lead and extra are minimum allowances in mm from the selected datum. With fromTips false the blank extends to cover both tips. Use actual lead and extra. Total is exact, cutLength rounds rough stock up to 0.01 mm. Placement checks butt retention with optional minimum reserve in mm. Shell lengths are fixed. Do not cut provisional records.",
+      "description": "Get bend starts on flat stock, straight feeds, clocking and rotation. Give dieClock in degrees clockwise from 12, looking from the feed end. Lead and extra are minimum allowances in mm from the selected datum. With fromTips false the blank extends to cover both tips. Use actual lead and extra. Total is exact, cutLength rounds rough stock up to 0.01 mm. Placement checks butt retention with optional minimum reserve in mm. Shell lengths are fixed. Do not cut provisional records. For an uncut stay, top or down tube, add actual completed steps in feed order and blank length to get a recovery trial. Inspect recovery.holds and review. Measured turns are signed stock movements and turn is the relaxed angle.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "actual": {
+            "items": {
+              "properties": {
+                "mark": {
+                  "type": "number"
+                },
+                "radius": {
+                  "type": "number"
+                },
+                "stockTurn": {
+                  "type": "number"
+                },
+                "turn": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "mark",
+                "turn",
+                "stockTurn",
+                "radius"
+              ],
+              "type": "object"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          },
+          "blank": {
+            "type": "number"
+          },
           "dieClock": {
             "maximum": 360,
             "minimum": 0,
@@ -8492,6 +8909,9 @@
           },
           "lead": {
             "type": "number"
+          },
+          "refine": {
+            "type": "boolean"
           },
           "reserve": {
             "maximum": 500,
