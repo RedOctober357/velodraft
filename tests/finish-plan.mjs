@@ -85,7 +85,13 @@ try{
  await set('Mask width',20,panel)
  await set('Mask color hex','#112244',panel)
  await drawing.locator('[data-paint="dt"] [data-coat="band"]').waitFor()
+ assert.equal(await drawing.locator('[data-paint="st"] [data-coat="band"]').count(),2)
+ // Reselecting the same datum must never reflect a measured station.
+ await click('A',box('Measure paint from',panel))
+ close((await save()).style.paintMasks[0].at,230)
  await click('B',box('Measure paint from',panel))
+ await click('B',box('Measure paint from',panel))
+ close((await save()).style.paintMasks[0].at,dt.length-230)
  close(Number(await box('Mask center',panel).inputValue()),dt.length-230,.01)
  await click('Split',panel)
  close(Number(await box('Paint break',panel).inputValue()),dt.length-230,.01)
@@ -217,7 +223,7 @@ try{
  await p.keyboard.press('Escape')
  const changed=await call('update',{doc:reopened,patch:{style:{
     stripeType:'none',paintMasks:[{...mark,width:360,at:360},split],
-    badgeSvg:await readFile('packaging/Crest.svg','utf8'),badgeAngle:16,badgeHeight:28
+    badgeSvg:await readFile('packaging/Crest.svg','utf8'),badgeAngle:16,badgeHeight:28,badgeAt:25
  }}})
  memory.launch={doc:changed,path:''}
  await ui.load()
@@ -228,7 +234,18 @@ try{
  assert.ok(tiledPdf.getPageCount()>=7,'Tiled band, split and three graphics')
  assert.match(strFromU8(tiled['Head badge.svg']),/rotate\(16\)/)
  assert.match(strFromU8(tiled['Stations.csv']),/Split/)
- assert.match(strFromU8(tiled['Stations.csv']),/Front/)
+ const schedule=strFromU8(tiled['Stations.csv'])
+ assert.match(schedule,/Front/)
+ const art=schedule.split('\r\n').filter(n=>n.startsWith('"Art",')).map(n=>n.split(','))
+ for(const [name,id,percent] of [['Head badge','ht',75],['Top tube','tt',changed.style.topAt],['Down tube','dt',changed.style.decalOffset]]){
+   const row=art.find(r=>r[1]==='"'+name+'"')
+   assert.equal(row[5][1],id==='ht'?'B':'A')
+   assert.equal(row[6],row[id==='ht'?8:7])
+   close(Number(row[7]),s.tubes[id].length*percent/100,.001)
+   close(Number(row[8]),s.tubes[id].length*(100-percent)/100,.001)
+ }
+ const badge=p.locator('.proofTile').filter({hasText:'Head badge'})
+ assert.match(await badge.textContent(),/A · Lower.*B · Upper/)
  await writeFile(dir+'/tiled.pdf',tiled['Finish plan.pdf'])
  assert.deepEqual(ui.errors,[])
  console.log('Paint stations, dual-datum masks, perimeter checks, layer order, save/reopen, SVG and full-size PDF passed.')

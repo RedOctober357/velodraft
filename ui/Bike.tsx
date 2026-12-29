@@ -28,14 +28,14 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick,trial}:{t:TubeModel,trial
  const skin=fittedSide(preview?{...t,rimA:trial}:t)
  const outline=linePath(skin.outline,true)
  const ink=mode==='print', fade=mark.finish==='fade'&&!mark.paintTubes?.[t.id.replace(/^(cs|ss)L$/,'$1')]&&!ink
- const masked=!ink&&Array.isArray(mark.paintMasks)&&mark.paintMasks.some(m=>m?.tube===t.id)
+ const bands=mode==='bike'&&t.id==='st'&&mark.stripeType!=='none'
+ const masked=bands||!ink&&Array.isArray(mark.paintMasks)&&mark.paintMasks.some(m=>m?.tube===t.id)
  const metallic=t.bends.length===0&&!ink&&mark.surface!=='flat'
  const shades=mark.surface==='gloss'?[-.43,-.2,.05,.5,.02,-.23]:mark.surface==='matte'?[-.16,-.05,.01,.09,.01,-.09]:[-.32,-.1,.015,.2,.025,-.13]
  const logo=t.id==='dt'&&hasLogo(mark),badge=t.id==='ht'&&hasBadge(mark)
  const top=t.id==='tt',emblem=top?mark.topLabel:t.id==='dt'&&!logo?mark.wordmark:''
  const z=t.length*(top?mark.topAt:mark.decalOffset)/100, decal=xy(along(t,z))
  const tilt=angle(sub(xy(along(t,z+1)),xy(along(t,z-1))))+(top?0:mark.decalAngle)
- const stripe=t.length*mark.stripeAt/100,sw=mark.stripeWidth
  const painted=fade?`url(#${id}-fade)`:metallic&&!masked?`url(#${id})`:c
  return <g onClick={onPick?ev=>{ev.stopPropagation();onPick(t.id)}:undefined} className={onPick?'tubeSelectable':undefined} data-part={t.id} data-fitted={(skin.a.length&&!preview?'A':'')+(skin.b.length?'B':'')||undefined}>
   {metallic&&<defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1={l.x} y1={l.y} x2={r.x} y2={r.y}>
@@ -51,20 +51,16 @@ function TubeSurface({t,c,id,mark,selected,mode,onPick,trial}:{t:TubeModel,trial
    </linearGradient></defs>}
   {selected&&<path d={outline} stroke="#3582fb" strokeOpacity=".27" strokeWidth="18" fill="none"/>}
   <path d={outline} strokeLinejoin="round" fill={ink?'white':painted} stroke={selected?'#1764e4':ink?'#38475a':shade(c,-.32)} strokeWidth={selected?3.5:1.5}/>
-  {masked&&<PaintSkin t={t} mark={mark} id={id} outline={outline}/>}
+  {masked&&<PaintSkin t={t} mark={mark} id={id} outline={outline} bands={bands}/>}
   {(fade||masked)&&metallic&&<path d={outline} fill={`url(#${id}-sheen)`}/>}
   {!ink&&!metallic&&<path d={linePath(skin.top)} stroke={shade(c,.28)} strokeWidth={1.6} fill="none"/>}
-  {!ink&&mode==='bike'&&(!!emblem||logo||badge||t.id==='st')&&<>
+  {!ink&&mode==='bike'&&(!!emblem||logo||badge)&&<>
    <defs><clipPath id={id+'-clip'}><path d={outline}/></clipPath></defs>
    <g clipPath={`url(#${id}-clip)`}>
     {badge&&<SideBadge t={t} k={mark} id={id+'-badge'}/>}
     {logo&&<At p={decal} a={tilt}><Logo id={id} style={mark}/></At>}
     {emblem&&<At p={decal} a={tilt}>
      <Wordmark k={mark} top={top}/>
-    </At>}
-    {t.id==='st'&&mark.stripeType!=='none'&&<At p={xy(along(t,stripe))} a={angle(sub(xy(along(t,stripe+1)),xy(along(t,stripe-1))))}>
-     <rect x={-sw/2} y={-height*2} width={sw} height={height*4} fill={mark.stripeColor}/>
-     {mark.stripeType==='double'&&<rect x={sw} y={-height*2} width={sw*.4} height={height*4} fill={mark.stripeColor}/>}
     </At>}
    </g></>}
   {(['A','B'] as const).map(end=>{
@@ -276,6 +272,9 @@ function Extras({scene,axle}:{scene:Scene,axle:V}){
 export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',pick,crank,front:frontOverride,trial}:{scene:Scene,layers:Layers,mode:ViewMode,trial?:PreviewEdges,uid?:string,selected?:string,pick?:(key:string)=>void,crank?:number,front?:V}){
  const {s,doc}=scene,{p}=s,g=doc.design.g,k=doc.style
  const full=mode==='bike',ink=mode==='print'
+ // A layout editor or a one-off export may explicitly include hidden gear.
+ const gear=doc.design.loadout!=='bike'
+ const bags=(full||ink)&&(layers.bags??gear),cargo=full&&(layers.bottles??gear)
  const collar=full&&layers.cockpit?seatCollar(scene):null
  const front=frontOverride||p.front
  const drive=full&&layers.drive&&g.bbPresent
@@ -308,8 +307,8 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    {!s.motion&&g.enableCSBridge&&<Disc data-drawing-part="cbr" p={p.bridgeCS} r={doc.design.tubes.cbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
    {!s.motion&&g.enableSSBridge&&<Disc data-drawing-part="sbr" p={p.bridgeSS} r={doc.design.tubes.sbr.h/2} fill={ink?'white':k.accent} stroke={ink?'#38475a':'none'} w={1.5}/>}
    {layers.extras&&s.routes.map((r,i)=>r.spec.enabled&&<g key={i} data-fitting={i+1}><FittingDrawing p={r} ink={ink}/></g>)}
-   {(full||ink)&&layers.bags!==false&&<BagArtwork scene={scene} ink={ink} cockpit={layers.cockpit}/>}
-   {layers.extras&&s.mounts.map((r,i)=>r.spec.enabled&&<MountDrawing key={i} plan={r} index={i} cargo={full&&layers.bottles!==false} ink={ink}/>)}
+   {bags&&<BagArtwork scene={scene} ink={ink} cockpit={layers.cockpit}/>}
+   {s.mounts.map((r,i)=>r.spec.enabled&&(layers.extras||cargo&&r.envelope)&&<MountDrawing key={i} plan={r} index={i} fittings={layers.extras} cargo={cargo} ink={ink}/>)}
    {g.bbPresent&&<g {...part('bb')}>
     <Disc r={doc.design.tubes.bb.h/2} fill={ink?'#fff':tubePaint(k,'bb')} stroke={ink?line:shade(k.frame,-.34)} w={2.2}/>
     <Disc r={doc.design.tubes.bb.h/2-doc.design.tubes.bb.wall} stroke={ink?line:k.accent} w={2.4}/>

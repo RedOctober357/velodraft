@@ -18,7 +18,7 @@ import {forkCompression} from './forkParts'
 import {limitedContour,trialContour} from './scene/stayHardware'
 import {useDrawingPatterns} from './useHoodPreview'
 import {referenceHood} from './scene/drawingHoods'
-import {assembly,frameMarks,viewCamera,Viewpoint,Group,Show} from './scene/assembly'
+import {assembly,hasMounts,frameMarks,viewCamera,Viewpoint,Group,Show} from './scene/assembly'
 
 const preset:readonly (readonly [Group,string])[]=[['bike','Complete bike'],['rolling','Wheels & frame'],['frame','Bare frame'],['rear','Rear end'],['front','Front end']]
 const orientations:readonly (readonly [Viewpoint,string])[]=[['orbit','Orbit'],['drive','Drive'],['other','Non-drive'],['top','Top'],['back','Rear'],['front','Front']]
@@ -29,7 +29,7 @@ export function Spatial(){
  const v=useV(),{s,doc,g}=v
  const [pose,look]=useState<Viewpoint>('orbit'),[group,choose]=useState<Group>('bike')
  const [reference,showReference]=useState(true)
- const [cables,setCables]=useState(v.layer.cables)
+ const {cables,extras:mounts}=v.layer,bikeOnly=doc.design.loadout==='bike'
  const [tires,tiresOn]=useState(true),[drive,driveOn]=useState(true),[labels,tag]=useState(false),[spokes,lace]=useState(true)
  const [angle,turn]=useState(0),[sag,compress]=useState<number|undefined>(),[crank,rotate]=useState<number|undefined>()
  const [tools,config]=useState(false),[info,explain]=useState(false),[rotated,mark]=useState(false)
@@ -59,7 +59,7 @@ export function Spatial(){
  React.useLayoutEffect(()=>compress(undefined),[v.sim,g.forkType,g.sag,g.travel])
  const travel=clamp(sag??forkCompression(g,v.sim),0,g.travel)
  const bottles=v.layer.bottles!==false,bags=v.layer.bags!==false
- const current=useMemo<Show>(()=>({bags,bottles,reference,group,tires,drive,spokes,cables,labels,angle,travel,crank:crank??g.crankAngle,active}),[bags,bottles,reference,group,tires,drive,spokes,cables,labels,angle,travel,crank,g.crankAngle,active])
+ const current=useMemo<Show>(()=>({bags,bottles,mounts,reference,group,tires,drive,spokes,cables,labels,angle,travel,crank:crank??g.crankAngle,active}),[bags,bottles,mounts,reference,group,tires,drive,spokes,cables,labels,angle,travel,crank,g.crankAngle,active])
  const opt=useDeferredValue(current)
  React.useLayoutEffect(()=>{
    // Selection blue, labels, zoom and the camera stay in the editor.
@@ -116,13 +116,15 @@ export function Spatial(){
    {tools&&<div className="pop spatialPop">
      {!!doc.drawing.models?.length&&!s.motion&&<Switch label="Placed hardware models" value={reference} set={showReference} sub="Visual reference only. Hide to see the modeled interfaces."/>}
      <Switch label="Hub & width labels" value={labels} set={tag}/>
+     {!framed&&hasMounts(s,group)&&<Switch label="Mounts & fittings" value={mounts} set={extras=>v.layers({extras})}/>}
      {group!=='frame'&&<>
       <Switch label="Tires & rims" value={tires} set={tiresOn}/>
       {tires&&<Switch label="Spokes" value={spokes} set={lace}/>}
       <Switch label="Drivetrain & rotors" value={drive} set={driveOn}/>
-      {group==='bike'&&s.bags?.some(b=>b.spec.enabled)&&<Switch label="Bags" value={bags} set={bags=>v.layers({bags})}/>}
-      {group==='bike'&&s.mounts.some(m=>m.spec.enabled&&m.envelope)&&<Switch label="Water bottles" value={bottles} set={bottles=>v.layers({bottles})}/>}
-      {group==='bike'&&<Switch label="Cable routing" value={cables} set={setCables} sub="External spans with 3D pins and service loops. Check motion in Cable routing."/>}
+      {group==='bike'&&s.bags?.some(b=>b.spec.enabled)&&<Switch disabled={bikeOnly} label="Bags" value={bags} set={bags=>v.layers({bags})}/>}
+      {group==='bike'&&s.mounts.some(m=>m.spec.enabled&&m.envelope)&&<Switch disabled={bikeOnly} label="Water bottles" value={bottles} set={bottles=>v.layers({bottles})}/>}
+      {group==='bike'&&<Switch label="Cable routing" value={cables} set={cables=>v.layers({cables})} sub="External spans with 3D pins and service loops. Check motion in Cable routing."/>}
+      {group==='bike'&&bikeOnly&&<small>Bike only · Choose Empty or Packed in Cargo to show bags and bottles.</small>}
      </>}
      <Button onClick={()=>config(false)} kind="primary">Done</Button>
    </div>}

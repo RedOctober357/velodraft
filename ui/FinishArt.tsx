@@ -9,6 +9,7 @@ import {cos,sin,compact} from './math'
 import {Logo,hasBadge,hasLogo} from './Decal'
 import {sectionAt} from './sections'
 import {surfaceCheck,developedPerimeter} from './paintPlan'
+import {endNames} from './stock'
 
 const faces=new Map<Uint8Array,ReturnType<typeof fontkit.create>>()
 function loadFace(bytes:Uint8Array){
@@ -60,7 +61,7 @@ export const Wordmark=React.memo(function Wordmark({k,top}:{k:Style,top:boolean}
 
 export type Graphic={
  id:'dt'|'tt'|'ht',name:string,kind:'Lettering'|'Badge'|'Logo'|'Photo',
- w:number,h:number,angle:number,at:number,face:string,check:string,held:boolean,letters?:Outline
+ w:number,h:number,angle:number,at:number,fromB:number,ends:string[],face:string,check:string,held:boolean,letters?:Outline
 }
 export function finishArt(scene:Scene){
  const {doc,s}=scene,k=doc.style
@@ -83,7 +84,7 @@ export function finishArt(scene:Scene){
     const check=held?(art||letters?'Check size':'Use outlined SVG'):
       surfaceCheck(t,center-along/2,center+along/2)||(across>developedPerimeter(sectionAt(t,center))/2?'Check wrap':'')
     const kind=art?'png' in art?'Photo':badge?'Badge':'Logo':'Lettering'
-    result.push({id,name:badge?'Head badge':top?'Top tube':'Down tube',kind,w,h,at:center,check,held,angle,face,letters})
+    result.push({id,name:badge?'Head badge':top?'Top tube':'Down tube',kind,w,h,at:center,fromB:t.length-center,ends:endNames(scene,id),check,held,angle,face,letters})
  }
  return result
 }

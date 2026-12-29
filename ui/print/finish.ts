@@ -18,7 +18,7 @@ export function finishCsv(rows:FinishRow[],art:Graphic[]){
     columns:['Layer','Tube','Type','Hex','Color toward','From','Center or break (mm)','From A (mm)','From B (mm)','Width (mm)','Height (mm)','Wrap length (mm)','Face','Rotation (deg)','Review'],
     rows:[
       ...rows.map(r=>[r.n,r.name,maskKinds[r.m.kind],r.m.color,r.m.kind==='band'?'':colorEnd(r.m),r.m.from+' · '+r.ends[Number(r.m.from==='B')],r.m.at,r.at,r.at!=null&&r.t?r.t.length-r.at:undefined,r.m.kind==='split'?undefined:r.m.width,'',r.around,'Wrap','',guide(r)]),
-      ...art.map(r=>['Art',r.name,r.kind,'','','A',r.at,r.at,'',r.w,r.h,'',r.face,r.angle,r.check||'Flat art'])
+      ...art.map(r=>['Art',r.name,r.kind,'','',r.id==='ht'?'B · '+r.ends[1]:'A · '+r.ends[0],r.id==='ht'?r.fromB:r.at,r.at,r.fromB,r.w,r.h,'',r.face,r.angle,r.check||'Flat art'])
     ]
  },3)
 }
@@ -62,8 +62,8 @@ function schedule(ctx:PrintCtx,rows:FinishRow[],art:Graphic[]){
     const y2=chunk.length?y+13*(chunk.length+1)+5:y
     let mapAt=y2
     if(i===total-1&&art.length){
-      mapAt=table(q,m,y2,w,[['Artwork',-23],['Face',-15],['Center from A',20],['Flat W × H',21],['Angle',11],['Review',-22]],
-       art.map(r=>[r.name,r.face,station(r.at),r.held?'—':station(r.w)+' × '+station(r.h),compact(r.angle)+'°',r.check||'Flat art']),{warn:art.flatMap((r,i)=>r.check?[i]:[])})
+      mapAt=table(q,m,y2,w,[['Artwork',-18],['Face',-14],['From A',12],['From B',12],['Flat W × H',21],['Angle',10],['Review',-22]],
+       art.map(r=>[r.name,r.face,station(r.at),station(r.fromB),r.held?'—':station(r.w)+' × '+station(r.h),compact(r.angle)+'°',r.check||'Flat art']),{warn:art.flatMap((r,i)=>r.check?[i]:[])})
     }
     swatches(q,ctx,chunk,mapAt+4)
     note(q,{x:m,y:q.h-m-39,w,h:28},'Use the center mark for a band or fade and the paint edge for a split.',[
@@ -134,7 +134,7 @@ function proofPages(ctx:PrintCtx,picture:Picture,start:number,black:boolean){
    raw.line(x+dx*1.5,y,x+dx*5,y,.16,C.muted)
    raw.line(x,y+dy*1.5,x,y+dy*5,.16,C.muted)
  }
- const info=[r.face,station(r.at)+' from A',station(r.w)+' × '+station(r.h)+' mm',compact(r.angle)+'°',black?'Black proof':'Original colors',r.check||'Check fit'].join('   /   ')
+ const info=[r.face,station(r.at)+' from A · '+r.ends[0],station(r.fromB)+' from B · '+r.ends[1],station(r.w)+' × '+station(r.h)+' mm',compact(r.angle)+'°',black?'Black proof':'Original colors',r.check||'Check fit'].join('   /   ')
  const pages=tile(raw,ctx,r.name+' · Flat artwork',info)
  const layers=pages.map((page,i)=>({page:i+start,item:page.items.find((p):p is Drawing=>p.type==='group'&&p.drawing===raw)!}))
  return {pages,layers}
