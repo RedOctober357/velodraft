@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.4.0",
+    "title": "Check the frame on the jig and compare the fit",
+    "changes": [
+      "Open Workshop → As built to compare measured tubes, fixture readings and post-weld angles against your drawing. Review rear axle changes or inspect the finished bike. Save a separate copy.",
+      "Under Bender, use Recover bends on a blank with both ends uncut. Compare the remaining starts, turns, stock and regenerated miters.",
+      "Pick, isolate, section and measure parts in 3D. In Cable routing → 3D travel, move guides and check hose length through steering and suspension.",
+      "Open Geometry → Frame family for a size run, or Tandem layout for a two-rider study. Use Finish → Paint & masking for bands, fades and graphic transfers.",
+      "Mirror straps, set a minimum gap, preview bottle removal and compare bike-only, empty and packed weights.",
+      "Customize shortcuts and appearance in Settings, star frequently used parts and find recent choices. Dropout and yoke lists separate brands from models. Feedback accepts screen details from both lists."
+    ],
+    "print": "Check fixture datums on the jig and test recovered bends on offcuts. Tandem sheets are layout studies. Verify hose motion on the bike and check print scale on paper. Keep a copy before saving new routing and loadout data for version 15 drawings.",
+    "date": "2026-12-29"
+  },
+  {
     "version": "1.3.2",
     "title": "Space bag attachments along the tube",
     "changes": [
