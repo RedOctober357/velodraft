@@ -14,7 +14,7 @@ async def release_14(call, tools, root):
     for name in ('fixture_setup','bend_schedule','boss_layout','preview_changes'):
         assert by_name[name].annotations.readOnlyHint
     assert {'measurements','stage','levelDatum','freeRear','tolerance','angleTolerance'}<=schema('fixture_setup').keys()
-    assert {'actual','blank','refine'}<=schema('bend_schedule').keys()
+    assert {'actual','blank','refine','protected','grip'}<=schema('bend_schedule').keys()
     assert 'removal' in schema('boss_layout')
     for name in ('new_bike','patch_design','preview_changes'):
         groups=schema(name)['patch']['properties']
@@ -51,6 +51,17 @@ async def release_14(call, tools, root):
     recovery=(await call('bend_schedule',tube='cs',actual=[step],blank=456,refine=True))['recovery']
     assert recovery['ok'] and recovery['completed']==1 and recovery['blank']==456 and not recovery['holds']
     await call('bend_schedule',tube='cs',actual=[dict(step,radius=0)],blank=456,fail=True)
+    b_options=dict(tube='cs',reverse=True,fromTips=True,lead=0,extra=25,dieClock=90)
+    b=await call('bend_schedule',**b_options)
+    first={k:b['rows'][0][k] for k in ('turn','mark','radius','stockTurn')}
+    first['mark']+=.31
+    measured=dict(actual=[first],blank=b['cutLength'],refine=True)
+    keep=(await call('bend_schedule',**b_options,**measured,protected='B',grip=10))['recovery']
+    assert keep['ok'] and keep['protected']['end']=='B' and keep['tilt']==0
+    assert keep['protected']['profileDelta']<1e-6 and keep['after']['miss']<1e-6
+    held=(await call('bend_schedule',**b_options,**measured,protected='B'))['recovery']
+    assert not held['ok'] and 'grip' in str(held['holds'])
+    await call('bend_schedule',**b_options,**measured,protected='A',grip=10,fail=True)
     assert await call('get_design',group='all')==initial
 
     pair=dict(kind='wrap',tube='bar',at=-110,count=2,pitch=220,width=16,offset=9,color='#314867',mirrored=True)

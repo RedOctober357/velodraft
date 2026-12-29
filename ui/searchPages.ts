@@ -86,7 +86,7 @@ export function searchPages(v:Studio){
    }
    add('joints','Joints','Stays','Dropout and yoke landing points','stay joints landings dropout drop out yoke chainstay seatstay attachment points',stay('joints'))
    add('bridge','Bridge','Stays','Bridge placement and fit','stay bridge chainstay seatstay mudguard',stay('bridge'),'br')
-   add('bender','Bender','Stays','Feed, bend and rotation','bender feed rotation toob cobra recover bends recovery actual salvage',stay('feed'))
+   add('bender','Bender','Stays','Feed, bend and rotation','bender feed rotation toob cobra recover bends recovery actual salvage protected miter finished tip partially bent blank',stay('feed'))
    add('clearance','Clearance','Workshop','Review frame and wheel gaps','clearances tire chainstay ring gap interference',()=>page('Clearance'),'gap')
  }else{
    for(const [key,title,alias,action] of [

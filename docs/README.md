@@ -13,7 +13,8 @@
 | Jump straight to dropouts, yokes, parts or a tube | [Search pages and tools with Ctrl+K](drawing-studio.md#find-the-familiar-tools) |
 | Report a problem or suggest a change | [Capture, private reports and receipts](feedback.md) · [Share selected feedback with AI](feedback.md#ask-an-ai-to-review-feedback) |
 | Fit cut tubes, check weld movement or save readings | [As built and jig comparison](as-built.md) · [Worked example](as-built.md#try-a-welded-front-triangle) |
-| Retry the remaining bends on a blank | [Recover bends](as-built.md#recover-an-uncut-blank) |
+| Inspect the frame on a table | [Lateral alignment, lean and axle skew](as-built.md#check-frame-alignment) |
+| Retry the remaining bends on a blank | [Recover bends](as-built.md#recover-an-uncut-blank) or [preserve a finished miter](as-built.md#recover-a-blank-with-one-finished-miter) |
 | Inspect a model or follow hoses through travel | [Surface picks and sections](drawing-studio.md#measure-in-the-3d-model) · [3D travel](cable-routing.md#check-steering-and-travel-in-3d) |
 | Develop sizes or fit two riders | [Frame family](size-run.md) · [Tandem layout](tandems.md) |
 | Lay out paint or print decals | [Paint and masking](finish-planner.md) |
@@ -80,7 +81,7 @@
 | Task | In the editor | Through MCP |
 | --- | --- | --- |
 | [Actual measurements](as-built.md) | Compare shop measurements, preserve readings locally, export CSV and PDF or save a trial bike. | `fixture_setup` compares signed measurements. It cannot access the PC’s saved reading sets. |
-| [Bent blanks](as-built.md#recover-an-uncut-blank) | Keep completed bends fixed. Check both uncut tips, dies and the remaining schedule. | Supply `actual` to `bend_schedule`. Check holds and both allowances. |
+| [Bent blanks](as-built.md#recover-an-uncut-blank) | Keep completed bends fixed. Check the tips, dies and the remaining schedule. | Supply `actual` to `bend_schedule`. For one finished miter use `protected` and `grip` with the correct tip reference. |
 | [Frame family](size-run.md) and [tandem](tandems.md) | Save sizing rules and two-rider studies with the master. Export independent size files or tandem reports. | The editor owns both studies. MCP preserves them in saved project copies. |
 | [Finish](finish-planner.md) | Place bands, splits, fades and graphic transfers. | Preview a complete `style.paintMasks` array before replacing the layers. |
 | [Packing](cargo.md) | Compare Bike only, Empty and Packed. Check an extraction path, strap pairs and gaps. | Preview `loadout`, `contentsGrams` and bag attachment settings. |

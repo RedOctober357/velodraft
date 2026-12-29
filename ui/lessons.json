@@ -2459,7 +2459,7 @@
           "Compare the choices",
           "Select Keep head angle. Check both rear scales, the resulting reach and the fit errors. Compare Keep BB drop."
         ],
-        "Save readings keeps a partial set on this PC for the same saved bike and fixture. Save as new bike makes a separate drawing. Verify alignment out of the drawing plane independently."
+        "Save readings keeps a partial set on this PC for the same saved bike and fixture. Save as new bike makes a separate drawing. Use Alignment table to measure physical head and seat lean, twist, rear offset, spacing and axle skew. Enter projected spans. Save dated inspections on this PC."
       ],
       [
         "shopInspection",
@@ -2484,10 +2484,10 @@
         "trialBending",
         "Recover a partly bent blank",
         "Stays  /  Bender  /  Recover bends",
-        "Use a rigid stay with bends and both ends still uncut. Keep the original feed direction and reference edge.",
+        "Choose a bent rigid stay, top tube or down tube. If both ends are uncut, keep the original feed direction and reference edge. For a finished miter, feed from that end with the longest tip as zero.",
         [
           "Measure the stock",
-          "Record the blank length and completed bend count. Enter the actual marks, relaxed angles, turns and radii."
+          "Record the developed blank length and completed bend count. Enter actual marks, relaxed angles, turns and radii. For a finished miter, enter the minimum straight your grip requires on each side of the remaining bends."
         ],
         [
           "Compare the trials",
@@ -2495,7 +2495,7 @@
         ],
         [
           "Check both ends",
-          "Verify the blank is uncut. Review the trial CSV. Save a new bike and regenerate the schedules and both miter sheets."
+          "Confirm the actual end condition and stripe. Review the trial PDF or CSV. Save a new bike and regenerate only the cuts still to make. Never repeat a finished miter."
         ],
         "This search explores a limited set of adjustments. Verify the first stripe, clamping room, die, springback and fit on offcuts before using new settings."
       ],

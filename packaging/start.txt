@@ -55,7 +55,7 @@ Press Ctrl+K for any tool below. See pages 128-137 in Quick start.pdf.
 - As built compares actual readings from your jig or measured tubes.
   Choose As mitered, Front welded or As built. Save readings stores
   a set on this PC. Save as new bike protects the master drawing.
-- Recover bends checks a partially bent blank with both ends uncut.
+- Recover bends checks an uncut blank or protects one finished miter.
 - Inspect in 3D measures surfaces. Cable routing has a 3D travel check.
 - Geometry opens Frame family and Tandem layout. Tandem is a study.
 - Finish has paint bands, fades and printable masks. Check paper scale.
