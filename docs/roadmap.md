@@ -2,9 +2,15 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
+## 1.5.0 Kids’ bikes, yoke clearance and cut changes
+
+[Two kids’ layouts](starters-and-workshop.md#start-a-kids-bike) bring the starter list to 14. Strato yokes use a fixed 38.1 mm reference. [Yoke clearance](starters-and-workshop.md#inspect-yoke-clearance) covers the arms and bridge. [Cut list changes](starters-and-workshop.md#compare-cut-lists) compares both stays, miter ends and jig readings. See [the release review](reviews/1.5.0.md).
+
+Further checks would benefit from measured small-bike fork and hub drawings, physical tire and crank comparisons through travel, and test pieces for the two ends of a revised tube.
+
 ## 1.4.2 Yoke placement
 
-[BB offset](custom-hardware.md#set-the-yoke-bb-offset) now sits next to the model selector. New Strato T47 selections start at +6.35 mm. The [review](reviews/1.4.2.md) covers saved dimensions, edits, prints and the local server. A future measurement study could compare actual shoulder positions on multiple MTB and Gravel parts across shell sizes. Keep the offset editable for builder-specific miters.
+[BB offset](custom-hardware.md#set-the-yoke-bb-offset) now sits next to the model selector. In 1.4.2 new Strato T47 selections started at +6.35 mm. In 1.5.0 that value applies at 50.8 mm OD. The [review](reviews/1.4.2.md) covers saved dimensions, edits, prints and the local server. A future measurement study could compare actual shoulder positions on multiple MTB and Gravel parts across shell sizes. Keep the offset editable for builder-specific miters.
 
 ## 1.4.1 Sidewinder fit
 

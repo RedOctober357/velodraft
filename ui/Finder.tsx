@@ -3,7 +3,7 @@ import {ArrowRight,BookOpen,ChevronRight,FilePlus2,PanelsTopLeft,Search,Wrench,X
 import {useV,Modal,Studio} from './studio'
 import {FileResult,rpc} from './bridge'
 import {Button,IconButton,ModalBox} from './Controls'
-import {Panel,Page} from './types'
+import {library,Panel,Page} from './types'
 import lessons from './lessons.json'
 import {openFeedback} from './feedback/model'
 import {normalizeSearch,pageMatches,searchPages} from './searchPages'
@@ -62,7 +62,7 @@ const aliases:Record<string,string>={
  blank:'minimum length tail allowances short stock rough cut list tip projecting past joint datum',
  kit:'batch 3d print zip STL labels print tracing guide kits all tubes setup packet marking strips',
  raised:'guide raised ID label embossed marks split grip template taper oval placement',
- forks:'fox 32 34 36 38 40 sl podium factory kashima gold rockshox pike zeb sid wren stanchion travel crown',
+ forks:'fork arch reverse arch rear facing front bridge rst f1rst manitou mezzer fox 32 34 36 38 40 sl podium factory kashima gold rockshox pike zeb sid wren stanchion travel crown',
  arms:'crankset boots crank clearance sweep profile Q factor gx xx x0 eagle 70 90',
  drivePicker:'chain shifter chainring drivetrain wireless x0 cage derailleur axs di2 crank set',
  weights:'weight mass grams kg lb scale complete bike build parts component weights tubing pedals paint finish',
@@ -192,6 +192,12 @@ const actions=(v:Studio)=>{
    all.push({key,title,label,desc,category,button,run,alias:aliases[key]??'',extra:row})
  }
  const add=(key:string,title:string,alias:string,label:string,desc:string,run:()=>void,button='Open tool')=>all.push({key,title,category:'More tools',label,alias,desc,run,button})
+ for(const bike of library.bikes){
+   const aliases=bike.id==='balance12'?'12 inch 12in kids ride shotgun dirt hero balance push bike runner strider':
+     bike.id==='charger16'?'16 inch 16in early rider earlyrider charger kids single speed child mountain bike':''
+   add('starter-'+bike.id,bike.title,'new bike starter frame template '+bike.id+' '+bike.note+' '+aliases,
+      'New bike  /  Frame type',bike.designNote||bike.note,()=>dialog('new','starter/'+bike.id))
+ }
  add('versions','What’s new','updates patch notes changelog change log versions release history reprint updates build rc upgrades','Help  /  What’s new','Compare releases since your last build and check which old sheets to replace.',()=>dialog('versions'),'Show changelog')
  add('geo','Change the measurement method','reach stack front center top tube seat angle trail bb height drop horizontal geometry steering','Design  /  Geometry','Choose which measurements drive the drawing. Use the converted values to preserve the frame when switching pairs.',()=>panel('Geometry'))
  if(!v.doc.design.linkage)add('derive','Derive stay bends','derive auto bend calculate stays fit tire gaps crank chainring radius die cobra chainstay seatstay optimizer','Stays  /  Bends','Set target gaps and compare bend plans using your saved dies. Review feed and rotation before applying.',()=>dialog('derive'),'Compare bend plans')
@@ -206,6 +212,8 @@ const actions=(v:Studio)=>{
  add('br','Place a stay bridge','bridge hole seat chain rear tire fender mudguard','Stays  /  Bridge','Choose the stay pair and verify the actual attachment, tire gap and end profiles.',()=>stay('bridge'))
  add('fork-builder','Fork builder','rigid custom fork unicrown steerer crown blades segmented lugged socket cobra jig axle barrel length fork legs rake','Design  /  Fork builder','Lay out a rigid fork, check the tire and print the fork jig and blade drawings.',()=>page('Fork builder'))
  add('cable-editor','Cable routing','brake hoses cable shift wire guides ports line path draw dropper routing','Design  /  Cable routing','Place points on the bike and check the route through travel.',()=>page('Cable routing'))
+ add('cut-changes','Cut list changes','cut changes after edit compare stays tube lengths miter rework bend jig setup before last edit difference','Compare  /  Cut list','See which blanks, ends and jig settings changed after an edit.',()=>dialog('cutChanges'))
+ add('yoke-sweep','Yoke clearance','yoke sweep tire crank chainring bridge sliders motion suspension interference tyre travel','Workshop  /  Clearance','Inspect the tire, chainring and crank gaps at the yoke. Try parts without changing the bike.',()=>dialog('yokeClearance'))
  add('parts','Set up a drivetrain','gear crank 8 bolt cranks chainline chain ring cassette transmission eagle gx x0 xx wireless shift AXS Di2 derailleur cable wired XPLR','Design  /  Components','Choose chainring and crank dimensions, then review ring clearance on the drive side.',()=>{panel('Parts');v.setTopic('Drivetrain')})
  add('cut-preview','Inspect cuts in 3D','mitered mitred joints fishmouth end view both ends 3d connection receiver tube edges show hide isolated assembly','Frame  /  Tubes  /  Inspect cuts in 3D','Choose A or B, turn the cut and show its receiver. A held cut stays square until its geometry is resolved.',()=>{
     panel('Tubes')

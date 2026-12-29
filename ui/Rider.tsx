@@ -42,13 +42,14 @@ function Profile({scene,scale:h}:{scene:Scene,scale:number}){
 function Leg({scene,crank,back=false,scale:h}:{scene:Scene,crank:number,back?:boolean,scale:number}){
  const {g}=scene.doc.design,{p}=scene.s
  const {ankle,knee,pedal}=legAt(scene,crank)
- const foot=vec(-g.ankleAngle),origin=add(pedal,add(mul(foot,-g.shoeLength+g.cleat),vec(90-g.ankleAngle,g.pedalStack)))
+ const pitch=g.bbPresent?-g.ankleAngle:0,foot=vec(pitch)
+ const origin=g.bbPresent?add(pedal,add(mul(foot,-g.shoeLength+g.cleat),vec(90+pitch,g.pedalStack))):off(pedal,-g.ankleFromHeel,0)
  return <g>
   <Bone a={knee} b={ankle} near={43*h} far={29*h} color={back?'#a0aebd':skin} bulge={24*h}/>
   <Bone a={mid(knee,ankle,.64)} b={ankle} near={40*h} far={30*h} color={back?'#49637d':'#557899'}/>
   <Bone a={p.hip} b={knee} near={78*h} far={47*h} color={back?'#758aa1':fabric} bulge={23*h}/>
   <Line a={mid(p.hip,knee,.82)} b={mid(p.hip,knee,.85)} c={back?'#62778d':'#223b55'} w={111*h}/>
-  <At p={origin} a={-g.ankleAngle}>
+  <At p={origin} a={pitch}>
    <g transform={`scale(${g.shoeLength/270} ${h})`}>
     <path d="M-5 45 Q-4 85 34 66 L81 61 Q116 46 163 32 Q251 28 270 11 Q278 -2 254 -2 L12 -2 Q-6 7 -5 45Z" fill={back?'#52667b':boot} stroke="#10243c" strokeWidth={3}/>
     <path d="M5 1 H260" stroke="#d8e2ee" strokeWidth="9" strokeLinecap="round"/>
@@ -99,12 +100,12 @@ export function Rider({scene,crank,u,options:q,back=false}:{scene:Scene,crank:nu
     <Line a={mid(p.shoulder,p.elbow,.81)} b={mid(p.shoulder,p.elbow,.84)} c="#185387" w={86*h}/>
     <Bone a={wrist} b={p.hands} near={25*h} far={31*h} color={boot}/>
    </g>}
-   {q.track&&<>
+   {g.bbPresent&&q.track&&<>
     <Disc r={g.crank} stroke={tone} w={u*1.3} strokeDasharray={`${4*u} ${3*u}`}/>
     <path d={linePath(Array.from({length:90},(_,i)=>legAt(scene,i*4).knee),true)} fill="none" stroke="#eb8a32" strokeWidth={u*1.8}/>
    </>}
-   {q.plumb&&<Line a={pose.knee} b={pt(pose.knee.x,Math.min(pose.pedal.y-48,p.bb.y)-50)} w={u*1.4} c="#dc6e2a" strokeDasharray={`${5*u} ${3*u}`}/>}
-   {q.load&&<g>
+   {g.bbPresent&&q.plumb&&<Line a={pose.knee} b={pt(pose.knee.x,Math.min(pose.pedal.y-48,p.bb.y)-50)} w={u*1.4} c="#dc6e2a" strokeDasharray={`${5*u} ${3*u}`}/>}
+   {g.bbPresent&&q.load&&<g>
     <Line a={p.cg} b={pt(p.cg.x,-m.bbHeight)} c="#885aaf" w={1.5*u} strokeDasharray={`${4*u} ${3*u}`}/>
     <Disc p={p.cg} r={9*u} stroke="#714394" fill="#fff" w={2*u}/>
     <Disc p={p.cg} r={4*u} fill="#714394"/>

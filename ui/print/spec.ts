@@ -9,7 +9,7 @@ import {selectedPart,Family,titles,cogList,gearData,rings} from '../partData'
 import {seatCollar} from '../seatCollar'
 import {weightText} from '../weightData'
 import {controlName} from '../driveParts'
-import {forkFinish} from '../forkParts'
+import {forkFinish,forkArchSide,hasArch} from '../forkParts'
 import {bearingGroups,bdims,partName} from '../linkage/plates'
 import {checks} from '../fitMath'
 import {hardwareLabel,installedPart,nameOf} from '../rearPartsData'
@@ -35,7 +35,7 @@ export function buildSpec(ctx:Scene){
    const plates=s.motion?.rockers||[]
    if(plates.length)push('Rockers',2*plates.length+' plates · '+c(k.rocker)+' mm',plates.map(p=>p.key+' gap '+c(p.gap)+' mm').join('  /  '))
  }
- push('Fork',doc.design.forkBuild?'Custom '+(doc.design.forkBuild.kind==='socket'?'socket crown':doc.design.forkBuild.kind):label('fork','FORK'),`A–C ${fmt(m.forkAC)} · axial ${fmt(m.forkAxial)} · offset ${c(g.rake)} · ${g.forkType==='suspension'?c(g.travel)+' travel / '+c(g.sag)+' sag · '+forkFinish(g):'rigid'}`)
+ push('Fork',doc.design.forkBuild?'Custom '+(doc.design.forkBuild.kind==='socket'?'socket crown':doc.design.forkBuild.kind):label('fork','FORK'),`A–C ${fmt(m.forkAC)} · axial ${fmt(m.forkAxial)} · offset ${c(g.rake)} · ${g.forkType==='suspension'?c(g.travel)+' travel / '+c(g.sag)+' sag · '+forkFinish(g)+(hasArch(g)?' · '+forkArchSide(g)+' arch':' · inverted'):'rigid'}`)
  push('Headset',label('headset','HEADSET',g.headset),`Stacks ${c(g.upperStack)} / ${c(g.lowerStack)} · crown seat Ø${c(g.crownRace)}`)
  push('Stem',label('stem','STEM'),g.stemReach>0?`Reach ${c(m.stemFitReach)} · stack ${c(m.stemFitStack)} · Ø${c(g.stemClamp)} · ${c(g.spacers)} spacers`:`${c(g.stem)} × ${c(g.stemAngle)}° · clamp Ø${c(g.stemClamp)} · ${c(g.spacers)} spacers`)
  push('Handlebar',label('bar','HANDLEBAR',g.barStyle),g.barStyle==='drop'?`Width ${c(g.barWidth)} · reach ${c(g.barReach)} · drop ${c(g.barDrop)}`:`Width ${c(g.barWidth)} · rise ${c(g.barRise)} · ${c(g.barSweep)}° back / ${c(g.barUpsweep)}° up`)
@@ -45,17 +45,20 @@ export function buildSpec(ctx:Scene){
  push('Saddle',label('saddle','SADDLE'),`${c(g.saddleLength)} × ${c(g.saddleWidth)} · depth ${c(g.saddleDepth)} · tilt ${c(g.saddleTilt)}°`)
  if(g.bbPresent){
    push('BB shell',label('shell','',g.bbStandard),`Width ${c(g.bbWidth)} · OD ${c(tubes.bb.h)} · wall ${c(tubes.bb.wall)}`)
-   push('Cranks',label('crank','CRANKS',g.crankMount),`${c(g.crank)} · Q ${c(g.qFactor)} · spindle Ø${c(g.spindle)} · ${c(g.crankBolts)} bolt`)
+   push('Cranks',label('crank','CRANKS',g.crankMount),`${c(g.crank)} · Q ${c(g.qFactor)} · spindle Ø${c(g.spindle)}${g.crankBolts>0?` · ${c(g.crankBolts)} bolt`:''}`)
    push('Rings',g.crankMount,`${rings(g).map(n=>c(n)+'T').join(' / ')} · ${rings(g).length>1?(g.chainlineMid?'mid':'outer'):'line'} ${c(g.chainLine)} · offset ${c(g.ringOffset)}`)
    push('Gearing',label('gearing','SPROCKETS',g.drive),`${g.cassette.split(',').join('–')}`)
-   push('Driver',g.freehub,`${g.derailleur} · pitch ${c(g.chainPitch)}`)
+   push('Driver',g.freehub,`${g.drive==='derailleur'?g.derailleur+' · ':''}Chain pitch ${c(g.chainPitch)}`)
    if(g.drive==='derailleur')push('Shifting',g.mechModel||'Custom',`${controlName(g)} · ${m.shiftFittings||0} active shift fittings${g.shiftControl==='wireless'&&m.shiftFittings?' · review guides':''}`)
-   const features=s.routes.filter(p=>p.spec.enabled)
-   if(features.length)push('Fittings',`${features.length} active`,['boss','guide','port'].map(k=>k+' × '+features.filter(p=>p.spec.kind===k).length).join('   /   '))
    push('Pedals',legacy.PEDALS||'Custom',`Width ${c(g.pedalWidth)} · stack ${c(g.pedalStack)} · ${c(g.pedalHoles)} crank hole${g.pedalHoles===1?'':'s'}`)
  }
- push('Brakes',label('brake','',g.brakes),g.brakes==='disc'?`F ${c(g.frontRotor)} ${g.frontBrakeMount} · R ${c(g.rearRotor)} ${g.rearBrakeMount}`:g.brakes)
- if(g.brakes==='disc')push('Rotor mounts',`F ${g.frontRotorMount} · R ${g.rearRotorMount}`,`Thickness ${c(g.rotorThick)} · lateral offset ${c(g.rotorOffset)}`)
+ if(!g.bbPresent&&g.footrestWidth>0)push('Footrest','Layout only',`W ${c(g.footrestWidth)} × L ${c(g.footrestLength)} × D ${c(g.footrestDepth)} · top ${c(m.bbHeight)} above ground`)
+ const features=s.routes.filter(p=>p.spec.enabled)
+ if(features.length)push('Fittings',`${features.length} active`,['boss','guide','port'].map(k=>k+' × '+features.filter(p=>p.spec.kind===k).length).join('   /   '))
+ const ends=(['front','rear'] as const).filter(end=>g[`${end}Rotor`]>0)
+ const discs=(mount=false)=>ends.map(e=>(e==='front'?'F ':'R ')+(mount?g[`${e}RotorMount`]:c(g[`${e}Rotor`])+' '+g[`${e}BrakeMount`])).join(' · ')
+ push('Brakes',label('brake','',g.brakes),g.brakes==='disc'?discs()||'None fitted':g.brakes)
+ if(g.brakes==='disc'&&ends.length)push('Rotor mounts',discs(true),`Thickness ${c(g.rotorThick)} · lateral offset ${c(g.rotorOffset)}`)
  const yoke=installedPart(doc,'yoke')
  if(g.yoke)push('Yoke',yoke?nameOf(yoke):'Custom',g.yokeSplit?'Independent sides':'Shared layout')
  const bags=(s.bags??[]).filter(p=>p.spec.enabled)
@@ -92,7 +95,7 @@ export function buildSheet(ctx:PrintCtx){
  })
  const udh=g.hanger==='udh'||g.hanger==='full'
  const dims=udh?`Rear OLD ${compact(g.hubWidth)}. Frame only ${compact(m.bareFrameMin)}–${compact(m.bareFrameMax)}. D ${compact(g.nonDriveFace)}. Axle L1 ${compact(m.udhAxleL1)} nominal, L2 ${compact(m.udhAxleL2Min)} minimum.`:`Rear OLD ${compact(g.hubWidth)}. Front OLD ${compact(g.frontHub)}. Verify installed dropout geometry and axle fit.`
- note(q,{x:l,y:at+24,w,h:18.6},udh?'UDH frame reference · confirm manufacturer interfaces':'Assembly checks',[dims,'Verify shell, headset, tire clearance, rotor mounts, chainline and vendor limits against the parts on hand.'])
+ note(q,{x:l,y:at+24,w,h:18.6},udh?'UDH frame reference · confirm manufacturer interfaces':'Assembly checks',[dims,g.bbPresent?'Verify shell, headset, tire clearance, rotor mounts, chainline and vendor limits against the parts on hand.':'Check the headset, tire gaps, brake mounts and saddle height. Verify ground clearance with the actual parts.'])
  foot(q,ctx,`Estimated weight   /   Bare frame  ${weightText(s.weights.frame)}   /   Complete bike  ${weightText(s.weights.complete)}${s.weights.held.length&&!s.weights.weighedFrame?'   /   Provisional':''}`)
  return q
 }

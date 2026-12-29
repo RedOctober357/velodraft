@@ -5,9 +5,9 @@ import {rideScene,named,stored,type RideAction} from './riding'
 import {solveDesign,rpc,errorText,FileResult} from './bridge'
 import {firstPrefs,Doc,Prefs,G,Drawing,Scene,Solution,Patch,Page,Panel,Projection,ViewMode,NumberKey,Shop,Part,GuideOptions,ScheduleOpt,Layers,DimKey,Tube,Style} from './types'
 import {startingFit,FitOptions} from './fitMath'
-import {compact,displayDigits} from './math'
+import {compact,compactU,displayDigits} from './math'
 import {fileKey} from './bench'
-export type Modal='shortcuts'|'recover-bends'|'floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'finishPlan'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'extraTubes'|'accessory'|'bottle'|'derive'|'sag'|'wheel'|'limits'
+export type Modal='cutChanges'|'yokeClearance'|'shortcuts'|'recover-bends'|'floor'|'rides'|'connectAI'|'updates'|'stemFit'|'sections'|'finishPlan'|'lengths'|'traveler'|'costs'|'assemblies'|'measure'|'weigh'|'weights'|'passes'|'pairReview'|'jointFit'|'versions'|'printers'|'rack'|'drivePicker'|'arms'|'forks'|'slayer'|'reliefs'|'routes'|'rails'|'finder'|'new'|'open'|'save'|'export'|'compare'|'name'|'issues'|'settings'|'workshop'|'slider'|'flange'|'hardwareFit'|'hardwarePoints'|'hardwareModels'|'share'|'proposal'|'help'|'close'|'discard'|'dies'|'rehearse'|'jigs'|'projects'|'sources'|'stock'|'components'|'print'|'recovery'|'photo'|'dimensions'|'library'|'clip'|'shop'|'mark'|'fitStay'|'post'|'bars'|'gears'|'mounts'|'extraTubes'|'accessory'|'bottle'|'derive'|'sag'|'wheel'|'limits'
 type Message={text:string,kind:'ok'|'error'|'info'}
 export type Boot={updated?:boolean,mcpPath?:string,hasGuide?:boolean,hasExamples?:boolean,exercises?:string[],collection?:boolean,recent:string[],prefs?:Partial<Prefs>,launch?:FileResult,error?:string,recover?:FileResult[],test?:boolean,diagnostic?:boolean,version:string,aiFolder:string}
 export type Proposal={tubeProfile?:import('./SectionEditor').TubeOffer,component?:import('./customParts').CustomPart,id:string,window:string,note:string,token:string,doc:Doc}
@@ -142,6 +142,13 @@ export function useStudio(state:Boot,first:Bundle){
    if(local)next={...next,drawing:{...next.drawing,...local}}
    if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.loadout||values.g||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
+   const prior=previous.design,now=next.design,g=now.g
+   if(prior.g.yoke&&g.yoke&&!now.linkage&&prior.tubes.bb.h!==now.tubes.bb.h){
+     const read=(n:number)=>compactU(n,prefs.unit,prefs.unit==='mm'?3:4)
+     const f=(n:number)=>(n>0?'+':'')+read(n)
+     const offsets=f(g.yokeOffset)+(g.yokeSplit&&!g.yokeDs&&g.yokeOffset!==g.leftYokeOffset?' / '+f(g.leftYokeOffset):'')
+     say('BB Ø'+read(now.tubes.bb.h)+' '+prefs.unit+' · Yoke F '+offsets+' '+prefs.unit+' · Check the BB fit.')
+   }
    const applied=values.choices
    if(applied)updatePrefs(prev=>{
       let componentLists=lists(prev)
@@ -213,7 +220,7 @@ export function useStudio(state:Boot,first:Bundle){
     if(!file)return
     if(compare){
      const s=await solveDesign(file.doc)
-     setSnapshot({doc:file.doc,s,reference:file.path||file.source});addRecent(file.source||file.path);setGhost(true);setModal('compare')
+     setSnapshot({doc:file.doc,s,reference:file.path||file.source});addRecent(file.source||file.path);setGhost(true);setModal(modal==='cutChanges'?'cutChanges':'compare')
     }else confirm(()=>void load(file).then(()=>{if(check)setModal('issues')}).catch(problem))
    }catch(e){problem(e)}
  }
@@ -338,7 +345,7 @@ export function useStudio(state:Boot,first:Bundle){
  })
  return {state,version,data,doc,g,s,p,m,path,dirty,prefs,pref,setShop,layer,layers,page,go,panel,inspect,topic,setTopic,id,setId,stay,setStay,notch,setNotch,end,setEnd,
  model,setModel,view,setView,assemblyView,bagExit,bagDirty,setBagDirty,finishBags,leaveFor:guard,focus,setFocus,modal,setModal:showModal,message,say,problem,failure,setFailure,busy,setBusy,parts,recent,collapsed,setCollapsed,zoomReset,fit,
- ride,overlay,rideRef,compareRide,savedVersion:saved.current,snapshot,previewSaved:(expected:Doc,saved:Scene,reference:string)=>action(()=>{if(ref.current.doc!==expected)throw Error('The drawing changed. Select the reference again.');setSnapshot({...saved,reference});setGhost(true)}),ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
+ ride,overlay,rideRef,compareRide,savedVersion:saved.current,previousEdit:before.current.at(-1),snapshot,previewSaved:(expected:Doc,saved:Scene,reference:string)=>action(()=>{if(ref.current.doc!==expected)throw Error('The drawing changed. Select the reference again.');setSnapshot({...saved,reference});setGhost(true)}),ghost,setGhost,riding,fitPrefs,playing,play,tool,setTool,angle,setAngle,sharing,share,includeShop,shareShop,proposal,shareKey,removeProposal,sub,setSub,hover,setHover,sim,setSim,probe,setProbe,refPoint,setRefPoint,gapSelection,selectGap,
  draw,undo,redo,canUndo:!!before.current.length,canRedo:!!after.current.length,patch,tryPatch,geo,tube,paint,commit:accept,evaluate:(next:Doc,record=true)=>accept({doc:next},record),pick,load,launch,open,save,installUpdate,dismiss,proceed,close,pin,confirm}
 }
 export type Studio=ReturnType<typeof useStudio>

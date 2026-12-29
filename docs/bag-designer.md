@@ -4,7 +4,7 @@ Press **Ctrl+K**, open **Bag designer practice**, then choose **Frame Bags** bel
 
 For an existing bike, choose **Frame Bags** and pick a drawing tool or a preset. Work in [inches or millimeters](units.md). **Apply bags** commits the layout to this drawing. Save the bike with **Ctrl+S**. **My bags** is a separate reusable library.
 
-[Printable Juniper example in inches · Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.4.2/Juniper-Letter.pdf) · [Millimeters · A4](https://github.com/RedOctober357/velodraft/releases/download/v1.4.2/Juniper-A4.pdf) · [Bag-only maker files](https://github.com/RedOctober357/velodraft/releases/download/v1.4.2/Juniper-maker-kit.zip)
+[Printable Juniper example in inches · Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Juniper-Letter.pdf) · [Millimeters · A4](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Juniper-A4.pdf) · [Bag-only maker files](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Juniper-maker-kit.zip)
 
 Right-click an existing bag on the 2D bike and choose **Edit bag** to go straight to its layout. To leave a changed layout, choose **Apply & continue**, **Keep editing** or **Discard changes**. **Ctrl+S** offers **Apply & save**. **Undo** inside the page works on the bag draft. After applying, one drawing undo restores the previous layout.
 

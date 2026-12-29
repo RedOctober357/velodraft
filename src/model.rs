@@ -2,6 +2,8 @@ use std::collections::BTreeMap;
 use crate::math::*;
 use serde::{Serialize,Deserialize};
 
+fn default_fork_arch()->String { "auto".into() }
+
 #[derive(Debug,Clone,Deserialize,Serialize)]
 pub struct Design {
     // Copied from the hardware choice for standalone solve and export requests.
@@ -21,6 +23,8 @@ pub struct Design {
     #[serde(default,rename="extraTubes",skip_serializing_if="Vec::is_empty")] pub extra_tubes:Vec<crate::extra::Tube>,
     pub tubes:BTreeMap<String,Profile>,
 }
+fn default_footrest_length()->f64{78.}
+fn default_footrest_depth()->f64{12.}
 fn default_saddle_width()->f64{142.}
 fn default_saddle_shape()->String{"trail".into()}
 #[derive(Debug,Clone,Deserialize,Serialize)]
@@ -95,6 +99,7 @@ pub struct Geometry {
     pub crown_race: f64,
     #[serde(default)] pub fork_model: String,
     #[serde(default)] pub fork_trim: String,
+    #[serde(default="default_fork_arch")] pub fork_arch: String,
     #[serde(default)] pub fork_bsd: f64,
     #[serde(default)] pub fork_max_edge: f64,
     pub fork_max_diameter: f64,
@@ -156,6 +161,11 @@ pub struct Geometry {
     pub brace_a: f64,
     pub brace_b: f64,
     pub st_first: bool,
+    /// Optional balance-bike platform envelope, centered on the origin with
+    /// its upper face at Y=0. A shell hides the platform without losing it.
+    #[serde(default)] pub footrest_width:f64,
+    #[serde(default="default_footrest_length")] pub footrest_length:f64,
+    #[serde(default="default_footrest_depth")] pub footrest_depth:f64,
     pub bb_present: bool,
     pub top_present: bool,
     pub down_present: bool,
@@ -169,8 +179,10 @@ pub struct Geometry {
     pub yoke_length: f64,
     pub yoke_width: f64,
     pub yoke_rise: f64,
-    // Length includes F. A pre-machined yoke has F = 0.
+    // Length includes the signed front reference F.
     #[serde(default)] pub yoke_offset:f64,
+    #[serde(default)] pub yoke_follow_bb:bool,
+    #[serde(default)] pub yoke_reference_od:f64,
     #[serde(default)] pub yoke_split:bool,
     // With a registered part, moving a stay must not rotate the shoulder
     // around the bottom bracket. Pitch is positive up toward the axle.
@@ -463,6 +475,7 @@ impl Design{
             ("front",g.front_mode.as_str(),&["front","horizontal","triangle","hands","top","actual","wheelbase","bar","stack"][..]),
             ("rear",&g.rear_mode,&["length","gap","horizontal","axle"]),("BB",&g.bb_mode,&["height","drop","pedal"]),
             ("seat",&g.seat_mode,&["ct","cc"]),("extension",&g.ext_mode,&["edge","center"]),
+            ("fork arch",&g.fork_arch,&["auto","front","rear"]),
             ("fork",&g.fork_mode,&["direct","axial"]),("saddle",&g.saddle_mode,&["xy","polar"])
         ]{
             if !allowed.contains(&v){return Err(format!("Unknown {k} measurement mode."))}
@@ -470,6 +483,9 @@ impl Design{
         if !(0.0..=500.).contains(&g.stem_reach)||!(-500.0..=500.).contains(&g.stem_stack)
             ||g.stem_reach==0.&&g.stem_stack!=0.||g.stem_reach>0.&&(g.stem_angle.abs()>=85.||g.stem<=0.) {
             return Err("Check the stem reach and stack. Enter a positive reach with the stack, or zero both for a conventional stem.".into())
+        }
+        if !(0.0..=500.).contains(&g.footrest_width)||!(1.0..=500.).contains(&g.footrest_length)||!(1.0..=100.).contains(&g.footrest_depth){
+            return Err("Check the footrest dimensions. Set width to zero to omit the platform.".into())
         }
         if g.saddle_limits&&g.saddle_min_slide>g.saddle_max_slide{return Err("Check the marked rail limits.".into())}
         if !(30.0..=500.).contains(&g.saddle_width)||!(0.0..=g.saddle_width).contains(&g.saddle_nose)

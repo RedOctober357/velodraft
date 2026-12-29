@@ -46,7 +46,11 @@ export function checkDrawing(call:(command:string,params:Record<string,unknown>)
          assert.ok(r.spans.every((q,i)=>i===0||dist(q.a,r.spans[i-1].d)<1e-6))
        }
     }
-    assert.equal((normal.match(/data-caliper=/g)||[]).length,g.brakes==='none'?0:2)
+    for(const [end,rotor] of [['front',g.frontRotor],['rear',g.rearRotor]] as const){
+       const fitted=g.brakes==='rim'||g.brakes==='disc'&&rotor>0
+       assert.equal(normal.split('data-caliper="'+end+'"').length-1,fitted?1:0,preset.id+' '+end+' caliper')
+       if(!fitted)assert.ok(!on.includes('data-run="'+(end==='front'?'frontBrake':'brake')+'"'))
+    }
     assert.equal(on.includes('data-run="shift"'),g.drive==='derailleur'&&['wired','mechanical'].includes(g.shiftControl))
     assert.equal(on.includes('data-run="dropper"'),g.postType==='dropper')
  }

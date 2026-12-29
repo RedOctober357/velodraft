@@ -252,7 +252,10 @@ async def run(exe, release_only=False):
                 assert (await call('list_projects'))['files']==[]
                 assert (await call('list_open_bikes'))['windows']==[]
                 await call("read_open_bike",fail=True)
-                await call("describe_inputs")
+                fields=await call("describe_inputs")
+                assert '38.1' in fields['g']['yokeFollowBb']
+                assert 'footrestLength' in fields['g']['footrestWidth']
+                assert 'Manitou' in fields['g']['forkArch']
                 presets=await call('list_standards')
                 print(len(presets['bikes']),"templates",sum(len(rows)for k,rows in presets.items()if k!='bikes'),"presets")
                 dropouts=(await call('list_standards',category='dropout'))['options']
@@ -262,14 +265,34 @@ async def run(exe, release_only=False):
                 inserts=(await call('list_standards',category='insert'))['options']
                 assert sum(len(r['allowed']) for r in inserts['drive'])==29
                 await release_14(call,listed.tools,root)
+                kids=(await call('list_standards',category='bikes'))['options']
+                for bike,bsd,wb in [('balance12',203,612),('charger16',305,778.6)]:
+                    assert any(b['id']==bike for b in kids)
+                    await call('new_bike',bike=bike)
+                    kid=(await call('get_design',group='g'))['g']
+                    assert kid['frontBsd']==kid['rearBsd']==bsd
+                    assert kid['bbPresent']==(bike=='charger16')
+                    assert abs((await call('measurements'))['measurements']['wheelbase']-wb)<.06
+                    if bike=='charger16':
+                        assert kid['forkModel']=='rstF1rst16' and kid['forkArch']=='auto'
+                        assert (kid['forkLength'],kid['stanchion'],kid['travel'])==(325,30,60)
+                        await call('patch_design',patch={'g':{'forkArch':'front'}})
+                        assert (await call('get_design',group='g'))['g']['forkArch']=='front'
+                        assert abs((await call('measurements'))['measurements']['wheelbase']-wb)<.06
+                        await call('patch_design',patch={'g':{'forkArch':'up'}},fail=True)
+                        assert (await call('get_design',group='g'))['g']['forkArch']=='front'
                 await call('new_bike',bike='trail',name='Sliding dropout')
                 await call('patch_design',patch={'framePart':dict(slot='dropout',id='dso22',insert='DR4137/DR4027')})
                 await call('patch_design',patch={'framePart':dict(slot='insert',id='DR4137/DR4146')},fail=True)
                 assert (await call('get_design',group='hardware'))['hardware']['choices']['insert']=='DR4137/DR4027'
                 await call('patch_design',patch={'framePart':dict(slot='insert',id='DR4145/DR4146',keep='frame')})
                 assert (await call('get_design',group='g'))['g']['sliderTravel']==4
-                assert next(y for y in yokes if y['id']=='strato-mtb-t47')['bbOffset']==6.35
+                assert next(y for y in yokes if y['id']=='strato-mtb-t47')['bbReferenceOd']==38.1
                 await call('patch_design',patch={'framePart':dict(slot='yoke',id='strato-mtb-t47')})
+                assert (await call('get_design',group='g'))['g']['yokeOffset']==0.95
+                await call('patch_design',patch={'choices':{'shell':'t4773'}})
+                assert (await call('get_design',group='g'))['g']['yokeOffset']==6.35
+                await call('patch_design',patch={'choices':{'shell':'bsa73'}})
                 for offset in [6.35, 0, -2.5, 6.35]:
                     before_yoke=(await call('get_design',group='g'))['g']
                     offset_patch={'g':{'yokeOffset':offset}}

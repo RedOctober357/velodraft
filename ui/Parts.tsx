@@ -1,7 +1,8 @@
 import React,{useEffect,useState} from 'react'
 import {MoveDown,ChevronRight,ArrowRight,ArrowDownToLine,ArrowUpFromLine,ExternalLink,Ruler,ArrowLeftRight,Table2,ChevronsDownUp,Activity,Check,Scissors,BookMarked,CircleDot,Settings2,ArrowDown,TriangleAlert,SlidersHorizontal} from 'lucide-react'
 import {controls,shiftNote,pairing} from './driveParts'
-import {trimOptions,frontMatch,frontAction} from './forkParts'
+import {SaddleGroundTarget} from './PostFit'
+import {trimOptions,frontMatch,frontAction,hasArch,archOptions} from './forkParts'
 import {FittingControls} from './Routes'
 import {MountControls} from './Mounts'
 import {LoadoutPanel} from './Loadout'
@@ -38,9 +39,10 @@ import {seatStyles,planPath} from './saddleShape'
 export function SaddleControls(){
  const {g,m,geo}=useV()
  return <>
+  {!g.bbPresent&&<SaddleGroundTarget/>}
   <Select value={g.saddleMode} label="Saddle reference" options={[['polar','Height + seat angle'],['xy','Saddle X + Y']]} set={saddleMode=>geo({saddleMode})}/>
   {g.saddleMode==='xy'?<><Num k="saddleX" label="Saddle X"/><Num k="saddleY" label="Saddle Y" min={0}/><Stat label="Seat angle" n={m.seatAngle} u="°"/><Stat label="Height" n={m.saddleHeight}/></>:<>
-  <Num k="saddleHeight" label="BB to saddle" min={0}/><Num k="seatAngle" label="Seat angle" unit="°" min={26} max={114}/>
+  <Num k="saddleHeight" label={g.bbPresent?'BB to saddle':'Datum to saddle'} min={0}/><Num k="seatAngle" label="Seat angle" unit="°" min={26} max={114}/>
   <Stat label="Saddle X" n={m.saddleX}/><Stat label="Saddle Y" n={m.saddleY}/></>}
  </>
 }
@@ -105,7 +107,8 @@ function Seatpost(){
    <Num k="postSetback" label="Setback"/>
   </Section>
   <Section name="Riding height">
-   <Num k="saddleHeight" label="BB to saddle" disabled={g.saddleMode==='xy'} value={m.saddleHeight} min={1}/>
+   {!g.bbPresent&&<SaddleGroundTarget/>}
+   <Num k="saddleHeight" label={g.bbPresent?'BB to saddle':'Datum to saddle'} disabled={g.saddleMode==='xy'} value={m.saddleHeight} min={1}/>
    <RailTarget/>
    <Num k="saddleDepth" label="Saddle depth" min={1}/>
    <NumberBox label="Clamp lip" convert={prefs.unit} v={g.seatCollarLip} min={0} max={Math.min(50,obstruction(g)>0?obstruction(g)-.01:50)} help="Height of the frame clamp above the bare seat tube. Keeps your measured stop fixed." set={seatCollarLip=>geo({seatCollarLip,postClearDepth:g.postClearDepth?obstruction(g)-seatCollarLip:0})}/>
@@ -276,6 +279,7 @@ function Fork(){
    {v.doc.design.forkBuild&&<Hint>Custom {v.doc.design.forkBuild.kind} fork. Selecting a catalog fork replaces the build. Undo restores it.</Hint>}
    <Button icon={SlidersHorizontal} onClick={()=>v.setModal('forks')}>Compare suspension forks</Button>
    <FamilySelect category="fork"/>
+   {hasArch(g)&&<Select label="Fork arch" value={g.forkArch||'auto'} options={archOptions(g)} set={forkArch=>geo({forkArch})}/>}
    {susp&&<Select label="Stanchion finish" value={g.forkTrim||'Black'} set={forkTrim=>geo({forkTrim})} options={trimOptions(g)}/>}
    {!!frontAction(frontMatch(g))&&<Button className="hubQuick" onClick={()=>geo(frontMatch(g))}>Use {frontAction(frontMatch(g))}</Button>}
    <Segment value={g.forkType} options={[['rigid','Rigid'],['suspension','Suspension']]} onChange={forkType=>geo(forkType==='suspension'?{forkType,travel:g.travel||130}:{forkType})}/>
@@ -297,7 +301,7 @@ function Fork(){
    <Hint>{v.s.motion?'Geometry uses full extension. Sag moves the front and rear together. Set shock sag in Suspension.':'Design sag sets the fork length used to solve the frame. Preview positions below keep the frame fixed.'}</Hint>
    <Segment value={v.sim} onChange={v.setSim} label="Suspension preview" options={[['unloaded','Extended'],['sagged','Design'],['bottomOut','Bottom']]}/>
    <Stat label="Head angle" n={m[v.sim+'HeadAngle']} u="°" d={2}/>
-   <Stat label="BB height" n={m[v.sim+'BbHeight']}/>
+   <Stat label={g.bbPresent?"BB height":"Datum height"} n={m[v.sim+'BbHeight']}/>
    <Stat label="Trail" n={m[v.sim+'Trail']}/>
    <Button icon={Activity} onClick={()=>{if(v.s.motion){v.go('Suspension');v.setSub('suspension-curves')}else v.setModal('sag')}}>Compare travel positions</Button>
   </Section>}
@@ -390,6 +394,11 @@ function Shifting(){
 }
 function Drivetrain(){
  const v=useV(),{g,m,geo}=v,multi=g.drive==='derailleur'
+ if(!g.bbPresent)return <Section name="No drivetrain">
+   <Hint>This layout has no bottom bracket. The pedals, cranks and chain are omitted from the bike and parts list.</Hint>
+   <Button onClick={()=>v.inspect('Geometry')}>Frame layout & footrest</Button>
+   <Jump part="Brakes">Brake setup</Jump>
+ </Section>
  const change=(drive:string)=>{
    if(drive==='derailleur'){v.patch({choices:{gearing:'eagle'}});return}
    geo({drive,derailleur:'None',mechModel:'',shiftControl:'none',gearCount:1,bigCog:g.sprocket,smallCog:g.sprocket,chainPitch:drive==='belt'?11:12.7,driveWidth:drive==='belt'?11:6.6,cassette:String(g.sprocket),freehub:drive==='belt'?'Belt':'HG'})
@@ -476,12 +485,15 @@ function Brakes(){
      </>}
    </Section>
    {g.brakes==='disc'&&(['front','rear'] as const).map(side=><Section name={side==='front'?'Front brake':'Rear brake'} key={side}>
+     <Switch label={side==='front'?'Fit front brake':'Fit rear brake'} value={g[`${side}Rotor`]>0} set={on=>geo({[side+'Rotor']:on?(g[`${side}NativeRotor`]||140):0})}/>
+     {g[`${side}Rotor`]>0&&<>
      <Num k={`${side}Rotor`} label="Rotor size" min={1}/>
      <Quick k={`${side}Rotor`} values={[140,160,180,183,200,203,220,223]}/>
      <ListSetting k={`${side}BrakeMount`} label="Caliper mount" options={['Post mount','Flat mount','IS','Direct','Other']}/>
      <Num k={`${side}NativeRotor`} label="Native rotor" min={0}/>
      <Stat label="Radial change" n={m[side+'RotorRise']} warn={m[side+'RotorRise']<0}/>
      <Select label="Rotor mount" value={g[`${side}RotorMount`]} options={['6-bolt','Center Lock','4-bolt']} set={n=>geo({[side+'RotorMount']:n,[side+'RotorBolts']:n==='6-bolt'?6:n==='4-bolt'?4:0})}/>
+     </>}
      {side==='front'?<><PartWarnings areas={['fork']}/><Jump part="Fork">Review fork limits</Jump></>:<Jump part="Dropouts">Rear interface</Jump>}
    </Section>)}
  </>

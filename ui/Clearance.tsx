@@ -19,6 +19,7 @@ function EnvelopeControls({active:q}:{active:Contact}){
    <WorkHeader title="Clearance"/>
    <div className="pinControls">
      <Num k="minGap" label="Target gap" min={0} max={99}/>
+     {g.bbPresent&&<Button icon={ScanLine} kind="subtle" onClick={()=>v.setModal('yokeClearance')}>Yoke clearance</Button>}
      <Segment value={key} options={names} onChange={input} label="Clearance inputs"/>
    </div>
    <div className="scroll" key={key}>

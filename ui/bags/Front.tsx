@@ -3,7 +3,7 @@ import type {Scene,V} from '../types'
 import {clamp,cos,linePath,mid,off,pt,rot,sin,sub} from '../math'
 import {bagTitle} from '../bagModel'
 import {BagFace,BagRollFront} from '../BagArtwork'
-import {forkLeg} from '../forkParts'
+import {forkLeg,forkBridge,forkArchSide} from '../forkParts'
 
 export function frontLevels(scene:Scene){
  const {g}=scene.doc.design,{p}=scene.s
@@ -50,7 +50,7 @@ function FrontFork({scene,scale}:{scene:Scene,scale:number}){
           {band(x,leg.inverse?height(leg.crown):height(leg.wiper),leg.inverse?height(leg.wiper):axle,leg.r*2,'#687e93')}
           {band(x,height(leg.wiper-6),height(leg.wiper+5),leg.r*2+3,'#35465b')}
        </g>)}
-       {!leg.inverse&&<path d={'M'+(-hub)+' '+(tire-17)+' Q0 '+(tire+62)+' '+hub+' '+(tire-17)} stroke="#506679" strokeWidth={15}/>}
+       {!leg.inverse&&<path data-fork-arch={forkArchSide(g)} d={linePath(forkBridge(g,m.forkAxial-travel).map(a=>pt(-a.z,height(a.x)+(a.y-leg.line)*cos(g.headAngle))))} stroke="#506679" strokeWidth={18} fill="none"/>}
      </>:<path d={'M'+(-hub)+' '+axle+'V'+(crown-50)+' Q'+(-hub)+' '+crown+' 0 '+crown+' T'+hub+' '+(crown-50)+' V'+axle} stroke="#496177" strokeWidth={23}/>}
    </g>
    {bump>tire+.5&&<g data-bag-compression="" stroke="#8e623f" strokeDasharray="5 4">

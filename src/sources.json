@@ -1,4 +1,14 @@
 {
+  "rst16": {
+    "title": "RST · F1RST 16",
+    "url": "https://rstsuspension.com/products/f1rst-2/",
+    "note": "The 16-inch columns list 50 and 60 mm travel, 315 and 325 mm fork heights, 38 mm offset, 30 mm stanchions, 16 × 2.2 tires and a 140–160 mm post mount. These presets use the 15 × 100 axle option and a rear arch. Check the OEM variant, tire and actual crown clearance."
+  },
+  "mezzer29": {
+    "title": "Manitou · Mezzer Expert 29",
+    "url": "https://eu.hayesbicycle.com/products/mezzer-expert-29",
+    "note": "Reverse arch, 37 mm stanchions, 44 or 51 mm offset and 140–180 mm travel. Axle to crown ranges from 554 to 594 mm. The 74 mm tire width assumes no fender. With a fender the limit is 69 mm. Confirm the exact model, sag, crown and tire clearances."
+  },
   "dso22": {
     "title": "Strato Cycles · DSO-22",
     "url": "https://stratocycles.com/products/strato-dso-22-dropouts",

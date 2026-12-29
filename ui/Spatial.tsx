@@ -120,7 +120,7 @@ export function Spatial(){
      {group!=='frame'&&<>
       <Switch label="Tires & rims" value={tires} set={tiresOn}/>
       {tires&&<Switch label="Spokes" value={spokes} set={lace}/>}
-      <Switch label="Drivetrain & rotors" value={drive} set={driveOn}/>
+      <Switch label={g.bbPresent?'Drivetrain & rotors':'Brake rotors'} value={drive} set={driveOn}/>
       {group==='bike'&&s.bags?.some(b=>b.spec.enabled)&&<Switch disabled={bikeOnly} label="Bags" value={bags} set={bags=>v.layers({bags})}/>}
       {group==='bike'&&s.mounts.some(m=>m.spec.enabled&&m.envelope)&&<Switch disabled={bikeOnly} label="Water bottles" value={bottles} set={bottles=>v.layers({bottles})}/>}
       {group==='bike'&&<Switch label="Cable routing" value={cables} set={cables=>v.layers({cables})} sub="External spans with 3D pins and service loops. Check motion in Cable routing."/>}
@@ -133,14 +133,14 @@ export function Spatial(){
    {hasFront&&<label>Steer <input type="range" aria-label="Preview steering" value={angle} onChange={e=>turn(+e.target.value)} min="-90" max="90"/><b>{Math.abs(angle)}° {angle===0?'':angle>0?'R':'L'}</b></label>}
    {v.s.motion&&<label>Rear suspension <select aria-label="Rear position" value={v.sim} onChange={e=>{compress(undefined);v.setSim(e.target.value as typeof v.sim)}}><option value="unloaded">Extended</option><option value="sagged">At sag</option><option value="bottomOut">Bottom-out</option></select></label>}
    {hasFront&&g.forkType==='suspension'&&<label>Fork compression <input type="range" aria-label="Preview fork compression" value={travel} onChange={e=>compress(+e.target.value)} min={0} max={g.travel} step="any"/><b>{compactU(travel,v.prefs.unit,v.prefs.digits)} {v.prefs.unit}</b></label>}
-   {hasRear&&drive&&<label>Crank <input type="range" aria-label="Preview crank" min={0} max={359} value={((crank??g.crankAngle)%360+360)%360} onChange={e=>rotate(+e.target.value)}/><b>{compact(((crank??g.crankAngle)%360+360)%360)}°</b></label>}
+   {hasRear&&drive&&g.bbPresent&&<label>Crank <input type="range" aria-label="Preview crank" min={0} max={359} value={((crank??g.crankAngle)%360+360)%360} onChange={e=>rotate(+e.target.value)}/><b>{compact(((crank??g.crankAngle)%360+360)%360)}°</b></label>}
    <IconButton title="Reset component positions" icon={RotateCcw} onClick={reset}/>
   </div>}
   <div className="spatialDesc"><button onClick={()=>explain(!info)}><CircleHelp size={15}/>View assumptions <ChevronDown size={13}/></button>
     <span>{group==='frame'?'Tube centerlines, profiles and notches':'Preview only · component positions reset on exit'}</span>
     <span className="grow"/><button onClick={()=>v.go('Clearance')}>Check clearance <ChevronRight size={15}/></button>
   </div>
-  {info&&<div className="spatialAbout">The frame uses solved dimensions and available notch outlines. Plug tips, socket bores and hood sectors use the hardware settings. Isolate a stay and show the receiver for a cutaway. {texture?'The SVG follows the drive side of the down tube. Check actual wrap and position on the tube. ':''}{doc.design.forkBuild?'The fork blades follow the solved bends. Dropouts, yokes, crown hardware,':'Dropouts, yokes, fork legs,'} grips, saddle, hub bodies, cassette, chain path and cranks are schematic. Fully supported draft hood cuts are shown for preview only. Other held cuts remain square. Movements hold the frame fixed. Check rear travel in Suspension or hardtail gaps in Clearance before making parts.</div>}
+  {info&&<div className="spatialAbout">The frame uses solved dimensions and available notch outlines. Plug tips, socket bores and hood sectors use the hardware settings. Isolate a stay and show the receiver for a cutaway. {texture?'The SVG follows the drive side of the down tube. Check actual wrap and position on the tube. ':''}{doc.design.forkBuild?'The fork blades follow the solved bends. Dropouts, yokes, crown hardware,':'Dropouts, yokes, fork legs,'} grips, saddle and hub bodies are schematic. {g.bbPresent?'The cassette, chain path and cranks are approximate. ':g.footrestWidth>0?'The footrest shows the available envelope. Check the actual supports and tube ends. ':''} Fully supported draft hood cuts are shown for preview only. Other held cuts remain square. Movements hold the frame fixed. Check rear travel in Suspension or hardtail gaps in Clearance before making parts.</div>}
  </div>
 }
 

@@ -14,6 +14,7 @@ import {pdfFile} from './print/pdf'
 import {recentPackets} from './packetHistory'
 import {nextRevision,revisionData,Comparison,Difference,sections,changesCSV,sheetChanges,Impact,display,changeText,sheetReason,sheetRange,rowName} from './revisions'
 import './revision.css'
+import {CutChanges} from './CutChanges'
 
 import {packetMotion} from './linkage/useReport'
 export async function shopBatch(scene:Scene,prefs:Prefs):Promise<Batch>{
@@ -26,8 +27,8 @@ export async function shopBatch(scene:Scene,prefs:Prefs):Promise<Batch>{
 }
 
 type Pair={a:Scene,b:Scene,proposal:boolean}
-type Props=Pair&{reference?:string,warning:React.ReactNode,children:React.ReactNode,changes:number,inputs:React.ReactNode}
-function Side({a,b,proposal,reference,warning,info,showFlags}:Omit<Props,'children'|'changes'|'inputs'>&{info?:Comparison,showFlags:()=>void}){
+type Props=Pair&{cuts?:boolean,last?:boolean,baseline?:React.ReactNode,reference?:string,warning:React.ReactNode,children:React.ReactNode,changes:number,inputs:React.ReactNode}
+function Side({a,b,proposal,last,baseline,reference,warning,info,showFlags}:Omit<Props,'children'|'changes'|'inputs'>&{info?:Comparison,showFlags:()=>void}){
  const v=useV()
  const [mode,set]=useState('lines')
  const same=a.doc.revision===b.doc.revision&&a.doc.name===b.doc.name
@@ -38,6 +39,7 @@ function Side({a,b,proposal,reference,warning,info,showFlags}:Omit<Props,'childr
  </div>
  return <div className="compareLeft">
    {warning}
+   {baseline}
    <Segment label="Drawing mode" value={mode} options={[['lines','BB overlay'],['side','Full bikes']]} onChange={set}/>
    {mode==='lines'?<div className="overlayBox">
      {label(a,true)}{label(b,false)}
@@ -49,10 +51,10 @@ function Side({a,b,proposal,reference,warning,info,showFlags}:Omit<Props,'childr
     </div>}
    {!proposal&&<div className="revisionOrigin" title={reference}>
      <small>{reference?reference.split(/[\\/]/).at(-1):'Captured in this session'}</small>
-     {next&&!!info?.rows.length&&<div className="revisionSame"><small>Same revision label</small>
+     {!last&&next&&!!info?.rows.length&&<div className="revisionSame"><small>Same revision label</small>
        <Button title="Change the label in the editor. Save when ready." onClick={()=>v.patch({revision:next},true,b.doc)}>Set current to {next}</Button>
      </div>}
-     <Switch label="Overlay reference in editor" value={v.ghost} set={v.setGhost}/>
+     {!last&&<Switch label="Overlay reference in editor" value={v.ghost} set={v.setGhost}/>}
    </div>}
    {info&&<>
     <div className="revisionNumbers">
@@ -104,10 +106,10 @@ function SheetList({impact,proposal}:{impact:Impact,proposal:boolean}){
     </tbody></table>}
  </div>
 }
-type View='Workshop'|'Solved'|'Inputs'|'Sheets'
-export function RevisionView({a,b,proposal,warning,reference,changes,children,inputs}:Props){
+type View='Workshop'|'Cuts'|'Solved'|'Inputs'|'Sheets'
+export function RevisionView({a,b,proposal,last,baseline,cuts,warning,reference,changes,children,inputs}:Props){
  const v=useV(),{prefs,gapSelection}=v
- const [mode,set]=useState<View>('Workshop'),[area,filter]=useState('All'),[id,tube]=useState(''),[flags,flag]=useState(false)
+ const [mode,set]=useState<View>(cuts?'Cuts':'Workshop'),[area,filter]=useState('All'),[id,tube]=useState(''),[flags,flag]=useState(false)
  const [busy,doing]=useState(''),[message,warn]=useState('')
  const [checking,include]=useState(true)
  const base=useMemo(()=>({a,b,prefs,gapSelection}),[a,b,prefs,gapSelection])
@@ -158,20 +160,20 @@ export function RevisionView({a,b,proposal,warning,reference,changes,children,in
  }
  const showFlags=()=>{set('Workshop');filter('All');tube('');flag(true)}
  return <div className="compareGrid revisions">
-  <Side {...{a,b,proposal,reference,warning,info,showFlags}}/>
+  <Side {...{a,b,proposal,reference,last,baseline,warning,info,showFlags}}/>
   <div className="compareRight">
-   <Segment label="Compare by" value={mode} options={[['Workshop','Workshop'],['Solved','Measurements'],['Inputs','Inputs ('+changes+')'],['Sheets','Sheets']]} onChange={set}/>
+   <Segment label="Compare by" value={mode} options={[['Workshop','Workshop'],['Cuts','Cut list'],['Solved','Measurements'],['Inputs','Inputs ('+changes+')'],['Sheets','Sheets']]} onChange={set}/>
    {info&&mode==='Workshop'&&<div className="revisionBar">
      <Select aria="Workshop area" value={area} options={[['All','All changes'],...sections.filter(s=>rows.some(r=>r.area===s))]} set={a=>{filter(a);tube('')}}/>
      <Select aria="Filter by tube" value={id} options={[['','All tubes'],...ids.map(k=>[k,shopName(k)] as const)]} set={tube} disabled={!ids.length}/>
      <Switch label="Flagged" value={flags} set={flag}/>
      <small>{shown.length} / {rows.length}</small>
    </div>}
-   <div className="revisionScroll" ref={scroll}>
+   {info&&mode==='Cuts'?<CutChanges info={info} proposal={proposal} inspect={member=>{filter('All');tube(member);flag(false);set('Workshop')}}/>:<div className="revisionScroll" ref={scroll}>
      {mode==='Solved'?children:mode==='Inputs'?inputs:current?.error?<Hint warning>{current.error}</Hint>:!info?<p>Checking both workshop setups…</p>:
        mode==='Sheets'?(sheets?.error?<Hint warning>{sheets.error} Change the packet selection in Export or leave the estimate out of your report.</Hint>:sheets?.impact?<SheetList impact={sheets.impact} proposal={proposal}/>:<p>Comparing the artwork of each workshop sheet…</p>):
        <Values rows={shown} proposal={proposal} info={info}/>}
-   </div>
+   </div>}
    {info&&(mode==='Workshop'||mode==='Sheets')&&<div className="revisionExports">
     {message&&<Hint warning>{message}</Hint>}
     <div className="revisionBar">{mode==='Workshop'?<Switch label="Include sheet estimate" value={checking} set={include}/>:<small>Includes {shown.length} workshop changes</small>}

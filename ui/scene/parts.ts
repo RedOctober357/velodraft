@@ -2,7 +2,7 @@ import {brakeDepth,caliper,gripMount,hoodMount} from '../cables/anchors'
 import {deck} from '../saddleShape'
 import {seatCollar} from '../seatCollar'
 import {stemShape} from '../stemShape'
-import {forkLeg} from '../forkParts'
+import {forkLeg,forkBridge} from '../forkParts'
 import {tensionParts,armStyle,armPaint} from '../driveParts'
 import {transmission} from '../chain'
 import {Scene,V} from '../types'
@@ -353,7 +353,7 @@ export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
  shell.cylinder(move(p.crown),move(p.steerTop),g.steerer/2,k.silver)
  const susp=g.forkType==='suspension',l=m.forkAxial-travel
  const offset=pt(sin(g.headAngle),cos(g.headAngle))
- const {inverse,reverse,dual,gold,silver,line,crown,wiper:t,r,u}=forkLeg(g,l)
+ const {inverse,stepCast,dual,gold,silver,line,crown,wiper:t,r,u}=forkLeg(g,l)
  const at=(x:number,y:number,z:number)=>move(off(axis(axis(p.crown,tangent,-x),offset,y),0,0,z))
  const stack=m.headLength+g.upperStack+g.lowerStack
  const finish=gold?'#d79b3c':silver?'#aab4be':'#38404b'
@@ -385,11 +385,11 @@ export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
      shell.cylinder(atLeg(l-220,u+1),atLeg(l-12,u+1),8,cap,18)
      band(l-28,l+10,r,lug)
    }else{
-     shell.cylinder(atLeg(t),atLeg(l+9),r,k.fork,32,reverse?r-6:r-1.2)
+     shell.cylinder(atLeg(t),atLeg(l+9),r,k.fork,32,stepCast?r-6:r-1.2)
      band(t-6,t+3,r+.7,cap)
      band(t+3,t+16,r+1,k.fork)
      band(l+9,l+29,9,cap)
-     for(let i=0;i<3;i++)band(t+78+i*8,t+82+i*8,r+.3,reverse?'#414c55':gold?'#513625':k.ink)
+     for(let i=0;i<3;i++)band(t+78+i*8,t+82+i*8,r+.3,stepCast?'#414c55':gold?'#513625':k.ink)
    }
    pipe(shell,[[atLeg(l-24),u-2],[atLeg(l-4),u],[leg,14]],lug,20)
   }else{
@@ -400,13 +400,7 @@ export function fork(shell:Shell,scene:Scene,travel:number,angle:number){
  }
  if(susp&&!inverse){
    shell.part('Fork / Arch')
-   const arch:Joint[]=[]
-   const center=l-Math.max(g.frontDia/2+20,g.forkMaxDiameter/2+12)
-   for(let i=0;i<=18;i++){
-     const a=180*i/18,z=half*cos(a),rise=sin(a)
-     const x=t+19+(center-t-19)*rise
-     arch.push([at(x,line+(reverse?-1:1)*rise*(r+31),z),9.6+3*Math.abs(cos(a))])
-   }
+   const arch:Joint[]=forkBridge(g,l).map(p=>[at(p.x,p.y,p.z),p.radius])
    pipe(shell,arch,k.fork,16)
  }
  shell.part('Cockpit / Headset')
@@ -516,12 +510,12 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
     const at=(x:number,y:number,w:number)=>move(mount.at(x,y,w))
     shell.cylinder(at(0,0,0),at(0,0,7),16,color.dark,20)
     for(let i=0;i<7;i++)shell.cylinder(at(0,0,12+6*i),at(0,0,12.7+6*i),15.5,color.band,22)
-    if(g.brakes!=='none'){
+    if(g.brakes==='rim'||g.brakes==='disc'&&(sign>0?g.rearRotor:g.frontRotor)>0){
        shell.cylinder(at(0,0,-14),at(0,0,-3),14,color.dark,16)
        shell.cylinder(at(0,0,-9),at(35,-12,-8),10,color.dark,12,8)
        pipe(shell,[[at(33,-12,-10),4.5],[at(40,-15,6),4.5],[at(33,-13,30),4],[at(33,-15,46),4.5]],color.band,10)
     }
-    const shift=sign>0&&drive&&g.drive==='derailleur',post=sign<0&&g.postType==='dropper'
+    const shift=sign>0&&drive&&g.bbPresent&&g.drive==='derailleur',post=sign<0&&g.postType==='dropper'
     if(shift||post){
        shell.cylinder(at(0,0,-18),at(5,-25,0),5,color.dark,10)
        if(shift&&g.shiftControl==='wireless'){

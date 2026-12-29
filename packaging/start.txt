@@ -12,6 +12,22 @@ GET STARTED
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
+NEW IN 1.5.0
+
+In New bike > Frame type choose Kids 12-inch balance or Kids 16-inch
+hardtail. Ctrl+K also finds Dirt Hero and Early Rider Charger. Check the
+actual parts, wheel sizes, fork and brake mounts before building.
+Use Fit > Ground to set balance-bike saddle height from the floor.
+Components > Fork > Fork arch sets Auto, Front or Rear. The RST F1RST
+16 and Manitou Mezzer Expert 29 presets have a reverse arch.
+
+Strato yokes use a fixed 38.1 mm shell reference. In Frame > Yokes turn
+off Follow BB OD to keep a custom offset when the shell OD changes.
+Use Yoke clearance to check the arms and bridge. Verify the actual parts.
+
+Compare > Cut list shows changed lengths, bends, miter ends and jig
+settings. Review changes before using a blank or a saved setup sheet.
+
 NEW IN 1.4.2
 
 In Frame > Yokes, edit BB offset (F) under the model name.

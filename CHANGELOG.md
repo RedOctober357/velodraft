@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.5.0 · Kids’ bikes, yoke clearance and cut list changes
+
+2026-12-29 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.5.0) · [Source changes from v1.4.2](https://github.com/RedOctober357/velodraft/compare/v1.4.2...v1.5.0)
+
+- Start a 12-inch balance bike with feet-on-ground fit or a 16-inch hardtail with an RST F1RST fork. Choose a front or rear arch in Components → Fork. Try the Manitou Mezzer Expert 29 presets.
+- Strato yokes follow the BB shell outside diameter from a fixed 1½-inch (38.1 mm) reference. A 50.8 mm shell gives +6.35 mm. Turn off Follow BB OD to keep a manual offset.
+- Open Yoke clearance to inspect tire, chainring and crank gaps on the arms and bridge. Check slider travel or try a suspension placement, then save a PDF or CSV.
+- Compare → Cut list shows changed lengths, bends, ends and jig readings. Check the last edit or a snapshot, then print the changes or export all members.
+
+**At the bench**
+
+Confirm the BB diameter, yoke position, plug and clearance on the actual parts. Reprint affected setups. Kids’ bikes are layout examples. Check the fork and brake mounts before choosing parts.
+
 ## v1.4.2 · Adjust the yoke position at the BB
 
 2026-12-29 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.4.2) · [Source changes from v1.4.1](https://github.com/RedOctober357/velodraft/compare/v1.4.1...v1.4.2)

@@ -3,6 +3,7 @@ import {Button,Hint,Switch,Segment,NumberBox,Select} from '../Controls'
 import {mid,compact,angle} from '../math'
 import {Gap,Kit,val,xyz,Pair,held} from './model'
 import {useStudy} from './session'
+import {useV} from '../studio'
 import {tubeRuns} from './members'
 import {bdims} from './plates'
 import {Section,Metric,ShockControls} from './Design'
@@ -153,7 +154,7 @@ function SpatialCheck(){
 }
 
 export function Clearances(){
- const c=useStudy(),{r,gap,selectGap,show}=c
+ const v=useV(),c=useStudy(),{r,gap,selectGap,show}=c
  const [mode,toggle]=useState('Side')
  return <div className="motionColumns sweep">
   <div className="motionSidebar">
@@ -161,6 +162,7 @@ export function Clearances(){
     <Dim label="Minimum gap" id="minimum" max={100}/>
     <small>61 rear positions with refinement near each minimum. Front travel varies separately. A sampled gap can miss contact between positions.</small>
    </Section>
+   {v.g.bbPresent&&<Button kind="subtle" onClick={()=>v.setModal('yokeClearance')}>Yoke clearance</Button>}
    <Structure/>
    <Button onClick={()=>show('Hardware')}>Edit shock & bearings</Button>
   </div>

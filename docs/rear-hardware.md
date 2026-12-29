@@ -128,7 +128,7 @@ For example, with a measured start of 9 mm and 4 mm of adjustment, position 0 is
 
 Open **Yokes** and select a model from the manufacturer groups. Velodraft includes [Bike Fab Supply](https://www.bikefabsupply.com/yokes-mtbgravel), [Cobra](https://cobraframebuilding.com/product/sidewinder-v19-single-side-chainstay-yoke-offset-1-5-miter-4130-steel/) and Strato choices. Review the BB miter, side, stay size and shoulder. Click **Use yoke**, then **Yoke placement & sides**. Select **Fit yoke to stays** for engagement checks.
 
-On a **Strato MTB or Gravel**, check [BB offset (F)](custom-hardware.md#set-the-yoke-bb-offset) under the model name. The T47 starting offset is +6.35 mm. BSA starts at zero. A saved bike keeps its own offset. Check the actual shoulder distance before cutting.
+On a **Strato MTB or Gravel**, check [BB offset (F)](custom-hardware.md#set-the-yoke-bb-offset) under the model name. With **Follow BB OD** enabled, a change to the actual shell diameter sets F to half the difference from 38.1 mm. Existing offsets remain in place on open. [Study the arms and bridge](starters-and-workshop.md#inspect-yoke-clearance) before accepting a change. Check the actual shoulder distance before cutting.
 
 On a **Cobra Sidewinder**, use **Inspect in 3D → Top**. Show the BB and hide the stays. A stock arm keeps its shoulder square to the spindle while you adjust the stay. Select **Use two yokes** for separate mirrored arms on reversible models. [Compare the shell cut, plug axis and stay angle](custom-hardware.md#fit-a-sidewinder-to-the-bb).
 

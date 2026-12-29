@@ -40,7 +40,13 @@ fn all_starters_add_up_without_rider_or_legacy_fit_mass() {
         near(sum(true), sol.m["bareFrameMass"]);
         near(sum(false), sol.m["componentMass"]);
         near(sum(true) + sum(false), sol.m["completeBikeMass"]);
-        assert!(sum(true) > 1000. && sum(false) > 3500.);
+        if template["id"]=="balance12" {
+            assert!(sum(true)>500. && sum(true)<1200.);
+            assert!(parts.iter().any(|v|v["key"]=="rearRotor"));
+            assert!(!parts.iter().any(|v|matches!(v["key"].as_str(),Some("cranks"|"chain"|"frontRotor"|"pedals"|"bbUnit"))));
+        } else {
+            assert!(sum(true) > 1000. && sum(false) > 3500.);
+        }
         for item in parts {
             let key = item["key"].as_str().unwrap();
             weights::check_key(key).unwrap();

@@ -1,0 +1,46 @@
+.revisions .cutChangeBar{gap:16px;font-size:13px;padding-right:5px}
+.cutChangeScroll{font-size:12.5px;line-height:1.36;padding-right:4px;font-variant-numeric:tabular-nums}
+.cutChangeList{border:1px solid var(--stroke);border-radius:10px}
+.cutChangeColumns{display:grid;grid-template-columns:1.55fr .94fr .94fr 1fr 1.32fr;gap:9px;align-items:center;padding:10px 11px}
+.cutChangeHead,.cutJigTable thead{font-size:11.6px;font-weight:600;color:var(--ink);background:var(--paper)}
+.cutChangeHead{border-radius:9px 9px 0 0;text-align:right}
+.cutChangeHead>span:is(:first-child,:last-child){text-align:left}
+.cutChangeItem{border-top:1px solid var(--stroke)}
+.cutChangeItem>summary{cursor:pointer;list-style:none}
+.cutChangeItem>summary::-webkit-details-marker{display:none}
+.cutChangeItem>summary:hover,.cutChangeItem[open]>summary{background:var(--paper)}
+.cutChangeItem[open] .cutChangeMember svg{transform:rotate(90deg)}
+.cutChangeMember{display:flex;align-items:center;gap:5px;font-weight:600}
+.cutChangeMember svg{flex:none;color:var(--muted)}
+.cutChangeItem small,.cutJigTitle small{font-size:11.5px;display:block;font-weight:400;color:var(--muted);margin-top:3px}
+.cutChangeItem small.warn{color:var(--error);font-weight:600}
+.cutChangeLength{text-align:right}
+.cutChangeLength small[data-delta=true],.cutChangeBody tr[data-end-change=true]>th{font-weight:600;color:var(--blue)}
+.cutChangeTags{display:flex;gap:3px;flex-wrap:wrap;margin-left:2px}
+.cutChangeTags small,.cutJigTable tbody b{line-height:1.45;font-size:11.2px;border-radius:4px;padding:1px 5px;color:var(--ink);background:var(--paper);margin:0}
+.cutChangeItem[open] .cutChangeTags small{background:var(--base)}
+.cutChangeTags small.turn{color:var(--error);outline:1px solid currentColor;outline-offset:-1px}
+.cutChangeBody{padding:8px 14px 14px;border-top:1px solid var(--stroke);font-size:12px}
+.cutChangeBody table,.cutJigTable{width:100%;text-align:left;border-collapse:collapse;table-layout:fixed;overflow-wrap:anywhere}
+.cutChangeBody :is(th,td),.cutJigTable :is(th,td){font-weight:400;border-bottom:1px solid var(--stroke);padding:6px 8px;vertical-align:top}
+.cutChangeBody th:first-child{width:27%}
+.cutChangeBody thead th,.cutJigTable thead th,.cutChangeBody td,.cutJigTable td{font-weight:550}
+.cutChangeBody tr:last-child>*{border-bottom:none}
+.cutChangeNote,.cutJigTitle{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:10px 0 0}
+.cutChangeNote .btn{height:30px;font-size:12px;flex:none}
+.cutExplanation,.cutMatch{font-size:12px;line-height:1.45;color:var(--muted);margin:10px 0}
+.cutMatch{border-radius:7px;background:var(--paper);padding:17px;margin:0}
+.cutJigTitle{font-size:14px;margin:18px 0 9px}
+.cutJigTable th:first-child{width:33%}
+.cutJigTable th,.cutJigTable td{padding:8px;text-align:right}
+.cutJigTable th:first-child,.cutJigTable.cutTools th,.cutJigTable.cutTools td{text-align:left}
+.cutJigTable tbody b{display:inline-block;margin-right:5px;color:var(--muted)}
+.cutJigTable td:last-child{color:var(--blue)}
+.cutJigTable td svg{vertical-align:middle;margin-right:5px;color:var(--error)}
+@media(max-width:1100px){
+ .cutChangeColumns{padding:8px 7px;gap:5px}
+ .cutChangeScroll{font-size:12px}
+ .revisions .compareRight>.segments button{font-size:11.45px;padding-inline:6px}
+ .cutChangeHead{font-size:11px}
+ .cutJigTable th,.cutJigTable td{padding:7px 4px}
+}

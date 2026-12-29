@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import {ArrowRight,Ruler,Printer,ScanLine,Cylinder,ChevronRight} from 'lucide-react'
+import {ArrowRight,Ruler,Printer,ScanLine,Cylinder,ChevronRight,GitCompare} from 'lucide-react'
 import {useV} from './studio'
 import {Button,ModalBox,Hint} from './Controls'
 import {activeIds,Pattern,shopName,shortName,Schedule} from './types'
@@ -84,7 +84,7 @@ export function TubeLengths(){
  const {id}=current,arm=arms.find(m=>pathKey(m)===id),run=runs[id],stripes=!arm&&pats&&stripeLengths(current,pats)
  const open=()=>{v.dismiss();if(arm){v.go('Suspension');v.setSub('suspension-members|'+id)}else{v.setId(id);v.inspect('Tubes')}}
  return <ModalBox units wide title="Tube lengths" tag={'Workshop  /  '+(u==='in'?'inches':'millimeters')} extra="lengthDialog" foot={<>
-    <Button icon={Printer} onClick={()=>{v.setSub('Cut');v.setModal('export')}}>Cut list PDF</Button><div className="grow"/>
+    <Button icon={Printer} onClick={()=>{v.setSub('Cut');v.setModal('export')}}>Cut list PDF</Button><Button icon={GitCompare} onClick={()=>v.setModal('cutChanges')}>Cut changes</Button><div className="grow"/>
     {arm?<Button icon={Cylinder} onClick={()=>{v.setSub(id);v.setModal('rack')}}>Stock planner</Button>:!!current.count&&<Button icon={ScanLine} onClick={()=>{v.dismiss();v.setNotch(id);v.go('Notching')}}>Notching</Button>}
     <Button icon={Cylinder} onClick={open}>{arm?'Edit arm':'Edit tube'}</Button>
     <Button kind="primary" onClick={v.dismiss}>Done</Button>

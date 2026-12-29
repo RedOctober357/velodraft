@@ -83,7 +83,7 @@ export function partKey(doc:Doc,slot:string){
  const tuned:Record<string,unknown>={
   post:[g.postDia,g.postType,g.postTravel,g.postLength,g.postShim],
   cranks:[g.crank,g.spindle,g.crankMount,g.qFactor],rings:[g.ring,g.ring2,g.ring3,g.chainLine],
-  fork:[g.forkLength,g.forkMode,g.travel,g.rake,g.forkModel,g.forkTrim,g.forkHub,g.forkAxle],
+  fork:[g.forkLength,g.forkMode,g.travel,g.rake,g.forkModel,g.forkTrim,g.forkArch,g.forkHub,g.forkAxle],
   frontTire:[g.frontBsd,g.frontTire,g.frontDia],rearTire:[g.rearBsd,g.rearTire,g.rearDia],
   frontWheel:[g.frontBsd,g.frontHub,g.frontSpokes,g.frontRim,g.frontErd],rearWheel:[g.rearBsd,g.hubWidth,g.rearSpokes,g.rearRim,g.rearErd,g.freehub],
   bar:[g.barStock,g.barWidth,g.barClamp,g.barRise],stem:[g.stem,g.stemClamp],cassette:[g.cassette,g.freehub],

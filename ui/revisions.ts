@@ -262,7 +262,9 @@ function readings(ctx:Batch){
  mm(jig,'Rear opening',f.opening)
  mm(jig,'Adapter span',f.span)
  mm(jig,'Head to axle',f.diagonal)
- mm(jig,'Shell blank',f.shell)
+ jig('Origin',f.zero)
+ if(g.bbPresent)mm(jig,'Shell blank',f.shell)
+ if(f.footrest){mm(jig,'Footrest width',g.footrestWidth);mm(jig,'Footrest length',g.footrestLength);mm(jig,'Depth below datum',g.footrestDepth)}
  jig('Check',f.warnings.join(' / '),'',true)
  s.mounts.forEach(({spec:t,holds,marks,gap,stop},index)=>{
    if(!t.enabled||t.mockup)return

@@ -24,6 +24,30 @@ fn check_stays(original: &Value, changed: &Value) {
     }
 }
 #[test]
+fn older_forks_default_to_auto_independently_in_every_saved_setup() {
+    let first = new_bike(&json!({"bike":"trail","choices":{"fork":"fox32sc-29-100-44"}})).unwrap();
+    let mut older = ride(&ride(&first, "duplicate", "Short"), "duplicate", "Long");
+    older["design"]["g"].as_object_mut().unwrap().remove("forkArch");
+    for saved in older["setups"]["saved"].as_array_mut().unwrap() {
+        saved["g"].as_object_mut().unwrap().remove("forkArch");
+    }
+    let restored = velodraft::project::parse_doc(&older.to_string(), "Earlier drawing").unwrap();
+    assert_eq!(restored["design"]["g"]["forkArch"], "auto");
+    assert!(restored["setups"]["saved"].as_array().unwrap().iter().all(|row| row["g"]["forkArch"]=="auto"));
+    let changed = update(&restored, &json!({"g":{"forkArch":"front"}})).unwrap();
+    let original = ride(&changed, "switch", "Original");
+    assert_eq!(original["design"]["g"]["forkArch"], "auto");
+    assert_eq!(original["design"]["g"]["forkModel"], "fox32sc");
+    assert_eq!(ride(&original,"switch","Short")["design"]["g"]["forkArch"], "auto");
+    let again = ride(&original, "switch", "Long");
+    assert_eq!(again["design"]["g"]["forkArch"], "front");
+    check_stays(&first,&again);
+    let mut bad = original;
+    bad["setups"]["saved"][0]["g"]["forkArch"] = json!("sideways");
+    assert!(normalize(bad).is_err());
+}
+
+#[test]
 fn locked_swaps_save_reopen_and_restore() {
     let first = update(&bike(), &json!({"weights":{"post":481,"frame":2300}})).unwrap();
     let d = ride(&first, "duplicate", "Park");

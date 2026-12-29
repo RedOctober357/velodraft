@@ -12,7 +12,7 @@ import {SheetPreview} from './print/svg'
 
 function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)=>void,tab:string,show:(t:string)=>void}){
  const v=useV(),{g,m,prefs}=v,{shop,unit,digits}=prefs
- const {j,system,style,vertical,arm,rows,read,axle,head,jigWord,shell,allowance,opening,nds,ds,span,raw,adapter,spacer,shim,count,balance,warnings,postAtZero}=fixture(v.data,shop,unit,digits)
+ const {zero,footrest,j,system,style,vertical,arm,rows,read,axle,head,jigWord,shell,allowance,opening,nds,ds,span,raw,adapter,spacer,shim,count,balance,warnings,postAtZero}=fixture(v.data,shop,unit,digits)
  const update=(values:Partial<Jig>)=>v.setShop({jig:{...j,...values}})
  const current=read(edit)||rows[0]
  const degree=current.unit==='°'
@@ -30,9 +30,9 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
   {!!warnings.length&&<div className="jigWarnings">{warnings.map((w,i)=><Hint warning key={i}>{w}</Hint>)}</div>}
   {tab==='setup'?<>
    <Section name={style.name}>
-    <div className="rig"><LocateFixed size={18}/><div><b>Zero at the bottom bracket</b><small>Origin at shell center</small></div></div>
+    <div className="rig"><LocateFixed size={18}/><div><b>{g.bbPresent?'Zero at the bottom bracket':zero}</b><small>{g.bbPresent?'Origin at shell center':'Use a separate locator. Verify zero on the jig.'}</small></div></div>
     <div className="rig"><ArrowUp size={18}/><div><b>{vertical?'Set the head axis vertical':'Keep the fixture axes level'}</b><small>{jigWord}{j.extension||j.normal?' with tool offset':' is the head datum'}</small></div></div>
-    <Hint>{style.hint}</Hint>
+    <Hint>{g.bbPresent?style.hint:vertical?'The head axis is vertical. Measure both scales from the chosen datum.':'Keep X level and Y up. Check the origin on the actual jig.'}</Hint>
     <small>The drawing shows uncorrected distances. Match the readings to your jig before use. Each system remembers its own settings.</small>
     <Button icon={SlidersHorizontal} onClick={()=>show('cal')}>Calibrate my jig</Button>
    </Section>
@@ -40,8 +40,8 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
     {v.s.motion&&<Hint>Rear datum at full extension. Use the suspension study to locate the pivots.</Hint>}
     {arm&&<><Stat label="Rear X back" n={-axle.x} d={2}/><Stat label="Rear Y up" n={axle.y} d={2}/></>}
     {!vertical&&<><Stat label="Head bottom X" n={m.headBottomX} d={2}/><Stat label="Head bottom Y" n={m.headBottomY} d={2}/></>}
-    <Stat label="BB to rear axle" n={m.chainstay} d={2}/>
-    <Stat label="BB to lower head" n={Math.hypot(m.htx,m.hty)} d={2}/>
+    <Stat label={g.bbPresent?"BB to rear axle":"Datum to rear axle"} n={m.chainstay} d={2}/>
+    <Stat label={g.bbPresent?"BB to lower head":"Datum to lower head"} n={Math.hypot(m.htx,m.hty)} d={2}/>
     <Stat label="Rear to head datum" n={Math.hypot(head.x-axle.x,head.y-axle.y)} d={2}/>
     {postAtZero!=null&&Math.abs(postAtZero)>.001&&<Stat label="Post at jig Y = 0" n={postAtZero} d={2}/>}
     <Stat label="Head length" n={m.headLength} d={2}/>
@@ -50,7 +50,7 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
    <Section name="Frame references">
     <Stat label="Head angle" n={g.headAngle} u="°" d={2}/>
     <Stat label="Post axis" n={m.seatAngle} u="°" d={2}/>
-    <Stat label="BB shell width" n={g.bbWidth}/>
+    {g.bbPresent?<Stat label="BB shell width" n={g.bbWidth}/>:<Stat label="Datum height" n={m.bbHeight}/>}
     <Stat label="Rear hub" n={g.hubWidth}/>
     {vertical&&<button className="textlink" onClick={()=>source('creator')}>Creator resources <ExternalLink size={13}/></button>}
    </Section>
@@ -75,6 +75,16 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
     <Button kind={reset?'danger':''} onClick={()=>{if(reset)update({htx:0,hty:0,dax:0,day:0,diff:0,seat:0,headAngle:0,seatAngle:0,arm:0,armAngle:0});ask(!reset)}}>{reset?'Confirm reset of all scales':'Clear all corrections'}</Button>
    </Section>
   </>:<>
+   {!g.bbPresent?<Section name={zero}>
+     <Hint warning>Set up a separate locator at this datum before using the scales. Check how the tubes meet the support.</Hint>
+     <Stat label="Datum height" n={m.bbHeight}/>
+     {footrest&&<>
+       <Stat label="Footrest width" n={g.footrestWidth}/>
+       <Stat label="Length" n={g.footrestLength}/>
+       <Stat label="Depth below datum" n={g.footrestDepth}/>
+       <Stat label="Ground clearance" n={m.footrestClearance} warn={m.footrestClearance<=0}/>
+     </>}
+   </Section>:<>
    <Section name="Bottom bracket">
     <Stat label="Finished width" n={g.bbWidth} d={2}/>
     <NumberBox label="Blank · 0 for finished" v={j.raw} set={raw=>update({raw})} min={0} max={500}/>
@@ -91,6 +101,7 @@ function FixtureControls({edit,set,tab,show}:{edit:Adjustment,set:(k:Adjustment)
       <small>Half the difference between named adapter width and starting shell width. Facing allowance is separate.</small>
     </>:<small>Enter the marked width for a symmetric shell adapter. Set 0 to omit this check.</small>}
    </Section>
+   </>}
    <Section name="Rear axle stack">
     <Stat label="Hub OLD" n={g.hubWidth}/>
     <Select label="Face reference" value={j.bare?'bare':'hub'} set={k=>update({bare:k==='bare'})} options={[['hub','Hub contact faces'],['bare','Bare dropout faces']]}/>
@@ -127,7 +138,7 @@ export function Fixture(){
    </div>
    <div className="shopdeck">
     <section className="shopcard jigview">
-     <div className="runTitle"><h3>{tools?'Tool stack':'Design datums'}</h3><span>{tools?'Seen from rear':orientation} · {j.name||style.name}{unit==='in'&&' · Drawing in mm'}</span><span className="grow"/>{vertical?<span>Rear to head <b>{length(diagonal)} {unit}</b></span>:<span>BB center at <b>0, 0</b></span>}</div>
+     <div className="runTitle"><h3>{tools?'Tool stack':'Design datums'}</h3><span>{tools?'Seen from rear':orientation} · {j.name||style.name}{unit==='in'&&' · Drawing in mm'}</span><span className="grow"/>{vertical?<span>Rear to head <b>{length(diagonal)} {unit}</b></span>:<span>{v.g.bbPresent?'BB center':'Datum'} at <b>0, 0</b></span>}</div>
      <div className="drawingstretch"><SheetPreview sheet={art}/></div>
     </section>
     <section className="shopcard scalereads">

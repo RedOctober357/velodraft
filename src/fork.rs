@@ -181,7 +181,7 @@ pub(crate) fn edit(doc: &mut Value, base: &mut Value, patch: &Value) -> Result<(
     }
     if !current {
         let g = &doc["design"]["g"];
-        let mut set = json!({"forkType":"rigid","forkMode":"axial","forkModel":"","forkTrim":"","forkBsd":0,
+        let mut set = json!({"forkType":"rigid","forkMode":"axial","forkModel":"","forkTrim":"","forkArch":"auto","forkBsd":0,
      "sag":0,"travel":0,"forkHub":0,"forkAxle":0,"forkMinBrake":0,"forkMaxBrake":0,
      "forkMaxEdge":0,"forkMaxWidth":0,"forkMaxDiameter":0});
         if patch["g"].get("forkLength").is_none() {

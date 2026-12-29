@@ -125,7 +125,7 @@ function Inspector(){
 }
 function Overview(){
  const v=useV(),{m,prefs,page}=v
- const fields=[['wheelbase','Wheelbase'],['frontCenter','Front-center'],['headLength','Head tube'],['trail','Trail'],['bbHeight','BB height'],['standover','Standover']]
+ const fields=[['wheelbase','Wheelbase'],['frontCenter','Front-center'],['headLength','Head tube'],['trail','Trail'],['bbHeight',v.g.bbPresent?'BB height':v.g.footrestWidth?'Footrest height':'Datum height'],['standover','Standover']]
  return <div className="overview">{fields.map(([k,label])=><Metric key={k} name={label} unit={prefs.unit} value={fmtU(m[k],prefs.unit,prefs.digits)}/>)}</div>
 }
 function Footer(){

@@ -7,7 +7,7 @@ import {FamilySelect} from './Tubes'
 import {bodyFields,legAt,FitOptions,scaledBody,checks} from './fitMath'
 import {compact,fmt,fmtU,clamp,signed} from './math'
 import {Doc,G,NumberKey} from './types'
-import {RailTarget,PostStop} from './PostFit'
+import {RailTarget,PostStop,SaddleGroundTarget} from './PostFit'
 function Profiles(){
  const v=useV(),{prefs,pref,g,geo}=v,riders=prefs.riders
  const [name,set]=useState(''),[confirm,warn]=useState('')
@@ -59,8 +59,8 @@ function Body(){
   <Section name="Save & reuse"><Profiles/></Section>
   <Section name="Shoes & offsets" open={false}>
    <Num k="shoeLength" label="Shoe length" min={5}/>
-   <Num k="cleat" label="Toe to pedal" min={0} max={g.shoeLength}/>
-   <Num k="pedalStack" label="Pedal stack" min={0}/>
+   {g.bbPresent&&<Num k="cleat" label="Toe to pedal" min={0} max={g.shoeLength}/>}
+   {g.bbPresent&&<Num k="pedalStack" label="Pedal stack" min={0}/>}
    <Num k="ankleFromHeel" label="Heel to ankle" min={0}/>
    <Num k="ankleAbove" label="Ankle height" min={0}/>
    <Num k="hipSetback" label="Saddle to hip X" help="Positive moves the hip back from the saddle reference."/>
@@ -102,7 +102,7 @@ function Contacts(){
     <Num k="barRise" label="Rise"/>
     {g.barMethod==='sweep'&&<Button onClick={()=>v.setModal('bars')}>Compare bars & cuts</Button>}
    </>}
-   <Stat label="BB to grip X" n={m.gripX}/><Stat label="BB to grip Y" n={m.gripY}/>
+   <Stat label={g.bbPresent?'BB to grip X':'Datum to grip X'} n={m.gripX}/><Stat label={g.bbPresent?'BB to grip Y':'Datum to grip Y'} n={m.gripY}/>
    <Stat label="Hand spacing" n={m.gripSpan}/><Stat label="Saddle to bar" n={m.compartment}/>
    <Jump part="Cockpit">Cockpit details</Jump>
   </Section>
@@ -112,10 +112,18 @@ export function Fit(){
  const v=useV(),{g,m,geo,riding:q,fitPrefs:f,layer,layers}=v
  const [tab,switchTab]=useState('ride'),issues=checks(v.data)
  return <>
-  <div className="partselect"><Segment value={tab} options={[['ride','Posture'],['body','Rider'],['contacts','Bike']]} onChange={switchTab} label="Rider settings"/></div>
+  <div className="partselect"><Segment value={tab} options={[['ride',g.bbPresent?'Posture':'Ground'],['body','Rider'],['contacts','Bike']]} onChange={switchTab} label="Rider settings"/></div>
   <div key={tab}>{tab==='body'?<Body/>:tab==='contacts'?<Contacts/>:<>
    <Section name="Riding position">
     <Num k="torsoAngle" label="Torso angle" unit="°" min={-10} max={115} help="Hip to shoulder, above horizontal."/>
+    {!g.bbPresent?<><Num k="inseam" label="Inseam" min={100} max={2000}/>
+     <SaddleGroundTarget/>
+     <Stat label="Inseam less saddle" n={g.inseam-m.saddleAboveGround} warn={g.inseam<m.saddleAboveGround}/>
+     <Stat label="Standover room" n={m.standGap} warn={m.standGap<0}/>
+     <Stat label="Knee angle" n={m.fitLegs?m.kneeAngle:'Out'} u={m.fitLegs?'°':''} warn={!m.fitLegs}/>
+     <Stat label="Post insertion" n={m.postInsertion} warn={m.postMinimumMargin<0}/>
+     <Hint>Both feet flat with ankles below the hips. Inseam less saddle compares two vertical measurements. Check the actual rider, saddle width and shoes.</Hint>
+    </>:<>
     <Num k="ankleAngle" label="Foot angle" unit="°" min={-80} max={80} help="Positive points the toe down."/>
     <Num k="crank" label="Crank length" min={5} max={600} step={2.5}/>
     <Num k="saddleHeight" label="Saddle height" value={m.saddleHeight} disabled={g.saddleMode==='xy'} min={1}/>
@@ -123,6 +131,7 @@ export function Fit(){
     <Stat label="Standover room" n={m.standGap} warn={m.standGap<0}/>
     <Stat label="Knee at 3 o’clock" n={m.kneeToAxle}/>
     <Stat label="Knee range" n={fmt(m.minKnee)+' – '+fmt(m.maxKnee)} u="°" warn={!m.fitLegs}/>
+    </>}
     <Stat label="Elbow angle" n={m.elbowAngle} u="°" warn={!m.fitArms}/>
     <Stat label="Leg reach left" n={m.legReserve} warn={!m.fitLegs}/>
     <Stat label="Arm reach left" n={m.armReserve} warn={!m.fitArms}/>
@@ -135,11 +144,11 @@ export function Fit(){
      <Segment label="Appearance" options={[['body','Body'],['joints','Joints'],['both','Both']]} value={q.mode} onChange={mode=>f({mode})}/>
      {q.mode!=='joints'&&<label className="simpleRange">Opacity<input type="range" min=".1" step=".01" max="1" value={q.alpha} onChange={e=>f({alpha:+e.target.value})}/></label>}
      <Switch label="Joint angles" value={q.angles} set={angles=>f({angles})}/>
-     <Switch label="Knee & crank paths" value={q.track} set={track=>f({track})}/>
+     {g.bbPresent&&<><Switch label="Knee & crank paths" value={q.track} set={track=>f({track})}/>
      <Switch label="Knee plumb line" value={q.plumb} set={plumb=>f({plumb})}/>
-     <Hint>Included joint angles. Knee position is forward of the pedal spindle when positive. Uses a fixed hip and foot pitch. Treat as a geometric estimate.</Hint>
+     <Hint>Included joint angles. Knee position is forward of the pedal spindle when positive. Uses a fixed hip and foot pitch. Treat as a geometric estimate.</Hint></>}
    </Section>
-   <Section name="Static load estimate" open={false}>
+   {g.bbPresent&&<Section name="Static load estimate" open={false}>
      <Switch label="Balance point" value={q.load} set={load=>f({load})}/>
      <Num k="bikeMass" label="Bike mass" unit="kg" min={0}/>
      <button className="textlink" onClick={()=>v.setModal('weights')}>Estimated bike · {fmt(m.completeBikeMass/1000,2)} kg <ArrowUpRight size={13}/></button>
@@ -148,7 +157,7 @@ export function Fit(){
      <Stat label="Total on front" n={m.frontLoad} u="%"/>
      <Stat label="Total on rear" n={100-m.frontLoad} u="%"/>
      <Hint>Approximate segment weights and the saved crank position on level ground. Check with scales.</Hint>
-   </Section>
+   </Section>}
   </>}</div>
  </>
 }
@@ -157,7 +166,7 @@ export function FitTray(){
  const a=angle??g.crankAngle,phase=((a%360)+360)%360
  const {kneeAngle,hipAngle,knee,pedal,reachable}=legAt(v.data,a)
  const current=useRef(a);current.current=a
- const active=playing&&!v.modal
+ const active=g.bbPresent&&playing&&!v.modal
  useEffect(()=>{
    if(!active)return
    let frame=0,last=-1,origin=performance.now(),base=current.current
@@ -169,6 +178,17 @@ export function FitTray(){
    return()=>cancelAnimationFrame(frame)
  },[active,q.speed])
  const preview=(n:number)=>{play(false);setAngle(n)}
+ if(!g.bbPresent){
+    const size=(name:string,n:number)=><Metric name={name} value={fmtU(n,prefs.unit,prefs.digits)} unit={prefs.unit}/>
+    return <div className="fittray"><div className="overview">
+      {size('Saddle above ground',m.saddleAboveGround)}
+      {size('Inseam',g.inseam)}
+      {size('Standover room',m.standGap)}
+      {size('Saddle to hands X',m.gripX-m.saddleX)}
+      {size('Drop to hands',m.saddleY-m.gripY)}
+      <Metric name="Elbow" value={m.fitArms?m.elbowAngle:'Out'} unit={m.fitArms?'°':''}/>
+    </div></div>
+ }
  return <div className="fittray">
    <div className="fitcontrols">
     <IconButton title={playing?'Pause pedaling':'Play pedaling'} icon={playing?Pause:Play} active={playing} onClick={()=>play(!playing)}/>

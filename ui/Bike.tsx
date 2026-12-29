@@ -214,7 +214,7 @@ function Cockpit({scene,shift,brakes}:{scene:Scene,shift:boolean,brakes:boolean}
  let {doc,s}=scene,{p,m}=s,g=doc.design.g,k=doc.style
  const angle=180-g.headAngle,drop=g.barStyle==='drop'
  const end=p.barEnd
- const levers=brakes&&g.brakes!=='none'
+ const levers=brakes&&(g.brakes==='rim'||g.brakes==='disc'&&(g.frontRotor>0||g.rearRotor>0))
  return <g>
  <At data-drawing-part="headset" p={p.htTop} a={angle}>
   <path d={`M0 -24 L${g.upperStack} -19 H${g.upperStack+g.spacers} V19 H${g.upperStack} L0 24Z`} fill="#1e2b38"/>
@@ -309,6 +309,10 @@ export const Bike=memo(function Bike({scene,layers,mode,uid='main',selected='',p
    {layers.extras&&s.routes.map((r,i)=>r.spec.enabled&&<g key={i} data-fitting={i+1}><FittingDrawing p={r} ink={ink}/></g>)}
    {bags&&<BagArtwork scene={scene} ink={ink} cockpit={layers.cockpit}/>}
    {s.mounts.map((r,i)=>r.spec.enabled&&(layers.extras||cargo&&r.envelope)&&<MountDrawing key={i} plan={r} index={i} fittings={layers.extras} cargo={cargo} ink={ink}/>)}
+   {!g.bbPresent&&g.footrestWidth>0&&<g data-drawing-part="footrest">
+    <rect x={-g.footrestLength/2} y={-g.footrestDepth} width={g.footrestLength} height={g.footrestDepth} rx={Math.min(4,g.footrestDepth/3)} fill={ink?'white':k.accent} stroke={ink?line:'#142033'} strokeWidth={1.2}/>
+    {full&&g.footrestDepth>=5&&<path d={`M${-g.footrestLength*.44} -2 h${g.footrestLength*.88}`} stroke="#77899c" strokeWidth={2} strokeDasharray="4 2"/>}
+   </g>}
    {g.bbPresent&&<g {...part('bb')}>
     <Disc r={doc.design.tubes.bb.h/2} fill={ink?'#fff':tubePaint(k,'bb')} stroke={ink?line:shade(k.frame,-.34)} w={2.2}/>
     <Disc r={doc.design.tubes.bb.h/2-doc.design.tubes.bb.wall} stroke={ink?line:k.accent} w={2.4}/>

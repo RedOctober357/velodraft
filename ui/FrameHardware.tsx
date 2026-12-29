@@ -9,7 +9,7 @@ import {compact,signed} from './math'
 import {BodyPicker,HardwareMenu} from './BodyPicker'
 import {InsertPicker,insertPrefs} from './InsertPicker'
 import {earlierHoods} from './scene/drawingHoods'
-import {YokeOffset} from './YokeOffset'
+import {YokeOffset,YokeTracking} from './YokeOffset'
 import {HardwareSketch} from './HardwareSketch'
 import {HardwarePreview} from './HardwarePreview'
 import {models,identity,suggestPair,findPair,fittings,fittingLabel,nameOf,description,allowsInserts,warnings,type LocalRear,type Slot,type RearPart,type Selection} from './rearPartsData'
@@ -54,7 +54,7 @@ function Specs({row:p,slot}:{row:RearPart,slot:Slot}){
  const push=(label:string,value:string)=>facts.push({label,value})
  if(slot==='yoke'){
    if(p.length)push(p.id==='cobra-v18'?'Raw length':p.id.startsWith('strato-')?'Yoke length X':'BB to shoulder',mm(p.length))
-   if(p.bbOffset!=null)push('Starting offset F',(p.bbOffset>0?'+':'')+compact(p.bbOffset)+' mm')
+   if(p.bbReferenceOd)push('Reference shell OD',mm(p.bbReferenceOd)+' · 1½″')
    if(p.width)push('Out from center',mm(p.width))
    if(p.rise)push('Below BB center',mm(Math.abs(p.rise)))
    if(p.sidewinder)push('Plug to spindle','90°')
@@ -173,6 +173,7 @@ function ModelPanel({slot,open,edit}:{slot:Slot,open:()=>void,edit:()=>void}){
     {yoke&&id!=='none'&&(same||candidate)&&(!changed||candidate)&&view.doc.design.g.yoke&&<>
        <YokeOffset design={view.doc.design} id="cs" part={p} preview={changed}/>
        {view.doc.design.g.yokeSplit&&!view.doc.design.g.yokeDs&&<YokeOffset design={view.doc.design} id="csL" part={p} preview={changed}/>}
+       {!changed&&<YokeTracking/>}
        {view.doc.drawing.models?.some(m=>m.visible&&m.mount==='yoke')&&<small>Offset moves the joint points. Check your placed model separately against the BB.</small>}
     </>}
     {error&&<small role="alert">{error}</small>}
@@ -208,6 +209,7 @@ function ModelPanel({slot,open,edit}:{slot:Slot,open:()=>void,edit:()=>void}){
         <Button onClick={()=>{reset(false);renew(true)}}>{earlier.hoods?'Preview updated hoods':'Preview revised preset'}</Button></>}
       {draft&&same&&<div className="hnWarn"><AlertTriangle size={14}/>Draft fit · verify before cutting.</div>}
       {id!=='none'&&<Button icon={Box} onClick={open}>{id==='custom'?'Fit custom '+slot:yoke?'Fit yoke to stays':'Fit stays to body'}</Button>}
+      {yoke&&g.bbPresent&&<Button kind="subtle" icon={Crosshair} onClick={()=>v.setModal('yokeClearance')}>Yoke clearance</Button>}
       {id==='custom'&&yoke&&!g.yoke&&<small>Set the shoulder location, then fit a plug or socket.</small>}
       {!yoke&&<Button kind="subtle" icon={ArrowLeftRight} onClick={()=>v.setModal('slider')}>{g.sliderModel==='fixed'?'Set up sliding dropouts':'Axle position · '+compact(g.sliderPosition,2)+' / '+compact(g.sliderTravel,2)+' mm'}</Button>}
       <Button kind="subtle" icon={Route} onClick={edit}>{yoke?'Yoke placement & sides':'Adjust stay landings'}</Button>
@@ -225,6 +227,7 @@ export function FrameHardware(){
  if(doc.design.linkage)return <>
    <Section name="Moving rear end">
     <p>Set the axle and pivot hardware on the moving links in Suspension. Fixed stay joints are unavailable for this frame.</p>
+    {yoke&&v.g.bbPresent&&<Button icon={Crosshair} onClick={()=>v.setModal('yokeClearance')}>Yoke clearance</Button>}
     <Button icon={Route} onClick={()=>v.go('Suspension')}>Open suspension</Button>
    </Section>
    {!yoke&&<Dropouts/>}

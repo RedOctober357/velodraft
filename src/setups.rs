@@ -8,7 +8,7 @@ use std::collections::HashSet;
 const LOCK: &str =
     "Frame locked. Unlock the frame to change its geometry, tubing or mounting points.";
 const FIELDS:&str="
-forkType forkLength forkMode forkModel forkTrim forkBsd forkMaxEdge forkMaxDiameter forkMaxWidth
+forkType forkLength forkMode forkModel forkTrim forkArch forkBsd forkMaxEdge forkMaxDiameter forkMaxWidth
 forkMinBrake forkMaxBrake forkHub forkAxle stanchion travel sag rake crownDepth
 frontDia rearDia frontBsd rearBsd frontTire rearTire frontRim rearRim frontSpokes rearSpokes
 frontErd rearErd frontFd frontFn rearFd rearFn frontPd frontPn rearPd rearPn
@@ -116,6 +116,7 @@ pub fn check(doc: &Value) -> Result<(), String> {
                     .is_some_and(|n| (0.0..=100.).contains(&n)))
             || !fields.is_object()
             || keys.iter().any(|k| fields.get(k).is_none())
+            || !matches!(fields["forkArch"].as_str(), Some("auto" | "front" | "rear"))
             || subset(fields, &keys) != *fields
             || hardware(row) != *h
             || subset(&row["weights"], masses()) != row["weights"]

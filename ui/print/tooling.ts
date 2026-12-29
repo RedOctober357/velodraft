@@ -5,14 +5,14 @@ import {fmt,pt,compact,clamp} from '../math'
 const fill='#DFE9F5',orange='#E59E4B',gold='#FFF3DA'
 export function stackDrawing(ctx:PrintCtx){
  const {doc,s}=ctx,{g}=doc.design
- const {j,opening,span,nds,ds,center,raw,allowance,adapter,spacer,shell,shim,count,balance}=fixture(ctx,ctx.shop)
+ const {zero,footrest,j,opening,span,nds,ds,center,raw,allowance,adapter,spacer,shell,shim,count,balance}=fixture(ctx,ctx.shop)
  const q=new Sheet(266,126,'Tooling')
  q.fill(5,5,147,116,C.sheet)
  q.fill(156,5,105,116,C.sheet)
  q.text(11,13,'Dummy axle',4,C.ink,'bold')
  q.text(146,13,j.bare?'Bare dropout faces':'Hub contact faces',3.05,C.navy,'plain','end')
- q.text(162,13,'Bottom bracket',4,C.ink,'bold')
- q.text(255,13,'Centered shell',3.05,C.navy,'plain','end')
+ q.text(162,13,g.bbPresent?'Bottom bracket':zero,4,C.ink,'bold')
+ q.text(255,13,g.bbPresent?'Centered shell':'Custom locator',3.05,C.navy,'plain','end')
  const x0=78.5,y=55
  const refL=-g.hubWidth/2,refR=opening+refL
  const k=55/Math.max(Math.abs(refL),Math.abs(refR),Math.abs(nds),Math.abs(ds),g.hubWidth*.5,1)
@@ -47,6 +47,22 @@ export function stackDrawing(ctx:PrintCtx){
  row(11,103,'Hub OLD',fmt(g.hubWidth,2));row(84,103,'Tool midpoint',fmt(Math.abs(center),2)+(Math.abs(center)<.005?'':center>0?' D':' N'),62,C.orange)
  q.text(11,111,j.bare?'Excess face width is on the drive side. N = non-drive. D = drive.':'Hub faces are symmetric about the frame centerline.',3.05,C.muted,'plain','start',135)
  q.text(11,117,raw?'UDH drawing range   /   '+compact(s.m.bareFrameMin)+' to '+compact(s.m.bareFrameMax)+' mm bare':'Verify the actual seat of the dropout hardware.',3.05,C.muted)
+ if(!g.bbPresent){
+   const x=208.5
+   if(footrest){
+     const width=72,h=width*g.footrestDepth/g.footrestWidth
+     q.box(x-width/2,y,width,Math.min(18,h),.25,C.navy,fill)
+     q.dim(pt(x-width/2,y),pt(x+width/2,y),-19,fmt(g.footrestWidth,2)+' width',C.blue,3.25)
+     row(162,89,'Depth below zero',fmt(g.footrestDepth,2)+' mm',93)
+     row(162,96,'Length fore/aft',fmt(g.footrestLength,2)+' mm',93)
+   }
+   q.cross(x,y,6,C.blue)
+   q.line(x,27,x,80,.24,C.navy,[3,1,1,1])
+   row(162,103,'Datum height',fmt(s.m.bbHeight,2)+' mm',93)
+   q.text(162,111,'Layout only. Locate the origin independently.',3.05,C.orange,'plain','start',93)
+   q.text(162,117,'Confirm the support before setting the scales.',3,C.muted,'plain','start',93)
+   return q
+ }
  const x=208.5,B=(d:number)=>x+d*(72/Math.max(g.bbWidth,shell,1))
  const l=B(-shell/2),r=B(shell/2),a=B(-g.bbWidth/2),b=B(g.bbWidth/2)
  q.layer='SHELL'
@@ -73,19 +89,24 @@ export function stackSheet(ctx:PrintCtx){
  const q=newSheet(ctx,'Fixture tooling'),m=pageMargin(ctx),width=q.w-2*m
  const f=fixture(ctx,ctx.shop),g=ctx.doc.design.g
  const {j,nds,ds,center,span,opening,raw,shim,spacer,adapter,shell,allowance,balance,count,warnings}=f
- const y0=head(q,ctx,q.name,(j.name||'Current fixture')+'   /   Rear view with drive on right. Center plane through BB and hub.','Reference    /    mm')
+ const y0=head(q,ctx,q.name,(j.name||'Current fixture')+'   /   Rear view with drive on right. Center plane through '+(g.bbPresent?'BB':'datum')+' and hub.','Reference    /    mm')
  const art=stackDrawing(ctx)
  const k=Math.min(width/art.w,(q.h-m*2-141)/art.h)
  q.place(art,m+(width-art.w*k)/2,y0,k)
  let y=y0+art.h*k+6
  q.text(m,y,'Rear face stack',3.65,C.ink,'bold')
- q.text(m+width*.53,y,'BB adapter',3.65,C.ink,'bold')
+ q.text(m+width*.53,y,g.bbPresent?'BB adapter':f.zero,3.65,C.ink,'bold')
  const nums=(n:number)=>fmt(n,3)
  const lhs:[string,string][]=[
    ['Reference',j.bare?'Bare faces':'Hub faces'],['Hub OLD',nums(g.hubWidth)],['Opening',nums(opening)],['Inserts L / D',compact(j.left,3)+' / '+compact(j.right,3)],['Span',nums(span)],['Left from CL',nums(nds)],['Drive from CL',nums(ds)],['Tool offset',nums(Math.abs(center))+(Math.abs(center)<.0005?'':center>0?' drive':' left')]
  ]
- const rhs:[string,string][]=[
+ const rhs:[string,string][]=g.bbPresent?[
    ['Finished width',nums(g.bbWidth)],['Starting blank',nums(shell)],['Per face',nums(allowance)],['Adapter',adapter?nums(adapter):'Unset'],['Spacer stack',adapter?nums(spacer):'—'],['Thickness each',adapter?nums(shim):'—'],['Full spacers',adapter&&spacer>=0?String(count):'—'],['Additional stack',adapter&&spacer>=0?nums(balance):'—']
+ ]:[
+   ['Origin',f.footrest?'Top center':'Frame datum'],['Datum height',nums(ctx.s.m.bbHeight)],['Locator','Verify separately'],
+   ['Footrest width',f.footrest?nums(g.footrestWidth):'—'],['Length fore/aft',f.footrest?nums(g.footrestLength):'—'],
+   ['Depth below zero',f.footrest?nums(g.footrestDepth):'—'],['Ground clearance',f.footrest?nums(ctx.s.m.footrestClearance):'—'],
+   ['Rear axle to datum',nums(ctx.s.m.chainstay)]
  ]
  for(const [i,row] of lhs.entries()){
    keyRow(q,m,y+6.5*(i+1),width*.47,...row)
@@ -94,7 +115,7 @@ export function stackSheet(ctx:PrintCtx){
  y+=58
  q.text(m,y+1,'Check both ends of the setup',3.65,C.ink,'bold')
  q.text(m,y+8,'Confirm the two contact faces, actual insert widths and lateral centerline before using the dummy axle.',3.03,C.muted,'plain','start',width)
- q.text(m,y+14,'Spacer height is independent of the facing allowance. Verify the adapter pilot fit and seating on the blank.',3.03,C.muted,'plain','start',width)
+ q.text(m,y+14,g.bbPresent?'Spacer height is independent of the facing allowance. Verify the adapter pilot fit and seating on the blank.':'Establish and check the frame origin before setting either end. Confirm tube joints directly on the hardware.',3.03,C.muted,'plain','start',width)
  const checks=warnings.length?warnings:['Check actual dimensions, including the spindle and any steps on your adapters.']
  note(q,{x:m,y:y+20,w:width,h:22},warnings.length?'Check tooling and readings':'Shop cross-check',[
     checks.slice(0,2).join('   /   '),checks.slice(2).join('   /   ')||'Verify the assembled stack against the numbers above.'

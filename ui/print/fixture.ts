@@ -8,7 +8,7 @@ import {pt,add,mid,mul,off,sub,unit,perp,dist,polar,len,angle,linePath,cos,sin,t
 
 export function fixtureDrawing(scene:PrintCtx,labels=true){
  const {doc,s}=scene,g=doc.design.g,p=s.p,m=s.m
- const {vertical,arm,axes,face,proj,head,axle,origin,upper,lower,jigWord,rows,read}=fixture(scene,scene.shop)
+ const {zero,footrest,vertical,arm,axes,face,proj,head,axle,origin,upper,lower,jigWord,rows,read}=fixture(scene,scene.shop)
  const q=new Sheet(262,126,'Fixture layout')
  const side=scene.shop.jig.mirror?-1:1
  const hidden=side===1?['bb','csL','ssL']:['bb','cs','ss']
@@ -56,6 +56,9 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
  if(g.bbPresent){
    q.circle(b.x,b.y,shell,.52,C.dark,C.paper)
    q.circle(b.x,b.y,shell*.76,.16,C.line,C.paper)
+ }else if(footrest){
+   const half=g.footrestLength/2
+   q.lines([pt(-half,0),pt(half,0),pt(half,-g.footrestDepth),pt(-half,-g.footrestDepth)].map(P),.24,C.navy,[],true,C.pale)
  }
  q.circle(a.x,a.y,3.1,.48,C.dark,C.paper)
  if(s.motion){
@@ -111,7 +114,7 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
    q.dim(pt(h.x,b.y),h,17*side*Math.sign(b.y-h.y||1),target('hty'),C.blue,3.35)
    q.text(a.x,Math.max(4,Math.min(a.y-11,b.y-6)),'REAR AXLE',2.96,C.muted,'bold','middle')
    q.text(h.x+10*side,Math.max(5,up.y-7),'HEAD',2.96,C.muted,'bold','middle')
-   dx(b,0,shell+4,'BB')
+   dx(b,0,shell+4,g.bbPresent?'BB':footrest?'FOOTREST':'DATUM')
    const base=P(p.seatOrigin),dir=unit(sub(top,base))
    const facing=m.staDiff>=0?-side:side
    const length=dist(base,top)
@@ -138,15 +141,15 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
      corner(base,m.seatAngle,'S1',19)
      corner(bot,m.headAngle,'H3',14)
    }
-   q.text(q.w/2,q.h-2,(side<0?'Drive side in':'Drive side out')+'    /    BB zero    /    '+axes+'    /    mm    /    '+jigWord,2.85,C.muted,'plain','middle')
+   q.text(q.w/2,q.h-2,(side<0?'Drive side in':'Drive side out')+'    /    '+zero+'    /    '+axes+'    /    mm    /    '+jigWord,2.85,C.muted,'plain','middle')
  }
  return q
 }
 export function fixtureSheet(ctx:PrintCtx){
  const q=newSheet(ctx,'Fixture settings'),m=pageMargin(ctx),w=q.w-2*m
- const {style,axes,arm,rows,read,jigWord,diagonal,opening,span,nds,ds,raw,shell,allowance,j,orientation,warnings}=fixture(ctx,ctx.shop)
+ const {zero,footrest,style,axes,arm,rows,read,jigWord,diagonal,opening,span,nds,ds,raw,shell,allowance,j,orientation,warnings}=fixture(ctx,ctx.shop)
  const g=ctx.doc.design.g
- const y0=head(q,ctx,'Fixture setup',style.name+'   /   '+orientation+'   /   BB zero   /   '+jigWord+(arm?'   /   Rear arm':'   /   Rear X back'),axes+'   /   mm')
+ const y0=head(q,ctx,'Fixture setup',style.name+'   /   '+orientation+'   /   '+zero+'   /   '+jigWord+(arm?'   /   Rear arm':'   /   Rear X back'),axes+'   /   mm')
  const art=fixtureDrawing(ctx),scale=Math.min(w/art.w,(q.h-2*m-161-8*(rows.length-6))/art.h)
  q.place(art,m+(w-art.w*scale)/2,y0,scale)
  let y=y0+art.h*scale+3
@@ -158,7 +161,9 @@ export function fixtureSheet(ctx:PrintCtx){
  q.text(m,y,'Rear tooling',3.6,C.ink,'bold')
  q.text(m+w*.53,y,'Cross-checks',3.6,C.ink,'bold')
  const left:[string,string][]= [['Hub spacing',fmt(g.hubWidth,2)],['Tool reference',j.bare?'Bare faces':'Installed hub'],['Opening',fmt(opening,2)],['Inserts L / R',fmt(j.left,2)+' / '+fmt(j.right,2)],['Tool span',fmt(span,2)],['From CL · L / R',fmt(nds,2)+' / '+fmt(ds,2)]]
- const right:[string,string][]=[['Rear to head datum',fmt(diagonal,2)],['BB to rear axle',fmt(ctx.s.m.chainstay,2)],['Head length',fmt(ctx.s.m.headLength,2)],['BB blank width',fmt(shell,2)],['BB finished width',fmt(g.bbWidth,2)],['Per face to remove',fmt(allowance,2)]]
+ const right:[string,string][]=g.bbPresent?[['Rear to head datum',fmt(diagonal,2)],['BB to rear axle',fmt(ctx.s.m.chainstay,2)],['Head length',fmt(ctx.s.m.headLength,2)],['BB blank width',fmt(shell,2)],['BB finished width',fmt(g.bbWidth,2)],['Per face to remove',fmt(allowance,2)]]:[
+   ['Rear to head datum',fmt(diagonal,2)],['Datum to rear axle',fmt(ctx.s.m.chainstay,2)],['Head length',fmt(ctx.s.m.headLength,2)],
+   ['Datum height',fmt(ctx.s.m.bbHeight,2)],['Footrest width',footrest?fmt(g.footrestWidth,2):'—'],['Depth below datum',footrest?fmt(g.footrestDepth,2):'—']]
  for(let i=0;i<6;i++){
   keyRow(q,m,y+6+i*5.8,w*.47,...left[i])
   keyRow(q,m+w*.53,y+6+i*5.8,w*.47,...right[i])

@@ -13,6 +13,7 @@ import {transmission} from '../chain'
 import {markData,markLabel} from '../marks'
 import {Sheet,Box,C,newSheet,PrintCtx,pageMargin,head,foot,gauge,table,note,keyRow} from './draft'
 import {tile} from './tile'
+import {hasArch,forkBridgeSide,forkLeg,forkArchSide} from '../forkParts'
 import {checks} from '../fitMath'
 export type FrameView='bike'|'frame'|'triangle'|'rider'
 export type FrameOptions={view:FrameView,centers:boolean,dimensions:boolean,markup:boolean,grid:boolean,paint:boolean}
@@ -42,7 +43,7 @@ export function extent(ctx:Scene,opt:FrameOptions){
       points.push(off(p[key],-r,-r),off(p[key],r,r))
     }
     points.push(p.trail,p.steerTop,p.barEnd,off(p.hands,55,20),off(p.saddle,g.saddleLength*.55,26),off(p.saddle,-g.saddleLength*.55,26))
-    points.push(pt(0,-g.crank-20))
+    if(g.bbPresent)points.push(pt(0,-g.crank-20))
  }
  if(opt.view==='rider')points.push(off(p.head,130,145),off(p.hip,-75,50))
  if(opt.markup)for(const mark of doc.drawing.marks){
@@ -115,6 +116,13 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
      ring(p.front,build.dropout==='barrel'?build.bossDiameter/2:13.5,.25,edge,face)
      ring(p.front,g.frontAxle/2,.25,edge,C.paper)
    }else{
+     if(hasArch(g)){
+       const axial=dist(p.crown,base),leg=forkLeg(g,axial)
+       const place=(x:number,y:number)=>add(p.crown,rot(pt(x,y),-g.headAngle))
+       // Keep the projecting arch connected to the lower in the schematic.
+       strokes(forkBridgeSide(g,axial).map(a=>place(a.x,a.y)),full?.3:.22,edge,[],true,full?'':opt.paint?doc.style.fork:C.sheet)
+       fork.splice(2,1,place(leg.crown,leg.line),place(Math.max(leg.crown,axial-18),leg.line))
+     }
      if(!full)strokes(fork,Math.max(.54,22*k),C.dark)
      strokes(fork,full?.3:.22,edge)
    }
@@ -134,6 +142,10 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
    else strokes([p.bar,p.hands,p.barEnd],.61,edge)
    ring(p.bar,g.barClamp/2,.27,edge,C.paper)
    ring(p.hands,13,.25,edge)
+   if(!g.bbPresent&&g.footrestWidth>0){
+    const x=g.footrestLength/2,y=-g.footrestDepth
+    strokes([pt(-x,0),pt(-x,y),pt(x,y),pt(x,0)],.35,edge,[],true)
+   }
    if(g.bbPresent){
     q.layer='DRIVE'
     ring(p.bb,m.ringRadius,.22,soft)
@@ -284,18 +296,47 @@ export function frameArt(q:Sheet,ctx:Scene,opt:FrameOptions,origin:V,k:number,bo
  if(rider){
    q.layer='RIDER'
    const limb=(a:V[],width=1.5,color=C.blue)=>strokes(a,width,color)
-   limb([p.hip,p.kneeL,p.ankleL,p.pedalL],1.2,'#92a5bf')
-   limb([p.hip,p.knee,p.ankle,p.pedal])
+   const contact=g.bbPresent?p.pedal:p.footContact
+   if(g.bbPresent)limb([p.hip,p.kneeL,p.ankleL,p.pedalL],1.2,'#92a5bf')
+   else limb([off(contact,-g.ankleFromHeel,0),off(contact,g.shoeLength-g.ankleFromHeel,0)],1)
+   limb([p.hip,p.knee,p.ankle,contact])
    limb([p.hip,p.shoulder],2.4)
    limb([p.shoulder,p.elbow,p.wrist,p.hands],1.5)
    limb([p.shoulder,p.head],1.1)
-   ring(p.head,85,.42,C.blue,C.pale)
-   for(const v of [p.hip,p.shoulder,p.elbow,p.wrist,p.ankle,p.knee,p.pedal]){
+   ring(p.head,85*clamp(g.height/1780,.45,1.5),.42,C.blue,C.pale)
+   for(const v of [p.hip,p.shoulder,p.elbow,p.wrist,p.ankle,p.knee,contact]){
      const a=project(v);q.circle(a.x,a.y,1.37,.44,C.blue,C.paper)
    }
    for(const [v,d,val] of [[p.hip,-1,m.hipAngle],[p.elbow,1,m.elbowAngle],[p.knee,1,m.kneeAngle]] as const){
-     const a=project(v);q.line(a.x,a.y,a.x+d*8,a.y-4,.24,highlight)
-     q.text(a.x+d*9,a.y-3,fmt(val)+'°',3.15,highlight,'bold',d<0?'end':'start')
+     const a=project(v),label=fmt(val)+'°',width=label.length*1.86
+     let at=off(a,d*9,-4)
+     if(v===p.knee&&!full){
+       // Fit the label in the gap between the down tube and tire at the printed scale.
+       const edges=g.downPresent&&s.tubes.dt?s.tubes.dt.outlines.map(project):[]
+       const wheel=project(p.front),leg=project(p.htBottom)
+       let best=Infinity
+       for(const dy of [-4,4,6,8,10,12,14,16,18,20]){
+         const y=a.y+dy
+         if(y+2>box.y+box.h||y-2<box.y)continue
+         let left=a.x+5
+         edges.forEach((u,i)=>{
+           const t=edges[(i+1)%edges.length]
+           if(Math.max(u.y,t.y)<y-2||Math.min(u.y,t.y)>y+2)return
+           const xAt=(level:number)=>u.y===t.y?Math.max(u.x,t.x):u.x+(t.x-u.x)*clamp((level-u.y)/(t.y-u.y),0,1)
+           left=Math.max(left,xAt(y-2)+1,xAt(y+2)+1)
+         })
+         const r=g.frontDia*k/2+1,delta=Math.max(0,Math.abs(wheel.y-y)-2)
+         const tire=wheel.x-Math.sqrt(Math.max(0,r*r-delta*delta))
+         const fork=y<wheel.y-r+3?leg.x-k*(forkArchSide(g)==='rear'?60:24):Infinity
+         const right=Math.min(box.x+box.w-1,tire,fork)-width
+         if(left>right||left>a.x+17)continue
+         const x=clamp(a.x+9,left,right),score=(x-a.x)**2+dy**2
+         if(score<best){at=pt(x,y);best=score}
+       }
+     }
+     q.line(a.x,a.y,at.x-d,at.y,.24,highlight)
+     if(!full)q.fill(at.x-(d<0?width:0)-.4,at.y-2,width+.8,4,C.paper)
+     q.text(at.x,at.y+1,label,3.15,highlight,'bold',d<0?'end':'start',width)
    }
  }
 
@@ -402,12 +443,12 @@ export function fullArt(ctx:Scene,opt:FrameOptions){
 export function fullFrame(ctx:PrintCtx,opt:FrameOptions){
  const {raw}=fullArt(ctx,opt)
  const extra=opt.grid?'  /  100 mm grid':''
- return tile(raw,ctx,raw.name,`Drive side  /  +X forward  /  +Y up  /  BB origin${extra}  /  Verify both axes and joint locations before use.`)
+ return tile(raw,ctx,raw.name,`Drive side  /  +X forward  /  +Y up  /  ${ctx.doc.design.g.bbPresent?'BB origin':'Frame datum'}${extra}  /  Verify both axes and joint locations before use.`)
 }
 export function designReport(ctx:PrintCtx,opt:FrameOptions){
  const {s,doc}=ctx,{g}=doc.design,{p,m}=s
  const q=newSheet(ctx,'Frame dimensions',true),l=pageMargin(ctx),r=q.w-l,w=r-l
- const y=head(q,ctx,frameNames[opt.view],'Drive side   /   Bottom bracket origin   /   Dimensions in mm and degrees   /   Verify scale from the full-size sheets.','Design reference')
+ const y=head(q,ctx,frameNames[opt.view],`Drive side   /   ${g.bbPresent?'Bottom bracket origin':'Frame datum'}   /   Dimensions in mm and degrees   /   Verify scale from the full-size sheets.`,'Design reference')
  const panel=w*.245,drawW=w-panel-6,start=r-panel
  const low=q.h-l-39,art={x:l,y,w:drawW,h:low-y-3}
  q.box(art.x,art.y,art.w,art.h,.2,C.soft)
@@ -417,7 +458,7 @@ export function designReport(ctx:PrintCtx,opt:FrameOptions){
     ['Reach',m.reach],['Stack',m.stack],['Head tube',m.headLength],['Head angle',m.headAngle,'°'],['Seat tube C–T',m.seatCT],['Seat angle',m.seatAngle,'°'],['Effective top',m.topLength],['Standover',m.standover]
   ]],
   ['Axles & steering',[
-    ['Wheelbase',m.wheelbase],['Front-center',m.frontCenter],['Chainstay',m.chainstay],['BB drop',m.drop],['BB height',m.bbHeight],['Trail',m.trail],['Fork A–C',m.forkAC],['Fork offset',g.rake]
+    ['Wheelbase',m.wheelbase],['Front-center',m.frontCenter],['Chainstay',m.chainstay],[g.bbPresent?'BB drop':'Datum drop',m.drop],[g.bbPresent?'BB height':'Datum height',m.bbHeight],['Trail',m.trail],['Fork A–C',m.forkAC],['Fork offset',g.rake]
   ]]
  ] as const
  const step=art.h/18
@@ -436,9 +477,9 @@ export function designReport(ctx:PrintCtx,opt:FrameOptions){
   ['Front tire',`${compact(g.frontTire)}–${compact(g.frontBsd)}`,`OD ${compact(g.frontDia)}`],
   ['Rear tire',`${compact(g.rearTire)}–${compact(g.rearBsd)}`,`OD ${compact(g.rearDia)}`],
   ['Hubs · F / R',`${compact(g.frontHub)} / ${compact(g.hubWidth)}`,`Axles ${compact(g.frontAxle)} / ${compact(g.rearAxle)}`],
-  ['BB shell',`${g.bbStandard} ${compact(g.bbWidth)}`,`OD ${compact(doc.design.tubes.bb.h)}`],
-  ['Travel / sag',g.forkType==='suspension'?`${compact(g.travel)} / ${compact(g.sag)}`:'Rigid',`Stack ${compact(g.lowerStack)} + ${compact(g.upperStack)}`],
-  ['Chainline',fmt(g.chainLine),`Q ${compact(g.qFactor)}`]
+  g.bbPresent?['BB shell',`${g.bbStandard} ${compact(g.bbWidth)}`,`OD ${compact(doc.design.tubes.bb.h)}`]:['Footrest',g.footrestWidth?`${compact(g.footrestWidth)} × ${compact(g.footrestLength)}`:'Off','Layout only'],
+  [hasArch(g)?'Travel / sag · '+forkArchSide(g)+' arch':'Travel / sag',g.forkType==='suspension'?`${compact(g.travel)} / ${compact(g.sag)}`:'Rigid',`Stack ${compact(g.lowerStack)} + ${compact(g.upperStack)}`],
+  g.bbPresent?['Chainline',fmt(g.chainLine),`Q ${compact(g.qFactor)}`]:['Saddle',fmt(s.p.saddle.y+m.bbHeight),'Above ground']
  ]
  cols.forEach(([title,value,desc],i)=>{
   const dx=w/cols.length,x=l+i*dx
@@ -475,31 +516,31 @@ export function cardRow(label:string,n:number,unit='',warn=false,places=1):CardR
 export function riderReport(ctx:PrintCtx){
  const {doc,s}=ctx,{g}=doc.design,{m,p}=s
  const q=newSheet(ctx,'Rider position'),l=pageMargin(ctx),w=q.w-2*l
- const y=head(q,ctx,'Rider position',`Seated position   /   Saved crank angle ${fmt(g.crankAngle)}°   /   Joint angles are included angles.   /   mm unless noted`,'Fit reference')
+ const y=head(q,ctx,'Rider position',g.bbPresent?`Seated position   /   Saved crank angle ${fmt(g.crankAngle)}°   /   Joint angles are included angles.   /   mm unless noted`:'Seated with feet on level ground   /   Ankles directly below hips   /   mm unless noted','Fit reference')
  const h=q.h-l-35-y
  const box={x:l,y,w:w*.6,h:h*.55},rw=w-box.w-4
  q.box(l,y,box.w,box.h,.2,C.soft)
  plotFrame(q,ctx,{...frameDefault,view:'rider',dimensions:false,markup:false},box)
  block(q,{x:l+w-rw,y,w:rw,h:box.h},'Position & reach',[
-  cardRow('Knee now',m.kneeAngle,'°',!m.fitLegs),
-  ['Knee range',`${fmt(m.minKnee)}–${fmt(m.maxKnee)}°`,!m.fitLegs],
+  cardRow(g.bbPresent?'Knee now':'Knee angle',m.kneeAngle,'°',!m.fitLegs),
+  g.bbPresent?['Knee range',`${fmt(m.minKnee)}–${fmt(m.maxKnee)}°`,!m.fitLegs]:cardRow('Saddle above ground',m.saddleAboveGround),
   cardRow('Hip angle',m.hipAngle,'°'),
   cardRow('Elbow angle',m.elbowAngle,'°',!m.fitArms),
-  cardRow('Knee at 3 o’clock',m.kneeToAxle),cardRow('Leg reach left',m.legReserve,'',!m.fitLegs),
+  g.bbPresent?cardRow('Knee at 3 o’clock',m.kneeToAxle):cardRow('Inseam less saddle',g.inseam-m.saddleAboveGround,'',g.inseam<m.saddleAboveGround),cardRow('Leg reach left',m.legReserve,'',!m.fitLegs),
   cardRow('Arm reach left',m.armReserve,'',!m.fitArms),
-  cardRow('Standover gap',m.standGap,'',m.standGap<0),cardRow('Static front load',m.frontLoad,'%'),
+  cardRow('Standover gap',m.standGap,'',m.standGap<0),g.bbPresent?cardRow('Static front load',m.frontLoad,'%'):cardRow('Standover height',m.standover),
   cardRow('Cockpit length',m.compartment),cardRow('Drop to hands',m.saddleY-m.gripY)
  ])
  const lower=y+box.h+4,bw=(w-7)/3,hh=h-box.h-4
  block(q,{x:l,y:lower,w:bw,h:hh},'Rider dimensions',[
   cardRow('Height',g.height),cardRow('Inseam',g.inseam),cardRow('Femur',g.femur),cardRow('Lower leg',g.tibia),
   cardRow('Torso',g.torso),cardRow('Torso angle',g.torsoAngle,'°'),cardRow('Arm',g.arm),cardRow('Forearm',g.forearm),
-  cardRow('Shoulders',g.shoulders),cardRow('Foot angle',g.ankleAngle,'°'),cardRow('Toe to spindle',g.cleat)
+  cardRow('Shoulders',g.shoulders),g.bbPresent?cardRow('Foot angle',g.ankleAngle,'°'):cardRow('Ankle above ground',g.ankleAbove),g.bbPresent?cardRow('Toe to spindle',g.cleat):cardRow('Shoe length',g.shoeLength)
  ])
- block(q,{x:l+bw+3.5,y:lower,w:bw,h:hh},'Bike contacts from BB',[
+ block(q,{x:l+bw+3.5,y:lower,w:bw,h:hh},g.bbPresent?'Bike contacts from BB':'Contacts from datum',[
   cardRow('Saddle height',m.saddleHeight),cardRow('Saddle X',m.saddleX),cardRow('Saddle Y',m.saddleY),
   cardRow('Bar center X',m.barX),cardRow('Bar center Y',m.barY),cardRow('Grip X',m.gripX),cardRow('Grip Y',m.gripY),
-  cardRow('Grip span',m.gripSpan),cardRow('Crank',g.crank),cardRow('Pedal stack',g.pedalStack),cardRow('Stem',g.stem)
+  cardRow('Grip span',m.gripSpan),g.bbPresent?cardRow('Crank',g.crank):cardRow('Datum height',m.bbHeight),g.bbPresent?cardRow('Pedal stack',g.pedalStack):cardRow('Hand reach',m.gripX-m.saddleX),cardRow('Stem',g.stem)
  ])
  block(q,{x:l+2*bw+7,y:lower,w:bw,h:hh},'Seatpost limits',[
    cardRow('Post OD',g.postDia),cardRow('Clamp to rails',m.rideRailHeight),
@@ -511,9 +552,9 @@ export function riderReport(ctx:PrintCtx){
  ])
  const problems=checks(ctx)
  note(q,{x:l,y:q.h-l-31.6,w,h:20.1},problems.length?'Review rider measurements':'Fit assumptions',[
-  problems[0]||`Fixed hip and foot pitch. ${g.fitWidth?'Arm reach includes half the grip and shoulder span difference.':'Planar arm reach ignores hand spacing.'}`,
-  'Positive knee at 3 o’clock means forward of the spindle. Check the actual post, collar, actuator and joint positions.'
+  problems[0]||(!g.bbPresent?'Flat soles below the hips. Compare the saddle reference height to the measured inseam.':`Fixed hip and foot pitch. ${g.fitWidth?'Arm reach includes half the grip and shoulder span difference.':'Planar arm reach ignores hand spacing.'}`),
+  g.bbPresent?'Positive knee at 3 o’clock means forward of the spindle. Check the actual post, collar, actuator and joint positions.':'Check actual ground contact with the rider, saddle width and shoes. Confirm post insertion and limits.'
  ],problems.length>0)
- foot(q,ctx,'Fit model   /   Verify rider coordinates and range of motion in person. Static load is an estimate.')
+ foot(q,ctx,g.bbPresent?'Fit model   /   Verify rider coordinates and range of motion in person. Static load is an estimate.':'Ground reach   /   Check the rider in person. Side view does not account for saddle width or lateral foot spacing.')
  return q
 }

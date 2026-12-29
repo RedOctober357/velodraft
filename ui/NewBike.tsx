@@ -1,5 +1,5 @@
 import {pairing,controlName,controls} from './driveParts'
-import {trimOptions,frontAction,frontMatch} from './forkParts'
+import {trimOptions,frontAction,frontMatch,hasArch,archOptions} from './forkParts'
 import {starters} from './linkage/model'
 import React,{useEffect,useMemo,useState} from 'react'
 import {ArrowRight,FolderOpen,Check,CircleCheck,TriangleAlert,Plus,Bookmark,ChevronDown,ChevronRight,ArrowLeft,RefreshCcw,Info,Settings2} from 'lucide-react'
@@ -12,10 +12,13 @@ import {solveDesign,rpc,errorText} from './bridge'
 import {fmt,compact,clamp} from './math'
 
 export const optionNames:Record<keyof Choices,string>={front:'Front wheel',rear:'Rear wheel',wheel:'Both wheels',fork:'Suspension or fork',hub:'Hub spacing',hanger:'Rear interface',crank:'Crankset',shell:'BB shell',gearing:'Drivetrain',brake:'Brakes & rotors',headset:'Headset',post:'Seatpost',saddle:'Saddle',bar:'Handlebar',stem:'Stem'}
-export const crankSizes=['130','135','140','145','150','155','160','165','167.5','170','172.5','175','177.5','180','185','190','195','200']
+export const crankSizes=['90','100','105','110','115','120','125','130','135','140','145','150','155','160','165','167.5','170','172.5','175','177.5','180','185','190','195','200']
+const kidsStarter=(id:string)=>id==='balance12'||id==='charger16'
 export function NewBike(){
  const v=useV(),{prefs}=v
- const [bike,setBike]=useState('trail'),[name,setName]=useState('Untitled hardtail')
+ const [start]=useState(()=>library.bikes.find(b=>'starter/'+b.id===v.sub))
+ const [bike,setBike]=useState(start?.id??'trail'),[name,setName]=useState(start?.title??'Untitled hardtail')
+ useEffect(()=>{if(start)v.setSub('Frame')},[start])
  const template=library.bikes.find(b=>b.id===bike)!
  const [layout,setLayout]=useState('hardtail')
  const [choices,setChoices]=useState<Choices>(template.choices)
@@ -36,6 +39,7 @@ export function NewBike(){
  const change=(patch:Partial<G>)=>setGeo(prev=>({...prev,...patch}))
  const setBase=(id:string)=>{
    let bike=library.bikes.find(b=>b.id===id)!
+   if(kidsStarter(bike.id))setLayout('hardtail')
    setBike(id);selectSaved(-1);setChoices(bike.choices);setGeo({});requestModes({});setAng(undefined)
    match(bike.choices.front===bike.choices.rear)
    if(!manualName)setName(bike.title)
@@ -52,7 +56,7 @@ export function NewBike(){
    const matchHanger=set?pairing(set,g.hanger):''
    setChoices(ch=>({...ch,[k]:id,...(twin&&k==='front'?{rear:id}:{}),...(matchHanger?{hanger:matchHanger}:{})}))
    if(k==='gearing'){const {shiftControl,mechModel,...rest}=geo;setGeo(rest)}
-   if(k==='fork'){const {sag,forkTrim,frontHub,frontAxle,frontRotor,forkLength,rake,travel,...rest}=geo;setGeo(rest)}
+   if(k==='fork'){const {sag,forkTrim,forkArch,frontHub,frontAxle,frontRotor,forkLength,rake,travel,...rest}=geo;setGeo(rest)}
    if(k==='crank'){const {chainLine,ring,...rest}=geo;setGeo(rest)}
    if(k==='post'){const {postShim,...rest}=geo;setGeo(rest)}
    if(k==='bar'){const {barWidth,...rest}=geo;setGeo(rest)}
@@ -94,6 +98,9 @@ export function NewBike(){
  }
  const g={...(scene?.doc.design.g??v.g),...geo}
  const m=scene?.s.m
+ const starter=saved<0&&template.designNote
+ const balance=!g.bbPresent
+ const armOptions=crankSizes.includes(String(g.crank))?crankSizes:[String(g.crank),...crankSizes]
  const issues=scene?.s.issues??[]
  const dieSummary=saved<0&&scene?appliedNames(scene.doc.design,prefs.shop):[]
  const errors=issues.filter(i=>i.level==='error')
@@ -111,7 +118,7 @@ export function NewBike(){
       {!loading&&<div className={'previewCheck '+(issues.length||error?'warning':'')}>{error||issues.length?<><TriangleAlert size={14}/>{error?'Check dimensions':issues.length+' to review'}</>:<><CircleCheck size={14}/>Checks passed</>}</div>}
     </div>
     {m&&<div className="overview"><Metric name="Reach" value={m.reach}/><Metric name="Stack" value={m.stack}/><Metric name="Wheelbase" value={m.wheelbase}/><Metric name="Trail" value={m.trail}/></div>}
-    <div className="newChecks">{error?<Hint warning>{error}</Hint>:issues.length?issues.map((i,j)=><Hint warning key={j}>{i.text}</Hint>):<p>Standards fill in editable dimensions. Confirm measured tire size, fork length, headset stack and tube sections before fabrication.</p>}</div>
+    <div className="newChecks">{starter&&<p className="starterNote">{starter}</p>}{error?<Hint warning>{error}</Hint>:issues.length?issues.map((i,j)=><Hint warning key={j}>{i.text}</Hint>):starter?null:<p>Standards fill in editable dimensions. Confirm measured tire size, fork length, headset stack and tube sections before fabrication.</p>}</div>
    </div>
    <div className="newInputs">
     <label className="fieldLabel">Project name<input className="field" value={name} maxLength={100} onFocus={e=>e.target.select()} onChange={e=>{customName(true);setName(e.target.value)}}/></label>
@@ -120,32 +127,35 @@ export function NewBike(){
     <Segment value={step} onChange={setStep} options={[['Layout','Layout'],['Drive','Drive'],['Fit','Cockpit'],['Numbers','Geometry']]}/>
     <div className="configfields" key={step}>
     {step==='Layout'&&<>
-      {saved<0?<Select label="Rear suspension" value={layout} set={setLayout} options={starters}/>:null}
+      {saved<0&&!kidsStarter(bike)?<Select label="Rear suspension" value={layout} set={setLayout} options={starters}/>:null}
       {scene?.doc.design.linkage&&m&&<p className="suspIntro">{compact(m.rearTravel)} mm rear · {compact(m.shockEye)} × {compact(m.shockStroke)} shock · Edit pivots in Suspension</p>}
       {dial('front',twin?'Wheels & tires':'Front wheel')}
       <Switch label="Matching front and rear" value={twin} set={b=>{match(b);if(b)setChoices(c=>({...c,rear:c.front}))}}/>
       {!twin&&dial('rear')}
       {dial('hub')}
-      {dial('hanger')}
-      {dial('shell')}
+      {!balance&&<>{dial('hanger')}{dial('shell')}</>}
       {dial('fork')}
       {g.forkModel?.startsWith('fox')&&<Select label="Stanchion finish" value={g.forkTrim||'Black'} set={forkTrim=>change({forkTrim})} options={trimOptions(g)}/>}
+      {hasArch(g)&&<Select label="Fork arch" value={g.forkArch||'auto'} options={archOptions(g)} set={forkArch=>change({forkArch})}/>}
       {!!frontAction(frontMatch(g))&&<Button className="hubQuick" onClick={()=>change(frontMatch(g))}>Use {frontAction(frontMatch(g))}</Button>}
       {g.forkType==='suspension'&&<NumberBox label="Design sag" unit="%" v={ang??(g.travel?g.sag/g.travel*100:0)} min={0} max={100} set={setAng}/>}
       {dial('headset')}
       {!!dieSummary.length&&<Switch label="Use my bending dies" value={useDies} set={withDies} sub={dieSummary.join(' · ')}/>}
     </>}
     {step==='Drive'&&<>
-      {dial('crank')}<Select label="Arm length" value={String(g.crank)} set={n=>change({crank:+n})} options={crankSizes.map(n=>[n,n+' mm'])}/>
+      {balance?<><Hint>Balance bike · no bottom bracket, cranks or chain. Adjust the footrest in Geometry.</Hint>
+       <Stat label="Saddle above ground" n={scene?scene.s.p.saddle.y+scene.s.m.bbHeight:0}/></>:<>
+      {dial('crank')}<Select label="Arm length" value={String(g.crank)} set={n=>change({crank:+n})} options={armOptions.map(n=>[n,n+' mm'])}/>
       {number('ring','Chainring','T')}{number('chainLine','Chainline')}
       {dial('gearing')}
       {g.drive==='derailleur'&&<>
         <Segment label="Rear shifting" options={controls} value={g.shiftControl} onChange={shiftControl=>change({shiftControl,mechModel:shiftControl===chosen('gearing')?.g?.shiftControl?chosen('gearing')?.g?.mechModel||'':''})}/>
         <Hint>{controlName(g)} · {g.mechModel||'Custom'} · {series('hanger').find(p=>p.id===g.hanger)?.title||g.hanger}</Hint>
       </>}
-      {dial('brake')}
       <Stat label="Driver" n={g.freehub} u=""/>
-      <Stat label="Rotor pair" n={g.frontRotor+' / '+g.rearRotor}/>
+      </>}
+      {dial('brake')}
+      {g.brakes==='disc'&&<Stat label="Rotors · front / rear" n={(g.frontRotor||'None')+' / '+(g.rearRotor||'None')}/>}
       {m&&m.ringGap!==999&&<Stat label="Chainring gap" n={m.ringGap} warn={m.ringGap<(scene?.doc.design.linkage?.hardware.minimum??g.minGap)}/>}
     </>}
     {step==='Fit'&&<>
@@ -154,7 +164,8 @@ export function NewBike(){
       {dial('post')}
       {g.postType==='dropper'&&<><Select label="Travel reduction" value={String(g.postShim)} set={n=>change({postShim:+n})} options={['0','10','20'].map(s=>[s,s+' mm'])}/><Stat label="Actual travel" n={g.postTravel-g.postShim}/></>}
       {dial('saddle')}
-      {number('saddleHeight','Saddle height')}
+      {number('saddleHeight',balance?'Datum to saddle':'Saddle height')}
+      {balance&&scene&&<Stat label="Saddle above ground" n={scene.s.p.saddle.y+scene.s.m.bbHeight}/>}
       {m&&<Stat label="Seatpost insertion" n={m.postInsertion}/>}
     </>}
     {step==='Numbers'&&<>
@@ -163,11 +174,12 @@ export function NewBike(){
       {number('headAngle','Head angle','°')}{number('seatAngle','Seat angle','°')}
       <div className="fieldpair"><label>Seat tube</label><Segment label="Seat tube measured to" value={g.seatMode} options={[['cc','C–C'],['ct','C–T']]} onChange={seatMode=>switchMode({seatMode})}/></div>
       {number('seatLength',g.seatMode==='cc'?'Center to center':'Center to top')}
-      <Select label="Rear geometry" value={pending.rearMode??g.rearMode} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap','Tire gap to seat tube or BB'],['axle','Chainstay + axle to seat']]} set={rearMode=>switchMode({rearMode})}/>
+      <Select label="Rear geometry" value={pending.rearMode??g.rearMode} options={[['length','Chainstay length'],['horizontal','Horizontal rear-center'],['gap',balance?'Tire gap to seat tube':'Tire gap to seat tube or BB'],['axle','Chainstay + axle to seat']]} set={rearMode=>switchMode({rearMode})}/>
       {g.rearMode==='gap'?number('wheelGap','Wheel gap'):g.rearMode==='horizontal'?number('chainX','Horizontal rear'):number('chainstay','Chainstay')}
-      {g.rearMode==='axle'?number('axleToSeat','Axle to seat'):number('seatOffset','ST offset at BB')}
-      <div className="fieldpair"><label>BB reference</label><Segment label="Bottom bracket reference" value={g.bbMode} onChange={bbMode=>switchMode({bbMode})} options={[['drop','Drop'],['height','Height'],['pedal','Pedal']]}/></div>
-      {g.bbMode==='height'?number('bbHeight','BB height'):g.bbMode==='pedal'?number('pedalHeight','Pedal axis height'):number('drop','BB drop')}
+      {g.rearMode==='axle'?number('axleToSeat','Axle to seat'):number('seatOffset',balance?'ST offset at datum':'ST offset at BB')}
+      {balance&&<>{number('footrestWidth','Footrest width')}{g.footrestWidth>0&&<>{number('footrestLength','Footrest length')}{number('footrestDepth','Footrest depth')}</>}</>}
+      <div className="fieldpair"><label>{balance?'Footrest':'BB reference'}</label><Segment label={balance?'Footrest reference':'Bottom bracket reference'} value={g.bbMode} onChange={bbMode=>switchMode({bbMode})} options={balance?[['drop','Drop'],['height','Height']]:[['drop','Drop'],['height','Height'],['pedal','Pedal']]}/></div>
+      {g.bbMode==='height'?number('bbHeight',balance?'Height from ground':'BB height'):g.bbMode==='pedal'?number('pedalHeight','Pedal axis height'):number('drop',balance?'Drop from axle':'BB drop')}
       <Hint>Switching references keeps this shape. The selected dimensions stay fixed as you change components.</Hint>
       {(error||Object.keys(geo).length>0)&&<Button kind="quiet" icon={RefreshCcw} onClick={()=>{requestModes({});setGeo({});setAng(undefined)}}>Reset dimensions to selected parts</Button>}
     </>}

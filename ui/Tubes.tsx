@@ -1,3 +1,4 @@
+import {YokeTracking} from './YokeOffset'
 import React,{useState,useMemo,useEffect} from 'react'
 import {Cylinder,ArrowRight,ChevronRight,Route,ScanLine,Printer,Box,Save,SlidersHorizontal,BookOpen,Ruler,Check,Settings2,ChevronDown,ArrowRightLeft,Plus,Trash2,BookmarkPlus,FlipHorizontal2,Download,Crosshair,Info,Eye,RotateCw,ClipboardList,ChevronUp} from 'lucide-react'
 import {NumberBox,Num,StandardSelect,Stat,Section,Select,Hint,Switch,Button,IconButton,Segment,Metric,ModalBox} from './Controls'
@@ -34,6 +35,7 @@ export function FamilySelect({category,label,small=false}:{category:Exclude<Stan
  const {id:choice,fields,changed}=selectedPart(v.doc,category)
  const pick=(id:string)=>v.patch({choices:{[category]:id}})
  return <div className="familyselect"><StandardSelect category={category} value={custom?undefined:choice} custom={custom||undefined} label={label} live small={small} onPick={pick}/>
+  {category==='shell'&&v.g.yoke&&!v.doc.design.linkage&&<YokeTracking atShell/>}
   {!custom&&changed&&choice&&<div className="presetedit"><span title={fields.join(', ')}>Edited · {fields.length} {fields.length===1?'field':'fields'}</span><button onClick={()=>pick(choice)}>Restore preset</button></div>}
  </div>
 }
@@ -241,6 +243,7 @@ export function Tubes(){
     {stay&&panel!=='Bends'&&<Button icon={Route} onClick={openStay}>Open stays</Button>}
     {(m.target_a||m.target_b)&&<Button icon={ScanLine} onClick={()=>{v.setNotch(id);v.go('Notching')}}>Set up notches</Button>}
     <WorkPrint what="Cut" label="Frame cut list"/>
+    <Button icon={ArrowRightLeft} onClick={()=>v.setModal('cutChanges')}>Cut list changes</Button>
    </div>
   </div>
  </>

@@ -68,8 +68,10 @@ try{
    const {drive,left}=f.yokeMesh(shell,view,()=>true,true)
    assert.ok(drive,part.id)
    assert.equal(!!left,!part.single,part.id+' sides')
-   const offset=['strato-mtb-t47','strato-gravel-t47'].includes(part.id)?6.35:0
-   near(part.bbOffset??0,offset,part.id+' initial BB offset')
+   const strato=part.id.startsWith('strato-')
+   const offset=strato?(view.doc.design.tubes.bb.h-38.1)/2:0
+   if(strato)near(part.bbReferenceOd,38.1,part.id+' datum')
+   near(view.doc.design.g.yokeOffset,offset,part.id+' initial BB offset')
    for(const arm of [drive,left].filter(Boolean)){
       const {axis,bb,r,rows,stop,shoulderAxis,shoulder}=arm
       if(part.length)near(f.len(f.xy(f.sub(stop,bb))),Math.hypot(part.length+offset,part.rise||0),part.id+' shoulder',.001)
