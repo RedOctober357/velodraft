@@ -37,7 +37,7 @@ export function plan(scene:Scene,run:Run,rails:Rails,p:V,tool:Tool,tolerance:num
    note=hit.rail.name+' · '+compact(spec.offset)+' mm from '+(spec.fromB?'B':'A')+' · '+compact(spec.clock)+'°'
  }else{
    if(!current&&tool!=='point')return null
-   const q=forceFree||lock==='free'?free(p):projectPin(rails,p,key,tolerance,lock)
+   const q=forceFree||lock==='free'?free(p):projectPin(rails,p,key,tolerance,lock,current?.pin?.lower)
    if(lock&&q.target!==lock&&!forceFree)return null
    if(Math.max(Math.abs(q.x),Math.abs(q.y))>10000)return null
    const point={...q,z:current?.pin?.z,lower:q.target==='fork'?current?.pin?.lower:undefined,offset:round(q.offset),at:round(q.at,6),x:round(q.x),y:round(q.y),port:!!current?.port}

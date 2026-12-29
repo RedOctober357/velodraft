@@ -1,16 +1,34 @@
-import {activeIds,CableKey,FittingPlan,Pin,Scene,shopName,V} from '../types'
-import {add,along,angle,clamp,dist,dot,len,mid,mul,perp,pt,rot,sub,unit,xy} from '../math'
+import {activeIds,CableKey,FittingPlan,G,Pin,Scene,shopName,V} from '../types'
+import {add,along,angle,clamp,dist,dot,len,mid,mul,off,perp,pt,rot,sub,unit,xy} from '../math'
 import {tubeRuns} from '../linkage/members'
 import {xyz} from '../linkage/model'
 
 export const pin=(target:string,at=0,offset=0,port=false):Pin=>({target,at,offset,x:0,y:0,port,order:0})
 export const free=(p:V):Pin=>({...pin('free'),x:p.x,y:p.y})
 type Station={d:number,p:V}
-export type Rail={id:string,name:string,length:number,physical:boolean,stations:Station[],position:(at:number)=>V,radius:(at:number)=>number}
+export type Rail={id:string,lowerTravel?:V,name:string,length:number,physical:boolean,stations:Station[],position:(at:number)=>V,radius:(at:number)=>number}
 export type Rails=Record<string,Rail>
 export const axis=(r:Rail,f:number)=>unit(sub(r.position(Math.min(1,f+.0001)),r.position(Math.max(0,f-.0001))))
 export const locate=(r:Rail,f:number,offset=0)=>add(r.position(f),mul(perp(axis(r,f)),offset))
-export const resolvePin=(rails:Rails,p:Pin)=>p.target==='free'?pt(p.x,p.y):rails[p.target]?locate(rails[p.target],p.at,p.offset):null
+export function resolvePin(rails:Rails,p:Pin){
+ if(p.target==='free')return pt(p.x,p.y)
+ const r=rails[p.target]
+ if(!r)return null
+ const point=locate(r,p.at,p.offset)
+ return p.lower&&r.lowerTravel?add(point,r.lowerTravel):point
+}
+
+// Neutral handlebar coordinates shared by the control models and their
+// cable connections. Steering rotates each point about the same axis.
+export function gripMount({s:{p},doc:{design:{g}}}:Scene,sign:number){
+ const end=off(p.barEnd,0,0,sign*g.barWidth/2)
+ const grip=off(p.hands,0,0,sign*(g.barWidth-g.gripWidth)/2)
+ const drop=sub(end,grip),joint=sub(grip,drop),u=unit(drop)
+ return {end,grip,joint,at:(x:number,y:number,w:number)=>off(add(joint,mul(u,w)),x,y)}
+}
+export function hoodMount({s:{p},doc:{design:{g}}}:Scene,sign:number){
+ return off(add(p.bar,rot(pt(g.barReach,-g.barDrop*.22),g.barAngle)),0,0,sign*g.barWidth/2)
+}
 
 // Front and rear hardware share the exact centers used by the cable paths.
 export function rearTurn({s,doc}:Scene){
@@ -19,6 +37,11 @@ export function rearTurn({s,doc}:Scene){
  const k=a.brake==='arm'?'M':['direct','driven','high'].includes(a.layout)?'A':'C'
  if(!f.points[k]||!base.points[k])return 0
  return angle(sub(xyz(f.points[k]),xyz(f.points.R)))-angle(sub(xyz(base.points[k]),xyz(base.points.R)))
+}
+// Depth of the cable connection on the non-drive caliper.
+export function brakeDepth(g:G,front:boolean){
+ if(g.brakes==='rim')return -Math.max(front?g.frontRimWidth:g.rearRimWidth,front?g.frontTire:g.rearTire)/2-8
+ return -(front?g.frontHub:g.hubWidth)/2+g.rotorOffset-8
 }
 export function caliper(scene:Scene,front:V,isFront:boolean){
  const {s,doc}=scene,{g}=doc.design,{p}=s
@@ -43,10 +66,10 @@ export function fittingCenter({spec:f,mark:m}:FittingPlan){
  return m?xy(f.kind==='guide'?add(m.skin,mul(m.ray,f.width/2)):m.skin):null
 }
 
-function railRadius(t:import('../types').TubeModel,d:number){
+export function railRadius(t:import('../types').TubeModel,d:number,dimension:'h'|'w'='h'){
  const j=t.stations.findIndex(x=>x.d>=d),i=j<0?t.stations.length-1:Math.max(1,j)
  const a=t.stations[i-1],b=t.stations[i]
- return (a.h+(b.h-a.h)*clamp((d-a.d)/Math.max(.0001,b.d-a.d),0,1))/2
+ return (a[dimension]+(b[dimension]-a[dimension])*clamp((d-a.d)/Math.max(.0001,b.d-a.d),0,1))/2
 }
 export function targets(scene:Scene,front:V):Rails{
  const {s,doc}=scene,out:Rails={}
@@ -67,19 +90,18 @@ export function targets(scene:Scene,front:V):Rails{
    out.fork={id:'fork',name:'Fork · left blade',physical:false,length:blade.length,
     stations:[...blade.stations].reverse().map(q=>({p:xy(q.p),d:blade.length-q.d})),
     position:u=>xy(along(blade,(1-u)*blade.length)),radius:u=>railRadius(blade,(1-u)*blade.length)}
+ }else if(doc.design.g.forkType==='suspension'){
+   // Keep the station fixed on the reference fork. Compression translates
+   // lower guides with the axle and leaves upper guides on the crown.
+   line('fork','Fork',s.p.crown,s.p.front,19)
+   if(out.fork)out.fork.lowerTravel=xy(sub(front,s.p.front))
  }else line('fork','Fork',s.p.crown,front,19)
  const f=s.pose||s.motion?.unloaded
  if(f)for(const b of tubeRuns(f.bars)){
    if(b.class==='plate'||b.code==='BRG')continue
-   const custom=doc.design.linkage?.hardware.members?.[b.code]
    const other=b.side==='Non-drive'&&b.class==='tube'
    const id=b.code+(other?'L':''),name=b.part+' · '+b.code
    if(out[id])continue
-   if(!custom){
-     if(!other||Object.values(doc.design.cables??{}).some(c=>c.pins.some(p=>p.target===id)))
-       line(id,name+(other?' · non-drive':''),xyz(f.points[b.code[0]]),xyz(f.points[b.code[1]]),b.radius)
-     continue
-   }
    // A moving tube pin uses its own hand and material station. Project
    // onto the sampled centerline after the mechanism has moved.
    const d=b.length
@@ -100,28 +122,29 @@ export function targets(scene:Scene,front:V):Rails{
 export type Snap={rail:Rail,at:number,offset:number,distance:number,point:V}
 // Invert the drawn side projection segment by segment. The interpolation
 // uses developed distance, including the lateral run of a formed stay.
-export function nearest(rails:Rails,p:V,key:CableKey,physical:boolean,only=''):Snap|null{
+export function nearest(rails:Rails,p:V,key:CableKey,physical:boolean,only='',lower=false):Snap|null{
  let best:Snap|null=null
  for(const r of Object.values(rails)){
    if(physical&&!r.physical||only&&r.id!==only)continue
    if(!only&&key==='frontBrake'&&r.id!=='fork')continue
    const stations=r.stations
+   const pointOnReference=lower&&r.lowerTravel?sub(p,r.lowerTravel):p
    for(let j=1;j<stations.length;j++){
-     const a=stations[j-1],b=stations[j],v=xy(sub(b.p,a.p)),rel=sub(p,xy(a.p))
+     const a=stations[j-1],b=stations[j],v=xy(sub(b.p,a.p)),rel=sub(pointOnReference,xy(a.p))
      const t=clamp(dot(v,rel)/Math.max(1e-9,dot(v,v)),0,1)
      const d=len(sub(rel,mul(v,t)))
      if(best&&d>best.distance+.001)continue
      if(best&&Math.abs(d-best.distance)<.001&&!(key==='brake'&&r.id.endsWith('L')))continue
      const at=(a.d+t*(b.d-a.d))/r.length
      const point=r.position(at)
-     best={rail:r,at,offset:dot(sub(p,point),perp(axis(r,at))),distance:d,point}
+     best={rail:r,at,offset:dot(sub(pointOnReference,point),perp(axis(r,at))),distance:d,point}
    }
  }
  return best
 }
 
-export function projectPin(rails:Rails,q:V,key:CableKey,tolerance:number,only=''){
- const s=nearest(rails,q,key,false,only)
+export function projectPin(rails:Rails,q:V,key:CableKey,tolerance:number,only='',lower=false){
+ const s=nearest(rails,q,key,false,only,lower)
  if(!s||s.distance>s.rail.radius(s.at)+tolerance)return free(q)
  return pin(s.rail.id,s.at,clamp(s.offset,-500,500))
 }

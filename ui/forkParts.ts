@@ -1,5 +1,11 @@
 import {G} from './types'
 import {clamp} from './math'
+import type {Pose} from './linkage/model'
+
+export function forkCompression(g:G,pose:Pose){
+ if(g.forkType!=='suspension'||pose==='unloaded')return 0
+ return pose==='bottomOut'?g.travel:clamp(g.sag,0,g.travel)
+}
 
 // X runs down the steer axis. Y points ahead. Upper and lower legs slide
 // independently of the installed axle location, including at full bump.

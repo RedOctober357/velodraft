@@ -1,6 +1,7 @@
 import React,{useMemo,useEffect,useState,useRef} from 'react'
 import {CircleDot,Eye,Focus,MousePointer2,Pencil,Ruler,Scissors,Undo2,X} from 'lucide-react'
 import {IconButton,Button,Select,Segment,NumberBox} from '../Controls'
+import {lines} from '../cables/paths'
 import {shopName,type V} from '../types'
 import {compactU,dist,sub,clamp,pt} from '../math'
 import {useV,type Studio} from '../studio'
@@ -13,7 +14,14 @@ function edit(v:Studio,part:string,ids:string[]){
  const [group,name]=part.split(' / ')
  const id=ids.find(k=>part===(k.startsWith('f')?'Fork':'Frame')+' / '+shopName(k))
  if(id){v.pick(id);return}
- if(group==='Cables'){v.go('Cable routing');return}
+ if(group==='Cables'){
+   const service=lines.find(([,label])=>label===name)?.[0]
+   if(service)v.setSub('cable/'+service)
+   v.go('Cable routing');return
+ }
+ if(group==='Mounts'&&/ · (guide|port|boss)$/.test(name)){
+   v.inspect('Parts');v.setTopic('Cable guides');return
+ }
  if(group==='Suspension'){v.go('Suspension');return}
  if(group==='Bags'){v.go('Frame Bags');return}
  if(group==='Rear hardware'||group==='Custom hardware'){v.inspect(name?.startsWith('Yoke')?'Yokes':'Dropouts');return}
@@ -31,7 +39,7 @@ export function useInspect(parts:Chunk[],ids:string[],enabled:boolean,stop:()=>v
  const names=useMemo(()=>[...new Set(parts.map(p=>p.component||'Model'))].sort(),[parts])
  const chosen=enabled&&names.includes(part)?part:''
  const isolated=enabled&&names.includes(only)?only:''
- const shown=useMemo(()=>isolated?parts.filter(p=>p.component===isolated):parts,[parts,isolated])
+ const shown=useMemo(()=>isolated?parts.filter(p=>(p.component||'Model')===isolated):parts,[parts,isolated])
  const axis=cut?.axis??0
  const bounds=useMemo(()=>[0,1,2].map(i=>enabled?limits(shown,i):[-1,1]),[shown,enabled])
  const [lo,hi]=bounds[axis]
@@ -47,7 +55,7 @@ export function useInspect(parts:Chunk[],ids:string[],enabled:boolean,stop:()=>v
    if(part&&!names.includes(part))select('')
  },[names,enabled])
  const start=(axis:Cut['axis'])=>{
-    const [a,b]=limits(shown,axis)
+    const [a,b]=bounds[axis]
     clip({axis,station:clamp(0,a,b)===a||clamp(0,a,b)===b?(a+b)/2:0,reverse:!!cut?.reverse});set([])
  }
  const onSurface=(origin:V,toward:V)=>{
