@@ -6,10 +6,14 @@ import {unpackModel,type PartModel} from '../partModels'
 // rows, then walk and simplify closed boundaries, including bolt holes.
 // These polylines must never be used as a tool path or a contact surface.
 const memo=new WeakMap<PartModel,string>()
+const rings=new WeakMap<PartModel,V[][]>()
+export function modelRings(model:PartModel){modelOutline(model);return rings.get(model)??[]}
 export function modelOutline(model:PartModel){
  const prior=memo.get(model)
  if(prior!==undefined)return prior
- const outline=build(unpackModel(model))
+ const contours:V[][]=[]
+ const outline=build(unpackModel(model),contours)
+ if(outline)rings.set(model,contours)
  memo.set(model,outline)
  return outline
 }
@@ -29,7 +33,7 @@ export function modelPlan(model:PartModel,angle:number){
  topMemo.set(model,{angle,outline})
  return outline
 }
-function build({xyz,indices}:ReturnType<typeof unpackModel>){
+function build({xyz,indices}:ReturnType<typeof unpackModel>,loops?:V[][]){
  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity
  for(let i=0;i<xyz.length;i+=3){
    x0=Math.min(x0,xyz[i]);x1=Math.max(x1,xyz[i])
@@ -107,6 +111,7 @@ function build({xyz,indices}:ReturnType<typeof unpackModel>){
     }
     if(keep.size>=3){
        const pts=Array.from(keep).sort((a,b)=>a-b).map(i=>pt((line[i].x-2)/scale+x0,(line[i].y-2)/scale+y0))
+       loops?.push(pts)
        paths.push(linePath(pts,true))
        if((total+=pts.length)>20000)return ''
     }

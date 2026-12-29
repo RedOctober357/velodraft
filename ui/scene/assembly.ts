@@ -10,6 +10,7 @@ import {V,Pattern,TubeModel,Scene,activeIds,shopName} from '../types'
 import {add,sub,mul,len,pt,mid,unit,off,dist,cos,sin,clamp,O,fmt,compact} from '../math'
 import {asBuilt,X,Y,Z,axisCamera,Shell,member,transform,turn,Basis,fromBasis,color} from './model'
 import {dropoutBody,dropoutMesh} from './dropoutBody'
+import {movingSurfaces} from '../yoke/moving'
 import {yokeMesh} from './yokeBody'
 import {rearHardware,visualContour} from './stayHardware'
 import {references} from './reference'
@@ -96,6 +97,7 @@ export function assembly(scene:Scene,pats:Pattern[],opt:Show,decal?:Texture,badg
    const custom=references(shell,scene,opt.reference!==false)
    const frame=s.pose||s.motion?.unloaded,h=doc.design.linkage?.hardware
    if(frame&&h){
+     if(doc.drawing.suspensionYoke&&!movingSurfaces(shell,scene,frame,opt.reference!==false))invalid.push('Suspension yoke · check the host')
      shell.part('Suspension / Frame mounts')
      for(const m of supports(scene,frame)){
        const tab=doc.design.tubes[m.tube]

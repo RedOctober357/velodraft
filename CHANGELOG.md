@@ -5,6 +5,21 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.6.0 · Tube recovery, alignment, tandems and suspension checks
+
+2026-12-29 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.6.0) · [Source changes from v1.5.0](https://github.com/RedOctober357/velodraft/compare/v1.5.0...v1.6.0)
+
+- Recover a bent tube with one finished miter. Choose A or B in Recover bends to keep that end fixed and check remaining stock, grip and bends.
+- Record frame twist, axle skew, centering and dropout spacing in As built → Alignment table. Compare dated readings and print a report.
+- Open Geometry → Tandem layout → Fabrication for two-shell jig settings, stock lengths, miter sheets, full-size wraps and DXF station drawings.
+- Attach a yoke to the frame or a moving suspension link in Yoke clearance. Follow it through travel in the drawing, 3D view and exports.
+- Name and save 3D measurements. Changed surfaces flag the picks for review. Export the list as a CSV.
+- Use Suspension → Check data → X3 worksheet to export a calibrated side picture, record readings and compare them at the same positions.
+
+**At the bench**
+
+Keep a copy before sharing a drawing with someone on an older release. Saved 3D dimensions, attached yokes and new tandem fabrication options require 1.6.0. Verify the actual hardware, jig and cuts on a test piece.
+
 ## v1.5.0 · Kids’ bikes, yoke clearance and cut list changes
 
 2026-12-29 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.5.0) · [Source changes from v1.4.2](https://github.com/RedOctober357/velodraft/compare/v1.4.2...v1.5.0)

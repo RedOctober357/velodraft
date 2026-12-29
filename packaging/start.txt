@@ -12,6 +12,24 @@ GET STARTED
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
+NEW IN 1.6.0
+
+- Stays > Bender > Recover bends can protect a finished A or B end.
+  Use the longest finished tip as zero. Keep the trial sheet at the bench.
+- As built > Alignment table checks lean, twist, rear spacing and skew.
+  Save the bike first for dated readings on this PC.
+- Geometry > Tandem layout > Fabrication has two shell references, tubing
+  in 3D, station drawings, cut lists, mill setups and full-size wraps.
+- Yoke clearance can attach a part to the frame or a suspension link.
+- In 3D > Inspect > Measure, save a named dimension with the drawing.
+- Suspension > Check data > X3 worksheet exports a picture, coordinates
+  and settings. Enter external readings to compare the two studies.
+
+Keep a copy for older versions before saving dimensions, an attached
+yoke or new tandem settings. Verify the actual jig, parts and test cuts.
+Try all six tools on practice bikes from the 1.6.0 release page.
+https://github.com/RedOctober357/velodraft/releases/tag/v1.6.0
+
 NEW IN 1.5.0
 
 In New bike > Frame type choose Kids 12-inch balance or Kids 16-inch
@@ -55,9 +73,9 @@ Press Ctrl+K for any tool below. See pages 128-137 in Quick start.pdf.
 - As built compares actual readings from your jig or measured tubes.
   Choose As mitered, Front welded or As built. Save readings stores
   a set on this PC. Save as new bike protects the master drawing.
-- Recover bends checks a partially bent blank with both ends uncut.
+- Recover bends checks an uncut blank or protects one finished miter.
 - Inspect in 3D measures surfaces. Cable routing has a 3D travel check.
-- Geometry opens Frame family and Tandem layout. Tandem is a study.
+- Geometry opens Frame family and Tandem layout. Use Fabrication for shop files.
 - Finish has paint bands, fades and printable masks. Check paper scale.
 - Frame Bags has mirrored wraps and spacing. Cargo compares weights
   and tests a bottle pull. Verify motion and contacts on the bicycle.
@@ -305,7 +323,13 @@ Verify motion, structure, stops and actual hardware independently.
 For a numerical comparison, open Horst reference. In Check data select
 Shock in mm and BB to axle change for Growth. Paste the text from
 Samples / Horst-reference.csv. This public example has physical conflicts
-and is only for checking the numbers. Direct X3 agreement is unverified.
+and is only for checking the numbers.
+
+For your own design open Suspension > Check data > X3 worksheet. Save the
+check kit to get a side picture and coordinates. Match the wheel and fork,
+gear, brake and mass assumptions. Record independent readings, then save
+the active table in the kit. Published X3 comparisons cover limited motion
+readings. Force and kickback differences remain.
 
 Keep your hardtail originals. A suspension project needs RC12 or newer.
 Build tools has Test bends, Scale log, Compare builds, Estimate and

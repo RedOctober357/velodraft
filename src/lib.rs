@@ -35,6 +35,7 @@ pub mod collection;
 pub mod workshop;
 pub mod as_built;
 pub mod bend_recovery;
+pub mod tandem;
 pub mod shop_tools;
 pub mod slider;
 pub mod slayer;
@@ -145,6 +146,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
             let fixture=if data.linkage.is_some(){json!([])}else{json!(slayer::both(&data,&s,&pats,&options))};
             Ok(json!({"pats":pats,"slayer":fixture}))
         }
+        "tandem_shop"=>tandem::work(&*design()?,args),
         "patterns"=>{let data=design()?;let s=solve::solve(&data)?;Ok(json!(miter::with_saws(&data,&s,&args["saws"])))},
         "arm_guide"=>{let data=design()?;let s=solve::solve(&data)?;linkage::members::collars::make_guide(&data,&s,args)}
         "guide"=>{

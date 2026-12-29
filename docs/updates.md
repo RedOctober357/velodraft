@@ -18,9 +18,9 @@ Velodraft checks GitHub in the background each time you open the editor. A **Vel
 
 Review the new version, your installed version, the download size and **What’s new**. **GitHub releases** opens the full notes. Choose **Later** or press **Esc** to dismiss the pop-up until your next launch. To get back to it sooner, open **Settings → App updates**. **Download & verify** starts the download. **Install & restart** is a separate choice.
 
-![Preview of the 1.5.0 update prompt with Later and Download & verify buttons](images/update-prompt.png)
+![Preview of the 1.6.0 update prompt with Later and Download & verify buttons](images/update-prompt.png)
 
-*Preview of the 1.5.0 offer for a builder running 1.4.2. The download begins only when you choose Download & verify.*
+*Preview of the 1.6.0 offer for a builder running 1.5.0. The download begins only when you choose Download & verify.*
 
 To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get the current stable release.
 
@@ -35,6 +35,16 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 ![App updates showing the installed version and choices](images/updates.png)
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
+
+## Updating to 1.6.0
+
+Save the open bike, then choose **Download & verify → Install & restart** from the startup prompt or **Settings → App updates → Check for updates**. Check for **v1.6.0** beside Feedback. Restart any AI app using the old server. Existing drawings retain their previous reader requirement until you add something a previous release cannot preserve.
+
+**Sharing with someone on an older release?** Keep an untouched copy. The first saved 3D dimension, attached suspension yoke or dedicated tandem fabrication settings use drawing format 16. This also applies to new tandem brace or lateral landing settings. The editor calculates the minimum version from the contents on save. Removing the last such setting restores the earlier requirement if there are no other new features. Never change the version number by hand.
+
+**What stays separate?** Table inspections are local to the saved drawing on this PC. Export CSV and PDF for another builder. Keep the protected-end trial sheet with the tube and the original master separate from the trial. A standard packet describes the full tube. Print the dedicated tandem packet from **Geometry → Tandem layout → Fabrication → Shop files**. Save X3 observations with **Save check kit** before closing a study.
+
+[Try the five workshop bikes](workshop-practice.md) · [Release checks](reviews/1.6.0.md)
 
 ## Updating to 1.5.0
 

@@ -41,7 +41,7 @@ pub(super) fn fit(p:&mut Pattern,edges:[f64;2],saws:&Value){
     let single=p.setups.len()==1;
     let s=&mut p.setups[0];
     let Some(HoleSaw::Taper{min,..})=s.hole_saw else{return};
-    if s.receiver!="ht"||p.issue.is_some(){return}
+    if !matches!(s.receiver.as_str(),"ht"|"HT")||p.issue.is_some(){return}
     let [upper,lower]=edges;
     let midpoint=(upper+lower)/2.;
     let mut t=Trial{

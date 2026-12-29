@@ -207,6 +207,7 @@ export function fittingDxf(scene:Scene){
  if(!x)throw Error('No eligible round, straight sections for 1:1 bands.')
  return out
 }
+import {movingOutlines} from '../yoke/moving'
 import {fittedSide} from '../scene/side'
 export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,contacts:boolean,triangle:boolean}){
  const {doc,s}=scene,{p,tubes}=s,{g}=doc.design
@@ -229,6 +230,7 @@ export function frameDxf(scene:Scene,options:{wheels:boolean,centers:boolean,con
  }
  if(!options.triangle&&s.motion){
   const f=s.motion.unloaded
+  for(const row of movingOutlines(scene,f))out.poly('LAYOUT_YOKE_'+(row.left?'ND':'D'),row.points.map(xy),true,5)
   for(const v of f.bars)if(v.side==='Drive'||v.part.startsWith('Brake'))out.line('LINK_'+v.code,xy(v.start),xy(v.end),3)
   for(const b of elevation(f))if(b.side==='Non-drive'&&doc.design.linkage?.hardware.members?.[b.code])
      out.poly('LINK_'+b.code+'_ND',b.chain.map(xy),false,5)

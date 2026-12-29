@@ -2,18 +2,18 @@
 
 [Build order](roadmap.md) · [Study files and checks](../research/horst/README.md) · [Current app coverage](coverage.md)
 
-**Status · Windows 1.5.0.** Use the [desktop walkthrough](suspension.md) for the editor, study sheets and full-bike examples. Use the [MCP workflow](ai-start.md#design-a-horst-four-bar) for read-only analysis and reversible edits. This page also preserves the assumptions and evidence from the [original browser study](../research/horst/README.md). Its example geometry differs from the Horst practice desktop starter.
+**Status · Windows 1.6.0.** Use the [desktop walkthrough](suspension.md) for the editor, study sheets and full-bike examples. Use the [MCP workflow](ai-start.md#design-a-horst-four-bar) for read-only analysis and reversible edits. This page also preserves the assumptions and evidence from the [original browser study](../research/horst/README.md). Its example geometry differs from the Horst practice desktop starter.
 
 ## Desktop implementation
 
-| Phase | In 1.5.0 | Verification and boundary |
+| Phase | In 1.6.0 | Verification and boundary |
 | --- | --- | --- |
 | S1 · Editor | Optional version 2 linkage, lettered pivots, coordinate table, drag, point and length locks, UI undo, layout change and hardtail recovery | Round-trip saved copies, reject impossible moves, recover the original after a whole-table edit. Hardtails still use version 1. |
 | S2 · Motion | Shared Rust position and velocity solver, top-out, sag, paired poses, vertical and path leverage, axle path, instant center, travel playback and pinned curves | Closed-form single pivot through compression and return. Check closure, branch continuity, singularities, independent differences and the 201-row fixture below. |
 | S3 · Forces | Direct and idler chain runs, gear family, mass and brake references, kickback, spring force, wheel force and rate | Compare force work, carrier motion and finite displacement. Return missing values for unsupported paths. Local wheel rate uses the same interval at exact readings and across graph resolutions. |
 | S4 · Whole bike | Paired geometry, ground tilt, tire, post, saddle, bridge, shock projection, reservoir box, paired rocker solids, crank, chainring and optional hose envelope checks, with 3D markers | Separate front and rear checks, refined minima and asymmetric tests. These are schematic sampled bounds. They cannot replace a physical sweep. |
 | S5 · Outputs | Pivot centers on level ground and in the selected fixture axes, mount and bearing stacks, [rocker sections, face templates and profiles](rockers.md), [pivot board and checks](suspension.md#build-a-pivot-board), planning stock, parts, estimates, motion CSV, DXF, PDF, bench records and MCP | Desktop and AI use a shared solver. Check marker centers against CSV and PDF. Physical sign-off remains with the builder. [Moving arm mock-ups](moving-arms.md) support round stock and transverse cylinders. [Job packets](arm-work.md) preserve the measuring edge when the first joint changes and include both hands on a shared bar plan. |
-| S6 · Alternatives | Single pivot, linkage driven, Horst, short dual link, high pivot, floating shock, six-bar, eye offset and bounded pivot trials | All seven starters exercise rigid-body and velocity invariants. Search limits, held points and undo are tested. Direct X3 and physical validation are outstanding. |
+| S6 · Alternatives | Single pivot, linkage driven, Horst, short dual link, high pivot, floating shock, six-bar, eye offset and bounded pivot trials | All seven starters exercise rigid-body and velocity invariants. Search limits, held points and undo are tested. [Published X3 readings](x3-checks.md) cover two Horst mechanisms. Live and physical checks remain. |
 
 Source and checks are in [the solver](../src/linkage/mod.rs), [Rust tests](../tests/suspension.rs), [output and independent comparison tests](../tests/bench.ts) and [desktop exercises](../tests/build.mjs). The browser study and desktop application do not exchange native project files.
 
@@ -57,7 +57,7 @@ For the center-of-mass scale used here, see the construction diagrams in [US 201
 
 ## Cross-check procedure
 
-**Direct X3 agreement remains unverified.** The published [X3 manual](https://www.bikechecker.com/linkagedoc/using.htm) describes text export generally. The [edition comparison](https://www.bikechecker.com/details.php) reserves numerical text export for Professional and describes Personal as noncommercial. Verify applicable permissions before using X3 for paid work. The study runs independently. It does not call X3, decode protected projects, require a paid export or include vendor designs.
+**Published X3 comparisons are available for shock compression and leverage.** See [the two layouts and unresolved force differences](x3-checks.md#published-checks). A live comparison on Horst practice remains outstanding. The published [X3 manual](https://www.bikechecker.com/linkagedoc/using.htm) describes text export generally. The [edition comparison](https://www.bikechecker.com/details.php) reserves numerical text export for Professional and describes Personal as noncommercial. Verify applicable permissions before using X3 for paid work. The study runs independently. It does not call X3, decode protected projects, require a paid export or include vendor designs.
 
 1. Start with an original or permitted example and the same linkage connectivity in both programs. Use the BB reference point. Check axis direction, wheelbase, both tire radii, actual eye spacing and stroke. Record the software versions. Leave fork compression at zero for this comparison.
 2. Match vertical rear travel in the original frame. Avoid comparing a wheel-path distance ratio to a vertical ratio. [BikeChecker's diagram notes](https://www.bikechecker.com/linkagedoc/diagrams.htm) explain these quantities. Compare top-out first, then 25%, 30%, 50%, 75% and 100% of shock stroke, plus a position close to an extremum. For exact comparisons use millimeters. Wheel travel at 30% stroke can differ substantially from 30% of wheel travel.
@@ -81,7 +81,7 @@ Run `cargo test --locked --no-default-features --test suspension percentages_mat
 
 For an axle on a swingarm, take the main pivot as its center. For a four-bar carrier, extend the lines through A–B and D–C to their intersection. With a floating brake arm, intersect the axle-to-center line with the line of the brake anchor. Project from the rear contact through the brake center to the front contact vertical for anti-rise. For anti-squat, construct the common upper tangent of the cog and driving pitch circles and intersect it with the axle-to-center line. Project through that intersection instead. Normalize both heights using the defined mass reference.
 
-Seven mechanisms × 101 stroke positions × two brake mounts × two reference directions × two mass conventions × three gears give **16,968 cases**. The example uses unequal tire radii and moves the fork over 96 mm. Each difference must be below 0.000001 percentage point. This is an internal mathematical cross-check. Direct comparison with X3 and physical validation remain separate.
+Seven mechanisms × 101 stroke positions × two brake mounts × two reference directions × two mass conventions × three gears give **16,968 cases**. The example uses unequal tire radii and moves the fork over 96 mm. Each difference must be below 0.000001 percentage point. This is an internal mathematical cross-check. Comparison with published X3 results and physical validation remain separate.
 
 ### Compare the separate public example
 
@@ -144,15 +144,15 @@ python tests/check_normcalc.py practice "path/to/rounded.csv" --save-trial "Roun
 | Compression | 201 | < 0.000001 mm wheel | < 0.000001 pp | < 0.000001 pp | < 0.000001× |
 | Vertical travel | 201 | < 0.000001 mm shock | < 0.000001 pp | < 0.000001 pp | < 0.000001× |
 
-That is 804 values in each direction from the same two exports. For a negative control, the normal bike settings flag 142 of the 400 values on the rounded example when matching by travel. This is a convention difference. Matching numerical outputs does not validate hardware, other software or an actual bike. Direct X3 agreement remains unverified.
+That is 804 values in each direction from the same two exports. For a negative control, the normal bike settings flag 142 of the 400 values on the rounded example when matching by travel. This is a convention difference. Matching numerical outputs does not validate hardware, other software or an actual bike. The [published X3 study](x3-checks.md) records a separate comparison.
 
 ### Check the actual paper models
 
 [The sample checker](../tests/check_paper_models.py) uses `pypdf` and `ezdxf`. It reads the release ZIP or extracted Samples folder directly. With those Python modules available, run the following command from a source checkout.
 
 ```powershell
-python tests/check_arm_models.py "path/to/Velodraft-1.5.0-Windows-x64.zip"
-python tests/check_paper_models.py "path/to/Velodraft-1.5.0-Windows-x64.zip"
+python tests/check_arm_models.py "path/to/Velodraft-1.6.0-Windows-x64.zip"
+python tests/check_paper_models.py "path/to/Velodraft-1.6.0-Windows-x64.zip"
 ```
 
 The check reads vector paths in millimeters and compares the printed sample centers with the coordinate tables. It checks the two-axis grid and gauge, tile coverage, shock stops and link distances over three positions. It also reads both hands of the rocker drawing, the rounded aperture and 12 DXF corner arcs. For [Hardware practice](axle-trials.md) it reconstructs six stacks, four grips, shaft lengths, heads, blind receiver floors and projection positions from the actual cross-section rectangles and CSV. Separate analytic tests check each C head against the tire and each F stand-off against the simple shock. A digitally correct file can still be rescaled or cropped in a printer driver. Check the physical output with a ruler.

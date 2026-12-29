@@ -17,7 +17,7 @@ Use this export to lay out a fixture, check a new part against the frame or buil
 
 These files were exported with **Complete bike** from the two included practice drawings. The pictures below are SolidCraft 0.75.0 snapshots of the saved files. Both examples use the default riding position.
 
-| [Klunker practice · 46 parts · GLB](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Klunker-practice.glb) | [Bikepacking practice · 49 parts · GLB](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Bikepacking-practice.glb) |
+| [Klunker practice · 46 parts · GLB](https://github.com/RedOctober357/velodraft/releases/download/v1.6.0/Klunker-practice.glb) | [Bikepacking practice · 49 parts · GLB](https://github.com/RedOctober357/velodraft/releases/download/v1.6.0/Bikepacking-practice.glb) |
 | --- | --- |
 | ![Two extra tubes in the orange Klunker frame](images/solidcraft-klunker.png) | ![Blue bike with a bar roll, frame bag, bottle and pump](images/solidcraft-bikepacking.png) |
 | Look for **Frame → Extra tube 1** and **Extra tube 2**. Try the [joint layout](extra-tubes.md) on a copy. | Only the pump row has bosses. The bottle is still a [mock-up](cargo.md#insert-bottle-bosses). |

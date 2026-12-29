@@ -10,6 +10,7 @@ import {pdfFile} from './print/pdf'
 import {Doc} from './types'
 import {fields,fitSheets,fitCsv,display,resultRows,stages,strategies,initial,type Field,type Report,type Session} from './fitStudy'
 import {FitLog} from './FitLog'
+import {AlignmentTable} from './alignment/Alignment'
 import './asBuilt.css'
 
 // A study is scoped to this exact drawing and calibrated jig. Moving
@@ -41,7 +42,15 @@ function ReadingBox({field:f,delta,value,edit}:{field:Field,delta:boolean,value?
 
 export function AsBuilt(){
  const v=useV()
+ const [alignment,select]=useState(v.sub==='frame-alignment')
+ useEffect(()=>{
+   if(v.sub==='frame-alignment'||v.sub==='side-fit'){
+     select(v.sub==='frame-alignment')
+     v.setSub('')
+   }
+ },[v.sub])
  if(v.doc.design.linkage)return <div className="shopspace"><div className="shopbar"><h2>As built</h2><Button onClick={()=>v.go('Fixture')}>Fixture</Button></div><Hint warning>A moving axle needs pivot measurements. This fit is for a rigid rear triangle.</Hint></div>
+ if(alignment)return <AlignmentTable key={v.version} back={()=>select(false)}/>
  const stamp=JSON.stringify(v.prefs.shop.jig)
  return <FitStudy key={stamp+'-'+v.version} stamp={stamp}/>
 }
@@ -124,6 +133,7 @@ function FitStudy({stamp}:{stamp:string}){
  {!v.collapsed&&<aside className="inspector shopcol ab-controls">
    <WorkHeader title="Measurements"/>
    <div className="pinControls">
+    <Button icon={AlignStartVertical} onClick={()=>v.setSub('frame-alignment')}>Alignment table</Button>
     <Select aria="Build stage" value={stage} set={stage=>activate(stage as Session['stage'])} options={Object.entries(stages) as [string,string][]}/>
     <Segment label="Enter measurements as" value={r.delta?'change':'actual'} onChange={val=>update({delta:val==='change'})} options={[[ 'actual','Actual value'],['change','Change ±']]}/>
    </div>

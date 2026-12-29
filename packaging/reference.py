@@ -51,6 +51,17 @@ async def run(client):
     example=dict(bike='trail',choices={'hub':'boost'},g=(await call('get_design',group='g'))['g'],
                  tubes=(await call('get_design',group='tubes'))['tubes'],measurements=solved['measurements'],
                  points=solved['points'],weights=await call('get_design',group='weights'))
+    # Exercise the actual printed Ash example against the shipping MCP tool.
+    guide=(docs/'design-inputs.md').read_text('utf8')
+    fragment=guide.split('## Workshop data in 1.6',1)[1].split('```json',1)[1].split('```',1)[0]
+    request=json.loads(fragment)
+    validate(request,next(t.inputSchema for t in tools if t.name=='bend_schedule'))
+    recovery=(await call('bend_schedule',**request))['recovery']
+    assert recovery['ok'] and not recovery['holds']
+    assert recovery['protected']['end']=='B' and abs(recovery['newIndexDelta'])<.00001
+    assert abs(recovery['steps'][1]['mark']-339.9361)<.001
+    assert recovery['after']['miss']<.00001
+    assert (await call('get_design',group='g'))['g']==example['g']
     # Exercise both read-only previews with a synthetic, reversible edit.
     bends=await call('derive_stay_bends',**examples['derive_stay_bends'])
     assert bends['tested']>0 and bends['options']

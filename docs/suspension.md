@@ -120,6 +120,10 @@ Save the readings CSV before leaving the board or editing the design. The tempor
 
 ## Compare Linkage X3 or independent readings
 
+### Check your design
+
+Choose **X3 worksheet** and **Save check kit** for an undistorted side picture, points and settings. Enter the positions and only the independent readings you have, compare them and save the kit again to include the differences. See [step-by-step instructions and the published comparisons](x3-checks.md). The new worksheet follows your current design. The older files below only match the unedited practice layout.
+
 ### Record an X3 comparison for Horst practice
 
 [Interactive offline worksheet](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Horst-check-RC13.html) · [Fillable Letter PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Horst-check-RC13-Letter.pdf) · [Fillable A4 PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.0.0-rc.13/Velodraft-Horst-check-RC13-A4.pdf)
@@ -139,7 +143,7 @@ Open **Horst reference** and choose **Suspension → Check data**. This example 
 2. For your own design, match pivot ownership, axes, full-extension coordinates, wheel sizes, fork position, gear, idler, center of mass, ground and brake conventions. Record a few readings in X3 where available. Use the [cross-check procedure](linkage-design.md#cross-check-procedure). Native Linkage project import is unavailable.
 3. Choose shock or **vertical** wheel travel in mm or percent. Use a header for a subset, such as `at,travel,dx,lr,squat,rise` when matching by shock. Enter up to 512 rows. Leave unavailable cells blank. A `fork` column in mm fixes front compression for each row.
 4. Pick the definition of growth used by the source. Verify the recognized channels and units. A difference is Velodraft minus reference. Percentage differences are in **percentage points**. The thresholds help find discrepancies. They are numerical comparison limits only.
-5. Save **Differences CSV** before leaving the tab. **Load self-check** exercises the comparison using the current solver. The supplied independent example has no anti-rise column. Agreement with X3 and with a physical mock-up is still unverified.
+5. Save **Differences CSV** before leaving the tab. **Load self-check** exercises the comparison using the current solver. The supplied independent example has no anti-rise column. The separate [published X3 checks](x3-checks.md#published-checks) have limited precision. A physical mock-up still needs verification.
 
 ![Matched Horst reference values, comparison position and selected growth definition](images/checkData.png)
 
@@ -180,3 +184,13 @@ The two [public calculator](https://normcalc.com/en/calculators/full-suspension-
 Bike coordinates and [fixture coordinates](fixture-systems.md) share the BB origin and use positive forward and up. The jig table follows the selected fixture axes before corrections. R1 reads positive **backward** on an X/Y tower or along the arm on a Type 2. Use the fixture page for the actual scale settings and check any custom stop or adapter separately.
 
 **Planning limits** — Mount supports in the drawing are schematic. Round link and tire envelopes, bearing spans, shock dimensions, hose chords and mass estimates cannot verify the complete physical assembly. Review motion, end stops, clearances, load paths, welds, fasteners and fatigue independently. A mock-up cannot certify the design. [GLB export](solidcraft.md) captures a fixed pose. It does not export the motion solver or control a machine.
+
+## Attach a yoke to the assembly
+
+1. Open **Suspension → Clearances → Yoke clearance**. Choose a trial catalog part or **From frame** for the rigid setup's yoke. A placed reference model takes precedence over the corresponding illustrated surface. The rigid hardware and its measured interfaces remain available separately.
+2. Set **BB · fixed** for a frame-mounted reference. To follow the linkage, use **Pivot A · moves**. Choose A–B or B–C where available. The direct single pivot uses A–R. Either endpoint can be the anchor. A change of anchor reuses the offsets at the newly selected point.
+3. At top-out, X is forward and Y is up from the chosen datum. Positive rotation is counterclockwise in the drive-side view. Both the offset and the yoke rotate with the host. On the coupler the origin also moves. Select **Link** in the preview to see the assembly, anchor letter and displaced origin. Scrub the stroke and check each limiting gap. The surrounding frame is context. The yoke study measures only the listed tire, crank and chainring envelopes.
+4. Choose **Attach to bike** and save the bike. The placement reopens with the file. **Update attachment**, **Remove attachment** and undo are available. Closing the dialog without applying a trial leaves the stored placement alone. A changed suspension layout hides the old placement until you review the new host and apply it again. Returning to a rigid rear end shows its own hardware.
+5. Check both **Summary PDF** and **All positions CSV**. The main 2D drawing, line view, suspension diagram, 3D assembly and GLB follow the displayed pose. The frame and jig sheets and frame DXF show the reference at full extension. In 3D and the GLB dialog, hide **Placed hardware models** to show illustrations instead. The DXF outline is a layout reference only.
+
+A saved placement can include a collision. Reopen the clearance study after changing a pivot, tire, crank, registered model or its placement. Inspect the bridge, individual sides and the full range of travel. This reference does not trim a moving arm, add a bearing seat, update the weight or establish a working pivot attachment. The fixed-tube STEP export excludes the suspension assembly. Check the real mount, stops and component clearance in a mock-up.

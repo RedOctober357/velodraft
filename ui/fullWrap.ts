@@ -88,4 +88,4 @@ export function develop(scene:Scene,pats:Pattern[],id:string):Development{
 export function tryFull(scene:Scene,pats:Pattern[],id:string){
  try{return {dev:develop(scene,pats,id),issue:''}}catch(e){return {dev:null,issue:e instanceof Error?e.message:String(e)}}
 }
-export const referenceNames=(id:string)=>id.startsWith('fb')?['single','pair','opp. single','opp. pair']:id.startsWith('fc')?['steerer-up',doubleWord(id),'down',id==='fc'?'front':'rear']:[stripeWord(id),doubleWord(id),id==='st'?'front':/^x[1-8]$/.test(id)?'opposite single':'lower',id==='cbr'||id==='sbr'?'rear':'non-drive']
+export const referenceNames=(id:string)=>id.startsWith('fb')?['single','pair','opp. single','opp. pair']:id.startsWith('fc')?['steerer-up',doubleWord(id),'down',id==='fc'?'front':'rear']:[stripeWord(id),doubleWord(id),id==='st'||id==='TD-CT'||id==='TD-ST'?'front':/^x[1-8]$/.test(id)?'opposite single':'lower',id==='cbr'||id==='sbr'||id==='TD-CBR'||id==='TD-SBR'?'rear':'non-drive']

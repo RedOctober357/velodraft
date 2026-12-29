@@ -1,4 +1,5 @@
 import {type PrintCtx,newSheet,head,foot,pageMargin,table,C} from '../print/draft'
+import {hostName} from './placement'
 import type {Doc} from '../types'
 import {fmt,compact,pt} from '../math'
 import {csv} from '../output/csv'
@@ -13,7 +14,7 @@ export function source(run:Sweep){
 }
 export function mounting(run:Sweep){
  const m=run.mount
- return run.kind!=='shock'?label(run):'Study only · '+(m.on==='frame'?'Frame at BB':'Lower link at A')+' · X '+compact(m.x)+' / Y '+compact(m.y)+' mm · '+compact(m.turn)+'°'
+ return run.kind!=='shock'?label(run):(run.attached?'On bike · ':'Trial · ')+hostName(m,run.direct)+' · X '+compact(m.x)+' / Y '+compact(m.y)+' mm · '+compact(m.turn)+'°'
 }
 export const findingKey=(f:Finding)=>f.band.key+'/'+f.piece.key
 export function sweepCsv(doc:Doc,r:Sweep){

@@ -2,6 +2,7 @@ import {cheeks,elevation,rim,pairFor,openingPath} from '../linkage/shapes'
 import {PrintCtx,C,Sheet,head,foot,pageMargin,newSheet,note,table,keyRow} from './draft'
 import {Scene,V,activeIds,TubeModel,tubeLabel} from '../types'
 import {fittedSide,sideOrder} from '../scene/side'
+import {movingOutlines} from '../yoke/moving'
 import {printedYoke} from './yoke'
 import {fixture,jigNumber,withDir,Reading,fixtureOffsets} from '../jig'
 import {pt,add,mid,mul,off,sub,unit,perp,dist,polar,len,angle,linePath,cos,sin,times,clamp,fmt,compact,signed} from '../math'
@@ -13,7 +14,8 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
  const side=scene.shop.jig.mirror?-1:1
  const hidden=side===1?['bb','csL','ssL']:['bb','cs','ss']
  const ids=activeIds(doc.design,s).filter(id=>!hidden.includes(id))
- const ext=[...ids.flatMap(k=>s.tubes[k].outlines.map(proj)),axle,head,origin,upper,lower]
+ const yokes=movingOutlines(scene,s.motion?.unloaded)
+ const ext=[...yokes.flatMap(row=>row.points.map(proj)),...ids.flatMap(k=>s.tubes[k].outlines.map(proj)),axle,head,origin,upper,lower]
  const lx=Math.min(...ext.map(p=>p.x)),rx=Math.max(...ext.map(p=>p.x))
  const by=Math.min(...ext.map(p=>p.y)),ty=Math.max(...ext.map(p=>p.y))
  const k=Math.min((q.w-66)/(rx-lx),(q.h-37)/(ty-by))
@@ -63,6 +65,7 @@ export function fixtureDrawing(scene:PrintCtx,labels=true){
  q.circle(a.x,a.y,3.1,.48,C.dark,C.paper)
  if(s.motion){
    const f=s.motion.unloaded
+   for(const row of yokes)q.lines(row.points.map(P),.33,C.navy,row.left===(side<0)?[]:[1,.6],true)
    for(const arm of elevation({...f,bars:[...f.bars,...f.shock]},side)){
     q.lines(arm.chain.map(P),arm.class==='body'?1.55:.72,arm.class==='body'?C.navy:C.dark)
    }

@@ -19,3 +19,10 @@
 .bendRecovery :is(td,th):first-child{text-align:left}
 .bendRecovery .br-plan td{font-size:11px;color:var(--muted);padding-top:0;border-bottom:1px solid var(--stroke)}
 @media(max-width:960px){.bendRecovery .br-grid{grid-template-columns:1fr}.bendRecovery .br-fields{border:none}}
+.bendRecovery .br-zero,.bendRecovery .br-confirm{border:1px solid var(--stroke);border-radius:10px;background:var(--tint);padding:11px 12px;color:var(--ink)}
+.bendRecovery .br-zero>strong{font-size:13px}
+.bendRecovery .br-zero p{margin-top:4px}
+.bendRecovery .br-confirm p{margin-bottom:7px}
+.bendRecovery .br-confirm button{margin:3px 0}
+.bendRecovery .modalFoot .switchrow{flex:0 1 360px}
+@media(max-width:1040px){.bendRecovery .modalFoot{gap:6px;padding-inline:12px}.bendRecovery .br-grid{gap:15px;padding-inline:15px}.bendRecovery td,.bendRecovery th{padding-inline:6px}}

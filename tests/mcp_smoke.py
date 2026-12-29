@@ -14,7 +14,7 @@ async def release_14(call, tools, root):
     for name in ('fixture_setup','bend_schedule','boss_layout','preview_changes'):
         assert by_name[name].annotations.readOnlyHint
     assert {'measurements','stage','levelDatum','freeRear','tolerance','angleTolerance'}<=schema('fixture_setup').keys()
-    assert {'actual','blank','refine'}<=schema('bend_schedule').keys()
+    assert {'actual','blank','refine','protected','grip'}<=schema('bend_schedule').keys()
     assert 'removal' in schema('boss_layout')
     for name in ('new_bike','patch_design','preview_changes'):
         groups=schema(name)['patch']['properties']
@@ -51,6 +51,17 @@ async def release_14(call, tools, root):
     recovery=(await call('bend_schedule',tube='cs',actual=[step],blank=456,refine=True))['recovery']
     assert recovery['ok'] and recovery['completed']==1 and recovery['blank']==456 and not recovery['holds']
     await call('bend_schedule',tube='cs',actual=[dict(step,radius=0)],blank=456,fail=True)
+    b_options=dict(tube='cs',reverse=True,fromTips=True,lead=0,extra=25,dieClock=90)
+    b=await call('bend_schedule',**b_options)
+    first={k:b['rows'][0][k] for k in ('turn','mark','radius','stockTurn')}
+    first['mark']+=.31
+    measured=dict(actual=[first],blank=b['cutLength'],refine=True)
+    keep=(await call('bend_schedule',**b_options,**measured,protected='B',grip=10))['recovery']
+    assert keep['ok'] and keep['protected']['end']=='B' and keep['tilt']==0
+    assert keep['protected']['profileDelta']<1e-6 and keep['after']['miss']<1e-6
+    held=(await call('bend_schedule',**b_options,**measured,protected='B'))['recovery']
+    assert not held['ok'] and 'grip' in str(held['holds'])
+    await call('bend_schedule',**b_options,**measured,protected='A',grip=10,fail=True)
     assert await call('get_design',group='all')==initial
 
     pair=dict(kind='wrap',tube='bar',at=-110,count=2,pitch=220,width=16,offset=9,color='#314867',mirrored=True)
@@ -119,6 +130,31 @@ async def release_14(call, tools, root):
     assert result['design']==dict(source['design'],loadout='bike')
     assert json.loads(desktop.read_text(encoding='utf8'))==source
     print('1.4 fixture, recovery, packing, motion pins, paint and project round trips passed.')
+
+    # Keep all v16 drawing data on a private copy, including a hidden pick
+    # and an inactive attachment preserved while the bike is a hardtail.
+    pin=dict(part='Frame / BB shell',b=.2,c=.4,face=[0,0,0,0,0,1,0,1,0])
+    study=dict(source,version=16)
+    study['drawing']=dict(source['drawing'],
+        dimensions3d=[dict(id='gauge',label='Cup',hidden=True,dx=17,dy=-40,a=pin,b=dict(pin,c=.3))],
+        suspensionYoke=dict(choice='strato-mtb-bsa',layout='horst',on='link',
+                            pair='lower',atEnd=False,x=-14.3,y=6.7,turn=8),
+        tandem=dict(source['drawing']['tandem'],braceFoot=120,
+                    fabrication=dict(squareDrops=True,width=83,stock={'SB':dict(od=50.8)})))
+    fixture=file.with_name('Workshop master.velo')
+    fixture.write_text(json.dumps(study),encoding='utf8')
+    await call('load_project',file=fixture.name)
+    patch={'revision':'Fit B'}
+    await call('preview_changes',patch=patch)
+    await call('patch_design',patch=patch)
+    saved=Path((await call('save_copy',file='Workshop revision'))['saved'])
+    assert saved.resolve().is_relative_to(root.resolve()) and saved!=fixture
+    revision=json.loads(saved.read_text(encoding='utf-8-sig'))
+    assert revision['version']==16 and revision['revision']=='Fit B'
+    assert revision['drawing']==study['drawing'] and revision['design']==study['design']
+    assert json.loads(fixture.read_text(encoding='utf8'))==study
+    await call('load_project',file=saved.name)
+    print('1.6 hidden dimensions, inactive yoke, tandem stock and private revision verified.')
 
 
 async def run(exe, release_only=False):

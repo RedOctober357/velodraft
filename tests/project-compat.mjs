@@ -69,7 +69,7 @@ for(const [index,doc] of legacy.entries()){
  assert.deepEqual(reopen(reverted),reverted)
 }
 assert.throws(()=>reopen({...legacy[1],version:7}),/moving arm/)
-assert.throws(()=>reopen({...legacy[0],version:16}),/supported/)
+assert.throws(()=>reopen({...legacy[0],version:17}),/supported/)
 console.log('PASS project versions 1–14, v15 promotion, reopening, feature removal and malformed project rejection')
 
 // An explicit zero depth is distinct from automatic placement. Each
@@ -163,3 +163,27 @@ for(const [index,expected] of [[family.source,first.m.reach],[3,473]]){
 }
 assert.deepEqual(loaded,master)
 console.log('PASS combined v15 save, loadout modes, mirrored straps, depth, finish, riding setups, family and tandem')
+
+// The first reader that knows these shop features must be required even
+// if the attachment is inactive or the measured surface is hidden.
+const pin={part:'Shell',b:.2,c:.4,face:[0,0,0,0,0,1,0,1,0]}
+const dim={id:'v16',label:'Cup',hidden:true,dx:17,dy:-40,a:pin,b:{...pin,c:.3}}
+const attached={choice:'installed',layout:'horst',on:'link',pair:'lower',atEnd:false,x:0,y:0,turn:0,source:'Fixture'}
+for(const [k,added] of [
+ ['surface',{dimensions3d:[dim]}],
+ ['link',{suspensionYoke:attached}],
+ ...Object.entries({braceFoot:10,lateralHead:35,lateralDrop:90,fabrication:{allowance:6}}).map(([key,n])=>[key,{tandem:{...master.drawing.tandem,[key]:n}}])
+]){
+ const advanced=reopen({...master,drawing:{...master.drawing,...added}},'Workshop-'+k+'.velo')
+ assert.equal(advanced.version,16,k)
+ assert.deepEqual(reopen(advanced),advanced)
+ const edited=update(advanced,{revision:'Workshop'})
+ assert.equal(edited.version,16)
+ assert.deepEqual(edited.drawing,advanced.drawing)
+ assert.deepEqual(reopen({...advanced,drawing:master.drawing}),master)
+}
+assert.equal(reopen({...legacy[0],drawing:{...legacy[0].drawing,dimensions3d:[]}}).version,1)
+for(const bad of [{braceFoot:-1},{lateralHead:501},{lateralDrop:'10'},{fabrication:{width:0}}]){
+ assert.throws(()=>reopen({...master,drawing:{...master.drawing,tandem:bad}}),/tandem/i)
+}
+console.log('PASS v16 on retained 3D picks, link yokes, tandem landings and stock, v15 restore and invalid landing guards')

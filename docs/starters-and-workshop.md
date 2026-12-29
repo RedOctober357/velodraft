@@ -4,7 +4,7 @@
 
 ## Start a kids’ bike
 
-[Download both starter designs and drawings](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Velodraft-starters-1.5.0.zip). Open the `.velo` files in Velodraft to edit them. The ZIP includes a comparison PDF, two `.glb` models and separate geometry and coordinate tables for each bike. Both designs are also built into the app.
+[Download both starter designs and drawings](https://github.com/RedOctober357/velodraft/releases/download/v1.6.0/Velodraft-starters-1.6.0.zip). Open the `.velo` files in Velodraft to edit them. The ZIP includes a comparison PDF, two `.glb` models and separate geometry and coordinate tables for each bike. Both designs are also built into the app.
 
 Press **Ctrl+K**, search for **Dirt Hero** or **Early Rider Charger** and press **Enter**. This opens **New bike** with the starting layout selected. You can also use **New bike → Frame type**. Give the design a name, check **Layout**, **Drive**, **Cockpit** and **Geometry**, then choose **Create bike**. Save your own copy with **Ctrl+Shift+S**.
 
@@ -102,7 +102,7 @@ Search for **Yoke clearance** or open it from **Frame → Yokes**, **Clearance**
 2. Select a tire, chainring or crank row under **Minimum by surface**. Each row goes to that pair’s tightest sampled position. Use **Limiting gap** to return to the overall result. Check the bridge as well as both arms.
 3. Switch between **Top**, **Side**, **Rear** and **3D**. **Detail** centers the nearest points. Negative clearance means modeled overlap. A positive distance can still fall below your gap target. **Unresolved** means the numerical search could not finish within its bound.
 4. With sliders, inspect the forward and back stops and the design position. The welded frame stays fixed. Sample spacing is at most 0.5 mm along the slot.
-5. On a linkage, choose the frame at the BB or the moving lower link at pivot A. Set the trial X, Y and rotation at top-out. X is forward and Y is up. The lower-link option rotates the part and offsets with A–B, or A–R on the direct layout. This is a temporary placement study. It creates no pivot attachment or fabrication geometry.
+5. On a linkage, choose the frame at the BB, the moving lower link at A or the coupler at B. Set the anchor, X, Y and rotation at top-out. X is forward and Y is up. Use **Link** to check the position against the frame. [Attach it to the bike](suspension.md#attach-a-yoke-to-the-assembly) to keep the placement. Verify actual mount and pivot construction separately.
 6. **Summary PDF** records the minima and assumptions. **All positions CSV** keeps the sampled coordinates from the BB, with Z toward the drive side. Both exports use millimeters.
 
 [![Yoke bridge and tire at sag in a temporary moving-link study](images/yoke-study.png)](images/yoke-study.png)

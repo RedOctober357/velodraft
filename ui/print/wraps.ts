@@ -114,7 +114,8 @@ export function wrapDrawing(pats:Pattern[],m:TubeModel,land=37,name=''){
  q.text(2,notes+13,m.id.startsWith('fb')?'Printed side out. Hold the single on top. Pair on your right with A nearest, left with B nearest.':'Printed side out. Match the single lines at the seam. Check both '+doubleWord(m.id)+' marks before taping.',3,C.ink,'plain','start',width-4)
  q.text(2,notes+18,list.some(p=>p.cone)?'Tapered sector. Match the seam. Take all stated distances along the tube axis.':'Cut the dark contour. Keep the tinted area. The gap on this sheet is compressed.',3,C.ink,'plain','start',width-4)
  const relief=list.find(p=>p.setups.length>1)
- q.text(2,notes+23,relief?'The colored part of the contour includes the '+receive(relief.setups[1].receiver).toLowerCase()+' relief.':'Test on the actual diameter and verify against the receiver before cutting stock.',3,relief?C.orange:C.muted,'plain','start',width-4)
+ const relieved=list.flatMap(p=>p.setups.slice(1).map(s=>p.end+' / '+receive(s.receiver)))
+ q.text(2,notes+23,relief?m.id.startsWith('TD-')?'Orange marks the additional cuts on '+relieved.join(' · ')+'.':'The colored part of the contour includes the '+receive(relief.setups[1].receiver).toLowerCase()+' relief.':'Test on the actual diameter and verify against the receiver before cutting stock.',3,relief?C.orange:C.muted,'plain','start',width-4)
  if(isApprox)q.text(2,notes+29,'Changing oval. Flat outline is approximate. Check the fit with a shaped guide and actual stock.',3,C.orange,'bold','start',width-4)
  return q
 }

@@ -2,6 +2,20 @@
 
 [Roadmap](roadmap.md) · [Frame setups](frame-setups.md) · [Shop floor](shop-floor.md)
 
+## Check frame alignment
+
+Choose **Workshop → As built → Alignment table** for a rigid rear triangle. This is a separate measurement record. The side-view fit cannot infer twist, dish or lateral offsets. These readings leave the drawing unchanged.
+
+1. Set **Gauge reference**. For signed offsets the BB center plane is zero and the drive side is positive. On a table, select which side faces up and measure the BB midpoint height. Use the same table for every center and hub face. Correct outside-surface readings to axis centers using the local radii, or measure a centered arbor.
+2. Enter the lower and upper centers and projected gauge span for each tube. Measure between the actual probe stations in the frame plane, along the projected axis. Entering only tube length or vertical height can skew the result. The lean is the arctangent of the lateral change divided by this span. Positive lean puts the top toward drive. **Head minus seat lean** compares these two measured axes.
+3. Enter the inner hub faces with the intended inserts in place. The midpoint gives rear center offset. Drive minus non-drive gives projected spacing. Check it against an independent caliper spacing at the same points. Reversed readings or disagreement beyond the set distance limit flag the rear checks and hold yaw and roll.
+4. Measure both axle ends at the same hub-face planes. Enter **Drive end forward** and **Drive end higher** as drive minus non-drive along the bike's level fore/aft and vertical axes. Level references stay the same even when flipping the frame on the table. Yaw and roll are the separate projected angles against measured spacing. With only spacing and these steps, both angles are available but the rear midpoint is unknown.
+5. Set **Review limits** to suit the measuring setup. The starting values of 0.25 mm and 0.10° flag readings to review. They carry no structural or safety rating. Check actual joints and wheel dish separately.
+
+For example, signed rear faces of −73 and +75 mm yield 148 mm spacing and a 1 mm drive-side offset. A 1.2 mm forward step gives +0.46° yaw. On a table with non-drive up and BB midpoint at 120 mm the equivalent face heights are 193 and 45 mm.
+
+Save the drawing, name the measurement and select **Save inspection** for a dated record on this PC. Choose a matching earlier inspection to compare columns or recall it. A changed revision or frame prevents recall. **Report PDF** uses the display units and **CSV** carries millimeters and degrees. Empty readings remain unknown. Switching reference clears heights after confirmation and keeps the independent spans and steps. Use **Side view** to return to fitting.
+
 ## Shop problem
 
 A top tube can lose material at the file. A welded triangle can also pull in or change angle. Re-entering the nominal reach and stack hides both effects, especially on a head-vertical fixture. Keep the drawing as the baseline. Record what exists, mark which dimensions must stay fixed, then compare the consequences of moving the remaining points. No prediction of shrinkage is needed.
@@ -16,7 +30,7 @@ Use **Report PDF** or **CSV** for a shop record. **Save as new bike** writes a s
 
 ## Try a welded front triangle
 
-[Download the worked example](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Cobra-worked-example-1.5.0.zip) to open the original bike and all four alternatives, with their shop PDFs and CSVs. Extract this practice ZIP to its own folder. The sample files contain synthetic data. Keep your shop’s calibration unchanged.
+[Download the worked example](https://github.com/RedOctober357/velodraft/releases/download/v1.6.0/Cobra-worked-example-1.6.0.zip) to open the original bike and all four alternatives, with their shop PDFs and CSVs. Extract this practice ZIP to its own folder. The sample files contain synthetic data. Keep your shop’s calibration unchanged.
 
 Use a new **Trail** bike with a 66° head angle, 75.5° seat angle, 445 mm reach, 58 mm BB drop and 450 mm rear center. Use the **Cobra Creator** bottom-face reference with default offsets. This is a synthetic comparison. Do not transfer the numbers to a different fixture.
 
@@ -109,4 +123,16 @@ The first comparison projects the remaining design bends from the measured tange
 
 Save the CSV with the trial. It records the feed direction, die clock, allowances, radii, stock turns and available trial die settings. Use the new tip allowances for this blank. Recheck the first stripe, both end contacts and tooling against the physical part. The preview does not know the machine's clamping envelope unless a compatible linked die provides those limits. Verify a trial on offcuts.
 
-Both ends must still be uncut. An existing miter fixes the orientation and landing and needs a separate method. This study supports the two rigid stays on each side and the top and down tubes. Saving a stay creates an independent side in the new bike. The paired side on the source is unchanged.
+Both ends must still be uncut for this free alignment. This study supports the two rigid stays on each side and the top and down tubes. Saving a stay creates an independent side in the new bike. The paired side on the source is unchanged.
+
+## Recover a blank with one finished miter
+
+Keep the finished end seated on its original receiver. The miter must already match the drawing and index stripe. Use this study only when your completed bends run in sequence from that end. A bare dropout datum, two finished ends, a lost stripe or a cut that has already been modified cannot be reconstructed from these measurements.
+
+1. Open **Recover bends** from the bender sequence. Under **Finished miter**, choose the end by letter and receiver. For a standard chainstay with a BB cut, choose **B · BB shell**. The study loads the feed direction for this end and uses zero lead. Switching reference replaces existing readings after confirmation.
+2. Lay out **zero at the longest finished tip**. Use developed length along the material to the other raw edge. Enter all start marks from that same zero. If your marks were measured from a former square end, subtract the actual distance removed to the projecting tip. Do not mix an old lead allowance with this zero.
+3. Enter the relaxed bends, centerline radii and measured stock turns. The first turn references the original single stripe. Looking along the feed, clockwise is positive. For each remaining bend, **Required grip** checks the minimum straight you specify before and after the arc. Check any additional machine limits. Use a linked die for its individual checks.
+4. Compare the predicted miss with **Adjust remaining bends** on and off. The solver holds the original miter frame fixed, keeps each completed bend and seeks a closing tangent inside the adjustment limits above. It samples the original and trial contours at half-degree steps, checks that the existing cut clears the first arc, and recalculates the open end. If the B end is finished, the trial can shift the A crop on raw stock to retain the original B station. No solution inside the search window means this study cannot offer a trial.
+5. Confirm the real miter and stripe before saving. Keep the **PDF** or **Trial CSV** with the blank. The saved trial bike is an independent copy of the current setup. Its ordinary bender and miter pages describe the full design. Only make the remaining bends and open-end cut. Check any hardware datum directly on the fitted part.
+
+**MCP** can run the same read-only comparison. Use `bend_schedule` with `protected` set to `"A"` or `"B"`, `reverse` true only for B, `fromTips` true, `lead` zero, and `refine` true. Supply `grip`, `blank`, `dieClock` and `actual` in feed order. The original plan stays at the top level. Read the revised steps, protected contour, clear lengths, open-end stock, holds and reviews inside `recovery`.

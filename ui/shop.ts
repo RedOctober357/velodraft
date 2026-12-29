@@ -89,7 +89,7 @@ export const dieDefault=savedDie
 
 
 export const sideWord=(id:string)=>id.endsWith('L')?'Left':id==='ss'||id==='cs'||id==='fb'||id==='fc'?'Drive':''
-export const crossBridge=(id:string)=>id==='cbr'||id==='sbr'
+export const crossBridge=(id:string)=>id==='cbr'||id==='sbr'||id==='TD-CBR'||id==='TD-SBR'
 export const doubleWord=(id:string)=>id==='fc'?'rear':id==='fcL'||crossBridge(id)?'front':id.startsWith('fb')?'pair':'drive'
 export const receive=(id:string)=>/^x[1-8]$/.test(id)?'Extra tube '+id.slice(1):({fs:'Steerer',fb:'Right blade',fbL:'Left blade',forkBoss:'Fork end barrel',hood:'Dropout flange',csL:'Left CS',ssL:'Left SS',tt:'Top tube',dt:'Down tube',st:'Seat tube',ht:'Head tube',bb:'BB shell',cs:'Drive CS',ss:'Drive SS',brace:'Brace'} as Record<string,string>)[id]||id
 export const opposite=(end:string)=>end==='A'?'B':'A'
@@ -98,7 +98,7 @@ export function tiltWords(s:Setup){
 }
 export const angleLabel=(off:boolean)=>off?'off square':'included'
 export const angleValue=(s:Setup,off:boolean)=>fmt(Math.abs(off?s.tilt:s.angle),2)+'°'
-export const stripeWord=(id:string)=>/^x[1-8]$/.test(id)?'upper (A left, B right)':id.startsWith('fc')?'steerer-up':id.startsWith('fb')?'blade':id==='st'?'rear':'upper'
+export const stripeWord=(id:string)=>/^x[1-8]$/.test(id)?'upper (A left, B right)':id.startsWith('fc')?'steerer-up':id.startsWith('fb')?'blade':id==='st'||id==='TD-CT'||id==='TD-ST'?'rear':'upper'
 export function cutterSize(mm:number){
  const inch=Math.round(mm/25.4*16),den=inch%8===0?2:inch%4===0?4:inch%2===0?8:16
  const whole=Math.floor(inch/16),top=(inch%16)/(16/den)
@@ -177,7 +177,7 @@ export function swapInstruction(pats:Pattern[],bent=false){
  if(bent)return 'Bent tube. Mark both ends as installed. Align the straight section next to the cut with the vise.'
  if(pats.length!==2)return 'View from the cut end toward the free stock. Match both marks to the clock before clamping.'
  const [a,b]=pats,r=reversal(a,b)
- return (a.setups.length>1?'Finish both cuts at '+a.end+'. ':'')+'Turn end for end about a vertical axis. '+(Math.abs(r)<.05?(Math.abs(delta(a.setups.at(-1)!.stripe))<.05?'Keep the single stripe up. No extra roll.':'No extra roll.'):'At '+b.end+', roll '+turnWords(r)+' looking into '+b.end+'.')+' Verify both marks at '+b.end+'.'
+ return (a.setups.length>1?'Finish '+(a.setups.length===2?'both':'all '+a.setups.length)+' cuts at '+a.end+'. ':'')+'Turn end for end about a vertical axis. '+(Math.abs(r)<.05?(Math.abs(delta(a.setups.at(-1)!.stripe))<.05?'Keep the single stripe up. No extra roll.':'No extra roll.'):'At '+b.end+', roll '+turnWords(r)+' looking into '+b.end+'.')+' Verify both marks at '+b.end+'.'
 }
 export const passCode=(p:Pattern,n:number)=>p.end+(p.setups.length>1?String(n+1):'')
 export const passReceiver=(p:Pattern,n:number)=>receive(p.setups[n].receiver)+(n?' relief':'')

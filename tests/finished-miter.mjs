@@ -1,0 +1,72 @@
+import {renderer} from './renderer.mjs'
+import {waitForSave} from './fit-actions.mjs'
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {PDFDocument} from 'pdf-lib'
+
+const ui=await renderer({width:1490,height:940,dir:'.test-output/finished-miter'})
+const {page:p,call,memory}=ui
+const dialog=p.getByRole('dialog',{name:'Bend recovery'})
+const btn=(name,loc=dialog)=>loc.getByRole('button',{name,exact:true})
+const field=name=>dialog.getByLabel(name,{exact:true})
+const fill=async(label,n)=>{const e=field(label);await e.fill(String(n));await e.press('Enter')}
+const ack=dialog.getByRole('switch',{name:/End B and stripe match/})
+p.setDefaultTimeout(8000)
+try{
+ const doc=await call('new',{bike:'trail',name:'Protected tip'})
+ const baseline=structuredClone(doc)
+ memory.launch={doc,path:'Original.velo'}
+ await ui.load()
+ await btn('Stays',p.locator('.rail')).click()
+ await btn('Bender',p).click()
+ await btn('Recover bends',p).first().click()
+ await dialog.locator('.br-cards').waitFor()
+ await field('Finished miter').selectOption('A')
+ await dialog.getByText(/joint datum only/).waitFor()
+ assert.ok(await btn('Save as new bike').isDisabled())
+ await field('Finished miter').selectOption('B')
+ await dialog.getByText(/Enter the straight length/).waitFor()
+ const expected=(await call('schedules',{design:doc.design,options:{reverse:true,fromTips:true,lead:0,extra:30}})).cs
+ assert.ok(Math.abs(+await field('Start 1').inputValue()-expected.rows[0].mark)<.005)
+ await fill('Required grip',10)
+ await fill('Blank length',expected.cutLength)
+ await fill('Start 1',expected.rows[0].mark+.7)
+ await dialog.getByText(/Original contour matches/).waitFor()
+ assert.equal(await ack.getAttribute('aria-checked'),'false')
+ await ack.click()
+ assert.equal(await btn('PDF').isEnabled(),true)
+ await ui.shot('preserved-tip')
+ await btn('PDF').click()
+ await waitForSave(()=>memory.exports.length===1)
+ assert.equal((await PDFDocument.load(await readFile(memory.exports[0]))).getPageCount(),1)
+ await btn('Trial CSV').click()
+ await waitForSave(()=>memory.exports.length===2)
+ const text=await readFile(memory.exports[1],'utf8')
+ assert.match(text,/Protected miter depth mm/)
+ assert.match(text,/"B","Longest miter tip",10/)
+ await btn('Save as new bike').click()
+ await waitForSave(()=>memory.saved)
+ assert.match(memory.saved.notes,/End B already mitered/)
+ assert.deepEqual(baseline,doc)
+ await fill('Finished angle 1',expected.rows[0].turn+.16)
+ await dialog.getByText(/Original contour matches/).waitFor()
+ assert.equal(await ack.getAttribute('aria-checked'),'false')
+ assert.ok(await btn('Save as new bike').isDisabled())
+ await p.setViewportSize({width:970,height:640})
+ await p.waitForTimeout(150)
+ assert.ok(await dialog.locator('.modalFoot,.modalBody,.br-result').evaluateAll(els=>els.every(e=>e.scrollWidth<e.clientWidth+2)))
+ await ui.shot('protected-compact')
+ await field('Finished miter').selectOption('none')
+ await btn('Reset and switch').waitFor()
+ assert.ok(await btn('PDF').isDisabled())
+ await btn('Cancel').click()
+ await fill('Required grip',450)
+ await dialog.getByText(/grip limits|insufficient straight/).first().waitFor()
+ assert.ok(await btn('Save as new bike').isDisabled())
+ await field('Finished miter').selectOption('none')
+ await btn('Reset and switch').click()
+ await dialog.getByRole('switch',{name:/Both ends are still uncut/}).waitFor()
+ assert.deepEqual(ui.errors,[])
+ console.log('PASS protected tip, joint datum hold, grip, zero, orientation, draft, copy, reset, CSV, PDF and small window')
+}catch(e){await ui.shot('failed');console.log((await p.locator('body').innerText()).slice(-1350));throw e}
+finally{await ui.close()}

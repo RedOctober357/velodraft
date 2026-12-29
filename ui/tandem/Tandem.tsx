@@ -11,11 +11,13 @@ import {withDir} from '../jig'
 import {bounds,tandem,rig,type Key,type Station,type Config,type Form} from './geometry'
 import {fitSketch,tandemCsv,tandemSheets,station} from './drawing'
 import {body} from './riders'
+import {Fabrication} from './Fabrication'
 import './tandem.css'
 
 export function Tandem(){
  const v=useV(),{prefs,doc,s,sub,setSub}=v
  const {unit:u,digits,shop}=prefs
+ const [shopMode,fabricate]=useState(sub==='tandem-fabrication')
  const [origin,setOrigin]=useState<Station>('captain'),[phase,setPhase]=useState(315)
  const [busy,setBusy]=useState(false),[rolling,play]=useState(false),[panel,setPanel]=useState<'fit'|'jig'|'members'>('fit')
  const [bodies,showBodies]=useState(false),[feet,shoes]=useState(true),[output,open]=useState(false)
@@ -54,13 +56,14 @@ export function Tandem(){
    }catch(error){v.problem(error)}finally{setBusy(false)}
  }
  useEffect(()=>{
-   if(sub!=='tandem-output')return
+   if(sub==='tandem-fabrication'){play(false);fabricate(true);setSub('');return}
+   if(sub!=='tandem-output'||shopMode)return
    play(false)
    if(!output){open(true);return}
    actions.current?.focus({preventScroll:true})
    actions.current?.scrollIntoView({block:'nearest'})
    setSub('')
- },[sub,setSub,output])
+ },[sub,setSub,output,shopMode])
  useEffect(()=>{
    if(!rolling||v.modal)return
    const timer=setInterval(()=>setPhase(p=>(p+4)%360),50)
@@ -72,6 +75,7 @@ export function Tandem(){
  if(doc.design.linkage||!doc.design.g.bbPresent)return <div className="td-main"><div className="td-body">
    <h2>Tandem layout</h2><Hint warning>{d.problems[0]}</Hint><div><Button icon={ArrowLeft} onClick={()=>v.inspect('Geometry')}>Back to geometry</Button></div>
  </div></div>
+ if(shopMode)return <Fabrication {...{scene,plan:d,origin,jig,setOrigin,update}} back={()=>fabricate(false)}/>
  return <>
  {!v.collapsed&&<aside className="inspector shopcol td-inspector">
   <WorkHeader title="Tandem"/>
@@ -99,6 +103,8 @@ export function Tandem(){
    </Section>
    {profile('captain')}{profile('stoker')}
    <Section name="Tube landings" open={false}>
+    {o.brace&&num('braceFoot','From CB along keel')}
+    {o.layout==='lateral'&&<>{num('lateralDrop','Lateral below C–T')}{num('lateralHead','Above head base')}</>}
     {num('joinDrop','Rear top below C–T')}{num('seatDrop','Stays below C–T')}{num('stOD','Stoker seat OD')}
    </Section>
    <Section name="Fixture limits" open={false}>
@@ -115,7 +121,8 @@ export function Tandem(){
    <div className="td-heading">
     <div><span>Geometry / {doc.name}</span><h2>Tandem layout</h2></div>
     <div><Segment label="Reference BB" value={origin} onChange={setOrigin} options={[['captain','Captain BB'],['stoker','Stoker BB']]}/>
-     <Button icon={Download} kind="primary" aria-expanded={output} aria-controls={output?'td-files':undefined} onClick={()=>open(!output)}>Study files</Button></div>
+     <Button icon={FileText} kind="primary" onClick={()=>{play(false);fabricate(true)}}>Fabrication</Button>
+     <Button icon={Download} aria-expanded={output} aria-controls={output?'td-files':undefined} onClick={()=>open(!output)}>Study files</Button></div>
    </div>
    {output&&<div id="td-files" ref={actions} className="td-card td-output" tabIndex={-1} role="group" aria-label="Tandem study files">
     <strong>{station(origin)} BB origin</strong>
@@ -171,7 +178,7 @@ export function Tandem(){
    </div>}
    {checks.length>0&&<div className="td-card td-notes" role="region" aria-label="Layout checks" tabIndex={-1} ref={issues}><h3>Layout checks</h3>
     {checks.map((n,i)=><Hint key={i} warning={i<d.problems.length+jig.warnings.length}>{n}</Hint>)}</div>}
-   <div className="td-foot">Study only. Save the project to keep this layout. The main drawing, 3D model, standard exports and workshop packet still describe the single-rider master. Verify fit and load capacity separately.</div>
+   <div className="td-foot">Use Fabrication for tandem cuts and jig sheets. Save the project to keep this layout. The main drawing, 3D model, standard exports and workshop packet still describe the single-rider master. Verify fit and load capacity separately.</div>
   </div>
  </div>
  </>

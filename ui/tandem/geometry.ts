@@ -10,12 +10,13 @@ export const bounds={
  frontHeight:[300,1250,732],frontSlide:[-160,160,0],barX:[-280,280,0],barY:[-240,240,0],
  frontCrank:[65,245,170],backCrank:[65,245,165],phase:[-180,180,0],frontHeel:[0,360,188],backToe:[0,245,88],
  teeth:[18,72,36],takeup:[0,45,7],slot:[-2,2,0],joinDrop:[0,280,45],seatDrop:[0,360,65],stOD:[16,64,34.9],
+ braceFoot:[0,400,0],lateralDrop:[0,880,45],lateralHead:[0,500,40],
  headTravel:[0,3000,0],rearTravel:[0,3000,0]
 } as const
 export type Key=keyof typeof bounds
 export type Form='diamond'|'lateral'|'low'
-export type Config=Partial<Record<Key,number>>&{layout?:Form,brace?:boolean,timing?:'left'|'right',captain?:Body,stoker?:Body}
-export type Options=Required<Config>
+export type Config=Partial<Record<Key,number>>&{layout?:Form,brace?:boolean,fabrication?:import('./shop').Fabrication,timing?:'left'|'right',captain?:Body,stoker?:Body}
+export type Options=Required<Omit<Config,'fabrication'>>
 export type Station='captain'|'stoker'
 export type Member={code:string,name:string,a:V,b:V,length:number}
 export type Pin={code:string,name:string,position:V}
@@ -23,7 +24,7 @@ const keys=Object.keys(bounds) as Key[]
 export function settings({doc,s}:Scene,raw=doc.drawing.tandem):Options{
  const g=doc.design.g,m=s.m
  const captain=body(g,raw?.captain),stoker=body(g,raw?.stoker)
- const base:Config={rear:m.chainstay,frontHeight:m.saddleHeight,frontCrank:g.crank,frontHeel:captain.shoeLength-captain.cleat,backToe:stoker.cleat,backTube:Math.min(m.seatCT,500)}
+ const base:Config={lateralDrop:raw?.joinDrop??bounds.joinDrop[2],lateralHead:g.downPresent?dist(s.p.dtB,s.p.htBottom):0,rear:m.chainstay,frontHeight:m.saddleHeight,frontCrank:g.crank,frontHeel:captain.shoeLength-captain.cleat,backToe:stoker.cleat,backTube:Math.min(m.seatCT,500)}
  const result={} as Options
  for(const k of keys){
    const [min,max,fallback]=bounds[k]
@@ -94,9 +95,9 @@ export function tandem(scene:Scene,o=settings(scene)){
  if(g.downPresent)tube('DT','Front down',xy(p.dtA),xy(p.dtB))
  tube('K','Keel',back,cap)
  tube('RT','Rear top',high,bridge)
- if(o.layout==='lateral')tube('LT','Lateral',high,g.downPresent?xy(p.dtB):base)
+ if(o.layout==='lateral')tube('LT','Lateral',add(back,mul(stAxis,o.backTube-o.lateralDrop)),add(base,mul(vec(180-m.headAngle),o.lateralHead)))
  else tube('RD','Rear diagonal',back,bridge)
- if(o.brace)tube('X','Cross brace',high,cap)
+ if(o.brace)tube('X','Cross brace',high,mul(back,o.braceFoot/dist(back,cap)))
  tube('CS','Rear center',rear,back)
  tube('SS','Seatstay reference',rear,backStay)
  const pins:Pin[]=[
@@ -120,6 +121,7 @@ export function tandem(scene:Scene,o=settings(scene)){
  const postRoom=dot(sub(cPost,stem),axis)
  if(!g.topPresent&&o.layout!=='low')notes.push('No front top tube. The rear top is shown 40 mm below the captain seat tube top. Check the landing.')
  if(!g.downPresent&&o.layout==='lateral')notes.push('No front down tube. The lateral ends at the bottom of the head tube. Check the landing.')
+ if(o.layout==='lateral'&&(o.lateralDrop>=o.backTube||o.lateralHead>dist(base,head)+.0001))problems.push('Place both lateral landings on the receiving tubes.')
  if(o.joinDrop>=o.backTube||o.seatDrop>=o.backTube)problems.push('Raise the stoker tube landings above its shell.')
  if(dot(sub(bPost,bt),stAxis)<=0||dot(sub(cPost,st),axis)<=0)problems.push('A seat tube reaches its saddle rail area. Check post extension at both stations.')
  if(bars<=0)problems.push('The stoker handlebar sits behind the saddle. Review the stem and station spacing.')
@@ -145,7 +147,9 @@ export function rig(scene:Scene,plan:Plan,origin:Station,shop:Shop,display:Unit=
  const stoker=origin==='stoker',{s,doc}=scene
  const pins=Object.fromEntries(['htTop','htBottom'].map(k=>[k,relative(plan,origin,s.p[k])]))
  const m=stoker?{...s.m,seatAngle:plan.o.backSeat,staDiff:plan.o.backSeat-s.m.headAngle,jigSeatOffset:0}:s.m
- const setup=fixture({doc,s:{...s,m,p:{...s.p,...pins,rear:relative(plan,origin,plan.rear)}}},shop,display,digits)
+ const width=stoker?doc.drawing.tandem?.fabrication?.width:undefined
+ const jigDoc=width?{...doc,design:{...doc.design,g:{...doc.design.g,bbWidth:width}}}:doc
+ const setup=fixture({doc:jigDoc,s:{...s,m,p:{...s.p,...pins,rear:relative(plan,origin,plan.rear)}}},shop,display,digits)
  const second=setup.proj(relative(plan,origin,stoker?plan.cap:plan.back))
  const warnings=[...setup.warnings]
  const {headTravel,rearTravel}=plan.o

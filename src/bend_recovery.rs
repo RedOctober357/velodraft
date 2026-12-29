@@ -1,5 +1,6 @@
 //! Reconstruct an already bent blank from actual bender marks. Only the
-//! unbent suffix may change. Both miter ends must still be uncut.
+//! unbent suffix may change. A completed feed-end miter locks the part.
+mod fixed;
 use crate::{
     form,
     math::{V, leg},
@@ -21,6 +22,8 @@ struct Path {
     corners: Vec<V>,
     tail: V,
     tangent: V,
+    stripe: V,
+    clock: f64,
     finish: f64,
 }
 struct Setup {
@@ -82,6 +85,8 @@ impl Setup {
             corners,
             tail: p,
             tangent: f,
+            stripe: line,
+            clock,
             finish,
         })
     }
@@ -271,6 +276,15 @@ pub fn preview(args: &Value) -> Result<Value, String> {
         .filter(|n| (1.0..=5000.).contains(n))
         .ok_or("Enter the actual blank length.")?;
     let rig = settings(m, &sc, blank);
+    let fixed = fixed::Fixed::read(args, &d, &solved, id, &sc)?;
+    if let Some(cut) = &fixed {
+        if actual[0].mark <= cut.original.hi - cut.original.lo + 1e-6 {
+            return Err(format!(
+                "The deepest part of miter {} reaches the first arc. Check the start from the longest tip.",
+                cut.end
+            ));
+        }
+    }
     let mut steps = plan.clone();
     steps[..done].copy_from_slice(&actual);
     let prefix = rig.path(&actual)?;
@@ -278,12 +292,18 @@ pub fn preview(args: &Value) -> Result<Value, String> {
         return Err("The measured bend runs beyond the blank. Check the start and radius.".into());
     }
     let before = rig.path(&steps).ok().map(|p| rig.deviation(&p));
-    if args["refine"] == true {
+    if let Some(cut) = &fixed {
+        rig.lock_miter(&mut steps, &plan, done, cut.grip, args["refine"] == true)?
+    } else if args["refine"] == true {
         rig.refine(&mut steps, &plan, done)
     }
     let path = rig.path(&steps)?;
     let after = rig.deviation(&path);
-    let (mut corners, tilt) = rig.land(&path)?;
+    let (mut corners, tilt) = if fixed.is_some() {
+        (path.corners.clone(), 0.)
+    } else {
+        rig.land(&path)?
+    };
     let reverse = sc["reverse"] == true;
     if reverse {
         corners.reverse()
@@ -328,8 +348,27 @@ pub fn preview(args: &Value) -> Result<Value, String> {
     base.as_object_mut().unwrap().remove("setups");
     base["version"] = json!(d.version());
     let mut doc = project::update(&base, &patch)?;
+    let mut s = project::solve_doc(&doc)?;
+    // Crop is measured on raw stock from A, including when B is the
+    // finished end. Re-anchor the crop in the trial copy so the same
+    // physical B section and wall reserve stay under the existing cut.
+    if reverse && fixed.is_some() && (profile.raw_butts || !profile.sections.is_empty()) {
+        let mut crop = profile.crop;
+        for _ in 0..10 {
+            let delta = s.tubes[id].stock_plan.crop_b - m.stock_plan.crop_b;
+            if delta.abs() < 1e-7
+                || crop + delta < 0.
+                || crop + delta > profile.stock - profile.loss
+            {
+                break;
+            }
+            crop += delta;
+            patch["tubes"][id]["crop"] = json!(crop);
+            doc = project::update(&base, &patch)?;
+            s = project::solve_doc(&doc)?;
+        }
+    }
     let data: Design = serde_json::from_value(doc["design"].clone()).map_err(|e| e.to_string())?;
-    let s = project::solve_doc(&doc)?;
     let member = &s.tubes[id];
     let t = &data.tubes[id];
     if !member.form_ok
@@ -347,6 +386,9 @@ pub fn preview(args: &Value) -> Result<Value, String> {
     }
     let mut holds = vec![];
     let mut review = vec![];
+    let protected = fixed
+        .as_ref()
+        .map(|cut| cut.check(&data, &s, id, &rig, &steps, done, &mut holds));
     if !member.pattern_ok || member.blank <= 0. {
         holds.push("Check the new end contours before fitting this blank.".to_string())
     }
@@ -383,7 +425,26 @@ pub fn preview(args: &Value) -> Result<Value, String> {
     } else {
         (member.trim_a, member.trim_b)
     };
-    let lead = rig.datum + from;
+    let mut lead = rig.datum + from;
+    if fixed.is_some() {
+        if lead.abs() > 1e-6 {
+            holds.push("The trial would require changing the finished tip.".into())
+        } else {
+            lead = 0.
+        }
+        if (reverse
+            && (t.raw_butts || !t.sections.is_empty())
+            && (m.stock_plan.crop_b - member.stock_plan.crop_b).abs() > 1e-5)
+            || (m.stock_origin.is_some()
+                && (m.stock_origin.unwrap() + if reverse { m.length } else { 0. }
+                    - (member.stock_origin.unwrap_or_default()
+                        + if reverse { member.length } else { 0. }))
+                .abs()
+                    > 1e-5)
+        {
+            holds.push("The trial moves the formed stock or butt reference at the finished end. Check stock placement.".into())
+        }
+    }
     let end = blank - member.length - rig.datum + to;
     if lead < -1e-5 || end < -1e-5 {
         holds.push("The blank does not cover both new miter tips.".into())
@@ -412,7 +473,8 @@ pub fn preview(args: &Value) -> Result<Value, String> {
         for (i, (row, step)) in rows.iter().zip(&steps).enumerate() {
             if (n(row, "mark") - step.mark).abs() > 1e-4
                 || (n(row, "turn") - step.turn).abs() > 1e-4
-                || i > 0 && wrap(n(row, "stockTurn") - step.stock_turn).abs() > 1e-4
+                || (i > 0 || fixed.is_some())
+                    && wrap(n(row, "stockTurn") - step.stock_turn).abs() > 1e-4
             {
                 return Err(
                     "The regenerated schedule disagrees with the measured feed or rotation.".into(),
@@ -462,7 +524,7 @@ pub fn preview(args: &Value) -> Result<Value, String> {
         }
         schedule = sc;
     }
-    let mut result = json!({"steps":steps,"before":before,"after":after,"tilt":tilt,"newIndexDelta":index,"lead":lead,"end":end,
+    let mut result = json!({"protected":protected,"steps":steps,"before":before,"after":after,"tilt":tilt,"newIndexDelta":index,"lead":lead,"end":end,
         "blank":blank,"machine":machine,"completed":done,"schedule":schedule,"holds":holds,"review":review,"ok":holds.is_empty()});
     if args["copy"] == true && holds.is_empty() {
         doc["name"] = json!(format!(
@@ -475,12 +537,23 @@ pub fn preview(args: &Value) -> Result<Value, String> {
                 .collect::<String>(),
             id
         ));
+        let instruction = if let Some(cut) = fixed.as_ref() {
+            format!(
+                "End {} already mitered. Longest tip is zero. Preserve this cut and stripe. Only end {} is uncut. Required grip {:.3} mm.",
+                cut.end,
+                sc["to"].as_str().unwrap(),
+                cut.grip
+            )
+        } else {
+            "Check both ends and re-index before notching.".to_owned()
+        };
         doc["notes"] = json!(format!(
-            "{}\nBend trial {} from {}, blank {:.3} mm. Check both ends and re-index before notching. Use tip allowances {:.3} and {:.3} mm. Measured bends in feed order with mm and degrees\n{}",
+            "{}\nBend trial {} from {}, blank {:.3} mm. {} Use tip allowances {:.3} and {:.3} mm. Measured bends in feed order with mm and degrees\n{}",
             original["notes"].as_str().unwrap_or(""),
             id,
             sc["from"].as_str().unwrap(),
             blank,
+            instruction,
             lead,
             end,
             serde_json::to_string(&actual).unwrap()

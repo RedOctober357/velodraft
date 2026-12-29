@@ -43,7 +43,7 @@ export function searchPages(v:Studio){
  }
  const page=(p:Page,sub='')=>{v.go(p);v.setCollapsed(false);if(sub)v.setSub(sub)}
  const moving=!!v.doc.design.linkage
- add('inspect3d','Inspect in 3D','Design','Select a part, measure or section the model','section plane 3d inspection measure surface distance isolate component cutaway',()=>{page('Design','find-inspect');v.setView('spatial')})
+ add('inspect3d','Inspect in 3D','Design','Select a part, measure or section the model','section plane 3d inspection measure surface distance isolate component cutaway saved dimensions 3D dimension annotations pin label',()=>{page('Design','find-inspect');v.setView('spatial')})
  add('geometry','Geometry','Design','Reach, stack and frame angles','frame lock unlock front constraint front center head angle seat angle reach stack wheelbase trail bb drop height frame dimensions measurement method effective top tube',()=>panel('Geometry'),'geo','frontFit')
  if(moving||v.g.forkType==='suspension'&&v.g.travel>0)add('sag','Adjust sag','Design','Suspension position and travel','sag fork sag adjust suspension position'+(moving?' rear shock sag':''),()=>{
    panel('Geometry');v.setSub('find-sag')
@@ -86,7 +86,7 @@ export function searchPages(v:Studio){
    }
    add('joints','Joints','Stays','Dropout and yoke landing points','stay joints landings dropout drop out yoke chainstay seatstay attachment points',stay('joints'))
    add('bridge','Bridge','Stays','Bridge placement and fit','stay bridge chainstay seatstay mudguard',stay('bridge'),'br')
-   add('bender','Bender','Stays','Feed, bend and rotation','bender feed rotation toob cobra recover bends recovery actual salvage',stay('feed'))
+   add('bender','Bender','Stays','Feed, bend and rotation','bender feed rotation toob cobra recover bends recovery actual salvage protected miter finished tip partially bent blank',stay('feed'))
    add('clearance','Clearance','Workshop','Review frame and wheel gaps','clearances tire chainstay ring gap interference',()=>page('Clearance'),'gap')
  }else{
    for(const [key,title,alias,action] of [
@@ -97,7 +97,8 @@ export function searchPages(v:Studio){
      ['sweep','Clearances','clearance gap sweep rear travel','movingGaps'],
      ['hardware','Hardware','mounts shock pivots hardware','shockKit'],
      ['curves','Curves','leverage ratio anti squat rise axle path pedal kickback chain growth','response'],
-     ['targets','Targets','tuning','tuning'],['readings','Check data','readings compare curves','checkData']
+     ['targets','Targets','tuning','tuning'],['readings','Check data','readings compare curves','checkData'],
+     ['x3','X3 worksheet','linkage x3 cross check readings pins calibration load coordinates','checkData']
    ])add('suspension-'+key,title,'Suspension','',alias,()=>page('Suspension','suspension-'+key),action)
  }
  add('notching','Notching','Workshop','Mill setup and tube ends','miter mitre notch notcher hole saw holesaw milling bridgeport angle mill setup',()=>page('Notching','find-notch/mill'),'operator','saws')
@@ -105,7 +106,8 @@ export function searchPages(v:Studio){
  add('inspect','Check orientation','Notching','Tube marks and rotation','clock check orientation upside down',()=>page('Notching','find-notch/inspect'),'mill-a','mill-b','clock')
  add('guide','3D guide','Notching','Tracing sleeve','sleeve tracing guide 3d print',()=>page('Notching','find-notch/guide'),'guide','raised')
  add('fixture','Fixture','Workshop','Jig setup and coordinates','frame jig framebuilder fixture cobra creator anvil arctos pithy sputnik engin',()=>page('Fixture'),'jig','levelXY')
- if(!moving)add('as-built','As built','Workshop','Compare jig readings and measured tube lengths','as mitered mitred post weld welded shrink pull alignment frame jig readings after welding fit recover anvil cobra angles actual inspection measured tubes',()=>page('As built'),'jigReadings','shopInspection')
+ if(!moving)add('alignment-table','Alignment table','Workshop','Inspect the frame from the rear and compare readings','frame alignment lateral twist axle yaw roll skew rear spacing face hub dropouts frame table alignment gauge post weld lean',()=>page('As built','frame-alignment'))
+ if(!moving)add('as-built','As built','Workshop','Compare jig readings and measured tube lengths','as mitered mitred post weld welded shrink pull alignment frame jig readings after welding fit recover anvil cobra angles actual inspection measured tubes',()=>page('As built','side-fit'),'jigReadings','shopInspection')
  add('fit','Fit','Workshop','Rider position','rider fit inseam rider position proportions',()=>page('Fit'),'fit')
  add('floor','Shop floor','Workshop','Mill, bender and measurements','shop floor job cards qr codes trace log',()=>{v.setSub('');v.setModal('floor')},'floor','phoneCards')
  add('build','Build tools','Workshop','Measurements and build records','build tools',()=>{v.setSub('');v.setModal('measure')})
@@ -124,6 +126,7 @@ export function searchPages(v:Studio){
  }
  // Keep the physical shell and main fixture first for generic searches.
  add('tandem','Tandem layout','Design','Study two riders, timing chain and shell datums','geometry tandem captain stoker pilot double diamond lateral keel timing chain two shells second bottom bracket second bb jig',()=>page('Tandem'))
+ add('tandem-shop','Tandem fabrication','Design','Cut list, mill setups, wraps and joint stations for both bays','tandem fabrication shop cut list split brace miter stoker lateral diagonal keel',()=>page('Tandem','tandem-fabrication'))
  return found
 }
 

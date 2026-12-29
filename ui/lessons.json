@@ -1658,7 +1658,7 @@
         ],
         [
           "Repeat on a mock-up",
-          "Try Yoke clearance at the BB or pivot A. Verify the actual assembly with the saddle down, hoses moving and room for flex, welds and mud."
+          "Open Yoke clearance. Try a frame placement or moving link and select Link to view the anchor. Attach to bike saves this reference. Check the actual assembly with the saddle down, hoses moving and room for flex, welds and mud."
         ],
         "These checks use sampled envelopes and simplified shapes. A positive gap alone cannot establish safe travel or structural strength."
       ],
@@ -1970,10 +1970,10 @@
         "checkData",
         "Check independent readings",
         "Suspension  /  Check data",
-        "Compare measured points or a matching Linkage X3 design. Try Horst reference with Samples / Horst-reference.csv first.",
+        "Use X3 worksheet for your own layout, or open Horst reference with Samples / Horst-reference.csv for a numerical example.",
         [
           "Match the setup",
-          "Use identical coordinates, radii, stroke and force references. The supplied example uses a fixed frame, 32 × 21 and 1,150 mm CG height."
+          "In X3 worksheet, choose Save check kit. Open pins.jpg as the picture, then match top-out.csv, radii, stroke, gear, fork and mass settings. Record only the channels you read."
         ],
         [
           "Paste the numbers",
@@ -1983,7 +1983,7 @@
           "Review differences",
           "Choose Compare readings. Inspect unavailable and outlying rows. Save the differences CSV before leaving this tab."
         ],
-        "Load self-check uses the current solver. The reference file is an independent public example. Direct comparison with Linkage X3 remains unverified."
+        "A self-check only tests entry. X3 worksheet saves the active table and its differences in the ZIP. Published X3 graphs support limited motion checks. Force conventions and a physical build still need independent checks."
       ],
       [
         "traceGraph",
@@ -2459,7 +2459,7 @@
           "Compare the choices",
           "Select Keep head angle. Check both rear scales, the resulting reach and the fit errors. Compare Keep BB drop."
         ],
-        "Save readings keeps a partial set on this PC for the same saved bike and fixture. Save as new bike makes a separate drawing. Verify alignment out of the drawing plane independently."
+        "Save readings keeps a partial set on this PC for the same saved bike and fixture. Save as new bike makes a separate drawing. Use Alignment table to measure physical head and seat lean, twist, rear offset, spacing and axle skew. Enter projected spans. Save dated inspections on this PC."
       ],
       [
         "shopInspection",
@@ -2484,10 +2484,10 @@
         "trialBending",
         "Recover a partly bent blank",
         "Stays  /  Bender  /  Recover bends",
-        "Use a rigid stay with bends and both ends still uncut. Keep the original feed direction and reference edge.",
+        "Choose a bent rigid stay, top tube or down tube. If both ends are uncut, keep the original feed direction and reference edge. For a finished miter, feed from that end with the longest tip as zero.",
         [
           "Measure the stock",
-          "Record the blank length and completed bend count. Enter the actual marks, relaxed angles, turns and radii."
+          "Record the developed blank length and completed bend count. Enter actual marks, relaxed angles, turns and radii. For a finished miter, enter the minimum straight your grip requires on each side of the remaining bends."
         ],
         [
           "Compare the trials",
@@ -2495,7 +2495,7 @@
         ],
         [
           "Check both ends",
-          "Verify the blank is uncut. Review the trial CSV. Save a new bike and regenerate the schedules and both miter sheets."
+          "Confirm the actual end condition and stripe. Review the trial PDF or CSV. Save a new bike and regenerate only the cuts still to make. Never repeat a finished miter."
         ],
         "This search explores a limited set of adjustments. Verify the first stripe, clamping room, die, springback and fit on offcuts before using new settings."
       ],
@@ -2573,7 +2573,7 @@
           "Use a common datum",
           "Choose the shell that the jig will reference. Compare both sets of coordinates. Review timing centers, then export the study."
         ],
-        "The tandem PDF and CSV describe a layout. They do not qualify tubing or joints. The main bike, 3D model and production sheets remain for the original single bike."
+        "Choose Fabrication to set tandem stock, define the second shell and resolve brace or lateral crossings. Review held ends in Checks. Shop files prints tandem cuts and wraps. Use the regular packet for the single-rider master."
       ],
       [
         "tubeColors",

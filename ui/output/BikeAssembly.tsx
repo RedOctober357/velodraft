@@ -5,6 +5,7 @@ import {Button,Hint,Select,Segment,Switch} from '../Controls'
 import {useV} from '../studio'
 import {compact} from '../math'
 import {hasBadge,hasLogo} from '../Decal'
+import {canShowModels} from '../yoke/placement'
 import {motionScene} from '../linkage/model'
 import {forkCompression} from '../forkParts'
 import {useDrawingPatterns} from '../useHoodPreview'
@@ -77,7 +78,7 @@ export function useBikeAssembly(active:boolean,base:Pattern[]|undefined){
  return {scope,reset,model,parts,names,groups,count,hidden,set,save,source,view,
    mounts,setMounts,hasMounts:!current?.framed&&model?.opt&&hasMounts(scene.s,model.opt.group),
    privateDrawing,shopDrawings,permit,bags,setBags,hasBags:s.bags?.some(r=>r.spec.enabled),bottles,setBottles,cargo:s.mounts.some(r=>r.spec.enabled&&r.envelope),art,setArt,graphic,failed:decal.failed||badge.failed||top.failed,models,place,cables,setCables,
-   custom:!!doc.drawing.models?.length&&!s.motion,susp:s.motion?sim:undefined}
+   custom:canShowModels(scene),susp:s.motion?sim:undefined}
 }
 type Panel=ReturnType<typeof useBikeAssembly>
 function Family({name,panel}:{name:string,panel:Panel}){
@@ -101,7 +102,7 @@ export function BikeControls({panel:p}:{panel:Panel}){
    {p.source}
    <Select label="Start with" inline value={p.scope} options={p.view?[[ 'view','Current 3D view'],...options]:options} set={x=>p.reset(x as Choice)}/>
    {p.failed&&<Hint warning>One or more graphics could not be loaded. Check the preview.</Hint>}
-   {!!p.model?.invalid?.length&&<Hint warning>Draft or held joints appear as preview geometry. Verify their miters in Notching.</Hint>}
+   {!!p.model?.invalid?.length&&<Hint warning>{p.model.invalid.some(id=>id.startsWith('Suspension yoke'))?'The saved yoke has no current placement. Review it in Yoke clearance.':'Draft or held joints appear as preview geometry. Verify their miters in Notching.'}</Hint>}
    <div className="glbTitle"><strong>Parts to include</strong><button onClick={()=>p.set(p.names,true)}>All</button><button onClick={()=>p.set(p.names,false)}>None</button></div>
    {p.model?.parts&&<div className="glbTree" role="group" aria-label="Parts to include">
      {p.groups.map(name=><Family key={name} name={name} panel={p}/>)}

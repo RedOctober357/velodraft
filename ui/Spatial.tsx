@@ -12,6 +12,7 @@ import {hasBadge} from './Decal'
 import {Viewer} from './scene/Viewer'
 import {useInspect} from './scene/Inspect'
 import {usePatterns} from './Notching'
+import {canShowModels} from './yoke/placement'
 import {motionScene} from './linkage/model'
 import {steer} from './scene/parts'
 import {forkCompression} from './forkParts'
@@ -103,6 +104,7 @@ export function Spatial(){
   {probe.row}
   <div className="modelViewport">
    <Viewer gestureCaption="Click a surface · drag to orbit · wheel zoom" parts={probe.shown} cut={probe.clip} highlight={probe.chosen} overlay={probe.overlay} onSurface={probe.onSurface} camera={cam} orientation={pose+group+v.zoomReset+String(close)+active+probe.isolated+(framed?doc.style.badgeFace:'')} label="Frame inspection" markers={inspect?[]:markers} onRotate={mark}/>
+   {probe.notes}
    <div className="viewStamp"><Box size={16}/>{rotated?'Free orbit':framed?'Head badge · '+doc.style.badgeFace:directions[pose]}{pats?.some(trialContour)&&group!=='front'&&<b>{pats.some(limitedContour)?'Check flange margins · cut held':pats.some(p=>p.hood?.neighbor?.overlap)?'Stay overlap · review':pats.some(p=>referenceHood(doc.design,p))?'Preset hood · verify fit':'Draft hood · preview'}</b>}{(preview||!pats)&&<b>{pats?'Preview':'Updating cuts'}</b>}</div>
    <div className="viewFlags" style={inspect?{display:'none'}:undefined}>
     {framed&&<button onClick={()=>{showBadge(false);look('orbit');mark(false);v.fit()}}><Focus size={15}/>Show whole frame</button>}
@@ -114,7 +116,7 @@ export function Spatial(){
     {selection&&(selection.target_a||selection.target_b)&&<button onClick={()=>{v.setNotch(active);v.setEnd(selection.target_a?'A':'B');v.go('Notching')}}><ScanLine size={15}/>Notching</button>}
    </div>
    {tools&&<div className="pop spatialPop">
-     {!!doc.drawing.models?.length&&!s.motion&&<Switch label="Placed hardware models" value={reference} set={showReference} sub="Visual reference only. Hide to see the modeled interfaces."/>}
+     {canShowModels(scene)&&<Switch label="Placed hardware models" value={reference} set={showReference} sub="Visual reference only. Hide to see the modeled interfaces."/>}
      <Switch label="Hub & width labels" value={labels} set={tag}/>
      {!framed&&hasMounts(s,group)&&<Switch label="Mounts & fittings" value={mounts} set={extras=>v.layers({extras})}/>}
      {group!=='frame'&&<>

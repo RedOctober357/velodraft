@@ -1,6 +1,8 @@
 import type {Scene,V} from '../types'
-import type {Report,Row} from '../linkage/model'
-import {O,pt,add,sub,angle,delta,rot,vec,dist} from '../math'
+import type {Points,Report} from '../linkage/model'
+import {fixed,onFrame,local,type Mounting} from './placement'
+export {fixed,place,local,type Mounting} from './placement'
+import {O,pt,add,vec,dist} from '../math'
 import {placedModels} from '../partModels'
 import {Shell} from '../scene/model'
 import {referenceChunk} from '../scene/reference'
@@ -9,16 +11,12 @@ import type {Chunk} from '../scene/render'
 import {installedPart,nameOf} from '../rearPartsData'
 import {type Band,type Triangle,type Near,meshTree,nearest,tolerance} from './distance'
 
-export type Mounting={on:'frame'|'link',x:number,y:number,turn:number}
-export const fixed:Mounting={on:'frame',x:0,y:0,turn:0}
-export type Position={at:number,travel:number,origin:V,turn:number,rear:V,tag:string}
+export type Position={points?:Points,at:number,travel:number,origin:V,turn:number,rear:V,tag:string}
 export type Piece={key:string,name:string,placed:boolean,parts:Chunk[],tree:ReturnType<typeof meshTree>}
 export type Geometry={pieces:Piece[],bands:Band[],notes:string[],title:string}
 export type Reading=Near&{pose:Position,axis:V}
 export type Finding={piece:Piece,band:Band,values:Reading[],worst:number,limited:boolean}
-export type Sweep={checks:Finding[],poses:Position[],geometry:Geometry,mount:Mounting,kind:'fixed'|'slider'|'shock',minimum:number}
-export const place=(v:V,p:Position)=>add(p.origin,rot(v,p.turn))
-export const local=(v:V,p:Position)=>rot(sub(v,p.origin),-p.turn)
+export type Sweep={attached?:boolean,direct?:boolean,checks:Finding[],poses:Position[],geometry:Geometry,mount:Mounting,kind:'fixed'|'slider'|'shock',minimum:number}
 export function status(gap:number,minimum:number,limited=false){
  if(limited)return 'Unresolved'
  if(gap<0)return 'Overlap'
@@ -42,20 +40,11 @@ export const pathPosition=(scene:Scene,mount:Mounting,report?:Report):Position[]
    }))
  }
  const home=report.rows[0]
- const axis=(r:Row)=>{
-    const a=pt(...r.points.A),p=pt(...(r.points.B||r.points.R))
-    if(dist(a,p)<.0001)throw Error('The lower link has no defined axis.')
-    return angle(sub(p,a))
- }
- const base=axis(home),sag=report.sag
+ const sag=report.sag
  const rows=[...report.rows,sag].sort((a,b)=>a.s-b.s)
  return rows.filter((row,i)=>!i||row.s-rows[i-1].s>1e-7).map(row=>{
-    const follow=mount.on==='link',turn=follow?delta(axis(row)-base):0
-    // X/Y are expressed in frame coordinates at top-out. Both the offset
-    // and the yoke rotate with A–B (or A–R on a direct single pivot).
-    const anchor=follow?pt(...row.points.A):O
-    const origin=add(anchor,rot(pt(mount.x,mount.y),turn))
-    return {at:row.s,travel:row.travel,origin,turn:turn+mount.turn,rear:pt(...row.points.R),
+    const {origin,turn}=onFrame(mount,home.points,row.points)
+    return {points:row.points,at:row.s,travel:row.travel,origin,turn,rear:pt(...row.points.R),
       tag:row.s<1e-7?'Top-out':Math.abs(row.s-report.stroke)<1e-7?'Bottom-out':Math.abs(row.s-sag.s)<1e-7?'Sag':''}
  })
 }
@@ -151,5 +140,5 @@ export async function sweep(geo:Geometry,scene:Scene,mount:Mounting=fixed,report
     checks.push({piece,band,values,worst,limited})
  }
  checks.sort((a,b)=>Number(b.limited)-Number(a.limited)||a.values[a.worst].gap-b.values[b.worst].gap)
- return {checks,poses,mount,geometry:geo,minimum,kind:report?'shock':poses.length>1?'slider':'fixed'}
+ return {checks,poses,mount,direct:report?.layout==='direct',geometry:geo,minimum,kind:report?'shock':poses.length>1?'slider':'fixed'}
 }

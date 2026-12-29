@@ -67,3 +67,7 @@
  .ycList{padding-top:11px}
  .ycRows button{padding:7px 11px}
 }
+.ycAttach,.ycHost{display:grid;gap:7px}
+.ycAttach{padding:11px 0 0;border-top:1px solid var(--stroke)}
+.ycHost small{font-size:12px;line-height:1.48;color:var(--muted)}
+.ycAttach .btn,.ycHost .btn{justify-content:center;white-space:normal}

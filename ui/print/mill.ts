@@ -37,7 +37,7 @@ export function millSide(q:Sheet,x:number,y:number,w:number,h:number,p:Pattern,s
  const k=Math.min(w/diagram.w,h/diagram.h)
  q.place(diagram,x+(w-k*diagram.w)/2,y+(h-k*diagram.h)/2,k)
 }
-function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:number,h:number){
+export function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:number,h:number){
  if(p.issue){contactPanel(q,x,y,w,h,p);return}
  const s=p.setups[i],off=ctx.shop.angle==='off'
  if(!hasCutter(p,s)){
@@ -60,7 +60,7 @@ function operation(q:Sheet,ctx:PrintCtx,p:Pattern,i:number,x:number,y:number,w:n
  q.text(x+w*.38,y+5.9,mark+' '+angleLabel(off)+(p.trial?.diameter?' · eff.':''),3.65,C.blue,'bold','start',w*.3)
  q.text(x+w-3,y+5.9,dirText,3.55,C.ink,'bold','end',w*.27)
  const caution=p.issue?'HOLD · '+p.issue:s.shaped?sawNote(p,s,true):p.approximation?'Local profile estimate. Verify the fit against the part.':''
- const more=i>0?'Same end. Turn '+turnWords(s.stripe-p.setups[i-1].stripe)+' from pass 1.':''
+ const more=i>0&&hasCutter(p,p.setups[i-1])?'Same end. Turn '+turnWords(s.stripe-p.setups[i-1].stripe)+' from pass '+i+'.':''
  const sight='From the operator side   /   Single · '+faceCue(s.stripe)+'       Double · '+faceCue(s.drive)
  const message=[more,caution].filter(Boolean).join('   /   ')||sight
  const usable=h-9-(message?7:1)

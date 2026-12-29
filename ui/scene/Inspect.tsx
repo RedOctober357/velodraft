@@ -8,6 +8,7 @@ import {useV,type Studio} from '../studio'
 import type {Chunk} from './render'
 import type {Project} from './Viewer'
 import {axes,coord,hitSurface,limits,type Hit,type Cut} from './inspection'
+import {useDimensions} from './DimensionNotes'
 import './inspect.css'
 
 function edit(v:Studio,part:string,ids:string[]){
@@ -45,6 +46,7 @@ export function useInspect(parts:Chunk[],ids:string[],enabled:boolean,stop:()=>v
  const [lo,hi]=bounds[axis]
  const drag=useRef<{x:number,y:number,stepX:number,stepY:number,start:number}|undefined>(undefined)
  const plane=enabled&&cut?{...cut,station:clamp(cut.station,lo,hi)}:undefined
+ const dimensions=useDimensions(parts,enabled,isolated,plane,points,()=>{tool('measure');set([])})
  const fmt=(n:number)=>compactU(n,unit,digits)
  // A point belongs to the mesh and pose that produced it. A camera
  // change alone does not move that mesh.
@@ -73,6 +75,7 @@ export function useInspect(parts:Chunk[],ids:string[],enabled:boolean,stop:()=>v
     const dir=sub(project(pt(center[0],center[1],center[2])),at)
     const den=dir.x**2+dir.y**2
     return <g className="probe-marks">
+      {dimensions.overlay(project,w,h)}
       {plane&&den>.002&&<g className="probe-handle" data-section-handle="" transform={'translate('+clamp(at.x,32,w-32)+' '+clamp(at.y,32,h-32)+') rotate('+Math.atan2(dir.y,dir.x)*180/Math.PI+')'}
         onPointerDown={e=>{
          e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId)
@@ -113,9 +116,11 @@ export function useInspect(parts:Chunk[],ids:string[],enabled:boolean,stop:()=>v
     </>}
     {(mode==='select'||isolated)&&<Button icon={isolated?Eye:Focus} disabled={!chosen&&!isolated} onClick={toggle}>{isolated?'Show all':'Isolate'}</Button>}
     <span className="grow"/>
+    {dimensions.tools}
     <Button icon={Scissors} aria-pressed={!!plane} onClick={()=>{if(plane){clip(undefined);set([])}else start(2)}}>Section</Button>
     <IconButton icon={X} title="Close inspection" onClick={stop}/>
    </div>
+   {mode==='measure'&&dimensions.save}
    {plane&&<div className="probe-bar probe-cut">
      <Segment label="Section axis" value={axes[axis]} options={[[ 'X','X'],['Y','Y'],['Z','Z']]} onChange={a=>start(axes.indexOf(a) as Cut['axis'])}/>
      <span>{['Fore / aft','Vertical','Side to side'][axis]}</span>
@@ -123,7 +128,7 @@ export function useInspect(parts:Chunk[],ids:string[],enabled:boolean,stop:()=>v
      <NumberBox label="Plane" v={plane.station} min={lo} max={hi} set={station=>{clip({...plane,station});set([])}}/>
      <Button onClick={()=>{clip({...plane,reverse:!plane.reverse});set([])}}>Flip side</Button>
    </div>}
-   <div className="probe-note"><CircleDot size={13}/>{mode==='measure'?points.length?points.map((p,i)=>(i?'B':'A')+' · '+p.part).join('   /   '):'Click two visible surfaces. Drag to orbit between picks.':'Click a visible surface to select its part.'} <span>{mode==='measure'?'Mesh distance · illustrative components':'Inspection changes stay out of exports'}{plane?' · Open section':''}</span></div>
+   <div className="probe-note"><CircleDot size={13}/>{mode==='measure'?points.length?points.map((p,i)=>(i?'B':'A')+' · '+p.part).join('   /   '):'Click two visible surfaces. Drag to orbit between picks.':'Click a visible surface to select its part.'} <span>{mode==='measure'?'Mesh distance · illustrative components':'Labels stay out of 3D exports'}{plane?' · Open section':''}</span></div>
  </section>
- return {shown,row,isolated,chosen,clip:plane,overlay,onSurface:enabled?onSurface:undefined}
+ return {shown,row,notes:dimensions.list,isolated,chosen,clip:plane,overlay,onSurface:enabled?onSurface:undefined}
 }
