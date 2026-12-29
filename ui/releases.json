@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.6.0",
+    "title": "Tube recovery, alignment, tandems and suspension checks",
+    "changes": [
+      "Recover a bent tube with one finished miter. Choose A or B in Recover bends to keep that end fixed and check remaining stock, grip and bends.",
+      "Record frame twist, axle skew, centering and dropout spacing in As built → Alignment table. Compare dated readings and print a report.",
+      "Open Geometry → Tandem layout → Fabrication for two-shell jig settings, stock lengths, miter sheets, full-size wraps and DXF station drawings.",
+      "Attach a yoke to the frame or a moving suspension link in Yoke clearance. Follow it through travel in the drawing, 3D view and exports.",
+      "Name and save 3D measurements. Changed surfaces flag the picks for review. Export the list as a CSV.",
+      "Use Suspension → Check data → X3 worksheet to export a calibrated side picture, record readings and compare them at the same positions."
+    ],
+    "print": "Keep a copy before sharing a drawing with someone on an older release. Saved 3D dimensions, attached yokes and new tandem fabrication options require 1.6.0. Verify the actual hardware, jig and cuts on a test piece.",
+    "date": "2026-12-29"
+  },
+  {
     "version": "1.5.0",
     "title": "Kids’ bikes, yoke clearance and cut list changes",
     "changes": [
