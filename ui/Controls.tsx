@@ -1,5 +1,6 @@
 import React,{useRef,useState,useEffect,type ReactNode} from 'react'
-import {ChevronDown,ChevronRight,Info,X,AlertTriangle,Check,Lock,MoveRight,SlidersHorizontal} from 'lucide-react'
+import {arranged,lists,presetKey,mark,type Favorites} from './partFavorites'
+import {Star,ChevronDown,ChevronRight,Info,X,AlertTriangle,Check,Lock,MoveRight,SlidersHorizontal} from 'lucide-react'
 import {fmt,fmtU,compact,compactU,parseLength,parseField,clamp} from './math'
 import {useV} from './studio'
 import {G,Key,NumberKey,Unit,DimKey,Standard,Preset,Choices,series,references} from './types'
@@ -39,18 +40,25 @@ export function Select({value,set,options,label,aria,disabled=false,accent=false
 }
 export function StandardSelect({category,value,onPick,label,live=false,filter,custom='Custom',small=false}:{category:keyof Choices,value?:string,onPick:(id:string)=>void,label?:string,live?:boolean,filter?:(p:Preset)=>boolean,custom?:string,small?:boolean}){
  const list=series(category==='rear'||category==='front'?'wheel':category).filter(p=>!filter||filter(p))
- const groups=[...new Set(list.map(v=>v.group||''))]
+ const {setModal,setSub,prefs,pref}=useV()
+ const [frozen,keep]=useState<Favorites>()
+ const shelf=lists(prefs),{favorite,recent,rest}=arranged(list,category,frozen??shelf)
+ const groups=[...new Set(rest.map(v=>v.group||''))]
  const item=list.find(q=>q.id===value)
- const {setModal,setSub}=useV()
+ const id=item&&presetKey(category,item.id),starred=!!id&&shelf.starred.includes(id)
  const note=item?.source&&references[item.source]
  const option=(o:Preset)=><option key={o.id} value={o.id}>{o.title}</option>
- return <div className={'preset'+(small?' small':'')}><label className="selectfield">
+ return <div className={'preset'+(small?' small':'')}><div className="starChoice"><label className="selectfield">
  {label&&<span>{label}</span>}
- <div className="selectwrap"><select aria-label={label||String(category)} value={item?value:''} onChange={e=>{if(e.target.value)onPick(e.target.value)}}>
+ <div className="selectwrap"><select aria-label={label||String(category)} onFocus={()=>keep(shelf)} onBlur={()=>keep(undefined)} value={item?value:''} onChange={e=>{if(e.target.value)onPick(e.target.value)}}>
   <option value="" disabled>{custom}</option>
-  {groups.map(k=>!k?list.filter(o=>!o.group).map(option):<optgroup key={k} label={k}>{list.filter(o=>o.group===k).map(option)}</optgroup>)}
+  {!!favorite.length&&<optgroup label="Favorites">{favorite.map(option)}</optgroup>}
+  {!!recent.length&&<optgroup label="Recent">{recent.map(option)}</optgroup>}
+  {groups.map(k=>!k?rest.filter(o=>!o.group).map(option):<optgroup key={k} label={k}>{rest.filter(o=>o.group===k).map(option)}</optgroup>)}
  </select><ChevronDown size={14}/></div>
  </label>
+ {live&&id&&<IconButton icon={Star} title={(starred?'Remove from favorites · ':'Add to favorites · ')+item.title} aria-pressed={starred} onClick={()=>pref({componentLists:mark(shelf,id)})}/>}
+ </div>
  {live&&note&&<button type="button" className="source" title={note.note} onClick={()=>{setSub(item!.source!);setModal('sources')}}><Info size={12}/>{note.title}</button>}
  </div>
 }
