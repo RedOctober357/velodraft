@@ -226,6 +226,69 @@ fn matching_the_stay_to_both_plugs_clears_the_angle_hold_without_moving_the_bb()
 }
 
 #[test]
+fn hood_landing_matches_the_stock_plug_only_if_it_reaches_the_flange() {
+    let frame = new_bike(&json!({"bike":"trail"})).unwrap();
+    let body = update(
+        &frame,
+        &json!({"framePart":{
+            "slot":"dropout","id":"dso22","insert":"DR4137/DR4027"
+        }}),
+    )
+    .unwrap();
+    for model in ["cobra-v9", "cobra-v19"] {
+        let stock = update(
+            &body,
+            &json!({"framePart":{
+                "slot":"yoke","id":model,"bothSides":model=="cobra-v9"
+            }}),
+        )
+        .unwrap();
+        let doc = update(
+            &stock,
+            &json!({"tubes":{
+                "bb":{"h":38.1,"w":38.1,"h2":38.1,"w2":38.1},
+                "cs":{"h":19,"w":19,"h2":19,"w2":19,"wall":0.9,"wa":0.9,"wb":0.9,
+                      "la":0,"lb":0,"mode":"points","bends":[]}
+            }}),
+        )
+        .unwrap();
+        let bent = update(
+            &doc,
+            &json!({"tubes":{"cs":{"bends":[
+                {"at":27,"rise":2,"side":8,"radius":98},
+                {"at":67,"rise":0,"side":-14,"radius":95}
+            ]}}}),
+        )
+        .unwrap();
+        let s = solve_doc(&bent).unwrap();
+        for joint in s.stay_joints.iter().filter(|f| f.yoke_axis.is_some()) {
+            let id = &joint.spec.id;
+            assert!(joint.spec.axis.is_none());
+            assert!(joint.deviation > 0.1);
+            let trial = |d: &Value| {
+                request(
+                    "hardware_fit",
+                    &json!({"design":d["design"],
+                "landing":{"id":id,"matchYoke":true}}),
+                )
+            };
+            assert!(trial(&doc).unwrap_err().contains("outside the hood"));
+            let patch = trial(&bent).unwrap()["patch"].clone();
+            let after = solve_doc(&update(&bent, &patch).unwrap()).unwrap();
+            let aligned = after
+                .stay_joints
+                .iter()
+                .find(|f| &f.spec.id == id && f.yoke_axis.is_some())
+                .unwrap();
+            near(aligned.deviation, 0.);
+            near(aligned.stop.distance(joint.stop), 0.);
+            near(aligned.axis.distance(joint.axis), 0.);
+            assert!(aligned.spec.draft);
+        }
+    }
+}
+
+#[test]
 fn earlier_drafts_keep_their_original_centers() {
     let mut doc = stock("cobra-v19");
     let g = &mut doc["design"]["g"];
