@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Velodraft-Quick-Start-1.5.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.6.0/Velodraft-Quick-Start-1.6.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 135 lessons follow the Windows 1.5.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 135 lessons follow the Windows 1.6.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -1356,7 +1356,7 @@ Check both sides through the stroke. A collision can occur between top-out, sag 
 
 1. **Set your target** — Enter the minimum gap. Review tire, frame, shock, crank and ring checks. Select a pair to display the closest position.
 2. **Inspect in 3D** — Orbit around the highlighted points. Read shock, fork and wheel positions. Check the side and the two named surfaces.
-3. **Repeat on a mock-up** — Try Yoke clearance at the BB or pivot A. Verify the actual assembly with the saddle down, hoses moving and room for flex, welds and mud.
+3. **Repeat on a mock-up** — Open Yoke clearance. Try a frame placement or moving link and select Link to view the anchor. Attach to bike saves this reference. Check the actual assembly with the saddle down, hoses moving and room for flex, welds and mud.
 
 ![Find the tightest moving gap](images/movingGaps.png)
 
@@ -1624,15 +1624,15 @@ Compare small, bounded changes with a pinned baseline. Keep the original drawing
 
 **Suspension → Check data** · PDF p. 104 · [Contents](#contents)
 
-Compare measured points or a matching Linkage X3 design. Try Horst reference with Samples / Horst-reference.csv first.
+Use X3 worksheet for your own layout, or open Horst reference with Samples / Horst-reference.csv for a numerical example.
 
-1. **Match the setup** — Use identical coordinates, radii, stroke and force references. The supplied example uses a fixed frame, 32 × 21 and 1,150 mm CG height.
+1. **Match the setup** — In X3 worksheet, choose Save check kit. Open pins.jpg as the picture, then match top-out.csv, radii, stroke, gear, fork and mass settings. Record only the channels you read.
 2. **Paste the numbers** — Copy the CSV text including headers. Match by Shock · mm. For the example choose BB to axle Δ as the Growth channel.
 3. **Review differences** — Choose Compare readings. Inspect unavailable and outlying rows. Save the differences CSV before leaving this tab.
 
 ![Check independent readings](images/checkData.png)
 
-> **Remember** — Load self-check uses the current solver. The reference file is an independent public example. Direct comparison with Linkage X3 remains unverified.
+> **Remember** — A self-check only tests entry. X3 worksheet saves the active table and its differences in the ZIP. Published X3 graphs support limited motion checks. Force conventions and a physical build still need independent checks.
 
 <a name="topic-tracegraph"></a>
 
@@ -2016,7 +2016,7 @@ Compare the rear axle settings that preserve your head angle, BB drop or reach o
 2. **Record the front end** — Enter the head and seat readings. Use Change ± for differences from the drawing. Leave unknowns blank.
 3. **Compare the choices** — Select Keep head angle. Check both rear scales, the resulting reach and the fit errors. Compare Keep BB drop.
 
-> **Remember** — Save readings keeps a partial set on this PC for the same saved bike and fixture. Save as new bike makes a separate drawing. Verify alignment out of the drawing plane independently.
+> **Remember** — Save readings keeps a partial set on this PC for the same saved bike and fixture. Save as new bike makes a separate drawing. Use Alignment table to measure physical head and seat lean, twist, rear offset, spacing and axle skew. Enter projected spans. Save dated inspections on this PC.
 
 <a name="topic-shopinspection"></a>
 
@@ -2038,11 +2038,11 @@ Use the same joint references on the part and in the comparison. Keep the source
 
 **Stays → Bender → Recover bends** · PDF p. 130 · [Contents](#contents)
 
-Use a rigid stay with bends and both ends still uncut. Keep the original feed direction and reference edge.
+Choose a bent rigid stay, top tube or down tube. If both ends are uncut, keep the original feed direction and reference edge. For a finished miter, feed from that end with the longest tip as zero.
 
-1. **Measure the stock** — Record the blank length and completed bend count. Enter the actual marks, relaxed angles, turns and radii.
+1. **Measure the stock** — Record the developed blank length and completed bend count. Enter actual marks, relaxed angles, turns and radii. For a finished miter, enter the minimum straight your grip requires on each side of the remaining bends.
 2. **Compare the trials** — Compare continuing as drawn with changing only future bends. Read both tip allowances, the span miss and any holds.
-3. **Check both ends** — Verify the blank is uncut. Review the trial CSV. Save a new bike and regenerate the schedules and both miter sheets.
+3. **Check both ends** — Confirm the actual end condition and stripe. Review the trial PDF or CSV. Save a new bike and regenerate only the cuts still to make. Never repeat a finished miter.
 
 > **Remember** — This search explores a limited set of adjustments. Verify the first stripe, clamping room, die, springback and fit on offcuts before using new settings.
 
@@ -2100,7 +2100,7 @@ Start with a rigid rear triangle. Study a second bottom bracket, two riders and 
 2. **Check both riders** — Turn on Riders. Set the captain and stoker measurements. Check post extension, cockpit clearance and crank phasing.
 3. **Use a common datum** — Choose the shell that the jig will reference. Compare both sets of coordinates. Review timing centers, then export the study.
 
-> **Remember** — The tandem PDF and CSV describe a layout. They do not qualify tubing or joints. The main bike, 3D model and production sheets remain for the original single bike.
+> **Remember** — Choose Fabrication to set tandem stock, define the second shell and resolve brace or lateral crossings. Review held ends in Checks. Shop files prints tandem cuts and wraps. Use the regular packet for the single-rider master.
 
 <a name="topic-tubecolors"></a>
 

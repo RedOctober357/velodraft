@@ -4,7 +4,7 @@
 
 ## Start a kids’ bike
 
-[Download both starter designs and drawings](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Velodraft-starters-1.5.0.zip). Open the `.velo` files in Velodraft to edit them. The ZIP includes a comparison PDF, two `.glb` models and separate geometry and coordinate tables for each bike. Both designs are also built into the app.
+[Download both starter designs and drawings](https://github.com/RedOctober357/velodraft/releases/download/v1.6.0/Velodraft-starters-1.6.0.zip). Open the `.velo` files in Velodraft to edit them. The ZIP includes a comparison PDF, two `.glb` models and separate geometry and coordinate tables for each bike. Both designs are also built into the app.
 
 Press **Ctrl+K**, search for **Dirt Hero** or **Early Rider Charger** and press **Enter**. This opens **New bike** with the starting layout selected. You can also use **New bike → Frame type**. Give the design a name, check **Layout**, **Drive**, **Cockpit** and **Geometry**, then choose **Create bike**. Save your own copy with **Ctrl+Shift+S**.
 

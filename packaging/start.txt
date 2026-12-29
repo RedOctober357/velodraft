@@ -12,6 +12,24 @@ GET STARTED
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
+NEW IN 1.6.0
+
+- Stays > Bender > Recover bends can protect a finished A or B end.
+  Use the longest finished tip as zero. Keep the trial sheet at the bench.
+- As built > Alignment table checks lean, twist, rear spacing and skew.
+  Save the bike first for dated readings on this PC.
+- Geometry > Tandem layout > Fabrication has two shell references, tubing
+  in 3D, station drawings, cut lists, mill setups and full-size wraps.
+- Yoke clearance can attach a part to the frame or a suspension link.
+- In 3D > Inspect > Measure, save a named dimension with the drawing.
+- Suspension > Check data > X3 worksheet exports a picture, coordinates
+  and settings. Enter external readings to compare the two studies.
+
+Keep a copy for older versions before saving dimensions, an attached
+yoke or new tandem settings. Verify the actual jig, parts and test cuts.
+Try all six tools on practice bikes from the 1.6.0 release page.
+https://github.com/RedOctober357/velodraft/releases/tag/v1.6.0
+
 NEW IN 1.5.0
 
 In New bike > Frame type choose Kids 12-inch balance or Kids 16-inch
@@ -57,7 +75,7 @@ Press Ctrl+K for any tool below. See pages 128-137 in Quick start.pdf.
   a set on this PC. Save as new bike protects the master drawing.
 - Recover bends checks an uncut blank or protects one finished miter.
 - Inspect in 3D measures surfaces. Cable routing has a 3D travel check.
-- Geometry opens Frame family and Tandem layout. Tandem is a study.
+- Geometry opens Frame family and Tandem layout. Use Fabrication for shop files.
 - Finish has paint bands, fades and printable masks. Check paper scale.
 - Frame Bags has mirrored wraps and spacing. Cargo compares weights
   and tests a bottle pull. Verify motion and contacts on the bicycle.

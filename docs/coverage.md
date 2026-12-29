@@ -1,10 +1,19 @@
 # Coverage and workshop checks
 
-[1.5.0 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
+[1.6.0 feature map](README.md#feature-map) · [Workshop guide](framebuilders-guide.md) · [What changed](../CHANGELOG.md) · [Release checks and roadmap](roadmap.md)
 
 **In 1.1** · The [frame lock](frame-setups.md) preserves the welded frame under supported equipment edits. [Rear hardware](rear-hardware.md#inspect-the-junction) offers 26 dropout and 16 yoke presets with illustrated views, measured interfaces and 29 matched insert pairs on seven conventional bodies plus family-specific fittings. The model inspector shows the stays, both dropout sides and the insert separately. Reference envelopes, catalog silhouettes and estimated offsets need physical checks. The [Shop floor](shop-floor.md) animation is for resolved rigid stock moves between supported straight-tube passes. The phone viewer shows one fixed setup. It cannot detect future edits on another PC.
 
 Import coverage depends on the drawing and the features it uses. Test with a duplicate of a familiar design before adopting a layout.
+
+## Workshop changes in 1.6.0
+
+[Run six exercises](workshop-practice.md) or read the [release checks](reviews/1.6.0.md). A saved bike with an attached suspension yoke, named 3D measurement or new tandem fabrication settings requires a 1.6.0 reader. [Check compatibility](updates.md#updating-to-160) before sending it to a colleague.
+
+- [Protect one miter](as-built.md#recover-a-blank-with-one-finished-miter) and [check alignment](as-built.md#check-frame-alignment). A tube trial assumes that the existing cut still matches the drawing. Alignment readings belong to the shop on this PC.
+- [Tandem fabrication](tandems.md#fabricate-the-two-bays) has its own two-shell packet, tubing view and DXFs. Generic single-rider exports continue to describe the master.
+- A [saved suspension yoke](suspension.md#attach-a-yoke-to-the-assembly) follows the chosen body. [Saved dimensions](drawing-studio.md#measure-in-the-3d-model) flag missing or changed surfaces. Neither verifies a manufactured part.
+- [Compare X3 readings](x3-checks.md). The two published comparisons leave some motion readings limited by picture resolution and several force and kickback differences unresolved.
 
 ## Starter frames and workshop changes in 1.5.0
 

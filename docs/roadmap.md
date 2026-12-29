@@ -2,6 +2,19 @@
 
 [Current feature map](README.md#feature-map) · [Coverage](coverage.md) · [Using suspension](suspension.md) · [Changelog](../CHANGELOG.md) · [MCP tools](mcp-tools.md)
 
+## 1.6.0 Workshop and suspension
+
+[Six workshop exercises](workshop-practice.md) cover the [release milestone](https://github.com/RedOctober357/velodraft/milestone/1). The [review](reviews/1.6.0.md) records verification and limits.
+
+| Available in 1.6 | Next independent check |
+| --- | --- |
+| [Recover a tube with a finished end](as-built.md#recover-a-blank-with-one-finished-miter) | Compare the revised feed against an offcut with known stripe, grip and miter. |
+| [Measure alignment on a table](as-built.md#check-frame-alignment) | Measure one frame in both orientations and compare against a different gauge. |
+| [Fabricate a tandem](tandems.md#fabricate-the-two-bays) | Fit a full two-shell fixture, tubes and receivers. Extend the dedicated tubing model to assembled parts and separate CAD exports. |
+| [Check X3 readings](x3-checks.md) | Record a fresh Horst practice run in X3. Resolve the kickback, center-of-mass and fork conventions before claiming force agreement. |
+| [Attach a moving yoke](suspension.md#attach-a-yoke-to-the-assembly) | Inspect a measured assembly through full travel, including pivot hardware and flex. |
+| [Save 3D dimensions](drawing-studio.md#measure-in-the-3d-model) | Compare picks on measured parts with a bench inspection and review dimension placement on dense assemblies. |
+
 ## 1.5.0 Kids’ bikes, yoke clearance and cut changes
 
 [Two kids’ layouts](starters-and-workshop.md#start-a-kids-bike) bring the starter list to 14. Strato yokes use a fixed 38.1 mm reference. [Yoke clearance](starters-and-workshop.md#inspect-yoke-clearance) covers the arms and bridge. [Cut list changes](starters-and-workshop.md#compare-cut-lists) compares both stays, miter ends and jig readings. See [the release review](reviews/1.5.0.md).
@@ -27,7 +40,7 @@ The [1.4 release](https://github.com/RedOctober357/velodraft/pull/17) combines t
 | 5 | [Check cables and hoses through travel](cable-routing.md#check-steering-and-travel-in-3d) | Verify moving endpoints and compare service length to a physical build |
 | 8 | [Generate independent sizes](size-run.md) with editable growth and holds | Compare a graded range against built frames |
 | 9 | [Place paint, fades and transfers](finish-planner.md) with wrap or placement sheets | Check developed lengths, scale and artwork on the finished tubes |
-| 10 | [Tandem layout](tandems.md) with two rider stations, timing drive and fixture datums | Check both origins before adding production tube output |
+| 10 | [Tandem layout](tandems.md) with two rider stations, timing drive and fixture datums | Verify both origins on a physical fixture with the 1.6 fabrication packet |
 | 1.3.3 | Paired straps, adjustable attachment gap, loadouts, bottle extraction, shortcuts, favorites, recents and dark appearance | Check older projects and keyboard, print and theme behavior |
 
 ## Shipped
@@ -42,7 +55,7 @@ The [1.4 release](https://github.com/RedOctober357/velodraft/pull/17) combines t
 
 **1.2.0, December 28, 2026.** [Extra members and printed joint maps](extra-tubes.md), [stay bend comparisons](derive-stays.md), [bottles, carriers and luggage](cargo.md), [26 saddle presets](standards.md#presets-saddle), [handed rear hardware](rear-hardware.md) and [selective GLB and STEP export](solidcraft.md). The status bar shows the version. Private reports accept a name. The [release review](reviews/1.2.0.md) records fixes and remaining risks.
 
-**Next candidates** include [tandem production tubes and joints](tandems.md#roadmap-to-a-production-tandem-model), measured recovery with an existing miter, independent out-of-plane inspection, a side-entry bottle path, loaded-bag deformation, developed zipper paths and weld footprints on the station maps. Test against a measured article before adding production claims. These are proposals. The [name shortlist](name-ideas.md) is maintained separately.
+**Next candidates** include a side-entry bottle path, loaded-bag deformation, developed zipper paths and weld footprints on the station maps. Test against a measured article before adding production claims. These are proposals. The [name shortlist](name-ideas.md) is maintained separately.
 
 **1.1.2, December 26, 2026.** The [startup pop-up](updates.md#see-what-changed-at-startup) shows the changes in a newer release and lets you defer it until the next launch. **Stays** now sits directly below **Frame** in Design. The [installed stay view](rear-hardware.md#check-the-stay-landing) shows solved miters at both ends and opens Hardware fit for a flagged dropout landing. [Single-end wraps](rear-hardware.md#print-the-correct-miter) honor the requested end. The Stay Slayer setup carries over the end selected in Notching.
 
@@ -104,7 +117,7 @@ Try [Hardware practice](axle-trials.md). Check the 7 mm seat against the 10 mm i
 
 ## RC15 suspension comparisons
 
-Try the [moving paper board](suspension.md#build-a-pivot-board), [paired rocker openings](rockers.md#add-a-through-opening) and [graph comparison](suspension.md#read-an-exported-graph). The [NormCalc exercises](linkage-design.md#normcalc-cross-check) compare two synthetic designs in both directions under matched force assumptions. The two new read-only tools use coordinates and numerical results. Physical fit, strength and direct X3 confirmation are open.
+Try the [moving paper board](suspension.md#build-a-pivot-board), [paired rocker openings](rockers.md#add-a-through-opening) and [graph comparison](suspension.md#read-an-exported-graph). The [NormCalc exercises](linkage-design.md#normcalc-cross-check) compare two synthetic designs in both directions under matched force assumptions. The two new read-only tools use coordinates and numerical results. See the [published X3 comparisons](x3-checks.md#published-checks) and their limitations. Physical fit, strength and a fresh X3 run remain open.
 
 ## RC14 suspension and print additions
 
@@ -148,7 +161,7 @@ A [job](framebuilders-guide.md#topic-traveler) starts from a saved drawing. Prin
 
 ## 6. Design full suspension
 
-Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the stroke and compare the result with independent readings. The example in **Horst reference** uses a permitted public dataset. Direct Linkage X3 agreement and physical validation are outstanding. The [arm templates](moving-arms.md) and [rocker pair](rockers.md) are mock-up aids.
+Start with the [Horst four-bar](suspension.md). Edit the pivots, analyze the stroke and compare the result with independent readings. The example in **Horst reference** uses a permitted public dataset. [Two published X3 layouts](x3-checks.md#published-checks) give partial motion checks. Physical validation remains outstanding. The [arm templates](moving-arms.md) and [rocker pair](rockers.md) are mock-up aids.
 
 **Next** — Validate a scratch design in X3 under matched assumptions. Compare measured wheel paths, leverages, spring response and clearance on a physical prototype. Check the pivot board on a physical printer and compare its pin centers with the actual bench layout. Compare both arm blanks with actual bent samples. Carry individual hands into job records and distinguish planned stock from measured cuts. Check pocket depth, spacer width and holder access on physical samples. Native X3 project import is deferred.
 
