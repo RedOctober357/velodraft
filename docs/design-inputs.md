@@ -1,10 +1,15 @@
 # Design inputs and measurement conventions
 
-[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.4.2 fields and values](design-reference.json)
+[AI workflows](ai-start.md) · [Tool directory](mcp-tools.md) · [Preset IDs](standards.md) · [1.5.0 fields and values](design-reference.json)
 
 The [JSON reference](design-reference.json) has four data sections. `inputs` is the answer from `describe_inputs`. `standards` lists all built-in IDs. `example` contains the trail starter with Boost hubs, including its `g` inputs, tube profiles, solved measurements, points and weight breakdown. `horst` contains the creation arguments, suspension inputs and example report. These lookup examples omit the rest of a saved project.
 
 Use millimeters and degrees. Weight results use grams. Coordinates are relative to the bottom bracket. X is forward, Y up, Z toward the drive side. A clock depends on where the observer stands. An input angle, stock rotation, spindle angle and frame pitch can all have different reference directions.
+
+## Fork arches and kids’ starters in 1.5
+
+- Use `new_bike` with `{"bike":"balance12"}` or `{"bike":"charger16"}`. The 12-inch frame has `g.bbPresent = false`. Its footrest starts at the origin and extends down. Set `g.footrestWidth`, `g.footrestLength` and `g.footrestDepth` in mm. A width of zero hides the platform. The ground pose places the ankles directly below the hips. `saddleAboveGround` is the vertical reading. The input `saddleHeight` is the radial dimension from the frame datum.
+- `g.forkArch` accepts `auto`, `front` and `rear`. In Auto, `rstF1rst16`, `mezzerExpert`, `fox32tc` and `fox32sc` have a reverse arch. Rigid and inverted forks omit it. The field affects the drawing and mesh. Use actual fork measurements and tire limits for fit. [Preset examples](starters-and-workshop.md#choose-the-fork-arch).
 
 ## Packing, cable depth and paint in 1.4
 
@@ -35,7 +40,7 @@ The preview returns one color layer and two proposed bosses. It leaves the activ
 
 ## Members, accessories and bags in 1.3
 
-The 1.4.2 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
+The 1.5.0 server exposes 64 tools. Its [live input schemas](mcp-tools.json) list the available tube IDs, component families and read-only previews. Read the relevant `get_design` groups before replacing a collection. Keep the full arrays and remove only rows you intend to delete. Extra members, stock bags, mock-ups and extended mount data can require project version 12. Extended bag features can require version 13. The display preference never changes a patch. Convert inch input to millimeters using exactly 25.4 mm per inch.
 
 | Group | Inputs and checks |
 | --- | --- |
@@ -367,6 +372,8 @@ For an installed yoke, send `preview_changes` just the desired absolute offset i
 {"patch":{"g":{"yokeOffset":6.35}}}
 ```
 
-In 1.4.2, changing only F preserves X and recomputes the effective length once. For an independent left arm use `leftYokeOffset`. If the patch includes `yokeLength` (or `leftYokeLength`), that number is already the effective distance X + F. Repeating the same F does not add it again. A nonpositive distance on an active yoke is invalid. Check [the Strato example](custom-hardware.md#set-the-yoke-bb-offset) before changing a measured bike. Selecting a new yoke can replace other fit settings.
+In 1.5.0, Strato uses `g.yokeReferenceOd = 38.1` mm. With `g.yokeFollowBb = true`, a shell OD change sets F to `(tubes.bb.h − 38.1) / 2`. To preview the T47 73 preset, supply `{"patch":{"choices":{"shell":"t4773"}}}` alone. A manual offset or effective length sent in the same patch takes precedence for its arm. A width-only change leaves F unchanged. See [the worked cases](starters-and-workshop.md#follow-the-bb-shell).
+
+In 1.5.0, changing only F preserves X and recomputes the effective length once. For an independent left arm use `leftYokeOffset`. If the patch includes `yokeLength` (or `leftYokeLength`), that number is already the effective distance X + F. Repeating the same F does not add it again. A nonpositive distance on an active yoke is invalid. Check [the Strato example](custom-hardware.md#set-the-yoke-bb-offset) before changing a measured bike. Selecting a new yoke can replace other fit settings.
 
 The hardware dialog measures Z outward from each hub face. In geometry fields `csInset` and `ssInset` are positive inward. On sliders body coordinates differ from axle coordinates. Use the current `hardware_fit` result and the returned trial patch. Keep model geometry in the desktop workflow. Stored triangles are optional drawing data and do not define a cutting surface.

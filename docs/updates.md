@@ -18,9 +18,9 @@ Velodraft checks GitHub in the background each time you open the editor. A **Vel
 
 Review the new version, your installed version, the download size and **What’s new**. **GitHub releases** opens the full notes. Choose **Later** or press **Esc** to dismiss the pop-up until your next launch. To get back to it sooner, open **Settings → App updates**. **Download & verify** starts the download. **Install & restart** is a separate choice.
 
-![Preview of the 1.4.2 update prompt with Later and Download & verify buttons](images/update-prompt.png)
+![Preview of the 1.5.0 update prompt with Later and Download & verify buttons](images/update-prompt.png)
 
-*Preview of the 1.4.2 offer for a builder running 1.4.1. The download begins only when you choose Download & verify.*
+*Preview of the 1.5.0 offer for a builder running 1.4.2. The download begins only when you choose Download & verify.*
 
 To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get the current stable release.
 
@@ -36,11 +36,21 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
 
+## Updating to 1.5.0
+
+Save the bike. On the startup offer, choose **Download & verify** then **Install & restart**. You can also use **Settings → App updates → Check for updates**. Look for **v1.5.0** beside Feedback. Restart a running MCP client to load the new server.
+
+**Components → Fork → Fork arch** starts on **Auto**. Existing FOX 32 SC and TC drawings keep their reverse arch. Set **Rear** for a custom reverse-arch fork, or **Front** for an arch ahead of the lowers. Rigid and inverted forks have no lower arch. On frames without a BB, Fit and the rider sheet now use seated ground reach.
+
+Existing Strato offsets stay put when you open the file. Check **BB to shoulder** before changing the shell. With **Follow BB OD** enabled, the next change to outside diameter replaces the saved F using a fixed 38.1 mm reference. If you already included an allowance in X or need a special position, disable tracking first. Confirm both B ends and refresh the affected shop sheets.
+
+[Start a kids’ bike, inspect a yoke or compare cut lists](starters-and-workshop.md) · [Release checks](reviews/1.5.0.md)
+
 ## Updating to 1.4.2
 
 Save the bike. From 1.4.1 use **Settings → App updates → Check for updates → Download & verify → Install & restart**. Confirm **v1.4.2** beside Feedback. Restart any AI client that still has the previous local server open.
 
-On existing bikes, open [Frame → Yokes](custom-hardware.md#set-the-yoke-bb-offset) and read **BB to shoulder** first. Existing offsets are preserved, even zero. If the shoulder is already in the right place, leave it there. To move it, enter the desired value of F. In 1.4.1 this field was **F · front to BB** in the yoke dimensions. Newly selected Strato MTB and Gravel T47 models now start at +6.35 mm. BSA still starts at zero. Recheck both stay ends and reprint affected sheets after editing.
+On existing bikes, open [Frame → Yokes](custom-hardware.md#set-the-yoke-bb-offset) and read **BB to shoulder** first. Existing offsets are preserved, even zero. If the shoulder is already in the right place, leave it there. To move it, enter the desired value of F. In 1.4.1 this field was **F · front to BB** in the yoke dimensions. In 1.4.2 the T47 starting offset was +6.35 mm and BSA started at zero. The [1.5.0 rule](#updating-to-150) uses the actual outside diameter instead. Recheck both stay ends and reprint affected sheets after editing.
 
 ## Updating to 1.4.1
 

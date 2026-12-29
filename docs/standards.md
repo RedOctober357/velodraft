@@ -2,9 +2,9 @@
 
 [Documentation](README.md) · [Design inputs](design-inputs.md) · [Source dimensions](../src/catalog.json) · [References](../src/sources.json)
 
-1.4.2 ships 12 starting designs and 403 built-in options, including 26 dropout bodies and 16 yokes. The 29 [matched insert combinations](rear-hardware.md) are an additional table. [Rear catalog](../src/rear_catalog.json) · [Drive and brake insert IDs](../src/slider_inserts.json) · [Fittings by family](../src/rear_fittings.json) · [Body and yoke index](rear-hardware.md#catalog-by-family). This index uses the IDs reported by `list_standards`. The names describe presets. Check the actual year, size, interface and dimensions against your parts. See [component assumptions](coverage.md#component-assumptions). The [bearing survey](../research/pivots/README.md) and [shock projections](../research/shocks/README.md) are separate references. Use `pivot_bearings` and `shock_fit` to list those options.
+1.5.0 ships 14 starting designs and 434 built-in options, including 26 dropout bodies and 16 yokes. The 29 [matched insert combinations](rear-hardware.md) are an additional table. [Rear catalog](../src/rear_catalog.json) · [Drive and brake insert IDs](../src/slider_inserts.json) · [Fittings by family](../src/rear_fittings.json) · [Body and yoke index](rear-hardware.md#catalog-by-family). This index uses the IDs reported by `list_standards`. The names describe presets. Check the actual year, size, interface and dimensions against your parts. See [component assumptions](coverage.md#component-assumptions). The [bearing survey](../research/pivots/README.md) and [shock projections](../research/shocks/README.md) are separate references. Use `pivot_bearings` and `shock_fit` to list those options.
 
-In the desktop app start in **New bike** or change parts under **Design → Parts**. With MCP, call `list_standards` with `{}` for all names, then supply a category such as `{"category":"fork"}` for values. On an existing welded frame use `frame_swap` to evaluate fork and wheel changes.
+In the desktop app start in **New bike** or change parts under **Design → Components**. With MCP, call `list_standards` with `{}` for all names, then supply a category such as `{"category":"fork"}` for values. On an existing welded frame use `frame_swap` to evaluate fork and wheel changes.
 
 For a new bike, send the following arguments to `new_bike`. It replaces the private working copy.
 
@@ -16,26 +16,28 @@ Use the ID from the matching category. For example, `trail` can mean the bike te
 
 | Browse | Count | list_standards category | new_bike input |
 | --- | ---: | --- | --- |
-| [Starter bikes](#presets-bikes) | 12 | `bikes` | `bike` |
-| [Wheels and tires](#presets-wheel) | 25 | `wheel` | `choices.front` or `choices.rear` |
-| [Hub spacing](#presets-hub) | 9 | `hub` | `choices.hub` |
+| [Starter bikes](#presets-bikes) | 14 | `bikes` | `bike` |
+| [Wheels and tires](#presets-wheel) | 27 | `wheel` | `choices.front` or `choices.rear` |
+| [Hub spacing](#presets-hub) | 11 | `hub` | `choices.hub` |
 | [Bottom bracket shells](#presets-shell) | 13 | `shell` | `choices.shell` |
-| [Headsets](#presets-headset) | 8 | `headset` | `choices.headset` |
-| [Forks](#presets-fork) | 109 | `fork` | `choices.fork` |
-| [Cranks and chainline](#presets-crank) | 23 | `crank` | `choices.crank` |
-| [Drivetrains](#presets-gearing) | 24 | `gearing` | `choices.gearing` |
+| [Headsets](#presets-headset) | 10 | `headset` | `choices.headset` |
+| [Forks](#presets-fork) | 122 | `fork` | `choices.fork` |
+| [Cranks and chainline](#presets-crank) | 24 | `crank` | `choices.crank` |
+| [Drivetrains](#presets-gearing) | 25 | `gearing` | `choices.gearing` |
 | [Derailleur interfaces](#presets-hanger) | 5 | `hanger` | `choices.hanger` |
-| [Brakes](#presets-brake) | 12 | `brake` | `choices.brake` |
-| [Seatposts](#presets-post) | 36 | `post` | `choices.post` |
-| [Handlebars](#presets-bar) | 39 | `bar` | `choices.bar` |
-| [Stems](#presets-stem) | 32 | `stem` | `choices.stem` |
-| [Saddles](#presets-saddle) | 26 | `saddle` | `choices.saddle` |
+| [Brakes](#presets-brake) | 14 | `brake` | `choices.brake` |
+| [Seatposts](#presets-post) | 38 | `post` | `choices.post` |
+| [Handlebars](#presets-bar) | 41 | `bar` | `choices.bar` |
+| [Stems](#presets-stem) | 34 | `stem` | `choices.stem` |
+| [Saddles](#presets-saddle) | 28 | `saddle` | `choices.saddle` |
 
 <a name="presets-bikes"></a>
 
 For rear suspension, choose a [layout](suspension.md) separately from the template and component choices. For example, `{"bike":"trail","layout":"horst"}` starts a four-bar study. Use `list_standards` for component IDs and `suspension_report` for the mechanism. Check the shock, tire, crank and pivot envelopes again after swapping parts. The [moving arm exercise](moving-arms.md) adds made-to-measure tubing to this layout. Its barrel dimensions are invented and carry no supplier rating.
 
 ## Starter bikes
+
+Use [the two kids’ layouts](starters-and-workshop.md#start-a-kids-bike) with the paired small wheels. The balance bike uses its footrest as the origin. The 16-inch hardtail starts at fork top-out.
 
 [All categories](#built-in-bikes-and-components)
 
@@ -53,6 +55,8 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | Expedition | `tour` |
 | Utility | `city` |
 | Track | `track` |
+| Kids · 12″ balance | `balance12` |
+| Kids · 16″ hardtail | `charger16` |
 
 <a name="presets-wheel"></a>
 
@@ -87,6 +91,8 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | 29″ × 2.35 | `29-235` |
 | 29″ × 3.0 | `29-3` |
 | 26″ × 4.8 | `26-fat` |
+| 12″ × 2.2 · Kids | `12` |
+| 16″ × 2.2 · Kids | `16` |
 
 <a name="presets-hub"></a>
 
@@ -105,6 +111,8 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | Super Boost · 110 / 157 | `super` |
 | Downhill · 110 / 157 | `dh` |
 | Fat · 150 / 197 | `fat` |
+| Balance · 100 / 110 | `kids12` |
+| Junior · 100 / 135 | `kids16` |
 
 <a name="presets-shell"></a>
 
@@ -144,6 +152,8 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | EC34/28.6 · EC34/30 | `ec34` |
 | EC34/28.6 · EC44/40 | `ec3444` |
 | IS42/28.6 · IS52/40 | `is4252` |
+| ZS44/28.6 · ZS44/30 · Kids | `kids12` |
+| EC34/28.6 · EC34/30 · Kids | `kids16` |
 
 <a name="presets-fork"></a>
 
@@ -262,6 +272,19 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | Wren inverted · 32″ × 80 | `wren32-80` |
 | Wren inverted · 29″ × 150 | `wren29-150` |
 | Wren inverted · 29″ × 110 | `wren29-110` |
+| 12″ rigid · 210 / 29 | `kids12` |
+| RST F1RST · 16″ × 60 / 38 | `kids16` |
+| RST F1RST · 16″ × 50 / 38 | `rst16-50` |
+| Mezzer Expert · 29″ × 140 / 44 | `mezzer-expert-29-140-44` |
+| Mezzer Expert · 29″ × 140 / 51 | `mezzer-expert-29-140-51` |
+| Mezzer Expert · 29″ × 150 / 44 | `mezzer-expert-29-150-44` |
+| Mezzer Expert · 29″ × 150 / 51 | `mezzer-expert-29-150-51` |
+| Mezzer Expert · 29″ × 160 / 44 | `mezzer-expert-29-160-44` |
+| Mezzer Expert · 29″ × 160 / 51 | `mezzer-expert-29-160-51` |
+| Mezzer Expert · 29″ × 170 / 44 | `mezzer-expert-29-170-44` |
+| Mezzer Expert · 29″ × 170 / 51 | `mezzer-expert-29-170-51` |
+| Mezzer Expert · 29″ × 180 / 44 | `mezzer-expert-29-180-44` |
+| Mezzer Expert · 29″ × 180 / 51 | `mezzer-expert-29-180-51` |
 
 <a name="presets-crank"></a>
 
@@ -294,6 +317,7 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | XTR FC-M9220 · Enduro · 55 mm | `xtrend` |
 | XT FC-M8200 · 55 mm | `xt` |
 | Deore FC-M6200 · 55 mm | `m6200` |
+| Junior · 90 mm · 26T | `kids16` |
 
 <a name="presets-gearing"></a>
 
@@ -327,6 +351,7 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | XT Di2 SGS · 10–51 | `xt1051` |
 | Deore Di2 SGS · 10–51 | `deore1051` |
 | Ultegra Di2 · 11–34 | `ultegra-di2` |
+| Single speed · 15T | `kids16` |
 
 <a name="presets-hanger"></a>
 
@@ -362,6 +387,8 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | IS · 160 / 160 | `is` |
 | Rim brakes | `rim` |
 | No brakes shown | `none` |
+| Disc · Rear only · 140 | `kids12` |
+| Disc · 140 / 140 | `kids16` |
 
 <a name="presets-post"></a>
 
@@ -407,6 +434,8 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | Generic · 31.6 × 225 | `generic-225` |
 | Generic · 31.6 × 240 | `generic-240` |
 | Generic · 31.6 × 250 | `generic-250` |
+| Rigid · 27.2 × 135 | `kids12` |
+| Rigid · 27.2 × 185 | `kids16` |
 
 <a name="presets-bar"></a>
 
@@ -455,6 +484,8 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | Drop · 460 · 70 / 115 | `drop-460` |
 | Drop · 480 · 70 / 115 | `drop-480` |
 | Drop · 520 · 68 / 100 | `drop-520` |
+| Kids · 450 × 20 | `kids12` |
+| Kids · 500 × 25.4 | `kids16` |
 
 <a name="presets-stem"></a>
 
@@ -496,6 +527,8 @@ For rear suspension, choose a [layout](suspension.md) separately from the templa
 | Generic · 110 × −6° | `s-110` |
 | Generic · 120 × −6° | `s-120` |
 | Generic · 130 × −6° | `s-130` |
+| Kids · 30 × 0° | `kids12` |
+| Kids · 35 × 0° | `kids16` |
 
 <a name="presets-saddle"></a>
 ## Saddles
@@ -532,3 +565,5 @@ Choose **Components → Saddle** or search for a model name. Confirm the rail cr
 | Triathlon & TT | Fizik Transiro Aeris R3 · Short · 135 | 243 × 135 | `aeris-sd-r3-135` |
 | Triathlon & TT | ISM PS 1.0 · Stainless · 130 | 250 × 130 | `ism-ps-1-130` |
 | Triathlon & TT | ISM PN 3.0 · Stainless · 120 | 255 × 120 | `ism-pn-3-120` |
+| Kids | Kids · 165 × 100 | 165 × 100 | `kids12` |
+| Kids | Kids · 195 × 115 | 195 × 115 | `kids16` |

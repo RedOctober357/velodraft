@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.4.2/Velodraft-Quick-Start-1.4.2.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.5.0/Velodraft-Quick-Start-1.5.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 135 lessons follow the Windows 1.4.2 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 135 lessons follow the Windows 1.5.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -66,7 +66,7 @@ Start the day with the current drawing, shop checks and shortcuts to the next ta
 
 **New → Geometry** · PDF p. 5 · [Contents](#contents)
 
-Start with a bike type. Choose the wheels, hub interfaces and fork before setting the final geometry.
+Choose a frame type, wheels, hub spacing and fork before setting geometry. For a kids’ layout search Dirt Hero or Early Rider Charger.
 
 1. **Pick standards** — Try a mixed-wheel build. Check the bead seat diameters, actual tire heights and front and rear spacing. Boost rear sets the hub to 148 mm.
 2. **Set the front pair** — Choose reach and stack, front-center and head tube, or another available pair. Enter the two measurements you want held.
@@ -84,7 +84,7 @@ See how a small change to the included angle can reverse the free end in the mil
 
 1. **Capture the reference** — Choose Compare, Capture current, then Done. In Geometry change the seat tube’s Center to center from 385 to 425 mm. Open Compare again and select Set current to B.
 2. **Check the direction** — Choose Miters and Top tube. At end B the free end switches from down to up. The included angle changes only from 88.03° to 88.17°. Read the two stripe clocks looking into B.
-3. **Keep a record** — Save a Revision PDF or Changes CSV. The filters apply to workshop rows. Sheets estimates the whole selected packet. Use Reprint changes with your previous PDF to check the real set.
+3. **Keep a record** — Use Cut list to compare the last edit or a snapshot. Check changed ends and jig moves. Export Cut changes PDF. Use Reprint changes with your previous packet to check the real set.
 
 ![Compare saved frame revisions](images/revisions.png)
 
@@ -234,8 +234,8 @@ Choose the front triangle dimensions in Geometry. Your choice determines which d
 
 See what changes with a different fork, including length, offset and front hub requirements.
 
-1. **Select a chassis** — Filter by FOX. Pick the model year, wheel, travel and offset. Choose the Factory finish for gold stanchions.
-2. **Check the dimensions** — Compare extended, sagged and bottom-out views. Check the actual brake mount, tire clearance, axle and headset.
+1. **Select a chassis** — Choose a model, wheel, travel and offset. For FOX, Factory gives gold stanchions. RST F1RST 16 and Manitou Mezzer Expert start with a rear arch.
+2. **Check the dimensions** — Switch Fork arch between Auto, Front and Rear. Check the brake, tire and crown through travel. Arch shape is illustrative.
 3. **Decide what stays fixed** — Apply fork solves with the active driving dimensions. Review fixed-frame swap keeps joint positions on an existing frame.
 
 ![Compare suspension forks](images/forks.png)
@@ -296,7 +296,7 @@ Read each side separately. The smallest tire gap and the closest chainring point
 
 1. **Select the pair** — Pick a row for the tire, ring or crank. The drawing marks the local section and its position on the bike.
 2. **Use measured sizes** — Replace estimated ring diameter and tire dimensions with measurements at the intended rim and pressure.
-3. **Check both sides** — Review the non-drive side and any asymmetric stays. After a change to spacing, axle position or bends, repeat the check.
+3. **Check both sides** — Open Yoke clearance to check the arms and bridge through slider travel. Compare both sides again after a change to spacing, axle position or bends.
 
 > **Remember** — The estimated crank envelope cannot describe every forging. Set your own gap targets and verify real components through travel and rotation.
 
@@ -1031,12 +1031,12 @@ Pick a body first. Conventional sliders offer matched drive and brake inserts. F
 The yoke meets the chainstay at end B. Change BB offset (F) to move the joint along the yoke axis while keeping length X.
 
 1. **Choose the yoke** — Select the correct miter and choose Use yoke. For paired Sidewinders, enable Use two yokes. Inspect in 3D with Top and Show BB.
-2. **Set BB offset (F)** — Positive moves toward the axle. Negative moves toward the BB. New Strato T47 yokes start at +6.35 mm. X + F gives the total along the axis.
+2. **Set BB offset (F)** — Strato uses half the difference between shell OD and 38.1 mm. At 50.8 mm, F is +6.35 mm toward the axle. X + F gives the total along the axis.
 3. **Measure the engagement** — Open Fit yoke to stays. Compare both hands in Position. Verify the plug, straight section, stop gap and actual shell before cutting.
 
 ![Fit a chainstay yoke](images/frameYoke.png)
 
-> **Bench check** — Saved offsets stay put. Use zero on stock pre-mitered Sidewinders. V19 is drive only. V18 starts uncut.
+> **Bench check** — Turn off Follow BB OD to keep F through shell changes. Use zero on stock pre-mitered Sidewinders. V19 is drive only. V18 starts uncut.
 
 <a name="topic-slider"></a>
 
@@ -1356,7 +1356,7 @@ Check both sides through the stroke. A collision can occur between top-out, sag 
 
 1. **Set your target** — Enter the minimum gap. Review tire, frame, shock, crank and ring checks. Select a pair to display the closest position.
 2. **Inspect in 3D** — Orbit around the highlighted points. Read shock, fork and wheel positions. Check the side and the two named surfaces.
-3. **Repeat on a mock-up** — Inspect the lowered saddle, reservoir, cable and hose motion. Include mud, steering, tire deflection, hardware and welds.
+3. **Repeat on a mock-up** — Try Yoke clearance at the BB or pivot A. Verify the actual assembly with the saddle down, hoses moving and room for flex, welds and mud.
 
 ![Find the tightest moving gap](images/movingGaps.png)
 
