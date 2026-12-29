@@ -151,7 +151,9 @@ The C/S and X/Z positions are initial layout references. Manufacturer pages desc
 3. Check **BB to shoulder**. This is the distance along the axis, equal to the base length X plus F. It can differ from a horizontal dimension when the yoke is pitched. Z measures out from the bike center plane. Changing F leaves X, Z and the shell size alone.
 4. Check **Fit yoke to stays → Position** and the stay hardware sheet. Recheck the available straight, plug engagement and measured axis before using the new stay lengths. Print fresh sheets after a change.
 
-![A T47 yoke at +6.35 mm with the BB-to-shoulder readout below the field](images/strato-offset.png)
+[![Hardware fit with a Strato yoke in plan and side view, F at +6.35 mm and both stay lengths](images/strato-yoke-fit.png)](images/strato-yoke-fit.png)
+
+[See the same setting under the yoke selector](images/strato-offset.png).
 
 ### Worked example
 

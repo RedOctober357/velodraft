@@ -68,9 +68,11 @@ try{
    const {drive,left}=f.yokeMesh(shell,view,()=>true,true)
    assert.ok(drive,part.id)
    assert.equal(!!left,!part.single,part.id+' sides')
+   const offset=['strato-mtb-t47','strato-gravel-t47'].includes(part.id)?6.35:0
+   near(part.bbOffset??0,offset,part.id+' initial BB offset')
    for(const arm of [drive,left].filter(Boolean)){
       const {axis,bb,r,rows,stop,shoulderAxis,shoulder}=arm
-      if(part.length)near(f.len(f.xy(f.sub(stop,bb))),Math.hypot(part.length,part.rise||0),part.id+' shoulder',.001)
+      if(part.length)near(f.len(f.xy(f.sub(stop,bb))),Math.hypot(part.length+offset,part.rise||0),part.id+' shoulder',.001)
       if(part.width)near(Math.abs(stop.z),part.width,part.id+' width',.001)
       for(const q of rows.at(-1).ring)near(f.dot(f.sub(q,shoulder),shoulderAxis),0,part.id+' tilt')
       if(part.sidewinder){
