@@ -3,7 +3,7 @@
     "version": "1.4.0",
     "title": "Check the frame on the jig and compare the fit",
     "changes": [
-      "Open Workshop → As built to compare measured tubes, fixture readings and post-weld angles against your drawing. Review rear axle changes or inspect the finished bike. Save a separate copy.",
+      "Open Workshop → As built to compare measured tubes, fixture readings and post-weld angles against your drawing. Save readings on this PC, compare rear axle changes or inspect a finished bike. Save a separate copy.",
       "Under Bender, use Recover bends on a blank with both ends uncut. Compare the remaining starts, turns, stock and regenerated miters.",
       "Pick, isolate, section and measure parts in 3D. In Cable routing → 3D travel, move guides and check hose length through steering and suspension.",
       "Open Geometry → Frame family for a size run, or Tandem layout for a two-rider study. Use Finish → Paint & masking for bands, fades and graphic transfers.",

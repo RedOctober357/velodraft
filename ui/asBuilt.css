@@ -1,6 +1,14 @@
 .ab-controls{width:clamp(301px,23vw,350px)}
 .ab-controls .scroll{padding-bottom:20px}
 .ab-controls .scroll>.btn{display:flex;margin:0 auto}
+.ab-log{display:grid;gap:7px;margin-bottom:10px;min-width:0;background:var(--paper);border:1px solid var(--stroke);border-radius:10px;padding:9px}
+.ab-log-line,.ab-disclose{display:flex;align-items:center;gap:6px}
+.ab-log-line{justify-content:space-between;flex-wrap:wrap}
+.ab-log-line .ab-tip{flex:1;min-width:72px}
+.ab-disclose{font-size:12px;font-weight:600;color:var(--ink);padding:5px 1px}
+.ab-disclose[aria-expanded=true] svg{transform:rotate(180deg)}
+.ab-log select{min-width:0;width:100%;font-size:12px;text-overflow:ellipsis}
+.ab-log .btn{font-size:12px;padding:6px 8px}
 .ab-tip,.ab-main p{color:var(--muted);font-size:12px;line-height:1.55}
 .ab-read,.ab-read label,.ab-read label>div,.ab-title,.ab-card h3,.ab-options strong{display:flex;align-items:center}
 .ab-read{gap:2px;min-height:42px}

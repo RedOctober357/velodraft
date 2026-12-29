@@ -9,6 +9,7 @@ import {compact,compactU,parseField,parseLength} from './math'
 import {pdfFile} from './print/pdf'
 import {Doc} from './types'
 import {fields,fitSheets,fitCsv,display,resultRows,stages,strategies,initial,type Field,type Report,type Session} from './fitStudy'
+import {FitLog} from './FitLog'
 import './asBuilt.css'
 
 // A study is scoped to this exact drawing and calibrated jig. Moving
@@ -50,6 +51,7 @@ function FitStudy({stamp}:{stamp:string}){
  const {j,style,vertical,rows,arm}=fixture(v.data,shop)
  const {scale,geometry,tubes,all}=fields(v.data,rows,vertical)
  const saved=work.get(doc)?.get(stamp)
+ const [reload,resetFields]=useState(0)
  const [r,set]=useState<Session>(()=>saved?.session??initial())
  const [selected,choose]=useState(saved?.selected??'headAngle'),[pending,wait]=useState(false)
  const [result,show]=useState<{source:Session,report?:Report,problem?:string}>()
@@ -85,7 +87,7 @@ function FitStudy({stamp}:{stamp:string}){
  const t=report?.trials.find(t=>t.policy===selected)??report?.trials[0]
  const values=actual&&t&&t.rank<5?undefined:t?.values,hasRear=r.readings.R1!=null&&(!vertical||r.readings.R2!=null)||r.readings.chainstay!=null||r.readings.chainX!=null
  const fmt=(n?:number,degree=false,sign=false)=>display(n,degree,unit,digits,sign)
- const field=(f:Field)=><ReadingBox key={f.key+unit+r.delta} field={f} delta={r.delta} value={r.readings[f.key]} edit={n=>edit(f.key,n)}/>
+ const field=(f:Field)=><ReadingBox key={f.key+unit+r.delta+reload} field={f} delta={r.delta} value={r.readings[f.key]} edit={n=>edit(f.key,n)}/>
  const activate=(stage:Session['stage'])=>{
     if(stage===r.stage)return
     update({stage});choose(stage==='complete'?'actual':'headAngle')
@@ -126,6 +128,8 @@ function FitStudy({stamp}:{stamp:string}){
     <Segment label="Enter measurements as" value={r.delta?'change':'actual'} onChange={val=>update({delta:val==='change'})} options={[[ 'actual','Actual value'],['change','Change ±']]}/>
    </div>
    <div className="scroll" key={stage}>
+    <FitLog session={r} policy={selected} fields={all} invalid={!!invalid||!!invalidLimit||pending}
+      recall={(s,policy)=>{show(undefined);mark({});set(s);choose(policy);resetFields(n=>n+1)}}/>
     <Section name="Fixture readings">
       <div className="ab-tip">{vertical?'Head tube vertical. S1 is the difference between the seat and head axes.':'Use signed scales with stored zero corrections.'} {arm?'R1 measures arm length. R2 is the arm angle.':'R1 reads back. R2 reads up.'} {!vertical&&stage==='loose'?'Read from level.':''}</div>
       {scale.map(field)}
@@ -140,7 +144,7 @@ function FitStudy({stamp}:{stamp:string}){
       <div className="ab-tip">Tip and root spans require two resolved cuts on a straight tube. Center chord is the direct distance between joint datums.</div>
       {tubes.map(field)}
     </Section>
-    <Section name="Fit options" open={false}>
+    <Section name="Fit options" key={'options-'+reload} open={false}>
       {!actual&&<Switch label="Vary rear center" value={r.freeRear||hasRear} disabled={hasRear} set={freeRear=>update({freeRear})}/>}
       <NumberBox label="Length tolerance" validity={limit('length tolerance')} v={r.tolerance} min={.0001} max={5} set={tolerance=>update({tolerance})}/>
       <NumberBox label="Angle tolerance" validity={limit('angle tolerance')} unit="°" v={r.angleTolerance} min={.0001} max={1} set={angleTolerance=>update({angleTolerance})}/>
