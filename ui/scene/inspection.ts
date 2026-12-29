@@ -11,7 +11,8 @@ export function limits(parts:Chunk[],axis:number){
  for(const {data} of parts)for(let i=axis;i<data.length;i+=6){
   lo=Math.min(lo,data[i]);hi=Math.max(hi,data[i])
  }
- return hi-lo>.001?[lo,hi]:[-1,1]
+ if(!Number.isFinite(lo+hi))return [-1,1]
+ return hi-lo>.001?[lo,hi]:[lo-1,hi+1]
 }
 // Two-sided, orthographic ray cast. Positive camera depth is closer to
 // the viewer. The view does not apply the exploded-view offsets on chunks.

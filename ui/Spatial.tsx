@@ -3,7 +3,7 @@ import React,{useState,useMemo,useDeferredValue} from 'react'
 import {Box,PanelLeftOpen,Route,ArrowLeft,ArrowUpRight,Focus,CircleHelp,Check,Eye,RotateCcw,Maximize2,Move3d,ChevronDown,TriangleAlert,Settings2,ScanLine,ChevronRight,Download} from 'lucide-react'
 import {IconButton,Button,Select,Switch,Segment} from './Controls'
 import {shopName} from './types'
-import {fmt,compact,pt,clamp,mid,add,mul,sub,len,unit,O,cos,sin,vec} from './math'
+import {fmt,compact,compactU,pt,clamp,mid,add,mul,sub,len,unit,O,cos,sin,vec} from './math'
 import {useV} from './studio'
 import {TubeView} from './scene/TubeView'
 import {useTransfer} from './scene/Transfer'
@@ -14,6 +14,7 @@ import {useInspect} from './scene/Inspect'
 import {usePatterns} from './Notching'
 import {motionScene} from './linkage/model'
 import {steer} from './scene/parts'
+import {forkCompression} from './forkParts'
 import {limitedContour,trialContour} from './scene/stayHardware'
 import {useDrawingPatterns} from './useHoodPreview'
 import {referenceHood} from './scene/drawingHoods'
@@ -54,15 +55,16 @@ export function Spatial(){
  },[v.sub,v.panel,hasBadge(doc.style)])
  const scene=useMemo(()=>motionScene(v.data,v.sim),[v.data,v.sim])
  const revision=useBagTextures(scene)
- const travel=clamp(sag??(v.s.motion?v.sim==='bottomOut'?g.travel:v.sim==='unloaded'?0:g.sag:g.sag),0,g.travel)
+ React.useLayoutEffect(()=>compress(undefined),[v.sim,g.forkType,g.sag,g.travel])
+ const travel=clamp(sag??forkCompression(g,v.sim),0,g.travel)
  const bottles=v.layer.bottles!==false,bags=v.layer.bags!==false
  const current=useMemo<Show>(()=>({bags,bottles,reference,group,tires,drive,spokes,cables,labels,angle,travel,crank:crank??g.crankAngle,active}),[bags,bottles,reference,group,tires,drive,spokes,cables,labels,angle,travel,crank,g.crankAngle,active])
  const opt=useDeferredValue(current)
  React.useLayoutEffect(()=>{
    // Selection blue, labels, zoom and the camera stay in the editor.
-   v.assemblyView.current=solo&&active&&s.tubes[active]?undefined:{...opt,framed,active:'',labels:false}
+   v.assemblyView.current=solo&&active&&s.tubes[active]?undefined:{...current,framed,active:'',labels:false}
    return ()=>{v.assemblyView.current=undefined}
- },[v.assemblyView,solo,active,s,opt,framed])
+ },[v.assemblyView,solo,active,s,current,framed])
  const {parts,ids,invalid}=useMemo(()=>assembly(scene,pats||[],inspect?{...opt,shopDrawings:true}:opt,texture,badge.texture,framed,inspect),[scene,revision,pats,opt,texture,badge.texture,framed,inspect])
  const probe=useInspect(parts,ids,inspect,()=>setInspect(false))
  const selection=ids.includes(active)?scene.s.tubes[active]:undefined
@@ -127,7 +129,7 @@ export function Spatial(){
   {group!=='frame'&&<div className="positionRow">
    {hasFront&&<label>Steer <input type="range" aria-label="Preview steering" value={angle} onChange={e=>turn(+e.target.value)} min="-90" max="90"/><b>{Math.abs(angle)}° {angle===0?'':angle>0?'R':'L'}</b></label>}
    {v.s.motion&&<label>Rear suspension <select aria-label="Rear position" value={v.sim} onChange={e=>{compress(undefined);v.setSim(e.target.value as typeof v.sim)}}><option value="unloaded">Extended</option><option value="sagged">At sag</option><option value="bottomOut">Bottom-out</option></select></label>}
-   {hasFront&&g.forkType==='suspension'&&<label>Fork compression <input type="range" aria-label="Preview fork compression" value={travel} onChange={e=>compress(+e.target.value)} min={0} max={g.travel} step={1}/><b>{compact(travel)} mm</b></label>}
+   {hasFront&&g.forkType==='suspension'&&<label>Fork compression <input type="range" aria-label="Preview fork compression" value={travel} onChange={e=>compress(+e.target.value)} min={0} max={g.travel} step="any"/><b>{compactU(travel,v.prefs.unit,v.prefs.digits)} {v.prefs.unit}</b></label>}
    {hasRear&&drive&&<label>Crank <input type="range" aria-label="Preview crank" min={0} max={359} value={((crank??g.crankAngle)%360+360)%360} onChange={e=>rotate(+e.target.value)}/><b>{compact(((crank??g.crankAngle)%360+360)%360)}°</b></label>}
    <IconButton title="Reset component positions" icon={RotateCcw} onClick={reset}/>
   </div>}

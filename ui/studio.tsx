@@ -134,7 +134,7 @@ export function useStudio(state:Boot,first:Bundle){
     next={...previous,...rest,design:{...previous.design,g:{...previous.design.g,...g}},style:{...previous.style,...style}}
    }
    if(local)next={...next,drawing:{...next.drawing,...local}}
-   if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.stayJoints||values.reliefs||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.choices)await evaluate(next,record)
+   if(values.framePart||values.forkBuild!==undefined||values.linkage!==undefined||values.weights||values.g||values.hoods||values.stayJoints||values.reliefs||values.cables||values.routes||values.mounts||values.bags||values.extraTubes||values.tubes||values.choices)await evaluate(next,record)
    else commit({doc:next,s:ref.current.s},record)
    return true
  }).catch(e=>{setFailure(errorText(e));problem(e);tick(n=>n+1);return false})

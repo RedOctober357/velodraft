@@ -2,21 +2,22 @@ import React,{useEffect,useMemo,useState} from 'react'
 import {ArrowDown,ArrowRight,ArrowUp,CircleDot,Eye,EyeOff,Focus,Hand,Layers,MapPin,MousePointer2,Plus,Printer,RotateCcw,Route,SlidersHorizontal,Trash2,TriangleAlert} from 'lucide-react'
 import {useV} from '../studio'
 import {Button,Hint,IconButton,NumberBox,Select,Switch} from '../Controls'
-import type {Cable as Spec,CableKey,Fitting,Patch,Pin,V} from '../types'
-import {compact,fmt,fmtU} from '../math'
+import type {Cable as Spec,CableKey,Fitting,Patch,Pin,Unit,V} from '../types'
+import {compact,compactU,fmtU} from '../math'
 import {motionScene} from '../linkage/model'
 import {defaults as sizes,styles,tubeOptions} from '../fittings'
 import {targets} from './anchors'
 import {buildRuns,sketchStop,Stop} from './paths'
 import {convert,editPatch,Edit,Position,replaceAt,retarget,Tool} from './edit'
 import {Board} from './Board'
+import {guideDepth} from './motion'
 import {CableMotion} from './MotionBoard'
 import './studio.css'
 
-function subTitle(q:Stop){
+function subTitle(q:Stop,unit:Unit,digits:number){
  if(q.problem)return q.problem
  const a=q.pin
- return a?(a.port?'Entry / exit':'Sketch')+' · '+(a.target==='free'?compact(a.x,1)+', '+compact(a.y,1)+' mm':compact(a.at*100,1)+'%'):'Workshop fitting'
+ return a?(a.port?'Entry / exit':'Sketch')+' · '+(a.target==='free'?compactU(a.x,unit,digits)+', '+compactU(a.y,unit,digits)+' '+unit:compact(a.at*100,1)+'%'):'Workshop fitting'
 }
 export function CableStudio(){
  const v=useV(),unit=v.prefs.unit
@@ -90,7 +91,8 @@ export function CableStudio(){
    pan:'Drag the drawing or use the scroll wheel to zoom.'
  }
  const toolsBlocked=!!reason||busy
- const endpoint=(name:string,p?:V)=><button className="runEnd" disabled={!p} onClick={()=>p&&setFocus({p})}><span/>{name}<Focus size={13}/></button>
+ const locate=(p:V)=>{viewMotion(false);setFocus({p})}
+ const endpoint=(name:string,p?:V)=><button className="runEnd" title="Locate on side sketch" disabled={!p} onClick={()=>p&&locate(p)}><span/>{name}<Focus size={13}/></button>
  return <div className="cableStudio" data-testid="cable-studio" data-line={key} style={{'--run':run.color} as React.CSSProperties}>
    <div className="cableHeader">
     <h2>Cable routing</h2>
@@ -118,7 +120,7 @@ export function CableStudio(){
        <div className="runSteps">
         {key!=='power'&&endpoint(run.ends[0],run.nodes[0]?.p)}
         {stops.map((st,i)=><button key={i} className={'runStep'+(st.problem?' problem':'')} data-stop={i} aria-pressed={i===selected} onClick={()=>select(i)}>
-           <b>{i+1}</b><span>{st.name}<small>{subTitle(st)}</small></span>{st.problem&&st.problem!=='Disabled'?<TriangleAlert size={15}/>:st.row!=null?<MapPin size={14}/>:st.port?<CircleDot size={14}/>:null}
+           <b>{i+1}</b><span>{st.name}<small>{subTitle(st,unit,v.prefs.digits)}</small></span>{st.problem&&st.problem!=='Disabled'?<TriangleAlert size={15}/>:st.row!=null?<MapPin size={14}/>:st.port?<CircleDot size={14}/>:null}
         </button>)}
         {key!=='power'&&endpoint(run.ends[1],run.nodes.at(-1)?.p)}
        </div>
@@ -140,7 +142,7 @@ export function CableStudio(){
      {!reason&&current&&<section className="cableCard pointCard" data-testid="point-editor">
        <div className="cableRunTitle">
         <h3>{f?current.name:'Point '+(selected+1)}</h3>
-        <IconButton size={15} title="Locate on drawing" icon={Focus} disabled={!current.p} onClick={()=>current.p&&setFocus({p:current.p})}/>
+        <IconButton size={15} title="Locate on drawing" icon={Focus} disabled={!current.p} onClick={()=>current.p&&locate(current.p)}/>
         <IconButton size={15} title="Move earlier" icon={ArrowUp} disabled={busy||selected<1} onClick={()=>reorder(-1)}/>
         <IconButton size={15} title="Move later" icon={ArrowDown} disabled={busy||selected>=stops.length-1} onClick={()=>reorder(1)}/>
         <IconButton size={15} title={f?'Delete fitting':'Delete point'} icon={Trash2} disabled={busy} onClick={remove}/>
@@ -156,9 +158,9 @@ export function CableStudio(){
           <NumberBox label="X from BB" v={q.x} min={-10000} max={10000} convert={unit} set={x=>adjust({x})}/>
           <NumberBox label="Y from BB" v={q.y} min={-10000} max={10000} convert={unit} set={y=>adjust({y})}/>
         </>:null}
-        <Switch label="Set 3D depth" value={q.z!=null} set={on=>adjust({z:on?0:undefined})}/>
+        <Switch label="Set 3D depth" value={q.z!=null} set={on=>adjust({z:on?guideDepth(scene,key,q):undefined})}/>
         {q.z!=null&&<><NumberBox label="Z from center" v={q.z} min={-2000} max={2000} set={z=>adjust({z})}/><small>Positive toward the drive side before steering.</small></>}
-        {q.target==='fork'&&doc.design.g.forkType==='suspension'&&<Switch label="Follow lower leg" value={!!q.lower} set={lower=>adjust({lower})}/>}
+        {q.target==='fork'&&doc.design.g.forkType==='suspension'&&<><Switch label="Follow lower leg" value={!!q.lower} set={lower=>adjust({lower})}/><small>{q.lower?'Fixed to the axle during compression.':'Fixed to the crown during compression.'}</small></>}
         <Switch label="Switch inside / outside" value={q.port} set={port=>adjust({port})}/>
         <small>Sketch only. No workshop mark.</small>
         {onTube?.physical&&onFrame&&<div className="runActions"><Button icon={MapPin} disabled={busy||!canAdd} onClick={()=>toHardware('guide')}>Make guide</Button>
@@ -195,7 +197,7 @@ export function CableStudio(){
        {held>0&&<Hint warning>{held} on hold. Review before marking.</Hint>}
      </section>
     </aside>
-    {motion?<CableMotion service={key} selected={selected} select={select}/>:<div className="cableRight">
+    {motion?<CableMotion service={key} selected={selected} select={select} busy={busy}/>:<div className="cableRight">
      <div className="cableView">
       <div className="cableTools" role="toolbar" aria-label="Cable tools">
        {list.map(([k,label,Icon])=>{

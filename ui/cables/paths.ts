@@ -15,7 +15,7 @@ type Node={p:V,port:boolean,name:string,axis?:V,stop?:Stop}
 export type Span={a:V,b:V,c:V,d:V,inside:boolean,after:number}
 export type Run={
  key:CableKey,name:string,color:string,line:Cable,stops:Stop[],nodes:Node[],spans:Span[],automatic:boolean,
- reason:string,warnings:string[],electrical:boolean,length:number,outside:number,ends:[string,string]
+ reason:string,blocked:boolean,warnings:string[],electrical:boolean,length:number,outside:number,ends:[string,string]
 }
 export const allowed=(key:CableKey,l:Layers,wired:boolean)=>{
  if(!l.cables)return false
@@ -40,6 +40,11 @@ function disabled(scene:Scene,key:CableKey){
  return ''
 }
 
+function lowerArm(scene:Scene,rails:Rails,key:CableKey){
+ const code=rails.AR?'AR':scene.doc.design.linkage?.layout==='twin'?'BR':'AB'
+ return (key==='brake'?rails.csL||rails[code+'L']:rails.cs)||rails[code]
+}
+
 // Suggested points reference real frame stations. No inferred entry or
 // exit becomes a workshop port unless the builder explicitly adds one.
 function suggested(scene:Scene,front:V,key:CableKey,rails:Rails,electrical:boolean):Pin[]{
@@ -47,11 +52,12 @@ function suggested(scene:Scene,front:V,key:CableKey,rails:Rails,electrical:boole
  if(key==='power')return []
  if(key==='frontBrake'){
    if(!rails.fork||g.brakes==='rim')return []
-   const along=rot(sub(front,s.p.crown),g.headAngle),l=along.x
+   const along=rot(sub(g.forkType==='suspension'?s.p.front:front,s.p.crown),g.headAngle),l=along.x
    const leg=forkLeg(g,l),susp=g.forkType==='suspension'
    const f=susp?clamp((leg.wiper+24)/Math.max(l,1),.26,.78):.4
    const edge=(u:number)=>doc.design.forkBuild?-rails.fork.radius(u):susp?leg.line-leg.r+3-along.y*u:-12-along.y*u*.33
-   return [pin('fork',f,edge(f)),...f<.64?[pin('fork',.73,edge(.73))]:[]]
+   const guide=(u:number)=>({...pin('fork',u,edge(u)),lower:susp||undefined})
+   return [guide(f),...f<.64?[guide(.73)]:[]]
  }
  const route:Pin[]=[]
  const down=rails.dt||rails.tt||rails.st
@@ -71,8 +77,7 @@ function suggested(scene:Scene,front:V,key:CableKey,rails:Rails,electrical:boole
    return route
  }
  // Left and right leave from their own stay or the moving lower member.
- const code=rails.AR?'AR':doc.design.linkage?.layout==='twin'?'BR':'AB'
- const arm=(key==='brake'?rails.csL||rails[code+'L']:rails.cs)||rails[code]
+ const arm=lowerArm(scene,rails,key)
  if(arm){
    const endAtRear=['AR','AB','BR'].includes(arm.id.slice(0,2))
    const f=clamp((key==='brake'?142:96)/arm.length,.12,.43)
@@ -153,7 +158,7 @@ function guided(scene:Scene,rails:Rails,key:CableKey,stops:Stop[],wired:boolean)
     if(last.tube==='tt')insert(result.length,rails.tt,.06,inside?0:1)
     if(tube&&active.at(-1)!.p!.y>95)insert(result.length,tube,.07,inside?0:last.clock>90&&last.clock<270?-1:1)
     if(key!=='dropper'){
-      const arm=stay||rails.AR||(scene.doc.design.linkage?.layout==='twin'?rails.BR:rails.AB)
+      const arm=lowerArm(scene,rails,key)
       if(arm){
         const sign=inside?0:stay?-1:1
         insert(result.length,arm,stay?.91:.09,sign)
@@ -201,8 +206,10 @@ function route(scene:Scene,front:V,rails:Rails,record:[CableKey,string,string],o
  else if(assist)stops=guided(scene,rails,key,stops,electrical)
  const nodes:Node[]=from?[from]:[]
  const warnings:string[]=[]
+ let blocked=false
+ const hold=(text:string)=>{if(blocked)warnings.push(text);else warnings.unshift(text);blocked=true}
  for(const st of stops){
-    if(st.problem&&st.problem!=='Disabled')warnings.push(st.name+' · '+st.problem)
+    if(st.problem&&st.problem!=='Disabled')hold(st.name+' · '+st.problem)
     if(!st.problem&&st.p)nodes.push({name:st.name,p:st.p,port:st.port,axis:st.axis,stop:st})
  }
  if(key==='brake'&&automatic){
@@ -212,7 +219,7 @@ function route(scene:Scene,front:V,rails:Rails,record:[CableKey,string,string],o
  if(to)nodes.push(to)
  const spans:Span[]=[]
  const incomplete=!aux&&!automatic&&nodes.length===2
- if(incomplete&&!reason)warnings.push('Place a point between the endpoints to start the path.')
+ if(incomplete&&!reason)hold('Place a point between the endpoints to start the path.')
  let inside=electrical,outer=0,total=0
  if(!reason&&!incomplete)for(let i=0;i<nodes.length-1;i++){
    if(nodes[i].port)inside=!inside
@@ -220,7 +227,7 @@ function route(scene:Scene,front:V,rails:Rails,record:[CableKey,string,string],o
    const after=nodes[i].stop?stops.indexOf(nodes[i].stop!):-1
    const n=dist(a,d)
    if(n<.01){
-     warnings.push('Two stops coincide. Check their positions.')
+     hold('Two stops coincide. Check their positions.')
      continue
    }
    if(i>0&&nodes[i].stop&&dot(side(nodes[i-1].p,a),side(a,d))<-.72){
@@ -232,12 +239,12 @@ function route(scene:Scene,front:V,rails:Rails,record:[CableKey,string,string],o
    const length=spanLength(span)
    total+=length
    if(!inside)outer+=length
-   if(inside&&nodes[i+1].stop?.row!=null&&!nodes[i+1].port)warnings.push(nodes[i+1].name+' is on an internal run. Check the port order.')
+   if(inside&&nodes[i+1].stop?.row!=null&&!nodes[i+1].port)hold(nodes[i+1].name+' is on an internal run. Check the port order.')
  }
- if(!reason&&!incomplete&&!aux&&inside&&key!=='dropper')warnings.push('The line ends inside the frame. Add an exit or check the port order.')
- if(!reason&&!incomplete&&key==='dropper'&&!inside)warnings.push('Check the entry to the internal post actuator.')
+ if(!reason&&!incomplete&&!aux&&inside&&key!=='dropper')hold('The line ends inside the frame. Add an exit or check the port order.')
+ if(!reason&&!incomplete&&key==='dropper'&&!inside)hold('Check the entry to the internal post actuator.')
  if(!reason&&key==='brake'&&!automatic&&hoseEnds(scene).length)warnings.push('Custom path. Suspension still uses its own hose anchors for clearance.')
- return {key,name,color,line,reason,electrical,stops,automatic,nodes,spans,warnings,outside:outer,length:total,ends:[from?.name||'Start',to?.name||'Finish']}
+ return {key,name,color,line,reason,blocked,electrical,stops,automatic,nodes,spans,warnings,outside:outer,length:total,ends:[from?.name||'Start',to?.name||'Finish']}
 }
 export const buildRuns=(scene:Scene,front:V,rails=targets(scene,front))=>lines.map(spec=>route(scene,front,rails,spec))
 export const previewRun=(scene:Scene,front:V,key:CableKey,rails:Rails,stops:Stop[])=>route(scene,front,rails,lines.find(a=>a[0]===key)!,stops)

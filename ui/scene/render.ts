@@ -150,7 +150,9 @@ export function software(canvas:HTMLCanvasElement,mesh:Mesh){
       const p=map(i),q=map(i+6),r=map(i+12)
       const ax=q.x-p.x,bx=r.x-p.x,ay=q.y-p.y,by=r.y-p.y
       const den=ax*by-bx*ay
-      if(spin.cut?Math.abs(den)<.00001:den>-.00001)continue
+      // Show both sides, as WebGL and the inspection ray do, including
+      // open profiles and faces exposed by a section plane.
+      if(Math.abs(den)<.00001)continue
       const left=Math.max(0,Math.floor(Math.min(p.x,q.x,r.x))),right=Math.min(W-1,Math.ceil(Math.max(p.x,q.x,r.x)))
       const top=Math.max(0,Math.floor(Math.min(p.y,q.y,r.y))),bottom=Math.min(H-1,Math.ceil(Math.max(p.y,q.y,r.y)))
       const n=(j:number)=>v(a[i+3],a[i+4],a[i+5],j)
@@ -158,7 +160,7 @@ export function software(canvas:HTMLCanvasElement,mesh:Mesh){
       const rgb=(spin.highlight&&part.component===spin.highlight?[.12,.53,.95]:part.ink).map(c=>255*c*light)
       const uv=part.art?.uv,at=i/3
       for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
-        const dx=x-p.x,dy=y-p.y,s=(by*dx-bx*dy)/den,t=(ax*dy-ay*dx)/den
+        const dx=x+.5-p.x,dy=y+.5-p.y,s=(by*dx-bx*dy)/den,t=(ax*dy-ay*dx)/den
         if(s<0||t<0||s+t>1)continue
         const ix=y*W+x,h=p.z+(q.z-p.z)*s+(r.z-p.z)*t
         if(h<=z[ix])continue

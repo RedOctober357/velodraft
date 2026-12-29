@@ -6,6 +6,7 @@ import {useV} from '../studio'
 import {compact} from '../math'
 import {hasBadge,hasLogo} from '../Decal'
 import {motionScene} from '../linkage/model'
+import {forkCompression} from '../forkParts'
 import {useDrawingPatterns} from '../useHoodPreview'
 import {assembly,viewCamera,type Group,type Show,type Viewpoint} from '../scene/assembly'
 import {Viewer} from '../scene/Viewer'
@@ -37,7 +38,7 @@ export function useBikeAssembly(active:boolean,base:Pattern[]|undefined){
  const decal=useTransfer(doc.style,false,active&&art,'export-')
  const badge=useTransfer(doc.style,true,active&&art,'export-')
  const patterns=useDrawingPatterns(v.data,active,{patterns:base})
- const travel=view?.travel??(s.motion&&sim==='bottomOut'?g.travel:s.motion&&sim==='unloaded'?0:g.sag)
+ const travel=view?.travel??forkCompression(g,sim)
  const scene=useMemo(()=>active?motionScene(v.data,sim):v.data,[v.data,sim,active])
  const bagRevision=useBagTextures(scene)
  const model=useMemo(()=>{

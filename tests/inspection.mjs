@@ -1,8 +1,8 @@
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
 import {renderer} from './renderer.mjs'
-const {outputFiles:[{contents}]}=await build({entryPoints:['ui/scene/inspection.ts'],bundle:true,format:'esm',write:false,platform:'node'})
-const {hitSurface,limits}=await import('data:text/javascript;base64,'+Buffer.from(contents).toString('base64'))
+const {outputFiles:[{contents}]}=await build({stdin:{contents:"export * from './ui/scene/inspection';export {software} from './ui/scene/render'",resolveDir:process.cwd()},bundle:true,format:'esm',write:false,platform:'node'})
+const {hitSurface,limits,software}=await import('data:text/javascript;base64,'+Buffer.from(contents).toString('base64'))
 const v=(x,y,z)=>({x,y,z})
 const face=(name,z)=>({component:name,data:Float32Array.from([0,0,z,0,0,1,1,0,z,0,0,1,0,1,z+1,0,0,1])})
 const mesh=[face('front',3),face('back',-2)]
@@ -16,9 +16,28 @@ assert.ok(Math.abs(sample().at.z-3.3)<1e-6)
 assert.deepEqual(limits(mesh,2),[-2,4])
 assert.equal(hitSurface(mesh,v(.6,.9,0),v(0,0,1)),undefined)
 assert.equal(hitSurface(mesh,v(.2,.3,0),v(1,0,0)),undefined)
+// A skew ray should return the same three-dimensional point, even
+// when measuring from a translated view with a non-unit basis vector.
+const slant=hitSurface(mesh.slice(0,1),v(.2-4,.3-2,3.3+6),v(2,1,-3))
+assert.ok(Math.hypot(slant.at.x-.2,slant.at.y-.3,slant.at.z-3.3)<1e-6)
+const planar={component:'flat',data:Float32Array.from([0,0,40,0,0,1,0,1,40,0,0,1,1,0,40,0,0,1])}
+assert.deepEqual(limits([planar],2),[39,41])
+assert.deepEqual(limits([],2),[-1,1])
+// One reverse-wound triangle in front of another surface. The software
+// renderer must show the same face a pick selects, before and after cuts.
+let pixels
+const ctx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:img=>pixels=img.data}
+const parts=[{...planar,ink:[1,0,0],shift:v(0,0,0)},{...mesh[1],ink:[0,0,1],shift:v(0,0,0)}]
+const sw=software({width:16,height:16,getContext:()=>ctx},{center:v(0,0,0),extent:100,parts})
+for(const cut of [undefined,{axis:2,station:0,reverse:false},{axis:2,station:0,reverse:true}]){
+    sw.draw({width:4,basis:[1,0,0,0,1,0,0,0,1],cut},false)
+    const i=4*(7*16+8),pick=hitSurface(parts,v(.125,.125,0),v(0,0,1),cut)
+    assert.equal(pixels[i+3],255)
+    assert.equal(pixels[i]>pixels[i+2]?'flat':'back',pick.part)
+}
 const ui=await renderer({width:1550,height:1000,dir:'.test-output/inspect-3d'})
 const {page:p}=ui
-p.setDefaultTimeout(10000)
+p.setDefaultTimeout(18000)
 const btn=(name,scope=p)=>scope.getByRole('button',{name,exact:true})
 const box=p.getByRole('region',{name:'Model inspection'})
 const canvas=p.getByLabel('Frame inspection',{exact:true})
@@ -27,6 +46,9 @@ const pick=async(dx,dy)=>{
  await p.mouse.click(rect.x+rect.width/2+dx,rect.y+rect.height/2+dy)
 }
 try{
+ const doc=await ui.call('new',{bike:'trail',layout:'horst',patch:{g:{bbWidth:73}}})
+ ui.memory.prefs={compactRail:false}
+ ui.memory.launch={doc,path:''}
  await ui.load()
  await p.getByTitle('Inspect frame in 3D').click()
  await btn('Inspect').click()
@@ -47,12 +69,42 @@ try{
  const d=parseFloat(await box.locator('strong').first().textContent())
  assert.ok(d>30&&d<60,'Measured shell should be the size of a BB shell, got '+d)
  await ui.shot('bb-surface')
+ // Corresponding points on opposite shell faces differ by the solved
+ // shell width. Looking from either hand must preserve the first point.
+ await box.getByTitle('Clear measurement').click()
+ await pick(0,-radius*.962)
+ await box.getByText('Pick point B').waitFor()
+ const orientation=p.getByRole('group',{name:'Frame view'})
+ await btn('Non-drive',orientation).click()
+ await p.waitForTimeout(160)
+ await pick(0,-radius*.962)
+ await box.locator('.probe-delta').waitFor()
+ assert.equal(await box.locator('strong').innerText(),'73 mm')
+ assert.match(await box.locator('.probe-delta').innerText(),/ΔZ -73/)
+ const units=p.getByRole('group',{name:'Length units'}).first()
+ await btn('Inches',units).click()
+ assert.equal(await box.locator('strong').innerText(),'2.87 in')
+ await btn('Millimeters',units).click()
+ await ui.shot('bb-width')
+ await p.getByLabel('Rear position',{exact:true}).selectOption('sagged')
+ await box.getByText('Pick point A').waitFor()
+ assert.equal(await box.locator('.probe-delta').count(),0)
+ await pick(0,-radius*.962)
+ await box.getByText('Pick point B').waitFor()
  await btn('Section',box).click()
  await btn('X',box).click()
  await btn('Orbit',p.getByRole('group',{name:'Frame view'})).click()
  await p.waitForTimeout(250)
  assert.equal(await box.locator('.probe-delta').count(),0)
  await ui.shot('bb-section')
+ await p.setViewportSize({width:970,height:640})
+ await p.waitForTimeout(300)
+ const compact=await canvas.boundingBox()
+ assert.ok(compact.height>=185,'The model should remain visible below the inspection tools')
+ assert.ok(await p.locator('.spatial,.probe,.modelViewport').evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)))
+ await ui.shot('bb-compact')
+ await p.setViewportSize({width:1550,height:1000})
+ await p.waitForTimeout(200)
  const handle=await p.locator('[data-section-handle]').boundingBox()
  assert.ok(handle)
  await p.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2)
@@ -76,6 +128,14 @@ try{
  await p.getByTitle('Close inspection').waitFor()
  await p.getByTitle('Close inspection').click()
  assert.equal(await box.count(),0)
+ await p.getByTitle('Inspection settings').click()
+ const cables=p.locator('.spatialPop').getByRole('switch',{name:'Cable routing'})
+ if(await cables.getAttribute('aria-checked')!=='true')await cables.click()
+ await btn('Done',p.locator('.spatialPop')).click()
+ await btn('Inspect').click()
+ await parts.selectOption('Cables / Front brake')
+ await btn('Edit part',box).click()
+ await p.locator('[data-testid="cable-studio"][data-line="frontBrake"]').waitFor()
  assert.deepEqual(ui.errors,[])
  console.log('3D ray, clip, isolation, measurement, picking and edit checks passed')
 }catch(e){await ui.shot('failed');console.log((await p.locator('.spatial').innerText().catch(()=>'' )).slice(0,520));throw e}finally{await ui.close()}

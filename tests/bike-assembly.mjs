@@ -41,6 +41,13 @@ try{
  await p.keyboard.press('Escape')
  await p.locator('#design-svg [data-bottle]').first().waitFor()
  await open()
+ // Hardtails can switch the drawing pose from the status bar too.
+ const compression=p.getByLabel('Preview fork compression'),phase=p.getByLabel('Fork position',{exact:true})
+ for(const [pose,travel] of [['unloaded',0],['bottomOut',doc.design.g.travel],['sagged',doc.design.g.sag]]){
+    await compression.fill('17')
+    await phase.selectOption(pose)
+    assert.equal(Number(await compression.inputValue()),travel)
+ }
  await p.getByLabel('Preview crank').fill('135')
  await exportView()
  const all=await save()
