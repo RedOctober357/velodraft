@@ -263,7 +263,7 @@ export function Finder(){
  const ranked=(full:boolean)=>tools.map(row=>({row,weight:score(row,normalized,full)})).filter(x=>x.weight>=0).sort((a,b)=>b.weight-a.weight).map(x=>x.row)
  const pages=guides?[]:pageMatches(searchPages(v),normalized)
  const replaced=new Set(pages.flatMap(p=>p.replaces))
- const rigidOnly=['cs','ss','br','slider','flange','hardwareTop','hardwareEnds','hardwareFit','hardwarePoints','traceJoint','traceHood','frameYoke','pairs','installed','feed','bend','relief','joints','gap','stay-pdf','slayer']
+ const rigidOnly=['jigReadings','shopInspection','trialBending','cs','ss','br','slider','flange','hardwareTop','hardwareEnds','hardwareFit','hardwarePoints','traceJoint','traceHood','frameYoke','pairs','installed','feed','bend','relief','joints','gap','stay-pdf','slayer']
  const seen=new Set<string>()
  const linked=ranked(guides).filter(r=>{
     if(guides)return true
