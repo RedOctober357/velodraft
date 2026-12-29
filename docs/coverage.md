@@ -20,7 +20,7 @@ Import coverage depends on the drawing and the features it uses. Test with a dup
 
 ## Workshop studies in 1.4.0
 
-- [As built](as-built.md) reconstructs rigid side geometry. Keep out-of-plane alignment, weld quality and part contact as independent checks. The blank recovery search assumes both ends are uncut.
+- [As built](as-built.md) reconstructs rigid side geometry. Use the separate [alignment table](as-built.md#check-frame-alignment) for lateral readings. Check weld quality and part contact in person. The blank recovery search assumes both ends are uncut.
 - [Inspection](drawing-studio.md#measure-in-the-3d-model) measures visible triangles. An illustrated shape may differ from the component. A section clips the view only.
 - [Frame families](size-run.md) use the active master setup. Held sizes are excluded from the bike files. [Tandem](tandems.md) covers two rider stations, timing centers and jig references. Its sheets are for layout studies.
 - [Paint wraps](finish-planner.md) need a supported constant round section and verified print scale. [Loadouts](cargo.md) compare estimated masses. Straight bottle removal and strap spacing need a physical check.

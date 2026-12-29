@@ -2,6 +2,20 @@
 
 [Roadmap](roadmap.md) · [Frame setups](frame-setups.md) · [Shop floor](shop-floor.md)
 
+## Check frame alignment
+
+Choose **Workshop → As built → Alignment table** for a rigid rear triangle. This is a separate measurement record. The side-view fit cannot infer twist, dish or lateral offsets. These readings leave the drawing unchanged.
+
+1. Set **Gauge reference**. For signed offsets the BB center plane is zero and the drive side is positive. On a table, select which side faces up and measure the BB midpoint height. Use the same table for every center and hub face. Correct outside-surface readings to axis centers using the local radii, or measure a centered arbor.
+2. Enter the lower and upper centers and projected gauge span for each tube. Measure between the actual probe stations in the frame plane, along the projected axis. Entering only tube length or vertical height can skew the result. The lean is the arctangent of the lateral change divided by this span. Positive lean puts the top toward drive. **Head minus seat lean** compares these two measured axes.
+3. Enter the inner hub faces with the intended inserts in place. The midpoint gives rear center offset. Drive minus non-drive gives projected spacing. Check it against an independent caliper spacing at the same points. Reversed readings or disagreement beyond the set distance limit flag the rear checks and hold yaw and roll.
+4. Measure both axle ends at the same hub-face planes. Enter **Drive end forward** and **Drive end higher** as drive minus non-drive along the bike's level fore/aft and vertical axes. Level references stay the same even when flipping the frame on the table. Yaw and roll are the separate projected angles against measured spacing. With only spacing and these steps, both angles are available but the rear midpoint is unknown.
+5. Set **Review limits** to suit the measuring setup. The starting values of 0.25 mm and 0.10° flag readings to review. They carry no structural or safety rating. Check actual joints and wheel dish separately.
+
+For example, signed rear faces of −73 and +75 mm yield 148 mm spacing and a 1 mm drive-side offset. A 1.2 mm forward step gives +0.46° yaw. On a table with non-drive up and BB midpoint at 120 mm the equivalent face heights are 193 and 45 mm.
+
+Save the drawing, name the measurement and select **Save inspection** for a dated record on this PC. Choose a matching earlier inspection to compare columns or recall it. A changed revision or frame prevents recall. **Report PDF** uses the display units and **CSV** carries millimeters and degrees. Empty readings remain unknown. Switching reference clears heights after confirmation and keeps the independent spans and steps. Use **Side view** to return to fitting.
+
 ## Shop problem
 
 A top tube can lose material at the file. A welded triangle can also pull in or change angle. Re-entering the nominal reach and stack hides both effects, especially on a head-vertical fixture. Keep the drawing as the baseline. Record what exists, mark which dimensions must stay fixed, then compare the consequences of moving the remaining points. No prediction of shrinkage is needed.
