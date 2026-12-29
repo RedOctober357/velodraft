@@ -8,6 +8,8 @@ import {rpc,errorText,saveOutput,solveDesign} from './bridge'
 import {HoodViewer,TrialModel} from './HoodViewer'
 import {atDatum,covers,yokeDatum} from './partModels'
 import {checkLabel,unmatched,hoodSamples,jointSamples} from './modelContact'
+import {installedPart} from './rearPartsData'
+import {YokeOffset} from './YokeOffset'
 import {HardwareDiagram} from './HardwareDiagram'
 import {SheetPreview} from './print/svg'
 import {pdfFile} from './print/pdf'
@@ -207,7 +209,7 @@ export function HardwareFit(){
     <div className="hfTitle"><b>{shopName(id)} · {yoke?(j?.name||'Yoke'):strato?'DSO-22':'Dropout'}</b><span className="grow"/>
     {modes.length>1&&<Segment value={mode} label="Joint view" options={modes} onChange={switchView}/>}  <span className={'hfStatus '+(held||meshWarning?'warning':!chosen||part?.draft&&!confirm?'draft':'')}>{busy?'Checking…':!active?'Yoke off':held?'Review fit':meshWarning?'Check model':jointMessage}</span></div>
     {error||stale?<Hint warning>{stale?'The project changed. Reopen Hardware fit for the current drawing.':error} {goal&&<button className="linkBtn" onClick={move}>Keep previous point</button>}</Hint>:null}
-    {trial&&row?<>{mode==='model'&&model?<TrialModel doc={doc} d={d} id={id} part={model}/>:mode==='landing'&&hood?<HoodViewer comparison={comparison} d={d} doc={doc} id={id} part={model} trial={trial} onPick={landing}/>:active&&fit&&mode==='section'?<SheetPreview sheet={jointSection(fit)} className="hfSection"/>:<HardwareDiagram top={mode==='top'} d={d} id={id} yoke={yoke} trial={trial} onPick={select} onPoint={changePoint} onLand={landing}/>}
+    {trial&&row?<>{mode==='model'&&model?<TrialModel doc={doc} d={d} id={id} part={model}/>:mode==='landing'&&hood?<HoodViewer comparison={comparison} d={d} doc={doc} id={id} part={model} trial={trial} onPick={landing}/>:active&&fit&&mode==='section'?<SheetPreview sheet={jointSection(fit)} className="hfSection"/>:<HardwareDiagram part={yoke&&!model?.visible?installedPart(doc,'yoke'):undefined} top={mode==='top'} d={d} id={id} yoke={yoke} trial={trial} onPick={select} onPoint={changePoint} onLand={landing}/>}
     {active&&fit?<FitSection f={fit}/>:active&&hood?<div className="overview axleReadings">
       <Metric name="Inside pad limits" value={hood.fit.coverage+' / 720'} unit=""/>
       <Metric name={hood.fit.edge<0?'Past edge':'Edge margin'} value={hood.fit.count?Math.abs(hood.fit.edge):'—'} digits={3}/>
@@ -232,11 +234,12 @@ export function HardwareFit(){
   <div className="axleParams" ref={panel}>
     <h3>{yoke?'Chainstay yoke':'Dropout'} <span>· {end}</span></h3>
     {detected.label&&<div className="hfFields"><Button kind="subtle" disabled={pending} icon={Plus} onClick={useImported}>Use imported references</Button><small>Add draft {detected.label} at existing points. Preserves all coordinates and defined joints.</small></div>}
-    {yoke&&d.yokeModel?<small>Fitting the installed Sidewinder. To switch models, use Frame → Yokes.</small>
+    {yoke&&(d.yokeModel||doc.hardware.choices?.yoke?.startsWith('strato-'))?<small>Fitting the installed {d.yokeModel?'Sidewinder':'Strato yoke'}. To switch models, use Frame → Yokes.</small>
      :<Select aria="Hardware starting point" value={preset} set={presetLoad} options={yoke?[['','Use current dimensions'],['mtb','Strato MTB yoke'],['gravel','Strato Gravel yoke']]:[['','Use current dimensions'],['dso','Strato DSO-22 · both dropouts']]}/>}
     {preset&&<small>{yoke?'Replaces both yoke joints with draft plugs. Check the actual hardware.':'Resets all four dropout points to nominal locations and adds draft hoods. Keeps the current slot angle when available.'}</small>}
     <Segment label="Connection type" value={kind} onChange={newKind} options={yoke?controls.filter(k=>k[0]!=='hood'):controls}/>
     {yoke&&<Switch label="Yoke installed" value={g.yoke} set={yoke=>set({yoke})}/>}
+    {active&&yoke&&<YokeOffset design={d} id={id} set={f=>changeYoke({f})}/>}
     {active&&j&&<>
       <small>{j.kind==='plug'?'Tube slides over the plug. Measure from shoulder to tip.':'Tube slides into the socket. Measure from mouth to stop.'}</small>
       <Select label="Picked point" inline value={j.datum} options={[['cut','Finished tube end'],['part',j.kind==='plug'?'Plug shoulder':'Socket mouth']]} set={datum=>changeJoint({datum:datum as StayJoint['datum']})}/>
@@ -293,10 +296,9 @@ export function HardwareFit(){
      {yoke?<><Switch label="Lock yoke to BB" value={pose.fixed} disabled={pending||!row} set={b=>{if(row)update(lockYoke(d,id,row,b))}} sub={pose.fixed?'The yoke stays put as you move the chainstay on the dropout.':'The yoke follows the chainstay reference line.'}/>
        {pose.fixed&&numeric('Rearward pitch',pose.pitch,pitch=>update(pitchYoke(d,id,pitch)),-180,180,'°',.1)}
        {numeric('X · yoke length',yd.x,x=>changeYoke({x}),0,1000)}
-       {numeric('F · front to BB',yd.f,f=>changeYoke({f}),-1000,1000)}
        {numeric('Z · from center',yd.z,z=>changeYoke({z}),0,500)}
        {numeric(pose.fixed?'Rise from yoke axis':'Rise from stay axis',yd.y,y=>changeYoke({y}))}
-       <small>X + F = {mm(yd.length)} from the BB along the {pose.fixed?'fixed yoke':'stay'} axis. F is zero for a pre-mitered BB reference.</small>
+       <small>X is the yoke length before the BB offset. X + F = {mm(yd.length)} along the {pose.fixed?'fixed yoke':'stay'} axis. Z sets the sideways position.</small>
        <Switch label="Drive side only" value={g.yokeDs} disabled={d.yokeModel==='cobra-v19'&&g.yokeDs} set={yokeDs=>{set({yokeDs});if(yokeDs){focus({id:'cs',end:'B'});both(false)}}}/>
      </>:<>
        {numeric((cs?'Cx':'Sx')+' · forward',p.x,x=>changePoint(id,{...p,x}))}

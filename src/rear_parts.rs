@@ -214,10 +214,14 @@ fn yoke_patch(row: &Value, joints: &mut Vec<Value>, both: bool) -> Value {
     let single = row["single"] == true && !both;
     let mut g = json!({"yoke":true,"yokeDs":single,"yokeSplit":false});
     if row["length"].is_number() && row["width"].is_number() {
+        // Catalog X is independent of shell placement F. Initialize both only
+        // on selection. Opening a saved design never reapplies these defaults.
+        let offset = n(row, "bbOffset", 0.);
+        let run = n(row, "length", 0.) + offset;
         project::merge(
             &mut g,
-            &json!({"yokeLength":row["length"],"yokeWidth":row["width"],"yokeFixed":false,
-            "leftYokeFixed":false,"yokePitch":0,"leftYokePitch":0,"yokeOffset":0,"leftYokeOffset":0,"yokeRise":0}),
+            &json!({"yokeLength":run,"yokeWidth":row["width"],"yokeFixed":false,
+            "leftYokeFixed":false,"yokePitch":0,"leftYokePitch":0,"yokeOffset":offset,"leftYokeOffset":0,"yokeRise":0}),
         );
     }
     joints.push(joint(row, "cs", true));

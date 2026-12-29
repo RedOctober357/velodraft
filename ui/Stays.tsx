@@ -1,3 +1,4 @@
+import {YokeOffset} from './YokeOffset'
 import {fromDrawing} from './hardwareFit'
 import {roughLength} from './stockFit'
 import React,{useState,useRef,useEffect} from 'react'
@@ -45,7 +46,7 @@ function Joints(){
     <Button icon={Box} onClick={()=>{v.setEnd('B');v.setModal('hardwareFit')}}>Design yoke joint</Button>
     <Switch label="Chainstay yoke" value={g.yoke} set={yoke=>geo({yoke})}/>
     {g.yoke&&<><Switch label="Drive side only" value={g.yokeDs} disabled={v.doc.design.yokeModel==='cobra-v19'&&g.yokeDs} set={yokeDs=>geo({yokeDs})}/>
-     {yoke&&<><Num k={g.yokeSplit&&id==='csL'?'leftYokeLength':'yokeLength'} label="Length from BB" min={0}/>
+     {yoke&&<><YokeOffset design={v.doc.design} id={id} brief/><Num k={g.yokeSplit&&id==='csL'?'leftYokeLength':'yokeLength'} label="Length from BB" min={0}/>
      <Num k={g.yokeSplit&&id==='csL'?'leftYokeWidth':'yokeWidth'} label="Side offset" min={0}/>
      <Num k={g.yokeSplit&&id==='csL'?'leftYokeRise':'yokeRise'} label="Rise"/></>}
     </>}</>:<>

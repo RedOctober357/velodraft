@@ -268,6 +268,13 @@ async def run(exe, release_only=False):
                 assert (await call('get_design',group='hardware'))['hardware']['choices']['insert']=='DR4137/DR4027'
                 await call('patch_design',patch={'framePart':dict(slot='insert',id='DR4145/DR4146',keep='frame')})
                 assert (await call('get_design',group='g'))['g']['sliderTravel']==4
+                assert next(y for y in yokes if y['id']=='strato-mtb-t47')['bbOffset']==6.35
+                await call('patch_design',patch={'framePart':dict(slot='yoke',id='strato-mtb-t47')})
+                for offset in [6.35, 0, -2.5, 6.35]:
+                    await call('patch_design',patch={'g':{'yokeOffset':offset}})
+                    yoke_g=(await call('get_design',group='g'))['g']
+                    assert abs(yoke_g['yokeLength']-95.583-offset)<1e-6
+                    assert yoke_g['yokeOffset']==offset and yoke_g['yokeWidth']==48
                 await call('patch_design',patch={'framePart':dict(slot='yoke',id='cobra-v9',bothSides=True)})
                 joint_set=(await call('get_design',group='stayJoints'))['stayJoints']
                 ends=[j for j in joint_set if j['end']=='B']

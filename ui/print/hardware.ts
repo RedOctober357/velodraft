@@ -1,5 +1,5 @@
 import type {Pattern,StayFit,V} from '../types'
-import {pairedEnds} from '../hardwareFit'
+import {pairedEnds,yokeDims} from '../hardwareFit'
 import {installedPart,yokeCuts} from '../rearPartsData'
 import {shopName,shortName} from '../types'
 import {clamp,compact,fmt,pt,sub,rot,signed} from '../math'
@@ -83,7 +83,9 @@ export function jointSheet(ctx:PrintCtx,f:StayFit){
  const h=clamp(q.h-2*l-177,45,75)
  const yoke=b&&installedPart(ctx.doc,'yoke')
  const seat=yoke&&yokeCuts(ctx.doc,yoke).find(c=>c.id===id)
- const y=head(q,ctx,(b?'Yoke':'Dropout')+'   /   '+jointLabel(f)+(seat?'   /   '+seat.label:''),shopName(id)+'   /   '+(j.name||'Custom part')+'   /   End '+j.end+'   /   '+referenceName(f)+' reference',held?'HOLD   /   mm':'Square cut   /   mm')
+ const yd=yokeDims(g,id)
+ const placement=b?'   /   X + F = '+number(yd.length)+' mm along axis':''
+ const y=head(q,ctx,(b?'Yoke':'Dropout')+'   /   '+jointLabel(f)+(seat?'   /   '+seat.label:''),shopName(id)+'   /   '+(j.name||'Custom part')+'   /   End '+j.end+'   /   '+referenceName(f)+' reference'+placement,held?'HOLD   /   mm':'Square cut   /   mm')
  q.place(jointSection(f,w,h),l,y)
  const fields=[
     [plug?'Plug OD':'Socket bore',number(j.diameter||null),plug?'Plug length':'Socket depth',number(j.depth||null)],
@@ -110,10 +112,10 @@ export function jointSheet(ctx:PrintCtx,f:StayFit){
    coord('Body X / Y / out from hub',a,3)
  }else{
    const left=id==='csL'&&g.yokeSplit
-   const off=left?g.leftYokeOffset:g.yokeOffset
+   const off=yd.f
    const fixed=left?g.leftYokeFixed:g.yokeFixed,pitch=left?g.leftYokePitch:g.yokePitch
    q.text(colX,top+22.5,(fixed?'BB '+signed(pitch,2)+'°':'Stay')+' · X / F / rise / out',3.1,C.muted)
-   q.num(l+w-4,top+22.5,number((left?g.leftYokeLength:g.yokeLength)-off)+'  /  '+signed(off,3)+'  /  '+number(left?g.leftYokeRise:g.yokeRise)+'  /  '+number(Math.abs(f.reference.z)),3.2,C.ink,'end',w-60)
+   q.num(l+w-4,top+22.5,number(yd.x)+'  /  '+signed(off,3)+'  /  '+number(left?g.leftYokeRise:g.yokeRise)+'  /  '+number(Math.abs(f.reference.z)),3.2,C.ink,'end',w-60)
  }
  const text=held?[f.holds[0]||'Check the opposite end, stock position and profile before cutting.',f.holds[1]||'Do not use the stated overlap as a release to cut.','Recheck both sides in Stays → Joints → Hardware fit.']:[
     plug?'Slide the tube over the plug. The mark indicates the internal tip position.':'Insert the tube into the socket. The mouth should reach the mark.',

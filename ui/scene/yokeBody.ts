@@ -1,5 +1,5 @@
-import type {Scene,V} from '../types'
-import {installedPart} from '../rearPartsData'
+import type {Design,Scene,StayFit,V} from '../types'
+import {installedPart,type RearPart} from '../rearPartsData'
 import {sidewinderRows} from './sidewinder'
 import {pt,add,sub,mul,unit,xy,len,dot,mid,cos,sin,clamp,shade} from '../math'
 import {Shell,color,cross,reject} from './model'
@@ -55,10 +55,16 @@ function skin(shell:Shell,rows:Section[],tone:string,reverse:boolean,saddle=fals
 export function yokeArm(scene:Scene,left:boolean){
  const {doc,s}=scene,g=doc.design.g
  if(s.motion||!g.yoke||!s.p.bb||left&&g.yokeDs)return
- const part=installedPart(doc,'yoke'),id=left?'csL':'cs',sign=left?-1:1
+ const part=installedPart(doc,'yoke'),id=left?'csL':'cs'
  const fit=atJoint(s,id,'B'),end=fit?.stop||s.tubes[id]?.b
  if(!end)return
- const bb=s.p.bb,side=g.yokeDs,out=pt(0,0,sign)
+ return yokeShape(doc.design,part,left,s.p.bb,end,fit,!!s.tubes[id]?.form_ok)
+}
+
+// The hardware trial has a solved end point but no full scene. Generate its
+// outline from the same stations as the installed part, including the BB cut.
+export function yokeShape(d:Design,part:RearPart|undefined,left:boolean,bb:V,end:V,fit:StayFit|undefined,formed:boolean){
+ const g=d.g,id=left?'csL':'cs',sign=left?-1:1,side=g.yokeDs,out=pt(0,0,sign)
  if(part?.sidewinder&&fit?.spec.kind!=='socket'){
     const offset=left&&g.yokeSplit?g.leftYokeOffset:g.yokeOffset
     const rigid=sidewinderRows(part,bb,end,out,fit?.yokeAxis,count,offset||0,fit?.spec.bbMiterOd,fit?.spec.axis?fit.axis:undefined)
@@ -67,11 +73,11 @@ export function yokeArm(scene:Scene,left:boolean){
  }
  const measured=!!fit&&!!(fit.spec.depth||fit.spec.diameter||fit.spec.kind==='socket')
  const shoulder=measured?backing(fit):end
- const r=doc.design.tubes.bb.h/2
+ const r=d.tubes.bb.h/2
  const length=len(xy(sub(shoulder,bb)))
  if(length<r+5||Math.abs(shoulder.z)<2)return
  const axis=unit(xy(sub(shoulder,bb))),up=pt(axis.y,-axis.x)
- const reach=length-r,span=sign*shoulder.z,od=part?.tube||fit?.tubeOd||doc.design.tubes.cs.h2
+ const reach=length-r,span=sign*shoulder.z,od=part?.tube||fit?.tubeOd||d.tubes.cs.h2
  const R=clamp(measured?shoulderRadius(fit):od/2,3,25)
  const code=part?.id||'custom',strato=code.startsWith('strato-'),gravel=code.includes('gravel')
  const plate=code.startsWith('jbypm'),printed=code==='jb38'||code==='jb47'
@@ -124,7 +130,7 @@ export function yokeArm(scene:Scene,left:boolean){
  }
  // Use the solver's part axis at the shoulder. With no measured axis this
  // follows the stay's end tangent, including the second bend and any rise.
- const shoulderAxis=fit&&len(fit.axis)>.99&&(measured||s.tubes[id]?.form_ok)?unit(fit.axis):axis
+ const shoulderAxis=fit&&len(fit.axis)>.99&&(measured||formed)?unit(fit.axis):axis
  const normal=reject(up,shoulderAxis)
  const endUp=unit(len(normal)>.01?normal:reject(out,shoulderAxis))
  const lateral=mul(unit(cross(shoulderAxis,endUp)),-sign)

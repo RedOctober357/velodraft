@@ -16,7 +16,7 @@ const plain=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036
 const aliases:Record<string,string>={
  rideSettings:'setup configure configurations frame lock unlocked different mullet mx fork sag copy wheels compare overlay',
  frameHardware:'dropout dropouts slider insert sliders geared udh conventional dso strato paragon plug hood socket parts',
- frameYoke:'yokes strato cobra bike fab supply plug socket parts',
+ frameYoke:'yokes strato cobra bike fab supply plug socket parts bb offset bottom bracket yoke offset f t47 shoulder position',
  floor:'full screen tube rotation animation flip 3d shop card qr code phone setup measurement logs actual bender bend order bridgeport',
  phoneCards:'qr sheet scan mobile copy link phone read log measurement actual older changed stale',
  stemFit:'stem high rise hi rise hi-rise high-rise in route inroute aero road gravel 31.8 cockpit stack reach enve oneup generic',

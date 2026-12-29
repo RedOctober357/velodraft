@@ -11,12 +11,12 @@ function Plan({scene}:{scene:Scene}){
  const {g,tubes,stayJoints}=scene.doc.design,r=tubes.bb.h/2
  const ids=g.yokeDs?['cs']:['cs','csL']
  const anchors=ids.map(id=>({...yokeDims(g,id),id,side:id==='cs'?1:-1,j:stayJoints?.find(j=>j.end==='B'&&j.id===id)}))
- const w=Math.max(136,...anchors.map(a=>a.x+28))+r+6,h=Math.max(...anchors.map(a=>a.z+20),g.bbWidth/2+15)
+ const w=Math.max(136,...anchors.map(a=>a.length+28))+r+6,h=Math.max(...anchors.map(a=>a.z+20),g.bbWidth/2+15)
  return <svg viewBox={[-w+r+6,-h,w,h*2].join(' ')} height="114" width="100%" fill="none" stroke={dark} strokeWidth="1.3" strokeLinejoin="round">
     <rect x={-r} y={-g.bbWidth/2} width={2*r} height={g.bbWidth} rx={1.5} fill={steel}/>
     <path d={'M0 '+(-g.bbWidth/2-7)+'V'+(g.bbWidth/2+7)+' M'+(-w+r+8)+' 0H'+(r+4)} strokeDasharray="6 2 1 2" stroke="#8497b3"/>
     {anchors.map(a=>{
-        const x=-a.x,z=a.z,w=(a.j?.diameter||16)/2,d=a.j?.depth||7
+        const x=-a.length,z=a.z,w=(a.j?.diameter||16)/2,d=a.j?.depth||7
         const b=g.bbWidth*.35
         return <g key={a.id} transform={'scale(1 '+a.side+')'}>
          <path d={'M'+(-r)+' '+(b-8)+' C'+(x*.68)+' '+(b-6)+' '+(x*.62)+' '+(z-w-2)+' '+x+' '+(z-w-2)+'v'+(w*2+4)+' C'+(x*.56)+' '+(z+w+2)+' '+(x*.53)+' '+(b+12)+' '+(-r)+' '+(b+8)+'Z'} fill={steel}/>

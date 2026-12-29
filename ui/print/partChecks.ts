@@ -7,7 +7,7 @@ import {Sheet,C,type PrintCtx} from './draft'
 import {installedPart,hardwareLabel} from '../rearPartsData'
 import {tile} from './tile'
 import {printedYoke} from './yoke'
-import {arcWord,depthText,landingText} from '../hardwareFit'
+import {arcWord,depthText,landingText,yokeDims} from '../hardwareFit'
 
 type Connection={id:string,h?:HoodReport,f?:StayFit,issue?:boolean}
 type Stroke={ps:V[],width:number,color:string,dash:number[]}
@@ -190,7 +190,7 @@ function label(ctx:PrintCtx,part:Connection,yoke:boolean){
 
 function check(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean){
  const g=ctx.doc.design.g
- const arm=yoke&&parts.some(p=>p.f?.yokeAxis)?printedYoke(ctx,left):undefined
+ const arm=yoke&&(!ctx.doc.design.yokeModel||parts.some(p=>p.f?.yokeAxis))?printedYoke(ctx,left):undefined
  const side=drawing(ctx,parts,yoke,left,false,arm),plan=drawing(ctx,parts,yoke,left,true,arm)
  const panel=Math.max(147,Math.max(side.xs,plan.xs)+10)
  const w=panel+9
@@ -226,7 +226,8 @@ function check(ctx:PrintCtx,parts:Connection[],yoke:boolean,left:boolean){
     y+=19
  }
  const miter=arm?.fit?.spec.bbMiterOd??arm?.part?.shellOD
- const seat=arm?(miter?(arm.fit?.spec.bbMiterOd?'Measured':'Stock')+' cut Ø'+compact(miter,2):'Uncut blank')+'   /   BB Ø'+compact(ctx.doc.design.tubes.bb.h,2)+'.':'Check the BB center and shell OD.'
+ const dim=yokeDims(g,left?'csL':'cs')
+ const seat=arm?.part?.id.startsWith('strato-')?'BB Ø'+compact(ctx.doc.design.tubes.bb.h,2)+'   /   F '+(dim.f>0?'+':'')+compact(dim.f,3)+'   /   X + F '+compact(dim.length,3)+' mm.':arm?(miter?(arm.fit?.spec.bbMiterOd?'Measured':'Stock')+' cut Ø'+compact(miter,2):'Uncut blank')+'   /   BB Ø'+compact(ctx.doc.design.tubes.bb.h,2)+'.':'Check the BB center and shell OD.'
  const detail=yoke?seat:g.sliderModel==='fixed'?'Check the fixed axle and hub face.':hardwareLabel(ctx.doc)+' · '+compact(g.sliderPosition,2)+' / '+compact(g.sliderTravel,2)+' mm · '+compact(g.sliderOffset||0,2)+' mm stop offset.'
  q.text(0,y+5.4,detail+'   Check both scales, both hands and the actual part.',2.8,C.ink,'bold','start',panel)
  const clash=parts.some(p=>p.f?.pair?.point)

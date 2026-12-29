@@ -354,6 +354,15 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
             base["g"]["stemStack"]=json!(0.);
         }
         copy_known(&mut base["g"],v,&doc["design"]["g"])?;
+        // A sparse F edit translates the shoulder, retaining X. A complete
+        // snapshot or explicit run already includes the offset exactly once.
+        let current=&doc["design"]["g"];
+        for (f,run) in [("yokeOffset","yokeLength"),("leftYokeOffset","leftYokeLength")]{
+            if let Some(offset)=v[f].as_f64() && v.get(run).is_none() && v[f]!=current[f]{
+                let x=current[run].as_f64().unwrap_or_default()-current[f].as_f64().unwrap_or_default();
+                base["g"][run]=json!(x+offset);
+            }
+        }
     }
     {
         let original=&doc["design"]["g"];

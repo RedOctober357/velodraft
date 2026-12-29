@@ -58,7 +58,7 @@ export function searchPages(v:Studio){
  add('tubes','Tubes','Frame','Tube profiles, wall and butting','tubing tube set profiles butts butting taper material thickness',()=>panel('Tubes'),'tubes')
  add('dropouts','Dropouts','Frame',moving?'Axle and hanger settings':'Body, insert pair and stay fit',
    'dropout drop out rear axle hanger hub spacing boost udh thru axle'+(moving?'':' slider sliding insert inserts pair body slotted paragon pmw dso '+dropoutNames),()=>panel('Dropouts'),'frameHardware')
- if(!moving)add('yokes','Yokes','Frame','Chainstay yoke and fit','yoke chainstay chain stay wishbone bfs '+yokeNames,()=>panel('Yokes'),'frameYoke')
+ if(!moving)add('yokes','Yokes','Frame','Chainstay yoke and fit','yoke offset bb offset bottom bracket shoulder location position f chainstay chain stay wishbone bfs '+yokeNames,()=>panel('Yokes'),'frameYoke')
  add('wheels','Wheels','Design','Rims, tires and hubs','wheel tire tyre rim erd bead seat diameter spokes 32 inch wheelset mullet',()=>panel('Wheels'),'wheels')
  add('components','Components','Design','Choose a component group','parts part',()=>panel('Parts'))
  add('paint-masks','Paint & masking','Design','Place bands, splits and fades on frame tubes','paint finish mask stripe paint break fade tube masking color break',()=>{panel('Finish');v.setSub('finish-layer')})
@@ -136,6 +136,8 @@ export function pageMatches(pages:Destination[],query:string){
  const q=terms.join(' ')
  const rank=(p:Destination)=>{
    const title=normalizeSearch(p.title),path=normalizeSearch(p.label)
+   // The shell wins a generic BB lookup. An offset query can go to Yokes.
+   if(p.key==='page-tube-bb'&&(q==='bb'||q==='bottom bracket'))return 120
    if(title===q)return 120
    if(title===q+'s'||title+'s'===q)return 110
    if(path===q)return 105

@@ -1,6 +1,6 @@
 import type {Design,Doc,G,Hood,HoodReport,Issue,Patch,StayAxis,StayFit,StayJoint,V} from './types'
 import {pt,off,rot,sub,angle,clamp,delta,xy,rad,len,vec,perp,dot,mul,compact} from './math'
-import {builtin,nameOf} from './rearPartsData'
+import {builtin,nameOf,installedPart} from './rearPartsData'
 export type End='A'|'B'
 export type Interface='point'|'hood'|'plug'|'socket'
 export type Landing={angle:number,out:number,back:number,point:V}
@@ -139,13 +139,20 @@ export function dsoPair(d:Design){
  return {...d,g,hoods:fitKeys.map(k=>hoodSeed(g,k)),stayJoints:d.stayJoints?.filter(j=>j.end==='B')}
 }
 export function stratoYoke(doc:Doc,d:Design,mtb:boolean){
- const g={...d.g,yoke:true,yokeDs:false,yokeSplit:false,yokeFixed:false,leftYokeFixed:false,yokePitch:0,leftYokePitch:0,yokeLength:mtb?95.583:107.88,yokeOffset:0,yokeRise:0,yokeWidth:mtb?48:41,leftYokeOffset:0}
+ const current=installedPart(doc,'yoke')
+ const shell=current?.id.startsWith('strato-')&&current.shell?current.shell:d.g.bbStandard
+ const row=builtin.yoke.find(p=>p.id==='strato-'+(mtb?'mtb':'gravel')+'-'+(shell.includes('T47')?'t47':'bsa'))!
+ const f=row.bbOffset??0
+ const g={...d.g,yoke:true,yokeDs:false,yokeSplit:false,yokeFixed:false,leftYokeFixed:false,yokePitch:0,leftYokePitch:0,yokeLength:row.length!+f,yokeOffset:f,yokeRise:0,yokeWidth:row.width!,leftYokeOffset:0}
  const j={...interfaceSeed(doc,'cs','B','plug'),name:mtb?'Strato MTB':'Strato Gravel',datum:'part' as const}
  return setHardware({...d,g},'cs','B',true,j)
 }
 export function changeSet(before:Design,after:Design):Patch{
  const fields=Object.keys(after.g) as (keyof G)[]
  const g=Object.fromEntries(fields.filter(k=>after.g[k]!==before.g[k]).map(k=>[k,after.g[k]]))
+ // When X and F change by opposite amounts, send the unchanged total too.
+ if('yokeOffset' in g)g.yokeLength=after.g.yokeLength
+ if('leftYokeOffset' in g)g.leftYokeLength=after.g.leftYokeLength
  return {g,hoods:after.hoods||[],stayJoints:after.stayJoints||[]}
 }
 export function landingGoal(h:HoodView,theta:number){

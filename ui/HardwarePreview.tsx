@@ -16,7 +16,7 @@ import {yokeArm,yokeMesh,type YokeArm} from './scene/yokeBody'
 import {shopView,shopYoke,type Drawing} from './scene/shopViews'
 import {allowsInserts,yokeCuts,nameOf,findPair,fittingOf,fittingLabel,type RearPart,type Slot} from './rearPartsData'
 import {placedModels} from './partModels'
-import {bodyPoint} from './hardwareFit'
+import {bodyPoint,yokeDims} from './hardwareFit'
 import './hardwarePreview.css'
 
 type Props={scene:Scene,item:RearPart,slot:Slot}
@@ -32,6 +32,12 @@ function Inspect({scene,item,slot,close}:Props&{close:()=>void}){
  const bbAvailable=yoke&&scene.doc.design.g.bbPresent&&!!scene.s.tubes.bb
  const bbVisible=bbAvailable&&withBB,od=scene.doc.design.tubes.bb.h
  const seats=yokeCuts(scene.doc,item)
+ const strato=yoke&&item.id.startsWith('strato-')
+ const g=scene.doc.design.g
+ const position=strato?(!g.yokeDs&&g.yokeSplit?['cs','csL']:['cs']).map(id=>{
+   const {f,length}=yokeDims(g,id)
+   return (!g.yokeDs&&g.yokeSplit?id==='cs'?'D · ':'L · ':'')+'F '+(f>0?'+':'')+compact(f,3)+' mm · X + F '+compact(length,3)+' mm'
+ }).join(' / '):''
  const mismatch=seats.some(c=>c.mismatch),blank=seats.some(c=>!c.od)
  const miter=seats.length===2&&seats[0].label!==seats[1].label?'Drive · '+seats[0].label+' / Left · '+seats[1].label:seats[0]?.label||''
  const seat=miter+(item.rise?' · '+compact(Math.abs(item.rise),2)+' mm down':'')
@@ -107,8 +113,8 @@ function Inspect({scene,item,slot,close}:Props&{close:()=>void}){
      <div className="brStage">
        <Viewer camera={camera} parts={parts} orientation={[slot,item.id,left,pose,fitted,stays,alone,bbVisible].join('/')} label="Hardware model"/>
        <div className="brTag">{tag}</div>
-       {(stays||miter)&&<div className="brHint" data-warning={mismatch||blank||!!misaligned||stays&&(invalid||prompt.startsWith('Unresolved')||patterns?.some(limitedContour))}>
-          {miter?[seat,bbVisible?'BB Ø'+compact(od,2)+' mm':'',stays&&invalid?prompt:''].filter(Boolean).join(' · '):prompt}
+       {(stays||miter||position)&&<div className="brHint" data-warning={mismatch||blank||!!misaligned||stays&&(invalid||prompt.startsWith('Unresolved')||patterns?.some(limitedContour))}>
+          {miter||position?[seat||position,bbVisible?'BB Ø'+compact(od,2)+' mm':'',stays&&invalid?prompt:''].filter(Boolean).join(' · '):prompt}
        </div>}
      </div>
      <footer><div><strong>{alone?(left?'Non-drive insert · brake side':'Drive insert · chain side'):replaced?'A placed model overrides the preset on the bike.':item.kind==='reference'?'Local side profile · depth is illustrative':missingPlug?'Shoulder only · measure the plug diameter and depth':misaligned?'Stay to plug mismatch · '+misaligned:miter?modifiedAxis?'Measured plug axis · check each side in Hardware fit':'Plug square to BB spindle · 0° splay':'Illustrated model'}</strong>
