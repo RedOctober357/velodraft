@@ -82,3 +82,25 @@ fn route_motion_fields_are_optional_and_round_trip(){
     let reset=update(&saved,&json!({"cables":{"frontBrake":null}})).unwrap();
     assert_eq!(reset["version"],doc["version"]);
 }
+
+#[test]
+fn removing_the_last_non_drive_pin_recomputes_the_version_after_motion_edits() {
+    let bike = new_bike(&json!({"bike":"trail","layout":"horst"})).unwrap();
+    let routed = update(
+        &bike,
+        &json!({"cables":{"brake":{"manual":true,"pins":[{"target":"ABL","at":0.7}]}}}),
+    )
+    .unwrap();
+    assert_eq!(routed["version"], 7);
+    let extended = update(&routed, &json!({"cables":{"frontBrake":{"available":820}}})).unwrap();
+    assert_eq!(extended["version"], 15);
+    let old = update(&extended, &json!({"cables":{"frontBrake":null}})).unwrap();
+    assert_eq!(old, routed);
+    let empty = update(&old, &json!({"cables":{"brake":null}})).unwrap();
+    assert_eq!(empty, bike);
+
+    // Only an explicit edit may remove the final versioned feature.
+    let mut incomplete = bike;
+    incomplete["version"] = json!(7);
+    assert!(normalize(incomplete).is_err());
+}
