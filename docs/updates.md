@@ -18,9 +18,9 @@ Velodraft checks GitHub in the background each time you open the editor. A **Vel
 
 Review the new version, your installed version, the download size and **What’s new**. **GitHub releases** opens the full notes. Choose **Later** or press **Esc** to dismiss the pop-up until your next launch. To get back to it sooner, open **Settings → App updates**. **Download & verify** starts the download. **Install & restart** is a separate choice.
 
-![Preview of the 1.3.2 update prompt with Later and Download & verify buttons](images/update-prompt.png)
+![Preview of the 1.4.0 update prompt with Later and Download & verify buttons](images/update-prompt.png)
 
-*Preview of the 1.3.2 offer for a builder running 1.3.1. The download begins only when you choose Download & verify.*
+*Preview of the 1.4.0 offer for a builder running 1.3.2. The download begins only when you choose Download & verify.*
 
 To turn automatic checks off, open **Settings → App updates** and switch off **Check for updates at startup**. You can still check manually or install from a signed ZIP. If you use RC22 or RC23, check once manually to get the current stable release.
 
@@ -35,6 +35,14 @@ To turn automatic checks off, open **Settings → App updates** and switch off *
 ![App updates showing the installed version and choices](images/updates.png)
 
 **Later** keeps a verified package available during this session. **Discard download** removes the staged package. Closing Velodraft before installation leaves your current version in place. Startup checks only fetch release details. You decide when to download and when to install.
+
+## Updating to 1.4.0
+
+From 1.3.2, save any open project and finish or cancel unsent edits. Use the startup offer or **Settings → App updates**. Choose **Download & verify**, then **Install & restart**. Confirm **v1.4.0** beside Feedback. Restart an AI client that has kept its old server running and check the server version.
+
+Existing projects open with the same geometry. Bags use Packed mode and no added contents until you enter weights. New cable depth, lower-leg tracking, length allowances, stored loadouts, contents, mirrored straps or an attachment gap can require **drawing format 15**. Before sharing with someone on an older app, keep a copy of the original and ask them to update. Paint masks, size rules and tandem layout also need the new editor for full display. [Compatibility checks](reviews/compatibility-14.md).
+
+Local saved measurement sets stay with this PC. Reopen the matching saved file with the same frame revision, dimensions and fixture. Check both ends of any changed tube before regenerating a packet. Previously issued packets keep their original data.
 
 ## Updating from 1.3.1 to 1.3.2
 

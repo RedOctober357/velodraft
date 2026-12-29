@@ -88,7 +88,7 @@ function Readout({plan:p,units:u,target}:{plan:BagPlan,units:Unit,target:number}
  return <div className="bagReadout">
    <div><span>{roll?'Span × diameter':drawnBag(q)?'Panel span × height':'Fitted length × depth'}</span><strong>{size}</strong></div>
    <div><span>{pair?'Pair volume':'Envelope volume'}</span><strong>{volume(p.liters)} L</strong></div>
-   <div><span>{q.grams?(pair?'Pair weight':'Finished weight'):(pair?'Fabric · pair':'Fabric estimate')}</span><strong>{grams?compact(grams,1)+' g':'—'}</strong></div>
+   <div><span>{q.grams?(q.contentsGrams?(pair?'Empty pair':'Empty weight'):pair?'Pair weight':'Finished weight'):(pair?'Fabric · pair':'Fabric estimate')}</span><strong>{grams?compact(grams,1)+' g':'—'}</strong></div>
    <div><span>Nearest clearance</span>
      <strong className={p.gap!=null&&p.gap<Math.max(.01,target)?'bagTight':''}>
        {p.gap==null?'—':(p.gap<.01?'Contact':fmtU(p.gap,u,digits)+' '+u)+' · '+p.nearest}
@@ -293,11 +293,10 @@ function Layout({refresh}:{refresh:()=>void}){
    const ok=await v.tryPatch({bags:rows,...(changedMounts?{mounts}:{})},true,base.doc,
        Object.keys(assets).length||base.doc.drawing.bagAssets?{bagAssets:local}:undefined)
    if(!ok){saveNow(false);return}
-   if(active&&rows.length>(base.s.bags?.length??0)){
+   if(active&&base.doc.design.loadout!=='bike'&&rows.length>(base.s.bags?.length??0)){
       v.layers({bags:true,frame:true})
       if(v.view!=='spatial'){v.setModel('bike');v.setView('side')}
    }
-   if(changedMounts)v.layers({extras:true})
    leave()
  }
  useEffect(()=>{
@@ -343,16 +342,18 @@ function Layout({refresh}:{refresh:()=>void}){
  const enabled=scene.s.bags.filter(p=>p.spec.enabled&&p.outline.length)
  const total=enabled.reduce((a,p)=>a+p.liters,0)
  const weight=enabled.reduce((a,p)=>a+mass(p),0)
- const totals=ready&&enabled.length?volume(total)+' L'+(weight?' · '+Math.round(weight)+' g'+(enabled.some(p=>!mass(p))?' known':''):''):''
+ const payload=enabled.reduce((a,p)=>a+(p.spec.contentsGrams??0)*bagCount(p.spec),0)
+ const totals=ready&&enabled.length?volume(total)+' L'+(weight?' · '+Math.round(weight)+' g'+(enabled.some(p=>!mass(p))?' known':''):'')+(payload?' + '+Math.round(payload)+' g packed':''):''
  const cargo=()=>{v.inspect('Parts');v.setTopic('Cargo')}
  return <section className="bagDialog" ref={page} aria-label="Frame Bags" tabIndex={-1} inert={saving||!!queued} aria-busy={saving||!!queued}>
    <header className="bagPageHead">
      <h2>Frame Bags</h2>
      <LengthUnits/>
-     <span className="bagTotals" title="Total envelope volume and estimated or entered weight">{totals}</span>
+     <span className="bagTotals" title="Total envelope volume, empty bag mass and additional packed contents">{totals}</span>
      <div className="grow"/>
      <button type="button" className="textlink" aria-label="Bottles & cargo bosses" onClick={()=>v.leaveFor(cargo)}>Bottles &amp; cargo bosses <ArrowRight size={14}/></button>
-     <Switch label="Show bags" value={v.layer.bags!==false} set={bags=>v.layers({bags})}/>
+     {v.doc.design.loadout==='bike'?<button className="textlink" onClick={()=>v.leaveFor(cargo)}>Bike only</button>:
+      <Switch label="Show bags" value={v.layer.bags!==false} set={bags=>v.layers({bags})}/>}
    </header>
    <div className="bagChoices" role="group" aria-label="Add a bag">
       <b>Draw</b>

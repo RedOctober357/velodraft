@@ -42,19 +42,21 @@ function Azimuth({q,x,y,scale}:{q:Mount,x:number,y:number,scale:number}){
  </g>
 }
 
-export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=false,cargo=true,ink=false}:{plan:MountPlan,ink?:boolean,index?:number,edit?:boolean,active?:boolean,conflict?:boolean,cargo?:boolean}){
+type Pull=Pick<ReturnType<typeof import('./Removal').useRemoval>,'point'|'travel'|'selected'|'touch'|'tight'>
+export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=false,fittings=true,cargo=true,ink=false,pull}:{fittings?:boolean,pull?:Pull,plan:MountPlan,ink?:boolean,index?:number,edit?:boolean,active?:boolean,conflict?:boolean,cargo?:boolean}){
  const q=p.spec,e=p.envelope
- const tone=edit?conflict?'#CF581F':active?'#1266F3':'#607991':'#536D80'
+ const motion=!!pull?.selected,slide=motion?pull.travel:q.extract,shift=motion?pull.point:0
+ const tone=motion?pull.touch?'#c1441b':pull.tight?'#b1790c':'#107568':edit?conflict?'#CF581F':active?'#1266F3':'#607991':'#536D80'
  const dark=edit?tone:'#33465c'
  const {body,cap,straps,bodyColor}=loadProfile(q)
  const form=(stations:number[][])=>linePath([...stations.map(([x,r])=>pt(x*q.length,r*q.width*.5)),...stations.slice().reverse().map(([x,r])=>pt(x*q.length,-r*q.width*.5))],true)
  const a=q.width*.5,l=q.length
  const {isPump,brad,center,span,railStart,railEnd}=apparatus(q)
  const marks=edit?(p.proposed??p.marks):p.marks
- return <g opacity={q.enabled?1:.38} data-row={index+1}>
-   {marks.map((b,j)=>{
+ return <g opacity={q.enabled?1:.38} data-row={fittings&&marks.length?index+1:undefined}>
+   {fittings&&marks.map((b,j)=>{
       if(bladeMount(q.tube))return <BladeBoss key={j} b={b} q={q} ink={ink} dark={dark} edit={edit} active={active}/>
-      const depth=cargo&&e?Math.max(q.lift,q.height):q.height
+      const depth=q.height
       if(ink){
         const half=mul(b.axis,q.diameter/2),step=mul(b.normal,depth)
         const l=sub(b.skin,half),r=add(b.skin,half)
@@ -66,30 +68,40 @@ export function MountDrawing({plan:p,index=0,edit=false,active=true,conflict=fal
         <circle r={1.6} cx={b.skin.x} cy={b.skin.y} fill="white"/></>}
       </g>
    })}
-   {e&&cargo&&<g data-bottle={index+1} transform={`translate(${e.start.x} ${e.start.y}) rotate(${angle(e.axis)}) scale(1 ${e.axis.x*e.normal.y-e.axis.y*e.normal.x>0?1:-1})`}>
-      {edit&&<rect x="0" y={-e.width/2} width={q.length+q.extract} height={e.width} rx="1" fill={tone} fillOpacity={.04} stroke={tone} strokeWidth={1.5} strokeDasharray="6 3"/>}
+   {e&&cargo&&<g data-bottle={index+1}>
+      {marks.map((b,j)=>{
+        const start=add(b.skin,mul(b.normal,q.height)),stop=add(b.skin,mul(b.normal,q.lift+2))
+        return <line key={j} x1={start.x} y1={start.y} x2={stop.x} y2={stop.y} stroke={dark} strokeWidth={q.diameter*.74} strokeDasharray={q.mockup?'2 2':undefined} opacity={q.mockup?.55:1}/>
+      })}
+      <g transform={`translate(${e.start.x} ${e.start.y}) rotate(${angle(e.axis)}) scale(1 ${e.axis.x*e.normal.y-e.axis.y*e.normal.x>0?1:-1})`}>
+      {edit&&<rect x="0" y={-e.width/2} width={q.length+slide} height={e.width} rx="1" fill={tone} fillOpacity={.04} stroke={tone} strokeWidth={1.5} strokeDasharray="6 3"/>}
       {!!q.rail&&<rect x={railStart} width={railEnd-railStart} y={-a-q.lift-6+q.height} height={6} rx={2} fill={ink?'white':dark} stroke={tone}/>}
-      <path d={form(body)} fill={ink||edit?'#fff':bodyColor} stroke={tone} strokeWidth={1.45} strokeLinejoin="round"/>
+      {motion&&<path d={form(body)} fill="none" stroke="#6b7d92" strokeDasharray="3 4" opacity=".65"/>}
+      <g transform={'translate('+shift+' 0)'} data-pull={motion?shift:undefined}>
+      <path d={form(body)} fill={motion&&pull.touch?'#ffe2d9':ink||edit?'#fff':bodyColor} stroke={tone} strokeWidth={1.45} strokeLinejoin="round"/>
       {!ink&&<path d={form(body)} fill={tone} opacity=".08"/>}
       <path d={form(cap)} fill={ink?'white':dark} stroke={tone} strokeWidth="1" strokeLinejoin="round"/>
       {!straps.length&&<path d={`M${l*.1} ${a*.67}h${l*.41}`} stroke="#fff" strokeWidth={a*.095} opacity=".5" strokeLinecap="round"/>}
+      </g>
       {straps.map(([x,w],key)=><rect key={key} x={x} y={-a-1} width={w} height={2*a+2} fill={ink?'white':dark} stroke={tone} rx={1.5}/>)}
       {brad||isPump?<rect x={center-span/2} y={-a-q.lift+q.height} width={span} height={Math.max(2,q.lift-q.height)} rx={2} fill={ink?'white':dark} stroke={tone}/>:
       <path d={`M0 ${a*.16} V${-a} H${Math.max(l*.63,q.base+(q.count-1)*q.pitch)}`+(straps.length?'':` M${l*.08} ${-a} C${l*.27} ${-a} ${l*.31} ${a*.85} ${l*.56} ${a*.92} l${l*.065} ${-a*.1}`)} stroke={dark} strokeWidth={edit?3:4} fill="none" strokeLinejoin="round" strokeLinecap="round"/>}
-      {edit&&q.extract>1&&<path d={`M${q.length} 0h${q.extract}l-6 -4m6 4l-6 4`} stroke={tone} strokeWidth={1.9} fill="none"/>}
+      {edit&&slide>1&&!motion&&<path d={`M${q.length} 0h${q.extract}l-6 -4m6 4l-6 4`} stroke={tone} strokeWidth={1.9} fill="none"/>}
+      </g>
    </g>}
  </g>
 }
 
-export function MountFrame({scene,selected,pick,move,close}:{scene:Scene,selected:number,pick:(i:number)=>void,move:(i:number,offset:number)=>void,close:boolean}){
+export function MountFrame({scene,selected,pick,move,close,pull}:{pull?:Pull,scene:Scene,selected:number,pick:(i:number)=>void,move:(i:number,offset:number)=>void,close:boolean}){
  const {s,doc}=scene,{p,m,tubes,mounts}=s,g=doc.design.g
  const view=mounts[selected],id=view?.spec.tube
+ const spanOf=(r:MountPlan)=>r===view&&pull?.selected?pull.travel:r.spec.extract
  const blade=!!id&&bladeMount(id)&&!!tubes[id]
  const hand=blade&&id==='fbL'?-1:1
  const list=(blade?[id,id==='fb'?'fc':'fcL','fs']:['st','dt','tt','ht','brace',...(doc.design.extraTubes??[]).map(t=>t.id)]).filter(id=>tubes[id]&&(id!=='dt'||g.downPresent)&&(id!=='tt'||g.topPresent))
  const vertices=list.flatMap(id=>[tubes[id].a,tubes[id].b])
- const points=mounts.flatMap((r,i)=>r.envelope&&(r.spec.enabled||i===selected)?[r.envelope.start,add(r.envelope.end,mul(r.envelope.axis,r.spec.extract))]:[])
- const focus=view?[...(view.proposed??view.marks).map(b=>b.skin),...view.envelope?[view.envelope.start,add(view.envelope.end,mul(view.envelope.axis,view.spec.extract))]:[]]:[]
+ const points=mounts.flatMap((r,i)=>r.envelope&&(r.spec.enabled||i===selected)?[r.envelope.start,add(r.envelope.end,mul(r.envelope.axis,spanOf(r)))]:[])
+ const focus=view?[...(view.proposed??view.marks).map(b=>b.skin),...view.envelope?[view.envelope.start,add(view.envelope.end,mul(view.envelope.axis,spanOf(view)))]:[]]:[]
  const ext=close&&focus.length?focus:blade?[p.front,p.crown,...tubes[id].outlines]:[...vertices,...points]
  const minX=Math.min(...ext.map(v=>v.x))-70,maxX=Math.max(...ext.map(v=>v.x))+70
  const minY=Math.min(...ext.map(v=>v.y))-70,maxY=Math.max(...ext.map(v=>v.y))+70
@@ -97,11 +109,12 @@ export function MountFrame({scene,selected,pick,move,close}:{scene:Scene,selecte
  const span=Math.max(w,h*1.7,close?485:200),midX=(minX+maxX)/2
  const project=(v:V)=>pt(midX+hand*(v.x-midX),-v.y)
  const visible=(r:MountPlan,i:number)=>(r.spec.enabled||i===selected)&&(blade?r.spec.tube===id:!bladeMount(r.spec.tube))
- const top=g.forkType==='suspension'?off(p.front,-cos(g.headAngle)*(g.travel-g.sag),sin(g.headAngle)*(g.travel-g.sag)):p.front
+ const compression=g.travel-(doc.design.linkage?0:g.sag)
+ const top=g.forkType==='suspension'?off(p.front,-cos(g.headAngle)*compression,sin(g.headAngle)*compression):p.front
  const tags=mounts.map((r,i)=>{
    const first=(r.proposed??r.marks)[0]
    if(!first||!visible(r,i))return null
-   const at=project(blade?off(first.skin,span*.044,span*.019):r.envelope?mid(r.envelope.start,r.envelope.end,.34):add(first.skin,mul(first.normal,32)))
+   const at=project(blade?off(first.skin,span*.044,span*.019):r.envelope?add(mid(r.envelope.start,r.envelope.end,.34),mul(r.envelope.axis,i===selected&&pull?.selected?pull.point:0)):add(first.skin,mul(first.normal,32)))
    return {at,i,k:mountRisk(r,s,g.minGap)?'#C04A12':i===selected?'#1266F3':'#487197'}
  })
  const post=add(p.stTop,mul(unit(sub(p.post,p.stTop)),-Math.max(0,m.postInsertion+g.postAllowance)))
@@ -145,7 +158,7 @@ export function MountFrame({scene,selected,pick,move,close}:{scene:Scene,selecte
      <line x1={p.stTop.x} y1={p.stTop.y} x2={post.x} y2={post.y} stroke={m.postMargin<0?'#D8632A':'#557793'} strokeWidth={Math.max(3,g.postDia-4)} opacity=".65"/>
      <g opacity=".48" pointerEvents="none"><BagArtwork scene={scene} ink={false}/></g>
    </>}
-   {mounts.map((r,i)=>visible(r,i)&&<g key={i} onPointerDown={ev=>start(ev,i)} style={{cursor:'grab'}}><MountDrawing plan={r} index={i} edit active={i===selected} conflict={mountRisk(r,s,g.minGap)}/></g>)}
+   {mounts.map((r,i)=>visible(r,i)&&<g key={i} onPointerDown={ev=>start(ev,i)} style={{cursor:'grab'}}><MountDrawing plan={r} index={i} pull={i===selected?pull:undefined} edit active={i===selected} conflict={mountRisk(r,s,g.minGap)}/></g>)}
   </g>
   {blade&&<>
     {!close&&[tubes[id].a,tubes[id].b].map((v,j)=>{

@@ -33,7 +33,8 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
  if(!s.motion)cadOptions.push(['stay','Stay projections'],['reliefs','Stay reliefs'],['rear','Installed pair · top'],['section','Rear cross section'])
  cadOptions.push(['bands','Cable fitting bands'],['pattern','Notch contours'],['sleeve','Full-length tube wrap'])
  const localDropout=installedPart(doc,'dropout')
- const [art,draw]=useState<Art>(()=>v.model==='print'?{...firstArt,bags:v.layer.bags,view:'line',lineFork:v.layer.fork,extras:v.layer.extras}:{...firstArt,bags:v.layer.bags,bottles:v.layer.bottles,cables:v.layer.cables})
+ const [art,draw]=useState<Art>(()=>({...firstArt,view:v.model==='print'?'line':'bike',lineFork:v.layer.fork,
+   bags:v.layer.bags,bottles:v.layer.bottles,extras:v.layer.extras,cables:v.layer.cables}))
  const change=(p:Partial<Art>)=>draw(a=>({...a,...p}))
  const image=useRef<SVGSVGElement>(null)
  const [busy,work]=useState(false),[table,view]=useState<TableName>(v.sub==='data|moving'&&'moving' in tableTitles?'moving':v.sub==='data|axles'&&'axles' in tableTitles?'axles':v.sub==='data|rockers'&&s.motion?.rockers?.length?'rockers':v.sub==='data|bearings'&&s.motion?'bearings':fork?'fork':v.sub==='data|weights'?'weights':v.page==='Clearance'?'clearance':v.page==='Notching'?'mill':v.page==='Stays'?'bends':v.page==='Fixture'?'fixture':'geometry')
@@ -133,7 +134,7 @@ export function Exchange({ctx,tabs,ready,rear}:{ctx:Batch,tabs:Tabs,ready:boolea
       {art.view==='line'?<Switch label="Show fork" value={art.lineFork} set={lineFork=>change({lineFork})}/>:<Switch label="Components" value={art.components} set={components=>change({components})}/>}
       {art.view!=='line'&&art.components&&<Switch label="Cables" value={art.cables} set={cables=>change({cables})}/>}
       {s.bags?.some(b=>b.spec.enabled)&&<Switch label="Bags" value={art.bags!==false} set={bags=>change({bags})}/>}
-      {art.view!=='line'&&art.extras&&s.mounts.some(m=>m.spec.enabled&&m.envelope)&&<Switch label="Water bottles" value={art.bottles!==false} set={bottles=>change({bottles})}/>}
+      {art.view!=='line'&&s.mounts.some(m=>m.spec.enabled&&m.envelope)&&<Switch label="Water bottles" value={art.bottles!==false} set={bottles=>change({bottles})}/>}
       <Switch label={art.view==='line'?'Bosses & guides':'Extras'} value={art.extras} set={extras=>change({extras})}/>
      </>}
      {localDropout?.kind==='reference'&&shopView(doc,localDropout)&&<Switch label="Local dropout contours" value={!!art.shopDrawings} set={shopDrawings=>change({shopDrawings})} sub="Include shapes from this PC’s drawing library. Leave off for a generic dropout."/>}

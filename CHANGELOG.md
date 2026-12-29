@@ -5,6 +5,21 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.4.0 · Check the frame on the jig and compare the fit
+
+2026-12-29 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.4.0) · [Source changes from v1.3.2](https://github.com/RedOctober357/velodraft/compare/v1.3.2...v1.4.0)
+
+- Open Workshop → As built to compare measured tubes, fixture readings and post-weld angles against your drawing. Save readings on this PC, compare rear axle changes or inspect a finished bike. Save a separate copy.
+- Under Bender, use Recover bends on a blank with both ends uncut. Compare the remaining starts, turns, stock and regenerated miters.
+- Pick, isolate, section and measure parts in 3D. In Cable routing → 3D travel, move guides and check hose length through steering and suspension.
+- Open Geometry → Frame family for a size run, or Tandem layout for a two-rider study. Use Finish → Paint & masking for bands, fades and graphic transfers.
+- Mirror straps, set a minimum gap, preview bottle removal and compare bike-only, empty and packed weights.
+- Customize shortcuts and appearance in Settings, star frequently used parts and find recent choices. Dropout and yoke lists separate brands from models. Feedback accepts screen details from both lists.
+
+**At the bench**
+
+Check fixture datums on the jig and test recovered bends on offcuts. Tandem sheets are layout studies. Verify hose motion on the bike and check print scale on paper. Keep a copy before saving new routing and loadout data for version 15 drawings.
+
 ## v1.3.2 · Space bag attachments along the tube
 
 2026-12-28 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.3.2) · [Source changes from v1.3.1](https://github.com/RedOctober357/velodraft/compare/v1.3.1...v1.3.2)

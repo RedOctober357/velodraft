@@ -41,6 +41,13 @@ try{
  await p.keyboard.press('Escape')
  await p.locator('#design-svg [data-bottle]').first().waitFor()
  await open()
+ // Hardtails can switch the drawing pose from the status bar too.
+ const compression=p.getByLabel('Preview fork compression'),phase=p.getByLabel('Fork position',{exact:true})
+ for(const [pose,travel] of [['unloaded',0],['bottomOut',doc.design.g.travel],['sagged',doc.design.g.sag]]){
+    await compression.fill('17')
+    await phase.selectOption(pose)
+    assert.equal(Number(await compression.inputValue()),travel)
+ }
  await p.getByLabel('Preview crank').fill('135')
  await exportView()
  const all=await save()
@@ -57,6 +64,7 @@ try{
  assert.ok(![...all.keys()].some(k=>k.startsWith('Cables')))
  console.log('PASS '+all.size+' parts, GLB limits, scale, normals, sides, BB origin, bottle and installed build label')
  await check('Drivetrain').uncheck()
+ await check('Water bottles').uncheck()
  await button('Expand Rear hardware').click()
  await check('Adjuster · Non-drive').uncheck()
  assert.ok(await check('Rear hardware').evaluate(e=>e.indeterminate))
@@ -81,6 +89,9 @@ try{
  await exportView()
  const hidden=await save()
  assert.ok(!hidden.has('Rear wheel / Spokes')&&!hidden.has('Water bottles / Down tube · Row 1')&&hidden.has('Mounts / Down tube · Row 1'))
+ // Omitting the carrier from a populated mesh leaves only the same
+ // bosses as an export that started with the bottle layer off.
+ assert.deepEqual(subset.get('Mounts / Down tube · Row 1'),hidden.get('Mounts / Down tube · Row 1'))
  assert.ok(hidden.has('Cables / Front brake')&&hidden.has('Cables / Rear brake'))
  assert.ok(hidden.get('Front wheel / Tire').high[2]>tire.high[2]+90)
  assert.ok(hidden.get('Front wheel / Tire').low[1]>tire.low[1]+25)
@@ -142,6 +153,52 @@ try{
  const off=await save()
  assert.ok(!off.get('Frame / Head tube').inks.has('#fe237d'))
  console.log('PASS nested colour artwork on head and down tubes, no embedded files, artwork visibility')
+ const bike=await call('update',{doc:frame,patch:{
+   loadout:'bike',mounts:[mount],routes:[{tube:'tt',offset:125,kind:'port',length:24,width:8}],
+   bags:[{kind:'bar',name:'Divide',width:400,grams:230,contentsGrams:500}]
+ }})
+ memory.launch={doc:bike,path:''}
+ memory.prefs={layers:{bags:true,bottles:true,cables:false,extras:true}}
+ await p.goto('about:blank')
+ await p.setViewportSize({width:1024,height:660})
+ await ui.load()
+ await open()
+ await p.getByTitle('Inspection settings').click()
+ for(const key of ['Bags','Water bottles'])assert.ok(await pop.getByRole('switch',{name:key}).isDisabled())
+ await pop.getByRole('switch',{name:'Mounts & fittings'}).click()
+ await pop.getByRole('switch',{name:'Cable routing'}).click()
+ await pop.getByRole('button',{name:'Done'}).scrollIntoViewIfNeeded()
+ assert.ok(await pop.evaluate(node=>node.scrollWidth<=node.clientWidth+1&&node.getBoundingClientRect().bottom<=node.parentElement.getBoundingClientRect().bottom))
+ await ui.shot('compact-layers')
+ await pop.getByRole('button',{name:'Done'}).click()
+ await exportView()
+ for(const scope of ['view','frame','bike']){
+   await field('Start with').selectOption(scope)
+   await box.locator('.scStats').waitFor()
+   for(const key of ['Bags','Water bottles','Mounts'])assert.equal(await check(key).count(),0,key+' in '+scope)
+   assert.equal(await check('Cables').count(),Number(scope!=='frame'))
+ }
+ const baseOnly=await save()
+ assert.ok([...baseOnly.keys()].some(k=>k.startsWith('Cables / ')))
+ assert.ok(![...baseOnly.keys()].some(k=>/^(?:Mounts|Bags|Water bottles) /.test(k)))
+ await button('Include hidden mounts & fittings').click()
+ await check('Mounts').waitFor()
+ assert.equal(await check('Water bottles').count(),0)
+ await button('Include hidden bags').click()
+ await button('Include hidden bottles & cargo').click()
+ await check('Mounts').uncheck()
+ const gearOnly=await save()
+ assert.ok(gearOnly.has('Water bottles / Down tube · Row 1')&&[...gearOnly.keys()].some(k=>k.startsWith('Bags / ')))
+ assert.ok(![...gearOnly.keys()].some(k=>k.startsWith('Mounts / ')))
+ await button('Reset to current 3D view').click()
+ await button('Include hidden mounts & fittings').waitFor()
+ for(const key of ['Bags','Water bottles','Mounts'])assert.equal(await check(key).count(),0)
+ await button('Close').last().click()
+ await p.getByRole('button',{name:'2D drawing'}).click()
+ const canvas=p.locator('#design-svg [data-drawing-main]')
+ assert.equal(await canvas.locator('[data-row],[data-fitting],[data-bottle],[data-bag]').count(),0)
+ await canvas.locator('[data-run]').first().waitFor()
+ console.log('PASS compact inspection, Bike only scopes, independent hidden mount and cargo overrides, unchanged live layers')
  assert.deepEqual(ui.errors,[])
  console.log('PASS Horst assembly, rocker, shock and bottom-out pose')
 }finally{await ui.close()}

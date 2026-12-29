@@ -91,6 +91,13 @@ const actions=(v:Studio)=>{
  const stay=(tab:string,id=v.stay)=>{page('Stays');v.setStay(id);v.setSub('find-stay/'+tab)}
  const notch=(key:string)=>{page('Notching');v.setSub('find-notch/'+key)}
  const send:Record<string,[string,()=>void]>={
+  jigReadings:['As built',()=>page('As built')],shopInspection:['As built',()=>page('As built')],
+  trialBending:['Bender',()=>stay('feed')],
+  partInspection:['Inspect in 3D',()=>{page('Design');v.setSub('find-inspect');v.setView('spatial')}],
+  hoseTravel:['3D travel',()=>{page('Cable routing');v.setSub('cable/motion')}],
+  gradeFrames:['Frame family',()=>page('Size run')],twoRiders:['Tandem layout',()=>page('Tandem')],
+  tubeColors:['Finish',()=>panel('Finish')],packingCheck:['Cargo',()=>{panel('Parts');v.setTopic('Cargo')}],
+  deskPrefs:['Settings',()=>dialog('settings')],
   extraLesson:['Extra tubes',()=>dialog('extraTubes')],
   deriveLesson:v.doc.design.linkage?['Moving arms',()=>page('Suspension')]:['Derive stay bends',()=>dialog('derive')],
   saddleLesson:['Choose saddle',()=>{panel('Parts');v.setTopic('Saddle')}],
@@ -218,6 +225,9 @@ const actions=(v:Studio)=>{
  add('data','Save a CSV table','tables excel spreadsheet measurements csv report data','Export  /  Data','Choose a measurement table and save it for a spreadsheet or shop record.',()=>dialog('export','data'))
  add('image','Save a bike illustration','photo image png svg illustration','Export  /  Image','Choose a view, layers and output dimensions for the illustration.',()=>dialog('export','image'))
  add('setup','Change settings','dark mode light preferences units metric imperial inch inches decimal','Settings','Set display units and drawing preferences. The underlying model and fabrication measurements use millimeters.',()=>dialog('settings'))
+ add('keys','Keyboard shortcuts','change keys keybindings hotkeys commands customize shortcuts','Settings','Change drawing, page and inspector keys.',()=>dialog('shortcuts'))
+ add('partStars','Favorite components','starred favorites parts presets saved library','Library','Find starred parts.',()=>{v.setSub('starred');v.setModal('library')})
+ add('partHistory','Recent components','recent parts presets history used library','Library','Find recently used parts.',()=>{v.setSub('recent');v.setModal('library')})
  add('help','See keyboard shortcuts','keyboard hotkeys shortcuts commands','Help','Learn the drawing controls and shortcuts.',()=>dialog('help'))
  return all
 }
@@ -253,7 +263,7 @@ export function Finder(){
  const ranked=(full:boolean)=>tools.map(row=>({row,weight:score(row,normalized,full)})).filter(x=>x.weight>=0).sort((a,b)=>b.weight-a.weight).map(x=>x.row)
  const pages=guides?[]:pageMatches(searchPages(v),normalized)
  const replaced=new Set(pages.flatMap(p=>p.replaces))
- const rigidOnly=['cs','ss','br','slider','flange','hardwareTop','hardwareEnds','hardwareFit','hardwarePoints','traceJoint','traceHood','frameYoke','pairs','installed','feed','bend','relief','joints','gap','stay-pdf','slayer']
+ const rigidOnly=['jigReadings','shopInspection','trialBending','cs','ss','br','slider','flange','hardwareTop','hardwareEnds','hardwareFit','hardwarePoints','traceJoint','traceHood','frameYoke','pairs','installed','feed','bend','relief','joints','gap','stay-pdf','slayer']
  const seen=new Set<string>()
  const linked=ranked(guides).filter(r=>{
     if(guides)return true

@@ -11,7 +11,7 @@ import {Tint} from './Appearance'
 import {barPlacement} from './barPlacement'
 import type {AttachmentEdit} from './AttachmentHandles'
 import {bagCount} from '../bagModel'
-import {attachmentRows,conflicts,obstacles,openStations,widest} from './attachmentSpace'
+import {attachmentRows,conflicts,obstacles,openStations,widest,mirrorPair,nearest} from './attachmentSpace'
 import './details.css'
 
 export const fastening:Record<Fastener,string>={
@@ -24,7 +24,7 @@ const hostName:Record<string,string>={tt:'Top tube',dt:'Down tube',st:'Seat tube
 const label=(tube:string)=>hostName[tube]??tube.toUpperCase()
 const fast=(kind:Fastener,a:Attachment)=>{
  const hard=bolted(kind)
- return {...a,kind,count:kind==='lace'?5:kind==='cage'?3:kind==='bolts'?2:1,
+ return {...a,mirrored:false,kind,count:kind==='lace'?5:kind==='cage'?3:kind==='bolts'?2:1,
     width:kind==='lace'?3:kind==='webbing'?20:kind==='cage'?66:kind==='bolts'?26:16,
     pitch:hard?64:kind==='lace'?32:80,offset:0}
 }
@@ -32,6 +32,8 @@ export function Attachments({edit,moveTogether,scene,i,q,update,mounts,setMounts
  const {prefs}=useV(),{s,doc:{design:d}}=scene,g=d.g,plan=s.bags[i]
  const {row:selected,select:choose}=edit
  const [next,method]=useState<Fastener>('wrap')
+ const [pair,setPair]=useState(false)
+ const gap=q.attachmentGap??0
  const [laceCount,setCount]=useState(5),[laceSpacing,setSpacing]=useState(32)
  const [note,say]=useState(''),[failure,warn]=useState(''),[busy,lock]=useState(false)
  const current=useRef({q,mounts});current.current={q,mounts}
@@ -53,6 +55,8 @@ export function Attachments({edit,moveTogether,scene,i,q,update,mounts,setMounts
  const suggested=frame&&bolted(next)&&q.kind!=='top'&&hosts.includes('dt')?'dt':hosts[0]
  const host=hosts.includes(hostOverride)?hostOverride:suggested
  const pending=fast(next,{kind:next,tube:host,below:below(host),at:0,width:16,count:1,pitch:64,color:'#263443'})
+ const pairable=bar&&(next==='wrap'||next==='webbing')
+ if(pairable&&pair)Object.assign(pending,mirrorPair(pending,64))
  if(next==='lace')Object.assign(pending,{count:laceCount,pitch:laceSpacing})
  const blocked=(warning:string)=>({at:null,warning})
  const budget=s.bags.reduce((n,b)=>n+(b.spec.enabled?bagCount(b.spec)*attachmentRows(b.spec,b).reduce((sum,t)=>sum+t.count,0):0),0)
@@ -68,24 +72,47 @@ export function Attachments({edit,moveTogether,scene,i,q,update,mounts,setMounts
     return {at,warning:''}
  }
  const placement=place()
- const whichSide=bar&&placement.at!=null?placement.at+pending.pitch*(pending.count-1)/2>0?'right':'left':''
+ const whichSide=bar&&!pending.mirrored&&placement.at!=null?placement.at+pending.pitch*(pending.count-1)/2>0?'right':'left':''
  const reset=()=>{warn('');say('')}
  const replace=(attachments:Attachment[]|undefined,at=0)=>{reset();choose(at);update({attachments})}
  const refusal=(msg:string)=>{reject(v=>v+1);warn(msg);say('')}
  const set=(p:Partial<Attachment>)=>{
    const b={...a,...p}
+   const tint=Object.keys(p).length===1&&p.color!==undefined
+   if(a.mirrored&&!p.mirrored&&(p.kind==='wrap'||p.kind==='webbing'))Object.assign(b,mirrorPair(b,a.at))
    if(full(b.count-a.count)&&b.count>a.count)return refusal('Too many attachment positions. Reduce the count or remove a group.')
    if(p.tube&&b.tube!==a.tube){
      const at=widest(openStations(scene,plan,q,rows,b,index,true))
      if(at===null)return refusal('No clear space for this group on '+label(b.tube)+'. The original support is unchanged.')
      b.at=at
    }
-   if(!p.color&&q.enabled&&conflicts(b,obstacles(scene,plan,q,rows,b,index))){
-     return refusal('That change would overlap another attachment. Kept the previous values. Move the group or check its spacing.')
+   if(!tint&&q.enabled&&conflicts(b,obstacles(scene,plan,q,rows,b,index),gap)){
+     return refusal('That change would overlap another attachment'+(gap?' or its minimum gap':'')+'. Kept the previous values. Move the group or check its spacing.')
+   }
+   if(b.mirrored&&!tint&&q.enabled){
+     const at=nearest(openStations(scene,plan,q,rows,b,index),b.at)
+     if(at==null||Math.abs(at-b.at)>1e-6)return refusal('Both straps need room between the stem and controls and within the bag width.')
    }
    replace(rows.map((v,k)=>index===k?b:v),index)
  }
- const overlap=ready&&q.enabled&&a&&conflicts(a,obstacles(scene,plan,q,rows,a,index))
+ const overlap=ready&&q.enabled&&a&&conflicts(a,obstacles(scene,plan,q,rows,a,index),gap)
+ const canLink=bar&&a&&!a.mirrored&&(a.kind==='wrap'||a.kind==='webbing')&&a.count===1
+ const opposite=canLink?rows.findIndex((b,k)=>k!==index&&b.kind===a.kind&&b.tube==='bar'&&b.count===1&&b.width===a.width&&b.color===a.color&&
+    Math.abs(b.at+a.at)<1e-6&&Math.abs((b.offset??0)+(a.offset??0))<1e-6):-1
+ const link=()=>{
+   if(!canLink)return
+   const pair=mirrorPair({...a,offset:(a.offset??0)*Math.sign(a.at)},a.at)
+   if(opposite<0){set(pair);return}
+   const keep=rows.map((v,k)=>k===index?pair:v).filter((_,k)=>k!==opposite)
+   replace(keep,opposite<index?index-1:index)
+ }
+ const split=()=>{
+   if(rows.length>=32)return
+   const {mirrored,...single}=a
+   const first={...single,count:1,offset:-(single.offset??0)}
+   const last={...single,count:1,at:-single.at}
+   replace([...rows.slice(0,index),first,last,...rows.slice(index+1)],index)
+ }
  const repair=overlap&&!hard?widest(openStations(scene,plan,q,rows,a,index,true)):null
  const tube=a?.tube??'',hand=q.side==='left'?'fbL':'fb'
  const target=fork?hand:tube
@@ -115,33 +142,41 @@ export function Attachments({edit,moveTogether,scene,i,q,update,mounts,setMounts
  const mm={convert:prefs.unit}
  return <div className="bagFast" ref={alive}>
    <div className="bagGroupHead">{automatic?'Suggested attachments':'Attachment groups'}</div>
+   <NumberBox label="Minimum gap" v={gap} min={0} max={200} set={attachmentGap=>{reset();update({attachmentGap})}} {...mm}
+     help="Edge to edge between straps or groups on a shared support. The larger gap wins when two bags share a tube. Saved positions stay in place."/>
    {hosts.length>1&&<Select inline label="Add to" value={host} set={v=>{reset();chooseHost(v)}}
       options={hosts.map(t=>[t,label(t)] as const)}/>}
+   {pairable&&<Segment label="New bar straps" value={pair?'pair':'single'} options={[[ 'single','Single'],['pair','Mirrored pair']]} onChange={k=>{reset();setPair(k==='pair')}}/>}
    <div className="bagAttachAdd">
      <Select aria="New attachment" value={next} options={kinds} set={n=>{reset();method(n as Fastener)}}/>
      <Button icon={Plus} disabled={rows.length>=32||!ready||busy||placement.at===null}
-       onClick={()=>{if(placement.at!=null)replace([...rows,{...pending,at:placement.at}],rows.length)}}>Add</Button>
+       onClick={()=>{if(placement.at!=null)replace([...rows,pending.mirrored?mirrorPair(pending,placement.at):{...pending,at:placement.at}],rows.length)}}>Add</Button>
    </div>
    {next==='lace'&&<div className="bagFieldGroup">
      <NumberBox label="New loops" unit="" v={laceCount} min={2} max={32} digits={0} set={n=>setCount(clamp(Math.round(n),2,32))}/>
      <NumberBox label="New spacing" v={laceSpacing} min={3} max={1000} set={setSpacing} {...mm}/>
    </div>}
+   {pending.mirrored&&placement.at!=null&&rows.length<32&&<p className="bagGuide">Next pair · {compactU(-placement.at,prefs.unit,prefs.digits)} {prefs.unit} each side of the stem.</p>}
    {ready&&placement.at!=null&&!bar&&rows.length<32&&<p className="bagGuide">Next position · {compactU(placement.at,prefs.unit,prefs.digits)} {prefs.unit} on {label(host)}</p>}
    {placement.warning&&<div role="status"><Hint warning>{placement.warning}</Hint></div>}
    {rows.length>=32?<Hint>All 32 groups are in use. Remove or combine a group to add another.</Hint>:
      whichSide&&<p className="bagGuide">Next on the rider’s {whichSide}. Check the actual controls before fitting.</p>}
-   {a&&!hard&&<p className="bagGuide">Drag the dots on the {bar?'front view':fork?'fork panel':'side view'}, or click the dashed line to move {a.count>1?(edit.group||a.kind==='lace'?'the selected group':'its first strap'):'the selected strap'}.</p>}
-   {a&&!hard&&a.count>1&&a.kind!=='lace'&&<Segment label="Move attachment" value={edit.group?'group':'single'}
+   {a?.mirrored&&<p className="bagGuide">Drag either dot to move both straps equally from the stem. A positive offset moves both tabs outward.</p>}
+   {a&&!a.mirrored&&!hard&&<p className="bagGuide">Drag the dots on the {bar?'front view':fork?'fork panel':'side view'}, or click the dashed line to move {a.count>1?(edit.group||a.kind==='lace'?'the selected group':'its first strap'):'the selected strap'}.</p>}
+   {a&&!a.mirrored&&!hard&&a.count>1&&a.kind!=='lace'&&<Segment label="Move attachment" value={edit.group?'group':'single'}
       options={[[ 'single','One strap'],['group','Whole group']]} onChange={k=>moveTogether(k==='group')}/>}
-   {a&&!hard&&a.count>1&&a.kind!=='lace'&&!edit.group&&<p className="bagGuide">{rows.length>30?'Near the 32-group limit. If a strap can’t split out, choose Whole group or hold Ctrl to drag.':'Dragging one strap makes it independent. Hold Ctrl to move the group.'}</p>}
+   {a&&!a.mirrored&&!hard&&a.count>1&&a.kind!=='lace'&&!edit.group&&<p className="bagGuide">{rows.length>30?'Near the 32-group limit. If a strap can’t split out, choose Whole group or hold Ctrl to drag.':'Dragging one strap makes it independent. Hold Ctrl to move the group.'}</p>}
    {a?.kind==='lace'&&<p className="bagGuide">Drag any loop to move the whole lacing run.</p>}
    {!!rows.length&&<div className="bagAttachAdd">
-     <Select aria="Attachment group" value={String(index)} set={v=>{reset();choose(+v)}} options={rows.map((t,j)=>[String(j),(j+1)+' · '+label(t.tube)+' · '+t.count+' × '+fastening[t.kind]] as const)}/>
+     <Select aria="Attachment group" value={String(index)} set={v=>{reset();choose(+v)}} options={rows.map((t,j)=>[String(j),(j+1)+' · '+(t.mirrored?'Pair · '+(t.kind==='webbing'?'Webbing':'Wrap')+' · ±'+compactU(-t.at,prefs.unit,prefs.digits)+' '+prefs.unit:label(t.tube)+' · '+t.count+' × '+fastening[t.kind])] as const)}/>
      <IconButton icon={Trash2} title="Remove attachment group" disabled={busy} onClick={()=>replace(rows.filter((_,k)=>k!==index),Math.max(0,index-1))}/>
    </div>}
+   {canLink&&<button className="textlink" disabled={!ready||busy||!q.enabled||Math.abs(a.at)>500||Math.abs(a.at)<.5} onClick={link}>{opposite<0?'Mirror this strap':'Link matching straps'}</button>}
+   {a?.mirrored&&<button className="textlink" disabled={busy||rows.length>=32} onClick={split}>Unlink pair</button>}
+   {a?.mirrored&&rows.length>=32&&<p className="bagGuide">Free one group to unlink this pair.</p>}
    {overlap&&<div role="status">
-     <Hint warning>This group overlaps another attachment. {repair==null?'Check its position and spacing.':''}</Hint>
-     {repair!=null&&<button className="textlink" onClick={()=>set({at:repair})}>Move to open space · {compactU(repair,prefs.unit,prefs.digits)} {prefs.unit}</button>}
+     <Hint warning>{gap?'This group needs more space for the minimum gap.':'This group overlaps another attachment.'} {repair==null?'Check its position and spacing.':''}</Hint>
+     {repair!=null&&<button className="textlink" onClick={()=>set(a.mirrored?mirrorPair(a,repair):{at:repair})}>Move to open space · {compactU(a.mirrored?-repair:repair,prefs.unit,prefs.digits)} {prefs.unit}{a.mirrored?' each side':''}</button>}
    </div>}
    {failure&&<div role="status"><Hint warning>{failure}</Hint></div>}
    {a&&<div key={index+':'+rejected} className="bagFieldGroup">
@@ -159,10 +194,12 @@ export function Attachments({edit,moveTogether,scene,i,q,update,mounts,setMounts
           <p className="bagGuide">Only this action stages drilling marks{fork&&q.side==='both'?' on both blades':''}. Moving a bag later leaves its bosses in place.</p>
         </>}
      </>}
+     {a.mirrored?<NumberBox label="Each side of stem" v={-a.at} min={.5} max={500} set={d=>set(mirrorPair(a,d))} {...mm}/>:<>
      <NumberBox label="First position" v={a.at} min={bar?-10000:0} max={10000} set={at=>set({at})} {...mm}/>
      <p className="bagGuide">{ref}</p>
      <NumberBox label={hard?'Bolts':a.kind==='lace'?'Loops':'Straps'} unit="" v={a.count} min={1} max={hard?8:32} digits={0} set={n=>set({count:clamp(Math.round(n),1,hard?8:32),pitch:a.pitch||64})}/>
      {a.count>1&&<NumberBox label={hard?'Bolt pitch':'Spacing'} v={a.pitch} min={1} max={1000} set={pitch=>set({pitch})} {...mm}/>}
+     </>}
      <NumberBox label={a.kind==='cage'?'Cage width':a.kind==='bolts'?'Plate width':a.kind==='lace'?'Cord diameter':'Strap width'} v={a.width} min={1} max={200} set={width=>set({width})} {...mm}/>
      <NumberBox label={hard?'Plate offset':a.kind==='webbing'?'Buckle offset':a.kind==='lace'?'Lace offset':'Tab offset'} v={a.offset??0} min={-1000} max={1000} set={offset=>set({offset})} {...mm}/>
      <Tint label={hard?'Hardware color':'Attachment color'} value={a.color} set={color=>set({color})}/>

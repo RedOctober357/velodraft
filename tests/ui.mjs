@@ -17,8 +17,10 @@ const set=async(name,n,parent=p)=>{
  const el=value(name,parent)
  await el.fill(String(n));await el.press('Enter');await wait()
 }
-const poll=async(fn,title)=>{
- for(let n=0;n<120;n++){if(await fn())return;await wait(70)}
+const poll=async(fn,title,timeout=10000)=>{
+ const start=Date.now()
+ do{if(await fn())return;await wait(70)}while(Date.now()-start<timeout)
+ if(await fn())return
  throw Error('Timed out waiting for '+title)
 }
 const save=async()=>{
@@ -28,6 +30,7 @@ const save=async()=>{
  return memory.saved
 }
 const run=async(name,test)=>{
+ if(process.argv[2]&&!name.includes(process.argv[2]))return
  await p.goto('about:blank')
  for(const k of ['prefs','launch','open','saved','history','lastSave','proposal','draft','projects','cards','workshop','previousShop','guide','example','slider','exercises','openedGuide'])delete memory[k]
  await ui.load()
@@ -43,7 +46,8 @@ const run=async(name,test)=>{
 const output=async(name)=>{
  const count=memory.exports.length
  await click(name)
- await poll(()=>memory.exports.length>count,name)
+ // Complex guide meshes and font embedding can finish after a slow CI frame.
+ await poll(()=>memory.exports.length>count,name,60000)
  return readFile(memory.exports.at(-1))
 }
 const pdf=async(num)=>{

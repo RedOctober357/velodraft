@@ -8,6 +8,7 @@ pub struct Design {
     #[serde(default,skip_serializing_if="Option::is_none")] pub linkage:Option<crate::linkage::Assembly>,
     #[serde(default,rename="stayJoints",skip_serializing_if="Vec::is_empty")] pub stay_joints:Vec<crate::connections::Joint>,
     pub g: Geometry,
+    #[serde(default,skip_serializing_if="crate::weights::Loadout::packed")] pub loadout:crate::weights::Loadout,
     #[serde(default,skip_serializing_if="BTreeMap::is_empty")] pub weights:BTreeMap<String,f64>,
     #[serde(default,skip_serializing_if="Vec::is_empty")] pub hoods:Vec<crate::hood::Hood>,
     #[serde(default,skip_serializing_if="BTreeMap::is_empty")] pub cables:BTreeMap<String,crate::routes::Cable>,

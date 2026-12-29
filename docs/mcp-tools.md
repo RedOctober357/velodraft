@@ -1,10 +1,10 @@
-# 1.3.2 MCP tool directory
+# 1.4.0 MCP tool directory
 
 [AI quick start](ai-start.md) · [Connect your AI](connect-ai.md) · [Input schemas](mcp-tools.json) · [Examples as JSON](mcp-examples.json) · [Design fields](design-inputs.md)
 
 Each entry shows one tool name and its **arguments**. These are independent examples. Do not replay the directory as a script. The examples use the [trail practice bike](#new_bike), built-in tooling and a disposable data directory. Substitute live IDs, filenames and shop measurements when appropriate. Replace all angle-bracket placeholders with live values from the indicated call.
 
-The installed server’s `tools/list` is authoritative. 1.3.2 advertises 64 tools. Of these, 51 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
+The installed server’s `tools/list` is authoritative. 1.4.0 advertises 64 tools. Of these, 51 are marked read-only. Starting a drawing replaces the working copy, baseline and undo history. Editing affects only that copy. File creation and proposing to a shared window are separate operations.
 
 ## Directory
 
@@ -558,6 +558,15 @@ Inspect `source` before assuming a custom shop. Review `dies`, `chosen`, `jig`, 
 
 ### fixture_setup
 
+To compare actual [frame measurements](as-built.md), pass a stage and a map of **signed** readings. Use the actual jig settings. Read `source` before interpreting a shop measurement. A specified system uses a zeroed temporary fixture.
+
+```json
+{"stage":"front","measurements":{"H1":663.28507,"H2":260.982,"S1":9.8}}
+```
+
+Use `loose` for mitered members such as `tt.tips`, `dt.roots` and `ss.centers`. Use `front` for a welded front, including H3 on an adjustable head fixture. Set `levelDatum` only for fixture readings taken at the riding angle. Use `complete` for inspection with both rear readings. Include H3 on a tilted adjustable fixture. R1 on an X/Y or arm fixture releases the design rear-center distance. On a Creator, supply both rear readings or explicitly set `freeRear`. Supply millimeters and degrees. Report `study.nominal`, `study.trials[].values`, `residuals`, `warnings` and `holds`. A trial with `ok: false` is unresolved. `values` is omitted when the inspection lacks independent observations or the BB rise/drop sign is ambiguous. Do not present inferred dimensions as actual measurements. The tool cannot save the trial or change the original.
+
+
 **Read only** · [Directory](#directory)
 
 ```json
@@ -589,6 +598,9 @@ Returns parallel length (`axial`), diagonal (`direct`), offset, axle, race seat 
 Use IDs from `list_tooling`, one per bend in physical A-to-B order even for reverse feed. Try `useDefaults` for saved assignments. Review `issues`, `gaps`, `schedule` and the proposed links.
 
 ### bend_schedule
+
+For [bend recovery](as-built.md#recover-an-uncut-blank), add `"blank":456,"actual":[{"mark":80.84,"turn":3.7,"stockTurn":-90,"radius":115}],"refine":true` to the arguments for a compatible uncut blank. Record completed steps in feed order. Use the same lead, direction, die clock and reference as the original schedule. Read `recovery.steps`, `before`, `after`, `newIndexDelta`, `holds` and `review`. A result cannot prove tooling clearance, physical fit or the orientation of an already mitered part.
+
 
 **Read only** · [Directory](#directory)
 
@@ -695,6 +707,8 @@ Writes new STL files in AI projects. Verify `files`, `raisedId`, `stock` and the
 ## Edit and deliver
 
 ### preview_changes
+
+See [combined 1.4 input examples](design-inputs.md#packing-cable-depth-and-paint-in-14) for loadouts, mirrored straps, minimum gap, hose depth, length allowance and paint masks. Inspect `paintMasks.layers` and `paintMasks.beforeCount` when changing finish layers. Keep the existing collection when adding an item.
 
 **Read only** · [Directory](#directory)
 

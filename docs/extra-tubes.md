@@ -6,7 +6,7 @@
 
 ![Adjusting a mid tube between the seat and down tubes](images/extra-tubes.png)
 
-Open **Klunker practice** with Ctrl+K for a finished example. Change X1 and watch X2 follow its receiver. Download the two-page cut list and joint map in either paper size. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Klunker-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Klunker-practice-A4.pdf)
+Open **Klunker practice** with Ctrl+K for a finished example. Change X1 and watch X2 follow its receiver. Download the two-page cut list and joint map in either paper size. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Klunker-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Klunker-practice-A4.pdf)
 
 ## Try a Klunker-style frame
 
@@ -34,7 +34,7 @@ Open **Klunker practice** with Ctrl+K for a finished example. Change X1 and watc
 - **Connector** joins an earlier member to a receiver. Numbering persists through edits. Move the connected ends, fittings or mounts before removing their host.
 - **Free end** attaches A to the frame and leaves B square. Enter the straight chord and the angle from forward. Positive angles turn counterclockwise in the drive-side view. Drag B to change both. The free end has no saw pass.
 
-The receivers can be the seat, down, top or head tube, an enabled cross brace or an earlier extra tube. Both endpoints stay in the center plane. Extra members do not add another rider, drive or bottom bracket. See the [tandem plan](tandems.md).
+The receivers can be the seat, down, top or head tube, an enabled cross brace or an earlier extra tube. Both endpoints stay in the center plane. Extra members do not add another rider, drive or bottom bracket. See the [tandem layout study](tandems.md).
 
 ## Before making a cut
 

@@ -1,0 +1,40 @@
+.probe{background:var(--base);padding:8px 14px;border-bottom:1px solid var(--stroke);font-size:12px;position:relative}
+.probe-bar,.probe-note{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.probe-bar>.segments{min-width:194px}
+.probe-bar .btn[aria-pressed=true]{background:var(--tint);color:var(--blue)}
+.probe-part{flex:1 1 165px;max-width:360px}
+.probe-part select{font-size:12px}
+.probe-cut{padding-top:8px}
+.probe-cut>.segments{min-width:118px}
+.probe-cut input[type=range]{flex:1;min-width:80px;accent-color:var(--blue)}
+.probe-cut .numeric{width:150px;flex:none}
+.probe-note{color:var(--muted);margin-top:6px;font-size:11px}
+.probe-note span{margin-left:auto}
+.probe strong{font-size:14px;color:var(--blue)}
+.probe-delta{color:var(--muted);font-variant-numeric:tabular-nums}
+.probe-handle{cursor:grab;pointer-events:all;touch-action:none}
+.probe-handle:active{cursor:grabbing}
+.probe+.modelViewport canvas{cursor:crosshair}
+.probe+.modelViewport canvas:active{cursor:grabbing}
+
+@media (max-height:820px){
+ .work:has(>.spatial>.probe)>:is(.rideBar,.overview,.tubetray,.fittray){display:none}
+ .spatial:has(>.probe){overflow:auto}
+ .spatial:has(>.probe)>.viewRow,.spatial:has(>.probe)>.positionRow,.spatial:has(>.probe)>.spatialDesc,.spatial>.probe{gap:5px;padding:5px 9px}
+ .spatial:has(>.probe)>.viewRow .btn,.spatial>.probe .btn{min-height:28px;height:28px;font-size:12px;padding-inline:8px}
+ .spatial>.probe .probe-bar,.spatial>.probe .probe-note{gap:5px}
+ .probe .probe-cut{padding-top:5px}
+ .spatial>.probe+.modelViewport{min-height:190px}
+ .spatial>.probe+.modelViewport .viewStamp{top:5px;left:6px;padding:4px 7px;font-size:11px}
+}
+@container (max-width:620px){
+ .probe .probe-cut .numeric{width:144px}
+ .probe .probe-cut .numeric .well{width:94px}
+ .probe .probe-cut>span{font-size:11px}
+ .probe .probe-cut>input[type=range]{min-width:65px}
+ .probe .probe-bar>.segments{min-width:172px}
+ .probe .probe-cut>.segments{min-width:105px}
+ .probe .segments button{font-size:11.5px;padding-inline:6px}
+ .probe .probe-part{min-width:0}
+ .probe .probe-note{font-size:10.5px}
+}

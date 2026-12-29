@@ -157,6 +157,13 @@ export function priceSpec(doc:Doc,slot:string,identity:string){
  const other=slot==='fittings'?[(doc.design.mounts??[]).filter(r=>r.enabled&&!r.mockup).map(bossPattern),doc.design.routes]:slot.startsWith('tube.')?rackProfile(profile(doc.design,slot.slice(5))):null
  return stamp([slot,identity,detail,other])
 }
+// A rider's packing choice should never remove paid parts from a job or
+// introduce a billable line for water and other contents.
+export function inventoryItems(s:Scene['s']){
+ const items=s.weights.items.filter(i=>i.key!=='contents')
+ for(const [index,item] of s.weights.unloaded??[])items.splice(index,0,item)
+ return items
+}
 export function makeLines(ctx:CostContext,plan:Plan=rackPlan(ctx)){
  const {doc,s}=ctx,rev=doc.revision
  const output:CostLine[]=[]
@@ -180,7 +187,7 @@ export function makeLines(ctx:CostContext,plan:Plan=rackPlan(ctx)){
     stock('tube.'+r.id,shopName(r.id),sectionText(r.t)+(r.arm?.spec?' · '+r.arm.spec:'')+' · '+(length?mm(length):'Unknown')+' blank',stockLot?.name??(r.t.spec||'Drawing'),paid,length+loss,
        [sectionText(r.t),r.t.spec,stockLot?.key],rackProfile(stockLot??r.t),held)
  }
- for(const i of s.weights.items){
+ for(const i of inventoryItems(s)){
     if(i.key.startsWith('tube.')&&!['tube.bb','tube.ht'].includes(i.key))continue
     if(i.key==='joining'||['frameExtra','extras'].includes(i.key)&&!i.grams)continue
     const part=partKey(doc,i.key)

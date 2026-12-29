@@ -6,17 +6,46 @@ Use **Components → Cargo** for anything attached to a row of bosses. Use **Fra
 
 **Try the included example.** Press Ctrl+K and open **Bikepacking practice**. A pump on a B-RAD 2 sits below the down tube. A bottle above it is a mock-up. Inspect the bottle and both bags, then compare the number of boss placement sheets before and after insertion. Save your own copy with Ctrl+Shift+S.
 
-The example boss sheet shows just the installed pump row. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Bikepacking-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Bikepacking-practice-A4.pdf)
+The example boss sheet shows just the installed pump row. [Letter](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Bikepacking-practice-Letter.pdf) · [A4](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Bikepacking-practice-A4.pdf)
 
 ## Mock up a bottle
 
 1. Choose **Add water bottle**. Set the tube, the face and the bottle size. Drag the bottle in the side view, or enter an exact **First center** on the Placement tab. Changing the measuring end keeps the same physical holes.
 2. Choose **Above tube** or **Below tube**. On the seat tube use **Forward** or **Rearward**. For added tubes the label follows the direction of the member. Check the illustration, particularly if A is closer to the front wheel.
-3. Set **Bottom to boss**, cage lift and **Slide out**. The last value reserves a straight path beyond the cap. Check the available ranges. A suggested position leaves the other rows where they are.
+3. Set **Bottom to boss**, cage lift and **Slide out**. The last value reserves a straight path beyond the cap. Choose **Check removal** to preview the pull. Check the available ranges. A suggested position leaves the other rows where they are.
 4. Choose **Add bottle** or **Copy to opposite face** for another preview. Up to 24 rows can be stored. Switch a row off to exclude it from fit and weight checks. The display switch only hides the artwork.
 5. Choose **Apply layout** to save your previews for later. Reopen **Edit layout** to continue.
 
 ![Bottle layout with three independent positions on two tubes](images/bottle-layout.png)
+
+## Check bottle removal
+
+1. In **Components → Cargo → Edit layout**, select an active bottle or tool keg. Choose **Check removal** below the drawing. A locked frame can run this check.
+2. Set **Test distance** to the straight pull needed for your cage. The initial value uses **Slide out** if you already set it. Otherwise it starts at the illustrated cage length. The bottle moves toward the cap. Use **Cap direction** on the Bottle tab to reverse the pull.
+3. Choose **Play removal**, drag the slider, or choose **Go to limit**. The cage and bosses stay fixed. The green range allows for **Trial gap**. Amber marks a shortfall and red marks contact. The first contact stops playback. Drag farther to see the interference.
+4. **Reseat bottle** returns the animation to the starting point. **Use as slide out** copies the test distance into this draft. Choose **Apply layout** to keep that reservation. A test alone leaves the row unchanged.
+
+The calculation sweeps the full rectangular envelope over the straight path. Other bottles stay seated. Enabled mock-ups are included in this preview so you can test a crowded arrangement before inserting any bosses. The closest point in the installed layout can differ from the one during a pull. The ordinary layout also checks whether another bottle can come out with this one seated.
+
+The check includes the frame, wheel paths, other loads, nearby bosses, bags and available steering and suspension samples. Clearance under 0.01 mm counts as contact. The outline can flag a tube near a narrow bottle cap. Test the real cage, including its release angle, side access, hoses, hand room and movement on the bike.
+
+## Compare bike weight with gear
+
+Use **Components → Cargo** or **Components → Weight** to switch **Bike loadout**. The three estimates share the same drawing. Save the project to remember your choice. Undo restores the preceding choice.
+
+| Mode | Included in the bike total |
+| --- | --- |
+| Bike only | The bike with its boss fittings. Detachable bags, carriers and loads are hidden and excluded from the estimate. |
+| Empty | Adds the empty bags, installed loads and carrier hardware. |
+| Packed | Adds **Packed contents**. This is the default for older designs. |
+
+For example, enter **120 g** as **Load weight** for an empty bottle and cage. Enter **700 g** as **Packed contents**. The two together add 820 g in Packed. If the existing weight includes water, subtract that amount before entering it again as contents. Use **Frame Bags → Dimensions** for each bag. A paired fork bag counts the contents once per side.
+
+In **Layers**, switch **Extras & fittings**, **Bottles & cargo**, **Bags** and **Cables** separately. In **3D → Inspection settings**, use **Mounts & fittings** for boss rows and cable guides. **Bike only** keeps bag and bottle switches off until you choose **Empty** or **Packed**. The previous choices then return.
+
+**Image** and **SolidCraft** exports start from these settings. To include hidden items in a single export, use the switches in Image or the **Include hidden** buttons in SolidCraft. A removable cage and its standoffs follow the bottle. The bosses stay on the Mounts layer. Line drawing omits bottles and cable runs. Editing the layout and checking removal still show the planned equipment.
+
+The estimates keep physical boss rows, routing and bag placements intact. Layout checks and maker sheets still use the saved equipment. Visibility switches alone leave the weight unchanged. Shop estimates and job inventories retain the selected hardware in every mode. Packed contents do not create a billable part. All three modes exclude disabled items and uninstalled cargo mock-ups. A measured **Mounted cargo** or **Bags** override replaces the corresponding empty subtotal. Entered contents remain separate. Racks, fenders and items entered under Other components stay in all three totals. Review the estimate on a scale. The **Use complete weight in Fit** button remains a one-time copy.
 
 ## Insert Bottle Bosses
 
@@ -86,5 +115,9 @@ A complete example for a new drawing with no existing rows uses these arguments 
 1. Check `measurements` for `proposed`, `marks`, `holds`, `gap`, `nearest`, post margin and bag warnings. Use `boss_layout` with `{"row":1,"target":5}` to find possible positions.
 2. Call [`preview_bottle_bosses`](mcp-tools.md#preview_bottle_bosses) with `{"row":1}`. This leaves the drawing unchanged. Confirm the proposed stations, added hole count, existing rows being reused and affected post room. Omitting the row proposes all active mock-ups.
 3. Use `preview_changes` with the returned patch. If the design is still current and the builder wants those bosses, apply the patch to the working copy. Recheck the installed marks and weight. Use the normal copy or proposal workflow to deliver edits.
+
+A patch such as `{"loadout":"empty"}` changes the active mode. The other choices are `"packed"` and `"bike"`. Read `get_design` with `group` set to `weights` for the three totals and contents in `estimate.loadout`, all in grams. Use `grams` for the empty weight and `contentsGrams` for additional contents per bag or installed carrier.
+
+For a removal check, call `boss_layout` with `{"row":1,"target":5,"removal":150}`. The `removal` result reports seated and minimum gaps in mm and the first margin shortfall and contact. A null limit means that threshold was never crossed in the tested distance. `incomplete` signals an unavailable rear travel study. The test does not change `extract`.
 
 For a first test, ask **“On a practice trail bike, put a pump under the down tube and a bottle above it. Compare clearances. Show me the proposed boss centers and wait before adding holes.”**

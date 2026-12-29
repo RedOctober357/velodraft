@@ -1,4 +1,4 @@
-import {caliper} from '../cables/anchors'
+import {brakeDepth,caliper,gripMount,hoodMount} from '../cables/anchors'
 import {deck} from '../saddleShape'
 import {seatCollar} from '../seatCollar'
 import {stemShape} from '../stemShape'
@@ -6,7 +6,7 @@ import {forkLeg} from '../forkParts'
 import {tensionParts,armStyle,armPaint} from '../driveParts'
 import {transmission} from '../chain'
 import {Scene,V} from '../types'
-import {pt,shade,add,sub,mul,mid,unit,dot,len,dist,cos,sin,vec,rot,off,clamp,along,O} from '../math'
+import {pt,shade,add,sub,mul,mid,unit,dot,len,dist,cos,sin,vec,rot,off,polar,clamp,along,O} from '../math'
 import {Shell,X,Y,Z,cross,reject,color} from './model'
 
 const axis=(p:V,dir:V,d:number)=>add(p,mul(dir,d))
@@ -100,6 +100,20 @@ export function wheel(shell:Shell,scene:Scene,front:boolean,hub:V,move:Transform
      const spoke=(r:number,deg:number,z:number)=>move(off(hub,r*cos(deg),r*sin(deg),z))
      shell.cylinder(spoke(pcd,angle+(i%4<2?pace:-pace),f),spoke(bsd+4-thickness,angle,offset),.93,p.spoke,6)
    }
+ }
+ if(showDrive&&g.brakes==='rim'){
+   // Schematic pads, arms and bridge. Keep the hose endpoint on the
+   // caliper instead of leaving it suspended in the rim or tire.
+   shell.part('Brakes / '+(front?'Front':'Rear')+' caliper')
+   const brake=caliper(scene,hub,front),reach=Math.max(20,radius-bsd+15),width=-brakeDepth(g,front)
+   const point=(x:number,y:number,z:number)=>move(off(add(brake.p,rot(pt(x,y),brake.angle)),0,0,z))
+   for(const sign of [-1,1]){
+      const pad=sign*(half+4),z=sign*width
+      shell.cylinder(point(0,-17,pad),point(0,17,pad),4,color.dark,10)
+      shell.cylinder(point(0,0,pad),point(0,0,z),4,color.steel,12)
+      pipe(shell,[[point(0,0,z),5],[point(reach*.54,8,z),4],[point(reach,0,z),5]],color.dark,12)
+   }
+   shell.cylinder(point(reach,0,-width),point(reach,0,width),4.5,color.band,12)
  }
  if(showDrive&&g.brakes==='disc'&&(front?g.frontRotor:g.rearRotor)>0){
    const where=front?'Front':'Rear'
@@ -263,7 +277,7 @@ export function crankset(shell:Shell,scene:Scene,angle:number){
       shell.cylinder(start,end,shield?14:16,'#191e24',8)
       shell.cylinder(start,off(start,-1,2),11,shield||gx?color.band:'#9e3330',8)
    }else if(g.shiftControl==='mechanical'){
-      pipe(shell,[[off(mount,49,11,-16),2.3],[off(anchor,7,33),2.3],[off(anchor,-23,28),2.3],[off(anchor,-34,12),2.3],[off(anchor,-31,-6),2.3],[anchor,2.3]],color.band,8)
+      shell.cylinder(anchor,polar(anchor,167,20),4,color.band,12)
    }
    shell.cylinder(axis(pivot,-9),axis(pivot,21),16.5,color.dark,20)
    shell.cylinder(axis(pivot,21),axis(pivot,24),7.5,color.band,18)
@@ -491,18 +505,15 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
    const b=(v:V,x:number)=>at(v,x*sign)
    const r=g.barClamp/2
    if(g.barStyle==='flat'||g.barStyle==='bmx'){
-    const z=clamp(g.barStraight,20,W*.6),e=b(p.barEnd,W),grip=b(p.hands,W-g.gripWidth/2)
+    const mount=gripMount(scene,sign),z=clamp(g.barStraight,20,W*.6)
+    const e=move(mount.end),grip=move(mount.grip),joint=move(mount.joint)
     const a=b(p.bar,0),start=b(p.bar,z*.67)
     const corner=mid(b(p.bar,z),grip,.28)
-    const mount=b(p.bar,W-g.gripWidth)
-    const drop=sub(e,grip)
-    const joint=sub(grip,drop)
     pipe(shell,[[a,r],[start,r],[mid(start,corner,.2),r*.98],[mid(start,corner,.62),r*.88],[corner,12.6],[joint,11.1],[e,11.1]],k.bar)
     shell.part('Cockpit / Grip and controls · '+(sign===1?'Drive':'Non-drive'))
     shell.cylinder(joint,e,15.1,k.tape,22)
-    shell.cylinder(e,add(e,mul(unit(drop),3)),15.35,k.accent,22)
-    const u=unit(drop)
-    const at=(x:number,y:number,w:number)=>add(add(joint,mul(u,w)),sub(move(off(p.hands,x,y)),move(p.hands)))
+    shell.cylinder(e,add(e,mul(unit(sub(e,grip)),3)),15.35,k.accent,22)
+    const at=(x:number,y:number,w:number)=>move(mount.at(x,y,w))
     shell.cylinder(at(0,0,0),at(0,0,7),16,color.dark,20)
     for(let i=0;i<7;i++)shell.cylinder(at(0,0,12+6*i),at(0,0,12.7+6*i),15.5,color.band,22)
     if(g.brakes!=='none'){
@@ -524,7 +535,7 @@ export function controls(shell:Shell,scene:Scene,angle:number,drive=true){
    }else{
     const path:Joint[]=[[b(p.bar,0),r],[b(p.bar,W*.7),12]]
     const end=(x:number,y:number)=>b(add(p.bar,rot(pt(x,y),g.barAngle)),W)
-    path.push([end(13,0),11.9],[end(g.barReach*.68,0),12.3],[end(g.barReach,-g.barDrop*.22),13],[end(g.barReach,-g.barDrop*.56),13],[end(g.barReach*.66,-g.barDrop*.88),13],[end(-20,-g.barDrop),13])
+    path.push([end(13,0),11.9],[end(g.barReach*.68,0),12.3],[move(hoodMount(scene,sign)),13],[end(g.barReach,-g.barDrop*.56),13],[end(g.barReach*.66,-g.barDrop*.88),13],[end(-20,-g.barDrop),13])
     pipe(shell,path,k.bar)
    }
  }

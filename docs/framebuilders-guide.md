@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.3.2/Velodraft-Quick-Start-1.3.2.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.4.0/Velodraft-Quick-Start-1.4.0.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 125 lessons follow the Windows 1.3.2 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 135 lessons follow the Windows 1.4.0 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -21,6 +21,7 @@ These 125 lessons follow the Windows 1.3.2 guide. Page numbers refer to **Quick 
 | [Tools and artwork](#chapter-11) | [Find workshop shortcuts](#topic-familiar) · [Import a down tube logo](#topic-decal) · [Apply a head badge](#topic-badge) · [Locate hardware points](#topic-hardwarepoints) · [Move a stay on a hood](#topic-hardwarefit) · [Fit a plug or socket](#topic-hardwareends) · [Trace a hood from a drawing](#topic-tracehood) · [Measure a plug or socket](#topic-tracejoint) · [Move stays and check at 1:1](#topic-hardwaretop) | 110–118 |
 | [Feedback](#chapter-12) | [Report a bug or suggest a change](#topic-feedback) · [Track feedback and share with AI](#topic-feedbackinbox) | 119–120 |
 | [Frame layouts and CAD](#chapter-13) | [Add a mid tube or connector](#topic-extralesson) · [Compare stay bend plans](#topic-derivelesson) · [Choose a saddle](#topic-saddlelesson) · [Fit a pump or B-RAD mount](#topic-carrylesson) · [Draw and save a custom bag](#topic-baglesson) · [Export the bike to SolidCraft](#topic-bikelesson) · [Export separate tube solids](#topic-steplesson) | 121–127 |
+| [Workshop and fit studies](#chapter-14) | [Fit a welded front triangle](#topic-jigreadings) · [Check cut tubes or a built frame](#topic-shopinspection) · [Recover a partly bent blank](#topic-trialbending) · [Measure and section a model](#topic-partinspection) · [Check cable travel in 3D](#topic-hosetravel) · [Make a frame in several sizes](#topic-gradeframes) · [Lay out a tandem](#topic-tworiders) · [Plan paint and transfers](#topic-tubecolors) · [Pack and remove a bottle](#topic-packingcheck) · [Set up the workspace](#topic-deskprefs) | 128–137 |
 
 > [!WARNING]
 > If your shop sheets came from RC1–RC4, regenerate blank lists, bend records, marking strips and related packets. [Read the reprint note](../CHANGELOG.md). Check any hold before relying on an output.
@@ -1998,5 +1999,149 @@ Use STEP to bring the fixed frame, stays, custom fork tubes or a single member i
 3. **Check the readback** — Wait for the preview. Compare the number of solids with the chosen members. Save STEP, open in CAD and confirm the shell width in millimeters.
 
 > **Remember** — Each tube is a separate solid. Bends use sampled sections. Choose the 3D bike GLB for hardware, wheels and moving parts. A successful readback cannot verify a real miter.
+
+<a name="chapter-14"></a>
+
+## 14. Workshop and fit studies
+
+<a name="topic-jigreadings"></a>
+
+### Fit a welded front triangle
+
+**Workshop → As built → Front welded** · PDF p. 128 · [Contents](#contents)
+
+Compare the rear axle settings that preserve your head angle, BB drop or reach on a rigid frame.
+
+1. **Identify the references** — In Fixture, check the jig, head face and zeros. On a head-vertical jig, S1 is the seat angle minus the head angle.
+2. **Record the front end** — Enter the head and seat readings. Use Change ± for differences from the drawing. Leave unknowns blank.
+3. **Compare the choices** — Select Keep head angle. Check both rear scales, the resulting reach and the fit errors. Compare Keep BB drop.
+
+> **Remember** — Save readings keeps a partial set on this PC for the same saved bike and fixture. Save as new bike makes a separate drawing. Verify alignment out of the drawing plane independently.
+
+<a name="topic-shopinspection"></a>
+
+### Check cut tubes or a built frame
+
+**Workshop → As built → Build stage** · PDF p. 129 · [Contents](#contents)
+
+Use the same joint references on the part and in the comparison. Keep the source drawing as the baseline.
+
+1. **Before welding** — Choose As mitered. Enter a finished tip span, root span or center chord under Measured tubes. Include any fixed angles.
+2. **After welding** — Choose As built. Record both ends of the frame. For a tilted jig, enter the actual clamping angle where requested.
+3. **Read the errors** — Check each entered value against the fitted value. Resolve missing readings and holds. Keep a CSV or Report PDF.
+
+> **Remember** — A finished bike gets an inspection only. A fitted length cannot tell you if both miters seat. Check clocking, contact, twist and spacing separately.
+
+<a name="topic-trialbending"></a>
+
+### Recover a partly bent blank
+
+**Stays → Bender → Recover bends** · PDF p. 130 · [Contents](#contents)
+
+Use a rigid stay with bends and both ends still uncut. Keep the original feed direction and reference edge.
+
+1. **Measure the stock** — Record the blank length and completed bend count. Enter the actual marks, relaxed angles, turns and radii.
+2. **Compare the trials** — Compare continuing as drawn with changing only future bends. Read both tip allowances, the span miss and any holds.
+3. **Check both ends** — Verify the blank is uncut. Review the trial CSV. Save a new bike and regenerate the schedules and both miter sheets.
+
+> **Remember** — This search explores a limited set of adjustments. Verify the first stripe, clamping room, die, springback and fit on offcuts before using new settings.
+
+<a name="topic-partinspection"></a>
+
+### Measure and section a model
+
+**Design → 3D → Inspect** · PDF p. 131 · [Contents](#contents)
+
+Look inside the model or measure the straight distance between two points on visible surfaces.
+
+1. **Choose the part** — Click the part or choose Selected part. Use Isolate to remove other surfaces from the picking area.
+2. **Measure a span** — Choose Measure and pick two points. Orbit to reach the far face. Check the selected parts and the change on each axis.
+3. **Look inside** — Use Section and move the cutting plane. Reverse the visible side to check the opposite face. Restore the full view when done.
+
+> **Remember** — Measurements follow the displayed triangles. Illustrations, simplified hardware and gaps between bodies can affect a pick. Use the dimensioned drawing for machining.
+
+<a name="topic-hosetravel"></a>
+
+### Check cable travel in 3D
+
+**Cable routing → 3D travel** · PDF p. 132 · [Contents](#contents)
+
+Set a hose guide in depth and check how much path length the model uses as the bike steers and compresses.
+
+1. **Choose a service** — Select the front brake. Place a point on the fork in Side sketch. Choose Follow lower leg for a guide that moves with the axle.
+2. **Inspect depth** — Switch to 3D travel. Select the blue point and use Set 3D depth. Positive values are toward the drive side.
+3. **Sweep the poses** — Set steering and suspension positions. Try Longest sample. Compare the model with your available length and save a CSV.
+
+> **Remember** — The longest sampled curve can miss intermediate poses. Check hose bend radius, fittings, steering lock and moving clearances on the actual bike.
+
+<a name="topic-gradeframes"></a>
+
+### Make a frame in several sizes
+
+**Geometry → Frame family** · PDF p. 133 · [Contents](#contents)
+
+Compare a size run against the current bike, then make independent drawings for the sizes that pass your checks.
+
+1. **Choose the master** — Start with a saved bike and the intended riding setup. Select Frame family to see the size chart.
+2. **Adjust one size** — Change its reach or another field. Watch which values follow the master and which remain fixed for this size.
+3. **Review the results** — Open the checks for each size. Save a single size as a new bike, or use the ZIP for the available sizes and the CSV for comparison.
+
+> **Remember** — A held size stays in the comparison and is left out of the bike files. Reopen each variant and recheck fit, stock, joint locations and clearances before printing.
+
+<a name="topic-tworiders"></a>
+
+### Lay out a tandem
+
+**Geometry → Tandem layout** · PDF p. 134 · [Contents](#contents)
+
+Start with a rigid rear triangle. Study a second bottom bracket, two riders and a timing drive independently of the single bike.
+
+1. **Place the shells** — Set BB spacing X and review the height of the second shell. Compare the suggested frame layouts.
+2. **Check both riders** — Turn on Riders. Set the captain and stoker measurements. Check post extension, cockpit clearance and crank phasing.
+3. **Use a common datum** — Choose the shell that the jig will reference. Compare both sets of coordinates. Review timing centers, then export the study.
+
+> **Remember** — The tandem PDF and CSV describe a layout. They do not qualify tubing or joints. The main bike, 3D model and production sheets remain for the original single bike.
+
+<a name="topic-tubecolors"></a>
+
+### Plan paint and transfers
+
+**Finish → Paint & masking** · PDF p. 135 · [Contents](#contents)
+
+Lay out color bands, splits and fades along the developed length of a tube. Use Complete bike to see the paint.
+
+1. **Set the reference** — Choose a tube and add a layer. Pick end A or B, then set the distance and width. Check which end receives the color.
+2. **Check the layers** — Move or duplicate the layer. For a stay, inspect the opposite side after copying. Compare the 2D and 3D views.
+3. **Prepare transfers** — Open Print masks & decals. Read the placement or wrap status for each item. Check the scale on a plain-paper print first.
+
+> **Remember** — Use full-size strips only on supported straight, constant round sections. Bent or shaped portions need a separate layout check on the actual tube.
+
+<a name="topic-packingcheck"></a>
+
+### Pack and remove a bottle
+
+**Components → Cargo → Edit layout** · PDF p. 136 · [Contents](#contents)
+
+Check a straight bottle pull on a mock-up before committing mounting holes. Compare loadouts using separate gear and contents weights.
+
+1. **Set the loadout** — Choose Bike only, Empty or Packed. Enter the weight of an empty accessory separately from its contents.
+2. **Test access** — Choose Edit layout and Check removal. Enter a test distance. Play the motion or move to the limit to inspect the first contact.
+3. **Keep hardware separate** — Move the bottle and retest. Use Insert Bottle Bosses only after checking the proposed holes. Check the drawing again.
+
+> **Remember** — A side-entry cage or angled pull needs a physical trial. In Frame Bags, use Attachments for mirrored handlebar wraps and the minimum separation along a support.
+
+<a name="topic-deskprefs"></a>
+
+### Set up the workspace
+
+**Settings → Appearance and shortcuts** · PDF p. 137 · [Contents](#contents)
+
+Choose an interface theme, set keys for common workshop pages and keep frequently used components easy to find.
+
+1. **Choose a theme** — Select Light, Dark or Windows. Check the controls and charts. The drawing and printable pages keep their original colors.
+2. **Change a shortcut** — Open Keyboard shortcuts. Select an action and press a key. Clear an existing assignment before reusing its key.
+3. **Keep preferred parts** — Star a component near its selector. Search for Favorite components or Recent components to return to the list.
+
+> **Remember** — These choices stay on this PC. Ctrl+K opens search. Use Ctrl+Shift+K for feedback, including from a dialog. Review the screenshot and optional screen details before sending.
 
 Continue with [connecting your AI](connect-ai.md), [tested practice tasks](ai-start.md) or the [tool directory](mcp-tools.md).

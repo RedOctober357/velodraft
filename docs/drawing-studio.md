@@ -47,6 +47,14 @@ Press **Ctrl+K**, then choose **Task shortcuts**. The ten shortcuts on the right
 | Print a cutout or a full set of drawings | Notching → Paper wrap, or Print packet |
 | Place a logo or route the rear brake | Finish → Decals, or Cable routing |
 
+## Measure in the 3D model
+
+Choose **3D → Inspect**. Click a visible surface or select a named part from the menu. Use **Edit part** to open the matching editor. **Isolate** hides the rest of the assembly and fits the selected part to the view. Choose **Show all** to return.
+
+**Measure** takes two surface picks. Drag to orbit between picks. The result is the straight 3D distance with signed X, Y and Z changes from A to B. The measurement follows the visible triangles, including illustrated components. It cannot establish a machining dimension or a minimum clearance. Changing the mesh or section resets the measurement.
+
+Choose **Section**, then X, Y or Z. Drag the orange handle or the slider, enter a coordinate, or flip which half is visible. The coordinate is measured from the BB center. When the section normal points at the camera, use the slider or orbit first. Sections are open visual cuts. Selection, blue highlighting, clipping and the two points stay out of exports.
+
 ## Look at the joint from both sides
 
 ![Seat cluster, head tube and bottom bracket with the visible edge of each fitted tube](images/joints-detail.png)
@@ -101,7 +109,7 @@ Use an outlined SVG for sharp edges and the **One color** option. The editor als
 
 ## Try a logo through MCP
 
-With a 1.3.2 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
+With a 1.4.0 private copy open, send `preview_changes` the following arguments. The client supplies the SVG **text**. The server does not follow a file path or download artwork. Use only art that the builder has agreed to share with the client.
 
 ```json
 {

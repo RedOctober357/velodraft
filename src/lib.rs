@@ -23,6 +23,7 @@ pub mod miter;
 pub mod interchange;
 mod decal;
 pub mod guide;
+mod finish;
 pub mod project;
 pub mod storage;
 pub mod history;
@@ -32,6 +33,8 @@ pub mod mtb;
 pub mod library;
 pub mod collection;
 pub mod workshop;
+pub mod as_built;
+pub mod bend_recovery;
 pub mod shop_tools;
 pub mod slider;
 pub mod slayer;
@@ -65,6 +68,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "tune_linkage"=>{let d=design()?;let s=solve::solve(&d)?;linkage::targets::search(&d,&s,args)},
         "flip_chip"=>linkage::editing::chip(&args["doc"],args),
         "move_pivot"=>{let d=design()?;let s=solve::solve(&d)?;linkage::editing::move_point(&d,&s,args)},
+        "as_built"=>as_built::study(args),
         "check_workshop"=>{workshop::check(args)?;Ok(json!(true))},
         "project_card"=>collection::card(&args["doc"]),
         "library"=>Ok(library::list()),
@@ -96,11 +100,21 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
             let row=args.get("row").map(|v|v.as_u64().filter(|n|(1..=24).contains(n)).map(|x|x as usize).ok_or("Choose a row from 1 to 24.")).transpose()?;
             mounts::insert(&d,&s,row)
         },
-        "boss_layout"=>{
+        "boss_layout"|"cargo_pull"=>{
             let d=design()?;
             let s=solve::solve(&d)?;
             let index=args["row"].as_u64().filter(|n|*n>0&&*n<=24).ok_or("Choose a boss row starting at 1.")?-1;
-            mounts::positions(&d,&s,index as usize,args["target"].as_f64().unwrap_or(d.g.min_gap))
+            let target=args["target"].as_f64().unwrap_or(d.g.min_gap);
+            if cmd=="cargo_pull"{
+                let travel=args["removal"].as_f64().ok_or("Supply the pull distance in mm.")?;
+                return mounts::removal(&d,&s,index as usize,travel,target)
+            }
+            let mut layout=mounts::positions(&d,&s,index as usize,target)?;
+            if !args["removal"].is_null(){
+                let travel=args["removal"].as_f64().ok_or("Supply the pull distance in mm.")?;
+                layout["removal"]=mounts::removal(&d,&s,index as usize,travel,target)?;
+            }
+            Ok(layout)
         },
         "hardware_fit"=>hood::landing::preview(&*design()?,args,true),
         "trace_hood"=>hood::trace::measure(&design()?.g,&args["trace"]),
@@ -118,6 +132,7 @@ pub fn request(cmd:&str,args:&Value)->Result<Value,String>{
         "fit_tail"=>Ok(json!(form::fit_tail(&*design()?,args["id"].as_str().ok_or("Pick a stay.")?,args["tail"].as_f64().ok_or("Choose the straight after the last bend.")?)?)),
         "convert"=>Ok(json!(form::convert(&*design()?,args["id"].as_str().ok_or("Pick a tube.")?,args["mode"]=="feed")?)),
         "fork_setup"=>{let d=design()?;let s=solve::solve(&d)?;fork::report(&d,&s,&args["jig"])},
+        "recover_bends"=>bend_recovery::preview(args),
         "schedules"=>{let data=design()?;let s=solve::solve(&data)?; Ok(shop::schedules(&data,&s,&args["options"]))},
         "miter_setups"=>{
             let data=design()?;let s=solve::solve(&data)?;

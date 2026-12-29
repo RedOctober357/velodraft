@@ -5,7 +5,7 @@ import type {Face,Update} from './panelMath'
 import type {Tie} from './mounts'
 import {attachmentProjection,type AttachmentProjection} from './attachmentProjection'
 import {clamp,fmtU,linePath,pt,sub} from '../math'
-import {attachmentRows,openStations,nearest,type Band} from './attachmentSpace'
+import {attachmentRows,openStations,nearest,mirrorPair,type Band} from './attachmentSpace'
 
 export type AttachmentEdit={row:number,select:(row:number)=>void,group:boolean}
 type Handle={tie:Tie,path:AttachmentProjection,row:number,member:number}
@@ -22,6 +22,7 @@ export function dragStation(original:number,station:number,lo:number,hi:number){
 // width, offsets and order of every other strap. Linked lacing moves as one.
 export function placedRows(rows:Attachment[],row:number,member:number,at:number,whole:boolean){
  const a=rows[row]
+ if(a.mirrored)return {attachments:rows.map((v,i)=>i===row?mirrorPair(a,at):v),row}
  if(whole||a.count===1)return {attachments:rows.map((v,i)=>i===row?{...a,at:at-member*a.pitch}:v),row}
  const before=member?[{...a,count:member}]:[]
  const after=member+1<a.count?[{...a,count:a.count-member-1,at:a.at+(member+1)*a.pitch}]:[]
@@ -64,7 +65,7 @@ export function AttachmentHandles({scene,plan,q,face,project,point,edit,update,u
    if(!g||g.id!==e.pointerId)return
    e.stopPropagation()
    const {path,tie,member}=g.item,a=tie.spec
-   const lo=path.min+(g.whole?member*a.pitch:0),hi=path.max-(g.whole?(a.count-member-1)*a.pitch:0)
+   const lo=path.min+(g.whole&&!a.mirrored?member*a.pitch:0),hi=path.max-(g.whole&&!a.mirrored?(a.count-member-1)*a.pitch:0)
    if(hi<lo)return
    const station=path.station(sub(point(e),g.grab),g.at)
    const target=dragStation(tie.station,station,lo,hi)
@@ -79,15 +80,16 @@ export function AttachmentHandles({scene,plan,q,face,project,point,edit,update,u
    if(!rows[row])return
    e.stopPropagation();e.preventDefault()
    e.currentTarget.ownerSVGElement?.focus({preventScroll:true})
-   const whole=edit.group||tie.spec.kind==='lace'||e.ctrlKey||e.metaKey
+   const whole=!!tie.spec.mirrored||edit.group||tie.spec.kind==='lace'||e.ctrlKey||e.metaKey
    edit.select(row)
    if(!whole&&rows.length+Number(member>0)+Number(member+1<tie.spec.count)>32)return
    const grab=direct?pt(0,0):sub(point(e),path.point(tie.station))
    const split=placedRows(rows,row,member,tie.station,whole)
    const moving=split.attachments[split.row]
-   const shift=whole?member*moving.pitch:0
-   const free=openStations(scene,plan,q,split.attachments,moving,split.row)
-     .map(([l,h]):Band=>[l+shift,h+shift])
+   const shift=whole&&!moving.mirrored?member*moving.pitch:0
+   const allowed=openStations(scene,plan,q,split.attachments,moving,split.row)
+   const free=moving.mirrored&&member===1?allowed.map(([l,h]):Band=>[-h,-l]).reverse():
+      allowed.map(([l,h]):Band=>[l+shift,h+shift])
    gesture.current={item,grab,at:tie.station,whole,id:e.pointerId,host:e.currentTarget,free}
    e.currentTarget.setPointerCapture(e.pointerId)
    if(direct)move(e)
@@ -105,7 +107,14 @@ export function AttachmentHandles({scene,plan,q,face,project,point,edit,update,u
  }
  const events={onPointerMove:move,onPointerUp:finish,onPointerCancel:cancel,onLostPointerCapture:cancel}
  const trace=guide?linePath(Array.from({length:101},(_,i)=>project(guide.point(guide.min+(guide.max-guide.min)*i/100)))):''
- const to=(h:Handle)=>project(h.path.point(h.tie.station+(preview&&preview.item.row===h.row&&(preview.whole||preview.item.member===h.member)?preview.at-preview.item.tie.station:0)))
+ const to=(h:Handle)=>{
+   let at=h.tie.station
+   if(preview&&preview.item.row===h.row&&(preview.whole||preview.item.member===h.member)){
+     const sign=h.tie.spec.mirrored&&preview.item.member!==h.member?-1:1
+     at+=sign*(preview.at-preview.item.tie.station)
+   }
+   return project(h.path.point(at))
+ }
  const marker=preview&&to(preview.item)
  return <g data-bag-ties="">
     {selected&&<g data-bag-support={selected.tie.spec.tube} cursor="crosshair" {...events} onPointerDown={e=>begin(e,selected,true)}>

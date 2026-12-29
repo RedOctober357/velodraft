@@ -4,6 +4,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 import path from 'node:path'
 const chapters=JSON.parse(await readFile('ui/lessons.json','utf8'))
+const {version}=JSON.parse(await readFile('package.json','utf8'))
 import {PDFDocument} from 'pdf-lib'
 const tmp='.test-output/manual',dest=process.argv[2]||'dist/Quick start.pdf'
 const browser=await chromium.launch({headless:true,executablePath:[process.env.BROWSER_PATH,'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe','C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'].find(f=>f&&existsSync(f))})
@@ -43,26 +44,40 @@ try{
  const rows=toc.flatMap(({title,links})=>links.map((link,i)=>({title,link,i,n:links.length})))
  const starts=[0]
  for(let j=1;j<rows.length;j++)if(!rows[j].i||rows[j].i>=3&&rows[j].n-rows[j].i>=3)starts.push(j)
- const weight=col=>col.length+1.7*col.filter((row,i)=>!i||!row.i).length
- let best=Infinity,columns=[]
- for(const a of starts)for(const b of starts){
-   if(!a||b<=a||rows[b].title===rows[a].title)continue
-   const cols=[rows.slice(0,a),rows.slice(a,b),rows.slice(b)]
-   const heights=cols.map(weight)
-   const score=Math.max(...heights)+.6*(Number(!!rows[a].i)+Number(!!rows[b].i))
-   if(score>=best)continue
-   best=score
-   columns=cols.map(col=>{
-     const result=[]
-     for(const {title,i,link} of col){
-       if(!result.length||!i)result.push('<article><h2>'+title+(i?' · continued':'')+'</h2>')
-       result[result.length-1]+=link
-     }
-     return result.map(s=>s+'</article>')
-   })
+ const nCols=rows.length>125?4:3
+ // Balance contiguous chapter runs without shrinking text or moving lesson
+ // page numbers. Account for wrapping on the narrower four-column index.
+ const weight=col=>col.reduce((n,{link,title,i},index)=>{
+   const letters=link.replace(/<b>.*?<\/b>|<[^>]*>/g,'').length
+   const lines=nCols===4&&letters>32?2:1
+   return n+lines+(!index||!i?1.65+(nCols===4&&title.length+(i?12:0)>26?1:0):0)
+ },0)
+ const plans=new Map()
+ function split(begin,n){
+   const id=begin+'-'+n
+   if(plans.has(id))return plans.get(id)
+   if(n===1)return {peak:weight(rows.slice(begin)),cuts:0,cols:[rows.slice(begin)]}
+   let best
+   for(const end of starts){
+     if(end<=begin||rows.length-end<n-1)continue
+     const tail=split(end,n-1)
+     if(!tail)continue
+     const col=rows.slice(begin,end),peak=Math.max(weight(col),tail.peak),cuts=tail.cuts+Number(!!rows[end].i)
+     if(!best||peak+cuts*.6<best.peak+best.cuts*.6)best={peak,cuts,cols:[col,...tail.cols]}
+   }
+   plans.set(id,best)
+   return best
  }
- const contents='<section class="toc" id="toc">'+head('Quick start  /  Windows',2)+'<div class="toc-heading"><h1>Find a workflow</h1><p>Choose a topic. Use Contents at the foot of any page to return here.</p></div><div class="index">'+columns.map(column=>'<div>'+column.join('')+'</div>').join('')+'</div>'+foot(2,'home')+'</section>'
- const cover='<section class="hero" id="home">'+head('Windows  /  Version 1.0',1)+'<div class="opening"><div><div class="intro">Quick start</div><h1>Framebuilder’s<br>guide</h1><p>Design a frame, compare a suspension layout and bring the right setup sheets to the bench.</p><a href="#toc" class="go">Browse the guide &nbsp; ›</a></div>'+
+ const columns=split(0,nCols).cols.map(col=>{
+   const result=[]
+   for(const {title,i,link} of col){
+     if(!result.length||!i)result.push('<article><h2>'+title+(i?' · continued':'')+'</h2>')
+     result[result.length-1]+=link
+   }
+   return result.map(s=>s+'</article>')
+ })
+ const contents='<section class="toc" id="toc">'+head('Quick start  /  Windows',2)+'<div class="toc-heading"><h1>Find a workflow</h1><p>Choose a topic. Use Contents at the foot of any page to return here.</p></div><div class="index cols'+nCols+'">'+columns.map(column=>'<div>'+column.join('')+'</div>').join('')+'</div>'+foot(2,'home')+'</section>'
+ const cover='<section class="hero" id="home">'+head('Windows  /  Version '+version,1)+'<div class="opening"><div><div class="intro">Quick start</div><h1>Framebuilder’s<br>guide</h1><p>Design a frame, compare a suspension layout and bring the right setup sheets to the bench.</p><a href="#toc" class="go">Browse the guide &nbsp; ›</a></div>'+
   await pic('home')+'</div><div class="steps"><div><b>01 &nbsp; Open Velodraft</b><p>Extract the entire zip. Open the Velodraft folder and double-click Velodraft.exe. Your AI app starts the MCP file.</p></div><div><b>02 &nbsp; Start with the example</b><p>Press Ctrl+O. In Example designs choose Pine Ridge 29.velo. Press Ctrl+Shift+S to save your own copy.</p></div><div><b>03 &nbsp; Check the setup</b><p>Use the Samples folder for practice. Verify dimensions, scale, materials, fit and tooling before committing stock.</p></div></div>'+foot(1)+'</section>'
  await p.setContent('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Velodraft · Framebuilder’s guide</title> <style>'+fonts+style+'</style></head><body>'+cover+contents+topics+'</body></html>')
  await p.emulateMedia({media:'print'})

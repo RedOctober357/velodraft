@@ -8,7 +8,7 @@ export type BagPoint={x:number,y:number,r?:number,curve?:[number,number,number,n
 export type Fastener='wrap'|'lace'|'webbing'|'bolts'|'cage'
 export type Attachment={
  kind:Fastener,tube:string,at:number,below?:boolean,width:number,count:number,pitch:number,
- color:string,offset?:number
+ color:string,offset?:number,mirrored?:boolean
 }
 export type Cloth={name:string,gsm:number,color:string}
 export type BagFinish={
@@ -23,7 +23,7 @@ export type SideStation={level:number,back:number,front:number}
 export type Bag={
  sideProfile?:SideStation[]
  kind:BagKind,enabled:boolean,width:number,length:number,depth:number,
- offset:number,gap:number,grams:number,
+ offset:number,gap:number,grams:number,attachmentGap?:number,contentsGrams?:number,
  name?:string,notes?:string,points?:BagPoint[],side?:BagSide,angle?:number,
  attachments?:Attachment[],finish?:BagFinish,zipperBasis?:[number,number,number],zippers?:Zipper[]
 }

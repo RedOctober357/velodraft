@@ -299,6 +299,10 @@ impl Member {
 
 impl Design {
     pub fn version(&self) -> u8 {
+        if self.cables.values().any(|c|c.service_loop>0.||c.available>0.||c.pins.iter().any(|p|p.z.is_some()||p.lower)){return 15}
+        if !self.loadout.packed() || self.mounts.iter().any(|r|r.contents_grams!=0.)
+            || self.bags.iter().any(|b|b.contents_grams!=0.||b.attachment_gap!=0.||
+                b.attachments.iter().flatten().any(|a|a.mirrored)){return 15}
         if self.bags.iter().any(|b|b.side_profile.is_some()||b.finish.as_ref().is_some_and(|f|f.piping.is_some())){return 14}
         if self.bags.iter().any(|b|b.extended())||self.mounts.iter().any(|r|r.is_fork()){return 13}
         if !self.extra_tubes.is_empty()||!self.bags.is_empty()||self.mounts.iter().any(|r|r.has_accessory_fields()) {return 12}

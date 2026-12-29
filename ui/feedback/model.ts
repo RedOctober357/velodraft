@@ -20,6 +20,8 @@ export function context(v:Studio):Context{
  if(area==='Design'||area==='Fit')tool=v.view==='spatial'?'3D view':v.panel
  // Keep the existing feedback service's stable area and tool identifiers.
  if(area==='Frame Bags'){area='Design';tool='Parts'}
+ if(area==='Tandem'||area==='Size run'){area='Design';tool='Geometry'}
+ if(area==='As built')area='Fixture'
  if(tool==='Dropouts'||tool==='Yokes')tool='Hardware'
  if(area==='Notching'){
   const panel=document.querySelector<HTMLElement>('.notching[data-feedback-tube]')
@@ -32,6 +34,7 @@ export function context(v:Studio):Context{
  if(v.modal){
   const dialog:Partial<Record<NonNullable<Studio['modal']>,[string,string]>>={
    new:['Projects','New bike'],export:['Print & export','Print packet'],print:['Print & export','Setup PDF'],updates:['Settings','Updates'],projects:['Projects','Other'],
+   'recover-bends':['Stays','Bender'],finishPlan:['Design','Finish'],shortcuts:['Settings','Other'],
    settings:['Settings','Other'],help:['Help','Other'],share:['AI access','Other'],connectAI:['AI access','Other'],components:['AI access','Component review'],
    stemFit:['Design','Stem comparison'],lengths:['Design','Tube lengths'],hardwareFit:['Stays','Hardware'],dies:['Stays','Bender']
   }

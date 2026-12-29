@@ -11,7 +11,7 @@ import type {Sheet} from '../ui/print/draft'
 import {revisionData} from '../ui/revisions'
 import {jobSteps,standardMethod} from '../ui/jobs'
 import {face} from '../ui/mountModel'
-import {partKey,makeLines} from '../ui/cost'
+import {partKey,makeLines,inventoryItems} from '../ui/cost'
 
 export function checkCargo(call:(a:string,b:Record<string,unknown>)=>any,scene:(doc:Doc)=>Batch){
  const doc=call('new',{bike:'trail'})
@@ -70,6 +70,17 @@ export function checkCargo(call:(a:string,b:Record<string,unknown>)=>any,scene:(
  assert.equal(b.s.weights.items.find(i=>i.key==='cargo')?.grams,93)
  assert.equal(b.s.weights.items.find(i=>i.key==='bags')?.grams,163)
  assert.ok(buildSpec(b).some(q=>q.part==='Bags'))
+ // Changing the ride load cannot discard prices, alter the installed hardware
+ // list or turn the water in a bottle into a billable part.
+ for(const loadout of ['bike','empty','packed']){
+   const mount=bagged.design.mounts![0],bag=bagged.design.bags![0]
+   const mode=scene(sample([{...mount,contentsGrams:200}],{bags:[{...bag,contentsGrams:350}],loadout}))
+   assert.deepEqual(inventoryItems(mode.s),inventoryItems(b.s))
+   assert.deepEqual(makeLines(mode),makeLines(b))
+   const csv=tableData(mode,'mounts')
+   assert.deepEqual(csv.rows.map(r=>r[csv.columns.indexOf('Load incl. mount g per row')]),[93,null])
+   assert.deepEqual(csv.rows.map(r=>r[csv.columns.indexOf('Packed contents g per row')]),[200,null])
+ }
  const square=sample([],{extraTubes:[{id:'x1',a:{tube:'st',at:234},b:{tube:'free',angle:0,at:185}}]})
  const free=scene(square)
  const wrap=develop(free,free.pats,'x1')
@@ -78,7 +89,9 @@ export function checkCargo(call:(a:string,b:Record<string,unknown>)=>any,scene:(
  const text=(sheet:Sheet)=>sheet.items.flatMap(item=>item.type==='text'?[item.value]:[]).join(' ')
  assert.match(text(bossSheets(installed)[0]),/B-RAD 2 · 24 to B/)
  assert.match(text(bossSheets(installed)[0]),/183 g/)
- assert.deepEqual(tableData(installed,'mounts').rows.map(r=>r.at(-1)),[183,null])
+ const weights=tableData(installed,'mounts')
+ assert.deepEqual(weights.rows.map(r=>r[weights.columns.indexOf('Load incl. mount g per row')]),[183,null])
+ assert.deepEqual(weights.rows.map(r=>r[weights.columns.indexOf('Packed contents g per row')]),[0,null])
  const editing=(changes:Record<string,unknown>)=>scene(sample([{...row,mockup:false,...changes}]))
  const loadOnly=editing({grams:222,slide:19}),shifted=editing({offset:220})
  const work=(ctx:Batch)=>jobSteps(ctx,standardMethod).ops.filter(r=>r.tube==='dt').map(r=>r.hash)

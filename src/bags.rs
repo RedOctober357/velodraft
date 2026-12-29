@@ -879,6 +879,45 @@ impl Plan {
     }
 }
 
+/// The same steering, post and suspension samples apply to the saved
+/// clearance study and to each trial length in the removal preview.
+fn load_motion_gap(
+    d: &Design,
+    plans: &[Plan],
+    tracks: &[fit::Track],
+    samples: Option<&[Sample]>,
+    env: &Envelope,
+    travel: f64,
+) -> Option<(String, f64)> {
+    let mut closest = None;
+    let mut check = |name: String, gap: f64| {
+        if closest.as_ref().is_none_or(|&(_, prior)| gap < prior) {
+            closest = Some((name, gap))
+        }
+    };
+    let polygon = row_box(env, travel);
+    for (j, p) in plans.iter().enumerate().filter(|(_,p)| !p.outline.is_empty()) {
+        let (gap, when) = tracks[j].gap(p, &polygon, env.width, env.start.z);
+        check(format!("Bag {}{when}", j + 1), gap)
+    }
+    if let Some(samples) = samples {
+        let z = (env.start.z - env.width / 2., env.start.z + env.width / 2.);
+        for (name, gap) in motion_gaps(&polygon, z, samples, (d.g.rear_dia, d.g.rear_tire), O) {
+            check(name, gap)
+        }
+    }
+    closest
+}
+
+pub(crate) fn removal_limits<'a>(
+    d: &'a Design, s: &'a Solved, env: &'a Envelope,
+) -> (bool, impl Fn(f64) -> Option<(String, f64)> + 'a) {
+    let samples = sweep(d, s);
+    let tracks = s.bags.iter().map(|p| fit::Track::new(p, d, s)).collect::<Vec<_>>();
+    let incomplete = d.linkage.is_some() && samples.is_none();
+    (incomplete, move |travel| load_motion_gap(d, &s.bags, &tracks, samples.as_deref(), env, travel))
+}
+
 /// A single sampled motion study covers bags and enabled bottle or cargo
 /// envelopes. The interactive millimetre placement scan reuses static bag
 /// contours. It never runs a separate travel sweep at each candidate mark.
@@ -963,29 +1002,8 @@ pub(crate) fn evaluate_checked(d: &Design, out: &mut Solved) -> Result<(), Strin
             .filter(|(_, p)| p.spec.enabled)
         {
             let Some(env) = &row.envelope else { continue };
-            let mut closest = None;
-            let mut check = |name: String, gap: f64| {
-                if closest.as_ref().is_none_or(|&(_, prior)| gap < prior) {
-                    closest = Some((name, gap))
-                }
-            };
-            let polygon = row_box(env, row.spec.extract);
-            for (j, p) in plans
-                .iter()
-                .enumerate()
-                .filter(|(_, p)| !p.outline.is_empty())
-            {
-                let (gap, when) = tracks[j].gap(p, &polygon, env.width, env.start.z);
-                check(format!("Bag {}{when}", j + 1), gap)
-            }
-            if let Some(samples) = samples.as_deref() {
-                let z = (env.start.z - env.width / 2., env.start.z + env.width / 2.);
-                for (name, gap) in
-                    motion_gaps(&polygon, z, samples, (d.g.rear_dia, d.g.rear_tire), O)
-                {
-                    check(name, gap)
-                }
-            } else if d.linkage.is_some() {
+            let closest = load_motion_gap(d, &plans, &tracks, samples.as_deref(), env, row.spec.extract);
+            if samples.is_none() && d.linkage.is_some() {
                 alerts.push(format!("Row {} · {MOTION_CHECK}", i + 1))
             }
             if let Some((name, gap)) = closest {
