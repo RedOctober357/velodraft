@@ -1238,20 +1238,20 @@
         "frameYoke",
         "Fit a chainstay yoke",
         "Frame  /  Yokes",
-        "Choose a drive-side or paired yoke in one menu. The chainstay meets it at end B. The dropout sits at end A.",
+        "The yoke meets the chainstay at end B. Change BB offset (F) to move the joint along the yoke axis while keeping length X.",
         [
           "Choose the yoke",
-          "For a reversible Sidewinder pair, enable Use two yokes. In Inspect in 3D choose Top and Show BB. Compare the shoulders with Show stays off."
+          "Select the correct miter and choose Use yoke. For paired Sidewinders, enable Use two yokes. Inspect in 3D with Top and Show BB."
         ],
         [
-          "Set the landing",
-          "Choose Use yoke. Check the landing in Fit yoke to stays. In Position, compare the dashed plug axis with the stay. Measure a re-cut BB miter."
+          "Set BB offset (F)",
+          "Positive moves toward the axle. Negative moves toward the BB. New Strato T47 yokes start at +6.35 mm. X + F gives the total along the axis."
         ],
         [
           "Measure the engagement",
-          "Confirm the tube fits over the plug or into the socket for the full depth. Verify the straight section, stop gap and actual part before cutting."
+          "Open Fit yoke to stays. Compare both hands in Position. Verify the plug, straight section, stop gap and actual shell before cutting."
         ],
-        "Check real parts. V19 fits the drive side only. V18 starts uncut. No yoke removes the yoke and its end B fittings."
+        "Saved offsets stay put. Use zero on stock pre-mitered Sidewinders. V19 is drive only. V18 starts uncut."
       ],
       [
         "slider",

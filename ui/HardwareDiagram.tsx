@@ -2,8 +2,8 @@ import React,{useState,useRef} from 'react'
 import {Design,G,V,type StayFit} from './types'
 import {add,mul,sub,rot,unit,vec,pt,polar,linePath,clamp,compact,fmt,off,xy} from './math'
 import {padColor} from './print/flange'
-import {builtin} from './rearPartsData'
-import {sidewinderRows} from './scene/sidewinder'
+import {builtin,type RearPart} from './rearPartsData'
+import {yokeShape,yokeWeb} from './scene/yokeBody'
 import {HardwareTrial,HoodView,Goal,bodyPoint,landingText,depthText,landingAngle,contactMargin,landingGoal,outboard,yokeHere} from './hardwareFit'
 const steel='#41566d',blue='#2362c3',warm='#bf5924',muted='#64748b',orange='#d96821',paper='#f6f9fc',green='#0c7a64'
 const color=(id:string)=>id.startsWith('cs')?blue:warm
@@ -43,13 +43,13 @@ function JointBody({fit:f,near,k,top=false,ink=color(f.spec.id)}:{fit:StayFit,ne
     {cylinder(r,socket)}
  </g>
 }
-type Props={d:Design,trial:HardwareTrial,id:string,yoke:boolean,onPick:(id:string)=>void,onPoint:(id:string,p:V)=>void,onLand:(p:Goal)=>void}
+type Props={d:Design,part?:RearPart,trial:HardwareTrial,id:string,yoke:boolean,onPick:(id:string)=>void,onPoint:(id:string,p:V)=>void,onLand:(p:Goal)=>void}
 type Drag={id:string,kind:'surface'|'body'|'chart',start:V}
 export function HardwareDiagram({top,...props}:Props&{top?:boolean}){
  if(top&&!props.yoke)return <DropoutTop {...props}/>
  return <SideView {...props}/>
 }
-function SideView({d,trial,id,yoke,onPick,onPoint,onLand}:Props){
+function SideView({d,part,trial,id,yoke,onPick,onPoint,onLand}:Props){
  const g=d.g,left=id.endsWith('L'),row=trial.rows[id],h=row.hood,pad=h?.fit.spec
  const [ghost,move]=useState<V>(),drag=useRef<Drag|undefined>(undefined)
  const ids=['cs','ss'].map(k=>k+(left?'L':''))
@@ -111,7 +111,7 @@ function SideView({d,trial,id,yoke,onPick,onPoint,onLand}:Props){
     }else if(h)onLand({id,angle:activeAngle(p),out:activeOut(p)})
     cancel()
  }
- if(yoke)return <YokePlan d={d} trial={trial} id={id} pick={onPick}/>
+ if(yoke)return <YokePlan d={d} part={part} trial={trial} id={id} pick={onPick}/>
  const pending=ghost&&drag.current?.kind!=='body'&&h
  const aa=pending?activeAngle(ghost):h?.landing?.angle
  const zz=pending?activeOut(ghost):h?.landing?.out
@@ -310,19 +310,19 @@ function Collision({p}:{p:V}){
  </g>
 }
 
-function YokePlan({d,trial,id,pick}:{d:Design,trial:HardwareTrial,id:string,pick:(s:string)=>void}){
+function YokePlan({d,part,trial,id,pick}:{d:Design,part?:RearPart,trial:HardwareTrial,id:string,pick:(s:string)=>void}){
  const g=d.g
  const colors=[blue,warm],ids=['cs','csL'].filter(k=>yokeHere(g,k))
  const half=W*.5
  const radius=d.tubes.bb.h/2
  const seats=trial.fits.filter(f=>f.spec.end==='B'&&ids.includes(f.spec.id))
- const stock=builtin.yoke.find(p=>p.sidewinder&&p.id===d.yokeModel)
+ const stock=builtin.yoke.find(p=>p.sidewinder&&p.id===d.yokeModel)??(part?.id.startsWith('strato-')?part:undefined)
  const arms=ids.map(k=>{
    const j=seats.find(f=>f.spec.id===k)
-   if(!stock||j?.spec.kind==='socket')return
-   const left=k==='csL',front=left&&g.yokeSplit?g.leftYokeOffset:g.yokeOffset
-   return sidewinderRows(stock,pt(0,0),j?.stop||trial.rows[k].referenceB,pt(0,0,left?-1:1),j?.yokeAxis,48,front,j?.spec.bbMiterOd,j?.spec.axis?j.axis:undefined)
+   if(!stock||j?.spec.kind==='socket'&&stock.sidewinder)return
+   return yokeShape(d,stock,k==='csL',pt(0,0),j?.stop||trial.rows[k].referenceB,j,trial.rows[k].form)
  })
+ const web=arms[0]&&arms[1]&&!stock?.sidewinder?yokeWeb(arms[0],arms[1]):undefined
  const points=[...ids.map(k=>trial.rows[k].referenceB),...seats.flatMap(f=>[f.stop,f.tip])]
  const side=Math.max(g.bbWidth/2+16,...points.map(p=>Math.abs(p.z)+20))
  const end=Math.min(-60,...points.map(p=>p.x-24))
@@ -337,6 +337,7 @@ function YokePlan({d,trial,id,pick}:{d:Design,trial:HardwareTrial,id:string,pick
   <path d={`M${half} 12V${H-12} M14 ${t.y}H${half-14}M${half+12} ${a.y}H${W-14}`} stroke="#c0ccda" strokeDasharray="5 4"/>
   <rect x={t.x-top.k*radius} y={t.y-g.bbWidth*top.k/2} width={2*radius*top.k} height={g.bbWidth*top.k} rx="2" fill="#dde5ed" stroke={steel}/>
   <circle cx={a.x} cy={a.y} r={radius*sideView.k} fill="#e2e8f0" stroke={steel} strokeWidth="2"/>
+  {web&&<path d={linePath(web.plan.map(p=>top.to(pt(p.x,-p.z))),true)} fill="#dce6ee" stroke={steel} strokeWidth="1.2"/>}
   {[top,sideView].map((view,i)=>ids.filter(k=>!i||id===k).map(key=>{
     const m=trial.rows[key],drive=key==='cs'
     const map=(p:V)=>view.to(pt(p.x,i?p.y:-p.z))
@@ -356,14 +357,14 @@ function YokePlan({d,trial,id,pick}:{d:Design,trial:HardwareTrial,id:string,pick
       <path d={linePath([cut,end])} stroke={col} opacity=".3" strokeWidth={m.odB[i?0:1]*view.k}/>
       <path d={linePath(arm?[q,cut,end]:[start,q,cut,end])} fill="none" stroke={col} strokeDasharray="4 2"/>
       {seat&&<JointBody fit={seat} k={view.k} near={map} top={!i} ink={col}/>}
-      {arm&&face&&along&&<path d={linePath([add(face,mul(along,-18)),add(face,mul(along,33))])} fill="none" stroke={green} strokeWidth="1.6" strokeDasharray="6 2" data-plug-axis={key}/>}
+      {arm&&face&&along&&(seat?.yokeAxis||seat?.spec.axis)&&<path d={linePath([add(face,mul(along,-18)),add(face,mul(along,33))])} fill="none" stroke={green} strokeWidth="1.6" strokeDasharray="6 2" data-plug-axis={key}/>}
       {arm&&<><path d={linePath([q,label])} stroke={col} fill="none"/><circle cx={q.x} cy={q.y} r="2.6" fill={col} stroke="white"/></>}
       <Mark p={label} label={drive?'D':'L'} fill={col} selected={key===id}/>
     </g>
   }))}
   {[t,a].map((p,i)=><text key={i} x={p.x} y={p.y+4} textAnchor="middle" fontWeight={700} fill={steel}>BB</text>)}
-  <text x="14" y={H-12} fill={muted}>D drive · L non-drive · {stock?'yoke profile':'body schematic'}</text>
-  {stock&&seats.some(f=>f.yokeAxis)?<g fill={green}>
+  <text x="14" y={H-12} fill={muted}>D drive · L non-drive · {arms.some(Boolean)?'yoke profile':'body schematic'}</text>
+  {stock&&seats.some(f=>f.yokeAxis||f.spec.axis)?<g fill={green}>
    <path d={`M${half+14} ${H-16}h25`} stroke={green} strokeDasharray="6 2" strokeWidth="1.6"/>
    <text x={half+45} y={H-12}>Plug axis</text>
    <text x={half+123} y={H-12} fill={muted}>Tinted tube · stay</text>

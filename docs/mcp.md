@@ -1,6 +1,6 @@
 # Velodraft with a local AI assistant
 
-[1.4.1 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [64-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
+[1.4.2 documentation](README.md) · [Practice prompts and workflows](ai-start.md) · [64-tool directory](mcp-tools.md) · [Design fields](design-inputs.md) · [AI reading list](../llms.txt)
 
 The optional server uses standard input and output. It uses the same geometry engine as the editor. The MCP server has no HTTP listener. Only the desktop app contacts the private feedback service. The Windows application and the server need to run as the same Windows account for sharing.
 
@@ -22,7 +22,7 @@ codex mcp get velodraft
 
 Use a fresh Codex session after registration. Keep the executable at the registered location. If the entry is already in use by another server, inspect it before changing the configuration. [Codex MCP reference](https://developers.openai.com/codex/mcp/)
 
-For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh 1.4.1 connection should identify version `1.4.1` and return 64 tools including `derive_stay_bends`, `preview_bottle_bosses`, `preview_bag_bosses`, `riding_setup`, `list_feedback`, `read_feedback`, `trace_hood`, `trace_joint`, `hardware_fit`, `pivot_board`, `check_graph`, `pivot_bearings`, `rocker_study`, `shock_fit`, `arm_study`, `export_arm_guide` and `packet_review`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
+For another local MCP client, select **stdio** and use the full path to the extracted `velodraft-mcp.exe` as the command. No arguments or environment variables are required. A fresh 1.4.2 connection should identify version `1.4.2` and return 64 tools including `derive_stay_bends`, `preview_bottle_bosses`, `preview_bag_bosses`, `riding_setup`, `list_feedback`, `read_feedback`, `trace_hood`, `trace_joint`, `hardware_fit`, `pivot_board`, `check_graph`, `pivot_bearings`, `rocker_study`, `shock_fit`, `arm_study`, `export_arm_guide` and `packet_review`. A client pointing to an older folder can continue to show older tools. After updating the path, restart the client and check again.
 
 For a first read-only test, ask the client to call `list_standards` with `{"category":"hub"}` and confirm Boost is listed. Then ask for `list_open_bikes`. An empty window list is expected until sharing is on. The [AI guide](ai-start.md) includes a complete example without a desktop window.
 
@@ -43,6 +43,8 @@ Try these prompts with the practice copies.
 - “Use the active shop profile to review the fixture readings and die assignments. Do not change the drawing.”
 
 ## Check a Sidewinder
+
+[Move an existing yoke](ai-start.md#move-a-yoke-on-a-saved-bike) with `g.yokeOffset` in mm. Check the selected side, X + F and any fit holds before proposing a change.
 
 [Try a single arm or a pair](ai-start.md#choose-a-body-and-matched-inserts) on a copy. Compare `fits[].axis` with `tangent` in `hardware_fit`. On a Sidewinder, `yokeAxis` gives the stock direction even when the builder has measured a modified plug. Keep the actual cut independent of future frame shell changes. [Read the measurement steps](custom-hardware.md#fit-a-sidewinder-to-the-bb).
 
@@ -121,4 +123,4 @@ Custom bags use [panel coordinates and attachment groups](design-inputs.md#bag-p
 
 For [shaped handlebar bags](design-inputs.md#verify-a-tapered-bag), first read `get_design` with group `bags`. The drawing can include `sideProfile` stations and optional `finish.piping`. Retain all rows, artwork references, fasteners and zipper endpoints when changing one item. Request a preview and compare volume and warnings before applying. Reconnect the client after upgrading from 1.3.0.
 
-For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [1.4.1 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.
+For clients that can read files or URLs, share [llms.txt](https://raw.githubusercontent.com/RedOctober357/velodraft/main/llms.txt) with the assistant. It links to the [1.4.2 tool definitions](mcp-tools.json), [example arguments](mcp-examples.json) and [practice bike data](design-reference.json). Connecting the MCP server alone does not load these files into the conversation.

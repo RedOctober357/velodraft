@@ -53,10 +53,10 @@ try{
  await input.press('Enter')
  await p.locator('.subtabs .active',{hasText:'Joints'}).waitFor()
  await button('Compare stay options').waitFor()
- await find('Cobra Sidewinder','page-yokes')
+ for(const q of ['yoke offset','BB offset','bottom bracket offset','Strato T47','Cobra Sidewinder'])await find(q,'page-yokes')
  await button('Open page').click()
  await button('Yoke model').waitFor()
- for(const [q,id] of [['frame','tubes'],['down tube','tube-dt'],['bottom bracket','tube-bb'],['seat tube','tube-st']]){
+ for(const [q,id] of [['frame','tubes'],['down tube','tube-dt'],['bottom bracket','tube-bb'],['BB','tube-bb'],['seat tube','tube-st']]){
     await jump(q,'page-'+id)
     const value=await field('Tube to edit').inputValue()
     if(id!=='tubes')assert.equal(value,id.slice(5))

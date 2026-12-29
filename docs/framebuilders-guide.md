@@ -1,8 +1,8 @@
 # Framebuilder’s guide
 
-[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Velodraft-Quick-Start-1.4.1.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
+[Documentation](README.md) · [Illustrated PDF](https://github.com/RedOctober357/velodraft/releases/download/v1.4.2/Velodraft-Quick-Start-1.4.2.pdf) · [AI workflows](ai-start.md) · [Limits](coverage.md)
 
-These 135 lessons follow the Windows 1.4.1 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
+These 135 lessons follow the Windows 1.4.2 guide. Page numbers refer to **Quick start.pdf**. Open **Pine Ridge 29** with **Ctrl+K** and save a working copy with **Ctrl+Shift+S**. Use the named practice bikes where indicated. The figures and readings below belong to the examples. Measure your own parts and tooling.
 
 ## Contents
 
@@ -1028,15 +1028,15 @@ Pick a body first. Conventional sliders offer matched drive and brake inserts. F
 
 **Frame → Yokes** · PDF p. 66 · [Contents](#contents)
 
-Choose a drive-side or paired yoke in one menu. The chainstay meets it at end B. The dropout sits at end A.
+The yoke meets the chainstay at end B. Change BB offset (F) to move the joint along the yoke axis while keeping length X.
 
-1. **Choose the yoke** — For a reversible Sidewinder pair, enable Use two yokes. In Inspect in 3D choose Top and Show BB. Compare the shoulders with Show stays off.
-2. **Set the landing** — Choose Use yoke. Check the landing in Fit yoke to stays. In Position, compare the dashed plug axis with the stay. Measure a re-cut BB miter.
-3. **Measure the engagement** — Confirm the tube fits over the plug or into the socket for the full depth. Verify the straight section, stop gap and actual part before cutting.
+1. **Choose the yoke** — Select the correct miter and choose Use yoke. For paired Sidewinders, enable Use two yokes. Inspect in 3D with Top and Show BB.
+2. **Set BB offset (F)** — Positive moves toward the axle. Negative moves toward the BB. New Strato T47 yokes start at +6.35 mm. X + F gives the total along the axis.
+3. **Measure the engagement** — Open Fit yoke to stays. Compare both hands in Position. Verify the plug, straight section, stop gap and actual shell before cutting.
 
 ![Fit a chainstay yoke](images/frameYoke.png)
 
-> **Bench check** — Check real parts. V19 fits the drive side only. V18 starts uncut. No yoke removes the yoke and its end B fittings.
+> **Bench check** — Saved offsets stay put. Use zero on stock pre-mitered Sidewinders. V19 is drive only. V18 starts uncut.
 
 <a name="topic-slider"></a>
 

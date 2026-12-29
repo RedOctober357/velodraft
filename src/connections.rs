@@ -194,6 +194,7 @@ pub fn validate(d: &Design) -> Result<(), String> {
         || g.left_yoke_offset.abs() > 1000.
         || g.yoke_pitch.abs() > 180.
         || g.left_yoke_pitch.abs() > 180.
+        || (g.yoke && g.yoke_length <= 0.)
         || g.yoke_split
             && g.yoke
             && (!g.yoke_ds && (g.left_yoke_length <= 0. || g.left_yoke_width < 0.))

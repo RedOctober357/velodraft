@@ -12,6 +12,16 @@ GET STARTED
 5. Open Quick start.pdf next to the app for the illustrated walkthrough.
    Practice drawings, a test ring and the split tracing guide are in Samples.
 
+NEW IN 1.4.2
+
+In Frame > Yokes, edit BB offset (F) under the model name.
+Positive moves the shoulder toward the rear axle. Negative moves it
+toward the BB. Check the resulting distance in BB to shoulder.
+
+New Strato MTB and Gravel T47 selections start at +6.35 mm (1/4 inch).
+BSA starts at zero. Existing bikes keep the saved position. Check your
+shell, actual shoulder, plug angle and engagement before cutting.
+
 NEW IN 1.4.1
 
 Cobra Sidewinder yokes seat on the BB shell. In Frame > Yokes choose

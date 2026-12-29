@@ -103,8 +103,8 @@ In **Hardware fit**, **1:1 check** prints the current trial without applying it.
 
 | Example | Letter | A4 |
 |---|---|---|
-| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Hood-check-A4.pdf) |
-| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.1/Socket-check-A4.pdf) |
+| Hood and plug | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.2/Hood-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.2/Hood-check-A4.pdf) |
+| Hood and socket | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.2/Socket-check-Letter.pdf) | [Four pages](https://github.com/RedOctober357/velodraft/releases/download/v1.4.2/Socket-check-A4.pdf) |
 
 ## Try the fitted examples
 
@@ -139,12 +139,29 @@ The C and S coordinates locate the chainstay and seatstay. The hub seating face 
 | Starting point | Nominal values in mm | Still required |
 |---|---|---|
 | [Strato DSO-22](https://stratocycles.com/products/strato-dso-22-dropouts) | C (44, −13, 19), S (45, 17, 18) in the body frame. 20 travel, 22 usable width, 90° arc, 2 wall. 1 3/8″ saw, equivalent to 34.925 mm. | Check the insert and slot datums. Cylinder center, lateral bounds and midpoint clock are estimates. Confirm the actual surface and both landings. |
-| [Strato MTB yoke](https://stratocycles.com/products/strato-mtb-yoke) | X 95.583, Z 48, F 0 | Plug OD, projection, actual axis and shoulder position for your version. |
-| [Strato Gravel yoke](https://stratocycles.com/products/strato-gravel-yoke) | X 107.88, Z 41, F 0 | The same measurements on the actual gravel part. |
+| [Strato MTB yoke](https://stratocycles.com/products/strato-mtb-yoke) | X 95.583, Z 48, F 0 for BSA or +6.35 for T47 | Plug OD, projection, actual axis and shoulder position for your version. |
+| [Strato Gravel yoke](https://stratocycles.com/products/strato-gravel-yoke) | X 107.88, Z 41, F 0 for BSA or +6.35 for T47 | The same measurements on the actual gravel part. |
 
-The C/S and X/Z positions are initial layout references. Manufacturer pages describe the hood and tube compatibility. The 19 mm × 0.9 mm tubing callout on the yokes supplies neither the actual plug OD nor the engagement length. Zero means unknown in the starter. No listed part is treated as a confirmed fit.
+The C/S and X/Z positions are initial layout references. Manufacturer pages describe the hood and tube compatibility. The 19 mm × 0.9 mm tubing callout on the yokes supplies neither the actual plug OD nor the engagement length. Zero plug OD or engagement means unknown in the starter. No listed part is treated as a confirmed fit.
 
-Length X and offset Z describe the yoke. F is the signed offset from its front reference to the BB. For the pre-mitered examples F is zero. Velodraft stores the effective length as X + F. Lock the yoke to the BB to set its pitch independently of the stays. Check the pitch and the separate rise when registering a part. You can split the left and right geometry or use a drive-only yoke.
+## Set the yoke BB offset
+
+1. In **Frame → Yokes**, choose the actual yoke. On a saved bike, keep the installed model to retain your measurements. You can also reach **BB offset (F)** in **Stays → Joints** or the yoke end of **Hardware fit**.
+2. Enter the offset and press Enter. A positive number moves the shoulder toward the rear axle along the yoke axis. A negative number moves it back toward the BB. **Zero offset** returns to the original front reference. Each entry replaces the previous value.
+3. Check **BB to shoulder**. This is the distance along the axis, equal to the base length X plus F. It can differ from a horizontal dimension when the yoke is pitched. Z measures out from the bike center plane. Changing F leaves X, Z and the shell size alone.
+4. Check **Fit yoke to stays → Position** and the stay hardware sheet. Recheck the available straight, plug engagement and measured axis before using the new stay lengths. Print fresh sheets after a change.
+
+[![Hardware fit with a Strato yoke in plan and side view, F at +6.35 mm and both stay lengths](images/strato-yoke-fit.png)](images/strato-yoke-fit.png)
+
+[See the same setting under the yoke selector](images/strato-offset.png).
+
+### Worked example
+
+A Strato MTB at X = 95.583 mm with F = +6.35 mm (¼ in) places the shoulder at 101.933 mm, displayed as 101.93 mm at two decimals. The Gravel starting distance is 107.88 + 6.35 = 114.23 mm. These are editable layout examples. A change from 38.1 to 50.8 mm outside diameter adds 6.35 mm to the radius. Measure the actual part and shell. The BSA 73 shell preset starts at 40 mm OD, and other combinations can need different offsets.
+
+**Previously saved drawing** — Check the distance first. If you already included 6.35 mm in the length, keep that distance. Adding it a second time would shorten the stay again. When offered, **T47** sets F to +6.35 mm. Merely opening a bike or changing the shell keeps your placement. An imported yoke with an unrecorded shell can show “Imported.”
+
+**Separate arms** — Split the left and right yoke geometry to edit each side independently. A drive-only yoke leaves the other stay on the BB. Lock the yoke to the BB to set pitch independently of the stays. Check pitch and the separate rise when registering a part. A hand-registered mesh keeps its BB placement when you move the design point. Recheck its registration and the actual miter.
 
 ## Pick surfaces on STEP parts
 

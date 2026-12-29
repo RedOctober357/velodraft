@@ -5,6 +5,19 @@ Dates use UTC. Each version links to the Windows download and its release notes.
 > [!WARNING]
 > RC1 through RC4 could leave a blank too short when a miter tip projected beyond a joint. Replace old cut lists, bender records and marking strips, including those in setup packets, with RC5 or later. Check both tips and add workholding and finishing stock.
 
+## v1.4.2 · Adjust the yoke position at the BB
+
+2026-12-29 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.4.2) · [Source changes from v1.4.1](https://github.com/RedOctober357/velodraft/compare/v1.4.1...v1.4.2)
+
+- Set BB offset (F) in Frame → Yokes or Stays → Joints. Positive moves the yoke toward the rear axle. Negative moves it toward the BB. The yoke length X stays fixed.
+- New Strato MTB and Gravel T47 yokes start at +6.35 mm (¼ inch). BSA starts at zero. The offset stays editable and saved bikes keep their original dimensions.
+- Check the BB-to-shoulder distance in Hardware fit and on the setup sheet. Frame, fixture, stay plan and 1:1 checks now show the Strato profile.
+- Imported Strato yokes with an unknown shell are labeled as imported. Changing the offset through AI also updates the stay lengths.
+
+**At the bench**
+
+Check the actual BB outside diameter, miter, shoulder and plug before cutting. Reprint stay sheets if you change the offset. Stored drawings keep their original placement.
+
 ## v1.4.1 · Seat Sidewinder yokes against the BB shell
 
 2026-12-29 · [Windows release](https://github.com/RedOctober357/velodraft/releases/tag/v1.4.1) · [Source changes from v1.4.0](https://github.com/RedOctober357/velodraft/compare/v1.4.0...v1.4.1)

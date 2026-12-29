@@ -1,6 +1,6 @@
 # Velodraft
 
-> Local Windows frame design and workshop planning. This index covers v1.4.1. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
+> Local Windows frame design and workshop planning. This index covers v1.4.2. Read the AI guide first. The installed MCP server's tools/list is authoritative for availability and schemas. No internet access is needed to use the local server.
 
 ## Start here
 
@@ -32,6 +32,8 @@
 
 ## Workshop studies in 1.4
 
+- [BB offset and shoulder placement](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/custom-hardware.md#set-the-yoke-bb-offset) covers existing yokes, independent arms and the Strato T47 example. Use a sparse g.yokeOffset patch to preserve base length X.
+
 - [Measured frame and bender recovery](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/as-built.md) explains signed jig datums, uncut stock, fitted values and inspection holds. Use fixture_setup and bend_schedule. Never infer an entered reading or prescribe an adjustment to a finished weld.
 - [New input fields](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-inputs.md#packing-cable-depth-and-paint-in-14) covers loadouts, mirrored wraps, cable guides, service allowances and paint masks. Preview combined edits and retain unrelated rows.
 - [Project compatibility](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/reviews/compatibility-14.md) explains reader versions through 15 and how to preserve master metadata. The editor owns the saved shop readings, family and tandem study interfaces.
@@ -47,7 +49,7 @@
 - [Setup locks and overlay comparisons](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/frame-setups.md) covers riding_setup, active equipment and the shared frame.
 - [Rear hardware](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/rear-hardware.md) covers framePart, allowed insert pairs, draft fittings and the estimated UDH stop.
 - [Shop floor](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/shop-floor.md) covers machine setup previews, QR snapshots and private measurement logs.
-- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 64 1.4.1 tools, effects and response fields.
+- [Tool directory](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.md) covers all 64 1.4.2 tools, effects and response fields.
 - [MCP input schemas](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-tools.json) is a snapshot of the packaged server.
 - [Example arguments](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/mcp-examples.json) maps each tool to an independent example. Substitute local file and window IDs. Do not execute the file as a batch.
 - [Design inputs](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/design-inputs.md) covers geometry modes, tube ends, arrays and angle conventions.
@@ -68,7 +70,7 @@
 - [Units](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/units.md) covers remembered mm/in controls and 0–4 display decimals. MCP lengths remain in mm.
 - [Bottles, B-RAD, pumps and bags](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/cargo.md) explains mock-ups and physical rows. preview_bottle_bosses uses a one-based row. Omitting row proposes every active mock-up. Preserve existing arrays on edits.
 - [SolidCraft export](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/solidcraft.md) describes desktop GLB assembly selection and STEP tube solids. The export_guide tool produces tracing sleeves.
-- [Review and open work](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/reviews/1.4.1.md) separates checks, limits and future improvements.
+- [Review and open work](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/reviews/1.4.2.md) separates checks, limits and future improvements.
 - [Dropout bodies and fittings](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/rear-hardware.md) covers conventional pairs and family-specific fittings. Query list_standards for dropout, insert, fitting or yoke before previewing framePart changes.
 - [Sidewinder BB seats](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/custom-hardware.md#fit-a-sidewinder-to-the-bb) covers one or two arms, V19 drive side only, V18 blank, measured bbMiterOd and the stock yokeAxis compared with the fitted axis and stay tangent. Retain draft holds until physical checks are complete.
 - [Dropout and yoke references](https://raw.githubusercontent.com/RedOctober357/velodraft/main/docs/custom-hardware.md) covers DXF tracing, STEP registration, contact types, local axes, picked points, overlap and landing trials. On a hardtail, use get_design group stayJoints and hardware_fit before changing contacts. Use trace_hood for calibrated arc points and trace_joint for pairs of 3D centers. Review hand scope, replacements, pair limits and all holds. Keep unmeasured inputs in draft. Live sharing omits model triangles. Never infer a machined surface from one view.

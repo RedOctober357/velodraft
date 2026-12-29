@@ -3,6 +3,7 @@ import {pt,off,mid,clamp,along,fmt,compact,dist} from '../math'
 import {rearSlice,Slice,StayPair,trialStation,projectedTube,projectRear,stationMax,tirePlan,sectionName,referenceStops} from '../rear'
 import {C,PrintCtx,Sheet,newSheet,head,foot,pageMargin,note,table,keyRow,Box} from './draft'
 import {tile} from './tile'
+import {yokeWeb} from '../scene/yokeBody'
 import {printedYoke} from './yoke'
 
 const teal='#007C74'
@@ -29,6 +30,10 @@ export function pairPlot(ctx:Scene,pair:StayPair,at:number,full=false,box?:{w:nu
  q.line(1,center,w-1,center,pen*.8,C.line,[7,2,1,2])
  for(const x of [rear,front])q.line(x,7,x,h-7,.16,C.line,[6,1.4,1,1.4])
  q.box(rear-g.rearAxle/2*k,Y(-g.hubWidth/2),g.rearAxle*k,g.hubWidth*k,pen,light,full?'':C.soft)
+ if(arms[0]&&arms[1]&&!arms[1].part?.sidewinder){
+    q.layer='STAY_HARDWARE'
+    q.lines(yokeWeb(arms[1],arms[0]).plan.map(project),pen,C.muted,[],true,full?'':C.pale)
+ }
  for(const arm of arms)if(arm){
     q.layer='STAY_HARDWARE'
     q.lines(arm.plan.map(project),pen,C.muted,[],true,full?'':C.pale)

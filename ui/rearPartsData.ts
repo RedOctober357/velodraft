@@ -14,7 +14,7 @@ export type RearPart={
  kind?:string,cs?:number[],ss?:number[],body?:number[],axle?:number,pitch?:number,hanger?:string,brake?:string,
  csOD?:number,ssOD?:number,width?:number,travel?:number,lift?:number,slot?:number,grams?:number,inserts?:string,
  length?:number,single?:boolean,tube?:number,wall?:number,shell?:string,shellOD?:number,shellWidth?:number,plug?:number,
- depth?:number,bore?:number,file?:Part,sidewinder?:boolean,rise?:number
+ depth?:number,bore?:number,file?:Part,sidewinder?:boolean,rise?:number,bbOffset?:number
 }
 export type LocalRear=Record<Slot,RearPart[]>
 export const builtin:LocalRear=catalog
@@ -45,13 +45,19 @@ export function identity(doc:Doc,slot:Slot){
  if(slot==='dropout'){
    if(h.installed?.REARDROPOUTS)return 'installed:'+h.installed.REARDROPOUTS
    if(g.sliderModel==='ds0001'||g.sliderModel==='dso22')return g.sliderModel
- }else if(['STRATO_MTB','STRATO_GRAVEL'].includes(h.yoke||''))return 'strato-'+(h.yoke==='STRATO_MTB'?'mtb':'gravel')+'-'+(g.bbStandard.includes('T47')?'t47':'bsa')
+ }else if(['STRATO_MTB','STRATO_GRAVEL'].includes(h.yoke||''))return 'strato-'+(h.yoke==='STRATO_MTB'?'mtb':'gravel')+'-'+(g.bbStandard.includes('T47')?'t47':g.bbStandard.includes('BSA')?'bsa':'imported')
  return 'custom'
 }
 export const nameOf=(r:RearPart)=>[r.brand==='Installed'||r.brand==='Options'?'':r.brand,r.title==='Standard'?'':r.title].filter(Boolean).join(' ')
+// A drawing can identify the yoke without specifying a shell standard.
+function importedYoke(id:string):RearPart|undefined{
+ if(!/^strato-(mtb|gravel)-imported$/.test(id))return
+ const row=builtin.yoke.find(p=>p.id===id.replace('-imported','-bsa'))!
+ return {...row,id,title:row.title.replace('BSA','imported'),bbOffset:undefined,shell:undefined}
+}
 export function installedPart(doc:Doc,slot:Slot):RearPart|undefined{
  const id=identity(doc,slot),local=doc.hardware.localParts?.[slot]
- return builtin[slot].find(r=>r.id===id)||(id===local?.id?local:undefined)
+ return builtin[slot].find(r=>r.id===id)||(id===local?.id?local:slot==='yoke'?importedYoke(id):undefined)
 }
 export function hardwareLabel(doc:Doc){
  const body=installedPart(doc,'dropout'),insert=findPair(doc.hardware.choices?.insert)
@@ -69,6 +75,8 @@ export function models(slot:Slot,doc:Doc,local?:LocalRear,files:Part[]=[]){
       if(orig)map.set(orig.id,{...orig,body:item.body})
     }else if(item.kind!=='insert')map.set(item.id,item)
  }
+ const imported=slot==='yoke'?importedYoke(identity(doc,slot)):undefined
+ if(imported)map.set(imported.id,imported)
  const own=doc.hardware.localParts?.[slot]
  if(own&&own.id===identity(doc,slot)&&!map.has(own.id))map.set(own.id,own)
  if(slot==='dropout')for(const file of files){
