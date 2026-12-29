@@ -26,6 +26,8 @@ pub struct Tie {
     pub row: usize,
     pub number: usize,
     pub status: String,
+    #[serde(skip)]
+    attachment_gap: f64,
 }
 fn blade(side: PoseSide) -> &'static str {
     if side == PoseSide::Left { "fbL" } else { "fb" }
@@ -75,6 +77,7 @@ fn base(tube: &str, at: f64, below: bool) -> Attachment {
         pitch: 64.,
         kind: Fastener::Wrap,
         color: "#273545".into(),
+        mirrored: false,
     }
 }
 // A flat-bar control collar extends 34 mm toward the stem from the grip.
@@ -116,7 +119,8 @@ fn overlap(a: &Tie, b: &Tie) -> bool {
     }
     let (l, h) = interval(&a.spec, a.station);
     let (x, y) = interval(&b.spec, b.station);
-    l < y - EPS && h > x + EPS
+    let gap = a.attachment_gap.max(b.attachment_gap);
+    l < y + gap - EPS && h > x - gap + EPS
 }
 
 pub(super) fn check_spacing(plans: &mut [Plan]) {
@@ -133,9 +137,9 @@ pub(super) fn check_spacing(plans: &mut [Plan]) {
                     .ties
                     .iter()
                     .find(|b| (i != j || a.row != b.row) && overlap(a, b))
-                    .map(|b| (j, b.row))
+                    .map(|b| (j, b.row, a.attachment_gap.max(b.attachment_gap)))
             });
-            if let Some((j, row)) = conflict {
+            if let Some((j, row, gap)) = conflict {
                 reported.push((a.row, a.side));
                 let side = match a.side {
                     PoseSide::Center => "",
@@ -147,13 +151,12 @@ pub(super) fn check_spacing(plans: &mut [Plan]) {
                 } else {
                     format!("bag {} group {row}", j + 1)
                 };
-                notices.push((
-                    i,
-                    format!(
-                        "Attachment {}{side} · Overlaps {other}. Check the support and spacing.",
-                        a.row
-                    ),
-                ));
+                let message = if gap > 0. {
+                    format!("Less than {gap} mm from {other}. Check the minimum gap.")
+                } else {
+                    format!("Overlaps {other}. Check the support and spacing.")
+                };
+                notices.push((i, format!("Attachment {}{side} · {message}", a.row)));
             }
         }
     }
@@ -515,9 +518,10 @@ fn clear_suggestion(
             continue;
         }
         let (a, b) = interval(&t.spec, t.station);
+        let gap = t.attachment_gap.max(p.spec.attachment_gap);
         for j in 0..q.count {
             let shift = j as f64 * q.pitch;
-            blocked.push((a - radius - shift, b + radius - shift));
+            blocked.push((a - radius - shift - gap, b + radius - shift + gap));
         }
     }
     let clear = |v: f64| !blocked.iter().any(|&(a, b)| v > a + EPS && v < b - EPS);
@@ -618,6 +622,9 @@ pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan, prior: &[&
             };
             if q.count > 1 && q.pitch < if hard(q) { 9. } else { q.width } {
                 warning("The fasteners overlap. Check the pitch.")
+            } else if q.count > 1 && matches!(q.kind, Fastener::Wrap | Fastener::Webbing)
+                && q.pitch < q.width + p.spec.attachment_gap - EPS {
+                warning("Spacing between straps is below the minimum gap.")
             }
             let status = match row_status(d, out, p, q, pose, i, r) {
                 Ok(t) => t,
@@ -646,7 +653,9 @@ pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan, prior: &[&
                         }else{"Check the plate on the curved or tapered tube. Its seats are not coplanar."})
                     }
                 }
-                let point = skin + axis * q.offset;
+                // Positive offset is outward on both mirrored tabs.
+                let offset = if q.mirrored && station < 0. { -q.offset } else { q.offset };
+                let point = skin + axis * offset;
                 let at = target(p, pose, point);
                 if q.tube == "bar" {
                     let (lo, hi) = panel_bounds(p);
@@ -712,6 +721,7 @@ pub(super) fn check(d: &Design, out: &Solved, i: usize, p: &mut Plan, prior: &[&
                     row: r + 1,
                     number: j + 1,
                     status: status.clone(),
+                    attachment_gap: p.spec.attachment_gap,
                 })
             }
             issues.sort_unstable();
@@ -764,7 +774,7 @@ pub fn preview(d: &Design, s: &Solved, bag: usize, attachment: usize) -> Result<
                 })
             })
         {
-            return Err("Another bag attachment overlaps this mounting plate. Check its position before adding bosses.".into());
+            return Err("Another bag attachment overlaps this mounting plate or falls within the minimum gap. Check its position before adding bosses.".into());
         }
         if !crate::project::available(s, &d.g, &w.tube) {
             return Err("The selected tube is unavailable.".into());

@@ -10,7 +10,7 @@ import {actionAt,clockPair,End,labelAt,Pass,passes,tagAt} from './passPlan'
 import {slayerReadout} from './slayer'
 import {endNames} from './stock'
 import {angleValue,angleLabel,blankAlert,dieInfo,markDescription,materialToAxis,receiverOffset,sawSize,sawNote,stripeWord,doubleWord} from './shop'
-import {partKey} from './cost'
+import {partKey,inventoryItems} from './cost'
 import {bossPattern} from './mountModel'
 import {fileKey,stamp,today,uid} from './bench'
 import {fmt} from './math'
@@ -217,7 +217,7 @@ export async function prepareJob(ctx:Batch,method:Method){
  const {ops,diagrams}=jobSteps(ctx,method)
  const sheets=makePacket({...ctx,orders:method.orders,armFirst:arms.length?method.armFirst??{}:undefined,pairedJob:method.paired},{kind:'Pack',pack} as Layout)
  const proof=await packetProof(sheets,ctx.doc,'All tubes',packetLayout(pack,ctx.print))
- const hardware=ctx.s.weights.items.filter(i=>!i.key.startsWith('tube.')).map(i=>({slot:i.key,...partKey(ctx.doc,i.key)}))
+ const hardware=inventoryItems(ctx.s).filter(i=>!i.key.startsWith('tube.')).map(i=>({slot:i.key,...partKey(ctx.doc,i.key)}))
  const signature=stamp([ops.map(o=>o.hash),hardware,proof.record.id,method])
  const setup:Edition={...method,key:uid(),at:new Date().toISOString(),signature,shop:ctx.shop,print:ctx.print,ops,record:proof.record,hardware}
  return {setup,diagrams,proof}

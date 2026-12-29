@@ -357,7 +357,7 @@ function mounts(j:Job,pose:BagPose,review:string[]){
      'Frame stations start at host end A and follow bends. Bar zero is the center. Positive is rider right, left in the front view.',
      j.scene.doc.design.forkBuild?'Fork stations start at blade end A and follow bends.':'Fork stations run up from the axle plane, parallel to the steering axis.',
      'Post stations run down from its head. Saddle stations run rearward from the rail clamp. Width is the fastener width.',
-     'Check loop length, zip access and loaded clearance on the bike. Use the separate boss drawing for drilling.'
+     (j.plan.spec.attachmentGap?'Min. edge gap '+j.length(j.plan.spec.attachmentGap)+'. ':'')+'Check loop length, zip access and loaded clearance. Use the boss drawing for drilling.'
    ])
    start+=rows.length
    q.name+=' · '+(pages.length+1)
@@ -434,7 +434,7 @@ function reviewSheets(j:Job,lines:string[],opt:BagSheetOptions,space?:{q:Sheet,b
       const q=mountDefault(tube as Mount['tube'])
       host+=' · '+mountFaces(q)[below?1:0]+' · from '+mountEnds(q.tube)[0].toLowerCase()
    }
-   return a.row+' · '+names[kind]+' · '+host+' · '+color+(count>1?' · '+j.length(pitch)+' pitch':'')+(offset?' · '+j.length(offset)+' along host':'')
+   return a.row+' · '+names[kind]+' · '+host+' · '+color+(a.spec.mirrored?' · mirrored pair · '+j.length(pitch/2)+' each side':count>1?' · '+j.length(pitch)+' pitch':'')+(offset?' · '+j.length(offset)+(a.spec.mirrored?' outward':' along host'):'')
  }))
  if(opt.details&&j.plan.spec.notes?.trim())group('Construction notes',[j.plan.spec.notes])
  const out:Sheet[]=[]

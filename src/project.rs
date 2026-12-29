@@ -309,8 +309,8 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
     let mut doc=previous.clone();
     let props=patch.as_object().ok_or("Supply an object of fields to change.")?;
     for key in props.keys(){
-        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"extraTubes"|"style"|"choices"|"mounts"|"bags"|"hoods"|"stayJoints"|"routes"|"cables"|"reliefs"|"weights"|"linkage"|"forkBuild"){
-            return Err(format!("Unknown group '{key}'. Use g, tubes, extraTubes, mounts, bags, routes, cables, reliefs, weights, linkage, forkBuild, hoods, stayJoints, choices, name, notes, revision or style."))
+        if !matches!(key.as_str(),"name"|"notes"|"revision"|"g"|"tubes"|"extraTubes"|"style"|"choices"|"mounts"|"bags"|"loadout"|"hoods"|"stayJoints"|"routes"|"cables"|"reliefs"|"weights"|"linkage"|"forkBuild"){
+            return Err(format!("Unknown group '{key}'. Use g, tubes, extraTubes, mounts, bags, loadout, routes, cables, reliefs, weights, linkage, forkBuild, hoods, stayJoints, choices, name, notes, revision or style."))
         }
     }
     let mut base=json!({"g":{},"tubes":{}});
@@ -446,6 +446,7 @@ pub(crate) fn edit(previous:&Value,patch:&Value)->Result<Value,String>{
         if !hoods.is_array(){return Err("Supply a list of stay flanges.".into())}
         base["hoods"]=hoods.clone();
     }
+    if let Some(loadout)=patch.get("loadout"){base["loadout"]=loadout.clone()}
     if let Some(bags)=patch.get("bags"){
         if !bags.is_array(){return Err("Pass bags as a list.".into())}
         base["bags"]=bags.clone();

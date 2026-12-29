@@ -1016,6 +1016,7 @@ fn positions(n: usize, paired: bool) -> Bag {
                 pitch: 5.,
                 color: "#312849".into(),
                 offset: 0.,
+                mirrored: false,
             })
             .collect(),
     );

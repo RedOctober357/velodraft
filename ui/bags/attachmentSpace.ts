@@ -22,7 +22,23 @@ export function footprint(a:Attachment,at=a.at):Band[]{
  if(a.kind==='lace')return [[at-half,end+half]]
  return Array.from({length:a.count},(_,n)=>[at+n*a.pitch-half,at+n*a.pitch+half])
 }
-const invalidPitch=(a:Attachment)=>a.count>1&&a.pitch<(plate(a)?9:a.width)-eps
+const invalidPitch=(a:Attachment,gap=0)=>a.count>1&&a.pitch<(plate(a)?9:a.kind==='lace'?a.width:a.width+gap)-eps
+
+// A linked pair is represented by its two real stations in a single group.
+// Store the negative station first. Other views can treat the pair like any
+// repeated group, including old maker outputs and attachment counts.
+export function mirrorPair(a:Attachment,distance:number):Attachment{
+ const r=Math.abs(distance)
+ return {...a,at:-r,pitch:2*r,count:2,mirrored:true}
+}
+export function mirrorBand(limits:Band[],blocked:Band[],a:Attachment,gap=0):Band[]{
+ const single={...a,mirrored:false,count:1}
+ const free=available(limits,blocked,single)
+ // First positions must have room for a wrap on both sides. The 500 mm
+ // upper bound comes from the 1000 mm maximum pitch of a repeated group.
+ const negative=intersect(free,[[-500,-(gap+a.width)/2]])
+ return intersect(negative,free.map(([l,h]):Band=>[-h,-l]).reverse())
+}
 
 // Intervals are sorted and closed. A strap can fit exactly between two edges.
 export function intersect(a:Band[],b:Band[]){
@@ -39,8 +55,9 @@ export function intersect(a:Band[],b:Band[]){
 // The complementary gaps describe legal first positions. A single
 // exact fit is a valid closed interval. Repeated straps may interleave
 // through open gaps, but a lace run or mounting plate cannot.
-export function available(limits:Band[],occupied:Band[],a:Attachment):Band[]{
- if(invalidPitch(a))return []
+export function available(limits:Band[],occupied:Band[],a:Attachment,gap=0):Band[]{
+ if(a.mirrored)return mirrorBand(limits,occupied,a,gap)
+ if(invalidPitch(a,gap))return []
  const shape=footprint(a,0)
  // Each discrete strap may occupy a different gap (e.g. across a stem).
  // Intersect their permitted first positions to preserve the group pitch.
@@ -89,7 +106,8 @@ export function obstacles(scene:Scene,plan:BagPlan,q:Bag,rows:Attachment[],a:Att
    groups.forEach((b,j)=>{
      if(j===except||!supports(bag,b).some(k=>keys.includes(k)))return
      if(plate(a)&&plate(b)&&a.tube!=='fork'&&!!a.below!==!!b.below)return
-     blocked.push(...footprint(b))
+     const gap=Math.max(q.attachmentGap??0,bag.attachmentGap??0)
+     blocked.push(...footprint(b).map(([lo,hi]):Band=>[lo-gap,hi+gap]))
    })
  }
  add(q,rows,skip)
@@ -97,8 +115,8 @@ export function obstacles(scene:Scene,plan:BagPlan,q:Bag,rows:Attachment[],a:Att
  return blocked
 }
 
-export function conflicts(a:Attachment,blocked:Band[]){
- return invalidPitch(a)||footprint(a).some(([l,h])=>blocked.some(([x,y])=>l<y-eps&&h>x+eps))
+export function conflicts(a:Attachment,blocked:Band[],gap=0){
+ return invalidPitch(a,gap)||footprint(a).some(([l,h])=>blocked.some(([x,y])=>l<y-eps&&h>x+eps))
 }
 
 // Project to the nearest part of the developed centerline, including
@@ -168,8 +186,8 @@ export function openStations(scene:Scene,plan:BagPlan,q:Bag,rows:Attachment[],a:
  const panel=adding||a.tube==='bar'?panelRange(scene,plan,q,a):undefined
  if(panel){
    const visible=support.map(([l,r]):Band=>[Math.max(l,panel[0]),Math.min(r,panel[1])])
-   const free=available(visible,blocked,a)
+   const free=available(visible,blocked,a,q.attachmentGap)
    if(free.length||a.tube==='bar'||!plate(a))return free
  }
- return available(support,blocked,a)
+ return available(support,blocked,a,q.attachmentGap)
 }

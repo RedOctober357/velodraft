@@ -7,6 +7,7 @@ import {solveDesign,rpc,errorText} from './bridge'
 import {compactU,fmtU,clamp} from './math'
 import {mountDefault,mountEnds,mountTitle,bottleRows,face,mountRisk,loadName,Trial,loadTypes,presetLoad,railRange,mountFaces,bladeMount} from './mountModel'
 import {MountFrame} from './BossView'
+import {useRemoval} from './Removal'
 
 const tubeName=(id:Mount['tube'])=>id==='fb'?'Right blade · drive side':id==='fbL'?'Left blade · non-drive side':shopName(id)
 const bladePair:Mount['tube'][]=['fb','fbL']
@@ -21,7 +22,7 @@ export function MountControls(){
    <Button icon={Plus} kind="primary" disabled={rows.length>=24||!!v.doc.setups?.locked} onClick={()=>v.setModal('bottle')}>Add water bottle</Button>
    <Button icon={Plus} disabled={rows.length>=24||!!v.doc.setups?.locked} onClick={()=>v.setModal('accessory')}>Add accessory</Button>
    <Button icon={on.length?SlidersHorizontal:Plus} onClick={()=>v.setModal('mounts')}>{rows.length?'Edit layout':'Place bosses'}</Button>
-   {on.some(q=>q.spec.cargo)&&<Switch label="Show water bottles & cargo" sub="Visibility only. Bosses and clearance checks stay in place." value={v.layer.bottles!==false&&(v.view==='spatial'||v.layer.extras)} set={bottles=>v.layers(bottles?{bottles,extras:true}:{bottles})}/>}
+   {on.some(q=>q.spec.cargo)&&<Switch label="Show water bottles & cargo" disabled={v.doc.design.loadout==='bike'} sub={v.doc.design.loadout==='bike'?'Choose Empty or Packed to show loads.':'Visibility only. Bosses and clearance checks stay in place.'} value={v.layer.bottles!==false&&(v.view==='spatial'||v.layer.extras)} set={bottles=>v.layers(bottles?{bottles,extras:true}:{bottles})}/>}
    {!rows.length&&<Hint>Mock up bottles, B-RAD accessories or pumps. Use Place bosses for measured attachment points.</Hint>}
    {!!drafts&&<Hint>{drafts} {drafts===1?'mock-up':'mock-ups'} · Open Edit layout to insert bottle bosses. Mock-ups stay off shop sheets.</Hint>}
    {rows.map((r,i)=><Switch key={i} label={mountTitle(r.spec,i,r).replace(' · off','')} value={r.spec.enabled}
@@ -114,7 +115,7 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
       if(blade)update({tube})
       else{
         update({...t,enabled:q.enabled,count:q.count,pitch:q.pitch,diameter:q.diameter,height:q.height,
-          mockup:false,azimuth:0,load:'bottle',slide:0,rail:0,grams:0})
+          mockup:false,azimuth:0,load:'bottle',slide:0,rail:0,grams:0,contentsGrams:0})
         select('position')
       }
       return
@@ -161,6 +162,7 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
  const limit=railRange(q?.rail),locked=!!doc.setups?.locked
  const source=(key:'bradMount'|'bradBases'|'lezyneHV')=><button type="button" className="source" title={references[key].note} onClick={()=>rpc('openReference',{key}).catch(v.problem)}><ExternalLink size={12}/>{references[key].title}</button>
  const pump=q?.load==='pump'||q?.load==='pockethv'
+ const pull=useRemoval(scene,current,i,q,target,extract=>update({extract}))
  return <ModalBox units wide cycleTab x={!saving} extra="mountDialog" title="Bottle & cargo layout" tag="Components · Cargo" foot={<>
    <span className="minor" aria-live="polite">{error|| (busy?'Checking positions…':locked?'Frame locked · trial edits are discarded':active+' active '+(active===1?'row':'rows')+(held?' · '+held+' on hold':'')+(conflicts?' · '+conflicts+' below gap':''))}</span>
    <div className="grow"/>
@@ -220,7 +222,8 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
            <Hint>{(q.slide??0)===0?'Centered':compact(Math.abs(q.slide!))+' '+u+' toward '+names[(q.slide??0)>0?1:0]}. Check slots and bolt access. Base outline is approximate.</Hint>
          </>}
          <NumberBox label={q.load==='brad'?'Payload':'Load weight'} v={q.grams??0} unit="g" min={0} max={100000} set={grams=>update({grams})} help="Counts after insertion. Includes what you enter plus any selected B-RAD hardware. Editing the stock pump size or weight replaces its 93 g estimate."/>
-         <Hint>Dashed box includes removal space. Check the actual exit path.</Hint>
+         {!pump&&<NumberBox label="Packed contents" v={q.contentsGrams??0} unit="g" min={0} max={100000} set={contentsGrams=>update({contentsGrams})} help="Optional additional mass for the Packed loadout. For bottles, enter the empty assembly above and the water here."/>}
+         <Hint>{pump?'':'Weigh the empty carrier above and the contents separately. '}{!q.load||q.load==='bottle'||q.load==='keg'?'Use Check removal to test a straight pull.':'The dashed box includes removal space.'}</Hint>
        </>}
      </>:<>
        {field('diameter','Boss OD',1,100,'This is the footprint diameter. Hole sizes depend on the hardware.')}
@@ -241,11 +244,13 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
      {(!selected||drafts.length>1)&&<label><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> All previews</label>}
    </div>}
    <div className="mountViz">
-    <MountFrame scene={scene} selected={i} pick={choose} move={(k,offset)=>update({offset},k)} close={close}/>
+    <MountFrame pull={pull} scene={scene} selected={i} pick={choose} move={(k,offset)=>update({offset},k)} close={close}/>
     <button className="mountZoom" onClick={()=>zoom(!close)}><ScanLine size={14}/>{close?(blade?'Whole blade':'Whole triangle'):'Focus row'}</button>
     <div className="mountStamp"><CircleDot size={14}/> {q?tubeName(q.tube)+' · '+face(q,plan):'No rows'}</div>
-    <div className="mountFootnote">{blade?'Drag bosses along the blade':'Drag a load along its tube'} · {u}</div>
+    {pull.button}
+    <div className="mountFootnote">{pull.selected?'Straight pull':blade?'Drag bosses along the blade':'Drag a load along its tube'} · {u}</div>
    </div>
+   {pull.controls}
    {q&&<>
     <div className="mountInfo">
       <div className="mountRow"><MoveHorizontal size={15}/><b>{names[idx]} → first center</b><div className="grow"/><strong>{compact(q.offset)} {u}</strong></div>
@@ -257,7 +262,7 @@ export function MountDialog({bottle=false,accessory=false}:{bottle?:boolean,acce
     </div>
     <div className={'mountStatus'+(bad&&q.enabled?' alert':'')}>
       <div>
-        <b>{!q.enabled?'Row disabled':plan?.holds.length?plan.holds[0]:q.tube==='st'&&!q.mockup&&marker.postMargin<0?'Seatpost short by '+fmt(-marker.postMargin)+' '+u:gap!=null?(gap<.01?'Contact with ':fmt(gap)+' '+u+' to ')+plan.nearest+(gap<target?' · target '+fmt(target)+' '+u:''):'Boss centers only'}</b>
+        <b>{pull.selected?'Current layout · ':''}{!q.enabled?'Row disabled':plan?.holds.length?plan.holds[0]:q.tube==='st'&&!q.mockup&&marker.postMargin<0?'Seatpost short by '+fmt(-marker.postMargin)+' '+u:gap!=null?(gap<.01?'Contact with ':fmt(gap)+' '+u+' to ')+plan.nearest+(gap<target?' · target '+fmt(target)+' '+u:''):'Boss centers only'}</b>
         <small>{prop?'Teal ranges in '+u+' · '+trial!.ranges.map(([a,b])=>compact(a)+'–'+compact(b)).join(', '):blade?'No positions found. Check bends, end cuts and spacing.':'No positions found. Check cage lift, bottom offset and available post depth.'}</small>
       </div>
       {!q.enabled?<Button onClick={()=>update({enabled:true})}>Enable</Button>:prop&&Math.abs(q.offset-prop.offset)>.01&&<Button disabled={!current} onClick={()=>update({offset:prop.offset})}>Try {compact(prop.offset)} {u}</Button>}

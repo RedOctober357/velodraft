@@ -49,7 +49,8 @@ function Weight({q,update,plan,ready}:Pick<Fields,'q'|'update'|'plan'|'ready'>){
  const pair=bagCount(q)>1
  return <div className="bagFieldGroup">
    <NumberBox label={pair?'Weight per bag':'Bag weight'} unit="g" min={0} max={50000} v={q.grams} set={grams=>update({grams})}/>
-   <p className="bagGuide">{estimate?'Estimated fabric '+compact(estimate,1)+' g'+(pair?' each':'')+'. ':''}
+   <NumberBox label={pair?'Contents per bag':'Packed contents'} unit="g" min={0} max={50000} v={q.contentsGrams??0} set={contentsGrams=>update({contentsGrams})} help="Optional payload for the Packed loadout in Components → Cargo. Enter the empty bag weight above."/>
+   <p className="bagGuide">Enter the bag empty. Contents count in Packed under Components → Cargo. {estimate?'Estimated fabric '+compact(estimate,1)+' g'+(pair?' each':'')+'. ':''}
      {q.grams?'The finished weight takes priority.':estimate?'Enter a finished weight to replace the estimate.':'Enter a finished weight, or leave at zero.'}</p>
  </div>
 }

@@ -21,6 +21,8 @@ pub struct Mount {
     pub slide:f64,
     #[serde(skip_serializing_if="zero")]
     pub grams:f64,
+    #[serde(skip_serializing_if="zero")]
+    pub contents_grams:f64,
     pub enabled:bool,
     pub from_b:bool,
     pub below:bool,
@@ -47,7 +49,7 @@ fn direct(n:&u8)->bool{*n==0}
 impl Load {fn bottle(&self)->bool{*self==Self::Bottle}}
 impl Default for Mount {
     fn default()->Self{
-        Self{tube:"dt".into(),azimuth:0.,load:Load::Bottle,mockup:false,slide:0.,rail:0,grams:0.,enabled:true,from_b:false,below:false,offset:200.,pitch:64.,count:2,
+        Self{tube:"dt".into(),azimuth:0.,load:Load::Bottle,mockup:false,slide:0.,rail:0,grams:0.,contents_grams:0.,enabled:true,from_b:false,below:false,offset:200.,pitch:64.,count:2,
             diameter:9.,height:2.,flush:false,cargo:true,length:210.,width:74.,base:45.,lift:14.,reverse:false,extract:0.}
     }
 }
@@ -65,6 +67,7 @@ impl Mount {
         if self.mockup&&!self.cargo{return Err("A mock-up needs a load. Insert bosses or remove the row.".into())}
         let travel=match self.rail{0=>0.,2=>54.,3=>118.,4=>201.,_=>return Err("Choose direct mounting or a B-RAD 2, 3 or 4.".into())};
         if !(-travel..=travel).contains(&self.slide){return Err("Check accessory travel on the selected base.".into())}
+        if !(0.0..=100000.).contains(&self.contents_grams){return Err("Enter contents up to 100000 g per carrier.".into())}
         if !(0.0..=100000.).contains(&self.grams){return Err("Enter a load weight up to 100000 g.".into())}
         if self.is_fork(){
             if self.cargo||self.mockup||self.below||self.rail!=0||self.load!=Load::Bottle {
@@ -309,9 +312,12 @@ impl Envelope{
     }
 }
 fn clearance(d:&Design,out:&Solved,rows:&[Plan],id:usize,previews:bool)->(Option<f64>,String){
+    measure(d,out,rows,id,previews,None)
+}
+fn measure(d:&Design,out:&Solved,rows:&[Plan],id:usize,previews:bool,travel:Option<f64>)->(Option<f64>,String){
     let row=&rows[id];
     let Some(env)=&row.envelope else{return (None,String::new())};
-    let b=Envelope{end:env.end+env.axis*row.spec.extract,..env.clone()};
+    let b=Envelope{end:env.end+env.axis*travel.unwrap_or(row.spec.extract),..env.clone()};
     let (mut gap,mut label)=(f64::INFINITY,String::new());
     let mut check=|name:&str,x:f64|if x<gap{label=name.into();gap=x;};
     let g=&d.g;
@@ -329,7 +335,9 @@ fn clearance(d:&Design,out:&Solved,rows:&[Plan],id:usize,previews:bool)->(Option
     check("Rear tire",b.segment(rear,rear)-g.rear_dia/2.);
     let (top,bottom)=if g.fork_type=="suspension" {
         let dir=up(g.head_angle);
-        (front-dir*g.sag,front+dir*(g.travel-g.sag))
+        // Suspension projects use the unloaded axle as the solve datum.
+        let sag=if d.linkage.is_some(){0.}else{g.sag};
+        (front-dir*sag,front+dir*(g.travel-sag))
     }else{(front,front)};
     check("Front tire travel",b.segment(top,bottom)-g.front_dia/2.);
     for (i,other) in rows.iter().enumerate(){
@@ -338,27 +346,72 @@ fn clearance(d:&Design,out:&Solved,rows:&[Plan],id:usize,previews:bool)->(Option
                 check(&format!("Row {}",i+1),b.other(cargo));
                 // Other containers must be removable with this one installed. Never
                 // require two bottles to be pulled out at the same time.
-                if other.spec.extract>0. {
+                if travel.is_none()&&other.spec.extract>0. {
                     let exit=Envelope{end:cargo.end+cargo.axis*other.spec.extract,..cargo.clone()};
                     check(&format!("Row {} removal",i+1),env.other(&exit));
                 }
             }
             if other.spec.mockup||other.spec.is_fork(){continue}
             // The attachment's own hardware is allowed inside its lift.
+            // An already solved preview has moved its marks to proposed.
+            let candidate=if row.marks.is_empty(){&row.proposed}else{&row.marks};
             if row.spec.mockup&&!other.spec.cargo&&row.spec.tube==other.spec.tube&&row.spec.below==other.spec.below
-                &&other.holds.is_empty()&&other.spec.count==other.marks.len()&&same_marks(&row.marks,&other.marks){continue}
+                &&other.holds.is_empty()&&other.spec.count==other.marks.len()&&same_marks(candidate,&other.marks){continue}
             for mark in &other.marks {
                 let projection=mark.skin+mark.normal*other.spec.height;
                 check(&format!("Row {} boss",i+1),b.segment(mark.skin,projection)-other.spec.diameter/2.);
             }
         }
     }
-    for (i,bag) in out.bags.iter().enumerate(){
-        if let Some(mm)=crate::bags::cargo_gap(bag,env,row.spec.extract){check(&format!("Bag {}",i+1),mm)}
+    // The removal study adds moving bags and links using precomputed poses.
+    if travel.is_none(){
+        for (i,bag) in out.bags.iter().enumerate(){
+            if let Some(mm)=crate::bags::cargo_gap(bag,env,row.spec.extract){check(&format!("Bag {}",i+1),mm)}
+        }
     }
     // An overlap is a conflict. A signed penetration depth would not be
     // meaningful for the projected rectangles, so report contact as zero.
     (Some(gap.max(0.)),label)
+}
+/// Pull just the selected load. Other bottles remain seated. The extended
+/// rectangle is the continuous union of all positions up to a distance, so
+/// its minimum clearance cannot increase. Bisect both thresholds rather
+/// than relying on the animation's frame rate to catch a narrow contact.
+pub fn removal(d:&Design,s:&Solved,id:usize,travel:f64,target:f64)->Result<serde_json::Value,String>{
+    use serde_json::json;
+    if !(0. ..=1000.).contains(&travel){return Err("Use a removal distance from 0 to 1000 mm.".into())}
+    if !(0. ..=500.).contains(&target){return Err("Use a trial gap from 0 to 500 mm.".into())}
+    let row=s.mounts.get(id).filter(|r|r.spec.enabled&&r.spec.cargo)
+        .ok_or("Select an active cargo row to check removal.")?;
+    let env=row.envelope.as_ref().ok_or("Resolve the placement before checking removal.")?;
+    let (incomplete,motion)=crate::bags::removal_limits(d,s,env);
+    let trial=|at:f64|{
+        // Include visible mock-ups, even for an installed load. This study
+        // is private to the layout and does not rewrite the installed report.
+        let (gap,name)=measure(d,s,&s.mounts,id,true,Some(at));
+        let gap=gap.unwrap_or(0.);
+        match motion(at) {
+            Some((other,value)) if value<gap=>(value.max(0.),other),
+            _=>(gap,name)
+        }
+    };
+    let seated=trial(0.);
+    let end=trial(travel);
+    let limit=|threshold:f64|{
+        if seated.0<threshold{return Some(json!({"at":0,"nearest":seated.1}))}
+        if end.0>=threshold{return None}
+        let (mut lo,mut hi,mut name)=(0.,travel,end.1.clone());
+        while hi-lo>0.001 {
+            let mid=(hi+lo)*0.5;
+            let (gap,obstacle)=trial(mid);
+            if gap<threshold{hi=mid;name=obstacle}else{lo=mid}
+        }
+        Some(json!({"at":hi,"nearest":name}))
+    };
+    let contact=limit(0.01);
+    let margin=if target>0.01{limit(target)}else{contact.clone()};
+    Ok(json!({"travel":travel,"target":target,"seated":seated.0,"gap":end.0,"nearest":end.1,
+        "contact":contact,"margin":margin,"incomplete":incomplete}))
 }
 pub fn evaluate(d:&Design,out:&mut Solved){
     let mut rows:Vec<_>=inputs(d).into_iter().map(|q|plan(d,out,q)).collect();
